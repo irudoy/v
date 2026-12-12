@@ -7,6 +7,45 @@ role = "kernel"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0004234a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0004234a"
+note = """
+Intra-caller mnemonic-sequence match (ratio=1.000) inside homologous \
+obd_mode01_pid_dispatcher/fn, matching 1nd:0003e312."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0004135e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004135e"
+note = """
+Intra-caller mnemonic-sequence match (ratio=0.842) inside homologous \
+obd_mode01_pid_dispatcher/fn, matching jk78c:0003ae0c."""
+
+[[symbol]]
+layout = "1nd"
+address = "0003e312"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0003e312"
+note = """
+Intra-caller mnemonic-sequence match (ratio=1.000) inside homologous \
+obd_mode01_pid_dispatcher/fn, matching 1me3b:0004135e."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000379b8"
 level = "code"

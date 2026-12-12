@@ -11,9 +11,48 @@ run vvel_load_coordinate_publisher_validation, 0004f3fe and 0004a134. \
 throttle_angle_to_area_validation, so this chain is the validation copy of \
 the VVEL load ratio of carmine-cockatoo."""
 level = "code"
+home = "jk78c"
 role = "driver"
 block = "airflow_load/block"
 former = ["vvel_load_ratio_stage_ch2"]
+
+[[symbol]]
+layout = "1me3b"
+address = "00050840"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00050840"
+note = """
+Bracketed scheduler pointer-table slot 1me3b:000222b0, matching \
+jk78c:00044b98."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:000222b0"
+value = "00050840"
+
+[[symbol]]
+layout = "1nd"
+address = "0004c9e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0004c9e8"
+note = """
+Bracketed scheduler pointer-table slot 1nd:00022238, matching \
+1me3b:00050840."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:00022238"
+value = "0004c9e8"
 
 [[symbol]]
 layout = "jk78c"

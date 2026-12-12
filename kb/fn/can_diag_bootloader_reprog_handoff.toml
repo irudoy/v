@@ -8,6 +8,32 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "0012b53c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0012b636"
+note = """
+Unique caller of homologous boot_can_diag_reprog_entry/fn (site \
+1me3b:0012b636), matching 1nd:0011eb18."""
+
+[[symbol]]
+layout = "1nd"
+address = "0011eb18"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0011ec12"
+note = """
+Unique caller of homologous boot_can_diag_reprog_entry/fn (site \
+1nd:0011ec12), matching jk78c:000f35a4."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000ca8a0"
 level = "code"

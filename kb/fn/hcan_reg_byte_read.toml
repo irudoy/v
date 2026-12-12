@@ -6,6 +6,45 @@ role = "kernel"
 block = "can_network/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0013f444"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0013f444"
+to = "jk78c:000ea0ac"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0011ede8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0011ede8"
+to = "1nd:00113138"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00113138"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00113138"
+to = "1ek7a:0013f444"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000c2ecc"
 level = "code"

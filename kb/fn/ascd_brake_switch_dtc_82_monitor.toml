@@ -9,6 +9,45 @@ role = "service"
 block = "sensor_monitors/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000e6828"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000e6828"
+to = "1me3b:000dc290"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000dc290"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000dc290"
+note = """
+Intra-caller mnemonic-sequence match (ratio=0.834) inside homologous \
+ascd_periodic_coordinator/fn, matching 7mfk:000916ba."""
+
+[[symbol]]
+layout = "1nd"
+address = "000d1cbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d1cbc"
+note = """
+Intra-caller mnemonic-sequence match (ratio=1.000) inside homologous \
+ascd_periodic_coordinator/fn, matching 1me3b:000dc290."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000916ba"
 level = "code"

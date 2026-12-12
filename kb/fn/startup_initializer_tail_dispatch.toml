@@ -10,6 +10,45 @@ fields = ["role", "semantics", "confidence"]
 identity = [0]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0002ee3e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0002ee3e"
+to = "1nd:0002b342"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0002e136"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0002e136"
+to = "1nd:0002b342"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "0002b342"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002b344"
+note = """
+Unique caller of homologous startup_initializer/fn (site 1nd:0002b344), \
+matching jk78c:0002a6b0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00027ce4"
 former = ["military-monkey/fn/7mfk-00027ce4"]

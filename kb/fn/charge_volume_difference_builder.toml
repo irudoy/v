@@ -5,8 +5,49 @@ stored times 2e-8 at ffff9db8 and ffff9dbc, and stores at ffff9db4 the \
 larger of a factor times their difference and charge_clearance_volume * \
 0.233."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005c480"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005c480"
+to = "1me3b:0005b18a"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005b18a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005b18a"
+note = """
+Call slot 65 of homologous charge_model/fn (site 1me3b:00058332), matching \
+jk78c:0004ec68 (slot 65 at jk78c:0004c9fe) and verified against SH7059 \
+validation twin."""
+
+[[symbol]]
+layout = "1nd"
+address = "00057318"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00057318"
+to = "1me3b:0005b18a"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "jk78c"

@@ -10,8 +10,49 @@ charge_state_ratio_lookup, with the held values at ffff9e4c and ffff9e50, \
 stores the blend times 16384, clamped to 0..3.99994, at ffff44c0 and \
 multiplies the fill charge ffff43de by it in 0004efa6."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005c9fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005c9fe"
+to = "1me3b:0005b706"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005b706"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005b706"
+note = """
+Call slot 13 of homologous charge_model/fn (site 1me3b:00057be0), matching \
+jk78c:0004f0c8 (slot 13 at jk78c:0004c526) and verified against SH7059 \
+validation twin."""
+
+[[symbol]]
+layout = "1nd"
+address = "00057896"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00057896"
+to = "1me3b:0005b706"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

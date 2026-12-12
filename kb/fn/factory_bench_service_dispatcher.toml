@@ -8,6 +8,45 @@ role = "dispatch"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00038f70"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00038f70"
+note = """
+Intra-caller mnemonic-sequence match (ratio=1.000) inside homologous \
+diagnostic_transport_state_machine/fn, matching 1me3b:00037ff4."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00037ff4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00037ff4"
+note = """
+Intra-caller mnemonic-sequence match (ratio=0.877) inside homologous \
+diagnostic_transport_state_machine/fn, matching jk78c:0003310c."""
+
+[[symbol]]
+layout = "1nd"
+address = "00034fe4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00034fe4"
+note = """
+Intra-caller mnemonic-sequence match (ratio=1.000) inside homologous \
+diagnostic_transport_state_machine/fn, matching 1me3b:00037ff4."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002f888"
 level = "code"

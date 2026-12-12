@@ -7,6 +7,19 @@ home = "1nd"
 block = "immobilizer/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000cdc68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000cdc68"
+note = """
+Intra-caller mnemonic-sequence match (ratio=0.905) inside homologous \
+diagnostic_operating_enable_sh7059/fn, matching 1me3b:000c8af6."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000c8af6"
 level = "code"

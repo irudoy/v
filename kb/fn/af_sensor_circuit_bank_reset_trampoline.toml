@@ -5,6 +5,32 @@ role = "service"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000e1334"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000e1350"
+note = """
+Unique caller of homologous af_sensor_circuit_bank_state_reset/fn (site \
+1me3b:000e1350), matching 1nd:000d6b08."""
+
+[[symbol]]
+layout = "1nd"
+address = "000d6b08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000d6b24"
+note = """
+Unique caller of homologous af_sensor_circuit_bank_state_reset/fn (site \
+1nd:000d6b24), matching jk78c:000b61de."""
+
+[[symbol]]
 layout = "1nh0c"
 address = "0009de3e"
 level = "code"

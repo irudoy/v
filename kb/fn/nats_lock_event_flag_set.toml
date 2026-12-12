@@ -7,6 +7,19 @@ role = "service"
 block = "immobilizer/block"
 
 [[symbol]]
+layout = "1nd"
+address = "000cf808"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000cf808"
+to = "7mfk:0008d7d6"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
 layout = "7mfk"
 address = "0008d7d6"
 level = "code"

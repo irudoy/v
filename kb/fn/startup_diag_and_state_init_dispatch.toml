@@ -7,6 +7,19 @@ role = "dispatch"
 block = "startup/block"
 
 [[symbol]]
+layout = "1nd"
+address = "0002b176"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002b180"
+note = """
+Unique caller of homologous normal_startup_state_initialize/fn (site \
+1nd:0002b180), matching jk78c:0002a600."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00027c34"
 former = ["curvy-ferret/fn/7mfk-00027c34"]

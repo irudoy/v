@@ -8,6 +8,32 @@ role = "dispatch"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000ad878"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000ada64"
+note = """
+Unique caller of homologous throttle_descending_state_map_limiter/fn (site \
+1me3b:000ada64), matching 1nd:000a727c."""
+
+[[symbol]]
+layout = "1nd"
+address = "000a727c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a7460"
+note = """
+Unique caller of homologous throttle_descending_state_map_limiter/fn (site \
+1nd:000a7460), matching jk78c:00094508."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00074ff0"
 level = "code"

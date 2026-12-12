@@ -4,8 +4,49 @@ ffff9dc0, clamped to 0..20 and times 2500, and returns the word times 2e-5, \
 which charge_model stores times 200, clamped to 0..1.275, as the byte \
 ffff310e."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005c5fa"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005c5fa"
+to = "1me3b:0005b302"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005b302"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005b302"
+note = """
+Call slot 67 of homologous charge_model/fn (site 1me3b:0005836a), matching \
+jk78c:0004edc8 (slot 67 at jk78c:0004ca28) and verified against SH7059 \
+validation twin."""
+
+[[symbol]]
+layout = "1nd"
+address = "00057492"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00057492"
+to = "1me3b:0005b302"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

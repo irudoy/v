@@ -5,8 +5,49 @@ charge_speed_angle_gain_surface / 2048) * normalized_load ffff1032 * 0.78125 \
 + charge_speed_angle_offset_surface / 64 - 512. charge_model stores the term \
 at ffff9e2c and, times 128 and clamped to -256..255.99, at ffff3322."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005aaf6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005aaf6"
+to = "1me3b:000597fe"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "000597fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000597fe"
+note = """
+Call slot 24 of homologous charge_model/fn (site 1me3b:00057cdc), matching \
+jk78c:0004d97e (slot 24 at jk78c:0004c5d2) and verified against SH7059 \
+validation twin."""
+
+[[symbol]]
+layout = "1nd"
+address = "00055996"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00055996"
+to = "1me3b:000597fe"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

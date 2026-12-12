@@ -5,8 +5,49 @@ Forms a term of charge_model: cylinder_volume_curve at 360 degrees times \
 9.375 times the speed count is six times the speed in RPM, the crank angle \
 rate in degrees per second."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005b4f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005b4f4"
+to = "1me3b:0005a200"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005a200"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005a200"
+note = """
+Call slot 32 of homologous charge_model/fn (site 1me3b:00057dd8), matching \
+jk78c:0004e10e (slot 32 at jk78c:0004c68e) and verified against SH7059 \
+validation twin."""
+
+[[symbol]]
+layout = "1nd"
+address = "0005638c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0005638c"
+to = "1me3b:0005a200"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

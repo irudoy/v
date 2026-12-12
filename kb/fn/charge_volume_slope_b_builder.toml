@@ -2,8 +2,49 @@ summary = """
 Second instance of the arithmetic of charge_volume_slope_a_builder for \
 charge_model, on another float argument; it stores the term at ffff9d74."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005bb78"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005bb78"
+to = "1me3b:0005a880"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005a880"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005a880"
+note = """
+Call slot 42 of homologous charge_model/fn (site 1me3b:00057fb6), matching \
+jk78c:0004e5f6 (slot 42 at jk78c:0004c7ea) and verified against SH7059 \
+validation twin."""
+
+[[symbol]]
+layout = "1nd"
+address = "00056a10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00056a10"
+to = "1me3b:0005a880"
+count = 1
+value = "exact"
 
 [[symbol]]
 layout = "jk78c"

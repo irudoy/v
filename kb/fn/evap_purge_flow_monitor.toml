@@ -38,6 +38,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00116ce8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0011751e"
+note = """
+Unique caller of homologous evap_iumpr_purge_vacuum_numerator_mon/fn (site \
+1ek7a:0011751e), matching jk78c:000d203a."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00102cc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00103508"
+note = """
+Unique caller of homologous evap_iumpr_purge_vacuum_numerator_mon/fn (site \
+1me3b:00103508), matching 1nd:000f6e38."""
+
+[[symbol]]
+layout = "1nd"
+address = "000f6e38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000f7616"
+note = """
+Unique caller of homologous evap_iumpr_purge_vacuum_numerator_mon/fn (site \
+1nd:000f7616), matching 1ek7a:00116ce8."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000ad8fe"
 former = ["beryl-skua/fn/7mfk-000ad8fe"]

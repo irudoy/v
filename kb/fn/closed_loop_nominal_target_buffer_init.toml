@@ -6,6 +6,45 @@ role = "init"
 block = "fuel_closed_loop/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00091936"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00091936"
+to = "1me3b:0009008e"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0009008e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0009008e"
+note = """
+Intra-caller mnemonic-sequence match (ratio=0.828) inside homologous \
+startup_closed_loop_and_cat_init_dispatch/fn, matching 7mfk:00060a10."""
+
+[[symbol]]
+layout = "1nd"
+address = "0008b7b6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0008b7b6"
+note = """
+Intra-caller mnemonic-sequence match (ratio=1.000) inside homologous \
+startup_closed_loop_and_cat_init_dispatch/fn, matching 1me3b:0009008e."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00060a10"
 level = "code"

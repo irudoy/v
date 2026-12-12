@@ -5,8 +5,49 @@ over one degree, times 2e-8, a float argument and 9.375 * engine speed \
 ffff11a0 / (charge_gas_constant * charge_reference_temperature), stored at \
 ffff9d50."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005b718"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005b718"
+to = "1me3b:0005a424"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005a424"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005a424"
+note = """
+Call slot 35 of homologous charge_model/fn (site 1me3b:00057ef4), matching \
+jk78c:0004e252 (slot 35 at jk78c:0004c6e0) and verified against SH7059 \
+validation twin."""
+
+[[symbol]]
+layout = "1nd"
+address = "000565b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000565b0"
+to = "1me3b:0005a424"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "jk78c"

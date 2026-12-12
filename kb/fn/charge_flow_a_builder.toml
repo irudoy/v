@@ -9,8 +9,49 @@ otherwise. The square root comes from 0004c258, which interpolates the float \
 curve of descriptor 000237dc; its 34 float32 points hold y = sqrt(x) for x = \
 0..400000, a library function rather than a calibration."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005a73e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005a73e"
+to = "1me3b:00059446"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "00059446"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00059446"
+note = """
+Call slot 21 of homologous charge_model/fn (site 1me3b:00057c9c), matching \
+jk78c:0004d728 (slot 21 at jk78c:0004c5a4) and verified against SH7059 \
+validation twin."""
+
+[[symbol]]
+layout = "1nd"
+address = "000555de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000555de"
+to = "1me3b:00059446"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "jk78c"

@@ -9,6 +9,19 @@ role = "dispatch"
 block = "torque_request/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000bcf68"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000bcf76"
+note = """
+Unique caller of homologous torque_request_raw_channel1_endpoint_blend/fn \
+(site 1ek7a:000bcf76), matching jk78c:0009a4d8."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000b723c"
 level = "code"

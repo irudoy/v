@@ -8,8 +8,49 @@ the previous-code ratio at ffff9c94; charge_model blends them as for \
 charge_state_ratio_lookup into ffff9c5c, with the held values at ffff9e54 \
 and ffff9e58."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00059f8c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00059f8c"
+to = "1nd:00054e28"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00058c88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00058c88"
+note = """
+Call slot 12 of homologous charge_model/fn (site 1me3b:00057bc8), matching \
+jk78c:0004d11c (slot 12 at jk78c:0004c512) and verified against SH7059 \
+validation twin."""
+
+[[symbol]]
+layout = "1nd"
+address = "00054e28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00054e28"
+note = """
+Call slot 12 of homologous charge_model/fn (site 1nd:00053d64), matching \
+1me3b:00058c88 and jk78c:0004d11c."""
 
 [[symbol]]
 layout = "jk78c"

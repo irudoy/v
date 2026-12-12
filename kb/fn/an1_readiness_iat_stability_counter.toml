@@ -7,6 +7,45 @@ role = "service"
 block = "o2_catalyst/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0004b7be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0004b7be"
+to = "1me3b:0004a428"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0004a428"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0004a428"
+note = """
+Intra-caller mnemonic-sequence match (ratio=0.835) inside homologous \
+an1_readiness_source_update/fn, matching 7mfk:0003d664."""
+
+[[symbol]]
+layout = "1nd"
+address = "00046d94"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00046d94"
+note = """
+Intra-caller mnemonic-sequence match (ratio=1.000) inside homologous \
+an1_readiness_source_update/fn, matching 1me3b:0004a428."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003d664"
 level = "code"

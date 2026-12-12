@@ -4,8 +4,49 @@ mean measured duration, clamped to 0..100 and times 512, stores the \
 correction / 512 at ffff9db0 and returns the event end angle ffff9c64 minus \
 it, which charge_model stores times 64 at ffff2eba."""
 level = "code"
+home = "jk78c"
 role = "accessor"
 block = "airflow_load/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0005c40e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0005c40e"
+to = "1me3b:0005b118"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0005b118"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0005b118"
+note = """
+Call slot 7 of homologous charge_model/fn (site 1me3b:00057a5c), matching \
+jk78c:0004ec00 (slot 7 at jk78c:0004c408) and verified against SH7059 \
+validation twin."""
+
+[[symbol]]
+layout = "1nd"
+address = "000572a6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000572a6"
+to = "1me3b:0005b118"
+count = 1
+value = "mnemonic"
 
 [[symbol]]
 layout = "jk78c"

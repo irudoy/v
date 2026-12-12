@@ -30,6 +30,45 @@ identity = [0, 1, 2, 3]
 contract = [4, 5, 6, 7, 8, 9, 10]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003042e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0003042e"
+to = "1me3b:0002f70a"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0002f70a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0002f70a"
+note = """
+Intra-caller mnemonic-sequence match (ratio=0.833) inside homologous \
+injector_event_phase_and_timer_scheduler/fn, matching 7mfk:00028e7c."""
+
+[[symbol]]
+layout = "1nd"
+address = "0002c922"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0002c922"
+note = """
+Intra-caller mnemonic-sequence match (ratio=1.000) inside homologous \
+injector_event_phase_and_timer_scheduler/fn, matching 1me3b:0002f70a."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00028e7c"
 note = [
