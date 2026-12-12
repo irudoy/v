@@ -1,0 +1,43 @@
+summary = """
+Runs the SCI1 K-line fast-init state machine (states 0..2), monitoring RX \
+pin transitions and priming init response bytes."""
+home = "1me3b"
+role = "driver"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00038bc8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00038bc8"
+to = "1me3b:00037c4c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00037c4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00037c4c"
+note = "Callee slot 0 of diagnostic_transport_state_machine."
+
+[[symbol]]
+layout = "1nd"
+address = "00034c3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00034c3c"
+to = "1me3b:00037c4c"
+count = 1
+value = "exact"

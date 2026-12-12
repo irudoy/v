@@ -58,6 +58,45 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000378c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000378c8"
+to = "1me3b:0003695c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0003695c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0003695c"
+note = """
+Callee slot 9 of diagnostic_transport_state_machine clearing active test and \
+work-support override arrays."""
+
+[[symbol]]
+layout = "1nd"
+address = "00033958"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00033958"
+note = """
+Callee slot 9 of diagnostic_transport_state_machine clearing active test and \
+work-support override arrays (matching 1me3b:0003695c)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002e81a"
 former = ["amber-wildcat/fn/7mfk-0002e81a"]

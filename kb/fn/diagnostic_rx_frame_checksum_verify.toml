@@ -7,6 +7,45 @@ role = "kernel"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00038992"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00038992"
+to = "1me3b:00037a16"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00037a16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00037a16"
+note = """
+Callee slot 4 of diagnostic_transport_state_machine summing header and \
+payload bytes for RX frame checksum verification."""
+
+[[symbol]]
+layout = "1nd"
+address = "00034a06"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00034a06"
+to = "1me3b:00037a16"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002f278"
 level = "code"

@@ -1,0 +1,56 @@
+summary = """
+Writes the diagnostic reset code (100) and enters an infinite loop so the \
+hardware watchdog forces an ECU reset."""
+home = "jk78c"
+role = "driver"
+block = "diag_services/block"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0003eae0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0003eae0"
+to = "1me3b:0003db40"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0003db40"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0003db40"
+note = """
+Callee slot 11 of diagnostic_transport_state_machine (matching \
+jk78c:00038348)."""
+
+[[symbol]]
+layout = "1nd"
+address = "0003aaf8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0003aaf8"
+to = "1me3b:0003db40"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00038348"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00038348"
+note = "Callee slot 11 of diagnostic_transport_state_machine."

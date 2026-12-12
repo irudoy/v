@@ -7,6 +7,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00039e3e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00039e3e"
+to = "1me3b:00038ec2"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00038ec2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00038ec2"
+note = """
+Callee slot 3 of diagnostic_transport_state_machine polling pending async \
+requests (0x71/0x72/0x80) and transmitting 0x66 completion response."""
+
+[[symbol]]
+layout = "1nd"
+address = "00035eb2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00035eb2"
+to = "1me3b:00038ec2"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "000305a2"
 level = "code"
