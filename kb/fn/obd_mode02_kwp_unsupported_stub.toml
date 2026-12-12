@@ -7,6 +7,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003b17c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0003b17c"
+note = """
+SID 0x02 unsupported KWP stub handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at 1ek7a:0003912c."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0003a1f8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0003a1f8"
+note = """
+SID 0x02 unsupported KWP stub handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at 1me3b:000381b0."""
+
+[[symbol]]
+layout = "1nd"
+address = "000371e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000371e8"
+note = """
+SID 0x02 unsupported KWP stub handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at 1nd:000351a0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00031700"
 level = "code"

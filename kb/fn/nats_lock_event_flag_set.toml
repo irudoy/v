@@ -7,6 +7,17 @@ role = "service"
 block = "immobilizer/block"
 
 [[symbol]]
+layout = "1me3b"
+address = "000d9b6e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:000d9b6e"
+note = "SH7059 windowed mnemonic match (ratio=1.000) to 1nd:000cf808."
+
+[[symbol]]
 layout = "1nd"
 address = "000cf808"
 level = "code"

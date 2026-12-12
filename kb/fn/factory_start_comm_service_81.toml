@@ -6,6 +6,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00039978"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00039978"
+to = "1me3b:000389fc"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000389fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000389fc"
+to = "1nd:000359ec"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "000359ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000359ec"
+note = """
+Factory SID 0x81 StartComm handler dispatched by homologous \
+factory_bench_service_dispatcher/fn at 1nd:00035080."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000301bc"
 level = "code"
@@ -40,3 +79,16 @@ at = "jk00d:00030dd0"
 to = "7mfk:000301bc"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00033a3c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00033a3c"
+note = """
+Factory SID 0x81 StartComm handler dispatched by homologous \
+factory_bench_service_dispatcher/fn at jk78c:00033122."""

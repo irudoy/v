@@ -10,6 +10,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003d220"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0003d220"
+note = """
+SID 0x27 SecurityAccess handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at 1ek7a:000390f0."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0003c290"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0003c290"
+to = "1nd:00039278"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "00039278"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00039278"
+note = """
+SID 0x27 SecurityAccess handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at 1nd:00035164."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00033578"
 level = "code"

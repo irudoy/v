@@ -5,6 +5,17 @@ role = "service"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000032dc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:000032dc"
+note = "SH7059 windowed mnemonic match (ratio=0.941) to 1me3b:00003532."
+
+[[symbol]]
 layout = "1me3b"
 address = "00003532"
 level = "code"

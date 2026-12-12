@@ -8,6 +8,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0004054a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0004054a"
+to = "1nd:0003c516"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0003f562"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:0003f562"
+note = """
+CARB OBD-II Mode 0x06 on-board test results handler dispatched by homologous \
+obd_service_dispatch_sh7059/fn at 1me3b:0003e686."""
+
+[[symbol]]
+layout = "1nd"
+address = "0003c516"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0003c516"
+note = """
+CARB OBD-II Mode 0x06 on-board test results handler dispatched by homologous \
+obd_service_dispatch_sh7059/fn at 1nd:0003b63a."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000362d2"
 former = ["whispering-uakari/fn/7mfk-000362d2"]

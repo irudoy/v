@@ -7,6 +7,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00039bac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00039bac"
+to = "1me3b:00038c30"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00038c30"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00038c30"
+to = "1nd:00035c20"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00035c20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00035c20"
+note = """
+Factory SID 0x80:0x18 ScalarRead handler dispatched by homologous \
+factory_bench_service_dispatcher/fn at 1nd:00035048."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003033c"
 level = "code"

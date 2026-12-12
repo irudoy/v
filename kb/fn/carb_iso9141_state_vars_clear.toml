@@ -7,6 +7,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000424c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000424c4"
+to = "1me3b:000414d8"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "000414d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:000414d8"
+to = "1nd:0003e48c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "0003e48c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0003e48c"
+note = """
+CARB ISO 9141-2 state variables clear helper dispatched by homologous \
+obd_service_dispatch_sh7059/fn at 1nd:0003b2ac."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00037b8e"
 level = "code"

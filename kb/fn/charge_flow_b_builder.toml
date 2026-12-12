@@ -10,6 +10,17 @@ role = "accessor"
 block = "airflow_load/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0005aeea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0005aeea"
+note = "SH7059 windowed mnemonic match (ratio=0.991) to 1me3b:00059bf2."
+
+[[symbol]]
 layout = "1me3b"
 address = "00059bf2"
 level = "code"

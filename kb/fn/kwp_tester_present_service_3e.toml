@@ -8,6 +8,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003def8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0003def8"
+to = "1me3b:0003cf58"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0003cf58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0003cf58"
+to = "1nd:00039f0c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00039f0c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00039f0c"
+note = """
+SID 0x3E TesterPresent handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at 1nd:000350e4."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00034168"
 level = "code"
@@ -42,3 +81,16 @@ at = "jk00d:00034da8"
 to = "7mfk:00034168"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "000378e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000378e8"
+note = """
+SID 0x3E TesterPresent handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at jk78c:000331fa."""

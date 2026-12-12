@@ -7,6 +7,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003deb0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0003deb0"
+to = "1me3b:0003cf10"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "0003cf10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0003cf10"
+to = "1nd:00039ec4"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00039ec4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00039ec4"
+note = """
+KWP NRC 0x7F negative response sender handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at 1nd:000351e6."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00034114"
 former = ["amethyst-squirrel/fn/7mfk-00034114"]
@@ -41,3 +80,16 @@ at = "jk00d:00034d54"
 to = "7mfk:00034114"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "0003789c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0003789c"
+note = """
+KWP NRC 0x7F negative response sender handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at jk78c:000333da."""

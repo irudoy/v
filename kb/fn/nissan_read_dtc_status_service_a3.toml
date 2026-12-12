@@ -8,6 +8,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0003c954"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:0003c954"
+to = "1me3b:0003b9c4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0003b9c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0003b9c4"
+to = "1nd:000389b4"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "000389b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000389b4"
+note = """
+SID 0xA3 ReadDTCStatus handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at 1nd:0003510a."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00032c7c"
 level = "code"
@@ -42,3 +81,16 @@ at = "jk00d:000338bc"
 to = "7mfk:00032c7c"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "000364a0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:000364a0"
+note = """
+SID 0xA3 ReadDTCStatus handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at jk78c:00033224."""

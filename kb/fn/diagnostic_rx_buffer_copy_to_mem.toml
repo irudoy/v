@@ -7,6 +7,45 @@ role = "kernel"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00038aa8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00038aa8"
+to = "1me3b:00037b2c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00037b2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00037b2c"
+note = """
+Intra-caller mnemonic-sequence match (ratio=0.889) inside homologous \
+factory_scalar_write_service_8019/fn, matching jk78c:00032c8a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00034b1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:00034b1c"
+to = "1me3b:00037b2c"
+count = 1
+value = "exact"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002f306"
 level = "code"

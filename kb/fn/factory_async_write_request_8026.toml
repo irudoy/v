@@ -7,6 +7,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00039e14"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00039e14"
+to = "1me3b:00038e98"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00038e98"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00038e98"
+to = "1nd:00035e88"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00035e88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00035e88"
+note = """
+Factory SID 0x80:0x26 AsyncWriteRequest handler dispatched by homologous \
+factory_bench_service_dispatcher/fn at 1nd:00035076."""
+
+[[symbol]]
 layout = "1nh0c"
 address = "00032192"
 level = "code"

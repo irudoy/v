@@ -8,6 +8,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00039f5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:00039f5c"
+note = """
+SID 0x14 ClearDiagnosticInfo handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at 1ek7a:000390ac."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00038fe0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00038fe0"
+to = "1nd:00035fd0"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "00035fd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00035fd0"
+note = """
+SID 0x14 ClearDiagnosticInfo handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at 1nd:00035120."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000306a4"
 level = "code"
@@ -16,3 +55,16 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000306a4"
+
+[[symbol]]
+layout = "jk78c"
+address = "00033f20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00033f20"
+note = """
+SID 0x14 ClearDiagnosticInfo handler dispatched by homologous \
+nissan_diagnostic_service_dispatcher/fn at jk78c:0003323a."""

@@ -7,6 +7,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00041564"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:00041564"
+to = "1me3b:0004057c"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1me3b"
+address = "0004057c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:0004057c"
+to = "1nd:0003d530"
+count = 1
+value = "mnemonic"
+
+[[symbol]]
+layout = "1nd"
+address = "0003d530"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:0003d530"
+note = """
+CARB OBD-II Mode 0x08 EVAP test control handler dispatched by homologous \
+obd_service_dispatch_sh7059/fn at 1nd:0003b656."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00036f2c"
 level = "code"

@@ -7,6 +7,45 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000399e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000399e8"
+to = "1me3b:00038a6c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1me3b"
+address = "00038a6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1me3b:00038a6c"
+to = "1nd:00035a5c"
+count = 1
+value = "exact"
+
+[[symbol]]
+layout = "1nd"
+address = "00035a5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00035a5c"
+note = """
+Factory SID 0x36 BlockReadExec handler dispatched by homologous \
+factory_bench_service_dispatcher/fn at 1nd:00035016."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00030200"
 level = "code"
@@ -41,3 +80,16 @@ at = "jk00d:00030e14"
 to = "7mfk:00030200"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "00033a7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00033a7c"
+note = """
+Factory SID 0x36 BlockReadExec handler dispatched by homologous \
+factory_bench_service_dispatcher/fn at jk78c:00033142."""
