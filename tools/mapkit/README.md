@@ -256,9 +256,9 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
   or, without that field, code establishes the axis scaling. A repeated
   expression puts the stored points and the live parameter in one domain, which
   is what the overlay compares, and leaves the confidence of the physical
-  quantity with the axis. The declared IDs are parameters of the CAN dashboard
-  live value feed. A relocated target definition leaves out every declaration
-  whose parameter the feed publishes from a field in the
+  quantity with the axis. The declared IDs are the schema-derived logger
+  parameter bindings (`tools/mapkit/logparams.py`). A relocated target
+  definition leaves out every declaration whose parameter maps to a field in the
   `telemetry_unavailable` list of the target address profile: the target
   encodes such a field from a cleared zero source, so the parameter reads zero
   there.

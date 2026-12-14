@@ -353,6 +353,7 @@ inputs = [
     "patches/launch-control-layout.toml",
     "patches/rotational-idle-layout.toml",
     "patches/rom-address-profiles.toml",
+    "patches/can-telemetry-schema.json",
     "rom-images/roms.csv",
     "tools/mapkit/",
 ]
@@ -494,6 +495,8 @@ consumers = [
     "tools/sh-elf-run/can_telemetry_harness.c",
     "tools/logs/",
     "tools/can_dashboard/",
+    "tools/mapkit/logparams.py",
+    "tools/mapkit/build_rom_defs.py",
     "tools/mapkit/definition_projections.py",
 ]
 read = "open"

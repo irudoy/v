@@ -66,9 +66,8 @@ Exclusions:
 - graphify is not connected. [Commands](#12-commands) and
   [Access guard](#15-access-guard) list the mechanisms `kb` takes over from
   it.
-- `defs/vq-rom-defs.json`, compatibility RomRaider XML, RomRaider plugin files,
-  and the host decoder stay generated files that anyone may read; `kb` does not
-  replace them.
+- `defs/vq-rom-defs.json`, compatibility RomRaider XML, and the host decoder
+  stay generated files that anyone may read; `kb` does not replace them.
 
 ## 2. Terms
 
@@ -917,9 +916,9 @@ Fields:
   `panel` with `order`, the panel of the dashboard that shows the field and
   its position there, and `panel_label`, the name of the row where it
   differs from `label`; and `[dashboard.feed]` with `key`, `name`, `format`,
-  `minimum`, `maximum`, and `step`, the channel of the live feed that
-  publishes the value. The unit, the conversion, and the names of the values
-  and bits come from the scale, and a feed channel publishes a conversion.
+  `minimum`, `maximum`, and `step`, the schema metadata used to derive ROM
+  definition `logparam` channel bindings. The unit, the conversion, and the
+  names of the values and bits come from the scale.
   A field without `[dashboard]` is recorded under its name and stays off
   the panels.
 
