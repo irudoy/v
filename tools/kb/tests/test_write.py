@@ -162,6 +162,13 @@ class PlanTest(unittest.TestCase):
         home["former"] = [*home.get("former", ()),
                           f"probe-heron/fn/7mfk-{SELECTOR_HOME:08x}",
                           f"probe-otter/fn/7mfk-{SELECTOR_HOME:08x}"]
+        selector["symbol"] = [home]
+        if "status" in selector:
+            kept = [entry for entry in selector["status"] if entry.get("layout") != "jk78c"]
+            if kept:
+                selector["status"] = kept
+            else:
+                selector.pop("status", None)
         cls.selector_home = copy.deepcopy(home)
         overrides = {
             named_path: None,

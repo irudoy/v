@@ -364,10 +364,51 @@ def test_coverage_agrees_with_the_bound_nodes_of_each_view(atlas):
 
 @pytest.mark.slow
 @pytest.mark.graph
-def test_chain_steps_carry_their_unresolved_semantic_review(atlas):
-    steps = [step for chain in atlas['architectures']['JK08A']['chains'] for step in chain['steps']]
-    research = [step['research'] for step in steps if 'research' in step]
-    assert research and all(item['state'] == 'unresolved' for item in research)
+def test_chain_steps_carry_their_unresolved_semantic_review(atlas, tmp_path):
+    for view in atlas['architectures'].values():
+        steps = [step for chain in view['chains'] for step in chain['steps']]
+        research = [step['research'] for step in steps if 'research' in step]
+        assert all(item['state'] == 'unresolved' for item in research)
+
+    record = {
+        'state': 'unresolved',
+        'source_commit': '0' * 40,
+        'source_path': 'kb/chain/probe.toml',
+        'source_sha256': '1' * 64,
+        'order': 1,
+        'step_sha256': '2' * 64,
+        'original': '{}',
+    }
+    table = (
+        '\n[chain.step.research]\n'
+        f'state = "{record["state"]}"\n'
+        f'source_commit = "{record["source_commit"]}"\n'
+        f'source_path = "{record["source_path"]}"\n'
+        f'source_sha256 = "{record["source_sha256"]}"\n'
+        f'order = {record["order"]}\n'
+        f'step_sha256 = "{record["step_sha256"]}"\n'
+        f'original = "{record["original"]}"\n'
+    )
+    valid_dir = tmp_path / 'valid'
+    valid_dir.mkdir()
+    carried = _rewritten(valid_dir, _source_text() + table)
+    assert carried.errors == []
+    exported = carried.export()
+    exported_research = [
+        step['research']
+        for chain in exported['chains']
+        for step in chain['steps']
+        if 'research' in step
+    ]
+    assert record in exported_research
+
+    invalid_dir = tmp_path / 'invalid'
+    invalid_dir.mkdir()
+    invalid = _rewritten(
+        invalid_dir,
+        _source_text() + table.replace('state = "unresolved"', 'state = "resolved"', 1),
+    )
+    assert any('.research needs one unresolved source-bound record' in err for err in invalid.errors)
 
 
 @pytest.mark.slow
