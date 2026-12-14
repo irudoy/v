@@ -85,11 +85,10 @@ evidence rests on exactly that `indexed_by` operand, its units equal the
 declared units, and both sides convert through the same multiplier: the
 declaration repeats the axis expression in `scale`, or code establishes the
 axis scale. A static axis names it when the map declares `static_axis_operand`
-and carries labels under the declared name. The IDs are the external
-parameters that the CAN dashboard live value feed publishes
-(`tools/can_dashboard/live_feed.py`). A relocated target definition leaves out
-every declaration whose parameter the feed publishes from a telemetry field
-that the target encodes from a cleared zero source.
+and carries labels under the declared name. The IDs are the schema-derived
+logger parameter bindings (`tools/mapkit/logparams.py`). A relocated target
+definition leaves out every declaration whose parameter maps to a telemetry
+field that the target encodes from a cleared zero source.
 
 ## Visibility boundary
 

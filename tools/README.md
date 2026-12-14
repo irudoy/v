@@ -92,7 +92,7 @@ This table describes the local deployment and tool locations.
 | GNU SH toolchain | GCC 13.3.0, binutils 2.44, GDB SH simulator 16.3 | Image built from `sh-elf-run/Dockerfile`; the simulator version is required by `sh-elf-run/verify_map_switching.py` |
 | Python | 3.11 | `../pyproject.toml` and `../uv.lock` |
 | Poppler | 26.09.0 | Reference extraction release, installed through Homebrew; `pdftotext` and `pdfinfo` on PATH; `diagnostics/extract_esm.py` reports this reference and the installed releases; every release must meet inventory and projection checks |
-| CAN dashboard | 14.9.4 | `can_dashboard/__init__.py` |
+| CAN dashboard | 14.10.0 | `can_dashboard/__init__.py` |
 | `PySide6-Essentials`, `shiboken6` | 6.11.3 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
 | PyInstaller | 6.21.0 | `can_dashboard/requirements-macos-build.txt` |
 | `python-can` | 4.6.1 | `can_dashboard/requirements-{windows,macos,macos-build}.txt` |
@@ -124,7 +124,6 @@ the pinned Ghidra release. Its installation contract is in
 | `127.0.0.1:7444` | Memgraph log stream | Loopback mapping of the main Compose instance |
 | `127.0.0.1:47821` | CAN dashboard local MCP server (`/mcp`, `/health`, `/agent-mcp/*`) | Loopback-only, bearer-token authenticated (`mcp-auth.json`), automatic ephemeral port fallback |
 | `127.0.0.1:3100` | Memgraph Lab | Optional local browser UI |
-| `127.0.0.1:47809` | Dashboard UDP telemetry feed | Local datagrams to a log viewer |
 | `127.0.0.1:8765` | Pin tracer static server | Local browser UI started on demand |
 
 `kb instance` uses the caller's Docker daemon selection. The local macOS

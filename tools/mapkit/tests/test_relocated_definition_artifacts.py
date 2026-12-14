@@ -3,7 +3,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 from patches import rom_address_profiles
-from tools.can_dashboard import live_feed
+from tools.mapkit import logparams
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -231,7 +231,7 @@ def _scale_confidence_and_logger_bindings(table):
 
 def test_8mfk_artifacts_keep_jk08a_scale_confidence_and_logger_bindings():
     _, source = _xml_tables("JK08A")
-    published = set(live_feed.published_fields())
+    published = set(logparams.published_fields())
     for rom in TARGETS:
         telemetry_enabled = rom_address_profiles.profile_for_rom(
             rom

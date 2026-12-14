@@ -28,7 +28,7 @@ from patches import map_switching_layout
 from patches import rom_address_profiles
 from patches import rom_checksums
 from patches import runtime_targets
-from tools.can_dashboard import live_feed
+from tools.mapkit import logparams
 from tools.mapkit import rom as romkit
 from tools.mapkit import vq37_native_fuel_cut
 from tools.mapkit import vq37_native_tables
@@ -832,7 +832,7 @@ def unpublished_operands(rom, overrides):
     A stock editor target has no custom telemetry parameters. A runtime
     target also omits parameters whose fields use a cleared zero source.
     """
-    published = live_feed.published_fields()
+    published = logparams.published_fields()
     missing = set(published)
     if rom in runtime_targets.SUPPORTED_ROMS:
         try:

@@ -22,13 +22,13 @@ if str(ROOT) not in sys.path:
 
 from kb import reader
 from patches import rom_checksums
-from tools.can_dashboard import live_feed
 from tools.logs import can_telemetry
 from tools.mapkit import (
     calibrator_descriptions,
     definition_targets,
     editor_ranges,
     emit_def,
+    logparams,
     presentation as presentation_policy,
 )
 
@@ -65,7 +65,7 @@ def _normalize_category(raw: str | None) -> str:
 def _logparam_to_channel_map() -> dict[str, str]:
     schema = can_telemetry.load_schema(TELEMETRY_SCHEMA_PATH)
     mapping: dict[str, str] = {}
-    for ch in live_feed.feed_channels(schema):
+    for ch in logparams.logparam_channels(schema):
         mapping[ch.logger_id] = ch.source
     return mapping
 

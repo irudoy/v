@@ -6,10 +6,9 @@ import unittest
 from unittest.mock import patch
 import xml.etree.ElementTree as ET
 
-from tools.can_dashboard import live_feed
 from tools.logs import can_telemetry
 from patches import rom_address_profiles
-from tools.mapkit import definition_projections, emit_def
+from tools.mapkit import definition_projections, emit_def, logparams
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -241,7 +240,7 @@ class LogparamDeclarationTest(unittest.TestCase):
 
     def test_tracked_declaration_names_published_feed_parameters(self):
         published = {
-            channel.logger_id for channel in live_feed.default_channels()
+            channel.logger_id for channel in logparams.default_logparam_channels()
         }
         bindings = emit_def.logparam_bindings(tracked_overrides())
         self.assertTrue(bindings)
@@ -266,7 +265,7 @@ class LogparamDeclarationTest(unittest.TestCase):
         }
         channels = {
             channel.logger_id: channel
-            for channel in live_feed.default_channels()
+            for channel in logparams.default_logparam_channels()
         }
         schema = can_telemetry.load_schema(can_telemetry.DEFAULT_SCHEMA)
         calibrations = can_telemetry.calibrations(schema)
@@ -538,7 +537,7 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
     def setUpClass(cls):
         cls.overrides = tracked_overrides()
         cls.profiles = rom_address_profiles.load_registry()
-        cls.published = live_feed.published_fields()
+        cls.published = logparams.published_fields()
 
     def test_a_parameter_from_an_unavailable_field_loses_its_operands(self):
         # Relocated targets with planned CAN telemetry withhold every
