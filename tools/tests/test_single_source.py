@@ -75,9 +75,21 @@ def test_benchmark_needs_name_known_capabilities_in_the_source_gate(monkeypatch,
         ),
         (
             single_source.check_can_id,
-            "tools/can_dashboard/model.py",
+            "tools/logs/telemetry_model.py",
             "DEFAULT_CAN_ID = 0x6F0",
             "DEFAULT_CAN_ID = 0x6F2",
+        ),
+        (
+            single_source.check_dashboard_import_boundary,
+            "tools/logs/trc_to_mlg.py",
+            "from tools.logs.telemetry_model import DashboardModel, FrameRecord",
+            "from tools.can_dashboard.model import DashboardModel, FrameRecord",
+        ),
+        (
+            single_source.check_dashboard_import_boundary,
+            "tools/mapkit/logparams.py",
+            "from tools.logs import can_telemetry",
+            "from tools.can_dashboard import model",
         ),
         (
             single_source.check_product_identity,

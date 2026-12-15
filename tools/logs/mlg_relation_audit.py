@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.can_dashboard import recording
-from tools.can_dashboard.model import rpm_counts
+from tools.logs import telemetry_recording as recording
+from tools.logs.telemetry_model import rpm_counts
 from tools.logs import mlvlg
 from tools.logs.load_axis_audit import (
     CALCULATED_LOAD_REFERENCE_ADDRESS,

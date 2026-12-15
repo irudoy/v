@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.can_dashboard.model import DashboardModel, FrameRecord
+from tools.logs.telemetry_model import DashboardModel, FrameRecord
 from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit
 from tools.logs.load_axis_audit import (
     internal_load_raw,

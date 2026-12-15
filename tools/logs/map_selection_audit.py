@@ -4,8 +4,8 @@ from bisect import bisect_left, bisect_right
 from dataclasses import asdict, replace
 
 from patches.map_switching_layout import load_layout
-from tools.can_dashboard.model import ASCD_BUTTON_ID, BASE_TICK_SECONDS, DASHBOARD_STATE_ID
-from tools.can_dashboard.selected_map import (
+from tools.logs.telemetry_model import ASCD_BUTTON_ID, BASE_TICK_SECONDS, DASHBOARD_STATE_ID
+from tools.logs.selected_map import (
     DISPLAY_STATE_OFF, DISPLAY_STATE_ON, FEEDBACK_START_SECONDS, MAP_COUNT,
     MapTracker, display_state,
 )

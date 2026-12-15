@@ -4,7 +4,7 @@ import struct
 import tempfile
 import unittest
 
-from tools.can_dashboard import recording
+from tools.logs import telemetry_recording as recording
 from tools.logs import can_telemetry
 from tools.logs import ltft_publication_audit as audit
 from tools.logs import mlvlg

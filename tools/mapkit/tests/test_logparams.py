@@ -5,8 +5,7 @@ from __future__ import annotations
 import re
 import unittest
 
-from tools.can_dashboard import model
-from tools.logs import can_telemetry
+from tools.logs import can_telemetry, telemetry_model as model
 from tools.mapkit import logparams
 
 _LOGGER_ID_RE = re.compile(r"^X_[A-Za-z0-9_]+$")

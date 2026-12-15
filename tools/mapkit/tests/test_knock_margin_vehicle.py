@@ -6,7 +6,7 @@ import tomllib
 from fractions import Fraction
 from pathlib import Path
 
-from tools.can_dashboard.model import RPM_PER_COUNT
+from tools.logs.telemetry_model import RPM_PER_COUNT
 
 
 ROOT = Path(__file__).resolve().parents[3]

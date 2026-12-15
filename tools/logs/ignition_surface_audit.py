@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches.map_switching_layout import load_layout
-from tools.can_dashboard.model import DashboardModel, FrameRecord
+from tools.logs.telemetry_model import DashboardModel, FrameRecord
 from tools.logs import can_telemetry, peak_trc_audit
 from tools.logs.cvtc_target_audit import (
     explicit_axis_position,

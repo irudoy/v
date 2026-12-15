@@ -6,7 +6,7 @@ import tempfile
 import tomllib
 import unittest
 
-from tools.can_dashboard import model
+from tools.logs import telemetry_model as model
 from tools.logs import can_telemetry, can_telemetry_schema, tcm_shift_audit as audit
 from tools.logs.torque_scale_audit import RE5R05A_RATIOS
 

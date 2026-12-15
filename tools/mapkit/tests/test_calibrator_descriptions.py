@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 import pytest
 
-from tools.can_dashboard.rom.defs import default_definition_pack_path, load_definition_pack
 from tools.mapkit import calibrator_descriptions
 
 
@@ -39,23 +39,29 @@ def test_hygiene_gate_rejects_reverse_engineering_proof_tokens(bad_text, expecte
 
 
 def test_every_json_table_parameter_and_axis_has_clean_calibrator_description():
-    pack = load_definition_pack(default_definition_pack_path())
-    assert len(pack.roms) > 0
-    for rdef in pack.roms:
-        rid = rdef.rom_id.xmlid
-        for tbl in rdef.tables:
-            assert tbl.description.strip(), f"{rid}: {tbl.name} has empty description"
-            violations = calibrator_descriptions.find_hygiene_violations(tbl.description)
-            assert not violations, f"{rid}: {tbl.name}: {violations} ({tbl.description!r})"
-            for axis_name, ax in (("x_axis", tbl.x_axis), ("y_axis", tbl.y_axis)):
+    pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
+    roms = pack.get("roms") or []
+    assert len(roms) > 0
+    for rdef in roms:
+        rid = rdef["rom_id"]["xmlid"]
+        for tbl in rdef.get("tables") or []:
+            tname = tbl["name"]
+            tdesc = tbl.get("description") or ""
+            assert tdesc.strip(), f"{rid}: {tname} has empty description"
+            violations = calibrator_descriptions.find_hygiene_violations(tdesc)
+            assert not violations, f"{rid}: {tname}: {violations} ({tdesc!r})"
+            for axis_name in ("x_axis", "y_axis"):
+                ax = tbl.get(axis_name)
                 if ax is None:
                     continue
-                assert ax.description.strip(), (
-                    f"{rid}: {tbl.name} {axis_name} ({ax.name}) has empty description"
+                aname = ax["name"]
+                adesc = ax.get("description") or ""
+                assert adesc.strip(), (
+                    f"{rid}: {tname} {axis_name} ({aname}) has empty description"
                 )
-                ax_violations = calibrator_descriptions.find_hygiene_violations(ax.description)
+                ax_violations = calibrator_descriptions.find_hygiene_violations(adesc)
                 assert not ax_violations, (
-                    f"{rid}: {tbl.name} {axis_name} ({ax.name}): {ax_violations}"
+                    f"{rid}: {tname} {axis_name} ({aname}): {ax_violations}"
                 )
 
 

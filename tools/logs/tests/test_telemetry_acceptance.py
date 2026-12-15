@@ -11,7 +11,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
-from tools.can_dashboard import model, raw_log, recording
+from tools.logs import raw_log, telemetry_model as model, telemetry_recording as recording
 from tools.logs import can_telemetry, can_telemetry_schema, telemetry_acceptance as audit
 from tools.logs import trc_to_mlg
 

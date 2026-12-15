@@ -2,6 +2,7 @@
 """Check executable constants and registry bindings against machine owners."""
 
 import argparse
+import ast
 import csv
 import io
 from pathlib import Path
@@ -40,6 +41,16 @@ KB_BENCH = "tools/kb/bench.toml"
 UNSCANNED = ("refs/",)
 # The tests of this gate carry drifted copies on purpose.
 DRIFT_FIXTURES = ("tools/tests/test_single_source.py",)
+DASHBOARD_IMPORT_ALLOWLIST = frozenset(
+    {
+        "patches/flash_kit.py",
+        "tools/ci/release_notes.py",
+        "tools/single_source.py",
+        "tools/version_index.py",
+        "tools/tests/test_release_artifacts.py",
+        "tools/tests/test_version_index.py",
+    }
+)
 TEXT_SUFFIXES = (".py", ".sh", ".toml", ".yml", ".java", ".js")
 LOOPBACK_HOSTS = ("localhost", "127.0.0.1")
 EXPORT_PATH = re.compile(r"(?:~|\$\{?HOME\}?)((?:/[\w.-]+)*?/ghidra-projects)(?![\w.-])")
@@ -190,6 +201,37 @@ def check_product_identity():
                 )
 
 
+def _imports_can_dashboard(path, source):
+    tree = ast.parse(source, filename=path)
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom):
+            module = node.module or ""
+            if module == "tools.can_dashboard" or module.startswith("tools.can_dashboard."):
+                return f"from {module} import ..."
+        elif isinstance(node, ast.Import):
+            for alias in node.names:
+                name = alias.name
+                if name == "tools.can_dashboard" or name.startswith("tools.can_dashboard."):
+                    return f"import {name}"
+    return None
+
+
+def check_dashboard_import_boundary():
+    """Enforce zero imports of tools.can_dashboard outside the dashboard and allowlisted packaging/version files."""
+    checked = 0
+    for path in _tracked(".py"):
+        if path.startswith("tools/can_dashboard/") or path in DASHBOARD_IMPORT_ALLOWLIST:
+            continue
+        checked += 1
+        found = _imports_can_dashboard(path, _text(path))
+        if found is not None:
+            raise SourceError(
+                f"{path} imports tools.can_dashboard ({found}); "
+                "use tools.logs or tools.mapkit instead"
+            )
+    return checked
+
+
 def check_kb_questions():
     """Validate benchmark contracts directly in their machine owner."""
     questions = _toml(KB_BENCH)["question"]
@@ -331,6 +373,7 @@ def main(argv=None):
         check_export_root()
         check_can_id()
         check_product_identity()
+        check_dashboard_import_boundary()
         check_kb_questions()
         check_rom_registries()
     except (

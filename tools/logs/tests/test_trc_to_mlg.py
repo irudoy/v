@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from tools.can_dashboard import model, recording
+from tools.logs import telemetry_model as model, telemetry_recording as recording
 from tools.logs import mlvlg, trc_to_mlg
 
 

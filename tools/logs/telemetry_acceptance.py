@@ -17,8 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.can_dashboard import recording
-from tools.can_dashboard.model import BASE_TICK_SECONDS, DashboardModel, FrameRecord
+from tools.logs import telemetry_recording as recording
+from tools.logs.telemetry_model import BASE_TICK_SECONDS, DashboardModel, FrameRecord
 from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit, trc_to_mlg
 from tools.logs.map_selection_audit import MapSelectionAudit
 

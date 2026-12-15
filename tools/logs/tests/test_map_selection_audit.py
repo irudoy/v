@@ -8,9 +8,30 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.can_dashboard.tests.test_selected_map import feedback_frames
 from tools.logs import can_telemetry, telemetry_acceptance as audit
 from tools.logs.tests.test_telemetry_acceptance import write_capture
+
+
+DISPLAY_OFF = 0x02
+DISPLAY_ON = 0x42
+FRAME_0X551_PERIOD = 0.1024
+PHASE_SECONDS = 0.205
+
+
+def feedback_frames(released, pulses, *, delay=0.09, until=3.0):
+    """0x551 frames with pulses ON/OFF phases after a release."""
+    first = released + delay
+    time = released + 0.03
+    frames = []
+    while time < released + until:
+        offset = time - first
+        on = (
+            0 <= offset < 2 * PHASE_SECONDS * pulses
+            and offset % (2 * PHASE_SECONDS) < PHASE_SECONDS
+        )
+        frames.append((time, DISPLAY_ON if on else DISPLAY_OFF))
+        time += FRAME_0X551_PERIOD
+    return frames
 
 
 def scenario(

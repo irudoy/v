@@ -7,7 +7,7 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
-from tools.can_dashboard import model
+from tools.logs import telemetry_model as model
 from tools.logs import cvtc_target_audit, mlg_relation_audit, trc_to_mlg
 
 

@@ -125,7 +125,7 @@ from patches import calibration_ranges
 from patches import launch_control as rolling_launch
 from patches import runtime_endpoints
 from patches import runtime_targets
-from tools.can_dashboard.model import (
+from tools.logs.telemetry_model import (
     ASCD_BUTTON_ID,
     BASE_TICK_SECONDS,
     DASHBOARD_STATE_ID,

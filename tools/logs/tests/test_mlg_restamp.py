@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from tools.can_dashboard import recording
+from tools.logs import telemetry_recording as recording
 from tools.logs import mlg_restamp, mlvlg
 
 

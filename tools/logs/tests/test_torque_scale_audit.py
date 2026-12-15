@@ -8,7 +8,7 @@ import tomllib
 import unittest
 from unittest import mock
 
-from tools.can_dashboard import model as dashboard
+from tools.logs import telemetry_model as dashboard
 from tools.logs import mlvlg, torque_scale_audit as audit
 from tools.mapkit import rom as romkit
 

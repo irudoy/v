@@ -17,8 +17,8 @@ from patches import rom_checksums
 from patches import runtime_endpoints
 from patches import runtime_targets
 from patches.tests import rolling_endpoint_images as endpoint_images
-from tools.can_dashboard import model as dashboard
-from tools.can_dashboard import raw_log
+from tools.logs import telemetry_model as dashboard
+from tools.logs import raw_log
 from tools.logs import can_telemetry
 from tools.logs import can_telemetry_schema
 from tools.logs import rolling_launch_audit as audit

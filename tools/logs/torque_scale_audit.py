@@ -47,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.can_dashboard.model import (
+from tools.logs.telemetry_model import (
     BASE_TICK_SECONDS,
     DashboardModel,
     FrameRecord,
