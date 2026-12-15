@@ -247,7 +247,17 @@ class CanTelemetryContractTest(unittest.TestCase):
             "removed field": section + removed,
         }
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / can_telemetry_profile.DEFAULT_SPECIFICATION.name
+            tmp_root = Path(directory)
+            path = tmp_root / can_telemetry_profile.DEFAULT_SPECIFICATION.name
+            outputs = {
+                "tables": tmp_root / can_telemetry_profile.DEFAULT_TABLES.name,
+                "schema": tmp_root / can_telemetry_profile.DEFAULT_SCHEMA.name,
+                "identity": tmp_root / can_telemetry_profile.DEFAULT_IDENTITY.name,
+                "watch_catalog": tmp_root / can_telemetry_profile.DEFAULT_WATCH_CATALOG.name,
+                "specification": path,
+            }
+            path.write_text(text, encoding="utf-8")
+            can_telemetry_profile.generate(**outputs)
             for name, drifted in drifts.items():
                 with self.subTest(drift=name):
                     path.write_text(head + begin + drifted + end + tail,
@@ -256,14 +266,14 @@ class CanTelemetryContractTest(unittest.TestCase):
                         ValueError, "stale telemetry projections"
                     ):
                         can_telemetry_profile.generate(
-                            specification=path, check=True
+                            **outputs, check=True
                         )
-                    can_telemetry_profile.generate(specification=path)
+                    can_telemetry_profile.generate(**outputs)
                     self.assertEqual(path.read_text(encoding="utf-8"), text)
             path.write_text(head + drifts["edited source"] + tail,
                             encoding="utf-8")
             with self.assertRaises(ValueError):
-                can_telemetry_profile.generate(specification=path, check=True)
+                can_telemetry_profile.generate(**outputs, check=True)
 
     def test_configuration_round_trip_and_mailbox_encoding(self):
         cases = (

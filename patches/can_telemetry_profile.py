@@ -9,8 +9,10 @@ import argparse
 from dataclasses import dataclass, field as dataclass_field
 from functools import lru_cache
 import json
+import os
 from pathlib import Path
 import sys
+import tempfile
 import tomllib
 
 
@@ -519,6 +521,25 @@ def update_section(path, section, body):
     return text[:start] + "\n" + body + text[finish:]
 
 
+def _write_bytes_atomic(path: Path, data: bytes) -> None:
+    if path.is_file() and path.read_bytes() == data:
+        return
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            dir=path.parent,
+            prefix=f".{path.name}.",
+            delete=False,
+        ) as handle:
+            tmp_path = Path(handle.name)
+            handle.write(data)
+        os.replace(tmp_path, path)
+    except BaseException:
+        if tmp_path is not None:
+            tmp_path.unlink(missing_ok=True)
+        raise
+
+
 def generate(
     *,
     source=DEFAULT_SOURCE,
@@ -551,7 +572,7 @@ def generate(
             )
         return manifest
     for path, expected in outputs:
-        path.write_bytes(expected.encode("utf-8"))
+        _write_bytes_atomic(path, expected.encode("utf-8"))
     return manifest
 
 
