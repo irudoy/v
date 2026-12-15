@@ -27,7 +27,7 @@ from tools.mapkit import dtc_projection
 
 COMPOSE = "tools/memgraph/docker-compose.yml"
 EXPORT_OWNER = "tools/rom_sources.py"
-PRODUCT_OWNER = "tools/can_dashboard/__init__.py"
+PRODUCT_OWNER = "tools/can_dashboard/brand.py"
 TELEMETRY_PROFILE = "patches/can-telemetry-profile.toml"
 IMAGE_REGISTRY = "rom-images/roms.csv"
 IDENTITY_REGISTRY = "defs/rom-identities.toml"
