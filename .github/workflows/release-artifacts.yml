@@ -121,7 +121,7 @@ jobs:
   package-dashboard-macos:
     name: Package macOS arm64 dashboard
     needs: package-defs
-    runs-on: macos-15
+    runs-on: macos-26
     permissions:
       contents: read
     steps:
