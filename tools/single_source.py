@@ -201,18 +201,41 @@ def check_product_identity():
                 )
 
 
+def _is_can_dashboard_name(name):
+    return name == "tools.can_dashboard" or name.startswith("tools.can_dashboard.")
+
+
+def _resolve_import_from(path, node):
+    if node.level == 0:
+        return node.module or ""
+    parts = list(Path(path).with_suffix("").parts)
+    if parts and parts[-1] == "__init__":
+        parts.pop()
+    # level=1 stays in the current package (drop module filename); level=2 climbs one parent, etc.
+    if node.level > len(parts):
+        base = []
+    else:
+        base = parts[:-node.level]
+    if node.module:
+        base.extend(node.module.split("."))
+    return ".".join(base)
+
+
 def _imports_can_dashboard(path, source):
     tree = ast.parse(source, filename=path)
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
-            module = node.module or ""
-            if module == "tools.can_dashboard" or module.startswith("tools.can_dashboard."):
+            module = _resolve_import_from(path, node)
+            if _is_can_dashboard_name(module):
                 return f"from {module} import ..."
+            for alias in node.names:
+                qualified = f"{module}.{alias.name}" if module else alias.name
+                if _is_can_dashboard_name(qualified):
+                    return f"from {module or '.'} import {alias.name}"
         elif isinstance(node, ast.Import):
             for alias in node.names:
-                name = alias.name
-                if name == "tools.can_dashboard" or name.startswith("tools.can_dashboard."):
-                    return f"import {name}"
+                if _is_can_dashboard_name(alias.name):
+                    return f"import {alias.name}"
     return None
 
 

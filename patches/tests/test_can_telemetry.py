@@ -2,6 +2,7 @@ from dataclasses import replace
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -270,6 +271,8 @@ class CanTelemetryContractTest(unittest.TestCase):
                         )
                     can_telemetry_profile.generate(**outputs)
                     self.assertEqual(path.read_text(encoding="utf-8"), text)
+                    if os.name != "nt":
+                        self.assertEqual(path.stat().st_mode & 0o777, 0o644)
             path.write_text(head + drifts["edited source"] + tail,
                             encoding="utf-8")
             with self.assertRaises(ValueError):

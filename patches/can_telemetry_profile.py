@@ -11,6 +11,7 @@ from functools import lru_cache
 import json
 import os
 from pathlib import Path
+import stat
 import sys
 import tempfile
 import tomllib
@@ -524,6 +525,7 @@ def update_section(path, section, body):
 def _write_bytes_atomic(path: Path, data: bytes) -> None:
     if path.is_file() and path.read_bytes() == data:
         return
+    mode = stat.S_IMODE(path.stat().st_mode) if path.exists() else 0o644
     tmp_path: Path | None = None
     try:
         with tempfile.NamedTemporaryFile(
@@ -533,6 +535,7 @@ def _write_bytes_atomic(path: Path, data: bytes) -> None:
         ) as handle:
             tmp_path = Path(handle.name)
             handle.write(data)
+        os.chmod(tmp_path, mode)
         os.replace(tmp_path, path)
     except BaseException:
         if tmp_path is not None:
