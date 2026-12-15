@@ -202,16 +202,17 @@ def check_product_identity():
 
 
 def _is_can_dashboard_name(name):
-    return name == "tools.can_dashboard" or name.startswith("tools.can_dashboard.")
+    return name in ("tools.can_dashboard", "can_dashboard") or name.startswith(
+        ("tools.can_dashboard.", "can_dashboard.")
+    )
 
 
 def _resolve_import_from(path, node):
     if node.level == 0:
         return node.module or ""
     parts = list(Path(path).with_suffix("").parts)
-    if parts and parts[-1] == "__init__":
-        parts.pop()
-    # level=1 stays in the current package (drop module filename); level=2 climbs one parent, etc.
+    # In Python, both pkg/mod.py and pkg/__init__.py belong to package pkg:
+    # level=1 drops the filename (mod or __init__), level=2 climbs one parent, etc.
     if node.level > len(parts):
         base = []
     else:

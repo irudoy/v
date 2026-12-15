@@ -258,11 +258,17 @@ class CanTelemetryContractTest(unittest.TestCase):
                 "specification": path,
             }
             path.write_text(text, encoding="utf-8")
+            if os.name != "nt":
+                path.chmod(0o644)
             can_telemetry_profile.generate(**outputs)
+            if os.name != "nt":
+                self.assertEqual(outputs["tables"].stat().st_mode & 0o777, 0o644)
             for name, drifted in drifts.items():
                 with self.subTest(drift=name):
                     path.write_text(head + begin + drifted + end + tail,
                                     encoding="utf-8")
+                    if os.name != "nt":
+                        path.chmod(0o644)
                     with self.assertRaisesRegex(
                         ValueError, "stale telemetry projections"
                     ):

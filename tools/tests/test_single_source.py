@@ -98,6 +98,12 @@ def test_benchmark_needs_name_known_capabilities_in_the_source_gate(monkeypatch,
             "from tools import can_dashboard",
         ),
         (
+            single_source.check_dashboard_import_boundary,
+            "tools/mapkit/logparams.py",
+            "from tools.logs import can_telemetry",
+            "import can_dashboard.model",
+        ),
+        (
             single_source.check_product_identity,
             "tools/can_dashboard/logfile.py",
             "LOGGER_NAME = PRODUCT_SLUG",
@@ -151,3 +157,31 @@ def test_parked_rom_requires_no_atlas_manifest_or_family(monkeypatch):
     assert "PK01A" not in single_source.registered_labels()
     assert "PK01A" in single_source.registered_labels(include_parked=True)
     assert single_source.check_rom_registries() == len(single_source.registered_labels())
+
+
+def test_dashboard_import_boundary_resolves_package_init_relative_imports():
+    assert (
+        single_source._imports_can_dashboard(
+            "tools/logs/__init__.py", "from ..can_dashboard import model\n"
+        )
+        is not None
+    )
+    assert (
+        single_source._imports_can_dashboard(
+            "tools/__init__.py", "from . import can_dashboard\n"
+        )
+        is not None
+    )
+    assert (
+        single_source._imports_can_dashboard(
+            "tools/logs/tests/__init__.py", "from ...can_dashboard import model\n"
+        )
+        is not None
+    )
+    # Relative import inside tools/logs/tests/__init__.py with level=2 targets tools.logs.can_dashboard, not tools.can_dashboard.
+    assert (
+        single_source._imports_can_dashboard(
+            "tools/logs/tests/__init__.py", "from ..can_dashboard import model\n"
+        )
+        is None
+    )
