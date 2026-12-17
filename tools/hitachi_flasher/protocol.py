@@ -1,0 +1,1122 @@
+"""Hitachi SH7058 / SH7059 Native CAN Flashing Suite protocol state machine.
+
+Implements the silicon-verified and bench-verified native protocols of Hitachi
+CAN ECUs (``JK08A``, ``JK00C``, ``JK00D``, ``JK78C``, ``1ME3B``, ``1ND0A``):
+
+1. Identification and ROM size detection (``10 C0`` + ``21 xx`` + ``10 FB`` +
+   ``0x23`` tail magic ``NHU\\xF9`` probe), including automatic detection of an
+   ECU stuck in low-ROM bootloader after an interrupted flash.
+2. Full ROM and Serial EEPROM read without RAM kernel or ``0x27`` unlock
+   (``10 FB`` -> ``SID 0x23``, max 63 bytes per request, flash + ``0xFFFE0000``
+   EEPROM mirror).
+3. Full flash write (``34 82``, ``[0x008200..ROM_END)``) and fast
+   calibrations-only write (``34 81``, ``[0x008200..0x01FFFF)``) via the
+   built-in low-ROM NERS bootloader (``10 85`` -> ``27 81/82`` -> ``31 81`` ->
+   ``34 81/82`` with 2-round Feistel + CRC-16 ``0xF0B8`` -> ``31 82`` dual
+   ``SUM16`` -> optional ``34 83`` -> ``10 81`` WDT reboot).
+4. Recovery of an ECU stuck in low-ROM bootloader (``in_bootloader=True`` where
+   ``0x23`` is unavailable) using security keys extracted from a local backup
+   or target image.
+5. Native CAN RAM-kernel upload and launch (``10 FA`` -> ``27 FA/FB`` ->
+   ``34 80`` into ``0xFFFF8500..0xFFFFBD00`` -> ``31 82`` RIPEMD-160 +
+   ``trapa #62``).
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import hashlib
+import os
+from pathlib import Path
+import struct
+import tempfile
+import time
+from typing import Callable, Literal
+
+from tools.hitachi_flasher.crypto import (
+    CAL_END,
+    CAL_START,
+    FEISTEL_KEY_OFFSET,
+    KNOWN_ROM_SIZES,
+    LOW_ROM_END,
+    RAM_KERNEL_BASE,
+    RAM_KERNEL_END,
+    SEC27_A_OFFSET,
+    SEC27_DEFAULT_C,
+    SEC27_FA_SLOT_OFFSET,
+    SEC27_NERS_SLOT_OFFSETS,
+    TAIL_MAGIC,
+    TAIL_MAGIC_FROM_END,
+    TRANSFER_BLOCK_SIZE,
+    append_crc16_f0b8,
+    derive_key_27,
+    extract_rom_security_params,
+    feistel_encrypt,
+    has_valid_tail_magic,
+    verify_dual_sum16,
+    verify_ram_kernel_image,
+)
+from tools.hitachi_flasher.isotp import (
+    PduTransport,
+    TransportDisconnectedError,
+    TransportError,
+    TransportTimeoutError,
+)
+
+SID_SESSION = 0x10
+SID_READ_LOCAL_ID = 0x21
+SID_READ_MEM = 0x23
+SID_SECURITY = 0x27
+SID_ROUTINE = 0x31
+SID_DOWNLOAD = 0x34
+SID_TESTER_PRESENT = 0x3E
+
+SESSION_DEFAULT = 0x81
+SESSION_NERS_PROG = 0x85
+SESSION_EXTENDED = 0xC0
+SESSION_RAM_KERNEL = 0xFA
+SESSION_ENGINEERING = 0xFB
+
+NRC_SERVICE_NOT_SUPPORTED = 0x11
+NRC_SUBFUNCTION_NOT_SUPPORTED = 0x12
+NRC_CONDITIONS_NOT_CORRECT = 0x22
+NRC_SECURITY_ACCESS_DENIED = 0x33
+NRC_INVALID_KEY = 0x35
+
+MAX_READ_CHUNK_SIZE = 0x3F  # 63 bytes hard limit in CAN App 0x23 (0x000C8D50 / 0x00129570)
+EEPROM_VIRTUAL_BASE = 0xFFFE0000
+EEPROM_VIRTUAL_SIZE = 0x1000  # 4 KiB (0xFFFE0000..0xFFFE0FFF)
+
+WriteMode = Literal["full", "cal_only", "recovery"]
+ProgressCallback = Callable[[int, int, str], None]
+CancelCheck = Callable[[], bool]
+ChecksumValidator = Callable[[bytes], None]
+
+
+class FlashProtocolError(RuntimeError):
+    """Base protocol failure during Hitachi CAN flashing."""
+
+
+class FlashSafetyViolationError(FlashProtocolError):
+    """Raised before erase/write when a fail-closed preflight safety check fails."""
+
+
+class FlashCancelledError(FlashProtocolError):
+    """Raised when an operation is cancelled before the point of no return."""
+
+
+class FlashNegativeResponseError(FlashProtocolError):
+    """Raised when the ECU returns a KWP/UDS Negative Response (0x7F)."""
+
+    def __init__(self, sid: int, nrc: int, raw: bytes, context: str = "") -> None:
+        self.sid = sid
+        self.nrc = nrc
+        self.raw = raw
+        prefix = f"{context}: " if context else ""
+        super().__init__(
+            f"{prefix}ECU negative response for SID 0x{sid:02X}: NRC 0x{nrc:02X} ({raw.hex()})"
+        )
+
+
+class FlashWriteInterruptedError(FlashProtocolError):
+    """Raised when erase, write, or verify fails after flash contents may have been modified."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        phase: str,
+        ecu_in_bootloader: bool = True,
+        bytes_written: int = 0,
+        last_address: int = 0,
+    ) -> None:
+        super().__init__(message)
+        self.phase = phase
+        self.ecu_in_bootloader = ecu_in_bootloader
+        self.bytes_written = bytes_written
+        self.last_address = last_address
+
+
+@dataclass(frozen=True)
+class HitachiFlasherConfig:
+    """Timing, retry, and safety configuration for ``HitachiCanFlasher``."""
+
+    request_timeout_s: float = 2.0
+    read_chunk_size: int = MAX_READ_CHUNK_SIZE
+    max_read_retries: int = 4
+    max_block_retries: int = 4
+    erase_poll_interval_s: float = 0.30
+    erase_timeout_s: float = 45.0
+    max_erase_poll_timeouts: int = 3
+    verify_poll_interval_s: float = 0.25
+    verify_timeout_s: float = 15.0
+    post_reset_delay_s: float = 0.50
+    write_history_log: bool = True
+    verify_boot_after_reset: bool = True
+    ram_kernel_chunk_size: int = 0x80
+    default_sec27_c: int = SEC27_DEFAULT_C
+
+
+@dataclass(frozen=True)
+class EcuIdentity:
+    """Probed ECU identity, memory geometry, and low-ROM security parameters."""
+
+    part_number: str = ""
+    cal_id: str = ""
+    hw_id: str = ""
+    mcu: str = ""
+    rom_size: int = 0
+    in_bootloader: bool = False
+    key32_5fe0: int | None = None
+    sec27_a_6f2e: int | None = None
+    sec27_c_fa: int | None = None
+    sec27_c_ners: int | None = None
+    raw_21: dict[int, bytes] = field(default_factory=dict)
+
+    @property
+    def rom_id(self) -> str:
+        # 21 10 returns e.g. "11ME3B00000" -> strip leading "1" + trailing "00000" if standard
+        pn = self.part_number.strip()
+        if len(pn) >= 6 and pn.startswith("1") and pn[6:].strip("0") == "":
+            return pn[1:6]
+        return pn or self.cal_id or "UNKNOWN"
+
+
+@dataclass(frozen=True)
+class FlashWriteReport:
+    """Structured summary returned after ``write_rom``, ``write_calibrations``, or ``recover_ecu``."""
+
+    ok: bool
+    mode: WriteMode
+    bytes_written: int
+    blocks_written: int
+    block_retries: int
+    erase_polls: int
+    sha256: str
+    verified_sum16: bool
+    wrote_history_log: bool
+    rebooted: bool
+    post_reset_identity: EcuIdentity | None = None
+    detail: str = ""
+
+
+def _mcu_for_rom_size(rom_size: int) -> str:
+    if rom_size == 0x080000:
+        return "SH7055"
+    if rom_size == 0x100000:
+        return "SH7058"
+    if rom_size in (0x140000, 0x180000):
+        return "SH7059"
+    return ""
+
+
+def _decode_ascii_clean(raw: bytes) -> str:
+    return "".join(chr(b) for b in raw if 32 <= b < 127).strip()
+
+
+def save_atomic_backup(data: bytes | bytearray, dest: Path) -> tuple[Path, str]:
+    """Atomically write ``data`` to ``dest``, fsync, and verify SHA-256 on read-back."""
+    payload = bytes(data)
+    expected_sha = hashlib.sha256(payload).hexdigest()
+    target = Path(dest)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(tmp_path, target)
+    except Exception:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
+    actual_sha = hashlib.sha256(target.read_bytes()).hexdigest()
+    if actual_sha != expected_sha:
+        raise FlashSafetyViolationError(
+            f"backup SHA-256 verification failed for {target}: {actual_sha} != {expected_sha}"
+        )
+    return target, actual_sha
+
+
+def validate_write_image(
+    image: bytes | bytearray,
+    *,
+    expected_size: int | None = None,
+    mode: WriteMode = "full",
+    reference_image: bytes | bytearray | None = None,
+    extra_checksum_validator: ChecksumValidator | None = None,
+) -> tuple[str, int, int, int]:
+    """Fail-closed validation of a candidate ROM image before any erase or write.
+
+    Returns ``(sha256_hex, key32_5fe0, sec27_a_6f2e, sec27_c_ners)``.
+    """
+    raw = bytes(image)
+    if expected_size is not None and expected_size > 0:
+        if len(raw) != expected_size:
+            raise FlashSafetyViolationError(
+                f"image size 0x{len(raw):X} does not match expected ECU ROM size 0x{expected_size:X}"
+            )
+    elif len(raw) not in KNOWN_ROM_SIZES:
+        allowed = ", ".join(f"0x{s:X}" for s in KNOWN_ROM_SIZES)
+        raise FlashSafetyViolationError(
+            f"unsupported ROM image size 0x{len(raw):X} (expected one of {allowed})"
+        )
+
+    if not has_valid_tail_magic(raw):
+        off = len(raw) - TAIL_MAGIC_FROM_END
+        actual = raw[off : off + 4].hex() if len(raw) >= TAIL_MAGIC_FROM_END + 4 else ""
+        raise FlashSafetyViolationError(
+            f"ROM tail magic NHU\\xF9 (4e4855f9) missing at 0x{off:06X} (got {actual!r}); "
+            "flashing this image would prevent application boot"
+        )
+
+    sum16 = verify_dual_sum16(raw)
+    if not sum16.ok:
+        raise FlashSafetyViolationError(
+            f"ROM dual-SUM16 invalid (cal 0x8200 stored=0x{sum16.cal_stored:04X} "
+            f"calc=0x{sum16.cal_calculated:04X}; code 0x20000 stored=0x{sum16.code_stored:04X} "
+            f"calc=0x{sum16.code_calculated:04X}); low-ROM 31 82 would reject this image"
+        )
+
+    if extra_checksum_validator is not None:
+        extra_checksum_validator(raw)
+
+    if reference_image is not None:
+        ref = bytes(reference_image)
+        if len(ref) < LOW_ROM_END:
+            raise FlashSafetyViolationError("reference image shorter than low-ROM boundary 0x8200")
+        if raw[:LOW_ROM_END] != ref[:LOW_ROM_END]:
+            raise FlashSafetyViolationError(
+                "target image differs from ECU/reference low-ROM [0x0000..0x81FF]; "
+                "low-ROM is never erased by 34 81/82 and mismatch indicates wrong ROM family or corrupted header"
+            )
+        if mode == "cal_only":
+            if len(ref) != len(raw):
+                raise FlashSafetyViolationError(
+                    f"calibration-only write requires reference size match (ref=0x{len(ref):X}, target=0x{len(raw):X})"
+                )
+            if raw[CAL_END:] != ref[CAL_END:]:
+                raise FlashSafetyViolationError(
+                    "target image modifies bytes at or above 0x020000; "
+                    "calibration-only mode (34 81) only writes [0x008200..0x01FFFF] - use full write (34 82)"
+                )
+
+    key32, a_val, _c_fa, c_ners = extract_rom_security_params(raw)
+    return hashlib.sha256(raw).hexdigest(), key32, a_val, c_ners
+
+
+class HitachiCanFlasher:
+    """High-level native CAN flasher for Hitachi SH7058 and SH7059 ECUs."""
+
+    def __init__(
+        self,
+        transport: PduTransport,
+        *,
+        config: HitachiFlasherConfig | None = None,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.transport = transport
+        self.config = config if config is not None else HitachiFlasherConfig()
+        self._clock = clock
+        self._sleep = sleep
+
+    # ------------------------------------------------------------------
+    # Low-level PDU helpers
+    # ------------------------------------------------------------------
+
+    def _req(self, pdu: bytes, *, context: str = "", timeout_s: float | None = None) -> bytes:
+        t = self.config.request_timeout_s if timeout_s is None else timeout_s
+        resp = self.transport.request(pdu, timeout_s=t)
+        if not resp:
+            raise FlashProtocolError(f"{context}: empty response from ECU")
+        if resp[0] == 0x7F and len(resp) >= 3:
+            raise FlashNegativeResponseError(resp[1], resp[2], resp, context=context)
+        expected_sid = (pdu[0] + 0x40) & 0xFF
+        if resp[0] != expected_sid:
+            raise FlashProtocolError(
+                f"{context}: unexpected response SID 0x{resp[0]:02X} (expected 0x{expected_sid:02X}): {resp.hex()}"
+            )
+        return resp
+
+    def _enter_session(self, session: int) -> None:
+        resp = self._req(bytes((SID_SESSION, session & 0xFF)), context=f"10 {session:02X}")
+        if len(resp) < 2 or resp[1] != (session & 0xFF):
+            raise FlashProtocolError(
+                f"10 {session:02X}: unexpected session echo: {resp.hex()}"
+            )
+
+    def _read_21(self, lid: int) -> bytes | None:
+        try:
+            resp = self._req(bytes((SID_READ_LOCAL_ID, lid & 0xFF)), context=f"21 {lid:02X}")
+        except FlashNegativeResponseError:
+            return None
+        if len(resp) >= 2 and resp[1] == (lid & 0xFF):
+            return resp[2:]
+        return None
+
+    def _read_mem_once(self, address: int, length: int) -> bytes:
+        if not (1 <= length <= MAX_READ_CHUNK_SIZE):
+            raise ValueError(f"SID 0x23 chunk length must be in 1..{MAX_READ_CHUNK_SIZE}, got {length}")
+        req = struct.pack(">BIH", SID_READ_MEM, address & 0xFFFFFFFF, length)
+        resp = self._req(req, context=f"23 0x{address:08X}[{length}]")
+        data = resp[1:]
+        if len(data) != length:
+            raise FlashProtocolError(
+                f"23 0x{address:08X}[{length}]: short/mismatched response length {len(data)}"
+            )
+        return data
+
+    # ------------------------------------------------------------------
+    # Identification (application + stuck-in-bootloader detection)
+    # ------------------------------------------------------------------
+
+    def identify(self) -> EcuIdentity:
+        """Probe ECU identity, ROM size, security words, and bootloader state."""
+        self.transport.flush()
+        raw_21: dict[int, bytes] = {}
+        part_number = ""
+        cal_id = ""
+        hw_id = ""
+
+        # Enter 10 C0 if possible (accepted by both CAN App and low-ROM)
+        try:
+            self._enter_session(SESSION_EXTENDED)
+        except FlashProtocolError:
+            pass
+
+        for lid in (0x10, 0x81, 0xFE, 0x83, 0xF1):
+            val = self._read_21(lid)
+            if val is not None:
+                raw_21[lid] = val
+
+        if 0x10 in raw_21:
+            part_number = _decode_ascii_clean(raw_21[0x10])
+        if 0xFE in raw_21:
+            cal_id = _decode_ascii_clean(raw_21[0xFE][9:18]) or _decode_ascii_clean(raw_21[0xFE])
+        elif 0x83 in raw_21:
+            cal_id = _decode_ascii_clean(raw_21[0x83][:5])
+        if 0xF1 in raw_21:
+            hw_id = _decode_ascii_clean(raw_21[0xF1][5:15])
+
+        # Probe engineering session 10 FB + SID 0x23.
+        # In low-ROM bootloader, 0x23 is NOT in the service table -> returns NRC 0x11.
+        in_bootloader = False
+        rom_size = 0
+        key32: int | None = None
+        a_val: int | None = None
+        c_fa: int | None = None
+        c_ners: int | None = None
+
+        try:
+            self._enter_session(SESSION_ENGINEERING)
+            key_bytes = self._read_mem_once(FEISTEL_KEY_OFFSET, 4)
+            key32 = struct.unpack(">I", key_bytes)[0]
+            a_val = struct.unpack(">H", self._read_mem_once(SEC27_A_OFFSET, 2))[0]
+            c_fa = struct.unpack(">H", self._read_mem_once(SEC27_FA_SLOT_OFFSET, 2))[0]
+            c_ners = 0xFFFF
+            for off in SEC27_NERS_SLOT_OFFSETS:
+                slot_val = struct.unpack(">H", self._read_mem_once(off, 2))[0]
+                if slot_val != 0xFFFF:
+                    c_ners = slot_val
+
+            for candidate_size in KNOWN_ROM_SIZES:
+                probe_addr = candidate_size - TAIL_MAGIC_FROM_END
+                try:
+                    magic = self._read_mem_once(probe_addr, 4)
+                except FlashNegativeResponseError:
+                    continue
+                if magic == TAIL_MAGIC:
+                    rom_size = candidate_size
+                    break
+        except FlashNegativeResponseError as exc:
+            if exc.sid == SID_READ_MEM and exc.nrc == NRC_SERVICE_NOT_SUPPORTED:
+                in_bootloader = True
+                # Extract `a` from 21 F1 response if present (bytes 22..23)
+                if 0xF1 in raw_21 and len(raw_21[0xF1]) >= 24:
+                    a_val = struct.unpack_from(">H", raw_21[0xF1], 22)[0]
+            else:
+                raise
+        finally:
+            if not in_bootloader:
+                try:
+                    self._enter_session(SESSION_DEFAULT)
+                except (FlashProtocolError, TransportError):
+                    pass
+
+        return EcuIdentity(
+            part_number=part_number,
+            cal_id=cal_id,
+            hw_id=hw_id,
+            mcu=_mcu_for_rom_size(rom_size),
+            rom_size=rom_size,
+            in_bootloader=in_bootloader,
+            key32_5fe0=key32,
+            sec27_a_6f2e=a_val,
+            sec27_c_fa=c_fa,
+            sec27_c_ners=c_ners,
+            raw_21=raw_21,
+        )
+
+    # ------------------------------------------------------------------
+    # Memory / ROM / EEPROM read (10 FB -> SID 0x23, no RAM kernel)
+    # ------------------------------------------------------------------
+
+    def read_memory(
+        self,
+        start_address: int,
+        length: int,
+        *,
+        on_progress: ProgressCallback | None = None,
+        cancel_check: CancelCheck | None = None,
+    ) -> bytes:
+        """Read ``length`` bytes starting at ``start_address`` via ``10 FB`` + ``SID 0x23``."""
+        if length <= 0:
+            raise ValueError(f"read length must be positive, got {length}")
+        chunk_max = max(1, min(MAX_READ_CHUNK_SIZE, int(self.config.read_chunk_size)))
+        self.transport.flush()
+        self._enter_session(SESSION_ENGINEERING)
+
+        out = bytearray(length)
+        done = 0
+        try:
+            while done < length:
+                if cancel_check is not None and cancel_check():
+                    raise FlashCancelledError(f"read cancelled at 0x{start_address + done:08X}")
+                step = min(chunk_max, length - done)
+                addr = start_address + done
+                chunk: bytes | None = None
+                last_exc: Exception | None = None
+                for attempt in range(self.config.max_read_retries + 1):
+                    try:
+                        chunk = self._read_mem_once(addr, step)
+                        break
+                    except TransportDisconnectedError:
+                        raise
+                    except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
+                        if isinstance(exc, FlashNegativeResponseError) and exc.nrc in (
+                            NRC_SERVICE_NOT_SUPPORTED,
+                            NRC_SUBFUNCTION_NOT_SUPPORTED,
+                        ):
+                            raise
+                        last_exc = exc
+                        if attempt >= self.config.max_read_retries:
+                            break
+                        self.transport.flush()
+                        try:
+                            self._enter_session(SESSION_ENGINEERING)
+                        except (FlashProtocolError, TransportError):
+                            pass
+                if chunk is None:
+                    raise FlashProtocolError(
+                        f"read failed at 0x{addr:08X} after {self.config.max_read_retries + 1} attempts: {last_exc}"
+                    ) from last_exc
+                out[done : done + step] = chunk
+                done += step
+                if on_progress is not None:
+                    on_progress(done, length, f"Reading 0x{addr:08X}")
+        finally:
+            try:
+                self._enter_session(SESSION_DEFAULT)
+            except (FlashProtocolError, TransportError):
+                pass
+        return bytes(out)
+
+    def read_rom(
+        self,
+        *,
+        rom_size: int | None = None,
+        on_progress: ProgressCallback | None = None,
+        cancel_check: CancelCheck | None = None,
+    ) -> bytes:
+        """Read full internal flash ``[0x00000000 .. rom_size)`` via ``10 FB -> 0x23``."""
+        target_size = rom_size
+        if target_size is None or target_size <= 0:
+            ident = self.identify()
+            if ident.in_bootloader:
+                raise FlashSafetyViolationError(
+                    "ECU is currently in low-ROM bootloader mode where SID 0x23 read is unavailable; "
+                    "run recover_ecu() with a known-good backup image"
+                )
+            if ident.rom_size <= 0:
+                raise FlashProtocolError("unable to auto-detect ECU ROM size via NHU\\xF9 tail signature")
+            target_size = ident.rom_size
+        return self.read_memory(0x00000000, target_size, on_progress=on_progress, cancel_check=cancel_check)
+
+    def read_eeprom(
+        self,
+        *,
+        on_progress: ProgressCallback | None = None,
+        cancel_check: CancelCheck | None = None,
+    ) -> bytes:
+        """Read full 4 KiB Serial EEPROM mirror (``0xFFFE0000..0xFFFE0FFF``) via ``10 FB -> 0x23``."""
+        return self.read_memory(
+            EEPROM_VIRTUAL_BASE,
+            EEPROM_VIRTUAL_SIZE,
+            on_progress=on_progress,
+            cancel_check=cancel_check,
+        )
+
+    # ------------------------------------------------------------------
+    # Low-ROM NERS Write (34 82 full / 34 81 cal-only) & Recovery
+    # ------------------------------------------------------------------
+
+    def _unlock_security(self, *, seed_sub: int, key_sub: int, a_val: int, c_val: int) -> None:
+        seed_resp = self._req(bytes((SID_SECURITY, seed_sub)), context=f"27 {seed_sub:02X}")
+        if len(seed_resp) != 6 or seed_resp[1] != seed_sub:
+            raise FlashProtocolError(
+                f"27 {seed_sub:02X}: expected 6-byte seed response, got {seed_resp.hex()}"
+            )
+        seed4 = seed_resp[2:6]
+        eff_c = self.config.default_sec27_c if c_val == 0xFFFF else c_val
+        key4 = derive_key_27(seed4, a=a_val, c=eff_c)
+        key_resp = self._req(bytes((SID_SECURITY, key_sub)) + key4, context=f"27 {key_sub:02X}")
+        if len(key_resp) < 2 or key_resp[1] != key_sub:
+            raise FlashProtocolError(
+                f"27 {key_sub:02X}: unexpected key response {key_resp.hex()}"
+            )
+
+    def _erase_flash(
+        self,
+        *,
+        cal_only: bool,
+        on_progress: ProgressCallback | None = None,
+    ) -> int:
+        erase_sub = 0x81 if cal_only else 0x82
+        start_resp = self._req(
+            bytes((SID_ROUTINE, 0x81, erase_sub, 0xF0, 0x5A)),
+            context=f"31 81 {erase_sub:02X} F0 5A",
+        )
+        if len(start_resp) < 3 or start_resp[1] != 0x81:
+            raise FlashWriteInterruptedError(
+                f"unexpected 31 81 start response: {start_resp.hex()}",
+                phase="erase",
+            )
+        if start_resp[2] == 0x02:
+            return 0
+        if start_resp[2] != 0x01:
+            raise FlashWriteInterruptedError(
+                f"31 81 erase rejected with status 0x{start_resp[2]:02X}",
+                phase="erase",
+            )
+
+        deadline = self._clock() + self.config.erase_timeout_s
+        polls = 0
+        consecutive_timeouts = 0
+        while True:
+            if self._clock() >= deadline:
+                raise FlashWriteInterruptedError(
+                    f"erase polling timed out after {self.config.erase_timeout_s:.1f}s ({polls} polls)",
+                    phase="erase",
+                )
+            if self.config.erase_poll_interval_s > 0:
+                self._sleep(self.config.erase_poll_interval_s)
+            polls += 1
+            try:
+                poll_resp = self._req(bytes((SID_ROUTINE, 0x81, 0x01)), context="31 81 01")
+                consecutive_timeouts = 0
+            except TransportDisconnectedError as exc:
+                raise FlashWriteInterruptedError(
+                    f"bus disconnected during flash erase: {exc}",
+                    phase="erase",
+                ) from exc
+            except TransportTimeoutError as exc:
+                consecutive_timeouts += 1
+                if consecutive_timeouts > self.config.max_erase_poll_timeouts:
+                    raise FlashWriteInterruptedError(
+                        f"erase poll lost contact after {consecutive_timeouts} timeouts: {exc}",
+                        phase="erase",
+                    ) from exc
+                self.transport.flush()
+                continue
+            except (TransportError, FlashProtocolError) as exc:
+                raise FlashWriteInterruptedError(
+                    f"erase poll failed: {exc}",
+                    phase="erase",
+                ) from exc
+
+            if len(poll_resp) < 3 or poll_resp[1] != 0x81:
+                raise FlashWriteInterruptedError(
+                    f"malformed 31 81 poll response: {poll_resp.hex()}",
+                    phase="erase",
+                )
+            status = poll_resp[2]
+            if on_progress is not None:
+                on_progress(0, 1, f"Erasing flash (poll {polls}, status=0x{status:02X})")
+            if status == 0x02:
+                return polls
+            if status != 0x01:
+                raise FlashWriteInterruptedError(
+                    f"flash erase failed with status 0x{status:02X}",
+                    phase="erase",
+                )
+
+    def _transfer_ners_blocks(
+        self,
+        image: bytes,
+        *,
+        start_addr: int,
+        end_addr: int,
+        subfunc: int,
+        key32: int,
+        on_progress: ProgressCallback | None = None,
+    ) -> tuple[int, int]:
+        total_bytes = end_addr - start_addr
+        bytes_written = 0
+        blocks_written = 0
+        total_retries = 0
+
+        for addr in range(start_addr, end_addr, TRANSFER_BLOCK_SIZE):
+            chunk = image[addr : addr + TRANSFER_BLOCK_SIZE]
+            if len(chunk) != TRANSFER_BLOCK_SIZE:
+                raise FlashWriteInterruptedError(
+                    f"misaligned block at 0x{addr:06X}: {len(chunk)} bytes",
+                    phase="write",
+                    bytes_written=bytes_written,
+                    last_address=addr,
+                )
+            enc = feistel_encrypt(chunk, key32)
+            header = bytes(
+                (
+                    SID_DOWNLOAD,
+                    subfunc,
+                    (addr >> 16) & 0xFF,
+                    (addr >> 8) & 0xFF,
+                    addr & 0xFF,
+                    TRANSFER_BLOCK_SIZE,
+                )
+            )
+            pdu = append_crc16_f0b8(header + enc)
+
+            block_ok = False
+            last_err: Exception | None = None
+            for attempt in range(self.config.max_block_retries + 1):
+                try:
+                    resp = self._req(pdu, context=f"34 {subfunc:02X} 0x{addr:06X}")
+                except TransportDisconnectedError as exc:
+                    raise FlashWriteInterruptedError(
+                        f"CAN bus disconnected at 0x{addr:06X}: {exc}",
+                        phase="write",
+                        bytes_written=bytes_written,
+                        last_address=addr,
+                    ) from exc
+                except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
+                    last_err = exc
+                    if attempt >= self.config.max_block_retries:
+                        break
+                    total_retries += 1
+                    self.transport.flush()
+                    # Re-sending the exact same address is idempotent in low-ROM (0x000017C6).
+                    continue
+
+                if len(resp) >= 2 and resp[1] == 0x02:
+                    block_ok = True
+                    break
+                if len(resp) >= 2 and resp[1] == 0x0A:
+                    # CRC mismatch on wire -> safe to retry the exact same block.
+                    last_err = FlashProtocolError(f"ECU reported CRC error (74 0A) at 0x{addr:06X}")
+                    if attempt >= self.config.max_block_retries:
+                        break
+                    total_retries += 1
+                    self.transport.flush()
+                    continue
+                if len(resp) >= 2 and resp[1] == 0x04:
+                    raise FlashWriteInterruptedError(
+                        f"ECU reported flash write error (74 04) at 0x{addr:06X}",
+                        phase="write",
+                        bytes_written=bytes_written,
+                        last_address=addr,
+                    )
+                raise FlashWriteInterruptedError(
+                    f"unexpected 34 {subfunc:02X} response at 0x{addr:06X}: {resp.hex()}",
+                    phase="write",
+                    bytes_written=bytes_written,
+                    last_address=addr,
+                )
+
+            if not block_ok:
+                raise FlashWriteInterruptedError(
+                    f"block write at 0x{addr:06X} failed after {self.config.max_block_retries + 1} attempts: {last_err}",
+                    phase="write",
+                    bytes_written=bytes_written,
+                    last_address=addr,
+                ) from last_err
+
+            bytes_written += TRANSFER_BLOCK_SIZE
+            blocks_written += 1
+            if on_progress is not None:
+                on_progress(bytes_written, total_bytes, f"Writing 0x{addr:06X}")
+
+        return blocks_written, total_retries
+
+    def _verify_sum16_routine(self, *, bytes_written: int) -> None:
+        resp = self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00")
+        if len(resp) < 3 or resp[1] != 0x82:
+            raise FlashWriteInterruptedError(
+                f"unexpected 31 82 00 response: {resp.hex()}",
+                phase="verify",
+                bytes_written=bytes_written,
+            )
+        if resp[2] == 0x02:
+            return
+        if resp[2] != 0x01:
+            raise FlashWriteInterruptedError(
+                f"ECU checksum verification 31 82 failed immediately with status 0x{resp[2]:02X}",
+                phase="verify",
+                bytes_written=bytes_written,
+            )
+
+        deadline = self._clock() + self.config.verify_timeout_s
+        while True:
+            if self._clock() >= deadline:
+                raise FlashWriteInterruptedError(
+                    f"31 82 checksum verification timed out after {self.config.verify_timeout_s:.1f}s",
+                    phase="verify",
+                    bytes_written=bytes_written,
+                )
+            if self.config.verify_poll_interval_s > 0:
+                self._sleep(self.config.verify_poll_interval_s)
+            poll = self._req(bytes((SID_ROUTINE, 0x82, 0x01)), context="31 82 01")
+            if len(poll) < 3 or poll[1] != 0x82:
+                raise FlashWriteInterruptedError(
+                    f"malformed 31 82 01 poll response: {poll.hex()}",
+                    phase="verify",
+                    bytes_written=bytes_written,
+                )
+            st = poll[2]
+            if st == 0x02:
+                return
+            if st == 0x01:
+                continue
+            reason = {
+                0x04: "calibration SUM16 mismatch (0x008200)",
+                0x08: "main code SUM16 mismatch (0x020000)",
+            }.get(st, f"status 0x{st:02X}")
+            raise FlashWriteInterruptedError(
+                f"ECU 31 82 checksum verification failed: {reason}",
+                phase="verify",
+                bytes_written=bytes_written,
+            )
+
+    def _write_history_noop(self, *, bytes_written: int) -> bool:
+        if not self.config.write_history_log:
+            return False
+        pdu = append_crc16_f0b8(bytes((SID_DOWNLOAD, 0x83, 0x00, 0x00, 0x00, 0x30)) + (b"\xFF" * 48))
+        resp = self._req(pdu, context="34 83")
+        if len(resp) < 2 or resp[1] != 0x02:
+            raise FlashWriteInterruptedError(
+                f"34 83 history write returned unexpected status: {resp.hex()}",
+                phase="finalize",
+                bytes_written=bytes_written,
+            )
+        return True
+
+    def _program_ners(
+        self,
+        image: bytes | bytearray,
+        *,
+        mode: WriteMode,
+        reference_image: bytes | bytearray | None = None,
+        extra_checksum_validator: ChecksumValidator | None = None,
+        on_progress: ProgressCallback | None = None,
+        cancel_check: CancelCheck | None = None,
+    ) -> FlashWriteReport:
+        raw = bytes(image)
+        if cancel_check is not None and cancel_check():
+            raise FlashCancelledError("write cancelled before preflight")
+
+        # Probe current ECU state (application vs already stuck in low-ROM).
+        ident = self.identify()
+        if mode == "cal_only" and ident.in_bootloader:
+            raise FlashSafetyViolationError(
+                "ECU is in low-ROM bootloader mode; calibration-only write (34 81) is forbidden "
+                "for recovery - use recover_ecu() for full flash restoration"
+            )
+        if mode != "recovery" and ident.in_bootloader:
+            raise FlashSafetyViolationError(
+                "ECU is already in low-ROM bootloader mode (previous flash likely interrupted); "
+                "use recover_ecu() with a known-good backup image"
+            )
+
+        expected_size = ident.rom_size if ident.rom_size > 0 else len(raw)
+        sha256_hex, img_key32, img_a, img_c_ners = validate_write_image(
+            raw,
+            expected_size=expected_size,
+            mode=mode,
+            reference_image=reference_image,
+            extra_checksum_validator=extra_checksum_validator,
+        )
+
+        # Cross-check security parameters against live ECU when available.
+        if ident.key32_5fe0 is not None and ident.key32_5fe0 != img_key32:
+            raise FlashSafetyViolationError(
+                f"target image Feistel key 0x{img_key32:08X} does not match ECU low-ROM key "
+                f"0x{ident.key32_5fe0:08X}; refusing to flash mismatched low-ROM image"
+            )
+        key32 = ident.key32_5fe0 if ident.key32_5fe0 is not None else img_key32
+        a_val = ident.sec27_a_6f2e if ident.sec27_a_6f2e is not None else img_a
+        c_val = ident.sec27_c_ners if ident.sec27_c_ners is not None else img_c_ners
+
+        if cancel_check is not None and cancel_check():
+            raise FlashCancelledError("write cancelled after preflight")
+
+        # Enter programming session 10 85 and unlock 27 81 / 27 82.
+        # Still BEFORE point of no return (flash is untouched if 27 81 fails NRC 0x22 or 27 82 fails NRC 0x35).
+        self.transport.flush()
+        self._enter_session(SESSION_NERS_PROG)
+        self._unlock_security(seed_sub=0x81, key_sub=0x82, a_val=a_val, c_val=c_val)
+
+        if cancel_check is not None and cancel_check():
+            # Cleanly exit bootloader via WDT reset without erasing flash.
+            try:
+                self._enter_session(SESSION_DEFAULT)
+            except (FlashProtocolError, TransportError):
+                pass
+            raise FlashCancelledError("write cancelled after security unlock (before erase)")
+
+        cal_only = mode == "cal_only"
+        start_addr = CAL_START
+        end_addr = CAL_END if cal_only else len(raw)
+        subfunc = 0x81 if cal_only else 0x82
+
+        # Point of no return: erase -> program -> verify -> optional 34 83 -> 10 81 reboot.
+        erase_polls = self._erase_flash(cal_only=cal_only, on_progress=on_progress)
+        blocks_written, retries = self._transfer_ners_blocks(
+            raw,
+            start_addr=start_addr,
+            end_addr=end_addr,
+            subfunc=subfunc,
+            key32=key32,
+            on_progress=on_progress,
+        )
+        bytes_written = blocks_written * TRANSFER_BLOCK_SIZE
+        self._verify_sum16_routine(bytes_written=bytes_written)
+        wrote_history = self._write_history_noop(bytes_written=bytes_written)
+
+        # Reboot ECU out of low-ROM bootloader.
+        self._enter_session(SESSION_DEFAULT)
+        if self.config.post_reset_delay_s > 0:
+            self._sleep(self.config.post_reset_delay_s)
+
+        post_ident: EcuIdentity | None = None
+        if self.config.verify_boot_after_reset:
+            post_ident = self.identify()
+            if post_ident.in_bootloader:
+                raise FlashWriteInterruptedError(
+                    "ECU remained in low-ROM bootloader after 10 81 reset; application did not boot",
+                    phase="post_reset",
+                    ecu_in_bootloader=True,
+                    bytes_written=bytes_written,
+                )
+
+        return FlashWriteReport(
+            ok=True,
+            mode=mode,
+            bytes_written=bytes_written,
+            blocks_written=blocks_written,
+            block_retries=retries,
+            erase_polls=erase_polls,
+            sha256=sha256_hex,
+            verified_sum16=True,
+            wrote_history_log=wrote_history,
+            rebooted=True,
+            post_reset_identity=post_ident,
+            detail=(
+                f"{mode} write complete: {bytes_written} bytes ({blocks_written} blocks, "
+                f"{retries} retries, {erase_polls} erase polls, sha256={sha256_hex[:12]})"
+            ),
+        )
+
+    def write_rom(
+        self,
+        image: bytes | bytearray,
+        *,
+        reference_image: bytes | bytearray | None = None,
+        extra_checksum_validator: ChecksumValidator | None = None,
+        on_progress: ProgressCallback | None = None,
+        cancel_check: CancelCheck | None = None,
+    ) -> FlashWriteReport:
+        """Full flash write ``[0x008200..ROM_END)`` via native low-ROM ``34 82``."""
+        return self._program_ners(
+            image,
+            mode="full",
+            reference_image=reference_image,
+            extra_checksum_validator=extra_checksum_validator,
+            on_progress=on_progress,
+            cancel_check=cancel_check,
+        )
+
+    def write_calibrations(
+        self,
+        image: bytes | bytearray,
+        *,
+        reference_image: bytes | bytearray,
+        extra_checksum_validator: ChecksumValidator | None = None,
+        on_progress: ProgressCallback | None = None,
+        cancel_check: CancelCheck | None = None,
+    ) -> FlashWriteReport:
+        """Fast calibrations-only write ``[0x008200..0x01FFFF)`` via native low-ROM ``34 81``.
+
+        Requires ``reference_image`` so any accidental diff at or above
+        ``0x020000`` is rejected fail-closed.
+        """
+        return self._program_ners(
+            image,
+            mode="cal_only",
+            reference_image=reference_image,
+            extra_checksum_validator=extra_checksum_validator,
+            on_progress=on_progress,
+            cancel_check=cancel_check,
+        )
+
+    def recover_ecu(
+        self,
+        backup_image: bytes | bytearray,
+        *,
+        extra_checksum_validator: ChecksumValidator | None = None,
+        on_progress: ProgressCallback | None = None,
+        cancel_check: CancelCheck | None = None,
+    ) -> FlashWriteReport:
+        """Recover an ECU stuck in low-ROM bootloader (or normal mode) with a full ``34 82`` write.
+
+        When the ECU is stuck in low-ROM after an interrupted flash, ``SID 0x23``
+        is unavailable; ``recover_ecu()`` extracts ``key32@0x5FE0`` and ``0x27``
+        parameters directly from ``backup_image`` (whose low-ROM matches the
+        unmodified low-ROM still resident in the ECU).
+        """
+        return self._program_ners(
+            backup_image,
+            mode="recovery",
+            reference_image=None,
+            extra_checksum_validator=extra_checksum_validator,
+            on_progress=on_progress,
+            cancel_check=cancel_check,
+        )
+
+    # ------------------------------------------------------------------
+    # Native CAN RAM-kernel upload & launch (10 FA -> 34 80 -> 31 82)
+    # Foundation for issue #279 (Serial EEPROM RAM-kernel) & fast dump.
+    # ------------------------------------------------------------------
+
+    def upload_ram_kernel(
+        self,
+        kernel_image: bytes | bytearray,
+        *,
+        a_val: int = 0xFFFF,
+        c_val: int = 0xFFFF,
+        on_progress: ProgressCallback | None = None,
+        cancel_check: CancelCheck | None = None,
+    ) -> int:
+        """Upload a ``0xFFFF8500`` RAM-kernel image via ``10 FA -> 27 FA/FB -> 34 80 -> 31 82``.
+
+        Validates the RIPEMD-160 trailer locally before transmission, uploads
+        unencrypted chunks with CRC-16 ``0xF0B8``, triggers ECU RIPEMD-160
+        verification (``31 82 00``), and launches via ``31 82 01`` (``trapa #62``).
+        Returns the launched entry vector ``*(u32*)0xFFFF85FC``.
+        """
+        raw = bytes(kernel_image)
+        ok, entry_vector = verify_ram_kernel_image(raw)
+        if not ok:
+            raise FlashSafetyViolationError(
+                "RAM-kernel image failed local length/RIPEMD-160 verification"
+            )
+        if RAM_KERNEL_BASE + len(raw) > RAM_KERNEL_END:
+            raise FlashSafetyViolationError(
+                f"RAM-kernel size {len(raw)} exceeds window 0x{RAM_KERNEL_BASE:08X}..0x{RAM_KERNEL_END:08X}"
+            )
+        if cancel_check is not None and cancel_check():
+            raise FlashCancelledError("RAM-kernel upload cancelled before session entry")
+
+        self.transport.flush()
+        self._enter_session(SESSION_RAM_KERNEL)
+        self._unlock_security(seed_sub=0xFA, key_sub=0xFB, a_val=a_val, c_val=c_val)
+
+        chunk_max = max(1, min(0xF0, int(self.config.ram_kernel_chunk_size)))
+        done = 0
+        total = len(raw)
+        while done < total:
+            if cancel_check is not None and cancel_check():
+                raise FlashCancelledError(f"RAM-kernel upload cancelled at offset 0x{done:X}")
+            step = min(chunk_max, total - done)
+            addr = RAM_KERNEL_BASE + done
+            pdu = append_crc16_f0b8(
+                bytes(
+                    (
+                        SID_DOWNLOAD,
+                        0x80,
+                        (addr >> 16) & 0xFF,
+                        (addr >> 8) & 0xFF,
+                        addr & 0xFF,
+                        step,
+                    )
+                )
+                + raw[done : done + step]
+            )
+            ok_chunk = False
+            last_err: Exception | None = None
+            for attempt in range(self.config.max_block_retries + 1):
+                try:
+                    resp = self._req(pdu, context=f"34 80 0x{addr:08X}[{step}]")
+                except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
+                    last_err = exc
+                    if attempt >= self.config.max_block_retries:
+                        break
+                    self.transport.flush()
+                    continue
+                if len(resp) >= 2 and resp[1] == 0x02:
+                    ok_chunk = True
+                    break
+                if len(resp) >= 2 and resp[1] == 0x0A:
+                    last_err = FlashProtocolError(f"34 80 CRC error (74 0A) at 0x{addr:08X}")
+                    if attempt >= self.config.max_block_retries:
+                        break
+                    self.transport.flush()
+                    continue
+                raise FlashProtocolError(f"34 80 failed at 0x{addr:08X}: {resp.hex()}")
+            if not ok_chunk:
+                raise FlashProtocolError(f"34 80 upload failed at 0x{addr:08X}: {last_err}") from last_err
+            done += step
+            if on_progress is not None:
+                on_progress(done, total, f"Uploading RAM kernel 0x{addr:08X}")
+
+        # Trigger RIPEMD-160 check and jump (31 82 00 -> 31 82 01).
+        self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00 (RIPEMD-160)")
+        deadline = self._clock() + self.config.verify_timeout_s
+        while True:
+            if self._clock() >= deadline:
+                raise FlashProtocolError("31 82 RAM-kernel RIPEMD-160 check timed out")
+            if self.config.verify_poll_interval_s > 0:
+                self._sleep(self.config.verify_poll_interval_s)
+            poll = self._req(bytes((SID_ROUTINE, 0x82, 0x01)), context="31 82 01 (launch)")
+            if len(poll) >= 3 and poll[1] == 0x82:
+                if poll[2] == 0x02:
+                    return entry_vector
+                if poll[2] == 0x01:
+                    continue
+                raise FlashProtocolError(
+                    f"ECU rejected RAM-kernel RIPEMD-160 with status 0x{poll[2]:02X}"
+                )
+            raise FlashProtocolError(f"malformed 31 82 01 response: {poll.hex()}")
+
+
+__all__ = [
+    "EEPROM_VIRTUAL_BASE",
+    "EEPROM_VIRTUAL_SIZE",
+    "EcuIdentity",
+    "FlashCancelledError",
+    "FlashNegativeResponseError",
+    "FlashProtocolError",
+    "FlashSafetyViolationError",
+    "FlashWriteInterruptedError",
+    "FlashWriteReport",
+    "HitachiCanFlasher",
+    "HitachiFlasherConfig",
+    "MAX_READ_CHUNK_SIZE",
+    "WriteMode",
+    "save_atomic_backup",
+    "validate_write_image",
+]

@@ -1,0 +1,302 @@
+"""Exhaustive fault-injection, abort, preflight, and recovery tests for ``tools.hitachi_flasher``."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import struct
+import pytest
+
+from tools.hitachi_flasher.crypto import CAL_END, CAL_START, FEISTEL_KEY_OFFSET, LOW_ROM_END, TAIL_MAGIC_FROM_END
+from tools.hitachi_flasher.isotp import IsoTpTransport
+from tools.hitachi_flasher.protocol import (
+    FlashCancelledError,
+    FlashNegativeResponseError,
+    FlashSafetyViolationError,
+    FlashWriteInterruptedError,
+    HitachiCanFlasher,
+    HitachiFlasherConfig,
+    validate_write_image,
+)
+from tools.hitachi_flasher.simulator import (
+    FaultScript,
+    HitachiEcuSimulator,
+    build_synthetic_rom,
+    recalc_dual_sum16,
+)
+
+
+def _make_flasher(sim: HitachiEcuSimulator, **cfg_overrides) -> HitachiCanFlasher:
+    t = [0.0]
+
+    def _clk() -> float:
+        t[0] += 0.2
+        return t[0]
+
+    defaults = dict(
+        request_timeout_s=0.5,
+        erase_poll_interval_s=0.0,
+        erase_timeout_s=100.0,
+        verify_poll_interval_s=0.0,
+        verify_timeout_s=100.0,
+        post_reset_delay_s=0.0,
+        max_read_retries=4,
+        max_block_retries=4,
+        max_erase_poll_timeouts=3,
+    )
+    defaults.update(cfg_overrides)
+    tp = IsoTpTransport(sim, n_bs_timeout_s=0.5, n_cr_timeout_s=0.5, clock=_clk, sleep=lambda _s: None)
+    return HitachiCanFlasher(tp, config=HitachiFlasherConfig(**defaults), clock=_clk, sleep=lambda _s: None)
+
+
+def test_read_recovers_from_dropped_can_responses() -> None:
+    stock = build_synthetic_rom(rom_size=0x100000)
+    # Drop multiple 0x23 responses (twice at 0x000000, once at 0x00007E, three times at 0x00017A)
+    faults = FaultScript(drop_read_addresses={0x000000: 2, 0x00007E: 1, 0x00017A: 3})
+    sim = HitachiEcuSimulator(stock, faults=faults)
+    flasher = _make_flasher(sim)
+
+    data = flasher.read_memory(0x000000, 0x400)
+    assert data == stock[:0x400]
+    assert all(v == 0 for v in faults.drop_read_addresses.values())
+
+
+def test_27_81_precondition_failure_leaves_flash_untouched() -> None:
+    stock = build_synthetic_rom(rom_size=0x100000)
+    tune = bytearray(stock)
+    tune[0x8500] ^= 0xFF
+    recalc_dual_sum16(tune)
+
+    sim = HitachiEcuSimulator(stock, faults=FaultScript(reject_27_preconditions=True))
+    flasher = _make_flasher(sim)
+
+    with pytest.raises(FlashNegativeResponseError) as exc_info:
+        flasher.write_rom(bytes(tune), reference_image=stock)
+    assert exc_info.value.sid == 0x27
+    assert exc_info.value.nrc == 0x22
+    assert sim.in_bootloader is False
+    assert bytes(sim.flash) == stock
+
+
+def test_cancel_after_unlock_before_erase_exits_cleanly() -> None:
+    stock = build_synthetic_rom(rom_size=0x100000)
+    tune = bytearray(stock)
+    tune[0x8500] ^= 0xFF
+    recalc_dual_sum16(tune)
+
+    sim = HitachiEcuSimulator(stock)
+    flasher = _make_flasher(sim)
+    calls = [0]
+
+    def _cancel_on_third_check() -> bool:
+        calls[0] += 1
+        return calls[0] >= 3  # 1=pre-preflight, 2=post-preflight, 3=post-27-unlock (pre-erase)
+
+    with pytest.raises(FlashCancelledError, match="before erase"):
+        flasher.write_rom(bytes(tune), reference_image=stock, cancel_check=_cancel_on_third_check)
+
+    assert sim.in_bootloader is False
+    assert bytes(sim.flash) == stock
+
+
+def test_transient_erase_poll_timeouts_succeed() -> None:
+    stock = build_synthetic_rom(rom_size=0x100000)
+    tune = bytearray(stock)
+    tune[0x8500] ^= 0xAA
+    recalc_dual_sum16(tune)
+
+    faults = FaultScript(erase_polls_needed=5, drop_erase_poll_numbers={2, 4})
+    sim = HitachiEcuSimulator(stock, faults=faults)
+    flasher = _make_flasher(sim)
+
+    rep = flasher.write_calibrations(bytes(tune), reference_image=stock)
+    assert rep.ok is True
+    assert bytes(sim.flash) == bytes(tune)
+
+
+def test_power_loss_mid_erase_leaves_ecu_in_bootloader_and_recover_restores_it() -> None:
+    stock = build_synthetic_rom(rom_size=0x100000)
+    tune = bytearray(stock)
+    tune[0x8500] ^= 0x33
+    tune[0x25000] ^= 0x77
+    recalc_dual_sum16(tune)
+
+    faults = FaultScript(erase_polls_needed=4, power_loss_on_erase_poll=2)
+    sim = HitachiEcuSimulator(stock, faults=faults)
+    flasher = _make_flasher(sim)
+
+    with pytest.raises(FlashWriteInterruptedError) as exc_info:
+        flasher.write_rom(bytes(tune), reference_image=stock)
+    assert exc_info.value.phase == "erase"
+    assert exc_info.value.ecu_in_bootloader is True
+
+    # Power returns: ECU boots straight into low-ROM bootloader because NHU\xF9 was erased!
+    sim.reconnect_bus(power_cycle=True)
+    assert sim.in_bootloader is True
+
+    # identify() detects stuck-in-bootloader state; read_rom() and write_rom() fail closed.
+    stuck_ident = flasher.identify()
+    assert stuck_ident.in_bootloader is True
+    assert stuck_ident.key32_5fe0 is None  # 0x23 unavailable in low-ROM!
+    with pytest.raises(FlashSafetyViolationError, match="recover_ecu"):
+        flasher.read_rom()
+    with pytest.raises(FlashSafetyViolationError, match="recover_ecu"):
+        flasher.write_rom(bytes(tune))
+    with pytest.raises(FlashSafetyViolationError, match="calibration-only"):
+        flasher.write_calibrations(bytes(tune), reference_image=stock)
+
+    # recover_ecu() pulls key32@0x5FE0 from backup image and restores full flash!
+    rec = flasher.recover_ecu(stock)
+    assert rec.ok is True
+    assert rec.mode == "recovery"
+    assert rec.post_reset_identity is not None
+    assert rec.post_reset_identity.in_bootloader is False
+    assert sim.in_bootloader is False
+    assert bytes(sim.flash) == stock
+
+
+def test_crc_error_74_0a_and_lost_74_02_idempotent_retry() -> None:
+    stock = build_synthetic_rom(rom_size=0x100000)
+    tune = bytearray(stock)
+    tune[0x8400:0x8600] = bytes(range(256)) * 2
+    recalc_dual_sum16(tune)
+
+    # Inject:
+    # - 74 0A (CRC error) twice at 0x008200 and once at 0x008500
+    # - Dropped 74 02 AFTER block is already programmed into flash at 0x008280 (twice!) and 0x01FF80 (last block!)
+    faults = FaultScript(
+        crc_error_74_0a_addresses={0x008200: 2, 0x008500: 1},
+        drop_74_02_after_write_addresses={0x008280: 2, 0x01FF80: 1},
+    )
+    sim = HitachiEcuSimulator(stock, faults=faults)
+    flasher = _make_flasher(sim)
+
+    rep = flasher.write_calibrations(bytes(tune), reference_image=stock)
+    assert rep.ok is True
+    assert rep.block_retries == 6  # 2 + 1 + 2 + 1
+    # Verify idempotency: blocks_programmed_count == exact unique blocks, NO double-programming!
+    assert sim.blocks_programmed_count == (CAL_END - CAL_START) // 128
+    assert bytes(sim.flash) == bytes(tune)
+
+
+def test_write_error_74_04_and_power_loss_mid_write_then_recovery() -> None:
+    stock = build_synthetic_rom(rom_size=0x100000)
+    tune = bytearray(stock)
+    tune[0x30000] ^= 0x55
+    recalc_dual_sum16(tune)
+
+    # Case A: 74 04 flash program error at 0x020000
+    sim_a = HitachiEcuSimulator(stock, faults=FaultScript(write_error_74_04_address=0x020000))
+    flasher_a = _make_flasher(sim_a)
+    with pytest.raises(FlashWriteInterruptedError) as exc_a:
+        flasher_a.write_rom(bytes(tune), reference_image=stock)
+    assert exc_a.value.phase == "write"
+    assert exc_a.value.last_address == 0x020000
+    assert sim_a.in_bootloader is True
+    rec_a = flasher_a.recover_ecu(stock)
+    assert rec_a.ok is True
+    assert bytes(sim_a.flash) == stock
+
+    # Case B: Power loss at 50% of full 1 MiB write (0x080000)
+    sim_b = HitachiEcuSimulator(stock, faults=FaultScript(power_loss_at_write_address=0x080000))
+    flasher_b = _make_flasher(sim_b)
+    with pytest.raises(FlashWriteInterruptedError) as exc_b:
+        flasher_b.write_rom(bytes(tune), reference_image=stock)
+    assert exc_b.value.phase == "write"
+    assert exc_b.value.last_address == 0x080000
+    assert exc_b.value.bytes_written == 0x080000 - LOW_ROM_END
+
+    # Power restored -> ECU stuck in low-ROM -> full recovery brings ECU back to application!
+    sim_b.reconnect_bus(power_cycle=True)
+    assert sim_b.in_bootloader is True
+    rec_b = flasher_b.recover_ecu(bytes(tune))
+    assert rec_b.ok is True
+    assert sim_b.in_bootloader is False
+    assert bytes(sim_b.flash) == bytes(tune)
+
+    # Case C: Bus cable unplugged at 0x040000 without power cycle -> reconnect -> recover!
+    sim_c = HitachiEcuSimulator(stock, faults=FaultScript(bus_disconnect_at_write_address=0x040000))
+    flasher_c = _make_flasher(sim_c)
+    with pytest.raises(FlashWriteInterruptedError) as exc_c:
+        flasher_c.write_rom(bytes(tune), reference_image=stock)
+    assert exc_c.value.phase == "write"
+    sim_c.reconnect_bus(power_cycle=False)
+    assert sim_c.in_bootloader is True
+    rec_c = flasher_c.recover_ecu(stock)
+    assert rec_c.ok is True
+    assert bytes(sim_c.flash) == stock
+
+
+@pytest.mark.parametrize(
+    ("corrupt_addr", "expected_msg"),
+    [
+        (0x008500, "calibration SUM16 mismatch"),
+        (0x030000, "main code SUM16 mismatch"),
+    ],
+)
+def test_ecu_31_82_checksum_mismatch_detected_and_recoverable(
+    corrupt_addr: int, expected_msg: str
+) -> None:
+    stock = build_synthetic_rom(rom_size=0x100000)
+    faults = FaultScript(corrupt_flash_byte_on_verify=(corrupt_addr, 0xFF))
+    sim = HitachiEcuSimulator(stock, faults=faults)
+    flasher = _make_flasher(sim)
+
+    with pytest.raises(FlashWriteInterruptedError, match=expected_msg) as exc_info:
+        flasher.write_rom(stock, reference_image=stock)
+    assert exc_info.value.phase == "verify"
+    assert sim.in_bootloader is True
+
+    # Recover cleanly on retry
+    rec = flasher.recover_ecu(stock)
+    assert rec.ok is True
+    assert bytes(sim.flash) == stock
+
+
+def test_preflight_safety_rejections_block_before_erase() -> None:
+    stock = build_synthetic_rom(rom_size=0x100000)
+
+    # 1. Missing NHU\xF9 tail magic
+    no_magic = bytearray(stock)
+    no_magic[len(no_magic) - TAIL_MAGIC_FROM_END] = 0x00
+    recalc_dual_sum16(no_magic)
+    with pytest.raises(FlashSafetyViolationError, match="NHU"):
+        validate_write_image(bytes(no_magic), expected_size=0x100000)
+
+    # 2. Invalid dual-SUM16
+    bad_sum = bytearray(stock)
+    bad_sum[0x008500] ^= 0x01
+    with pytest.raises(FlashSafetyViolationError, match="dual-SUM16"):
+        validate_write_image(bytes(bad_sum), expected_size=0x100000)
+
+    # 3. Wrong ROM size
+    with pytest.raises(FlashSafetyViolationError, match="image size"):
+        validate_write_image(stock, expected_size=0x180000)
+
+    # 4. Modified low-ROM [0x0000..0x81FF]
+    mod_low = bytearray(stock)
+    mod_low[0x1234] ^= 0xFF
+    with pytest.raises(FlashSafetyViolationError, match="low-ROM"):
+        validate_write_image(bytes(mod_low), expected_size=0x100000, reference_image=stock)
+
+    # 5. cal_only rejects changes >= 0x20000
+    code_diff = bytearray(stock)
+    code_diff[0x25000] ^= 0xFF
+    recalc_dual_sum16(code_diff)
+    with pytest.raises(FlashSafetyViolationError, match="calibration-only"):
+        validate_write_image(bytes(code_diff), expected_size=0x100000, mode="cal_only", reference_image=stock)
+
+    # 6. Mismatched Feistel key32 against live ECU
+    other_key_rom = build_synthetic_rom(rom_size=0x100000, key32=0x11223344)
+    sim = HitachiEcuSimulator(stock)
+    flasher = _make_flasher(sim)
+    with pytest.raises(FlashSafetyViolationError, match="Feistel key"):
+        flasher.write_rom(other_key_rom)
+    assert sim.in_bootloader is False
+    assert bytes(sim.flash) == stock
+
+    # 7. Custom extra_checksum_validator (e.g. runtime32) fails closed
+    def _reject_runtime32(_data: bytes) -> None:
+        raise FlashSafetyViolationError("runtime32 mismatch")
+
+    with pytest.raises(FlashSafetyViolationError, match="runtime32"):
+        validate_write_image(stock, expected_size=0x100000, extra_checksum_validator=_reject_runtime32)

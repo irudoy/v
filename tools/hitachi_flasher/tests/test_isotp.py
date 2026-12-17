@@ -1,0 +1,137 @@
+"""ISO 15765-2 framing, Flow Control, NRC 0x78, and timeout tests for ``tools.hitachi_flasher.isotp``."""
+
+from __future__ import annotations
+
+from collections import deque
+import pytest
+
+from tools.hitachi_flasher.isotp import (
+    CanFrame,
+    DEFAULT_RX_ID,
+    DEFAULT_TX_ID,
+    FS_OVERFLOW,
+    FS_WAIT,
+    IsoTpTransport,
+    TransportDisconnectedError,
+    TransportError,
+    TransportTimeoutError,
+    encode_fc,
+    pad_frame,
+    parse_st_min_s,
+)
+from tools.hitachi_flasher.simulator import FaultScript, HitachiEcuSimulator, build_synthetic_rom
+
+
+class _ScriptedBus:
+    def __init__(self, responses: list[CanFrame] | None = None, *, disconnect_on_send: bool = False) -> None:
+        self.sent: list[CanFrame] = []
+        self.responses: deque[CanFrame] = deque(responses or [])
+        self.disconnect_on_send = disconnect_on_send
+
+    def send(self, frame: CanFrame) -> None:
+        if self.disconnect_on_send:
+            raise TransportDisconnectedError("bus gone")
+        self.sent.append(frame)
+
+    def recv(self, timeout_s: float) -> CanFrame | None:
+        del timeout_s
+        if self.responses:
+            return self.responses.popleft()
+        return None
+
+
+def _fast_clock() -> callable:
+    t = [0.0]
+
+    def _clk() -> float:
+        t[0] += 0.25
+        return t[0]
+
+    return _clk
+
+
+def test_parse_st_min_s() -> None:
+    assert parse_st_min_s(0x00) == 0.0
+    assert parse_st_min_s(0x0A) == pytest.approx(0.010)
+    assert parse_st_min_s(0xF5) == pytest.approx(0.0005)
+    assert parse_st_min_s(0x90) == pytest.approx(0.127)
+
+
+def test_isotp_bs1_multiframe_tx_and_rx_against_simulator() -> None:
+    rom = build_synthetic_rom(rom_size=0x100000)
+    sim = HitachiEcuSimulator(rom)
+    # Force bootloader mode so simulator uses BS=1 (30 01 00) like real low-ROM!
+    sim.in_bootloader = True
+    sim.session = 0xFA
+    sim.sec_unlocked_fa = True
+
+    tp = IsoTpTransport(sim, clock=_fast_clock(), sleep=lambda _s: None)
+    # 136-byte PDU -> FF + 19 CFs, each gated by ECU FC 30 01 00.
+    resp = tp.request(b"\x10\xFA")
+    assert resp == b"\x50\xFA"
+
+    # Also test multi-frame RX (64-byte 0x63 response in app mode)
+    sim.power_on_reset()
+    assert tp.request(b"\x10\xFB") == b"\x50\xFB"
+    mem = tp.request(b"\x23\x00\x00\x00\x00\x00\x3F")
+    assert len(mem) == 64
+    assert mem[0] == 0x63
+    assert mem[1:] == rom[:63]
+
+
+def test_isotp_handles_fc_wait_and_nrc78() -> None:
+    rom = build_synthetic_rom(rom_size=0x100000)
+    faults = FaultScript(nrc78_once_on_sids={0x10}, fc_wait_frames_once=2)
+    sim = HitachiEcuSimulator(rom, faults=faults)
+    tp = IsoTpTransport(sim, clock=lambda: 0.0, sleep=lambda _s: None)
+
+    # NRC 0x78 before 50 FB
+    assert tp.request(b"\x10\xFB") == b"\x50\xFB"
+    assert 0x10 not in faults.nrc78_once_on_sids
+
+    # FC WAIT x2 before CTS on a multi-frame send in bootloader
+    sim.in_bootloader = True
+    sim.session = 0xFA
+    sim.sec_unlocked_fa = True
+    from tools.hitachi_flasher.crypto import append_crc16_f0b8
+
+    pdu = append_crc16_f0b8(bytes((0x34, 0x80, 0xFF, 0x85, 0x00, 0x20)) + (b"\x55" * 0x20))
+    assert tp.request(pdu) == b"\x74\x02"
+
+
+def test_isotp_fc_overflow_and_cf_sn_mismatch_and_timeout() -> None:
+    # FC overflow
+    rom = build_synthetic_rom(rom_size=0x100000)
+    sim = HitachiEcuSimulator(rom, faults=FaultScript(fc_overflow_next_mf=True))
+    tp = IsoTpTransport(sim, clock=_fast_clock(), sleep=lambda _s: None)
+    with pytest.raises(TransportError, match="OVERFLOW"):
+        tp.send_pdu(b"\x34\x82" + (b"\x00" * 20))
+
+    # CF sequence number mismatch on RX
+    bus = _ScriptedBus(
+        [
+            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x10\x10\x61\x10\x01\x02\x03\x04")),
+            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x22\x05\x06\x07\x08\x09\x0A\x0B")),  # SN=2 instead of 1
+        ]
+    )
+    tp_bad_sn = IsoTpTransport(bus, clock=_fast_clock(), sleep=lambda _s: None)
+    with pytest.raises(TransportError, match="sequence mismatch"):
+        tp_bad_sn.recv_pdu(timeout_s=1.0)
+
+    # Timeout when bus returns no frames
+    empty_bus = _ScriptedBus([])
+    tp_to = IsoTpTransport(empty_bus, clock=_fast_clock(), sleep=lambda _s: None)
+    with pytest.raises(TransportTimeoutError):
+        tp_to.request(b"\x10\xC0", timeout_s=0.5)
+
+    # Bus disconnect propagates as TransportDisconnectedError
+    disc_bus = _ScriptedBus([], disconnect_on_send=True)
+    tp_disc = IsoTpTransport(disc_bus, clock=_fast_clock(), sleep=lambda _s: None)
+    with pytest.raises(TransportDisconnectedError):
+        tp_disc.request(b"\x10\xC0")
+
+    # FC WAIT limit exceeded
+    wait_bus = _ScriptedBus([CanFrame(DEFAULT_RX_ID, encode_fc(fs=FS_WAIT))] * 5)
+    tp_wait = IsoTpTransport(wait_bus, max_wft=2, clock=_fast_clock(), sleep=lambda _s: None)
+    with pytest.raises(TransportTimeoutError, match="WAIT limit"):
+        tp_wait.send_pdu(b"\x34\x82" + (b"\x00" * 20))

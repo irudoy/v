@@ -1,0 +1,365 @@
+"""Standalone ISO 15765-2 (ISO-TP) transport and raw CAN bus protocol for ``hitachi_flasher``.
+
+Kept completely independent of ``tools.can_dashboard`` so ``tools/hitachi_flasher``
+can be used standalone from CLI/bench scripts or wrapped as an external plugin
+when the dashboard workbench moves to its own repository.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+import time
+from typing import Any, Callable, Protocol, runtime_checkable
+
+DEFAULT_TX_ID = 0x7E0
+DEFAULT_RX_ID = 0x7E8
+DEFAULT_FUNC_ID = 0x7DF
+
+PCI_SF = 0x0
+PCI_FF = 0x1
+PCI_CF = 0x2
+PCI_FC = 0x3
+
+FS_CTS = 0x0
+FS_WAIT = 0x1
+FS_OVERFLOW = 0x2
+
+NRC_RESPONSE_PENDING = 0x78
+
+
+class TransportError(RuntimeError):
+    """Base error for CAN / ISO-TP transport failures."""
+
+
+class TransportTimeoutError(TransportError):
+    """Raised on CAN / ISO-TP N_Bs, N_Cr, or response timeouts."""
+
+
+class TransportDisconnectedError(TransportError):
+    """Raised when the underlying CAN interface disconnects or loses bus contact."""
+
+
+@dataclass(frozen=True)
+class CanFrame:
+    """One classic CAN frame (11-bit standard ID, up to 8 bytes)."""
+
+    arbitration_id: int
+    data: bytes
+    timestamp_s: float = 0.0
+    is_extended_id: bool = False
+
+
+@runtime_checkable
+class RawCanBus(Protocol):
+    """Minimal raw CAN bus interface required by ``IsoTpTransport``."""
+
+    def send(self, frame: CanFrame) -> None: ...
+
+    def recv(self, timeout_s: float) -> CanFrame | None: ...
+
+
+@runtime_checkable
+class PduTransport(Protocol):
+    """Request/response ISO-TP PDU interface consumed by ``HitachiCanFlasher``."""
+
+    def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes: ...
+
+    def flush(self) -> None: ...
+
+
+def pad_frame(data: bytes, *, pad_byte: int = 0x00, length: int = 8) -> bytes:
+    if len(data) >= length:
+        return data
+    return data + bytes((pad_byte & 0xFF,)) * (length - len(data))
+
+
+def parse_st_min_s(raw: int) -> float:
+    val = int(raw) & 0xFF
+    if val <= 0x7F:
+        return val / 1000.0
+    if 0xF1 <= val <= 0xF9:
+        return (val - 0xF0) / 10_000.0
+    return 0.127
+
+
+def encode_fc(
+    *,
+    fs: int = FS_CTS,
+    block_size: int = 0,
+    st_min: int = 0,
+    pad_byte: int = 0x00,
+) -> bytes:
+    return pad_frame(bytes(((PCI_FC << 4) | (fs & 0x0F), block_size & 0xFF, st_min & 0xFF)), pad_byte=pad_byte)
+
+
+class IsoTpTransport:
+    """Complete ISO 15765-2 client over any ``RawCanBus``.
+
+    Supports:
+    - Single Frame (1..7 bytes) and Multi-Frame (8..4095 bytes) TX/RX.
+    - ECU Flow Control ``BS=1, STmin=0`` (``30 01 00`` used by Hitachi low-ROM)
+      as well as ``BS=0`` and arbitrary ``BS``/``STmin``/``WAIT``/``OVERFLOW``.
+    - Automatic ``NRC 0x78`` (``ResponsePending``) handling on ``request()``.
+    - Strict sequence-number checking and zero-padding to 8 bytes.
+    """
+
+    def __init__(
+        self,
+        bus: RawCanBus,
+        *,
+        tx_id: int = DEFAULT_TX_ID,
+        rx_id: int = DEFAULT_RX_ID,
+        rx_block_size: int = 0,
+        rx_st_min: int = 0,
+        pad_byte: int = 0x00,
+        n_bs_timeout_s: float = 1.0,
+        n_cr_timeout_s: float = 1.0,
+        max_wft: int = 10,
+        max_pending_s: float = 30.0,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.bus = bus
+        self.tx_id = int(tx_id)
+        self.rx_id = int(rx_id)
+        self.rx_block_size = int(rx_block_size) & 0xFF
+        self.rx_st_min = int(rx_st_min) & 0xFF
+        self.pad_byte = int(pad_byte) & 0xFF
+        self.n_bs_timeout_s = float(n_bs_timeout_s)
+        self.n_cr_timeout_s = float(n_cr_timeout_s)
+        self.max_wft = int(max_wft)
+        self.max_pending_s = float(max_pending_s)
+        self._clock = clock
+        self._sleep = sleep
+
+    def flush(self) -> None:
+        """Drain any stale queued frames from the CAN bus receive buffer."""
+        for _ in range(1024):
+            frame = self.bus.recv(0.0)
+            if frame is None:
+                break
+
+    def _send_raw(self, data: bytes) -> None:
+        self.bus.send(CanFrame(arbitration_id=self.tx_id, data=pad_frame(data, pad_byte=self.pad_byte)))
+
+    def _recv_rx_frame(self, timeout_s: float) -> CanFrame:
+        deadline = self._clock() + max(0.0, timeout_s)
+        while True:
+            rem = deadline - self._clock()
+            if rem <= 0.0:
+                raise TransportTimeoutError(
+                    f"ISO-TP timeout after {timeout_s:.3f}s waiting for CAN ID 0x{self.rx_id:03X}"
+                )
+            frame = self.bus.recv(min(rem, 0.05))
+            if frame is None:
+                # Re-check deadline (also handles virtual/fast clocks).
+                if self._clock() >= deadline:
+                    raise TransportTimeoutError(
+                        f"ISO-TP timeout after {timeout_s:.3f}s waiting for CAN ID 0x{self.rx_id:03X}"
+                    )
+                continue
+            if frame.arbitration_id == self.rx_id:
+                return frame
+
+    def _wait_flow_control(self) -> tuple[int, float]:
+        waits = 0
+        while True:
+            frame = self._recv_rx_frame(self.n_bs_timeout_s)
+            if len(frame.data) < 3:
+                raise TransportError(f"ISO-TP Flow Control too short: {frame.data.hex()}")
+            pci = (frame.data[0] >> 4) & 0x0F
+            if pci != PCI_FC:
+                raise TransportError(
+                    f"expected ISO-TP Flow Control (PCI 0x3), got 0x{pci:X} ({frame.data.hex()})"
+                )
+            fs = frame.data[0] & 0x0F
+            if fs == FS_CTS:
+                return frame.data[1], parse_st_min_s(frame.data[2])
+            if fs == FS_WAIT:
+                waits += 1
+                if waits > self.max_wft:
+                    raise TransportTimeoutError(f"ISO-TP Flow Control WAIT limit exceeded ({self.max_wft})")
+                continue
+            if fs == FS_OVERFLOW:
+                raise TransportError("ISO-TP peer reported Flow Control OVERFLOW (0x32)")
+            raise TransportError(f"invalid ISO-TP Flow Control status 0x{fs:X}")
+
+    def send_pdu(self, pdu: bytes) -> None:
+        raw = bytes(pdu)
+        n = len(raw)
+        if n == 0 or n > 4095:
+            raise TransportError(f"ISO-TP PDU length must be in 1..4095, got {n}")
+        if n <= 7:
+            self._send_raw(bytes((n,)) + raw)
+            return
+
+        # First Frame
+        ff = bytes(((PCI_FF << 4) | ((n >> 8) & 0x0F), n & 0xFF)) + raw[:6]
+        self._send_raw(ff)
+
+        offset = 6
+        sn = 1
+        while offset < n:
+            bs, st_min_s = self._wait_flow_control()
+            sent_in_block = 0
+            while offset < n:
+                chunk = raw[offset : offset + 7]
+                cf = bytes(((PCI_CF << 4) | (sn & 0x0F),)) + chunk
+                self._send_raw(cf)
+                offset += len(chunk)
+                sn = (sn + 1) & 0x0F
+                sent_in_block += 1
+                if offset < n and st_min_s > 0.0:
+                    self._sleep(st_min_s)
+                if bs > 0 and sent_in_block >= bs:
+                    break
+
+    def recv_pdu(self, *, timeout_s: float = 2.0) -> bytes:
+        first = self._recv_rx_frame(timeout_s)
+        if not first.data:
+            raise TransportError("received empty CAN frame on ISO-TP RX ID")
+        pci = (first.data[0] >> 4) & 0x0F
+        if pci == PCI_SF:
+            length = first.data[0] & 0x0F
+            if length == 0 or length > len(first.data) - 1:
+                raise TransportError(f"invalid ISO-TP SF length {length} in {first.data.hex()}")
+            return first.data[1 : 1 + length]
+
+        if pci != PCI_FF:
+            raise TransportError(f"unexpected ISO-TP PCI 0x{pci:X} starting RX ({first.data.hex()})")
+
+        if len(first.data) < 2:
+            raise TransportError("ISO-TP FF shorter than 2 bytes")
+        total_len = ((first.data[0] & 0x0F) << 8) | first.data[1]
+        if total_len < 8 or total_len > 4095:
+            raise TransportError(f"invalid ISO-TP FF length {total_len}")
+
+        buf = bytearray(first.data[2:])
+        expected_sn = 1
+        self._send_raw(encode_fc(fs=FS_CTS, block_size=self.rx_block_size, st_min=self.rx_st_min, pad_byte=self.pad_byte))
+        frames_since_fc = 0
+
+        while len(buf) < total_len:
+            cf = self._recv_rx_frame(self.n_cr_timeout_s)
+            if not cf.data or ((cf.data[0] >> 4) & 0x0F) != PCI_CF:
+                raise TransportError(f"expected ISO-TP CF, got {cf.data.hex()}")
+            sn = cf.data[0] & 0x0F
+            if sn != expected_sn:
+                raise TransportError(f"ISO-TP CF sequence mismatch: got {sn}, expected {expected_sn}")
+            expected_sn = (expected_sn + 1) & 0x0F
+            rem = total_len - len(buf)
+            buf.extend(cf.data[1 : 1 + rem])
+            frames_since_fc += 1
+            if len(buf) < total_len and self.rx_block_size > 0 and frames_since_fc >= self.rx_block_size:
+                self._send_raw(
+                    encode_fc(
+                        fs=FS_CTS,
+                        block_size=self.rx_block_size,
+                        st_min=self.rx_st_min,
+                        pad_byte=self.pad_byte,
+                    )
+                )
+                frames_since_fc = 0
+
+        return bytes(buf[:total_len])
+
+    def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+        """Send one diagnostic PDU and return its final response (handling ``NRC 0x78``)."""
+        req = bytes(pdu)
+        if not req:
+            raise TransportError("cannot send empty diagnostic PDU")
+        req_sid = req[0]
+        self.send_pdu(req)
+
+        pending_deadline = self._clock() + max(timeout_s, self.max_pending_s)
+        while True:
+            resp = self.recv_pdu(timeout_s=timeout_s)
+            if len(resp) >= 3 and resp[0] == 0x7F and resp[1] == req_sid and resp[2] == NRC_RESPONSE_PENDING:
+                if self._clock() >= pending_deadline:
+                    raise TransportTimeoutError(
+                        f"ECU stayed in NRC 0x78 ResponsePending for SID 0x{req_sid:02X} beyond {self.max_pending_s:.1f}s"
+                    )
+                continue
+            return resp
+
+
+class PythonCanBusAdapter:
+    """Thin ``RawCanBus`` adapter over an open ``python-can`` ``BusABC`` instance."""
+
+    def __init__(self, bus: Any) -> None:
+        self._bus = bus
+
+    def send(self, frame: CanFrame) -> None:
+        import can  # lazy import so tests and dashboard plugin never require python-can
+
+        msg = can.Message(
+            arbitration_id=frame.arbitration_id,
+            data=frame.data,
+            is_extended_id=frame.is_extended_id,
+        )
+        try:
+            self._bus.send(msg)
+        except Exception as exc:  # pragma: no cover - hardware driver errors
+            raise TransportDisconnectedError(f"CAN send failed: {exc}") from exc
+
+    def recv(self, timeout_s: float) -> CanFrame | None:
+        try:
+            msg = self._bus.recv(timeout=max(0.0, timeout_s))
+        except Exception as exc:  # pragma: no cover - hardware driver errors
+            raise TransportDisconnectedError(f"CAN recv failed: {exc}") from exc
+        if msg is None:
+            return None
+        return CanFrame(
+            arbitration_id=int(msg.arbitration_id),
+            data=bytes(msg.data),
+            timestamp_s=float(getattr(msg, "timestamp", 0.0) or 0.0),
+            is_extended_id=bool(getattr(msg, "is_extended_id", False)),
+        )
+
+    def close(self) -> None:
+        shutdown = getattr(self._bus, "shutdown", None)
+        if callable(shutdown):
+            shutdown()
+
+
+def open_python_can_transport(
+    *,
+    interface: str,
+    channel: str,
+    bitrate: int = 500_000,
+    tx_id: int = DEFAULT_TX_ID,
+    rx_id: int = DEFAULT_RX_ID,
+) -> tuple[IsoTpTransport, PythonCanBusAdapter]:
+    """Open a live ``python-can`` bus (e.g. ``pcan``, ``socketcan``, ``slcan``) and wrap it in ``IsoTpTransport``."""
+    import can  # lazy import
+
+    bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate)
+    adapter = PythonCanBusAdapter(bus)
+    return IsoTpTransport(adapter, tx_id=tx_id, rx_id=rx_id), adapter
+
+
+__all__ = [
+    "CanFrame",
+    "DEFAULT_FUNC_ID",
+    "DEFAULT_RX_ID",
+    "DEFAULT_TX_ID",
+    "FS_CTS",
+    "FS_OVERFLOW",
+    "FS_WAIT",
+    "IsoTpTransport",
+    "NRC_RESPONSE_PENDING",
+    "PCI_CF",
+    "PCI_FC",
+    "PCI_FF",
+    "PCI_SF",
+    "PduTransport",
+    "PythonCanBusAdapter",
+    "RawCanBus",
+    "TransportDisconnectedError",
+    "TransportError",
+    "TransportTimeoutError",
+    "encode_fc",
+    "open_python_can_transport",
+    "pad_frame",
+    "parse_st_min_s",
+]
