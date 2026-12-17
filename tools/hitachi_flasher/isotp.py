@@ -115,7 +115,9 @@ class IsoTpTransport:
         n_bs_timeout_s: float = 1.0,
         n_cr_timeout_s: float = 1.0,
         max_wft: int = 10,
+        pending_timeout_s: float = 5.0,
         max_pending_s: float = 30.0,
+        is_extended_id: bool = False,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -128,7 +130,9 @@ class IsoTpTransport:
         self.n_bs_timeout_s = float(n_bs_timeout_s)
         self.n_cr_timeout_s = float(n_cr_timeout_s)
         self.max_wft = int(max_wft)
+        self.pending_timeout_s = float(pending_timeout_s)
         self.max_pending_s = float(max_pending_s)
+        self.is_extended_id = bool(is_extended_id)
         self._clock = clock
         self._sleep = sleep
 
@@ -140,7 +144,13 @@ class IsoTpTransport:
                 break
 
     def _send_raw(self, data: bytes) -> None:
-        self.bus.send(CanFrame(arbitration_id=self.tx_id, data=pad_frame(data, pad_byte=self.pad_byte)))
+        self.bus.send(
+            CanFrame(
+                arbitration_id=self.tx_id,
+                data=pad_frame(data, pad_byte=self.pad_byte),
+                is_extended_id=self.is_extended_id,
+            )
+        )
 
     def _recv_rx_frame(self, timeout_s: float) -> CanFrame:
         deadline = self._clock() + max(0.0, timeout_s)
@@ -158,20 +168,27 @@ class IsoTpTransport:
                         f"ISO-TP timeout after {timeout_s:.3f}s waiting for CAN ID 0x{self.rx_id:03X}"
                     )
                 continue
-            if frame.arbitration_id == self.rx_id:
+            if frame.arbitration_id == self.rx_id and bool(frame.is_extended_id) == self.is_extended_id:
                 return frame
 
     def _wait_flow_control(self) -> tuple[int, float]:
         waits = 0
+        deadline = self._clock() + max(0.0, self.n_bs_timeout_s)
         while True:
-            frame = self._recv_rx_frame(self.n_bs_timeout_s)
-            if len(frame.data) < 3:
-                raise TransportError(f"ISO-TP Flow Control too short: {frame.data.hex()}")
+            rem = deadline - self._clock()
+            if rem <= 0.0:
+                raise TransportTimeoutError(
+                    f"ISO-TP N_Bs timeout after {self.n_bs_timeout_s:.3f}s waiting for Flow Control on 0x{self.rx_id:03X}"
+                )
+            frame = self._recv_rx_frame(rem)
+            if not frame.data:
+                continue
             pci = (frame.data[0] >> 4) & 0x0F
             if pci != PCI_FC:
-                raise TransportError(
-                    f"expected ISO-TP Flow Control (PCI 0x3), got 0x{pci:X} ({frame.data.hex()})"
-                )
+                # ISO 15765-2: ignore stale/non-FC frames while waiting for Flow Control.
+                continue
+            if len(frame.data) < 3:
+                raise TransportError(f"ISO-TP Flow Control too short: {frame.data.hex()}")
             fs = frame.data[0] & 0x0F
             if fs == FS_CTS:
                 return frame.data[1], parse_st_min_s(frame.data[2])
@@ -179,6 +196,7 @@ class IsoTpTransport:
                 waits += 1
                 if waits > self.max_wft:
                     raise TransportTimeoutError(f"ISO-TP Flow Control WAIT limit exceeded ({self.max_wft})")
+                deadline = self._clock() + max(0.0, self.n_bs_timeout_s)
                 continue
             if fs == FS_OVERFLOW:
                 raise TransportError("ISO-TP peer reported Flow Control OVERFLOW (0x32)")
@@ -228,13 +246,15 @@ class IsoTpTransport:
         if pci != PCI_FF:
             raise TransportError(f"unexpected ISO-TP PCI 0x{pci:X} starting RX ({first.data.hex()})")
 
-        if len(first.data) < 2:
-            raise TransportError("ISO-TP FF shorter than 2 bytes")
+        if len(first.data) < 8:
+            raise TransportError(
+                f"ISO-TP First Frame truncated ({len(first.data)} bytes, expected 8): {first.data.hex()}"
+            )
         total_len = ((first.data[0] & 0x0F) << 8) | first.data[1]
         if total_len < 8 or total_len > 4095:
             raise TransportError(f"invalid ISO-TP FF length {total_len}")
 
-        buf = bytearray(first.data[2:])
+        buf = bytearray(first.data[2:8])
         expected_sn = 1
         self._send_raw(encode_fc(fs=FS_CTS, block_size=self.rx_block_size, st_min=self.rx_st_min, pad_byte=self.pad_byte))
         frames_since_fc = 0
@@ -248,7 +268,13 @@ class IsoTpTransport:
                 raise TransportError(f"ISO-TP CF sequence mismatch: got {sn}, expected {expected_sn}")
             expected_sn = (expected_sn + 1) & 0x0F
             rem = total_len - len(buf)
-            buf.extend(cf.data[1 : 1 + rem])
+            need = min(7, rem)
+            avail = len(cf.data) - 1
+            if avail < need:
+                raise TransportError(
+                    f"ISO-TP Consecutive Frame truncated: got {avail} data bytes, need {need} ({cf.data.hex()})"
+                )
+            buf.extend(cf.data[1 : 1 + need])
             frames_since_fc += 1
             if len(buf) < total_len and self.rx_block_size > 0 and frames_since_fc >= self.rx_block_size:
                 self._send_raw(
@@ -272,13 +298,15 @@ class IsoTpTransport:
         self.send_pdu(req)
 
         pending_deadline = self._clock() + max(timeout_s, self.max_pending_s)
+        cur_timeout = timeout_s
         while True:
-            resp = self.recv_pdu(timeout_s=timeout_s)
+            resp = self.recv_pdu(timeout_s=cur_timeout)
             if len(resp) >= 3 and resp[0] == 0x7F and resp[1] == req_sid and resp[2] == NRC_RESPONSE_PENDING:
                 if self._clock() >= pending_deadline:
                     raise TransportTimeoutError(
                         f"ECU stayed in NRC 0x78 ResponsePending for SID 0x{req_sid:02X} beyond {self.max_pending_s:.1f}s"
                     )
+                cur_timeout = max(cur_timeout, self.pending_timeout_s)
                 continue
             return resp
 

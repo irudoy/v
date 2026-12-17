@@ -123,6 +123,9 @@ class FaultScript:
     power_loss_at_write_address: int | None = None
     bus_disconnect_at_write_address: int | None = None
     corrupt_flash_byte_on_verify: tuple[int, int] | None = None  # (addr, xor_mask) injected right before 31 82
+    drop_verify_poll_numbers: set[int] = field(default_factory=set)
+    crc_error_34_83_count: int = 0
+    wdt_reset_silence_requests: int = 0  # drop N requests immediately after a low-ROM WDT reset
     nrc78_once_on_sids: set[int] = field(default_factory=set)
     fc_wait_frames_once: int = 0
     fc_overflow_next_mf: bool = False
@@ -182,11 +185,13 @@ class HitachiEcuSimulator:
         self.last_write_addr: int | None = None
         self.sum16_verified: bool = False
         self.sum16_status: int = 0x00
+        self.verify_poll_count: int = 0
         self.ram_kernel_status: int = 0x00
         self.launched_ram_kernel_entry: int | None = None
         self.history_writes: list[bytes] = []
         self.reset_count: int = 0
         self.blocks_programmed_count: int = 0
+        self._wdt_silence_remaining: int = 0
 
         # Run initial power-on reset check (0x0000261C)
         self.power_on_reset()
@@ -213,7 +218,9 @@ class HitachiEcuSimulator:
         self.last_write_addr = None
         self.sum16_verified = False
         self.sum16_status = 0x00
+        self.verify_poll_count = 0
         self.ram_kernel_status = 0x00
+        self._wdt_silence_remaining = 0
 
         r6 = self.flash[0x8000] & (self.flash[0x8080] | 0xF0)
         boot_header_ok = (r6 != 0xFF) and (r6 >= 0xF0)
@@ -340,6 +347,9 @@ class HitachiEcuSimulator:
     def _handle_pdu(self, pdu: bytes) -> None:
         if not pdu:
             return
+        if self._wdt_silence_remaining > 0:
+            self._wdt_silence_remaining -= 1
+            return
         sid = pdu[0]
         if sid in self.faults.nrc78_once_on_sids:
             self.faults.nrc78_once_on_sids.remove(sid)
@@ -427,16 +437,20 @@ class HitachiEcuSimulator:
         sid = pdu[0]
         if sid == 0x10 and len(pdu) == 2:
             sub = pdu[1]
-            if sub == 0x81:
-                self._enqueue_response(b"\x50\x81")
-                # WDT reset (0x0000047A) -> re-runs 0x0000261C power-on reset check!
-                saved = list(self._rx_queue)
-                self.power_on_reset()
-                self._rx_queue.extend(saved)
-                return
-            if sub in (0x85, 0xC0, 0xFA, 0xFB):
-                self.session = sub
+            if sub in (0x81, 0x85, 0xC0, 0xFA, 0xFB):
+                # Exact silicon rule (7mfk:00004038 / 0x4198 / 0x417e / 0x41c0):
+                # 10 81 ALWAYS calls WDT reset (0x047A) when in 10 85 or 10 FA;
+                # switching OUT of 10 85 (0x04) or 10 FA (0x40) to any OTHER
+                # session also triggers WDT reset immediately after sending 50 <sub>.
+                triggers_wdt = (sub == 0x81) or (self.session in (0x85, 0xFA) and sub != self.session)
                 self._enqueue_response(bytes((0x50, sub)))
+                if triggers_wdt:
+                    saved = list(self._rx_queue)
+                    self.power_on_reset()
+                    self._rx_queue.extend(saved)
+                    self._wdt_silence_remaining = max(0, int(self.faults.wdt_reset_silence_requests))
+                else:
+                    self.session = sub
                 return
             self._nrc(sid, 0x12)
             return
@@ -547,9 +561,14 @@ class HitachiEcuSimulator:
                         self.flash[off] ^= mask
                     rep = verify_dual_sum16(self.flash)
                     self.sum16_status = rep.status_byte
+                    self.verify_poll_count = 0
                     self._enqueue_response(b"\x71\x82\x01")
                     return
                 if pdu[2] == 0x01:
+                    self.verify_poll_count += 1
+                    if self.verify_poll_count in self.faults.drop_verify_poll_numbers:
+                        self.faults.drop_verify_poll_numbers.remove(self.verify_poll_count)
+                        return
                     if self.sum16_status == 0x02:
                         self.sum16_verified = True
                     self._enqueue_response(bytes((0x71, 0x82, self.sum16_status or 0x08)))
@@ -571,7 +590,7 @@ class HitachiEcuSimulator:
                 addr = 0xFF000000 | (pdu[2] << 16) | (pdu[3] << 8) | pdu[4]
                 dlen = pdu[5]
                 if len(pdu) != 6 + dlen + 2 or addr < RAM_KERNEL_BASE or addr + dlen > RAM_KERNEL_END:
-                    self._enqueue_response(b"\x74\x04")
+                    self._nrc(sid, 0x12)
                     return
                 off = addr - RAM_KERNEL_BASE
                 self.ram_kernel[off : off + dlen] = pdu[6 : 6 + dlen]
@@ -595,6 +614,10 @@ class HitachiEcuSimulator:
             if sub == 0x83:
                 if not self.sum16_verified or addr != 0 or dlen != 48:
                     self._nrc(sid, 0x22)
+                    return
+                if self.faults.crc_error_34_83_count > 0:
+                    self.faults.crc_error_34_83_count -= 1
+                    self._enqueue_response(b"\x74\x0A")
                     return
                 self.history_writes.append(payload)
                 self._enqueue_response(b"\x74\x02")

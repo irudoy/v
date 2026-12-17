@@ -139,13 +139,18 @@ def derive_key_27(
 
 
 def extract_ners_slot_c(rom: bytes | bytearray) -> int:
-    """Extract the active ``c`` word for ``27 81/82`` from slots ``0x6280/0x6300/0x6380``."""
+    """Extract the active ``c`` word for ``27 81/82`` from ``0x6280/0x6300/0x6380``.
+
+    Matches low-ROM ``0x00002A34``: walks slots in order and stops at the first
+    unprogrammed ``0xFFFF`` word.
+    """
     active = 0xFFFF
     for off in SEC27_NERS_SLOT_OFFSETS:
         if off + 2 <= len(rom):
             val = struct.unpack_from(">H", rom, off)[0]
-            if val != 0xFFFF:
-                active = val
+            if val == 0xFFFF:
+                break
+            active = val
     return active
 
 
@@ -282,6 +287,14 @@ def has_valid_tail_magic(rom: bytes | bytearray) -> bool:
         return False
     off = len(rom) - TAIL_MAGIC_FROM_END
     return bytes(rom[off : off + 4]) == TAIL_MAGIC
+
+
+def has_valid_boot_header_flags(rom: bytes | bytearray) -> bool:
+    """Return True iff low-ROM ``0x0000261C`` boot flags at ``0x8000``/``0x8080`` pass."""
+    if len(rom) <= 0x8080:
+        return False
+    r6 = rom[0x8000] & (rom[0x8080] | 0xF0)
+    return r6 != 0xFF and r6 >= 0xF0
 
 
 # ---------------------------------------------------------------------------
@@ -445,6 +458,7 @@ __all__ = [
     "extract_rom_security_params",
     "feistel_decrypt",
     "feistel_encrypt",
+    "has_valid_boot_header_flags",
     "has_valid_tail_magic",
     "ripemd160",
     "verify_crc16_f0b8",

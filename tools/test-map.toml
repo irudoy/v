@@ -103,6 +103,7 @@ paths = ["tools/hitachi_flasher/*.py"]
 pytest = [
     "tools/hitachi_flasher/tests",
     "tools/can_dashboard/tests",
+    "tools/tests",
 ]
 
 [[subsystem]]

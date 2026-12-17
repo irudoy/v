@@ -255,7 +255,14 @@ def test_ecu_31_82_checksum_mismatch_detected_and_recoverable(
 def test_preflight_safety_rejections_block_before_erase() -> None:
     stock = build_synthetic_rom(rom_size=0x100000)
 
-    # 1. Missing NHU\xF9 tail magic
+    # 1. Invalid boot header flags (0x8000 / 0x8080)
+    bad_hdr = bytearray(stock)
+    bad_hdr[0x8000] = 0xFF
+    bad_hdr[0x8080] = 0xFF
+    with pytest.raises(FlashSafetyViolationError, match="boot header flags"):
+        validate_write_image(bytes(bad_hdr), expected_size=0x100000)
+
+    # 2. Missing NHU\xF9 tail magic
     no_magic = bytearray(stock)
     no_magic[len(no_magic) - TAIL_MAGIC_FROM_END] = 0x00
     recalc_dual_sum16(no_magic)
@@ -300,3 +307,38 @@ def test_preflight_safety_rejections_block_before_erase() -> None:
 
     with pytest.raises(FlashSafetyViolationError, match="runtime32"):
         validate_write_image(stock, expected_size=0x100000, extra_checksum_validator=_reject_runtime32)
+
+
+def test_low_rom_session_switch_wdt_reset_window_and_verify_3483_retries() -> None:
+    """Verify silicon WDT reset window on 10 85 -> 10 C0 plus 31 82 / 34 83 / post-reset retries."""
+    stock = build_synthetic_rom(rom_size=0x100000)
+    tune = bytearray(stock)
+    tune[0x8500:0x8520] = b"\x5A\xA5" * 16
+    recalc_dual_sum16(tune)
+
+    # 1) Simulate interrupted write (74 04) with realistic WDT reset silence window (2 dropped requests)
+    #    and NO manual power cycle before calling recover_ecu()!
+    faults_wdt = FaultScript(
+        write_error_74_04_address=0x020000,
+        wdt_reset_silence_requests=2,
+        drop_verify_poll_numbers={1, 2},
+        crc_error_34_83_count=2,
+    )
+    sim = HitachiEcuSimulator(stock, faults=faults_wdt)
+    flasher = _make_flasher(sim)
+
+    with pytest.raises(FlashWriteInterruptedError) as exc_info:
+        flasher.write_rom(bytes(tune), reference_image=stock)
+    assert exc_info.value.phase == "write"
+    assert sim.in_bootloader is True
+    assert sim.session == 0x85  # still in active 10 85 -> next 10 C0 triggers WDT reset + silence!
+
+    resets_before = sim.reset_count
+    rec = flasher.recover_ecu(bytes(tune))
+    assert rec.ok is True
+    # WDT reset occurred both on 10 C0 exit from 10 85 AND on final 10 81 reboot!
+    assert sim.reset_count >= resets_before + 2
+    assert sim.in_bootloader is False
+    assert bytes(sim.flash) == bytes(tune)
+    assert faults_wdt.drop_verify_poll_numbers == set()
+    assert faults_wdt.crc_error_34_83_count == 0

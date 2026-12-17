@@ -52,6 +52,7 @@ from tools.hitachi_flasher.crypto import (
     derive_key_27,
     extract_rom_security_params,
     feistel_encrypt,
+    has_valid_boot_header_flags,
     has_valid_tail_magic,
     verify_dual_sum16,
     verify_ram_kernel_image,
@@ -79,7 +80,9 @@ SESSION_ENGINEERING = 0xFB
 
 NRC_SERVICE_NOT_SUPPORTED = 0x11
 NRC_SUBFUNCTION_NOT_SUPPORTED = 0x12
+NRC_INCORRECT_LENGTH = 0x13
 NRC_CONDITIONS_NOT_CORRECT = 0x22
+NRC_REQUEST_OUT_OF_RANGE = 0x31
 NRC_SECURITY_ACCESS_DENIED = 0x33
 NRC_INVALID_KEY = 0x35
 
@@ -150,7 +153,9 @@ class HitachiFlasherConfig:
     max_erase_poll_timeouts: int = 3
     verify_poll_interval_s: float = 0.25
     verify_timeout_s: float = 15.0
+    max_verify_poll_timeouts: int = 3
     post_reset_delay_s: float = 0.50
+    post_reset_attempts: int = 4
     write_history_log: bool = True
     verify_boot_after_reset: bool = True
     ram_kernel_chunk_size: int = 0x80
@@ -179,7 +184,7 @@ class EcuIdentity:
         pn = self.part_number.strip()
         if len(pn) >= 6 and pn.startswith("1") and pn[6:].strip("0") == "":
             return pn[1:6]
-        return pn or self.cal_id or "UNKNOWN"
+        return pn or self.cal_id
 
 
 @dataclass(frozen=True)
@@ -264,6 +269,14 @@ def validate_write_image(
         allowed = ", ".join(f"0x{s:X}" for s in KNOWN_ROM_SIZES)
         raise FlashSafetyViolationError(
             f"unsupported ROM image size 0x{len(raw):X} (expected one of {allowed})"
+        )
+
+    if not has_valid_boot_header_flags(raw):
+        b0 = raw[0x8000] if len(raw) > 0x8000 else 0xFF
+        b1 = raw[0x8080] if len(raw) > 0x8080 else 0xFF
+        raise FlashSafetyViolationError(
+            f"ROM low-ROM boot header flags invalid (0x8000=0x{b0:02X}, 0x8080=0x{b1:02X}); "
+            "image does not look like a valid Hitachi SH7058/SH7059 ROM"
         )
 
     if not has_valid_tail_magic(raw):
@@ -375,15 +388,17 @@ class HitachiCanFlasher:
     # Identification (application + stuck-in-bootloader detection)
     # ------------------------------------------------------------------
 
-    def identify(self) -> EcuIdentity:
-        """Probe ECU identity, ROM size, security words, and bootloader state."""
+    def _identify_once(self) -> EcuIdentity:
         self.transport.flush()
         raw_21: dict[int, bytes] = {}
         part_number = ""
         cal_id = ""
         hw_id = ""
 
-        # Enter 10 C0 if possible (accepted by both CAN App and low-ROM)
+        # Enter 10 C0 if possible (accepted by both CAN App and low-ROM).
+        # Note: in low-ROM, if the ECU was still in active 10 85 or 10 FA
+        # session (e.g. after an interrupted write without power cycle), 10 C0
+        # triggers a WDT reset (0x0000047A) immediately after 50 C0.
         try:
             self._enter_session(SESSION_EXTENDED)
         except FlashProtocolError:
@@ -421,8 +436,9 @@ class HitachiCanFlasher:
             c_ners = 0xFFFF
             for off in SEC27_NERS_SLOT_OFFSETS:
                 slot_val = struct.unpack(">H", self._read_mem_once(off, 2))[0]
-                if slot_val != 0xFFFF:
-                    c_ners = slot_val
+                if slot_val == 0xFFFF:
+                    break
+                c_ners = slot_val
 
             for candidate_size in KNOWN_ROM_SIZES:
                 probe_addr = candidate_size - TAIL_MAGIC_FROM_END
@@ -461,6 +477,30 @@ class HitachiCanFlasher:
             sec27_c_ners=c_ners,
             raw_21=raw_21,
         )
+
+    def identify(self) -> EcuIdentity:
+        """Probe ECU identity, ROM size, security words, and bootloader state.
+
+        Handles the low-ROM silicon rule (``0x00004038`` / ``0x00004198``) where
+        sending ``10 C0`` or ``10 FB`` while the ECU is still in an active
+        ``10 85`` or ``10 FA`` programming session triggers a ~250 ms WDT reset:
+        if the first probe hits a transient timeout mid-probe, waits
+        ``post_reset_delay_s`` and retries once against the freshly reset ECU.
+        """
+        attempts = max(2, int(self.config.post_reset_attempts))
+        last_exc: TransportTimeoutError | None = None
+        for attempt in range(attempts):
+            try:
+                return self._identify_once()
+            except TransportTimeoutError as exc:
+                last_exc = exc
+                if attempt + 1 >= attempts:
+                    raise
+                if self.config.post_reset_delay_s > 0:
+                    self._sleep(self.config.post_reset_delay_s)
+                self.transport.flush()
+        assert last_exc is not None
+        raise last_exc
 
     # ------------------------------------------------------------------
     # Memory / ROM / EEPROM read (10 FB -> SID 0x23, no RAM kernel)
@@ -501,6 +541,8 @@ class HitachiCanFlasher:
                         if isinstance(exc, FlashNegativeResponseError) and exc.nrc in (
                             NRC_SERVICE_NOT_SUPPORTED,
                             NRC_SUBFUNCTION_NOT_SUPPORTED,
+                            NRC_INCORRECT_LENGTH,
+                            NRC_REQUEST_OUT_OF_RANGE,
                         ):
                             raise
                         last_exc = exc
@@ -587,10 +629,29 @@ class HitachiCanFlasher:
         on_progress: ProgressCallback | None = None,
     ) -> int:
         erase_sub = 0x81 if cal_only else 0x82
-        start_resp = self._req(
-            bytes((SID_ROUTINE, 0x81, erase_sub, 0xF0, 0x5A)),
-            context=f"31 81 {erase_sub:02X} F0 5A",
-        )
+        try:
+            start_resp = self._req(
+                bytes((SID_ROUTINE, 0x81, erase_sub, 0xF0, 0x5A)),
+                context=f"31 81 {erase_sub:02X} F0 5A",
+            )
+        except FlashNegativeResponseError as exc:
+            if exc.nrc in (
+                NRC_SERVICE_NOT_SUPPORTED,
+                NRC_SUBFUNCTION_NOT_SUPPORTED,
+                NRC_INCORRECT_LENGTH,
+                NRC_CONDITIONS_NOT_CORRECT,
+                NRC_SECURITY_ACCESS_DENIED,
+            ):
+                raise
+            raise FlashWriteInterruptedError(
+                f"31 81 erase start failed: {exc}",
+                phase="erase",
+            ) from exc
+        except (TransportError, FlashProtocolError) as exc:
+            raise FlashWriteInterruptedError(
+                f"31 81 erase start interrupted (flash may already be erasing): {exc}",
+                phase="erase",
+            ) from exc
         if len(start_resp) < 3 or start_resp[1] != 0x81:
             raise FlashWriteInterruptedError(
                 f"unexpected 31 81 start response: {start_resp.hex()}",
@@ -754,7 +815,14 @@ class HitachiCanFlasher:
         return blocks_written, total_retries
 
     def _verify_sum16_routine(self, *, bytes_written: int) -> None:
-        resp = self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00")
+        try:
+            resp = self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00")
+        except (TransportError, FlashProtocolError) as exc:
+            raise FlashWriteInterruptedError(
+                f"31 82 00 checksum verification start failed: {exc}",
+                phase="verify",
+                bytes_written=bytes_written,
+            ) from exc
         if len(resp) < 3 or resp[1] != 0x82:
             raise FlashWriteInterruptedError(
                 f"unexpected 31 82 00 response: {resp.hex()}",
@@ -771,6 +839,7 @@ class HitachiCanFlasher:
             )
 
         deadline = self._clock() + self.config.verify_timeout_s
+        consecutive_timeouts = 0
         while True:
             if self._clock() >= deadline:
                 raise FlashWriteInterruptedError(
@@ -780,7 +849,32 @@ class HitachiCanFlasher:
                 )
             if self.config.verify_poll_interval_s > 0:
                 self._sleep(self.config.verify_poll_interval_s)
-            poll = self._req(bytes((SID_ROUTINE, 0x82, 0x01)), context="31 82 01")
+            try:
+                poll = self._req(bytes((SID_ROUTINE, 0x82, 0x01)), context="31 82 01")
+                consecutive_timeouts = 0
+            except TransportDisconnectedError as exc:
+                raise FlashWriteInterruptedError(
+                    f"bus disconnected during 31 82 checksum verification: {exc}",
+                    phase="verify",
+                    bytes_written=bytes_written,
+                ) from exc
+            except TransportTimeoutError as exc:
+                consecutive_timeouts += 1
+                if consecutive_timeouts > self.config.max_verify_poll_timeouts:
+                    raise FlashWriteInterruptedError(
+                        f"31 82 poll lost contact after {consecutive_timeouts} timeouts: {exc}",
+                        phase="verify",
+                        bytes_written=bytes_written,
+                    ) from exc
+                self.transport.flush()
+                continue
+            except (TransportError, FlashProtocolError) as exc:
+                raise FlashWriteInterruptedError(
+                    f"31 82 checksum verification poll failed: {exc}",
+                    phase="verify",
+                    bytes_written=bytes_written,
+                ) from exc
+
             if len(poll) < 3 or poll[1] != 0x82:
                 raise FlashWriteInterruptedError(
                     f"malformed 31 82 01 poll response: {poll.hex()}",
@@ -806,14 +900,40 @@ class HitachiCanFlasher:
         if not self.config.write_history_log:
             return False
         pdu = append_crc16_f0b8(bytes((SID_DOWNLOAD, 0x83, 0x00, 0x00, 0x00, 0x30)) + (b"\xFF" * 48))
-        resp = self._req(pdu, context="34 83")
-        if len(resp) < 2 or resp[1] != 0x02:
+        last_err: Exception | None = None
+        for attempt in range(self.config.max_block_retries + 1):
+            try:
+                resp = self._req(pdu, context="34 83")
+            except TransportDisconnectedError as exc:
+                raise FlashWriteInterruptedError(
+                    f"CAN bus disconnected during 34 83 finalize: {exc}",
+                    phase="finalize",
+                    bytes_written=bytes_written,
+                ) from exc
+            except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
+                last_err = exc
+                if attempt >= self.config.max_block_retries:
+                    break
+                self.transport.flush()
+                continue
+            if len(resp) >= 2 and resp[1] == 0x02:
+                return True
+            if len(resp) >= 2 and resp[1] == 0x0A:
+                last_err = FlashProtocolError("ECU reported CRC error (74 0A) on 34 83")
+                if attempt >= self.config.max_block_retries:
+                    break
+                self.transport.flush()
+                continue
             raise FlashWriteInterruptedError(
                 f"34 83 history write returned unexpected status: {resp.hex()}",
                 phase="finalize",
                 bytes_written=bytes_written,
             )
-        return True
+        raise FlashWriteInterruptedError(
+            f"34 83 history write failed after {self.config.max_block_retries + 1} attempts: {last_err}",
+            phase="finalize",
+            bytes_written=bytes_written,
+        ) from last_err
 
     def _program_ners(
         self,
@@ -898,13 +1018,47 @@ class HitachiCanFlasher:
         wrote_history = self._write_history_noop(bytes_written=bytes_written)
 
         # Reboot ECU out of low-ROM bootloader.
-        self._enter_session(SESSION_DEFAULT)
+        try:
+            self._enter_session(SESSION_DEFAULT)
+        except (TransportError, FlashProtocolError) as exc:
+            raise FlashWriteInterruptedError(
+                f"10 81 post-write reset command failed: {exc}",
+                phase="reset",
+                ecu_in_bootloader=True,
+                bytes_written=bytes_written,
+            ) from exc
         if self.config.post_reset_delay_s > 0:
             self._sleep(self.config.post_reset_delay_s)
 
         post_ident: EcuIdentity | None = None
         if self.config.verify_boot_after_reset:
-            post_ident = self.identify()
+            attempts = max(1, int(self.config.post_reset_attempts))
+            last_post_err: Exception | None = None
+            for attempt in range(attempts):
+                try:
+                    post_ident = self.identify()
+                    break
+                except TransportDisconnectedError as exc:
+                    raise FlashWriteInterruptedError(
+                        f"bus disconnected while verifying post-reset application boot: {exc}",
+                        phase="post_reset",
+                        ecu_in_bootloader=False,
+                        bytes_written=bytes_written,
+                    ) from exc
+                except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
+                    last_post_err = exc
+                    if attempt + 1 >= attempts:
+                        break
+                    if self.config.post_reset_delay_s > 0:
+                        self._sleep(self.config.post_reset_delay_s)
+                    self.transport.flush()
+            if post_ident is None:
+                raise FlashWriteInterruptedError(
+                    f"ECU did not respond after 10 81 reset ({attempts} attempts): {last_post_err}",
+                    phase="post_reset",
+                    ecu_in_bootloader=False,
+                    bytes_written=bytes_written,
+                ) from last_post_err
             if post_ident.in_bootloader:
                 raise FlashWriteInterruptedError(
                     "ECU remained in low-ROM bootloader after 10 81 reset; application did not boot",
@@ -1061,6 +1215,8 @@ class HitachiCanFlasher:
             for attempt in range(self.config.max_block_retries + 1):
                 try:
                     resp = self._req(pdu, context=f"34 80 0x{addr:08X}[{step}]")
+                except TransportDisconnectedError:
+                    raise
                 except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
                     last_err = exc
                     if attempt >= self.config.max_block_retries:
@@ -1084,14 +1240,35 @@ class HitachiCanFlasher:
                 on_progress(done, total, f"Uploading RAM kernel 0x{addr:08X}")
 
         # Trigger RIPEMD-160 check and jump (31 82 00 -> 31 82 01).
-        self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00 (RIPEMD-160)")
+        start_resp = self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00 (RIPEMD-160)")
+        if len(start_resp) < 3 or start_resp[1] != 0x82:
+            raise FlashProtocolError(f"malformed 31 82 00 response: {start_resp.hex()}")
+        if start_resp[2] == 0x02:
+            return entry_vector
+        if start_resp[2] != 0x01:
+            raise FlashProtocolError(
+                f"ECU rejected RAM-kernel RIPEMD-160 immediately with status 0x{start_resp[2]:02X}"
+            )
         deadline = self._clock() + self.config.verify_timeout_s
+        consecutive_timeouts = 0
         while True:
             if self._clock() >= deadline:
                 raise FlashProtocolError("31 82 RAM-kernel RIPEMD-160 check timed out")
             if self.config.verify_poll_interval_s > 0:
                 self._sleep(self.config.verify_poll_interval_s)
-            poll = self._req(bytes((SID_ROUTINE, 0x82, 0x01)), context="31 82 01 (launch)")
+            try:
+                poll = self._req(bytes((SID_ROUTINE, 0x82, 0x01)), context="31 82 01 (launch)")
+                consecutive_timeouts = 0
+            except TransportDisconnectedError:
+                raise
+            except TransportTimeoutError as exc:
+                consecutive_timeouts += 1
+                if consecutive_timeouts > self.config.max_verify_poll_timeouts:
+                    raise FlashProtocolError(
+                        f"31 82 01 RAM-kernel launch lost contact after {consecutive_timeouts} timeouts: {exc}"
+                    ) from exc
+                self.transport.flush()
+                continue
             if len(poll) >= 3 and poll[1] == 0x82:
                 if poll[2] == 0x02:
                     return entry_vector

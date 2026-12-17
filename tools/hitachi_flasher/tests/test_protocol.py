@@ -194,9 +194,15 @@ def test_cli_simulated_commands(tmp_path: Path) -> None:
     assert len(eep_out.read_bytes()) == EEPROM_VIRTUAL_SIZE
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "verify", str(rom_file)]) == 0
 
-    # Write without --allow-write fails closed (rc=3); --dry-run succeeds (rc=0)
+    # Write without --allow-write fails closed (rc=3); without --backup fails closed (rc=3); --dry-run succeeds (rc=0)
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "write", str(rom_file)]) == 3
+    assert cli_main(["--simulate", "--sim-rom", str(rom_file), "write", str(rom_file), "--allow-write"]) == 3
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "write", str(rom_file), "--dry-run"]) == 0
+    # Stuck-in-bootloader dry-run fails closed (rc=1)
+    assert (
+        cli_main(["--simulate", "--sim-rom", str(rom_file), "--sim-stuck-bootloader", "write", str(rom_file), "--dry-run"])
+        == 1
+    )
     assert (
         cli_main(
             [

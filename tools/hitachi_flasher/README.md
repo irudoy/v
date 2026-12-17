@@ -22,7 +22,10 @@ Protocol specification: `defs/analysis/runtime/JK08A.bootloader.md`.
   Feistel encryption (`key32@0x5FE0`), CRC-16-CCITT (`0xF0B8`), idempotent
   same-address block retry (`addr == prev_addr`), mandatory low-ROM
   `[0x0000..0x81FF]` immutability check, dual-`SUM16` verification, and fast
-  calibrations-only mode (`--cal-only`, `34 81`, `[0x8200..0x1FFFF]`).
+  calibrations-only mode (`--cal-only`, `34 81`, `[0x8200..0x1FFFF]`). Note:
+  standalone CLI validates bootloader dual-`SUM16` and boot headers; ensure
+  application `runtime32` checksums (`patches/checksum-layouts.toml`) are
+  updated by your ROM editor before flashing.
 - **Recovery (`recover`):** recovers an ECU stuck in low-ROM bootloader after
   an interrupted erase/write using `key32@0x5FE0` extracted from a local
   known-good backup image.

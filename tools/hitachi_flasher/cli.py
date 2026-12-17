@@ -12,6 +12,7 @@ from tools.hitachi_flasher.isotp import (
     DEFAULT_RX_ID,
     DEFAULT_TX_ID,
     IsoTpTransport,
+    TransportError,
     open_python_can_transport,
 )
 from tools.hitachi_flasher.protocol import (
@@ -52,11 +53,17 @@ def _open_flasher(args: argparse.Namespace) -> tuple[HitachiCanFlasher, Callable
         if args.sim_stuck_bootloader:
             sim.flash[0x8200:] = b"\xFF" * (len(sim.flash) - 0x8200)
             sim.power_on_reset()
+        tick = [0.0]
+
+        def _sim_clock() -> float:
+            tick[0] += 0.01
+            return tick[0]
+
         transport = IsoTpTransport(
             sim,
             tx_id=args.tx_id,
             rx_id=args.rx_id,
-            clock=lambda: 0.0,
+            clock=_sim_clock,
             sleep=lambda _s: None,
         )
         cfg = HitachiFlasherConfig(
@@ -64,7 +71,7 @@ def _open_flasher(args: argparse.Namespace) -> tuple[HitachiCanFlasher, Callable
             verify_poll_interval_s=0.0,
             post_reset_delay_s=0.0,
         )
-        return HitachiCanFlasher(transport, config=cfg, sleep=lambda _s: None), lambda: None
+        return HitachiCanFlasher(transport, config=cfg, clock=_sim_clock, sleep=lambda _s: None), lambda: None
 
     transport, adapter = open_python_can_transport(
         interface=args.interface,
@@ -128,7 +135,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "ident":
             ident = flasher.identify()
             print(f"Part Number : {ident.part_number or '(unavailable)'}")
-            print(f"ROM ID      : {ident.rom_id}")
+            print(f"ROM ID      : {ident.rom_id or '(unknown)'}")
             print(f"Cal ID      : {ident.cal_id or '(unavailable)'}")
             print(f"HW ID       : {ident.hw_id or '(unavailable)'}")
             print(f"MCU / Size  : {ident.mcu or '?'} (0x{ident.rom_size:X})")
@@ -155,7 +162,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         if args.command == "verify":
             target = Path(args.image).read_bytes()
-            ecu = flasher.read_rom(rom_size=len(target), on_progress=_make_progress_printer("VERIFY"))
+            ident = flasher.identify()
+            if ident.in_bootloader:
+                raise FlashSafetyViolationError(
+                    "ECU is in low-ROM bootloader mode where SID 0x23 verify is unavailable; use recover"
+                )
+            if ident.rom_size > 0 and ident.rom_size != len(target):
+                raise FlashSafetyViolationError(
+                    f"image size 0x{len(target):X} does not match ECU ROM size 0x{ident.rom_size:X}"
+                )
+            ecu = flasher.read_rom(rom_size=ident.rom_size or len(target), on_progress=_make_progress_printer("VERIFY"))
             if ecu == target:
                 print(f"MATCH: {len(target)} bytes identical (sha256={hashlib.sha256(target).hexdigest()})")
                 return 0
@@ -166,23 +182,34 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "write":
             target = Path(args.image).read_bytes()
             mode = "cal_only" if args.cal_only else "full"
-            if args.dry_run or not args.allow_write:
-                ident = flasher.identify()
-                expected = ident.rom_size if ident.rom_size > 0 else len(target)
-                sha, key32, _, _ = validate_write_image(target, expected_size=expected, mode=mode)
-                if ident.key32_5fe0 is not None and ident.key32_5fe0 != key32:
-                    raise FlashSafetyViolationError(
-                        f"key32 mismatch: image=0x{key32:08X} != ecu=0x{ident.key32_5fe0:08X}"
-                    )
-                if args.dry_run:
-                    print(f"DRY-RUN OK ({mode}): size=0x{len(target):X} key32=0x{key32:08X} sha256={sha}")
-                    return 0
+            ident = flasher.identify()
+            if ident.in_bootloader:
+                raise FlashSafetyViolationError(
+                    "ECU is in low-ROM bootloader mode (previous flash likely interrupted); "
+                    "use the 'recover' command with a known-good backup image"
+                )
+            expected = ident.rom_size if ident.rom_size > 0 else len(target)
+            sha, key32, _, _ = validate_write_image(target, expected_size=expected, mode=mode)
+            if ident.key32_5fe0 is not None and ident.key32_5fe0 != key32:
+                raise FlashSafetyViolationError(
+                    f"key32 mismatch: image=0x{key32:08X} != ecu=0x{ident.key32_5fe0:08X}"
+                )
+            if args.dry_run:
+                print(f"DRY-RUN OK ({mode}): size=0x{len(target):X} key32=0x{key32:08X} sha256={sha}")
+                return 0
+            if not args.allow_write:
                 print("Refusing live write without --allow-write (use --dry-run to validate only).", file=sys.stderr)
+                return 3
+            if not args.skip_backup and not args.backup:
+                print(
+                    "Refusing live write without --backup <path> (pass --skip-backup to explicitly bypass).",
+                    file=sys.stderr,
+                )
                 return 3
 
             reference: bytes | None = None
             if not args.skip_backup or args.cal_only:
-                reference = flasher.read_rom(rom_size=len(target), on_progress=_make_progress_printer("BACKUP"))
+                reference = flasher.read_rom(rom_size=expected, on_progress=_make_progress_printer("BACKUP"))
                 if args.backup:
                     bpath, bsha = save_atomic_backup(reference, Path(args.backup))
                     print(f"Backup saved to {bpath} (sha256={bsha})")
@@ -222,6 +249,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 4
     except FlashProtocolError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+    except (TransportError, OSError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     finally:

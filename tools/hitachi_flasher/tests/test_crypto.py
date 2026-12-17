@@ -15,9 +15,11 @@ from tools.hitachi_flasher.crypto import (
     build_ram_kernel_image,
     crc16_ccitt_reflected,
     derive_key_27,
+    extract_ners_slot_c,
     extract_rom_security_params,
     feistel_decrypt,
     feistel_encrypt,
+    has_valid_boot_header_flags,
     has_valid_tail_magic,
     ripemd160,
     verify_crc16_f0b8,
@@ -134,3 +136,17 @@ def test_real_stock_rom_low_rom_invariants(
     assert a_val == 0xFFFF
     assert c_fa == 0xFFFF
     assert c_ners == 0xFFFF
+    assert has_valid_boot_header_flags(rom) is True
+
+
+def test_extract_ners_slot_c_stops_at_first_ffff() -> None:
+    rom = bytearray(b"\xFF" * 0x7000)
+    # 0x6280 unprogrammed (0xFFFF), 0x6300 programmed -> silicon 0x00002A34 stops at 0x6280!
+    struct.pack_into(">H", rom, 0x6300, 0x1234)
+    assert extract_ners_slot_c(rom) == 0xFFFF
+    # 0x6280 programmed, 0x6300 programmed, 0x6380 unprogrammed -> returns 0x6300.
+    struct.pack_into(">H", rom, 0x6280, 0x1111)
+    assert extract_ners_slot_c(rom) == 0x1234
+    # All three programmed -> returns 0x6380.
+    struct.pack_into(">H", rom, 0x6380, 0x5678)
+    assert extract_ners_slot_c(rom) == 0x5678

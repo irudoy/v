@@ -83,7 +83,7 @@ def test_isotp_handles_fc_wait_and_nrc78() -> None:
     rom = build_synthetic_rom(rom_size=0x100000)
     faults = FaultScript(nrc78_once_on_sids={0x10}, fc_wait_frames_once=2)
     sim = HitachiEcuSimulator(rom, faults=faults)
-    tp = IsoTpTransport(sim, clock=lambda: 0.0, sleep=lambda _s: None)
+    tp = IsoTpTransport(sim, clock=_fast_clock(), sleep=lambda _s: None)
 
     # NRC 0x78 before 50 FB
     assert tp.request(b"\x10\xFB") == b"\x50\xFB"
@@ -135,3 +135,34 @@ def test_isotp_fc_overflow_and_cf_sn_mismatch_and_timeout() -> None:
     tp_wait = IsoTpTransport(wait_bus, max_wft=2, clock=_fast_clock(), sleep=lambda _s: None)
     with pytest.raises(TransportTimeoutError, match="WAIT limit"):
         tp_wait.send_pdu(b"\x34\x82" + (b"\x00" * 20))
+
+
+def test_isotp_ignores_stale_non_fc_extended_id_and_rejects_truncated_frames() -> None:
+    # Stale SF + extended-ID frame arrive before CTS Flow Control during multi-frame TX
+    fc_bus = _ScriptedBus(
+        [
+            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x02\x74\x02")),  # stale SF on 0x7E8
+            CanFrame(DEFAULT_RX_ID, encode_fc(), is_extended_id=True),  # wrong IDE flag
+            CanFrame(DEFAULT_RX_ID, encode_fc(block_size=0, st_min=0)),  # valid CTS
+        ]
+    )
+    tp_fc = IsoTpTransport(fc_bus, n_bs_timeout_s=5.0, clock=_fast_clock(), sleep=lambda _s: None)
+    tp_fc.send_pdu(b"\x34\x82" + (b"\xAA" * 16))
+    assert len(fc_bus.sent) == 3  # FF (6B) + CF1 (7B) + CF2 (5B)
+
+    # Truncated FF (< 8 bytes) rejected
+    short_ff_bus = _ScriptedBus([CanFrame(DEFAULT_RX_ID, b"\x10\x10\x61\x10")])
+    tp_short_ff = IsoTpTransport(short_ff_bus, clock=_fast_clock(), sleep=lambda _s: None)
+    with pytest.raises(TransportError, match="First Frame truncated"):
+        tp_short_ff.recv_pdu(timeout_s=1.0)
+
+    # Truncated CF (< required bytes) rejected
+    short_cf_bus = _ScriptedBus(
+        [
+            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x10\x10\x61\x10\x01\x02\x03\x04")),
+            CanFrame(DEFAULT_RX_ID, b"\x21\x05\x06"),  # only 2 data bytes, need 7
+        ]
+    )
+    tp_short_cf = IsoTpTransport(short_cf_bus, clock=_fast_clock(), sleep=lambda _s: None)
+    with pytest.raises(TransportError, match="Consecutive Frame truncated"):
+        tp_short_cf.recv_pdu(timeout_s=1.0)
