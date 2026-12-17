@@ -221,6 +221,41 @@ def test_cli_simulated_commands(tmp_path: Path) -> None:
     )
     assert backup_out.read_bytes() == sim_rom
 
+    # Existing --backup file is protected against accidental overwrite unless --overwrite-backup is passed.
+    assert (
+        cli_main(
+            [
+                "--simulate",
+                "--sim-rom",
+                str(rom_file),
+                "write",
+                str(rom_file),
+                "--allow-write",
+                "--cal-only",
+                "--backup",
+                str(backup_out),
+            ]
+        )
+        == 3
+    )
+    assert (
+        cli_main(
+            [
+                "--simulate",
+                "--sim-rom",
+                str(rom_file),
+                "write",
+                str(rom_file),
+                "--allow-write",
+                "--cal-only",
+                "--backup",
+                str(backup_out),
+                "--overwrite-backup",
+            ]
+        )
+        == 0
+    )
+
     # Recovery from stuck-in-bootloader simulator
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "--sim-stuck-bootloader", "recover", str(rom_file)]) == 3
     assert (
@@ -238,12 +273,17 @@ def test_cli_simulated_commands(tmp_path: Path) -> None:
         == 0
     )
 
+    # Missing image file returns clean rc=1 (no uncaught traceback)
+    assert cli_main(["--simulate", "verify", str(tmp_path / "does-not-exist.bin")]) == 1
+
 
 def test_atomic_backup_leaves_no_temp_files(tmp_path: Path) -> None:
     payload = b"\xDE\xAD\xBE\xEF" * 1024
     dest = tmp_path / "nested" / "stock.bin"
-    path, sha = save_atomic_backup(payload, dest)
+    path, sha = save_atomic_backup(payload, dest, overwrite=False)
     assert path == dest
     assert dest.read_bytes() == payload
     assert len(sha) == 64
     assert list(dest.parent.iterdir()) == [dest]
+    with pytest.raises(FileExistsError):
+        save_atomic_backup(payload, dest, overwrite=False)

@@ -219,21 +219,89 @@ def _decode_ascii_clean(raw: bytes) -> str:
     return "".join(chr(b) for b in raw if 32 <= b < 127).strip()
 
 
-def save_atomic_backup(data: bytes | bytearray, dest: Path) -> tuple[Path, str]:
-    """Atomically write ``data`` to ``dest``, fsync, and verify SHA-256 on read-back."""
+def _fsync_dir(directory: Path) -> None:
+    if not hasattr(os, "O_RDONLY"):
+        return
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+    try:
+        dir_fd = os.open(str(directory), flags)
+    except OSError:
+        return
+    try:
+        os.fsync(dir_fd)
+    except OSError:
+        pass
+    finally:
+        try:
+            os.close(dir_fd)
+        except OSError:
+            pass
+
+
+def save_atomic_backup(
+    data: bytes | bytearray,
+    dest: Path,
+    *,
+    overwrite: bool = True,
+) -> tuple[Path, str]:
+    """Atomically write ``data`` to ``dest``, fsync file and directory, and verify SHA-256 on read-back.
+
+    When ``overwrite=False``, refuses to overwrite an existing file or symlink
+    (raises ``FileExistsError``).
+    """
     payload = bytes(data)
     expected_sha = hashlib.sha256(payload).hexdigest()
     target = Path(dest)
+    if not overwrite and (target.exists() or target.is_symlink()):
+        raise FileExistsError(f"backup destination already exists: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent))
     tmp_path = Path(tmp_name)
+    fd_owned = True
     try:
-        with os.fdopen(fd, "wb") as handle:
+        handle_ctx = os.fdopen(fd, "wb")
+        fd_owned = False
+        with handle_ctx as handle:
             handle.write(payload)
             handle.flush()
             os.fsync(handle.fileno())
-        os.replace(tmp_path, target)
-    except Exception:
+        if overwrite:
+            os.replace(tmp_path, target)
+        else:
+            try:
+                os.link(tmp_path, target)
+            except FileExistsError:
+                raise
+            except OSError:
+                ex_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+                ex_fd = os.open(str(target), ex_flags, 0o600)
+                ex_owned = True
+                try:
+                    ex_ctx = os.fdopen(ex_fd, "wb")
+                    ex_owned = False
+                    with ex_ctx as efh:
+                        efh.write(payload)
+                        efh.flush()
+                        os.fsync(efh.fileno())
+                except BaseException:
+                    if ex_owned:
+                        try:
+                            os.close(ex_fd)
+                        except OSError:
+                            pass
+                    target.unlink(missing_ok=True)
+                    raise
+            try:
+                tmp_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+        _fsync_dir(target.parent)
+    except BaseException:
+        if fd_owned:
+            try:
+                os.close(fd)
+            except OSError:
+                pass
         try:
             tmp_path.unlink(missing_ok=True)
         except OSError:
@@ -260,15 +328,14 @@ def validate_write_image(
     Returns ``(sha256_hex, key32_5fe0, sec27_a_6f2e, sec27_c_ners)``.
     """
     raw = bytes(image)
-    if expected_size is not None and expected_size > 0:
-        if len(raw) != expected_size:
-            raise FlashSafetyViolationError(
-                f"image size 0x{len(raw):X} does not match expected ECU ROM size 0x{expected_size:X}"
-            )
-    elif len(raw) not in KNOWN_ROM_SIZES:
+    if len(raw) not in KNOWN_ROM_SIZES:
         allowed = ", ".join(f"0x{s:X}" for s in KNOWN_ROM_SIZES)
         raise FlashSafetyViolationError(
             f"unsupported ROM image size 0x{len(raw):X} (expected one of {allowed})"
+        )
+    if expected_size is not None and expected_size > 0 and len(raw) != expected_size:
+        raise FlashSafetyViolationError(
+            f"image size 0x{len(raw):X} does not match expected ECU ROM size 0x{expected_size:X}"
         )
 
     if not has_valid_boot_header_flags(raw):
@@ -962,7 +1029,7 @@ class HitachiCanFlasher:
                 "use recover_ecu() with a known-good backup image"
             )
 
-        expected_size = ident.rom_size if ident.rom_size > 0 else len(raw)
+        expected_size = ident.rom_size if ident.rom_size > 0 else None
         sha256_hex, img_key32, img_a, img_c_ners = validate_write_image(
             raw,
             expected_size=expected_size,
@@ -1036,7 +1103,7 @@ class HitachiCanFlasher:
             last_post_err: Exception | None = None
             for attempt in range(attempts):
                 try:
-                    post_ident = self.identify()
+                    post_ident = self._identify_once()
                     break
                 except TransportDisconnectedError as exc:
                     raise FlashWriteInterruptedError(
@@ -1194,6 +1261,10 @@ class HitachiCanFlasher:
         total = len(raw)
         while done < total:
             if cancel_check is not None and cancel_check():
+                try:
+                    self._enter_session(SESSION_DEFAULT)
+                except (FlashProtocolError, TransportError):
+                    pass
                 raise FlashCancelledError(f"RAM-kernel upload cancelled at offset 0x{done:X}")
             step = min(chunk_max, total - done)
             addr = RAM_KERNEL_BASE + done

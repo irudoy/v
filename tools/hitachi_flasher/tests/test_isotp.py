@@ -166,3 +166,37 @@ def test_isotp_ignores_stale_non_fc_extended_id_and_rejects_truncated_frames() -
     tp_short_cf = IsoTpTransport(short_cf_bus, clock=_fast_clock(), sleep=lambda _s: None)
     with pytest.raises(TransportError, match="Consecutive Frame truncated"):
         tp_short_cf.recv_pdu(timeout_s=1.0)
+
+
+def test_isotp_recv_ignores_stale_cf_fc_and_caps_nrc78_deadline() -> None:
+    # Stale CF and FC before a valid SF, and stray FC mid-multi-frame RX are ignored per ISO 15765-2.
+    stale_bus = _ScriptedBus(
+        [
+            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x21\xAA\xBB\xCC\xDD\xEE\xFF\x00")),  # stale CF
+            CanFrame(DEFAULT_RX_ID, encode_fc(block_size=1, st_min=0)),  # stale FC
+            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x10\x0A\x61\x10\x01\x02\x03\x04")),  # valid FF (10 B)
+            CanFrame(DEFAULT_RX_ID, encode_fc(block_size=1, st_min=0)),  # stray FC mid-RX
+            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x21\x05\x06\x07\x08\x00\x00\x00")),  # CF1 (4 B)
+        ]
+    )
+    tp = IsoTpTransport(stale_bus, n_cr_timeout_s=5.0, clock=_fast_clock(), sleep=lambda _s: None)
+    assert tp.recv_pdu(timeout_s=5.0) == b"\x61\x10\x01\x02\x03\x04\x05\x06\x07\x08"
+
+    # NRC 0x78 deadline must bound recv_pdu timeout and terminate once max_pending_s expires.
+    nrc_bus = _ScriptedBus([CanFrame(DEFAULT_RX_ID, pad_frame(b"\x03\x7F\x10\x78"))] * 20)
+    t_nrc = [0.0]
+
+    def _small_step_clock() -> float:
+        t_nrc[0] += 0.05
+        return t_nrc[0]
+
+    tp_nrc = IsoTpTransport(
+        nrc_bus,
+        pending_timeout_s=5.0,
+        max_pending_s=0.6,
+        clock=_small_step_clock,
+        sleep=lambda _s: None,
+    )
+    with pytest.raises(TransportTimeoutError):
+        tp_nrc.request(b"\x10\x85", timeout_s=0.5)
+    assert t_nrc[0] < 1.2  # bounded by max_pending_s, never stretched by pending_timeout_s=5.0

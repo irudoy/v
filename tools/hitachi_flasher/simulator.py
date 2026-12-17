@@ -439,10 +439,10 @@ class HitachiEcuSimulator:
             sub = pdu[1]
             if sub in (0x81, 0x85, 0xC0, 0xFA, 0xFB):
                 # Exact silicon rule (7mfk:00004038 / 0x4198 / 0x417e / 0x41c0):
-                # 10 81 ALWAYS calls WDT reset (0x047A) when in 10 85 or 10 FA;
-                # switching OUT of 10 85 (0x04) or 10 FA (0x40) to any OTHER
-                # session also triggers WDT reset immediately after sending 50 <sub>.
-                triggers_wdt = (sub == 0x81) or (self.session in (0x85, 0xFA) and sub != self.session)
+                # switching OUT of active 10 85 (0x04) or 10 FA (0x40) to any OTHER
+                # session (including 10 81, 10 C0, 10 FB, 10 85 <-> 10 FA) triggers
+                # WDT reset (0x047A) immediately after sending 50 <sub>.
+                triggers_wdt = self.session in (0x85, 0xFA) and sub != self.session
                 self._enqueue_response(bytes((0x50, sub)))
                 if triggers_wdt:
                     saved = list(self._rx_queue)
@@ -469,11 +469,19 @@ class HitachiEcuSimulator:
 
         if sid == 0x27:
             if len(pdu) == 2 and pdu[1] in (0x81, 0xFA):
+                req_session = 0x85 if pdu[1] == 0x81 else 0xFA
+                if self.session != req_session:
+                    self._nrc(sid, 0x12)
+                    return
                 self.pending_seed_sub = pdu[1]
                 self._enqueue_response(bytes((0x67, pdu[1])) + self.seed_fixed)
                 return
             if len(pdu) == 6 and pdu[1] in (0x82, 0xFB):
                 sub = pdu[1]
+                req_session = 0x85 if sub == 0x82 else 0xFA
+                if self.session != req_session:
+                    self._nrc(sid, 0x12)
+                    return
                 expected_seed_sub = 0x81 if sub == 0x82 else 0xFA
                 if self.pending_seed_sub != expected_seed_sub:
                     self._nrc(sid, 0x24)

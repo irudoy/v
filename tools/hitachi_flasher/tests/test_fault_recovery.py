@@ -342,3 +342,35 @@ def test_low_rom_session_switch_wdt_reset_window_and_verify_3483_retries() -> No
     assert bytes(sim.flash) == bytes(tune)
     assert faults_wdt.drop_verify_poll_numbers == set()
     assert faults_wdt.crc_error_34_83_count == 0
+
+
+def test_recovery_rejects_unsupported_rom_size_and_ram_kernel_cancel_resets() -> None:
+    stock = build_synthetic_rom(rom_size=0x100000)
+    sim = HitachiEcuSimulator(stock)
+    sim.flash[0x8200:] = b"\xFF" * (len(sim.flash) - 0x8200)
+    sim.power_on_reset()
+    assert sim.in_bootloader is True
+    flasher = _make_flasher(sim)
+
+    # Non-standard size (e.g. 0x40000 = 256 KiB) must be rejected even when ECU is in low-ROM (rom_size == 0).
+    weird = build_synthetic_rom(rom_size=0x40000)
+    with pytest.raises(FlashSafetyViolationError, match="unsupported ROM image size"):
+        flasher.recover_ecu(weird)
+
+    # Cancelling upload_ram_kernel mid-transfer sends 10 81 so ECU cleanly exits 10 FA via WDT reset.
+    sim_ok = HitachiEcuSimulator(stock)
+    flasher_ok = _make_flasher(sim_ok)
+    from tools.hitachi_flasher.crypto import RAM_KERNEL_BASE, RAM_KERNEL_ENTRY_VECTOR_OFFSET, build_ram_kernel_image
+
+    body = bytearray(0x300)
+    struct.pack_into(">I", body, RAM_KERNEL_ENTRY_VECTOR_OFFSET, RAM_KERNEL_BASE + 0x100)
+    kernel_img = build_ram_kernel_image(body)
+    checks = [0]
+
+    def _cancel_mid_upload() -> bool:
+        checks[0] += 1
+        return checks[0] >= 3  # allow pre-session + first chunk, cancel on second chunk
+
+    with pytest.raises(FlashCancelledError):
+        flasher_ok.upload_ram_kernel(kernel_img, cancel_check=_cancel_mid_upload)
+    assert sim_ok.in_bootloader is False

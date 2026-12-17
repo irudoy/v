@@ -118,6 +118,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_write.add_argument("--dry-run", action="store_true", help="Validate image and ECU identity without erasing or writing")
     p_write.add_argument("--cal-only", action="store_true", help="Write calibrations only [0x8200..0x1FFFF] via 34 81")
     p_write.add_argument("--backup", help="Path to save mandatory pre-flash atomic readback backup")
+    p_write.add_argument(
+        "--overwrite-backup",
+        action="store_true",
+        help="Allow overwriting an existing --backup file (disabled by default to protect stock dumps)",
+    )
     p_write.add_argument("--skip-backup", action="store_true", help="Skip pre-flash full readback backup (not recommended)")
 
     p_rec = sub.add_parser("recover", help="Recover an ECU stuck in low-ROM bootloader using a known-good backup image")
@@ -130,8 +135,52 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    flasher, close_fn = _open_flasher(args)
+
+    # Validate CLI flags and local files BEFORE opening the CAN interface.
+    target_bytes: bytes | None = None
+    backup_path: Path | None = None
     try:
+        if args.command == "verify":
+            target_bytes = Path(args.image).read_bytes()
+        elif args.command == "write":
+            if not args.dry_run:
+                if not args.allow_write:
+                    print(
+                        "Refusing live write without --allow-write (use --dry-run to validate only).",
+                        file=sys.stderr,
+                    )
+                    return 3
+                if not args.skip_backup and not args.backup:
+                    print(
+                        "Refusing live write without --backup <path> (pass --skip-backup to explicitly bypass).",
+                        file=sys.stderr,
+                    )
+                    return 3
+                if args.backup and not args.skip_backup:
+                    backup_path = Path(args.backup)
+                    if not args.overwrite_backup and (backup_path.exists() or backup_path.is_symlink()):
+                        print(
+                            f"Refusing to overwrite existing backup file {backup_path} "
+                            "(choose a new path or pass --overwrite-backup).",
+                            file=sys.stderr,
+                        )
+                        return 3
+            target_bytes = Path(args.image).read_bytes()
+            mode = "cal_only" if args.cal_only else "full"
+            validate_write_image(target_bytes, expected_size=None, mode=mode)
+        elif args.command == "recover":
+            if not args.allow_write:
+                print("Refusing live recovery write without --allow-write.", file=sys.stderr)
+                return 3
+            target_bytes = Path(args.backup_image).read_bytes()
+            validate_write_image(target_bytes, expected_size=None, mode="recovery")
+    except (FlashProtocolError, OSError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1
+
+    close_fn: Callable[[], None] | None = None
+    try:
+        flasher, close_fn = _open_flasher(args)
         if args.command == "ident":
             ident = flasher.identify()
             print(f"Part Number : {ident.part_number or '(unavailable)'}")
@@ -161,26 +210,29 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.command == "verify":
-            target = Path(args.image).read_bytes()
+            assert target_bytes is not None
             ident = flasher.identify()
             if ident.in_bootloader:
                 raise FlashSafetyViolationError(
                     "ECU is in low-ROM bootloader mode where SID 0x23 verify is unavailable; use recover"
                 )
-            if ident.rom_size > 0 and ident.rom_size != len(target):
+            if ident.rom_size > 0 and ident.rom_size != len(target_bytes):
                 raise FlashSafetyViolationError(
-                    f"image size 0x{len(target):X} does not match ECU ROM size 0x{ident.rom_size:X}"
+                    f"image size 0x{len(target_bytes):X} does not match ECU ROM size 0x{ident.rom_size:X}"
                 )
-            ecu = flasher.read_rom(rom_size=ident.rom_size or len(target), on_progress=_make_progress_printer("VERIFY"))
-            if ecu == target:
-                print(f"MATCH: {len(target)} bytes identical (sha256={hashlib.sha256(target).hexdigest()})")
+            ecu = flasher.read_rom(
+                rom_size=ident.rom_size or len(target_bytes),
+                on_progress=_make_progress_printer("VERIFY"),
+            )
+            if ecu == target_bytes:
+                print(f"MATCH: {len(target_bytes)} bytes identical (sha256={hashlib.sha256(target_bytes).hexdigest()})")
                 return 0
-            diffs = sum(1 for a, b in zip(ecu, target) if a != b) + abs(len(ecu) - len(target))
+            diffs = sum(1 for a, b in zip(ecu, target_bytes) if a != b) + abs(len(ecu) - len(target_bytes))
             print(f"MISMATCH: {diffs} differing byte(s)", file=sys.stderr)
             return 2
 
         if args.command == "write":
-            target = Path(args.image).read_bytes()
+            assert target_bytes is not None
             mode = "cal_only" if args.cal_only else "full"
             ident = flasher.identify()
             if ident.in_bootloader:
@@ -188,42 +240,40 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "ECU is in low-ROM bootloader mode (previous flash likely interrupted); "
                     "use the 'recover' command with a known-good backup image"
                 )
-            expected = ident.rom_size if ident.rom_size > 0 else len(target)
-            sha, key32, _, _ = validate_write_image(target, expected_size=expected, mode=mode)
+            expected = ident.rom_size if ident.rom_size > 0 else None
+            sha, key32, _, _ = validate_write_image(target_bytes, expected_size=expected, mode=mode)
             if ident.key32_5fe0 is not None and ident.key32_5fe0 != key32:
                 raise FlashSafetyViolationError(
                     f"key32 mismatch: image=0x{key32:08X} != ecu=0x{ident.key32_5fe0:08X}"
                 )
             if args.dry_run:
-                print(f"DRY-RUN OK ({mode}): size=0x{len(target):X} key32=0x{key32:08X} sha256={sha}")
+                print(f"DRY-RUN OK ({mode}): size=0x{len(target_bytes):X} key32=0x{key32:08X} sha256={sha}")
                 return 0
-            if not args.allow_write:
-                print("Refusing live write without --allow-write (use --dry-run to validate only).", file=sys.stderr)
-                return 3
-            if not args.skip_backup and not args.backup:
-                print(
-                    "Refusing live write without --backup <path> (pass --skip-backup to explicitly bypass).",
-                    file=sys.stderr,
-                )
-                return 3
 
             reference: bytes | None = None
             if not args.skip_backup or args.cal_only:
-                reference = flasher.read_rom(rom_size=expected, on_progress=_make_progress_printer("BACKUP"))
-                if args.backup:
-                    bpath, bsha = save_atomic_backup(reference, Path(args.backup))
+                reference = flasher.read_rom(
+                    rom_size=ident.rom_size or len(target_bytes),
+                    on_progress=_make_progress_printer("BACKUP"),
+                )
+                if backup_path is not None:
+                    bpath, bsha = save_atomic_backup(
+                        reference,
+                        backup_path,
+                        overwrite=bool(args.overwrite_backup),
+                    )
                     print(f"Backup saved to {bpath} (sha256={bsha})")
 
             if args.cal_only:
                 assert reference is not None
                 report = flasher.write_calibrations(
-                    target,
+                    target_bytes,
                     reference_image=reference,
                     on_progress=_make_progress_printer("WRITE-CAL"),
                 )
             else:
                 report = flasher.write_rom(
-                    target,
+                    target_bytes,
                     reference_image=reference,
                     on_progress=_make_progress_printer("WRITE"),
                 )
@@ -231,11 +281,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.command == "recover":
-            if not args.allow_write:
-                print("Refusing live recovery write without --allow-write.", file=sys.stderr)
-                return 3
-            backup = Path(args.backup_image).read_bytes()
-            report = flasher.recover_ecu(backup, on_progress=_make_progress_printer("RECOVER"))
+            assert target_bytes is not None
+            report = flasher.recover_ecu(target_bytes, on_progress=_make_progress_printer("RECOVER"))
             print(report.detail)
             return 0
 
@@ -255,7 +302,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     finally:
-        close_fn()
+        if close_fn is not None:
+            close_fn()
 
 
 if __name__ == "__main__":

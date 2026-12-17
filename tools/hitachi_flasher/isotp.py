@@ -136,11 +136,15 @@ class IsoTpTransport:
         self._clock = clock
         self._sleep = sleep
 
-    def flush(self) -> None:
-        """Drain any stale queued frames from the CAN bus receive buffer."""
-        for _ in range(1024):
+    def flush(self, *, max_frames: int = 4096, max_time_s: float = 0.025) -> None:
+        """Drain stale queued frames from the CAN bus receive buffer with time/count bounds."""
+        limit = max(0, int(max_frames))
+        deadline = self._clock() + max(0.0, float(max_time_s)) if max_time_s > 0.0 else None
+        for _ in range(limit):
             frame = self.bus.recv(0.0)
             if frame is None:
+                break
+            if deadline is not None and self._clock() >= deadline:
                 break
 
     def _send_raw(self, data: bytes) -> None:
@@ -233,18 +237,28 @@ class IsoTpTransport:
                     break
 
     def recv_pdu(self, *, timeout_s: float = 2.0) -> bytes:
-        first = self._recv_rx_frame(timeout_s)
-        if not first.data:
-            raise TransportError("received empty CAN frame on ISO-TP RX ID")
-        pci = (first.data[0] >> 4) & 0x0F
-        if pci == PCI_SF:
-            length = first.data[0] & 0x0F
-            if length == 0 or length > len(first.data) - 1:
-                raise TransportError(f"invalid ISO-TP SF length {length} in {first.data.hex()}")
-            return first.data[1 : 1 + length]
-
-        if pci != PCI_FF:
-            raise TransportError(f"unexpected ISO-TP PCI 0x{pci:X} starting RX ({first.data.hex()})")
+        deadline = self._clock() + max(0.0, timeout_s)
+        while True:
+            rem = deadline - self._clock()
+            if rem <= 0.0:
+                raise TransportTimeoutError(
+                    f"ISO-TP timeout after {timeout_s:.3f}s waiting for CAN ID 0x{self.rx_id:03X}"
+                )
+            first = self._recv_rx_frame(rem)
+            if not first.data:
+                continue
+            pci = (first.data[0] >> 4) & 0x0F
+            if pci in (PCI_CF, PCI_FC):
+                # ISO 15765-2: ignore stale Consecutive / Flow Control frames while idle.
+                continue
+            if pci == PCI_SF:
+                length = first.data[0] & 0x0F
+                if length == 0 or length > len(first.data) - 1:
+                    raise TransportError(f"invalid ISO-TP SF length {length} in {first.data.hex()}")
+                return first.data[1 : 1 + length]
+            if pci != PCI_FF:
+                raise TransportError(f"unexpected ISO-TP PCI 0x{pci:X} starting RX ({first.data.hex()})")
+            break
 
         if len(first.data) < 8:
             raise TransportError(
@@ -260,9 +274,23 @@ class IsoTpTransport:
         frames_since_fc = 0
 
         while len(buf) < total_len:
-            cf = self._recv_rx_frame(self.n_cr_timeout_s)
-            if not cf.data or ((cf.data[0] >> 4) & 0x0F) != PCI_CF:
-                raise TransportError(f"expected ISO-TP CF, got {cf.data.hex()}")
+            cf_deadline = self._clock() + max(0.0, self.n_cr_timeout_s)
+            while True:
+                rem_cf = cf_deadline - self._clock()
+                if rem_cf <= 0.0:
+                    raise TransportTimeoutError(
+                        f"ISO-TP N_Cr timeout after {self.n_cr_timeout_s:.3f}s waiting for CF on 0x{self.rx_id:03X}"
+                    )
+                cf = self._recv_rx_frame(rem_cf)
+                if not cf.data:
+                    raise TransportError("received empty CAN frame during ISO-TP multi-frame RX")
+                cf_pci = (cf.data[0] >> 4) & 0x0F
+                if cf_pci == PCI_FC:
+                    # ISO 15765-2 Table 21: ignore unexpected FC frames during multi-frame RX.
+                    continue
+                if cf_pci != PCI_CF:
+                    raise TransportError(f"expected ISO-TP CF, got {cf.data.hex()}")
+                break
             sn = cf.data[0] & 0x0F
             if sn != expected_sn:
                 raise TransportError(f"ISO-TP CF sequence mismatch: got {sn}, expected {expected_sn}")
@@ -302,11 +330,12 @@ class IsoTpTransport:
         while True:
             resp = self.recv_pdu(timeout_s=cur_timeout)
             if len(resp) >= 3 and resp[0] == 0x7F and resp[1] == req_sid and resp[2] == NRC_RESPONSE_PENDING:
-                if self._clock() >= pending_deadline:
+                rem_pending = pending_deadline - self._clock()
+                if rem_pending <= 0.0:
                     raise TransportTimeoutError(
                         f"ECU stayed in NRC 0x78 ResponsePending for SID 0x{req_sid:02X} beyond {self.max_pending_s:.1f}s"
                     )
-                cur_timeout = max(cur_timeout, self.pending_timeout_s)
+                cur_timeout = min(max(cur_timeout, self.pending_timeout_s), rem_pending)
                 continue
             return resp
 
@@ -357,13 +386,29 @@ def open_python_can_transport(
     bitrate: int = 500_000,
     tx_id: int = DEFAULT_TX_ID,
     rx_id: int = DEFAULT_RX_ID,
+    is_extended_id: bool = False,
 ) -> tuple[IsoTpTransport, PythonCanBusAdapter]:
-    """Open a live ``python-can`` bus (e.g. ``pcan``, ``socketcan``, ``slcan``) and wrap it in ``IsoTpTransport``."""
+    """Open a live ``python-can`` bus (e.g. ``pcan``, ``socketcan``, ``slcan``) and wrap it in ``IsoTpTransport``.
+
+    Applies a CAN acceptance filter for ``rx_id`` so unrelated vehicle broadcast
+    traffic does not overflow the driver RX queue during long flash erases.
+    """
     import can  # lazy import
 
-    bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate)
+    can_mask = 0x1FFFFFFF if is_extended_id else 0x7FF
+    rx_filters = [{"can_id": int(rx_id), "can_mask": can_mask, "extended": bool(is_extended_id)}]
+    try:
+        bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate, can_filters=rx_filters)
+    except TypeError:
+        bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate)
+        set_filters = getattr(bus, "set_filters", None)
+        if callable(set_filters):
+            try:
+                set_filters(rx_filters)
+            except Exception:
+                pass
     adapter = PythonCanBusAdapter(bus)
-    return IsoTpTransport(adapter, tx_id=tx_id, rx_id=rx_id), adapter
+    return IsoTpTransport(adapter, tx_id=tx_id, rx_id=rx_id, is_extended_id=is_extended_id), adapter
 
 
 __all__ = [
