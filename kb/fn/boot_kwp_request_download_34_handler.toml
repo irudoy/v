@@ -1,6 +1,8 @@
 summary = """
-KWP/UDS RequestDownload (0x34) handler: parses 24-bit target address, \
-enforces security unlock (NRC 0x33), validates CRC-16, and queues response."""
+Low-ROM CAN RAM-kernel loader (session 10 FA, mask 0x40) SID 0x34 0x80 \
+handler: enforces unlock (NRC 0x33), validates CRC-16 residual 0xF0B8, and \
+writes raw unencrypted bytes into the 14 KiB RAM window \
+0xFFFF8500..0xFFFFBD00."""
 role = "handler"
 block = "startup/block"
 

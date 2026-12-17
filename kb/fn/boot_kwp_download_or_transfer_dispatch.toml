@@ -1,6 +1,7 @@
 summary = """
-Dispatches active reprogramming request to RequestDownload 00001c5c when \
-session bitmask is 0x40, else to TransferData 000016fc."""
+Low-ROM SID 0x34 dispatcher: routes session bitmask 0x40 (10 FA) to \
+RAM-kernel download 0x34 0x80 (0x00001C5C), and session 0x04 (10 85 NERS) to \
+flash write 0x34 81/82/83/88 (0x000016FC)."""
 role = "dispatch"
 block = "startup/block"
 

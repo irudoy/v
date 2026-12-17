@@ -1,6 +1,9 @@
 summary = """
-KWP/UDS TransferData (0x36) handler: enforces security unlock (NRC 0x33), \
-checks CRC-16, decrypts Feistel payload 000044b8, and verifies header."""
+Low-ROM NERS (session 10 85) SID 0x34 subfunction handler (0x81 cal \
+0x8200..0x1FFFF, 0x82 full 0x8200..ROM_END, 0x83 48-byte log to \
+0x6F00..0x7FFF, 0x88 2-byte write): enforces unlock (NRC 0x33), CRC-16 \
+residual 0xF0B8, idempotent same-address retry, and 2-round Feistel \
+decryption with *(u32*)0x5FE0."""
 role = "handler"
 block = "startup/block"
 

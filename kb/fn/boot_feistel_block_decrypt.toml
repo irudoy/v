@@ -1,6 +1,7 @@
 summary = """
-Decrypts reprogramming TransferData payload in 32-bit blocks using Nissan \
-4-round Feistel cipher (00004580, 00004576, 00004556)."""
+Decrypts SID 0x34 81/82 flash reprogramming payload in 32-bit big-endian \
+blocks using the 2-round Nissan Feistel cipher (F2 at 0x4580, swap at \
+0x4576, F1 at 0x4556) with the per-ROM 32-bit key at 0x00005FE0."""
 role = "kernel"
 block = "memory_integrity/block"
 

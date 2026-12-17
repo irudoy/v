@@ -1,6 +1,9 @@
 summary = """
-SH7058 power-on reset entry (default target of 226 base vectors): configures \
-SYSCR1/2, validates app header, jumps to 00027e24 or starts bootloader."""
+Power-on reset entry (default target of 226 base vectors): configures \
+SYSCR1/2, checks 0x8000/0x8080 and the tail magic \
+*(u32*)(ROM_END-0x7C)==0x4E4855F9 (NHU\\xF9), then sets VBR=0x00020004 and \
+executes trapa #62 to boot the application or stays in low-ROM CAN \
+bootloader 0x000003A0."""
 role = "init"
 block = "startup/block"
 

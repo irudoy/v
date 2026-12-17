@@ -1,6 +1,8 @@
 summary = """
-Computes 16-bit additive checksum across application ROM \
-(0x00020000..0x00100000) and compares against stored reference words."""
+Low-ROM SID 0x31 82 checksum verifier (entry 0x00002C68 on SH7058 / \
+0x00002C60 on SH7059): sums big-endian u16 words over both 0x020002..ROM_END \
+(vs *(u16*)0x020000, error 0x08) and 0x008202..0x01FFFF (vs *(u16*)0x008200, \
+error 0x04)."""
 role = "monitor"
 block = "memory_integrity/block"
 

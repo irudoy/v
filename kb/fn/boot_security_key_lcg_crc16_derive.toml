@@ -1,6 +1,9 @@
 summary = """
-Derives 32-bit Nissan SecurityAccess key from seed and secret word using \
-dual LCG transforms (00002be0/00002c22) and CRC-16 000015cc."""
+Derives 32-bit CAN SecurityAccess (0x27 FA/FB and 0x27 81/82) key: key_hi = \
+crc16([f1(seed_hi), f2(seed_lo), c]), key_lo = crc16([a, f1(seed_lo), \
+f2(c)]) (raw CRC-16-CCITT 0x8408, init 0xFFFF, f1=170*x%30323, \
+f2=171*x%30269, a=*(u16*)0x6F2E, c from 0x6080 or 0x6280/6300/6380; \
+c==0xFFFF accepts any key)."""
 role = "kernel"
 block = "memory_integrity/block"
 
