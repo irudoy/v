@@ -97,14 +97,15 @@ low-ROM bootloader or performing `0x27` SecurityAccess:
   on `1ME3B`), `0x35` (`0x1620`, reads `[0x008200..0x01FFFF]`), `0x3E`
   (`0x41F2`). Service `0x36` is not present in the low-ROM CAN dispatcher.
 - **Session exit / reboot (`0x00004038`, `0x00004198`, `0x000041C0`):**
-  `10 81` -> `50 81` triggers a supervisory WDT hardware reset (`0x0000047A`:
-  `SR |= 0xF0; bra .`); normal CAN broadcast resumes ~217 ms after `50 81`.
-  In addition, while the low-ROM session bitmask is `0x04` (`10 85`) or `0x40`
-  (`10 FA`), switching to any other session (`10 C0`, `10 FB`, `10 81`, or
-  `10 85` <-> `10 FA`) also calls `0x0000047A` immediately after sending
-  `50 <subfunc>`; re-sending the already-active `10 85` or `10 FA` does not
-  reset. After a WDT reset on erased flash, the ECU re-enters low-ROM in the
-  default session (`0x81`, bitmask `0x01`).
+  While the low-ROM session bitmask is `0x04` (`10 85`) or `0x40` (`10 FA`),
+  switching to any other session (`10 81`, `10 C0`, `10 FB`, or
+  `10 85` <-> `10 FA`) calls the supervisory WDT hardware reset (`0x0000047A`:
+  `SR |= 0xF0; bra .`) immediately after sending `50 <subfunc>`; normal CAN
+  broadcast resumes ~217 ms after `50 81`. Re-sending the already-active
+  `10 85` or `10 FA`, or sending `10 81` from non-programming sessions such as
+  `0x01`/`0x02`/`0x80`, does not trigger `0x0000047A`. After a WDT reset on
+  erased flash, the ECU re-enters low-ROM in the default session (`0x81`,
+  bitmask `0x01`).
 
 ### 3. Low-ROM NERS / CONSULT-III Flash Programming (`10 85`, session mask `0x04`)
 
