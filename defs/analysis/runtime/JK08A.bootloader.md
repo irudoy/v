@@ -30,7 +30,7 @@ disassembly (`JK08A` and `1ME3B`) and passive bench CAN captures on `1ME3B`.
   Invoked by `can_diag_bootloader_reprog_handoff` (`0x000CA8A0` on `JK08A`,
   `0x0012B53C` on `1ME3B`) when CAN Application receives `27 81` (after `10 85`)
   or `27 FA` (after `10 FA`) and vehicle preconditions pass (ignition on,
-  RPM = 0, vehicle speed = 0, battery voltage >= `*(0x8D47)`). Inspects the
+  RPM = 0, vehicle speed = 0, battery voltage >= `*(0x8D47)` on `JK08A`). Inspects the
   subfunction byte in HCAN1 MB29 (`*(u8*)0xFFFFDCAA`), selects session bitmask
   `0x40` (`27 FA`) or `0x04` (`27 81`), runs `boot_hardware_init_sequence`,
   replies with `67 FA <seed4>` or `67 81 <seed4>`, and enters
@@ -92,13 +92,19 @@ low-ROM bootloader or performing `0x27` SecurityAccess:
 - **ISO-TP (`0x00002D1C`, `0x0000305E`):** 512-byte RX buffer (`0x200`); ECU
   Flow Control default is `30 01 00` (`BS = 1`, `STmin = 0`).
 - **Low-ROM service table (`0x00004E78` on `JK08A`, `0x00004E84` on `1ME3B`):**
-  `0x10` (`0x3FBA`), `0x21` (`0x22E8`), `0x27` (`0x22AC`), `0x31`
-  (`0x1586`/`0x154E`), `0x34` (`0x1D64`/`0x22B0`), `0x35` (`0x1620`, reads
-  `[0x008200..0x01FFFF]`), `0x3E` (`0x41F2`). Service `0x36` is not present in
-  the low-ROM CAN dispatcher.
-- **Exit / reboot (`10 81` -> `50 81`, `0x000041C0`):** triggers a supervisory
-  WDT hardware reset (`0x0000047A`: `SR |= 0xF0; bra .`); normal CAN broadcast
-  resumes ~217 ms after `50 81`.
+  on `JK08A`: `0x10` (`0x3FBA`, post-TX `0x4038`), `0x21` (`0x22E8`), `0x27`
+  (`0x22AC`), `0x31` (`0x1586`, post-TX `0x154E`), `0x34` (`0x1D64`; `0x22B0`
+  on `1ME3B`), `0x35` (`0x1620`, reads `[0x008200..0x01FFFF]`), `0x3E`
+  (`0x41F2`). Service `0x36` is not present in the low-ROM CAN dispatcher.
+- **Session exit / reboot (`0x00004038`, `0x00004198`, `0x000041C0`):**
+  `10 81` -> `50 81` triggers a supervisory WDT hardware reset (`0x0000047A`:
+  `SR |= 0xF0; bra .`); normal CAN broadcast resumes ~217 ms after `50 81`.
+  In addition, while the low-ROM session bitmask is `0x04` (`10 85`) or `0x40`
+  (`10 FA`), switching to any other session (`10 C0`, `10 FB`, `10 81`, or
+  `10 85` <-> `10 FA`) also calls `0x0000047A` immediately after sending
+  `50 <subfunc>`; re-sending the already-active `10 85` or `10 FA` does not
+  reset. After a WDT reset on erased flash, the ECU re-enters low-ROM in the
+  default session (`0x81`, bitmask `0x01`).
 
 ### 3. Low-ROM NERS / CONSULT-III Flash Programming (`10 85`, session mask `0x04`)
 
@@ -173,8 +179,9 @@ Identical across `JK08A` (SH7058) and `1ME3B` (SH7059):
   - `f1(x) = (170 * x) % 30323` (`0x00002BE0`),
     `f2(x) = (171 * x) % 30269` (`0x00002C22`).
   - `a = *(u16*)(0x12FC(0xF1) + 22)` (`0x00006F2E`); `c = *(u16*)0x00006080`
-    (`27 FA/FB`) or last non-`0xFFFF` word in `0x6280`/`0x6300`/`0x6380`
-    (`27 81/82`).
+    (`27 FA/FB`) or the last consecutive non-`0xFFFF` word in
+    `0x6280` -> `0x6300` -> `0x6380` (`27 81/82`, stopping at the first
+    `0xFFFF` as in `0x00002A34`).
   - `key_hi = crc16_raw(pack(">HHH", f1(seed_hi), f2(seed_lo), c))`,
     `key_lo = crc16_raw(pack(">HHH", a, f1(seed_lo), f2(c)))`.
   - When `c == 0xFFFF` (all stock `JK08A`, `1ME3B`, `1ND0A`, `JK78C` images),
