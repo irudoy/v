@@ -27,6 +27,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | SH-2E execution | Independently assemble exact patch bytes and execute firmware behavior fixtures | [`sh-elf-run/README.md`](sh-elf-run/README.md) |
 | Logs | Audit PEAK CAN traces and convert CONSULT-style CSV recordings to MegaLogViewer MLG | [`logs/README.md`](logs/README.md) |
 | CAN dashboard | Display VQ custom telemetry through PCAN-USB on Windows and macOS | [`can_dashboard/README.md`](can_dashboard/README.md) |
+| Hitachi CAN flasher | Standalone SH7058/SH7059 native CAN flasher (`10 FB`/`0x23` read, `10 85`/`34 81-82` write & recovery) | [`hitachi_flasher/README.md`](hitachi_flasher/README.md) |
 | Pin tracer | Record reviewed ECM terminal-to-board-to-MCU continuity observations | [`pin-tracer/README.md`](pin-tracer/README.md) |
 | ROM atlas | Generate an interactive flash layout from reviewed evidence and patch manifests | [`romviz/README.md`](romviz/README.md) |
 | ROM homology | Measure exact ranges, fixed-address deltas, and relocated exact code windows across stock images | [`../rom-images/README.md#homology-baseline`](../rom-images/README.md#homology-baseline) |
@@ -53,6 +54,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `diagnostics/*.py` | Source-preserving diagnostic import and read-only query layer |
 | `can_dashboard/app.py` | PySide6 workbench entry point for strict custom telemetry, replay, stock CAN context, and `--mcp-stdio` proxy |
 | `can_dashboard/mcp/` | Toolkit-free local Streamable HTTP MCP server, stdio proxy, raw CAN monitor/confirmed TX tools, mutating workbench/ROM tools, and optional read-only repo proxies |
+| `hitachi_flasher/` | Standalone Hitachi SH7058/SH7059 native CAN flashing library, CLI, silicon-faithful ECU simulator, and fault-recovery test suite |
 | `can_dashboard/agent/` | Toolkit-free embedded chat agent core, session store, and 6 local CLI engine adapters (`codex`, `claude`, `antigravity`, `cursor`, `opencode`, `kimi`) |
 | `can_dashboard/qt_ui/` | Pure QPainter telemetry widgets, grid canvas, docks (including left-side AI Chat dock), replay transport, and configuration dialogs |
 | `can_dashboard/windows_launcher.py` | Windows `pythonw.exe` startup supervisor writing `startup.log` and showing Win32 error dialogs |
@@ -92,7 +94,7 @@ This table describes the local deployment and tool locations.
 | GNU SH toolchain | GCC 13.3.0, binutils 2.44, GDB SH simulator 16.3 | Image built from `sh-elf-run/Dockerfile`; the simulator version is required by `sh-elf-run/verify_map_switching.py` |
 | Python | 3.11 | `../pyproject.toml` and `../uv.lock` |
 | Poppler | 26.09.0 | Reference extraction release, installed through Homebrew; `pdftotext` and `pdfinfo` on PATH; `diagnostics/extract_esm.py` reports this reference and the installed releases; every release must meet inventory and projection checks |
-| CAN dashboard | 14.14.4 | `can_dashboard/__init__.py` |
+| CAN dashboard | 14.15.0 | `can_dashboard/__init__.py` |
 | `PySide6-Essentials`, `shiboken6` | 6.11.3 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
 | PyInstaller | 6.21.0 | `can_dashboard/requirements-macos-build.txt` |
 | `python-can` | 4.6.1 | `can_dashboard/requirements-{windows,macos,macos-build}.txt` |

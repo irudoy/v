@@ -28,6 +28,7 @@ pytest = [
     "patches/tests",
     "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
+    "tools/hitachi_flasher/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
@@ -45,6 +46,7 @@ pytest = [
     "patches/tests",
     "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
+    "tools/hitachi_flasher/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
@@ -80,6 +82,7 @@ pytest = [
     "patches/tests",
     "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
+    "tools/hitachi_flasher/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
@@ -93,6 +96,19 @@ pytest = [
 name = "can_dashboard tests"
 paths = ["tools/can_dashboard/tests/**", "tools/can_dashboard/qt_tests/**"]
 pytest = ["tools/can_dashboard/tests", "tools/logs/tests"]
+
+[[subsystem]]
+name = "hitachi_flasher"
+paths = ["tools/hitachi_flasher/*.py"]
+pytest = [
+    "tools/hitachi_flasher/tests",
+    "tools/can_dashboard/tests",
+]
+
+[[subsystem]]
+name = "hitachi_flasher tests"
+paths = ["tools/hitachi_flasher/tests/**"]
+pytest = ["tools/hitachi_flasher/tests"]
 
 [[subsystem]]
 name = "diagnostics"
@@ -153,6 +169,7 @@ pytest = [
     "patches/tests",
     "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
+    "tools/hitachi_flasher/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
@@ -174,6 +191,7 @@ pytest = [
     "patches/tests",
     "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
+    "tools/hitachi_flasher/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
@@ -308,6 +326,7 @@ pytest = [
     "patches/tests",
     "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
+    "tools/hitachi_flasher/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
