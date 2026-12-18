@@ -287,3 +287,24 @@ def test_atomic_backup_leaves_no_temp_files(tmp_path: Path) -> None:
     assert list(dest.parent.iterdir()) == [dest]
     with pytest.raises(FileExistsError):
         save_atomic_backup(payload, dest, overwrite=False)
+
+
+def test_read_eeprom_sh7059_virtual_base_and_async_nrc23_polling() -> None:
+    """SH7059 reads 4 KiB EEPROM at 0xFFF50000 and polls through async NRC 0x23."""
+    rom_59 = build_synthetic_rom(rom_size=0x180000, part_tag=b"11ME3B00000")
+    eep_expected = bytes((i * 13 + 7) & 0xFF for i in range(EEPROM_VIRTUAL_SIZE))
+    sim = HitachiEcuSimulator(
+        rom_59,
+        eeprom_bytes=eep_expected,
+        faults=FaultScript(eeprom_nrc23_polls=2),
+    )
+    assert sim.eeprom_virtual_base == 0xFFF50000
+    tp = IsoTpTransport(sim, clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher = HitachiCanFlasher(
+        tp,
+        config=_fast_config(eeprom_poll_interval_s=0.0, eeprom_chunk_timeout_s=5.0),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    eep_got = flasher.read_eeprom()
+    assert eep_got == eep_expected

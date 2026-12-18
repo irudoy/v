@@ -562,3 +562,24 @@ def test_identify_once_skips_10_81_when_no_session_or_transport_disconnected() -
     with pytest.raises(TransportDisconnectedError):
         flasher_b._identify_once()
     assert b"\x10\x81" not in sent_b
+
+
+def test_validate_write_image_allows_reprog_flag_and_3483_log_differences_in_reference() -> None:
+    """Restoring a pre-reflash stock image (0x8080=0xEE) over a reflashed ECU (0x8080=0x00) must pass."""
+    stock = bytearray(build_synthetic_rom(rom_size=0x100000))
+    stock[0x8000:0x8080] = b"\xFF" * 0x80
+    stock[0x8080:0x8100] = b"\xEE" * 0x80
+
+    reflashed_ref = bytearray(stock)
+    reflashed_ref[0x8080:0x8100] = b"\x00" * 0x80  # low-ROM sets 0x8080..0x80FF to 0x00 after first reflash
+    reflashed_ref[0x7000:0x7030] = b"\x12" * 0x30  # 34 83 dealer reprog history slot
+
+    # Pre-reflash stock vs reflashed ECU reference is allowed.
+    validate_write_image(bytes(stock), reference_image=bytes(reflashed_ref), mode="full")
+    validate_write_image(bytes(stock), reference_image=bytes(reflashed_ref), mode="cal_only")
+
+    # Mutating immutable low-ROM [0x0000..0x6FFF] is still rejected.
+    bad_low = bytearray(stock)
+    bad_low[0x1000] ^= 0xFF
+    with pytest.raises(FlashSafetyViolationError, match="immutable low-ROM"):
+        validate_write_image(bytes(bad_low), reference_image=bytes(reflashed_ref), mode="full")

@@ -39,6 +39,7 @@ from tools.hitachi_flasher.crypto import (
     FEISTEL_KEY_OFFSET,
     KNOWN_ROM_SIZES,
     LOW_ROM_END,
+    LOW_ROM_IMMUTABLE_END,
     RAM_KERNEL_BASE,
     RAM_KERNEL_END,
     SEC27_A_OFFSET,
@@ -82,13 +83,16 @@ NRC_SERVICE_NOT_SUPPORTED = 0x11
 NRC_SUBFUNCTION_NOT_SUPPORTED = 0x12
 NRC_INCORRECT_LENGTH = 0x13
 NRC_CONDITIONS_NOT_CORRECT = 0x22
+NRC_ROUTINE_NOT_COMPLETE = 0x23
 NRC_REQUEST_OUT_OF_RANGE = 0x31
 NRC_SECURITY_ACCESS_DENIED = 0x33
 NRC_INVALID_KEY = 0x35
 
 MAX_READ_CHUNK_SIZE = 0x3F  # 63 bytes hard limit in CAN App 0x23 (0x000C8D50 / 0x00129570)
-EEPROM_VIRTUAL_BASE = 0xFFFE0000
-EEPROM_VIRTUAL_SIZE = 0x1000  # 4 KiB (0xFFFE0000..0xFFFE0FFF)
+EEPROM_VIRTUAL_BASE_SH7058 = 0xFFFE0000  # SH7058 (1 MiB, 48 KiB RAM at 0xFFFF0000)
+EEPROM_VIRTUAL_BASE_SH7059 = 0xFFF50000  # SH7059 (1.5 MiB, 96 KiB RAM at 0xFFFE8000)
+EEPROM_VIRTUAL_BASE = EEPROM_VIRTUAL_BASE_SH7058
+EEPROM_VIRTUAL_SIZE = 0x1000  # 4 KiB virtual mirror
 
 WriteMode = Literal["full", "cal_only", "recovery"]
 ProgressCallback = Callable[[int, int, str], None]
@@ -147,6 +151,8 @@ class HitachiFlasherConfig:
     request_timeout_s: float = 2.0
     read_chunk_size: int = MAX_READ_CHUNK_SIZE
     max_read_retries: int = 4
+    eeprom_poll_interval_s: float = 0.05
+    eeprom_chunk_timeout_s: float = 5.0
     max_block_retries: int = 4
     erase_poll_interval_s: float = 0.30
     erase_timeout_s: float = 45.0
@@ -369,9 +375,9 @@ def validate_write_image(
         ref = bytes(reference_image)
         if len(ref) < LOW_ROM_END:
             raise FlashSafetyViolationError("reference image shorter than low-ROM boundary 0x8200")
-        if raw[:LOW_ROM_END] != ref[:LOW_ROM_END]:
+        if raw[:LOW_ROM_IMMUTABLE_END] != ref[:LOW_ROM_IMMUTABLE_END]:
             raise FlashSafetyViolationError(
-                "target image differs from ECU/reference low-ROM [0x0000..0x81FF]; "
+                "target image differs from ECU/reference immutable low-ROM [0x0000..0x6FFF]; "
                 "low-ROM is never erased by 34 81/82 and mismatch indicates wrong ROM family or corrupted header"
             )
         if mode == "cal_only":
@@ -443,11 +449,29 @@ class HitachiCanFlasher:
         if not (1 <= length <= MAX_READ_CHUNK_SIZE):
             raise ValueError(f"SID 0x23 chunk length must be in 1..{MAX_READ_CHUNK_SIZE}, got {length}")
         req = struct.pack(">BIH", SID_READ_MEM, address & 0xFFFFFFFF, length)
-        resp = self._req(req, context=f"23 0x{address:08X}[{length}]")
+        ctx = f"23 0x{address:08X}[{length}]"
+        deadline = self._clock() + max(0.0, self.config.eeprom_chunk_timeout_s)
+        while True:
+            try:
+                resp = self._req(req, context=ctx)
+                break
+            except FlashNegativeResponseError as exc:
+                if exc.sid == SID_READ_MEM and exc.nrc == NRC_ROUTINE_NOT_COMPLETE:
+                    # Async Serial EEPROM read FSM (can_diag_eeprom_block_read_fsm)
+                    # returns 7F 23 23 while clocking bytes over SPI; repeat same request.
+                    if self._clock() >= deadline:
+                        raise FlashProtocolError(
+                            f"{ctx}: async EEPROM read stayed in NRC 0x23 beyond "
+                            f"{self.config.eeprom_chunk_timeout_s:.1f}s"
+                        ) from exc
+                    if self.config.eeprom_poll_interval_s > 0:
+                        self._sleep(self.config.eeprom_poll_interval_s)
+                    continue
+                raise
         data = resp[1:]
         if len(data) != length:
             raise FlashProtocolError(
-                f"23 0x{address:08X}[{length}]: short/mismatched response length {len(data)}"
+                f"{ctx}: short/mismatched response length {len(data)}"
             )
         return data
 
@@ -666,12 +690,28 @@ class HitachiCanFlasher:
     def read_eeprom(
         self,
         *,
+        base_address: int | None = None,
         on_progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
     ) -> bytes:
-        """Read full 4 KiB Serial EEPROM mirror (``0xFFFE0000..0xFFFE0FFF``) via ``10 FB -> 0x23``."""
+        """Read full 4 KiB Serial EEPROM mirror via ``10 FB -> 0x23`` (async SPI FSM).
+
+        Auto-selects ``0xFFFE0000`` on SH7058 (1 MiB) and ``0xFFF50000`` on
+        SH7059 (1.5 MiB) when ``base_address`` is omitted.
+        """
+        if base_address is None:
+            ident = self.identify()
+            if ident.in_bootloader:
+                raise FlashSafetyViolationError(
+                    "ECU is currently in low-ROM bootloader mode where SID 0x23 EEPROM read is unavailable"
+                )
+            base_address = (
+                EEPROM_VIRTUAL_BASE_SH7059
+                if (ident.rom_size >= 0x180000 or ident.mcu == "SH7059")
+                else EEPROM_VIRTUAL_BASE_SH7058
+            )
         return self.read_memory(
-            EEPROM_VIRTUAL_BASE,
+            base_address,
             EEPROM_VIRTUAL_SIZE,
             on_progress=on_progress,
             cancel_check=cancel_check,
@@ -1387,6 +1427,8 @@ class HitachiCanFlasher:
 
 __all__ = [
     "EEPROM_VIRTUAL_BASE",
+    "EEPROM_VIRTUAL_BASE_SH7058",
+    "EEPROM_VIRTUAL_BASE_SH7059",
     "EEPROM_VIRTUAL_SIZE",
     "EcuIdentity",
     "FlashCancelledError",

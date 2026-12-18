@@ -114,6 +114,7 @@ class FaultScript:
 
     reject_27_preconditions: bool = False
     drop_read_addresses: dict[int, int] = field(default_factory=dict)  # addr -> remaining drops
+    eeprom_nrc23_polls: int = 0  # return 7F 23 23 (routineNotComplete) N times per EEPROM chunk
     erase_polls_needed: int = 2
     drop_erase_poll_numbers: set[int] = field(default_factory=set)
     power_loss_on_erase_poll: int | None = None
@@ -148,6 +149,8 @@ class HitachiEcuSimulator:
     ) -> None:
         self.flash = bytearray(rom_bytes)
         self.rom_size = len(self.flash)
+        self.eeprom_virtual_base = 0xFFF50000 if self.rom_size >= 0x180000 else 0xFFFE0000
+        self._eeprom_pending_polls: dict[int, int] = {}
         self.eeprom = bytearray(eeprom_bytes if eeprom_bytes is not None else (b"\xAA" * 0x1000))
         if len(self.eeprom) != 0x1000:
             raise ValueError("simulated EEPROM must be 4096 bytes")
@@ -408,13 +411,24 @@ class HitachiEcuSimulator:
                 return
             if addr + length <= self.rom_size:
                 self._enqueue_response(b"\x63" + bytes(self.flash[addr : addr + length]))
-            elif 0xFFFE0000 <= addr and addr + length <= 0xFFFE1000:
-                off = addr - 0xFFFE0000
+            elif self.eeprom_virtual_base <= addr and addr + length <= self.eeprom_virtual_base + len(self.eeprom):
+                if self.faults.eeprom_nrc23_polls > 0:
+                    rem_polls = self._eeprom_pending_polls.get(addr)
+                    if rem_polls is None:
+                        rem_polls = self.faults.eeprom_nrc23_polls
+                    if rem_polls > 0:
+                        self._eeprom_pending_polls[addr] = rem_polls - 1
+                        self._nrc(sid, 0x23)
+                        return
+                    self._eeprom_pending_polls.pop(addr, None)
+                off = addr - self.eeprom_virtual_base
                 self._enqueue_response(b"\x63" + bytes(self.eeprom[off : off + length]))
+            elif 0xFFFE8000 <= addr and addr + length <= 0x100000000 and self.rom_size >= 0x180000:
+                self._enqueue_response(b"\x63" + (b"\x00" * length))
             elif 0xFFFF0000 <= addr and addr + length <= 0x100000000:
                 self._enqueue_response(b"\x63" + (b"\x00" * length))
             else:
-                self._nrc(sid, 0x31)
+                self._nrc(sid, 0x22)
             return
 
         if sid == 0x27 and len(pdu) == 2:

@@ -27,7 +27,8 @@ import sys
 # Constants verified across SH7058 (JK08A/JK78C) and SH7059 (1ME3B/1ND0A)
 # ---------------------------------------------------------------------------
 
-LOW_ROM_END = 0x00008200  # 0x0000..0x81FF is never erased by 34 81 / 34 82
+LOW_ROM_IMMUTABLE_END = 0x00007000  # 0x0000..0x6FFF: immutable low-ROM code, keys, and factory 21 F1 record
+LOW_ROM_END = 0x00008200  # 0x0000..0x81FF is never erased by 34 81 / 34 82 (0x7000..0x81FF holds 34 83 log + boot flags)
 CAL_START = 0x00008200
 CAL_END = 0x00020000
 CODE_START = 0x00020000
@@ -438,6 +439,7 @@ __all__ = [
     "FEISTEL_KEY_OFFSET",
     "KNOWN_ROM_SIZES",
     "LOW_ROM_END",
+    "LOW_ROM_IMMUTABLE_END",
     "RAM_KERNEL_BASE",
     "RAM_KERNEL_END",
     "RAM_KERNEL_ENTRY_VECTOR_OFFSET",

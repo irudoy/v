@@ -6,6 +6,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import sys
+import time
 from typing import Callable, Sequence
 
 from tools.hitachi_flasher.isotp import (
@@ -29,14 +30,35 @@ from tools.hitachi_flasher.simulator import HitachiEcuSimulator, build_synthetic
 
 def _make_progress_printer(label: str) -> Callable[[int, int, str], None]:
     last_pct = [-1]
+    last_msg = [""]
+    t_start = time.monotonic()
 
     def _cb(done: int, total: int, msg: str) -> None:
         if total <= 0:
             return
         pct = int((done * 100) // total)
-        if pct != last_pct[0] and (pct % 5 == 0 or pct == 100):
+        # Always emit erase-poll updates (total == 1, done == 0) when message changes,
+        # and emit every 1% during data transfer.
+        is_erase_poll = done == 0 and total <= 1
+        if is_erase_poll:
+            if msg == last_msg[0]:
+                return
+            last_msg[0] = msg
+            elapsed = time.monotonic() - t_start
+            print(f"\r[{label}] {msg} ({elapsed:.1f}s)", end="", file=sys.stderr, flush=True)
+            return
+        if pct != last_pct[0]:
             last_pct[0] = pct
-            print(f"\r[{label}] {pct:3d}% ({done}/{total} bytes) {msg}", end="", file=sys.stderr, flush=True)
+            elapsed = max(1e-6, time.monotonic() - t_start)
+            rate_kib = (done / 1024.0) / elapsed
+            eta_s = (total - done) / (done / elapsed) if done > 0 and done < total else 0.0
+            eta_str = f" ETA {eta_s:.0f}s" if done > 0 and done < total else ""
+            print(
+                f"\r[{label}] {pct:3d}% ({done}/{total} B, {rate_kib:.2f} KiB/s{eta_str}) {msg}",
+                end="",
+                file=sys.stderr,
+                flush=True,
+            )
             if pct == 100:
                 print("", file=sys.stderr)
 
