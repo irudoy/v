@@ -231,10 +231,10 @@ class IsoTpTransport:
                 offset += len(chunk)
                 sn = (sn + 1) & 0x0F
                 sent_in_block += 1
-                if offset < n and st_min_s > 0.0:
-                    self._sleep(st_min_s)
                 if bs > 0 and sent_in_block >= bs:
                     break
+                if offset < n and st_min_s > 0.0:
+                    self._sleep(st_min_s)
 
     def recv_pdu(self, *, timeout_s: float = 2.0) -> bytes:
         deadline = self._clock() + max(0.0, timeout_s)

@@ -200,3 +200,18 @@ def test_isotp_recv_ignores_stale_cf_fc_and_caps_nrc78_deadline() -> None:
     with pytest.raises(TransportTimeoutError):
         tp_nrc.request(b"\x10\x85", timeout_s=0.5)
     assert t_nrc[0] < 1.2  # bounded by max_pending_s, never stretched by pending_timeout_s=5.0
+
+
+def test_isotp_bs_boundary_does_not_sleep_before_next_fc() -> None:
+    """When BS=1 is reached, sender must wait for the next FC without sleeping STmin."""
+    sleeps: list[float] = []
+    bus = _ScriptedBus(
+        [
+            CanFrame(DEFAULT_RX_ID, encode_fc(block_size=1, st_min=0x0A)),  # 10 ms STmin, BS=1
+            CanFrame(DEFAULT_RX_ID, encode_fc(block_size=1, st_min=0x0A)),
+        ]
+    )
+    tp = IsoTpTransport(bus, n_bs_timeout_s=5.0, clock=_fast_clock(), sleep=sleeps.append)
+    tp.send_pdu(b"\x34\x82" + (b"\xAA" * 16))  # FF (6B) + CF1 (7B) + CF2 (5B)
+    assert len(bus.sent) == 3
+    assert sleeps == []

@@ -7,10 +7,15 @@ import struct
 import pytest
 
 from tools.hitachi_flasher.crypto import CAL_END, CAL_START, FEISTEL_KEY_OFFSET, LOW_ROM_END, TAIL_MAGIC_FROM_END
-from tools.hitachi_flasher.isotp import IsoTpTransport
+from tools.hitachi_flasher.isotp import (
+    IsoTpTransport,
+    TransportDisconnectedError,
+    TransportTimeoutError,
+)
 from tools.hitachi_flasher.protocol import (
     FlashCancelledError,
     FlashNegativeResponseError,
+    FlashProtocolError,
     FlashSafetyViolationError,
     FlashWriteInterruptedError,
     HitachiCanFlasher,
@@ -374,3 +379,186 @@ def test_recovery_rejects_unsupported_rom_size_and_ram_kernel_cancel_resets() ->
     with pytest.raises(FlashCancelledError):
         flasher_ok.upload_ram_kernel(kernel_img, cancel_check=_cancel_mid_upload)
     assert sim_ok.in_bootloader is False
+
+
+def test_pre_erase_and_ram_kernel_failures_exit_low_rom_cleanly() -> None:
+    """Failures before flash erase or during RAM-kernel load must send 10 81 to exit low-ROM."""
+    stock = build_synthetic_rom(rom_size=0x100000, c_ners=0x1234, c_fa=0x5678)
+
+    # 1) Wrong 27 82 key (NRC 0x35) after 27 81 already entered low-ROM.
+    sim_key = HitachiEcuSimulator(stock)
+    inner_key = IsoTpTransport(sim_key, clock=lambda: 0.0, sleep=lambda _s: None)
+
+    class _Corrupt27KeyTransport:
+        def __init__(self, inner: IsoTpTransport, target_sub: int) -> None:
+            self._inner = inner
+            self._target_sub = target_sub
+
+        def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+            if len(pdu) == 6 and pdu[0] == 0x27 and pdu[1] == self._target_sub:
+                pdu = pdu[:-1] + bytes((pdu[-1] ^ 0xFF,))
+            return self._inner.request(pdu, timeout_s=timeout_s)
+
+        def flush(self) -> None:
+            self._inner.flush()
+
+    flasher_key = HitachiCanFlasher(
+        _Corrupt27KeyTransport(inner_key, 0x82),
+        config=HitachiFlasherConfig(
+            erase_poll_interval_s=0.0,
+            verify_poll_interval_s=0.0,
+            post_reset_delay_s=0.0,
+        ),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    with pytest.raises(FlashNegativeResponseError) as exc_key:
+        flasher_key.write_rom(stock, reference_image=stock)
+    assert exc_key.value.nrc == 0x35
+    assert sim_key.in_bootloader is False
+    assert bytes(sim_key.flash) == stock
+
+    # 2) Pre-erase NRC 0x22 on 31 81 82 F0 5A after 27 82 unlock.
+    sim_erase = HitachiEcuSimulator(stock)
+    inner_tp = IsoTpTransport(sim_erase, clock=lambda: 0.0, sleep=lambda _s: None)
+
+    class _RejectEraseTransport:
+        def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+            if pdu[:3] == b"\x31\x81\x82":
+                return b"\x7F\x31\x22"
+            return inner_tp.request(pdu, timeout_s=timeout_s)
+
+        def flush(self) -> None:
+            inner_tp.flush()
+
+    flasher_erase = HitachiCanFlasher(
+        _RejectEraseTransport(),
+        config=HitachiFlasherConfig(
+            erase_poll_interval_s=0.0,
+            verify_poll_interval_s=0.0,
+            post_reset_delay_s=0.0,
+        ),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    with pytest.raises(FlashNegativeResponseError) as exc_erase:
+        flasher_erase.write_rom(stock, reference_image=stock)
+    assert exc_erase.value.nrc == 0x22
+    assert sim_erase.in_bootloader is False
+    assert bytes(sim_erase.flash) == stock
+
+    # 3) RAM-kernel 27 FB key failure and 31 82 RIPEMD-160 rejection both exit 10 FA cleanly.
+    from tools.hitachi_flasher.crypto import RAM_KERNEL_BASE, RAM_KERNEL_ENTRY_VECTOR_OFFSET, build_ram_kernel_image
+
+    body = bytearray(0x200)
+    struct.pack_into(">I", body, RAM_KERNEL_ENTRY_VECTOR_OFFSET, RAM_KERNEL_BASE + 0x100)
+    kernel_img = build_ram_kernel_image(body)
+
+    sim_fa = HitachiEcuSimulator(stock)
+    inner_fa = IsoTpTransport(sim_fa, clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher_fa = HitachiCanFlasher(
+        _Corrupt27KeyTransport(inner_fa, 0xFB),
+        config=HitachiFlasherConfig(
+            erase_poll_interval_s=0.0,
+            verify_poll_interval_s=0.0,
+            post_reset_delay_s=0.0,
+        ),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    with pytest.raises(FlashNegativeResponseError) as exc_fa:
+        flasher_fa.upload_ram_kernel(kernel_img, c_val=0x5678)
+    assert exc_fa.value.nrc == 0x35
+    assert sim_fa.in_bootloader is False
+
+    sim_ripemd = HitachiEcuSimulator(stock)
+    inner_ripemd = IsoTpTransport(sim_ripemd, clock=lambda: 0.0, sleep=lambda _s: None)
+
+    class _RejectRipemdTransport:
+        def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+            if pdu == b"\x31\x82\x01":
+                return b"\x71\x82\x08"
+            return inner_ripemd.request(pdu, timeout_s=timeout_s)
+
+        def flush(self) -> None:
+            inner_ripemd.flush()
+
+    flasher_ripemd = HitachiCanFlasher(
+        _RejectRipemdTransport(),
+        config=HitachiFlasherConfig(
+            erase_poll_interval_s=0.0,
+            verify_poll_interval_s=0.0,
+            post_reset_delay_s=0.0,
+        ),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    with pytest.raises(FlashProtocolError, match="RIPEMD-160"):
+        flasher_ripemd.upload_ram_kernel(kernel_img, c_val=0x5678)
+    assert sim_ripemd.in_bootloader is False
+
+
+def test_write_validates_image_before_touching_can_bus() -> None:
+    """Invalid images must fail locally before any CAN traffic or identify() probe."""
+    called: list[bytes] = []
+
+    class _NoTouchTransport:
+        def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+            del timeout_s
+            called.append(pdu)
+            raise AssertionError(f"CAN bus must not be touched for invalid image, got {pdu.hex()}")
+
+        def flush(self) -> None:
+            pass
+
+    flasher = HitachiCanFlasher(_NoTouchTransport(), clock=lambda: 0.0, sleep=lambda _s: None)
+    with pytest.raises(FlashSafetyViolationError, match="unsupported ROM image size"):
+        flasher.write_rom(b"")
+    with pytest.raises(FlashSafetyViolationError, match="unsupported ROM image size"):
+        flasher.recover_ecu(b"\xFF" * 16)
+    assert called == []
+
+
+def test_identify_once_skips_10_81_when_no_session_or_transport_disconnected() -> None:
+    """_identify_once() must not emit 10 81 when no session was entered or the bus disconnected."""
+    sent_a: list[bytes] = []
+
+    class _NoSessionTimeoutTransport:
+        def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+            del timeout_s
+            sent_a.append(pdu)
+            if pdu == b"\x10\xC0":
+                return b"\x7F\x10\x12"
+            if pdu[0] == 0x21:
+                return b"\x7F\x21\x12"
+            raise TransportTimeoutError("no response on 10 FB")
+
+        def flush(self) -> None:
+            pass
+
+    flasher_a = HitachiCanFlasher(_NoSessionTimeoutTransport(), clock=lambda: 0.0, sleep=lambda _s: None)
+    with pytest.raises(TransportTimeoutError):
+        flasher_a._identify_once()
+    assert b"\x10\x81" not in sent_a
+
+    sent_b: list[bytes] = []
+
+    class _DisconnectMidIdentifyTransport:
+        def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+            del timeout_s
+            sent_b.append(pdu)
+            if pdu == b"\x10\xC0":
+                return b"\x50\xC0"
+            if pdu[0] == 0x21:
+                return b"\x7F\x21\x12"
+            if pdu == b"\x10\xFB":
+                return b"\x50\xFB"
+            raise TransportDisconnectedError("adapter unplugged")
+
+        def flush(self) -> None:
+            pass
+
+    flasher_b = HitachiCanFlasher(_DisconnectMidIdentifyTransport(), clock=lambda: 0.0, sleep=lambda _s: None)
+    with pytest.raises(TransportDisconnectedError):
+        flasher_b._identify_once()
+    assert b"\x10\x81" not in sent_b

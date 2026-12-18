@@ -466,8 +466,10 @@ class HitachiCanFlasher:
         # Note: in low-ROM, if the ECU was still in active 10 85 or 10 FA
         # session (e.g. after an interrupted write without power cycle), 10 C0
         # triggers a WDT reset (0x0000047A) immediately after 50 C0.
+        entered_session = False
         try:
             self._enter_session(SESSION_EXTENDED)
+            entered_session = True
         except FlashProtocolError:
             pass
 
@@ -488,6 +490,7 @@ class HitachiCanFlasher:
         # Probe engineering session 10 FB + SID 0x23.
         # In low-ROM bootloader, 0x23 is NOT in the service table -> returns NRC 0x11.
         in_bootloader = False
+        transport_broken = False
         rom_size = 0
         key32: int | None = None
         a_val: int | None = None
@@ -496,6 +499,7 @@ class HitachiCanFlasher:
 
         try:
             self._enter_session(SESSION_ENGINEERING)
+            entered_session = True
             key_bytes = self._read_mem_once(FEISTEL_KEY_OFFSET, 4)
             key32 = struct.unpack(">I", key_bytes)[0]
             a_val = struct.unpack(">H", self._read_mem_once(SEC27_A_OFFSET, 2))[0]
@@ -524,8 +528,11 @@ class HitachiCanFlasher:
                     a_val = struct.unpack_from(">H", raw_21[0xF1], 22)[0]
             else:
                 raise
+        except TransportDisconnectedError:
+            transport_broken = True
+            raise
         finally:
-            if not in_bootloader:
+            if entered_session and not in_bootloader and not transport_broken:
                 try:
                     self._enter_session(SESSION_DEFAULT)
                 except (FlashProtocolError, TransportError):
@@ -1016,6 +1023,15 @@ class HitachiCanFlasher:
         if cancel_check is not None and cancel_check():
             raise FlashCancelledError("write cancelled before preflight")
 
+        # Validate target image locally before touching the CAN bus.
+        sha256_hex, img_key32, img_a, img_c_ners = validate_write_image(
+            raw,
+            expected_size=None,
+            mode=mode,
+            reference_image=reference_image,
+            extra_checksum_validator=extra_checksum_validator,
+        )
+
         # Probe current ECU state (application vs already stuck in low-ROM).
         ident = self.identify()
         if mode == "cal_only" and ident.in_bootloader:
@@ -1029,14 +1045,10 @@ class HitachiCanFlasher:
                 "use recover_ecu() with a known-good backup image"
             )
 
-        expected_size = ident.rom_size if ident.rom_size > 0 else None
-        sha256_hex, img_key32, img_a, img_c_ners = validate_write_image(
-            raw,
-            expected_size=expected_size,
-            mode=mode,
-            reference_image=reference_image,
-            extra_checksum_validator=extra_checksum_validator,
-        )
+        if ident.rom_size > 0 and len(raw) != ident.rom_size:
+            raise FlashSafetyViolationError(
+                f"image size 0x{len(raw):X} does not match expected ECU ROM size 0x{ident.rom_size:X}"
+            )
 
         # Cross-check security parameters against live ECU when available.
         if ident.key32_5fe0 is not None and ident.key32_5fe0 != img_key32:
@@ -1052,10 +1064,19 @@ class HitachiCanFlasher:
             raise FlashCancelledError("write cancelled after preflight")
 
         # Enter programming session 10 85 and unlock 27 81 / 27 82.
-        # Still BEFORE point of no return (flash is untouched if 27 81 fails NRC 0x22 or 27 82 fails NRC 0x35).
+        # Still BEFORE point of no return (flash is untouched if 27 81 fails NRC 0x22,
+        # 27 82 fails NRC 0x35, or 31 81 rejects before starting erase).
         self.transport.flush()
         self._enter_session(SESSION_NERS_PROG)
-        self._unlock_security(seed_sub=0x81, key_sub=0x82, a_val=a_val, c_val=c_val)
+        try:
+            self._unlock_security(seed_sub=0x81, key_sub=0x82, a_val=a_val, c_val=c_val)
+        except Exception as exc:
+            if not isinstance(exc, TransportDisconnectedError):
+                try:
+                    self._enter_session(SESSION_DEFAULT)
+                except (FlashProtocolError, TransportError):
+                    pass
+            raise
 
         if cancel_check is not None and cancel_check():
             # Cleanly exit bootloader via WDT reset without erasing flash.
@@ -1071,7 +1092,15 @@ class HitachiCanFlasher:
         subfunc = 0x81 if cal_only else 0x82
 
         # Point of no return: erase -> program -> verify -> optional 34 83 -> 10 81 reboot.
-        erase_polls = self._erase_flash(cal_only=cal_only, on_progress=on_progress)
+        try:
+            erase_polls = self._erase_flash(cal_only=cal_only, on_progress=on_progress)
+        except FlashNegativeResponseError:
+            # Pre-erase NRC rejection means flash was not modified; exit low-ROM cleanly.
+            try:
+                self._enter_session(SESSION_DEFAULT)
+            except (FlashProtocolError, TransportError):
+                pass
+            raise
         blocks_written, retries = self._transfer_ners_blocks(
             raw,
             start_addr=start_addr,
@@ -1254,101 +1283,106 @@ class HitachiCanFlasher:
 
         self.transport.flush()
         self._enter_session(SESSION_RAM_KERNEL)
-        self._unlock_security(seed_sub=0xFA, key_sub=0xFB, a_val=a_val, c_val=c_val)
+        try:
+            self._unlock_security(seed_sub=0xFA, key_sub=0xFB, a_val=a_val, c_val=c_val)
 
-        chunk_max = max(1, min(0xF0, int(self.config.ram_kernel_chunk_size)))
-        done = 0
-        total = len(raw)
-        while done < total:
-            if cancel_check is not None and cancel_check():
+            chunk_max = max(1, min(0xF0, int(self.config.ram_kernel_chunk_size)))
+            done = 0
+            total = len(raw)
+            while done < total:
+                if cancel_check is not None and cancel_check():
+                    raise FlashCancelledError(f"RAM-kernel upload cancelled at offset 0x{done:X}")
+                step = min(chunk_max, total - done)
+                addr = RAM_KERNEL_BASE + done
+                pdu = append_crc16_f0b8(
+                    bytes(
+                        (
+                            SID_DOWNLOAD,
+                            0x80,
+                            (addr >> 16) & 0xFF,
+                            (addr >> 8) & 0xFF,
+                            addr & 0xFF,
+                            step,
+                        )
+                    )
+                    + raw[done : done + step]
+                )
+                ok_chunk = False
+                last_err: Exception | None = None
+                for attempt in range(self.config.max_block_retries + 1):
+                    try:
+                        resp = self._req(pdu, context=f"34 80 0x{addr:08X}[{step}]")
+                    except TransportDisconnectedError:
+                        raise
+                    except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
+                        last_err = exc
+                        if attempt >= self.config.max_block_retries:
+                            break
+                        self.transport.flush()
+                        continue
+                    if len(resp) >= 2 and resp[1] == 0x02:
+                        ok_chunk = True
+                        break
+                    if len(resp) >= 2 and resp[1] == 0x0A:
+                        last_err = FlashProtocolError(f"34 80 CRC error (74 0A) at 0x{addr:08X}")
+                        if attempt >= self.config.max_block_retries:
+                            break
+                        self.transport.flush()
+                        continue
+                    raise FlashProtocolError(f"34 80 failed at 0x{addr:08X}: {resp.hex()}")
+                if not ok_chunk:
+                    raise FlashProtocolError(f"34 80 upload failed at 0x{addr:08X}: {last_err}") from last_err
+                done += step
+                if on_progress is not None:
+                    on_progress(done, total, f"Uploading RAM kernel 0x{addr:08X}")
+
+            # Trigger RIPEMD-160 check and jump (31 82 00 -> 31 82 01).
+            start_resp = self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00 (RIPEMD-160)")
+            if len(start_resp) < 3 or start_resp[1] != 0x82:
+                raise FlashProtocolError(f"malformed 31 82 00 response: {start_resp.hex()}")
+            if start_resp[2] == 0x02:
+                return entry_vector
+            if start_resp[2] != 0x01:
+                raise FlashProtocolError(
+                    f"ECU rejected RAM-kernel RIPEMD-160 immediately with status 0x{start_resp[2]:02X}"
+                )
+            deadline = self._clock() + self.config.verify_timeout_s
+            consecutive_timeouts = 0
+            while True:
+                if self._clock() >= deadline:
+                    raise FlashProtocolError("31 82 RAM-kernel RIPEMD-160 check timed out")
+                if self.config.verify_poll_interval_s > 0:
+                    self._sleep(self.config.verify_poll_interval_s)
+                try:
+                    poll = self._req(bytes((SID_ROUTINE, 0x82, 0x01)), context="31 82 01 (launch)")
+                    consecutive_timeouts = 0
+                except TransportDisconnectedError:
+                    raise
+                except TransportTimeoutError as exc:
+                    consecutive_timeouts += 1
+                    if consecutive_timeouts > self.config.max_verify_poll_timeouts:
+                        raise FlashProtocolError(
+                            f"31 82 01 RAM-kernel launch lost contact after {consecutive_timeouts} timeouts: {exc}"
+                        ) from exc
+                    self.transport.flush()
+                    continue
+                if len(poll) >= 3 and poll[1] == 0x82:
+                    if poll[2] == 0x02:
+                        return entry_vector
+                    if poll[2] == 0x01:
+                        continue
+                    raise FlashProtocolError(
+                        f"ECU rejected RAM-kernel RIPEMD-160 with status 0x{poll[2]:02X}"
+                    )
+                raise FlashProtocolError(f"malformed 31 82 01 response: {poll.hex()}")
+        except Exception as exc:
+            # RAM-kernel upload does not modify flash; exit 10 FA cleanly via WDT reset.
+            if not isinstance(exc, TransportDisconnectedError):
                 try:
                     self._enter_session(SESSION_DEFAULT)
                 except (FlashProtocolError, TransportError):
                     pass
-                raise FlashCancelledError(f"RAM-kernel upload cancelled at offset 0x{done:X}")
-            step = min(chunk_max, total - done)
-            addr = RAM_KERNEL_BASE + done
-            pdu = append_crc16_f0b8(
-                bytes(
-                    (
-                        SID_DOWNLOAD,
-                        0x80,
-                        (addr >> 16) & 0xFF,
-                        (addr >> 8) & 0xFF,
-                        addr & 0xFF,
-                        step,
-                    )
-                )
-                + raw[done : done + step]
-            )
-            ok_chunk = False
-            last_err: Exception | None = None
-            for attempt in range(self.config.max_block_retries + 1):
-                try:
-                    resp = self._req(pdu, context=f"34 80 0x{addr:08X}[{step}]")
-                except TransportDisconnectedError:
-                    raise
-                except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
-                    last_err = exc
-                    if attempt >= self.config.max_block_retries:
-                        break
-                    self.transport.flush()
-                    continue
-                if len(resp) >= 2 and resp[1] == 0x02:
-                    ok_chunk = True
-                    break
-                if len(resp) >= 2 and resp[1] == 0x0A:
-                    last_err = FlashProtocolError(f"34 80 CRC error (74 0A) at 0x{addr:08X}")
-                    if attempt >= self.config.max_block_retries:
-                        break
-                    self.transport.flush()
-                    continue
-                raise FlashProtocolError(f"34 80 failed at 0x{addr:08X}: {resp.hex()}")
-            if not ok_chunk:
-                raise FlashProtocolError(f"34 80 upload failed at 0x{addr:08X}: {last_err}") from last_err
-            done += step
-            if on_progress is not None:
-                on_progress(done, total, f"Uploading RAM kernel 0x{addr:08X}")
-
-        # Trigger RIPEMD-160 check and jump (31 82 00 -> 31 82 01).
-        start_resp = self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00 (RIPEMD-160)")
-        if len(start_resp) < 3 or start_resp[1] != 0x82:
-            raise FlashProtocolError(f"malformed 31 82 00 response: {start_resp.hex()}")
-        if start_resp[2] == 0x02:
-            return entry_vector
-        if start_resp[2] != 0x01:
-            raise FlashProtocolError(
-                f"ECU rejected RAM-kernel RIPEMD-160 immediately with status 0x{start_resp[2]:02X}"
-            )
-        deadline = self._clock() + self.config.verify_timeout_s
-        consecutive_timeouts = 0
-        while True:
-            if self._clock() >= deadline:
-                raise FlashProtocolError("31 82 RAM-kernel RIPEMD-160 check timed out")
-            if self.config.verify_poll_interval_s > 0:
-                self._sleep(self.config.verify_poll_interval_s)
-            try:
-                poll = self._req(bytes((SID_ROUTINE, 0x82, 0x01)), context="31 82 01 (launch)")
-                consecutive_timeouts = 0
-            except TransportDisconnectedError:
-                raise
-            except TransportTimeoutError as exc:
-                consecutive_timeouts += 1
-                if consecutive_timeouts > self.config.max_verify_poll_timeouts:
-                    raise FlashProtocolError(
-                        f"31 82 01 RAM-kernel launch lost contact after {consecutive_timeouts} timeouts: {exc}"
-                    ) from exc
-                self.transport.flush()
-                continue
-            if len(poll) >= 3 and poll[1] == 0x82:
-                if poll[2] == 0x02:
-                    return entry_vector
-                if poll[2] == 0x01:
-                    continue
-                raise FlashProtocolError(
-                    f"ECU rejected RAM-kernel RIPEMD-160 with status 0x{poll[2]:02X}"
-                )
-            raise FlashProtocolError(f"malformed 31 82 01 response: {poll.hex()}")
+            raise
 
 
 __all__ = [
