@@ -2766,3 +2766,26 @@ bcm_dtc = ["B2193 CHAIN OF BCM-ECM (CRNT)", "B2604 PNP/CLUTCH SW (PAST)"]
 airbag_dtc_after_erase = []
 awd_dtc = ["U1000 CAN COMM CIRCUIT (PAST, count 15)"]
 result = "ENGINE 23710-JK08A reported CODE_0000 (zero DTCs, no P0300..P0306, P0171/P0174, P0506/P0507, P1780, or ETC faults) after the 2026-12-05 road session; PAST U1000 entries in ABS (count 14), AWD (count 15), METER, and TCM match the prior ECU reflash cycle and cleared cleanly in ABS and TCM; TCM P1757 cleared while unrelated P0615 STARTER RELAY and BCM B2193/B2604 persisted"
+
+[can_flasher.hitachi_1me3b_bench_2026_12_19]
+target_ecu = "23710-1ME3B"
+mcu = "SH7059"
+rom_size = 0x180000
+recorded_on = "2026-12-19"
+tool = "tools.hitachi_flasher (PCAN-USB / libPCBUSB 0.13 on macOS)"
+software_status = "pass"
+hardware_status = "pass"
+stock_sha256 = "f905b78901b4ca96002a31c2fca8f1cd00dee57b02bea1921a341caa6db2a6f3"
+readback_sha256 = "9510878c83eae83f463716cb5dc6605b136a8f257bb814e20e7a50a3bb948270"
+eeprom_sha256 = "aeb4284fee42216ab7c26684ef0923cac4af8286e1fa710f180f4fe5be4e7672"
+key32_5fe0 = 0x04C9BD9F
+bench_battery_voltage_v = 11.44
+full_read_duration_s = 1276
+eeprom_read_duration_s = 70
+cal_only_write_duration_s = 140
+full_recovery_duration_s = 2330
+cal_only_blocks = 764
+full_write_blocks = 12028
+full_recovery_retries = 11
+result = "Complete native CAN bench qualification passed on 23710-1ME3B (SH7059): ident and live VBAT via 10 C0 -> 22 11 03 (11.44 V, matching OBD-II 01 42); full 1.5 MiB read via 10 FB -> 0x23 matched stock byte-for-byte on 1,572,736/1,572,864 bytes with the only 128-byte delta at 0x8080..0x80FF (low-ROM post-reflash flag 0xEE -> 0x00); 4 KiB Serial EEPROM mirror at 0xFFF50000..0xFFF50FFF read deterministically twice via async NRC 0x23 polling (0 diffs); calibration-only write (34 81, 764 blocks) verified 0 diffs across [0x7000..0x20000] including untouched 34 83 history slots; live EB8 mutation (0x1FF00=DEADBEEF with recalculated runtime_a + sum16_a) verified on readback and restored cleanly across 6 block retries; intentional mid-write abort at 0x008400 without 10 81 left ECU in low-ROM bootloader (detected without power cycle via 10 85 -> 10 C0 WDT reset), normal write refused fail-closed, and full 34 82 recovery (12,028 blocks, 11 retries) restored application boot cleanly"
+evidence_boundary = "Bench qualification completed on SH7059 (23710-1ME3B) via PCAN-USB; SH7058 (23710-JK08A/JK00D) and J2534 ISO15765 host paths share the verified protocol contract but remain to be exercised directly on hardware"
