@@ -74,12 +74,19 @@ low-ROM bootloader or performing `0x27` SecurityAccess:
   on `JK08A`, `0x00129570` on `1ME3B`).
 - Enforced length bounds: `1 <= len <= 0x003F` (63 bytes max per request;
   total positive response 64 bytes).
-- Permitted address windows (`0x000C8FD2` on `JK08A`):
+- Permitted address windows (`0x000C8FD2` on `JK08A`, `0x00129800..0x00129914`
+  on `1ME3B`):
   - Internal flash: `[0x00000000 .. ROM_END)` (`0x00100000` on SH7058,
     `0x00180000` on SH7059).
-  - Serial EEPROM virtual mirror: `[0xFFFE0000 .. 0xFFFE0FFF]` (4 KiB, routed
-    via async EEPROM read helper `0x000C9032`).
-  - On-chip RAM and MMIO registers: `[0xFFFF0000 .. 0xFFFFFFFF]`.
+  - Serial EEPROM virtual mirror (4 KiB): `[0xFFFE0000 .. 0xFFFE0FFF]` on
+    SH7058 (`1 MiB`), `[0xFFF50000 .. 0xFFF50FFF]` on SH7059 (`1.5 MiB`),
+    routed via async SPI FSM (`can_diag_eeprom_block_read_fsm`, `0x000CA47C`
+    on `JK08A`). While the SPI transfer is in progress, the ECU replies with
+    `7F 23 23` (`NRC 0x23` `routineNotComplete`); repeating the exact same
+    `23` request returns `63 <data>` once complete (~500 ms per 63-byte chunk
+    on `1ME3B`).
+  - On-chip RAM and MMIO registers: `[0xFFFF0000 .. 0xFFFFFFFF]` on SH7058,
+    `[0xFFFE8000 .. 0xFFFFFFFF]` on SH7059.
 - ROM size autodetection probes 4 bytes at `0x07FF84` (512 KiB), `0x0FFF84`
   (1 MiB), `0x13FF84` (1.25 MiB), and `0x17FF84` (1.5 MiB) for the tail magic
   `4E 48 55 F9`.
