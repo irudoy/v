@@ -376,7 +376,10 @@ class PythonCanBusAdapter:
     def close(self) -> None:
         shutdown = getattr(self._bus, "shutdown", None)
         if callable(shutdown):
-            shutdown()
+            try:
+                shutdown()
+            except Exception:
+                pass
 
 
 def open_python_can_transport(
@@ -390,17 +393,46 @@ def open_python_can_transport(
 ) -> tuple[IsoTpTransport, PythonCanBusAdapter]:
     """Open a live ``python-can`` bus (e.g. ``pcan``, ``socketcan``, ``slcan``) and wrap it in ``IsoTpTransport``.
 
-    Applies a CAN acceptance filter for ``rx_id`` so unrelated vehicle broadcast
-    traffic does not overflow the driver RX queue during long flash erases.
+    Applies a CAN acceptance filter for ``rx_id`` when supported by the backend
+    so unrelated vehicle broadcast traffic does not overflow the driver RX queue
+    during long flash erases. Wraps backend initialization and import failures
+    into ``TransportError``.
     """
-    import can  # lazy import
+    try:
+        import can  # lazy import
+    except ImportError as exc:
+        raise TransportError(
+            "python-can is not installed (run with `uv run --with python-can ...` or install python-can)"
+        ) from exc
 
     can_mask = 0x1FFFFFFF if is_extended_id else 0x7FF
     rx_filters = [{"can_id": int(rx_id), "can_mask": can_mask, "extended": bool(is_extended_id)}]
+    iface = interface.strip().lower()
+    open_kwargs: dict[str, Any] = {
+        "interface": interface,
+        "channel": channel,
+        "bitrate": bitrate,
+        "receive_own_messages": False,
+        "ignore_config": True,
+    }
+    if iface == "pcan":
+        # MacCAN / PCBUSB can reject hardware acceptance filters during Initialize;
+        # open unfiltered and apply software/driver filter best-effort afterwards.
+        open_kwargs["can_filters"] = None
+    else:
+        open_kwargs["can_filters"] = rx_filters
+
     try:
-        bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate, can_filters=rx_filters)
-    except TypeError:
-        bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate)
+        try:
+            bus = can.Bus(**open_kwargs)
+        except TypeError:
+            bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate)
+    except Exception as exc:
+        raise TransportError(
+            f"failed to open CAN interface {interface!r} channel {channel!r}: {exc}"
+        ) from exc
+
+    if open_kwargs.get("can_filters") is None:
         set_filters = getattr(bus, "set_filters", None)
         if callable(set_filters):
             try:

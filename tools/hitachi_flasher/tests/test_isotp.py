@@ -215,3 +215,27 @@ def test_isotp_bs_boundary_does_not_sleep_before_next_fc() -> None:
     tp.send_pdu(b"\x34\x82" + (b"\xAA" * 16))  # FF (6B) + CF1 (7B) + CF2 (5B)
     assert len(bus.sent) == 3
     assert sleeps == []
+
+
+def test_open_python_can_transport_wraps_backend_init_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Backend initialization errors must be wrapped in TransportError so CLI exits cleanly."""
+    import sys
+    import types
+    from tools.hitachi_flasher.cli import main as cli_main
+    from tools.hitachi_flasher.isotp import open_python_can_transport
+
+    class _FakeCanError(Exception):
+        pass
+
+    fake_can = types.SimpleNamespace()
+
+    def _boom(**_kwargs):
+        raise _FakeCanError("PCAN handle invalid")
+
+    fake_can.Bus = _boom
+    monkeypatch.setitem(sys.modules, "can", fake_can)
+
+    with pytest.raises(TransportError, match="failed to open CAN interface 'pcan'"):
+        open_python_can_transport(interface="pcan", channel="PCAN_USBBUS1")
+
+    assert cli_main(["ident"]) == 1

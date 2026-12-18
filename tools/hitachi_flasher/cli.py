@@ -298,12 +298,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     except FlashProtocolError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
+    except KeyboardInterrupt:
+        print("\nABORTED: interrupted by user", file=sys.stderr)
+        return 130
     except (TransportError, OSError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
     finally:
         if close_fn is not None:
-            close_fn()
+            try:
+                close_fn()
+            except Exception:
+                pass
 
 
 if __name__ == "__main__":
