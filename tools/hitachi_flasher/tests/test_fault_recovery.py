@@ -583,3 +583,85 @@ def test_validate_write_image_allows_reprog_flag_and_3483_log_differences_in_ref
     bad_low[0x1000] ^= 0xFF
     with pytest.raises(FlashSafetyViolationError, match="immutable low-ROM"):
         validate_write_image(bytes(bad_low), reference_image=bytes(reflashed_ref), mode="full")
+
+
+def test_battery_voltage_monitoring_preflight_read_and_write_tracking() -> None:
+    """VBAT via SID 0x22 1103 and external reader must gate writes and track dips across phases."""
+    stock = build_synthetic_rom(rom_size=0x100000)
+
+    # 1) Low VBAT (< 11.0V) blocks write before entering 10 85.
+    sim_low = HitachiEcuSimulator(stock, battery_voltage_v=10.40)
+    flasher_low = _make_flasher(sim_low)
+    ident_low = flasher_low.identify()
+    assert ident_low.battery_voltage_v == pytest.approx(10.40, abs=0.08)
+    with pytest.raises(FlashSafetyViolationError, match="below minimum safe write threshold"):
+        flasher_low.write_rom(stock, reference_image=stock)
+    assert sim_low.in_bootloader is False
+
+    # 2) High VBAT (> 15.5V) also blocks write.
+    sim_high = HitachiEcuSimulator(stock, battery_voltage_v=16.00)
+    flasher_high = _make_flasher(sim_high)
+    with pytest.raises(FlashSafetyViolationError, match="exceeds maximum safe write threshold"):
+        flasher_high.write_rom(stock, reference_image=stock)
+
+    # 3) Periodic VBAT polling during read_memory() and external voltage_reader min tracking during write.
+    sim_ok = HitachiEcuSimulator(stock, battery_voltage_v=12.64)
+    samples = iter([12.60, 12.10, 11.85, 12.40])
+    last_ext = [12.60]
+
+    def _ext_v() -> float:
+        try:
+            last_ext[0] = next(samples)
+        except StopIteration:
+            pass
+        return last_ext[0]
+
+    seen: list[tuple[float, str]] = []
+    t = [0.0]
+
+    def _clk() -> float:
+        t[0] += 0.05
+        return t[0]
+
+    tp = IsoTpTransport(sim_ok, clock=_clk, sleep=lambda _s: None)
+    flasher_ext = HitachiCanFlasher(
+        tp,
+        config=HitachiFlasherConfig(
+            erase_poll_interval_s=0.0,
+            verify_poll_interval_s=0.0,
+            post_reset_delay_s=0.0,
+            voltage_poll_interval_s=0.2,
+        ),
+        clock=_clk,
+        sleep=lambda _s: None,
+        voltage_reader=_ext_v,
+        on_voltage=lambda v, stage: seen.append((v, stage)),
+    )
+    rep = flasher_ext.write_calibrations(stock, reference_image=stock)
+    assert rep.ok is True
+    assert rep.battery_voltage_start_v == pytest.approx(12.60)
+    assert rep.battery_voltage_min_v == pytest.approx(11.85)
+    assert rep.battery_voltage_end_v == pytest.approx(12.40)
+    assert "vbat=" in rep.detail
+    assert any(stage == "erase" for _v, stage in seen)
+    assert any(stage == "write" for _v, stage in seen)
+
+    # 4) CAN-only VBAT polling during read_memory() switches 10 FB -> 10 C0 -> 22 11 03 -> 10 FB cleanly.
+    can_seen: list[tuple[float, str]] = []
+    t2 = [0.0]
+
+    def _clk2() -> float:
+        t2[0] += 0.05
+        return t2[0]
+
+    tp2 = IsoTpTransport(sim_ok, clock=_clk2, sleep=lambda _s: None)
+    flasher_can = HitachiCanFlasher(
+        tp2,
+        config=HitachiFlasherConfig(voltage_poll_interval_s=0.2),
+        clock=_clk2,
+        sleep=lambda _s: None,
+        on_voltage=lambda v, stage: can_seen.append((v, stage)),
+    )
+    chunk = flasher_can.read_memory(0x00000000, 256)
+    assert chunk == stock[:256]
+    assert any(stage == "read" and abs(v - 12.64) <= 0.08 for v, stage in can_seen)

@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import hashlib
+import math
 import os
 from pathlib import Path
 import struct
@@ -67,11 +68,15 @@ from tools.hitachi_flasher.isotp import (
 
 SID_SESSION = 0x10
 SID_READ_LOCAL_ID = 0x21
+SID_READ_DID = 0x22
 SID_READ_MEM = 0x23
 SID_SECURITY = 0x27
 SID_ROUTINE = 0x31
 SID_DOWNLOAD = 0x34
 SID_TESTER_PRESENT = 0x3E
+
+DID_BATTERY_VOLTAGE = 0x1103  # Nissan CAN App BATTERY VOLT: 0.08 V / LSB (active in 10 C0)
+BATTERY_VOLTAGE_SCALE = 0.08
 
 SESSION_DEFAULT = 0x81
 SESSION_NERS_PROG = 0x85
@@ -98,6 +103,8 @@ WriteMode = Literal["full", "cal_only", "recovery"]
 ProgressCallback = Callable[[int, int, str], None]
 CancelCheck = Callable[[], bool]
 ChecksumValidator = Callable[[bytes], None]
+VoltageReader = Callable[[], float | None]
+VoltageCallback = Callable[[float, str], None]
 
 
 class FlashProtocolError(RuntimeError):
@@ -166,6 +173,10 @@ class HitachiFlasherConfig:
     verify_boot_after_reset: bool = True
     ram_kernel_chunk_size: int = 0x80
     default_sec27_c: int = SEC27_DEFAULT_C
+    min_battery_voltage_v: float | None = 11.0  # ECU silicon 27 81 floor is ~10.48 V (0x83 * 0.08)
+    max_battery_voltage_v: float | None = 15.5
+    warn_battery_voltage_v: float = 11.8
+    voltage_poll_interval_s: float = 10.0  # periodic VBAT poll during long read/write (0 disables)
 
 
 @dataclass(frozen=True)
@@ -178,6 +189,7 @@ class EcuIdentity:
     mcu: str = ""
     rom_size: int = 0
     in_bootloader: bool = False
+    battery_voltage_v: float | None = None
     key32_5fe0: int | None = None
     sec27_a_6f2e: int | None = None
     sec27_c_fa: int | None = None
@@ -208,6 +220,9 @@ class FlashWriteReport:
     wrote_history_log: bool
     rebooted: bool
     post_reset_identity: EcuIdentity | None = None
+    battery_voltage_start_v: float | None = None
+    battery_voltage_min_v: float | None = None
+    battery_voltage_end_v: float | None = None
     detail: str = ""
 
 
@@ -405,11 +420,17 @@ class HitachiCanFlasher:
         config: HitachiFlasherConfig | None = None,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
+        voltage_reader: VoltageReader | None = None,
+        on_voltage: VoltageCallback | None = None,
     ) -> None:
         self.transport = transport
         self.config = config if config is not None else HitachiFlasherConfig()
         self._clock = clock
         self._sleep = sleep
+        self._voltage_reader = voltage_reader
+        self._on_voltage = on_voltage
+        self.last_battery_voltage_v: float | None = None
+        self._can_vbat_supported: bool = True
 
     # ------------------------------------------------------------------
     # Low-level PDU helpers
@@ -476,6 +497,120 @@ class HitachiCanFlasher:
         return data
 
     # ------------------------------------------------------------------
+    # Battery voltage monitoring (external adapter or CAN SID 0x22 1103)
+    # ------------------------------------------------------------------
+
+    def _record_voltage(self, voltage: float | None, stage: str) -> float | None:
+        if voltage is None:
+            return None
+        try:
+            val = float(voltage)
+        except (TypeError, ValueError):
+            return None
+        if not math.isfinite(val) or val <= 0.0:
+            return None
+        val = round(val, 2)
+        self.last_battery_voltage_v = val
+        if self._on_voltage is not None:
+            try:
+                self._on_voltage(val, stage)
+            except Exception:
+                pass
+        return val
+
+    def _read_external_voltage(self) -> float | None:
+        if self._voltage_reader is None:
+            return None
+        try:
+            return self._voltage_reader()
+        except Exception:
+            return None
+
+    def _read_battery_voltage_22(self) -> float | None:
+        """Read ECU battery voltage via ``22 11 03`` in active ``10 C0`` session."""
+        if not self._can_vbat_supported:
+            return None
+        try:
+            resp = self._req(
+                bytes((SID_READ_DID, (DID_BATTERY_VOLTAGE >> 8) & 0xFF, DID_BATTERY_VOLTAGE & 0xFF)),
+                context="22 11 03 (VBAT)",
+            )
+        except TransportDisconnectedError:
+            raise
+        except FlashNegativeResponseError as exc:
+            # In low-ROM bootloader (NRC 0x11) or unsupported ECU, SID 0x22 1103 is absent.
+            if exc.nrc in (NRC_SERVICE_NOT_SUPPORTED, NRC_REQUEST_OUT_OF_RANGE):
+                return None
+            return None
+        except (FlashProtocolError, TransportError):
+            return None
+        if (
+            len(resp) >= 4
+            and resp[1] == ((DID_BATTERY_VOLTAGE >> 8) & 0xFF)
+            and resp[2] == (DID_BATTERY_VOLTAGE & 0xFF)
+        ):
+            return round(resp[3] * BATTERY_VOLTAGE_SCALE, 2)
+        return None
+
+    def read_battery_voltage(self, *, stage: str = "probe") -> float | None:
+        """Read ECU battery voltage from external adapter (if provided) or CAN ``10 C0 -> 22 11 03``."""
+        ext = self._read_external_voltage()
+        if ext is not None:
+            return self._record_voltage(ext, stage)
+        entered = False
+        try:
+            self._enter_session(SESSION_EXTENDED)
+            entered = True
+            v = self._read_battery_voltage_22()
+        except TransportDisconnectedError:
+            raise
+        except (FlashProtocolError, TransportError):
+            v = None
+        finally:
+            if entered:
+                try:
+                    self._enter_session(SESSION_DEFAULT)
+                except (FlashProtocolError, TransportError):
+                    pass
+        return self._record_voltage(v, stage)
+
+    def _sample_voltage_in_read_session(self, stage: str) -> float | None:
+        """Sample VBAT during active ``10 FB`` read without aborting on unsupported DID."""
+        ext = self._read_external_voltage()
+        if ext is not None:
+            return self._record_voltage(ext, stage)
+        if not self._can_vbat_supported:
+            return None
+        v: float | None = None
+        try:
+            self._enter_session(SESSION_EXTENDED)
+            v = self._read_battery_voltage_22()
+            if v is None:
+                self._can_vbat_supported = False
+        except TransportDisconnectedError:
+            raise
+        except (FlashProtocolError, TransportError):
+            pass
+        finally:
+            self._enter_session(SESSION_ENGINEERING)
+        return self._record_voltage(v, stage)
+
+    def _check_battery_voltage_for_write(self, voltage: float | None) -> None:
+        if voltage is None:
+            return
+        min_v = self.config.min_battery_voltage_v
+        max_v = self.config.max_battery_voltage_v
+        if min_v is not None and voltage < min_v:
+            raise FlashSafetyViolationError(
+                f"ECU battery voltage {voltage:.2f}V is below minimum safe write threshold {min_v:.2f}V "
+                "(stabilize power supply before flashing)"
+            )
+        if max_v is not None and voltage > max_v:
+            raise FlashSafetyViolationError(
+                f"ECU battery voltage {voltage:.2f}V exceeds maximum safe write threshold {max_v:.2f}V"
+            )
+
+    # ------------------------------------------------------------------
     # Identification (application + stuck-in-bootloader detection)
     # ------------------------------------------------------------------
 
@@ -510,6 +645,12 @@ class HitachiCanFlasher:
             cal_id = _decode_ascii_clean(raw_21[0x83][:5])
         if 0xF1 in raw_21:
             hw_id = _decode_ascii_clean(raw_21[0xF1][5:15])
+
+        # Read ECU battery voltage while already in 10 C0 (zero extra session switch).
+        vbat = self._read_external_voltage()
+        if vbat is None and entered_session:
+            vbat = self._read_battery_voltage_22()
+        vbat = self._record_voltage(vbat, "ident")
 
         # Probe engineering session 10 FB + SID 0x23.
         # In low-ROM bootloader, 0x23 is NOT in the service table -> returns NRC 0x11.
@@ -569,6 +710,7 @@ class HitachiCanFlasher:
             mcu=_mcu_for_rom_size(rom_size),
             rom_size=rom_size,
             in_bootloader=in_bootloader,
+            battery_voltage_v=vbat,
             key32_5fe0=key32,
             sec27_a_6f2e=a_val,
             sec27_c_fa=c_fa,
@@ -621,10 +763,18 @@ class HitachiCanFlasher:
 
         out = bytearray(length)
         done = 0
+        vbat_interval = max(0.0, float(self.config.voltage_poll_interval_s))
+        last_vbat_poll = self._clock()
+        if vbat_interval > 0.0 and self.last_battery_voltage_v is None:
+            self._sample_voltage_in_read_session("read")
+            last_vbat_poll = self._clock()
         try:
             while done < length:
                 if cancel_check is not None and cancel_check():
                     raise FlashCancelledError(f"read cancelled at 0x{start_address + done:08X}")
+                if vbat_interval > 0.0 and (self._clock() - last_vbat_poll) >= vbat_interval:
+                    self._sample_voltage_in_read_session("read")
+                    last_vbat_poll = self._clock()
                 step = min(chunk_max, length - done)
                 addr = start_address + done
                 chunk: bytes | None = None
@@ -824,6 +974,8 @@ class HitachiCanFlasher:
                 on_progress(0, 1, f"Erasing flash (poll {polls}, status=0x{status:02X})")
             if status == 0x02:
                 return polls
+            if self._voltage_reader is not None:
+                self._record_voltage(self._read_external_voltage(), "erase")
             if status != 0x01:
                 raise FlashWriteInterruptedError(
                     f"flash erase failed with status 0x{status:02X}",
@@ -844,8 +996,17 @@ class HitachiCanFlasher:
         bytes_written = 0
         blocks_written = 0
         total_retries = 0
+        vbat_interval = max(0.0, float(self.config.voltage_poll_interval_s))
+        last_vbat_poll = self._clock()
 
         for addr in range(start_addr, end_addr, TRANSFER_BLOCK_SIZE):
+            if (
+                self._voltage_reader is not None
+                and vbat_interval > 0.0
+                and (self._clock() - last_vbat_poll) >= vbat_interval
+            ):
+                self._record_voltage(self._read_external_voltage(), "write")
+                last_vbat_poll = self._clock()
             chunk = image[addr : addr + TRANSFER_BLOCK_SIZE]
             if len(chunk) != TRANSFER_BLOCK_SIZE:
                 raise FlashWriteInterruptedError(
@@ -1090,6 +1251,17 @@ class HitachiCanFlasher:
                 f"image size 0x{len(raw):X} does not match expected ECU ROM size 0x{ident.rom_size:X}"
             )
 
+        v_start = ident.battery_voltage_v
+        if v_start is None:
+            v_start = self._record_voltage(self._read_external_voltage(), "preflight")
+        self._check_battery_voltage_for_write(v_start)
+        v_min: float | None = v_start
+
+        def _track_min_v(v: float | None) -> None:
+            nonlocal v_min
+            if v is not None and (v_min is None or v < v_min):
+                v_min = v
+
         # Cross-check security parameters against live ECU when available.
         if ident.key32_5fe0 is not None and ident.key32_5fe0 != img_key32:
             raise FlashSafetyViolationError(
@@ -1131,77 +1303,105 @@ class HitachiCanFlasher:
         end_addr = CAL_END if cal_only else len(raw)
         subfunc = 0x81 if cal_only else 0x82
 
-        # Point of no return: erase -> program -> verify -> optional 34 83 -> 10 81 reboot.
+        orig_on_voltage = self._on_voltage
+
+        def _wrapped_on_voltage(v: float, stage: str) -> None:
+            _track_min_v(v)
+            if orig_on_voltage is not None:
+                orig_on_voltage(v, stage)
+
+        self._on_voltage = _wrapped_on_voltage
         try:
-            erase_polls = self._erase_flash(cal_only=cal_only, on_progress=on_progress)
-        except FlashNegativeResponseError:
-            # Pre-erase NRC rejection means flash was not modified; exit low-ROM cleanly.
+            # Point of no return: erase -> program -> verify -> optional 34 83 -> 10 81 reboot.
+            try:
+                erase_polls = self._erase_flash(cal_only=cal_only, on_progress=on_progress)
+            except FlashNegativeResponseError:
+                # Pre-erase NRC rejection means flash was not modified; exit low-ROM cleanly.
+                try:
+                    self._enter_session(SESSION_DEFAULT)
+                except (FlashProtocolError, TransportError):
+                    pass
+                raise
+            blocks_written, retries = self._transfer_ners_blocks(
+                raw,
+                start_addr=start_addr,
+                end_addr=end_addr,
+                subfunc=subfunc,
+                key32=key32,
+                on_progress=on_progress,
+            )
+            bytes_written = blocks_written * TRANSFER_BLOCK_SIZE
+            self._verify_sum16_routine(bytes_written=bytes_written)
+            wrote_history = self._write_history_noop(bytes_written=bytes_written)
+
+            # Reboot ECU out of low-ROM bootloader.
             try:
                 self._enter_session(SESSION_DEFAULT)
-            except (FlashProtocolError, TransportError):
-                pass
-            raise
-        blocks_written, retries = self._transfer_ners_blocks(
-            raw,
-            start_addr=start_addr,
-            end_addr=end_addr,
-            subfunc=subfunc,
-            key32=key32,
-            on_progress=on_progress,
-        )
-        bytes_written = blocks_written * TRANSFER_BLOCK_SIZE
-        self._verify_sum16_routine(bytes_written=bytes_written)
-        wrote_history = self._write_history_noop(bytes_written=bytes_written)
+            except (TransportError, FlashProtocolError) as exc:
+                raise FlashWriteInterruptedError(
+                    f"10 81 post-write reset command failed: {exc}",
+                    phase="reset",
+                    ecu_in_bootloader=True,
+                    bytes_written=bytes_written,
+                ) from exc
+            if self.config.post_reset_delay_s > 0:
+                self._sleep(self.config.post_reset_delay_s)
 
-        # Reboot ECU out of low-ROM bootloader.
-        try:
-            self._enter_session(SESSION_DEFAULT)
-        except (TransportError, FlashProtocolError) as exc:
-            raise FlashWriteInterruptedError(
-                f"10 81 post-write reset command failed: {exc}",
-                phase="reset",
-                ecu_in_bootloader=True,
-                bytes_written=bytes_written,
-            ) from exc
-        if self.config.post_reset_delay_s > 0:
-            self._sleep(self.config.post_reset_delay_s)
-
-        post_ident: EcuIdentity | None = None
-        if self.config.verify_boot_after_reset:
-            attempts = max(1, int(self.config.post_reset_attempts))
-            last_post_err: Exception | None = None
-            for attempt in range(attempts):
-                try:
-                    post_ident = self._identify_once()
-                    break
-                except TransportDisconnectedError as exc:
+            post_ident: EcuIdentity | None = None
+            if self.config.verify_boot_after_reset:
+                attempts = max(1, int(self.config.post_reset_attempts))
+                last_post_err: Exception | None = None
+                for attempt in range(attempts):
+                    try:
+                        post_ident = self._identify_once()
+                        break
+                    except TransportDisconnectedError as exc:
+                        raise FlashWriteInterruptedError(
+                            f"bus disconnected while verifying post-reset application boot: {exc}",
+                            phase="post_reset",
+                            ecu_in_bootloader=False,
+                            bytes_written=bytes_written,
+                        ) from exc
+                    except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
+                        last_post_err = exc
+                        if attempt + 1 >= attempts:
+                            break
+                        if self.config.post_reset_delay_s > 0:
+                            self._sleep(self.config.post_reset_delay_s)
+                        self.transport.flush()
+                if post_ident is None:
                     raise FlashWriteInterruptedError(
-                        f"bus disconnected while verifying post-reset application boot: {exc}",
+                        f"ECU did not respond after 10 81 reset ({attempts} attempts): {last_post_err}",
                         phase="post_reset",
                         ecu_in_bootloader=False,
                         bytes_written=bytes_written,
-                    ) from exc
-                except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
-                    last_post_err = exc
-                    if attempt + 1 >= attempts:
-                        break
-                    if self.config.post_reset_delay_s > 0:
-                        self._sleep(self.config.post_reset_delay_s)
-                    self.transport.flush()
-            if post_ident is None:
-                raise FlashWriteInterruptedError(
-                    f"ECU did not respond after 10 81 reset ({attempts} attempts): {last_post_err}",
-                    phase="post_reset",
-                    ecu_in_bootloader=False,
-                    bytes_written=bytes_written,
-                ) from last_post_err
-            if post_ident.in_bootloader:
-                raise FlashWriteInterruptedError(
-                    "ECU remained in low-ROM bootloader after 10 81 reset; application did not boot",
-                    phase="post_reset",
-                    ecu_in_bootloader=True,
-                    bytes_written=bytes_written,
-                )
+                    ) from last_post_err
+                if post_ident.in_bootloader:
+                    raise FlashWriteInterruptedError(
+                        "ECU remained in low-ROM bootloader after 10 81 reset; application did not boot",
+                        phase="post_reset",
+                        ecu_in_bootloader=True,
+                        bytes_written=bytes_written,
+                    )
+        finally:
+            self._on_voltage = orig_on_voltage
+
+        v_end = (
+            post_ident.battery_voltage_v
+            if post_ident is not None and post_ident.battery_voltage_v is not None
+            else self._record_voltage(self._read_external_voltage(), "post_reset")
+        )
+        _track_min_v(v_end)
+        vbat_suffix = ""
+        if v_start is not None or v_end is not None:
+            parts = []
+            if v_start is not None:
+                parts.append(f"{v_start:.2f}V")
+            if v_end is not None and v_end != v_start:
+                parts.append(f"->{v_end:.2f}V")
+            if v_min is not None and (v_start is None or v_min < v_start):
+                parts.append(f" min={v_min:.2f}V")
+            vbat_suffix = f", vbat={''.join(parts)}"
 
         return FlashWriteReport(
             ok=True,
@@ -1215,9 +1415,12 @@ class HitachiCanFlasher:
             wrote_history_log=wrote_history,
             rebooted=True,
             post_reset_identity=post_ident,
+            battery_voltage_start_v=v_start,
+            battery_voltage_min_v=v_min,
+            battery_voltage_end_v=v_end,
             detail=(
                 f"{mode} write complete: {bytes_written} bytes ({blocks_written} blocks, "
-                f"{retries} retries, {erase_polls} erase polls, sha256={sha256_hex[:12]})"
+                f"{retries} retries, {erase_polls} erase polls, sha256={sha256_hex[:12]}{vbat_suffix})"
             ),
         )
 
@@ -1426,6 +1629,8 @@ class HitachiCanFlasher:
 
 
 __all__ = [
+    "BATTERY_VOLTAGE_SCALE",
+    "DID_BATTERY_VOLTAGE",
     "EEPROM_VIRTUAL_BASE",
     "EEPROM_VIRTUAL_BASE_SH7058",
     "EEPROM_VIRTUAL_BASE_SH7059",
@@ -1440,6 +1645,8 @@ __all__ = [
     "HitachiCanFlasher",
     "HitachiFlasherConfig",
     "MAX_READ_CHUNK_SIZE",
+    "VoltageCallback",
+    "VoltageReader",
     "WriteMode",
     "save_atomic_backup",
     "validate_write_image",

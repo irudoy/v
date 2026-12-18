@@ -28,10 +28,20 @@ from tools.hitachi_flasher.protocol import (
 from tools.hitachi_flasher.simulator import HitachiEcuSimulator, build_synthetic_rom
 
 
-def _make_progress_printer(label: str) -> Callable[[int, int, str], None]:
+def _make_progress_printer(
+    label: str,
+    *,
+    get_voltage: Callable[[], float | None] | None = None,
+) -> Callable[[int, int, str], None]:
     last_pct = [-1]
     last_msg = [""]
     t_start = time.monotonic()
+
+    def _vbat_tag() -> str:
+        if get_voltage is None:
+            return ""
+        v = get_voltage()
+        return f", VBAT {v:.2f}V" if v is not None else ""
 
     def _cb(done: int, total: int, msg: str) -> None:
         if total <= 0:
@@ -45,7 +55,7 @@ def _make_progress_printer(label: str) -> Callable[[int, int, str], None]:
                 return
             last_msg[0] = msg
             elapsed = time.monotonic() - t_start
-            print(f"\r[{label}] {msg} ({elapsed:.1f}s)", end="", file=sys.stderr, flush=True)
+            print(f"\r[{label}] {msg} ({elapsed:.1f}s{_vbat_tag()})", end="", file=sys.stderr, flush=True)
             return
         if pct != last_pct[0]:
             last_pct[0] = pct
@@ -54,7 +64,7 @@ def _make_progress_printer(label: str) -> Callable[[int, int, str], None]:
             eta_s = (total - done) / (done / elapsed) if done > 0 and done < total else 0.0
             eta_str = f" ETA {eta_s:.0f}s" if done > 0 and done < total else ""
             print(
-                f"\r[{label}] {pct:3d}% ({done}/{total} B, {rate_kib:.2f} KiB/s{eta_str}) {msg}",
+                f"\r[{label}] {pct:3d}% ({done}/{total} B, {rate_kib:.2f} KiB/s{eta_str}{_vbat_tag()}) {msg}",
                 end="",
                 file=sys.stderr,
                 flush=True,
@@ -65,7 +75,34 @@ def _make_progress_printer(label: str) -> Callable[[int, int, str], None]:
     return _cb
 
 
+def _make_voltage_watcher(warn_v: float) -> Callable[[float, str], None]:
+    warned_low = [False]
+
+    def _on_v(voltage: float, stage: str) -> None:
+        if voltage < warn_v and not warned_low[0]:
+            warned_low[0] = True
+            print(
+                f"\n[WARN] ECU battery voltage {voltage:.2f}V is below recommended {warn_v:.2f}V (stage={stage})",
+                file=sys.stderr,
+                flush=True,
+            )
+        elif voltage >= warn_v + 0.15:
+            warned_low[0] = False
+
+    return _on_v
+
+
 def _open_flasher(args: argparse.Namespace) -> tuple[HitachiCanFlasher, Callable[[], None]]:
+    raw_min_v = getattr(args, "min_voltage", None)
+    raw_max_v = getattr(args, "max_voltage", None)
+    min_v = None if (raw_min_v is not None and raw_min_v <= 0.0) else (
+        float(raw_min_v) if raw_min_v is not None else HitachiFlasherConfig.min_battery_voltage_v
+    )
+    max_v = None if (raw_max_v is not None and raw_max_v <= 0.0) else (
+        float(raw_max_v) if raw_max_v is not None else HitachiFlasherConfig.max_battery_voltage_v
+    )
+    on_voltage = _make_voltage_watcher(HitachiFlasherConfig.warn_battery_voltage_v)
+
     if args.simulate:
         if args.sim_rom:
             rom = Path(args.sim_rom).read_bytes()
@@ -92,8 +129,19 @@ def _open_flasher(args: argparse.Namespace) -> tuple[HitachiCanFlasher, Callable
             erase_poll_interval_s=0.0,
             verify_poll_interval_s=0.0,
             post_reset_delay_s=0.0,
+            min_battery_voltage_v=min_v,
+            max_battery_voltage_v=max_v,
         )
-        return HitachiCanFlasher(transport, config=cfg, clock=_sim_clock, sleep=lambda _s: None), lambda: None
+        return (
+            HitachiCanFlasher(
+                transport,
+                config=cfg,
+                clock=_sim_clock,
+                sleep=lambda _s: None,
+                on_voltage=on_voltage,
+            ),
+            lambda: None,
+        )
 
     transport, adapter = open_python_can_transport(
         interface=args.interface,
@@ -102,7 +150,11 @@ def _open_flasher(args: argparse.Namespace) -> tuple[HitachiCanFlasher, Callable
         tx_id=args.tx_id,
         rx_id=args.rx_id,
     )
-    return HitachiCanFlasher(transport), adapter.close
+    cfg = HitachiFlasherConfig(
+        min_battery_voltage_v=min_v,
+        max_battery_voltage_v=max_v,
+    )
+    return HitachiCanFlasher(transport, config=cfg, on_voltage=on_voltage), adapter.close
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -150,10 +202,34 @@ def build_parser() -> argparse.ArgumentParser:
         "--reference",
         help="Existing local ECU dump used as reference for --cal-only / low-ROM check when --skip-backup is set",
     )
+    p_write.add_argument(
+        "--min-voltage",
+        type=float,
+        default=HitachiFlasherConfig.min_battery_voltage_v,
+        help="Minimum ECU battery voltage (V) required before erase/write (0 disables check; default: 11.0)",
+    )
+    p_write.add_argument(
+        "--max-voltage",
+        type=float,
+        default=HitachiFlasherConfig.max_battery_voltage_v,
+        help="Maximum ECU battery voltage (V) allowed before erase/write (0 disables check; default: 15.5)",
+    )
 
     p_rec = sub.add_parser("recover", help="Recover an ECU stuck in low-ROM bootloader using a known-good backup image")
     p_rec.add_argument("backup_image", help="Known-good ROM image matching the ECU low-ROM")
     p_rec.add_argument("--allow-write", action="store_true", help="Required explicit opt-in to execute recovery write")
+    p_rec.add_argument(
+        "--min-voltage",
+        type=float,
+        default=HitachiFlasherConfig.min_battery_voltage_v,
+        help="Minimum ECU battery voltage (V) required when measurable (0 disables check; default: 11.0)",
+    )
+    p_rec.add_argument(
+        "--max-voltage",
+        type=float,
+        default=HitachiFlasherConfig.max_battery_voltage_v,
+        help="Maximum ECU battery voltage (V) allowed when measurable (0 disables check; default: 15.5)",
+    )
 
     return parser
 
@@ -210,6 +286,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     close_fn: Callable[[], None] | None = None
     try:
         flasher, close_fn = _open_flasher(args)
+        get_v = lambda: flasher.last_battery_voltage_v  # noqa: E731
         if args.command == "ident":
             ident = flasher.identify()
             print(f"Part Number : {ident.part_number or '(unavailable)'}")
@@ -218,6 +295,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"HW ID       : {ident.hw_id or '(unavailable)'}")
             print(f"MCU / Size  : {ident.mcu or '?'} (0x{ident.rom_size:X})")
             print(f"Bootloader  : {'YES (stuck in low-ROM - recovery needed)' if ident.in_bootloader else 'NO (application)'}")
+            if ident.battery_voltage_v is not None:
+                low_note = (
+                    f" [LOW < {flasher.config.warn_battery_voltage_v:.2f} V]"
+                    if ident.battery_voltage_v < flasher.config.warn_battery_voltage_v
+                    else ""
+                )
+                print(f"Battery     : {ident.battery_voltage_v:.2f} V{low_note}")
             if ident.key32_5fe0 is not None:
                 print(f"Key32 @5FE0 : 0x{ident.key32_5fe0:08X}")
             if ident.sec27_a_6f2e is not None:
@@ -227,13 +311,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.command == "read":
-            data = flasher.read_rom(rom_size=args.rom_size, on_progress=_make_progress_printer("READ"))
+            data = flasher.read_rom(rom_size=args.rom_size, on_progress=_make_progress_printer("READ", get_voltage=get_v))
             out_path, sha = save_atomic_backup(data, Path(args.output))
             print(f"Saved {len(data)} bytes to {out_path} (sha256={sha})")
             return 0
 
         if args.command == "read-eeprom":
-            data = flasher.read_eeprom(on_progress=_make_progress_printer("EEPROM"))
+            data = flasher.read_eeprom(on_progress=_make_progress_printer("EEPROM", get_voltage=get_v))
             out_path, sha = save_atomic_backup(data, Path(args.output))
             print(f"Saved {len(data)} bytes EEPROM mirror to {out_path} (sha256={sha})")
             return 0
@@ -251,7 +335,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             ecu = flasher.read_rom(
                 rom_size=ident.rom_size or len(target_bytes),
-                on_progress=_make_progress_printer("VERIFY"),
+                on_progress=_make_progress_printer("VERIFY", get_voltage=get_v),
             )
             if ecu == target_bytes:
                 print(f"MATCH: {len(target_bytes)} bytes identical (sha256={hashlib.sha256(target_bytes).hexdigest()})")
@@ -275,15 +359,17 @@ def main(argv: Sequence[str] | None = None) -> int:
                 raise FlashSafetyViolationError(
                     f"key32 mismatch: image=0x{key32:08X} != ecu=0x{ident.key32_5fe0:08X}"
                 )
+            flasher._check_battery_voltage_for_write(ident.battery_voltage_v)
             if args.dry_run:
-                print(f"DRY-RUN OK ({mode}): size=0x{len(target_bytes):X} key32=0x{key32:08X} sha256={sha}")
+                v_tag = f" vbat={ident.battery_voltage_v:.2f}V" if ident.battery_voltage_v is not None else ""
+                print(f"DRY-RUN OK ({mode}): size=0x{len(target_bytes):X} key32=0x{key32:08X}{v_tag} sha256={sha}")
                 return 0
 
             reference: bytes | None = ref_bytes
             if not args.skip_backup or (args.cal_only and reference is None):
                 reference = flasher.read_rom(
                     rom_size=ident.rom_size or len(target_bytes),
-                    on_progress=_make_progress_printer("BACKUP"),
+                    on_progress=_make_progress_printer("BACKUP", get_voltage=get_v),
                 )
                 if backup_path is not None:
                     bpath, bsha = save_atomic_backup(
@@ -298,20 +384,20 @@ def main(argv: Sequence[str] | None = None) -> int:
                 report = flasher.write_calibrations(
                     target_bytes,
                     reference_image=reference,
-                    on_progress=_make_progress_printer("WRITE-CAL"),
+                    on_progress=_make_progress_printer("WRITE-CAL", get_voltage=get_v),
                 )
             else:
                 report = flasher.write_rom(
                     target_bytes,
                     reference_image=reference,
-                    on_progress=_make_progress_printer("WRITE"),
+                    on_progress=_make_progress_printer("WRITE", get_voltage=get_v),
                 )
             print(report.detail)
             return 0
 
         if args.command == "recover":
             assert target_bytes is not None
-            report = flasher.recover_ecu(target_bytes, on_progress=_make_progress_printer("RECOVER"))
+            report = flasher.recover_ecu(target_bytes, on_progress=_make_progress_printer("RECOVER", get_voltage=get_v))
             print(report.detail)
             return 0
 

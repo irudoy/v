@@ -143,6 +143,7 @@ class HitachiEcuSimulator:
         part_number: bytes = b"11ME3B00000",
         cal_id_record: bytes | None = None,
         seed_fixed: bytes = b"\x58\xF6\x05\x8C",
+        battery_voltage_v: float = 12.64,
         faults: FaultScript | None = None,
         tx_id: int = DEFAULT_TX_ID,
         rx_id: int = DEFAULT_RX_ID,
@@ -162,6 +163,7 @@ class HitachiEcuSimulator:
             else bytes.fromhex("31323334350141060439465a335635444431000000000080")
         )
         self.seed_fixed = bytes(seed_fixed)
+        self.battery_voltage_v = float(battery_voltage_v)
         self.faults = faults if faults is not None else FaultScript()
         self.tx_id = int(tx_id)
         self.rx_id = int(rx_id)
@@ -393,6 +395,18 @@ class HitachiEcuSimulator:
                 self._enqueue_response(bytes((0x61, lid)) + bytes(self.flash[0x6F18 : 0x6F18 + 24]))
             else:
                 self._nrc(sid, 0x12)
+            return
+
+        if sid == 0x22 and len(pdu) == 3:
+            did = (pdu[1] << 8) | pdu[2]
+            if did == 0x1103:
+                if self.session != 0xC0:
+                    self._nrc(sid, 0x80)
+                    return
+                raw_v = max(0, min(255, int(round(self.battery_voltage_v / 0.08))))
+                self._enqueue_response(bytes((0x62, 0x11, 0x03, raw_v)))
+                return
+            self._nrc(sid, 0x31)
             return
 
         if sid == 0x23 and len(pdu) == 7:
