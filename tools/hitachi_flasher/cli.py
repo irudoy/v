@@ -146,6 +146,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="Allow overwriting an existing --backup file (disabled by default to protect stock dumps)",
     )
     p_write.add_argument("--skip-backup", action="store_true", help="Skip pre-flash full readback backup (not recommended)")
+    p_write.add_argument(
+        "--reference",
+        help="Existing local ECU dump used as reference for --cal-only / low-ROM check when --skip-backup is set",
+    )
 
     p_rec = sub.add_parser("recover", help="Recover an ECU stuck in low-ROM bootloader using a known-good backup image")
     p_rec.add_argument("backup_image", help="Known-good ROM image matching the ECU low-ROM")
@@ -160,6 +164,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     # Validate CLI flags and local files BEFORE opening the CAN interface.
     target_bytes: bytes | None = None
+    ref_bytes: bytes | None = None
     backup_path: Path | None = None
     try:
         if args.command == "verify":
@@ -188,8 +193,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                         )
                         return 3
             target_bytes = Path(args.image).read_bytes()
+            if args.reference:
+                ref_bytes = Path(args.reference).read_bytes()
             mode = "cal_only" if args.cal_only else "full"
-            validate_write_image(target_bytes, expected_size=None, mode=mode)
+            validate_write_image(target_bytes, expected_size=None, mode=mode, reference_image=ref_bytes)
         elif args.command == "recover":
             if not args.allow_write:
                 print("Refusing live recovery write without --allow-write.", file=sys.stderr)
@@ -272,8 +279,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"DRY-RUN OK ({mode}): size=0x{len(target_bytes):X} key32=0x{key32:08X} sha256={sha}")
                 return 0
 
-            reference: bytes | None = None
-            if not args.skip_backup or args.cal_only:
+            reference: bytes | None = ref_bytes
+            if not args.skip_backup or (args.cal_only and reference is None):
                 reference = flasher.read_rom(
                     rom_size=ident.rom_size or len(target_bytes),
                     on_progress=_make_progress_printer("BACKUP"),

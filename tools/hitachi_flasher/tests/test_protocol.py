@@ -255,6 +255,23 @@ def test_cli_simulated_commands(tmp_path: Path) -> None:
         )
         == 0
     )
+    assert (
+        cli_main(
+            [
+                "--simulate",
+                "--sim-rom",
+                str(rom_file),
+                "write",
+                str(rom_file),
+                "--allow-write",
+                "--cal-only",
+                "--skip-backup",
+                "--reference",
+                str(backup_out),
+            ]
+        )
+        == 0
+    )
 
     # Recovery from stuck-in-bootloader simulator
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "--sim-stuck-bootloader", "recover", str(rom_file)]) == 3
