@@ -95,8 +95,8 @@ This table describes the local deployment and tool locations.
 | Python | 3.11 | `../pyproject.toml` and `../uv.lock` |
 | Poppler | 26.09.0 | Reference extraction release, installed through Homebrew; `pdftotext` and `pdfinfo` on PATH; `diagnostics/extract_esm.py` reports this reference and the installed releases; every release must meet inventory and projection checks |
 | CAN dashboard | 14.16.0 | `can_dashboard/__init__.py` |
-| `PySide6-Essentials`, `shiboken6` | 6.12.0 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
-| `PySide6-QtAds` | 5.1.1.1 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
+| `PySide6-Essentials`, `shiboken6` | 6.11.2 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
+| `PySide6-QtAds` | 5.1.1 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
 | PyInstaller | 6.21.0 | `can_dashboard/requirements-macos-build.txt` |
 | `python-can` | 4.6.1 | `can_dashboard/requirements-{windows,macos,macos-build}.txt` |
 | `tzdata` | 2026.3 | `can_dashboard/requirements-windows.txt` |
