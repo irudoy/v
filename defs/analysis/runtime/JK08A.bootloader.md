@@ -92,10 +92,11 @@ low-ROM bootloader or performing `0x27` SecurityAccess:
 - **ISO-TP (`0x00002D1C`, `0x0000305E`):** 512-byte RX buffer (`0x200`); ECU
   Flow Control default is `30 01 00` (`BS = 1`, `STmin = 0`).
 - **Low-ROM service table (`0x00004E78` on `JK08A`, `0x00004E84` on `1ME3B`):**
-  on `JK08A`: `0x10` (`0x3FBA`, post-TX `0x4038`), `0x21` (`0x22E8`), `0x27`
-  (`0x22AC`), `0x31` (`0x1586`, post-TX `0x154E`), `0x34` (`0x1D64`; `0x22B0`
-  on `1ME3B`), `0x35` (`0x1620`, reads `[0x008200..0x01FFFF]`), `0x3E`
-  (`0x41F2`). Service `0x36` is not present in the low-ROM CAN dispatcher.
+  `0x10` (`0x3FBA`, post-TX `0x4038` on `JK08A`; `0x3FB2`, post-TX `0x4030` on
+  `1ME3B`), `0x21` (`0x22E8`), `0x27` (`0x22AC`), `0x31` (`0x1586`, post-TX
+  `0x154E`), `0x34` (`0x1D64`), `0x35` (`0x1620`, reads `[0x008200..0x01FFFF]`),
+  `0x3E` (`0x41F2` on `JK08A`, `0x41EA` on `1ME3B`). Service `0x36` is not
+  present in the low-ROM CAN dispatcher.
 - **Session exit / reboot (`0x00004038`, `0x00004198`, `0x000041C0`):**
   While the low-ROM session bitmask is `0x04` (`10 85`) or `0x40` (`10 FA`),
   switching to any other session (`10 81`, `10 C0`, `10 FB`, or
@@ -119,7 +120,7 @@ low-ROM `[0x000000..0x0081FF]` is never erased:
 4. Erase: `31 81 82 F0 5A` (full `[0x008200..ROM_END)`) or `31 81 81 F0 5A`
    (calibrations only `[0x008200..0x01FFFF]`) -> `71 81 01`; poll `31 81 01`
    until `71 81 02` (~10.2 s on `1ME3B`).
-5. Write 128-byte blocks (`0x000016FC` on `JK08A`, `0x00001DA8` on `1ME3B`):
+5. Write 128-byte blocks (`0x000016FC` on both `JK08A` and `1ME3B`):
    `34 82 <A2 A1 A0> 80 <128B Feistel-encrypted> <crc16>` (or `34 81` for
    calibrations only) -> `74 02` (OK), `74 04` (write error), `74 0A` (CRC
    error). Addresses must advance monotonically by `+0x80`; re-sending the
@@ -139,8 +140,8 @@ low-ROM `[0x000000..0x0081FF]` is never erased:
 Identical across `JK08A` (SH7058) and `1ME3B` (SH7059):
 
 1. `10 FA` -> `50 FA`, `27 FA` -> `67 FA <seed4>`, `27 FB <key4>` -> `67 FB`.
-2. `34 80 <A2 A1 A0> <len> <raw_data> <crc16>` (`0x00001C5C` on `JK08A`,
-   `0x000021AC` on `1ME3B`) -> `74 02`: writes unencrypted bytes into the
+2. `34 80 <A2 A1 A0> <len> <raw_data> <crc16>` (`0x00001C5C` on both `JK08A`
+   and `1ME3B`) -> `74 02`: writes unencrypted bytes into the
    14 KiB RAM window **`0xFFFF8500..0xFFFFBD00`** (destination
    `0xFF000000 | (A2<<16) | (A1<<8) | A0`, CRC-16 residual `0xF0B8`).
 3. Image layout: big-endian `u32 len` at `0xFFFF8500`, kernel body including
