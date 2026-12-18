@@ -1393,15 +1393,21 @@ class HitachiCanFlasher:
         )
         _track_min_v(v_end)
         vbat_suffix = ""
-        if v_start is not None or v_end is not None:
-            parts = []
-            if v_start is not None:
-                parts.append(f"{v_start:.2f}V")
-            if v_end is not None and v_end != v_start:
-                parts.append(f"->{v_end:.2f}V")
-            if v_min is not None and (v_start is None or v_min < v_start):
-                parts.append(f" min={v_min:.2f}V")
-            vbat_suffix = f", vbat={''.join(parts)}"
+        if v_start is not None and v_end is not None:
+            v_str = f"{v_start:.2f}V" if v_end == v_start else f"{v_start:.2f}V->{v_end:.2f}V"
+            if v_min is not None and v_min < min(v_start, v_end):
+                v_str += f" min={v_min:.2f}V"
+            vbat_suffix = f", vbat={v_str}"
+        elif v_start is not None:
+            v_str = f"{v_start:.2f}V"
+            if v_min is not None and v_min < v_start:
+                v_str += f" min={v_min:.2f}V"
+            vbat_suffix = f", vbat={v_str}"
+        elif v_end is not None:
+            v_str = f"{v_end:.2f}V"
+            if v_min is not None and v_min < v_end:
+                v_str += f" min={v_min:.2f}V"
+            vbat_suffix = f", vbat={v_str}"
 
         return FlashWriteReport(
             ok=True,
