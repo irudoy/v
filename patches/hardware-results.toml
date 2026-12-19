@@ -2789,3 +2789,47 @@ full_write_blocks = 12028
 full_recovery_retries = 11
 result = "Complete native CAN bench qualification passed on 23710-1ME3B (SH7059): ident and live VBAT via 10 C0 -> 22 11 03 (11.44 V, matching OBD-II 01 42); full 1.5 MiB read via 10 FB -> 0x23 matched stock byte-for-byte on 1,572,736/1,572,864 bytes with the only 128-byte delta at 0x8080..0x80FF (low-ROM post-reflash flag 0xEE -> 0x00); 4 KiB Serial EEPROM mirror at 0xFFF50000..0xFFF50FFF read deterministically twice via async NRC 0x23 polling (0 diffs); calibration-only write (34 81, 764 blocks) verified 0 diffs across [0x7000..0x20000] including untouched 34 83 history slots; live EB8 mutation (0x1FF00=DEADBEEF with recalculated runtime_a + sum16_a) verified on readback and restored cleanly across 6 block retries; intentional mid-write abort at 0x008400 without 10 81 left ECU in low-ROM bootloader (detected without power cycle via 10 85 -> 10 C0 WDT reset), normal write refused fail-closed, and full 34 82 recovery (12,028 blocks, 11 retries) restored application boot cleanly"
 evidence_boundary = "Bench qualification completed on SH7059 (23710-1ME3B) via PCAN-USB; SH7058 (23710-JK08A/JK00D) and J2534 ISO15765 host paths share the verified protocol contract but remain to be exercised directly on hardware"
+
+[can_flasher.candlelight_hw_isotp_1me3b_bench_2026_12_20]
+target_ecu = "23710-1ME3B"
+mcu = "SH7059"
+rom_size = 0x180000
+recorded_on = "2026-12-20"
+tool = "tools.hitachi_flasher (CANable V1.0 Nano STM32F072C8T6 patched candleLight_fw feat/hw-isotp over VirtualHere on macOS)"
+software_status = "pass"
+hardware_status = "pass"
+stock_sha256 = "f905b78901b4ca96002a31c2fca8f1cd00dee57b02bea1921a341caa6db2a6f3"
+bench_battery_voltage_v = 11.44
+cal_only_blocks = 764
+cal_only_write_duration_s = 17
+cal_only_write_retries = 0
+cal_only_write_rate_kib_s = 5.99
+read_0x23_16k_duration_s = 4.88
+read_0x23_16k_rate_kib_s = 3.28
+result = "Hardware ISO-TP v1 on STM32F072C8T6 (canable_f072_fw, max_pdu=512 B, usb_mps=32 B, PA0/PA1 active-low LEDs) passed live bench verification on 23710-1ME3B over VirtualHere: auto-detected via --interface gs_usb (default channel 0), calibration-only write (34 81, 764 blocks, 97,792 B) completed in 17 s end-to-end (5.99 KiB/s, 0 retries, 3 erase polls, dual-SUM16 verified, 10 81 reboot verified) vs 140 s on libPCBUSB (8.2x speedup); 16 KiB 0x23 read completed in 4.88 s (3.28 KiB/s); ISOTP_CONFIG(ENABLE) on stopped CAN returned USB STALL (EPIPE) with active=false; dashboard HitachiCanFlashProvider borrowed GsUsbBus handoff restored live gs_usb RX cleanly (94 frames in 0.4 s) and refused borrow when listen_only=True"
+evidence_boundary = "Measured over VirtualHere USB-over-IP (~10 ms host RTT); direct USB attachment eliminates network RTT and is expected to approach the ECU CAN wire ceiling (~8 KiB/s)"
+
+[eep_kernel.hitachi_1me3b_bench_2026_12_20]
+target_ecu = "23710-1ME3B"
+mcu = "SH7059"
+recorded_on = "2026-12-20"
+tool = "tools.hitachi_flasher.eep_kernel_client (CandleLightIsoTpTransport, CANable V1.0 Nano over VirtualHere)"
+software_status = "pass"
+hardware_status = "pass"
+kernel_framed_bytes = 4452
+kernel_entry = 0xFFFF8900
+kernel_sha256_prefix = "ffd6482c6f9b3aa1"
+eeprom_orig_sha256 = "aeb4284fee42216ab7c26684ef0923cac4af8286e1fa710f180f4fe5be4e7672"
+eeprom_orig_crc16 = 0x984C
+eeprom_mutated_sha256 = "77bf898f8966aa1b6f69d0f3f0d039ac08104cbd65acbfed0edba04895e84c8b"
+eeprom_mutated_crc16 = 0xF74F
+upload_launch_duration_s = 0.94
+kernel_read_4k_duration_s = 8.51
+native_0x23_read_4k_duration_s = 46
+single_page_write_duration_s = 0.15
+m95320_status_reg = 0x00
+pcdr_observed = 0x0017
+ssr2_observed = 0x84
+bench_battery_voltage_v = 11.44
+result = "Full read-only and write-gated bench qualification of the SH-2E ST M95320 Serial EEPROM RAM-kernel passed on 23710-1ME3B (SH7059): 4,452-byte framed image (RIPEMD-160 verified, 0 internal flash controller references) uploaded and launched via 10 FA -> 27 FA/FB -> 34 80 -> 31 82 01 in 0.94 s; PING v1.0 reported sci2_ready=True, write_armed=False, M95320 SR=0x00 (wip=0, wel=0, bp=0), PCDR=0x0017, SSR2=0x84; full 4 KiB read completed in 8.51 s (5.4x faster than 46 s native 0x23) with byte-for-byte parity against native 10 FB -> 0x23 (sha256=aeb4284fee42216ab7c26684ef0923cac4af8286e1fa710f180f4fe5be4e7672, crc16=0x984C); write-gated single-page test on blank page 127 (0x0FE0..0x0FE3='VQEP', 1 page written / 127 skipped) completed in 0.15 s and persisted across WDT reboot as verified by native 0x23 read at 0xFFF50FE0; exact backup restore (1 page written in 0.15 s) returned byte-for-byte parity on both RAM-kernel full readback and native 0x23 with clean application boot (in_bootloader=False)"
+evidence_boundary = "Bench qualification completed on SH7059 (23710-1ME3B); SH7058 (23710-JK08A/JK00D) bench parity and vehicle BCM-ECM NATS cloning verification without residual B2193 remain open under issue #279"
