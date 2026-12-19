@@ -27,7 +27,10 @@ from tools.hitachi_flasher.eep_kernel_client import (
     EepKernelError,
     EepKernelNrcError,
     compute_commit_crc16,
+    load_default_eep_kernel_image,
     main as cli_main,
+    run_eeprom_kernel_read,
+    run_eeprom_kernel_write,
 )
 from tools.hitachi_flasher.isotp import CanFrame, DEFAULT_RX_ID, DEFAULT_TX_ID, IsoTpTransport, pad_frame
 from tools.hitachi_flasher.protocol import HitachiCanFlasher, HitachiFlasherConfig
@@ -435,9 +438,48 @@ def test_cli_preflight_refuses_bad_inputs_before_opening_can(tmp_path, capsys, m
     )
     assert "existing backup" in capsys.readouterr().err
 
-    # Missing --kernel for probe
-    assert cli_main(["probe"]) == 2
-    assert "--kernel" in capsys.readouterr().err
+    # Nonexistent explicit --kernel path fails preflight before CAN open
+    assert cli_main(["--kernel", str(tmp_path / "missing.bin"), "probe"]) == 2
+    assert "not found" in capsys.readouterr().err
+
+
+def test_builtin_payload_and_high_level_read_write_helpers(tmp_path) -> None:
+    builtin = load_default_eep_kernel_image()
+    assert len(builtin) > 0x420
+
+    stock_rom = build_synthetic_rom(rom_size=0x180000, part_tag=b"11ME3B00000")
+    orig_eep = bytes((i * 17 + 5) & 0xFF for i in range(EEP_TOTAL_SIZE))
+    new_eep = bytearray(orig_eep)
+    new_eep[0x0FE0:0x0FE8] = b"VQCLONE!"
+
+    ecu = HitachiEcuSimulator(stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000")
+    bridge = _HandoffCanBus(ecu)
+    transport = IsoTpTransport(bridge, clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher = HitachiCanFlasher(
+        transport,
+        config=HitachiFlasherConfig(verify_poll_interval_s=0.0, post_reset_delay_s=0.0),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+
+    read_rep = run_eeprom_kernel_read(flasher, clock=lambda: 0.0, sleep=lambda _s: None)
+    assert read_rep.data == orig_eep
+
+    bkp_path = tmp_path / "pre_write_backup.bin"
+    wrep, cur_rep, saved_bkp = run_eeprom_kernel_write(
+        flasher,
+        bytes(new_eep),
+        backup_path=bkp_path,
+        only_changed_pages=True,
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    assert wrep.pages_written == 1
+    assert wrep.pages_skipped == 127
+    assert cur_rep.data == orig_eep
+    assert saved_bkp == bkp_path
+    assert bkp_path.read_bytes() == orig_eep
+    assert bytes(ecu.eeprom) == bytes(new_eep)
 
 
 def test_cli_reboot_subcommand_works_without_kernel_arg(monkeypatch) -> None:
