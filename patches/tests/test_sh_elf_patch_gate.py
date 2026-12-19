@@ -29,6 +29,7 @@ def pipeline(driver, monkeypatch, tmp_path):
     monkeypatch.setattr(driver, 'require_toolchain_version', lambda: ('simulator', 'gcc'))
     monkeypatch.setattr(driver, 'verify_simulator_memory', lambda: None)
     monkeypatch.setattr(driver, 'verify_simulator_irq', lambda: None)
+    monkeypatch.setattr(driver, 'verify_eep_kernel', lambda verbose=False: None)
     monkeypatch.setattr(driver.layout_model, 'load_layout', lambda: SimpleNamespace(assembly_units=()))
     monkeypatch.setattr(driver.assembly_model, 'validate_assembly_sources', lambda layout: {})
     monkeypatch.setattr(driver, 'assemble_all_units', lambda *args, **kwargs: {})
@@ -77,7 +78,7 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
     assert [(row['start']['kind'], row['start']['name'])
             for row in execution.read(report, require_complete=True)] == [
         ('pipeline', 'toolchain'), ('pipeline', 'simulator_memory'),
-        ('pipeline', 'simulator_irq'),
+        ('pipeline', 'simulator_irq'), ('pipeline', 'eep_kernel'),
         ('pipeline', 'reconstruction_fixture'),
         ('pipeline', 'map_switching'), ('pipeline', 'delay_slot_probe'),
         ('pipeline', 'launch_control'),
@@ -101,7 +102,7 @@ def test_exact_rom_scope_runs_the_native_stages_only(pipeline, capsys):
     driver, events = pipeline
     assert driver.main(['--rom', 'JK03B']) == 0
     report = capsys.readouterr().out
-    assert _stages(report) == ['toolchain', 'simulator_memory', 'simulator_irq', 'reconstruction_fixture', 'map_switching',
+    assert _stages(report) == ['toolchain', 'simulator_memory', 'simulator_irq', 'eep_kernel', 'reconstruction_fixture', 'map_switching',
                                'delay_slot_probe', 'launch_control', 'can_telemetry', 'rotational_idle']
     assert 'verify_runtime_targets' not in events
     assert 'VQ_SH_ELF_VERIFY status=PASS scope=rom:JK03B ' in report
@@ -134,7 +135,7 @@ def test_relocated_rom_scope_runs_its_target_only(pipeline, monkeypatch, capsys)
     monkeypatch.setattr(sys.modules['verify_runtime_targets'], 'verify', runtime)
     assert driver.main(['--rom', 'JK00D']) == 0
     report = capsys.readouterr().out
-    assert _stages(report) == ['toolchain', 'simulator_memory', 'simulator_irq', 'delay_slot_probe', 'relocated_runtime_targets']
+    assert _stages(report) == ['toolchain', 'simulator_memory', 'simulator_irq', 'eep_kernel', 'delay_slot_probe', 'relocated_runtime_targets']
     assert events == [] and requested == [('JK00D',)]
     assert 'VQ_SH_ELF_VERIFY status=PASS scope=rom:JK00D ' in report
     assert 'runtime_targets=1 runtime_target_cases=31' in report

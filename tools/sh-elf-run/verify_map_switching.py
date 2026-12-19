@@ -1220,6 +1220,14 @@ def verify_simulator_irq():
         raise VerificationError(f'simulator IRQ gate failed: {error}') from error
 
 
+def verify_eep_kernel(verbose=False):
+    import verify_eep_kernel as eep_kernel
+    try:
+        eep_kernel.verify(verbose=verbose)
+    except Exception as error:
+        raise VerificationError(f'EEPROM RAM-kernel gate failed: {error}') from error
+
+
 def _stage_launch_control(verbose):
     buffer = io.StringIO()
     with redirect_stdout(buffer):
@@ -1363,6 +1371,8 @@ def verify(verbose=False, rom=None):
         verify_simulator_memory()
     with stage('simulator_irq'):
         verify_simulator_irq()
+    with stage('eep_kernel'):
+        verify_eep_kernel(verbose=verbose)
     with tempfile.TemporaryDirectory(prefix="vq-sh-elf-run-") as directory:
         build_dir = Path(directory)
         if native:
