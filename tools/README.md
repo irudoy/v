@@ -94,11 +94,12 @@ This table describes the local deployment and tool locations.
 | GNU SH toolchain | GCC 13.3.0, binutils 2.44, GDB SH simulator 16.3 | Image built from `sh-elf-run/Dockerfile`; the simulator version is required by `sh-elf-run/verify_map_switching.py` |
 | Python | 3.11 | `../pyproject.toml` and `../uv.lock` |
 | Poppler | 26.09.0 | Reference extraction release, installed through Homebrew; `pdftotext` and `pdfinfo` on PATH; `diagnostics/extract_esm.py` reports this reference and the installed releases; every release must meet inventory and projection checks |
-| CAN dashboard | 14.18.4 | `can_dashboard/__init__.py` |
+| CAN dashboard | 14.19.0 | `can_dashboard/__init__.py` |
 | `PySide6-Essentials`, `shiboken6` | 6.11.2 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
 | `PySide6-QtAds` | 5.1.1 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
 | PyInstaller | 6.21.0 | `can_dashboard/requirements-macos-build.txt` |
 | `python-can` | 4.6.1 | `can_dashboard/requirements-{windows,macos,macos-build}.txt` |
+| `gs-usb`, `pyusb`, `libusb-package`, `pyserial` | 0.3.0, 1.3.1, 1.0.26.3, 3.5 | `can_dashboard/requirements-{windows,macos,macos-build}.txt`; bundles `gs_usb` / `candleLight` (including hardware ISO-TP), `libusb`, and `slcan` support into packaged macOS/Windows apps |
 | `tzdata` | 2026.3 | `can_dashboard/requirements-windows.txt` |
 | `setuptools` | 84.2.1 | `can_dashboard/requirements-windows.txt` and `requirements-macos-build.txt`; builds the `uptime` source distribution |
 | `pip` | 26.2.2 | `can_dashboard/requirements-windows.txt`; installs the Windows lock |

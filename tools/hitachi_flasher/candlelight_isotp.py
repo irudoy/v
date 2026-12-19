@@ -23,6 +23,38 @@ from typing import Any, Callable, Protocol, Sequence, runtime_checkable
 
 logger = logging.getLogger(__name__)
 _MACOS_PATCH_LOCK = threading.Lock()
+_LIBUSB_PATCH_LOCK = threading.Lock()
+
+
+def ensure_pyusb_libusb_backend() -> bool:
+    """Wire bundled ``libusb_package`` into ``pyusb``'s ``libusb1`` backend when installed.
+
+    Allows frozen macOS ``.app`` and Windows ``.exe`` bundles (and systems without
+    Homebrew/system ``libusb``) to discover and open ``gs_usb`` / ``candleLight``
+    adapters transparently via ``usb.core.find()`` and ``python-can``.
+    """
+    with _LIBUSB_PATCH_LOCK:
+        try:
+            import libusb_package
+            import usb.backend.libusb1 as libusb1
+        except Exception:
+            return False
+
+        if getattr(libusb1.get_backend, "_vq_libusb_package_patched", False):
+            return True
+
+        orig_get_backend = libusb1.get_backend
+
+        def _wrapped_get_backend(find_library: Any = None) -> Any:
+            if find_library is None:
+                backend = orig_get_backend(find_library=libusb_package.find_library)
+                if backend is not None:
+                    return backend
+            return orig_get_backend(find_library=find_library)
+
+        _wrapped_get_backend._vq_libusb_package_patched = True  # type: ignore[attr-defined]
+        libusb1.get_backend = _wrapped_get_backend  # type: ignore[assignment]
+        return True
 
 from tools.hitachi_flasher.isotp import (
     DEFAULT_RX_ID,
@@ -656,6 +688,7 @@ def _find_gs_usb_devices(
     bus: int | None = None,
     address: int | None = None,
 ) -> list[Any]:
+    ensure_pyusb_libusb_backend()
     import usb.core
 
     found: list[Any] = []
@@ -1034,6 +1067,7 @@ __all__: Sequence[str] = (
     "GS_USB_VID_PIDS",
     "UsbDeviceLike",
     "compute_gs_usb_bittiming",
+    "ensure_pyusb_libusb_backend",
     "extract_gs_usb_device_from_python_can",
     "open_candlelight_isotp_transport",
     "patch_gs_usb_macos_start",

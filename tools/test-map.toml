@@ -101,6 +101,7 @@ pytest = ["tools/can_dashboard/tests", "tools/logs/tests"]
 name = "hitachi_flasher"
 paths = ["tools/hitachi_flasher/*.py"]
 pytest = [
+    "patches/tests",
     "tools/hitachi_flasher/tests",
     "tools/can_dashboard/tests",
     "tools/tests",
