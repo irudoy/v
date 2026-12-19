@@ -248,16 +248,47 @@ def build_and_verify(output_bin: Path | None = None, verbose: bool = False) -> d
         expected_entry = prod_syms["_eep_kernel_entry"][0]
         expected_atu2 = prod_syms["_eep_early_atu2_isr"][0]
         expected_hcan1 = prod_syms["_eep_early_hcan1_isr"][0]
+        expected_safe_rte = prod_syms["_eep_safe_rte"][0]
         if entry_vec != expected_entry:
             raise VerificationError(
                 f"0xFFFF85FC entry vector 0x{entry_vec:08X} != _eep_kernel_entry 0x{expected_entry:08X}"
             )
-        vec_96 = struct.unpack_from(">I", framed_image, 4 + 96 * 4)[0]
-        vec_230 = struct.unpack_from(">I", framed_image, 4 + 230 * 4)[0]
-        vec_231 = struct.unpack_from(">I", framed_image, 4 + 231 * 4)[0]
-        if vec_96 != expected_atu2 or vec_230 != expected_hcan1 or vec_231 != expected_hcan1:
+        # Verify all 255 VBR entries at 0xFFFF8504..0xFFFF88FF.
+        expected_vectors = {
+            62: expected_entry,
+            96: expected_atu2,
+            228: expected_hcan1,
+            229: expected_hcan1,
+            230: expected_hcan1,
+            231: expected_hcan1,
+        }
+        for vec_idx in range(255):
+            got = struct.unpack_from(">I", framed_image, 4 + vec_idx * 4)[0]
+            want = expected_vectors.get(vec_idx, expected_safe_rte)
+            if got != want:
+                raise VerificationError(
+                    f"VBR vector {vec_idx} at +0x{4 + vec_idx * 4:03X}: "
+                    f"got 0x{got:08X}, expected 0x{want:08X}"
+                )
+
+        # Verify linker layout invariants (image_end, 20-byte RIPEMD-160 gap, .bss, stack headroom, empty .data).
+        image_end = prod_syms["__eep_image_end"][0]
+        bss_start = prod_syms["__eep_bss_start"][0]
+        bss_end = prod_syms["__eep_bss_end"][0]
+        _, data_size = read_section_info(prod_elf, ".data")
+        if data_size != 0:
+            raise VerificationError(f"unexpected non-empty .data section ({data_size} bytes)")
+        if len(raw_body) != image_end - RAM_KERNEL_BASE:
             raise VerificationError(
-                f"early IRQ vectors mismatch: vec96=0x{vec_96:08X}, vec230=0x{vec_230:08X}, vec231=0x{vec_231:08X}"
+                f"raw body length {len(raw_body)} != __eep_image_end - 0xFFFF8500 ({image_end - RAM_KERNEL_BASE})"
+            )
+        if bss_start < image_end + 20:
+            raise VerificationError(
+                f"__eep_bss_start 0x{bss_start:08X} overlaps 20-byte RIPEMD-160 trailer after 0x{image_end:08X}"
+            )
+        if bss_end + 0x200 > RAM_KERNEL_END:
+            raise VerificationError(
+                f"__eep_bss_end 0x{bss_end:08X} leaves < 512 B stack headroom before 0x{RAM_KERNEL_END:08X}"
             )
         if RAM_KERNEL_BASE + len(framed_image) > RAM_KERNEL_END:
             raise VerificationError(

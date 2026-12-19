@@ -42,11 +42,12 @@ MCU families:
    - Sets `SR.I[3:0] = 0xE` (priority-15 interrupts remain enabled).
    - Sets `VBR = 0xFFFF8504` and executes `trapa #62`.
 4. Vector table safety:
-   - Because ATU-II ch1B (vector 96, `0xFFFF8684`) and HCAN1 (vectors 230/231,
-     `0xFFFF889C`/`0xFFFF88A0`) are enabled at priority 15 during the
+   - Because ATU-II ch1B (vector 96, `0xFFFF8684`) and HCAN1 (vectors 228..231,
+     `0xFFFF8894..0xFFFF88A0`) are enabled at priority 15 during the
      2-instruction window between `ldc r2, vbr` and `_eep_kernel_entry`, the
      kernel populates vectors `0..254` with safe `rte` stubs (`_eep_early_atu2_isr`
-     on vector 96, `_eep_early_hcan1_isr` on vectors 230/231).
+     with read-1-then-write-0 `TSR1B` clear on vector 96, `_eep_early_hcan1_isr`
+     on vectors 228..231).
    - `_eep_kernel_entry` immediately masks all interrupts (`SR.I = 0xF`),
      switches `SP = 0xFFFFBD00`, zeroes `.bss`, disables `IPRD`/`IPRL` and
      HCAN1 interrupt masks, initializes Port C/L + `SCI2`, and runs a

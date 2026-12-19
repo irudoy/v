@@ -6,8 +6,7 @@
  *   +0x004 (0xFFFF8504): VBR base (255 exception vectors, 0..254)
  *   +0x0FC (0xFFFF85FC): vector 62 (trapa #62) -> _eep_kernel_entry
  *   +0x184 (0xFFFF8684): vector 96 (ATU-II ch1B) -> _eep_early_atu2_isr
- *   +0x39C (0xFFFF889C): vector 230 (HCAN1) -> _eep_early_hcan1_isr
- *   +0x3A0 (0xFFFF88A0): vector 231 (HCAN1) -> _eep_early_hcan1_isr
+ *   +0x394 (0xFFFF8894): vectors 228..231 (HCAN1) -> _eep_early_hcan1_isr
  */
 
     .section .vectors, "ax"
@@ -32,12 +31,14 @@ _eep_kernel_header:
     /* Vector 96 (VBR + 96*4 = 0xFFFF8684): ATU-II ch1B priority-15 guard */
     .long _eep_early_atu2_isr
 
-    /* Vectors 97..229 */
-    .rept 133
+    /* Vectors 97..227 */
+    .rept 131
     .long _eep_safe_rte
     .endr
 
-    /* Vectors 230..231 (VBR + 230*4 = 0xFFFF889C..0xFFFF88A0): HCAN1 guard */
+    /* Vectors 228..231 (VBR + 228*4 = 0xFFFF8894..0xFFFF88A0): all HCAN1 IRQs */
+    .long _eep_early_hcan1_isr
+    .long _eep_early_hcan1_isr
     .long _eep_early_hcan1_isr
     .long _eep_early_hcan1_isr
 
@@ -115,11 +116,12 @@ _eep_safe_rte:
     .global _eep_early_atu2_isr
     .type _eep_early_atu2_isr, @function
 _eep_early_atu2_isr:
-    /* Acknowledge ATU-II ch1B if it fires in the 2-insn window before SR=0xF0. */
+    /* Acknowledge ATU-II ch1B (read-1-then-write-0 on TSR1B) before SR=0xF0. */
     mov.l   r0, @-r15
     mov.l   r1, @-r15
-    mov     #0, r0
     mov.l   .L_atu_tsr1b, r1
+    mov.w   @r1, r0
+    mov     #0, r0
     mov.w   r0, @r1
     mov.l   .L_atu_tcnt1b, r1
     mov.w   r0, @r1

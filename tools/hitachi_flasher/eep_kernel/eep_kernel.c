@@ -2,7 +2,8 @@
 
 /* Bounded spin counts (keep well below external WDT timeout while polling WDT). */
 #define SPI_TIMEOUT_SPINS 4096U
-#define WIP_TIMEOUT_POLLS 1024U
+#define WIP_TIMEOUT_POLLS 4096U
+#define WIP_POLL_DELAY_SPINS 32U /* ~38 ms total budget at 80 MHz (M95320 t_W max = 5 ms) */
 #define CAN_TX_TIMEOUT_SPINS 65536U
 
 /* Kernel runtime state (zeroed in .eep_bss on entry -> read-only by default). */
@@ -63,16 +64,19 @@ static void spi_cs_high(void)
 
 static void sci2_configure(void)
 {
+    uint8_t ssr;
+
     /*
      * Low-ROM boot_sh7058_pfc_and_gpio_init (0x0000258C) leaves Port C at
      * PCIOR=0x0001/PCCR=0x0005/PCDR=0x0001 and Port L at PLCRL=0x0000.
-     * Assert CS high first, then enable PC4 (CS), PC2/PC3 (TXD2/RXD2), and
-     * PL7 (SCK2) using read-modify-write so PL5 (WDT) and PLCRH (HCAN1) stay
-     * untouched. Matches 7mfk:00028cdc/00028cea and 1me3b:0002f534/0002f546.
+     * Assert CS high first, then enable PC4 (CS, PCCR[9:8]=00), PC2/PC3
+     * (TXD2/RXD2), and PL7 (SCK2) using read-modify-write so PL5 (WDT) and
+     * PLCRH (HCAN1) stay untouched. Matches 7mfk:00028cdc/00028cea and
+     * 1me3b:0002f534/0002f546.
      */
     MMIO_PCDR = (uint16_t)(MMIO_PCDR | 0x0015U);
     MMIO_PCIOR = (uint16_t)(MMIO_PCIOR | 0x0015U);
-    MMIO_PCCR = (uint16_t)((MMIO_PCCR & 0xFF00U) | 0x0055U);
+    MMIO_PCCR = (uint16_t)((MMIO_PCCR & 0xFC00U) | 0x0055U);
 
     MMIO_PLIOR = (uint16_t)(MMIO_PLIOR | 0x0080U);
     MMIO_PLCRL = (uint16_t)((MMIO_PLCRL & 0x3FFFU) | 0x4000U);
@@ -85,8 +89,10 @@ static void sci2_configure(void)
     MMIO_SCI2_BRR = 0x01U;
     short_delay(16U);
 
-    (void)MMIO_SCI2_SSR;
-    MMIO_SCI2_SSR = (uint8_t)(MMIO_SCI2_SSR & 0xC7U);
+    /* Drain stale RDR/RDRF and clear ORER/FER/PER without clearing TDRE. */
+    (void)MMIO_SCI2_RDR;
+    ssr = MMIO_SCI2_SSR;
+    MMIO_SCI2_SSR = (uint8_t)(ssr & 0x87U);
     MMIO_SCI2_SCR = 0x30U;
 
     g_sci2_ready = 1U;
@@ -95,7 +101,7 @@ static void sci2_configure(void)
 static uint8_t spi_xfer_byte(uint8_t tx, uint8_t *rx_out)
 {
     uint32_t spins;
-    uint8_t ssr;
+    uint8_t ssr = 0U;
     uint8_t rx;
 
     for (spins = SPI_TIMEOUT_SPINS; spins > 0U; --spins) {
@@ -109,14 +115,21 @@ static uint8_t spi_xfer_byte(uint8_t tx, uint8_t *rx_out)
         return EEP_ERR_SPI_TIMEOUT;
     }
 
+    /* Clear any stale RDRF/ORER left by a prior fault before starting a new byte. */
+    if ((ssr & 0x60U) != 0U) {
+        (void)MMIO_SCI2_RDR;
+        MMIO_SCI2_SSR = (uint8_t)(ssr & 0x87U);
+        ssr = MMIO_SCI2_SSR;
+    }
+
     MMIO_SCI2_TDR = tx;
-    ssr = MMIO_SCI2_SSR;
     MMIO_SCI2_SSR = (uint8_t)(ssr & 0x7FU);
 
     for (spins = SPI_TIMEOUT_SPINS; spins > 0U; --spins) {
         ssr = MMIO_SCI2_SSR;
         if ((ssr & 0x20U) != 0U) {
-            MMIO_SCI2_SSR = (uint8_t)(ssr & 0xDFU);
+            (void)MMIO_SCI2_RDR;
+            MMIO_SCI2_SSR = (uint8_t)(ssr & 0x87U);
             return EEP_ERR_SPI_ORER;
         }
         if ((ssr & 0x40U) != 0U) {
@@ -326,7 +339,7 @@ static uint8_t m95320_write_page_and_verify(
         if ((sr & M95320_SR_WIP) == 0U) {
             break;
         }
-        short_delay(32U);
+        short_delay(WIP_POLL_DELAY_SPINS);
     }
     if (polls == 0U) {
         return EEP_ERR_WIP_TIMEOUT;

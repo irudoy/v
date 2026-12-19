@@ -41,6 +41,7 @@
 #define M95320_CNT_WREN     (*(volatile uint32_t *)(uintptr_t)(M95320_BASE + 0x1014UL))
 #define M95320_CNT_WRDI     (*(volatile uint32_t *)(uintptr_t)(M95320_BASE + 0x1018UL))
 #define M95320_RESET_CTRL   (*(volatile uint8_t  *)(uintptr_t)(M95320_BASE + 0x101CUL))
+#define M95320_INJECT_SSR   (*(volatile uint8_t  *)(uintptr_t)(M95320_BASE + 0x101EUL))
 
 #define CHECK(cond) \
     do { \
@@ -288,9 +289,9 @@ int main(void)
         ((volatile uint32_t *)0xFFFF8500UL)[i] = eep_kernel_header[i];
     }
 
-    /* Seed exact low-ROM 0x258C / 0x154E pre-handoff MMIO state. */
+    /* Seed low-ROM 0x258C / 0x154E pre-handoff MMIO state (plus dirty PC4 alt-fn bits 9:8). */
     MMIO_PCIOR = 0x0001U;
-    MMIO_PCCR  = 0x0005U;
+    MMIO_PCCR  = 0x0305U;
     MMIO_PCDR  = 0x0001U;
     MMIO_PLIOR = 0x0420U;
     MMIO_PLCRH = 0x00A0U;
@@ -316,6 +317,8 @@ int main(void)
     }
 
     reset_m95320_faults();
+    /* Inject dirty stale RDRF|ORER before entry to prove sci2_configure drains it cleanly. */
+    M95320_INJECT_SSR = 0xE4U;
     g_main_loop_hits = 0U;
     invoke_trapa62_handoff();
 
@@ -345,7 +348,7 @@ int main(void)
     cases++;
 
     /* ------------------------------------------------------------------ */
-    /* 2. Test early priority-15 vector stubs (vec 96, 230, 231, 63)      */
+    /* 2. Test early priority-15 vector stubs (vec 96, 228..231, 63)      */
     /* ------------------------------------------------------------------ */
     {
         uint32_t old_vbr;
@@ -361,10 +364,18 @@ int main(void)
         MMIO_HCAN1_IMR = 0x0000U;
         MMIO_HCAN1_MBIMR0 = 0x0000U;
         MMIO_HCAN1_MBIMR1 = 0x0000U;
-        __asm__ volatile ("trapa #230" : : : "memory");
+        __asm__ volatile ("trapa #228" : : : "memory");
         CHECK(MMIO_HCAN1_IMR == 0xFFFFU);
         CHECK(MMIO_HCAN1_MBIMR0 == 0xFFFFU);
         CHECK(MMIO_HCAN1_MBIMR1 == 0xFFFFU);
+
+        MMIO_HCAN1_IMR = 0x0000U;
+        __asm__ volatile ("trapa #229" : : : "memory");
+        CHECK(MMIO_HCAN1_IMR == 0xFFFFU);
+
+        MMIO_HCAN1_IMR = 0x0000U;
+        __asm__ volatile ("trapa #230" : : : "memory");
+        CHECK(MMIO_HCAN1_IMR == 0xFFFFU);
 
         MMIO_HCAN1_IMR = 0x0000U;
         __asm__ volatile ("trapa #231" : : : "memory");
@@ -640,11 +651,18 @@ int main(void)
         /* 7e. Busy WIP before commit -> ERR_BUSY */
         CHECK(send_pdu(req, 6U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_BUSY);
 
-        /* 7f. SCI2 ORER overrun on clock */
+        /* 7f. SCI2 ORER overrun on clock + self-recovery WITHOUT resetting SCI2 model */
         reset_m95320_faults();
         M95320_CTRL = 0x40U;
         req[0] = EEP_CMD_READ_SR;
         CHECK(send_pdu(req, 1U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_SPI_ORER);
+        /* Remove fault injection without resetting SCI2 -> next SPI op must succeed! */
+        M95320_CTRL = 0x00U;
+        CHECK(send_pdu(req, 1U, resp, &rlen) == 0 && resp[0] == 0xE1U && resp[1] == EEP_ERR_OK);
+
+        /* 7f2. Stale unread RDRF injected between transactions -> self-cleared before next byte */
+        M95320_INJECT_SSR = 0xC4U;
+        CHECK(send_pdu(req, 1U, resp, &rlen) == 0 && resp[0] == 0xE1U && resp[1] == EEP_ERR_OK);
 
         /* 7g. SCI2 TEND stall */
         reset_m95320_faults();

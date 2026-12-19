@@ -48,7 +48,9 @@ class _FakeEepKernelBus:
         self.rebooted = False
         self.bp = 0
         self.drop_next_read = 0
+        self.drop_next_stage = 0
         self.corrupt_next_crc = False
+        self.corrupt_next_commit_addr = False
         self.fail_commit_at: int | None = None
         self.commits: list[int] = []
         self._rx: deque[CanFrame] = deque()
@@ -128,6 +130,9 @@ class _FakeEepKernelBus:
             self._nrc(cmd, 0x04)
             return
         if cmd == EEP_CMD_STAGE_PAGE:
+            if self.drop_next_stage > 0:
+                self.drop_next_stage -= 1
+                return
             if not self.write_armed:
                 self._nrc(cmd, 0x03)
                 return
@@ -172,7 +177,9 @@ class _FakeEepKernelBus:
             self.eeprom[addr : addr + length] = self.page_buf[:length]
             self.staged = [False] * EEP_PAGE_SIZE
             self.commits.append(addr)
-            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, d[2], d[3], length, 0)))
+            echo_hi = d[2] ^ 0x01 if self.corrupt_next_commit_addr else d[2]
+            self.corrupt_next_commit_addr = False
+            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, echo_hi, d[3], length, 0)))
             return
         if cmd == EEP_CMD_REBOOT:
             if len(d) < 3 or d[1:3] != b"\x5A\xA5":
@@ -355,12 +362,91 @@ def test_end_to_end_10fa_upload_eeprom_clone_and_reboot_same_pdu_transport() -> 
     assert post_ident.rom_id == "1ME3B"
 
 
-def test_cli_refuses_write_without_allow_write(tmp_path, capsys) -> None:
+def test_stage_page_retries_on_timeout_and_commit_checks_addr_echo() -> None:
+    bus = _FakeEepKernelBus()
+    bus.drop_next_stage = 2
+    now = [0.0]
+
+    def clock() -> float:
+        now[0] += 0.01
+        return now[0]
+
+    transport = IsoTpTransport(bus, clock=clock, sleep=lambda _s: None)
+    client = EepKernelClient(transport, timeout_s=0.05, max_retries=3, clock=clock)
+    assert client.arm_write(enable=True) is True
+    page = bytes(range(EEP_PAGE_SIZE))
+    client.stage_page(page)
+
+    # Corrupted address echo in COMMIT_PAGE response must fail closed.
+    bus.corrupt_next_commit_addr = True
+    with pytest.raises(EepKernelError, match="malformed COMMIT_PAGE response"):
+        client.commit_page(0x0040, page)
+
+
+def test_request_raises_nrc_even_when_kernel_reports_cmd_zero() -> None:
+    class _ZeroCmdNrcTransport:
+        def flush(self) -> None:
+            pass
+
+        def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+            return bytes((EEP_RESP_NRC, 0x00, 0x02))
+
+    client = EepKernelClient(_ZeroCmdNrcTransport())
+    with pytest.raises(EepKernelNrcError) as exc:
+        client.ping()
+    assert exc.value.cmd == 0x00
+    assert exc.value.err_code == 0x02
+
+
+def test_cli_preflight_refuses_bad_inputs_before_opening_can(tmp_path, capsys, monkeypatch) -> None:
+    def _must_not_open(**_kwargs):
+        raise AssertionError("CAN transport must not be opened when preflight checks fail")
+
+    monkeypatch.setattr("tools.hitachi_flasher.eep_kernel_client.open_python_can_transport", _must_not_open)
+
     kernel_file = tmp_path / "k.bin"
     kernel_file.write_bytes(b"unused")
     inp_file = tmp_path / "in.bin"
     inp_file.write_bytes(bytes(EEP_TOTAL_SIZE))
     bkp_file = tmp_path / "bkp.bin"
-    rc = cli_main(["--kernel", str(kernel_file), "write", str(inp_file), "--backup", str(bkp_file)])
-    assert rc == 2
+
+    # Missing --allow-write
+    assert cli_main(["--kernel", str(kernel_file), "write", str(inp_file), "--backup", str(bkp_file)]) == 2
     assert "--allow-write" in capsys.readouterr().err
+
+    # Wrong input size
+    short_in = tmp_path / "short.bin"
+    short_in.write_bytes(bytes(128))
+    assert (
+        cli_main(
+            ["--kernel", str(kernel_file), "write", str(short_in), "--backup", str(bkp_file), "--allow-write"]
+        )
+        == 2
+    )
+    assert "4096" in capsys.readouterr().err
+
+    # Existing backup destination
+    bkp_file.write_bytes(bytes(EEP_TOTAL_SIZE))
+    assert (
+        cli_main(
+            ["--kernel", str(kernel_file), "write", str(inp_file), "--backup", str(bkp_file), "--allow-write"]
+        )
+        == 2
+    )
+    assert "existing backup" in capsys.readouterr().err
+
+    # Missing --kernel for probe
+    assert cli_main(["probe"]) == 2
+    assert "--kernel" in capsys.readouterr().err
+
+
+def test_cli_reboot_subcommand_works_without_kernel_arg(monkeypatch) -> None:
+    bus = _FakeEepKernelBus()
+    transport = IsoTpTransport(bus, clock=lambda: 0.0, sleep=lambda _s: None)
+    monkeypatch.setattr(
+        "tools.hitachi_flasher.eep_kernel_client.open_python_can_transport",
+        lambda **_kwargs: (transport, None),
+    )
+    rc = cli_main(["--no-verify-reboot", "reboot"])
+    assert rc == 0
+    assert bus.rebooted is True
