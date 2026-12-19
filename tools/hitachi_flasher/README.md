@@ -31,6 +31,11 @@ Protocol specification: `defs/analysis/runtime/JK08A.bootloader.md`.
   known-good backup image.
 - **RAM-kernel loader (`upload_ram_kernel`):** native `10 FA -> 27 FA/FB ->
   34 80 -> 31 82` uploader with RIPEMD-160 trailer framing (`0xFFFF8500..0xFFFFBD00`).
+- **Hardware ISO-TP (`gs_usb` / `candlelight-isotp`):** automatically detects
+  patched `candleLight` firmware advertising `GS_USB_BREQ_ISOTP_INFO` (`0x50`)
+  when opened with `--interface gs_usb`, offloading `FF/CF/FC` (`30 01 00`)
+  turnarounds onto the adapter MCU while falling back to software ISO-TP on
+  stock `candleLight` devices.
 
 ## Usage
 
@@ -41,6 +46,7 @@ uv run python -m tools.hitachi_flasher --simulate read -o /tmp/sim.bin
 
 # Live CAN (read-only by default; writes require --allow-write)
 uv run python -m tools.hitachi_flasher --interface pcan --channel PCAN_USBBUS1 ident
+uv run python -m tools.hitachi_flasher --interface gs_usb --channel 0 ident
 uv run python -m tools.hitachi_flasher --interface pcan --channel PCAN_USBBUS1 read -o stock.bin
 uv run python -m tools.hitachi_flasher --interface pcan --channel PCAN_USBBUS1 write tune.bin --dry-run
 ```

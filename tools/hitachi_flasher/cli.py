@@ -150,6 +150,13 @@ def _open_flasher(args: argparse.Namespace) -> tuple[HitachiCanFlasher, Callable
         tx_id=args.tx_id,
         rx_id=args.rx_id,
     )
+    info = getattr(transport, "info", None)
+    if info is not None and hasattr(info, "max_pdu_size"):
+        print(
+            f"[INFO] candleLight hardware ISO-TP v{info.version} active "
+            f"(max_pdu={info.max_pdu_size} B, usb_mps={info.usb_mps} B)",
+            file=sys.stderr,
+        )
     cfg = HitachiFlasherConfig(
         min_battery_voltage_v=min_v,
         max_battery_voltage_v=max_v,
@@ -162,7 +169,11 @@ def build_parser() -> argparse.ArgumentParser:
         prog="python -m tools.hitachi_flasher",
         description="Hitachi SH7058/SH7059 Native CAN Flasher (10 FB / 0x23 read, 10 85 / 34 81-82 write & recovery)",
     )
-    parser.add_argument("--interface", default="pcan", help="python-can interface (e.g. pcan, socketcan, slcan)")
+    parser.add_argument(
+        "--interface",
+        default="pcan",
+        help="CAN interface (pcan, gs_usb [auto HW ISO-TP], candlelight-isotp, socketcan, slcan)",
+    )
     parser.add_argument("--channel", default="PCAN_USBBUS1", help="python-can channel")
     parser.add_argument("--bitrate", type=int, default=500_000, help="CAN bitrate (default: 500000)")
     parser.add_argument("--tx-id", type=lambda v: int(v, 0), default=DEFAULT_TX_ID, help="Tester TX CAN ID (default: 0x7E0)")

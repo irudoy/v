@@ -390,14 +390,47 @@ def open_python_can_transport(
     tx_id: int = DEFAULT_TX_ID,
     rx_id: int = DEFAULT_RX_ID,
     is_extended_id: bool = False,
-) -> tuple[IsoTpTransport, PythonCanBusAdapter]:
-    """Open a live ``python-can`` bus (e.g. ``pcan``, ``socketcan``, ``slcan``) and wrap it in ``IsoTpTransport``.
+    auto_hw_isotp: bool = True,
+) -> tuple[PduTransport, Any]:
+    """Open a live CAN bus (e.g. ``pcan``, ``gs_usb``, ``socketcan``, ``slcan``) as a ``PduTransport``.
+
+    When ``interface == "gs_usb"`` and ``auto_hw_isotp=True`` (default), probes
+    for the patched ``candleLight`` hardware ISO-TP extension first and uses it
+    automatically if present, falling back transparently to software ISO-TP over
+    ``python-can`` on stock ``candleLight`` adapters. Passing
+    ``interface == "candlelight-isotp"`` requires hardware ISO-TP fail-closed.
 
     Applies a CAN acceptance filter for ``rx_id`` when supported by the backend
     so unrelated vehicle broadcast traffic does not overflow the driver RX queue
     during long flash erases. Wraps backend initialization and import failures
     into ``TransportError``.
     """
+    iface = interface.strip().lower()
+    if iface in ("candlelight-isotp", "candlelight_isotp"):
+        from tools.hitachi_flasher.candlelight_isotp import open_candlelight_isotp_transport
+
+        hw = open_candlelight_isotp_transport(
+            channel=channel,
+            bitrate=bitrate,
+            tx_id=tx_id,
+            rx_id=rx_id,
+            is_extended_id=is_extended_id,
+        )
+        return hw, hw
+
+    if iface == "gs_usb" and auto_hw_isotp:
+        from tools.hitachi_flasher.candlelight_isotp import try_open_candlelight_isotp_transport
+
+        hw = try_open_candlelight_isotp_transport(
+            channel=channel,
+            bitrate=bitrate,
+            tx_id=tx_id,
+            rx_id=rx_id,
+            is_extended_id=is_extended_id,
+        )
+        if hw is not None:
+            return hw, hw
+
     try:
         import can  # lazy import
     except ImportError as exc:
@@ -407,7 +440,6 @@ def open_python_can_transport(
 
     can_mask = 0x1FFFFFFF if is_extended_id else 0x7FF
     rx_filters = [{"can_id": int(rx_id), "can_mask": can_mask, "extended": bool(is_extended_id)}]
-    iface = interface.strip().lower()
     open_kwargs: dict[str, Any] = {
         "interface": interface,
         "channel": channel,
@@ -418,6 +450,15 @@ def open_python_can_transport(
     if iface == "pcan":
         # MacCAN / PCBUSB can reject hardware acceptance filters during Initialize;
         # open unfiltered and apply software/driver filter best-effort afterwards.
+        open_kwargs["can_filters"] = None
+    elif iface == "gs_usb":
+        from tools.hitachi_flasher.candlelight_isotp import patch_gs_usb_macos_start
+
+        patch_gs_usb_macos_start()
+        try:
+            open_kwargs["channel"] = int(str(channel).strip(), 0)
+        except ValueError:
+            pass
         open_kwargs["can_filters"] = None
     else:
         open_kwargs["can_filters"] = rx_filters

@@ -1,5 +1,13 @@
 """Standalone Hitachi SH7058/SH7059 Native CAN Flashing Suite."""
 
+from tools.hitachi_flasher.candlelight_isotp import (
+    CandleLightIsoTpInfo,
+    CandleLightIsoTpTransport,
+    extract_gs_usb_device_from_python_can,
+    open_candlelight_isotp_transport,
+    probe_candlelight_isotp,
+    try_open_candlelight_isotp_transport,
+)
 from tools.hitachi_flasher.crypto import (
     CAL_END,
     CAL_START,
@@ -88,6 +96,8 @@ __all__ = [
     "CODE_START",
     "CRC16_RESIDUAL",
     "CanFrame",
+    "CandleLightIsoTpInfo",
+    "CandleLightIsoTpTransport",
     "DEFAULT_FUNC_ID",
     "DEFAULT_RX_ID",
     "DEFAULT_TX_ID",
@@ -140,16 +150,20 @@ __all__ = [
     "build_synthetic_rom",
     "crc16_ccitt_reflected",
     "derive_key_27",
+    "extract_gs_usb_device_from_python_can",
     "extract_ners_slot_c",
     "extract_rom_security_params",
     "feistel_decrypt",
     "feistel_encrypt",
     "has_valid_boot_header_flags",
     "has_valid_tail_magic",
+    "open_candlelight_isotp_transport",
     "open_python_can_transport",
+    "probe_candlelight_isotp",
     "recalc_dual_sum16",
     "ripemd160",
     "save_atomic_backup",
+    "try_open_candlelight_isotp_transport",
     "validate_write_image",
     "verify_crc16_f0b8",
     "verify_dual_sum16",
