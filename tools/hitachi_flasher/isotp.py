@@ -374,10 +374,24 @@ class PythonCanBusAdapter:
         )
 
     def close(self) -> None:
+        gs_dev = None
+        try:
+            from tools.hitachi_flasher.candlelight_isotp import extract_gs_usb_device_from_python_can
+
+            gs_dev = extract_gs_usb_device_from_python_can(self._bus)
+        except Exception:
+            gs_dev = None
         shutdown = getattr(self._bus, "shutdown", None)
         if callable(shutdown):
             try:
                 shutdown()
+            except Exception:
+                pass
+        if gs_dev is not None:
+            try:
+                import usb.util
+
+                usb.util.dispose_resources(gs_dev)
             except Exception:
                 pass
 
@@ -455,10 +469,20 @@ def open_python_can_transport(
         from tools.hitachi_flasher.candlelight_isotp import patch_gs_usb_macos_start
 
         patch_gs_usb_macos_start()
-        try:
-            open_kwargs["channel"] = int(str(channel).strip(), 0)
-        except ValueError:
-            pass
+        cleaned_ch = str(channel).strip()
+        if ":" in cleaned_ch:
+            left, right = cleaned_ch.split(":", 1)
+            try:
+                open_kwargs["bus"] = int(left.strip(), 0)
+                open_kwargs["address"] = int(right.strip(), 0)
+                open_kwargs["channel"] = 0
+            except ValueError:
+                pass
+        else:
+            try:
+                open_kwargs["channel"] = int(cleaned_ch, 0)
+            except ValueError:
+                pass
         open_kwargs["can_filters"] = None
     else:
         open_kwargs["can_filters"] = rx_filters

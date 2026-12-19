@@ -372,3 +372,199 @@ def test_dashboard_hitachi_provider_borrows_gs_usb_hw_isotp_and_disarms() -> Non
     assert bool(struct.unpack("<IIIBBBBHHHH", cfg_calls[0])[2] & GS_ISOTP_CFG_ENABLE) is True
     assert bool(struct.unpack("<IIIBBBBHHHH", cfg_calls[1])[2] & GS_ISOTP_CFG_ENABLE) is False
     assert usb_dev.isotp_enabled is False
+
+
+def test_bittiming_high_clock_mcan_computes_nonunit_sjw() -> None:
+    """80/170 MHz M_CAN clocks must pick SJW > 1 (not hardcoded 1) and handle brp_min=0 safely."""
+    prop, p1, p2, sjw, brp = compute_gs_usb_bittiming(
+        80_000_000,
+        500_000,
+        tseg1_max=256,
+        tseg2_max=128,
+        sjw_max=128,
+        brp_min=0,
+        brp_max=512,
+    )
+    tq = 1 + prop + p1 + p2
+    assert 80_000_000 / (brp * tq) == pytest.approx(500_000, rel=1e-4)
+    assert sjw == min(128, p1, p2)
+    assert sjw >= 10
+
+
+def test_arm_verification_short_write_zlp_coalesced_and_io_error() -> None:
+    """Verify activation check, short write, ZLP discard, coalesced PAD_PKTS, and LIBUSB_ERROR_IO."""
+    # 1) If firmware never flips active=1 after ISOTP_CONFIG, __init__ must fail and RESET bus.
+    dev_stuck = FakeCandleLightUsb()
+    orig_ctrl = dev_stuck.ctrl_transfer
+
+    def _never_activate(bm: int, breq: int, wv: int = 0, wi: int = 0, data: Any = None, timeout: int | None = None) -> bytes:
+        res = orig_ctrl(bm, breq, wv, wi, data, timeout)
+        if breq == GS_USB_BREQ_ISOTP_CONFIG:
+            dev_stuck.isotp_enabled = False
+        return res
+
+    dev_stuck.ctrl_transfer = _never_activate  # type: ignore[method-assign]
+    with pytest.raises(TransportError, match="did not activate"):
+        CandleLightIsoTpTransport(dev_stuck, manage_bus=True)
+    mode_resets = [
+        p for _, b, _, p in dev_stuck.ctrl_log
+        if b == GS_USB_BREQ_MODE and struct.unpack("<II", p)[0] == GS_CAN_MODE_RESET
+    ]
+    assert len(mode_resets) >= 2  # initial RESET + rollback RESET on failed arm
+
+    # 2) Borrowed mode: >16 stale gs_usb frames, coalesced 32B gs_usb + "IT" response, and stray 0-byte ZLP.
+    dev = FakeCandleLightUsb(pdu_handler=lambda _c, p, _t, _s: (GS_ISOTP_OK, b"\x50\xC0", 2))
+    tr = CandleLightIsoTpTransport(dev, manage_bus=False)
+    for _ in range(25):
+        dev._pending_reads.append(b"\x00" * 20)
+    # Coalesced 32B padded gs_usb frame + valid "IT" response for seq=1!
+    expected_seq = 1
+    coalesced = (b"\xAA" * 32) + struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, expected_seq, GS_ISOTP_OK, 2, 5) + b"\x50\xC0"
+    dev._pending_reads.append(coalesced)
+    assert tr.request(b"\x10\xC0") == b"\x50\xC0"
+    # Consume the auto-generated response queued by FakeCandleLightUsb.write() via stray ZLP test next.
+    dev._pending_reads.clear()
+
+    # Stray 0-byte ZLP must be discarded even after _skip_stale_gs_usb is False.
+    dev._pending_reads.append(b"")
+    assert tr.request(b"\x10\xC0") == b"\x50\xC0"
+
+    # Short write triggers firmware reset and TransportError.
+    orig_write = dev.write
+    dev.write = lambda ep, data, timeout=None: len(data) - 1  # type: ignore[method-assign]
+    with pytest.raises(TransportError, match="short candleLight USB Bulk OUT write"):
+        tr.request(b"\x10\xC0")
+    assert dev.reset_calls == 1
+
+    # LIBUSB_ERROR_IO (-1) maps to retryable TransportError, NOT TransportDisconnectedError.
+    class _LibUsbIoErr(OSError):
+        backend_error_code = -1
+
+    def _io_err(*_a: Any, **_kw: Any) -> Any:
+        raise _LibUsbIoErr("Input/Output Error")
+
+    dev.write = _io_err  # type: ignore[method-assign]
+    with pytest.raises(TransportError) as exc_info:
+        tr.request(b"\x10\xC0")
+    assert not isinstance(exc_info.value, TransportDisconnectedError)
+
+    # Restore write & verify bounded seq mismatch cap with constant clock.
+    dev.write = orig_write  # type: ignore[method-assign]
+    tr._clock = lambda: 0.0
+    dev._pending_reads = [
+        struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, 0xEE, GS_ISOTP_OK, 2, 1) + b"\x50\xC0"
+        for _ in range(40)
+    ]
+    with pytest.raises(TransportTimeoutError, match="sequence mismatch"):
+        tr.request(b"\x10\xC0")
+    tr.close()
+
+
+def test_dashboard_provider_respects_listen_only_and_isotp_client_ids() -> None:
+    from dataclasses import dataclass
+    from tools.can_dashboard.plugins.flashers.hitachi_can import HitachiCanFlashProvider
+
+    usb_dev = FakeCandleLightUsb(pdu_handler=lambda _c, _p, _t, _s: (GS_ISOTP_OK, b"\x50\xC0", 2))
+
+    class _FakeGsWrapper:
+        gs_usb = usb_dev
+
+    class _FakeGsUsbBus:
+        gs_usb = _FakeGsWrapper()
+        channel = 0
+
+    @dataclass
+    class _Cfg:
+        listen_only: bool
+
+    class _ListenOnlyConn:
+        bus = _FakeGsUsbBus()
+        config = _Cfg(listen_only=True)
+
+    provider = HitachiCanFlashProvider()
+    assert provider._try_borrow_candlelight_isotp(_ListenOnlyConn()) is None
+
+    # IsoTpRequestClient custom tx_id/rx_id/is_extended_id must be propagated.
+    class _ActiveConn:
+        bus = _FakeGsUsbBus()
+        config = _Cfg(listen_only=False)
+
+    class _FakeIsoTpClient:
+        connection = _ActiveConn()
+        tx_id = 0x18DA10F1
+        rx_id = 0x18DAF110
+        is_extended_id = True
+
+    borrowed = provider._try_borrow_candlelight_isotp(_FakeIsoTpClient())
+    assert borrowed is not None
+    hw, _ = borrowed
+    assert hw.tx_id == 0x18DA10F1
+    assert hw.rx_id == 0x18DAF110
+    assert hw.is_extended_id is True
+    hw.close()
+
+
+def test_ebusy_channel_zero_does_not_open_second_adapter_and_invalid_channel_fails() -> None:
+    from tools.hitachi_flasher.candlelight_isotp import (
+        _candidate_gs_usb_devices,
+        open_candlelight_isotp_transport,
+    )
+
+    class _FakeDev:
+        def __init__(self, bus: int, addr: int, sn: str) -> None:
+            self.bus = bus
+            self.address = addr
+            self.serial_number = sn
+
+    dev0 = _FakeDev(1, 2, "SN-ZERO")
+    dev1 = _FakeDev(1, 3, "SN-ONE")
+
+    with patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[dev0, dev1]):
+        matched, idx = _candidate_gs_usb_devices("SN-ONE")
+        assert matched == [dev1] and idx == 0
+        with pytest.raises(TransportError, match="invalid gs_usb channel"):
+            _candidate_gs_usb_devices("NOT-A-VALID-CHANNEL")
+        with pytest.raises(TransportError, match="invalid gs_usb bus:address"):
+            _candidate_gs_usb_devices("2:abc")
+
+    class _BusyErr(OSError):
+        errno = 16
+        backend_error_code = -6
+
+    def _claim(dev: Any) -> Any:
+        if dev is dev0:
+            raise _BusyErr("Resource busy")
+        raise AssertionError("must not fall through to dev1 when channel 0 is EBUSY")
+
+    with (
+        patch.dict("sys.modules", {"usb": object(), "usb.core": object()}),
+        patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[dev0, dev1]),
+        patch("tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim),
+    ):
+        with pytest.raises(TransportError, match="busy"):
+            open_candlelight_isotp_transport(channel="0")
+
+
+def test_open_python_can_transport_gs_usb_fallback_parses_bus_addr() -> None:
+    captured: dict[str, Any] = {}
+
+    class _FakeBus:
+        def __init__(self, **kwargs: Any) -> None:
+            captured.update(kwargs)
+
+        def shutdown(self) -> None:
+            pass
+
+    class _FakeCanModule:
+        Bus = _FakeBus
+
+    with (
+        patch("tools.hitachi_flasher.candlelight_isotp.try_open_candlelight_isotp_transport", return_value=None),
+        patch("tools.hitachi_flasher.candlelight_isotp.patch_gs_usb_macos_start", return_value=True),
+        patch.dict("sys.modules", {"can": _FakeCanModule}),
+    ):
+        _tr, adapter = open_python_can_transport(interface="gs_usb", channel="2:5", bitrate=500_000)
+        adapter.close()
+    assert captured["bus"] == 2
+    assert captured["address"] == 5
+    assert captured["channel"] == 0

@@ -143,9 +143,19 @@ def _open_flasher(args: argparse.Namespace) -> tuple[HitachiCanFlasher, Callable
             lambda: None,
         )
 
+    channel = args.channel
+    if channel is None:
+        iface_norm = str(args.interface).strip().lower()
+        if iface_norm in ("gs_usb", "candlelight-isotp", "candlelight_isotp"):
+            channel = "0"
+        elif iface_norm == "socketcan":
+            channel = "can0"
+        else:
+            channel = "PCAN_USBBUS1"
+
     transport, adapter = open_python_can_transport(
         interface=args.interface,
-        channel=args.channel,
+        channel=channel,
         bitrate=args.bitrate,
         tx_id=args.tx_id,
         rx_id=args.rx_id,
@@ -174,7 +184,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="pcan",
         help="CAN interface (pcan, gs_usb [auto HW ISO-TP], candlelight-isotp, socketcan, slcan)",
     )
-    parser.add_argument("--channel", default="PCAN_USBBUS1", help="python-can channel")
+    parser.add_argument(
+        "--channel",
+        default=None,
+        help="python-can channel (default: 0 for gs_usb/candlelight-isotp, can0 for socketcan, PCAN_USBBUS1 for pcan)",
+    )
     parser.add_argument("--bitrate", type=int, default=500_000, help="CAN bitrate (default: 500000)")
     parser.add_argument("--tx-id", type=lambda v: int(v, 0), default=DEFAULT_TX_ID, help="Tester TX CAN ID (default: 0x7E0)")
     parser.add_argument("--rx-id", type=lambda v: int(v, 0), default=DEFAULT_RX_ID, help="ECU RX CAN ID (default: 0x7E8)")

@@ -14,10 +14,15 @@ low-ROM ``BS=1`` (``30 01 00``) flashing and ``SID 0x23`` reads.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import logging
 import struct
 import sys
+import threading
 import time
 from typing import Any, Callable, Protocol, Sequence, runtime_checkable
+
+logger = logging.getLogger(__name__)
+_MACOS_PATCH_LOCK = threading.Lock()
 
 from tools.hitachi_flasher.isotp import (
     DEFAULT_RX_ID,
@@ -166,10 +171,19 @@ def _is_usb_disconnect_exc(exc: Exception) -> bool:
     errno = getattr(exc, "errno", None)
     if errno in (6, 19):  # ENXIO / ENODEV
         return True
-    if getattr(exc, "backend_error_code", None) in (-4, -1):  # LIBUSB_ERROR_NO_DEVICE / IO
+    if getattr(exc, "backend_error_code", None) == -4:  # LIBUSB_ERROR_NO_DEVICE
         return True
     text = str(exc).lower()
     return "no such device" in text or "disconnected" in text
+
+
+def _is_usb_busy_exc(exc: Exception) -> bool:
+    errno = getattr(exc, "errno", None)
+    if errno == 16:  # EBUSY
+        return True
+    if getattr(exc, "backend_error_code", None) == -6:  # LIBUSB_ERROR_BUSY
+        return True
+    return "resource busy" in str(exc).lower() or "busy" in str(exc).lower()
 
 
 def compute_gs_usb_bittiming(
@@ -189,12 +203,18 @@ def compute_gs_usb_bittiming(
     """Compute ``(prop_seg, phase_seg1, phase_seg2, sjw, brp)`` matching CiA / bxCAN constraints."""
     if fclk_can <= 0 or bitrate <= 0:
         raise ValueError(f"invalid fclk_can={fclk_can} or bitrate={bitrate}")
+    eff_brp_min = max(1, int(brp_min))
+    eff_sjw_max = max(1, int(sjw_max))
     best: tuple[float, float, int, int, int, int, int] | None = None
     step = max(1, int(brp_inc))
     for tq in range(1 + tseg1_max + tseg2_max, 1 + tseg1_min + tseg2_min - 1, -1):
         denom = bitrate * tq
-        brp = round(fclk_can / denom)
-        if brp < brp_min or brp > brp_max or ((brp - brp_min) % step) != 0:
+        brp_raw = round(fclk_can / denom)
+        if step > 1:
+            brp = eff_brp_min + round((brp_raw - eff_brp_min) / step) * step
+        else:
+            brp = brp_raw
+        if brp < eff_brp_min or brp > brp_max or ((brp - eff_brp_min) % step) != 0:
             continue
         actual_bitrate = fclk_can / (brp * tq)
         rate_err = abs(actual_bitrate - bitrate) / bitrate
@@ -212,7 +232,7 @@ def compute_gs_usb_bittiming(
         sp_err = abs(sp - target_sample_point)
         prop_seg = 1 if tseg1 >= 2 else 0
         phase_seg1 = tseg1 - prop_seg
-        sjw = min(sjw_max, max(1, min(phase_seg1, tseg2, 1)))
+        sjw = max(1, min(eff_sjw_max, phase_seg1, tseg2))
         cand = (rate_err, sp_err, prop_seg, phase_seg1, tseg2, sjw, brp)
         if best is None or (cand[0], cand[1]) < (best[0], best[1]):
             best = cand
@@ -318,7 +338,15 @@ class CandleLightIsoTpTransport:
 
         if self._manage_bus:
             self._configure_and_start_bus()
-        self._arm_isotp(enable=True)
+        try:
+            self._arm_isotp(enable=True)
+        except Exception:
+            if self._manage_bus:
+                try:
+                    self._ctrl_out(GS_USB_BREQ_MODE, _MODE_STRUCT.pack(GS_CAN_MODE_RESET, 0), timeout_ms=500)
+                except Exception:
+                    pass
+            raise
 
     def _ctrl_out(self, breq: int, payload: bytes, *, w_value: int | None = None, timeout_ms: int = 1000) -> None:
         val = self._channel if w_value is None else int(w_value)
@@ -395,14 +423,18 @@ class CandleLightIsoTpTransport:
     def _arm_isotp(self, *, enable: bool) -> None:
         flags = 0
         if enable:
+            if self.is_extended_id and not (self.info.features & GS_ISOTP_FEAT_EXTENDED):
+                raise TransportError(
+                    "candleLight firmware does not advertise extended CAN ID support in hardware ISO-TP mode"
+                )
             flags |= GS_ISOTP_CFG_ENABLE
             if self.is_extended_id:
                 flags |= GS_ISOTP_CFG_EXTENDED_ID
             if self._pad_byte is not None:
                 flags |= GS_ISOTP_CFG_PAD_ENABLE
-            if self._hw_filter:
+            if self._hw_filter and (self.info.features & GS_ISOTP_FEAT_HW_FILTER):
                 flags |= GS_ISOTP_CFG_HW_FILTER
-            if self._handle_nrc78:
+            if self._handle_nrc78 and (self.info.features & GS_ISOTP_FEAT_NRC78):
                 flags |= GS_ISOTP_CFG_HANDLE_NRC78
         payload = _CONFIG_STRUCT.pack(
             self.tx_id & (0x1FFFFFFF if self.is_extended_id else 0x7FF),
@@ -418,6 +450,13 @@ class CandleLightIsoTpTransport:
             self._max_pending_ms,
         )
         self._ctrl_out(GS_USB_BREQ_ISOTP_CONFIG, payload)
+        if enable:
+            verify = probe_candlelight_isotp(self._dev, channel=self._channel, timeout_ms=500)
+            if verify is None or not verify.active:
+                raise TransportError(
+                    "candleLight hardware ISO-TP did not activate after GS_USB_BREQ_ISOTP_CONFIG "
+                    "(verify CAN channel is started)"
+                )
         self._armed = enable
         self._skip_stale_gs_usb = bool(enable and not self._manage_bus)
 
@@ -443,7 +482,7 @@ class CandleLightIsoTpTransport:
         pkt = _REQ_HDR_STRUCT.pack(GS_ISOTP_PKT_MAGIC, seq, cmd, len(pdu), timeout_ms) + pdu
 
         try:
-            self._dev.write(GS_USB_ENDPOINT_OUT, pkt, timeout=max(1000, timeout_ms + 1000))
+            written = self._dev.write(GS_USB_ENDPOINT_OUT, pkt, timeout=max(1000, timeout_ms + 1000))
         except Exception as exc:
             if _is_usb_disconnect_exc(exc):
                 raise TransportDisconnectedError(f"candleLight USB write disconnected: {exc}") from exc
@@ -451,6 +490,11 @@ class CandleLightIsoTpTransport:
                 self._reset_firmware_fsm()
                 raise TransportTimeoutError(f"candleLight USB Bulk OUT timed out: {exc}") from exc
             raise TransportError(f"candleLight USB Bulk OUT failed: {exc}") from exc
+        if written is not None and int(written) != len(pkt):
+            self._reset_firmware_fsm()
+            raise TransportError(
+                f"short candleLight USB Bulk OUT write ({written}/{len(pkt)} bytes)"
+            )
 
         # Allow full NRC 0x78 budget + USB slack before host USB read times out.
         wait_budget_ms = max(timeout_ms, self._max_pending_ms if (cmd == GS_ISOTP_CMD_REQUEST and self._handle_nrc78) else timeout_ms)
@@ -459,6 +503,9 @@ class CandleLightIsoTpTransport:
 
         deadline = self._clock() + (usb_read_timeout_ms / 1000.0)
         stale_discarded = 0
+        zlp_discarded = 0
+        seq_mismatch_discarded = 0
+        mps = max(1, int(self.info.usb_mps))
         while True:
             rem_ms = max(100, int((deadline - self._clock()) * 1000.0))
             try:
@@ -473,21 +520,55 @@ class CandleLightIsoTpTransport:
                     ) from exc
                 raise TransportError(f"candleLight USB Bulk IN failed: {exc}") from exc
 
+            if len(raw) == 0:
+                if zlp_discarded < 8 and self._clock() < deadline:
+                    zlp_discarded += 1
+                    continue
+                raise TransportError("truncated candleLight ISO-TP response (0 bytes)")
+
             if len(raw) < _RESP_HDR_STRUCT.size:
-                if self._skip_stale_gs_usb and stale_discarded < 16 and self._clock() < deadline:
+                if self._skip_stale_gs_usb and stale_discarded < 256 and self._clock() < deadline:
                     stale_discarded += 1
                     continue
                 raise TransportError(f"truncated candleLight ISO-TP response ({len(raw)} bytes)")
+
             magic, r_seq, status, rx_len, elapsed_100us = _RESP_HDR_STRUCT.unpack_from(raw, 0)
-            if magic != GS_ISOTP_PKT_MAGIC:
-                if self._skip_stale_gs_usb and stale_discarded < 16 and self._clock() < deadline:
-                    stale_discarded += 1
-                    continue
+            if magic != GS_ISOTP_PKT_MAGIC and self._skip_stale_gs_usb:
+                # If PAD_PKTS_TO_MAX_PKT_SIZE coalesced one or more usb_mps-sized gs_usb
+                # frames ahead of our ISO-TP response inside a single read(), slice to the
+                # aligned "IT" header matching our sequence number.
+                aligned_found = False
+                for off in range(mps, len(raw) - _RESP_HDR_STRUCT.size + 1, mps):
+                    c_magic, c_seq, c_status, c_rx_len, c_elapsed = _RESP_HDR_STRUCT.unpack_from(raw, off)
+                    if (
+                        c_magic == GS_ISOTP_PKT_MAGIC
+                        and c_seq == seq
+                        and c_rx_len <= self.info.max_pdu_size
+                        and len(raw) - off - _RESP_HDR_STRUCT.size >= c_rx_len
+                    ):
+                        raw = raw[off:]
+                        magic, r_seq, status, rx_len, elapsed_100us = (
+                            c_magic,
+                            c_seq,
+                            c_status,
+                            c_rx_len,
+                            c_elapsed,
+                        )
+                        aligned_found = True
+                        break
+                if not aligned_found:
+                    if stale_discarded < 256 and self._clock() < deadline:
+                        stale_discarded += 1
+                        continue
+                    raise TransportError(f"invalid candleLight ISO-TP response magic: {magic!r}")
+            elif magic != GS_ISOTP_PKT_MAGIC:
                 raise TransportError(f"invalid candleLight ISO-TP response magic: {magic!r}")
+
             self._skip_stale_gs_usb = False
             if r_seq != seq:
                 # Discard stale out-of-order response from an earlier timed-out exchange.
-                if self._clock() >= deadline:
+                seq_mismatch_discarded += 1
+                if seq_mismatch_discarded >= 32 or self._clock() >= deadline:
                     self._reset_firmware_fsm()
                     raise TransportTimeoutError(
                         f"candleLight ISO-TP sequence mismatch (got {r_seq}, expected {seq})"
@@ -533,11 +614,20 @@ class CandleLightIsoTpTransport:
         if self._closed:
             return
         self._closed = True
-        try:
-            if self._armed:
-                self._arm_isotp(enable=False)
-        except Exception:
-            pass
+        if self._armed:
+            last_disarm_exc: Exception | None = None
+            for _attempt in range(2):
+                try:
+                    self._arm_isotp(enable=False)
+                    last_disarm_exc = None
+                    break
+                except Exception as exc:
+                    last_disarm_exc = exc
+            if last_disarm_exc is not None and not self._manage_bus:
+                logger.warning(
+                    "failed to disable candleLight hardware ISO-TP before returning borrowed gs_usb bus: %s",
+                    last_disarm_exc,
+                )
         if self._manage_bus:
             try:
                 self._ctrl_out(GS_USB_BREQ_MODE, _MODE_STRUCT.pack(GS_CAN_MODE_RESET, 0), timeout_ms=500)
@@ -558,6 +648,7 @@ def _find_gs_usb_devices(
     import usb.core
 
     found: list[Any] = []
+    seen_bus_addr: set[tuple[int, int]] = set()
     for vid, pid in GS_USB_VID_PIDS:
         kwargs: dict[str, Any] = {"find_all": True, "idVendor": vid, "idProduct": pid}
         if bus is not None:
@@ -566,7 +657,15 @@ def _find_gs_usb_devices(
             kwargs["address"] = int(address)
         devs = usb.core.find(**kwargs)
         if devs is not None:
-            found.extend(devs)
+            for dev in devs:
+                d_bus = getattr(dev, "bus", None)
+                d_addr = getattr(dev, "address", None)
+                if d_bus is not None and d_addr is not None:
+                    key = (int(d_bus), int(d_addr))
+                    if key in seen_bus_addr:
+                        continue
+                    seen_bus_addr.add(key)
+                found.append(dev)
     found.sort(key=lambda d: (int(getattr(d, "bus", 0) or 0), int(getattr(d, "address", 0) or 0)))
     return found
 
@@ -581,27 +680,44 @@ def _candidate_gs_usb_devices(
     eff_bus = bus
     eff_addr = address
     idx: int | None = None
+    serial_query: str | None = None
     if eff_bus is None and eff_addr is None:
         if isinstance(channel, int):
+            if channel < 0:
+                raise TransportError(f"invalid negative gs_usb channel {channel!r}")
             idx = channel
         else:
             cleaned = str(channel).strip()
-            if ":" in cleaned:
+            if not cleaned:
+                idx = 0
+            elif ":" in cleaned:
                 left, right = cleaned.split(":", 1)
                 try:
                     eff_bus = int(left.strip(), 0)
                     eff_addr = int(right.strip(), 0)
-                except ValueError:
-                    idx = 0
-            elif cleaned:
+                except ValueError as exc:
+                    raise TransportError(f"invalid gs_usb bus:address channel {channel!r}") from exc
+            else:
                 try:
                     idx = int(cleaned, 0)
+                    if idx < 0:
+                        raise TransportError(f"invalid negative gs_usb channel {channel!r}")
                 except ValueError:
-                    idx = 0
-            else:
-                idx = 0
+                    serial_query = cleaned
 
     devs = _find_gs_usb_devices(bus=eff_bus, address=eff_addr)
+    if serial_query is not None:
+        matched: list[Any] = []
+        for dev in devs:
+            try:
+                sn = getattr(dev, "serial_number", None)
+            except Exception:
+                sn = None
+            if sn is not None and str(sn).strip() == serial_query:
+                matched.append(dev)
+        if not matched:
+            raise TransportError(f"invalid gs_usb channel or unknown USB serial {channel!r}")
+        return matched, 0
     if eff_bus is not None or eff_addr is not None:
         return devs, 0
     return devs, max(0, int(idx or 0))
@@ -618,15 +734,27 @@ def _claim_usb_interface(dev: Any) -> Callable[[], None]:
     except (NotImplementedError, Exception):
         pass
     try:
-        active_cfg = dev.get_active_configuration()
-    except Exception:
-        active_cfg = None
-    if active_cfg is None:
         try:
-            dev.set_configuration()
+            active_cfg = dev.get_active_configuration()
+        except Exception:
+            active_cfg = None
+        if active_cfg is None:
+            try:
+                dev.set_configuration()
+            except Exception:
+                pass
+        usb.util.claim_interface(dev, 0)
+    except Exception:
+        if detached:
+            try:
+                dev.attach_kernel_driver(0)
+            except Exception:
+                pass
+        try:
+            usb.util.dispose_resources(dev)
         except Exception:
             pass
-    usb.util.claim_interface(dev, 0)
+        raise
 
     def _release() -> None:
         try:
@@ -673,7 +801,11 @@ def try_open_candlelight_isotp_transport(
     for dev in devs:
         try:
             release = _claim_usb_interface(dev)
-        except Exception:
+        except Exception as exc:
+            if _is_usb_busy_exc(exc):
+                if live_seen == target_idx:
+                    return None
+                live_seen += 1
             continue
         info = probe_candlelight_isotp(dev, channel=0)
         if info is None:
@@ -742,6 +874,12 @@ def open_candlelight_isotp_transport(
             release = _claim_usb_interface(dev)
         except Exception as exc:
             last_claim_err = exc
+            if _is_usb_busy_exc(exc):
+                if live_seen == target_idx:
+                    raise TransportError(
+                        f"candleLight USB device for channel {channel!r} is busy: {exc}"
+                    ) from exc
+                live_seen += 1
             continue
         info = probe_candlelight_isotp(dev, channel=0)
         if info is None:
@@ -807,45 +945,39 @@ def patch_gs_usb_macos_start() -> bool:
     """
     if sys.platform != "darwin":
         return False
-    try:
-        from gs_usb.gs_usb import (
-            GS_CAN_MODE_HW_TIMESTAMP,
-            GS_CAN_MODE_LISTEN_ONLY,
-            GS_CAN_MODE_LOOP_BACK,
-            GS_CAN_MODE_NORMAL,
-            GS_CAN_MODE_ONE_SHOT,
-            GS_CAN_MODE_START,
-            GsUsb,
-            _GS_USB_BREQ_MODE,
-        )
-        from gs_usb.gs_usb_structures import DeviceMode
-    except Exception:
-        return False
-
-    if getattr(GsUsb.start, "_macos_no_usb_reset_patched", False):
-        return True
-
-    def _macos_safe_start(self: Any, flags: int = (GS_CAN_MODE_NORMAL | GS_CAN_MODE_HW_TIMESTAMP)) -> None:
-        self.stop()
+    with _MACOS_PATCH_LOCK:
         try:
-            if self.gs_usb.is_kernel_driver_active(0):
-                self.gs_usb.detach_kernel_driver(0)
+            from gs_usb.gs_usb import (
+                GS_CAN_MODE_HW_TIMESTAMP,
+                GS_CAN_MODE_NORMAL,
+                GS_CAN_MODE_START,
+                GsUsb,
+            )
+            from gs_usb.gs_usb_structures import DeviceMode
         except Exception:
-            pass
-        eff_flags = int(flags) & int(self.device_capability.feature)
-        eff_flags &= (
-            GS_CAN_MODE_LISTEN_ONLY
-            | GS_CAN_MODE_LOOP_BACK
-            | GS_CAN_MODE_ONE_SHOT
-            | GS_CAN_MODE_HW_TIMESTAMP
-        )
-        self.device_flags = eff_flags
-        mode = DeviceMode(GS_CAN_MODE_START, eff_flags)
-        self.gs_usb.ctrl_transfer(0x41, _GS_USB_BREQ_MODE, 0, 0, mode.pack())
+            return False
 
-    _macos_safe_start._macos_no_usb_reset_patched = True  # type: ignore[attr-defined]
-    GsUsb.start = _macos_safe_start  # type: ignore[method-assign]
-    return True
+        if getattr(GsUsb.start, "_macos_no_usb_reset_patched", False):
+            return True
+
+        def _macos_safe_start(self: Any, flags: int = (GS_CAN_MODE_NORMAL | GS_CAN_MODE_HW_TIMESTAMP)) -> None:
+            try:
+                if self.gs_usb.is_kernel_driver_active(0):
+                    self.gs_usb.detach_kernel_driver(0)
+            except Exception:
+                pass
+            try:
+                self.stop()
+            except Exception:
+                pass
+            eff_flags = int(flags) & int(self.device_capability.feature)
+            self.device_flags = eff_flags
+            mode = DeviceMode(GS_CAN_MODE_START, eff_flags)
+            self.gs_usb.ctrl_transfer(0x41, GS_USB_BREQ_MODE, 0, 0, mode.pack())
+
+        _macos_safe_start._macos_no_usb_reset_patched = True  # type: ignore[attr-defined]
+        GsUsb.start = _macos_safe_start  # type: ignore[method-assign]
+        return True
 
 
 __all__: Sequence[str] = (
