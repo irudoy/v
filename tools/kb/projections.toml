@@ -765,11 +765,14 @@ read = "open"
 
 [[projection]]
 path = "tools/hitachi_flasher/eep_kernel_payload.py"
-generator = "tools/sh-elf-run/verify_eep_kernel.py --write-payload"
+generator = "tools/sh-elf-run/generate-targets.sh --eep-kernel"
+check = ["tools/sh-elf-run/generate-targets.sh", "--eep-kernel", "--check"]
 inputs = [
     "tools/hitachi_flasher/eep_kernel/",
     "tools/hitachi_flasher/crypto.py",
     "tools/sh-elf-run/Dockerfile",
+    "tools/sh-elf-run/generate-targets.sh",
+    "tools/sh-elf-run/generate_runtime_targets.py",
     "tools/sh-elf-run/verify_eep_kernel.py",
     "tools/sh-elf-run/eep_kernel_harness.c",
 ]

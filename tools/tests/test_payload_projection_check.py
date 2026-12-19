@@ -289,3 +289,21 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     with pytest.raises(SystemExit) as error:
         generator.main(['--all', '--telemetry', '--check'])
     assert error.value.code == 2
+
+
+def test_eep_kernel_mode_checks_and_writes_without_update(tmp_path, monkeypatch, capsys):
+    path = tmp_path / 'eep_kernel_payload.py'
+    calls = []
+    monkeypatch.setattr(generator.verify_eep_kernel, 'PAYLOAD_PY', path)
+    monkeypatch.setattr(generator, 'build_eep_kernel', lambda: calls.append('eep_kernel') or CONTENT)
+    assert generator.main(['--eep-kernel']) == 0
+    assert path.read_bytes() == CONTENT.encode()
+    assert generator.main(['--eep-kernel', '--check']) == 0
+    assert calls == ['eep_kernel', 'eep_kernel']
+    assert 'family=eep_kernel' in capsys.readouterr().out
+    with pytest.raises(SystemExit) as err_update:
+        generator.main(['--eep-kernel', '--update'])
+    assert err_update.value.code == 2
+    with pytest.raises(SystemExit) as err_all:
+        generator.main(['--all', '--eep-kernel', '--check'])
+    assert err_all.value.code == 2

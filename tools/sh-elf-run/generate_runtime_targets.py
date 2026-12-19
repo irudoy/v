@@ -20,6 +20,7 @@ for item in (TOOL_DIR, ROOT):
     if str(item) not in sys.path:
         sys.path.insert(0, str(item))
 
+import verify_eep_kernel
 import verify_map_switching
 
 from patches import can_telemetry_assembly
@@ -51,6 +52,11 @@ def _assemble(layout, parsed_by_unit, build_dir, *, canonical=False):
             source_text=None if canonical else source_texts[unit.key],
         )
     return result
+
+
+def build_eep_kernel():
+    """Reconstruct, audit, simulate, and render the SH-2E EEPROM RAM-kernel payload module."""
+    return verify_eep_kernel.build_payload_module()
 
 
 def build_rotational_idle():
@@ -452,6 +458,10 @@ def main(argv=None):
         help="reconstruct canonical JK08A Rotational Idle instead of relocated targets",
     )
     parser.add_argument(
+        "--eep-kernel", action="store_true",
+        help="reconstruct and verify the SH-2E Serial EEPROM 10 FA RAM-kernel payload module",
+    )
+    parser.add_argument(
         "--all", action="store_true",
         help="reconstruct and check or write every payload family in one container run",
     )
@@ -467,12 +477,16 @@ def main(argv=None):
         ),
     )
     args = parser.parse_args(argv)
-    selected_families = sum(bool(flag) for flag in (args.rolling, args.telemetry, args.rotational_idle))
+    selected_families = sum(
+        bool(flag) for flag in (args.rolling, args.telemetry, args.rotational_idle, args.eep_kernel)
+    )
     if args.all and (selected_families > 0 or args.update or args.output):
-        parser.error("--all excludes --rolling, --telemetry, --rotational-idle, --update, and --output")
+        parser.error(
+            "--all excludes --rolling, --telemetry, --rotational-idle, --eep-kernel, --update, and --output"
+        )
     if selected_families > 1:
-        parser.error("--rolling, --telemetry, and --rotational-idle are mutually exclusive")
-    if args.update and (selected_families == 0 or args.check):
+        parser.error("--rolling, --telemetry, --rotational-idle, and --eep-kernel are mutually exclusive")
+    if args.update and (selected_families == 0 or args.eep_kernel or args.check):
         parser.error("--update requires --telemetry, --rolling, or --rotational-idle and excludes --check")
     if args.all:
         roms = runtime_targets.RELOCATED_ROMS
@@ -505,6 +519,7 @@ def main(argv=None):
         launch_control_assembly.DEFAULT_PAYLOADS if args.rolling
         else can_telemetry_assembly.DEFAULT_PAYLOADS if args.telemetry
         else rotational_idle_assembly.DEFAULT_PAYLOADS if args.rotational_idle
+        else verify_eep_kernel.PAYLOAD_PY if args.eep_kernel
         else runtime_targets.DEFAULT_PAYLOADS
     )
     if args.update:
@@ -536,6 +551,9 @@ def main(argv=None):
     elif args.rotational_idle:
         content = build_rotational_idle()
         scope = "family=rotational_idle"
+    elif args.eep_kernel:
+        content = build_eep_kernel()
+        scope = "family=eep_kernel"
     elif args.telemetry:
         try:
             content = build_telemetry()
