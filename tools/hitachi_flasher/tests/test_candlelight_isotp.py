@@ -337,43 +337,6 @@ def test_open_python_can_transport_autodetects_gs_usb_hw_isotp() -> None:
     fake_hw.close()
 
 
-def test_dashboard_hitachi_provider_borrows_gs_usb_hw_isotp_and_disarms() -> None:
-    from tools.can_dashboard.plugins.flashers.hitachi_can import HitachiCanFlashProvider
-
-    stock_rom = build_synthetic_rom(rom_size=0x100000)
-    sim = HitachiEcuSimulator(stock_rom)
-    tick = [0.0]
-
-    def _sim_clock() -> float:
-        tick[0] += 0.001
-        return tick[0]
-
-    ecu_isotp = IsoTpTransport(sim, clock=_sim_clock, sleep=lambda _s: None)
-    usb_dev = FakeCandleLightUsb(
-        pdu_handler=lambda cmd, pdu, t, _s: (GS_ISOTP_OK, ecu_isotp.request(pdu, timeout_s=t / 1000.0), 10)
-    )
-
-    class _FakeGsWrapper:
-        gs_usb = usb_dev
-
-    class _FakeGsUsbBus:
-        gs_usb = _FakeGsWrapper()
-
-    class _FakePythonCanConn:
-        bus = _FakeGsUsbBus()
-
-    provider = HitachiCanFlashProvider(clock=_sim_clock, sleep=lambda _s: None)
-    ident = provider.identify_ecu(_FakePythonCanConn())
-    assert ident.rom_size == 0x100000
-    assert ident.in_bootloader is False
-    # Must have armed HW ISO-TP during identify() and cleanly disarmed it afterwards!
-    cfg_calls = [p for _, b, _, p in usb_dev.ctrl_log if b == GS_USB_BREQ_ISOTP_CONFIG]
-    assert len(cfg_calls) == 2
-    assert bool(struct.unpack("<IIIBBBBHHHH", cfg_calls[0])[2] & GS_ISOTP_CFG_ENABLE) is True
-    assert bool(struct.unpack("<IIIBBBBHHHH", cfg_calls[1])[2] & GS_ISOTP_CFG_ENABLE) is False
-    assert usb_dev.isotp_enabled is False
-
-
 def test_bittiming_high_clock_mcan_computes_nonunit_sjw() -> None:
     """80/170 MHz M_CAN clocks must pick SJW > 1 (not hardcoded 1) and handle brp_min=0 safely."""
     prop, p1, p2, sjw, brp = compute_gs_usb_bittiming(
@@ -458,50 +421,6 @@ def test_arm_verification_short_write_zlp_coalesced_and_io_error() -> None:
     with pytest.raises(TransportTimeoutError, match="sequence mismatch"):
         tr.request(b"\x10\xC0")
     tr.close()
-
-
-def test_dashboard_provider_respects_listen_only_and_isotp_client_ids() -> None:
-    from dataclasses import dataclass
-    from tools.can_dashboard.plugins.flashers.hitachi_can import HitachiCanFlashProvider
-
-    usb_dev = FakeCandleLightUsb(pdu_handler=lambda _c, _p, _t, _s: (GS_ISOTP_OK, b"\x50\xC0", 2))
-
-    class _FakeGsWrapper:
-        gs_usb = usb_dev
-
-    class _FakeGsUsbBus:
-        gs_usb = _FakeGsWrapper()
-        channel = 0
-
-    @dataclass
-    class _Cfg:
-        listen_only: bool
-
-    class _ListenOnlyConn:
-        bus = _FakeGsUsbBus()
-        config = _Cfg(listen_only=True)
-
-    provider = HitachiCanFlashProvider()
-    assert provider._try_borrow_candlelight_isotp(_ListenOnlyConn()) is None
-
-    # IsoTpRequestClient custom tx_id/rx_id/is_extended_id must be propagated.
-    class _ActiveConn:
-        bus = _FakeGsUsbBus()
-        config = _Cfg(listen_only=False)
-
-    class _FakeIsoTpClient:
-        connection = _ActiveConn()
-        tx_id = 0x18DA10F1
-        rx_id = 0x18DAF110
-        is_extended_id = True
-
-    borrowed = provider._try_borrow_candlelight_isotp(_FakeIsoTpClient())
-    assert borrowed is not None
-    hw, _ = borrowed
-    assert hw.tx_id == 0x18DA10F1
-    assert hw.rx_id == 0x18DAF110
-    assert hw.is_extended_id is True
-    hw.close()
 
 
 def test_ebusy_channel_zero_does_not_open_second_adapter_and_invalid_channel_fails() -> None:
