@@ -762,3 +762,20 @@ consumers = [
     "tools/mapkit/validate_map_switching.py",
 ]
 read = "open"
+
+[[projection]]
+path = "tools/hitachi_flasher/eep_kernel_payload.py"
+generator = "tools/sh-elf-run/verify_eep_kernel.py --write-payload"
+inputs = [
+    "tools/hitachi_flasher/eep_kernel/",
+    "tools/hitachi_flasher/crypto.py",
+    "tools/sh-elf-run/Dockerfile",
+    "tools/sh-elf-run/verify_eep_kernel.py",
+    "tools/sh-elf-run/eep_kernel_harness.c",
+]
+consumers = [
+    "tools/hitachi_flasher/eep_kernel_client.py",
+    "tools/hitachi_flasher/__init__.py",
+    "tools/can_dashboard/plugins/flashers/hitachi_can.py",
+]
+read = "open"
