@@ -482,6 +482,81 @@ def test_builtin_payload_and_high_level_read_write_helpers(tmp_path) -> None:
     assert bytes(ecu.eeprom) == bytes(new_eep)
 
 
+def test_run_eeprom_kernel_write_enforces_vbat_cancel_and_bootloader_roundtrip(tmp_path) -> None:
+    from tools.hitachi_flasher.protocol import FlashCancelledError, FlashSafetyViolationError
+
+    stock_rom = build_synthetic_rom(rom_size=0x180000, part_tag=b"11ME3B00000")
+    orig_eep = bytes((i * 11 + 3) & 0xFF for i in range(EEP_TOTAL_SIZE))
+    new_eep = bytearray(orig_eep)
+    new_eep[0x0040:0x0060] = b"\xAB" * 32
+
+    # 1. Low battery voltage (< 11.0 V) blocks EEPROM write before launching RAM-kernel.
+    low_ecu = HitachiEcuSimulator(stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000", battery_voltage_v=10.4)
+    low_bridge = _HandoffCanBus(low_ecu)
+    low_tr = IsoTpTransport(low_bridge, clock=lambda: 0.0, sleep=lambda _s: None)
+    low_flasher = HitachiCanFlasher(
+        low_tr,
+        config=HitachiFlasherConfig(verify_poll_interval_s=0.0, post_reset_delay_s=0.0, min_battery_voltage_v=11.0),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    with pytest.raises(FlashSafetyViolationError, match="battery voltage"):
+        run_eeprom_kernel_write(
+            low_flasher,
+            bytes(new_eep),
+            backup_path=tmp_path / "low_vbat_bkp.bin",
+            clock=lambda: 0.0,
+            sleep=lambda _s: None,
+        )
+    assert bytes(low_ecu.eeprom) == orig_eep
+    assert not (tmp_path / "low_vbat_bkp.bin").exists()
+
+    # 2. Cancel during backup aborts cleanly, reboots ECU, and leaves EEPROM unmodified.
+    ecu = HitachiEcuSimulator(stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000")
+    bridge = _HandoffCanBus(ecu)
+    tr = IsoTpTransport(bridge, clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher = HitachiCanFlasher(
+        tr,
+        config=HitachiFlasherConfig(verify_poll_interval_s=0.0, post_reset_delay_s=0.0),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    cancelled = {"flag": False}
+
+    def _cancel_mid_backup(done: int, _total: int, msg: str) -> None:
+        if "Backing up" in msg and done >= 64:
+            cancelled["flag"] = True
+
+    with pytest.raises(FlashCancelledError):
+        run_eeprom_kernel_write(
+            flasher,
+            bytes(new_eep),
+            backup_path=tmp_path / "cancel_bkp.bin",
+            on_progress=_cancel_mid_backup,
+            cancel_check=lambda: cancelled["flag"],
+            clock=lambda: 0.0,
+            sleep=lambda _s: None,
+        )
+    assert bytes(ecu.eeprom) == orig_eep
+    assert bridge.kernel_bus is None  # clean reboot after cancel
+
+    # 3. ECU initially stuck in low-ROM bootloader writes EEPROM and succeeds without false in_bootloader error.
+    ecu.flash[0x8200:] = b"\xFF" * (len(ecu.flash) - 0x8200)
+    ecu.power_on_reset()
+    assert ecu.in_bootloader is True
+    wrep, _cur, saved = run_eeprom_kernel_write(
+        flasher,
+        bytes(new_eep),
+        backup_path=tmp_path / "boot_bkp.bin",
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    assert wrep.pages_written == 1
+    assert saved == tmp_path / "boot_bkp.bin"
+    assert bytes(ecu.eeprom) == bytes(new_eep)
+    assert ecu.in_bootloader is True
+
+
 def test_cli_reboot_subcommand_works_without_kernel_arg(monkeypatch) -> None:
     bus = _FakeEepKernelBus()
     transport = IsoTpTransport(bus, clock=lambda: 0.0, sleep=lambda _s: None)

@@ -14,13 +14,14 @@ captures a verified pre-write backup of the target ECU's current EEPROM first.
 from __future__ import annotations
 
 import argparse
+from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
 from pathlib import Path
 import struct
 import sys
 import time
-from typing import Callable
+from typing import Callable, Iterator
 
 from tools.hitachi_flasher.crypto import (
     crc16_ccitt_reflected,
@@ -39,6 +40,8 @@ from tools.hitachi_flasher.isotp import (
     open_python_can_transport,
 )
 from tools.hitachi_flasher.protocol import (
+    EcuIdentity,
+    FlashCancelledError,
     HitachiCanFlasher,
     HitachiFlasherConfig,
     save_atomic_backup,
@@ -249,11 +252,18 @@ class EepKernelClient:
             raise EepKernelError(f"malformed CRC16_RANGE response: {resp.hex()}")
         return (resp[2] << 8) | resp[3]
 
-    def read_all(self, *, on_progress: ProgressCallback | None = None) -> EepReadReport:
+    def read_all(
+        self,
+        *,
+        on_progress: ProgressCallback | None = None,
+        cancel_check: Callable[[], bool] | None = None,
+    ) -> EepReadReport:
         t0 = self._clock()
         out = bytearray()
         addr = 0
         while addr < EEP_TOTAL_SIZE:
+            if cancel_check is not None and cancel_check():
+                raise FlashCancelledError(f"EEPROM read cancelled at 0x{addr:04X}")
             step = min(EEP_READ_CHUNK_MAX, EEP_TOTAL_SIZE - addr)
             out.extend(self.read_chunk(addr, step))
             addr += step
@@ -426,48 +436,46 @@ def _load_kernel_binary(path: Path | None) -> bytes:
     return raw
 
 
-def _resolve_sec27_params(
-    flasher: HitachiCanFlasher,
-    *,
-    ref_sec27: tuple[int, int] | None,
-) -> tuple[int, int]:
-    if ref_sec27 is not None:
-        return ref_sec27
-    ident = flasher.identify()
-    a_val = ident.sec27_a_6f2e if ident.sec27_a_6f2e is not None else 0xFFFF
-    c_fa = ident.sec27_c_fa if ident.sec27_c_fa is not None else 0xFFFF
-    return a_val, c_fa
-
-
-def run_eeprom_kernel_read(
+@contextmanager
+def _open_eep_kernel_session(
     flasher: HitachiCanFlasher,
     *,
     kernel_image: bytes | bytearray | None = None,
     a_val: int | None = None,
     c_val: int | None = None,
+    check_write_voltage: bool = False,
     on_progress: ProgressCallback | None = None,
+    on_reboot_stage: Callable[[], None] | None = None,
+    cancel_check: Callable[[], bool] | None = None,
     verify_reboot: bool = True,
     clock: Callable[[], float] | None = None,
     sleep: Callable[[float], None] | None = None,
-) -> EepReadReport:
-    """Upload the 10 FA EEPROM RAM-kernel, read & CRC-verify all 4 KiB, and reboot cleanly."""
+) -> Iterator[tuple[EepKernelClient, EepKernelInfo, EepStatusReg, EcuIdentity | None]]:
+    """Upload and launch the 10 FA EEPROM RAM-kernel, yield an active client, and reboot cleanly."""
     kernel = bytes(kernel_image) if kernel_image is not None else load_default_eep_kernel_image()
     ok, _ = verify_ram_kernel_image(kernel)
     if not ok:
         raise EepKernelError("EEPROM RAM-kernel image failed length/RIPEMD-160 verification")
+    if cancel_check is not None and cancel_check():
+        raise FlashCancelledError("EEPROM operation cancelled before ECU identification")
 
     eff_clock = clock if clock is not None else flasher._clock
     eff_sleep = sleep if sleep is not None else flasher._sleep
+    pre_ident: EcuIdentity | None = None
     if a_val is None or c_val is None:
         if on_progress is not None:
             on_progress(0, EEP_TOTAL_SIZE, "Identifying ECU for 10 FA RAM-kernel...")
-        ident = flasher.identify()
-        eff_a = ident.sec27_a_6f2e if ident.sec27_a_6f2e is not None else 0xFFFF
-        eff_c = ident.sec27_c_fa if ident.sec27_c_fa is not None else 0xFFFF
+        pre_ident = flasher.identify()
+        if check_write_voltage:
+            flasher._check_battery_voltage_for_write(pre_ident.battery_voltage_v)
+        eff_a = pre_ident.sec27_a_6f2e if pre_ident.sec27_a_6f2e is not None else 0xFFFF
+        eff_c = pre_ident.sec27_c_fa if pre_ident.sec27_c_fa is not None else 0xFFFF
     else:
         eff_a = int(a_val) & 0xFFFF
         eff_c = int(c_val) & 0xFFFF
 
+    if cancel_check is not None and cancel_check():
+        raise FlashCancelledError("EEPROM operation cancelled before RAM-kernel upload")
     if on_progress is not None:
         on_progress(0, EEP_TOTAL_SIZE, "Uploading EEPROM RAM-kernel (10 FA)...")
     flasher.upload_ram_kernel(
@@ -479,17 +487,23 @@ def run_eeprom_kernel_read(
             if on_progress is not None
             else None
         ),
+        cancel_check=cancel_check,
     )
 
     eff_sleep(0.05)
     client = EepKernelClient(flasher.transport, clock=eff_clock)
     client.flush()
+    completed_ok = False
     try:
         info = client.ping()
         if not info.sci2_ready:
             raise EepKernelError("EEPROM RAM-kernel reported sci2_ready=False")
-        report = client.read_all(on_progress=on_progress)
+        sr = client.read_status_register()
+        yield client, info, sr, pre_ident
+        completed_ok = True
     finally:
+        if on_reboot_stage is not None:
+            on_reboot_stage()
         if on_progress is not None:
             on_progress(EEP_TOTAL_SIZE, EEP_TOTAL_SIZE, "Rebooting ECU via WDT (0xA7)...")
         try:
@@ -497,14 +511,40 @@ def run_eeprom_kernel_read(
         except Exception:
             pass
 
-    if verify_reboot:
+    if completed_ok and verify_reboot:
         eff_sleep(max(0.0, float(flasher.config.post_reset_delay_s)))
         flasher.transport.flush()
-        try:
-            flasher.identify()
-        except Exception:
-            pass
-    return report
+        post = flasher.identify()
+        was_in_bootloader = bool(pre_ident is not None and pre_ident.in_bootloader)
+        if post.in_bootloader and not was_in_bootloader:
+            raise EepKernelError("ECU reported in_bootloader=True after EEPROM RAM-kernel reboot")
+
+
+def run_eeprom_kernel_read(
+    flasher: HitachiCanFlasher,
+    *,
+    kernel_image: bytes | bytearray | None = None,
+    a_val: int | None = None,
+    c_val: int | None = None,
+    on_progress: ProgressCallback | None = None,
+    cancel_check: Callable[[], bool] | None = None,
+    verify_reboot: bool = True,
+    clock: Callable[[], float] | None = None,
+    sleep: Callable[[float], None] | None = None,
+) -> EepReadReport:
+    """Upload the 10 FA EEPROM RAM-kernel, read & CRC-verify all 4 KiB, and reboot cleanly."""
+    with _open_eep_kernel_session(
+        flasher,
+        kernel_image=kernel_image,
+        a_val=a_val,
+        c_val=c_val,
+        on_progress=on_progress,
+        cancel_check=cancel_check,
+        verify_reboot=verify_reboot,
+        clock=clock,
+        sleep=sleep,
+    ) as (client, _info, _sr, _ident):
+        return client.read_all(on_progress=on_progress, cancel_check=cancel_check)
 
 
 def run_eeprom_kernel_write(
@@ -518,6 +558,7 @@ def run_eeprom_kernel_write(
     only_changed_pages: bool = True,
     on_progress: ProgressCallback | None = None,
     on_stage: Callable[[str], None] | None = None,
+    cancel_check: Callable[[], bool] | None = None,
     verify_reboot: bool = True,
     clock: Callable[[], float] | None = None,
     sleep: Callable[[float], None] | None = None,
@@ -533,47 +574,21 @@ def run_eeprom_kernel_write(
     if bkp_dest is not None and (bkp_dest.exists() or bkp_dest.is_symlink()):
         raise FileExistsError(f"backup destination already exists: {bkp_dest}")
 
-    kernel = bytes(kernel_image) if kernel_image is not None else load_default_eep_kernel_image()
-    ok, _ = verify_ram_kernel_image(kernel)
-    if not ok:
-        raise EepKernelError("EEPROM RAM-kernel image failed length/RIPEMD-160 verification")
-
-    eff_clock = clock if clock is not None else flasher._clock
-    eff_sleep = sleep if sleep is not None else flasher._sleep
     if on_stage is not None:
         on_stage("preflight")
-    if a_val is None or c_val is None:
-        if on_progress is not None:
-            on_progress(0, EEP_TOTAL_SIZE, "Identifying ECU for 10 FA RAM-kernel...")
-        ident = flasher.identify()
-        eff_a = ident.sec27_a_6f2e if ident.sec27_a_6f2e is not None else 0xFFFF
-        eff_c = ident.sec27_c_fa if ident.sec27_c_fa is not None else 0xFFFF
-    else:
-        eff_a = int(a_val) & 0xFFFF
-        eff_c = int(c_val) & 0xFFFF
-
-    if on_progress is not None:
-        on_progress(0, EEP_TOTAL_SIZE, "Uploading EEPROM RAM-kernel (10 FA)...")
-    flasher.upload_ram_kernel(
-        kernel,
-        a_val=eff_a,
-        c_val=eff_c,
-        on_progress=(
-            (lambda d, t, msg: on_progress(0, EEP_TOTAL_SIZE, f"{msg} ({d}/{t} B)"))
-            if on_progress is not None
-            else None
-        ),
-    )
-
-    eff_sleep(0.05)
-    client = EepKernelClient(flasher.transport, clock=eff_clock)
-    client.flush()
-    saved_backup: Path | None = None
-    try:
-        info = client.ping()
-        if not info.sci2_ready:
-            raise EepKernelError("EEPROM RAM-kernel reported sci2_ready=False")
-        sr = client.read_status_register()
+    with _open_eep_kernel_session(
+        flasher,
+        kernel_image=kernel_image,
+        a_val=a_val,
+        c_val=c_val,
+        check_write_voltage=True,
+        on_progress=on_progress,
+        on_reboot_stage=(lambda: on_stage("verifying")) if on_stage is not None else None,
+        cancel_check=cancel_check,
+        verify_reboot=verify_reboot,
+        clock=clock,
+        sleep=sleep,
+    ) as (client, _info, sr, _ident):
         if sr.wip:
             raise EepKernelError(f"M95320 EEPROM busy before write (SR=0x{sr.sr:02X})")
 
@@ -584,10 +599,15 @@ def run_eeprom_kernel_write(
                 (lambda d, t, msg: on_progress(d, t, f"Backing up current EEPROM ({d}/{t} B)"))
                 if on_progress is not None
                 else None
-            )
+            ),
+            cancel_check=cancel_check,
         )
+        saved_backup: Path | None = None
         if bkp_dest is not None:
             saved_backup, _ = save_atomic_backup(cur_report.data, bkp_dest, overwrite=False)
+
+        if cancel_check is not None and cancel_check():
+            raise FlashCancelledError("EEPROM write cancelled after backup before modifying EEPROM")
 
         if on_stage is not None:
             on_stage("writing")
@@ -597,28 +617,7 @@ def run_eeprom_kernel_write(
             only_changed_pages=only_changed_pages,
             on_progress=on_progress,
         )
-    finally:
-        if on_stage is not None:
-            on_stage("verifying")
-        if on_progress is not None:
-            on_progress(EEP_TOTAL_SIZE, EEP_TOTAL_SIZE, "Rebooting ECU via WDT (0xA7)...")
-        try:
-            client.reboot()
-        except Exception:
-            pass
-
-    if verify_reboot:
-        eff_sleep(max(0.0, float(flasher.config.post_reset_delay_s)))
-        flasher.transport.flush()
-        try:
-            post = flasher.identify()
-            if post.in_bootloader:
-                raise EepKernelError("ECU reported in_bootloader=True after EEPROM write reboot")
-        except EepKernelError:
-            raise
-        except Exception:
-            pass
-    return write_report, cur_report, saved_backup
+        return write_report, cur_report, saved_backup
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -729,85 +728,76 @@ def main(argv: list[str] | None = None) -> int:
             client.flush()
             print(f"Transport={transport_kind} | Sending 0xA7 REBOOT to running RAM-kernel...")
             client.reboot()
-        else:
-            assert kernel_bytes is not None
-            a_val, c_fa = _resolve_sec27_params(flasher, ref_sec27=ref_sec27)
-            print(
-                f"Transport={transport_kind} | Uploading RAM-kernel "
-                f"({len(kernel_bytes)} bytes, 27 FA a=0x{a_val:04X} c=0x{c_fa:04X})..."
-            )
-            t_up = time.monotonic()
-            entry = flasher.upload_ram_kernel(kernel_bytes, a_val=a_val, c_val=c_fa)
-            print(f"RAM-kernel launched via 31 82 01 (entry=0x{entry:08X}) in {time.monotonic() - t_up:.2f}s")
-
-            time.sleep(0.05)
-            client = EepKernelClient(transport)
-            client.flush()
-            try:
-                info = client.ping()
-                sr = client.read_status_register()
+            if not args.no_verify_reboot:
+                time.sleep(0.6)
+                transport.flush()
+                post = flasher.identify()
                 print(
-                    f"Kernel PING OK: v{info.ver_major}.{info.ver_minor} "
-                    f"sci2_ready={info.sci2_ready} write_armed={info.write_armed} | "
-                    f"M95320 SR=0x{sr.sr:02X} (wip={sr.wip} wel={sr.wel} bp={sr.bp}) "
-                    f"PCDR=0x{sr.pcdr:04X} SSR2=0x{sr.ssr2:02X}"
+                    f"Post-reboot ECU online: rom_id={post.rom_id!r} mcu={post.mcu!r} "
+                    f"in_bootloader={post.in_bootloader} vbat={post.battery_voltage_v}"
                 )
+                if post.in_bootloader:
+                    print("WARNING: ECU reported in_bootloader=True after reboot", file=sys.stderr)
+                    return 1
+            return 0
 
-                if args.command == "probe":
-                    crc = client.crc16_range(0, EEP_TOTAL_SIZE)
-                    print(f"Full 4 KiB EEPROM CRC-16 = 0x{crc:04X}")
-
-                elif args.command == "read":
-                    rep = client.read_all()
-                    saved_path, sha = save_atomic_backup(rep.data, args.output, overwrite=True)
-                    print(
-                        f"Read 4096 bytes in {rep.elapsed_s:.2f}s -> {saved_path} "
-                        f"(sha256={sha}, crc16=0x{rep.crc16_ecu:04X})"
-                    )
-                    if compare_bytes is not None:
-                        if compare_bytes != rep.data:
-                            diffs = [i for i in range(EEP_TOTAL_SIZE) if compare_bytes[i] != rep.data[i]]
-                            print(
-                                f"PARITY MISMATCH vs {args.compare}: "
-                                f"{len(diffs)} differing bytes (first offsets: {diffs[:10]})",
-                                file=sys.stderr,
-                            )
-                            return 1
-                        print(f"PARITY MATCH: byte-for-byte identical to {args.compare} (sha256={sha})")
-
-                elif args.command == "write":
-                    assert target_bytes is not None
-                    cur = client.read_all()
-                    bkp_path, bkp_sha = save_atomic_backup(cur.data, args.backup, overwrite=False)
-                    print(f"Saved pre-write backup -> {bkp_path} (sha256={bkp_sha}, crc16=0x{cur.crc16_ecu:04X})")
-                    wrep = client.write_image(
-                        target_bytes,
-                        current_image=cur.data,
-                        only_changed_pages=not args.force_all_pages,
-                    )
-                    print(
-                        f"EEPROM write complete in {wrep.elapsed_s:.2f}s: "
-                        f"pages_written={wrep.pages_written} pages_skipped={wrep.pages_skipped} "
-                        f"sha256={wrep.sha256} crc16=0x{wrep.crc16_ecu:04X}"
-                    )
-            finally:
-                print("Requesting clean WDT reboot (0xA7)...")
-                try:
-                    client.reboot()
-                except Exception as exc:
-                    print(f"Warning: REBOOT command error: {exc}", file=sys.stderr)
-
-        if not args.no_verify_reboot:
-            time.sleep(0.6)
-            transport.flush()
-            post = flasher.identify()
+        assert kernel_bytes is not None
+        a_arg = ref_sec27[0] if ref_sec27 is not None else None
+        c_arg = ref_sec27[1] if ref_sec27 is not None else None
+        print(f"Transport={transport_kind} | Launching 10 FA RAM-kernel ({len(kernel_bytes)} bytes)...")
+        with _open_eep_kernel_session(
+            flasher,
+            kernel_image=kernel_bytes,
+            a_val=a_arg,
+            c_val=c_arg,
+            check_write_voltage=(args.command == "write"),
+            verify_reboot=not args.no_verify_reboot,
+        ) as (client, info, sr, _pre_ident):
             print(
-                f"Post-reboot ECU online: rom_id={post.rom_id!r} mcu={post.mcu!r} "
-                f"in_bootloader={post.in_bootloader} vbat={post.battery_voltage_v}"
+                f"Kernel PING OK: v{info.ver_major}.{info.ver_minor} "
+                f"sci2_ready={info.sci2_ready} write_armed={info.write_armed} | "
+                f"M95320 SR=0x{sr.sr:02X} (wip={sr.wip} wel={sr.wel} bp={sr.bp}) "
+                f"PCDR=0x{sr.pcdr:04X} SSR2=0x{sr.ssr2:02X}"
             )
-            if post.in_bootloader:
-                print("WARNING: ECU reported in_bootloader=True after reboot", file=sys.stderr)
-                return 1
+            if args.command == "probe":
+                crc = client.crc16_range(0, EEP_TOTAL_SIZE)
+                print(f"Full 4 KiB EEPROM CRC-16 = 0x{crc:04X}")
+
+            elif args.command == "read":
+                rep = client.read_all()
+                saved_path, sha = save_atomic_backup(rep.data, args.output, overwrite=True)
+                print(
+                    f"Read 4096 bytes in {rep.elapsed_s:.2f}s -> {saved_path} "
+                    f"(sha256={sha}, crc16=0x{rep.crc16_ecu:04X})"
+                )
+                if compare_bytes is not None:
+                    if compare_bytes != rep.data:
+                        diffs = [i for i in range(EEP_TOTAL_SIZE) if compare_bytes[i] != rep.data[i]]
+                        print(
+                            f"PARITY MISMATCH vs {args.compare}: "
+                            f"{len(diffs)} differing bytes (first offsets: {diffs[:10]})",
+                            file=sys.stderr,
+                        )
+                        return 1
+                    print(f"PARITY MATCH: byte-for-byte identical to {args.compare} (sha256={sha})")
+
+            elif args.command == "write":
+                assert target_bytes is not None
+                if sr.wip:
+                    raise EepKernelError(f"M95320 EEPROM busy before write (SR=0x{sr.sr:02X})")
+                cur = client.read_all()
+                bkp_path, bkp_sha = save_atomic_backup(cur.data, args.backup, overwrite=False)
+                print(f"Saved pre-write backup -> {bkp_path} (sha256={bkp_sha}, crc16=0x{cur.crc16_ecu:04X})")
+                wrep = client.write_image(
+                    target_bytes,
+                    current_image=cur.data,
+                    only_changed_pages=not args.force_all_pages,
+                )
+                print(
+                    f"EEPROM write complete in {wrep.elapsed_s:.2f}s: "
+                    f"pages_written={wrep.pages_written} pages_skipped={wrep.pages_skipped} "
+                    f"sha256={wrep.sha256} crc16=0x{wrep.crc16_ecu:04X}"
+                )
         return 0
     finally:
         close = getattr(owner, "close", None)
