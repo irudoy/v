@@ -614,7 +614,23 @@ class CandleLightIsoTpTransport:
         if self._closed:
             return
         self._closed = True
-        if self._armed:
+        if self._manage_bus:
+            # Stop the CAN channel first: firmware's GS_USB_BREQ_MODE(RESET) atomically
+            # disables ISO-TP and CAN without reopening a window where flags=0 (20-byte)
+            # raw gs_usb frames could queue into EP1 IN before a 24-byte HW_TIMESTAMP open.
+            reset_ok = False
+            try:
+                self._ctrl_out(GS_USB_BREQ_MODE, _MODE_STRUCT.pack(GS_CAN_MODE_RESET, 0), timeout_ms=500)
+                reset_ok = True
+                self._armed = False
+            except Exception:
+                pass
+            if not reset_ok and self._armed:
+                try:
+                    self._arm_isotp(enable=False)
+                except Exception:
+                    pass
+        elif self._armed:
             last_disarm_exc: Exception | None = None
             for _attempt in range(2):
                 try:
@@ -623,16 +639,11 @@ class CandleLightIsoTpTransport:
                     break
                 except Exception as exc:
                     last_disarm_exc = exc
-            if last_disarm_exc is not None and not self._manage_bus:
+            if last_disarm_exc is not None:
                 logger.warning(
                     "failed to disable candleLight hardware ISO-TP before returning borrowed gs_usb bus: %s",
                     last_disarm_exc,
                 )
-        if self._manage_bus:
-            try:
-                self._ctrl_out(GS_USB_BREQ_MODE, _MODE_STRUCT.pack(GS_CAN_MODE_RESET, 0), timeout_ms=500)
-            except Exception:
-                pass
         if self._release_fn is not None:
             try:
                 self._release_fn()

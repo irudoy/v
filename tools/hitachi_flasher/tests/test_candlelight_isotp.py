@@ -208,7 +208,11 @@ def test_owned_and_borrowed_lifecycle() -> None:
     tr.close()
     assert dev.isotp_enabled is False
     assert released == [True]
-    # Last mode command on owned close must be RESET.
+    # Owned close must issue GS_CAN_MODE_RESET directly without an intermediate
+    # ISOTP_CONFIG(disable) that would leak 20-byte frames into EP1 IN.
+    owned_breqs_after_close = [entry[1] for entry in dev.ctrl_log]
+    assert owned_breqs_after_close.count(GS_USB_BREQ_ISOTP_CONFIG) == 1
+    assert owned_breqs_after_close[-1] == GS_USB_BREQ_MODE
     mode_payloads = [p for _, b, _, p in dev.ctrl_log if b == GS_USB_BREQ_MODE]
     assert struct.unpack("<II", mode_payloads[0])[0] == GS_CAN_MODE_RESET
     assert struct.unpack("<II", mode_payloads[1])[0] == GS_CAN_MODE_START
