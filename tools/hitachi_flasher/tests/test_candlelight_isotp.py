@@ -483,11 +483,97 @@ def test_open_python_can_transport_gs_usb_fallback_parses_bus_addr() -> None:
 
     with (
         patch("tools.hitachi_flasher.candlelight_isotp.try_open_candlelight_isotp_transport", return_value=None),
+        patch("tools.hitachi_flasher.candlelight_isotp.ensure_pyusb_libusb_backend", return_value=True) as mock_libusb,
         patch("tools.hitachi_flasher.candlelight_isotp.patch_gs_usb_macos_start", return_value=True),
+        patch("tools.hitachi_flasher.candlelight_isotp.patch_gs_usb_recv_timeout", return_value=True) as mock_recv_patch,
         patch.dict("sys.modules", {"can": _FakeCanModule}),
     ):
-        _tr, adapter = open_python_can_transport(interface="gs_usb", channel="2:5", bitrate=500_000)
+        _tr, adapter = open_python_can_transport(
+            interface="gs_usb",
+            channel="2:5",
+            bitrate=500_000,
+            auto_hw_isotp=False,
+        )
         adapter.close()
     assert captured["bus"] == 2
     assert captured["address"] == 5
     assert captured["channel"] == 0
+    mock_libusb.assert_called_once()
+    mock_recv_patch.assert_called_once()
+
+
+def test_ensure_pyusb_libusb_backend_and_recv_timeout_patch() -> None:
+    import types
+    from tools.hitachi_flasher.candlelight_isotp import (
+        ensure_pyusb_libusb_backend,
+        patch_gs_usb_recv_timeout,
+    )
+
+    calls: list[Any] = []
+
+    def _orig_get_backend(find_library: Any = None) -> Any:
+        calls.append(find_library)
+        if find_library is None:
+            return "system-backend"
+        res = find_library("libusb-1.0")
+        return f"custom:{res}" if res else None
+
+    fake_libusb1 = types.SimpleNamespace(get_backend=_orig_get_backend)
+    fake_usb = types.SimpleNamespace(backend=types.SimpleNamespace(libusb1=fake_libusb1))
+    broken = [False]
+
+    def _pkg_find(name: str) -> str:
+        if broken[0]:
+            raise RuntimeError("broken resource")
+        return f"/bundled/{name}"
+
+    fake_pkg = types.SimpleNamespace(find_library=_pkg_find)
+    with patch.dict(
+        "sys.modules",
+        {
+            "libusb_package": fake_pkg,
+            "usb": fake_usb,
+            "usb.backend": fake_usb.backend,
+            "usb.backend.libusb1": fake_libusb1,
+        },
+    ):
+        assert ensure_pyusb_libusb_backend() is True
+        assert ensure_pyusb_libusb_backend() is True  # idempotent
+        assert fake_libusb1.get_backend() == "custom:/bundled/libusb-1.0"
+        broken[0] = True
+        assert fake_libusb1.get_backend() == "system-backend"
+        assert fake_libusb1.get_backend(find_library=lambda n: f"/explicit/{n}") == "custom:/explicit/libusb-1.0"
+
+    seen_timeouts: list[float | None] = []
+
+    class _FakeGsUsbBus:
+        def _recv_internal(self, timeout: float | None) -> tuple[None, bool]:
+            seen_timeouts.append(timeout)
+            return None, False
+
+    fake_can_gs = types.SimpleNamespace(GsUsbBus=_FakeGsUsbBus)
+    with patch.dict("sys.modules", {"can.interfaces.gs_usb": fake_can_gs}):
+        assert patch_gs_usb_recv_timeout() is True
+        assert patch_gs_usb_recv_timeout() is True  # idempotent
+        bus = _FakeGsUsbBus()
+        bus._recv_internal(0.0002)
+        bus._recv_internal(0.0)
+        bus._recv_internal(None)
+        bus._recv_internal(0.025)
+    assert seen_timeouts == [0.001, 0.0, None, 0.025]
+
+
+def test_isotp_transport_flush_skips_zero_timeout_on_gs_usb_adapter() -> None:
+    from tools.hitachi_flasher.isotp import IsoTpTransport, PythonCanBusAdapter
+
+    recv_calls: list[float] = []
+
+    class GsUsbBus:
+        def recv(self, timeout: float = 0.0) -> None:
+            recv_calls.append(timeout)
+            return None
+
+    adapter = PythonCanBusAdapter(GsUsbBus())
+    assert adapter.supports_nonblocking_flush is False
+    IsoTpTransport(adapter).flush()
+    assert recv_calls == []

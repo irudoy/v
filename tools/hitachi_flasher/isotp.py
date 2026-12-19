@@ -138,6 +138,8 @@ class IsoTpTransport:
 
     def flush(self, *, max_frames: int = 4096, max_time_s: float = 0.025) -> None:
         """Drain stale queued frames from the CAN bus receive buffer with time/count bounds."""
+        if not getattr(self.bus, "supports_nonblocking_flush", True):
+            return
         limit = max(0, int(max_frames))
         deadline = self._clock() + max(0.0, float(max_time_s)) if max_time_s > 0.0 else None
         for _ in range(limit):
@@ -346,6 +348,10 @@ class PythonCanBusAdapter:
     def __init__(self, bus: Any) -> None:
         self._bus = bus
 
+    @property
+    def supports_nonblocking_flush(self) -> bool:
+        return type(self._bus).__name__ != "GsUsbBus" and getattr(self._bus, "gs_usb", None) is None
+
     def send(self, frame: CanFrame) -> None:
         import can  # lazy import so tests and dashboard plugin never require python-can
 
@@ -466,9 +472,15 @@ def open_python_can_transport(
         # open unfiltered and apply software/driver filter best-effort afterwards.
         open_kwargs["can_filters"] = None
     elif iface == "gs_usb":
-        from tools.hitachi_flasher.candlelight_isotp import patch_gs_usb_macos_start
+        from tools.hitachi_flasher.candlelight_isotp import (
+            ensure_pyusb_libusb_backend,
+            patch_gs_usb_macos_start,
+            patch_gs_usb_recv_timeout,
+        )
 
+        ensure_pyusb_libusb_backend()
         patch_gs_usb_macos_start()
+        patch_gs_usb_recv_timeout()
         cleaned_ch = str(channel).strip()
         if ":" in cleaned_ch:
             left, right = cleaned_ch.split(":", 1)
@@ -491,6 +503,8 @@ def open_python_can_transport(
         try:
             bus = can.Bus(**open_kwargs)
         except TypeError:
+            if iface == "gs_usb":
+                raise
             bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate)
     except Exception as exc:
         raise TransportError(

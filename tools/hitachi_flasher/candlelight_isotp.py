@@ -21,9 +21,18 @@ import threading
 import time
 from typing import Any, Callable, Protocol, Sequence, runtime_checkable
 
+from tools.hitachi_flasher.isotp import (
+    DEFAULT_RX_ID,
+    DEFAULT_TX_ID,
+    TransportDisconnectedError,
+    TransportError,
+    TransportTimeoutError,
+)
+
 logger = logging.getLogger(__name__)
 _MACOS_PATCH_LOCK = threading.Lock()
 _LIBUSB_PATCH_LOCK = threading.Lock()
+_RECV_TIMEOUT_PATCH_LOCK = threading.Lock()
 
 
 def ensure_pyusb_libusb_backend() -> bool:
@@ -47,7 +56,10 @@ def ensure_pyusb_libusb_backend() -> bool:
 
         def _wrapped_get_backend(find_library: Any = None) -> Any:
             if find_library is None:
-                backend = orig_get_backend(find_library=libusb_package.find_library)
+                try:
+                    backend = orig_get_backend(find_library=libusb_package.find_library)
+                except Exception:
+                    backend = None
                 if backend is not None:
                     return backend
             return orig_get_backend(find_library=find_library)
@@ -55,14 +67,6 @@ def ensure_pyusb_libusb_backend() -> bool:
         _wrapped_get_backend._vq_libusb_package_patched = True  # type: ignore[attr-defined]
         libusb1.get_backend = _wrapped_get_backend  # type: ignore[assignment]
         return True
-
-from tools.hitachi_flasher.isotp import (
-    DEFAULT_RX_ID,
-    DEFAULT_TX_ID,
-    TransportDisconnectedError,
-    TransportError,
-    TransportTimeoutError,
-)
 
 # Standard gs_usb / candleLight USB VID:PID pairs (same set as python-can gs_usb).
 GS_USB_VID_PIDS: tuple[tuple[int, int], ...] = (
@@ -1024,6 +1028,35 @@ def patch_gs_usb_macos_start() -> bool:
         return True
 
 
+def patch_gs_usb_recv_timeout() -> bool:
+    """Prevent ``python-can`` ``GsUsbBus._recv_internal`` from turning sub-ms timeouts into ``0`` (infinite block).
+
+    In ``python-can 4.6.1``, ``GsUsbBus._recv_internal`` computes
+    ``timeout_ms = round(timeout * 1000) if timeout else 1``. When ``0 < timeout < 0.0005``
+    (for example on a follow-up loop inside ``BusABC.recv()``), ``round()`` produces ``0``,
+    which tells ``libusb_bulk_transfer()`` to block forever if the bus goes quiet.
+    """
+    with _RECV_TIMEOUT_PATCH_LOCK:
+        try:
+            from can.interfaces.gs_usb import GsUsbBus
+        except Exception:
+            return False
+
+        if getattr(GsUsbBus._recv_internal, "_vq_min_1ms_timeout_patched", False):
+            return True
+
+        orig_recv_internal = GsUsbBus._recv_internal
+
+        def _safe_recv_internal(self: Any, timeout: float | None) -> Any:
+            if timeout is not None and 0.0 < timeout < 0.001:
+                timeout = 0.001
+            return orig_recv_internal(self, timeout)
+
+        _safe_recv_internal._vq_min_1ms_timeout_patched = True  # type: ignore[attr-defined]
+        GsUsbBus._recv_internal = _safe_recv_internal  # type: ignore[method-assign]
+        return True
+
+
 __all__: Sequence[str] = (
     "CandleLightIsoTpInfo",
     "CandleLightIsoTpTransport",
@@ -1071,6 +1104,7 @@ __all__: Sequence[str] = (
     "extract_gs_usb_device_from_python_can",
     "open_candlelight_isotp_transport",
     "patch_gs_usb_macos_start",
+    "patch_gs_usb_recv_timeout",
     "probe_candlelight_isotp",
     "try_open_candlelight_isotp_transport",
 )

@@ -178,7 +178,7 @@ jobs:
             run_js: false
             need_match_cache: false
           - shard: tools
-            paths: tools/tests tools/mapkit/tests tools/maps/tests tools/memgraph/tests tools/diagnostics/tests tools/logs/tests tools/can_dashboard/tests tools/romviz/tests
+            paths: tools/tests tools/mapkit/tests tools/maps/tests tools/memgraph/tests tools/diagnostics/tests tools/logs/tests tools/can_dashboard/tests tools/hitachi_flasher/tests tools/romviz/tests
             workers: "auto"
             run_js: true
             need_match_cache: false
