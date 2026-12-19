@@ -3,9 +3,14 @@
 
 #include <stdint.h>
 
-/* Kernel protocol version */
+/* Kernel protocol version (v1.0 = ISO-TP Single-Frame 1..7 byte PDUs) */
 #define EEP_KERNEL_VER_MAJOR 1U
 #define EEP_KERNEL_VER_MINOR 0U
+
+/* ISO-TP Single Frame bounds */
+#define EEP_ISOTP_SF_MAX_LEN 7U
+#define EEP_READ_CHUNK_MAX   5U
+#define EEP_STAGE_CHUNK_MAX  4U
 
 /* ST M95320 geometry (4 KiB, 32-byte page) */
 #define EEP_TOTAL_SIZE 4096U
@@ -111,7 +116,7 @@
 
 void eep_kernel_init(void);
 void eep_kernel_wdt_service(void);
-int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8]);
+int eep_kernel_dispatch(const uint8_t *rx_pdu, uint8_t rx_len, uint8_t *tx_pdu, uint8_t *tx_len);
 int eep_kernel_poll_once(void);
 void eep_kernel_main_loop(void);
 void eep_kernel_halt_for_wdt(void) __attribute__((noreturn));

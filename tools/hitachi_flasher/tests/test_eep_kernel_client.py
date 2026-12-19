@@ -1,4 +1,4 @@
-"""Unit tests for the SH7058/SH7059 Serial EEPROM RAM-kernel host client."""
+"""Unit and end-to-end tests for the SH7058/SH7059 Serial EEPROM RAM-kernel ISO-TP SF client."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ from tools.hitachi_flasher.eep_kernel_client import (
     EEP_CMD_REBOOT,
     EEP_CMD_STAGE_PAGE,
     EEP_PAGE_SIZE,
+    EEP_READ_CHUNK_MAX,
     EEP_RESP_NRC,
     EEP_RESP_OFFSET,
     EEP_TOTAL_SIZE,
@@ -28,16 +29,18 @@ from tools.hitachi_flasher.eep_kernel_client import (
     compute_commit_crc16,
     main as cli_main,
 )
-from tools.hitachi_flasher.isotp import CanFrame, DEFAULT_RX_ID, DEFAULT_TX_ID, IsoTpTransport
+from tools.hitachi_flasher.isotp import CanFrame, DEFAULT_RX_ID, DEFAULT_TX_ID, IsoTpTransport, pad_frame
 from tools.hitachi_flasher.protocol import HitachiCanFlasher, HitachiFlasherConfig
 from tools.hitachi_flasher.simulator import HitachiEcuSimulator, build_synthetic_rom
 
 
 class _FakeEepKernelBus:
-    """In-memory mock of the running SH-2E EEPROM RAM-kernel on 0x7E0 <-> 0x7E8."""
+    """In-memory mock of the running SH-2E ISO-TP SF EEPROM RAM-kernel on 0x7E0 <-> 0x7E8."""
 
     def __init__(self, initial: bytes | None = None) -> None:
-        self.eeprom = bytearray(initial if initial is not None else bytes((i * 19 + 7) & 0xFF for i in range(EEP_TOTAL_SIZE)))
+        self.eeprom = bytearray(
+            initial if initial is not None else bytes((i * 19 + 7) & 0xFF for i in range(EEP_TOTAL_SIZE))
+        )
         assert len(self.eeprom) == EEP_TOTAL_SIZE
         self.write_armed = False
         self.staged = [False] * EEP_PAGE_SIZE
@@ -50,41 +53,53 @@ class _FakeEepKernelBus:
         self.commits: list[int] = []
         self._rx: deque[CanFrame] = deque()
 
-    def _reply(self, payload: bytes) -> None:
-        assert len(payload) == 8
-        self._rx.append(CanFrame(arbitration_id=DEFAULT_RX_ID, data=payload))
+    def _reply_sf(self, pdu: bytes) -> None:
+        assert 1 <= len(pdu) <= 7
+        frame = pad_frame(bytes((len(pdu),)) + pdu)
+        self._rx.append(CanFrame(arbitration_id=DEFAULT_RX_ID, data=frame))
 
     def _nrc(self, cmd: int, err: int) -> None:
-        self._reply(bytes((EEP_RESP_NRC, cmd, err, 0, 0, 0, 0, 0)))
+        self._reply_sf(bytes((EEP_RESP_NRC, cmd, err)))
 
     def send(self, frame: CanFrame) -> None:
         if frame.arbitration_id != DEFAULT_TX_ID or len(frame.data) != 8:
             return
-        d = frame.data
+        pci = frame.data[0]
+        if (pci & 0xF0) != 0 or pci == 0 or pci > 7:
+            self._nrc(0x00, 0x02)
+            return
+        d = frame.data[1 : 1 + pci]
         cmd = d[0]
+
         if cmd == EEP_CMD_PING:
             flags = 0x02 | (0x01 if self.write_armed else 0x00)
-            self._reply(bytes((cmd | EEP_RESP_OFFSET, 0, ord("E"), ord("E"), ord("P"), 1, 0, flags)))
+            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, ord("E"), ord("E"), ord("P"), 0x10, flags)))
             return
         if cmd == EEP_CMD_READ_SR:
             sr = (self.bp & 3) << 2
-            self._reply(bytes((cmd | EEP_RESP_OFFSET, 0, sr, 0x00, 0x15, 0x84, 0, 0)))
+            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, sr, 0x00, 0x15, 0x84)))
             return
         if cmd == EEP_CMD_READ_CHUNK:
             if self.drop_next_read > 0:
                 self.drop_next_read -= 1
                 return
+            if len(d) < 4:
+                self._nrc(cmd, 0x02)
+                return
             length = d[1]
             addr = (d[2] << 8) | d[3]
-            if not (1 <= length <= 6) or addr + length > EEP_TOTAL_SIZE:
+            if not (1 <= length <= EEP_READ_CHUNK_MAX) or addr + length > EEP_TOTAL_SIZE:
                 self._nrc(cmd, 0x02)
                 return
             chunk = bytes(self.eeprom[addr : addr + length])
-            self._reply(bytes((cmd | EEP_RESP_OFFSET, length)) + chunk + bytes(6 - length))
+            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, length)) + chunk)
             return
         if cmd == EEP_CMD_CRC16_RANGE:
-            addr = (d[2] << 8) | d[3]
-            length = (d[4] << 8) | d[5]
+            if len(d) < 5:
+                self._nrc(cmd, 0x02)
+                return
+            addr = (d[1] << 8) | d[2]
+            length = (d[3] << 8) | d[4]
             if length == 0 or addr + length > EEP_TOTAL_SIZE:
                 self._nrc(cmd, 0x02)
                 return
@@ -92,18 +107,22 @@ class _FakeEepKernelBus:
             if self.corrupt_next_crc:
                 self.corrupt_next_crc = False
                 crc ^= 0xFFFF
-            self._reply(struct.pack(">BBHHH", cmd | EEP_RESP_OFFSET, 0, crc, addr, length))
+            self._reply_sf(struct.pack(">BBH", cmd | EEP_RESP_OFFSET, 0, crc))
             return
         if cmd == EEP_CMD_ARM_WRITE:
+            if len(d) < 2:
+                self.write_armed = False
+                self._nrc(cmd, 0x04)
+                return
             if d[1] == 0:
                 self.write_armed = False
                 self.staged = [False] * EEP_PAGE_SIZE
-                self._reply(bytes((cmd | EEP_RESP_OFFSET, 0, 0, 0, 0, 0, 0, 0)))
+                self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, 0)))
                 return
-            if d[1] == 1 and d[2:8] == b"WREN\xA5\x5A":
+            if d[1] == 1 and len(d) == 7 and d[2:7] == b"WREN\x5A":
                 self.write_armed = True
                 self.staged = [False] * EEP_PAGE_SIZE
-                self._reply(bytes((cmd | EEP_RESP_OFFSET, 0, 1, 0, 0, 0, 0, 0)))
+                self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, 1)))
                 return
             self.write_armed = False
             self._nrc(cmd, 0x04)
@@ -112,23 +131,33 @@ class _FakeEepKernelBus:
             if not self.write_armed:
                 self._nrc(cmd, 0x03)
                 return
+            if len(d) < 4:
+                self._nrc(cmd, 0x02)
+                return
             off, length = d[1], d[2]
-            if not (1 <= length <= 4) or off + length > EEP_PAGE_SIZE:
+            if not (1 <= length <= 4) or len(d) < 3 + length or off + length > EEP_PAGE_SIZE:
                 self._nrc(cmd, 0x02)
                 return
             for i in range(length):
                 self.page_buf[off + i] = d[3 + i]
                 self.staged[off + i] = True
-            self._reply(bytes((cmd | EEP_RESP_OFFSET, 0, off, length, 0, 0, 0, 0)))
+            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, off, length)))
             return
         if cmd == EEP_CMD_COMMIT_PAGE:
             if not self.write_armed:
                 self._nrc(cmd, 0x03)
                 return
+            if len(d) < 6:
+                self._nrc(cmd, 0x02)
+                return
             length = d[1]
             addr = (d[2] << 8) | d[3]
             want_crc = (d[4] << 8) | d[5]
-            if not (1 <= length <= EEP_PAGE_SIZE) or (addr & 0x1F) + length > EEP_PAGE_SIZE or addr + length > EEP_TOTAL_SIZE:
+            if (
+                not (1 <= length <= EEP_PAGE_SIZE)
+                or (addr & 0x1F) + length > EEP_PAGE_SIZE
+                or addr + length > EEP_TOTAL_SIZE
+            ):
                 self._nrc(cmd, 0x02)
                 return
             if not all(self.staged[:length]):
@@ -143,15 +172,15 @@ class _FakeEepKernelBus:
             self.eeprom[addr : addr + length] = self.page_buf[:length]
             self.staged = [False] * EEP_PAGE_SIZE
             self.commits.append(addr)
-            self._reply(bytes((cmd | EEP_RESP_OFFSET, 0, d[2], d[3], length, 0, 0, 0)))
+            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, d[2], d[3], length, 0)))
             return
         if cmd == EEP_CMD_REBOOT:
-            if d[1:3] != b"\x5A\xA5":
+            if len(d) < 3 or d[1:3] != b"\x5A\xA5":
                 self._nrc(cmd, 0x04)
                 return
             self.write_armed = False
             self.rebooted = True
-            self._reply(bytes((cmd | EEP_RESP_OFFSET, 0, 0, 0, 0, 0, 0, 0)))
+            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0)))
             return
         self._nrc(cmd, 0x01)
 
@@ -170,7 +199,8 @@ def test_ping_read_sr_and_full_read_with_retry() -> None:
         now[0] += 0.01
         return now[0]
 
-    client = EepKernelClient(bus, timeout_s=0.05, max_retries=3, clock=clock)
+    transport = IsoTpTransport(bus, clock=clock, sleep=lambda _s: None)
+    client = EepKernelClient(transport, timeout_s=0.05, max_retries=3, clock=clock)
     info = client.ping()
     assert (info.ver_major, info.ver_minor) == (1, 0)
     assert info.sci2_ready is True
@@ -190,7 +220,8 @@ def test_ping_read_sr_and_full_read_with_retry() -> None:
 def test_read_all_detects_crc_mismatch() -> None:
     bus = _FakeEepKernelBus()
     bus.corrupt_next_crc = True
-    client = EepKernelClient(bus, timeout_s=0.05, clock=lambda: 0.0)
+    transport = IsoTpTransport(bus, clock=lambda: 0.0, sleep=lambda _s: None)
+    client = EepKernelClient(transport, timeout_s=0.05, clock=lambda: 0.0)
     with pytest.raises(EepKernelError, match="CRC-16 mismatch"):
         client.read_all()
 
@@ -202,7 +233,8 @@ def test_write_image_skips_unchanged_pages_and_disarms() -> None:
     target[0x01E0:0x0200] = bytes([0x55] * 32)
 
     bus = _FakeEepKernelBus(initial)
-    client = EepKernelClient(bus, timeout_s=0.05)
+    transport = IsoTpTransport(bus, clock=lambda: 0.0, sleep=lambda _s: None)
+    client = EepKernelClient(transport, timeout_s=0.05)
 
     wrep = client.write_image(bytes(target), current_image=initial, only_changed_pages=True)
     assert wrep.pages_written == 2
@@ -224,7 +256,8 @@ def test_write_image_disarms_on_commit_error() -> None:
 
     bus = _FakeEepKernelBus(initial)
     bus.fail_commit_at = 0x0020
-    client = EepKernelClient(bus, timeout_s=0.05)
+    transport = IsoTpTransport(bus, clock=lambda: 0.0, sleep=lambda _s: None)
+    client = EepKernelClient(transport, timeout_s=0.05)
 
     with pytest.raises(EepKernelNrcError) as exc:
         client.write_image(bytes(target), current_image=initial)
@@ -254,13 +287,11 @@ class _HandoffCanBus:
             self.kernel_bus = _FakeEepKernelBus(bytes(self.ecu.eeprom))
 
     def recv(self, timeout_s: float) -> CanFrame | None:
-        # Drain low-ROM's final 71 82 02 reply first before switching RX to kernel_bus.
         if self.ecu._rx_queue:
             return self.ecu.recv(timeout_s)
         if self.kernel_bus is not None:
             reply = self.kernel_bus.recv(timeout_s)
             if self.kernel_bus.rebooted and not self.kernel_bus._rx:
-                # WDT reset returns ECU to normal CAN Application mode after E7 00 reply.
                 self.ecu.eeprom[:] = self.kernel_bus.eeprom
                 self.ecu.power_on_reset()
                 self.ecu.launched_ram_kernel_entry = None
@@ -269,16 +300,17 @@ class _HandoffCanBus:
         return self.ecu.recv(timeout_s)
 
 
-def test_end_to_end_10fa_upload_eeprom_clone_and_reboot() -> None:
+def test_end_to_end_10fa_upload_eeprom_clone_and_reboot_same_pdu_transport() -> None:
+    """Same PduTransport handles both 10 FA upload and ISO-TP SF RAM-kernel commands."""
     stock_rom = build_synthetic_rom(rom_size=0x180000, part_tag=b"11ME3B00000")
     orig_eep = bytes((i * 29 + 3) & 0xFF for i in range(EEP_TOTAL_SIZE))
     clone_eep = bytearray(orig_eep)
-    # Simulate cloning VIN + NATS blocks into replacement ECU EEPROM
     clone_eep[0x01E0:0x0200] = b"\xDE\xAD\xBE\xEF" * 8
     clone_eep[0x0300:0x0320] = b"JN1BV36A08M123456" + bytes(15)
 
     ecu = HitachiEcuSimulator(stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000")
     bridge = _HandoffCanBus(ecu)
+    # Single unified PduTransport (identical interface to CandleLightIsoTpTransport and IsoTpTransport).
     transport = IsoTpTransport(bridge, clock=lambda: 0.0, sleep=lambda _s: None)
     flasher = HitachiCanFlasher(
         transport,
@@ -287,7 +319,6 @@ def test_end_to_end_10fa_upload_eeprom_clone_and_reboot() -> None:
         sleep=lambda _s: None,
     )
 
-    # Build a valid 0xFFFF8500 RAM-kernel image with RIPEMD-160 trailer.
     body = bytearray(0x420)
     struct.pack_into(">I", body, 0xFC, 0xFFFF8900)
     kernel_img = build_ram_kernel_image(body)
@@ -303,8 +334,8 @@ def test_end_to_end_10fa_upload_eeprom_clone_and_reboot() -> None:
     assert entry == 0xFFFF8900
     assert bridge.kernel_bus is not None
 
-    # 2. Read original EEPROM via RAM-kernel and verify parity with simulator EEPROM.
-    client = EepKernelClient(bridge, timeout_s=0.1)
+    # 2. Same PduTransport drives EepKernelClient directly (works identically on hw candleLight ISO-TP).
+    client = EepKernelClient(transport, timeout_s=0.1)
     assert client.ping().write_armed is False
     read_rep = client.read_all()
     assert read_rep.data == orig_eep
@@ -333,4 +364,3 @@ def test_cli_refuses_write_without_allow_write(tmp_path, capsys) -> None:
     rc = cli_main(["--kernel", str(kernel_file), "write", str(inp_file), "--backup", str(bkp_file)])
     assert rc == 2
     assert "--allow-write" in capsys.readouterr().err
-

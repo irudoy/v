@@ -2,8 +2,10 @@
 
 Uploads the verified ``0xFFFF8500`` ST M95320 RAM-kernel via the native low-ROM
 CAN loader (``10 FA -> 27 FA/FB -> 34 80 -> 31 82``) using ``HitachiCanFlasher``
-and communicates over raw 8-byte CAN frames (``0x7E0`` -> ``0x7E8``) using
-commands ``0xA0..0xA7`` (see ``tools/hitachi_flasher/eep_kernel/README.md``).
+and communicates over standard ISO 15765-2 Single-Frame PDUs (1..7 bytes on
+``0x7E0`` -> ``0x7E8``) via any ``PduTransport`` (hardware ``candlelight-isotp``
+when available, with transparent fallback to software ``IsoTpTransport`` on
+stock ``gs_usb``, ``pcan``, ``socketcan``, or ``J2534``).
 
 Defaults to read-only operation. Writing requires explicit ``--allow-write`` and
 captures a verified pre-write backup of the target ECU's current EEPROM first.
@@ -26,10 +28,7 @@ from tools.hitachi_flasher.crypto import (
     verify_ram_kernel_image,
 )
 from tools.hitachi_flasher.isotp import (
-    CanFrame,
-    DEFAULT_RX_ID,
-    DEFAULT_TX_ID,
-    RawCanBus,
+    PduTransport,
     TransportError,
     TransportTimeoutError,
     open_python_can_transport,
@@ -42,7 +41,8 @@ from tools.hitachi_flasher.protocol import (
 
 EEP_TOTAL_SIZE = 4096
 EEP_PAGE_SIZE = 32
-EEP_READ_CHUNK_MAX = 6
+EEP_ISOTP_SF_MAX_LEN = 7
+EEP_READ_CHUNK_MAX = 5
 EEP_STAGE_CHUNK_MAX = 4
 
 EEP_CMD_PING = 0xA0
@@ -95,7 +95,7 @@ class EepKernelNrcError(EepKernelError):
         self.raw = bytes(raw)
         name = EEP_ERR_NAMES.get(self.err_code, f"0x{self.err_code:02X}")
         super().__init__(
-            f"EEPROM kernel error for cmd 0x{self.cmd:02X}: {name} (0x{self.err_code:02X}, frame={self.raw.hex()})"
+            f"EEPROM kernel error for cmd 0x{self.cmd:02X}: {name} (0x{self.err_code:02X}, pdu={self.raw.hex()})"
         )
 
 
@@ -144,75 +144,64 @@ def compute_commit_crc16(addr: int, data: bytes | bytearray) -> int:
 
 
 class EepKernelClient:
-    """Raw 8-byte CAN client for the ST M95320 RAM-kernel (``0x7E0`` -> ``0x7E8``)."""
+    """Transport-agnostic ISO-TP Single-Frame client for the ST M95320 RAM-kernel.
+
+    Operates over any ``PduTransport``: patched ``candlelight-isotp`` hardware
+    ISO-TP, software ``IsoTpTransport`` (``pcan``, stock ``gs_usb``,
+    ``socketcan``), or ``J2534`` adapters.
+    """
 
     def __init__(
         self,
-        bus: RawCanBus,
+        transport: PduTransport,
         *,
-        tx_id: int = DEFAULT_TX_ID,
-        rx_id: int = DEFAULT_RX_ID,
         timeout_s: float = 1.5,
         max_retries: int = 3,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        self.bus = bus
-        self.tx_id = int(tx_id)
-        self.rx_id = int(rx_id)
+        self.transport = transport
         self.timeout_s = float(timeout_s)
         self.max_retries = max(0, int(max_retries))
         self._clock = clock
 
-    def flush(self, *, max_frames: int = 1024) -> None:
-        for _ in range(max_frames):
-            if self.bus.recv(0.0) is None:
-                break
+    def flush(self) -> None:
+        self.transport.flush()
 
-    def exchange(self, frame_data: bytes, *, timeout_s: float | None = None) -> bytes:
-        raw = bytes(frame_data)
-        if len(raw) != 8:
-            raise ValueError(f"EEPROM kernel frame must be exactly 8 bytes, got {len(raw)}")
+    def request(self, pdu: bytes, *, timeout_s: float | None = None) -> bytes:
+        raw = bytes(pdu)
+        if not (1 <= len(raw) <= EEP_ISOTP_SF_MAX_LEN):
+            raise ValueError(
+                f"EEPROM kernel SF PDU must be 1..{EEP_ISOTP_SF_MAX_LEN} bytes, got {len(raw)}"
+            )
         cmd = raw[0]
         pos_id = (cmd | EEP_RESP_OFFSET) & 0xFF
         wait_s = self.timeout_s if timeout_s is None else float(timeout_s)
 
-        self.bus.send(CanFrame(arbitration_id=self.tx_id, data=raw, is_extended_id=False))
-        deadline = self._clock() + max(0.0, wait_s)
-        while True:
-            rem = deadline - self._clock()
-            if rem <= 0.0:
-                raise TransportTimeoutError(
-                    f"EEPROM kernel timeout after {wait_s:.3f}s waiting for reply to cmd 0x{cmd:02X}"
-                )
-            rx = self.bus.recv(min(rem, 0.05))
-            if rx is None:
-                if self._clock() >= deadline:
-                    raise TransportTimeoutError(
-                        f"EEPROM kernel timeout after {wait_s:.3f}s waiting for reply to cmd 0x{cmd:02X}"
-                    )
-                continue
-            if rx.arbitration_id != self.rx_id or rx.is_extended_id or len(rx.data) < 3:
-                continue
-            if rx.data[0] == EEP_RESP_NRC and rx.data[1] == cmd:
-                raise EepKernelNrcError(cmd, rx.data[2], rx.data)
-            if rx.data[0] == pos_id:
-                return bytes(rx.data)
+        resp = bytes(self.transport.request(raw, timeout_s=wait_s))
+        if len(resp) >= 3 and resp[0] == EEP_RESP_NRC and resp[1] == cmd:
+            raise EepKernelNrcError(cmd, resp[2], resp)
+        if not resp or resp[0] != pos_id:
+            raise EepKernelError(
+                f"unexpected response for cmd 0x{cmd:02X}: expected 0x{pos_id:02X}, got {resp.hex()}"
+            )
+        return resp
 
     def ping(self, *, timeout_s: float | None = None) -> EepKernelInfo:
-        resp = self.exchange(bytes((EEP_CMD_PING, 0, 0, 0, 0, 0, 0, 0)), timeout_s=timeout_s)
-        if len(resp) < 8 or resp[1] != 0 or resp[2:5] != b"EEP":
+        resp = self.request(bytes((EEP_CMD_PING,)), timeout_s=timeout_s)
+        if len(resp) < 7 or resp[1] != 0 or resp[2:5] != b"EEP":
             raise EepKernelError(f"unexpected PING response: {resp.hex()}")
-        flags = resp[7]
+        ver = resp[5]
+        flags = resp[6]
         return EepKernelInfo(
-            ver_major=resp[5],
-            ver_minor=resp[6],
+            ver_major=(ver >> 4) & 0x0F,
+            ver_minor=ver & 0x0F,
             write_armed=bool(flags & EEP_FLAG_WRITE_ARMED),
             sci2_ready=bool(flags & EEP_FLAG_SCI2_READY),
             flags=flags,
         )
 
     def read_status_register(self) -> EepStatusReg:
-        resp = self.exchange(bytes((EEP_CMD_READ_SR, 0, 0, 0, 0, 0, 0, 0)))
+        resp = self.request(bytes((EEP_CMD_READ_SR,)))
         if len(resp) < 6 or resp[1] != 0:
             raise EepKernelError(f"unexpected READ_SR response: {resp.hex()}")
         sr = resp[2]
@@ -231,11 +220,11 @@ class EepKernelClient:
             raise ValueError(f"read chunk length must be 1..{EEP_READ_CHUNK_MAX}, got {length}")
         if addr < 0 or addr + length > EEP_TOTAL_SIZE:
             raise ValueError(f"read range [0x{addr:04X}, 0x{addr + length:04X}) exceeds {EEP_TOTAL_SIZE}")
-        req = bytes((EEP_CMD_READ_CHUNK, length, (addr >> 8) & 0xFF, addr & 0xFF, 0, 0, 0, 0))
+        req = struct.pack(">BBH", EEP_CMD_READ_CHUNK, length, addr)
         last_err: Exception | None = None
         for attempt in range(self.max_retries + 1):
             try:
-                resp = self.exchange(req)
+                resp = self.request(req)
                 if len(resp) < 2 + length or resp[1] != length:
                     raise EepKernelError(f"malformed READ_CHUNK response at 0x{addr:04X}: {resp.hex()}")
                 return resp[2 : 2 + length]
@@ -249,9 +238,9 @@ class EepKernelClient:
     def crc16_range(self, addr: int = 0, length: int = EEP_TOTAL_SIZE) -> int:
         if length < 1 or addr < 0 or addr + length > EEP_TOTAL_SIZE:
             raise ValueError(f"invalid CRC16 range [0x{addr:04X}, 0x{addr + length:04X})")
-        req = struct.pack(">BBHHBB", EEP_CMD_CRC16_RANGE, 0, addr, length, 0, 0)
-        resp = self.exchange(req, timeout_s=max(self.timeout_s, 3.0))
-        if len(resp) < 8 or resp[1] != 0:
+        req = struct.pack(">BHH", EEP_CMD_CRC16_RANGE, addr, length)
+        resp = self.request(req, timeout_s=max(self.timeout_s, 3.0))
+        if len(resp) < 4 or resp[1] != 0:
             raise EepKernelError(f"malformed CRC16_RANGE response: {resp.hex()}")
         return (resp[2] << 8) | resp[3]
 
@@ -282,10 +271,10 @@ class EepKernelClient:
 
     def arm_write(self, *, enable: bool) -> bool:
         if enable:
-            req = bytes((EEP_CMD_ARM_WRITE, 0x01, ord("W"), ord("R"), ord("E"), ord("N"), 0xA5, 0x5A))
+            req = bytes((EEP_CMD_ARM_WRITE, 0x01, ord("W"), ord("R"), ord("E"), ord("N"), 0x5A))
         else:
-            req = bytes((EEP_CMD_ARM_WRITE, 0x00, 0, 0, 0, 0, 0, 0))
-        resp = self.exchange(req)
+            req = bytes((EEP_CMD_ARM_WRITE, 0x00))
+        resp = self.request(req)
         if len(resp) < 3 or resp[1] != 0:
             raise EepKernelError(f"malformed ARM_WRITE response: {resp.hex()}")
         return bool(resp[2])
@@ -298,8 +287,8 @@ class EepKernelClient:
         while off < len(raw):
             step = min(EEP_STAGE_CHUNK_MAX, len(raw) - off)
             chunk = raw[off : off + step]
-            req = bytes((EEP_CMD_STAGE_PAGE, off, step)) + chunk + bytes(5 - step)
-            resp = self.exchange(req)
+            req = bytes((EEP_CMD_STAGE_PAGE, off, step)) + chunk
+            resp = self.request(req)
             if len(resp) < 4 or resp[1] != 0 or resp[2] != off or resp[3] != step:
                 raise EepKernelError(f"malformed STAGE_PAGE response at off={off}: {resp.hex()}")
             off += step
@@ -312,8 +301,8 @@ class EepKernelClient:
         if addr < 0 or addr + length > EEP_TOTAL_SIZE or (addr & (EEP_PAGE_SIZE - 1)) + length > EEP_PAGE_SIZE:
             raise ValueError(f"commit [0x{addr:04X}, +0x{length:X}) violates 32-byte page boundary")
         crc = compute_commit_crc16(addr, raw)
-        req = struct.pack(">BBHHBB", EEP_CMD_COMMIT_PAGE, length, addr, crc, 0, 0)
-        resp = self.exchange(req, timeout_s=max(self.timeout_s, 3.0))
+        req = struct.pack(">BBHH", EEP_CMD_COMMIT_PAGE, length, addr, crc)
+        resp = self.request(req, timeout_s=max(self.timeout_s, 3.0))
         if len(resp) < 6 or resp[1] != 0 or resp[4] != length:
             raise EepKernelError(f"malformed COMMIT_PAGE response at 0x{addr:04X}: {resp.hex()}")
         return resp[5]
@@ -391,14 +380,14 @@ class EepKernelClient:
         )
 
     def reboot(self) -> None:
-        resp = self.exchange(bytes((EEP_CMD_REBOOT, 0x5A, 0xA5, 0, 0, 0, 0, 0)))
+        resp = self.request(bytes((EEP_CMD_REBOOT, 0x5A, 0xA5)))
         if len(resp) < 2 or resp[1] != 0:
             raise EepKernelError(f"malformed REBOOT response: {resp.hex()}")
 
 
 def _load_kernel_binary(path: Path) -> bytes:
     raw = path.read_bytes()
-    ok, entry = verify_ram_kernel_image(raw)
+    ok, _ = verify_ram_kernel_image(raw)
     if not ok:
         raise EepKernelError(f"RAM-kernel image {path} failed length/RIPEMD-160 verification")
     return raw
@@ -420,9 +409,18 @@ def _resolve_sec27_params(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--interface", default="pcan", help="python-can interface (default: pcan)")
-    parser.add_argument("--channel", default="PCAN_USBBUS1", help="CAN channel (default: PCAN_USBBUS1)")
+    parser.add_argument(
+        "--interface",
+        default="gs_usb",
+        help="CAN interface: gs_usb (auto hw ISO-TP + sw fallback), candlelight-isotp, pcan, socketcan",
+    )
+    parser.add_argument("--channel", default="0", help="CAN channel (e.g. 0 for gs_usb, PCAN_USBBUS1 for pcan)")
     parser.add_argument("--bitrate", type=int, default=500_000, help="CAN bitrate (default: 500000)")
+    parser.add_argument(
+        "--no-hw-isotp",
+        action="store_true",
+        help="Disable candleLight hardware ISO-TP auto-detection and force software ISO-TP",
+    )
     parser.add_argument("--kernel", type=Path, required=True, help="Path to framed 0xFFFF8500 RAM-kernel binary")
     parser.add_argument(
         "--reference-rom",
@@ -458,25 +456,27 @@ def main(argv: list[str] | None = None) -> int:
 
     kernel_bytes = _load_kernel_binary(args.kernel)
 
-    # Disable hardware ISO-TP offload so we retain raw 8-byte CAN access after 31 82 01.
-    transport, adapter = open_python_can_transport(
+    # Auto-detect hardware ISO-TP on gs_usb (falling back seamlessly to software ISO-TP).
+    transport, owner = open_python_can_transport(
         interface=args.interface,
         channel=args.channel,
         bitrate=args.bitrate,
-        auto_hw_isotp=False,
+        auto_hw_isotp=not args.no_hw_isotp,
     )
     try:
+        transport_kind = type(transport).__name__
         flasher = HitachiCanFlasher(transport, config=HitachiFlasherConfig())
         a_val, c_fa = _resolve_sec27_params(flasher, reference_rom=args.reference_rom)
         print(
-            f"Uploading RAM-kernel ({len(kernel_bytes)} bytes, 27 FA a=0x{a_val:04X} c=0x{c_fa:04X})..."
+            f"Transport={transport_kind} | Uploading RAM-kernel "
+            f"({len(kernel_bytes)} bytes, 27 FA a=0x{a_val:04X} c=0x{c_fa:04X})..."
         )
         t_up = time.monotonic()
         entry = flasher.upload_ram_kernel(kernel_bytes, a_val=a_val, c_val=c_fa)
         print(f"RAM-kernel launched via 31 82 01 (entry=0x{entry:08X}) in {time.monotonic() - t_up:.2f}s")
 
         time.sleep(0.05)
-        client = EepKernelClient(adapter)
+        client = EepKernelClient(transport)
         client.flush()
         try:
             info = client.ping()
@@ -549,7 +549,7 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
         return 0
     finally:
-        close = getattr(adapter, "close", None)
+        close = getattr(owner, "close", None)
         if callable(close):
             close()
 

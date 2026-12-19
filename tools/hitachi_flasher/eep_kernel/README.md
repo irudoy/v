@@ -53,22 +53,25 @@ MCU families:
      deterministic polling loop that services the supervisory WDT on every
      `TSR1B` 1 ms tick.
 
-## CAN Wire Protocol (`0x7E0` -> `0x7E8`, DLC = 8)
+## CAN Wire Protocol (`0x7E0` -> `0x7E8`, ISO 15765-2 Single Frame, DLC = 8)
 
-Every command is a single 8-byte CAN request on `0x7E0` and produces a single
-8-byte CAN response on `0x7E8` (`cmd | 0x40` on success, `0x7F <cmd> <err>` on
-error):
+Every command and response is a standard ISO 15765-2 Single Frame (`byte[0] = pdu_len`
+in `1..7`, `bytes[1..pdu_len]` = PDU, zero-padded to DLC = 8). This allows the
+same `PduTransport` to run both the `10 FA` upload and all EEPROM kernel
+commands identically across hardware `candlelight-isotp`, software `IsoTpTransport`
+(`PCAN`, stock `gs_usb`, `socketcan`), and `J2534` adapters (`cmd | 0x40` on
+success, `0x7F <cmd> <err>` on error):
 
-| Cmd | Name | Request (`0x7E0`) | Positive Response (`0x7E8`) |
+| Cmd | Name | Request PDU (`1..7` B) | Positive Response PDU (`1..7` B) |
 |---|---|---|---|
-| `0xA0` | `PING` | `A0 00 00 00 00 00 00 00` | `E0 00 'E' 'E' 'P' ver_maj ver_min flags` |
-| `0xA1` | `READ_SR` | `A1 00 00 00 00 00 00 00` | `E1 00 sr pcdr_hi pcdr_lo ssr2 00 00` |
-| `0xA2` | `READ_CHUNK` | `A2 len(1..6) addr_hi addr_lo 00 00 00 00` | `E2 len d0 d1 d2 d3 d4 d5` |
-| `0xA3` | `CRC16_RANGE` | `A3 00 addr_hi addr_lo len_hi len_lo 00 00` | `E3 00 crc_hi crc_lo addr_hi addr_lo len_hi len_lo` |
-| `0xA4` | `ARM_WRITE` | Arm: `A4 01 'W' 'R' 'E' 'N' A5 5A`; Disarm: `A4 00 00..` | `E4 00 armed 00 00 00 00 00` |
-| `0xA5` | `STAGE_PAGE` | `A5 off(0..31) len(1..4) d0 d1 d2 d3 00` | `E5 00 off len 00 00 00 00` |
-| `0xA6` | `COMMIT_PAGE` | `A6 len(1..32) addr_hi addr_lo crc_hi crc_lo 00 00` | `E6 00 addr_hi addr_lo len sr_after 00 00` |
-| `0xA7` | `REBOOT` | `A7 5A A5 00 00 00 00 00` | `E7 00 00 00 00 00 00 00` (followed by WDT reset) |
+| `0xA0` | `PING` | `A0` | `E0 00 'E' 'E' 'P' ver_nibbles flags` |
+| `0xA1` | `READ_SR` | `A1` | `E1 00 sr pcdr_hi pcdr_lo ssr2` |
+| `0xA2` | `READ_CHUNK` | `A2 len(1..5) addr_hi addr_lo` | `E2 len d0..d(len-1)` |
+| `0xA3` | `CRC16_RANGE` | `A3 addr_hi addr_lo len_hi len_lo` | `E3 00 crc_hi crc_lo` |
+| `0xA4` | `ARM_WRITE` | Arm: `A4 01 'W' 'R' 'E' 'N' 5A`; Disarm: `A4 00` | `E4 00 armed` |
+| `0xA5` | `STAGE_PAGE` | `A5 off(0..31) len(1..4) d0..d(len-1)` | `E5 00 off len` |
+| `0xA6` | `COMMIT_PAGE` | `A6 len(1..32) addr_hi addr_lo crc_hi crc_lo` | `E6 00 addr_hi addr_lo len sr_after` |
+| `0xA7` | `REBOOT` | `A7 5A A5` | `E7 00` (followed by WDT reset) |
 
 `COMMIT_PAGE` enforces fail-closed checks in order: `write_armed == 1`, single
 32-byte page bounds (`(addr & 0x1F) + len <= 32`, `addr + len <= 4096`),

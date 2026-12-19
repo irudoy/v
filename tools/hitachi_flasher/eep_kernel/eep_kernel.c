@@ -423,26 +423,33 @@ void eep_kernel_init(void)
     sci2_configure();
 }
 
-static void zero_frame(uint8_t frame[8])
+static void zero_buf(uint8_t *buf, uint8_t len)
 {
     uint8_t i;
-    for (i = 0U; i < 8U; ++i) {
-        frame[i] = 0U;
+    for (i = 0U; i < len; ++i) {
+        buf[i] = 0U;
     }
 }
 
-static void set_nrc(uint8_t tx[8], uint8_t cmd, uint8_t err)
+static void set_nrc(uint8_t *tx, uint8_t *tx_len, uint8_t cmd, uint8_t err)
 {
-    zero_frame(tx);
+    zero_buf(tx, EEP_ISOTP_SF_MAX_LEN);
     tx[0] = EEP_RESP_NRC;
     tx[1] = cmd;
     tx[2] = err;
+    *tx_len = 3U;
 }
 
-int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8])
+int eep_kernel_dispatch(const uint8_t *rx, uint8_t rx_len, uint8_t *tx, uint8_t *tx_len)
 {
-    uint8_t cmd = rx[0];
-    zero_frame(tx);
+    uint8_t cmd;
+
+    zero_buf(tx, EEP_ISOTP_SF_MAX_LEN);
+    if (rx_len == 0U || rx_len > EEP_ISOTP_SF_MAX_LEN) {
+        set_nrc(tx, tx_len, 0x00U, EEP_ERR_RANGE);
+        return EEP_ACTION_REPLY;
+    }
+    cmd = rx[0];
 
     if (cmd == EEP_CMD_PING) {
         uint8_t flags = 0U;
@@ -457,9 +464,9 @@ int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8])
         tx[2] = (uint8_t)'E';
         tx[3] = (uint8_t)'E';
         tx[4] = (uint8_t)'P';
-        tx[5] = EEP_KERNEL_VER_MAJOR;
-        tx[6] = EEP_KERNEL_VER_MINOR;
-        tx[7] = flags;
+        tx[5] = (uint8_t)((EEP_KERNEL_VER_MAJOR << 4U) | (EEP_KERNEL_VER_MINOR & 0x0FU));
+        tx[6] = flags;
+        *tx_len = 7U;
         return EEP_ACTION_REPLY;
     }
 
@@ -467,7 +474,7 @@ int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8])
         uint8_t sr = 0U;
         uint8_t err = m95320_rdsr(&sr);
         if (err != EEP_ERR_OK) {
-            set_nrc(tx, cmd, err);
+            set_nrc(tx, tx_len, cmd, err);
             return EEP_ACTION_REPLY;
         }
         uint16_t pcdr = MMIO_PCDR;
@@ -477,54 +484,73 @@ int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8])
         tx[3] = (uint8_t)(pcdr >> 8U);
         tx[4] = (uint8_t)(pcdr & 0xFFU);
         tx[5] = MMIO_SCI2_SSR;
+        *tx_len = 6U;
         return EEP_ACTION_REPLY;
     }
 
     if (cmd == EEP_CMD_READ_CHUNK) {
-        uint8_t len = rx[1];
-        uint16_t addr = (uint16_t)(((uint16_t)rx[2] << 8U) | (uint16_t)rx[3]);
+        uint8_t len;
+        uint16_t addr;
         uint8_t err;
-        if (len == 0U || len > 6U || (uint32_t)addr + (uint32_t)len > EEP_TOTAL_SIZE) {
-            set_nrc(tx, cmd, EEP_ERR_RANGE);
+        if (rx_len < 4U) {
+            set_nrc(tx, tx_len, cmd, EEP_ERR_RANGE);
+            return EEP_ACTION_REPLY;
+        }
+        len = rx[1];
+        addr = (uint16_t)(((uint16_t)rx[2] << 8U) | (uint16_t)rx[3]);
+        if (len == 0U || len > EEP_READ_CHUNK_MAX
+            || (uint32_t)addr + (uint32_t)len > EEP_TOTAL_SIZE) {
+            set_nrc(tx, tx_len, cmd, EEP_ERR_RANGE);
             return EEP_ACTION_REPLY;
         }
         err = m95320_read(addr, &tx[2], (uint16_t)len);
         if (err != EEP_ERR_OK) {
-            set_nrc(tx, cmd, err);
+            set_nrc(tx, tx_len, cmd, err);
             return EEP_ACTION_REPLY;
         }
         tx[0] = (uint8_t)(EEP_CMD_READ_CHUNK | EEP_RESP_OFFSET);
         tx[1] = len;
+        *tx_len = (uint8_t)(2U + len);
         return EEP_ACTION_REPLY;
     }
 
     if (cmd == EEP_CMD_CRC16_RANGE) {
-        uint16_t addr = (uint16_t)(((uint16_t)rx[2] << 8U) | (uint16_t)rx[3]);
-        uint16_t len = (uint16_t)(((uint16_t)rx[4] << 8U) | (uint16_t)rx[5]);
+        uint16_t addr;
+        uint16_t len;
         uint16_t crc = 0U;
         uint8_t err;
+        if (rx_len < 5U) {
+            set_nrc(tx, tx_len, cmd, EEP_ERR_RANGE);
+            return EEP_ACTION_REPLY;
+        }
+        addr = (uint16_t)(((uint16_t)rx[1] << 8U) | (uint16_t)rx[2]);
+        len = (uint16_t)(((uint16_t)rx[3] << 8U) | (uint16_t)rx[4]);
         if (len == 0U || (uint32_t)addr + (uint32_t)len > EEP_TOTAL_SIZE) {
-            set_nrc(tx, cmd, EEP_ERR_RANGE);
+            set_nrc(tx, tx_len, cmd, EEP_ERR_RANGE);
             return EEP_ACTION_REPLY;
         }
         err = m95320_crc16_range(addr, len, &crc);
         if (err != EEP_ERR_OK) {
-            set_nrc(tx, cmd, err);
+            set_nrc(tx, tx_len, cmd, err);
             return EEP_ACTION_REPLY;
         }
         tx[0] = (uint8_t)(EEP_CMD_CRC16_RANGE | EEP_RESP_OFFSET);
         tx[1] = EEP_ERR_OK;
         tx[2] = (uint8_t)(crc >> 8U);
         tx[3] = (uint8_t)(crc & 0xFFU);
-        tx[4] = rx[2];
-        tx[5] = rx[3];
-        tx[6] = rx[4];
-        tx[7] = rx[5];
+        *tx_len = 4U;
         return EEP_ACTION_REPLY;
     }
 
     if (cmd == EEP_CMD_ARM_WRITE) {
-        uint8_t mode = rx[1];
+        uint8_t mode;
+        if (rx_len < 2U) {
+            g_write_armed = 0U;
+            clear_staged();
+            set_nrc(tx, tx_len, cmd, EEP_ERR_AUTH);
+            return EEP_ACTION_REPLY;
+        }
+        mode = rx[1];
         if (mode == 0U) {
             g_write_armed = 0U;
             clear_staged();
@@ -532,34 +558,45 @@ int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8])
             tx[0] = (uint8_t)(EEP_CMD_ARM_WRITE | EEP_RESP_OFFSET);
             tx[1] = EEP_ERR_OK;
             tx[2] = 0U;
+            *tx_len = 3U;
             return EEP_ACTION_REPLY;
         }
-        if (mode == 1U && rx[2] == (uint8_t)'W' && rx[3] == (uint8_t)'R'
+        if (mode == 1U && rx_len == 7U
+            && rx[2] == (uint8_t)'W' && rx[3] == (uint8_t)'R'
             && rx[4] == (uint8_t)'E' && rx[5] == (uint8_t)'N'
-            && rx[6] == 0xA5U && rx[7] == 0x5AU) {
+            && rx[6] == 0x5AU) {
             g_write_armed = 1U;
             clear_staged();
             tx[0] = (uint8_t)(EEP_CMD_ARM_WRITE | EEP_RESP_OFFSET);
             tx[1] = EEP_ERR_OK;
             tx[2] = 1U;
+            *tx_len = 3U;
             return EEP_ACTION_REPLY;
         }
         g_write_armed = 0U;
         clear_staged();
-        set_nrc(tx, cmd, EEP_ERR_AUTH);
+        set_nrc(tx, tx_len, cmd, EEP_ERR_AUTH);
         return EEP_ACTION_REPLY;
     }
 
     if (cmd == EEP_CMD_STAGE_PAGE) {
-        uint8_t off = rx[1];
-        uint8_t len = rx[2];
+        uint8_t off;
+        uint8_t len;
         uint8_t i;
         if (g_write_armed == 0U) {
-            set_nrc(tx, cmd, EEP_ERR_LOCKED);
+            set_nrc(tx, tx_len, cmd, EEP_ERR_LOCKED);
             return EEP_ACTION_REPLY;
         }
-        if (len == 0U || len > 4U || (uint32_t)off + (uint32_t)len > EEP_PAGE_SIZE) {
-            set_nrc(tx, cmd, EEP_ERR_RANGE);
+        if (rx_len < 4U) {
+            set_nrc(tx, tx_len, cmd, EEP_ERR_RANGE);
+            return EEP_ACTION_REPLY;
+        }
+        off = rx[1];
+        len = rx[2];
+        if (len == 0U || len > EEP_STAGE_CHUNK_MAX
+            || (uint32_t)rx_len < (uint32_t)(3U + len)
+            || (uint32_t)off + (uint32_t)len > EEP_PAGE_SIZE) {
+            set_nrc(tx, tx_len, cmd, EEP_ERR_RANGE);
             return EEP_ACTION_REPLY;
         }
         for (i = 0U; i < len; ++i) {
@@ -570,13 +607,14 @@ int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8])
         tx[1] = EEP_ERR_OK;
         tx[2] = off;
         tx[3] = len;
+        *tx_len = 4U;
         return EEP_ACTION_REPLY;
     }
 
     if (cmd == EEP_CMD_COMMIT_PAGE) {
-        uint8_t len = rx[1];
-        uint16_t addr = (uint16_t)(((uint16_t)rx[2] << 8U) | (uint16_t)rx[3]);
-        uint16_t want_crc = (uint16_t)(((uint16_t)rx[4] << 8U) | (uint16_t)rx[5]);
+        uint8_t len;
+        uint16_t addr;
+        uint16_t want_crc;
         uint16_t calc_crc = 0xFFFFU;
         uint8_t sr_after = 0U;
         uint8_t mis_off = 0U;
@@ -586,18 +624,25 @@ int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8])
         uint8_t err;
 
         if (g_write_armed == 0U) {
-            set_nrc(tx, cmd, EEP_ERR_LOCKED);
+            set_nrc(tx, tx_len, cmd, EEP_ERR_LOCKED);
             return EEP_ACTION_REPLY;
         }
+        if (rx_len < 6U) {
+            set_nrc(tx, tx_len, cmd, EEP_ERR_RANGE);
+            return EEP_ACTION_REPLY;
+        }
+        len = rx[1];
+        addr = (uint16_t)(((uint16_t)rx[2] << 8U) | (uint16_t)rx[3]);
+        want_crc = (uint16_t)(((uint16_t)rx[4] << 8U) | (uint16_t)rx[5]);
         if (len == 0U || len > EEP_PAGE_SIZE
             || (uint32_t)addr + (uint32_t)len > EEP_TOTAL_SIZE
             || (uint32_t)(addr & EEP_PAGE_MASK) + (uint32_t)len > EEP_PAGE_SIZE) {
-            set_nrc(tx, cmd, EEP_ERR_RANGE);
+            set_nrc(tx, tx_len, cmd, EEP_ERR_RANGE);
             return EEP_ACTION_REPLY;
         }
         for (i = 0U; i < len; ++i) {
             if (g_staged[i] == 0U) {
-                set_nrc(tx, cmd, EEP_ERR_NOT_STAGED);
+                set_nrc(tx, tx_len, cmd, EEP_ERR_NOT_STAGED);
                 return EEP_ACTION_REPLY;
             }
         }
@@ -609,20 +654,22 @@ int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8])
             calc_crc = crc16_ccitt_update(calc_crc, g_page_buf[i]);
         }
         if (calc_crc != want_crc) {
-            set_nrc(tx, cmd, EEP_ERR_CRC);
+            set_nrc(tx, tx_len, cmd, EEP_ERR_CRC);
             tx[3] = (uint8_t)(calc_crc >> 8U);
             tx[4] = (uint8_t)(calc_crc & 0xFFU);
+            *tx_len = 5U;
             return EEP_ACTION_REPLY;
         }
 
         err = m95320_write_page_and_verify(
             addr, g_page_buf, len, &sr_after, &mis_off, &mis_act, &mis_exp);
         if (err != EEP_ERR_OK) {
-            set_nrc(tx, cmd, err);
+            set_nrc(tx, tx_len, cmd, err);
             if (err == EEP_ERR_VERIFY) {
                 tx[3] = mis_off;
                 tx[4] = mis_act;
                 tx[5] = mis_exp;
+                *tx_len = 6U;
             }
             return EEP_ACTION_REPLY;
         }
@@ -634,12 +681,13 @@ int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8])
         tx[3] = rx[3];
         tx[4] = len;
         tx[5] = sr_after;
+        *tx_len = 6U;
         return EEP_ACTION_REPLY;
     }
 
     if (cmd == EEP_CMD_REBOOT) {
-        if (rx[1] != 0x5AU || rx[2] != 0xA5U) {
-            set_nrc(tx, cmd, EEP_ERR_AUTH);
+        if (rx_len < 3U || rx[1] != 0x5AU || rx[2] != 0xA5U) {
+            set_nrc(tx, tx_len, cmd, EEP_ERR_AUTH);
             return EEP_ACTION_REPLY;
         }
         g_write_armed = 0U;
@@ -647,19 +695,23 @@ int eep_kernel_dispatch(const uint8_t rx[8], uint8_t tx[8])
         (void)m95320_simple_cmd(M95320_OP_WRDI);
         tx[0] = (uint8_t)(EEP_CMD_REBOOT | EEP_RESP_OFFSET);
         tx[1] = EEP_ERR_OK;
+        *tx_len = 2U;
         return EEP_ACTION_REBOOT;
     }
 
-    set_nrc(tx, cmd, EEP_ERR_UNKNOWN_CMD);
+    set_nrc(tx, tx_len, cmd, EEP_ERR_UNKNOWN_CMD);
     return EEP_ACTION_REPLY;
 }
 
 int eep_kernel_poll_once(void)
 {
-    uint8_t rx[8];
-    uint8_t tx[8];
+    uint8_t rx_frame[8];
+    uint8_t tx_frame[8];
+    uint8_t tx_pdu[EEP_ISOTP_SF_MAX_LEN];
+    uint8_t tx_len = 0U;
+    uint8_t pci;
     uint8_t i;
-    int action;
+    int action = EEP_ACTION_REPLY;
 
     eep_kernel_wdt_service();
 
@@ -667,12 +719,26 @@ int eep_kernel_poll_once(void)
         return 0;
     }
     for (i = 0U; i < 8U; ++i) {
-        rx[i] = MMIO_HCAN1_MB29_DATA[i];
+        rx_frame[i] = MMIO_HCAN1_MB29_DATA[i];
     }
     MMIO_HCAN1_RXPR0 = HCAN1_MB29_MASK;
     MMIO_HCAN1_IRR = 0x0002U;
 
-    action = eep_kernel_dispatch(rx, tx);
-    hcan1_tx_frame(tx);
+    /* Unwrap ISO 15765-2 Single Frame (PCI high nibble == 0, len in 1..7). */
+    pci = rx_frame[0];
+    if ((pci & 0xF0U) != 0U || pci == 0U || pci > EEP_ISOTP_SF_MAX_LEN) {
+        set_nrc(tx_pdu, &tx_len, 0x00U, EEP_ERR_RANGE);
+    } else {
+        action = eep_kernel_dispatch(&rx_frame[1], pci, tx_pdu, &tx_len);
+    }
+
+    /* Wrap response PDU as ISO 15765-2 Single Frame padded with 0x00 to DLC=8. */
+    zero_buf(tx_frame, 8U);
+    tx_frame[0] = tx_len;
+    for (i = 0U; i < tx_len && i < EEP_ISOTP_SF_MAX_LEN; ++i) {
+        tx_frame[1U + i] = tx_pdu[i];
+    }
+
+    hcan1_tx_frame(tx_frame);
     return (action == EEP_ACTION_REBOOT) ? 1 : 0;
 }
