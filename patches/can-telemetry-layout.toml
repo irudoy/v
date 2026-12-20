@@ -9,12 +9,12 @@ rom = "JK08A"
 byte_order = "big"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
 base_composition_sha256 = "65c6d4282d15b614e8f6aec4c385f79dcfbfebd8601a571b801ba8cfdd78880d"
-expected_composition_sha256 = "e8b2bd53069cdb932196284ee3b9beadb5e450f0881c6d4c5109a8a6ee92aee6"
+expected_composition_sha256 = "2836f95d7e50b3c7fc80a7bb8234f10cfb3eb1cb3632de8668ff059ee6030057"
 free_rom_start = 0x000D4280
 free_rom_end = 0x000E1C2A
 owned_rom_start = 0x000D4280
 owned_rom_end = 0x000D6000
-reserved_rom_start = 0x000D5000
+reserved_rom_start = 0x000D5400
 reserved_rom_end = 0x000D6000
 configuration_address = 0x000D4E00
 configuration_size = 16
@@ -116,8 +116,14 @@ entry = 0x000D4E10
 [[code_region]]
 key = "control_poll"
 start = 0x000D4E80
-end = 0x000D5000
+end = 0x000D5040
 entry = 0x000D4E80
+
+[[code_region]]
+key = "ecu_control"
+start = 0x000D5040
+end = 0x000D5400
+entry = 0x000D5040
 
 [[assembly_unit]]
 key = "wrappers"
@@ -171,13 +177,25 @@ code_regions = []
 key = "control"
 source = "can-telemetry-control.s"
 start = 0x000D4E10
-end = 0x000D5000
+end = 0x000D5040
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "476e62ca0a991ffcc19eb2dd8b642632c183469755dcec1090329e79d9b09fbd"
-instruction_count = 201
-data_bytes = 74
+expected_sha256 = "dceaa822843687fe4eea47b24a5ec3ee6f5d29d5a8a80d6cd5ce26c7a403eb6b"
+instruction_count = 221
+data_bytes = 78
 code_regions = ["hcan1_init_wrapper", "control_poll"]
+
+[[assembly_unit]]
+key = "ecu_control"
+source = "can-telemetry-ecu-control.s"
+start = 0x000D5040
+end = 0x000D5400
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "680177e9b411313eda18c199247343410c9f1b199250dd2dca52f86c9aa99f1e"
+instruction_count = 229
+data_bytes = 62
+code_regions = ["ecu_control"]
 
 [[hook]]
 key = "coherent_snapshot_call"

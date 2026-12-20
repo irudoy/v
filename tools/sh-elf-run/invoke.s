@@ -86,3 +86,18 @@ _invoke_r3_r5:
     rts
     nop
     .size _invoke_r3_r5,.-_invoke_r3_r5
+
+    ! Call entry (r4) with explicit r4 (arg2 in r5) and r5 (arg3 in r6), returning r0.
+    .global _invoke_r4_r5
+    .type _invoke_r4_r5,@function
+_invoke_r4_r5:
+    sts.l pr,@-r15
+    mov r4,r0
+    mov r5,r4
+    mov r6,r5
+    jsr @r0
+    nop
+    lds.l @r15+,pr
+    rts
+    nop
+    .size _invoke_r4_r5,.-_invoke_r4_r5

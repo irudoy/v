@@ -181,7 +181,7 @@ mov #0x5,r1
             build = Path(directory)
             elf, invoke = build / "harness.elf", build / "invoke.o"
             image = b"fixture"
-            original = bytes.fromhex("000b0009000b0009000b0009000b0009000b0009")
+            original = bytes.fromhex("000b0009000b0009000b0009000b0009000b0009000b0009")
             linked = bytearray(original)
             missing = False
 
@@ -194,13 +194,13 @@ mov #0x5,r1
                     return SimpleNamespace(stdout="")
                 if arguments[0] == VERIFIER.NM:
                     base = 0x110000 if arguments[-1] == elf else 0
-                    names = ("_invoke_r4", "_invoke_r0", "_invoke_r4_r0", "_invoke_throttle_scalar", "_invoke_with_saved_pr")
+                    names = ("_invoke_r4", "_invoke_r0", "_invoke_r4_r0", "_invoke_throttle_scalar", "_invoke_with_saved_pr", "_invoke_r4_r5")
                     return SimpleNamespace(stdout="\n".join(
                         f"{base + index * 4:08x} 00000004 T {name}"
                         for index, name in enumerate(names)
                         if not (missing and name == "_invoke_throttle_scalar")))
                 if arguments[0] == VERIFIER.OBJDUMP:
-                    return SimpleNamespace(stdout="0 .text 00000014 00110000 00110000 00000000 2**1")
+                    return SimpleNamespace(stdout="0 .text 00000018 00110000 00110000 00000000 2**1")
                 raise AssertionError(arguments)
 
             with patch.object(VERIFIER, "run_command", command):
@@ -844,7 +844,8 @@ mov #0x5,r1
         controls[0x3e0, True] = prefix + events((0x3e0, 0x3e2), {0x3e2}) + suffix
         for pc, word, text in ((0x1e0, 0x002b, "rte"), (0x1e2, 9, "nop"),
                                (0x1e8, 11, "rts"), (0x1ea, 9, "nop"),
-                               (0x1f0, 11, "rts"), (0x1f2, 9, "nop")):
+                               (0x1f0, 11, "rts"), (0x1f2, 9, "nop"),
+                               (0x1f8, 11, "rts"), (0x1fa, 9, "nop")):
             image[pc:pc + 2] = word.to_bytes(2, "big")
         parsed["completion"] = assembly_model.ParsedSource(
             Path("CAN-completion.s"), {"telemetry_handle_completion": 0x1e8},
@@ -854,16 +855,25 @@ mov #0x5,r1
              assembly_model.SourceStatement(3, 0x1ea, "instruction", "nop", 2),
              assembly_model.SourceStatement(4, 0x1f0, "instruction", "rts", 2),
              assembly_model.SourceStatement(5, 0x1f2, "instruction", "nop", 2)))
+        parsed["ecu_control"] = assembly_model.ParsedSource(
+            Path("CAN-ecu-control.s"), {"telemetry_ecu_control_dispatch": 0x1f8},
+            (assembly_model.SourceStatement(0, 0x1f8, "instruction", "rts", 2),
+             assembly_model.SourceStatement(1, 0x1fa, "instruction", "nop", 2)))
         layout.assembly_unit_by_key["completion"] = SimpleNamespace(
             code_regions=("sle1_isr", "completion", "control_dispatch"))
+        layout.assembly_unit_by_key["ecu_control"] = SimpleNamespace(
+            code_regions=("ecu_control",))
         layout.code_region_by_key.update(
             sle1_isr=SimpleNamespace(entry=0x1e0, span=SimpleNamespace(start=0x1e0, end=0x1e4)),
             completion=SimpleNamespace(entry=0x1e8, span=SimpleNamespace(start=0x1e8, end=0x1ec)),
             control_dispatch=SimpleNamespace(
-                entry=0x1f0, span=SimpleNamespace(start=0x1f0, end=0x1f4)))
+                entry=0x1f0, span=SimpleNamespace(start=0x1f0, end=0x1f4)),
+            ecu_control=SimpleNamespace(
+                entry=0x1f8, span=SimpleNamespace(start=0x1f8, end=0x1fc)))
         controls[0x1e0, True] = events((0x1e0, 0x1e2), {0x1e2})
         controls[0x1e8, True] = prefix + events((0x1e8, 0x1ea), {0x1ea}) + suffix
         controls[0x1f0, True] = prefix + events((0x1f0, 0x1f2), {0x1f2}) + suffix
+        controls[0x1f8, True] = prefix + events((0x1f8, 0x1fa), {0x1fa}) + suffix
         return image, layout, parsed, invokes, main, knock, startup, controls
 
     def test_can_wrapper_coverage_requires_entries_instructions_and_loop_outcomes(self):
@@ -871,12 +881,28 @@ mov #0x5,r1
         control_records = [row for trace in controls.values() for row in trace]
         require = lambda records: TELEMETRY_VERIFIER.require_wrapper_coverage(records + control_records, image, layout, parsed, invokes)
         self.assertEqual(require(main + knock + startup), dict(
-            entries=14, instructions=63, outcomes=12, delay_slots=23, call_return_paths=18, config_return_paths=4))
+            entries=15, instructions=65, outcomes=12, delay_slots=24, call_return_paths=19, config_return_paths=4))
         for records, message in ((knock + startup, "uncovered CAN wrapper entry 0x00000100"),
                                  (main + knock + startup[:2] + startup[3:], "uncovered CAN wrapper outcome"),
                                  ([row for row in main if row[0] != 0x102] + knock + startup, "uncovered CAN wrapper instruction 0x00000102")):
             with self.subTest(message=message), self.assertRaisesRegex(TELEMETRY_VERIFIER.VerificationError, message):
                 require(records)
+
+    def test_hcan_mailbox_movl_guard_rejects_32bit_mailbox_access(self):
+        bad = assembly_model.ParsedSource(
+            Path("bad-mb.s"),
+            {"mb31": 0x110},
+            (
+                assembly_model.SourceStatement(0, 0x100, "instruction", "mov.l @(mb31,pc),r4", 2),
+                assembly_model.SourceStatement(1, 0x102, "instruction", "mov.l @(0x8,r4),r0", 2),
+                assembly_model.SourceStatement(2, 0x110, "long", "0xffffdce0", 4),
+            ),
+        )
+        with self.assertRaisesRegex(
+            TELEMETRY_VERIFIER.VerificationError,
+            "prohibited 32-bit mov.l on 16-bit HCAN-II mailbox register",
+        ):
+            TELEMETRY_VERIFIER.require_no_hcan_mailbox_movl({"control": bad})
 
     def test_can_wrapper_coverage_rejects_wrong_opcode_delay_callee_and_return(self):
         image, layout, parsed, invokes, main, knock, startup, controls = self.can_wrapper_pc_fixture()
@@ -980,7 +1006,7 @@ mov #0x5,r1
         image, layout, parsed, invokes, main, knock, startup, controls = self.can_wrapper_pc_fixture()
         records = main + knock + startup + [row for trace in controls.values() for row in trace]
         require = lambda rows: TELEMETRY_VERIFIER.require_wrapper_coverage(rows, image, layout, parsed, invokes)
-        self.assertEqual(require(records)["entries"], 14)
+        self.assertEqual(require(records)["entries"], 15)
         self.assertFalse({0x3aa} & {row[0] for row in records})
         self.assertIn(0x390, {row[0] for row in records})
         self.assertIn(0x3c0, {row[0] for row in records})

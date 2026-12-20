@@ -34,6 +34,7 @@
 
 /* RAM addresses (aliased into 0x0100xxxx). */
 #define RI_STATE            RAM_ADDR(0xFFFF6200U)
+#define TELEM_STATUS_BYTE   RAM_ADDR(0xFFFF5E07U)
 #define MS_STATE            RAM_ADDR(0xFFFF5D00U)
 #define RL_STATE            RAM_ADDR(0xFFFF5D40U)
 #define CF_RAM              RAM_ADDR(0xFFFF6000U)
@@ -730,11 +731,87 @@ static void test_engine_fsm_gates_and_pi(void) {
     CHECK_EQ("corrupt_phase_idle", *u8p(RI_STATE + 0x00U), 0U);
 }
 
+static void test_can_handoff_and_telemetry_mirror(void) {
+    uint32_t i;
+
+    /* 1. Invalid RICF config clears pending ri_can_cmd (+0x2B) and telemetry_status bit 6 (0x40). */
+    invoke_r0(RI_STARTUP_WRAPPER);
+    setup_safe_stationary_inputs();
+    *u8p(RI_CONFIG_ADDR) = 0x00U;
+    *u8p(RI_STATE + 0x2BU) = 2U;
+    *u8p(TELEM_STATUS_BYTE) = 0x55U; /* bit 6 set + autostart/fault bits preserved */
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("can_badcfg_cmd_clr", *u8p(RI_STATE + 0x2BU), 0U);
+    CHECK_EQ("can_badcfg_bit6_clr", *u8p(TELEM_STATUS_BYTE), 0x15U);
+
+    /* 2. Valid RICF: CAN OFF (1) while IDLE is a clean no-op; invalid cmd (9) ignored. */
+    invoke_r0(RI_STARTUP_WRAPPER);
+    write_valid_config(0x03U);
+    setup_safe_stationary_inputs();
+    *u8p(TELEM_STATUS_BYTE) = 0x15U;
+    *u8p(RI_STATE + 0x2BU) = 1U;
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("can_off_idle_noop", *u8p(RI_STATE + 0x00U), 0U);
+    CHECK_EQ("can_off_idle_clr", *u8p(RI_STATE + 0x2BU), 0U);
+    CHECK_EQ("can_idle_bit6_off", *u8p(TELEM_STATUS_BYTE), 0x15U);
+
+    *u8p(RI_STATE + 0x2BU) = 9U;
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("can_inv_noop", *u8p(RI_STATE + 0x00U), 0U);
+
+    /* 3. CAN ON (2) refused when menu_open / ASCD MAIN / RL non-idle (0xE0 mask). */
+    *u8p(CF_RAM + 0x0AU) = 1U;
+    *u8p(RI_STATE + 0x2BU) = 2U;
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("can_on_menu_blocked", *u8p(RI_STATE + 0x00U), 0U);
+    *u8p(CF_RAM + 0x0AU) = 0U;
+
+    /* 4. CAN ON (2) while stationary & safe -> enters ACTIVE and sets telemetry_status bit 6 (0x40). */
+    *u8p(RI_STATE + 0x2BU) = 2U;
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("can_on_active", *u8p(RI_STATE + 0x00U), 1U);
+    CHECK_EQ("can_on_bit6_set", *u8p(TELEM_STATUS_BYTE), 0x55U);
+
+    /* CAN ON (2) while already ACTIVE is a no-op (stays ACTIVE, bit 6 stays set). */
+    *u8p(RI_STATE + 0x2BU) = 2U;
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("can_on_again_active", *u8p(RI_STATE + 0x00U), 1U);
+    CHECK_EQ("can_on_again_bit6", *u8p(TELEM_STATUS_BYTE), 0x55U);
+
+    /* 5. CAN OFF (1) while ACTIVE -> transitions to RAMP_OUT (even with menu_open!) and clears bit 6. */
+    *u8p(CF_RAM + 0x0AU) = 1U;
+    *u8p(RI_STATE + 0x2BU) = 1U;
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("can_off_rampout", *u8p(RI_STATE + 0x00U), 2U);
+    CHECK_EQ("can_off_abort_user", *u8p(RI_STATE + 0x01U), 14U);
+    CHECK_EQ("can_off_bit6_clr", *u8p(TELEM_STATUS_BYTE), 0x15U);
+    *u8p(CF_RAM + 0x0AU) = 0U;
+
+    /* Return to IDLE and expire rearm_counter, then test CAN TOGGLE (3) ON -> OFF. */
+    for (i = 0; i < 14U; i++) {
+        *u8p(PENDING_INJ_MASK) = (uint8_t)(1U << (i % 6U));
+        invoke_r4(RI_INJECTOR_HOOK, 2U);
+    }
+    for (i = 0; i < 200U; i++) invoke_r0(RI_ENGINE);
+    CHECK_EQ("can_back_idle", *u8p(RI_STATE + 0x00U), 0U);
+
+    *u8p(RI_STATE + 0x2BU) = 3U;
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("can_tog_on", *u8p(RI_STATE + 0x00U), 1U);
+    CHECK_EQ("can_tog_bit6_set", *u8p(TELEM_STATUS_BYTE), 0x55U);
+
+    *u8p(RI_STATE + 0x2BU) = 3U;
+    invoke_r0(RI_ENGINE);
+    CHECK_EQ("can_tog_off", *u8p(RI_STATE + 0x00U), 2U);
+    CHECK_EQ("can_tog_bit6_clr", *u8p(TELEM_STATUS_BYTE), 0x15U);
+}
+
 int main(void) {
     test_wrappers();
     test_ignition_and_feedback();
     test_injector_rotator_and_misfire_release();
     test_engine_fsm_gates_and_pi();
+    test_can_handoff_and_telemetry_mirror();
     printf("VQ_SH_ELF_ROTATIONAL_IDLE status=PASS checks=%lu\n",
            (unsigned long)checks_passed);
     return 0;

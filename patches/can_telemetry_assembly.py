@@ -34,6 +34,7 @@ SOURCE_LABELS = {
     "control_dispatch": "telemetry_control_dispatch",
     "hcan1_init_wrapper": "telemetry_hcan1_init_wrapper",
     "control_poll": "telemetry_control_poll",
+    "ecu_control": "telemetry_ecu_control_dispatch",
 }
 ALLOWED_MNEMONICS = common.SH7058S_SH2E_MNEMONICS | {"bsr", "not", "rte"}
 IDENTITY_HEADER = can_telemetry_profile.DEFAULT_IDENTITY.name
@@ -199,6 +200,24 @@ def _expected_long_literals():
             "telemetry_control_config_valid_poll": 0x000D4400,
             "telemetry_control_crc_entry": 0x000D44C0,
             "telemetry_control_dispatch_entry": 0x000D49F0,
+            "telemetry_control_ecu_entry": 0x000D5040,
+        },
+        "ecu_control": {
+            "ecu_ctrl_cf_ram": 0xFFFF6000,
+            "ecu_ctrl_limiter_commit": 0x000D3660,
+            "ecu_ctrl_lc_cfg": 0x000D6320,
+            "ecu_ctrl_lc_magic": 0x4C434346,
+            "ecu_ctrl_lc_validator": 0x000D9200,
+            "ecu_ctrl_lc_state": 0xFFFF5D40,
+            "ecu_ctrl_sel_ram": 0xFFFF5D00,
+            "ecu_ctrl_lc_live_adj": 0xFFFF6120,
+            "ecu_ctrl_mscf_cfg": 0x000D6800,
+            "ecu_ctrl_cf_validate": 0x000D6AE8,
+            "ecu_ctrl_cf_accel": 0x000D6D5C,
+            "ecu_ctrl_cf_stat": 0x000D6D1C,
+            "ecu_ctrl_ri_cfg": 0x000D8000,
+            "ecu_ctrl_ri_magic": 0x52494346,
+            "ecu_ctrl_ri_can_cmd": 0xFFFF622B,
         },
     }
 
@@ -319,15 +338,68 @@ def _validate_control(parsed):
         raise ValueError("control poll must clear RXPR, RFPR, UMSR on both paths")
     if texts.count("tst 0x8,r0") != 1:
         raise ValueError("control poll must reject extended ID frames")
+    if not _contains(texts, [
+        "mov.w @(0x8,r4),r0",
+        "shll16 r0",
+        "mov r0,r1",
+        "mov.w @(0xa,r4),r0",
+        "extu.w r0,r0",
+        "or r0,r1",
+        "mov.w @(0xc,r4),r0",
+        "shll16 r0",
+        "mov r0,r5",
+        "mov.w @(0xe,r4),r0",
+        "extu.w r0,r0",
+        "or r0,r5",
+        "mov r1,r4",
+    ]):
+        raise ValueError("control poll must read HCAN-II MB31 data via 16-bit mov.w accesses")
+    for text in texts:
+        if text.startswith("mov.l @(0x") and ",r4)," in text:
+            raise ValueError(f"prohibited 32-bit mov.l on HCAN-II MB31: {text}")
     for required in (
         "telemetry_control_init_return", "telemetry_control_poll_data",
         "telemetry_control_poll_clear", "telemetry_control_start",
         "telemetry_control_stop", "telemetry_control_autostart",
-        "telemetry_control_watch_clear",
+        "telemetry_control_watch_clear", "telemetry_control_ecu_dispatch",
         "telemetry_control_record_status",
     ):
         if required not in parsed.labels:
             raise ValueError(f"control unit lacks {required}")
+
+
+def _validate_ecu_control(parsed):
+    texts = _texts(parsed)
+    if texts[:5] != [
+        "sts.l pr,@-r15",
+        "mov.l r8,@-r15",
+        "mov.l r9,@-r15",
+        "mov.l r10,@-r15",
+        "mov.l r11,@-r15",
+    ]:
+        raise ValueError("ecu_control prologue ABI differs")
+    if texts[-7:] != [
+        "mov.l @r15+,r11",
+        "mov.l @r15+,r10",
+        "mov.l @r15+,r9",
+        "mov.l @r15+,r8",
+        "lds.l @r15+,pr",
+        "rts",
+        "nop",
+    ]:
+        raise ValueError("ecu_control epilogue ABI differs")
+    for required in (
+        "telemetry_ecu_control_dispatch",
+        "ecu_ctrl_map_select",
+        "ecu_ctrl_launch_adj",
+        "ecu_ctrl_rot_idle",
+        "ecu_ctrl_ok",
+        "ecu_ctrl_arg_err",
+        "ecu_ctrl_commit_err",
+        "ecu_ctrl_return",
+    ):
+        if required not in parsed.labels:
+            raise ValueError(f"ecu_control unit lacks {required}")
 
 
 def validate_assembly_sources(layout=None):
@@ -392,6 +464,8 @@ def validate_assembly_sources(layout=None):
         elif unit.key == "control":
             _validate_control(parsed)
             _validate_identity_symbols(source, unit.key)
+        elif unit.key == "ecu_control":
+            _validate_ecu_control(parsed)
         elif unit.key == "tables":
             expected = can_telemetry_profile.render_tables(manifest)
             if not source_texts and source != expected:

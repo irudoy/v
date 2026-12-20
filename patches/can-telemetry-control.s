@@ -2,8 +2,9 @@
 //
 // Receives all v3 control commands on base_can_id + 0x0F (default 0x6FF).
 // Verifies CRC-16/CCITT-FALSE, handles START (0x01), STOP (0x02), and
-// AUTOSTART (0x03) locally, forwards WATCH_* (0x10..0x12) to
-// telemetry_control_dispatch (0x000D49F0), and updates cmd_status (0xFFFF5EB1).
+// AUTOSTART (0x03) locally, forwards ECU Control (0x40..0x42) to
+// telemetry_ecu_control_dispatch (0x000D5040), forwards WATCH_* (0x11..0x12)
+// to telemetry_control_dispatch (0x000D49F0), and updates cmd_status (0xFFFF5EB1).
 
 .include "can-telemetry-identity.h"
 
@@ -113,8 +114,21 @@ bf telemetry_control_poll_clear
 mov.b @(0x5,r4),r0
 cmp/eq 0x8,r0
 bf telemetry_control_poll_clear
-mov.l @(0x8,r4),r0
-mov.l @(0xC,r4),r1
+// Read MB31 data via 16-bit mov.w accesses (SH7058S/SH7059 Section 17.2.1
+// prohibits 32-bit mov.l accesses on 16-bit HCAN-II mailbox registers).
+mov.w @(0x8,r4),r0
+shll16 r0
+mov r0,r1
+mov.w @(0xA,r4),r0
+extu.w r0,r0
+or r0,r1
+mov.w @(0xC,r4),r0
+shll16 r0
+mov r0,r5
+mov.w @(0xE,r4),r0
+extu.w r0,r0
+or r0,r5
+mov r1,r4
 
 mov.l @(telemetry_control_rxpr1_poll,pc),r3
 mov.w r2,@r3
@@ -123,8 +137,6 @@ mov.w r2,@r3
 mov.l @(telemetry_control_umsr1_poll,pc),r3
 mov.w r2,@r3
 
-mov r0,r4
-mov r1,r5
 mov.l @(telemetry_control_crc_entry,pc),r0
 jsr @r0
 nop
@@ -148,7 +160,20 @@ cmp/eq 0x03,r0
 bt telemetry_control_autostart
 cmp/eq 0x10,r0
 bt telemetry_control_watch_clear
+cmp/eq 0x40,r0
+bt telemetry_control_ecu_dispatch
+cmp/eq 0x41,r0
+bt telemetry_control_ecu_dispatch
+cmp/eq 0x42,r0
+bt telemetry_control_ecu_dispatch
 mov.l @(telemetry_control_dispatch_entry,pc),r0
+jsr @r0
+nop
+bra telemetry_control_record_status
+nop
+
+telemetry_control_ecu_dispatch:
+mov.l @(telemetry_control_ecu_entry,pc),r0
 jsr @r0
 nop
 bra telemetry_control_record_status
@@ -291,5 +316,7 @@ telemetry_control_crc_entry:
 .long 0x000D44C0
 telemetry_control_dispatch_entry:
 .long 0x000D49F0
+telemetry_control_ecu_entry:
+.long 0x000D5040
 telemetry_control_mailbox31_mask_poll:
 .word 0x8000

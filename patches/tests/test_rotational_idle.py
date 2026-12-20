@@ -343,12 +343,14 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
         registered = runtime_endpoints.HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS
         self.assertIn("ricf-v2-pre-can-pn", registered)
         self.assertIn("ricf-v2-can-pn", registered)
+        self.assertIn("ricf-v2-isc-freeze", registered)
         for key, digests in registered.items():
             self.assertEqual(set(digests), unit_keys, key)
             for digest in digests.values():
                 self.assertEqual(len(digest), 64, key)
-        # Reconstruct an exact ricf-v2-can-pn image (erased isc_freeze, pre-tail-jump
-        # ri_startup_wrapper, and stock ISC hooks) on top of a pre-Live-Tuning base.
+        # Reconstruct a pre-ISC-freeze historical image (erased isc_freeze,
+        # pre-tail-jump ri_startup_wrapper, and stock ISC hooks) on top of a
+        # pre-Live-Tuning base, and verify both classification and upgrade.
         built_5layer = build_rom.build_image(self.stock, rom="JK08A").data
         base_4layer = runtime_endpoints.strip_live_tuning_endpoint(
             built_5layer,
@@ -356,9 +358,9 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             "current",
             self.target.checksum_layout,
         )
-        built_can_pn = bytearray(base_4layer)
+        built_pre_isc = bytearray(base_4layer)
         isc_unit = layout.assembly_unit_by_key["isc_freeze"]
-        built_can_pn[isc_unit.span.start : isc_unit.span.end] = (
+        built_pre_isc[isc_unit.span.start : isc_unit.span.end] = (
             bytes([0xFF]) * isc_unit.span.size
         )
         wrappers_unit = layout.assembly_unit_by_key["wrappers"]
@@ -366,27 +368,47 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             "4f22d106e000e2102102710442108bfbd003400b00094f26000b0009ffff6200"
             "000d42f0ffffffffffffffffffffffff"
         )
-        built_can_pn[
+        built_pre_isc[
             wrappers_unit.span.start : wrappers_unit.span.start + len(pre_tail_jump_startup)
         ] = pre_tail_jump_startup
         for hook_key in ("isc_learning", "isc_feedback"):
             hook = layout.hook_by_key[hook_key]
-            built_can_pn[hook.address : hook.address + hook.width] = (
+            built_pre_isc[hook.address : hook.address + hook.width] = (
                 hook.stock.to_bytes(hook.width, layout.byte_order)
             )
-        can_pn_image = bytes(
-            rom_checksums.recalculate(built_can_pn, self.target.checksum_layout)
+        pre_isc_image = bytes(
+            rom_checksums.recalculate(built_pre_isc, self.target.checksum_layout)
         )
-        can_pn_cls = runtime_endpoints.classify_runtime(
-            can_pn_image, self.target, "ricf-v2-can-pn"
-        )
-        self.assertEqual(can_pn_cls.rotational_idle, "ricf-v2-can-pn")
-        self.assertEqual(can_pn_cls.rolling, "current")
-        self.assertEqual(can_pn_cls.telemetry, "current")
-        self.assertEqual(
-            build_rom.upgrade_image(can_pn_image, rom="JK08A").data,
-            built_5layer,
-        )
+        pre_isc_digests = {
+            u.key: runtime_endpoints.sha256(
+                pre_isc_image[u.span.start : u.span.end]
+            )
+            for u in layout.assembly_units
+        }
+        with (
+            mock.patch.dict(
+                runtime_endpoints.HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS,
+                {"ricf-v2-pre-isc-synthetic": pre_isc_digests},
+            ),
+            mock.patch.dict(
+                runtime_endpoints.HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS,
+                {
+                    "ricf-v2-pre-isc-synthetic": runtime_endpoints.PRE_ISC_FREEZE_STOCK_HOOKS
+                },
+            ),
+        ):
+            can_pn_cls = runtime_endpoints.classify_runtime(
+                pre_isc_image, self.target, "ricf-v2-pre-isc-synthetic"
+            )
+            self.assertEqual(
+                can_pn_cls.rotational_idle, "ricf-v2-pre-isc-synthetic"
+            )
+            self.assertEqual(can_pn_cls.rolling, "current")
+            self.assertEqual(can_pn_cls.telemetry, "current")
+            self.assertEqual(
+                build_rom.upgrade_image(pre_isc_image, rom="JK08A").data,
+                built_5layer,
+            )
 
         # Verify synthetic historical endpoint with all current hooks too.
         built = bytearray(base_4layer)

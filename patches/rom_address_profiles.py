@@ -418,6 +418,7 @@ IGNITION_STATE_FAMILY_STORAGE_KEYS = frozenset({"pointer_table", "copies"})
 IGNITION_STATE_ADAPTER_BYTES = 0x80
 # The SH7059 state-code ignition adapter follows the 0x80-byte canonical slot
 # 0x000D5000..0x000D5080, which the VQ37VHR layouts leave unused.
+EXTRA_CVTC_ADAPTER_CANONICAL = 0x000D5000
 IGNITION_STATE_ADAPTER_CANONICAL = 0x000D5080
 UNREFERENCED_ROUTINE_KEYS = frozenset({"start", "end"})
 CRUISE_FREE_PROFILE_KEYS = frozenset(
@@ -1314,9 +1315,12 @@ def _validate_extra_storage(profile, telemetry_layout):
         raise AddressProfileError(
             f"{profile.rom}: missing extra CVTC storage"
         )
-    if extra.adapter.start != (
+    expected_extra_start = (
         telemetry_layout.reserved_rom.start + profile.rom_delta
-    ):
+        if profile.capabilities.can_telemetry
+        else _rebased(EXTRA_CVTC_ADAPTER_CANONICAL, profile.rom_delta)
+    )
+    if extra.adapter.start != expected_extra_start:
         raise AddressProfileError(
             f"{profile.rom}: extra exhaust adapter does not start at the "
             "future reserve"

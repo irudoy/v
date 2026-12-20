@@ -36,7 +36,7 @@ from patches import launch_control_layout
 
 
 HARNESS_ISR_RETURNS = 5
-CAN_COVERAGE_UNITS = ("wrappers", "control", "capture", "completion")
+CAN_COVERAGE_UNITS = ("wrappers", "control", "ecu_control", "capture", "completion")
 CAPTURE_MEASURED_REGIONS = (
     "capture", "watch_slot", "build_bank", "knock_margin_wrapper",
     "request_frame",
@@ -330,6 +330,47 @@ def _measured_statements(key, parsed, layout):
         row for row in parsed.statements
         if any(span.start <= row.address < span.end for span in spans)
     )
+
+
+def require_no_hcan_mailbox_movl(parsed_by_unit):
+    """Reject prohibited 32-bit mov.l accesses to 16-bit HCAN-II mailbox registers (#288)."""
+    hcan_mb_start, hcan_mb_end = 0xFFFFD900, 0xFFFFDE00
+    for unit_key, parsed in parsed_by_unit.items():
+        if not any(row.kind == "instruction" for row in parsed.statements):
+            continue
+        mb_labels = {
+            label
+            for label, value in map_switching_assembly._long_literals(parsed).items()
+            if hcan_mb_start <= value < hcan_mb_end
+        }
+        if not mb_labels:
+            continue
+        mb_regs: set[str] = set()
+        for row in parsed.statements:
+            if row.kind != "instruction":
+                continue
+            text = row.text.lower()
+            m_load = re.match(r"mov\.l @\(([^,]+),pc\),r(\d+)$", text)
+            if m_load:
+                reg = f"r{m_load.group(2)}"
+                if m_load.group(1) in mb_labels:
+                    mb_regs.add(reg)
+                else:
+                    mb_regs.discard(reg)
+                continue
+            for reg in list(mb_regs):
+                if re.search(rf"\bmov\.l\b.*(?:@{reg}\b|@\(.*,\s*{reg}\))", text):
+                    raise VerificationError(
+                        f"{unit_key} {row.address:#x}: prohibited 32-bit mov.l on "
+                        f"16-bit HCAN-II mailbox register ({row.text})"
+                    )
+                if (
+                    re.match(rf"(?:mov(?:\.[bwl])?|sub|and|or|xor|shl|shr|ext)\S*\s+.*,\s*{reg}$", text)
+                    or re.match(rf"add\s+r\d+,\s*{reg}$", text)
+                ):
+                    mb_regs.discard(reg)
+            if text.startswith(("jsr ", "bsr ", "rts", "rte", "jmp ")):
+                mb_regs.clear()
 
 
 def require_wrapper_instruction_bytes(fixture, composed, parsed_by_unit, layout):
@@ -648,6 +689,7 @@ def _verify_emitted_wire_roundtrip(stdout):
 
 
 def build_and_run_dynamic_harness(fixture, build_dir, *, layout, parsed_by_unit, composed_image):
+    require_no_hcan_mailbox_movl(parsed_by_unit)
     require_wrapper_instruction_bytes(fixture, composed_image, parsed_by_unit, layout)
     rom_object = build_rom_object(fixture, build_dir)
     invoke_object = build_dir / "can-telemetry-invoke.o"

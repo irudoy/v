@@ -324,7 +324,7 @@ def validate_structure(layout):
         or layout.owned_rom.end != 0x000D6000
         or layout.configuration.start != 0x000D4E00
         or layout.configuration.end != 0x000D4E10
-        or layout.reserved_rom.start != 0x000D5000
+        or layout.reserved_rom.start != 0x000D5400
         or layout.reserved_rom.end != layout.owned_rom.end
         or layout.mailbox_record_address != 0x000097BE
         or layout.mailbox_record_stock != 0x05000000

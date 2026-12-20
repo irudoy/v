@@ -147,8 +147,9 @@ The runtime owns `0x000D4280..0x000D6000` inside the audited free ROM region.
 | `0x000D4A70..0x000D4C00` | 400 | unified `0x6FF` CRC-16 control and Dynamic Watch command handler |
 | `0x000D4C00..0x000D4E00` | 512 | generated v3 source-pointer table plus erased tail |
 | `0x000D4E00..0x000D4E10` | 16 | fail-closed v3 build configuration |
-| `0x000D4E10..0x000D5000` | 496 | HCAN1 mailbox-31 initialization wrapper, control poller, and shared configuration guard |
-| `0x000D5000..0x000D6000` | 4,096 | exclusive erased future ROM reserve (untouched) |
+| `0x000D4E10..0x000D5040` | 560 | HCAN1 mailbox-31 initialization wrapper, 16-bit MB31 control poller, and shared configuration guard |
+| `0x000D5040..0x000D5400` | 960 | extended ECU Control `0x40..0x42` command dispatcher (`MAP_SELECT`, `LAUNCH_RPM_ADJ`, `ROTATIONAL_IDLE`) |
+| `0x000D5400..0x000D6000` | 3,072 | exclusive erased future ROM reserve (untouched) |
 
 The active RAM allocation is `0xFFFF5E00..0xFFFF5FA0`:
 
@@ -201,14 +202,19 @@ DLC 8 and a big-endian CRC-16/CCITT-FALSE over bytes `0..5` stored in bytes
 | `WATCH_CLEAR` | `0x10` | `00 00 00 00 00` | Disable Dynamic Watch (`watch_gen = 0`) and clear staging |
 | `WATCH_SLOT` | `0x11` | `gen meta a2 a1 a0` | Stage one RAM slot for generation `gen` (`1..63`) |
 | `WATCH_COMMIT` | `0x12` | `gen div_grp n01 n23 00` | Atomically activate staged watch layout (`1..4` sub-groups, divider `1/2/4/8`) |
+| `MAP_SELECT` | `0x40` | `slot persist 00 00 00` | Select active Map Switching slot `0..4` (`persist` in `0..1`) via atomic `limiter_commit` while cruise-free menu is closed (`0xFFFF600A == 0`) |
+| `LAUNCH_RPM_ADJ` | `0x41` | `mode delta_steps 00 00 00` | Adjust active map's Stationary Launch live RPM offset in `0xFFFF6120` (`mode = 0`: add signed `delta_steps` in `-20..20`, non-zero; `mode = 1`: reset offset to `0` with `delta_steps = 0`) when `LCCF` is valid and `phase == IDLE` |
+| `ROTATIONAL_IDLE` | `0x42` | `mode 00 00 00 00` | Queue Rotational Idle request (`0 = OFF`, `1 = ON`, `2 = TOGGLE`) into `0xFFFF622B` for `ri_engine` when `RICF` is present at `0x000D8000` (all `RICF` safety gates apply; active phase mirrors to `telemetry_status` bit 6) |
+
+Opcode range `0x20..0x2F` is reserved for Live Tuning (`lt_main_wrapper` pre-dispatches it before `telemetry_control_poll`).
 
 Exact static payloads:
 
-- `START`: `01 00 00 00 00 00 32 F4`
-- `STOP`: `02 00 00 00 00 00 57 96`
-- `AUTOSTART_OFF`: `03 00 00 00 00 00 66 A7`
-- `AUTOSTART_ON`: `03 01 00 00 00 00 47 86`
-- `WATCH_CLEAR`: `10 00 00 00 00 00 D2 06`
+- `START`: `01 00 00 00 00 00 4B B0`
+- `STOP`: `02 00 00 00 00 00 85 50`
+- `AUTOSTART_OFF`: `03 00 00 00 00 00 C0 F0`
+- `AUTOSTART_ON`: `03 01 00 00 00 00 6A A1`
+- `WATCH_CLEAR`: `10 00 00 00 00 00 14 94`
 
 `cmd_status` (`0xFFFF5EB1`, published in frame `0x6F8` byte 7) exposes command
 diagnostics: bits `0..3` hold the last error code (`0` OK, `1` BAD_CRC, `2`

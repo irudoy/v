@@ -1507,6 +1507,13 @@ HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS = {
         "injector_cut": "9db276a89afd8de79ebe7315b61ab87723b8dacd585512ddce0c88a25c3cd0af",
         "engine": "d8aec541d05e5c74acb4c4ebc7bad86f574bf322b462d2b77152360b4d8fdf55",
     },
+    "ricf-v2-isc-freeze": {
+        "isc_freeze": "92d88e7396f044c09d935d5aef9a0196dcef7ec98271e501a29fc7ffef1b144b",
+        "wrappers": "56ca15de22a15575259e0d66a2deacbf2a854db10f755636acd9503270c71970",
+        "ignition_feedback": "d7e2551fdf3db08e6ea22307dc6abc4a3bfe989f7de4b67efabdb247020c0095",
+        "injector_cut": "9db276a89afd8de79ebe7315b61ab87723b8dacd585512ddce0c88a25c3cd0af",
+        "engine": "d8aec541d05e5c74acb4c4ebc7bad86f574bf322b462d2b77152360b4d8fdf55",
+    },
 }
 HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS = {
     "ricf-v2-pre-can-pn": PRE_ISC_FREEZE_STOCK_HOOKS,

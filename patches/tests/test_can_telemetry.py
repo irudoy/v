@@ -348,11 +348,11 @@ class CanTelemetryContractTest(unittest.TestCase):
             (self.layout.owned_rom.start, self.layout.owned_rom.end),
             (0xD4280, 0xD6000),
         )
-        self.assertEqual(self.layout.reserved_rom.size, 0x1000)
+        self.assertEqual(self.layout.reserved_rom.size, 0xC00)
         self.assertEqual(self.layout.ram.active.size, 0x1A0)
         self.assertEqual(self.layout.ram.future.size, 0x60)
-        self.assertEqual(self.layout.assembled_instruction_count, 1241)
-        self.assertEqual(self.layout.assembled_data_bytes, 578)
+        self.assertEqual(self.layout.assembled_instruction_count, 1490)
+        self.assertEqual(self.layout.assembled_data_bytes, 644)
 
     def test_static_assembly_and_default_composition_are_locked(self):
         parsed = can_telemetry_assembly.validate_assembly_sources(
@@ -361,7 +361,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         audit = can_telemetry_assembly.validate_instruction_semantics(
             self.layout, parsed, self.blobs
         )
-        self.assertEqual(audit.instructions, 1241)
+        self.assertEqual(audit.instructions, 1490)
         composition = can_telemetry_compose.compose(
             layout=self.layout, blobs=self.blobs
         )
@@ -369,8 +369,8 @@ class CanTelemetryContractTest(unittest.TestCase):
             composition.sha256,
             self.layout.expected_composition_sha256,
         )
-        self.assertEqual(composition.instruction_count, 1241)
-        self.assertEqual(composition.code_entry_count, 13)
+        self.assertEqual(composition.instruction_count, 1490)
+        self.assertEqual(composition.code_entry_count, 14)
         self.assertEqual(
             composition.data[
                 self.layout.reserved_rom.start : self.layout.reserved_rom.end
@@ -416,7 +416,7 @@ class CanTelemetryContractTest(unittest.TestCase):
             jk08a_runtime_reservations.OWNERS,
         )
         self.assertEqual(
-            sum(item.span.size for item in ledger.future_rom), 7904
+            sum(item.span.size for item in ledger.future_rom), 6880
         )
         self.assertEqual(
             sum(item.span.size for item in ledger.future_ram), 576

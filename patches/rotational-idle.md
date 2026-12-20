@@ -368,8 +368,10 @@ All multi-byte fields are big-endian:
 | `+0x26` | `u16` | `total_events` | `ri_injector_hook` |
 | `+0x28` | `u16` | `total_cuts` | `ri_injector_hook` |
 | `+0x2A` | `u8` | `misfire_release_req` (`0/1`) | `ri_engine` sets, ISR clears |
-| `+0x2B` | `u8` | `reserved_2b` | reserved |
+| `+0x2B` | `u8` | `ri_can_cmd` (`0=none, 1=OFF, 2=ON, 3=TOGGLE`) | `0x6FF` opcode `0x42` sets, `ri_engine` consumes |
 | `+0x2C..+0x3F` | `20 B` | reserved | zeroed on startup |
+
+`ri_engine` also mirrors its active state (`phase == 1`) into bit 6 (`0x40`) of CAN telemetry `telemetry_status` (`0xFFFF5E07`, broadcast in `0x6F8` byte 3) under `SR.I = 15`, clearing bit 6 fail-closed on non-active phases or invalid configuration.
 
 ### Service `0x22` Diagnostic DIDs and CAN Telemetry Dynamic Page
 

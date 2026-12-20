@@ -100,7 +100,7 @@ PC_COVERAGE_UNITS = (
     "cruise_free_selector", "cruise_free_feedback", "cruise_free_menu",
     "eeprom_persistence",
 )
-PC_INVOKE_SYMBOLS = {"_invoke_r0", "_invoke_r4", "_invoke_r4_r0", "_invoke_throttle_scalar", "_invoke_with_saved_pr"}
+PC_INVOKE_SYMBOLS = {"_invoke_r0", "_invoke_r4", "_invoke_r4_r0", "_invoke_r4_r5", "_invoke_throttle_scalar", "_invoke_with_saved_pr"}
 ADAPTER_COVERAGE_UNITS = (
     "adapter_select_helper", "lookup_adapters", "full_dfco_adapter",
     "idle_ignition_adapter",

@@ -28,6 +28,19 @@
 #define CONTROL_DISPATCH 0x000d49f0U
 #define HCAN1_INIT_WRAPPER 0x000d4e10U
 #define CONTROL_POLL 0x000d4e80U
+#define ECU_CONTROL_DISPATCH 0x000d5040U
+
+#define CF_RAM_BASE 0xffff6000U
+#define LC_STATE_BASE 0xffff5d40U
+#define LC_LIVE_ADJ_BASE 0xffff6120U
+#define RI_CAN_CMD_ADDR 0xffff622bU
+#define LC_CONFIG_ADDR 0x000d6320U
+#define MSCF_CONFIG_ADDR 0x000d6800U
+#define RI_CONFIG_ADDR 0x000d8000U
+#define PORT_READY_BYTE 0xffff4185U
+#define HCAN1_INIT_BYTE 0xffff4195U
+#define APP1_WORD 0xffff269eU
+#define APP2_WORD 0xffff26a2U
 
 #define KNOCK_COUNT 0xffff2142U
 #define KNOCK_MASK 0xffff2150U
@@ -61,6 +74,7 @@
 
 extern uint32_t invoke_r4(uint32_t entry, uint32_t argument);
 extern uint32_t invoke_r0(uint32_t entry);
+extern uint32_t invoke_r4_r5(uint32_t entry, uint32_t arg_r4, uint32_t arg_r5);
 extern void invoke_exception_probe(uint32_t *registers);
 
 static size_t case_count;
@@ -1220,6 +1234,328 @@ static int test_completion_and_isr_paths(void)
     return 1;
 }
 
+static int test_ecu_control_commands(void)
+{
+    uint8_t cmd[8];
+    volatile uint8_t *watch = ram_pointer(WATCH_STATE);
+    volatile uint8_t *sel = ram_pointer(MAP_SELECTOR_STATE);
+    volatile uint8_t *cf_ram = ram_pointer(CF_RAM_BASE);
+    volatile uint8_t *lc_state = ram_pointer(LC_STATE_BASE);
+    volatile uint8_t *lc_adj = ram_pointer(LC_LIVE_ADJ_BASE);
+    volatile uint8_t *ri_cmd = ram_pointer(RI_CAN_CMD_ADDR);
+    volatile uint8_t *lc_cfg = rom_pointer(LC_CONFIG_ADDR);
+    volatile uint8_t *mscf_cfg = rom_pointer(MSCF_CONFIG_ADDR);
+    volatile uint8_t *ri_cfg = rom_pointer(RI_CONFIG_ADDR);
+    uint32_t saved_lc_magic;
+    uint32_t saved_ri_magic;
+    uint8_t saved_lc_ver;
+    uint8_t saved_lc_mask;
+    uint16_t saved_lc_step;
+    uint8_t saved_mscf_b0;
+    uint16_t base_rpm;
+    uint16_t step_rpm;
+    uint16_t min_rpm;
+    uint16_t max_rpm;
+    uint16_t std_id = (uint16_t)((BASE_CAN_ID + 0x0fU) << 4);
+
+    reset_environment();
+    (void)invoke_r4(STARTUP_WRAPPER, 0U);
+
+    /* Direct defensive fallback: unknown opcode -> BAD_OPCODE (2), non-zero bytes 4..5 -> BAD_ARG (3). */
+    if (!expect_u32("ecu-direct-badop", invoke_r4_r5(ECU_CONTROL_DISPATCH, 0x55000000U, 0x00000000U), 2U))
+        return 0;
+    if (!expect_u32("ecu-direct-bad45", invoke_r4_r5(ECU_CONTROL_DISPATCH, 0x40000000U, 0x00010000U), 3U))
+        return 0;
+
+    /* --- 0x40 MAP_SELECT --- */
+    /* Reject non-zero byte 3, slot > 4, persist > 1. */
+    make_cmd(cmd, 0x40U, 0, 1, 1, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-map-bad3", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    make_cmd(cmd, 0x40U, 5, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-map-badslot", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    make_cmd(cmd, 0x40U, 2, 2, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-map-badpersist", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    /* Refuse while cruise-free cluster menu is open (0xFFFF600A != 0). */
+    cf_ram[0x0a] = 1U;
+    make_cmd(cmd, 0x40U, 3, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-map-menu-open", watch[0x01] & 0x0fU, 5U))
+        return 0;
+    if (!expect_u32("ecu-map-menu-unchanged", sel[0], 0U))
+        return 0;
+    cf_ram[0x0a] = 0U;
+
+    /* Valid MAP_SELECT slot=3 persist=1 -> OK, active_index == 3. */
+    make_cmd(cmd, 0x40U, 3, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-map-ok3", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-map-idx3", sel[0], 3U))
+        return 0;
+
+    /* Valid MAP_SELECT slot=0 persist=0 -> OK, active_index == 0. */
+    make_cmd(cmd, 0x40U, 0, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-map-ok0", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-map-idx0", sel[0], 0U))
+        return 0;
+
+    /* --- 0x41 LAUNCH_RPM_ADJ --- */
+    /* Argument validation: byte3 != 0, mode > 1, mode=1 & delta!=0, mode=0 & delta==0 / >20 / <-20. */
+    make_cmd(cmd, 0x41U, 0, 1, 1, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-bad3", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    make_cmd(cmd, 0x41U, 2, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-badmode", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    make_cmd(cmd, 0x41U, 1, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-rst-nz", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    make_cmd(cmd, 0x41U, 0, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-add-zero", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    make_cmd(cmd, 0x41U, 0, 21, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-add-hi", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    make_cmd(cmd, 0x41U, 0, (uint8_t)-21, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-add-lo", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    /* Absent LCCF magic -> BAD_OPCODE (2). */
+    saved_lc_magic = read_u32(lc_cfg);
+    write_u32(lc_cfg, 0xffffffffU);
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(lc_cfg, saved_lc_magic);
+    if (!expect_u32("ecu-lc-no-rom", watch[0x01] & 0x0fU, 2U))
+        return 0;
+
+    /* Invalid LCCF config (bad version) -> ERR_COMMIT (5). */
+    saved_lc_ver = lc_cfg[4];
+    lc_cfg[4] = 99U;
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    lc_cfg[4] = saved_lc_ver;
+    if (!expect_u32("ecu-lc-bad-cfg", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* rpm_step == 0 -> ERR_COMMIT (5). */
+    saved_lc_step = read_u16(lc_cfg + 0x18);
+    write_u16(lc_cfg + 0x18, 0U);
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u16(lc_cfg + 0x18, saved_lc_step);
+    if (!expect_u32("ecu-lc-step0", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* Active launch phase != 0 -> ERR_COMMIT (5). */
+    lc_state[0] = 1U;
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    lc_state[0] = 0U;
+    if (!expect_u32("ecu-lc-active", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* Invalid active_index > 4 -> ERR_COMMIT (5). */
+    sel[0] = 5U;
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    sel[0] = 0U;
+    if (!expect_u32("ecu-lc-badidx", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* Stationary mask bit clear for active slot 2 -> ERR_COMMIT (5) and exercises shift loop back-edge. */
+    saved_lc_mask = lc_cfg[5];
+    lc_cfg[5] = 0x01U; /* only slot 0 enabled */
+    sel[0] = 2U;
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-mask-off", watch[0x01] & 0x0fU, 5U))
+        return 0;
+
+    /* Enable all slots; test slot 0 normal +1 step, max clamp, min clamp, out-of-range cur, and reset. */
+    lc_cfg[5] = 0x1fU;
+    sel[0] = 0U;
+    step_rpm = read_u16(lc_cfg + 0x18);
+    min_rpm = read_u16(lc_cfg + 0x1a);
+    max_rpm = read_u16(lc_cfg + 0x1c);
+    base_rpm = read_u16(lc_cfg + 0x30);
+
+    /* Case A: invalid MSCF config -> offset updated, tach timer stays 0. */
+    saved_mscf_b0 = mscf_cfg[0];
+    mscf_cfg[0] = 0x00U;
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    mscf_cfg[0] = saved_mscf_b0;
+    if (!expect_u32("ecu-lc-add1-ok", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-lc-add1-off", read_u16(lc_adj), step_rpm))
+        return 0;
+    if (!expect_u32("ecu-lc-no-tach-cfg", read_u16(lc_adj + 0x0a), 0U))
+        return 0;
+
+    /* Case B: stationary + accel pressed -> offset updated, tach timer stays 0. */
+    *ram_pointer(PORT_READY_BYTE) = 0x80U;
+    *ram_pointer(HCAN1_INIT_BYTE) = 0x01U;
+    cf_ram[0] = 0x03U;
+    cf_ram[1] = 0x00U;
+    write_u16(cf_ram + 2, 0U);
+    write_u16(ram_pointer(APP1_WORD), 400U); /* pressed */
+    write_u16(ram_pointer(APP2_WORD), 400U);
+    /* Start from cur below min_rpm -> clamps cur up to min_rpm, then adds +20 steps -> clamps to max_rpm. */
+    write_u16(lc_adj, (uint16_t)(int16_t)(-3000));
+    make_cmd(cmd, 0x41U, 0, 20, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-hi-clamp-ok", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-lc-no-tach-acc", read_u16(lc_adj + 0x0a), 0U))
+        return 0;
+
+    /* Case C: accel released + moving -> cur above max clamps down, -20 clamps to min_rpm, tach stays 0. */
+    write_u16(ram_pointer(APP1_WORD), 151U);
+    write_u16(ram_pointer(APP2_WORD), 151U);
+    write_u16(cf_ram + 2, 50U); /* moving */
+    write_u16(lc_adj, 3000U);
+    make_cmd(cmd, 0x41U, 0, (uint8_t)-20, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-lo-clamp-ok", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-lc-no-tach-mov", read_u16(lc_adj + 0x0a), 0U))
+        return 0;
+
+    /* Case D: stationary + accel released -> push to max_rpm and arm tach display (195 ticks). */
+    write_u16(cf_ram + 2, 0U);
+    write_u16(lc_adj, (uint16_t)(int16_t)(max_rpm - base_rpm));
+    make_cmd(cmd, 0x41U, 0, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-max-ok", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-lc-max-off", read_u16(lc_adj), (uint16_t)(int16_t)(max_rpm - base_rpm)))
+        return 0;
+    if (!expect_u32("ecu-lc-tach-rpm", read_u16(lc_adj + 0x0c), max_rpm))
+        return 0;
+    if (!expect_u32("ecu-lc-tach-tmr", read_u16(lc_adj + 0x0a), 0x00c3U))
+        return 0;
+
+    /* Case E: push down below min_rpm -> clamps to min_rpm. */
+    write_u16(lc_adj, (uint16_t)(int16_t)(min_rpm - base_rpm));
+    make_cmd(cmd, 0x41U, 0, (uint8_t)-1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-lc-min-off", read_u16(lc_adj), (uint16_t)(int16_t)(min_rpm - base_rpm)))
+        return 0;
+
+    /* Case F: mode=1 RESET clears offset to 0 and arms tach display with slot base_rpm. */
+    make_cmd(cmd, 0x41U, 1, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    lc_cfg[5] = saved_lc_mask;
+    if (!expect_u32("ecu-lc-rst-ok", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-lc-rst-zero", read_u16(lc_adj), 0U))
+        return 0;
+    if (!expect_u32("ecu-lc-rst-tach", read_u16(lc_adj + 0x0c), base_rpm))
+        return 0;
+
+    /* --- 0x42 ROTATIONAL_IDLE --- */
+    /* Reject non-zero bytes 2..3 and mode > 2. */
+    make_cmd(cmd, 0x42U, 1, 1, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-ri-bad23", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    make_cmd(cmd, 0x42U, 3, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-ri-badmode", watch[0x01] & 0x0fU, 3U))
+        return 0;
+
+    /* Absent RICF magic (0xFFFFFFFF in base telemetry composition) -> BAD_OPCODE (2). */
+    saved_ri_magic = read_u32(ri_cfg);
+    write_u32(ri_cfg, 0xffffffffU);
+    *ri_cmd = 0U;
+    make_cmd(cmd, 0x42U, 1, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-ri-absent", watch[0x01] & 0x0fU, 2U))
+        return 0;
+    if (!expect_u32("ecu-ri-absent-cmd", *ri_cmd, 0U))
+        return 0;
+
+    /* Present RICF magic -> mode 0/1/2 queues 1/2/3 in 0xFFFF622B and returns OK (0). */
+    write_u32(ri_cfg, 0x52494346U);
+    make_cmd(cmd, 0x42U, 0, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-ri-off-ok", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-ri-off-cmd", *ri_cmd, 1U))
+        return 0;
+
+    make_cmd(cmd, 0x42U, 1, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    if (!expect_u32("ecu-ri-on-ok", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-ri-on-cmd", *ri_cmd, 2U))
+        return 0;
+
+    make_cmd(cmd, 0x42U, 2, 0, 0, 0, 0);
+    arm_control_frame(std_id, 8U, cmd);
+    (void)invoke_r4(CONTROL_POLL, 0U);
+    write_u32(ri_cfg, saved_ri_magic);
+    if (!expect_u32("ecu-ri-tog-ok", watch[0x01] & 0x0fU, 0U))
+        return 0;
+    if (!expect_u32("ecu-ri-tog-cmd", *ri_cmd, 3U))
+        return 0;
+
+    return 1;
+}
+
 int main(void)
 {
     if (!test_startup_and_wrappers())
@@ -1232,6 +1568,8 @@ int main(void)
         return 1;
     if (!test_control_commands_and_watch_protocol())
         return 1;
+    if (!test_ecu_control_commands())
+        return 1;
     if (!test_eight_phase_schedule_and_watch_roundtrip())
         return 1;
     if (!test_watch_fail_closed_corruption())
@@ -1240,7 +1578,7 @@ int main(void)
         return 1;
 
     printf(
-        "VQ_SH_ELF_CAN_TELEMETRY status=PASS cases=%lu entries=13 "
+        "VQ_SH_ELF_CAN_TELEMETRY status=PASS cases=%lu entries=14 "
         "frames=%u fields=51 isr_rte=5\n",
         (unsigned long)case_count,
         (unsigned)TELEMETRY_CORE_FRAME_COUNT);

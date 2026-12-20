@@ -31,6 +31,7 @@ ROOT = TOOL_DIR.parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+import verify_can_telemetry
 import verify_map_switching as base_verifier
 from elf_storage_layout import ELFStorageError, require_separate_storage
 
@@ -71,7 +72,7 @@ PROTECTED_UNSTUBBED_RANGES = (
     ("ms_full_dfco_adapter", 0x000D2480, 0x000D2500),
     ("ms_limiter_commit", 0x000D3660, 0x000D3750),
     ("ms_idle_ignition_adapter", 0x000D4000, 0x000D4040),
-    ("can_telemetry_v3", 0x000D42F0, 0x000D4F80),
+    ("can_telemetry_v3", 0x000D42F0, 0x000D5400),
 )
 
 STARTUP_CHAIN_ENTRIES = {
@@ -713,6 +714,7 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
 
     layout = live_tuning_layout.load_layout()
     parsed = live_tuning_assembly.validate_assembly_sources(layout)
+    verify_can_telemetry.require_no_hcan_mailbox_movl(parsed)
 
     with tempfile.TemporaryDirectory(prefix="vq-sh-elf-lt-") as tmp:
         build_dir = Path(tmp)

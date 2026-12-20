@@ -95,6 +95,18 @@ mov #0x14,r0
 mov.w r1,@(r0,r8)
 mov #0x1D,r0
 mov.b r1,@(r0,r8)
+mov #0x2B,r0
+mov.b r1,@(r0,r8)
+// Clear telemetry_status bit 6 (Rotational Idle active mirror) fail-closed.
+stc sr,r4
+mov r4,r0
+or 0xF0,r0
+ldc r0,sr
+mov.l @(ri_eng_telem_status,pc),r3
+mov.b @r3,r0
+and 0xBF,r0
+mov.b r0,@r3
+ldc r4,sr
 // If misfire_owned (+0x02 bit 6), request release (+0x2A = 1).
 mov.b @(0x2,r8),r0
 tst 0x40,r0
@@ -145,7 +157,7 @@ mov #0x14,r0
 mov.w r1,@(r0,r8)
 mov #0x1D,r0
 mov.b r1,@(r0,r8)
-bra ri_eng_dispatch
+bra ri_eng_can_cmd
 nop
 
 ri_eng_btn_held:
@@ -156,7 +168,7 @@ bf ri_eng_btn_ineligible
 mov #0x1C,r0
 mov.b @(r0,r8),r1
 tst r1,r1
-bf ri_eng_dispatch
+bf ri_eng_can_cmd
 mov #0x14,r0
 mov.w @(r0,r8),r1
 extu.w r1,r1
@@ -170,7 +182,7 @@ ri_eng_btn_cmp:
 // Fixed HOLD_TICKS = 50 (0x32)
 mov #0x32,r2
 cmp/hs r2,r1
-bf ri_eng_dispatch
+bf ri_eng_can_cmd
 mov #0x1,r1
 mov #0x1C,r0
 mov.b r1,@(r0,r8)
@@ -178,13 +190,50 @@ mov #0x0,r1
 mov #0x14,r0
 mov.w r1,@(r0,r8)
 mov #0x1,r13
-bra ri_eng_dispatch
+bra ri_eng_can_cmd
 nop
 
 ri_eng_btn_ineligible:
 mov #0x0,r1
 mov #0x14,r0
 mov.w r1,@(r0,r8)
+
+// Consume pending 0x6FF CAN Rotational Idle command at +0x2B (0xFFFF622B):
+//   0 = none, 1 = OFF, 2 = ON, 3 = TOGGLE.
+ri_eng_can_cmd:
+mov #0x2B,r0
+mov.b @(r0,r8),r1
+extu.b r1,r1
+tst r1,r1
+bt ri_eng_dispatch
+mov #0x0,r2
+mov.b r2,@(r0,r8)
+mov r1,r0
+cmp/eq 0x1,r0
+bt ri_eng_can_off
+mov r11,r0
+tst 0xE0,r0
+bf ri_eng_dispatch
+mov r1,r0
+cmp/eq 0x2,r0
+bt ri_eng_can_on
+cmp/eq 0x3,r0
+bf ri_eng_dispatch
+mov #0x1,r13
+bra ri_eng_dispatch
+nop
+ri_eng_can_off:
+mov.b @r8,r0
+cmp/eq 0x1,r0
+bf ri_eng_dispatch
+mov #0x1,r13
+bra ri_eng_dispatch
+nop
+ri_eng_can_on:
+mov.b @r8,r0
+tst r0,r0
+bf ri_eng_dispatch
+mov #0x1,r13
 
 ri_eng_dispatch:
 mov.b @r8,r0
@@ -573,6 +622,19 @@ mov.b @(0x2,r8),r0
 and 0x40,r0
 or r2,r0
 mov.b r0,@(0x2,r8)
+// Mirror phase == ACTIVE (1) into CAN telemetry_status bit 6 (0x40) under I = 15.
+mov.l @(ri_eng_telem_status,pc),r1
+mov.b @r1,r0
+and 0xBF,r0
+mov r0,r2
+mov.b @r8,r0
+cmp/eq 0x1,r0
+bf ri_st_telem_store
+mov r2,r0
+or 0x40,r0
+mov r0,r2
+ri_st_telem_store:
+mov.b r2,@r1
 ldc r4,sr
 
 ri_eng_epilogue:
@@ -599,6 +661,8 @@ ri_eng_p0507_reload_rom:
 .long 0x00008BD4
 ri_eng_p0507_timer:
 .long 0xFFFF42CC
+ri_eng_telem_status:
+.long 0xFFFF5E07
 
 // ===========================================================================
 // Helper 1: ri_sample_inputs -> populates r11 (packed bits) and r12 (slot 0..4)
