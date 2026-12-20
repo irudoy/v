@@ -17,17 +17,14 @@ def row(name, concept='', vendor='ecutek'):
             'vendor': vendor, 'doc': 'document', 'origin': 'patch'}
 
 
-def model(inventory):
+def model(inventory, layouts=None):
     entities, targets = {}, {}
-    for slug, document in catalog.documents(inventory, ['home', 'other']).items():
+    for slug, document in catalog.documents(inventory).items():
         document = deepcopy(document)
-        target_rows = document.pop('target')
         entity = Entity('feature', slug, props=document)
         entities['feature', slug] = entity
-        for item in target_rows:
-            targets[slug, item['layout']] = Target(slug, item['layout'], status=item['status'])
     return SimpleNamespace(entities=entities, targets=targets,
-                           layouts={'home': None, 'other': None})
+                           layouts={'home': None, 'other': None} if layouts is None else layouts)
 
 
 def test_only_explicit_concepts_join_and_each_source_row_is_preserved():
@@ -41,7 +38,7 @@ def test_only_explicit_concepts_join_and_each_source_row_is_preserved():
     assert sum(len(item.props['catalog']) for item in found.entities.values()) == 3
 
 
-@pytest.mark.parametrize('failure', ['source', 'duplicate', 'missing', 'target', 'bound'])
+@pytest.mark.parametrize('failure', ['source', 'duplicate', 'missing', 'default_target', 'default_note', 'bound'])
 def test_lost_source_coverage_or_unsupported_binding_claims_refuse(failure):
     inventory = [row('First', 'shared'), row('Second', 'shared')]
     found = model(inventory)
@@ -52,11 +49,35 @@ def test_lost_source_coverage_or_unsupported_binding_claims_refuse(failure):
         entity.props['catalog'][1]['order'] = 0
     elif failure == 'missing':
         entity.props['catalog'].pop()
-    elif failure == 'target':
-        found.targets.pop(('parity_shared', 'other'))
+    elif failure == 'default_target':
+        found.targets['parity_shared', 'other'] = Target('parity_shared', 'other', status='planned')
+    elif failure == 'default_note':
+        found.targets['parity_shared', 'other'] = Target(
+            'parity_shared', 'other', status='planned',
+            props={'note': [catalog.DEFAULT_TARGET_NOTE]})
     else:
         entity.props['requirements_state'] = 'bound'
     assert catalog.check(found, inventory)
+
+
+def test_explicit_non_default_targets_pass_check_and_override_implicit_planned():
+    inventory = [row('First', 'shared')]
+    found = model(inventory, layouts={
+        'home': SimpleNamespace(has_l0=True),
+        'other': SimpleNamespace(has_l0=True),
+        'extra': SimpleNamespace(has_l0=True),
+        'parked': SimpleNamespace(has_l0=False),
+    })
+    found.targets['parity_shared', 'home'] = Target('parity_shared', 'home', status='supported')
+    found.targets['parity_shared', 'other'] = Target(
+        'parity_shared', 'other', status='unsupported', props={'note': ['Hardware absent.']})
+    found.targets['parity_shared', 'extra'] = Target(
+        'parity_shared', 'extra', status='planned', props={'note': ['Custom target note.']})
+    assert catalog.check(found, inventory) == []
+    answer = catalog.report(found)
+    assert answer.data['features'][0]['targets'] == {
+        'home': 'supported', 'other': 'unsupported', 'extra': 'planned', 'parked': 'no target',
+    }
 
 
 def test_catalog_report_exposes_planned_targets_and_unresolved_requirements():
@@ -68,30 +89,103 @@ def test_catalog_report_exposes_planned_targets_and_unresolved_requirements():
     assert 'acceptance:' in answer.text()
 
 
-def test_catalog_canonical_form_keeps_full_source_text_and_all_targets():
-    document = next(iter(catalog.documents([row('Name, punctuation')], ['home', 'other']).values()))
+def test_catalog_canonical_form_keeps_full_source_text_without_default_targets():
+    document = next(iter(catalog.documents([row('Name, punctuation')]).values()))
+    assert 'target' not in document
     assert tomllib.loads(store.render('feature', document)) == document
 
 
-def test_proposed_layout_receives_only_a_planned_catalog_target(tmp_path, monkeypatch):
+def test_proposed_layout_is_implicitly_planned_without_touching_feature_files(tmp_path, monkeypatch):
     inventory = [row('First', 'shared')]
     found = model(inventory)
     found.layouts['new'] = None
+    found.targets['parity_shared', 'home'] = Target('parity_shared', 'home', status='supported')
     found.names, found.overlay = [], {}
     monkeypatch.setattr(catalog, 'rows', lambda root: inventory)
     path = store.path_of('feature', 'parity_shared')
-    source = catalog.documents(inventory, ['home', 'other'])['parity_shared']
-    source['target'][0]['status'] = 'supported'
+    source = catalog.documents(inventory)['parity_shared']
+    source['target'] = [{'layout': 'home', 'status': 'supported'}]
     (tmp_path / path).parent.mkdir(parents=True)
     text = store.render('feature', source)
     (tmp_path / path).write_text(text)
-    changed = catalog.plan(found, tmp_path, layout='new')
-    target = {'layout': 'new', 'status': 'planned',
-              'note': 'ECU requirements and behavior evidence are unresolved.'}
-    assert tomllib.loads(changed[path]) == {
-        **source, 'target': [source['target'][0], target, source['target'][1]],
-    }
+    assert catalog.plan(found, tmp_path, layout='new') == {}
     assert (tmp_path / path).read_text() == text
+    answer = catalog.report(found)
+    assert answer.data['features'][0]['targets'] == {
+        'home': 'supported', 'other': 'planned', 'new': 'planned',
+    }
+
+
+def test_prune_default_targets_strips_only_boilerplate(tmp_path):
+    inventory = [row('First', 'shared'), row('Second', 'other')]
+    docs = catalog.documents(inventory)
+    shared = {
+        **docs['parity_shared'],
+        'target': [
+            {'layout': 'home', 'status': 'planned', 'note': catalog.DEFAULT_TARGET_NOTE},
+            {'layout': 'other', 'status': 'unsupported', 'note': 'Hardware absent.'},
+        ],
+    }
+    only_default = {
+        **docs['parity_other'],
+        'target': [
+            {'layout': 'home', 'status': 'planned', 'note': catalog.DEFAULT_TARGET_NOTE},
+            {'layout': 'other', 'status': 'planned'},
+        ],
+    }
+    for slug, doc in (('parity_shared', shared), ('parity_other', only_default)):
+        path = tmp_path / store.path_of('feature', slug)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(store.render('feature', doc), encoding='utf-8')
+    summary = catalog.prune_default_targets(tmp_path)
+    assert summary == {'files': 2, 'removed': 3, 'kept': 1}
+    assert tomllib.loads((tmp_path / store.path_of('feature', 'parity_shared')).read_text())['target'] == [
+        {'layout': 'other', 'status': 'unsupported', 'note': 'Hardware absent.'}
+    ]
+    assert 'target' not in tomllib.loads((tmp_path / store.path_of('feature', 'parity_other')).read_text())
+
+
+def test_write_set_creates_missing_target_on_catalog_feature_with_or_without_status(
+    tmp_path, monkeypatch
+):
+    from kb import repo, write
+
+    inventory = [row('First', 'shared')]
+    layouts = {
+        'home': SimpleNamespace(id='home', has_l0=True),
+        'other': SimpleNamespace(id='other', has_l0=True),
+        'parked': SimpleNamespace(id='parked', has_l0=False),
+    }
+    found = model(inventory, layouts=layouts)
+    found.names, found.overlay = [], {}
+    monkeypatch.setattr(repo, 'layout', lambda text, root=None, overlay=None: layouts[text])
+    path = store.path_of('feature', 'parity_shared')
+    source = catalog.documents(inventory)['parity_shared']
+    (tmp_path / path).parent.mkdir(parents=True)
+    (tmp_path / path).write_text(store.render('feature', source), encoding='utf-8')
+
+    change = write.Change(found, None, root=tmp_path)
+    change.run({'cmd': 'set', 'ref': 'parity_shared/feature', 'layout': 'home',
+                'keys': {'status': 'unsupported', 'note': 'Not fitted.'}, 'unset': []}, 1)
+    change.run({'cmd': 'set', 'ref': 'parity_shared/feature', 'layout': 'other',
+                'keys': {'note': 'Custom plan'}, 'unset': []}, 2)
+    written = tomllib.loads(change.texts()[path])['target']
+    assert written == [
+        {'layout': 'home', 'status': 'unsupported', 'note': 'Not fitted.'},
+        {'layout': 'other', 'status': 'planned', 'note': 'Custom plan'},
+    ]
+
+    empty = write.Change(found, None, root=tmp_path)
+    with pytest.raises(KbError) as caught:
+        empty.run({'cmd': 'set', 'ref': 'parity_shared/feature', 'layout': 'other',
+                   'keys': {}, 'unset': ['note']}, 1)
+    assert caught.value.code == 5
+
+    non_l0 = write.Change(found, None, root=tmp_path)
+    with pytest.raises(KbError) as caught_non_l0:
+        non_l0.run({'cmd': 'set', 'ref': 'parity_shared/feature', 'layout': 'parked',
+                    'keys': {'note': 'Custom plan'}, 'unset': []}, 1)
+    assert caught_non_l0.value.code == 5
 
 
 def test_duplicate_entry_identity_and_colliding_concepts_refuse():

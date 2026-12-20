@@ -21,21 +21,6 @@ working fuel cut is at \
 0x934E\",\"origin\":\"factory\",\"output\":\"\",\"section\":\"Limiters\",\"source\":\"images/image2019-8-27_10-30-10.png\",\"vendor\":\"ecutek\"}"""
 
 [[target]]
-layout = "1ek7a"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
-
-[[target]]
-layout = "1me3b"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
-
-[[target]]
-layout = "1nd"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
-
-[[target]]
 layout = "1nh0c"
 status = "unsupported"
 note = """
@@ -62,8 +47,3 @@ status = "unsupported"
 note = """
 VQ35HR 8MFK uses a single 2x2 rev_limit_fuel_cut/tbl without separate VQ37 \
 RPM cap scalars."""
-
-[[target]]
-layout = "jk78c"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."

@@ -36,21 +36,6 @@ advance\",\"section\":\"VVEL\",\"source\":\"VVEL / VVEL Intake \
 Phasing\",\"vendor\":\"uprev\"}"""
 
 [[target]]
-layout = "1ek7a"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
-
-[[target]]
-layout = "1me3b"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
-
-[[target]]
-layout = "1nd"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
-
-[[target]]
 layout = "1nh0c"
 status = "unsupported"
 note = "VQ25HR facelift engines have no VVEL mechanism."
@@ -69,8 +54,3 @@ note = "VQ35HR engines have no VVEL mechanism."
 layout = "jk00d"
 status = "unsupported"
 note = "VQ35HR engines have no VVEL mechanism."
-
-[[target]]
-layout = "jk78c"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."

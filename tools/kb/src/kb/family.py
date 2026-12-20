@@ -188,7 +188,6 @@ def apply(operation, family_id, image, layout, report, metadata=None, *, root=re
 
 
 def _apply(operation, family_id, image, layout, report, metadata, *, root, dry_run, batch, log):
-    from kb import catalog
     from tools import rom_homology
     with lock.held(root):
         path = root / repo.HOMOLOGY
@@ -209,11 +208,6 @@ def _apply(operation, family_id, image, layout, report, metadata, *, root, dry_r
             raise KbError(f'family L0 gate fails: {layout} has no L0 export', code=3)
 
         model = compile.build(root, overlay)
-        if layout is not None and (root / catalog.PATH).is_file():
-            targets = catalog.plan(model, root, layout=layout)
-            if targets:
-                overlay.update(targets)
-                model = compile.build(root, overlay)
         texts = dict(overlay)
         if batch is None:
             failures = write._issues(model)

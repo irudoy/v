@@ -1348,6 +1348,9 @@ def _feature_points(graph, node, layouts):
     found = {row["layout"]: row["target"] for row in graph.run(
         "MATCH (:Kb:Entity {key: $key})-[t:TARGETS]->(l:Kb:Layout) "
         "RETURN l.key AS layout, properties(t) AS target", key=node["key"])}
+    l0_layouts = ({row["layout"] for row in graph.run(
+        "MATCH (l:Kb:Layout) WHERE l.has_l0 = true RETURN l.key AS layout")}
+        if node.get("catalog") else set())
     hooks = sorted({entry["hook"] for target in found.values()
                     for entry in (target.get("hooks") or {}).values()})
     sites = {(row["meaning"], row["s"]["layout"]): row["s"] for row in graph.run(
@@ -1357,7 +1360,8 @@ def _feature_points(graph, node, layouts):
     for layout in layouts:
         target = found.get(layout)
         if target is None:
-            lines.append(f"  {layout:<6} no target")
+            status = "planned (default)" if layout in l0_layouts else "no target"
+            lines.append(f"  {layout:<6} {status}")
             continue
         spans = [f"{label} {target[f'injected_{space}_start']}..{target[f'injected_{space}_end']}"
                  for space, label in (("rom", "ROM"), ("ram", "RAM"))
@@ -1647,20 +1651,26 @@ def gap_rows(graph, feature=None, layout=None):
     field whose role a symbol of the target fills is available. `current` is
     the L0 digest of the layout, which a stale search does not match."""
     rows = graph.run(
-        "MATCH (f:Kb:Entity {kind: 'feature'})-[t:TARGETS]->(l:Kb:Layout) "
-        "WHERE ($feature IS NULL OR f.slug = $feature) AND ($layout IS NULL OR l.key = $layout) "
-        "MATCH (f)-[q:REQUIRES]->(x) WHERE q.layouts IS NULL OR l.key IN q.layouts "
+        "MATCH (f:Kb:Entity {kind: 'feature'})-[q:REQUIRES]->(x) "
+        "WHERE ($feature IS NULL OR f.slug = $feature) "
+        "MATCH (l:Kb:Layout) "
+        "WHERE ($layout IS NULL OR l.key = $layout) "
+        "AND (q.layouts IS NULL OR l.key IN q.layouts) "
+        "OPTIONAL MATCH (f)-[t:TARGETS]->(l) "
+        "WITH f, l, t, x "
+        "WHERE t IS NOT NULL OR (f.catalog IS NOT NULL AND l.has_l0 = true) "
         "OPTIONAL MATCH (x)-[:CARRIES]->(c:Kb:Meaning) "
         "WITH f, l, t, x, CASE WHEN x:Meaning THEN x ELSE c END AS m WHERE m IS NOT NULL "
         "OPTIONAL MATCH (m)-[:HAS]->(s:Kb:Symbol) WHERE s.layout = l.key "
-        "WITH f, l, t, x, m, s, CASE WHEN x:Meaning THEN [] ELSE "
+        "WITH f, l, t, x, m, s, CASE WHEN x:Meaning OR t IS NULL THEN [] ELSE "
         "[entry IN coalesce(t.unsupported, []) WHERE entry.symbol = m.key | entry.note] "
         "END AS unsupported WHERE s IS NULL OR size(unsupported) > 0 "
         "OPTIONAL MATCH (m)-[r:STATUS]->(l) "
         "RETURN f.slug AS feature, l.key AS layout, "
         "CASE WHEN x:Meaning THEN null ELSE x.key END AS field, m.key AS meaning, "
         "properties(r) AS status, substring(l.l0, 0, 16) AS current, "
-        "NOT x:Meaning AND x.slug IN keys(coalesce(t.roles, {})) AS filled, unsupported",
+        "NOT x:Meaning AND t IS NOT NULL "
+        "AND x.slug IN keys(coalesce(t.roles, {})) AS filled, unsupported",
         feature=feature, layout=layout)
     rows = [row for row in map(_target_gap, rows) if row is not None]
     if feature is None:

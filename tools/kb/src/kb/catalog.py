@@ -16,6 +16,27 @@ PATH = Path('refs/vendor/catalog.csv')
 COLUMNS = ('vendor', 'doc', 'section', 'group', 'name', 'dims', 'axis_x', 'axis_y',
            'output', 'origin', 'level', 'concept', 'source', 'note')
 IDENTITY_KEYS = ('vendor', 'doc', 'section', 'group', 'name')
+DEFAULT_TARGET_NOTE = 'ECU requirements and behavior evidence are unresolved.'
+
+
+def is_default_planned(entry):
+    """Whether a stored target table repeats the implicit L0 planned default."""
+    if not isinstance(entry, dict) or entry.get('status') != 'planned':
+        return False
+    if not set(entry) <= {'layout', 'status', 'note'}:
+        return False
+    note = entry.get('note', DEFAULT_TARGET_NOTE)
+    return note in ('', DEFAULT_TARGET_NOTE)
+
+
+def _is_default_planned_target(target):
+    """Whether a compiled Target repeats the implicit L0 planned default."""
+    if target.status != 'planned':
+        return False
+    if not set(target.props) <= {'note'}:
+        return False
+    note = target.props.get('note')
+    return note is None or note in ('', DEFAULT_TARGET_NOTE, [], [DEFAULT_TARGET_NOTE])
 
 
 def exact(row):
@@ -38,8 +59,9 @@ def rows(root=repo.ROOT):
     return found
 
 
-def documents(inventory, layouts):
+def documents(inventory, layouts=()):
     """Group only declared concepts; unrelated rows retain separate identities."""
+    del layouts
     groups = defaultdict(list)
     identities = set()
     for order, row in enumerate(inventory):
@@ -70,34 +92,57 @@ def documents(inventory, layouts):
             'requirements_state': 'unresolved',
             'vendor': sorted({entry['vendor'] for entry, _ in entries}),
             'catalog': [marker for _, marker in entries],
-            'target': [dict(layout=layout, status='planned',
-                            note='ECU requirements and behavior evidence are unresolved.')
-                       for layout in sorted(layouts)],
         }
     return output
 
 
 def plan(model, root=repo.ROOT, *, layout=None):
-    """Prepare catalog features, or enroll a proposed layout in existing features."""
+    """Prepare catalog features; L0 layouts are planned by default."""
+    if layout is not None:
+        return {}
     change = write.Change(model, None, root)
-    l0_layouts = {name: info for name, info in model.layouts.items() if repo.has_l0(info)}
-    for slug, expected in documents(rows(root), l0_layouts).items():
+    for slug, expected in documents(rows(root)).items():
         path, document = change.designed('feature', slug)
         if document:
             if document.get('catalog') != expected['catalog']:
                 raise KbError(f'{path}: catalog identity changes need an explicit owner edit', code=3)
-            if layout is not None and (slug, layout) not in model.targets:
-                target = next(item for item in expected['target'] if item['layout'] == layout)
-                document['target'] = sorted([*document.get('target', ()), target],
-                                            key=lambda item: item['layout'])
-        elif layout is None:
+        else:
             document.update(expected)
     return change.texts()
 
 
+def prune_default_targets(root=repo.ROOT, *, dry_run=False):
+    """Strip default-planned target boilerplate from catalog feature files."""
+    changes = {}
+    removed = 0
+    kept_total = 0
+    for kind, _, path in store.files(root):
+        if kind != 'feature':
+            continue
+        document = store.load(root, path)
+        if not document.get('catalog') or 'target' not in document:
+            continue
+        targets = document['target']
+        kept = [entry for entry in targets if not is_default_planned(entry)]
+        stripped = len(targets) - len(kept)
+        kept_total += len(kept)
+        if not stripped:
+            continue
+        removed += stripped
+        if kept:
+            document['target'] = kept
+        else:
+            document.pop('target', None)
+        changes[path] = store.render('feature', document)
+    if changes and not dry_run:
+        store.write(root, changes)
+    return {'files': len(changes), 'removed': removed, 'kept': kept_total}
+
+
 def check(model, inventory=None):
-    """Every exact source row belongs to one feature with a target per layout."""
+    """Every exact source row belongs to one feature; L0 targets default to planned."""
     inventory = rows(model.root) if inventory is None else inventory
+    l0_layouts = {name for name, info in model.layouts.items() if repo.has_l0(info)}
     selected, issues = {}, []
     for (kind, slug), feature in model.entities.items():
         markers = feature.props.get('catalog') if kind == 'feature' else None
@@ -113,9 +158,9 @@ def check(model, inventory=None):
             refuse('catalog requirements_state must be unresolved or bound')
         if state == 'bound' and not feature.refs.get('requires'):
             refuse('bound catalog requirements need explicit ECU references')
-        l0_layouts = {name for name, info in model.layouts.items() if repo.has_l0(info)}
-        if {layout for (owner, layout) in model.targets if owner == slug} != l0_layouts:
-            refuse('catalog feature needs an explicit target on every L0 project layout')
+        for (owner, target_layout), target in sorted(model.targets.items()):
+            if owner == slug and target_layout in l0_layouts and _is_default_planned_target(target):
+                refuse(f'omit default planned target on L0 layout {target_layout}')
         if not isinstance(markers, list) or any(not isinstance(marker, dict) for marker in markers):
             refuse('catalog must be an array of source selectors')
             continue
@@ -139,6 +184,15 @@ def check(model, inventory=None):
     return issues
 
 
+def _target_status(model, slug, is_catalog, name):
+    target = model.targets.get((slug, name))
+    if target is not None:
+        return target.status
+    if is_catalog and repo.has_l0(model.layouts.get(name)):
+        return 'planned'
+    return 'no target'
+
+
 def report(model, layout=None):
     """Catalog and project features, acceptance and explicit status on every layout."""
     if layout is not None and layout not in model.layouts:
@@ -149,15 +203,15 @@ def report(model, layout=None):
         if kind != 'feature':
             continue
         props = entity.props
-        targets = {name: model.targets.get((slug, name))
-                   for name in model.layouts if layout is None or layout == name}
+        is_catalog = bool(props.get('catalog'))
+        selected_layouts = [name for name in model.layouts if layout is None or layout == name]
         features.append(dict(feature=entity.key, title=props.get('title', slug),
                              acceptance=props.get('acceptance', ''), specs=props.get('specs', []),
                              vendor=props.get('vendor', []), entries=len(props.get('catalog', [])),
                              requirements_state=props.get('requirements_state', 'project'),
                              requires=sorted(str(ref) for ref in entity.refs.get('requires', [])),
-                             targets={name: target.status if target else 'no target'
-                                      for name, target in targets.items()}))
+                             targets={name: _target_status(model, slug, is_catalog, name)
+                                      for name in selected_layouts}))
     answer.section(None, IDENTITY, [f'Parity catalog: {len(features)} features; '
                                     f'{sum(item["entries"] for item in features)} competitor entries'])
     for feature in features:
@@ -169,3 +223,23 @@ def report(model, layout=None):
                    'unresolved_requirements': sum(item['requirements_state'] == 'unresolved'
                                                   for item in features)}
     return answer
+
+
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser(description='Maintain parity catalog features.')
+    parser.add_argument('--prune-default-targets', action='store_true',
+                        help='strip default-planned target boilerplate from catalog features')
+    parser.add_argument('--dry-run', action='store_true',
+                        help='report counts without modifying files')
+    args = parser.parse_args(argv)
+    if args.prune_default_targets:
+        summary = prune_default_targets(dry_run=args.dry_run)
+        print(json.dumps(summary, sort_keys=True))
+        return 0
+    parser.print_help()
+    return 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

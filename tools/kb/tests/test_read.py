@@ -181,6 +181,8 @@ class FeatureStore:
         "rolling_launch/feature": {"key": "rolling_launch/feature", "kind": "feature",
                                    "slug": "rolling_launch"},
         "runtime/feature": {"key": "runtime/feature", "kind": "feature", "slug": "runtime"},
+        "parity_demo/feature": {"key": "parity_demo/feature", "kind": "feature",
+                                "slug": "parity_demo", "catalog": [{"order": 0}]},
     }
     SYMBOLS = {
         "load/ram": [sym("load", "ram", 0xFFFF102C), sym("load", "ram", 0xFFFF1034, "jk00c")],
@@ -214,6 +216,8 @@ class FeatureStore:
                      "injected_ram_end": "ffff6000"},
             "jk00c": {"status": "supported", "ram_delta": 0x300, "rom_delta": 0xC700},
             "jk78c": {"status": "supported", "ram_delta": -0x5100}},
+        "parity_demo/feature": {
+            "7mfk": {"status": "unsupported", "note": ["Hardware absent."]}},
     }
 
     def run(self, query, **params):
@@ -242,6 +246,8 @@ class FeatureStore:
         if "t.allocations AS allocations" in query:
             return [{"layout": layout, "allocations": target.get("allocations")}
                     for layout, target in self.TARGETS.get(params["key"], {}).items()]
+        if "l.has_l0 = true" in query:
+            return [{"layout": layout} for layout in ("1nd", "7mfk", "jk00c")]
         if "properties(t) AS target" in query:
             key = params.get("key", "runtime/feature")
             return [{"layout": layout, "target": target}
@@ -332,6 +338,9 @@ class FeatureImpactTest(unittest.TestCase):
         self.assertEqual(self.impact("runtime/feature").data["insertion_points"][1],
                          "  7mfk   supported; ROM 000d2108..000d6000; RAM ffff5d00..ffff6000; "
                          "no hook")
+        self.assertEqual(self.impact("parity_demo/feature").data["insertion_points"], [
+            "  1nd    planned (default)", "  7mfk   unsupported; no hook",
+            "  jk00c  planned (default)", "  jk78c  no target"])
 
 
 class PathTest(unittest.TestCase):

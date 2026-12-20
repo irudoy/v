@@ -976,13 +976,17 @@ class Change:
             targets = [entry for entry in document.get("target", ())
                        if entry.get("layout") == layout]
             if not targets:
-                if "status" not in target_keys:
+                if "status" in target_keys:
+                    status = target_keys["status"]
+                    if status not in vocab.TARGET_STATUSES:
+                        raise KbError(f"target status {status!r}; the statuses are "
+                                      f"{', '.join(vocab.TARGET_STATUSES)}", code=2)
+                    entry = {"layout": layout}
+                elif (document.get("catalog") and target_keys
+                      and repo.has_l0(self.model.layouts.get(layout))):
+                    entry = {"layout": layout, "status": "planned"}
+                else:
                     raise KbError(f"{slug}/feature has no target on {layout}", code=5)
-                status = target_keys["status"]
-                if status not in vocab.TARGET_STATUSES:
-                    raise KbError(f"target status {status!r}; the statuses are "
-                                  f"{', '.join(vocab.TARGET_STATUSES)}", code=2)
-                entry = {"layout": layout}
                 document.setdefault("target", []).append(entry)
                 targets = [entry]
             known = [*TARGET_KEYS[1:], *sorted(({name for entry in document["target"]

@@ -23,7 +23,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 import re
 
-from kb import vocab
+from kb import repo, vocab
 
 # Name tiers in precedence order: the name of a meaning file wins over every
 # registry name, and a former name that a file records only reserves the name.
@@ -930,9 +930,12 @@ class Model:
         targeted = defaultdict(list)
         for feature, layout in self.targets:
             targeted[feature].append(layout)
+        l0_layouts = {name for name, info in self.layouts.items() if repo.has_l0(info)}
         for (kind, slug), entity in sorted(self.entities.items()):
             if kind != "feature":
                 continue
+            layouts = (sorted(set(targeted[slug]) | l0_layouts)
+                       if entity.props.get("catalog") else targeted[slug])
             for ref in entity.refs.get("requires", ()):
                 if isinstance(ref, tuple):
                     field = self.entities.get(ref)
@@ -944,7 +947,7 @@ class Model:
                     meaning = self.meaning_of(source)
                     if meaning is None or not meaning.name:
                         continue
-                    for layout in targeted[slug]:
+                    for layout in layouts:
                         if layout not in meaning.symbols:
                             found[(meaning.key, layout)].add(requirement)
         for (feature, layout), target in sorted(self.targets.items()):

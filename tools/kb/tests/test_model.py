@@ -209,6 +209,26 @@ class RequiredTest(unittest.TestCase):
         self.assertEqual(b.finish().required(), {("fuel_map/tbl", "jk78c"): {"definitions"},
                                                  ("fuel_map/tbl", "jk00c"): {"family"}})
 
+    def test_a_bound_catalog_feature_requires_its_meanings_on_all_l0_layouts_without_targets(self):
+        b = builder()
+        b.layouts["parked"] = repo.Layout("parked", "parked_fam", "distinct-code", "SH7058",
+                                          "PARKED", ("PARKED",), has_l0=False)
+        group = ("tbl", "file", "fuel_map")
+        home = b.symbol("7mfk", "tbl", 0xA29A, "f.toml", group=group)
+        b.name(group, "fuel_map", "file", "f.toml")
+        b.entity("feature", "parity_shared", "p.toml",
+                 props={"catalog": [{"order": 0}], "requirements_state": "bound"},
+                 refs={"requires": [home]})
+        required = b.finish().required()
+        l0_without_home = {name for name, info in b.layouts.items()
+                           if repo.has_l0(info) and name != "7mfk"}
+        self.assertEqual(
+            {layout for (key, layout), reqs in required.items()
+             if key == "fuel_map/tbl" and "parity_shared" in reqs},
+            l0_without_home,
+        )
+        self.assertNotIn(("fuel_map/tbl", "parked"), required)
+
 
 if __name__ == "__main__":
     unittest.main()
