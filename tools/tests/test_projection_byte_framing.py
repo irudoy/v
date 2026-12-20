@@ -29,7 +29,7 @@ def projection(request, tmp_path, monkeypatch):
         monkeypatch.setattr(census.rom_homology, 'load_images',
                             lambda: {name: SimpleNamespace(data=b'fixture') for name in ('1ND0A', '1ME3B')})
         monkeypatch.setattr(census, 'read_entities', lambda *args: [])
-        monkeypatch.setattr(census, 'reference_votes', lambda *args: {})
+        monkeypatch.setattr(census, 'reference_votes', lambda *args, **kwargs: {})
         monkeypatch.setattr(census, 'published_pairs', lambda *args: {})
         monkeypatch.setattr(census, 'build_ledger', lambda *args: [])
         monkeypatch.setattr(census, 'validate_ledger', lambda *args: {})

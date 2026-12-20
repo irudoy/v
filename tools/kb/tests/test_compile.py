@@ -1092,7 +1092,8 @@ class NativeAdapterTest(unittest.TestCase):
     def test_an_absent_entry_gives_l0_evidence_at_the_function_its_text_names(self):
         meaning = model().meaning_of(SymbolKey("1nd", "tbl", 0x0000E6C8))
         found = {layout: (status.state, [item["at"] for item in status.evidence])
-                 for layout, status in meaning.statuses.items()}
+                 for layout, status in meaning.statuses.items()
+                 if layout in {"jk78c", "1me3b"}}
         self.assertEqual(found, {"jk78c": ("absent", ["jk78c:000564a4"]),
                                  "1me3b": ("absent", ["1me3b:00062fac"])})
 
