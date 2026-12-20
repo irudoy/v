@@ -1,4 +1,36 @@
 [[symbol]]
+layout = "1ek7a"
+address = "0001c416"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:000bd142"
+to = "1nd:0001b8fe"
+note = """
+MOV.L at 1ek7a:000bd142 loads 0001c416 inside \
+torque_request_raw_channel2_endpoint_blend/fn (1ek7a:000bcf9c) as 16-point \
+uint16 x-axis of request_channel_1_trim_q15/tbl (1ek7a:0001c246); all 32 \
+stock bytes match 1ek7a:00016fc4 and parallel 1nd:0001b8fe."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0001b9d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:000b8b36"
+to = "1nd:0001b8fe"
+note = """
+MOV.L at 1me3b:000b8b36 loads 0001b9d8 inside \
+torque_request_raw_channel2_endpoint_blend/fn (1me3b:000b8990) as 16-point \
+uint16 x-axis of request_channel_1_trim_q15/tbl (1me3b:0001b808); all 32 \
+stock bytes are byte-identical to 1nd:0001b8fe."""
+
+[[symbol]]
 layout = "1nd"
 address = "0001b8fe"
 level = "code"

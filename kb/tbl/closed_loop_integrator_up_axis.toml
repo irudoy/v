@@ -18,6 +18,22 @@ scale = "x"
 to_raw = "x"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001803e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:00103712"
+to = "1me3b:00017646"
+note = """
+MOV.L at 1ek7a:00103712 loads 0001803e inside \
+af_adjustment_step_integrator/fn (1ek7a:00103604) as 8-point uint16 x-axis \
+of closed_loop_integrator_up_mode2_curve/tbl (1ek7a:000165cc); all 16 stock \
+bytes match 1me3b:00017646 and 1nd:00017582."""
+
+[[symbol]]
 layout = "1me3b"
 address = "00017646"
 level = "code"

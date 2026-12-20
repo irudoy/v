@@ -26,6 +26,23 @@ fields = ["kind", "units", "scale_expr", "to_byte"]
 notes = [0]
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001385c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:0004e2e6"
+to = "1me3b:000133e4"
+note = """
+MOV.L at 1ek7a:0004e2e6 loads 0001385c inside \
+closed_loop_paired_input_conversion/fn (1ek7a:0004e2ac) paired with \
+closed_loop_deviation_divisor_curve/tbl (1ek7a:00013fae) and \
+explicit_1d_byte_16_lookup/fn (0002b900); all 16 stock bytes match \
+1me3b:000133e4, 1nd:000136a0, and 7mfk:00011b47."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000133e4"
 former = ["dandelion-jacamar/axis/1me3b-000133e4"]

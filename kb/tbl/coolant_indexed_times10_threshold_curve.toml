@@ -277,6 +277,24 @@ supports = "identity"
 at = "jk78c:0005b43e"
 
 [[link]]
+type = "axis"
+to = "coolant_indexed_times10_threshold_axis/axis"
+slot = "x"
+layouts = ["1me3b", "1ek7a"]
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00068eb2"
+note = "The census interpolation call passes 00013458 in the x slot."
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ek7a:0006a204"
+note = "The census interpolation call passes 00013918 in the x slot."
+
+[[link]]
 type = "index"
 to = "start_latched_coolant_index_snapshot/ram"
 layouts = ["7mfk"]

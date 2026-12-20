@@ -1,0 +1,77 @@
+summary = """
+Explicit 16-point uniform uint8 coolant breakpoint axis (0x00..0xF0 step \
+0x10) for coolant_indexed_times10_threshold_curve/tbl on 1ME3B and 1EK7A."""
+level = "code"
+home = "1me3b"
+quantity = "raw"
+unit = "raw"
+scale = "x"
+to_raw = "x"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00013918"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:0006a1fe"
+to = "1me3b:00013458"
+note = """
+MOV.L at 1ek7a:0006a1fe loads 00013918 inside 1ek7a:0006a1c4 as 16-point \
+uniform uint8 x-axis [00 10 ... F0] of \
+coolant_indexed_times10_threshold_curve/tbl (1ek7a:00013eae) via \
+explicit_1d_byte_16_lookup/fn (0002b900); all 16 stock bytes equal \
+1me3b:00013458."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00013458"
+level = "code"
+note = """
+Explicit 16-point uniform uint8 coolant axis [00 10 ... F0] passed with \
+coolant_indexed_times10_threshold_curve/tbl (1me3b:000139ee) to \
+explicit_1d_byte_16_lookup/fn (1me3b:0002ad6c); replaces the 8-point \
+implicit lookup used on 7mfk, jk78c, and 1nd."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1me3b:00068eac"
+
+[[status]]
+layout = "1nd"
+state = "absent"
+note = """
+1nd reads coolant_indexed_times10_threshold_curve/tbl (00014562) through \
+8-point implicit idle_ignition_lookup/fn (000287b4) with no explicit ROM \
+axis."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1nd:000648dc"
+
+[[status]]
+layout = "7mfk"
+state = "absent"
+note = """
+7mfk reads coolant_indexed_times10_threshold_curve/tbl (00012c66) through \
+8-point implicit idle_ignition_lookup/fn (00026370) with no explicit ROM \
+axis."""
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:000420e6"
+
+[[status]]
+layout = "jk78c"
+state = "absent"
+note = """
+jk78c reads coolant_indexed_times10_threshold_curve/tbl (000140bc) through \
+8-point implicit idle_ignition_lookup/fn (00028198) with no explicit ROM \
+axis."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk78c:0005b43e"
