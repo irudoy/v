@@ -5,8 +5,14 @@ Every listed catalog item has explicit ECU meaning bindings and a reviewed \
 mechanism. Bench or vehicle observations reproduce its documented behavior, \
 including the named input axes and output quantities where the source states \
 them."""
+requires = [
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_fuel_cut_curves/tbl",
+    "rev_limit_fuel_cut_caps/tbl",
+    "rev_limit_fuel_cut_delay_calibration/tbl",
+]
 vendor = ["ecutek", "uprev"]
-requirements_state = "unresolved"
+requirements_state = "bound"
 
 [[catalog]]
 order = 164

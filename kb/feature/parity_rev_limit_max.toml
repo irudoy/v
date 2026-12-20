@@ -5,8 +5,9 @@ Every listed catalog item has explicit ECU meaning bindings and a reviewed \
 mechanism. Bench or vehicle observations reproduce its documented behavior, \
 including the named input axes and output quantities where the source states \
 them."""
+requires = ["rev_limit_fuel_cut_caps/tbl"]
 vendor = ["ecutek"]
-requirements_state = "unresolved"
+requirements_state = "bound"
 
 [[catalog]]
 order = 166
@@ -36,23 +37,31 @@ note = "ECU requirements and behavior evidence are unresolved."
 
 [[target]]
 layout = "1nh0c"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
+status = "unsupported"
+note = """
+Facelift VQ25HR SH705828N uses a single 2x2 rev_limit_fuel_cut/tbl without \
+separate VQ37 RPM cap scalars."""
 
 [[target]]
 layout = "7mfk"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
+status = "unsupported"
+note = """
+VQ25HR/VQ35HR 7MFK uses a single 2x2 rev_limit_fuel_cut/tbl without separate \
+VQ37 RPM cap scalars."""
 
 [[target]]
 layout = "jk00c"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
+status = "unsupported"
+note = """
+VQ35HR 8MFK uses a single 2x2 rev_limit_fuel_cut/tbl without separate VQ37 \
+RPM cap scalars."""
 
 [[target]]
 layout = "jk00d"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
+status = "unsupported"
+note = """
+VQ35HR 8MFK uses a single 2x2 rev_limit_fuel_cut/tbl without separate VQ37 \
+RPM cap scalars."""
 
 [[target]]
 layout = "jk78c"

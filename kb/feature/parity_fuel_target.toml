@@ -5,8 +5,15 @@ Every listed catalog item has explicit ECU meaning bindings and a reviewed \
 mechanism. Bench or vehicle observations reproduce its documented behavior, \
 including the named input axes and output quantities where the source states \
 them."""
+requires = [
+    "target_mixture_main/tbl",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_rpm_axis/axis",
+    "target_mixture_gain_rpm_axis/axis",
+]
 vendor = ["ecutek", "uprev"]
-requirements_state = "unresolved"
+requirements_state = "bound"
 
 [[catalog]]
 order = 115

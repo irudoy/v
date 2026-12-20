@@ -5,8 +5,13 @@ Every listed catalog item has explicit ECU meaning bindings and a reviewed \
 mechanism. Bench or vehicle observations reproduce its documented behavior, \
 including the named input axes and output quantities where the source states \
 them."""
+requires = [
+    "developer_immobilizer_state_machine/fn",
+    "developer_immobilizer_state_normalizer/fn",
+    "developer_immobilizer_engine_inhibit_update/fn",
+]
 vendor = ["uprev"]
-requirements_state = "unresolved"
+requirements_state = "bound"
 
 [[catalog]]
 order = 350

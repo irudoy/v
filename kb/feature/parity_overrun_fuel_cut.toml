@@ -7,8 +7,14 @@ Every listed catalog item has explicit ECU meaning bindings and a reviewed \
 mechanism. Bench or vehicle observations reproduce its documented behavior, \
 including the named input axes and output quantities where the source states \
 them."""
+requires = [
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_restore/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+]
 vendor = ["ecutek"]
-requirements_state = "unresolved"
+requirements_state = "bound"
 
 [[catalog]]
 order = 92

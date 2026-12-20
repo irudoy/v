@@ -5,8 +5,12 @@ Every listed catalog item has explicit ECU meaning bindings and a reviewed \
 mechanism. Bench or vehicle observations reproduce its documented behavior, \
 including the named input axes and output quantities where the source states \
 them."""
+requires = [
+    "obd_calculated_load_bfs_rpm_reference/tbl",
+    "obd_calculated_load_secondary_divisor_q7/tbl",
+]
 vendor = ["uprev"]
-requirements_state = "unresolved"
+requirements_state = "bound"
 
 [[catalog]]
 order = 312

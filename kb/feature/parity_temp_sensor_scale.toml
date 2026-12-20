@@ -5,8 +5,13 @@ Every listed catalog item has explicit ECU meaning bindings and a reviewed \
 mechanism. Bench or vehicle observations reproduce its documented behavior, \
 including the named input axes and output quantities where the source states \
 them."""
+requires = [
+    "shared_thermistor_transfer_curve/tbl",
+    "engine_oil_thermistor_transfer_curve/tbl",
+    "oil_thermistor_code_axis/axis",
+]
 vendor = ["ecutek"]
-requirements_state = "unresolved"
+requirements_state = "bound"
 
 [[catalog]]
 order = 175

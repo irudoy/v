@@ -10,8 +10,18 @@ Every listed catalog item has explicit ECU meaning bindings and a reviewed \
 mechanism. Bench or vehicle observations reproduce its documented behavior, \
 including the named input axes and output quantities where the source states \
 them."""
+requires = [
+    "vvel_duration_running/tbl",
+    "vvel_duration_cold/tbl",
+    "vvel_duration_startup/tbl",
+    "vvel_duration_throttled/tbl",
+    "vvel_duration_hot_intake_idle/tbl",
+    "vvel_duration_hot_intake_idle_knock/tbl",
+    "vvel_idle_model_duration/tbl",
+    "vvel_idle_model_high_load_duration/tbl",
+]
 vendor = ["ecutek", "uprev"]
-requirements_state = "unresolved"
+requirements_state = "bound"
 
 [[catalog]]
 order = 64
@@ -152,23 +162,23 @@ note = "ECU requirements and behavior evidence are unresolved."
 
 [[target]]
 layout = "1nh0c"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
+status = "unsupported"
+note = "VQ25HR facelift engines have no VVEL mechanism."
 
 [[target]]
 layout = "7mfk"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
+status = "unsupported"
+note = "VQ25HR/VQ35HR engines have no VVEL mechanism."
 
 [[target]]
 layout = "jk00c"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
+status = "unsupported"
+note = "VQ35HR engines have no VVEL mechanism."
 
 [[target]]
 layout = "jk00d"
-status = "planned"
-note = "ECU requirements and behavior evidence are unresolved."
+status = "unsupported"
+note = "VQ35HR engines have no VVEL mechanism."
 
 [[target]]
 layout = "jk78c"

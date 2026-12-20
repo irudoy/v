@@ -5,8 +5,13 @@ Every listed catalog item has explicit ECU meaning bindings and a reviewed \
 mechanism. Bench or vehicle observations reproduce its documented behavior, \
 including the named input axes and output quantities where the source states \
 them."""
+requires = [
+    "engine_torque_surface/tbl",
+    "engine_torque_base_term/tbl",
+    "engine_torque_speed_correction/tbl",
+]
 vendor = ["ecutek", "uprev"]
-requirements_state = "unresolved"
+requirements_state = "bound"
 
 [[catalog]]
 order = 192
