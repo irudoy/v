@@ -23,6 +23,7 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, arc
         "rolling-launch",
         "can-telemetry",
         "rotational-idle",
+        "live-tuning",
     }
 
     # Auto-discovered Rotational Idle layout is linked end-to-end without manual manifest entries.

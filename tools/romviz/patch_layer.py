@@ -47,6 +47,7 @@ PATCH_LABELS = {
     "launch-control": "Launch Control",
     "can-telemetry": "CAN telemetry",
     "rotational-idle": "Rotational Idle",
+    "live-tuning": "Live Tuning",
 }
 STOCK_KIND_PRIORITY = {
     "function": 0,
