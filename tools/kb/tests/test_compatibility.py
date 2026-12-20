@@ -104,6 +104,7 @@ def test_compatibility_layer_drops_legacy_func_and_xref_loaders():
     assert compatibility_state.VERSION == 3
     assert 'tools/memgraph/load_graph.py' not in compatibility.MODULES
     assert 'tools/memgraph/load_xrefs.py' not in compatibility.MODULES
+    assert 'tools/kb/src/kb/adapters/curated.py' not in compatibility.MODULES
     builders = compatibility.modules()
     assert 'functions' not in builders
     assert 'accesses' not in builders

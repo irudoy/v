@@ -614,7 +614,7 @@ def ensure_structural_targets(
     if want_funcs:
         present_funcs = {
             r["addr"] for r in tx.run(
-                "MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs "
+                "MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs AND n.size IS NOT NULL "
                 "RETURN n.addr AS addr",
                 rom=rom, addrs=want_funcs,
             )
@@ -628,9 +628,9 @@ def ensure_structural_targets(
                     """
                     UNWIND $rows AS r
                     MERGE (n:Func {rom:$rom, addr:r.addr})
-                    ON CREATE SET n.size = toInteger(r.size),
-                                  n.is_thunk = (r.is_thunk = 'true'),
-                                  n.is_external = (r.is_external = 'true')
+                    SET n.size = toInteger(r.size),
+                        n.is_thunk = (r.is_thunk = 'true'),
+                        n.is_external = (r.is_external = 'true')
                     """,
                     rom=rom, rows=stubs,
                 ).consume()

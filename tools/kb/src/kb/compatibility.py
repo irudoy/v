@@ -29,7 +29,6 @@ MODULES = (
     'tools/memgraph/load_vendor.py', 'tools/memgraph/load_a2l.py',
     'tools/memgraph/provenance.py', 'tools/diagnostics/catalog.py',
     'tools/kb/src/kb/ledger_projection.py', 'tools/kb/src/kb/adapters/interp.py',
-    'tools/kb/src/kb/adapters/curated.py',
 )
 EXTERNAL = (
     '.gitmodules', A2L.as_posix(), 'defs/rom-inheritance.toml',
@@ -121,12 +120,10 @@ def check_reference(root=repo.ROOT):
 def views(model, root=repo.ROOT):
     """Paths of exact current-model views, never a second durable authority."""
     from kb import ledger_projection
-    from kb.adapters import curated, interp
+    from kb.adapters import interp
 
     rendered = ledger_projection.render(model)
     rendered.update(interp.render_registries(model))
-    if any('curated' in symbol.props for symbol in model.symbols.values()):
-        rendered.update(curated.render(model))
     cache = root / repo.STATE / 'cache'
     cache.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='graph-views-', dir=cache) as temporary:
@@ -220,7 +217,7 @@ def rom_inputs(root, builders, rom, layout, source, declared, paths,
     files.append((repo.CATALOG.as_posix(), catalog_path or (root / repo.CATALOG)))
     outdir = root / repo.L0 / layout.id
     if rom == code_rom:
-        if census or has_func or has_bindings:
+        if load_maps or has_func or has_bindings:
             files.append((f'l0:{layout.id}/funcs.csv', outdir / 'funcs.csv'))
         if has_func or has_bindings:
             files.append((f'l0:{layout.id}/xrefs.csv', outdir / 'xrefs.csv'))
@@ -280,14 +277,15 @@ def _listed(item):
 
 def drain_legacy_code_layer(graph, completed):
     """Drain legacy :Func/:Reg/:CALLS/:USES state and single-property indexes on VERSION bump."""
-    stale_version = any(row.get('version') != state.VERSION
+    stale_version = any(row.get('kind') == 'rom' and row.get('version') != state.VERSION
                         for row in completed.records.values())
-    if not stale_version and not graph.run('MATCH ()-[r:CALLS|USES]->() RETURN 1 LIMIT 1'):
-        return False
-    for key in list(completed.roms()):
-        completed.invalidate(key)
-    graph.drain('MATCH (n:Func)')
-    graph.drain('MATCH (n:Reg)')
+    drained = False
+    if stale_version or graph.run('MATCH ()-[r:CALLS|USES]->() RETURN 1 LIMIT 1'):
+        for key in list(completed.roms()):
+            completed.invalidate(key)
+        graph.drain('MATCH (n:Func)')
+        graph.drain('MATCH (n:Reg)')
+        drained = True
     indexes = {
         (row.get('label'), tuple(_listed(row.get('property'))))
         for row in graph.run('SHOW INDEX INFO')
@@ -296,7 +294,7 @@ def drain_legacy_code_layer(graph, completed):
     for label, props in LEGACY_SINGLE_INDEXES:
         if (label, props) in indexes:
             graph.run(f'DROP INDEX ON :{label}({", ".join(props)})')
-    return True
+    return drained
 
 
 def clear_rom(graph, rom):
@@ -318,9 +316,12 @@ def _link_code_rom(graph, rom, code_rom, layout_id):
 
 
 def existing_roms(graph):
-    query = ' UNION '.join(f'MATCH (n:{label}) RETURN DISTINCT n.rom AS rom'
-                           for label in ROM_LABELS)
-    return {row['rom'] for row in graph.run(query) if row['rom'] is not None}
+    parts = [f'MATCH (n:{label}) RETURN DISTINCT n.rom AS rom' for label in ROM_LABELS]
+    parts.append(
+        'MATCH (r:Rom) WHERE r.code_rom IS NOT NULL OR r.annotation_source IS NOT NULL '
+        'OR (r)-[:CODE_FROM|ANNOTATIONS_FROM]->() RETURN DISTINCT r.id AS rom'
+    )
+    return {row['rom'] for row in graph.run(' UNION '.join(parts)) if row['rom'] is not None}
 
 
 def load(graph, model, root=repo.ROOT, log=print, progress=None):

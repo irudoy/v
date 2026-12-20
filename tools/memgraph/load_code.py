@@ -101,9 +101,11 @@ def create_indexes(session):
         "CREATE INDEX ON :Reg(rom)",
     ):
         try:
-            session.run(idx)
-        except Exception:
-            pass
+            session.run(idx).consume()
+        except Exception as error:
+            message = str(error).lower()
+            if "already exists" not in message and "exists" not in message:
+                raise
 
 
 def read_l0_funcs(l0_dir):
@@ -343,9 +345,9 @@ def ensure_sources(tx, rom, funcs, vars_, maps, axes, code_rom=None, claims=(), 
                 """
                 UNWIND $rows AS r
                 MERGE (n:Func {rom:$rom, addr:r.addr})
-                ON CREATE SET n.size = toInteger(r.size),
-                              n.is_thunk = (r.is_thunk = 'true'),
-                              n.is_external = (r.is_external = 'true')
+                SET n.size = toInteger(r.size),
+                    n.is_thunk = (r.is_thunk = 'true'),
+                    n.is_external = (r.is_external = 'true')
                 """,
                 rom=rom, rows=func_stub_rows,
             )

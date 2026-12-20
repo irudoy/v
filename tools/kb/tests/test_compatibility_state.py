@@ -20,6 +20,7 @@ class Projection:
         self.events = []
         self.facts = {}
         self.edges = set()
+        self.rom_links = {}
         self.indexes = set()
         self.legacy_edges = False
         self.meta = None
@@ -43,12 +44,19 @@ class Projection:
             label, rest = spec.split('(', 1)
             props = tuple(part.strip() for part in rest.rstrip(')').split(',') if part.strip())
             self.indexes.discard((label, props))
+        elif 'MERGE (r)-[e:CODE_FROM]->(c)' in query:
+            self.rom_links[params['rom']] = params['code_rom']
+        elif 'DELETE e' in query and 'ANNOTATIONS_FROM|CODE_FROM' in query:
+            self.rom_links.pop(params['rom'], None)
         elif query.startswith('MATCH (n:') and 'DETACH DELETE n' in query and 'rom' in params:
             label = query.split(':', 1)[1].split(' ', 1)[0]
             self.facts.pop((params['rom'], label), None)
             self.edges = {edge for edge in self.edges if (params['rom'], label) not in edge}
         elif 'RETURN DISTINCT n.rom AS rom' in query:
-            return [{'rom': rom} for rom in sorted({rom for rom, label in self.facts})]
+            roms = {rom for rom, _ in self.facts}
+            if 'MATCH (r:Rom)' in query:
+                roms.update(self.rom_links)
+            return [{'rom': rom} for rom in sorted(roms)]
         elif query == 'CREATE (m:Kb:Meta) SET m = $props':
             self.meta = deepcopy(params['props'])
         return []
@@ -701,7 +709,7 @@ def test_catalog_free_exact_code_sibling_skips_maps_and_emits_only_code_from(coh
     write(sibling_bin, 'different sibling bytes\n')
     c.load()
     assert c.calls == []
-    assert not any('CODE_FROM' in query for query, _ in c.graph.events)
+    assert not any('MERGE (r)-[e:CODE_FROM]->(c)' in query for query, _ in c.graph.events)
 
 
 @pytest.mark.parametrize('trigger', ['stale-version', 'legacy-edges'])
@@ -746,3 +754,126 @@ def test_version_3_migration_drains_legacy_code_layer_and_drops_single_property_
     c.load()
     assert c.calls == []
     assert not any(query in ('MATCH (n:Func)', 'MATCH (n:Reg)') for query, _ in c.graph.events)
+
+
+def test_existing_roms_detects_rom_with_code_from_and_clears_retired_sibling(cohorts, monkeypatch):
+    c = cohorts
+    c.sources['A3'] = Source('A3', 'A3', kind='canonical')
+    c.paths['A3'] = {label: c.root / f'defs/registries/A3.{label}.csv'
+                     for label in ('Func', 'Reg', 'Map', 'Axis', 'Interp', 'DiagnosticBinding')}
+    sibling_bin = write(c.root / 'rom-images/A3.bin', 'sibling bytes\n')
+    orig_images = compatibility.repo.images
+    monkeypatch.setattr(compatibility.repo, 'images', lambda root: {
+        **orig_images(root),
+        'A3': SimpleNamespace(path=root / sibling_bin.relative_to(c.root)),
+    })
+    c.model.layouts['a'] = SimpleNamespace(id='a', image='A', images=['A3', 'A'])
+    c.load()
+    assert 'A3' in compatibility.existing_roms(c.graph)
+    assert any(
+        'MATCH (r:Rom) WHERE r.code_rom IS NOT NULL OR r.annotation_source IS NOT NULL '
+        'OR (r)-[:CODE_FROM|ANNOTATIONS_FROM]->() RETURN DISTINCT r.id AS rom' in query
+        for query, _ in c.graph.events
+    )
+
+    # Simulate --full clearing CompatibilityState while retiring sibling A3.
+    c.graph.records.pop('rom:A3')
+    c.model.layouts['a'] = SimpleNamespace(id='a', image='A', images=['A'])
+    c.graph.events.clear()
+    c.load()
+    assert 'A3' not in c.graph.rom_links
+    assert any(
+        'ANNOTATIONS_FROM|CODE_FROM' in query and params.get('rom') == 'A3'
+        for query, params in c.graph.events
+    )
+
+
+def test_drain_ignores_non_rom_version_mismatch_and_always_drops_legacy_single_indexes(cohorts):
+    c = cohorts
+    c.load()
+    retained_a = deepcopy(c.graph.records['rom:A'])
+    retained_b = deepcopy(c.graph.records['rom:B'])
+    # Simulate late-stage failure leaving non-rom record at VERSION=2 and a lingering legacy index.
+    c.graph.records['external vocabularies']['version'] = 2
+    c.graph.indexes = {('Func', ('addr',)), ('Map', ('addr',)), ('Func', ('rom', 'addr'))}
+    c.calls.clear()
+    c.graph.events.clear()
+
+    c.load()
+    assert not any(query in ('MATCH (n:Func)', 'MATCH (n:Reg)') for query, _ in c.graph.events)
+    assert c.calls == [(None, 'vendor'), (None, 'a2l')]
+    assert c.graph.records['rom:A'] == retained_a
+    assert c.graph.records['rom:B'] == retained_b
+    assert ('Func', ('addr',)) not in c.graph.indexes
+    assert ('Map', ('addr',)) not in c.graph.indexes
+    assert ('Func', ('rom', 'addr')) in c.graph.indexes
+
+
+def test_load_code_populates_metadata_on_preexisting_accessor_func_stubs(tmp_path):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'memgraph'))
+    import load_code
+    import load_diagnostic_bindings as bindings
+
+    l0_dir = tmp_path / 'l0'
+    l0_dir.mkdir()
+    (l0_dir / 'funcs.csv').write_text(
+        'addr,size,is_thunk,is_external\n'
+        '00020000,64,false,false\n'
+        '00035856,48,true,false\n',
+        encoding='utf-8',
+    )
+    (l0_dir / 'xrefs.csv').write_text('func_addr,periph_addr,kind\n', encoding='utf-8')
+
+    # Pre-existing bare accessor :Func stub created by load_maps (size is None).
+    nodes = {'00020000': {'addr': '00020000', 'size': None, 'is_thunk': None, 'is_external': None},
+             '00035856': {'addr': '00035856', 'size': None, 'is_thunk': None, 'is_external': None}}
+
+    class StubResult(list):
+        def consume(self):
+            return None
+
+    class StubTx:
+        def __init__(self):
+            self.queries = []
+
+        def run(self, query, **params):
+            self.queries.append(query)
+            if 'MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs AND n.size IS NOT NULL' in query:
+                return StubResult(
+                    {'addr': addr} for addr in params['addrs']
+                    if addr in nodes and nodes[addr]['size'] is not None
+                )
+            if 'MERGE (n:Func {rom:$rom, addr:r.addr})' in query:
+                assert 'ON CREATE SET' not in query
+                for row in params['rows']:
+                    nodes[row['addr']] = {
+                        'addr': row['addr'],
+                        'size': int(row['size']),
+                        'is_thunk': row['is_thunk'] == 'true',
+                        'is_external': row['is_external'] == 'true',
+                    }
+            return StubResult()
+
+    tx = StubTx()
+    load_code.ensure_sources(tx, 'TEST', [{'addr': '00020000'}], [], [], [], claims=[], l0_dir=l0_dir)
+    assert nodes['00020000'] == {'addr': '00020000', 'size': 64, 'is_thunk': False, 'is_external': False}
+
+    rows = bindings.validate_rows([{
+        'id': 'sample-binding',
+        'kind': 'runtime_value',
+        'firmware_label': 'Reg',
+        'firmware_addr': 'ffff11ae',
+        'diagnostic_label': 'DiagnosticParameter',
+        'diagnostic_key': 'diagnostic-parameter:semantic:eng-speed',
+        'source_claim_label': 'ParameterDefinition',
+        'source_claim_id': 'manual:eng-speed',
+        'confidence': 'code',
+        'applicability': 'exact_rom',
+        'rom_scope': 'exact-rom',
+        'priority': '50',
+        'evidence': 'consumer:00035856@structural',
+        'note': '',
+    }], 'fixture.csv')
+    bindings.ensure_structural_targets(tx, 'TEST', rows, l0_dir)
+    assert nodes['00035856'] == {'addr': '00035856', 'size': 48, 'is_thunk': True, 'is_external': False}
