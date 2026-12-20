@@ -2012,6 +2012,12 @@ def project_relocated_target(rom, locks=None):
     else:
         telemetry_layout = None
         telemetry_payloads = {}
+    if rom == "1ME3B":
+        lt_layout = live_tuning_layout.load_layout("1ME3B")
+        lt_payloads = live_tuning_assembly.load_payloads(lt_layout)
+    else:
+        lt_layout = None
+        lt_payloads = None
     return RuntimeTarget(
         rom=rom,
         family=profile.family,
@@ -2025,6 +2031,8 @@ def project_relocated_target(rom, locks=None):
         telemetry_payloads=(
             {} if telemetry_payloads is None else telemetry_payloads
         ),
+        live_tuning_layout=lt_layout,
+        live_tuning_payloads=lt_payloads,
     )
 
 

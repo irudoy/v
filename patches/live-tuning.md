@@ -8,30 +8,36 @@ RAM-backed calibration editing (**Dynamic RamTune**) across the Hitachi CAN
 SH7058 and SH7059 VQ HR / VHR ECU families.
 
 - **Implementation status:** Canonical `7MFK` (`JK08A`, `JK00A`, `JK03A`,
-  `JK03B`) SH-2E runtime, builder/preflash integration, and GNU SH-2E
-  execution gate (`tools/sh-elf-run/verify_live_tuning.py`, 1,932 instructions,
-  99.7% covered, 11,486 cases, IRQ atomicity) are implemented and
-  software-verified; bench/vehicle qualification, host integration (`#250`),
-  and cross-ROM ports (`#272`) remain open.
+  `JK03B`) 5-layer runtime (`MSCF -> LCCF -> CAN Telemetry -> RICF -> LTCF`)
+  and standalone `1ME3B` (`SH7059`, VQ37VHR) 2-layer runtime (`MSCF -> LTCF`)
+  are implemented with builder, extraction, upgrade, preflash, ROM definition,
+  and GNU SH-2E execution gate coverage. Bench/vehicle qualification and ports
+  to the remaining relocated targets remain open.
 - **Canonical target:** Exact `7MFKAVN86` family (`JK08A`, `JK00A`, `JK03A`,
   `JK03B`), layered on top of the `Map Switching` (`MSCF v2`) ->
   `Launch Control` (`LCCF v1`) -> `CAN Telemetry v3` -> `Rotational Idle`
   (`RICF v2`) composition.
+- **Standalone `1ME3B` target:** Exact `SH7059` (`1.5 MiB`) `1ME3B` image,
+  layered directly on `Map Switching` (`MSCF v2`) using dedicated HCAN1
+  mailboxes (`MB22` RX `0x6FF` / `MB26` TX `0x6FE`) without requiring
+  `CAN Telemetry v3`.
 - **Composition dependencies:**
-  - `CAN Telemetry v3` is **required** (owns HCAN1 mailbox 26 ROM record,
-    mailbox 31 initialization on `base + 0x0F`, `telemetry_config_valid`,
+  - On `7MFK`, `CAN Telemetry v3` is **required** (owns HCAN1 mailbox 26 ROM
+    record, mailbox 31 initialization on `base + 0x0F`, `telemetry_config_valid`,
     `telemetry_crc16`, and `telemetry_handle_completion`). Live Tuning operates
     regardless of whether telemetry streaming is enabled (`enable = 0` or `1`).
-  - `Map Switching` (`MSCF v2`) is **optional**. When present, Live Tuning
-    interoperates with slots `Map 1..5`, mirrors/reverts limiter shadows
-    (`scalar_id 7, 8`) through `limiter_commit`, and redirects the two
-    4-byte stock-wrapper literals inside `full_dfco_adapter` and
-    `idle_ignition_adapter`. When absent, `scalar_id 7, 8` return
-    `ERR_UNAVAILABLE` and DFCO / Idle Ignition hook their stock caller
-    literal pools directly.
-- **Cross-ROM targets:** Relocated SH7058 layouts (`JK00C`, `JK00D`, `JK78C`)
-  and SH7059 layouts (`1ND0A`, `1ND3B`, `JU66B`, `1ME3B`, `1EK7A`), ported
-  after canonical `JK08A` software and hardware acceptance.
+  - On `1ME3B`, Live Tuning owns its own standalone HCAN1 mailbox pair (`MB22` /
+    `MB26`), HCAN1 init wrappers, and CRC-16 helper, composing directly over
+    `Map Switching` (`MSCF v2`).
+  - `Map Switching` (`MSCF v2`) is **optional** on `7MFK` and **present** in
+    the `1ME3B` 2-layer composition. When present, Live Tuning interoperates
+    with slots `Map 1..5`, mirrors/reverts limiter shadows (`scalar_id 7, 8` on
+    `7MFK`; `scalar_id 7, 8, 9` on `1ME3B`) through `limiter_commit`, and
+    redirects the stock-lookup literals inside the `Map Switching` adapters.
+    When absent, limiter scalar IDs return `ERR_UNAVAILABLE`.
+- **Cross-ROM targets:** `1ME3B` (`SH7059`) is implemented; relocated SH7058
+  layouts (`JK00C`, `JK00D`, `JK78C`) and remaining SH7059 layouts (`1ND0A`,
+  `1ND3B`, `JU66B`, `1EK7A`) remain planned.
 
 Every code redirection uses 4-byte pointer hooks in literal pools or vector
 tables; no inline instruction patches are used in the canonical `7MFK` design,
@@ -499,6 +505,74 @@ excluded): `[0x00008200, 0x00020000)`, `[0x000D2400, 0x000D2480)`,
    `0x6FF`/`0x6FE` in lockstep, verifies readback, and exports checksum-closed
    `.bin` images for permanent flashing.
 
+## Standalone 2-Layer Layout (`1ME3B` / `SH7059` VQ37VHR)
+
+`1ME3B` composes Live Tuning directly on top of `Map Switching` (`MSCF v2`) as a
+2-layer stack (`MSCF -> LT`) with standalone HCAN1 transport and the identical
+`vq_ramtune_v1` (`0x20..0x2C`) wire protocol (`patches/live-tuning-1me3b-layout.toml`).
+
+- **ROM allocation (`0x00140000..0x00142800`, 10,240 B):**
+  - `0x00140000..0x00140500` (`hooks`): 39 fused interpolation hook stubs +
+    shared `exp2d`/`exp1d`/`r4` redirect dispatchers.
+  - `0x00140500..0x00140A00` (`wrappers`): startup/boot RAM init, standalone
+    HCAN1 init (`MB22`/`MB26`), main-loop transport, `SLE1` ISR, `MB26` TX
+    submit, and CRC-16/CCITT-FALSE.
+  - `0x00140A00..0x00142300` (`protocol`): `lt_control_dispatch` (`0x20..0x2C`,
+    16 KiB pool, 7 direct scalars + 3 VQ37 MSCF limiters).
+  - `0x00142300..0x0014237F` (`128 B`): `LTCF v1` configuration record
+    (`build_fingerprint = 0x314D4533`, `pool_size = 16384`, 6 windows).
+  - `0x00142380..0x001423FF` (`128 B`): direct-scalar descriptor table
+    (`scalar_id 0..6`).
+  - `0x00142400..0x00142800` (`1,024 B`): exclusive erased `reserved_rom`
+    reserve.
+- **RAM allocation (`0xFFFF1000..0xFFFF51C0`, 16,832 B inside proven-free
+  `0xFFFF1000..0xFFFF7000`):**
+  - `0xFFFF1000..0xFFFF103F` (`64 B`): Control state.
+  - `0xFFFF1040..0xFFFF107F` (`64 B`): Scalar Shadow Block (`scalar_id 0..6`).
+  - `0xFFFF1080..0xFFFF10FF` (`128 B`): Redirect Table (16 entries x 8 B).
+  - `0xFFFF1100..0xFFFF113F` (`64 B`): Redirect Metadata (16 entries x 4 B).
+  - `0xFFFF1140..0xFFFF117F` (`64 B`): Staging Buffer.
+  - `0xFFFF1180..0xFFFF517F` (`16,384 B` / `16 KiB`): Dynamic Live RAM Pool.
+  - `0xFFFF5180..0xFFFF51BF` (`64 B`): Exclusive erased `future_ram` reserve.
+- **Standalone HCAN1 transport (`base = 0x6F0`):**
+  - Uses inactive stock HCAN1 mailboxes `MB22` (`0x00009820`, RX `0x6FF`) and
+    `MB26` (`0x00009830`, TX `0x6FE`), validated at composition and endpoint
+    classification time against all stock mailbox records and hardcoded
+    diagnostic IDs (`0x7DF`, `0x7E8`, `0x7E0`, `0x7D0`).
+  - Hooks both stock HCAN1 initializers (`0x00034A7C`, `0x001207B8` ->
+    `lt_hcan1_init_wrapper`), the main-loop task (`0x0002E4D4` ->
+    `lt_main_wrapper`), and the `SLE1` ISR vector (`0x000203A0` ->
+    `lt_sle1_isr`, tail-chaining to stock `0x00127910`).
+- **Cold-boot and warm-reinit hooks:**
+  - Hooks `early_cold_ram_init` (`0x0002E048` -> `0x00140510`),
+    `early_warm_ram_init` (`0x0002E184` -> `0x00140520`), `warm_startup_chain`
+    (`0x0002E098` -> `0x00140500`), and `startup_chain` (`0x0002E18C` ->
+    `0x00140500`, tail-jumping to `MSCF` `0x0013F5C0` without pushing `PR`),
+    guaranteeing zeroed redirect state and Flash-seeded scalar shadows before
+    any early interpolation or scalar reader executes.
+- **Fused interpolation hooks (all 39 routines, 619 stock caller pools + 6
+  `MSCF` adapter literals):**
+  - Covers all 17 explicit 2D routines (`exp2d`), all 9 explicit 1D routines
+    (`exp1d`), and all 13 `r4` routines (3 implicit 2D + 10 implicit 1D,
+    including Dual MAF Bank 1 `0x00015996` / Bank 2 `0x00015916` via
+    `0x0002ABEC`), plus the 6 `MSCF` lookup adapter literals
+    (`ms_ignition_adapter_29ba8`, `ms_fuel_comp_adapter_298b4`,
+    `ms_idle_ign_pool2_adapter_2a9f4`, `ms_full_dfco_adapter_2aa48`,
+    `ms_idle_ign_adapter_2a9f4`, `ms_ign_state_adapter_293d8`).
+- **Direct scalars (`0..6`) and VQ37 `MSCF` limiters (`7..9`):**
+  - 7 Flash-backed direct scalars (`0x9170`, `0x8965`, `0x94D4`, `0x8B79`,
+    `0x8493`, `0x9492`, `0x9096`) shadowed at `0xFFFF1040..0xFFFF1051` via 22
+    reader literal pools.
+  - 3 VQ37 `MSCF` limiter shadows in `0xFFFF0C10..0xFFFF0C3B` (`44 B`, Region
+    2): `scalar_id 7` (`rev_limit_fuel_cut_caps`, `+0x00`, `sub_off in {0, 2}`,
+    `4 B`), `scalar_id 8` (`rev_limit_throttle_cut`, `+0x28`, `sub_off == 0`,
+    `2 B`), and `scalar_id 9` (`rev_limit_fuel_cut_curves`, `+0x04`,
+    `sub_off in {0, 2, ..., 30}`, `32 B`).
+- **Allowed ROM calibration windows (6):**
+  `[0x00008200, 0x00020000)`, `[0x0013B400, 0x0013B480)`,
+  `[0x0013B500, 0x0013C520)`, `[0x0013CF80, 0x0013D000)`,
+  `[0x0013D080, 0x0013D0C0)`, and `[0x0013E180, 0x0013E580)`.
+
 ## Cross-ROM Portability Notes
 
 Every non-`7MFK` port requires two mandatory pre-port gates before assembly:
@@ -517,7 +591,8 @@ identical across all SH7058 (`1.5..3.0 KiB`) and SH7059 (`16..20 KiB`) pools:
 | `8MFK` (`JK00C`/`JK00D`) | SH7058 (48 KiB) | Modular | `~2.4 KiB` | Same internal finisher/axis/MAF/scalar literal hooks |
 | `JK78C` (VQ37VHR) | SH7058 (48 KiB) | Modular | `~1.5..1.8 KiB` | Same hooks; compact dynamic pool (5..6 `16x16` maps at a time) |
 | `1ND` (`1ND0A`/`1ND3B`/`JU66B`) | SH7059 (80 KiB) | Modular | `16..20 KiB` | Same hooks; upper free RAM `0xFFFF1000..0xFFFF6FFF` supports full map set + VVEL + ping-pong |
-| `1ME3B`, `1EK7A` | SH7059 (80 KiB) | **Fused** (inlined finishers) | `16..18 KiB` | Caller literal-pool redirection for key interpolation wrappers (same pattern as `Map Switching`), identical `0x6FF`/`0x6FE` wire protocol |
+| `1ME3B` (VQ37VHR) | SH7059 (80 KiB) | **Fused** (inlined finishers) | `16,384 B` (+ `64 B` future) | **Implemented** standalone 2-layer (`MSCF -> LT`), all 39 fused routines hooked, `MB22`/`MB26` standalone HCAN1 |
+| `1EK7A` (VQ37VHR) | SH7059 (80 KiB) | **Fused** (inlined finishers) | `16..18 KiB` | Caller literal-pool redirection for fused interpolation routines (same pattern as `1ME3B`), identical `0x6FF`/`0x6FE` wire protocol |
 
 ## Verification Gate Plan
 

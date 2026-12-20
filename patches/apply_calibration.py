@@ -134,11 +134,12 @@ def _require_fresh_build(source, target, rom, source_name):
             else rotational_idle.Calibration()
         )
         live_tuning_cfg = (
-            live_tuning.require_jk08a_structural_config(
-                live_tuning.decode_config(records["live_tuning"])
+            live_tuning.require_structural_config_for_rom(
+                rom,
+                live_tuning.decode_config(records["live_tuning"]),
             )
             if "live_tuning" in records
-            else live_tuning.default_jk08a_config()
+            else build_rom._default_live_tuning_for_scope(rom)
         )
         if (
             "live_tuning" in records

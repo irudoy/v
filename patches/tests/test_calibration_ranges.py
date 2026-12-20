@@ -1,12 +1,14 @@
 """Calibration ranges partition the builder window on every registered ROM."""
 
 from functools import lru_cache
+from itertools import chain
 from pathlib import Path
 import tomllib
 
 import pytest
 
 from patches import calibration_ranges
+from patches import live_tuning_compose
 from patches import map_switching_layout
 from patches import runtime_targets
 from tools.mapkit import rom as romkit
@@ -118,15 +120,42 @@ def test_compatible_image_contract_rejects_pinned_window_bytes(rom):
         or pinned[index - 1] != offset - 1
         or pinned[index + 1] != offset + 1
     }
+    lt = target(rom).live_tuning_layout
+    standalone_can_offsets = (
+        frozenset(
+            chain(
+                range(lt.can.rx_mailbox_record_address, lt.can.rx_mailbox_record_address + 4),
+                range(lt.can.tx_mailbox_record_address, lt.can.tx_mailbox_record_address + 4),
+            )
+        )
+        if lt is not None and lt.standalone_can and lt.can is not None
+        else frozenset()
+    )
     for offset in sorted(boundaries):
         data = bytearray(stock.data)
         data[offset] ^= 0xFF
-        with pytest.raises(ValueError):
-            map_switching_layout.validate_compatible_image(
-                target(rom).map_layout,
-                romkit.Image(rom, f"pinned {offset:#x}", bytes(data)),
-                stock,
-            )
+        if offset in standalone_can_offsets:
+            with pytest.raises(ValueError):
+                live_tuning_compose._validate_standalone_can_ids(bytes(data), lt)
+        else:
+            with pytest.raises(ValueError):
+                map_switching_layout.validate_compatible_image(
+                    target(rom).map_layout,
+                    romkit.Image(rom, f"pinned {offset:#x}", bytes(data)),
+                    stock,
+                )
+
+
+def test_1me3b_standalone_can_mailbox_records_are_pinned_outside_calibration():
+    me3b = target("1ME3B")
+    lt = me3b.live_tuning_layout
+    assert lt is not None and lt.standalone_can and lt.can is not None
+    ranges = calibration_ranges.load("1ME3B")
+    pinned = calibration_ranges.stock_pinned_offsets(me3b)
+    for base in (lt.can.rx_mailbox_record_address, lt.can.tx_mailbox_record_address):
+        for offset in range(base, base + 4):
+            assert offset in pinned
+            assert ranges.containing(offset) is None
 
 
 def test_containing_returns_the_range_or_none():

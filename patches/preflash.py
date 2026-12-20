@@ -130,7 +130,7 @@ def _rebuild(stock, target, extraction):
         ),
         live_tuning=(
             extraction.live_tuning
-            or live_tuning.default_jk08a_config()
+            or build_rom._default_live_tuning_for_scope(target.rom)
         ),
     )
     try:

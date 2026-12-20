@@ -257,7 +257,9 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         lt_record = bytes(source[lt_span.start : lt_span.end])
         try:
             live_tuning_cfg = live_tuning.decode_config(lt_record)
-            live_tuning.require_jk08a_structural_config(live_tuning_cfg)
+            live_tuning.require_structural_config_for_rom(
+                selected, live_tuning_cfg
+            )
         except ValueError as error:
             raise ExtractionError(
                 f"{source_name}: Live Tuning record is invalid: {error}"
@@ -313,7 +315,10 @@ def profile_bytes(extraction, name):
         or map_switching_eeprom.EepromPersistenceConfig()
     )
     expected_ri = extraction.rotational_idle or rotational_idle.Calibration()
-    expected_lt = extraction.live_tuning or live_tuning.default_jk08a_config()
+    expected_lt = (
+        extraction.live_tuning
+        or build_rom._default_live_tuning_for_scope(extraction.calibration.rom)
+    )
     if (
         profile.calibration != extraction.rolling
         or profile.telemetry != telemetry

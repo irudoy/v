@@ -182,6 +182,105 @@ def test_pre_live_tuning_jk08a_image_is_refused_with_rebuild_guidance():
         preflash.check_image(base4, "JK08A")
 
 
+def test_1me3b_non_default_live_tuning_settings_and_calibration_qualify():
+    profile = replace(
+        build_rom.builtin_profile("1ME3B"),
+        live_tuning=live_tuning.default_1me3b_config(
+            build_fingerprint=0x13572468,
+            session_key=0x2468ACE0,
+        ),
+        live_tuning_explicit=True,
+    )
+    built_img = build_rom.build_image(
+        target("1ME3B").stock_image.data,
+        rom="1ME3B",
+        profile=profile,
+        source_name="1ME3B stock",
+    ).data
+    calibrated = edited("1ME3B", built_img, map_edits("1ME3B"))
+    report = preflash.check_image(calibrated, "1ME3B")
+    assert (report.rom, report.runtime, report.calibration_bytes) == (
+        "1ME3B",
+        "current",
+        len(target("1ME3B").map_layout.families),
+    )
+
+
+def test_pre_live_tuning_1me3b_image_is_refused_with_rebuild_guidance():
+    from patches import runtime_endpoints
+
+    me3b = target("1ME3B")
+    mscf_only = runtime_endpoints.strip_live_tuning_endpoint(
+        built("1ME3B"),
+        me3b.live_tuning_layout,
+        "current",
+        me3b.checksum_layout,
+    )
+    with pytest.raises(
+        preflash.PreflashError,
+        match=r"Live Tuning absent.*rebuild it at HEAD",
+    ):
+        preflash.check_image(mscf_only, "1ME3B")
+
+
+def test_1me3b_tampered_ltcf_scalar_table_and_can_mailbox_are_refused():
+    me3b = target("1ME3B")
+    lt_layout = me3b.live_tuning_layout
+    assert lt_layout is not None and lt_layout.can is not None
+    base = built("1ME3B")
+
+    # Tamper LTCF structural field (pool_size byte).
+    bad_ltcf = edited("1ME3B", base, [(lt_layout.configuration.start + 9, 0x04)])
+    with pytest.raises(preflash.PreflashError, match="Live Tuning state"):
+        preflash.check_image(bad_ltcf, "1ME3B")
+
+    # Tamper direct-scalar descriptor table (clear reject_zero flag on scalar_id 0).
+    bad_tbl = edited("1ME3B", base, [(lt_layout.scalar_table.start + 7, 0x01)])
+    with pytest.raises(preflash.PreflashError, match="Live Tuning state"):
+        preflash.check_image(bad_tbl, "1ME3B")
+
+    # Tamper standalone CAN RX mailbox 22 ROM record (make non-inactive).
+    # Rejected both at the calibration-range boundary (pinned stock record) and
+    # directly by runtime endpoint classification.
+    from patches import runtime_endpoints
+
+    bad_mb = edited("1ME3B", base, [(lt_layout.can.rx_mailbox_record_address, 0x04)])
+    with pytest.raises(preflash.PreflashError, match="outside the calibration ranges"):
+        preflash.check_image(bad_mb, "1ME3B")
+    with pytest.raises(runtime_endpoints.EndpointError, match="Live Tuning state"):
+        runtime_endpoints.classify_runtime(bad_mb, me3b, "bad-mb")
+
+
+@pytest.mark.parametrize("hook_key", ("hcan1_sle1_vector", "main_loop_transport"))
+def test_1me3b_mscf_only_tampered_standalone_can_hooks_are_refused(hook_key):
+    """On a 1-layer MSCF-only 1ME3B image, standalone CAN hooks (0x000203A0 and
+    0x0002E4D4) are not owned by any lower layer and must equal stock."""
+    from patches import extract_calibration
+    from patches import runtime_endpoints
+
+    me3b = target("1ME3B")
+    lt_layout = me3b.live_tuning_layout
+    assert lt_layout is not None and lt_layout.standalone_can
+    mscf_only = runtime_endpoints.strip_live_tuning_endpoint(
+        built("1ME3B"),
+        lt_layout,
+        "current",
+        me3b.checksum_layout,
+    )
+    hook = lt_layout.hook_by_key[hook_key]
+    tampered = bytearray(mscf_only)
+    bogus = 0x00123456
+    assert bogus not in (hook.stock, hook.replacement)
+    tampered[hook.address : hook.address + 4] = bogus.to_bytes(4, "big")
+    tampered_bytes = bytes(
+        rom_checksums.recalculate(tampered, me3b.checksum_layout)
+    )
+    with pytest.raises(runtime_endpoints.EndpointError, match="Live Tuning state"):
+        runtime_endpoints.classify_runtime(tampered_bytes, me3b, hook_key)
+    with pytest.raises(extract_calibration.ExtractionError, match="Live Tuning state"):
+        extract_calibration.extract(tampered_bytes, rom="1ME3B")
+
+
 def built_with(rom, **changes):
     profile = build_rom.builtin_profile(rom)
     profile = replace(profile, calibration=replace(profile.calibration, **changes))

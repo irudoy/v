@@ -15,17 +15,22 @@ with a named reason.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 import hashlib
+from pathlib import Path
 import struct
 
 from patches import can_telemetry
 from patches import jk08a_checksums as canonical_checksums
+from patches import map_switching_assembly
 from patches import map_switching_compose
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import map_switching_layout
 from patches import launch_control
 from patches import live_tuning
+from patches import live_tuning_assembly
+from patches import live_tuning_compose
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import runtime_targets
@@ -1626,14 +1631,38 @@ def strip_rotational_idle_endpoint(
 # Live Tuning hooks whose addresses are also owned by lower runtime layers
 # (Map Switching, Launch Control, CAN Telemetry, or Rotational Idle). When Live
 # Tuning is absent these addresses hold the lower layer's value, which the
-# lower layer validates directly.
-LIVE_TUNING_LOWER_LAYER_HOOK_KEYS = frozenset({
+# lower layer validates directly. On standalone-CAN targets (2-layer MSCF + LTCF
+# without CAN Telemetry / Rotational Idle), only startup_chain and the Map
+# Switching adapter literals are owned by the lower layer; main_loop_transport
+# and hcan1_sle1_vector must retain their stock values when Live Tuning is
+# absent.
+LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS = frozenset({
     "startup_chain",
-    "main_loop_transport",
-    "hcan1_sle1_vector",
-    "r4_26388_d24c8",
-    "r4_26370_d402c",
+    "ms_ignition_adapter_29ba8",
+    "ms_fuel_comp_adapter_298b4",
+    "ms_idle_ign_pool2_adapter_2a9f4",
+    "ms_full_dfco_adapter_2aa48",
+    "ms_idle_ign_adapter_2a9f4",
+    "ms_ign_state_adapter_293d8",
 })
+LIVE_TUNING_LOWER_LAYER_HOOK_KEYS = (
+    LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS
+    | frozenset({
+        "main_loop_transport",
+        "hcan1_sle1_vector",
+        "r4_26388_d24c8",
+        "r4_26370_d402c",
+    })
+)
+
+
+@lru_cache(maxsize=None)
+def _parsed_live_tuning_wrappers(source_name, start, end):
+    return map_switching_assembly.parse_source(
+        Path(__file__).resolve().parent / source_name,
+        start,
+        end,
+    )
 
 
 def require_coherent_live_tuning_endpoint(
@@ -1655,9 +1684,14 @@ def require_coherent_live_tuning_endpoint(
         )
         for hook in lt_layout.hooks
     }
+    lower_layer_hook_keys = (
+        LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS
+        if lt_layout.standalone_can
+        else LIVE_TUNING_LOWER_LAYER_HOOK_KEYS
+    )
     hooks_absent = all(
         hook_values[hook.key] != hook.replacement
-        if hook.key in LIVE_TUNING_LOWER_LAYER_HOOK_KEYS
+        if hook.key in lower_layer_hook_keys
         else hook_values[hook.key] == hook.stock
         for hook in lt_layout.hooks
     )
@@ -1680,19 +1714,41 @@ def require_coherent_live_tuning_endpoint(
     )
     try:
         model = live_tuning.decode_config(configuration)
-        live_tuning.require_jk08a_structural_config(model)
+        live_tuning.require_structural_config_for_rom(lt_layout.rom, model)
         configuration_current = (
             live_tuning.encode_config(model) == configuration
         )
     except (TypeError, ValueError):
         configuration_current = False
-    scalar_table_current = scalar_table == live_tuning.encode_scalar_table()
+    scalar_table_current = scalar_table == live_tuning.encode_scalar_table(
+        live_tuning.static_scalars_for_rom(lt_layout.rom)
+    )
+    if lt_layout.standalone_can:
+        try:
+            live_tuning_compose._validate_standalone_can_ids(source, lt_layout)
+            wrappers_unit = lt_layout.assembly_unit_by_key["wrappers"]
+            parsed_wrappers = _parsed_live_tuning_wrappers(
+                wrappers_unit.source,
+                wrappers_unit.span.start,
+                wrappers_unit.span.end,
+            )
+            live_tuning_assembly.validate_standalone_can_literals(
+                lt_layout,
+                parsed_wrappers,
+                bytes(source[wrappers_unit.span.start : wrappers_unit.span.end]),
+            )
+            standalone_can_current = True
+        except (KeyError, ValueError):
+            standalone_can_current = False
+    else:
+        standalone_can_current = True
     if all((
         current_units,
         configuration_current,
         scalar_table_current,
         reserve_erased,
         hooks_current,
+        standalone_can_current,
     )):
         return "current"
 
@@ -1894,15 +1950,26 @@ def classify_runtime(source, target, context):
             f"{context}: Rotational Idle is not layered "
             "over the current CAN telemetry endpoint"
         )
-    if lt_state != "absent" and (
-        ri_state != "current"
-        or telemetry_state != "current"
-        or rolling_state != "current"
-    ):
-        raise EndpointError(
-            f"{context}: Live Tuning is not layered "
-            "over the current Rotational Idle endpoint"
-        )
+    if lt_state != "absent":
+        if target.live_tuning_layout.standalone_can:
+            if (
+                ri_state != "absent"
+                or telemetry_state != "absent"
+                or rolling_state != "current"
+            ):
+                raise EndpointError(
+                    f"{context}: Live Tuning is not layered "
+                    "over the current Map Switching endpoint"
+                )
+        elif (
+            ri_state != "current"
+            or telemetry_state != "current"
+            or rolling_state != "current"
+        ):
+            raise EndpointError(
+                f"{context}: Live Tuning is not layered "
+                "over the current Rotational Idle endpoint"
+            )
     if target.rolling_layout is None:
         # The map endpoint is the complete lower runtime of a target
         # without a Rolling Launch layer.

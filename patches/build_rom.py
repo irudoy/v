@@ -183,6 +183,34 @@ class SeriesContext:
     images: dict[str, rom_homology.Image]
 
 
+def _default_live_tuning_for_scope(rom):
+    """Return the canonical default Live Tuning config for ``rom`` or family."""
+    key = str(rom).strip()
+    if (
+        key.upper() in runtime_targets.SH7059_1ME3B_ROMS
+        or key.lower() == runtime_targets.SH7059_1ME3B_FAMILY
+    ):
+        return live_tuning.default_1me3b_config()
+    return live_tuning.default_jk08a_config()
+
+
+def _make_live_tuning_for_scope(rom, *, build_fingerprint, session_key):
+    """Build a Live Tuning config matching ``rom`` or family with overrides."""
+    key = str(rom).strip()
+    if (
+        key.upper() in runtime_targets.SH7059_1ME3B_ROMS
+        or key.lower() == runtime_targets.SH7059_1ME3B_FAMILY
+    ):
+        return live_tuning.default_1me3b_config(
+            build_fingerprint=build_fingerprint,
+            session_key=session_key,
+        )
+    return live_tuning.default_jk08a_config(
+        build_fingerprint=build_fingerprint,
+        session_key=session_key,
+    )
+
+
 @dataclass(frozen=True)
 class Profile:
     name: str
@@ -201,10 +229,14 @@ class Profile:
     map_switching_eeprom_explicit: bool = False
     rotational_idle: rotational_idle.Calibration = rotational_idle.Calibration()
     rotational_idle_explicit: bool = False
-    live_tuning: live_tuning.LiveTuningConfig = (
-        live_tuning.default_jk08a_config()
-    )
+    live_tuning: live_tuning.LiveTuningConfig | None = None
     live_tuning_explicit: bool = False
+
+    def __post_init__(self):
+        if self.live_tuning is None:
+            object.__setattr__(
+                self, "live_tuning", _default_live_tuning_for_scope(self.rom)
+            )
 
 
 @dataclass(frozen=True)
@@ -759,8 +791,9 @@ def parse_profile(raw_bytes, path):
             )
     lt_values = raw.get("live_tuning")
     lt_explicit = False
+    default_lt = _default_live_tuning_for_scope(rom)
     if lt_values is None:
-        lt_cfg = live_tuning.default_jk08a_config()
+        lt_cfg = default_lt
     else:
         if not isinstance(lt_values, dict):
             raise BuildError(f"{path} [live_tuning]: expected a TOML table")
@@ -770,7 +803,6 @@ def parse_profile(raw_bytes, path):
                 f"{path} [live_tuning]: unsupported fields {extra_lt}"
             )
         lt_explicit = True
-        default_lt = live_tuning.default_jk08a_config()
         build_fingerprint = _require_integer(
             lt_values.get("build_fingerprint", default_lt.build_fingerprint),
             "live_tuning.build_fingerprint",
@@ -783,7 +815,8 @@ def parse_profile(raw_bytes, path):
             else None
         )
         try:
-            lt_cfg = live_tuning.default_jk08a_config(
+            lt_cfg = _make_live_tuning_for_scope(
+                rom,
                 build_fingerprint=build_fingerprint,
                 session_key=session_key,
             )
@@ -923,7 +956,7 @@ def profile_text(
             items = [getattr(slot, key) for slot in rotational_idle_cfg.slots]
             value = items[0] if len(set(items)) == 1 else json.dumps(items)
             lines.append(f"{key} = {value}")
-    default_lt = live_tuning.default_jk08a_config()
+    default_lt = _default_live_tuning_for_scope(rom)
     if live_tuning_cfg is not None and live_tuning_cfg != default_lt:
         lines += [
             "",
@@ -1176,20 +1209,24 @@ def build_image(
         )
     if not isinstance(profile.live_tuning, live_tuning.LiveTuningConfig):
         raise BuildError("profile Live Tuning configuration is invalid")
-    try:
-        live_tuning.require_jk08a_structural_config(profile.live_tuning)
-    except ValueError as error:
-        raise BuildError(
-            f"profile Live Tuning configuration is invalid: {error}"
-        ) from error
-    if target.live_tuning_layout is None and (
-        profile.live_tuning_explicit
-        or profile.live_tuning != live_tuning.default_jk08a_config()
-    ):
-        raise BuildError(
-            f"{selected_rom}: Live Tuning settings are not "
-            "supported on this ROM"
-        )
+    if target.live_tuning_layout is None:
+        if (
+            profile.live_tuning_explicit
+            or profile.live_tuning != _default_live_tuning_for_scope(selected_rom)
+        ):
+            raise BuildError(
+                f"{selected_rom}: Live Tuning settings are not "
+                "supported on this ROM"
+            )
+    else:
+        try:
+            live_tuning.require_structural_config_for_rom(
+                selected_rom, profile.live_tuning
+            )
+        except ValueError as error:
+            raise BuildError(
+                f"profile Live Tuning configuration is invalid: {error}"
+            ) from error
     cruise_free_bytes = (
         profile.map_switching.to_bytes()
         if map_layout.cruise_free is not None
@@ -1296,7 +1333,13 @@ def build_image(
                 telemetry_payloads=telemetry_payloads,
                 ri_layout=ri_layout,
                 ri_payloads=ri_payloads,
-                source_name=f"{source_name} complete Rotational Idle stage",
+                map_layout=map_layout,
+                map_payloads=map_payloads,
+                source_name=(
+                    f"{source_name} complete Map Switching stage"
+                    if lt_layout.standalone_can
+                    else f"{source_name} complete Rotational Idle stage"
+                ),
                 expected_source_sha256=sha256(rotational_idle_stage),
                 checksum_layout=checksum_layout,
             )
@@ -1474,7 +1517,7 @@ def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None)
             )
             else extraction.rotational_idle or default_ri
         )
-        default_lt = live_tuning.default_jk08a_config()
+        default_lt = _default_live_tuning_for_scope(selected)
         lt_overridden = explicit and (
             profile.live_tuning_explicit
             or profile.live_tuning != default_lt

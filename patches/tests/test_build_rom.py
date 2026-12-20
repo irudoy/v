@@ -34,7 +34,7 @@ STOCK = (
 )
 
 
-def profile_text(*, telemetry=None, live_tuning=None, **overrides):
+def profile_text(*, rom="JK08A", telemetry=None, live_tuning=None, **overrides):
     values = {
         "stationary_enabled_maps": "[1, 3]",
         "rolling_enabled_maps": "[1, 3]",
@@ -71,7 +71,7 @@ def profile_text(*, telemetry=None, live_tuning=None, **overrides):
     )
     result = (
         "schema_version = 5\n"
-        'rom = "JK08A"\n'
+        f'rom = "{rom}"\n'
         'name = "hold-test"\n\n'
         "[launch_control]\n"
         f"{body}\n"
@@ -293,6 +293,45 @@ class ProfileSchemaTest(unittest.TestCase):
                 with self.assertRaisesRegex(build_rom.BuildError, pattern):
                     parse(profile_text(live_tuning=section))
 
+    def test_1me3b_live_tuning_profile_section_defaults_and_round_trips(self):
+        default_lt = live_tuning.default_1me3b_config()
+        default_profile = parse(profile_text(rom="1ME3B"))
+        self.assertEqual(default_profile.live_tuning, default_lt)
+        self.assertFalse(default_profile.live_tuning_explicit)
+        self.assertNotIn(
+            "[live_tuning]",
+            build_rom.profile_text(
+                "default-1me3b",
+                "1ME3B",
+                default_profile.calibration,
+                live_tuning_cfg=default_lt,
+            ),
+        )
+
+        custom = parse(
+            profile_text(
+                rom="1ME3B",
+                live_tuning={
+                    "build_fingerprint": "0x13572468",
+                    "session_key": "0x2468ACE0",
+                },
+            )
+        )
+        self.assertTrue(custom.live_tuning_explicit)
+        self.assertEqual(custom.live_tuning.pool_size, 16384)
+        self.assertEqual(custom.live_tuning.allowed_windows, live_tuning.ME3B_ALLOWED_WINDOWS)
+        self.assertEqual(custom.live_tuning.build_fingerprint, 0x13572468)
+        self.assertEqual(custom.live_tuning.session_key, 0x2468ACE0)
+        rendered = build_rom.profile_text(
+            "lt-1me3b-custom",
+            "1ME3B",
+            custom.calibration,
+            live_tuning_cfg=custom.live_tuning,
+        )
+        self.assertIn("[live_tuning]", rendered)
+        self.assertIn("build_fingerprint = 0x13572468", rendered)
+        self.assertEqual(parse(rendered).live_tuning, custom.live_tuning)
+
 
 @pytest.mark.slow
 class BuildRomTest(unittest.TestCase):
@@ -410,6 +449,7 @@ class BuildRomTest(unittest.TestCase):
                     target.rolling_layout,
                     target.telemetry_layout,
                     checksum_layout,
+                    lt_layout=target.live_tuning_layout,
                 )
                 permitted = component_offsets | set(
                     rom_checksums.checksum_byte_offsets(checksum_layout)
@@ -449,8 +489,13 @@ class BuildRomTest(unittest.TestCase):
                 self.assertEqual(result.rolling_instruction_count, 0)
                 self.assertIsNone(target.telemetry_layout)
                 self.assertEqual(result.telemetry_instruction_count, 0)
-                self.assertIsNone(target.live_tuning_layout)
-                self.assertEqual(result.live_tuning_instruction_count, 0)
+                if rom in runtime_targets.SH7059_1ME3B_ROMS:
+                    self.assertIsNotNone(target.live_tuning_layout)
+                    self.assertTrue(target.live_tuning_layout.standalone_can)
+                    self.assertEqual(result.live_tuning_instruction_count, 2134)
+                else:
+                    self.assertIsNone(target.live_tuning_layout)
+                    self.assertEqual(result.live_tuning_instruction_count, 0)
                 self.assertEqual(
                     target.map_layout.variant,
                     (
@@ -576,6 +621,76 @@ class BuildRomTest(unittest.TestCase):
             },
         )
         self.assertNotIn("session_key", lt_summary)
+
+    def test_1me3b_build_installs_standalone_live_tuning_2nd_layer_and_upgrades_mscf(self):
+        result = self.relocated_results["1ME3B"]
+        self.assertEqual(result.live_tuning_instruction_count, 2134)
+        self.assertEqual(result.live_tuning_code_entry_count, 51)
+        self.assertEqual(
+            result.live_tuning_configuration,
+            live_tuning.encode_config(live_tuning.default_1me3b_config()),
+        )
+        self.assertNotEqual(result.map_stage_sha256, result.output_sha256)
+        manifest = build_rom.manifest_data(result, "stock.bin", "output.bin")
+        self.assertEqual(
+            manifest["stages"]["live_tuning_sha256"],
+            result.output_sha256,
+        )
+        self.assertEqual(manifest["audit"]["live_tuning_instruction_count"], 2134)
+        self.assertEqual(manifest["audit"]["live_tuning_code_entry_count"], 51)
+        lt_summary = manifest["output"]["configuration"]["live_tuning"]
+        default_lt = live_tuning.default_1me3b_config()
+        self.assertEqual(
+            lt_summary,
+            {
+                "build_fingerprint": default_lt.build_fingerprint,
+                "pool_size": default_lt.pool_size,
+                "max_slots": default_lt.max_slots,
+                "scalar_count": default_lt.scalar_count,
+                "cap_flags": default_lt.cap_flags,
+            },
+        )
+        self.assertNotIn("session_key", lt_summary)
+
+        # Reject a JK08A LTCF structural config on 1ME3B.
+        wrong_lt_profile = replace(
+            build_rom.builtin_profile("1ME3B"),
+            live_tuning=live_tuning.default_jk08a_config(),
+            live_tuning_explicit=True,
+        )
+        with self.assertRaisesRegex(build_rom.BuildError, "1ME3B contract"):
+            build_rom.build_image(
+                self.family_images["1ME3B"].data,
+                rom="1ME3B",
+                profile=wrong_lt_profile,
+            )
+
+        # Upgrade a calibrated 1-layer (MSCF-only) 1ME3B image into 2-layer MSCF -> LT.
+        from patches import runtime_endpoints
+
+        target_1me3b = runtime_targets.load_runtime_target("1ME3B")
+        mscf_only = bytearray(
+            runtime_endpoints.strip_live_tuning_endpoint(
+                result.data,
+                target_1me3b.live_tuning_layout,
+                "current",
+                target_1me3b.checksum_layout,
+            )
+        )
+        cal_addr = target_1me3b.map_layout.families[0].canonical_address
+        mscf_only[cal_addr] ^= 0x05
+        mscf_only = bytes(
+            rom_checksums.recalculate(mscf_only, target_1me3b.checksum_layout)
+        )
+        upgraded = build_rom.upgrade_image(mscf_only, rom="1ME3B")
+        self.assertEqual(upgraded.data[cal_addr], mscf_only[cal_addr])
+        self.assertEqual(upgraded.live_tuning_instruction_count, 2134)
+        self.assertEqual(
+            runtime_endpoints.classify_runtime(
+                upgraded.data, target_1me3b, "upgraded 1ME3B"
+            ).live_tuning,
+            "current",
+        )
 
     def test_unknown_identity_and_unsupported_rom_are_rejected(self):
         wrong_identity = bytearray(self.stock)

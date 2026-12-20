@@ -34,10 +34,24 @@ from .protocols import VQ_DEFAULT_CAN_ID
 
 VQ_LIVE_TUNING_PROVIDER_ID = "vq.ramtune_v1"
 VQ_LIVE_TUNING_PROTOCOL = "vq_ramtune_v1"
-VQ_LIVE_TUNING_SUPPORTED_ECUS: tuple[str, ...] = ("JK08A", "JK00A", "JK03A", "JK03B")
+VQ_LIVE_TUNING_SUPPORTED_ECUS: tuple[str, ...] = (
+    "JK08A",
+    "JK00A",
+    "JK03A",
+    "JK03B",
+    "1ME3B",
+)
 
 DEFAULT_POOL_BASE = 0xFFFF6400
+ME3B_POOL_BASE = 0xFFFF1180
+_POOL_BASE_BY_ROM: dict[str, int] = {
+    "1ME3B": ME3B_POOL_BASE,
+}
 LTCF_CONFIG_ADDR = 0x000DBF00
+ME3B_LTCF_CONFIG_ADDR = 0x00142300
+_LTCF_CONFIG_ADDR_BY_ROM: dict[str, int] = {
+    "1ME3B": ME3B_LTCF_CONFIG_ADDR,
+}
 LTCF_MAGIC = b"LTCF"
 LTCF_INTEGRITY = b"LT01"
 
@@ -158,6 +172,123 @@ _FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=True,
     ),
+}
+
+_FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
+    0: LiveTuningDirectScalarMeta(
+        scalar_id=0,
+        name="maf_fuel_k_value",
+        rom_addr=0x00009170,
+        shadow_off=0x00,
+        width=2,
+        total_bytes=2,
+        allowed_sub_offs=(0,),
+        reject_zero=True,
+        requires_mscf=False,
+    ),
+    1: LiveTuningDirectScalarMeta(
+        scalar_id=1,
+        name="maf_scaling_factor",
+        rom_addr=0x00008965,
+        shadow_off=0x02,
+        width=1,
+        total_bytes=1,
+        allowed_sub_offs=(0,),
+        reject_zero=True,
+        requires_mscf=False,
+    ),
+    2: LiveTuningDirectScalarMeta(
+        scalar_id=2,
+        name="base_fuel_schedule_reference",
+        rom_addr=0x000094D4,
+        shadow_off=0x04,
+        width=2,
+        total_bytes=2,
+        allowed_sub_offs=(0,),
+        reject_zero=True,
+        requires_mscf=False,
+    ),
+    3: LiveTuningDirectScalarMeta(
+        scalar_id=3,
+        name="injector_latency_14v",
+        rom_addr=0x00008B79,
+        shadow_off=0x06,
+        width=1,
+        total_bytes=1,
+        allowed_sub_offs=(0,),
+        reject_zero=False,
+        requires_mscf=False,
+    ),
+    4: LiveTuningDirectScalarMeta(
+        scalar_id=4,
+        name="injector_latency_voltage_slope",
+        rom_addr=0x00008493,
+        shadow_off=0x07,
+        width=1,
+        total_bytes=1,
+        allowed_sub_offs=(0,),
+        reject_zero=False,
+        requires_mscf=False,
+    ),
+    5: LiveTuningDirectScalarMeta(
+        scalar_id=5,
+        name="injector_min_pulse_precursor",
+        rom_addr=0x00009492,
+        shadow_off=0x08,
+        width=2,
+        total_bytes=2,
+        allowed_sub_offs=(0,),
+        reject_zero=False,
+        requires_mscf=False,
+    ),
+    6: LiveTuningDirectScalarMeta(
+        scalar_id=6,
+        name="injector_min_pulse_affine_floor",
+        rom_addr=0x00009096,
+        shadow_off=0x0A,
+        width=2,
+        total_bytes=8,
+        allowed_sub_offs=(0, 2, 4, 6),
+        reject_zero=False,
+        requires_mscf=False,
+    ),
+    7: LiveTuningDirectScalarMeta(
+        scalar_id=7,
+        name="rev_limit_fuel_cut_caps",
+        rom_addr=None,
+        shadow_off=0x00,
+        width=2,
+        total_bytes=4,
+        allowed_sub_offs=(0, 2),
+        reject_zero=False,
+        requires_mscf=True,
+    ),
+    8: LiveTuningDirectScalarMeta(
+        scalar_id=8,
+        name="rev_limit_throttle_cut",
+        rom_addr=None,
+        shadow_off=0x28,
+        width=2,
+        total_bytes=2,
+        allowed_sub_offs=(0,),
+        reject_zero=False,
+        requires_mscf=True,
+    ),
+    9: LiveTuningDirectScalarMeta(
+        scalar_id=9,
+        name="rev_limit_fuel_cut_curves",
+        rom_addr=None,
+        shadow_off=0x04,
+        width=2,
+        total_bytes=32,
+        allowed_sub_offs=tuple(range(0, 32, 2)),
+        reject_zero=False,
+        requires_mscf=True,
+    ),
+}
+
+_FALLBACK_SCALAR_SPECS_BY_ROM: dict[str, dict[int, LiveTuningDirectScalarMeta]] = {
+    "1ME3B": _FALLBACK_1ME3B_SCALAR_SPECS,
 }
 
 
@@ -329,15 +460,19 @@ def _coalesce_runs(rel_offsets: list[int]) -> list[tuple[int, int]]:
     return runs
 
 
-def _extract_rom_ltcf_fingerprint(image: bytes | bytearray) -> int | None:
+def _extract_rom_ltcf_fingerprint(
+    image: bytes | bytearray,
+    *,
+    config_addr: int = LTCF_CONFIG_ADDR,
+) -> int | None:
     """Return the 32-bit ``LTCF v1`` build fingerprint embedded in ``image``, if present."""
-    if len(image) < LTCF_CONFIG_ADDR + 0x18:
+    if config_addr < 0 or len(image) < config_addr + 0x18:
         return None
-    if image[LTCF_CONFIG_ADDR : LTCF_CONFIG_ADDR + 4] != LTCF_MAGIC:
+    if image[config_addr : config_addr + 4] != LTCF_MAGIC:
         return None
-    if image[LTCF_CONFIG_ADDR + 0x14 : LTCF_CONFIG_ADDR + 0x18] != LTCF_INTEGRITY:
+    if image[config_addr + 0x14 : config_addr + 0x18] != LTCF_INTEGRITY:
         return None
-    (fingerprint,) = struct.unpack_from(">I", image, LTCF_CONFIG_ADDR + 0x0C)
+    (fingerprint,) = struct.unpack_from(">I", image, config_addr + 0x0C)
     return fingerprint if fingerprint != 0 else None
 
 
@@ -901,13 +1036,16 @@ class VqLiveTuningManager:
             session.definition, "live_tuning", None
         )
         self._rom_meta: LiveTuningRomMeta | None = rom_meta
+        default_pool_base = _POOL_BASE_BY_ROM.get(
+            self._rom_xmlid(), DEFAULT_POOL_BASE
+        )
         self._pool_base: int = (
             pool_base
             if pool_base is not None
             else (
                 rom_meta.pool_base
                 if (rom_meta is not None and rom_meta.pool_base != 0)
-                else DEFAULT_POOL_BASE
+                else default_pool_base
             )
         )
         self._pool_size: int = rom_meta.pool_size if rom_meta is not None else 0
@@ -1147,7 +1285,11 @@ class VqLiveTuningManager:
                     element_width=tbl.element_width,
                 )
                 _register(reg, prefer=prefer)
-                if meta.capability == "ms_limiter_shadow" and meta.scalar_id in (7, 8):
+                if (
+                    meta.capability == "ms_limiter_shadow"
+                    and meta.scalar_id is not None
+                    and self._is_mscf_scalar_id(meta.scalar_id)
+                ):
                     ms_offsets.update(range(base_addr, base_addr + tbl.byte_length))
                     if meta.map_slot is not None and (
                         (meta.scalar_id, meta.map_slot) not in ms_by_key or prefer
@@ -1201,17 +1343,38 @@ class VqLiveTuningManager:
             idx -= 1
         return None
 
+    def _rom_xmlid(self) -> str:
+        rom_id = getattr(self._session.definition, "rom_id", None)
+        return str(getattr(rom_id, "xmlid", "") or "").upper()
+
+    def _fallback_scalar_specs(self) -> dict[int, LiveTuningDirectScalarMeta]:
+        return _FALLBACK_SCALAR_SPECS_BY_ROM.get(
+            self._rom_xmlid(), _FALLBACK_SCALAR_SPECS
+        )
+
     def _scalar_spec(self, scalar_id: int) -> LiveTuningDirectScalarMeta | None:
         if self._rom_meta is not None:
             found = self._rom_meta.scalar_by_id(scalar_id)
             if found is not None:
                 return found
-        return _FALLBACK_SCALAR_SPECS.get(scalar_id)
+        return self._fallback_scalar_specs().get(scalar_id)
 
     def _all_scalar_specs(self) -> tuple[LiveTuningDirectScalarMeta, ...]:
         if self._rom_meta is not None and self._rom_meta.direct_scalars:
             return self._rom_meta.direct_scalars
-        return tuple(_FALLBACK_SCALAR_SPECS.values())
+        return tuple(self._fallback_scalar_specs().values())
+
+    def _is_mscf_scalar_id(self, scalar_id: int) -> bool:
+        spec = self._scalar_spec(scalar_id)
+        if spec is not None:
+            return bool(spec.requires_mscf)
+        return scalar_id in (7, 8, 9)
+
+    def _config_addr(self) -> int:
+        raw = getattr(self._rom_meta, "config_addr", None)
+        if isinstance(raw, int) and not isinstance(raw, bool) and raw > 0:
+            return raw
+        return _LTCF_CONFIG_ADDR_BY_ROM.get(self._rom_xmlid(), LTCF_CONFIG_ADDR)
 
     def _has_active_rejected_divergence(self) -> bool:
         work = self._session.working
@@ -1304,7 +1467,9 @@ class VqLiveTuningManager:
             else self._expected_fingerprint
         )
         if req_fp is None:
-            req_fp = _extract_rom_ltcf_fingerprint(self._session.stock_bytes)
+            req_fp = _extract_rom_ltcf_fingerprint(
+                self._session.stock_bytes, config_addr=self._config_addr()
+            )
         if req_fp is not None and p1.build_fingerprint != req_fp:
             self._fail_arm(
                 f"ECU build_fingerprint mismatch: ECU reported 0x{p1.build_fingerprint:08X}, "
@@ -1729,7 +1894,7 @@ class VqLiveTuningManager:
                 if prev is not None or (owner is not None and owner.map_slot != slot):
                     self._cell_states[pos] = LiveSyncState.IDLE
                     changed = True
-        for key in [k for k in self._synced_scalars if k[0] in (7, 8)]:
+        for key in [k for k in self._synced_scalars if self._is_mscf_scalar_id(k[0])]:
             rom_off, _width = self._synced_scalars[key]
             owner = self._find_owner(rom_off)
             if prev is not None or (owner is not None and owner.map_slot != slot):
@@ -2659,6 +2824,8 @@ __all__ = [
     "LTCF_CONFIG_ADDR",
     "LTCF_INTEGRITY",
     "LTCF_MAGIC",
+    "ME3B_LTCF_CONFIG_ADDR",
+    "ME3B_POOL_BASE",
     "LiveTuningProtocolError",
     "LiveTuningTimeoutError",
     "LiveTuningTransportError",
