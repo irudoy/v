@@ -1,0 +1,5706 @@
+# Authoritative storage, hook, and reserve contract for exact 1ME3B
+# Live Tuning (`LTCF` v1 / Dynamic RamTune, standalone HCAN1).
+#
+# Layers on top of the SHA-locked 1ME3B Map Switching (`MSCF` v2) composition
+# without altering any existing Map Switching instruction bytes.
+
+schema_version = 1
+rom = "1ME3B"
+byte_order = "big"
+payloads_ready = true
+standalone_can = true
+source_sha256 = "f905b78901b4ca96002a31c2fca8f1cd00dee57b02bea1921a341caa6db2a6f3"
+base_composition_sha256 = "1082eec1a44147e3726b72fb2401dea0d8612801acada67ae2e5f9e73a893815"
+expected_composition_sha256 = "229ffeea05d95f11e85400608f5b7d33a07a52f8bf8f2271aca7a6bcb99adae1"
+free_rom_start = 0x00140000
+free_rom_end = 0x0017FF80
+owned_rom_start = 0x00140000
+owned_rom_end = 0x00142800
+reserved_rom_start = 0x00142400
+reserved_rom_end = 0x00142800
+configuration_address = 0x00142300
+configuration_size = 128
+scalar_table_address = 0x00142380
+scalar_table_size = 128
+
+[can]
+base_can_id = 0x6F0
+rx_mailbox_index = 22
+rx_mailbox_record_address = 0x00009820
+tx_mailbox_index = 26
+tx_mailbox_record_address = 0x00009830
+mailbox_table_start = 0x000097CC
+mailbox_record_count = 36
+hardcoded_diag_ids = [0x7DF, 0x7E8, 0x7E0, 0x7D0]
+
+[ram]
+proven_free_start = 0xFFFF1000
+proven_free_end = 0xFFFF7000
+active_start = 0xFFFF1000
+active_end = 0xFFFF5180
+future_start = 0xFFFF5180
+future_end = 0xFFFF51C0
+control_state_start = 0xFFFF1000
+control_state_size = 64
+scalar_shadow_start = 0xFFFF1040
+scalar_shadow_size = 64
+redirect_table_start = 0xFFFF1080
+redirect_table_size = 128
+redirect_meta_start = 0xFFFF1100
+redirect_meta_size = 64
+staging_start = 0xFFFF1140
+staging_size = 64
+pool_start = 0xFFFF1180
+pool_size = 16384
+
+[[code_region]]
+key = "lt_exp2d_28ac0"
+start = 0x00140000
+end = 0x00140010
+entry = 0x00140000
+
+[[code_region]]
+key = "lt_exp2d_28c30"
+start = 0x00140010
+end = 0x00140020
+entry = 0x00140010
+
+[[code_region]]
+key = "lt_exp2d_28c8c"
+start = 0x00140020
+end = 0x00140030
+entry = 0x00140020
+
+[[code_region]]
+key = "lt_exp2d_28e10"
+start = 0x00140030
+end = 0x00140040
+entry = 0x00140030
+
+[[code_region]]
+key = "lt_exp2d_28ff0"
+start = 0x00140040
+end = 0x00140050
+entry = 0x00140040
+
+[[code_region]]
+key = "lt_exp2d_291dc"
+start = 0x00140050
+end = 0x00140060
+entry = 0x00140050
+
+[[code_region]]
+key = "lt_exp2d_293d8"
+start = 0x00140060
+end = 0x00140070
+entry = 0x00140060
+
+[[code_region]]
+key = "lt_exp2d_295f4"
+start = 0x00140070
+end = 0x00140080
+entry = 0x00140070
+
+[[code_region]]
+key = "lt_exp2d_298b4"
+start = 0x00140080
+end = 0x00140090
+entry = 0x00140080
+
+[[code_region]]
+key = "lt_exp2d_29ba8"
+start = 0x00140090
+end = 0x001400A0
+entry = 0x00140090
+
+[[code_region]]
+key = "lt_exp2d_29ec0"
+start = 0x001400A0
+end = 0x001400B0
+entry = 0x001400A0
+
+[[code_region]]
+key = "lt_exp2d_2a0b4"
+start = 0x001400B0
+end = 0x001400C0
+entry = 0x001400B0
+
+[[code_region]]
+key = "lt_exp2d_2a388"
+start = 0x001400C0
+end = 0x001400D0
+entry = 0x001400C0
+
+[[code_region]]
+key = "lt_exp2d_2a6b4"
+start = 0x001400D0
+end = 0x001400E0
+entry = 0x001400D0
+
+[[code_region]]
+key = "lt_exp2d_2b3b0"
+start = 0x001400E0
+end = 0x001400F0
+entry = 0x001400E0
+
+[[code_region]]
+key = "lt_exp2d_2b5a4"
+start = 0x001400F0
+end = 0x00140100
+entry = 0x001400F0
+
+[[code_region]]
+key = "lt_exp2d_2b878"
+start = 0x00140100
+end = 0x00140110
+entry = 0x00140100
+
+[[code_region]]
+key = "lt_exp2d_common"
+start = 0x00140110
+end = 0x001401E0
+entry = 0x00140110
+
+[[code_region]]
+key = "lt_exp1d_2ac9c"
+start = 0x001401E0
+end = 0x001401F0
+entry = 0x001401E0
+
+[[code_region]]
+key = "lt_exp1d_2ad6c"
+start = 0x001401F0
+end = 0x00140200
+entry = 0x001401F0
+
+[[code_region]]
+key = "lt_exp1d_2aeac"
+start = 0x00140200
+end = 0x00140210
+entry = 0x00140200
+
+[[code_region]]
+key = "lt_exp1d_2af88"
+start = 0x00140210
+end = 0x00140220
+entry = 0x00140210
+
+[[code_region]]
+key = "lt_exp1d_2b0d4"
+start = 0x00140220
+end = 0x00140230
+entry = 0x00140220
+
+[[code_region]]
+key = "lt_exp1d_2b1f0"
+start = 0x00140230
+end = 0x00140240
+entry = 0x00140230
+
+[[code_region]]
+key = "lt_exp1d_2bbf8"
+start = 0x00140240
+end = 0x00140250
+entry = 0x00140240
+
+[[code_region]]
+key = "lt_exp1d_2bcd4"
+start = 0x00140250
+end = 0x00140260
+entry = 0x00140250
+
+[[code_region]]
+key = "lt_exp1d_2be20"
+start = 0x00140260
+end = 0x00140270
+entry = 0x00140260
+
+[[code_region]]
+key = "lt_exp1d_common"
+start = 0x00140270
+end = 0x00140320
+entry = 0x00140270
+
+[[code_region]]
+key = "lt_r4_288b4"
+start = 0x00140320
+end = 0x00140330
+entry = 0x00140320
+
+[[code_region]]
+key = "lt_r4_289a8"
+start = 0x00140330
+end = 0x00140340
+entry = 0x00140330
+
+[[code_region]]
+key = "lt_r4_289cc"
+start = 0x00140340
+end = 0x00140350
+entry = 0x00140340
+
+[[code_region]]
+key = "lt_r4_2a9a4"
+start = 0x00140350
+end = 0x00140360
+entry = 0x00140350
+
+[[code_region]]
+key = "lt_r4_2a9f4"
+start = 0x00140360
+end = 0x00140370
+entry = 0x00140360
+
+[[code_region]]
+key = "lt_r4_2aa48"
+start = 0x00140370
+end = 0x00140380
+entry = 0x00140370
+
+[[code_region]]
+key = "lt_r4_2aa98"
+start = 0x00140380
+end = 0x00140390
+entry = 0x00140380
+
+[[code_region]]
+key = "lt_r4_2aaec"
+start = 0x00140390
+end = 0x001403A0
+entry = 0x00140390
+
+[[code_region]]
+key = "lt_r4_2ab40"
+start = 0x001403A0
+end = 0x001403B0
+entry = 0x001403A0
+
+[[code_region]]
+key = "lt_r4_2ab98"
+start = 0x001403B0
+end = 0x001403C0
+entry = 0x001403B0
+
+[[code_region]]
+key = "lt_r4_2abec"
+start = 0x001403C0
+end = 0x001403D0
+entry = 0x001403C0
+
+[[code_region]]
+key = "lt_r4_2ac3c"
+start = 0x001403D0
+end = 0x001403E0
+entry = 0x001403D0
+
+[[code_region]]
+key = "lt_r4_2bba4"
+start = 0x001403E0
+end = 0x001403F0
+entry = 0x001403E0
+
+[[code_region]]
+key = "lt_r4_common"
+start = 0x001403F0
+end = 0x00140500
+entry = 0x001403F0
+
+[[code_region]]
+key = "lt_startup_wrapper"
+start = 0x00140500
+end = 0x00140510
+entry = 0x00140500
+
+[[code_region]]
+key = "lt_early_ram_init"
+start = 0x00140510
+end = 0x00140520
+entry = 0x00140510
+
+[[code_region]]
+key = "lt_warm_ram_init"
+start = 0x00140520
+end = 0x001405A0
+entry = 0x00140520
+
+[[code_region]]
+key = "lt_hcan1_init_wrapper"
+start = 0x001405A0
+end = 0x00140680
+entry = 0x001405A0
+
+[[code_region]]
+key = "lt_main_wrapper"
+start = 0x00140680
+end = 0x00140800
+entry = 0x00140680
+
+[[code_region]]
+key = "lt_sle1_isr"
+start = 0x00140800
+end = 0x001408C0
+entry = 0x00140800
+
+[[code_region]]
+key = "lt_mb26_submit"
+start = 0x001408C0
+end = 0x00140960
+entry = 0x001408C0
+
+[[code_region]]
+key = "lt_crc16_ccitt"
+start = 0x00140960
+end = 0x00140A00
+entry = 0x00140960
+
+[[code_region]]
+key = "lt_control_dispatch"
+start = 0x00140A00
+end = 0x00142300
+entry = 0x00140A00
+
+[[assembly_unit]]
+key = "hooks"
+source = "live-tuning-1me3b-hooks.s"
+start = 0x00140000
+end = 0x00140500
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "5170c114198148883771bc42cf0b04886c46b17cef24064260ed6db401f53ea2"
+instruction_count = 179
+data_bytes = 180
+code_regions = [
+    "lt_exp2d_28ac0",
+    "lt_exp2d_28c30",
+    "lt_exp2d_28c8c",
+    "lt_exp2d_28e10",
+    "lt_exp2d_28ff0",
+    "lt_exp2d_291dc",
+    "lt_exp2d_293d8",
+    "lt_exp2d_295f4",
+    "lt_exp2d_298b4",
+    "lt_exp2d_29ba8",
+    "lt_exp2d_29ec0",
+    "lt_exp2d_2a0b4",
+    "lt_exp2d_2a388",
+    "lt_exp2d_2a6b4",
+    "lt_exp2d_2b3b0",
+    "lt_exp2d_2b5a4",
+    "lt_exp2d_2b878",
+    "lt_exp2d_common",
+    "lt_exp1d_2ac9c",
+    "lt_exp1d_2ad6c",
+    "lt_exp1d_2aeac",
+    "lt_exp1d_2af88",
+    "lt_exp1d_2b0d4",
+    "lt_exp1d_2b1f0",
+    "lt_exp1d_2bbf8",
+    "lt_exp1d_2bcd4",
+    "lt_exp1d_2be20",
+    "lt_exp1d_common",
+    "lt_r4_288b4",
+    "lt_r4_289a8",
+    "lt_r4_289cc",
+    "lt_r4_2a9a4",
+    "lt_r4_2a9f4",
+    "lt_r4_2aa48",
+    "lt_r4_2aa98",
+    "lt_r4_2aaec",
+    "lt_r4_2ab40",
+    "lt_r4_2ab98",
+    "lt_r4_2abec",
+    "lt_r4_2ac3c",
+    "lt_r4_2bba4",
+    "lt_r4_common",
+]
+
+[[assembly_unit]]
+key = "wrappers"
+source = "live-tuning-1me3b-wrappers.s"
+start = 0x00140500
+end = 0x00140A00
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "e4686a1a62ce42e8e0d25f4aa1be30d9da021b775fe1ac4f435ca47e3fb63ad2"
+instruction_count = 349
+data_bytes = 156
+code_regions = [
+    "lt_startup_wrapper",
+    "lt_early_ram_init",
+    "lt_warm_ram_init",
+    "lt_hcan1_init_wrapper",
+    "lt_main_wrapper",
+    "lt_sle1_isr",
+    "lt_mb26_submit",
+    "lt_crc16_ccitt",
+]
+
+[[assembly_unit]]
+key = "protocol"
+source = "live-tuning-1me3b-protocol.s"
+start = 0x00140A00
+end = 0x00142300
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "26b76b317ac421d9b19d7d584240f1101c3f822bc126b5790da00e29ad1b0551"
+instruction_count = 1606
+data_bytes = 152
+code_regions = [
+    "lt_control_dispatch",
+]
+
+# ---------------------------------------------------------------------------
+# 1. Stock fused interpolation literal pools (619 hooks across 39 routines)
+# ---------------------------------------------------------------------------
+
+[[hook]]
+key = "r4_2a9f4_03341c"
+address = 0x0003341C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0003341C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa98_033754"
+address = 0x00033754
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x00033754 (lt_r4_2aa98)."
+
+[[hook]]
+key = "r4_2aa48_03376c"
+address = 0x0003376C
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0003376C (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2a9f4_033780"
+address = 0x00033780
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00033780 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa98_033b44"
+address = 0x00033B44
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x00033B44 (lt_r4_2aa98)."
+
+[[hook]]
+key = "r4_2aa48_033b60"
+address = 0x00033B60
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00033B60 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2a9f4_033b80"
+address = 0x00033B80
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00033B80 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2ab40_033eb4"
+address = 0x00033EB4
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x00033EB4 (lt_r4_2ab40)."
+
+[[hook]]
+key = "exp1d_2ad6c_033ee4"
+address = 0x00033EE4
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x00033EE4 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "r4_2a9f4_033f18"
+address = 0x00033F18
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00033F18 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ac9c_042c48"
+address = 0x00042C48
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00042C48 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_042ea8"
+address = 0x00042EA8
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00042EA8 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa98_04355c"
+address = 0x0004355C
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x0004355C (lt_r4_2aa98)."
+
+[[hook]]
+key = "r4_2aa98_0438c8"
+address = 0x000438C8
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x000438C8 (lt_r4_2aa98)."
+
+[[hook]]
+key = "r4_2abec_0438dc"
+address = 0x000438DC
+width = 4
+stock = 0x0002ABEC
+replacement = 0x001403C0
+purpose = "Redirect r4 interpolation routine 0x0002ABEC via stock literal pool 0x000438DC (lt_r4_2abec)."
+
+[[hook]]
+key = "r4_2aa48_043b44"
+address = 0x00043B44
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00043B44 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2aa98_043b58"
+address = 0x00043B58
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x00043B58 (lt_r4_2aa98)."
+
+[[hook]]
+key = "r4_2aa98_043e3c"
+address = 0x00043E3C
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x00043E3C (lt_r4_2aa98)."
+
+[[hook]]
+key = "r4_2aa98_0443bc"
+address = 0x000443BC
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x000443BC (lt_r4_2aa98)."
+
+[[hook]]
+key = "r4_2ab98_044588"
+address = 0x00044588
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x00044588 (lt_r4_2ab98)."
+
+[[hook]]
+key = "exp1d_2af88_045250"
+address = 0x00045250
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00045250 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "r4_2a9f4_04562c"
+address = 0x0004562C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0004562C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_045b9c"
+address = 0x00045B9C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00045B9C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2abec_046684"
+address = 0x00046684
+width = 4
+stock = 0x0002ABEC
+replacement = 0x001403C0
+purpose = "Redirect r4 interpolation routine 0x0002ABEC via stock literal pool 0x00046684 (lt_r4_2abec)."
+
+[[hook]]
+key = "exp1d_2ac9c_046e5c"
+address = 0x00046E5C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00046E5C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2ab98_047688"
+address = 0x00047688
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x00047688 (lt_r4_2ab98)."
+
+[[hook]]
+key = "exp1d_2b0d4_0476ac"
+address = 0x000476AC
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000476AC (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_0477e0"
+address = 0x000477E0
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000477E0 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "r4_2aa48_048028"
+address = 0x00048028
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00048028 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ad6c_048050"
+address = 0x00048050
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x00048050 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "r4_2ab40_048668"
+address = 0x00048668
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x00048668 (lt_r4_2ab40)."
+
+[[hook]]
+key = "r4_2aa48_048680"
+address = 0x00048680
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00048680 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2a9f4_0486c0"
+address = 0x000486C0
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000486C0 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp2d_28c8c_048934"
+address = 0x00048934
+width = 4
+stock = 0x00028C8C
+replacement = 0x00140020
+purpose = "Redirect exp2d interpolation routine 0x00028C8C via stock literal pool 0x00048934 (lt_exp2d_28c8c)."
+
+[[hook]]
+key = "exp2d_291dc_048970"
+address = 0x00048970
+width = 4
+stock = 0x000291DC
+replacement = 0x00140050
+purpose = "Redirect exp2d interpolation routine 0x000291DC via stock literal pool 0x00048970 (lt_exp2d_291dc)."
+
+[[hook]]
+key = "exp1d_2ad6c_048988"
+address = 0x00048988
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x00048988 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2ad6c_048b88"
+address = 0x00048B88
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x00048B88 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp2d_28c8c_048ba8"
+address = 0x00048BA8
+width = 4
+stock = 0x00028C8C
+replacement = 0x00140020
+purpose = "Redirect exp2d interpolation routine 0x00028C8C via stock literal pool 0x00048BA8 (lt_exp2d_28c8c)."
+
+[[hook]]
+key = "exp1d_2ac9c_048cb8"
+address = 0x00048CB8
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00048CB8 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_048f84"
+address = 0x00048F84
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00048F84 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa98_04a2ec"
+address = 0x0004A2EC
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x0004A2EC (lt_r4_2aa98)."
+
+[[hook]]
+key = "r4_2aa98_04a788"
+address = 0x0004A788
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x0004A788 (lt_r4_2aa98)."
+
+[[hook]]
+key = "exp1d_2af88_04ac54"
+address = 0x0004AC54
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0004AC54 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_04addc"
+address = 0x0004ADDC
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0004ADDC (lt_exp1d_2af88)."
+
+[[hook]]
+key = "r4_2a9a4_04b390"
+address = 0x0004B390
+width = 4
+stock = 0x0002A9A4
+replacement = 0x00140350
+purpose = "Redirect r4 interpolation routine 0x0002A9A4 via stock literal pool 0x0004B390 (lt_r4_2a9a4)."
+
+[[hook]]
+key = "exp1d_2b0d4_04b680"
+address = 0x0004B680
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0004B680 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_04b76c"
+address = 0x0004B76C
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0004B76C (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "r4_2aa98_04c598"
+address = 0x0004C598
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x0004C598 (lt_r4_2aa98)."
+
+[[hook]]
+key = "exp1d_2ac9c_04c7e4"
+address = 0x0004C7E4
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0004C7E4 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ad6c_04cd94"
+address = 0x0004CD94
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x0004CD94 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp2d_29ec0_04cdb4"
+address = 0x0004CDB4
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x0004CDB4 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2af88_04cde4"
+address = 0x0004CDE4
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0004CDE4 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_28c30_04e368"
+address = 0x0004E368
+width = 4
+stock = 0x00028C30
+replacement = 0x00140010
+purpose = "Redirect exp2d interpolation routine 0x00028C30 via stock literal pool 0x0004E368 (lt_exp2d_28c30)."
+
+[[hook]]
+key = "exp1d_2af88_050688"
+address = 0x00050688
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00050688 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_0506a0"
+address = 0x000506A0
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x000506A0 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp2d_29ec0_0506b0"
+address = 0x000506B0
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000506B0 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2bcd4_050d98"
+address = 0x00050D98
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x00050D98 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp2d_2b5a4_050db0"
+address = 0x00050DB0
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x00050DB0 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp2d_2b3b0_050dc0"
+address = 0x00050DC0
+width = 4
+stock = 0x0002B3B0
+replacement = 0x001400E0
+purpose = "Redirect exp2d interpolation routine 0x0002B3B0 via stock literal pool 0x00050DC0 (lt_exp2d_2b3b0)."
+
+[[hook]]
+key = "exp1d_2af88_05111c"
+address = 0x0005111C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0005111C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_051154"
+address = 0x00051154
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00051154 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2af88_0515c4"
+address = 0x000515C4
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000515C4 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_051890"
+address = 0x00051890
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00051890 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_051ac4"
+address = 0x00051AC4
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00051AC4 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2af88_051ad0"
+address = 0x00051AD0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00051AD0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2bcd4_051cac"
+address = 0x00051CAC
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x00051CAC (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp2d_2b5a4_051cc8"
+address = 0x00051CC8
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x00051CC8 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp1d_2b0d4_0525ec"
+address = 0x000525EC
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000525EC (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp2d_2a0b4_05260c"
+address = 0x0005260C
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x0005260C (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp2d_2a0b4_0528f8"
+address = 0x000528F8
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x000528F8 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2b0d4_052bc4"
+address = 0x00052BC4
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00052BC4 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_052bf0"
+address = 0x00052BF0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00052BF0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_052ef4"
+address = 0x00052EF4
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00052EF4 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp2d_29ec0_0531d8"
+address = 0x000531D8
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000531D8 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2b0d4_053200"
+address = 0x00053200
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00053200 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_0539c4"
+address = 0x000539C4
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000539C4 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_053a04"
+address = 0x00053A04
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00053A04 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_053cb8"
+address = 0x00053CB8
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00053CB8 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_053f64"
+address = 0x00053F64
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00053F64 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b0d4_053f98"
+address = 0x00053F98
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00053F98 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp2d_29ec0_05422c"
+address = 0x0005422C
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x0005422C (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2b0d4_05423c"
+address = 0x0005423C
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005423C (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_0544fc"
+address = 0x000544FC
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000544FC (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b0d4_054794"
+address = 0x00054794
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00054794 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_0547d0"
+address = 0x000547D0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000547D0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_054ab8"
+address = 0x00054AB8
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00054AB8 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp2d_29ec0_054acc"
+address = 0x00054ACC
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x00054ACC (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2b0d4_054c1c"
+address = 0x00054C1C
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00054C1C (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2be20_055638"
+address = 0x00055638
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x00055638 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_2b5a4_05565c"
+address = 0x0005565C
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x0005565C (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp2d_2b5a4_055918"
+address = 0x00055918
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x00055918 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp1d_2be20_055938"
+address = 0x00055938
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x00055938 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2bcd4_055b94"
+address = 0x00055B94
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x00055B94 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp1d_2be20_055bbc"
+address = 0x00055BBC
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x00055BBC (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_2b5a4_055ea4"
+address = 0x00055EA4
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x00055EA4 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp2d_2b3b0_055ef8"
+address = 0x00055EF8
+width = 4
+stock = 0x0002B3B0
+replacement = 0x001400E0
+purpose = "Redirect exp2d interpolation routine 0x0002B3B0 via stock literal pool 0x00055EF8 (lt_exp2d_2b3b0)."
+
+[[hook]]
+key = "exp1d_2be20_056078"
+address = 0x00056078
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x00056078 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2be20_0567fc"
+address = 0x000567FC
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000567FC (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2bcd4_056834"
+address = 0x00056834
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x00056834 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp1d_2bcd4_056b1c"
+address = 0x00056B1C
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x00056B1C (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp1d_2be20_056b58"
+address = 0x00056B58
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x00056B58 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2be20_056df4"
+address = 0x00056DF4
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x00056DF4 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_2b3b0_0570cc"
+address = 0x000570CC
+width = 4
+stock = 0x0002B3B0
+replacement = 0x001400E0
+purpose = "Redirect exp2d interpolation routine 0x0002B3B0 via stock literal pool 0x000570CC (lt_exp2d_2b3b0)."
+
+[[hook]]
+key = "exp1d_2be20_0570e0"
+address = 0x000570E0
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000570E0 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2bcd4_057384"
+address = 0x00057384
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x00057384 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp1d_2be20_0573a4"
+address = 0x000573A4
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000573A4 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2bcd4_057658"
+address = 0x00057658
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x00057658 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp2d_2b3b0_05767c"
+address = 0x0005767C
+width = 4
+stock = 0x0002B3B0
+replacement = 0x001400E0
+purpose = "Redirect exp2d interpolation routine 0x0002B3B0 via stock literal pool 0x0005767C (lt_exp2d_2b3b0)."
+
+[[hook]]
+key = "exp2d_2b5a4_05768c"
+address = 0x0005768C
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x0005768C (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp1d_2af88_058b40"
+address = 0x00058B40
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00058B40 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_058b58"
+address = 0x00058B58
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00058B58 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp2d_29ec0_058b68"
+address = 0x00058B68
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x00058B68 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp2d_2a0b4_058e6c"
+address = 0x00058E6C
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00058E6C (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2af88_058e78"
+address = 0x00058E78
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00058E78 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_29ec0_058e94"
+address = 0x00058E94
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x00058E94 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2af88_059188"
+address = 0x00059188
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00059188 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b0d4_0591b0"
+address = 0x000591B0
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000591B0 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_05946c"
+address = 0x0005946C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0005946C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b0d4_059798"
+address = 0x00059798
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00059798 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp2d_2a0b4_059a90"
+address = 0x00059A90
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00059A90 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2b0d4_059dc8"
+address = 0x00059DC8
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00059DC8 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_05a404"
+address = 0x0005A404
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005A404 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_05a6e4"
+address = 0x0005A6E4
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005A6E4 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp2d_2a0b4_05a710"
+address = 0x0005A710
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x0005A710 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2b0d4_05a9f0"
+address = 0x0005A9F0
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005A9F0 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_05ac88"
+address = 0x0005AC88
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005AC88 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp2d_2a0b4_05acc8"
+address = 0x0005ACC8
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x0005ACC8 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2af88_05ace8"
+address = 0x0005ACE8
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0005ACE8 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b0d4_05af78"
+address = 0x0005AF78
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005AF78 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp2d_2a0b4_05b264"
+address = 0x0005B264
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x0005B264 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2b0d4_05b294"
+address = 0x0005B294
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005B294 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_05b524"
+address = 0x0005B524
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005B524 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_05b564"
+address = 0x0005B564
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0005B564 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_05b584"
+address = 0x0005B584
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x0005B584 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2af88_05b8a8"
+address = 0x0005B8A8
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0005B8A8 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_05b8c0"
+address = 0x0005B8C0
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x0005B8C0 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp2d_29ec0_05b8d0"
+address = 0x0005B8D0
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x0005B8D0 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2bcd4_05c6a0"
+address = 0x0005C6A0
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x0005C6A0 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp2d_2b5a4_05c6b0"
+address = 0x0005C6B0
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x0005C6B0 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp2d_2b3b0_05c6c0"
+address = 0x0005C6C0
+width = 4
+stock = 0x0002B3B0
+replacement = 0x001400E0
+purpose = "Redirect exp2d interpolation routine 0x0002B3B0 via stock literal pool 0x0005C6C0 (lt_exp2d_2b3b0)."
+
+[[hook]]
+key = "exp1d_2bcd4_05c978"
+address = 0x0005C978
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x0005C978 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp1d_2be20_05c9a4"
+address = 0x0005C9A4
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x0005C9A4 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2bcd4_05cc94"
+address = 0x0005CC94
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x0005CC94 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp1d_2be20_05cf78"
+address = 0x0005CF78
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x0005CF78 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_2b5a4_05d270"
+address = 0x0005D270
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x0005D270 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp1d_2be20_05d5d8"
+address = 0x0005D5D8
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x0005D5D8 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2be20_05dbe4"
+address = 0x0005DBE4
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x0005DBE4 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2be20_05dea8"
+address = 0x0005DEA8
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x0005DEA8 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_2b5a4_05ded4"
+address = 0x0005DED4
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x0005DED4 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp1d_2be20_05e208"
+address = 0x0005E208
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x0005E208 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_2b5a4_05e4c4"
+address = 0x0005E4C4
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x0005E4C4 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp1d_2bcd4_05e4e4"
+address = 0x0005E4E4
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x0005E4E4 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp1d_2be20_05e524"
+address = 0x0005E524
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x0005E524 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_2b5a4_05e804"
+address = 0x0005E804
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x0005E804 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp1d_2be20_05ea98"
+address = 0x0005EA98
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x0005EA98 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2bcd4_05eadc"
+address = 0x0005EADC
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x0005EADC (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp2d_2b5a4_05eaf0"
+address = 0x0005EAF0
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x0005EAF0 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp1d_2af88_05f25c"
+address = 0x0005F25C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0005F25C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b0d4_05f494"
+address = 0x0005F494
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005F494 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_05f768"
+address = 0x0005F768
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005F768 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_05fa54"
+address = 0x0005FA54
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0005FA54 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_05fa94"
+address = 0x0005FA94
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x0005FA94 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp2d_2a0b4_05fcb4"
+address = 0x0005FCB4
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x0005FCB4 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2b0d4_05fd00"
+address = 0x0005FD00
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005FD00 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_05ffb4"
+address = 0x0005FFB4
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0005FFB4 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp2d_2a0b4_060228"
+address = 0x00060228
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00060228 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2af88_060248"
+address = 0x00060248
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00060248 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b0d4_060274"
+address = 0x00060274
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00060274 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_060448"
+address = 0x00060448
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00060448 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2aeac_061f90"
+address = 0x00061F90
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00061F90 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2af88_06208c"
+address = 0x0006208C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0006208C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_06250c"
+address = 0x0006250C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0006250C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2aeac_0628a4"
+address = 0x000628A4
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000628A4 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2af88_0630e8"
+address = 0x000630E8
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000630E8 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2aeac_0633f0"
+address = 0x000633F0
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000633F0 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_29ec0_063424"
+address = 0x00063424
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x00063424 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2ac9c_0637c0"
+address = 0x000637C0
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000637C0 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2af88_0637cc"
+address = 0x000637CC
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000637CC (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_0637e0"
+address = 0x000637E0
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x000637E0 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2aeac_0639d4"
+address = 0x000639D4
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000639D4 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2af88_0639e8"
+address = 0x000639E8
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000639E8 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_063ed8"
+address = 0x00063ED8
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00063ED8 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2aeac_063f0c"
+address = 0x00063F0C
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00063F0C (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_29ec0_0641ec"
+address = 0x000641EC
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000641EC (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp2d_2a0b4_0641fc"
+address = 0x000641FC
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x000641FC (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2b0d4_06473c"
+address = 0x0006473C
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x0006473C (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2aeac_064750"
+address = 0x00064750
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00064750 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2af88_064a84"
+address = 0x00064A84
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00064A84 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a0b4_064fc8"
+address = 0x00064FC8
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00064FC8 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp2d_29ec0_0652a0"
+address = 0x000652A0
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000652A0 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp2d_2a0b4_0652c4"
+address = 0x000652C4
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x000652C4 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2aeac_0652e8"
+address = 0x000652E8
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000652E8 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2af88_065334"
+address = 0x00065334
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00065334 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_0655b0"
+address = 0x000655B0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000655B0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_0658a0"
+address = 0x000658A0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000658A0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_065bb8"
+address = 0x00065BB8
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00065BB8 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b0d4_065bd4"
+address = 0x00065BD4
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00065BD4 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_065ec8"
+address = 0x00065EC8
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00065EC8 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b0d4_065ed4"
+address = 0x00065ED4
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00065ED4 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_0661b4"
+address = 0x000661B4
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000661B4 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_0661d0"
+address = 0x000661D0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000661D0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2aeac_066200"
+address = 0x00066200
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00066200 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2b0d4_0664ac"
+address = 0x000664AC
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000664AC (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_0664c0"
+address = 0x000664C0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000664C0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_066bdc"
+address = 0x00066BDC
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00066BDC (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2aeac_066c54"
+address = 0x00066C54
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00066C54 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2ac9c_066e14"
+address = 0x00066E14
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00066E14 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ac9c_06753c"
+address = 0x0006753C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0006753C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2b1f0_067c40"
+address = 0x00067C40
+width = 4
+stock = 0x0002B1F0
+replacement = 0x00140230
+purpose = "Redirect exp1d interpolation routine 0x0002B1F0 via stock literal pool 0x00067C40 (lt_exp1d_2b1f0)."
+
+[[hook]]
+key = "r4_2aa98_067efc"
+address = 0x00067EFC
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x00067EFC (lt_r4_2aa98)."
+
+[[hook]]
+key = "r4_2aa48_067f04"
+address = 0x00067F04
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00067F04 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2b1f0_0680c8"
+address = 0x000680C8
+width = 4
+stock = 0x0002B1F0
+replacement = 0x00140230
+purpose = "Redirect exp1d interpolation routine 0x0002B1F0 via stock literal pool 0x000680C8 (lt_exp1d_2b1f0)."
+
+[[hook]]
+key = "exp1d_2ac9c_068314"
+address = 0x00068314
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00068314 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2aeac_06834c"
+address = 0x0006834C
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x0006834C (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2b1f0_068a8c"
+address = 0x00068A8C
+width = 4
+stock = 0x0002B1F0
+replacement = 0x00140230
+purpose = "Redirect exp1d interpolation routine 0x0002B1F0 via stock literal pool 0x00068A8C (lt_exp1d_2b1f0)."
+
+[[hook]]
+key = "r4_2aa48_068e68"
+address = 0x00068E68
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00068E68 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ad6c_0690fc"
+address = 0x000690FC
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x000690FC (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "r4_2a9f4_069110"
+address = 0x00069110
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00069110 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ac9c_069124"
+address = 0x00069124
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00069124 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2aa48_069640"
+address = 0x00069640
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00069640 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2aa48_069da4"
+address = 0x00069DA4
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00069DA4 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ac9c_06a4d0"
+address = 0x0006A4D0
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0006A4D0 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_06a4ec"
+address = 0x0006A4EC
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006A4EC (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_06a718"
+address = 0x0006A718
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006A718 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ac9c_06ab38"
+address = 0x0006AB38
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0006AB38 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_06b7dc"
+address = 0x0006B7DC
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006B7DC (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp2d_29ec0_06c3b8"
+address = 0x0006C3B8
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x0006C3B8 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2ac9c_06c3c8"
+address = 0x0006C3C8
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0006C3C8 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_06c658"
+address = 0x0006C658
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006C658 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa48_06c668"
+address = 0x0006C668
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0006C668 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2a9a4_06c904"
+address = 0x0006C904
+width = 4
+stock = 0x0002A9A4
+replacement = 0x00140350
+purpose = "Redirect r4 interpolation routine 0x0002A9A4 via stock literal pool 0x0006C904 (lt_r4_2a9a4)."
+
+[[hook]]
+key = "r4_2a9f4_06cf84"
+address = 0x0006CF84
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006CF84 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ac9c_06d204"
+address = 0x0006D204
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0006D204 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ad6c_06d220"
+address = 0x0006D220
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x0006D220 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "r4_2aa48_06d228"
+address = 0x0006D228
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0006D228 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2a9f4_06d2a0"
+address = 0x0006D2A0
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006D2A0 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_06d780"
+address = 0x0006D780
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006D780 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_06d9f8"
+address = 0x0006D9F8
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006D9F8 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_06e8ec"
+address = 0x0006E8EC
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006E8EC (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_06ea48"
+address = 0x0006EA48
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006EA48 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ac9c_06ea60"
+address = 0x0006EA60
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0006EA60 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2aa48_06ecdc"
+address = 0x0006ECDC
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0006ECDC (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2b1f0_06eef8"
+address = 0x0006EEF8
+width = 4
+stock = 0x0002B1F0
+replacement = 0x00140230
+purpose = "Redirect exp1d interpolation routine 0x0002B1F0 via stock literal pool 0x0006EEF8 (lt_exp1d_2b1f0)."
+
+[[hook]]
+key = "r4_2aa48_06f178"
+address = 0x0006F178
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0006F178 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ac9c_06f3b4"
+address = 0x0006F3B4
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0006F3B4 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2aa48_06f640"
+address = 0x0006F640
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0006F640 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ac9c_06f668"
+address = 0x0006F668
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0006F668 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_06f890"
+address = 0x0006F890
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006F890 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa48_06f8a0"
+address = 0x0006F8A0
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0006F8A0 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ac9c_06fa34"
+address = 0x0006FA34
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0006FA34 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_06fa4c"
+address = 0x0006FA4C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0006FA4C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa48_06fa58"
+address = 0x0006FA58
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0006FA58 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2ab98_06fc50"
+address = 0x0006FC50
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x0006FC50 (lt_r4_2ab98)."
+
+[[hook]]
+key = "exp1d_2af88_06fc64"
+address = 0x0006FC64
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0006FC64 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b1f0_06fe88"
+address = 0x0006FE88
+width = 4
+stock = 0x0002B1F0
+replacement = 0x00140230
+purpose = "Redirect exp1d interpolation routine 0x0002B1F0 via stock literal pool 0x0006FE88 (lt_exp1d_2b1f0)."
+
+[[hook]]
+key = "exp1d_2ac9c_0700a8"
+address = 0x000700A8
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000700A8 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp2d_295f4_071f88"
+address = 0x00071F88
+width = 4
+stock = 0x000295F4
+replacement = 0x00140070
+purpose = "Redirect exp2d interpolation routine 0x000295F4 via stock literal pool 0x00071F88 (lt_exp2d_295f4)."
+
+[[hook]]
+key = "exp1d_2af88_071f9c"
+address = 0x00071F9C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00071F9C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2ad6c_0721e8"
+address = 0x000721E8
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x000721E8 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2af88_0729a8"
+address = 0x000729A8
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000729A8 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_28ff0_0738ec"
+address = 0x000738EC
+width = 4
+stock = 0x00028FF0
+replacement = 0x00140040
+purpose = "Redirect exp2d interpolation routine 0x00028FF0 via stock literal pool 0x000738EC (lt_exp2d_28ff0)."
+
+[[hook]]
+key = "exp1d_2ac9c_073904"
+address = 0x00073904
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00073904 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2aeac_073918"
+address = 0x00073918
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00073918 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_28e10_073dc0"
+address = 0x00073DC0
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x00073DC0 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "r4_2a9f4_0742fc"
+address = 0x000742FC
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000742FC (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa48_074304"
+address = 0x00074304
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00074304 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2aa48_0745c0"
+address = 0x000745C0
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000745C0 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ad6c_0745fc"
+address = 0x000745FC
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x000745FC (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp2d_298b4_07461c"
+address = 0x0007461C
+width = 4
+stock = 0x000298B4
+replacement = 0x00140080
+purpose = "Redirect exp2d interpolation routine 0x000298B4 via stock literal pool 0x0007461C (lt_exp2d_298b4)."
+
+[[hook]]
+key = "exp2d_298b4_074864"
+address = 0x00074864
+width = 4
+stock = 0x000298B4
+replacement = 0x00140080
+purpose = "Redirect exp2d interpolation routine 0x000298B4 via stock literal pool 0x00074864 (lt_exp2d_298b4)."
+
+[[hook]]
+key = "exp2d_291dc_07489c"
+address = 0x0007489C
+width = 4
+stock = 0x000291DC
+replacement = 0x00140050
+purpose = "Redirect exp2d interpolation routine 0x000291DC via stock literal pool 0x0007489C (lt_exp2d_291dc)."
+
+[[hook]]
+key = "exp2d_291dc_074a84"
+address = 0x00074A84
+width = 4
+stock = 0x000291DC
+replacement = 0x00140050
+purpose = "Redirect exp2d interpolation routine 0x000291DC via stock literal pool 0x00074A84 (lt_exp2d_291dc)."
+
+[[hook]]
+key = "exp2d_28e10_074d04"
+address = 0x00074D04
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x00074D04 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "exp2d_28e10_074f64"
+address = 0x00074F64
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x00074F64 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "exp2d_2a0b4_074fa0"
+address = 0x00074FA0
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00074FA0 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2af88_074fe0"
+address = 0x00074FE0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00074FE0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_29ec0_075248"
+address = 0x00075248
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x00075248 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2af88_075260"
+address = 0x00075260
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00075260 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_298b4_0754f0"
+address = 0x000754F0
+width = 4
+stock = 0x000298B4
+replacement = 0x00140080
+purpose = "Redirect exp2d interpolation routine 0x000298B4 via stock literal pool 0x000754F0 (lt_exp2d_298b4)."
+
+[[hook]]
+key = "exp2d_291dc_07579c"
+address = 0x0007579C
+width = 4
+stock = 0x000291DC
+replacement = 0x00140050
+purpose = "Redirect exp2d interpolation routine 0x000291DC via stock literal pool 0x0007579C (lt_exp2d_291dc)."
+
+[[hook]]
+key = "exp2d_298b4_0757b8"
+address = 0x000757B8
+width = 4
+stock = 0x000298B4
+replacement = 0x00140080
+purpose = "Redirect exp2d interpolation routine 0x000298B4 via stock literal pool 0x000757B8 (lt_exp2d_298b4)."
+
+[[hook]]
+key = "exp2d_291dc_075a38"
+address = 0x00075A38
+width = 4
+stock = 0x000291DC
+replacement = 0x00140050
+purpose = "Redirect exp2d interpolation routine 0x000291DC via stock literal pool 0x00075A38 (lt_exp2d_291dc)."
+
+[[hook]]
+key = "exp2d_298b4_075a4c"
+address = 0x00075A4C
+width = 4
+stock = 0x000298B4
+replacement = 0x00140080
+purpose = "Redirect exp2d interpolation routine 0x000298B4 via stock literal pool 0x00075A4C (lt_exp2d_298b4)."
+
+[[hook]]
+key = "exp1d_2ac9c_075ef4"
+address = 0x00075EF4
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00075EF4 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp2d_28e10_075f08"
+address = 0x00075F08
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x00075F08 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "exp2d_29ec0_075f50"
+address = 0x00075F50
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x00075F50 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "r4_2a9f4_0761cc"
+address = 0x000761CC
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000761CC (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2ab40_076460"
+address = 0x00076460
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x00076460 (lt_r4_2ab40)."
+
+[[hook]]
+key = "r4_2ab98_076468"
+address = 0x00076468
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x00076468 (lt_r4_2ab98)."
+
+[[hook]]
+key = "r4_2a9f4_0764a4"
+address = 0x000764A4
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000764A4 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_077134"
+address = 0x00077134
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00077134 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ad6c_077500"
+address = 0x00077500
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x00077500 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "r4_2a9f4_077518"
+address = 0x00077518
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00077518 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9a4_077528"
+address = 0x00077528
+width = 4
+stock = 0x0002A9A4
+replacement = 0x00140350
+purpose = "Redirect r4 interpolation routine 0x0002A9A4 via stock literal pool 0x00077528 (lt_r4_2a9a4)."
+
+[[hook]]
+key = "r4_2a9f4_077968"
+address = 0x00077968
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00077968 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa48_077974"
+address = 0x00077974
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00077974 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ad6c_077bb8"
+address = 0x00077BB8
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x00077BB8 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2b0d4_077ea8"
+address = 0x00077EA8
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x00077EA8 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "r4_2aa48_078164"
+address = 0x00078164
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00078164 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ad6c_07855c"
+address = 0x0007855C
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x0007855C (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "r4_2a9f4_0787c8"
+address = 0x000787C8
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000787C8 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2aeac_0787e8"
+address = 0x000787E8
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000787E8 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_288b4_0788d0"
+address = 0x000788D0
+width = 4
+stock = 0x000288B4
+replacement = 0x00140320
+purpose = "Redirect r4 interpolation routine 0x000288B4 via stock literal pool 0x000788D0 (lt_r4_288b4)."
+
+[[hook]]
+key = "exp2d_291dc_078ad4"
+address = 0x00078AD4
+width = 4
+stock = 0x000291DC
+replacement = 0x00140050
+purpose = "Redirect exp2d interpolation routine 0x000291DC via stock literal pool 0x00078AD4 (lt_exp2d_291dc)."
+
+[[hook]]
+key = "exp2d_293d8_079e40"
+address = 0x00079E40
+width = 4
+stock = 0x000293D8
+replacement = 0x00140060
+purpose = "Redirect exp2d interpolation routine 0x000293D8 via stock literal pool 0x00079E40 (lt_exp2d_293d8)."
+
+[[hook]]
+key = "exp1d_2ac9c_07a9d0"
+address = 0x0007A9D0
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0007A9D0 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_07abd4"
+address = 0x0007ABD4
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007ABD4 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2aeac_07b330"
+address = 0x0007B330
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x0007B330 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_2aa48_07b354"
+address = 0x0007B354
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0007B354 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ac9c_07b7c0"
+address = 0x0007B7C0
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0007B7C0 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_07b7f0"
+address = 0x0007B7F0
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007B7F0 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_288b4_07c190"
+address = 0x0007C190
+width = 4
+stock = 0x000288B4
+replacement = 0x00140320
+purpose = "Redirect r4 interpolation routine 0x000288B4 via stock literal pool 0x0007C190 (lt_r4_288b4)."
+
+[[hook]]
+key = "r4_2a9f4_07c198"
+address = 0x0007C198
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007C198 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_07ca9c"
+address = 0x0007CA9C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007CA9C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_07de50"
+address = 0x0007DE50
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007DE50 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_07e3a0"
+address = 0x0007E3A0
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007E3A0 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_07ea78"
+address = 0x0007EA78
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007EA78 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_288b4_07efb4"
+address = 0x0007EFB4
+width = 4
+stock = 0x000288B4
+replacement = 0x00140320
+purpose = "Redirect r4 interpolation routine 0x000288B4 via stock literal pool 0x0007EFB4 (lt_r4_288b4)."
+
+[[hook]]
+key = "r4_2ab40_07efc0"
+address = 0x0007EFC0
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x0007EFC0 (lt_r4_2ab40)."
+
+[[hook]]
+key = "exp2d_28ff0_07efd4"
+address = 0x0007EFD4
+width = 4
+stock = 0x00028FF0
+replacement = 0x00140040
+purpose = "Redirect exp2d interpolation routine 0x00028FF0 via stock literal pool 0x0007EFD4 (lt_exp2d_28ff0)."
+
+[[hook]]
+key = "r4_2a9f4_07f010"
+address = 0x0007F010
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007F010 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_07f22c"
+address = 0x0007F22C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007F22C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp2d_28e10_07f244"
+address = 0x0007F244
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x0007F244 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "r4_2a9f4_07f76c"
+address = 0x0007F76C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007F76C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_07f99c"
+address = 0x0007F99C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0007F99C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp2d_28ac0_07f9b4"
+address = 0x0007F9B4
+width = 4
+stock = 0x00028AC0
+replacement = 0x00140000
+purpose = "Redirect exp2d interpolation routine 0x00028AC0 via stock literal pool 0x0007F9B4 (lt_exp2d_28ac0)."
+
+[[hook]]
+key = "r4_2ac3c_07fc44"
+address = 0x0007FC44
+width = 4
+stock = 0x0002AC3C
+replacement = 0x001403D0
+purpose = "Redirect r4 interpolation routine 0x0002AC3C via stock literal pool 0x0007FC44 (lt_r4_2ac3c)."
+
+[[hook]]
+key = "exp1d_2ac9c_07fc6c"
+address = 0x0007FC6C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0007FC6C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ac9c_07ff10"
+address = 0x0007FF10
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0007FF10 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2aa48_08039c"
+address = 0x0008039C
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0008039C (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2a9f4_082674"
+address = 0x00082674
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00082674 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ac9c_082688"
+address = 0x00082688
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00082688 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp2d_28ac0_0826b0"
+address = 0x000826B0
+width = 4
+stock = 0x00028AC0
+replacement = 0x00140000
+purpose = "Redirect exp2d interpolation routine 0x00028AC0 via stock literal pool 0x000826B0 (lt_exp2d_28ac0)."
+
+[[hook]]
+key = "r4_2aa48_08290c"
+address = 0x0008290C
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x0008290C (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2ab40_082930"
+address = 0x00082930
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x00082930 (lt_r4_2ab40)."
+
+[[hook]]
+key = "exp2d_28e10_082958"
+address = 0x00082958
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x00082958 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "r4_2a9f4_082b98"
+address = 0x00082B98
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00082B98 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2aeac_082be0"
+address = 0x00082BE0
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00082BE0 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_2aa48_082e4c"
+address = 0x00082E4C
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00082E4C (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2aa48_0830fc"
+address = 0x000830FC
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000830FC (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp2d_291dc_083118"
+address = 0x00083118
+width = 4
+stock = 0x000291DC
+replacement = 0x00140050
+purpose = "Redirect exp2d interpolation routine 0x000291DC via stock literal pool 0x00083118 (lt_exp2d_291dc)."
+
+[[hook]]
+key = "exp1d_2ac9c_083124"
+address = 0x00083124
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00083124 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_083a24"
+address = 0x00083A24
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00083A24 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa48_083c94"
+address = 0x00083C94
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00083C94 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ac9c_083fa0"
+address = 0x00083FA0
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00083FA0 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2aa48_084188"
+address = 0x00084188
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00084188 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ac9c_0843f0"
+address = 0x000843F0
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000843F0 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_08443c"
+address = 0x0008443C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0008443C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2aeac_0846b8"
+address = 0x000846B8
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000846B8 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_2a9f4_0846c4"
+address = 0x000846C4
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000846C4 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2aeac_084914"
+address = 0x00084914
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00084914 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_2a9f4_08497c"
+address = 0x0008497C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0008497C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ac9c_084a28"
+address = 0x00084A28
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00084A28 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9a4_088edc"
+address = 0x00088EDC
+width = 4
+stock = 0x0002A9A4
+replacement = 0x00140350
+purpose = "Redirect r4 interpolation routine 0x0002A9A4 via stock literal pool 0x00088EDC (lt_r4_2a9a4)."
+
+[[hook]]
+key = "exp1d_2aeac_089ddc"
+address = 0x00089DDC
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00089DDC (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2ac9c_08ccd4"
+address = 0x0008CCD4
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0008CCD4 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ad6c_08cf44"
+address = 0x0008CF44
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x0008CF44 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2ac9c_08cf54"
+address = 0x0008CF54
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0008CF54 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ac9c_08d464"
+address = 0x0008D464
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0008D464 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ac9c_08d69c"
+address = 0x0008D69C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0008D69C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ac9c_08d900"
+address = 0x0008D900
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0008D900 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2aeac_08f578"
+address = 0x0008F578
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x0008F578 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_08fe6c"
+address = 0x0008FE6C
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x0008FE6C (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2af88_090d50"
+address = 0x00090D50
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00090D50 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2aeac_090d7c"
+address = 0x00090D7C
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00090D7C (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2ac9c_090d98"
+address = 0x00090D98
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00090D98 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2aeac_091590"
+address = 0x00091590
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00091590 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2af88_09200c"
+address = 0x0009200C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0009200C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_092284"
+address = 0x00092284
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00092284 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_092a3c"
+address = 0x00092A3C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00092A3C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "r4_2ab98_093ea4"
+address = 0x00093EA4
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x00093EA4 (lt_r4_2ab98)."
+
+[[hook]]
+key = "r4_2ab98_0943b0"
+address = 0x000943B0
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x000943B0 (lt_r4_2ab98)."
+
+[[hook]]
+key = "exp1d_2af88_09467c"
+address = 0x0009467C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0009467C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "r4_2aa48_094c2c"
+address = 0x00094C2C
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00094C2C (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2a9f4_0959c4"
+address = 0x000959C4
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000959C4 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ad6c_095e88"
+address = 0x00095E88
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x00095E88 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "r4_2a9f4_096100"
+address = 0x00096100
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00096100 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ac9c_096340"
+address = 0x00096340
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00096340 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ad6c_0965ec"
+address = 0x000965EC
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x000965EC (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "r4_2a9f4_096640"
+address = 0x00096640
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00096640 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp2d_28ac0_096658"
+address = 0x00096658
+width = 4
+stock = 0x00028AC0
+replacement = 0x00140000
+purpose = "Redirect exp2d interpolation routine 0x00028AC0 via stock literal pool 0x00096658 (lt_exp2d_28ac0)."
+
+[[hook]]
+key = "r4_2ab98_0968d8"
+address = 0x000968D8
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x000968D8 (lt_r4_2ab98)."
+
+[[hook]]
+key = "exp1d_2ad6c_09782c"
+address = 0x0009782C
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x0009782C (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2aeac_097c4c"
+address = 0x00097C4C
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00097C4C (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_2a0b4_097c88"
+address = 0x00097C88
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00097C88 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2ac9c_097cb0"
+address = 0x00097CB0
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00097CB0 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ad6c_097ccc"
+address = 0x00097CCC
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x00097CCC (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2ad6c_097f0c"
+address = 0x00097F0C
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x00097F0C (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2aeac_097f40"
+address = 0x00097F40
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00097F40 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_2a9f4_0981ec"
+address = 0x000981EC
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000981EC (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2aeac_098204"
+address = 0x00098204
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00098204 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_2a0b4_09831c"
+address = 0x0009831C
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x0009831C (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "r4_2ab40_098870"
+address = 0x00098870
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x00098870 (lt_r4_2ab40)."
+
+[[hook]]
+key = "r4_2ab40_09c054"
+address = 0x0009C054
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x0009C054 (lt_r4_2ab40)."
+
+[[hook]]
+key = "exp1d_2aeac_09f120"
+address = 0x0009F120
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x0009F120 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2ac9c_09ff54"
+address = 0x0009FF54
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0009FF54 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2af88_0a0c18"
+address = 0x000A0C18
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000A0C18 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_0a11fc"
+address = 0x000A11FC
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000A11FC (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_0a1754"
+address = 0x000A1754
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000A1754 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2aeac_0a1f18"
+address = 0x000A1F18
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000A1F18 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_0a21a0"
+address = 0x000A21A0
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000A21A0 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2ac9c_0a2694"
+address = 0x000A2694
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000A2694 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ac9c_0a307c"
+address = 0x000A307C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000A307C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ad6c_0a37d4"
+address = 0x000A37D4
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x000A37D4 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2af88_0a37e0"
+address = 0x000A37E0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000A37E0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "r4_2a9f4_0a3d10"
+address = 0x000A3D10
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000A3D10 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2b0d4_0a5070"
+address = 0x000A5070
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000A5070 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2b0d4_0a52e0"
+address = 0x000A52E0
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000A52E0 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2ac9c_0a5324"
+address = 0x000A5324
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000A5324 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2ab40_0a58e8"
+address = 0x000A58E8
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x000A58E8 (lt_r4_2ab40)."
+
+[[hook]]
+key = "exp2d_2a388_0a6890"
+address = 0x000A6890
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000A6890 (lt_exp2d_2a388)."
+
+[[hook]]
+key = "r4_2a9f4_0a77cc"
+address = 0x000A77CC
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000A77CC (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_0a7c68"
+address = 0x000A7C68
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000A7C68 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_289cc_0a7d70"
+address = 0x000A7D70
+width = 4
+stock = 0x000289CC
+replacement = 0x00140340
+purpose = "Redirect r4 interpolation routine 0x000289CC via stock literal pool 0x000A7D70 (lt_r4_289cc)."
+
+[[hook]]
+key = "exp2d_2a0b4_0a7f74"
+address = 0x000A7F74
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x000A7F74 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2af88_0a7f90"
+address = 0x000A7F90
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000A7F90 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2b0d4_0a803c"
+address = 0x000A803C
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000A803C (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "r4_2ab40_0a86a8"
+address = 0x000A86A8
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x000A86A8 (lt_r4_2ab40)."
+
+[[hook]]
+key = "exp1d_2ac9c_0a86c0"
+address = 0x000A86C0
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000A86C0 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2aeac_0a86f0"
+address = 0x000A86F0
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000A86F0 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_0a8928"
+address = 0x000A8928
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000A8928 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_0a8b84"
+address = 0x000A8B84
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000A8B84 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_2a9f4_0a8e20"
+address = 0x000A8E20
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000A8E20 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2ab40_0a90b0"
+address = 0x000A90B0
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x000A90B0 (lt_r4_2ab40)."
+
+[[hook]]
+key = "exp2d_2b5a4_0a9bac"
+address = 0x000A9BAC
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x000A9BAC (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "r4_2bba4_0a9dbc"
+address = 0x000A9DBC
+width = 4
+stock = 0x0002BBA4
+replacement = 0x001403E0
+purpose = "Redirect r4 interpolation routine 0x0002BBA4 via stock literal pool 0x000A9DBC (lt_r4_2bba4)."
+
+[[hook]]
+key = "exp1d_2bcd4_0a9dd4"
+address = 0x000A9DD4
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x000A9DD4 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp1d_2be20_0a9ff8"
+address = 0x000A9FF8
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000A9FF8 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2ac9c_0aa050"
+address = 0x000AA050
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000AA050 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2be20_0aa2b0"
+address = 0x000AA2B0
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000AA2B0 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2be20_0aa430"
+address = 0x000AA430
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000AA430 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2ac9c_0aa450"
+address = 0x000AA450
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000AA450 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp2d_28ff0_0aae10"
+address = 0x000AAE10
+width = 4
+stock = 0x00028FF0
+replacement = 0x00140040
+purpose = "Redirect exp2d interpolation routine 0x00028FF0 via stock literal pool 0x000AAE10 (lt_exp2d_28ff0)."
+
+[[hook]]
+key = "r4_2aa48_0aae20"
+address = 0x000AAE20
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000AAE20 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp2d_29ec0_0aae34"
+address = 0x000AAE34
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000AAE34 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2b0d4_0aae48"
+address = 0x000AAE48
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000AAE48 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2aeac_0aae58"
+address = 0x000AAE58
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000AAE58 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_28ff0_0ab0b0"
+address = 0x000AB0B0
+width = 4
+stock = 0x00028FF0
+replacement = 0x00140040
+purpose = "Redirect exp2d interpolation routine 0x00028FF0 via stock literal pool 0x000AB0B0 (lt_exp2d_28ff0)."
+
+[[hook]]
+key = "r4_2aa48_0ab0c0"
+address = 0x000AB0C0
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000AB0C0 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp2d_29ec0_0ab0d4"
+address = 0x000AB0D4
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000AB0D4 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2b0d4_0ab0e8"
+address = 0x000AB0E8
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000AB0E8 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2aeac_0ab158"
+address = 0x000AB158
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000AB158 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2b0d4_0ab414"
+address = 0x000AB414
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000AB414 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2aeac_0ab430"
+address = 0x000AB430
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000AB430 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_2a0b4_0ab444"
+address = 0x000AB444
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x000AB444 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2be20_0ab5fc"
+address = 0x000AB5FC
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000AB5FC (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_28ff0_0ab844"
+address = 0x000AB844
+width = 4
+stock = 0x00028FF0
+replacement = 0x00140040
+purpose = "Redirect exp2d interpolation routine 0x00028FF0 via stock literal pool 0x000AB844 (lt_exp2d_28ff0)."
+
+[[hook]]
+key = "r4_2aa48_0ab850"
+address = 0x000AB850
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000AB850 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp2d_29ec0_0ab86c"
+address = 0x000AB86C
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000AB86C (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2b0d4_0ab87c"
+address = 0x000AB87C
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000AB87C (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2aeac_0ab88c"
+address = 0x000AB88C
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000AB88C (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2be20_0ab938"
+address = 0x000AB938
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000AB938 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2af88_0abbdc"
+address = 0x000ABBDC
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000ABBDC (lt_exp1d_2af88)."
+
+[[hook]]
+key = "r4_2ab98_0abbf8"
+address = 0x000ABBF8
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x000ABBF8 (lt_r4_2ab98)."
+
+[[hook]]
+key = "r4_2ab40_0abc0c"
+address = 0x000ABC0C
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x000ABC0C (lt_r4_2ab40)."
+
+[[hook]]
+key = "exp1d_2b0d4_0abeb0"
+address = 0x000ABEB0
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000ABEB0 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2af88_0abfa4"
+address = 0x000ABFA4
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000ABFA4 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2bcd4_0ac234"
+address = 0x000AC234
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x000AC234 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp1d_2be20_0ac260"
+address = 0x000AC260
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000AC260 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2be20_0ac384"
+address = 0x000AC384
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000AC384 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp1d_2b0d4_0ac46c"
+address = 0x000AC46C
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000AC46C (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp2d_2a388_0ac498"
+address = 0x000AC498
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000AC498 (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp1d_2be20_0ac56c"
+address = 0x000AC56C
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000AC56C (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_2b878_0ac594"
+address = 0x000AC594
+width = 4
+stock = 0x0002B878
+replacement = 0x00140100
+purpose = "Redirect exp2d interpolation routine 0x0002B878 via stock literal pool 0x000AC594 (lt_exp2d_2b878)."
+
+[[hook]]
+key = "exp2d_2b5a4_0aca08"
+address = 0x000ACA08
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x000ACA08 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "r4_2bba4_0accf0"
+address = 0x000ACCF0
+width = 4
+stock = 0x0002BBA4
+replacement = 0x001403E0
+purpose = "Redirect r4 interpolation routine 0x0002BBA4 via stock literal pool 0x000ACCF0 (lt_r4_2bba4)."
+
+[[hook]]
+key = "exp1d_2be20_0ad0bc"
+address = 0x000AD0BC
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000AD0BC (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_2b878_0ad0cc"
+address = 0x000AD0CC
+width = 4
+stock = 0x0002B878
+replacement = 0x00140100
+purpose = "Redirect exp2d interpolation routine 0x0002B878 via stock literal pool 0x000AD0CC (lt_exp2d_2b878)."
+
+[[hook]]
+key = "exp2d_2b878_0ad334"
+address = 0x000AD334
+width = 4
+stock = 0x0002B878
+replacement = 0x00140100
+purpose = "Redirect exp2d interpolation routine 0x0002B878 via stock literal pool 0x000AD334 (lt_exp2d_2b878)."
+
+[[hook]]
+key = "r4_2aaec_0ad61c"
+address = 0x000AD61C
+width = 4
+stock = 0x0002AAEC
+replacement = 0x00140390
+purpose = "Redirect r4 interpolation routine 0x0002AAEC via stock literal pool 0x000AD61C (lt_r4_2aaec)."
+
+[[hook]]
+key = "r4_2ab40_0ad86c"
+address = 0x000AD86C
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x000AD86C (lt_r4_2ab40)."
+
+[[hook]]
+key = "r4_2ab98_0adb70"
+address = 0x000ADB70
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x000ADB70 (lt_r4_2ab98)."
+
+[[hook]]
+key = "exp1d_2b0d4_0adfac"
+address = 0x000ADFAC
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000ADFAC (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp2d_2a388_0adfbc"
+address = 0x000ADFBC
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000ADFBC (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp2d_29ec0_0adfd0"
+address = 0x000ADFD0
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000ADFD0 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2af88_0adff0"
+address = 0x000ADFF0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000ADFF0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a388_0ae240"
+address = 0x000AE240
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000AE240 (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp1d_2aeac_0ae4b0"
+address = 0x000AE4B0
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000AE4B0 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_0ae6ec"
+address = 0x000AE6EC
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000AE6EC (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_2a388_0ae9bc"
+address = 0x000AE9BC
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000AE9BC (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp1d_2b0d4_0ae9e4"
+address = 0x000AE9E4
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000AE9E4 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp1d_2aeac_0aeef4"
+address = 0x000AEEF4
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000AEEF4 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_0af3ac"
+address = 0x000AF3AC
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000AF3AC (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2af88_0af3c4"
+address = 0x000AF3C4
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000AF3C4 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a388_0af3e0"
+address = 0x000AF3E0
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000AF3E0 (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp1d_2ac9c_0b005c"
+address = 0x000B005C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000B005C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2aeac_0b0068"
+address = 0x000B0068
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000B0068 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_2a388_0b02e4"
+address = 0x000B02E4
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000B02E4 (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp1d_2af88_0b0534"
+address = 0x000B0534
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000B0534 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a388_0b0548"
+address = 0x000B0548
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000B0548 (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp1d_2af88_0b06f0"
+address = 0x000B06F0
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000B06F0 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_2a388_0b0704"
+address = 0x000B0704
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000B0704 (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp2d_2a388_0b0b68"
+address = 0x000B0B68
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000B0B68 (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp2d_2a0b4_0b0e80"
+address = 0x000B0E80
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x000B0E80 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2aeac_0b10d8"
+address = 0x000B10D8
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000B10D8 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_2a9f4_0b110c"
+address = 0x000B110C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000B110C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2aeac_0b14bc"
+address = 0x000B14BC
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000B14BC (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_0b1794"
+address = 0x000B1794
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000B1794 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_0b1a0c"
+address = 0x000B1A0C
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000B1A0C (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2af88_0b1d40"
+address = 0x000B1D40
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000B1D40 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "r4_289a8_0b31ac"
+address = 0x000B31AC
+width = 4
+stock = 0x000289A8
+replacement = 0x00140330
+purpose = "Redirect r4 interpolation routine 0x000289A8 via stock literal pool 0x000B31AC (lt_r4_289a8)."
+
+[[hook]]
+key = "r4_289cc_0b31b4"
+address = 0x000B31B4
+width = 4
+stock = 0x000289CC
+replacement = 0x00140340
+purpose = "Redirect r4 interpolation routine 0x000289CC via stock literal pool 0x000B31B4 (lt_r4_289cc)."
+
+[[hook]]
+key = "exp2d_28ac0_0b3414"
+address = 0x000B3414
+width = 4
+stock = 0x00028AC0
+replacement = 0x00140000
+purpose = "Redirect exp2d interpolation routine 0x00028AC0 via stock literal pool 0x000B3414 (lt_exp2d_28ac0)."
+
+[[hook]]
+key = "r4_2ab40_0b3420"
+address = 0x000B3420
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x000B3420 (lt_r4_2ab40)."
+
+[[hook]]
+key = "exp1d_2aeac_0b35b4"
+address = 0x000B35B4
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000B35B4 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_2ab40_0b3f64"
+address = 0x000B3F64
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x000B3F64 (lt_r4_2ab40)."
+
+[[hook]]
+key = "r4_2ab40_0b4628"
+address = 0x000B4628
+width = 4
+stock = 0x0002AB40
+replacement = 0x001403A0
+purpose = "Redirect r4 interpolation routine 0x0002AB40 via stock literal pool 0x000B4628 (lt_r4_2ab40)."
+
+[[hook]]
+key = "exp1d_2aeac_0b4834"
+address = 0x000B4834
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000B4834 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_2a9f4_0b4f24"
+address = 0x000B4F24
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000B4F24 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_0b57dc"
+address = 0x000B57DC
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000B57DC (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa48_0b6670"
+address = 0x000B6670
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000B6670 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp2d_28c30_0b6910"
+address = 0x000B6910
+width = 4
+stock = 0x00028C30
+replacement = 0x00140010
+purpose = "Redirect exp2d interpolation routine 0x00028C30 via stock literal pool 0x000B6910 (lt_exp2d_28c30)."
+
+[[hook]]
+key = "r4_2aa48_0b6ae0"
+address = 0x000B6AE0
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000B6AE0 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ac9c_0b7c2c"
+address = 0x000B7C2C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000B7C2C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp2d_28ac0_0b7c40"
+address = 0x000B7C40
+width = 4
+stock = 0x00028AC0
+replacement = 0x00140000
+purpose = "Redirect exp2d interpolation routine 0x00028AC0 via stock literal pool 0x000B7C40 (lt_exp2d_28ac0)."
+
+[[hook]]
+key = "exp2d_28e10_0b7e58"
+address = 0x000B7E58
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x000B7E58 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "exp1d_2ac9c_0b7ea8"
+address = 0x000B7EA8
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000B7EA8 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp2d_28ac0_0b7fbc"
+address = 0x000B7FBC
+width = 4
+stock = 0x00028AC0
+replacement = 0x00140000
+purpose = "Redirect exp2d interpolation routine 0x00028AC0 via stock literal pool 0x000B7FBC (lt_exp2d_28ac0)."
+
+[[hook]]
+key = "exp2d_28e10_0b7fd4"
+address = 0x000B7FD4
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x000B7FD4 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "exp1d_2af88_0b820c"
+address = 0x000B820C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000B820C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_0b84b8"
+address = 0x000B84B8
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000B84B8 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_0b8768"
+address = 0x000B8768
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000B8768 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_29ec0_0b879c"
+address = 0x000B879C
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000B879C (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2bcd4_0b8bc4"
+address = 0x000B8BC4
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x000B8BC4 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp2d_2b3b0_0b8bfc"
+address = 0x000B8BFC
+width = 4
+stock = 0x0002B3B0
+replacement = 0x001400E0
+purpose = "Redirect exp2d interpolation routine 0x0002B3B0 via stock literal pool 0x000B8BFC (lt_exp2d_2b3b0)."
+
+[[hook]]
+key = "exp1d_2b0d4_0b8ec8"
+address = 0x000B8EC8
+width = 4
+stock = 0x0002B0D4
+replacement = 0x00140220
+purpose = "Redirect exp1d interpolation routine 0x0002B0D4 via stock literal pool 0x000B8EC8 (lt_exp1d_2b0d4)."
+
+[[hook]]
+key = "exp2d_2a388_0b8ed8"
+address = 0x000B8ED8
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000B8ED8 (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp1d_2af88_0b8efc"
+address = 0x000B8EFC
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000B8EFC (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_29ec0_0b8f1c"
+address = 0x000B8F1C
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000B8F1C (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp2d_2a388_0b9044"
+address = 0x000B9044
+width = 4
+stock = 0x0002A388
+replacement = 0x001400C0
+purpose = "Redirect exp2d interpolation routine 0x0002A388 via stock literal pool 0x000B9044 (lt_exp2d_2a388)."
+
+[[hook]]
+key = "exp1d_2af88_0b904c"
+address = 0x000B904C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000B904C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_29ec0_0b9070"
+address = 0x000B9070
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x000B9070 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2be20_0b91e4"
+address = 0x000B91E4
+width = 4
+stock = 0x0002BE20
+replacement = 0x00140260
+purpose = "Redirect exp1d interpolation routine 0x0002BE20 via stock literal pool 0x000B91E4 (lt_exp1d_2be20)."
+
+[[hook]]
+key = "exp2d_2b878_0b9208"
+address = 0x000B9208
+width = 4
+stock = 0x0002B878
+replacement = 0x00140100
+purpose = "Redirect exp2d interpolation routine 0x0002B878 via stock literal pool 0x000B9208 (lt_exp2d_2b878)."
+
+[[hook]]
+key = "exp1d_2af88_0b9438"
+address = 0x000B9438
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000B9438 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_0b9574"
+address = 0x000B9574
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000B9574 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2bcd4_0b97c0"
+address = 0x000B97C0
+width = 4
+stock = 0x0002BCD4
+replacement = 0x00140250
+purpose = "Redirect exp1d interpolation routine 0x0002BCD4 via stock literal pool 0x000B97C0 (lt_exp1d_2bcd4)."
+
+[[hook]]
+key = "exp2d_2a0b4_0b98dc"
+address = 0x000B98DC
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x000B98DC (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2aeac_0b98f0"
+address = 0x000B98F0
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000B98F0 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_2b5a4_0b9a08"
+address = 0x000B9A08
+width = 4
+stock = 0x0002B5A4
+replacement = 0x001400F0
+purpose = "Redirect exp2d interpolation routine 0x0002B5A4 via stock literal pool 0x000B9A08 (lt_exp2d_2b5a4)."
+
+[[hook]]
+key = "exp1d_2bbf8_0b9a1c"
+address = 0x000B9A1C
+width = 4
+stock = 0x0002BBF8
+replacement = 0x00140240
+purpose = "Redirect exp1d interpolation routine 0x0002BBF8 via stock literal pool 0x000B9A1C (lt_exp1d_2bbf8)."
+
+[[hook]]
+key = "exp1d_2aeac_0bb9c0"
+address = 0x000BB9C0
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000BB9C0 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "r4_2a9a4_0bc40c"
+address = 0x000BC40C
+width = 4
+stock = 0x0002A9A4
+replacement = 0x00140350
+purpose = "Redirect r4 interpolation routine 0x0002A9A4 via stock literal pool 0x000BC40C (lt_r4_2a9a4)."
+
+[[hook]]
+key = "exp2d_28ac0_0bd72c"
+address = 0x000BD72C
+width = 4
+stock = 0x00028AC0
+replacement = 0x00140000
+purpose = "Redirect exp2d interpolation routine 0x00028AC0 via stock literal pool 0x000BD72C (lt_exp2d_28ac0)."
+
+[[hook]]
+key = "exp2d_28ac0_0bd98c"
+address = 0x000BD98C
+width = 4
+stock = 0x00028AC0
+replacement = 0x00140000
+purpose = "Redirect exp2d interpolation routine 0x00028AC0 via stock literal pool 0x000BD98C (lt_exp2d_28ac0)."
+
+[[hook]]
+key = "r4_2a9f4_0be2f8"
+address = 0x000BE2F8
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000BE2F8 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_0be9d8"
+address = 0x000BE9D8
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000BE9D8 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2aa48_0be9fc"
+address = 0x000BE9FC
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000BE9FC (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp2d_28e10_0bf514"
+address = 0x000BF514
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x000BF514 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "exp2d_28e10_0bf7a8"
+address = 0x000BF7A8
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x000BF7A8 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "exp1d_2ac9c_0bf7d8"
+address = 0x000BF7D8
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000BF7D8 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp2d_28e10_0bfd6c"
+address = 0x000BFD6C
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x000BFD6C (lt_exp2d_28e10)."
+
+[[hook]]
+key = "r4_2ab98_0c9110"
+address = 0x000C9110
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x000C9110 (lt_r4_2ab98)."
+
+[[hook]]
+key = "r4_2aa98_0c9134"
+address = 0x000C9134
+width = 4
+stock = 0x0002AA98
+replacement = 0x00140380
+purpose = "Redirect r4 interpolation routine 0x0002AA98 via stock literal pool 0x000C9134 (lt_r4_2aa98)."
+
+[[hook]]
+key = "exp1d_2ac9c_0cb20c"
+address = 0x000CB20C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000CB20C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp2d_2a6b4_0cb758"
+address = 0x000CB758
+width = 4
+stock = 0x0002A6B4
+replacement = 0x001400D0
+purpose = "Redirect exp2d interpolation routine 0x0002A6B4 via stock literal pool 0x000CB758 (lt_exp2d_2a6b4)."
+
+[[hook]]
+key = "r4_2aa48_0cba14"
+address = 0x000CBA14
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000CBA14 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2aaec_0cba34"
+address = 0x000CBA34
+width = 4
+stock = 0x0002AAEC
+replacement = 0x00140390
+purpose = "Redirect r4 interpolation routine 0x0002AAEC via stock literal pool 0x000CBA34 (lt_r4_2aaec)."
+
+[[hook]]
+key = "r4_2a9f4_0cbc80"
+address = 0x000CBC80
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000CBC80 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ad6c_0cbcac"
+address = 0x000CBCAC
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x000CBCAC (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2ad6c_0d23dc"
+address = 0x000D23DC
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x000D23DC (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2ad6c_0d2658"
+address = 0x000D2658
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x000D2658 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2aeac_0dc5c4"
+address = 0x000DC5C4
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000DC5C4 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2b1f0_0e0ac8"
+address = 0x000E0AC8
+width = 4
+stock = 0x0002B1F0
+replacement = 0x00140230
+purpose = "Redirect exp1d interpolation routine 0x0002B1F0 via stock literal pool 0x000E0AC8 (lt_exp1d_2b1f0)."
+
+[[hook]]
+key = "exp1d_2b1f0_0e10c0"
+address = 0x000E10C0
+width = 4
+stock = 0x0002B1F0
+replacement = 0x00140230
+purpose = "Redirect exp1d interpolation routine 0x0002B1F0 via stock literal pool 0x000E10C0 (lt_exp1d_2b1f0)."
+
+[[hook]]
+key = "r4_2aa48_0e6ee4"
+address = 0x000E6EE4
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000E6EE4 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2aa48_0e7618"
+address = 0x000E7618
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000E7618 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2aa48_0e77b4"
+address = 0x000E77B4
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000E77B4 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2aeac_0e90b8"
+address = 0x000E90B8
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000E90B8 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_0e9540"
+address = 0x000E9540
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000E9540 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_0ed450"
+address = 0x000ED450
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000ED450 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2af88_0ee538"
+address = 0x000EE538
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000EE538 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_0ee7d4"
+address = 0x000EE7D4
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x000EE7D4 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2aeac_0f09f8"
+address = 0x000F09F8
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000F09F8 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2aeac_0f0bf0"
+address = 0x000F0BF0
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x000F0BF0 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2ac9c_0f3140"
+address = 0x000F3140
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x000F3140 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_0f52b8"
+address = 0x000F52B8
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000F52B8 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_0f5dc8"
+address = 0x000F5DC8
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000F5DC8 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_0f63b0"
+address = 0x000F63B0
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000F63B0 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp2d_28e10_0f8658"
+address = 0x000F8658
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x000F8658 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "r4_2a9f4_0f869c"
+address = 0x000F869C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000F869C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_0f8930"
+address = 0x000F8930
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000F8930 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp2d_28e10_0f8c1c"
+address = 0x000F8C1C
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x000F8C1C (lt_exp2d_28e10)."
+
+[[hook]]
+key = "r4_2a9f4_0f8f6c"
+address = 0x000F8F6C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000F8F6C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2ab98_0f8f8c"
+address = 0x000F8F8C
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x000F8F8C (lt_r4_2ab98)."
+
+[[hook]]
+key = "r4_2ab98_0f9414"
+address = 0x000F9414
+width = 4
+stock = 0x0002AB98
+replacement = 0x001403B0
+purpose = "Redirect r4 interpolation routine 0x0002AB98 via stock literal pool 0x000F9414 (lt_r4_2ab98)."
+
+[[hook]]
+key = "r4_2aa48_0f99c8"
+address = 0x000F99C8
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000F99C8 (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2aa48_0f9f0c"
+address = 0x000F9F0C
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x000F9F0C (lt_r4_2aa48)."
+
+[[hook]]
+key = "r4_2a9f4_0fab08"
+address = 0x000FAB08
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000FAB08 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "r4_2a9f4_0fb1e8"
+address = 0x000FB1E8
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x000FB1E8 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ad6c_0ffde8"
+address = 0x000FFDE8
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x000FFDE8 (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "exp1d_2ac9c_102408"
+address = 0x00102408
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00102408 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2aeac_108738"
+address = 0x00108738
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x00108738 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2ac9c_10874c"
+address = 0x0010874C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0010874C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2aa48_108a04"
+address = 0x00108A04
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 interpolation routine 0x0002AA48 via stock literal pool 0x00108A04 (lt_r4_2aa48)."
+
+[[hook]]
+key = "exp1d_2ac9c_108a30"
+address = 0x00108A30
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00108A30 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2af88_108a40"
+address = 0x00108A40
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x00108A40 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2af88_10975c"
+address = 0x0010975C
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0010975C (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp1d_2aeac_10c130"
+address = 0x0010C130
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x0010C130 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp1d_2ac9c_10c144"
+address = 0x0010C144
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0010C144 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2aeac_10e768"
+address = 0x0010E768
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x0010E768 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_2a0b4_111868"
+address = 0x00111868
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00111868 (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2ac9c_111b0c"
+address = 0x00111B0C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00111B0C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ad6c_114ffc"
+address = 0x00114FFC
+width = 4
+stock = 0x0002AD6C
+replacement = 0x001401F0
+purpose = "Redirect exp1d interpolation routine 0x0002AD6C via stock literal pool 0x00114FFC (lt_exp1d_2ad6c)."
+
+[[hook]]
+key = "r4_2a9f4_117f64"
+address = 0x00117F64
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x00117F64 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ac9c_119ac4"
+address = 0x00119AC4
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x00119AC4 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ac9c_11a44c"
+address = 0x0011A44C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0011A44C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2af88_11ac30"
+address = 0x0011AC30
+width = 4
+stock = 0x0002AF88
+replacement = 0x00140210
+purpose = "Redirect exp1d interpolation routine 0x0002AF88 via stock literal pool 0x0011AC30 (lt_exp1d_2af88)."
+
+[[hook]]
+key = "exp2d_28e10_11b900"
+address = 0x0011B900
+width = 4
+stock = 0x00028E10
+replacement = 0x00140030
+purpose = "Redirect exp2d interpolation routine 0x00028E10 via stock literal pool 0x0011B900 (lt_exp2d_28e10)."
+
+[[hook]]
+key = "exp1d_2ac9c_11b91c"
+address = 0x0011B91C
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0011B91C (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "r4_2a9f4_11bbc0"
+address = 0x0011BBC0
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 interpolation routine 0x0002A9F4 via stock literal pool 0x0011BBC0 (lt_r4_2a9f4)."
+
+[[hook]]
+key = "exp1d_2ac9c_11bbd0"
+address = 0x0011BBD0
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0011BBD0 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp1d_2ac9c_11cad4"
+address = 0x0011CAD4
+width = 4
+stock = 0x0002AC9C
+replacement = 0x001401E0
+purpose = "Redirect exp1d interpolation routine 0x0002AC9C via stock literal pool 0x0011CAD4 (lt_exp1d_2ac9c)."
+
+[[hook]]
+key = "exp2d_29ec0_11d0c8"
+address = 0x0011D0C8
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x0011D0C8 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp2d_29ec0_11d3fc"
+address = 0x0011D3FC
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x0011D3FC (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp1d_2aeac_11dd10"
+address = 0x0011DD10
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x0011DD10 (lt_exp1d_2aeac)."
+
+[[hook]]
+key = "exp2d_29ec0_11df80"
+address = 0x0011DF80
+width = 4
+stock = 0x00029EC0
+replacement = 0x001400A0
+purpose = "Redirect exp2d interpolation routine 0x00029EC0 via stock literal pool 0x0011DF80 (lt_exp2d_29ec0)."
+
+[[hook]]
+key = "exp2d_2a0b4_135e3c"
+address = 0x00135E3C
+width = 4
+stock = 0x0002A0B4
+replacement = 0x001400B0
+purpose = "Redirect exp2d interpolation routine 0x0002A0B4 via stock literal pool 0x00135E3C (lt_exp2d_2a0b4)."
+
+[[hook]]
+key = "exp1d_2aeac_1360a0"
+address = 0x001360A0
+width = 4
+stock = 0x0002AEAC
+replacement = 0x00140200
+purpose = "Redirect exp1d interpolation routine 0x0002AEAC via stock literal pool 0x001360A0 (lt_exp1d_2aeac)."
+
+# ---------------------------------------------------------------------------
+# 2. Map Switching adapter stock-wrapper data literals (6 hooks)
+# ---------------------------------------------------------------------------
+
+[[hook]]
+key = "ms_ignition_adapter_29ba8"
+address = 0x0013B368
+width = 4
+stock = 0x00029BA8
+replacement = 0x00140090
+purpose = "Redirect exp2d routine 0x00029BA8 via MSCF ignition_adapter data literal 0x0013B368 (lt_exp2d_29ba8)."
+
+[[hook]]
+key = "ms_fuel_comp_adapter_298b4"
+address = 0x0013B3A8
+width = 4
+stock = 0x000298B4
+replacement = 0x00140080
+purpose = "Redirect exp2d routine 0x000298B4 via MSCF fuel_compensation_adapter data literal 0x0013B3A8 (lt_exp2d_298b4)."
+
+[[hook]]
+key = "ms_ign_state_adapter_293d8"
+address = 0x0013E0BC
+width = 4
+stock = 0x000293D8
+replacement = 0x00140060
+purpose = "Redirect exp2d routine 0x000293D8 via MSCF ignition_state_adapter data literal 0x0013E0BC (lt_exp2d_293d8)."
+
+[[hook]]
+key = "ms_full_dfco_adapter_2aa48"
+address = 0x0013B4C8
+width = 4
+stock = 0x0002AA48
+replacement = 0x00140370
+purpose = "Redirect r4 routine 0x0002AA48 via MSCF full_dfco_adapter data literal 0x0013B4C8 (lt_r4_2aa48)."
+
+[[hook]]
+key = "ms_idle_ign_adapter_2a9f4"
+address = 0x0013D02C
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 routine 0x0002A9F4 via MSCF idle_ignition_adapter data literal 0x0013D02C (lt_r4_2a9f4)."
+
+[[hook]]
+key = "ms_idle_ign_pool2_adapter_2a9f4"
+address = 0x0013B3E8
+width = 4
+stock = 0x0002A9F4
+replacement = 0x00140360
+purpose = "Redirect r4 routine 0x0002A9F4 via MSCF idle_ignition_pool_2_adapter data literal 0x0013B3E8 (lt_r4_2a9f4)."
+
+# ---------------------------------------------------------------------------
+# 3. Direct scalar literal pools (22 hooks across scalar_id 0..6)
+# ---------------------------------------------------------------------------
+
+[[hook]]
+key = "scalar_0_47ac4"
+address = 0x00047AC4
+width = 4
+stock = 0x00009170
+replacement = 0xFFFF1040
+purpose = "Point maf_fuel_k_value reader literal pool 0x00047AC4 at scalar shadow 0xFFFF1040."
+
+[[hook]]
+key = "scalar_0_47d6c"
+address = 0x00047D6C
+width = 4
+stock = 0x00009170
+replacement = 0xFFFF1040
+purpose = "Point maf_fuel_k_value reader literal pool 0x00047D6C at scalar shadow 0xFFFF1040."
+
+[[hook]]
+key = "scalar_0_48408"
+address = 0x00048408
+width = 4
+stock = 0x00009170
+replacement = 0xFFFF1040
+purpose = "Point maf_fuel_k_value reader literal pool 0x00048408 at scalar shadow 0xFFFF1040."
+
+[[hook]]
+key = "scalar_0_8dfcc"
+address = 0x0008DFCC
+width = 4
+stock = 0x00009170
+replacement = 0xFFFF1040
+purpose = "Point maf_fuel_k_value reader literal pool 0x0008DFCC at scalar shadow 0xFFFF1040."
+
+[[hook]]
+key = "scalar_1_458b0"
+address = 0x000458B0
+width = 4
+stock = 0x00008965
+replacement = 0xFFFF1042
+purpose = "Point maf_scaling_factor reader literal pool 0x000458B0 at scalar shadow 0xFFFF1042."
+
+[[hook]]
+key = "scalar_1_45b78"
+address = 0x00045B78
+width = 4
+stock = 0x00008965
+replacement = 0xFFFF1042
+purpose = "Point maf_scaling_factor reader literal pool 0x00045B78 at scalar shadow 0xFFFF1042."
+
+[[hook]]
+key = "scalar_1_460ec"
+address = 0x000460EC
+width = 4
+stock = 0x00008965
+replacement = 0xFFFF1042
+purpose = "Point maf_scaling_factor reader literal pool 0x000460EC at scalar shadow 0xFFFF1042."
+
+[[hook]]
+key = "scalar_1_463b0"
+address = 0x000463B0
+width = 4
+stock = 0x00008965
+replacement = 0xFFFF1042
+purpose = "Point maf_scaling_factor reader literal pool 0x000463B0 at scalar shadow 0xFFFF1042."
+
+[[hook]]
+key = "scalar_1_4840c"
+address = 0x0004840C
+width = 4
+stock = 0x00008965
+replacement = 0xFFFF1042
+purpose = "Point maf_scaling_factor reader literal pool 0x0004840C at scalar shadow 0xFFFF1042."
+
+[[hook]]
+key = "scalar_2_486a4"
+address = 0x000486A4
+width = 4
+stock = 0x000094D4
+replacement = 0xFFFF1044
+purpose = "Point base_fuel_schedule_reference reader literal pool 0x000486A4 at scalar shadow 0xFFFF1044."
+
+[[hook]]
+key = "scalar_2_97c6c"
+address = 0x00097C6C
+width = 4
+stock = 0x000094D4
+replacement = 0xFFFF1044
+purpose = "Point base_fuel_schedule_reference reader literal pool 0x00097C6C at scalar shadow 0xFFFF1044."
+
+[[hook]]
+key = "scalar_2_97f24"
+address = 0x00097F24
+width = 4
+stock = 0x000094D4
+replacement = 0xFFFF1044
+purpose = "Point base_fuel_schedule_reference reader literal pool 0x00097F24 at scalar shadow 0xFFFF1044."
+
+[[hook]]
+key = "scalar_2_9821c"
+address = 0x0009821C
+width = 4
+stock = 0x000094D4
+replacement = 0xFFFF1044
+purpose = "Point base_fuel_schedule_reference reader literal pool 0x0009821C at scalar shadow 0xFFFF1044."
+
+[[hook]]
+key = "scalar_2_ab418"
+address = 0x000AB418
+width = 4
+stock = 0x000094D4
+replacement = 0xFFFF1044
+purpose = "Point base_fuel_schedule_reference reader literal pool 0x000AB418 at scalar shadow 0xFFFF1044."
+
+[[hook]]
+key = "scalar_2_ab614"
+address = 0x000AB614
+width = 4
+stock = 0x000094D4
+replacement = 0xFFFF1044
+purpose = "Point base_fuel_schedule_reference reader literal pool 0x000AB614 at scalar shadow 0xFFFF1044."
+
+[[hook]]
+key = "scalar_3_84a88"
+address = 0x00084A88
+width = 4
+stock = 0x00008B79
+replacement = 0xFFFF1046
+purpose = "Point injector_latency_14v reader literal pool 0x00084A88 at scalar shadow 0xFFFF1046."
+
+[[hook]]
+key = "scalar_4_84a84"
+address = 0x00084A84
+width = 4
+stock = 0x00008493
+replacement = 0xFFFF1047
+purpose = "Point injector_latency_voltage_slope reader literal pool 0x00084A84 at scalar shadow 0xFFFF1047."
+
+[[hook]]
+key = "scalar_5_7a4b4"
+address = 0x0007A4B4
+width = 4
+stock = 0x00009492
+replacement = 0xFFFF1048
+purpose = "Point injector_min_pulse_precursor reader literal pool 0x0007A4B4 at scalar shadow 0xFFFF1048."
+
+[[hook]]
+key = "scalar_5_82420"
+address = 0x00082420
+width = 4
+stock = 0x00009492
+replacement = 0xFFFF1048
+purpose = "Point injector_min_pulse_precursor reader literal pool 0x00082420 at scalar shadow 0xFFFF1048."
+
+[[hook]]
+key = "scalar_5_83fa8"
+address = 0x00083FA8
+width = 4
+stock = 0x00009492
+replacement = 0xFFFF1048
+purpose = "Point injector_min_pulse_precursor reader literal pool 0x00083FA8 at scalar shadow 0xFFFF1048."
+
+[[hook]]
+key = "scalar_5_a1c64"
+address = 0x000A1C64
+width = 4
+stock = 0x00009492
+replacement = 0xFFFF1048
+purpose = "Point injector_min_pulse_precursor reader literal pool 0x000A1C64 at scalar shadow 0xFFFF1048."
+
+[[hook]]
+key = "scalar_6_8a0f0"
+address = 0x0008A0F0
+width = 4
+stock = 0x00009096
+replacement = 0xFFFF104A
+purpose = "Point injector_min_pulse_affine_floor reader literal pool 0x0008A0F0 at scalar shadow 0xFFFF104A."
+
+# ---------------------------------------------------------------------------
+# 4. System and standalone HCAN1 hooks (8 hooks)
+# ---------------------------------------------------------------------------
+
+[[hook]]
+key = "early_cold_ram_init"
+address = 0x0002E048
+width = 4
+stock = 0x0002BF9E
+replacement = 0x00140510
+purpose = "Zero Live Tuning RAM and seed direct scalar shadows on cold boot before stock 0x0002BF9E, 0x0002E0A0, and early interpolation/scalar readers run."
+
+[[hook]]
+key = "early_warm_ram_init"
+address = 0x0002E184
+width = 4
+stock = 0x0002C0CE
+replacement = 0x00140520
+purpose = "Zero Live Tuning RAM and seed direct scalar shadows on warm reinit before stock 0x0002C0CE and 0x0002C118 -> 0x00033140 -> lt_r4_2a9f4 run."
+
+[[hook]]
+key = "warm_startup_chain"
+address = 0x0002E098
+width = 4
+stock = 0x0003357C
+replacement = 0x00140500
+purpose = "Zero Live Tuning RAM, seed direct scalar shadows, and tail-jump to MSCF startup_wrapper 0x0013F5C0 on warm operational reinit preserving PR."
+
+[[hook]]
+key = "startup_chain"
+address = 0x0002E18C
+width = 4
+stock = 0x0013F5C0
+replacement = 0x00140500
+purpose = "Zero Live Tuning RAM, copy direct scalar shadows from Flash, and tail-jump to MSCF startup_wrapper 0x0013F5C0 without pushing PR."
+
+[[hook]]
+key = "hcan1_init_1"
+address = 0x00034A7C
+width = 4
+stock = 0x0011F2EC
+replacement = 0x001405A0
+purpose = "Wrap primary stock HCAN1 initializer 0x0011F2EC to configure standalone MB22 (RX 0x6FF) and MB26 (TX 0x6FE)."
+
+[[hook]]
+key = "hcan1_init_2"
+address = 0x001207B8
+width = 4
+stock = 0x0011F2EC
+replacement = 0x001405A0
+purpose = "Wrap secondary stock HCAN1 reinitializer 0x0011F2EC to preserve standalone MB22 (RX 0x6FF) and MB26 (TX 0x6FE)."
+
+[[hook]]
+key = "main_loop_transport"
+address = 0x0002E4D4
+width = 4
+stock = 0x00021240
+replacement = 0x00140680
+purpose = "Wrap main-loop task 0x00021240 to poll standalone MB22 (0x6FF) 0x20..0x2F commands and submit queued 0x6FE responses on MB26."
+
+[[hook]]
+key = "hcan1_sle1_vector"
+address = 0x000203A0
+width = 4
+stock = 0x00127910
+replacement = 0x00140800
+purpose = "Handle standalone MB26 0x6FE TXACK1/ABACK1 completions and tail-chain directly to stock HCAN1 SLE1 ISR 0x00127910."

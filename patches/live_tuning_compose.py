@@ -20,6 +20,7 @@ from patches import can_telemetry_compose
 from patches import live_tuning
 from patches import live_tuning_assembly
 from patches import live_tuning_layout
+from patches import map_switching_assembly as assembly_common
 from patches import map_switching_layout as common
 from patches import rotational_idle_compose
 from tools.logs import live_tuning_protocol
@@ -31,7 +32,9 @@ HCAN1_MAILBOX_RECORD_COUNT = 30
 HCAN1_RECORD_STRIDE = 4
 HCAN1_RX_TYPES = frozenset((1, 2))
 HCAN1_TX_TYPES = frozenset((3, 4))
+SH7059_HCAN1_TX_TYPES = frozenset((3, 4, 0x23, 0x53, 0xA3, 0xB3, 0xC3))
 HCAN1_INACTIVE_TYPE = 5
+STOCK_INACTIVE_MAILBOX_RECORD = b"\x05\x00\x00\x00"
 
 
 @dataclass(frozen=True)
@@ -50,9 +53,20 @@ class Composition:
     checksums_recalculated: bool = False
 
 
-def build_base_composition() -> bytes:
-    return rotational_idle_compose.compose(
-        base=can_telemetry_compose.compose().data
+def build_base_composition(rom: str = "JK08A") -> bytes:
+    canonical = live_tuning._normalize_rom(rom)
+    if canonical == "JK08A":
+        return rotational_idle_compose.compose(
+            base=can_telemetry_compose.compose().data
+        ).data
+    from patches import map_switching_compose
+    from patches import runtime_targets
+
+    target = runtime_targets.load_runtime_target(canonical)
+    return map_switching_compose.compose(
+        layout=target.map_layout,
+        image=target.stock_image,
+        blobs=target.map_payloads,
     ).data
 
 
@@ -87,7 +101,7 @@ def _validate_configuration(
             f"configuration is {len(raw)} bytes, expected {layout.configuration.size}"
         )
     model = live_tuning.decode_config(raw)
-    live_tuning.require_jk08a_structural_config(model)
+    live_tuning.require_structural_config_for_rom(layout.rom, model)
     if live_tuning.encode_config(model) != raw:
         raise ValueError("Live Tuning configuration round trip differs")
     return model, raw
@@ -107,6 +121,7 @@ def _validate_scalar_table(
             f"scalar_table is {len(raw)} bytes, expected {layout.scalar_table.size}"
         )
     records = live_tuning.decode_scalar_table(raw, scalar_count)
+    shadow_size = layout.ram.scalar_shadow.size
     for idx, (rom_addr, shadow_off, total_bytes, elem_width, flags) in enumerate(records):
         if not (0 < rom_addr <= 0xFFFFFFFF):
             raise ValueError(f"scalar_table[{idx}]: invalid rom_addr {rom_addr:#x}")
@@ -116,10 +131,10 @@ def _validate_scalar_table(
             raise ValueError(
                 f"scalar_table[{idx}]: total_bytes={total_bytes} incompatible with elem_width={elem_width}"
             )
-        if shadow_off + total_bytes > live_tuning.JK08A_SCALAR_SHADOW_SIZE:
+        if shadow_off + total_bytes > shadow_size:
             raise ValueError(
                 f"scalar_table[{idx}]: shadow span [{shadow_off:#x}, {shadow_off + total_bytes:#x}) "
-                f"exceeds {live_tuning.JK08A_SCALAR_SHADOW_SIZE}-byte shadow block"
+                f"exceeds {shadow_size}-byte shadow block"
             )
         if elem_width == 2 and (shadow_off & 1) != 0:
             raise ValueError(
@@ -127,10 +142,95 @@ def _validate_scalar_table(
             )
         if (flags & ~live_tuning.SCALAR_FLAG_REJECT_ZERO) != 0:
             raise ValueError(f"scalar_table[{idx}]: unknown flags {flags:#04x}")
+    expected = live_tuning.encode_scalar_table(
+        live_tuning.static_scalars_for_rom(layout.rom)
+    )
+    if raw != expected:
+        raise ValueError(
+            f"{layout.rom}: scalar_table differs from the pinned ROM direct-scalar contract"
+        )
     return raw
 
 
-def _validate_live_tuning_can_id(base_bytes: bytes) -> int:
+def _validate_standalone_can_ids(
+    base_bytes: bytes,
+    layout: live_tuning_layout.Layout,
+) -> int:
+    can_cfg = layout.can
+    if can_cfg is None:
+        raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
+    table_end = (
+        can_cfg.mailbox_table_start
+        + can_cfg.mailbox_record_count * HCAN1_RECORD_STRIDE
+    )
+    if len(base_bytes) < table_end:
+        raise ValueError(
+            f"{layout.rom}: base image is too small for HCAN1 mailbox table checks"
+        )
+
+    for role, mb_idx, rec_addr in (
+        ("RX", can_cfg.rx_mailbox_index, can_cfg.rx_mailbox_record_address),
+        ("TX", can_cfg.tx_mailbox_index, can_cfg.tx_mailbox_record_address),
+    ):
+        actual = base_bytes[rec_addr : rec_addr + HCAN1_RECORD_STRIDE]
+        if actual != STOCK_INACTIVE_MAILBOX_RECORD:
+            raise ValueError(
+                f"{layout.rom}: standalone Live Tuning {role} mailbox {mb_idx} "
+                f"ROM record at {rec_addr:#010x} is not inactive "
+                f"(expected {STOCK_INACTIVE_MAILBOX_RECORD.hex()}, got {actual.hex()})"
+            )
+
+    base_id = can_cfg.base_can_id
+    if not (1 <= base_id <= can_telemetry.MAX_BASE_CAN_ID):
+        raise ValueError(
+            f"{layout.rom}: Live Tuning base CAN ID {base_id:#05x} "
+            f"is outside 0x001..{can_telemetry.MAX_BASE_CAN_ID:#05x}"
+        )
+    resp_id = live_tuning_protocol.response_can_id(base_id)
+    ctrl_id = live_tuning_protocol.control_can_id(base_id)
+    checked_ids = (("response", resp_id), ("control", ctrl_id))
+    for role, cid in checked_ids:
+        if cid in can_cfg.hardcoded_diag_ids:
+            raise ValueError(
+                f"{layout.rom}: Live Tuning {role} CAN ID {cid:#05x} conflicts "
+                "with hardcoded diagnostic CAN ID"
+            )
+        if cid >= 0x700:
+            raise ValueError(
+                f"{layout.rom}: Live Tuning {role} CAN ID {cid:#05x} must be "
+                "below 0x700 (reserved diagnostic range)"
+            )
+
+    for index in range(can_cfg.mailbox_record_count):
+        address = can_cfg.mailbox_table_start + index * HCAN1_RECORD_STRIDE
+        kind = base_bytes[address]
+        if kind == HCAN1_INACTIVE_TYPE:
+            continue
+        if kind in HCAN1_RX_TYPES:
+            direction = "RX"
+        elif kind in SH7059_HCAN1_TX_TYPES:
+            direction = "TX"
+        else:
+            raise ValueError(
+                f"{layout.rom}: unreviewed stock HCAN1 record type {kind:#04x} at {address:#x}"
+            )
+        stock_id = struct.unpack_from(">H", base_bytes, address + 2)[0] >> 5
+        mailbox = 1 if (kind & 0xF0) or index > 30 else index + 1
+        for role, cid in checked_ids:
+            if cid == stock_id:
+                raise ValueError(
+                    f"{layout.rom}: Live Tuning {role} CAN ID {cid:#05x} conflicts with "
+                    f"stock HCAN1 mailbox {mailbox} ({direction}, ROM record {index + 1})"
+                )
+    return resp_id
+
+
+def _validate_live_tuning_can_id(
+    base_bytes: bytes,
+    layout: live_tuning_layout.Layout | None = None,
+) -> int:
+    if layout is not None and layout.standalone_can:
+        return _validate_standalone_can_ids(base_bytes, layout)
     table_end = HCAN1_MAILBOX_TABLE_START + HCAN1_MAILBOX_RECORD_COUNT * HCAN1_RECORD_STRIDE
     if len(base_bytes) < max(TELEMETRY_BASE_ID_ADDRESS + 2, table_end):
         raise ValueError("base image is too small for HCAN1 mailbox and telemetry config checks")
@@ -179,7 +279,7 @@ def compose(
     scalar_table: bytes | tuple[live_tuning.DirectScalarSpec, ...] | None = None,
 ) -> Composition:
     layout = layout or live_tuning_layout.load_layout()
-    base_bytes = build_base_composition() if base is None else bytes(base)
+    base_bytes = build_base_composition(layout.rom) if base is None else bytes(base)
     base_sha = hashlib.sha256(base_bytes).hexdigest()
     if (
         base is None
@@ -209,14 +309,30 @@ def compose(
 
     cfg_model, cfg_bytes = _validate_configuration(
         layout,
-        live_tuning.default_jk08a_config() if configuration is None else configuration,
+        live_tuning.default_config_for_rom(layout.rom)
+        if configuration is None
+        else configuration,
     )
     tbl_bytes = _validate_scalar_table(
         layout,
-        live_tuning.encode_scalar_table() if scalar_table is None else scalar_table,
+        live_tuning.encode_scalar_table(
+            live_tuning.static_scalars_for_rom(layout.rom)
+        )
+        if scalar_table is None
+        else scalar_table,
         cfg_model.scalar_count,
     )
-    resp_id = _validate_live_tuning_can_id(base_bytes)
+    resp_id = _validate_live_tuning_can_id(base_bytes, layout=layout)
+    if layout.standalone_can:
+        wrappers_unit = layout.assembly_unit_by_key["wrappers"]
+        parsed_wrappers = assembly_common.parse_source(
+            Path(__file__).resolve().parent / wrappers_unit.source,
+            wrappers_unit.span.start,
+            wrappers_unit.span.end,
+        )
+        live_tuning_assembly.validate_standalone_can_literals(
+            layout, parsed_wrappers, validated_blobs["wrappers"]
+        )
 
     owned = base_bytes[layout.owned_rom.start : layout.owned_rom.end]
     if owned != bytes([0xFF]) * layout.owned_rom.size:

@@ -151,16 +151,28 @@ def update_rotational_idle(layout, layout_text, assemble=None):
     return rendered, rotational_idle_assembly.render_payloads(updated, blobs), changed
 
 
-def build_live_tuning():
-    """Reconstruct the canonical Live Tuning manifest with GNU sh-elf-as."""
-    layout = live_tuning_layout.load_layout()
+def build_live_tuning_for_rom(rom: str = "JK08A"):
+    """Reconstruct a Live Tuning manifest for ``rom`` with GNU sh-elf-as."""
+    layout = live_tuning_layout.load_layout(rom)
     live_tuning_layout.validate_structure(layout)
     parsed = live_tuning_assembly.validate_assembly_sources(layout)
-    with tempfile.TemporaryDirectory(prefix="vq-lt-payloads-") as directory:
+    with tempfile.TemporaryDirectory(
+        prefix=f"vq-lt-{layout.rom.lower()}-payloads-"
+    ) as directory:
         blobs = _assemble(layout, parsed, Path(directory), canonical=True)
     live_tuning_assembly.validate_instruction_semantics(layout, parsed, blobs)
     live_tuning_compose.compose(layout=layout, blobs=blobs)
     return live_tuning_assembly.render_payloads(layout, blobs)
+
+
+def build_live_tuning():
+    """Reconstruct the canonical JK08A Live Tuning manifest with GNU sh-elf-as."""
+    return build_live_tuning_for_rom("JK08A")
+
+
+def build_live_tuning_1me3b():
+    """Reconstruct the exact 1ME3B Live Tuning manifest with GNU sh-elf-as."""
+    return build_live_tuning_for_rom("1ME3B")
 
 
 def update_live_tuning(layout, layout_text, assemble=None):
@@ -523,24 +535,41 @@ def _worker_count(task_count, jobs=None):
     return max(1, min(task_count, os.cpu_count() or 1))
 
 
-def _run_all_builders(roms, *, jobs=None, include_live_tuning=False):
-    task_count = len(roms) + (4 if include_live_tuning else 3)
+def _run_all_builders(
+    roms,
+    *,
+    jobs=None,
+    include_live_tuning=False,
+    include_live_tuning_1me3b=False,
+):
+    task_count = (
+        len(roms)
+        + 3
+        + int(include_live_tuning)
+        + int(include_live_tuning_1me3b)
+    )
     workers = _worker_count(task_count, jobs)
     builders = [build_rolling, build_telemetry, build_rotational_idle, build_locks]
     if include_live_tuning:
         builders.append(build_live_tuning)
+    if include_live_tuning_1me3b:
+        builders.append(build_live_tuning_1me3b)
     if workers > 1 and all(_is_native_fn(fn) for fn in builders):
         with ProcessPoolExecutor(max_workers=workers) as pool:
             rolling_f = pool.submit(build_rolling)
             telemetry_f = pool.submit(build_telemetry)
             rotational_f = pool.submit(build_rotational_idle)
             live_tuning_f = pool.submit(build_live_tuning) if include_live_tuning else None
+            live_tuning_1me3b_f = (
+                pool.submit(build_live_tuning_1me3b) if include_live_tuning_1me3b else None
+            )
             lock_fs = [pool.submit(build_locks, rom) for rom in roms]
             return (
                 rolling_f.result(),
                 telemetry_f.result(),
                 rotational_f.result(),
                 live_tuning_f.result() if live_tuning_f is not None else None,
+                live_tuning_1me3b_f.result() if live_tuning_1me3b_f is not None else None,
                 render([future.result() for future in lock_fs]),
             )
     return (
@@ -548,6 +577,7 @@ def _run_all_builders(roms, *, jobs=None, include_live_tuning=False):
         build_telemetry(),
         build_rotational_idle(),
         build_live_tuning() if include_live_tuning else None,
+        build_live_tuning_1me3b() if include_live_tuning_1me3b else None,
         render([build_locks(rom) for rom in roms]),
     )
 
@@ -574,7 +604,7 @@ def main(argv=None):
     )
     parser.add_argument(
         "--live-tuning", action="store_true",
-        help="reconstruct canonical JK08A Live Tuning instead of relocated targets",
+        help="reconstruct Live Tuning (JK08A and 1ME3B) instead of relocated targets",
     )
     parser.add_argument(
         "--eep-kernel", action="store_true",
@@ -616,17 +646,20 @@ def main(argv=None):
     if args.all:
         roms = runtime_targets.RELOCATED_ROMS
         include_live_tuning = live_tuning_layout.load_layout().payloads_ready
+        include_live_tuning_1me3b = live_tuning_layout.load_layout("1ME3B").payloads_ready
         try:
             (
                 rolling_content,
                 telemetry_content,
                 rotational_content,
                 live_tuning_content,
+                live_tuning_1me3b_content,
                 relocated_content,
             ) = _run_all_builders(
                 roms,
                 jobs=args.jobs,
                 include_live_tuning=include_live_tuning,
+                include_live_tuning_1me3b=include_live_tuning_1me3b,
             )
         except can_telemetry_locks.LockError as error:
             parser.error(str(error))
@@ -638,6 +671,14 @@ def main(argv=None):
         if include_live_tuning:
             results.append(
                 ("family=live_tuning", live_tuning_assembly.DEFAULT_PAYLOADS, live_tuning_content)
+            )
+        if include_live_tuning_1me3b:
+            results.append(
+                (
+                    "family=live_tuning_1me3b",
+                    live_tuning_assembly.ME3B_PAYLOADS,
+                    live_tuning_1me3b_content,
+                )
             )
         results.append(
             (f"targets={len(roms)}", runtime_targets.DEFAULT_PAYLOADS, relocated_content)
@@ -654,6 +695,53 @@ def main(argv=None):
             else:
                 path.write_bytes(encoded)
             print(f"status=PASS output={path} {scope}")
+        return 0
+    if args.live_tuning and args.output is None:
+        lt_targets = (
+            (
+                "JK08A",
+                live_tuning_layout.DEFAULT_MANIFEST,
+                live_tuning_assembly.DEFAULT_PAYLOADS,
+                build_live_tuning,
+                "family=live_tuning",
+            ),
+            (
+                "1ME3B",
+                live_tuning_layout.ME3B_MANIFEST,
+                live_tuning_assembly.ME3B_PAYLOADS,
+                build_live_tuning_1me3b,
+                "family=live_tuning_1me3b",
+            ),
+        )
+        if args.update:
+            for rom, layout_path, payload_path, _builder, scope in lt_targets:
+                try:
+                    layout_text, content, changed = update_live_tuning(
+                        live_tuning_layout.load_layout(layout_path),
+                        layout_path.read_text(encoding="utf-8"),
+                    )
+                except ValueError as error:
+                    parser.error(str(error))
+                _replace_files({layout_path: layout_text, payload_path: content})
+                for field, declared, derived in changed:
+                    print(f"lock {rom}.{field}: {declared} -> {derived}")
+                print(
+                    f"status=PASS output={payload_path} layout={layout_path} "
+                    f"{scope} changed_locks={len(changed)}"
+                )
+            return 0
+        for _rom, _layout_path, payload_path, builder, scope in lt_targets:
+            encoded = builder().encode("utf-8")
+            if args.check:
+                try:
+                    current = payload_path.read_bytes()
+                except OSError as error:
+                    parser.error(str(error))
+                if current != encoded:
+                    parser.error(f"generated payloads differ: {payload_path}")
+            else:
+                payload_path.write_bytes(encoded)
+            print(f"status=PASS output={payload_path} {scope}")
         return 0
     output = args.output or (
         launch_control_assembly.DEFAULT_PAYLOADS if args.rolling

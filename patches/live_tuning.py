@@ -57,16 +57,20 @@ MAX_SCALAR_RECORDS = 16
 SCALAR_FLAG_REJECT_ZERO = 0x01
 MAX_WINDOWS = 10
 
+SCALAR_SHADOW_SIZE = 64
+REDIRECT_TABLE_SIZE = MAX_SLOTS * 8
+REDIRECT_META_SIZE = MAX_SLOTS * 4
+
 JK08A_CONFIG_ADDR = 0x000DBF00
 JK08A_SCALAR_TABLE_ADDR = 0x000DBF80
 
 JK08A_STATE_BASE = 0xFFFF6280
 JK08A_SCALAR_SHADOW_BASE = 0xFFFF62C0
-JK08A_SCALAR_SHADOW_SIZE = 64
+JK08A_SCALAR_SHADOW_SIZE = SCALAR_SHADOW_SIZE
 JK08A_REDIRECT_TABLE_BASE = 0xFFFF6300
-JK08A_REDIRECT_TABLE_SIZE = MAX_SLOTS * 8
+JK08A_REDIRECT_TABLE_SIZE = REDIRECT_TABLE_SIZE
 JK08A_REDIRECT_META_BASE = 0xFFFF6380
-JK08A_REDIRECT_META_SIZE = MAX_SLOTS * 4
+JK08A_REDIRECT_META_SIZE = REDIRECT_META_SIZE
 JK08A_STAGING_BASE = 0xFFFF63C0
 JK08A_POOL_BASE = 0xFFFF6400
 JK08A_POOL_SIZE = 3008
@@ -87,6 +91,45 @@ JK08A_ALLOWED_WINDOWS: tuple[tuple[int, int], ...] = (
 
 # Deterministic build fingerprint invariant to calibration-byte edits ("7MFK").
 JK08A_DEFAULT_BUILD_FINGERPRINT = 0x374D464B
+
+# Exact 1ME3B (SH7059, 1.5 MiB) ROM/RAM contract shifted to 0xFFFF1000.
+ME3B_CONFIG_ADDRESS = 0x00142300
+ME3B_CONFIG_ADDR = ME3B_CONFIG_ADDRESS
+ME3B_SCALAR_TABLE_ADDRESS = 0x00142380
+ME3B_SCALAR_TABLE_ADDR = ME3B_SCALAR_TABLE_ADDRESS
+
+ME3B_STATE_BASE = 0xFFFF1000
+ME3B_SCALAR_SHADOW_BASE = 0xFFFF1040
+ME3B_SCALAR_SHADOW_SIZE = SCALAR_SHADOW_SIZE
+ME3B_REDIRECT_TABLE_BASE = 0xFFFF1080
+ME3B_REDIRECT_TABLE_SIZE = REDIRECT_TABLE_SIZE
+ME3B_REDIRECT_META_BASE = 0xFFFF1100
+ME3B_REDIRECT_META_SIZE = REDIRECT_META_SIZE
+ME3B_STAGING_BASE = 0xFFFF1140
+ME3B_POOL_BASE = 0xFFFF1180
+ME3B_POOL_SIZE = 16384
+
+ME3B_MS_LIMITER_SHADOW_BASE = 0xFFFF0C10
+ME3B_MS_LIMITER_SHADOW_SIZE = 44
+ME3B_MS_FUEL_CUT_CAPS_SHADOW_OFFSET = 0x00
+ME3B_MS_FUEL_CUT_CURVES_SHADOW_OFFSET = 0x04
+ME3B_MS_THROTTLE_SHADOW_OFFSET = 0x28
+ME3B_MS_SLOT_COUNT = 5
+
+ME3B_ALLOWED_WINDOWS: tuple[tuple[int, int], ...] = (
+    (0x00008200, 0x00020000),
+    (0x0013B400, 0x0013B480),
+    (0x0013B500, 0x0013C520),
+    (0x0013CF80, 0x0013D000),
+    (0x0013D080, 0x0013D0C0),
+    (0x0013E180, 0x0013E580),
+)
+
+# Deterministic build fingerprint invariant to calibration-byte edits ("1ME3").
+ME3B_DEFAULT_BUILD_FINGERPRINT = 0x314D4533
+
+JK08A_COMPAT_ROMS = frozenset(("JK08A", "JK00A", "JK03A", "JK03B"))
+SUPPORTED_LIVE_TUNING_ROMS = frozenset((*JK08A_COMPAT_ROMS, "1ME3B"))
 
 
 @dataclass(frozen=True)
@@ -213,6 +256,147 @@ JK08A_DIRECT_SCALARS: tuple[DirectScalarSpec, ...] = (
 
 JK08A_STATIC_SCALAR_COUNT = 7
 
+ME3B_DIRECT_SCALARS: tuple[DirectScalarSpec, ...] = (
+    DirectScalarSpec(
+        scalar_id=0,
+        name="maf_fuel_k_value",
+        rom_addr=0x00009170,
+        shadow_off=0x00,
+        width=2,
+        allowed_sub_offs=(0,),
+        reject_zero=True,
+        total_bytes=2,
+        requires_mscf=False,
+    ),
+    DirectScalarSpec(
+        scalar_id=1,
+        name="maf_scaling_factor",
+        rom_addr=0x00008965,
+        shadow_off=0x02,
+        width=1,
+        allowed_sub_offs=(0,),
+        reject_zero=True,
+        total_bytes=1,
+        requires_mscf=False,
+    ),
+    DirectScalarSpec(
+        scalar_id=2,
+        name="base_fuel_schedule_reference",
+        rom_addr=0x000094D4,
+        shadow_off=0x04,
+        width=2,
+        allowed_sub_offs=(0,),
+        reject_zero=True,
+        total_bytes=2,
+        requires_mscf=False,
+    ),
+    DirectScalarSpec(
+        scalar_id=3,
+        name="injector_latency_14v",
+        rom_addr=0x00008B79,
+        shadow_off=0x06,
+        width=1,
+        allowed_sub_offs=(0,),
+        reject_zero=False,
+        total_bytes=1,
+        requires_mscf=False,
+    ),
+    DirectScalarSpec(
+        scalar_id=4,
+        name="injector_latency_voltage_slope",
+        rom_addr=0x00008493,
+        shadow_off=0x07,
+        width=1,
+        allowed_sub_offs=(0,),
+        reject_zero=False,
+        total_bytes=1,
+        requires_mscf=False,
+    ),
+    DirectScalarSpec(
+        scalar_id=5,
+        name="injector_min_pulse_precursor",
+        rom_addr=0x00009492,
+        shadow_off=0x08,
+        width=2,
+        allowed_sub_offs=(0,),
+        reject_zero=False,
+        total_bytes=2,
+        requires_mscf=False,
+    ),
+    DirectScalarSpec(
+        scalar_id=6,
+        name="injector_min_pulse_affine_floor",
+        rom_addr=0x00009096,
+        shadow_off=0x0A,
+        width=2,
+        allowed_sub_offs=(0, 2, 4, 6),
+        reject_zero=False,
+        total_bytes=8,
+        requires_mscf=False,
+    ),
+    DirectScalarSpec(
+        scalar_id=7,
+        name="rev_limit_fuel_cut_caps",
+        rom_addr=None,
+        shadow_off=ME3B_MS_FUEL_CUT_CAPS_SHADOW_OFFSET,
+        width=2,
+        allowed_sub_offs=(0, 2),
+        reject_zero=False,
+        total_bytes=4,
+        requires_mscf=True,
+    ),
+    DirectScalarSpec(
+        scalar_id=8,
+        name="rev_limit_throttle_cut",
+        rom_addr=None,
+        shadow_off=ME3B_MS_THROTTLE_SHADOW_OFFSET,
+        width=2,
+        allowed_sub_offs=(0,),
+        reject_zero=False,
+        total_bytes=2,
+        requires_mscf=True,
+    ),
+    DirectScalarSpec(
+        scalar_id=9,
+        name="rev_limit_fuel_cut_curves",
+        rom_addr=None,
+        shadow_off=ME3B_MS_FUEL_CUT_CURVES_SHADOW_OFFSET,
+        width=2,
+        allowed_sub_offs=tuple(range(0, 32, 2)),
+        reject_zero=False,
+        total_bytes=32,
+        requires_mscf=True,
+    ),
+)
+
+ME3B_STATIC_SCALAR_COUNT = 7
+ME3B_SCALAR_COUNT = len(ME3B_DIRECT_SCALARS)
+
+
+def _normalize_rom(rom: str) -> str:
+    key = str(rom).upper()
+    if key in JK08A_COMPAT_ROMS:
+        return "JK08A"
+    if key == "1ME3B":
+        return "1ME3B"
+    raise ValueError(f"unsupported Live Tuning ROM {rom!r}")
+
+
+def scalars_for_rom(rom: str) -> tuple[DirectScalarSpec, ...]:
+    """Return the complete DirectScalarSpec tuple (direct + MSCF) for ``rom``."""
+    canonical = _normalize_rom(rom)
+    if canonical == "JK08A":
+        return JK08A_DIRECT_SCALARS
+    return ME3B_DIRECT_SCALARS
+
+
+def static_scalars_for_rom(rom: str) -> tuple[DirectScalarSpec, ...]:
+    """Return the Flash-backed static direct scalar prefix for ``rom``."""
+    canonical = _normalize_rom(rom)
+    if canonical == "JK08A":
+        return JK08A_DIRECT_SCALARS[:JK08A_STATIC_SCALAR_COUNT]
+    return ME3B_DIRECT_SCALARS[:ME3B_STATIC_SCALAR_COUNT]
+
 
 def derive_session_key(fingerprint: int) -> int:
     """Derive a deterministic, non-zero 32-bit session key from a build fingerprint."""
@@ -308,6 +492,107 @@ def require_jk08a_structural_config(cfg: LiveTuningConfig) -> LiveTuningConfig:
     return cfg
 
 
+def default_1me3b_config(
+    *,
+    mscf_present: bool = True,
+    dual_maf: bool = True,
+    build_fingerprint: int = ME3B_DEFAULT_BUILD_FINGERPRINT,
+    session_key: int | None = None,
+) -> LiveTuningConfig:
+    """Return the canonical ``1ME3B`` (`SH7059`) ``LTCF v1`` configuration."""
+    cap_flags = CAP_AXIS_MONO_CHECK
+    if mscf_present:
+        cap_flags |= CAP_MSCF_PRESENT
+    if dual_maf:
+        cap_flags |= CAP_DUAL_MAF
+    key = derive_session_key(build_fingerprint) if session_key is None else session_key
+    cfg = LiveTuningConfig(
+        protocol_version=PROTOCOL_VERSION,
+        max_slots=MAX_SLOTS,
+        scalar_count=ME3B_STATIC_SCALAR_COUNT,
+        pool_size=ME3B_POOL_SIZE,
+        cap_flags=cap_flags,
+        build_fingerprint=build_fingerprint,
+        session_key=key,
+        allowed_windows=ME3B_ALLOWED_WINDOWS,
+    )
+    validate_config(cfg)
+    return cfg
+
+
+def require_1me3b_structural_config(cfg: LiveTuningConfig) -> LiveTuningConfig:
+    """Pin ``LTCF v1`` structural fields to the exact ``1ME3B`` contract."""
+    validate_config(cfg)
+    expected = default_1me3b_config(
+        build_fingerprint=cfg.build_fingerprint,
+        session_key=cfg.session_key,
+    )
+    if cfg != expected:
+        mismatched = [
+            field
+            for field in (
+                "protocol_version",
+                "max_slots",
+                "scalar_count",
+                "pool_size",
+                "cap_flags",
+                "allowed_windows",
+            )
+            if getattr(cfg, field) != getattr(expected, field)
+        ]
+        raise ValueError(
+            "LTCF structural fields differ from the 1ME3B contract: "
+            + ", ".join(mismatched)
+        )
+    return cfg
+
+
+def default_config_for_rom(
+    rom: str,
+    *,
+    mscf_present: bool = True,
+    dual_maf: bool = True,
+    build_fingerprint: int | None = None,
+    session_key: int | None = None,
+) -> LiveTuningConfig:
+    """Return the canonical ``LTCF v1`` configuration for ``rom``."""
+    canonical = _normalize_rom(rom)
+    if canonical == "JK08A":
+        fp = (
+            JK08A_DEFAULT_BUILD_FINGERPRINT
+            if build_fingerprint is None
+            else build_fingerprint
+        )
+        return default_jk08a_config(
+            mscf_present=mscf_present,
+            dual_maf=dual_maf,
+            build_fingerprint=fp,
+            session_key=session_key,
+        )
+    fp = (
+        ME3B_DEFAULT_BUILD_FINGERPRINT
+        if build_fingerprint is None
+        else build_fingerprint
+    )
+    return default_1me3b_config(
+        mscf_present=mscf_present,
+        dual_maf=dual_maf,
+        build_fingerprint=fp,
+        session_key=session_key,
+    )
+
+
+def require_structural_config_for_rom(
+    rom: str,
+    cfg: LiveTuningConfig,
+) -> LiveTuningConfig:
+    """Validate that ``cfg`` matches the pinned structural contract for ``rom``."""
+    canonical = _normalize_rom(rom)
+    if canonical == "JK08A":
+        return require_jk08a_structural_config(cfg)
+    return require_1me3b_structural_config(cfg)
+
+
 def validate_config(cfg: LiveTuningConfig) -> None:
     """Validate all ``LTCF v1`` structural and fail-closed bounds invariants."""
     if cfg.protocol_version != PROTOCOL_VERSION:
@@ -322,7 +607,7 @@ def validate_config(cfg: LiveTuningConfig) -> None:
         )
     if (cfg.cap_flags & CAP_MSCF_PRESENT) and cfg.scalar_count > 7:
         raise ValueError(
-            f"scalar_count cannot exceed 7 when MSCF limiters occupy IDs 7..8, "
+            f"scalar_count cannot exceed 7 when MSCF limiters occupy IDs 7+, "
             f"got {cfg.scalar_count}"
         )
     if not (4 <= cfg.pool_size <= 0x8000) or (cfg.pool_size & 3) != 0:
@@ -482,9 +767,9 @@ def encode_scalar_table(
                 f"scalar {spec.name!r} allowed_sub_offs={spec.allowed_sub_offs} "
                 f"must equal {expected_sub_offs}"
             )
-        if spec.shadow_off + total_bytes > JK08A_SCALAR_SHADOW_SIZE:
+        if spec.shadow_off + total_bytes > SCALAR_SHADOW_SIZE:
             raise ValueError(
-                f"scalar {spec.name!r} exceeds {JK08A_SCALAR_SHADOW_SIZE}-byte shadow block"
+                f"scalar {spec.name!r} exceeds {SCALAR_SHADOW_SIZE}-byte shadow block"
             )
         if spec.width == 2 and (spec.shadow_off & 1) != 0:
             raise ValueError(
@@ -553,39 +838,80 @@ class LiveTuningModel:
         self,
         config: LiveTuningConfig | None = None,
         *,
+        rom: str = "JK08A",
         rom_bytes: bytes | bytearray | None = None,
-        pool_base: int = JK08A_POOL_BASE,
-        scalars: tuple[DirectScalarSpec, ...] = JK08A_DIRECT_SCALARS,
+        pool_base: int | None = None,
+        scalars: tuple[DirectScalarSpec, ...] | None = None,
         ms_fuel_cut_tables: tuple[bytes, ...] | None = None,
         ms_fuel_cut_stock_tail: bytes = b"\x00" * 4,
         ms_throttle_stock_cluster: bytes = b"\x00" * 28,
         ms_throttle_values: tuple[int, ...] | None = None,
+        ms_fuel_cut_caps: tuple[bytes, ...] | None = None,
+        ms_fuel_cut_curves: tuple[bytes, ...] | None = None,
         active_map_slot: int = 0,
     ) -> None:
-        self.config = default_jk08a_config() if config is None else config
+        self.rom = _normalize_rom(rom)
+        if config is None:
+            self.config = default_config_for_rom(self.rom)
+        else:
+            self.config = config
         validate_config(self.config)
-        self.pool_base = pool_base
+        if pool_base is None:
+            self.pool_base = (
+                JK08A_POOL_BASE if self.rom == "JK08A" else ME3B_POOL_BASE
+            )
+        else:
+            self.pool_base = pool_base
+        resolved_scalars = (
+            scalars_for_rom(self.rom) if scalars is None else scalars
+        )
         self._rom: bytes | None = bytes(rom_bytes) if rom_bytes is not None else None
         self._sparse_rom: dict[int, int] = {}
 
         self._direct_scalars: dict[int, DirectScalarSpec] = {}
-        for spec in scalars:
+        for spec in resolved_scalars:
             if not spec.requires_mscf:
                 self._direct_scalars[spec.scalar_id] = spec
         for sid in range(self.config.scalar_count):
             if sid not in self._direct_scalars:
                 raise ValueError(f"missing DirectScalarSpec for scalar_id {sid}")
 
+        self.ms_slot_count = (
+            JK08A_MS_SLOT_COUNT if self.rom == "JK08A" else ME3B_MS_SLOT_COUNT
+        )
+        slot_count = self.ms_slot_count
         if ms_fuel_cut_tables is None:
             self.ms_fuel_cut_tables = tuple(
-                b"\x00" * 8 for _ in range(JK08A_MS_SLOT_COUNT)
+                b"\x00" * 8 for _ in range(slot_count)
             )
         else:
-            if len(ms_fuel_cut_tables) != JK08A_MS_SLOT_COUNT or any(
+            if len(ms_fuel_cut_tables) != slot_count or any(
                 len(tbl) != 8 for tbl in ms_fuel_cut_tables
             ):
                 raise ValueError("ms_fuel_cut_tables must be 5 x 8-byte entries")
             self.ms_fuel_cut_tables = tuple(bytes(tbl) for tbl in ms_fuel_cut_tables)
+
+        if ms_fuel_cut_caps is None:
+            self.ms_fuel_cut_caps = tuple(
+                b"\x00" * 4 for _ in range(slot_count)
+            )
+        else:
+            if len(ms_fuel_cut_caps) != slot_count or any(
+                len(tbl) != 4 for tbl in ms_fuel_cut_caps
+            ):
+                raise ValueError("ms_fuel_cut_caps must be 5 x 4-byte entries")
+            self.ms_fuel_cut_caps = tuple(bytes(tbl) for tbl in ms_fuel_cut_caps)
+
+        if ms_fuel_cut_curves is None:
+            self.ms_fuel_cut_curves = tuple(
+                b"\x00" * 32 for _ in range(slot_count)
+            )
+        else:
+            if len(ms_fuel_cut_curves) != slot_count or any(
+                len(tbl) != 32 for tbl in ms_fuel_cut_curves
+            ):
+                raise ValueError("ms_fuel_cut_curves must be 5 x 32-byte entries")
+            self.ms_fuel_cut_curves = tuple(bytes(tbl) for tbl in ms_fuel_cut_curves)
 
         if len(ms_fuel_cut_stock_tail) != 4:
             raise ValueError("ms_fuel_cut_stock_tail must be 4 bytes")
@@ -596,9 +922,9 @@ class LiveTuningModel:
         self.ms_throttle_stock_cluster = bytes(ms_throttle_stock_cluster)
 
         if ms_throttle_values is None:
-            self.ms_throttle_values = (0,) * JK08A_MS_SLOT_COUNT
+            self.ms_throttle_values = (0,) * slot_count
         else:
-            if len(ms_throttle_values) != JK08A_MS_SLOT_COUNT or any(
+            if len(ms_throttle_values) != slot_count or any(
                 not (0 <= val <= 0xFFFF) for val in ms_throttle_values
             ):
                 raise ValueError("ms_throttle_values must be 5 u16 values")
@@ -607,12 +933,17 @@ class LiveTuningModel:
         self.active_map_slot: int = active_map_slot
         self.limiter_commit_calls: int = 0
 
+        ms_limiter_size = (
+            JK08A_MS_LIMITER_SHADOW_SIZE
+            if self.rom == "JK08A"
+            else ME3B_MS_LIMITER_SHADOW_SIZE
+        )
         self.pool = bytearray(self.config.pool_size)
-        self.scalar_shadow = bytearray(JK08A_SCALAR_SHADOW_SIZE)
-        self.redirect_table = bytearray(JK08A_REDIRECT_TABLE_SIZE)
-        self.redirect_meta = bytearray(JK08A_REDIRECT_META_SIZE)
+        self.scalar_shadow = bytearray(SCALAR_SHADOW_SIZE)
+        self.redirect_table = bytearray(REDIRECT_TABLE_SIZE)
+        self.redirect_meta = bytearray(REDIRECT_META_SIZE)
         self.staging = bytearray(STAGING_SIZE)
-        self.ms_limiter_shadow = bytearray(JK08A_MS_LIMITER_SHADOW_SIZE)
+        self.ms_limiter_shadow = bytearray(ms_limiter_size)
         self.throttle_runtime_mirror = bytearray(2)
 
         self.locked = True
@@ -672,17 +1003,23 @@ class LiveTuningModel:
     def _normalized_ms_slot(self, slot: int | None = None) -> int:
         raw = self.active_map_slot if slot is None else slot
         idx = raw & 0xFF
-        return idx if idx < JK08A_MS_SLOT_COUNT else 0
+        return idx if idx < self.ms_slot_count else 0
 
     def limiter_commit(self, slot: int | None = None, *, _record_call: bool = True) -> int:
-        """Mirror ``limiter_commit`` (`0x000D3660`) with fail-closed slot clamp."""
+        """Mirror ``limiter_commit`` with fail-closed slot clamp."""
         normalized = self._normalized_ms_slot(slot)
-        self.ms_limiter_shadow[0:8] = self.ms_fuel_cut_tables[normalized]
-        self.ms_limiter_shadow[8:12] = self.ms_fuel_cut_stock_tail
-        self.ms_limiter_shadow[16:44] = self.ms_throttle_stock_cluster
-        throttle_bytes = struct.pack(">H", self.ms_throttle_values[normalized])
-        self.ms_limiter_shadow[24:26] = throttle_bytes
-        self.throttle_runtime_mirror[0:2] = throttle_bytes
+        if self.rom == "1ME3B":
+            self.ms_limiter_shadow[0:4] = self.ms_fuel_cut_caps[normalized]
+            self.ms_limiter_shadow[4:36] = self.ms_fuel_cut_curves[normalized]
+            throttle_bytes = struct.pack(">H", self.ms_throttle_values[normalized])
+            self.ms_limiter_shadow[40:42] = throttle_bytes
+        else:
+            self.ms_limiter_shadow[0:8] = self.ms_fuel_cut_tables[normalized]
+            self.ms_limiter_shadow[8:12] = self.ms_fuel_cut_stock_tail
+            self.ms_limiter_shadow[16:44] = self.ms_throttle_stock_cluster
+            throttle_bytes = struct.pack(">H", self.ms_throttle_values[normalized])
+            self.ms_limiter_shadow[24:26] = throttle_bytes
+            self.throttle_runtime_mirror[0:2] = throttle_bytes
         self.active_map_slot = normalized
         if _record_call:
             self.limiter_commit_calls += 1
@@ -1139,6 +1476,13 @@ class LiveTuningModel:
         if scalar_id == 7:
             if not self.mscf_present:
                 return Status.ERR_UNAVAILABLE, b"\x00\x00\x00\x00"
+            if self.rom == "1ME3B":
+                if width != 2 or sub_off not in (0, 2):
+                    return Status.ERR_ARG, b"\x00\x00\x00\x00"
+                dst = ME3B_MS_FUEL_CUT_CAPS_SHADOW_OFFSET + sub_off
+                self.ms_limiter_shadow[dst] = val0
+                self.ms_limiter_shadow[dst + 1] = val1
+                return Status.OK, bytes((seq, 0, 0, 0))
             if width != 2 or sub_off not in (0, 2, 4, 6):
                 return Status.ERR_ARG, b"\x00\x00\x00\x00"
             self.ms_limiter_shadow[sub_off] = val0
@@ -1148,6 +1492,13 @@ class LiveTuningModel:
         if scalar_id == 8:
             if not self.mscf_present:
                 return Status.ERR_UNAVAILABLE, b"\x00\x00\x00\x00"
+            if self.rom == "1ME3B":
+                if width != 2 or sub_off != 0:
+                    return Status.ERR_ARG, b"\x00\x00\x00\x00"
+                dst = ME3B_MS_THROTTLE_SHADOW_OFFSET
+                self.ms_limiter_shadow[dst] = val0
+                self.ms_limiter_shadow[dst + 1] = val1
+                return Status.OK, bytes((seq, 0, 0, 0))
             if width != 2 or sub_off != 8:
                 return Status.ERR_ARG, b"\x00\x00\x00\x00"
             dst = JK08A_MS_THROTTLE_SHADOW_OFFSET + sub_off
@@ -1155,6 +1506,16 @@ class LiveTuningModel:
             self.ms_limiter_shadow[dst + 1] = val1
             self.throttle_runtime_mirror[0] = val0
             self.throttle_runtime_mirror[1] = val1
+            return Status.OK, bytes((seq, 0, 0, 0))
+
+        if scalar_id == 9 and self.rom == "1ME3B":
+            if not self.mscf_present:
+                return Status.ERR_UNAVAILABLE, b"\x00\x00\x00\x00"
+            if width != 2 or sub_off >= 32 or (sub_off & 1) != 0:
+                return Status.ERR_ARG, b"\x00\x00\x00\x00"
+            dst = ME3B_MS_FUEL_CUT_CURVES_SHADOW_OFFSET + sub_off
+            self.ms_limiter_shadow[dst] = val0
+            self.ms_limiter_shadow[dst + 1] = val1
             return Status.OK, bytes((seq, 0, 0, 0))
 
         return Status.ERR_ARG, b"\x00\x00\x00\x00"
@@ -1172,7 +1533,10 @@ class LiveTuningModel:
             if not self.mscf_present:
                 return Status.ERR_UNAVAILABLE, b"\x00\x00\x00\x00"
             slot = self._normalized_ms_slot()
-            self.ms_limiter_shadow[0:8] = self.ms_fuel_cut_tables[slot]
+            if self.rom == "1ME3B":
+                self.ms_limiter_shadow[0:4] = self.ms_fuel_cut_caps[slot]
+            else:
+                self.ms_limiter_shadow[0:8] = self.ms_fuel_cut_tables[slot]
             return Status.OK, b"\x00\x00\x00\x00"
 
         if scalar_id == 8:
@@ -1180,8 +1544,18 @@ class LiveTuningModel:
                 return Status.ERR_UNAVAILABLE, b"\x00\x00\x00\x00"
             slot = self._normalized_ms_slot()
             throttle_bytes = struct.pack(">H", self.ms_throttle_values[slot])
-            self.ms_limiter_shadow[24:26] = throttle_bytes
-            self.throttle_runtime_mirror[0:2] = throttle_bytes
+            if self.rom == "1ME3B":
+                self.ms_limiter_shadow[40:42] = throttle_bytes
+            else:
+                self.ms_limiter_shadow[24:26] = throttle_bytes
+                self.throttle_runtime_mirror[0:2] = throttle_bytes
+            return Status.OK, b"\x00\x00\x00\x00"
+
+        if scalar_id == 9 and self.rom == "1ME3B":
+            if not self.mscf_present:
+                return Status.ERR_UNAVAILABLE, b"\x00\x00\x00\x00"
+            slot = self._normalized_ms_slot()
+            self.ms_limiter_shadow[4:36] = self.ms_fuel_cut_curves[slot]
             return Status.OK, b"\x00\x00\x00\x00"
 
         if scalar_id == SCALAR_REVERT_ALL:

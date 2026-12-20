@@ -19,6 +19,14 @@ from patches import map_switching_assembly as common
 
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("live-tuning-payloads.toml")
+ME3B_PAYLOADS = Path(__file__).with_name("live-tuning-1me3b-payloads.toml")
+PAYLOADS_BY_ROM = {
+    "JK08A": DEFAULT_PAYLOADS,
+    "JK00A": DEFAULT_PAYLOADS,
+    "JK03A": DEFAULT_PAYLOADS,
+    "JK03B": DEFAULT_PAYLOADS,
+    "1ME3B": ME3B_PAYLOADS,
+}
 
 SOURCE_LABELS = {
     "lt_fin_26770": "lt_fin_26770",
@@ -50,16 +58,95 @@ SOURCE_LABELS = {
     "lt_control_dispatch": "lt_control_dispatch",
 }
 
+ME3B_SOURCE_LABELS = {
+    name: name
+    for name in (
+        "lt_exp2d_28ac0",
+        "lt_exp2d_28c30",
+        "lt_exp2d_28c8c",
+        "lt_exp2d_28e10",
+        "lt_exp2d_28ff0",
+        "lt_exp2d_291dc",
+        "lt_exp2d_293d8",
+        "lt_exp2d_295f4",
+        "lt_exp2d_298b4",
+        "lt_exp2d_29ba8",
+        "lt_exp2d_29ec0",
+        "lt_exp2d_2a0b4",
+        "lt_exp2d_2a388",
+        "lt_exp2d_2a6b4",
+        "lt_exp2d_2b3b0",
+        "lt_exp2d_2b5a4",
+        "lt_exp2d_2b878",
+        "lt_exp2d_common",
+        "lt_exp1d_2ac9c",
+        "lt_exp1d_2ad6c",
+        "lt_exp1d_2aeac",
+        "lt_exp1d_2af88",
+        "lt_exp1d_2b0d4",
+        "lt_exp1d_2b1f0",
+        "lt_exp1d_2bbf8",
+        "lt_exp1d_2bcd4",
+        "lt_exp1d_2be20",
+        "lt_exp1d_common",
+        "lt_r4_288b4",
+        "lt_r4_289a8",
+        "lt_r4_289cc",
+        "lt_r4_2a9a4",
+        "lt_r4_2a9f4",
+        "lt_r4_2aa48",
+        "lt_r4_2aa98",
+        "lt_r4_2aaec",
+        "lt_r4_2ab40",
+        "lt_r4_2ab98",
+        "lt_r4_2abec",
+        "lt_r4_2ac3c",
+        "lt_r4_2bba4",
+        "lt_r4_common",
+        "lt_startup_wrapper",
+        "lt_early_ram_init",
+        "lt_warm_ram_init",
+        "lt_hcan1_init_wrapper",
+        "lt_main_wrapper",
+        "lt_sle1_isr",
+        "lt_mb26_submit",
+        "lt_crc16_ccitt",
+        "lt_control_dispatch",
+    )
+}
 
-def load_payloads(layout=None, path=DEFAULT_PAYLOADS) -> dict[str, bytes]:
+
+def default_payloads_for_rom(rom: str) -> Path:
+    key = str(rom).upper()
+    if key not in PAYLOADS_BY_ROM:
+        raise ValueError(f"unsupported Live Tuning ROM {rom!r}")
+    return PAYLOADS_BY_ROM[key]
+
+
+def source_labels_for_rom(rom: str) -> dict[str, str]:
+    key = str(rom).upper()
+    if key in ("JK08A", "JK00A", "JK03A", "JK03B"):
+        return SOURCE_LABELS
+    if key == "1ME3B":
+        return ME3B_SOURCE_LABELS
+    raise ValueError(f"unsupported Live Tuning ROM {rom!r}")
+
+
+def load_payloads(layout=None, path=None) -> dict[str, bytes]:
     layout = layout or layout_model.load_layout()
-    path = Path(path)
+    path = default_payloads_for_rom(layout.rom) if path is None else Path(path)
     with path.open("rb") as source:
         document = tomllib.load(source)
-    if set(document) != {"schema_version", "units"}:
-        raise ValueError(f"{path}: expected only schema_version and units")
+    keys = set(document)
+    if not ({"schema_version", "units"} <= keys <= {"schema_version", "payloads_ready", "units"}):
+        raise ValueError(f"{path}: expected only schema_version, optional payloads_ready, and units")
     if document["schema_version"] != 1:
         raise ValueError(f"{path}: unsupported schema_version")
+    doc_ready = document.get("payloads_ready", True)
+    if not isinstance(doc_ready, bool):
+        raise ValueError(f"{path}: payloads_ready must be a boolean")
+    if layout.payloads_ready and not doc_ready:
+        raise ValueError(f"{path}: payloads_ready=False while layout requires locked payloads")
     units_raw = document["units"]
     expected = set(layout.assembly_unit_by_key)
     if not isinstance(units_raw, dict) or set(units_raw) != expected:
@@ -81,13 +168,14 @@ def render_payloads(layout, blobs: dict[str, bytes]) -> str:
     if set(blobs) != expected:
         raise ValueError("payload unit set differs from layout")
     lines = [
-        "# SHA-locked GNU SH-2E payloads for exact JK08A Live Tuning.",
+        f"# SHA-locked GNU SH-2E payloads for exact {layout.rom} Live Tuning.",
         "# Each value covers the complete assembly-unit span, including 0xFF fill.",
         "",
         "schema_version = 1",
-        "",
-        "[units]",
     ]
+    if not layout.payloads_ready:
+        lines.append("payloads_ready = false")
+    lines.extend(["", "[units]"])
     for unit in layout.assembly_units:
         blob = layout_model.validate_assembled_blob(
             unit, blobs[unit.key], payloads_ready=layout.payloads_ready
@@ -102,13 +190,59 @@ def render_payloads(layout, blobs: dict[str, bytes]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _expected_standalone_ctrl0_literals(layout) -> dict[str, int]:
+    if layout.can is None:
+        raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
+    return {
+        "lt_init_ctrl0_rx": layout.can.control_can_id << 4,
+        "lt_init_ctrl0_tx": layout.can.response_can_id << 4,
+        "lt_submit_ctrl0_tx": layout.can.response_can_id << 4,
+    }
+
+
+def validate_standalone_can_literals(
+    layout,
+    parsed_wrappers: common.ParsedSource,
+    blob: bytes | None = None,
+) -> None:
+    if not layout.standalone_can:
+        return
+    expected = _expected_standalone_ctrl0_literals(layout)
+    unit = layout.assembly_unit_by_key["wrappers"]
+    stmts = parsed_wrappers.statement_by_address
+    for label, expected_word in expected.items():
+        addr = parsed_wrappers.labels.get(label)
+        if addr is None:
+            raise ValueError(f"wrappers: missing standalone CAN literal label {label}")
+        stmt = stmts.get(addr)
+        if stmt is None or stmt.kind != "word" or stmt.size != 2:
+            raise ValueError(
+                f"wrappers: label {label} at {addr:#010x} must be a single .word literal"
+            )
+        source_word = int(stmt.text, 0)
+        if source_word != expected_word:
+            raise ValueError(
+                f"wrappers: {label} source literal {source_word:#06x} != "
+                f"expected {expected_word:#06x} for base_can_id={layout.can.base_can_id:#05x}"
+            )
+        if blob is not None:
+            offset = addr - unit.span.start
+            blob_word = int.from_bytes(blob[offset : offset + 2], "big")
+            if blob_word != expected_word:
+                raise ValueError(
+                    f"wrappers: {label} payload literal {blob_word:#06x} != "
+                    f"expected {expected_word:#06x} for base_can_id={layout.can.base_can_id:#05x}"
+                )
+
+
 def validate_assembly_sources(layout=None) -> dict[str, common.ParsedSource]:
     layout = layout or layout_model.load_layout()
-    if set(SOURCE_LABELS) != set(layout.code_region_by_key):
+    source_labels = source_labels_for_rom(layout.rom)
+    if set(source_labels) != set(layout.code_region_by_key):
         raise ValueError(
             "SOURCE_LABELS differs from layout code regions: "
-            f"missing={sorted(set(layout.code_region_by_key) - set(SOURCE_LABELS))}; "
-            f"extra={sorted(set(SOURCE_LABELS) - set(layout.code_region_by_key))}"
+            f"missing={sorted(set(layout.code_region_by_key) - set(source_labels))}; "
+            f"extra={sorted(set(source_labels) - set(layout.code_region_by_key))}"
         )
     patches_dir = Path(__file__).resolve().parent
     parsed: dict[str, common.ParsedSource] = {}
@@ -126,7 +260,7 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedSource]:
                 )
         common._validate_delay_slots(parsed_unit, allow_tail_restore=True)
         for region_key in unit.code_regions:
-            label = SOURCE_LABELS[region_key]
+            label = source_labels[region_key]
             region = layout.code_region_by_key[region_key]
             actual = parsed_unit.labels.get(label)
             if actual != region.entry:
@@ -147,6 +281,8 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedSource]:
                     f"{unit.key}: data_bytes={actual_db}, expected {unit.data_bytes}"
                 )
         parsed[unit.key] = parsed_unit
+    if layout.standalone_can:
+        validate_standalone_can_literals(layout, parsed["wrappers"])
     return parsed
 
 
@@ -177,6 +313,10 @@ def validate_instruction_semantics(
                 addresses,
                 allow_tail_restore=True,
             )
+        )
+    if layout.standalone_can:
+        validate_standalone_can_literals(
+            layout, parsed_by_unit["wrappers"], blobs["wrappers"]
         )
     return common.InstructionAudit(
         instructions=sum(item.instructions for item in audits),

@@ -22,6 +22,9 @@ from patches import jk08a_checksums as canonical_checksums
 from patches import live_tuning_assembly
 from patches import live_tuning_compose
 from patches import live_tuning_layout
+from patches import map_switching_compose
+from patches import map_switching_cruise_free
+from patches import map_switching_eeprom
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import rotational_idle_assembly
@@ -114,8 +117,68 @@ def _require_base_endpoints(
         raise PatchError(f"{context}: Rotational Idle configuration is invalid")
 
 
+def _require_mscf_base_endpoints(
+    source: bytes,
+    map_layout,
+    map_payloads,
+    lt_layout: live_tuning_layout.Layout,
+    context: str,
+) -> None:
+    for unit in map_layout.assembly_units:
+        actual = source[unit.span.start : unit.span.end]
+        expected = map_switching_compose.endpoint_unit_bytes(
+            map_layout, map_payloads, unit
+        )
+        if actual != expected:
+            raise PatchError(f"{context}: Map Switching unit {unit.key} differs")
+    for hook in map_layout.hooks:
+        actual = _read_integer(source, hook.address, hook.width, map_layout.byte_order)
+        if actual != hook.replacement:
+            raise PatchError(f"{context}: Map Switching hook {hook.key} differs")
+    if map_layout.cruise_free is not None:
+        cf_span = map_layout.cruise_free.config
+        try:
+            cf_valid = map_switching_cruise_free.CruiseFreeConfig.from_bytes(
+                source[cf_span.start : cf_span.end]
+            ).is_valid()
+        except (TypeError, ValueError):
+            cf_valid = False
+        if not cf_valid:
+            raise PatchError(f"{context}: Map Switching cruise-free configuration is invalid")
+    if map_layout.eeprom_persistence is not None:
+        ee_span = map_layout.eeprom_persistence.config
+        try:
+            ee_valid = map_switching_eeprom.EepromPersistenceConfig.from_bytes(
+                source[ee_span.start : ee_span.end]
+            ).is_valid()
+        except (TypeError, ValueError):
+            ee_valid = False
+        if not ee_valid:
+            raise PatchError(
+                f"{context}: Map Switching EEPROM persistence configuration is invalid"
+            )
+    can_cfg = lt_layout.can
+    if can_cfg is None:
+        raise PatchError(f"{context}: standalone_can layout missing [can] config")
+    for role, mb_idx, rec_addr in (
+        ("RX", can_cfg.rx_mailbox_index, can_cfg.rx_mailbox_record_address),
+        ("TX", can_cfg.tx_mailbox_index, can_cfg.tx_mailbox_record_address),
+    ):
+        actual = source[rec_addr : rec_addr + live_tuning_compose.HCAN1_RECORD_STRIDE]
+        if actual != live_tuning_compose.STOCK_INACTIVE_MAILBOX_RECORD:
+            raise PatchError(
+                f"{context}: standalone Live Tuning {role} mailbox {mb_idx} "
+                f"ROM record at {rec_addr:#010x} is not inactive"
+            )
+
+
 def _final_write_offsets(layout: live_tuning_layout.Layout, checksum_layout=None):
-    checksum_layout = checksum_layout or canonical_checksums.LAYOUT
+    if checksum_layout is None:
+        checksum_layout = (
+            canonical_checksums.LAYOUT
+            if layout.rom == "JK08A"
+            else rom_checksums.layout_for_rom(layout.rom)
+        )
     composition = set(
         chain.from_iterable(
             range(item.start, item.end)
@@ -142,13 +205,20 @@ def patch_image(
     telemetry_payloads=None,
     ri_layout=None,
     ri_payloads=None,
+    map_layout=None,
+    map_payloads=None,
     require_base_endpoints: bool = True,
     source_name: str = "<memory>",
     expected_source_sha256: str | None = None,
     checksum_layout=None,
 ) -> PatchResult:
     lt_layout = layout or live_tuning_layout.load_layout()
-    checksum_layout = checksum_layout or canonical_checksums.LAYOUT
+    if checksum_layout is None:
+        checksum_layout = (
+            canonical_checksums.LAYOUT
+            if lt_layout.rom == "JK08A"
+            else rom_checksums.layout_for_rom(lt_layout.rom)
+        )
     try:
         if blobs is None:
             lt_payloads = live_tuning_assembly.load_payloads(lt_layout)
@@ -166,16 +236,24 @@ def patch_image(
                 for unit in lt_layout.assembly_units
             }
         if require_base_endpoints:
-            telemetry_layout = telemetry_layout or can_telemetry_layout.load_layout()
-            telemetry_payloads = (
-                telemetry_payloads
-                or can_telemetry_assembly.load_payloads(telemetry_layout)
-            )
-            ri_layout = ri_layout or rotational_idle_layout.load_layout()
-            ri_payloads = (
-                ri_payloads
-                or rotational_idle_assembly.load_payloads(ri_layout)
-            )
+            if lt_layout.standalone_can:
+                if map_layout is None or map_payloads is None:
+                    from patches import runtime_targets
+
+                    target = runtime_targets.load_runtime_target(lt_layout.rom)
+                    map_layout = map_layout or target.map_layout
+                    map_payloads = map_payloads or target.map_payloads
+            else:
+                telemetry_layout = telemetry_layout or can_telemetry_layout.load_layout()
+                telemetry_payloads = (
+                    telemetry_payloads
+                    or can_telemetry_assembly.load_payloads(telemetry_layout)
+                )
+                ri_layout = ri_layout or rotational_idle_layout.load_layout()
+                ri_payloads = (
+                    ri_payloads
+                    or rotational_idle_assembly.load_payloads(ri_layout)
+                )
     except (KeyError, OSError, ValueError) as error:
         raise PatchError(str(error)) from error
 
@@ -199,14 +277,23 @@ def patch_image(
         raise PatchError(str(error)) from error
 
     if require_base_endpoints:
-        _require_base_endpoints(
-            source,
-            telemetry_layout,
-            telemetry_payloads,
-            ri_layout,
-            ri_payloads,
-            source_name,
-        )
+        if lt_layout.standalone_can:
+            _require_mscf_base_endpoints(
+                source,
+                map_layout,
+                map_payloads,
+                lt_layout,
+                source_name,
+            )
+        else:
+            _require_base_endpoints(
+                source,
+                telemetry_layout,
+                telemetry_payloads,
+                ri_layout,
+                ri_payloads,
+                source_name,
+            )
 
     try:
         composed = live_tuning_compose.compose(

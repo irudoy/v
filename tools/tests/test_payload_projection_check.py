@@ -267,6 +267,7 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
         'telemetry': tmp_path / 'telemetry.toml',
         'rotational_idle': tmp_path / 'rotational.toml',
         'live_tuning': tmp_path / 'live_tuning.toml',
+        'live_tuning_1me3b': tmp_path / 'live_tuning_1me3b.toml',
         'relocated': tmp_path / 'relocated.toml',
     }
     for path in paths.values():
@@ -275,12 +276,14 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     monkeypatch.setattr(generator.can_telemetry_assembly, 'DEFAULT_PAYLOADS', paths['telemetry'])
     monkeypatch.setattr(generator.rotational_idle_assembly, 'DEFAULT_PAYLOADS', paths['rotational_idle'])
     monkeypatch.setattr(generator.live_tuning_assembly, 'DEFAULT_PAYLOADS', paths['live_tuning'])
+    monkeypatch.setattr(generator.live_tuning_assembly, 'ME3B_PAYLOADS', paths['live_tuning_1me3b'])
     monkeypatch.setattr(generator.runtime_targets, 'DEFAULT_PAYLOADS', paths['relocated'])
     monkeypatch.setattr(generator.runtime_targets, 'RELOCATED_ROMS', ('FIRST', 'SECOND'))
     monkeypatch.setattr(generator, 'build_rolling', lambda: CONTENT)
     monkeypatch.setattr(generator, 'build_telemetry', lambda: CONTENT)
     monkeypatch.setattr(generator, 'build_rotational_idle', lambda: CONTENT)
     monkeypatch.setattr(generator, 'build_live_tuning', lambda: CONTENT)
+    monkeypatch.setattr(generator, 'build_live_tuning_1me3b', lambda: CONTENT)
     monkeypatch.setattr(generator, 'build_locks', lambda rom: rom)
     monkeypatch.setattr(generator, 'render', lambda locks: CONTENT if locks == ['FIRST', 'SECOND'] else '')
     assert generator.main(['--all', '--check']) == 0
@@ -289,6 +292,8 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     assert 'family=telemetry' in out
     assert 'family=rotational_idle' in out
     assert 'family=live_tuning' in out
+    if generator.live_tuning_layout.load_layout('1ME3B').payloads_ready:
+        assert 'family=live_tuning_1me3b' in out
     assert 'targets=2' in out
     with pytest.raises(SystemExit) as error:
         generator.main(['--all', '--telemetry', '--check'])
@@ -296,6 +301,24 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     with pytest.raises(SystemExit) as error_lt:
         generator.main(['--all', '--live-tuning', '--check'])
     assert error_lt.value.code == 2
+
+
+def test_live_tuning_mode_checks_both_jk08a_and_1me3b(tmp_path, monkeypatch, capsys):
+    jk08a = tmp_path / 'jk08a.toml'
+    me3b = tmp_path / '1me3b.toml'
+    calls = []
+    monkeypatch.setattr(generator.live_tuning_assembly, 'DEFAULT_PAYLOADS', jk08a)
+    monkeypatch.setattr(generator.live_tuning_assembly, 'ME3B_PAYLOADS', me3b)
+    monkeypatch.setattr(generator, 'build_live_tuning', lambda: calls.append('JK08A') or CONTENT)
+    monkeypatch.setattr(generator, 'build_live_tuning_1me3b', lambda: calls.append('1ME3B') or CONTENT)
+    assert generator.main(['--live-tuning']) == 0
+    assert jk08a.read_bytes() == CONTENT.encode()
+    assert me3b.read_bytes() == CONTENT.encode()
+    assert generator.main(['--live-tuning', '--check']) == 0
+    assert calls == ['JK08A', '1ME3B', 'JK08A', '1ME3B']
+    out = capsys.readouterr().out
+    assert 'family=live_tuning' in out
+    assert 'family=live_tuning_1me3b' in out
 
 
 def test_eep_kernel_mode_checks_and_writes_without_update(tmp_path, monkeypatch, capsys):

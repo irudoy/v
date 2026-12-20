@@ -20,6 +20,14 @@ from patches import map_switching_layout as common
 
 
 DEFAULT_MANIFEST = Path(__file__).with_name("live-tuning-layout.toml")
+ME3B_MANIFEST = Path(__file__).with_name("live-tuning-1me3b-layout.toml")
+MANIFEST_BY_ROM = {
+    "JK08A": DEFAULT_MANIFEST,
+    "JK00A": DEFAULT_MANIFEST,
+    "JK03A": DEFAULT_MANIFEST,
+    "JK03B": DEFAULT_MANIFEST,
+    "1ME3B": ME3B_MANIFEST,
+}
 PLACEHOLDER_SHA256 = "0" * 64
 EXPECTED_CONFIG_SIZE = 128
 EXPECTED_SCALAR_TABLE_SIZE = 128
@@ -29,6 +37,7 @@ EXPECTED_REDIRECT_TABLE_SIZE = 128
 EXPECTED_REDIRECT_META_SIZE = 64
 EXPECTED_STAGING_SIZE = 64
 EXPECTED_POOL_SIZE = 3008
+EXPECTED_1ME3B_POOL_SIZE = 16384
 EXPECTED_ACTIVE_RAM_SIZE = (
     EXPECTED_CONTROL_STATE_SIZE
     + EXPECTED_SCALAR_SHADOW_SIZE
@@ -37,7 +46,35 @@ EXPECTED_ACTIVE_RAM_SIZE = (
     + EXPECTED_STAGING_SIZE
     + EXPECTED_POOL_SIZE
 )
+EXPECTED_1ME3B_ACTIVE_RAM_SIZE = (
+    EXPECTED_CONTROL_STATE_SIZE
+    + EXPECTED_SCALAR_SHADOW_SIZE
+    + EXPECTED_REDIRECT_TABLE_SIZE
+    + EXPECTED_REDIRECT_META_SIZE
+    + EXPECTED_STAGING_SIZE
+    + EXPECTED_1ME3B_POOL_SIZE
+)
 EXPECTED_FUTURE_RAM_SIZE = 64
+
+
+@dataclass(frozen=True)
+class StandaloneCanConfig:
+    base_can_id: int
+    rx_mailbox_index: int
+    rx_mailbox_record_address: int
+    tx_mailbox_index: int
+    tx_mailbox_record_address: int
+    mailbox_table_start: int
+    mailbox_record_count: int
+    hardcoded_diag_ids: tuple[int, ...]
+
+    @property
+    def response_can_id(self) -> int:
+        return self.base_can_id + 0x0E
+
+    @property
+    def control_can_id(self) -> int:
+        return self.base_can_id + 0x0F
 
 
 @dataclass(frozen=True)
@@ -82,6 +119,8 @@ class Layout:
     code_regions: tuple[common.CodeRegion, ...]
     assembly_units: tuple[common.AssemblyUnit, ...]
     hooks: tuple[common.Hook, ...]
+    standalone_can: bool = False
+    can: StandaloneCanConfig | None = None
 
     @property
     def claimed_rom_ranges(self) -> tuple[common.AddressRange, ...]:
@@ -128,13 +167,17 @@ class Layout:
         return {}
 
 
-def _require_keys(table, expected, context):
-    if not isinstance(table, dict) or set(table) != set(expected):
-        actual = set(table) if isinstance(table, dict) else set()
+def _require_keys(table, expected, context, *, optional=()):
+    if not isinstance(table, dict):
+        raise ValueError(f"{context}: expected table")
+    actual = set(table)
+    required = set(expected)
+    allowed = required | set(optional)
+    if not (required <= actual <= allowed):
         raise ValueError(
             f"{context}: fields differ; "
-            f"missing={sorted(set(expected) - actual)}; "
-            f"extra={sorted(actual - set(expected))}"
+            f"missing={sorted(required - actual)}; "
+            f"extra={sorted(actual - allowed)}"
         )
 
 
@@ -149,6 +192,10 @@ def _require_sha256(value, context):
 
 
 def load_layout(path=DEFAULT_MANIFEST) -> Layout:
+    if isinstance(path, str) and path.upper() in MANIFEST_BY_ROM:
+        candidate = Path(path)
+        if not candidate.exists():
+            path = MANIFEST_BY_ROM[path.upper()]
     path = Path(path)
     st = path.stat()
     return _load_layout_cached(path.resolve(), st.st_mtime_ns, st.st_size)
@@ -184,9 +231,43 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
             "hook",
         ),
         path.name,
+        optional=("standalone_can", "can"),
     )
     if not isinstance(raw["payloads_ready"], bool):
         raise ValueError(f"{path.name}: payloads_ready must be a boolean")
+    standalone_can = raw.get("standalone_can", False)
+    if not isinstance(standalone_can, bool):
+        raise ValueError(f"{path.name}: standalone_can must be a boolean")
+    can_cfg = None
+    if "can" in raw:
+        can_raw = raw["can"]
+        _require_keys(
+            can_raw,
+            (
+                "base_can_id",
+                "rx_mailbox_index",
+                "rx_mailbox_record_address",
+                "tx_mailbox_index",
+                "tx_mailbox_record_address",
+                "mailbox_table_start",
+                "mailbox_record_count",
+                "hardcoded_diag_ids",
+            ),
+            f"{path.name} [can]",
+        )
+        diag_ids = can_raw["hardcoded_diag_ids"]
+        if not isinstance(diag_ids, list) or any(type(v) is not int for v in diag_ids):
+            raise ValueError(f"{path.name} [can]: hardcoded_diag_ids must be an integer list")
+        can_cfg = StandaloneCanConfig(
+            base_can_id=can_raw["base_can_id"],
+            rx_mailbox_index=can_raw["rx_mailbox_index"],
+            rx_mailbox_record_address=can_raw["rx_mailbox_record_address"],
+            tx_mailbox_index=can_raw["tx_mailbox_index"],
+            tx_mailbox_record_address=can_raw["tx_mailbox_record_address"],
+            mailbox_table_start=can_raw["mailbox_table_start"],
+            mailbox_record_count=can_raw["mailbox_record_count"],
+            hardcoded_diag_ids=tuple(diag_ids),
+        )
     ram_raw = raw["ram"]
     _require_keys(
         ram_raw,
@@ -358,6 +439,8 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         code_regions=tuple(code_regions),
         assembly_units=tuple(assembly_units),
         hooks=tuple(hooks),
+        standalone_can=standalone_can,
+        can=can_cfg,
     )
     validate_structure(layout)
     return layout
@@ -366,8 +449,46 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
 def validate_structure(layout: Layout) -> None:
     if layout.schema_version != 1 or layout.byte_order != "big":
         raise ValueError("unsupported Live Tuning layout schema or endianness")
-    if layout.rom != "JK08A":
+    if layout.rom not in ("JK08A", "1ME3B"):
         raise ValueError(f"unsupported Live Tuning ROM {layout.rom!r}")
+    if layout.rom == "JK08A":
+        if layout.standalone_can or layout.can is not None:
+            raise ValueError("JK08A Live Tuning layout must not enable standalone_can")
+        expected_pool_size = EXPECTED_POOL_SIZE
+        expected_active_ram_size = EXPECTED_ACTIVE_RAM_SIZE
+    else:
+        if not layout.standalone_can or layout.can is None:
+            raise ValueError(f"{layout.rom} Live Tuning layout requires standalone_can and [can]")
+        can_cfg = layout.can
+        if not (1 <= can_cfg.base_can_id <= 0x7F0):
+            raise ValueError(f"standalone_can base_can_id out of range: {can_cfg.base_can_id:#x}")
+        if can_cfg.response_can_id >= 0x700 or can_cfg.control_can_id >= 0x700:
+            raise ValueError(
+                f"standalone_can IDs ({can_cfg.response_can_id:#x}, "
+                f"{can_cfg.control_can_id:#x}) must be below 0x700"
+            )
+        if (
+            can_cfg.response_can_id in can_cfg.hardcoded_diag_ids
+            or can_cfg.control_can_id in can_cfg.hardcoded_diag_ids
+        ):
+            raise ValueError("standalone_can IDs conflict with hardcoded diagnostic IDs")
+        if can_cfg.rx_mailbox_index == can_cfg.tx_mailbox_index:
+            raise ValueError("standalone_can RX and TX mailbox indices must differ")
+        max_mailbox_index = min(31, can_cfg.mailbox_record_count)
+        if not (1 <= can_cfg.rx_mailbox_index <= max_mailbox_index):
+            raise ValueError("standalone_can rx_mailbox_index out of range (must be 1..31)")
+        if not (1 <= can_cfg.tx_mailbox_index <= max_mailbox_index):
+            raise ValueError("standalone_can tx_mailbox_index out of range (must be 1..31)")
+        if can_cfg.rx_mailbox_record_address != (
+            can_cfg.mailbox_table_start + (can_cfg.rx_mailbox_index - 1) * 4
+        ):
+            raise ValueError("standalone_can rx_mailbox_record_address mismatch")
+        if can_cfg.tx_mailbox_record_address != (
+            can_cfg.mailbox_table_start + (can_cfg.tx_mailbox_index - 1) * 4
+        ):
+            raise ValueError("standalone_can tx_mailbox_record_address mismatch")
+        expected_pool_size = EXPECTED_1ME3B_POOL_SIZE
+        expected_active_ram_size = EXPECTED_1ME3B_ACTIVE_RAM_SIZE
     if layout.source_sha256 == PLACEHOLDER_SHA256:
         raise ValueError("source_sha256 cannot be placeholder")
     if layout.base_composition_sha256 == PLACEHOLDER_SHA256:
@@ -406,9 +527,9 @@ def validate_structure(layout: Layout) -> None:
         raise ValueError("future RAM lies outside proven_free")
     if layout.ram.active.overlaps(layout.ram.future):
         raise ValueError("active RAM overlaps future RAM")
-    if layout.ram.active.size != EXPECTED_ACTIVE_RAM_SIZE:
+    if layout.ram.active.size != expected_active_ram_size:
         raise ValueError(
-            f"active RAM size {layout.ram.active.size} != {EXPECTED_ACTIVE_RAM_SIZE}"
+            f"active RAM size {layout.ram.active.size} != {expected_active_ram_size}"
         )
     if layout.ram.future.size != EXPECTED_FUTURE_RAM_SIZE:
         raise ValueError(
@@ -420,7 +541,7 @@ def validate_structure(layout: Layout) -> None:
         (layout.ram.redirect_table, EXPECTED_REDIRECT_TABLE_SIZE),
         (layout.ram.redirect_meta, EXPECTED_REDIRECT_META_SIZE),
         (layout.ram.staging, EXPECTED_STAGING_SIZE),
-        (layout.ram.pool, EXPECTED_POOL_SIZE),
+        (layout.ram.pool, expected_pool_size),
     )
     for span, expected_size in expected_subregion_sizes:
         if span.size != expected_size:
@@ -500,7 +621,7 @@ def validate_structure(layout: Layout) -> None:
     valid_entries = {region.entry for region in layout.code_regions}
     valid_scalar_pairs = {
         (spec.rom_addr, layout.ram.scalar_shadow.start + spec.shadow_off)
-        for spec in live_tuning.JK08A_DIRECT_SCALARS[: live_tuning.JK08A_STATIC_SCALAR_COUNT]
+        for spec in live_tuning.static_scalars_for_rom(layout.rom)
     }
     hook_keys: set[str] = set()
     hook_addrs: set[int] = set()
