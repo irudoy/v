@@ -75,6 +75,7 @@ the function from L0, and the pointer bindings from the evidence of the
 from collections import defaultdict
 from functools import lru_cache
 import hashlib
+import importlib.util
 from pathlib import Path
 import re
 import sys
@@ -82,10 +83,7 @@ import tomllib
 
 from kb import derive, l0, match, repo, sites, store, vocab
 
-if str(repo.ROOT) not in sys.path:
-    sys.path.insert(0, str(repo.ROOT))
-from tools.mapkit import native_targets
-
+NATIVE_TARGETS = Path("tools/mapkit/native_targets.py")
 TABLES = Path("defs/registries/vq37-native-tables.toml")
 FUEL_CUT = Path("defs/registries/vq37-native-fuel-cut.toml")
 SCHEMA_VERSIONS = {TABLES: 4, FUEL_CUT: 1}
@@ -677,11 +675,41 @@ def _pointer(item):
 
 # Projections ---------------------------------------------------------------
 
-# Target images in canonical layout order, dynamically expanded from
-# layout declarations in tools/mapkit/native_targets.py + rom-images/homology.toml.
-FUEL_CUT_TARGETS = native_targets.fuel_cut_targets()
-TARGETS = native_targets.table_targets()
-TABLE_TARGET_FAMILIES = native_targets.table_target_families()
+@lru_cache(maxsize=8)
+def _load_native_targets_cached(path: Path, mtime_ns: int, size: int):
+    name = f"kb_native_targets_{hash((path, mtime_ns, size)) & 0xFFFFFFFF:08x}"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.modules.pop(name, None)
+    return module
+
+
+def _native_targets(root=repo.ROOT):
+    candidate = Path(root) / NATIVE_TARGETS
+    if not candidate.is_file():
+        candidate = repo.ROOT / NATIVE_TARGETS
+    path = candidate.resolve()
+    st = path.stat()
+    return _load_native_targets_cached(path, st.st_mtime_ns, st.st_size)
+
+
+def __getattr__(name):
+    # Target images in canonical layout order, lazily expanded from
+    # tools/mapkit/native_targets.py + rom-images/homology.toml so isolated
+    # `kb` checkouts without `tools/mapkit` can import `kb.adapters.native`.
+    if name == "FUEL_CUT_TARGETS":
+        return _native_targets().fuel_cut_targets()
+    if name == "TARGETS":
+        return _native_targets().table_targets()
+    if name == "TABLE_TARGET_FAMILIES":
+        return _native_targets().table_target_families()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 # The meaning of the symbol at each fuel-cut key; the axis is the x axis of
 # the curves.
 FUEL_CUT_MEANINGS = (("function_address", "rev_fuel_cut_state_machine/fn"),
@@ -713,7 +741,7 @@ def targets(model, roms=None):
     """(ROM, layout, image) of each target image of the table registry, or of
     the images that `roms` names."""
     if roms is None:
-        roms = native_targets.table_targets(model.root)
+        roms = _native_targets(model.root).table_targets(model.root)
     catalog = repo.images(model.root)
     layout_of = {rom: layout.id for layout in model.layouts.values() for rom in layout.images}
     return [(rom, layout_of[rom], catalog[rom]) for rom in roms]
@@ -913,7 +941,8 @@ def tables_document(model, notes=None):
     }
     document = {"schema_version": SCHEMA_VERSIONS[TABLES], "target": {}}
     resolved_targets = targets(model)
-    families = native_targets.table_target_families(model.root) if hasattr(model, "root") else TABLE_TARGET_FAMILIES
+    root = getattr(model, "root", repo.ROOT)
+    families = _native_targets(root).table_target_families(root)
     family_of = {rom: idx for idx, family in enumerate(families) for rom in family}
     family_roles = defaultdict(set)
     for rom, layout, image in resolved_targets:
@@ -992,7 +1021,7 @@ def fuel_cut_document(model):
         for layout in model.layouts.values()
     }
     document = {"schema_version": SCHEMA_VERSIONS[FUEL_CUT], "target": {}}
-    fc_roms = native_targets.fuel_cut_targets(model.root)
+    fc_roms = _native_targets(model.root).fuel_cut_targets(model.root)
     for rom, layout, image in targets(model, fc_roms):
         subject = f"target.{rom}"
         found = {}
