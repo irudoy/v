@@ -161,9 +161,36 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
+  package-nulz-plugin:
+    name: Package nulz VQ HR plugin
+    needs: package-defs
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.package-defs.outputs.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          python-version: "3.11"
+          enable-cache: false
+      - name: Build the nulz.vq plugin archive
+        run: |
+          uv run --no-project python tools/nulz_vq_plugin/build_plugin_zip.py \
+            --output tmp/nulz-plugin
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nulz-vq-plugin
+          path: tmp/nulz-plugin/nulz-plugin-vq-v*.zip
+          if-no-files-found: error
+          overwrite: true
+
   publish-release:
     name: Publish the verified build
-    needs: [package-defs, package-dashboard-windows, package-dashboard-macos]
+    needs: [package-defs, package-nulz-plugin, package-dashboard-windows, package-dashboard-macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -178,6 +205,10 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: defs-package
+          path: tmp/release
+      - uses: actions/download-artifact@v8
+        with:
+          name: nulz-vq-plugin
           path: tmp/release
       - uses: actions/download-artifact@v8
         with:

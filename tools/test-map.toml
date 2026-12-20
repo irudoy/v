@@ -98,6 +98,11 @@ paths = ["tools/can_dashboard/tests/**", "tools/can_dashboard/qt_tests/**"]
 pytest = ["tools/can_dashboard/tests", "tools/logs/tests"]
 
 [[subsystem]]
+name = "nulz_vq_plugin"
+paths = ["tools/nulz_vq_plugin/**"]
+pytest = ["tools/tests"]
+
+[[subsystem]]
 name = "hitachi_flasher"
 paths = ["tools/hitachi_flasher/*.py"]
 pytest = [

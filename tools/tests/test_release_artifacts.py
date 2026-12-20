@@ -71,8 +71,10 @@ def package_assets(root, sha):
     assets = root / "assets"
     assets.mkdir()
     dashboard = f"{PRODUCT_SLUG}-v{__version__}"
+    plugin_ver = f"v{release_notes.nulz_plugin_version()}"
     packages = {
         f"vq-defs-{sha[:8]}.zip": b"definitions",
+        f"nulz-plugin-vq-{plugin_ver}.zip": b"nulz-plugin-vq",
         f"{dashboard}-windows-x64-setup.exe": b"windows-installer",
         f"{dashboard}-macos-arm64.zip": b"macos",
     }
@@ -186,7 +188,12 @@ def test_release_workflow_has_valid_yaml_and_wires_the_packages(workflow):
         step["with"]["name"] for step in publish["steps"]
         if step.get("uses", "").startswith("actions/download-artifact@")
     }
-    assert archives == downloads == {"defs-package", "dashboard-windows", "dashboard-macos-arm64"}
+    assert archives == downloads == {
+        "defs-package",
+        "nulz-vq-plugin",
+        "dashboard-windows",
+        "dashboard-macos-arm64",
+    }
     for job in jobs.values():
         for step in job["steps"]:
             if "run" in step:

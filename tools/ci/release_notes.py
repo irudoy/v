@@ -10,6 +10,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import tomllib
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,13 +50,23 @@ def markdown(text):
     return re.sub(r"([\\`*_\[\]~])", r"\\\1", escape(text, quote=False))
 
 
+def nulz_plugin_version(root=ROOT):
+    manifest = Path(root) / "tools/nulz_vq_plugin/plugin.toml"
+    if not manifest.is_file():
+        manifest = ROOT / "tools/nulz_vq_plugin/plugin.toml"
+    raw = tomllib.loads(manifest.read_text(encoding="utf-8"))
+    return str(raw["plugin"]["version"]).strip()
+
+
 def write_release_notes(assets, output, *, revision="HEAD", root=ROOT):
     commit = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
     previous = previous_build(root, commit)
     version = f"v{__version__}"
+    plugin_ver = f"v{nulz_plugin_version(root)}"
     dashboard = f"{PRODUCT_SLUG}-{version}"
     filenames = {
         "Editor definitions": f"vq-defs-{commit[:8]}.zip",
+        f"nulz VQ HR / Hitachi Plugin {plugin_ver}": f"nulz-plugin-vq-{plugin_ver}.zip",
         f"Windows x64 Dashboard Installer {version}": f"{dashboard}-windows-x64-setup.exe",
         f"macOS arm64 Dashboard {version}": f"{dashboard}-macos-arm64.zip",
     }
