@@ -27,3 +27,20 @@ at = "jk00c:000c2c64"
 to = "7mfk:000bd126"
 count = 1
 value = 27
+
+[[symbol]]
+layout = "jk00d"
+address = "000c2c7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000c2c7a"
+to = "7mfk:000bd14a"
+count = 1
+value = "mnemonic"
+note = """
+Unique mnemonic match to 7mfk:000bd14a, corroborated by callsite \
+masked-match jk00d:0002d756 -> 7mfk:0002caea inside startup_initializer/fn; \
+writes 0x40 to 3 CVTC offset bytes matching jk00c:000c2c88."""

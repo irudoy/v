@@ -30,3 +30,21 @@ at = "jk00c:000c7d10"
 to = "7mfk:000c2040"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "000c83b8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000c83b8"
+to = "7mfk:000c2040"
+count = 1
+value = 23
+note = """
+Unique masked-match (value=23) to 7mfk:000c2040 plus tail jk00d:000c8530 -> \
+7mfk:000c213c and two callsites in exhaust_vtc_bank_coordinator/fn; matches \
+battery-comp duty math and 0x400 clamp with added per-bank hold-timer \
+override."""

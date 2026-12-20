@@ -53,6 +53,24 @@ kind = "l0"
 at = "7mfk:000b5760"
 
 [[symbol]]
+layout = "jk00c"
+address = "000bc034"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00c:000bc034"
+to = "7mfk:000b5760"
+count = 1
+value = 14
+note = """
+Unique masked-match (value=14) to 7mfk:000b5760, corroborated by callsite \
+masked-match jk00c:0002d5e0 -> 7mfk:0002c974 inside startup_initializer/fn; \
+identical 8 cold-boot EVAP sentinel RAM writes (+2B from inline 0x400 offset \
+encoding)."""
+
+[[symbol]]
 layout = "jk00d"
 address = "000bc014"
 level = "code"

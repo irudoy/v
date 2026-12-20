@@ -31,6 +31,23 @@ count = 1
 value = "mnemonic"
 
 [[symbol]]
+layout = "jk00d"
+address = "00079bc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:00079bec"
+to = "7mfk:0007721a"
+count = 1
+value = 14
+note = """
+Unique masked-match (value=14) to 7mfk:0007721a at the same address as \
+jk00c:00079bc4; identical min-cap arbitration writing jk00d:ffff1da4 (+2B \
+from inline 0xb00 offset encoding)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00096640"
 level = "code"

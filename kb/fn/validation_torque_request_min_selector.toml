@@ -28,3 +28,21 @@ at = "jk00c:000745c8"
 to = "7mfk:00072328"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jk00d"
+address = "000745c8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk00d:000745d8"
+to = "jk00c:000745d6"
+count = 1
+value = 13
+note = """
+Unique masked-match (value=13) to sibling jk00c:000745c8 (which chains to \
+7mfk:00072328 via unique mnemonic match); identical 3-way validation torque \
+selector reading ffff1da4, ffff1a24, ffff251f.bit0, ffff2671 and writing \
+ffff1d9e."""
