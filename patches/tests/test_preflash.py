@@ -21,7 +21,7 @@ from patches import runtime_targets
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 FW_COMMIT = "1111111111111111111111111111111111111111"
 VERIFIED_COMMIT = "2222222222222222222222222222222222222222"
-RUN_URL = "https://github.com/irudoy/vhrev/actions/runs/7"
+RUN_URL = "https://github.com/nulz-org/vq/actions/runs/7"
 
 
 @lru_cache(maxsize=None)

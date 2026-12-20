@@ -480,8 +480,8 @@ read = "open"
             ("S=/private/tmp/scratch; cp $S/a.py /private/tmp/b.py", False),
             ("for t in a b; do cat /outside/scratch/$t.output; done", False),
             ("for t in a b; do cat kb/$t.toml; done", True),
-            ("for n in 9 62; do gh issue view $n --repo irudoy/vhrev --json body -q .body; done", False),
-            ('gh issue close 40 --repo irudoy/vhrev --comment "...kb/fn/rough-porpoise.toml..."', False),
+            ("for n in 9 62; do gh issue view $n --repo nulz-org/vq --json body -q .body; done", False),
+            ('gh issue close 40 --repo nulz-org/vq --comment "...kb/fn/rough-porpoise.toml..."', False),
             ("gh issue create --body-file kb/names.csv", True),
         ]
         for command, denied in cases:
@@ -500,7 +500,7 @@ read = "open"
 
     def test_literal_for_lists_resolve_every_possible_operand(self):
         for command in (
-            "for n in 9 62; do gh issue view $n --repo irudoy/vhrev --json body -q .body; done",
+            "for n in 9 62; do gh issue view $n --repo nulz-org/vq --json body -q .body; done",
             "for name in open.txt other.txt; do unknown-command $name; done",
             "for name in open.txt other.txt; do cat $name; done",
             "for a in open other; do for b in txt csv; do cat $a.$b; done; done",
@@ -525,7 +525,7 @@ read = "open"
                 for option in ("--comment", "--body", "--title", "-b", "-t"):
                     with self.subTest(subject=subject, action=action, option=option):
                         self.assertIsNone(self.denied("Bash", command=
-                            f'gh {subject} {action} 40 --repo irudoy/vhrev {option} "...kb/fn/rough-porpoise.toml..."'))
+                            f'gh {subject} {action} 40 --repo nulz-org/vq {option} "...kb/fn/rough-porpoise.toml..."'))
         for command in (
             "gh issue close 40 --comment='kb/names.csv'",
             "gh pr edit 40 -bkb/names.csv -tkb/ram/x.toml",
@@ -547,10 +547,10 @@ read = "open"
 
     def test_gh_issue_and_pr_numbers_urls_and_branches_are_data(self):
         for command in (
-            "for n in $(seq 9 15); do gh issue view $n --repo irudoy/vhrev; done",
+            "for n in $(seq 9 15); do gh issue view $n --repo nulz-org/vq; done",
             'gh pr view "$branch" --json title -q .title',
             "gh issue reopen $n --comment 'kb/names.csv'",
-            "gh pr comment https://github.com/irudoy/vhrev/pull/3 --body-file GUIDE.md",
+            "gh pr comment https://github.com/nulz-org/vq/pull/3 --body-file GUIDE.md",
             'gh issue edit "$n" --add-label "$label" --body "$text"',
             "gh pr edit kb/names.csv --title x",
             "gh issue view 9 --comments",
@@ -572,27 +572,27 @@ read = "open"
 
     def test_gh_api_endpoints_and_fields_are_data_but_input_files_are_operands(self):
         for command in (
-            "for e in $(seq 42 43); do gh api repos/irudoy/vhrev/issues/$e/sub_issues --jq '.[]'; done",
-            "gh api repos/irudoy/vhrev/issues/$e/sub_issues",
-            "gh api repos/irudoy/vhrev/contents/kb/names.csv --jq .sha",
+            "for e in $(seq 42 43); do gh api repos/nulz-org/vq/issues/$e/sub_issues --jq '.[]'; done",
+            "gh api repos/nulz-org/vq/issues/$e/sub_issues",
+            "gh api repos/nulz-org/vq/contents/kb/names.csv --jq .sha",
             "gh api graphql -f query='{ viewer { login } }' -F number=9 -f id=$n",
-            "gh api repos/irudoy/vhrev/issues -F title='kb/names.csv' -f body=\"$text\"",
-            "gh api repos/irudoy/vhrev/issues -F body=@GUIDE.md --input GUIDE.md",
-            "gh api repos/irudoy/vhrev/issues --input - <<'EOF'\nkb/names.csv\nEOF",
+            "gh api repos/nulz-org/vq/issues -F title='kb/names.csv' -f body=\"$text\"",
+            "gh api repos/nulz-org/vq/issues -F body=@GUIDE.md --input GUIDE.md",
+            "gh api repos/nulz-org/vq/issues --input - <<'EOF'\nkb/names.csv\nEOF",
         ):
             with self.subTest(command=command):
                 self.assertIsNone(self.denied("Bash", command=command))
         for command in (
-            "gh api repos/irudoy/vhrev/issues --input kb/names.csv",
-            "gh api repos/irudoy/vhrev/issues --input=l0/7mfk/funcs.csv",
-            "gh api repos/irudoy/vhrev/issues -F body=@kb/names.csv",
-            "gh api repos/irudoy/vhrev/issues -Fbody=@kb/names.csv",
-            "gh api repos/irudoy/vhrev/issues --field=body=@kb/names.csv",
-            "body=@kb/names.csv; gh api repos/irudoy/vhrev/issues -F text=$body",
-            "gh api repos/irudoy/vhrev/issues -F body=$unknown",
-            "gh api repos/irudoy/vhrev/issues -F \"$pair\"",
-            "gh api repos/irudoy/vhrev/issues --input \"$file\"",
-            "gh api repos/irudoy/vhrev/issues -f body=\"$(cat kb/names.csv)\"",
+            "gh api repos/nulz-org/vq/issues --input kb/names.csv",
+            "gh api repos/nulz-org/vq/issues --input=l0/7mfk/funcs.csv",
+            "gh api repos/nulz-org/vq/issues -F body=@kb/names.csv",
+            "gh api repos/nulz-org/vq/issues -Fbody=@kb/names.csv",
+            "gh api repos/nulz-org/vq/issues --field=body=@kb/names.csv",
+            "body=@kb/names.csv; gh api repos/nulz-org/vq/issues -F text=$body",
+            "gh api repos/nulz-org/vq/issues -F body=$unknown",
+            "gh api repos/nulz-org/vq/issues -F \"$pair\"",
+            "gh api repos/nulz-org/vq/issues --input \"$file\"",
+            "gh api repos/nulz-org/vq/issues -f body=\"$(cat kb/names.csv)\"",
         ):
             with self.subTest(command=command):
                 self.assertIsNotNone(self.denied("Bash", command=command))

@@ -34,7 +34,7 @@ from patches import preflash
 from patches import runtime_targets
 from tools.can_dashboard import PRODUCT_SLUG
 
-DEFAULT_REPO = "irudoy/v"
+DEFAULT_REPO = "nulz-org/vq"
 
 
 class FlashKitError(Exception):

@@ -8,7 +8,7 @@ stored. `roms.csv` owns the image inventory and identities; this document
 describes provenance, interpretation and the registry workflow. Dumps are
 identified by `sha256`.
 
-The [firmware research issue](https://github.com/irudoy/vhrev/issues/47) tracks
+The [firmware research issue](https://github.com/nulz-org/vq/issues/47) tracks
 coverage and open work by image and subsystem.
 
 A previously unmodelled image enters the project through

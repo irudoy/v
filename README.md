@@ -154,7 +154,7 @@ Pull requests and feedback are welcome. Small fixes, documentation,
 reproducible firmware findings, and reports from bench or road tests are all
 useful. For a ROM-specific report, include the ECU part number, ROM ID, and
 the steps or conditions that reproduce the result. Open an
-[issue](https://github.com/irudoy/vhrev/issues) for feedback or a bug report.
+[issue](https://github.com/nulz-org/vq/issues) for feedback or a bug report.
 
 ## License
 

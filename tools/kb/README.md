@@ -28,7 +28,7 @@ provide the corresponding views. Use each command's `--help` for its arguments.
 `--json` returns structured data; `--full` removes the ordinary output budget.
 A `TRUNCATED:` answer names the option or narrower command that exposes the rest.
 
-The [firmware research issue](https://github.com/irudoy/vhrev/issues/47) tracks
+The [firmware research issue](https://github.com/nulz-org/vq/issues/47) tracks
 coverage by ROM image and subsystem. Generate the Markdown snapshot for the
 issue with:
 

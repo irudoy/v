@@ -103,7 +103,7 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
 
 ## Issues
 
-- Track unfixed problems and planned work as GitHub issues in `irudoy/vhrev`
+- Track unfixed problems and planned work as GitHub issues in `nulz-org/vq`
   (English, no vault mentions). Search open issues first and extend matches
   instead of duplicating.
 - State observed behavior, relevant paths, impact, proposed fix, and checkable
@@ -120,7 +120,7 @@ Permitted without separate confirmation:
 - Tracked Memgraph SMB/NAS backups (`tools/memgraph/README.md`): check backup
   interval only after graph data/schema changes and run when due (force only on
   explicit request).
-- `irudoy/vhrev` issue management under the Issues section.
+- `nulz-org/vq` issue management under the Issues section.
 - Pushing reviewed local commits on `master` to `origin` (force push, history
   rewrites, and other remote branches/tags require confirmation).
 
