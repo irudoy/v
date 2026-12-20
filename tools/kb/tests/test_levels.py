@@ -343,7 +343,8 @@ class MailboxIdentityTest(unittest.TestCase):
                       if repo.has_l0(layout)}
         self.assertTrue(set(self.symbols) <= l0_layouts)
         self.assertTrue(
-            {"7mfk", "jk00c", "jk00d", "1nd", "1me3b", "jk78c"} <= set(self.symbols)
+            {"7mfk", "jk00c", "jk00d", "1nd", "1me3b", "jk78c", "1ek7a", "1nh0c"}
+            <= set(self.symbols)
         )
         for layout, symbol in self.symbols.items():
             with self.subTest(layout=layout):

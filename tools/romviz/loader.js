@@ -136,8 +136,8 @@
           const full = await loadChunk(`rom:${id}`, src);
           let objects = full.objects || [];
           const fnLayout = full.functionsChunk;
-          const fnSrc = fnLayout && manifest.chunks.functions?.[fnLayout];
-          if (fnSrc) {
+          if (fnLayout) {
+            const fnSrc = manifest.chunks.functions?.[fnLayout];
             const shared = await loadChunk(`functions:${fnLayout}`, fnSrc);
             const hydrated = shared.map((item) => (
               item.binding
