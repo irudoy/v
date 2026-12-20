@@ -34,6 +34,7 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "events.py",
     "protocols.py",
     "flashers.py",
+    "live_tuning.py",
     "mcp_ext.py",
     "README.md",
 )
@@ -57,6 +58,25 @@ DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
 
 _REWRITE_FROM_DOT = re.compile(r"^(\s*)from tools\.hitachi_flasher\.([A-Za-z0-9_]+)\b", re.MULTILINE)
 _REWRITE_FROM_ROOT = re.compile(r"^(\s*)from tools\.hitachi_flasher import\b", re.MULTILINE)
+_REWRITE_LT_CRC_IMPORT = re.compile(
+    r"^from tools\.logs\.can_telemetry_schema import crc16_ccitt_false\s*$",
+    re.MULTILINE,
+)
+
+_INLINE_CRC16_CCITT_FALSE = (
+    'def crc16_ccitt_false(data: bytes) -> int:\n'
+    '    """Compute CRC-16/CCITT-FALSE over ``data``."""\n'
+    '    value = 0xFFFF\n'
+    '    for byte in bytes(data):\n'
+    '        value ^= byte << 8\n'
+    '        for _ in range(8):\n'
+    '            value = (\n'
+    '                ((value << 1) ^ 0x1021) & 0xFFFF\n'
+    '                if value & 0x8000\n'
+    '                else (value << 1) & 0xFFFF\n'
+    '            )\n'
+    '    return value'
+)
 
 
 @dataclass(frozen=True)
@@ -74,6 +94,16 @@ def _rewrite_hitachi_imports(source_text: str) -> str:
     """Rewrite ``from tools.hitachi_flasher...`` imports to relative imports for bundling."""
     text = _REWRITE_FROM_DOT.sub(r"\1from .\2", source_text)
     text = _REWRITE_FROM_ROOT.sub(r"\1from . import", text)
+    return text
+
+
+def _rewrite_live_tuning_protocol(source_text: str) -> str:
+    """Make bundled ``live_tuning_protocol.py`` self-contained with zero ``tools.logs`` imports."""
+    text = _REWRITE_LT_CRC_IMPORT.sub(_INLINE_CRC16_CCITT_FALSE, source_text)
+    if "from tools." in text or "import tools" in text:
+        raise ValueError(
+            "bundled live_tuning_protocol.py still contains repository-internal tools.* imports"
+        )
     return text
 
 
@@ -157,6 +187,17 @@ def build_plugin_archive(
             raise FileNotFoundError(f"required hitachi_flasher module missing: {src}")
         rewritten = _rewrite_hitachi_imports(src.read_text(encoding="utf-8"))
         entries.append((f"hitachi_flasher/{mod_name}", rewritten.encode("utf-8")))
+
+    # 2b. Bundled live_tuning_protocol.py (self-contained with zero tools.logs imports)
+    lt_proto_src = rroot / "tools" / "logs" / "live_tuning_protocol.py"
+    if lt_proto_src.is_symlink() or not lt_proto_src.is_file():
+        raise FileNotFoundError(
+            f"required live_tuning_protocol.py missing or symlink: {lt_proto_src}"
+        )
+    lt_proto_rewritten = _rewrite_live_tuning_protocol(
+        lt_proto_src.read_text(encoding="utf-8")
+    )
+    entries.append(("live_tuning_protocol.py", lt_proto_rewritten.encode("utf-8")))
 
     # 3. Bundled data pack (pack.toml + telemetry schema + watch catalog + ROM defs)
     entries.append(("data/pack.toml", _build_pack_toml(ver)))

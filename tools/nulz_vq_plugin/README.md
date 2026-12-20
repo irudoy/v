@@ -29,6 +29,14 @@ TCMs).
     ST M95320 EEPROM RAM-kernel, WDT reboot).
   - `nissan.tcm.re5r05a_mpc555` - Read-only RE5R05A Bosch MPC555 5AT TCM
     K-Line KWP2000 dumper (`448 KiB` flash).
+- **Live Tuning (`live_tuning`)**:
+  - `vq.ramtune_v1` (`VqLiveTuningProvider`) - Dynamic RamTune (`vq_ramtune_v1`)
+    real-time RAM calibration over CAN (`base+0x0F` control / `base+0x0E`
+    response, default `0x6FF`/`0x6FE`) with lockstep transport, `LTCF` build
+    fingerprint verification, atomic redirect pool & paired Dual-MAF/mirror
+    slot management, direct scalar and active Map Switching limiter shadows,
+    readback verification, Region 0/1/2/3 reconnect recovery, and fail-closed
+    bus disconnect / ECU reset disarming.
 - **Workspace & Dyno Presets (`preset`)**:
   - `VQ HR Standard` 3-tab workspace layout (Primary, Extended, Dynamics),
     bank-average/delta virtuals, channel descriptions, and short formula
@@ -59,8 +67,9 @@ This creates two deterministic release artifacts:
 
 - `dist/nulz-plugin-vq/nulz-plugin-vq-v1.0.0.zip` - Self-contained plugin
   package bundling the Python plugin modules, relocatable `hitachi_flasher/`,
-  and `data/` (`pack.toml`, `can-telemetry-schema.json`,
-  `can-telemetry-watch-catalog.json`, `vq-rom-defs.json`).
+  self-contained `live_tuning_protocol.py`, and `data/` (`pack.toml`,
+  `can-telemetry-schema.json`, `can-telemetry-watch-catalog.json`,
+  `vq-rom-defs.json`).
 - `dist/nulz-plugin-vq/SHA256SUMS.txt` - Fail-closed SHA-256 manifest required
   by the `nulz` plugin catalog installer.
 

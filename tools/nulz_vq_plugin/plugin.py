@@ -28,6 +28,7 @@ from .data_pack import VqDataPack, discover_default_data_pack
 from .diagnostics import VqDiagnosticsProvider
 from .events import VqEventRuleProvider
 from .flashers import HitachiCanFlashProvider, NissanTcmFlashProvider
+from .live_tuning import VqLiveTuningProvider
 from .mcp_ext import VqMcpExtensionProvider
 from .presets import (
     VQ_DYNO_PRESETS,
@@ -50,6 +51,7 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
     "checksum",
     "flash",
+    "live_tuning",
     "preset",
     "event_rule",
     "axis_binding",
@@ -82,8 +84,9 @@ class VqPlatformPlugin:
             "Hitachi SH7058/SH7059 ECU support for Nissan/Infiniti VQ25HR, VQ35HR, "
             "and VQ37VHR engines: CAN Telemetry v3 (0x6F0..0x6F9 + stock CAN), "
             "Nissan NCS/KWP2000 diagnostics, SH705x & XML checksums, Hitachi CAN & "
-            "RE5R05A MPC555 TCM flashers, VQ workspace and Road Dyno presets, event "
-            "rules, QH0 axis bindings, and optional local KB/CONSULT MCP proxies."
+            "RE5R05A MPC555 TCM flashers, Dynamic RamTune (vq_ramtune_v1) Live "
+            "Tuning, VQ workspace and Road Dyno presets, event rules, QH0 axis "
+            "bindings, and optional local KB/CONSULT MCP proxies."
         ),
         author="nulz-org",
         capabilities=VQ_PLUGIN_CAPABILITIES,
@@ -108,6 +111,9 @@ class VqPlatformPlugin:
         self.ncs_protocol = NissanNcsProtocol()
         self.hitachi_flasher = HitachiCanFlashProvider()
         self.tcm_flasher = NissanTcmFlashProvider()
+        self.live_tuning_provider = VqLiveTuningProvider(
+            default_base_can_id_getter=lambda: self._base_can_id,
+        )
         self.mcp_extension = VqMcpExtensionProvider(
             settings_getter=self._get_cached_settings,
         )
@@ -143,6 +149,7 @@ class VqPlatformPlugin:
 
         ctx.register_flash(self.hitachi_flasher)
         ctx.register_flash(self.tcm_flasher)
+        ctx.register_live_tuning(self.live_tuning_provider)
 
         ctx.register_preset(VqPresetProvider())
         for preset_id, dyno_profile in VQ_DYNO_PRESETS.items():
