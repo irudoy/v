@@ -455,7 +455,7 @@ def _find_runtime_a(data: bytes) -> tuple[str, int, int] | None:
         for s_off in range(0x8204, scan_end, 4):
             if _u32(data, s_off) != target_s:
                 continue
-            for delta in (-8, -4, 4, 8):
+            for delta in (-16, -12, -8, -4, 4, 8, 12, 16):
                 x_off = s_off + delta
                 if 0x8204 <= x_off < scan_end and _u32(data, x_off) == target_x:
                     return tag, x_off, s_off

@@ -114,6 +114,20 @@ class RomTriageUnitTest(unittest.TestCase):
         self.assertTrue(ok.valid)
         self.assertTrue(ok.vector_sum16_retained)
 
+    def test_synthetic_sh7059_runtime_a_16_byte_stride(self):
+        for xor_off, sum_off in ((0x9AC4, 0x9AD4), (0x9AD4, 0x9AC4)):
+            with self.subTest(xor_off=hex(xor_off), sum_off=hex(sum_off)):
+                data = _build_synthetic_sh7059(
+                    xor_off=xor_off, sum_off=sum_off, swid=b"8VQVC2N3"
+                )
+                audit = rom_triage.audit_checksums(bytes(data), ("8VQVC2N3",))
+                self.assertTrue(audit.valid, f"unexpected failures: {audit.failures}")
+                self.assertEqual(audit.runtime_a_variant, "sh7059")
+                self.assertEqual(
+                    (audit.runtime_a_xor_field, audit.runtime_a_sum_field),
+                    (xor_off, sum_off),
+                )
+
     def test_decode_hieolpg(self):
         buf = bytearray(0x7040)
         self.assertIsNone(rom_triage._decode_hieolpg(bytes(buf)))

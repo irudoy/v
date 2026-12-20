@@ -40,24 +40,25 @@ from tools.mapkit import rom as romkit
 
 DEFS = ROOT / "defs" / "registries"
 SOURCE_ROM = "JK08A"
-PROJECTED_ROMS = (
-    "JK00C", "JK00D", "JK78C", "JL20A",
-    "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
-    "1PN5A", "1PN5B", "1PP9A",
-    "1BU4A", "1BU5A", "1WW2A", "1WW3A",
-    "1WW3B", "3EV2A", "3EV3A",
-    "1MY2A", "1MY3A",
-    "1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A",
-    "1NB0A", "1NB0B",
-    "1BF0A", "1BF2A",
-    "1BA0A",
-    "1CJ0C", "1CJ1B",
-    "1MH2A", "1NK6A",
-    "JK71B", "JK75C",
-    "1NH0C", "1NH1C", "1UV1B",
-    "1NH0D", "1NF2D", "1MB6A",
-)
 INHERITED_ROMS = ("JK00A", "JK03A", "JK03B")
+
+
+def projected_roms(registry_path=None, *, excluded=None):
+    """Return active ROM labels from rom-images/roms.csv requiring DTC projection."""
+    path = romkit.REGISTRY if registry_path is None else str(registry_path)
+    skip = {SOURCE_ROM, *INHERITED_ROMS} if excluded is None else set(excluded)
+    return tuple(
+        sorted(
+            row["rom"]
+            for row in romkit.registry(path)
+            if row.get("rom")
+            and ((row.get("stage") or "").strip() or "active") != "parked"
+            and row["rom"] not in skip
+        )
+    )
+
+
+PROJECTED_ROMS = projected_roms()
 FIELDS = ("index", "dtc", "record_addr", "attribute_addr", "stock_attribute",
           "disabled_attribute", "group", "confidence", "note")
 SOURCE_FIELDS = FIELDS + ("evidence",)
@@ -349,7 +350,7 @@ def describe_omissions(dropped):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("roms", nargs="*", default=list(PROJECTED_ROMS),
+    parser.add_argument("roms", nargs="*", default=None,
                         help="relocated ROMs to project (default: every one)")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true",
@@ -357,6 +358,7 @@ def main(argv=None):
     mode.add_argument("--write", action="store_true",
                         help="rewrite the tracked target registries")
     args = parser.parse_args(argv)
+    target_roms = args.roms if args.roms else list(projected_roms())
 
     source_rows = read_registry(SOURCE_ROM)
     source = romkit.load(SOURCE_ROM).data
@@ -373,7 +375,7 @@ def main(argv=None):
         else:
             print(f"{rom}: reproduces the {SOURCE_ROM} registry; "
                   "no separate manifest is tracked")
-    for rom in args.roms:
+    for rom in target_roms:
         rows, dropped = project(rom, source_rows=source_rows, source=source)
         if args.write:
             write_registry(rom, rows)
@@ -388,7 +390,7 @@ def main(argv=None):
     if failures:
         print(f"status=FAIL; stale registries: {', '.join(failures)}")
         return 1
-    print(f"status=PASS; projected {len(args.roms)} targets from {SOURCE_ROM}")
+    print(f"status=PASS; projected {len(target_roms)} targets from {SOURCE_ROM}")
     return 0
 
 

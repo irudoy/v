@@ -64,6 +64,25 @@ def source():
         romkit.load(dtc_projection.SOURCE_ROM).data
 
 
+def test_projected_roms_derives_active_non_inherited_targets_deterministically(tmp_path):
+    registry = tmp_path / "roms.csv"
+    sha = "0" * 64
+    registry.write_text(
+        "path,rom,stage,sha256,note\n"
+        f"23710-JK08A/1JK08A-stock.bin,JK08A,active,{sha},source\n"
+        f"23710-JK00A/1JK00A-stock.bin,JK00A,active,{sha},inherited\n"
+        f"23710-JK03A/ST95320.bin,,,{sha},eeprom\n"
+        f"23710-PK01A/1PK01A-stock.bin,PK01A,parked,{sha},parked\n"
+        f"23710-ZZ99A/1ZZ99A-stock.bin,ZZ99A,active,{sha},target z\n"
+        f"23710-1AA0A/11AA0A-stock.bin,1AA0A,active,{sha},target a\n",
+        encoding="utf-8",
+    )
+    assert dtc_projection.projected_roms(registry) == ("1AA0A", "ZZ99A")
+    assert dtc_projection.SOURCE_ROM not in dtc_projection.PROJECTED_ROMS
+    assert set(dtc_projection.INHERITED_ROMS).isdisjoint(dtc_projection.PROJECTED_ROMS)
+    assert dtc_projection.PROJECTED_ROMS == tuple(sorted(dtc_projection.PROJECTED_ROMS))
+
+
 def test_evidence_header_is_only_accepted_for_the_canonical_registry(monkeypatch):
     header = ",".join(dtc_projection.SOURCE_FIELDS) + "\n"
     monkeypatch.setattr(Path, "open", lambda *args, **kwargs: io.StringIO(header))

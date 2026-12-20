@@ -343,7 +343,14 @@ def check_rom_registries():
         for path in _tracked(".dtc.csv")
         if path.startswith("defs/")
     )
-    projected = {dtc_projection.SOURCE_ROM, *dtc_projection.PROJECTED_ROMS}
+    projected = {dtc_projection.SOURCE_ROM, *dtc_projection.projected_roms()}
+    expected_dtc = labels - inheritors
+    if projected != expected_dtc:
+        raise SourceError(
+            f"tools/mapkit/dtc_projection.py projects {sorted(projected)}, "
+            f"{IMAGE_REGISTRY} minus {INHERITANCE_REGISTRY} requires "
+            f"{sorted(expected_dtc)}"
+        )
     if registries != projected:
         raise SourceError(
             f"defs holds DTC registries for {sorted(registries)}, "
