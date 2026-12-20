@@ -294,6 +294,13 @@ class _RangeIndex:
         return self.contains_insn(ia - 2, data, hint_func)
 
 
+def body_filename(export_dir: str | Path) -> str:
+    """Return `'function_ranges.csv'` for v2 exports, else `'function_tokens.csv'`."""
+    if (Path(export_dir) / "function_ranges.csv").is_file():
+        return "function_ranges.csv"
+    return "function_tokens.csv"
+
+
 def _parse_addr(text: str, context: str) -> int:
     if not _ADDR_RE.fullmatch(text):
         raise L0StoreError(f"{context}: invalid 8-hex address {text!r}")

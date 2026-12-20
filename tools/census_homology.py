@@ -40,6 +40,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from kb import l0_store  # noqa: E402
 from tools import rom_correspondence, rom_homology, rom_sources  # noqa: E402
 
 
@@ -145,9 +146,15 @@ def read_entities(registry_path, export_dir, image_size):
     return entities
 
 
-def read_tokens(export_dir):
+def read_tokens(export_dir, image_data=None):
     """Return {function: instruction shapes in ordinal order}."""
-    path = Path(export_dir) / "function_tokens.csv"
+    export_dir = Path(export_dir)
+    if (export_dir / "function_ranges.csv").is_file():
+        try:
+            return l0_store.read_shape_tokens(export_dir, image_data=image_data)
+        except l0_store.L0StoreError as error:
+            raise CensusHomologyError(str(error)) from error
+    path = export_dir / "function_tokens.csv"
     rows = defaultdict(list)
     try:
         with path.open(newline="", encoding="utf-8") as source:
@@ -195,7 +202,9 @@ def aligned_ordinals(source_shapes, target_shapes):
     }
 
 
-def reference_votes(source_export, target_export, source_entities, target_entities):
+def reference_votes(
+    source_export, target_export, source_entities, target_entities, images=None
+):
     """Vote target entities for source entities through aligned literal loads."""
     signatures = [
         rom_correspondence.read_signatures(Path(export) / "function_signatures.csv")
@@ -206,18 +215,20 @@ def reference_votes(source_export, target_export, source_entities, target_entiti
         for match in rom_correspondence.match_functions(*signatures)
     }
     reserved = set(exact.values())
-    source_tokens, target_tokens = read_tokens(source_export), read_tokens(target_export)
+    source_image, target_image = images if images is not None else (None, None)
+    source_tokens = read_tokens(source_export, image_data=source_image)
+    target_tokens = read_tokens(target_export, image_data=target_image)
     target_counts = {function: Counter(shapes) for function, shapes in target_tokens.items()}
 
-    def entity_loads(export, entities):
+    def entity_loads(export, entities, image_data):
         loads = defaultdict(lambda: defaultdict(list))
-        for row in rom_correspondence.read_function_references(export):
+        for row in rom_correspondence.read_function_references(export, image_data=image_data):
             if row.width == 4 and int(row.value_hex, 16) in entities:
                 loads[row.func_addr][row.ordinal].append(int(row.value_hex, 16))
         return loads
 
-    source_loads = entity_loads(source_export, source_entities)
-    target_loads = entity_loads(target_export, target_entities)
+    source_loads = entity_loads(source_export, source_entities, source_image)
+    target_loads = entity_loads(target_export, target_entities, target_image)
     votes = defaultdict(Counter)
     for function in sorted(source_loads):
         if function not in source_tokens:
@@ -500,7 +511,7 @@ def main(argv=None):
         target_interp = args.target_interp or ROOT / "defs" / "registries" / f"{args.target}.interp.csv"
         target_entities = read_entities(target_interp, target_export, len(images[1]))
         votes = reference_votes(
-            source_export, target_export, source_entities, target_entities
+            source_export, target_export, source_entities, target_entities, images=images
         )
         rows = build_ledger(
             source_entities,

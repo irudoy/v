@@ -418,7 +418,153 @@ def test_read_shape_tokens_v1_and_v2_parity(tmp_path):
         "00001000": ("mov.l r13,@-r15", "mov.l @(#,pc),r4", "rts", "nop"),
     }
     assert l0_store.read_shape_tokens(v2_dir, image_data=rom) == expected
+    assert l0_store.read_shape_tokens(v2_dir, image_data=rom) == expected
     assert l0_store.read_shape_tokens(v1_dir, image_data=rom) == expected
+
+
+def test_all_consumers_work_on_v2_l0_exports(tmp_path):
+    """All routed L0 consumers operate end-to-end on v2 exports without tokens/sites CSVs."""
+    from kb import derive, l0graph, match, read, sites
+    from kb.adapters import interp as interp_adapter
+    from tools import census_homology, rom_correspondence
+
+    root = tmp_path / "repo"
+    # Function 0x1000:
+    #   0x1000: mov.l @(0x1020),r4  (pool holds 0xFFFF1234)
+    #   0x1002: mov.b @r4,r0        (RAM load at 0xFFFF1234 via literal pair)
+    #   0x1004: bsr 0x1010          (unconditional_call -> 0x1010, elided in v2)
+    #   0x1006: nop                 (delay slot)
+    #   0x1008: rts
+    #   0x100A: nop
+    # Function 0x1010:
+    #   0x1010: rts
+    #   0x1012: nop
+    rom = _make_rom(
+        {
+            0x1000: 0xD407,  # (0x1000 & ~3) + 4 + 7*4 = 0x1020
+            0x1002: 0x6040,  # mov.b @r4,r0
+            0x1004: 0xB004,  # bsr 0x1004 + 4 + 4*2 = 0x1010
+            0x1006: 0x0009,  # nop
+            0x1008: 0x000B,  # rts
+            0x100A: 0x0009,  # nop
+            0x1010: 0x000B,  # rts
+            0x1012: 0x0009,  # nop
+        },
+        data_by_addr={0x1020: bytes.fromhex("ffff1234")},
+        size=0x2000,
+    )
+    img_sha = hashlib.sha256(rom).hexdigest()
+    (root / "rom-images" / "T2").mkdir(parents=True)
+    (root / "rom-images" / "T2" / "T2.bin").write_bytes(rom)
+    (root / "rom-images" / "roms.csv").write_text(
+        f"path,rom,sha256,note\nT2/T2.bin,T2,{img_sha},synthetic\n",
+        encoding="utf-8",
+    )
+    (root / "rom-images" / "homology.toml").write_text(
+        '[family.test]\nkind = "exact-code"\nmembers = ["T2"]\ncanonical = "T2"\n'
+        'mcu = "SH7058"\nsame_address_inheritance = false\nlayouts = { t2 = "T2" }\n',
+        encoding="utf-8",
+    )
+    (root / "tools" / "kb").mkdir(parents=True)
+    (root / "tools" / "kb" / "config.toml").write_text(
+        '[mcu.SH7058]\nrom = ["00000000", "00100000"]\n'
+        'ram = ["ffff0000", "ffffc000"]\nio = ["ffffc000", "100000000"]\n'
+        '[l0.census.t2]\ninterp = "defs/registries/T2.interp.csv"\n',
+        encoding="utf-8",
+    )
+    (root / "defs" / "registries").mkdir(parents=True)
+    (root / "defs" / "registries" / "T2.interp.csv").write_text(
+        "family,kernel,wrapper\n", encoding="utf-8"
+    )
+
+    l0_dir = root / "l0" / "t2"
+    l0_dir.mkdir(parents=True)
+    (l0_dir / "manifest.toml").write_text(
+        f'layout = "t2"\nimage = "T2"\nimage_sha256 = "{img_sha}"\n'
+        '[census]\nkernels = []\n',
+        encoding="utf-8",
+    )
+    (l0_dir / "funcs.csv").write_text(
+        "addr,size,is_thunk,is_external\n"
+        "00001000,12,false,false\n"
+        "00001010,4,false,false\n",
+        encoding="utf-8",
+    )
+    (l0_dir / "calls.csv").write_text("src,dst\n00001000,00001010\n", encoding="utf-8")
+    (l0_dir / "function_signatures.csv").write_text(
+        "addr,size,instructions,exact_sha256,mnemonic_sha256,shape_sha256\n"
+        f"00001000,12,6,{'a'*64},{'b'*64},{'c'*64}\n"
+        f"00001010,4,2,{'d'*64},{'e'*64},{'f'*64}\n",
+        encoding="utf-8",
+    )
+    ranges = {0x1000: ((0x1000, 12),), 0x1010: ((0x1010, 4),)}
+    (l0_dir / "function_ranges.csv").write_text(
+        l0_store.render_ranges_csv(ranges), encoding="utf-8"
+    )
+    # Compacted 4-col refs: 0x1000->0x1020 pool read and 0x1004->0x1010 bsr are elided!
+    (l0_dir / "function_references.csv").write_text(
+        l0_store.render_references_v2_csv([("00001000", "00001002", "ffff1234", "read")]),
+        encoding="utf-8",
+    )
+    assert not (l0_dir / "function_tokens.csv").exists()
+    assert not (l0_dir / "function_sites.csv").exists()
+
+    # 1. derive
+    assert derive.bodies("t2", root) == {
+        0x1000: (0x1000, 0x1002, 0x1004, 0x1006, 0x1008, 0x100A),
+        0x1010: (0x1010, 0x1012),
+    }
+    pairs = derive.literal_pairs("t2", root)
+    assert len(pairs) == 1 and pairs[0].address == 0xFFFF1234 and pairs[0].ins == 0x1002
+
+    # 2. sites
+    assert sites.bodies("t2", root) == derive.bodies("t2", root)
+    assert 0x1020 in sites.references("t2", root)[0x1000]
+    assert 0xFFFF1234 in sites.references("t2", root)[0x1000]
+    assert 0xFFFF1234 in sites.references("t2", root, effective=True)[0x1002]
+    assert dict(sites.calls("t2", root)) == {0x1000: {0x1010}, 0x1010: {0x1000}}
+
+    # 3. match
+    code = match.code("t2", root)
+    assert (0x1010, "call") in code.touches(0x1004)
+    assert (0xFFFF1234, "literal") in code.touches(0x1000)
+
+    # 4. l0graph
+    layout = repo.layout("t2", root)
+    spaces = {"rom": (0, 0x100000), "ram": (0xFFFF0000, 0xFFFFC000), "io": (0xFFFFC000, 0x100000000)}
+    rows = l0graph.l0_rows(layout, spaces, root)
+    assert rows["calls"][0]["props"]["sites"] == [0x1004]
+    acc_sites = l0graph.access_sites("t2", root)
+    assert acc_sites[0xFFFF1234][0x1000] == (
+        (0x1000, "literal"),
+        (0x1002, "load"),
+        (0x1002, "read"),
+    )
+
+    # 5. read
+    assert read.instructions_at("t2", 0x1004, root) == [(0x1000, 2, "bsr 0x00001010")]
+    assert [r["site"] for r in read.references_to("t2", 0x1010, root)] == [0x1004]
+    lits = read.literal_references_to("t2", 0xFFFF1234, root)
+    assert len(lits) == 1 and lits[0]["site"] == 0x1000 and lits[0]["pool"] == 0x1020
+
+    # 6. adapters.interp
+    assert interp_adapter._owners(root, "t2", {0x1004, 0x1012}) == {
+        0x1004: [0x1000],
+        0x1012: [0x1010],
+    }
+
+    # 7. rom_correspondence & census_homology
+    assert rom_correspondence.read_function_sites(l0_dir, image_data=rom) == {
+        ("00001000", "00001004"): (2, "bsr")
+    }
+    refs = rom_correspondence.read_function_references(l0_dir, image_data=rom)
+    assert {(r.ins_addr, r.ref_addr, r.ref_type) for r in refs} == {
+        ("00001000", "00001020", "read"),
+        ("00001002", "ffff1234", "read"),
+        ("00001004", "00001010", "unconditional_call"),
+    }
+    tokens = census_homology.read_tokens(l0_dir, image_data=rom)
+    assert tokens["00001010"] == ("rts", "nop")
 
 
 # ---------------------------------------------------------------------------

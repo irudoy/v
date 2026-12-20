@@ -13,7 +13,7 @@ import re
 import sys
 import tomllib
 
-from kb import bitmasks, derive, l0, lock, repo, sites
+from kb import bitmasks, derive, l0, l0_store, lock, repo, sites
 from kb.values import properties
 
 CALL_REFERENCES = ("unconditional_call", "computed_call")
@@ -27,7 +27,7 @@ FUNCTION_OMIT = frozenset({"exact_sha256", "mnemonic_sha256", "shape_sha256"})
 ACCESS_OMIT = frozenset({"sites", "src"})
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
-ACCESS_SITES_SOURCES = ("l0graph.py", "derive.py", "sites.py", "sh2.py", "l0.py", "repo.py")
+ACCESS_SITES_SOURCES = ("l0graph.py", "derive.py", "sites.py", "sh2.py", "l0.py", "l0_store.py", "repo.py")
 
 
 def _read(path):
@@ -74,7 +74,7 @@ def _access_sites_key(layout, spaces, root):
     image = repo.images(root)[layout.image]
     paths = (
         base / "function_references.csv",
-        base / "function_tokens.csv",
+        base / l0_store.body_filename(root / base),
         base / l0.MANIFEST,
         image.path.relative_to(root),
         *(base / l0.Census.file(kernel) for kernel in kernels),
@@ -145,19 +145,21 @@ def _sites_from_accesses(accesses):
 
 
 def _build_access_sites(layout, spaces, root):
-    base = root / repo.L0 / layout.id
     by_loc = defaultdict(lambda: defaultdict(set))
-    for row in _read(base / "function_references.csv"):
-        kind = row["ref_type"]
+    for ref in l0_store.iter_references(
+        layout.id, root, need_ordinal=False,
+        include_pool_reads=True, include_flow_refs=True,
+    ):
+        kind = ref.ref_type
         if kind in CALL_REFERENCES:
             continue
-        func, site = int(row["func_addr"], 16), int(row["ins_addr"], 16)
-        target = int(row["ref_addr"], 16)
+        func, site = int(ref.func_addr, 16), int(ref.ins_addr, 16)
+        target = int(ref.ref_addr, 16)
         space = space_of(spaces, target)
         if space in ("ram", "io") or (space == "rom" and kind in POINTER_REFERENCES):
             by_loc[target][func].add((site, sys.intern(kind)))
-        if kind == "read" and row["width"] == "4" and row["value_hex"]:
-            literal = int(row["value_hex"], 16)
+        if kind == "read" and ref.width == 4 and ref.value_hex:
+            literal = int(ref.value_hex, 16)
             if space_of(spaces, literal) in ("ram", "io"):
                 by_loc[literal][func].add((site, sys.intern("literal")))
     for pair in derive.literal_pairs(layout.id, root):
@@ -257,20 +259,24 @@ def l0_rows(layout, spaces, root=repo.ROOT):
     call_sites = defaultdict(set)
     direct = defaultdict(list)
     outside = Counter()
-    for row in _read(base / "function_references.csv"):
-        func, site = int(row["func_addr"], 16), int(row["ins_addr"], 16)
-        target, kind = int(row["ref_addr"], 16), row["ref_type"]
+    data = derive.image_bytes(layout, root)
+    for ref in l0_store.iter_references(
+        layout.id, root, data=data, need_ordinal=False,
+        include_pool_reads=True, include_flow_refs=True,
+    ):
+        func, site = int(ref.func_addr, 16), int(ref.ins_addr, 16)
+        target, kind = int(ref.ref_addr, 16), ref.ref_type
         if kind in CALL_REFERENCES:
             call_sites[(func, target)].add(site)
             continue
         space = space_of(spaces, target)
         if space in ("ram", "io"):
             direct[(func, target)].append(
-                {"site": site, "mode": kind, "width": width_of(row["mnemonic"])})
+                {"site": site, "mode": kind, "width": width_of(ref.mnemonic)})
         elif space == "rom" and kind in POINTER_REFERENCES:
             direct[(func, target)].append({"site": site, "mode": kind})
-        if kind == "read" and row["width"] == "4" and row["value_hex"]:
-            literal = int(row["value_hex"], 16)
+        if kind == "read" and ref.width == 4 and ref.value_hex:
+            literal = int(ref.value_hex, 16)
             if space_of(spaces, literal) in ("ram", "io"):
                 direct[(func, literal)].append({"site": site, "mode": "literal",
                                                 "pool": target})

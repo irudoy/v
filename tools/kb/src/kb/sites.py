@@ -33,11 +33,11 @@ from functools import lru_cache
 from pathlib import Path
 import re
 
-from kb import derive, l0, repo, sh2
+from kb import derive, l0, l0_store, repo, sh2
 
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
-SOURCES = ("sites.py", "derive.py", "sh2.py", "l0.py", "repo.py")
+SOURCES = ("sites.py", "derive.py", "sh2.py", "l0.py", "l0_store.py", "repo.py")
 
 # Ledger file suffix, subject column, and prose columns of each JK08A ledger.
 LEDGERS = {
@@ -178,11 +178,16 @@ def _compact_sets(mapping):
 def _bodies_cache_key(layout_id, root):
     from kb import fingerprint
 
-    tokens = repo.L0 / layout_id / "function_tokens.csv"
+    body_name = l0_store.body_filename(root / repo.L0 / layout_id)
+    body = repo.L0 / layout_id / body_name
     hashes = fingerprint.Hashes(root)
-    pairs = [(tokens.as_posix(), hashes.of(tokens.as_posix()))]
+    pairs = [(body.as_posix(), hashes.of(body.as_posix()))]
+    if body_name == "function_ranges.csv":
+        layout = repo.layout(layout_id, root)
+        image = repo.images(root)[layout.image]
+        pairs.append(("image", image.sha256))
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes()))
-                 for name in ("sites.py", "derive.py", "repo.py"))
+                 for name in ("sites.py", "derive.py", "l0_store.py", "repo.py"))
     hashes.save()
     return fingerprint.digest([*pairs, ("sites_bodies", "v2")])
 
@@ -194,7 +199,7 @@ def _sites_cache_key(layout, root):
     base = repo.L0 / layout.id
     image = repo.images(root)[layout.image]
     paths = (image.path.relative_to(root), Path(plan.interp),
-             base / "function_tokens.csv", base / "function_references.csv",
+             base / l0_store.body_filename(root / base), base / "function_references.csv",
              *(base / l0.Census.file(kernel) for kernel in plan.kernels))
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
@@ -217,22 +222,26 @@ def _build_bundle(layout_id, root):
     pools_eff = {}
     slots = []
 
-    def add(target, pools, site, row):
-        target[site].add(int(row["ref_addr"], 16))
-        if row["value_hex"] and row["width"] in ("2", "4"):
-            value = int(row["value_hex"], 16)
-            if row["width"] == "2":
+    def add(target, pools, site, ref):
+        ref_addr = int(ref.ref_addr, 16)
+        target[site].add(ref_addr)
+        if ref.value_hex and ref.width in (2, 4):
+            value = int(ref.value_hex, 16)
+            if ref.width == 2:
                 value = sh2.sext(value, 16) & sh2.MASK
             target[site].add(value)
-            pools[int(row["ref_addr"], 16)] = value
+            pools[ref_addr] = value
 
-    for row in _rows(base / "function_references.csv"):
-        site = int(row["ins_addr"], 16)
-        add(refs_all, pools_all, site, row)
+    for ref in l0_store.iter_references(
+        layout_id, root, data=data, need_ordinal=False,
+        include_pool_reads=True, include_flow_refs=True,
+    ):
+        site = int(ref.ins_addr, 16)
+        add(refs_all, pools_all, site, ref)
         if forwards_in_slot(data, site, owned):
-            slots.append((site, row))
+            slots.append((site, ref))
         else:
-            add(refs_eff, pools_eff, site, row)
+            add(refs_eff, pools_eff, site, ref)
     for pair in derive.literal_pairs(layout_id, root):
         refs_all[pair.ins].update((pair.address, pair.literal, pair.pool))
         pools_all[pair.pool] = pair.literal
@@ -274,12 +283,12 @@ def _build_bundle(layout_id, root):
                 path |= owned.get(site, set())
                 for address in op_addrs:
                     link_set.update((address, func) for func in path)
-    produced = [(site, row) for site, row in slots
-                if not any(int(row["ref_addr"], 16) in refs_eff.get(other, ())
+    produced = [(site, ref) for site, ref in slots
+                if not any(int(ref.ref_addr, 16) in refs_eff.get(other, ())
                            for func in owned[site - 2]
                            for other in found_bodies[func] if other < site)]
-    for site, row in produced:
-        add(refs_eff, pools_eff, site, row)
+    for site, ref in produced:
+        add(refs_eff, pools_eff, site, ref)
     for pool, value in pools_all.items():
         refs_all[pool].add(value)
     for pool, value in pools_eff.items():
@@ -368,7 +377,10 @@ def _bodies(layout_id, root):
     root = Path(root)
     if not repo.has_l0(repo.layout(layout_id, root)):
         return {}
-    disk = (repo.layout is _DEFAULT_DEPS[1]) and (root / repo.L0 / layout_id / "function_tokens.csv").is_file()
+    base = root / repo.L0 / layout_id
+    disk = (repo.layout is _DEFAULT_DEPS[1]) and (
+        (base / "function_ranges.csv").is_file() or (base / "function_tokens.csv").is_file()
+    )
     if disk:
         key = _bodies_cache_key(layout_id, root)
         path = root / CACHE / f"{layout_id}.bodies.pickle"
@@ -532,10 +544,13 @@ def calls(layout_id, root=repo.ROOT):
     """{function entry: the entries it calls and the entries that call it}, by
     the call instructions of the L0 references."""
     found = collections.defaultdict(set)
-    for row in _rows(root / repo.L0 / layout_id / "function_references.csv"):
-        if row["ref_type"] in ("unconditional_call", "computed_call") \
-                and row["mnemonic"] in CALLS:
-            caller, callee = int(row["func_addr"], 16), int(row["ref_addr"], 16)
+    for ref in l0_store.iter_references(
+        layout_id, root, need_ordinal=False,
+        include_pool_reads=False, include_flow_refs=True,
+    ):
+        if ref.ref_type in ("unconditional_call", "computed_call") \
+                and ref.mnemonic in CALLS:
+            caller, callee = int(ref.func_addr, 16), int(ref.ref_addr, 16)
             found[caller].add(callee)
             found[callee].add(caller)
     return found

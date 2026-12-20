@@ -16,7 +16,7 @@ from kb.model import Issue
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
 SOURCES = ("reconciliation.py", "l0graph.py", "bitmasks.py", "derive.py",
-           "sites.py", "sh2.py", "values.py", "l0.py", "repo.py")
+           "sites.py", "sh2.py", "values.py", "l0.py", "l0_store.py", "repo.py")
 _DEFAULT_L0_ROWS = l0graph.l0_rows
 
 

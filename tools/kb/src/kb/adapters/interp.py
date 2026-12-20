@@ -36,7 +36,7 @@ import io
 from pathlib import Path
 import re
 
-from kb import match, repo
+from kb import l0_store, match, repo
 from kb.model import SymbolKey
 
 DEFS = Path("defs/registries")
@@ -78,14 +78,9 @@ def _rows(b, root, path, fields):
 def _owners(root, layout, addresses):
     """{address: function entries} of the L0 functions whose bodies hold an
     instruction at each address."""
-    found = defaultdict(list)
     if not addresses:
-        return found
-    data = (root / repo.L0 / layout / "function_tokens.csv").read_bytes()
-    wanted = b"|".join(f"{address:08x}".encode() for address in sorted(addresses))
-    for match in re.finditer(rb"^([0-9a-f]{8}),(%b)," % wanted, data, re.M):
-        found[int(match.group(2), 16)].append(int(match.group(1), 16))
-    return found
+        return {}
+    return l0_store.owners_of_addresses_from_dir(Path(root) / repo.L0 / layout, addresses, root=root)
 
 
 class Entries:

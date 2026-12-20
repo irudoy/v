@@ -9,10 +9,11 @@ producer: `[l0]`, `[derived]`, or `[candidate]`.
 from collections import Counter, defaultdict, deque
 import csv
 import math
+from pathlib import Path
 import re
 import tomllib
 
-from kb import carriers, l0graph, names, project, refs, repo, spec, store, targets
+from kb import carriers, l0_store, l0graph, names, project, refs, repo, spec, store, targets
 from kb.answer import DETAIL, EVIDENCE, FACTS, IDENTITY, LINKS, Answer
 from kb.refs import location_ref, symbol_ref
 from kb.repo import KbError
@@ -384,41 +385,27 @@ def location_node(graph, layout, address):
 def instructions_at(layout, address, root=repo.ROOT):
     """(function entry, ordinal, instruction) of every L0 function whose body
     holds an instruction at the address."""
-    data = (root / repo.L0 / layout / "function_tokens.csv").read_bytes()
-    pattern = re.compile(rb"^([0-9a-f]{8}),%b,(\d+),[^,]*,(.*)$" % f"{address:08x}".encode(),
-                         re.M)
-    return [(int(found.group(1), 16), int(found.group(2)),
-             found.group(3).decode().strip('"')) for found in pattern.finditer(data)]
+    export_dir = Path(root) / repo.L0 / layout
+    if not export_dir.is_dir():
+        return []
+    return l0_store.instructions_at_from_dir(export_dir, address, root=root)
 
 
 def references_to(layout, address, root=repo.ROOT):
     """Instructions of L0 that reference an address: pool reads, data and
     parameter references, and calls."""
-    data = (root / repo.L0 / layout / "function_references.csv").read_bytes()
-    pattern = re.compile(rb"^([0-9a-f]{8}),([0-9a-f]{8}),\d+,([^,]*),%b,(\d*),([0-9a-f]*),"
-                         rb"(\w+)$" % f"{address:08x}".encode(), re.M)
-    return [{"function": int(found.group(1), 16), "site": int(found.group(2), 16),
-             "mnemonic": found.group(3).decode(), "width": found.group(4).decode(),
-             "value": found.group(5).decode(), "type": found.group(6).decode()}
-            for found in pattern.finditer(data)]
+    export_dir = Path(root) / repo.L0 / layout
+    if not export_dir.is_dir():
+        return []
+    return l0_store.references_to_from_dir(export_dir, address, root=root)
 
 
 def literal_references_to(layout, value, root=repo.ROOT):
     """Exact exported 32-bit ROM load values, without interpreting their use."""
-    expected = f"{value:08x}"
-    found = {}
-    with (root / repo.L0 / layout / "function_references.csv").open(
-            newline="", encoding="utf-8") as source:
-        for row in csv.DictReader(source):
-            if (row["width"] != "4" or row["ref_type"] != "read"
-                    or row["mnemonic"] != "mov.l" or row["value_hex"].lower() != expected):
-                continue
-            key = (int(row["func_addr"], 16), int(row["ins_addr"], 16),
-                   int(row["ordinal"]), row["mnemonic"], int(row["ref_addr"], 16))
-            found[key] = {"function": key[0], "site": key[1], "ordinal": key[2],
-                          "mnemonic": key[3], "pool": key[4], "width": 4,
-                          "value_hex": expected, "ref_type": row["ref_type"]}
-    return [found[key] for key in sorted(found)]
+    export_dir = Path(root) / repo.L0 / layout
+    if not export_dir.is_dir():
+        return []
+    return l0_store.literal_references_to_from_dir(export_dir, value, root=root)
 
 
 def containing_datum(graph, layout, address):

@@ -45,7 +45,7 @@ from pathlib import Path
 import tomllib
 import weakref
 
-from kb import derive, evidence_ref, l0, repo, sh2, sites, store, vocab
+from kb import derive, evidence_ref, l0, l0_store, repo, sh2, sites, store, vocab
 from kb.model import SymbolKey
 
 DEFAULT_WORDS = 12
@@ -75,7 +75,7 @@ CONTRACT_KEYS = ("access", "offset", "cols", "rows", "step", "storage", "x_stora
 CANDIDATE = vocab.LEVEL_RANK["candidate"]
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
-SOURCES = ("match.py", "derive.py", "sh2.py", "sites.py", "l0.py", "repo.py")
+SOURCES = ("match.py", "derive.py", "sh2.py", "sites.py", "l0.py", "l0_store.py", "repo.py")
 
 
 @contextmanager
@@ -392,9 +392,12 @@ class Code:
             functions[entry] = Function(entry, int(row["size"]), int(row["instructions"]),
                                         (row["exact_sha256"], row["mnemonic_sha256"],
                                          row["shape_sha256"]))
-        calls = [(int(row["ins_addr"], 16), int(row["ref_addr"], 16))
-                 for row in derive.read_rows(base / "function_references.csv")
-                 if row["ref_type"] in CALL_REFERENCES]
+        calls = [(int(ref.ins_addr, 16), int(ref.ref_addr, 16))
+                 for ref in l0_store.iter_references(
+                     layout_id, root, data=data, need_ordinal=False,
+                     include_pool_reads=False, include_flow_refs=True,
+                 )
+                 if ref.ref_type in CALL_REFERENCES]
         operands = []
         for kernel in l0.census(layout_id, root).kernels:
             for row in derive.read_rows(base / l0.Census.file(kernel)):
@@ -559,7 +562,8 @@ def _cache_key(layout, root, gram):
     plan = l0.census(layout.id, root)
     base = repo.L0 / layout.id
     image = repo.images(root)[layout.image]
-    names = ("function_signatures.csv", "function_references.csv", "function_tokens.csv",
+    names = ("function_signatures.csv", "function_references.csv",
+             l0_store.body_filename(root / base),
              *(l0.Census.file(kernel) for kernel in plan.kernels))
     paths = (image.path.relative_to(root), Path(plan.interp), *(base / name for name in names))
     hashes = fingerprint.Hashes(root)

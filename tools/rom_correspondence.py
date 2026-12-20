@@ -11,6 +11,8 @@ import hashlib
 from pathlib import Path
 import re
 
+from kb import l0_store
+
 
 ADDRESS_RE = re.compile(r"^[0-9a-f]{8}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -814,101 +816,63 @@ def structural_accessor_matches(
     return tuple(result)
 
 
-def read_function_sites(export_dir):
-    path = Path(export_dir) / "function_sites.csv"
+def read_function_sites(export_dir, image_data=None):
     try:
-        with path.open(newline="", encoding="utf-8") as source:
-            reader = csv.DictReader(source)
-            if tuple(reader.fieldnames or ()) != SITE_FIELDS:
-                raise CorrespondenceError(
-                    f"{path}: header {reader.fieldnames}; expected {list(SITE_FIELDS)}"
-                )
-            rows = list(reader)
-    except OSError as error:
-        raise CorrespondenceError(f"function-site export cannot be read: {path}") from error
-    sites = {}
-    for row_number, row in enumerate(rows, 2):
-        context = f"{path}:{row_number}"
-        if not ADDRESS_RE.fullmatch(row["func_addr"]) or not ADDRESS_RE.fullmatch(row["ins_addr"]):
-            raise CorrespondenceError(f"{context}: invalid address")
-        try:
-            ordinal = int(row["ordinal"])
-        except ValueError as error:
-            raise CorrespondenceError(f"{context}: ordinal must be decimal") from error
-        if ordinal < 0 or row["mnemonic"] not in {"jsr", "bsr"}:
-            raise CorrespondenceError(f"{context}: invalid site metadata")
-        key = (row["func_addr"], row["ins_addr"])
-        if key in sites:
-            raise CorrespondenceError(f"{context}: duplicate function site")
-        sites[key] = (ordinal, row["mnemonic"])
-    return sites
-
-
-def read_function_references(export_dir):
-    path = Path(export_dir) / "function_references.csv"
-    try:
-        with path.open(newline="", encoding="utf-8") as source:
-            reader = csv.DictReader(source)
-            if tuple(reader.fieldnames or ()) != REFERENCE_FIELDS:
-                raise CorrespondenceError(
-                    f"{path}: header {reader.fieldnames}; "
-                    f"expected {list(REFERENCE_FIELDS)}"
-                )
-            raw_rows = list(reader)
-    except OSError as error:
+        return l0_store.derive_sites(export_dir, image_data=image_data)
+    except l0_store.L0StoreError as error:
         raise CorrespondenceError(
-            f"function-reference export cannot be read: {path}"
+            f"function-site export cannot be read: {export_dir}: {error}"
+        ) from error
+
+
+def read_function_references(export_dir, image_data=None):
+    try:
+        raw_rows = l0_store.read_references(
+            export_dir, image_data=image_data, need_ordinal=True
+        )
+    except l0_store.L0StoreError as error:
+        raise CorrespondenceError(
+            f"function-reference export cannot be read: {export_dir}: {error}"
         ) from error
 
     rows = []
     seen = {}
-    for row_number, row in enumerate(raw_rows, 2):
-        context = f"{path}:{row_number}"
-        for field in ("func_addr", "ins_addr", "ref_addr"):
-            if not ADDRESS_RE.fullmatch(row[field]):
-                raise CorrespondenceError(f"{context}: invalid {field}")
-        try:
-            ordinal = int(row["ordinal"])
-            width = int(row["width"])
-        except ValueError as error:
-            raise CorrespondenceError(
-                f"{context}: ordinal and width must be decimal"
-            ) from error
-        if ordinal < 0 or width not in {0, 1, 2, 4}:
-            raise CorrespondenceError(f"{context}: invalid ordinal or width")
-        if not row["mnemonic"] or not row["ref_type"]:
-            raise CorrespondenceError(f"{context}: missing reference metadata")
+    for row in raw_rows:
+        for field in (row.func_addr, row.ins_addr, row.ref_addr):
+            if not ADDRESS_RE.fullmatch(field):
+                raise CorrespondenceError(f"{export_dir}: invalid address {field!r}")
+        ordinal = row.ordinal
+        width = row.width
+        if ordinal is None or ordinal < 0 or width not in {0, 1, 2, 4}:
+            raise CorrespondenceError(f"{export_dir}: invalid ordinal or width")
+        if not row.mnemonic or not row.ref_type:
+            raise CorrespondenceError(f"{export_dir}: missing reference metadata")
         expected_hex_length = width * 2
-        value_hex = row["value_hex"]
+        value_hex = row.value_hex
         if (
             len(value_hex) != expected_hex_length
             or (value_hex and not re.fullmatch(r"[0-9a-f]+", value_hex))
         ):
-            raise CorrespondenceError(f"{context}: invalid value_hex")
-        key = (
-            row["func_addr"],
-            row["ins_addr"],
-            row["ref_addr"],
-            row["ref_type"],
-        )
-        normalized = (ordinal, row["mnemonic"], width, value_hex)
+            raise CorrespondenceError(f"{export_dir}: invalid value_hex")
+        key = (row.func_addr, row.ins_addr, row.ref_addr, row.ref_type)
+        normalized = (ordinal, row.mnemonic, width, value_hex)
         if key in seen:
             if seen[key] == normalized:
                 continue
             raise CorrespondenceError(
-                f"{context}: conflicting duplicate reference"
+                f"{export_dir}: conflicting duplicate reference"
             )
         seen[key] = normalized
         rows.append(
             InstructionReference(
-                func_addr=row["func_addr"],
-                ins_addr=row["ins_addr"],
+                func_addr=row.func_addr,
+                ins_addr=row.ins_addr,
                 ordinal=ordinal,
-                mnemonic=row["mnemonic"],
-                ref_addr=row["ref_addr"],
+                mnemonic=row.mnemonic,
+                ref_addr=row.ref_addr,
                 width=width,
                 value_hex=value_hex,
-                ref_type=row["ref_type"],
+                ref_type=row.ref_type,
             )
         )
     return tuple(rows)

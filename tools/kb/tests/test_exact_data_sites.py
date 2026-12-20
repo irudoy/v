@@ -126,7 +126,7 @@ def bounded_code(tmp_path, monkeypatch):
                    [dict(func_addr=f'{entry:08x}', ins_addr=f'{address:08x}', ordinal=i)
                     for entry, body in bodies.items() for i, address in enumerate(body)])
         write_rows(directory / 'function_references.csv',
-                   ('func_addr', 'ins_addr', 'ref_addr', 'value_hex', 'width', 'ref_type'), [])
+                   ('func_addr', 'ins_addr', 'ordinal', 'mnemonic', 'ref_addr', 'width', 'value_hex', 'ref_type'), [])
         write_rows(directory / 'function_signatures.csv',
                    ('addr', 'size', 'instructions', 'exact_sha256', 'mnemonic_sha256',
                     'shape_sha256'),
@@ -275,9 +275,9 @@ def test_context_and_homology_use_the_same_filtered_arguments(
 
 def test_independent_ghidra_reference_survives_rejected_census_cell(bounded_code):
     path = bounded_code.root / repo.L0 / 't1' / 'function_references.csv'
-    write_rows(path, ('func_addr', 'ins_addr', 'ref_addr', 'value_hex', 'width', 'ref_type'),
-               [dict(func_addr='00000010', ins_addr='00000010', ref_addr='00000260',
-                     value_hex='', width='0', ref_type='data')])
+    write_rows(path, ('func_addr', 'ins_addr', 'ordinal', 'mnemonic', 'ref_addr', 'width', 'value_hex', 'ref_type'),
+               [dict(func_addr='00000010', ins_addr='00000010', ordinal='0', mnemonic='bsr',
+                     ref_addr='00000260', width='0', value_hex='', ref_type='data')])
     assert 0x260 in sites.references('t1', bounded_code.root)[0x10]
     model, symbol = symbol_model(bounded_code, 0x260)
     assert verify(model, symbol, 0x10) is None
@@ -307,9 +307,9 @@ def test_forwarding_delay_slot_leaves_an_address_of_another_site_to_that_site(bo
     path = bounded_code.root / repo.L0 / 't1' / 'function_references.csv'
     # extu.b r15,r6 at 0x12 is the delay slot of bsr at 0x10, whose census
     # operand names 0x280. No other site of the body names 0x2E0.
-    write_rows(path, ('func_addr', 'ins_addr', 'ref_addr', 'value_hex', 'width', 'ref_type'),
-               [dict(func_addr='00000010', ins_addr='00000012', ref_addr=f'{address:08x}',
-                     value_hex='', width='0', ref_type='data') for address in (0x280, 0x2E0)])
+    write_rows(path, ('func_addr', 'ins_addr', 'ordinal', 'mnemonic', 'ref_addr', 'width', 'value_hex', 'ref_type'),
+               [dict(func_addr='00000010', ins_addr='00000012', ordinal='1', mnemonic='_extu.b',
+                     ref_addr=f'{address:08x}', width='0', value_hex='', ref_type='data') for address in (0x280, 0x2E0)])
     assert {0x280, 0x2E0} <= sites.references('t1', bounded_code.root)[0x12]
     assert sites.references('t1', bounded_code.root, effective=True)[0x12] == {0x2E0}
     model, symbol = symbol_model(bounded_code, 0x280)

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from kb import repo, sh2
+from kb import l0_store, repo, sh2
 
 UNKNOWN = None
 CACHE = repo.STATE / "cache" / "match"
@@ -41,11 +41,8 @@ def read_rows(path):
 
 
 def bodies(layout_id, root=repo.ROOT):
-    """{function entry: sorted instruction addresses} from function_tokens.csv."""
-    found = {}
-    for row in read_rows(root / repo.L0 / layout_id / "function_tokens.csv"):
-        found.setdefault(int(row["func_addr"], 16), []).append(int(row["ins_addr"], 16))
-    return {func: sorted(addresses) for func, addresses in found.items()}
+    """{function entry: sorted instruction addresses} from L0."""
+    return l0_store.bodies(layout_id, root)
 
 
 def image_bytes(layout, root=repo.ROOT):
@@ -264,11 +261,12 @@ def _pair_digest(layout_id, root):
     from kb import fingerprint
     layout = repo.layout(layout_id, root)
     image = repo.images(root)[layout.image]
+    body_file = repo.L0 / layout_id / l0_store.body_filename(root / repo.L0 / layout_id)
     paths = (repo.CONFIG, repo.HOMOLOGY, repo.CATALOG,
-             repo.L0 / layout_id / 'function_tokens.csv',
+             body_file,
              image.path.relative_to(root),
-             Path('tools/kb/src/kb/derive.py'), Path('tools/kb/src/kb/sh2.py'),
-             Path('tools/kb/src/kb/repo.py'))
+             Path('tools/kb/src/kb/derive.py'), Path('tools/kb/src/kb/l0_store.py'),
+             Path('tools/kb/src/kb/sh2.py'), Path('tools/kb/src/kb/repo.py'))
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
     pairs.append(('image', image.sha256))
