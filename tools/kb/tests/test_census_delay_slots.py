@@ -15,7 +15,7 @@ import pytest
 
 from kb import derive, l0, repo, sh2, sites
 
-LAYOUTS = ("7mfk", "jk00c", "jk00d", "jk78c", "1nd", "1me3b", "1ek7a")
+LAYOUTS = tuple(sorted(lid for lid, lay in repo.layouts().items() if repo.has_l0(lay)))
 
 
 def census_rows(layout):

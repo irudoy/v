@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import tomllib
 
 from kb.adapters import native
-from kb.model import Meaning, Symbol, SymbolKey
+from kb.model import Link, Meaning, Symbol, SymbolKey
 
 
 def _document(tmp_path, monkeypatch, meaning):
@@ -54,3 +54,68 @@ def test_native_axis_entry_leaves_out_the_summary_of_its_meaning(tmp_path, monke
     [entry] = document["target"]["JK78C"]["axis"]
     assert "semantics" not in entry
     assert "Axis summary." not in native.render_tables(document)
+
+
+def test_l0_layout_prefers_explicit_links_and_falls_back_to_bin_reader():
+    model = SimpleNamespace(layouts={
+        "donor": SimpleNamespace(id="donor", has_l0=True),
+        "target": SimpleNamespace(id="target", has_l0=True),
+    })
+
+    donor_axis = Meaning("axis", name="donor_axis")
+    donor_axis.symbols = {
+        "donor": Symbol(SymbolKey("donor", "axis", 0x1000), meaning=donor_axis),
+        "target": Symbol(SymbolKey("target", "axis", 0x2000), meaning=donor_axis),
+    }
+    explicit_axis = Meaning("axis", name="explicit_axis")
+    explicit_axis.symbols = {
+        "target": Symbol(SymbolKey("target", "axis", 0x3000), meaning=explicit_axis),
+    }
+    explicit_accessor = Meaning("fn", name="explicit_accessor")
+    explicit_accessor.symbols = {
+        "target": Symbol(SymbolKey("target", "fn", 0x40000), meaning=explicit_accessor),
+    }
+
+    bin_reader_evidence = [{
+        "kind": "bin-reader",
+        "supports": "homology",
+        "to": "donor:00010000",
+        "value": {"pool": "00051234", "reader": "00051200", "offset": 4},
+    }]
+
+    # Fallback path: no explicit target links -> uses bin-reader donor axis and pool/reader pair.
+    fallback_tbl = Meaning("tbl", name="fallback_tbl")
+    fallback_tbl.symbols = {
+        "target": Symbol(SymbolKey("target", "tbl", 0x20000),
+                         evidence=bin_reader_evidence, meaning=fallback_tbl),
+    }
+    fallback_tbl.links = [
+        Link(owner=fallback_tbl, type="axis", to=donor_axis, slot="x", offset=None,
+             stated={"donor"}),
+    ]
+
+    assert native._axis(fallback_tbl, "target", "x", "fallback_tbl", model=model).address == 0x2000
+    assert native._accessor_bindings(fallback_tbl, "target", "fallback_tbl", model=model) == [
+        {"site": 0x51234, "accessor": 0x51200, "offset": 4},
+    ]
+
+    # Explicit-link priority path: explicit target axis and accessor reader win over bin-reader.
+    explicit_tbl = Meaning("tbl", name="explicit_tbl")
+    explicit_tbl.symbols = {
+        "target": Symbol(SymbolKey("target", "tbl", 0x20000),
+                         evidence=bin_reader_evidence, meaning=explicit_tbl),
+    }
+    explicit_tbl.links = [
+        Link(owner=explicit_tbl, type="axis", to=donor_axis, slot="x", offset=None,
+             stated={"donor"}),
+        Link(owner=explicit_tbl, type="axis", to=explicit_axis, slot="x", offset=None,
+             stated={"target"}),
+        Link(owner=explicit_tbl, type="reader", to=explicit_accessor, slot=None, offset=None,
+             roles={"accessor"}, stated={"target"},
+             evidence=[{"kind": "l0", "at": "target:00040100"}]),
+    ]
+
+    assert native._axis(explicit_tbl, "target", "x", "explicit_tbl", model=model).address == 0x3000
+    assert native._accessor_bindings(explicit_tbl, "target", "explicit_tbl", model=model) == [
+        {"site": 0x40100, "accessor": 0x40000},
+    ]

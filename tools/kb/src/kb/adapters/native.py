@@ -734,7 +734,7 @@ def _axis(meaning, layout, slot, subject, model=None):
     found = [link.to.symbols[layout] for link in meaning.links
              if link.type == "axis" and link.slot == slot and layout in link.stated
              and layout in link.to.symbols]
-    if not found and model is not None and not repo.has_l0(model.layouts.get(layout)):
+    if not found:
         symbol = meaning.symbols.get(layout)
         if symbol is not None:
             for donor in _bin_reader_donors(symbol):
@@ -750,8 +750,8 @@ def _axis(meaning, layout, slot, subject, model=None):
 
 def _accessor_bindings(meaning, layout, subject, model=None):
     """The pointer bindings of a table on a layout: the evidence of its reader
-    links with the role `accessor`, by site and offset (or direct `bin-reader`
-    pool/reader pairs on lightweight non-L0 layouts)."""
+    links with the role `accessor`, by site and offset, falling back to direct
+    `bin-reader` pool/reader pairs when explicit reader links are absent."""
     found = []
     for link in meaning.links:
         if link.type != "reader" or "accessor" not in link.roles:
@@ -768,7 +768,7 @@ def _accessor_bindings(meaning, layout, subject, model=None):
             if item.get("kind") == "indirect":
                 binding["offset"] = item["value"]
             found.append(binding)
-    if not found and model is not None and not repo.has_l0(model.layouts.get(layout)):
+    if not found:
         symbol = meaning.symbols.get(layout)
         if symbol is not None:
             seen = set()
