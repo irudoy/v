@@ -99,6 +99,22 @@ Bracketed call-gap (len=1) inside homologous fuel_multiplier_coordinator/fn \
 at 1nd:00080646, matching 7mfk:000554ae."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "00055a4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00055a4c"
+to = "1nd:0007df84"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (25 insns, 50 bytes) from \
+1nd:0007df84; corroborated by 1ek7a, 1me3b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000554ae"
 note = [

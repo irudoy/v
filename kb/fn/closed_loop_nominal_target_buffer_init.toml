@@ -45,6 +45,22 @@ Intra-caller mnemonic-sequence match (ratio=1.000) inside homologous \
 startup_closed_loop_and_cat_init_dispatch/fn, matching 1me3b:0009008e."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "00060e56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00060e56"
+to = "1nd:0008b7b6"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (13 insns, 26 bytes) from \
+1nd:0008b7b6; corroborated by 1ek7a, 1me3b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00060a10"
 level = "code"

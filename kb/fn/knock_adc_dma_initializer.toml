@@ -92,6 +92,22 @@ knock_channel_alternate/ram, knock_channel_primary/ram, \
 knock_selector_config/tbl."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0004ac20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0004ac20"
+to = "1nd:0006ee44"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (95 insns, 190 bytes) from \
+1nd:0006ee44; homologous callers=1, callees=1."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0004a5ac"
 former = ["bold-hummingbird/fn/7mfk-0004a5ac"]

@@ -88,6 +88,23 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0004f7ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nh0c:0004f2d2"
+to = "7mfk:0004edb0"
+count = 1
+value = 23
+note = """
+Unique count=1 masked-match (23 words at 1nh0c:0004f2d2 -> 7mfk:0004edb0; \
+also corroborated by jk00c/jk00d); reads bound rev_limit_fuel_cut/tbl \
+(0000915e) and rev_limit_fuel_cut_delay_calibration/tbl (00008b1b)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0004f282"
 

@@ -132,6 +132,38 @@ value = {named = ["00012116", "00012984", "0004ed88", "0004f662", "ffff1024", "f
 key = "reference"
 
 [[symbol]]
+layout = "jk00c"
+address = "0005102e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0005102e"
+to = "jk78c:0006b338"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (72 insns, 144 bytes) from \
+jk78c:0006b338; homologous callers=1, callees=1."""
+
+[[symbol]]
+layout = "jk00d"
+address = "0005102a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0005102a"
+to = "jk78c:0006b338"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (72 insns, 144 bytes) from \
+jk78c:0006b338; homologous callers=1, callees=1."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0006b338"
 level = "code"

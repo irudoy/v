@@ -164,6 +164,20 @@ Unique accessor homology to 1me3b:0004c338 via \
 engine_oil_thermistor_transfer_curve/tbl."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0003f700"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:0003f700"
+to = "7mfk:0003eb84"
+note = """
+Sole reader of bound engine_oil_thermistor_transfer_curve/tbl \
+(1nh0c:0000e988 at 1nh0c:0003f772), homologous to 7mfk sole reader."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003eb84"
 former = ["denim-taipan/fn/7mfk-0003eb84"]

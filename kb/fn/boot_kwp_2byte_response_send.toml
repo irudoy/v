@@ -5,6 +5,24 @@ role = "service"
 block = "startup/block"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00001342"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1ek7a:000012f0"
+to = "1nd:0000146a"
+count = 1
+value = 28
+note = """
+Identical 8-insn boot KWP 2-byte response builder (writes r4 to @(6, \
+ffff8018), loads r5=2, tail-jumps to boot_kwp_response_finalize_and_queue); \
+unique count=1 masked-match (28 words from 1nd:000014c0, corroborated by \
+1me3b)."""
+
+[[symbol]]
 layout = "1me3b"
 address = "000014c0"
 level = "code"

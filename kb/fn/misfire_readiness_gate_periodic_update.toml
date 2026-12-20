@@ -54,6 +54,22 @@ at = "1nd:00021f70"
 value = "00029fcc"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00028bd6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00028bd6"
+to = "1nd:00029fcc"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (57 insns, 114 bytes) from \
+1nd:00029fcc; corroborated by 1ek7a, 1me3b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000276ea"
 level = "code"

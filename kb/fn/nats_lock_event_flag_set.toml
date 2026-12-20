@@ -44,6 +44,22 @@ count = 1
 value = "mnemonic"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000961c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000961c0"
+to = "7mfk:0008d7d6"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (8 insns, 16 bytes) from \
+7mfk:0008d7d6; corroborated by 1nd."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0008d7d6"
 level = "code"
@@ -52,3 +68,51 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:0008d7d6"
+
+[[symbol]]
+layout = "jk00c"
+address = "00092496"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00092496"
+to = "7mfk:0008d7d6"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (8 insns, 16 bytes) from \
+7mfk:0008d7d6; corroborated by 1nd; homologous callers=1, callees=0."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00092496"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00092496"
+to = "7mfk:0008d7d6"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (8 insns, 16 bytes) from \
+7mfk:0008d7d6; corroborated by 1nd; homologous callers=1, callees=0."""
+
+[[symbol]]
+layout = "jk78c"
+address = "000af8ae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000af8ae"
+to = "7mfk:0008d7d6"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (8 insns, 16 bytes) from \
+7mfk:0008d7d6; corroborated by 1nd; homologous callers=1, callees=0."""

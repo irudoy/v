@@ -140,6 +140,22 @@ engine_torque_base_and_correction_rpm_axis/axis, \
 explicit_1d_word_8_lookup/fn, rpm/ram."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "000664ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000664ec"
+to = "1nd:00091d2c"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (60 insns, 120 bytes) from \
+1nd:00091d2c; corroborated by 1me3b; homologous callers=1, callees=1."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000658a4"
 former = ["augmented-limpet/fn/7mfk-000658a4"]

@@ -12,3 +12,51 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:000bb818"
+
+[[symbol]]
+layout = "jk00c"
+address = "000c0950"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000c0950"
+to = "7mfk:000bb818"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (2 insns, 4 bytes) from \
+7mfk:000bb818."""
+
+[[symbol]]
+layout = "jk00d"
+address = "000c0930"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000c0930"
+to = "7mfk:000bb818"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (2 insns, 4 bytes) from \
+7mfk:000bb818."""
+
+[[symbol]]
+layout = "jk78c"
+address = "000e3ff0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000e3ff0"
+to = "7mfk:000bb818"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (2 insns, 4 bytes) from \
+7mfk:000bb818."""

@@ -5,6 +5,22 @@ role = "driver"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0009b178"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0009b178"
+to = "7mfk:00092760"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (8 insns, 16 bytes) from \
+7mfk:00092760; corroborated by jk00c, jk00d."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00092760"
 level = "code"
@@ -38,3 +54,19 @@ at = "jk00d:000975b0"
 to = "7mfk:00092760"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "jk78c"
+address = "000b2be0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000b2be0"
+to = "7mfk:00092760"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (8 insns, 16 bytes) from \
+7mfk:00092760; corroborated by jk00c, jk00d."""

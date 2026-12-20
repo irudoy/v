@@ -46,6 +46,22 @@ SID 0x02 unsupported KWP stub handler dispatched by homologous \
 nissan_diagnostic_service_dispatcher/fn at 1nd:000351a0."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "00033080"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00033080"
+to = "1nd:000371e8"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (4 insns, 8 bytes) from 1nd:000371e8; \
+corroborated by 1ek7a, 1me3b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00031700"
 level = "code"
@@ -54,6 +70,38 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00031700"
+
+[[symbol]]
+layout = "jk00c"
+address = "00032320"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00032320"
+to = "7mfk:00031700"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (4 insns, 8 bytes) from 7mfk:00031700; \
+corroborated by jk78c."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00032320"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00032320"
+to = "7mfk:00031700"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (4 insns, 8 bytes) from 7mfk:00031700; \
+corroborated by jk78c."""
 
 [[symbol]]
 layout = "jk78c"

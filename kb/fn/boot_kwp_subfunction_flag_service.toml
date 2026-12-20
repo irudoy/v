@@ -70,6 +70,22 @@ boot_ecu_id_record_header_lookup/fn, boot_kwp_nrc_error_code_latch/fn, \
 boot_kwp_response_finalize_and_queue/fn."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "00001924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00001924"
+to = "1ek7a:00001924"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (82 insns, 164 bytes) from \
+1ek7a:00001924; homologous callers=0, callees=3."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00001504"
 level = "code"
@@ -77,3 +93,19 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:00001504"
+
+[[symbol]]
+layout = "jk78c"
+address = "000020e8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000020e8"
+to = "1nd:000020e8"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (88 insns, 176 bytes) from \
+1nd:000020e8; corroborated by 1me3b; homologous callers=0, callees=5."""

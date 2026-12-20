@@ -120,6 +120,23 @@ at = "1nd:0006e87e"
 value = "d486"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0004a63c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0004a63c"
+to = "1nd:0006e854"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (38 insns, 76 bytes) from \
+1nd:0006e854; corroborated by 1ek7a, 1me3b; homologous callers=1, \
+callees=1."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00049ffc"
 

@@ -44,6 +44,22 @@ count = 1
 value = 0
 
 [[symbol]]
+layout = "1nh0c"
+address = "00002598"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00002598"
+to = "1ek7a:00002598"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (132 insns, 264 bytes) from \
+1ek7a:00002598; homologous callers=1, callees=0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000272c"
 level = "code"
@@ -51,3 +67,19 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:0000272c"
+
+[[symbol]]
+layout = "jk78c"
+address = "0000272c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:0000272c"
+to = "1nd:00002724"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (140 insns, 280 bytes) from \
+1nd:00002724; corroborated by 1me3b; homologous callers=1, callees=0."""

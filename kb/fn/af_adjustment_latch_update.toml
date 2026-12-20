@@ -48,6 +48,22 @@ count = 1
 value = "mnemonic"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00057cd4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00057cd4"
+to = "1nd:00080c54"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (29 insns, 58 bytes) from \
+1nd:00080c54; corroborated by 1ek7a, 1me3b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00057c34"
 

@@ -29,6 +29,22 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00050dee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00050dee"
+to = "7mfk:00050a4c"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (5 insns, 10 bytes) from \
+7mfk:00050a4c; corroborated by jk00c, jk00d, jk78c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00050a4c"
 

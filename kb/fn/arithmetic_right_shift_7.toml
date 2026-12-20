@@ -52,6 +52,22 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00022304"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00022304"
+to = "7mfk:000224f8"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (1 insns, 2 bytes) from 7mfk:000224f8; \
+corroborated by jk00c, jk00d, jk78c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000224f8"
 former = ["truthful-nightingale/fn/7mfk-000224f8"]

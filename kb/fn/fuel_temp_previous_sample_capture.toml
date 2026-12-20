@@ -41,3 +41,19 @@ at = "jk00d:0003a374"
 to = "7mfk:0003983a"
 count = 1
 value = 30
+
+[[symbol]]
+layout = "jk78c"
+address = "0003cf34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:0003cf34"
+to = "jk00c:0003a3ae"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (18 insns, 36 bytes) from \
+jk00c:0003a3ae; corroborated by jk00d; homologous callers=1, callees=0."""

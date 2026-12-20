@@ -72,6 +72,23 @@ at = "1nd:000406a8"
 value = "d42e"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0003a282"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0003a282"
+to = "1nd:00040674"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (65 insns, 130 bytes) from \
+1nd:00040674; corroborated by 1ek7a, 1me3b; homologous callers=0, \
+callees=1."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0003ce9c"
 level = "code"

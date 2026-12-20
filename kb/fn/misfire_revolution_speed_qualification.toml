@@ -114,6 +114,23 @@ count = 1
 value = 0
 
 [[symbol]]
+layout = "1nh0c"
+address = "0008282c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0008282c"
+to = "1nd:000b6934"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (34 insns, 68 bytes) from \
+1nd:000b6934; corroborated by 1ek7a, 1me3b; homologous callers=1, \
+callees=0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0007c4e0"
 former = ["efficient-caribou/fn/7mfk-0007c4e0"]

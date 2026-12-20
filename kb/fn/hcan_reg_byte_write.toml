@@ -45,6 +45,22 @@ count = 1
 value = "exact"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000d9ade"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000d9ade"
+to = "7mfk:000c2ed2"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (3 insns, 6 bytes) from 7mfk:000c2ed2; \
+corroborated by 1ek7a, 1me3b, 1nd, jk00c, jk00d, jk78c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000c2ed2"
 level = "code"

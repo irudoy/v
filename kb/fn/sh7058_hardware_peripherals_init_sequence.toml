@@ -5,6 +5,22 @@ role = "dispatch"
 block = "startup/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00028a1c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00028a1c"
+to = "jk78c:000293a6"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (29 insns, 58 bytes) from \
+jk78c:000293a6; homologous callers=0, callees=3."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000274de"
 level = "code"

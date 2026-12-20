@@ -139,6 +139,23 @@ supports = "identity"
 at = "1nd:0006ea18"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0004a7f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0004a7f6"
+to = "1nd:0006ea18"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (466 insns, 932 bytes) from \
+1nd:0006ea18; corroborated by 1ek7a, 1me3b; homologous callers=1, \
+callees=4."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0004a238"
 

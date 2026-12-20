@@ -13,3 +13,51 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000a9656"
+
+[[symbol]]
+layout = "jk00c"
+address = "000aec76"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000aec76"
+to = "7mfk:000a9656"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (5 insns, 10 bytes) from \
+7mfk:000a9656; homologous callers=1, callees=1."""
+
+[[symbol]]
+layout = "jk00d"
+address = "000aec56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000aec56"
+to = "7mfk:000a9656"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (5 insns, 10 bytes) from \
+7mfk:000a9656; homologous callers=1, callees=1."""
+
+[[symbol]]
+layout = "jk78c"
+address = "000cdd2c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000cdd2c"
+to = "7mfk:000a9656"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (5 insns, 10 bytes) from \
+7mfk:000a9656; homologous callers=1, callees=1."""

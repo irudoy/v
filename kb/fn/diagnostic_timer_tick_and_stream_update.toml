@@ -46,6 +46,22 @@ Unique caller of homologous factory_periodic_watch_stream_tick/fn (site \
 1nd:0003497c), matching 1me3b:00037988."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "00031090"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00031090"
+to = "1nd:00034978"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (50 insns, 100 bytes) from \
+1nd:00034978; corroborated by 1ek7a, 1me3b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002f1d8"
 level = "code"

@@ -101,6 +101,23 @@ Unique accessor homology to 1me3b:00072494 via \
 knock_metric_exclusion_mask/tbl, knock_metric_selection_count/tbl."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0004a374"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0004a374"
+to = "1nd:0006e58c"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (158 insns, 316 bytes) from \
+1nd:0006e58c; corroborated by 1ek7a, 1me3b; homologous callers=1, \
+callees=0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00049d88"
 level = "code"

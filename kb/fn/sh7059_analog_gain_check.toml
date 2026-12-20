@@ -46,3 +46,19 @@ at = "1nd:00094264"
 to = "1me3b:0009a064"
 count = 1
 value = 22
+
+[[symbol]]
+layout = "1nh0c"
+address = "0006837c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0006837c"
+to = "1nd:00094254"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (30 insns, 60 bytes) from \
+1nd:00094254; corroborated by 1ek7a; homologous callers=2, callees=0."""

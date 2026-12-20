@@ -50,3 +50,20 @@ at = "1nd:00046a4e"
 to = "1me3b:0004a0e2"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "1nh0c"
+address = "0003e0ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0003e0ea"
+to = "1nd:00046a4e"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (33 insns, 66 bytes) from \
+1nd:00046a4e; corroborated by 1ek7a, 1me3b; homologous callers=1, \
+callees=1."""

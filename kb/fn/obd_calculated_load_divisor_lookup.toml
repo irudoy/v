@@ -94,6 +94,38 @@ over axis 00013418 by high8(uint16[fffebda0]) via 0002ad6c and writes \
 fffea697."""
 
 [[symbol]]
+layout = "1nd"
+address = "0010929c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:0010929c"
+to = "1me3b:00114fd4"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (17 insns, 34 bytes) from \
+1me3b:00114fd4; corroborated by 1ek7a; homologous callers=0, callees=1."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "000cac34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000cac34"
+to = "1me3b:00114fd4"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (17 insns, 34 bytes) from \
+1me3b:00114fd4; corroborated by 1ek7a; homologous callers=0, callees=1."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000b997c"
 former = ["successful-ammonite/fn/7mfk-000b997c"]

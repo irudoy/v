@@ -48,3 +48,51 @@ key = "sh2-decode"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00021610"
+
+[[symbol]]
+layout = "jk00c"
+address = "0002168e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0002168e"
+to = "7mfk:00021610"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (6 insns, 12 bytes) from \
+7mfk:00021610; homologous callers=1, callees=0."""
+
+[[symbol]]
+layout = "jk00d"
+address = "0002168e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0002168e"
+to = "7mfk:00021610"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (6 insns, 12 bytes) from \
+7mfk:00021610; homologous callers=1, callees=0."""
+
+[[symbol]]
+layout = "jk78c"
+address = "000216fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000216fc"
+to = "7mfk:00021610"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (6 insns, 12 bytes) from \
+7mfk:00021610; homologous callers=1, callees=0."""

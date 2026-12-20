@@ -17,6 +17,38 @@ supports = "identity"
 at = "7mfk:00062f86"
 
 [[symbol]]
+layout = "jk00c"
+address = "000651f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000651f6"
+to = "7mfk:00062f86"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (5 insns, 10 bytes) from \
+7mfk:00062f86; homologous callers=0, callees=1."""
+
+[[symbol]]
+layout = "jk00d"
+address = "000651f2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000651f2"
+to = "7mfk:00062f86"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (5 insns, 10 bytes) from \
+7mfk:00062f86; homologous callers=0, callees=1."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0008153e"
 level = "code"

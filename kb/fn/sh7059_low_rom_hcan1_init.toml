@@ -98,6 +98,22 @@ count = 1
 value = 126
 
 [[symbol]]
+layout = "1nh0c"
+address = "000022f0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000022f0"
+to = "1ek7a:000022f0"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (37 insns, 74 bytes) from \
+1ek7a:000022f0; homologous callers=1, callees=0."""
+
+[[symbol]]
 layout = "jk00c"
 address = "00002478"
 level = "code"

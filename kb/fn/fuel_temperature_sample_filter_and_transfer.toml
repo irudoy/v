@@ -144,6 +144,22 @@ adc_sample_glitch_filter/fn, implicit_1d_u8_32_lookup/fn, \
 shared_thermistor_transfer_curve/tbl."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0003a208"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0003a208"
+to = "1nd:000405fa"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (61 insns, 122 bytes) from \
+1nd:000405fa; corroborated by 1me3b; homologous callers=0, callees=1."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000397e8"
 former = ["hilarious-whippet/fn/7mfk-000397e8"]

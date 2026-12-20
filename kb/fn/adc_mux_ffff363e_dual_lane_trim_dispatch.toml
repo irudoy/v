@@ -6,6 +6,22 @@ role = "dispatch"
 block = "analog_inputs/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0003f0fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0003f0fe"
+to = "7mfk:0003e4aa"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (6 insns, 12 bytes) from \
+7mfk:0003e4aa."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003e4aa"
 level = "code"
@@ -14,3 +30,51 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:0003e4aa"
+
+[[symbol]]
+layout = "jk00c"
+address = "0003f200"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0003f200"
+to = "7mfk:0003e4aa"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (6 insns, 12 bytes) from \
+7mfk:0003e4aa; homologous callers=0, callees=1."""
+
+[[symbol]]
+layout = "jk00d"
+address = "0003f200"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0003f200"
+to = "7mfk:0003e4aa"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (6 insns, 12 bytes) from \
+7mfk:0003e4aa; homologous callers=0, callees=1."""
+
+[[symbol]]
+layout = "jk78c"
+address = "00043326"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:00043326"
+to = "7mfk:0003e4aa"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (6 insns, 12 bytes) from \
+7mfk:0003e4aa."""

@@ -211,6 +211,38 @@ to = "signed_divide/fn/7mfk"
 relies = "contract"
 
 [[symbol]]
+layout = "jk00c"
+address = "00088f20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00088f20"
+to = "jk78c:000a6704"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (93 insns, 186 bytes) from \
+jk78c:000a6704."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00088f20"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00088f20"
+to = "jk78c:000a6704"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (93 insns, 186 bytes) from \
+jk78c:000a6704."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000a6704"
 level = "code"

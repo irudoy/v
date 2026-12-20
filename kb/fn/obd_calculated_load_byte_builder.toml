@@ -100,6 +100,38 @@ uint16[fffe802c]<<8, optionally applies Q1.7 divisor fffea697 under \
 ROM8[0000865c].bit4, and clamps to 0xff."""
 
 [[symbol]]
+layout = "1nd"
+address = "000bf45a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nd:000bf45a"
+to = "1me3b:000c8f10"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (96 insns, 192 bytes) from \
+1me3b:000c8f10; corroborated by 1ek7a; homologous callers=1, callees=2."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "000887f4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:000887f4"
+to = "7mfk:0008083c"
+note = """
+Sole reader of bound obd_calculated_load_bfs_rpm_reference/tbl \
+(1nh0c:0000fb0a at 1nh0c:0008881e) via bound \
+implicit_1d_word_16_step_4096_lookup/fn (00027970), applying optional \
+secondary divisor 0xffff3461 written by 1nh0c:000cac34."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0008083c"
 former = ["eminent-chamois/fn/7mfk-0008083c"]

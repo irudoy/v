@@ -41,3 +41,19 @@ at = "jk00d:00085a46"
 to = "7mfk:0008151a"
 count = 1
 value = 35
+
+[[symbol]]
+layout = "jk78c"
+address = "000a340a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:000a340a"
+to = "7mfk:00081526"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (2 insns, 4 bytes) from 7mfk:00081526; \
+corroborated by jk00c, jk00d; homologous callers=1, callees=0."""

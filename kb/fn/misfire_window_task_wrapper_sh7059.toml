@@ -66,6 +66,22 @@ value = "4f22d104410b0009d403440b0009d503452b4f2600046560000c51c0000c1aba"
 note = "Calls preparation and production, then restores PR in the tail transfer."
 
 [[symbol]]
+layout = "1nh0c"
+address = "00082744"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00082744"
+to = "1nd:000b6840"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (10 insns, 20 bytes) from \
+1nd:000b6840; corroborated by 1ek7a, 1me3b."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0009c6b8"
 level = "code"

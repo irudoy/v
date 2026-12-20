@@ -5,6 +5,22 @@ role = "init"
 block = "startup/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002aad4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0002aad4"
+to = "7mfk:00028bf0"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (4 insns, 8 bytes) from \
+7mfk:00028bf0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00028bf0"
 level = "code"
@@ -12,3 +28,51 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:00028bf0"
+
+[[symbol]]
+layout = "jk00c"
+address = "00029878"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00029878"
+to = "7mfk:00028bf0"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (4 insns, 8 bytes) from 7mfk:00028bf0; \
+homologous callers=1, callees=0."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00029878"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00029878"
+to = "7mfk:00028bf0"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (4 insns, 8 bytes) from 7mfk:00028bf0; \
+homologous callers=1, callees=0."""
+
+[[symbol]]
+layout = "jk78c"
+address = "0002b640"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk78c:0002b640"
+to = "7mfk:00028bf0"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (4 insns, 8 bytes) from 7mfk:00028bf0; \
+homologous callers=1, callees=0."""

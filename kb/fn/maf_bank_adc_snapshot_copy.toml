@@ -61,6 +61,22 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0003d38a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0003d38a"
+to = "jk78c:00041174"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (7 insns, 14 bytes) from \
+jk78c:00041174."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0003c45c"
 former = ["active-snail/fn/7mfk-0003c45c"]

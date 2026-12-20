@@ -12,3 +12,35 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:000b09ac"
+
+[[symbol]]
+layout = "jk00c"
+address = "000b62be"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000b62be"
+to = "7mfk:000b09ac"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (9 insns, 18 bytes) from \
+7mfk:000b09ac; homologous callers=2, callees=0."""
+
+[[symbol]]
+layout = "jk00d"
+address = "000b629e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000b629e"
+to = "7mfk:000b09ac"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (9 insns, 18 bytes) from \
+7mfk:000b09ac; homologous callers=2, callees=0."""

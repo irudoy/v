@@ -57,6 +57,22 @@ at = "1nd:000220b0"
 value = "000afe36"
 
 [[symbol]]
+layout = "1nh0c"
+address = "0007d54a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0007d54a"
+to = "1nd:000afe36"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (10 insns, 20 bytes) from \
+1nd:000afe36."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00079e34"
 level = "code"
@@ -65,6 +81,38 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00079e34"
+
+[[symbol]]
+layout = "jk00c"
+address = "0007cb88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0007cb88"
+to = "jk78c:00099b44"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (10 insns, 20 bytes) from \
+jk78c:00099b44; homologous callers=0, callees=2."""
+
+[[symbol]]
+layout = "jk00d"
+address = "0007cb88"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0007cb88"
+to = "jk78c:00099b44"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (10 insns, 20 bytes) from \
+jk78c:00099b44; homologous callers=0, callees=2."""
 
 [[symbol]]
 layout = "jk78c"

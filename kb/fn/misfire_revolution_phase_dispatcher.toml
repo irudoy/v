@@ -91,6 +91,22 @@ at = "1nd:00022050"
 value = "000b68e0"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000827d8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000827d8"
+to = "1nd:000b68e0"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (6 insns, 12 bytes) from 1nd:000b68e0; \
+corroborated by 1me3b; homologous callers=0, callees=1."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0007c494"
 former = ["nebulous-toucanet/fn/7mfk-0007c494"]

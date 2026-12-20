@@ -47,6 +47,22 @@ count = 1
 value = "exact"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00002470"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00002470"
+to = "1ek7a:00002470"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (65 insns, 130 bytes) from \
+1ek7a:00002470; homologous callers=0, callees=1."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000261c"
 level = "code"

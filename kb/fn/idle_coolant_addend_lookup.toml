@@ -138,6 +138,23 @@ count = 1
 value = 8
 
 [[symbol]]
+layout = "1nh0c"
+address = "0002e17e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0002e17e"
+to = "1nd:000307f0"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (14 insns, 28 bytes) from \
+1nd:000307f0; corroborated by 1ek7a, 1me3b; homologous callers=0, \
+callees=1."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002c626"
 former = ["able-crow/fn/7mfk-0002c626"]

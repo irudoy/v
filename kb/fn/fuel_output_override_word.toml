@@ -92,6 +92,22 @@ at = "1nd:0002211c"
 value = "0007fcc8"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000572b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:000572b4"
+to = "7mfk:00056fc0"
+note = """
+Identical (175 - battery_voltage) * slope >> 7 + additive computation \
+reading bound injection_opening_slope/const (000084b3) and \
+injection_opening_additive/const (00008b4e) and calling \
+arithmetic_right_shift_7/fn (00022304)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00056fc0"
 note = [

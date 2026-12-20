@@ -7,6 +7,22 @@ role = "dispatch"
 block = "temperatures/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000af55a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000af55a"
+to = "jk78c:000c8b6e"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (26 insns, 52 bytes) from \
+jk78c:000c8b6e."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000a4bf4"
 level = "code"

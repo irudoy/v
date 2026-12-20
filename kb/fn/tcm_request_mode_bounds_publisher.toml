@@ -19,6 +19,38 @@ supports = "identity"
 at = "7mfk:0007770a"
 
 [[symbol]]
+layout = "jk00c"
+address = "0007a0e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:0007a0e4"
+to = "jk78c:00096b5a"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (118 insns, 236 bytes) from \
+jk78c:00096b5a; homologous callers=1, callees=0."""
+
+[[symbol]]
+layout = "jk00d"
+address = "0007a0e4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:0007a0e4"
+to = "jk78c:00096b5a"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (118 insns, 236 bytes) from \
+jk78c:00096b5a; homologous callers=1, callees=0."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00096b5a"
 level = "code"

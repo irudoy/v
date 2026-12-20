@@ -46,6 +46,22 @@ count = 1
 value = "exact"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00031c00"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00031c00"
+to = "7mfk:0002ff5c"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (2 insns, 4 bytes) from \
+7mfk:0002ff5c; corroborated by 1ek7a, 1me3b, 1nd, jk00c, jk00d, jk78c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002ff5c"
 level = "code"

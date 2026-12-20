@@ -80,6 +80,22 @@ count = 1
 value = 6
 
 [[symbol]]
+layout = "1nh0c"
+address = "00026cc6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00026cc6"
+to = "1nd:00027a2e"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (8 insns, 16 bytes) from 1nd:00027a2e; \
+corroborated by 1ek7a, 1me3b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000259aa"
 

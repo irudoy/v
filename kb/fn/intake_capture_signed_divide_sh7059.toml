@@ -38,3 +38,19 @@ at = "1nd:00022310"
 to = "1me3b:0002238c"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "1nh0c"
+address = "00021cbc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00021cbc"
+to = "1nd:00022310"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (16 insns, 32 bytes) from \
+1nd:00022310; corroborated by 1me3b; homologous callers=2, callees=1."""

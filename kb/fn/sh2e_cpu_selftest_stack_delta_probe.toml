@@ -54,6 +54,22 @@ at = "1nd:00020084"
 value = "0010a410"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000cbbc8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000cbbc8"
+to = "7mfk:000ba8c0"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (5 insns, 10 bytes) from \
+7mfk:000ba8c0; corroborated by 1ek7a, 1me3b, 1nd, jk78c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000ba8c0"
 level = "code"
@@ -61,6 +77,38 @@ level = "code"
 [[symbol.evidence]]
 kind = "l0"
 at = "7mfk:000ba8c0"
+
+[[symbol]]
+layout = "jk00c"
+address = "000bf9ec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:000bf9ec"
+to = "7mfk:000ba8c0"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (5 insns, 10 bytes) from \
+7mfk:000ba8c0; corroborated by 1ek7a, 1me3b, 1nd, jk78c."""
+
+[[symbol]]
+layout = "jk00d"
+address = "000bf9cc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:000bf9cc"
+to = "7mfk:000ba8c0"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (5 insns, 10 bytes) from \
+7mfk:000ba8c0; corroborated by 1ek7a, 1me3b, 1nd, jk78c."""
 
 [[symbol]]
 layout = "jk78c"

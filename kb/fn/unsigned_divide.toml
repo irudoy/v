@@ -165,6 +165,22 @@ to = "7mfk:00021ce0"
 note = "Exact unsigned division helper is recovered from target callers"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00021cc4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00021cc4"
+to = "1nd:00022318"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (106 insns, 212 bytes) from \
+1nd:00022318; corroborated by 1me3b; homologous callers=5, callees=0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00021ce0"
 former = ["zircon-zebu/fn/7mfk-00021ce0"]

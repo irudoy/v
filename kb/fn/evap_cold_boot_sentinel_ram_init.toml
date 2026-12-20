@@ -44,6 +44,22 @@ Bracketed call-gap (len=1) inside homologous startup_initializer/fn at \
 1nd:00030aec, matching 1me3b:00110c94."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "000c2b44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000c2b44"
+to = "1nd:00105060"
+count = 1
+value = "exact"
+note = """
+Strict 1-to-1 exact L0 function match (22 insns, 44 bytes) from \
+1nd:00105060."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000b5760"
 level = "code"

@@ -118,6 +118,38 @@ path = "defs/analysis/fuel/JK08A.vehicle-speed-fuel-cut.md"
 key = "Vehicle-speed fuel-cut state"
 
 [[symbol]]
+layout = "jk00c"
+address = "00050b86"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00c:00050b86"
+to = "jk78c:0006ae46"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (57 insns, 114 bytes) from \
+jk78c:0006ae46; homologous callers=1, callees=0."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00050b82"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "jk00d:00050b82"
+to = "jk78c:0006ae46"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (57 insns, 114 bytes) from \
+jk78c:0006ae46; homologous callers=1, callees=0."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0006ae46"
 level = "code"

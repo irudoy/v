@@ -50,6 +50,39 @@ developer_immobilizer_state_normalizer and \
 developer_immobilizer_engine_inhibit_update after FUN_00118b7c()."""
 
 [[symbol]]
+layout = "1nd"
+address = "0010d432"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "1nd:0010d7c0"
+to = "1me3b:00119570"
+count = 1
+value = 60
+note = """
+Sole caller of bound developer_immobilizer_state_machine/fn (1nd:0010c764); \
+unique count=1 masked-match (60 words, 31 body votes from 1me3b:001191d6; \
+corroborated by 1ek7a with 39 words, 5 votes)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "000d03c6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:000d03c6"
+to = "7mfk:000bcb60"
+note = """
+7-stage NATS dispatcher calling bound \
+developer_immobilizer_state_normalizer/fn (000d0118) and \
+developer_immobilizer_engine_inhibit_update/fn (000d0280) in identical \
+topology to 7mfk:000bcb60."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000bcb60"
 former = ["sticky-tarsier/fn/7mfk-000bcb60"]

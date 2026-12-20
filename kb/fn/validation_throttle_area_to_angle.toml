@@ -77,6 +77,22 @@ explicit_1d_word_32_lookup_copy2/fn, throttle_angle_to_area_validation/tbl, \
 throttle_opening_coordinate_validation/tbl."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "00074d58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00074d58"
+to = "1ek7a:000ae016"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (22 insns, 44 bytes) from \
+1ek7a:000ae016; homologous callers=0, callees=1."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0007240c"
 former = ["radiant-chital/fn/7mfk-0007240c"]

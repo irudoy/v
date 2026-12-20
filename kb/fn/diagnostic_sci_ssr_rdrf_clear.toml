@@ -7,6 +7,23 @@ role = "service"
 block = "diag_services/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00030cd0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00030cd0"
+to = "7mfk:0002ee4c"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (8 insns, 16 bytes) from \
+7mfk:0002ee4c; corroborated by jk00c, jk00d, jk78c; homologous callers=1, \
+callees=0."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0002ee4c"
 level = "code"

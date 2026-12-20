@@ -5,6 +5,22 @@ role = "dispatch"
 block = "memory_integrity/block"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00099854"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:00099854"
+to = "7mfk:00090fec"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (6 insns, 12 bytes) from \
+7mfk:00090fec; corroborated by jk00c, jk00d, jk78c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00090fec"
 level = "code"

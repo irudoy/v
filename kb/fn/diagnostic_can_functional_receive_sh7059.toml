@@ -48,3 +48,19 @@ at = "1nd:0011af56"
 to = "1me3b:00127532"
 count = 1
 value = "exact"
+
+[[symbol]]
+layout = "1nh0c"
+address = "000de884"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:000de884"
+to = "1nd:0011af56"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (62 insns, 124 bytes) from \
+1nd:0011af56; corroborated by 1ek7a, 1me3b."""

@@ -74,3 +74,19 @@ at = "1nd:0002bfe6"
 to = "1me3b:0002edd6"
 count = 1
 value = 28
+
+[[symbol]]
+layout = "1nh0c"
+address = "0002a588"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0002a588"
+to = "1nd:0002bfe6"
+count = 1
+value = "mnemonic"
+note = """
+Strict 1-to-1 mnemonic L0 function match (28 insns, 56 bytes) from \
+1nd:0002bfe6; corroborated by 1ek7a, 1me3b."""
