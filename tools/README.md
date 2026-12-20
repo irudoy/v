@@ -56,7 +56,8 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `can_dashboard/mcp/` | Toolkit-free local Streamable HTTP MCP server, stdio proxy, raw CAN monitor/confirmed TX tools, mutating workbench/ROM tools, and optional read-only repo proxies |
 | `hitachi_flasher/` | Standalone Hitachi SH7058/SH7059 native CAN flashing library, CLI, silicon-faithful ECU simulator, and fault-recovery test suite |
 | `can_dashboard/agent/` | Toolkit-free embedded chat agent core, session store, and 6 local CLI engine adapters (`codex`, `claude`, `antigravity`, `cursor`, `opencode`, `kimi`) |
-| `can_dashboard/qt_ui/` | Pure QPainter telemetry widgets, grid canvas, docks (including left-side AI Chat dock), replay transport, and configuration dialogs |
+| `can_dashboard/qt_ui/` | Pure QPainter telemetry widgets, grid canvas, ROM calibration workbench with Live Tuning / Dynamic RamTune sync UI, docks (including left-side AI Chat dock), replay transport, and configuration dialogs |
+| `can_dashboard/rom/live_tuning.py` | Toolkit-free Live Tuning (Dynamic RamTune `vq_ramtune_v1`) session manager, fail-closed capability enforcement, readback verification, and CAN transport binding |
 | `can_dashboard/windows_launcher.py` | Windows `pythonw.exe` startup supervisor writing `startup.log` and showing Win32 error dialogs |
 | `can_dashboard/package_windows.py` | Native Windows x64 PyInstaller and Inno Setup installer builder |
 | `can_dashboard/package_locks.py` | Hash-locked dependency sets of the dashboard packages, resolved per platform from their requirement files |
@@ -94,7 +95,7 @@ This table describes the local deployment and tool locations.
 | GNU SH toolchain | GCC 13.3.0, binutils 2.44, GDB SH simulator 16.3 | Image built from `sh-elf-run/Dockerfile`; the simulator version is required by `sh-elf-run/verify_map_switching.py` |
 | Python | 3.11 | `../pyproject.toml` and `../uv.lock` |
 | Poppler | 26.09.0 | Reference extraction release, installed through Homebrew; `pdftotext` and `pdfinfo` on PATH; `diagnostics/extract_esm.py` reports this reference and the installed releases; every release must meet inventory and projection checks |
-| CAN dashboard | 14.22.1 | `can_dashboard/__init__.py` |
+| CAN dashboard | 14.23.0 | `can_dashboard/__init__.py` |
 | `PySide6-Essentials`, `shiboken6` | 6.11.2 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
 | `PySide6-QtAds` | 5.1.1 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
 | PyInstaller | 6.21.0 | `can_dashboard/requirements-macos-build.txt` |

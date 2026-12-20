@@ -144,6 +144,7 @@ from tools.can_dashboard.transport.external_sensors import (
 )
 from tools.logs import can_telemetry
 from tools.logs import can_telemetry_schema
+from tools.logs import live_tuning_protocol
 
 LOG = dashboard_log.logger()
 
@@ -298,8 +299,14 @@ class DashboardController(
         self.control_requests: ControlMailbox | queue.Queue | None = None
         self.control_active = False
         self.source_gate = GateHolder(SourceGate(generation=self.generation))
+        self._request_id_lock = threading.Lock()
         self._next_request_id = 0
         self._next_lease_id = 0
+        self._lt_rx_lock = threading.Lock()
+        self._lt_rx_listeners: list[Callable[[int, bytes], None]] = []
+        self._lt_capture_seen: dict[int, FrameRecord] = {}
+        self._bus_lifecycle_lock = threading.Lock()
+        self._bus_lifecycle_listeners: list[Callable[[str], None]] = []
         self.source_state = "stopped"
         self.source_detail = "not connected"
         self.control_status = "Control: idle"
@@ -722,8 +729,9 @@ class DashboardController(
         self._publish_source_gate()
 
     def _allocate_request_id(self) -> int:
-        self._next_request_id += 1
-        return self._next_request_id
+        with self._request_id_lock:
+            self._next_request_id += 1
+            return self._next_request_id
 
     def _publish_source_gate(
         self,
@@ -819,7 +827,9 @@ class DashboardController(
                 return frame
             if stamp or self.raw_bus_monitor.wants_all_frames:
                 self.raw_bus_monitor.record_frame(frame, direction="rx")
-            return self.bus_recording.capture(frame, stamp=stamp)
+            stamped = self.bus_recording.capture(frame, stamp=stamp)
+            self._maybe_dispatch_live_tuning_rx(stamped, from_capture=True)
+            return stamped
 
         def record_tx(request, sent_at: float) -> None:
             if generation != self.generation:
@@ -889,6 +899,11 @@ class DashboardController(
         self.watch_request = None
         self.watch_echo_reported = None
         self._publish_source_gate(stop_requested=True)
+        was_active = (
+            self.worker is not None
+            or self.control_requests is not None
+            or self.source_state in {"connected", "connecting"}
+        )
         was_demo = bool(self.demo_source)
         self.demo_source = False
         if self.stop_event is not None:
@@ -909,6 +924,8 @@ class DashboardController(
         self.worker = None
         self.control_requests = None
         self.control_active = False
+        with self._lt_rx_lock:
+            self._lt_capture_seen.clear()
         self.pcan_listen_only = True
         self.source_gate = GateHolder(SourceGate(generation=self.generation))
         self.set_stream_command("start")
@@ -919,6 +936,8 @@ class DashboardController(
             self._on_autostart_reset()
         if self.source_state not in {"stopped", "error"}:
             self.set_source_status("stopped", "source stopped")
+        if was_active:
+            self._emit_bus_lifecycle("disconnected")
         for cb in tuple(self._source_stop_callbacks):
             try:
                 cb()
@@ -942,6 +961,139 @@ class DashboardController(
             self._source_stop_callbacks.remove(callback)
         except ValueError:
             pass
+
+    def add_live_tuning_rx_listener(
+        self,
+        callback: Callable[[int, bytes], None],
+    ) -> None:
+        """Subscribe to incoming 8-byte standard Live Tuning response frames (base + 0x0E)."""
+        with self._lt_rx_lock:
+            if callback not in self._lt_rx_listeners:
+                self._lt_rx_listeners.append(callback)
+
+    def remove_live_tuning_rx_listener(
+        self,
+        callback: Callable[[int, bytes], None],
+    ) -> None:
+        """Unsubscribe a previously registered Live Tuning RX callback."""
+        with self._lt_rx_lock:
+            try:
+                self._lt_rx_listeners.remove(callback)
+            except ValueError:
+                pass
+
+    def add_bus_lifecycle_listener(
+        self,
+        callback: Callable[[str], None],
+    ) -> None:
+        """Subscribe to CAN bus lifecycle events ('disconnected', 'ecu_reset', 'map_slot_changed')."""
+        with self._bus_lifecycle_lock:
+            if callback not in self._bus_lifecycle_listeners:
+                self._bus_lifecycle_listeners.append(callback)
+
+    def remove_bus_lifecycle_listener(
+        self,
+        callback: Callable[[str], None],
+    ) -> None:
+        """Unsubscribe a previously registered bus lifecycle callback."""
+        with self._bus_lifecycle_lock:
+            try:
+                self._bus_lifecycle_listeners.remove(callback)
+            except ValueError:
+                pass
+
+    def _emit_bus_lifecycle(self, event_name: str) -> None:
+        with self._bus_lifecycle_lock:
+            listeners = tuple(self._bus_lifecycle_listeners)
+        for cb in listeners:
+            try:
+                cb(event_name)
+            except Exception:
+                self.log.exception("bus lifecycle listener failed for %s", event_name)
+
+    def _maybe_dispatch_live_tuning_rx(
+        self,
+        frame: FrameRecord,
+        *,
+        from_capture: bool,
+    ) -> None:
+        if (
+            frame.is_extended_id
+            or frame.is_remote_frame
+            or frame.is_error_frame
+            or len(frame.data) != 8
+        ):
+            return
+        if not self._lt_rx_listeners:
+            if not from_capture and self._lt_capture_seen:
+                with self._lt_rx_lock:
+                    if self._lt_capture_seen.get(id(frame)) is frame:
+                        del self._lt_capture_seen[id(frame)]
+            return
+        base_id = int(getattr(self.model, "can_id", DEFAULT_CAN_ID))
+        if not (0 <= base_id <= live_tuning_protocol.MAX_BASE_CAN_ID):
+            return
+        expected_rx_id = live_tuning_protocol.response_can_id(base_id)
+        if frame.arbitration_id != expected_rx_id:
+            return
+        with self._lt_rx_lock:
+            if from_capture:
+                self._lt_capture_seen[id(frame)] = frame
+            else:
+                if self._lt_capture_seen.get(id(frame)) is frame:
+                    del self._lt_capture_seen[id(frame)]
+                    return
+            listeners = tuple(self._lt_rx_listeners)
+        if not listeners:
+            return
+        payload = frame.data if type(frame.data) is bytes else bytes(frame.data)
+        arb_id = frame.arbitration_id
+        for cb in listeners:
+            try:
+                cb(arb_id, payload)
+            except Exception:
+                self.log.exception("live tuning RX listener failed")
+
+    def submit_live_tuning_frame(
+        self,
+        payload: bytes,
+        *,
+        base_can_id: int | None = None,
+    ) -> bool:
+        """Submit a single 8-byte Live Tuning command frame on ``base_can_id + 0x0F``."""
+        raw = bytes(payload)
+        if len(raw) != 8:
+            raise ValueError(f"live tuning payload must be 8 bytes, got {len(raw)}")
+        if self.player is not None or self.demo_source:
+            return False
+        if self.control_requests is None or not self.control_active:
+            return False
+        if self.worker is not None and not self.worker.is_alive():
+            return False
+        eff_base = (
+            int(getattr(self.model, "can_id", DEFAULT_CAN_ID))
+            if base_can_id is None
+            else int(base_can_id)
+        )
+        tx_arb_id = live_tuning_protocol.control_can_id(eff_base)
+        req_id = self._allocate_request_id()
+        req = ControlRequest(
+            command="live_tuning",
+            can_id=tx_arb_id,
+            payload=raw,
+            spacing=0.0,
+            request_id=req_id,
+            frame_index=0,
+            final=True,
+        )
+        for attempt in range(5):
+            result = self._submit_control_batch((req,))
+            if result == "accepted":
+                return True
+            if result != "busy" or attempt == 4:
+                return False
+            time.sleep(0.001)
+        return False
 
     def _spawn_source_worker(self, *, target, args: tuple, port: ProducerPort, name: str):
         if isinstance(self.thread_factory, type) and issubclass(
@@ -2306,17 +2458,21 @@ class DashboardController(
                     self.replay_loading = None
                     self.watch_request = None
                     stop_recording_fn()
+                    self._emit_bus_lifecycle("disconnected")
             elif isinstance(event, EcuIdentity):
                 pass
             elif isinstance(event, ControlStatus):
                 sent = event.state == "sent"
-                prefix = "Control" if sent else "Control error"
-                self.set_control_status(f"{prefix}: {event.detail}")
-                (self.log.info if sent else self.log.error)(
-                    "control %s: %s",
-                    event.command,
-                    event.detail,
-                )
+                if sent and event.command == "live_tuning":
+                    self.log.debug("control %s: %s", event.command, event.detail)
+                else:
+                    prefix = "Control" if sent else "Control error"
+                    self.set_control_status(f"{prefix}: {event.detail}")
+                    (self.log.info if sent else self.log.error)(
+                        "control %s: %s",
+                        event.command,
+                        event.detail,
+                    )
                 if sent and event.command in {"start", "stop"}:
                     self._stream_cmd_sent_at = (
                         event.sent_at if event.sent_at is not None else current
@@ -2379,8 +2535,22 @@ class DashboardController(
                         ):
                             new_snapshot = True
                             tap_updated = True
+                self._maybe_dispatch_live_tuning_rx(event, from_capture=False)
+                prev_run = getattr(self.model, "last_run", None)
+                decoder = getattr(self.model, "decoder", None)
+                prev_restarts = getattr(decoder, "producer_restarts", 0)
+                prev_map = getattr(self.model, "selected_map", None)
                 snapshot = self.model.process_frame(event, now=frame_now)
+                cur_map = getattr(self.model, "selected_map", None)
+                if cur_map != prev_map:
+                    self._emit_bus_lifecycle("map_slot_changed")
                 if snapshot is not None:
+                    cur_restarts = getattr(decoder, "producer_restarts", 0)
+                    if (
+                        (prev_run is not None and snapshot.run != prev_run)
+                        or cur_restarts > prev_restarts
+                    ):
+                        self._emit_bus_lifecycle("ecu_reset")
                     new_snapshot = True
                     if (
                         self.player is None

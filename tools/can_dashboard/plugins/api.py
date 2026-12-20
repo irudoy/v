@@ -720,6 +720,18 @@ class LiveTuningProvider(Protocol):
         ...
 
 
+@runtime_checkable
+class LiveTuningSessionFactory(Protocol):
+    """Optional companion protocol for ``LiveTuningProvider`` plugins that bind a live transport."""
+
+    def create_transport(
+        self,
+        controller: Any,
+        base_can_id: int | None = None,
+    ) -> Any:
+        ...
+
+
 class LiveTuningRegistry:
     """Ordered registry of ``LiveTuningProvider`` plugins."""
 
@@ -787,6 +799,7 @@ __all__ = [
     "FlashResult",
     "LiveTuningProvider",
     "LiveTuningRegistry",
+    "LiveTuningSessionFactory",
     "LogFormatProvider",
     "LogFormatRegistry",
     "McpExtensionProvider",

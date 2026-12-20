@@ -22,6 +22,7 @@ from tools.can_dashboard.transport.base import TransportConnection
 VQ_TELEMETRY_V3_PROTOCOL_ID = "vq-telemetry-v3"
 VQ_DEFAULT_CAN_ID = 0x6F0
 VQ_DYNAMIC_WATCH_OFFSET = 9
+VQ_LIVE_TUNING_RESPONSE_OFFSET = 0x0E
 VQ_CONTROL_OFFSET = 0x0F
 VQ_STOCK_CAN_IDS: tuple[int, ...] = (
     0x002,
@@ -303,6 +304,9 @@ class VqTelemetryV3Protocol(ProtocolProvider):
     def control_can_id(self, base_can_id: int = VQ_DEFAULT_CAN_ID) -> int:
         return int(base_can_id) + VQ_CONTROL_OFFSET
 
+    def live_tuning_response_can_id(self, base_can_id: int = VQ_DEFAULT_CAN_ID) -> int:
+        return int(base_can_id) + VQ_LIVE_TUNING_RESPONSE_OFFSET
+
     def watch_can_id(self, base_can_id: int = VQ_DEFAULT_CAN_ID) -> int:
         return int(base_can_id) + VQ_DYNAMIC_WATCH_OFFSET
 
@@ -314,6 +318,7 @@ class VqTelemetryV3Protocol(ProtocolProvider):
             "protocol_id": self.protocol_id,
             "default_can_id": VQ_DEFAULT_CAN_ID,
             "watch_offset": VQ_DYNAMIC_WATCH_OFFSET,
+            "live_tuning_response_offset": VQ_LIVE_TUNING_RESPONSE_OFFSET,
             "control_offset": VQ_CONTROL_OFFSET,
             "stock_can_ids": VQ_STOCK_CAN_IDS,
             "data_pack_id": self._data_pack.pack_id,
@@ -325,6 +330,7 @@ __all__ = [
     "VQ_CONTROL_OFFSET",
     "VQ_DEFAULT_CAN_ID",
     "VQ_DYNAMIC_WATCH_OFFSET",
+    "VQ_LIVE_TUNING_RESPONSE_OFFSET",
     "VQ_STOCK_CAN_IDS",
     "VQ_TELEMETRY_V3_PROTOCOL_ID",
     "VqTelemetryV3Protocol",

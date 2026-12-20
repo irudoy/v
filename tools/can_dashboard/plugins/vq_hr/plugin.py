@@ -25,6 +25,7 @@ from tools.can_dashboard.plugins.vq_hr.data_pack import (
     VqDataPack,
     discover_default_data_pack,
 )
+from tools.can_dashboard.plugins.vq_hr.live_tuning import VqLiveTuningProvider
 from tools.can_dashboard.plugins.vq_hr.protocol import VqTelemetryV3Protocol
 from tools.can_dashboard.rom.checksums import HitachiSh705xChecksumProvider
 from tools.can_dashboard.virtuals import VirtualParam
@@ -272,6 +273,7 @@ class VqHrPlugin:
             "event_rule",
             "preset",
             "mcp_extension",
+            "live_tuning",
             "menu",
             "settings_section",
         ),
@@ -282,6 +284,7 @@ class VqHrPlugin:
     def __init__(self, *, data_pack: VqDataPack | None = None) -> None:
         self.data_pack: VqDataPack = data_pack or discover_default_data_pack()
         self.protocol = VqTelemetryV3Protocol(data_pack=self.data_pack)
+        self.live_tuning = VqLiveTuningProvider()
 
     def register_core(self, ctx: PluginContext) -> None:
         ctx.register_protocol(self.protocol)
@@ -291,6 +294,7 @@ class VqHrPlugin:
         ctx.register_event_rule(VqEventRuleProvider())
         ctx.register_preset(VqPresetProvider())
         ctx.register_mcp_extension(VqMcpExtensionProvider())
+        ctx.register_live_tuning(self.live_tuning)
 
     def register_ui(self, ctx: UiPluginContext) -> None:
         """Mount VQ HR ECU toolbar, Settings section, status bar segments, and Protocol Info rows."""
@@ -579,6 +583,7 @@ __all__ = [
     "VQ_QH0_AXIS_RULES",
     "VqEventRuleProvider",
     "VqHrPlugin",
+    "VqLiveTuningProvider",
     "VqMcpExtensionProvider",
     "VqPresetProvider",
     "create_live_feed_publisher",

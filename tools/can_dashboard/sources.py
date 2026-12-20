@@ -24,6 +24,7 @@ from tools.can_dashboard.transport.isotp import (
     encode_flow_control,
 )
 from tools.logs import can_telemetry_schema
+from tools.logs import live_tuning_protocol
 
 # Maximum ready frames drained per blocking recv() turn in the PCAN reader.
 PCAN_RECV_BURST = 256
@@ -971,6 +972,7 @@ def _run_transport(
                 config.can_id,
                 config.can_id + can_telemetry_schema.WATCH_FRAME_OFFSET + 1,
             ),
+            live_tuning_protocol.response_can_id(config.can_id),
             *OBSERVED_IDS,
         )
     )
@@ -1159,6 +1161,7 @@ def _run_pcan(
                 config.can_id,
                 config.can_id + can_telemetry_schema.WATCH_FRAME_OFFSET + 1,
             ),
+            live_tuning_protocol.response_can_id(config.can_id),
             *OBSERVED_IDS,
         )
     )

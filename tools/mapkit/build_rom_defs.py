@@ -80,7 +80,7 @@ def _load_7mfk_live_tuning_context() -> dict:
         if not spec.requires_mscf and spec.rom_addr is not None
     )
 
-    ms_limiters: dict[int, tuple[int, int]] = {}
+    ms_limiters: dict[int, tuple[int, int, int]] = {}
     hooked_implicit_1d: set[int] = {_DUAL_MAF_BANK1_ADDR, _DUAL_MAF_BANK2_ADDR}
     for family in ms_layout.families:
         if family.key in ("rev_limit_fuel_cut", "rev_limit_throttle_cut"):
@@ -90,8 +90,8 @@ def _load_7mfk_live_tuning_context() -> dict:
                 if family.selected_offset is not None
                 else int(spec.allowed_sub_offs[0])
             )
-            for addr in family.all_slot_addresses:
-                ms_limiters[addr] = (spec.scalar_id, sub_off)
+            for slot_idx, addr in enumerate(family.all_slot_addresses):
+                ms_limiters[addr] = (spec.scalar_id, sub_off, slot_idx)
         elif family.adapter in ("full_dfco_adapter", "idle_ignition_adapter"):
             hooked_implicit_1d.update(family.all_slot_addresses)
 
@@ -176,11 +176,12 @@ def _classify_7mfk_table(
         return {"capability": "flash_only"}
 
     if address in ctx["ms_limiters"]:
-        scalar_id, sub_off = ctx["ms_limiters"][address]
+        scalar_id, sub_off, map_slot = ctx["ms_limiters"][address]
         return {
             "capability": "ms_limiter_shadow",
             "scalar_id": scalar_id,
             "sub_off": sub_off,
+            "map_slot": map_slot,
         }
 
     for spec in ctx["direct_scalars"]:
