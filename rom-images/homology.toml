@@ -95,7 +95,7 @@ same_address_inheritance = false
 l0 = true
 homology_anchor = false
 layouts = { jl20a = "JL20A" }
-evidence = "SH7058 1 MiB VQ25HR L0 definitions layout (87.0 percent symmetric 64-byte code-window similarity against JK08A; identical runtime_a 0x96d4/0x96dc and runtime_b end 0x2259c checksum domains; all 14 JK08A interpolation kernels and 35 wrappers relocated byte-identically, and all 294 definitions tables and axes bound against the stock binary)."
+evidence = "SH7058 1 MiB VQ35HR L0 definitions layout (87.0 percent symmetric 64-byte code-window similarity against JK08A; identical runtime_a 0x96d4/0x96dc and runtime_b end 0x2259c checksum domains; all 14 JK08A interpolation kernels and 35 wrappers relocated byte-identically, and all 294 definitions tables and axes bound against the stock binary)."
 
 [family.sh7059_1pn5a]
 kind = "exact-code"
