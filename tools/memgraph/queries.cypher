@@ -1,13 +1,15 @@
 // Reusable read-only firmware and map-analysis queries.
 //
 // Run each query independently. Parameter $rom is a label from
-// rom-images/roms.csv. The graph is a reproducible projection; query output is
-// not a durable claim. Claim-specific exact audits belong to
-// provenance_report.py.
+// rom-images/roms.csv; call-graph queries take $layout (e.g. "7mfk").
+// Catalog-free exact-code siblings inherit :Map, :Axis, and :Interp from their
+// canonical layout image via (:Rom {id:$rom})-[:CODE_FROM]->(c:Rom). The graph
+// is a reproducible projection; query output is not a durable claim.
+// Claim-specific exact audits belong to provenance_report.py.
 //
-// mgconsole:  :param rom "JK08A";
+// mgconsole:  :param rom "JK08A";  :param layout "7mfk";
 // driver:     session.run(query, rom="JK08A")
-// mcp-memgraph has no parameter binding; substitute the reviewed ROM label.
+// mcp-memgraph has no parameter binding; substitute the reviewed ROM or layout.
 
 
 // Map inventory by current confidence and role.
@@ -86,24 +88,22 @@ RETURN values_hash, width, height, storagetype, tables
 ORDER BY size(tables) DESC, values_hash;
 
 
-// Callers up to three levels above a reviewed accessor. Supply $accessor.
-// Exact-code siblings share the canonical layout image's :Func graph via :CODE_FROM.
-OPTIONAL MATCH (:Rom {id:$rom})-[:CODE_FROM]->(c:Rom)
-WITH coalesce(c.id, $rom) AS code_rom
-MATCH path=(caller:Func {rom:code_rom})-[:CALLS*1..3]->
-           (:Func {rom:code_rom, addr:$accessor})
-RETURN [node IN nodes(path) | node.addr] AS chain, length(path) AS depth
+// Callers up to three levels above a reviewed accessor. Supply $layout (e.g.
+// "7mfk") and integer $accessor (e.g. 246700 for 0x0003c3ac).
+MATCH path=(caller:Kb:Function {layout:$layout})-[:CALL*1..3]->
+           (:Kb:Function {layout:$layout, address:$accessor})
+RETURN [node IN nodes(path) | node.address] AS chain, length(path) AS depth
 ORDER BY depth, chain;
 
 
-// PageRank on the call-only projection. Never run graph algorithms over all
-// stored labels because shared Reg nodes dominate firmware call structure.
-OPTIONAL MATCH (:Rom {id:$rom})-[:CODE_FROM]->(c:Rom)
-WITH coalesce(c.id, $rom) AS code_rom
-MATCH path=(:Func {rom:code_rom})-[:CALLS]->(:Func {rom:code_rom})
+// PageRank on the call-only projection. Supply $layout (e.g. "7mfk"). Never
+// run graph algorithms over all stored labels because shared locations
+// dominate firmware call structure.
+MATCH path=(:Kb:Function {layout:$layout})-[:CALL]->(:Kb:Function {layout:$layout})
 WITH project(path) AS graph
 CALL pagerank.get(graph) YIELD node, rank
-RETURN node.addr AS addr, node.name AS name, rank
+OPTIONAL MATCH (s:Kb:Symbol {layout:$layout, kind:'fn'})-[:AT]->(node)
+RETURN node.address AS address, s.name AS name, rank
 ORDER BY rank DESC LIMIT 15;
 
 

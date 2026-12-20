@@ -559,3 +559,34 @@ def test_semantic_object_binding_respects_image_scope_and_preserves_geometry(ima
             assert item['binding']['availability'] == 'bound'
             assert item['binding']['image'] == image
             assert item['binding']['reference'] == 'producer/fn/7mfk-00003000'
+
+
+def test_sibling_image_inherits_layout_census_while_preserving_own_entries():
+    rows = annotation_rows()
+    rows['census_maps'].append(
+        {'image': 'JK00E', 'address': '00005100', 'width': 4, 'height': 2, 'storage': 'uint8'})
+    rows['census_axis_uses'].append(
+        {'image': 'JK00E', 'map': '00005100', 'address': '00005900'})
+    knowledge = graph_atlas.Knowledge(rows)
+
+    # Sibling JK00E has no own census row at 0x5000/0x5600/0x5800 and inherits from JK00D via layout jk00d.
+    assert knowledge.census_entry('JK00E', 'tbl', 0x5000) == {
+        'cols': 8, 'rows': 1, 'storage': 'uint8'}
+    assert knowledge.census_entry('JK00E', 'axis', 0x5600) == {
+        'points': 4, 'storage': 'uint16'}
+    assert knowledge.census_related('JK00E', 'tbl', 0x5800) == {0x5880}
+    assert knowledge.census_related('JK00E', 'axis', 0x5880) == {0x5800, 0x5810}
+
+    # Explicit per-image entries override the layout fallback without clobbering the canonical image.
+    assert knowledge.census_entry('JK00E', 'tbl', 0x5100) == {
+        'cols': 4, 'rows': 2, 'storage': 'uint8'}
+    assert knowledge.census_related('JK00E', 'tbl', 0x5100) == {0x5900}
+    assert knowledge.census_entry('JK00D', 'tbl', 0x5100) == {
+        'cols': 8, 'rows': 1, 'storage': 'uint16'}
+    assert knowledge.census_related('JK00D', 'tbl', 0x5100) == {0x5600}
+
+    # Unrelated layout or unregistered image gets no fallback from jk00d.
+    assert knowledge.census_entry('JK08A', 'tbl', 0x5000) is None
+    assert knowledge.census_related('JK08A', 'tbl', 0x5800) == set()
+    assert knowledge.census_entry('UNKNOWN', 'tbl', 0x5000) is None
+    assert knowledge.census_related('UNKNOWN', 'tbl', 0x5800) == set()

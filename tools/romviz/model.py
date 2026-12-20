@@ -1039,7 +1039,7 @@ def _census_confirms(knowledge, image, kind, start, geometry):
     grouped table separately.
     """
     def entry(address):
-        values = knowledge.census.get((image, kind, address))
+        values = knowledge.census_entry(image, kind, address)
         return _geometry(values, kind, "census") if values else None
 
     first = entry(start)
@@ -1053,7 +1053,7 @@ def _census_confirms(knowledge, image, kind, start, geometry):
     for row in range(geometry["rows"]):
         address = start + row * row_bytes
         part = entry(address)
-        axes = knowledge.census_uses.get((image, kind, address), set())
+        axes = knowledge.census_related(image, kind, address)
         if (part is None or (part["cols"], part["rows"], part["bytes"])
                 != (geometry["cols"], 1, geometry["bytes"])
                 or not axes or (shared is not None and axes != shared)):
@@ -1093,7 +1093,7 @@ def _kb_calibration_objects(annotations, objects, knowledge, image, layout, rom_
             continue
         reference = annotation["reference"]
         kb = _kb_geometry(annotation, kind)
-        census_values = knowledge.census.get((image, kind, start))
+        census_values = knowledge.census_entry(image, kind, start)
         census = _geometry(census_values, kind, "census") if census_values else None
         if kb and census and not _census_confirms(knowledge, image, kind, start, kb):
             conflicts.append(f"{reference}: kb {kb['dimension']} {kb['storage']}, "
@@ -1112,7 +1112,7 @@ def _kb_calibration_objects(annotations, objects, knowledge, image, layout, rom_
         if annotation["related"]:
             related_addresses = annotation["related"]
         else:
-            related_addresses = sorted(knowledge.census_uses.get((image, kind, start), ()))
+            related_addresses = sorted(knowledge.census_related(image, kind, start))
         related_label = "Map" if kind == "axis" else "Axis"
         other = "axis" if kind == "tbl" else "tbl"
         dual = published[(other, start)]

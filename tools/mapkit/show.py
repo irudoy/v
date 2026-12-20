@@ -83,9 +83,12 @@ def grid(cells, expr, head, lbl):
 
 def show_map(m, axes, img):
     shape = f"{m['width']}x{m['height']}" if m["dims"] == 2 else f"1D-{m['width']}"
+    # A one-dimensional map has no height property; Memgraph omits nulls.
+    cells = img.table(m["addr"], m["width"], m.get("height"), m["storagetype"])
+    flat = [v for row in cells for v in row]
     print(f"{hexa(m['addr'])}  {m['semantics'] or '(semantics unresolved)'}  "
           f"[{m['confidence']}]")
-    print(f"  {shape} {m['storagetype']}, {m['family']}, values {m['vmin']}..{m['vmax']}"
+    print(f"  {shape} {m['storagetype']}, {m['family']}, values {min(flat)}..{max(flat)}"
           f"; {scale_note(m['units'], m['scale_expr'], m['scale_conf'])}")
     if m["note"]:
         print(f"  {m['note']}")
@@ -106,8 +109,6 @@ def show_map(m, axes, img):
     if m["dims"] == 1 and not m["axis_x"] and m["steps"]:
         print(f"  implicit axis: points 0..{m['width'] - 1} with step {m['steps'][0]}")
         cols_ax = ([i * m["steps"][0] for i in range(m["width"])], "x")
-    # A one-dimensional map has no height property; Memgraph omits nulls.
-    cells = img.table(m["addr"], m["width"], m.get("height"), m["storagetype"])
     # A one-dimensional map has one row and its axis labels columns. In 2D, r5
     # labels rows and r6 labels columns, as defined by finisher geometry in rom.py.
     if m["dims"] == 1:
@@ -117,8 +118,8 @@ def show_map(m, axes, img):
              labels(rows_ax, m["width"]))
 
 
-def fetch(s, rom, addr):
-    m = s.run("""
+def _query_map(s, rom, addr):
+    return s.run("""
         MATCH (m:Map {rom:$rom, addr:$a})
         OPTIONAL MATCH (m)-[:AXIS_X]->(x:Axis) OPTIONAL MATCH (m)-[:AXIS_Y]->(y:Axis)
         OPTIONAL MATCH (m)-[:VIA]->(w:Interp)
@@ -126,8 +127,29 @@ def fetch(s, rom, addr):
                collect(DISTINCT y.addr) AS axis_y,
                [s IN collect(DISTINCT w.step) WHERE s IS NOT NULL] AS steps
         """, rom=rom, a=addr).single()
-    x = s.run("MATCH (x:Axis {rom:$rom, addr:$a}) RETURN x", rom=rom, a=addr).single()
-    return m, x
+
+
+def _query_axis(s, rom, addr):
+    return s.run("MATCH (x:Axis {rom:$rom, addr:$a}) RETURN x", rom=rom, a=addr).single()
+
+
+def fetch(s, rom, addr):
+    row = s.run(
+        "OPTIONAL MATCH (:Rom {id:$rom})-[:CODE_FROM]->(c:Rom) "
+        "RETURN coalesce(c.id, $rom) AS code_rom",
+        rom=rom,
+    ).single()
+    code_rom = row["code_rom"] if row else rom
+    map_rom = rom
+    m = _query_map(s, rom, addr)
+    if m is None and code_rom != rom:
+        m = _query_map(s, code_rom, addr)
+        if m is not None:
+            map_rom = code_rom
+    x = _query_axis(s, rom, addr)
+    if x is None and code_rom != rom:
+        x = _query_axis(s, code_rom, addr)
+    return m, x, map_rom
 
 
 def main():
@@ -149,14 +171,13 @@ def main():
     with reader.session() as s:
         for a in args:
             addr = "%08x" % int(a, 16)
-            m, x = fetch(s, rom, addr)
+            m, x, map_rom = fetch(s, rom, addr)
             if not m and not x:
                 print(f"{hexa(addr)}: address not found in the {rom} graph")
                 continue
             if m:
                 d = dict(m["m"], axis_x=m["axis_x"], axis_y=m["axis_y"], steps=m["steps"])
-                axes = {a2: dict(s.run("MATCH (x:Axis {rom:$rom, addr:$a}) RETURN x",
-                                       rom=rom, a=a2).single()["x"])
+                axes = {a2: dict(_query_axis(s, map_rom, a2)["x"])
                         for a2 in d["axis_x"] + d["axis_y"]}
                 show_map(d, axes, img)
             if x:

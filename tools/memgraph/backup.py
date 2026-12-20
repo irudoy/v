@@ -589,11 +589,6 @@ def create_bundle(
         snapshot = create_snapshot(config)
         require_smb_mount(config)
 
-        dump_path = partial / "database.cypherl.gz"
-        stream_dump(config, dump_path)
-        dump_stats = inspect_dump(dump_path)
-
-        require_smb_mount(config)
         snapshot_dir = partial / "snapshot"
         snapshot_dir.mkdir()
         snapshot_path = snapshot_dir / snapshot.host_path.name
@@ -604,6 +599,11 @@ def create_bundle(
             raise BackupError(
                 f"snapshot SHA-256 does not match after copying: {snapshot_path}"
             )
+
+        require_smb_mount(config)
+        dump_path = partial / "database.cypherl.gz"
+        stream_dump(config, dump_path)
+        dump_stats = inspect_dump(dump_path)
 
         files = {
             "database.cypherl.gz": {

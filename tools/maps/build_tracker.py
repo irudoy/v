@@ -49,7 +49,7 @@ OPTIONAL MATCH (m)-[:VIA]->(w:Interp {rom:$rom})
 OPTIONAL MATCH (w)-[:KERNEL]->(k:Interp {rom:$rom})
 OPTIONAL MATCH (m)-[:AXIS_X]->(ax:Axis {rom:$rom})
 OPTIONAL MATCH (m)-[:AXIS_Y]->(ay:Axis {rom:$rom})
-OPTIONAL MATCH (f:Func {rom:$rom})-[a:ACCESSES]->(m)
+OPTIONAL MATCH (f:Func)-[a:ACCESSES]->(m)
 RETURN m.addr AS table, m.family AS family, m.width AS width, m.height AS height,
        m.storagetype AS storagetype, m.confidence AS confidence, m.role AS role,
        m.semantics AS semantics, m.note AS note, m.vmin AS vmin, m.vmax AS vmax,

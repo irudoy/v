@@ -401,6 +401,90 @@ class BundleTest(unittest.TestCase):
                 child.name.startswith(".") for child in config.destination.iterdir()
             ))
 
+    def test_bundle_succeeds_when_source_snapshot_evicted_during_dump(self):
+        dump_lines = [
+            "CREATE (:__mg_vertex__:`Func` {__mg_id__: 1});\n",
+            "CREATE (:__mg_vertex__:`Reg` {__mg_id__: 2});\n",
+            "CREATE INDEX ON :__mg_vertex__(__mg_id__);\n",
+            (
+                "MATCH (u:__mg_vertex__), (v:__mg_vertex__) "
+                "WHERE u.__mg_id__ = 1 AND v.__mg_id__ = 2 "
+                "CREATE (u)-[:`USES`]->(v);\n"
+            ),
+            "DROP INDEX ON :__mg_vertex__(__mg_id__);\n",
+            "MATCH (u) REMOVE u:__mg_vertex__, u.__mg_id__;\n",
+            "CREATE INDEX ON :`Func`(`addr`);\n",
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source_snapshot = root / "snapshot.source"
+            source_snapshot.write_bytes(b"snapshot-payload")
+            expected_hash = backup.sha256(source_snapshot)
+            config = backup.Config(
+                smb_url="smb://Junkyard/Backup",
+                mount_point=root,
+                backup_subdir=backup.PurePosixPath("vq-memgraph"),
+                minimum_interval_hours=24,
+                container_name="vq-memgraph-mage",
+                mount_timeout_seconds=30,
+                command_timeout_seconds=900,
+            )
+
+            def write_dump_and_evict_snapshot(_config, path):
+                source_snapshot.unlink()
+                with gzip.open(path, "wt", encoding="utf-8") as fh:
+                    fh.writelines(dump_lines)
+
+            snapshot = backup.Snapshot(
+                source_snapshot,
+                "/var/lib/memgraph/snapshots/snapshot.source",
+                10,
+                "2026-07-24T03:00:00+0000",
+            )
+            with (
+                mock.patch.object(
+                    backup, "require_smb_mount", return_value="//server/share"
+                ),
+                mock.patch.object(
+                    backup, "container_image", return_value="memgraph:test"
+                ),
+                mock.patch.object(
+                    backup, "create_snapshot", return_value=snapshot
+                ),
+                mock.patch.object(
+                    backup,
+                    "stream_dump",
+                    side_effect=write_dump_and_evict_snapshot,
+                ),
+                mock.patch.object(
+                    backup,
+                    "git_metadata",
+                    return_value={
+                        "head": "a" * 40,
+                        "branch": "main",
+                        "dirty": False,
+                        "status_sha256": "b" * 64,
+                    },
+                ),
+            ):
+                state = backup.create_bundle(config, NOW)
+
+            self.assertFalse(source_snapshot.exists())
+            bundle = config.destination / state.bundle
+            copied = bundle / "snapshot" / "snapshot.source"
+            self.assertEqual(copied.read_bytes(), b"snapshot-payload")
+            manifest = json.loads(
+                (bundle / "manifest.json").read_text(encoding="utf-8")
+            )
+            self.assertEqual(
+                manifest["files"]["snapshot/snapshot.source"]["sha256"],
+                expected_hash,
+            )
+            self.assertIn(
+                f"{expected_hash}  snapshot/snapshot.source\n",
+                (bundle / "SHA256SUMS").read_text(encoding="ascii"),
+            )
+
 
 if __name__ == "__main__":
     unittest.main()
