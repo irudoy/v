@@ -563,30 +563,33 @@ def test_semantic_object_binding_respects_image_scope_and_preserves_geometry(ima
 
 def test_sibling_image_inherits_layout_census_while_preserving_own_entries():
     rows = annotation_rows()
+    rows['images'].append({'image': 'JK00F', 'layout': 'jk00d'})
     rows['census_maps'].append(
         {'image': 'JK00E', 'address': '00005100', 'width': 4, 'height': 2, 'storage': 'uint8'})
     rows['census_axis_uses'].append(
         {'image': 'JK00E', 'map': '00005100', 'address': '00005900'})
     knowledge = graph_atlas.Knowledge(rows)
 
-    # Sibling JK00E has no own census row at 0x5000/0x5600/0x5800 and inherits from JK00D via layout jk00d.
-    assert knowledge.census_entry('JK00E', 'tbl', 0x5000) == {
+    # Catalog-free sibling JK00F has no own census rows and inherits deterministically from JK00D.
+    assert knowledge.census_entry('JK00F', 'tbl', 0x5000) == {
         'cols': 8, 'rows': 1, 'storage': 'uint8'}
-    assert knowledge.census_entry('JK00E', 'axis', 0x5600) == {
+    assert knowledge.census_entry('JK00F', 'axis', 0x5600) == {
         'points': 4, 'storage': 'uint16'}
-    assert knowledge.census_related('JK00E', 'tbl', 0x5800) == {0x5880}
-    assert knowledge.census_related('JK00E', 'axis', 0x5880) == {0x5800, 0x5810}
+    assert knowledge.census_related('JK00F', 'tbl', 0x5100) == frozenset({0x5600})
+    assert knowledge.census_related('JK00F', 'tbl', 0x5800) == frozenset({0x5880})
+    assert knowledge.census_related('JK00F', 'axis', 0x5880) == frozenset({0x5800, 0x5810})
 
-    # Explicit per-image entries override the layout fallback without clobbering the canonical image.
+    # Census-bearing images stay isolated without hybrid union or cross-image leakage.
     assert knowledge.census_entry('JK00E', 'tbl', 0x5100) == {
         'cols': 4, 'rows': 2, 'storage': 'uint8'}
-    assert knowledge.census_related('JK00E', 'tbl', 0x5100) == {0x5900}
+    assert knowledge.census_related('JK00E', 'tbl', 0x5100) == frozenset({0x5900})
     assert knowledge.census_entry('JK00D', 'tbl', 0x5100) == {
         'cols': 8, 'rows': 1, 'storage': 'uint16'}
-    assert knowledge.census_related('JK00D', 'tbl', 0x5100) == {0x5600}
+    assert knowledge.census_related('JK00D', 'tbl', 0x5100) == frozenset({0x5600})
+    assert knowledge.census_related('JK00D', 'axis', 0x5900) == frozenset()
 
     # Unrelated layout or unregistered image gets no fallback from jk00d.
     assert knowledge.census_entry('JK08A', 'tbl', 0x5000) is None
-    assert knowledge.census_related('JK08A', 'tbl', 0x5800) == set()
+    assert knowledge.census_related('JK08A', 'tbl', 0x5800) == frozenset()
     assert knowledge.census_entry('UNKNOWN', 'tbl', 0x5000) is None
-    assert knowledge.census_related('UNKNOWN', 'tbl', 0x5800) == set()
+    assert knowledge.census_related('UNKNOWN', 'tbl', 0x5800) == frozenset()

@@ -96,50 +96,59 @@ class Knowledge:
         self.calls = rows.get('calls', [])
         self.accesses = rows.get('accesses', [])
         # Census geometry of each image, keyed by (image, kind, address), with
-        # layout-level fallback keyed by (layout, kind, address) for siblings
-        # that inherit census entries from the canonical image of their layout.
+        # deterministic layout-level fallback from one census-bearing image per
+        # layout for exact-code siblings whose census nodes are omitted.
         self.census = {}
-        self._census_layout = {}
+        self._census_images = set()
         for row in rows.get('census_maps', []):
             addr = int(row['address'], 16)
-            entry = {'cols': row['width'] or 1, 'rows': row.get('height') or 1,
-                     'storage': row['storage']}
-            self.census[(row['image'], 'tbl', addr)] = entry
-            layout = self.images.get(row['image'])
-            if layout is not None:
-                self._census_layout.setdefault((layout, 'tbl', addr), entry)
+            self._census_images.add(row['image'])
+            self.census[(row['image'], 'tbl', addr)] = {
+                'cols': row['width'] or 1, 'rows': row.get('height') or 1,
+                'storage': row['storage']}
         for row in rows.get('census_axes', []):
             addr = int(row['address'], 16)
-            entry = {'points': row['count'] or 1, 'storage': row['storage']}
-            self.census[(row['image'], 'axis', addr)] = entry
-            layout = self.images.get(row['image'])
-            if layout is not None:
-                self._census_layout.setdefault((layout, 'axis', addr), entry)
-        self.census_uses = defaultdict(set)
-        self._census_uses_layout = defaultdict(set)
+            self._census_images.add(row['image'])
+            self.census[(row['image'], 'axis', addr)] = {
+                'points': row['count'] or 1, 'storage': row['storage']}
+        uses_raw = defaultdict(set)
         for row in rows.get('census_axis_uses', []):
             table, axis = int(row['map'], 16), int(row['address'], 16)
-            self.census_uses[(row['image'], 'tbl', table)].add(axis)
-            self.census_uses[(row['image'], 'axis', axis)].add(table)
-            layout = self.images.get(row['image'])
-            if layout is not None:
-                self._census_uses_layout[(layout, 'tbl', table)].add(axis)
-                self._census_uses_layout[(layout, 'axis', axis)].add(table)
+            self._census_images.add(row['image'])
+            uses_raw[(row['image'], 'tbl', table)].add(axis)
+            uses_raw[(row['image'], 'axis', axis)].add(table)
+        self.census_uses = {key: frozenset(values) for key, values in uses_raw.items()}
+        layout_source = {}
+        for image in sorted(self._census_images):
+            layout = self.images.get(image)
+            if layout is not None and layout not in layout_source:
+                layout_source[layout] = image
+        self._census_layout = {
+            (layout, kind, addr): entry
+            for (image, kind, addr), entry in self.census.items()
+            for layout in (self.images.get(image),)
+            if layout is not None and layout_source.get(layout) == image
+        }
+        self._census_uses_layout = {
+            (layout, kind, addr): values
+            for (image, kind, addr), values in self.census_uses.items()
+            for layout in (self.images.get(image),)
+            if layout is not None and layout_source.get(layout) == image
+        }
         self.carriers = rows.get('carriers', {})
         self.clusters = rows.get('clusters', {})
         self.models = {}
 
     def census_entry(self, image, kind, address):
-        entry = self.census.get((image, kind, address))
-        if entry is not None:
-            return entry
+        if image in self._census_images:
+            return self.census.get((image, kind, address))
         return self._census_layout.get((self.images.get(image), kind, address))
 
     def census_related(self, image, kind, address):
-        key = (image, kind, address)
-        if key in self.census_uses:
-            return self.census_uses[key]
-        return self._census_uses_layout.get((self.images.get(image), kind, address), set())
+        if image in self._census_images:
+            return self.census_uses.get((image, kind, address), frozenset())
+        return self._census_uses_layout.get(
+            (self.images.get(image), kind, address), frozenset())
 
     def binding(self, meaning, layout, image=None):
         facts = self.meanings[meaning]

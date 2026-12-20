@@ -564,6 +564,20 @@ def backup_name(created_at: datetime) -> str:
     return created_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
 
 
+def _copy_and_sha256(source: Path, destination: Path) -> str:
+    """Copy a file while hashing its bytes from one open descriptor."""
+    digest = hashlib.sha256()
+    with source.open("rb") as inp, destination.open("wb") as out:
+        for chunk in iter(lambda: inp.read(1 << 20), b""):
+            digest.update(chunk)
+            out.write(chunk)
+    try:
+        shutil.copystat(source, destination)
+    except OSError:
+        pass
+    return digest.hexdigest()
+
+
 def create_bundle(
     config: Config,
     created_at: datetime,
@@ -592,8 +606,7 @@ def create_bundle(
         snapshot_dir = partial / "snapshot"
         snapshot_dir.mkdir()
         snapshot_path = snapshot_dir / snapshot.host_path.name
-        shutil.copy2(snapshot.host_path, snapshot_path)
-        source_snapshot_hash = sha256(snapshot.host_path)
+        source_snapshot_hash = _copy_and_sha256(snapshot.host_path, snapshot_path)
         copied_snapshot_hash = sha256(snapshot_path)
         if source_snapshot_hash != copied_snapshot_hash:
             raise BackupError(
