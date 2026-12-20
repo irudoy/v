@@ -56,7 +56,7 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
   are accepted. Do not create executable proofs of stock code unless a named
   patch obligation or calibration decision requires one and the user agrees.
 - Use the `kb` CLI directly for ordinary reads. Do not create one-off duplicate
-  runners. Never use `caffeinate` or alter system sleep settings.
+  runners.
 - Keep issues and planning notes focused on results, decisions, and open
   questions; keep receipts, hashes, exit codes, and timings in local results
   and Git.
