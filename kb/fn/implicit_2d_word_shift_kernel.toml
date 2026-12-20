@@ -8,6 +8,54 @@ role = "kernel"
 block = "library/block"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00027548"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00027548"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00027548"
+to = "jk00d:000276c4"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00027848"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00027848"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00027848"
+to = "jk00d:000276c4"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00027678"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00027678"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00027678"
+to = "jk00d:000276c4"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
 layout = "1nd"
 address = "00028f04"
 level = "code"

@@ -57,6 +57,54 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026a8c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026a8c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026a8c"
+to = "jk00d:00026c08"
+sha256 = "004a2f46336e623c4a1cbca04daf2236b12cbb11aad72633fff4ea2abbe50846"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00026d8c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00026d8c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00026d8c"
+to = "jk00d:00026c08"
+sha256 = "004a2f46336e623c4a1cbca04daf2236b12cbb11aad72633fff4ea2abbe50846"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026bbc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026bbc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026bbc"
+to = "jk00d:00026c08"
+sha256 = "004a2f46336e623c4a1cbca04daf2236b12cbb11aad72633fff4ea2abbe50846"
+
+[[symbol]]
 layout = "1nd"
 address = "00028440"
 former = ["vivid-lemur/fn/1nd-00028440"]

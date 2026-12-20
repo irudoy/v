@@ -11,6 +11,54 @@ x_storage = "uint8"
 y_storage = "uint16"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026b80"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026b80"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026b80"
+to = "jk00d:00026cfc"
+sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00026e80"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00026e80"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00026e80"
+to = "jk00d:00026cfc"
+sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026cb0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026cb0"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026cb0"
+to = "jk00d:00026cfc"
+sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
+
+[[symbol]]
 layout = "1nh0c"
 address = "000276b4"
 level = "code"

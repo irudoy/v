@@ -39,6 +39,54 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026b48"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026b48"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026b48"
+to = "jk00d:00026cc4"
+sha256 = "bc4c2a049efb136e85aa6db973ce4de0670438c6f9599c427616d6e54aed7751"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00026e48"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00026e48"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00026e48"
+to = "jk00d:00026cc4"
+sha256 = "bc4c2a049efb136e85aa6db973ce4de0670438c6f9599c427616d6e54aed7751"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026c78"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026c78"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026c78"
+to = "jk00d:00026cc4"
+sha256 = "bc4c2a049efb136e85aa6db973ce4de0670438c6f9599c427616d6e54aed7751"
+
+[[symbol]]
 layout = "1nd"
 address = "000284fc"
 former = ["fierce-gharial/fn/1nd-000284fc"]

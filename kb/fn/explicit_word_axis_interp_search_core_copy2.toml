@@ -12,6 +12,54 @@ fields = ["role", "semantics", "confidence"]
 identity = [0, 1]
 
 [[symbol]]
+layout = "1bf0a"
+address = "0002760c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0002760c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:0002760c"
+to = "jk00d:00027788"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0002790c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0002790c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:0002790c"
+to = "jk00d:00027788"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0002773c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0002773c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:0002773c"
+to = "jk00d:00027788"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
 layout = "1nd"
 address = "00028fc8"
 former = ["fervent-axolotl/fn/1nd-00028fc8"]

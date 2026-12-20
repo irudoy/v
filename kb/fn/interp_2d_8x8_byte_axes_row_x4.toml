@@ -30,6 +30,54 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026bc0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026bc0"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026bc0"
+to = "jk00d:00026d3c"
+sha256 = "940656cde2199832cc604d797900587118379ffd46b646fc06e58f6a57c28ae3"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00026ec0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00026ec0"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00026ec0"
+to = "jk00d:00026d3c"
+sha256 = "940656cde2199832cc604d797900587118379ffd46b646fc06e58f6a57c28ae3"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026cf0"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026cf0"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026cf0"
+to = "jk00d:00026d3c"
+sha256 = "940656cde2199832cc604d797900587118379ffd46b646fc06e58f6a57c28ae3"
+
+[[symbol]]
 layout = "1nd"
 address = "00028574"
 former = ["hopping-mamba/fn/1nd-00028574"]

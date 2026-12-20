@@ -1,0 +1,118 @@
+layout = "1ca4a"
+image = "1CA4A"
+image_sha256 = "b58f810d19d4a85a445d708d7ac96746bfb0721cfd305b783e965ec4371e2919"
+program = "11CA4A-20261129-stock.bin"
+ghidra = "12.1.4"
+
+[census]
+interp = "defs/registries/1CA4A.interp.csv"
+kernels = [
+    "000274c8",
+    "000276cc",
+    "0002770c",
+    "000277e4",
+    "000277e8",
+    "000277ec",
+    "000277fc",
+    "00027804",
+    "00027808",
+    "0002780c",
+    "00027810",
+    "00027848",
+    "00027868",
+    "0002790c",
+    "000279a4",
+]
+fused = []
+copy_helpers = ["00022578"]
+
+[scripts]
+"ExportFunctionSignatures.java" = "c0b5511581d600149dac7c9ef8b2072e400c805da4fd7cecb8f14a64b9179ecb"
+"ExportGraph.java" = "2c450b1417b53e5401efb7aaa83de7e824a5e64f9972f47677305af4ea7055d9"
+"ExportXrefs.java" = "ae6b7be698e33f6172fc371b21fb86245d01ab887652a8471a35603fbf0c572c"
+"ProgramSha256.java" = "d9d345bc21e82ce5ba939be3787c7c2fd84e24bfa4959cb2b36da679b1f107bb"
+"ResolveAccessors.java" = "9618b822ec7efe2a68d7db644b91a00dfcbc2b5e48f4fba6041ffe5c58f1c4d2"
+
+[files."accessors.274c8.csv"]
+sha256 = "7da253e9c392fa68b732316c37d826ea90bb5063730c76813723f697fb4ecbe4"
+rows = 307
+
+[files."accessors.276cc.csv"]
+sha256 = "e802079e68ef56413500e4613e5381ea4fd90702f5f85c719a69ca5b563de4a7"
+rows = 177
+
+[files."accessors.2770c.csv"]
+sha256 = "828425a518ad846be8e85a9f109b1b434101afa4563d3c596808b0b763a08306"
+rows = 221
+
+[files."accessors.277e4.csv"]
+sha256 = "e34a668dc5e9389b4bbf52078ab678fbd213207309c6ad59534addc2358d3598"
+rows = 4
+
+[files."accessors.277e8.csv"]
+sha256 = "db818d0e421f04cf6ab76ec9bf20aad1d8080c2a4bd91d03ce83ee118a9a59d5"
+rows = 15
+
+[files."accessors.277ec.csv"]
+sha256 = "099311ccb6a7a1088c4c0bba5e258e53851a2151e1454ce4ff0d91a4067a747c"
+rows = 16
+
+[files."accessors.277fc.csv"]
+sha256 = "aabce01dd8d6e7f618923aa95348cb2dbd728ef683fd3feb928f8ef5cf01eed7"
+rows = 3
+
+[files."accessors.27804.csv"]
+sha256 = "68d32c847a801343f9d2aa2a01068bf5d3aa4f3bf63c5cdaa75e191966699c2b"
+rows = 7
+
+[files."accessors.27808.csv"]
+sha256 = "77258a53914150992fa9fe73e95239e6883f5eca1e2a15cdedbb6d9af40369b8"
+rows = 137
+
+[files."accessors.2780c.csv"]
+sha256 = "9d003e2fc348dce9762276b8c1f065d80f8a59fe8b99d6b3a3ce647b6dcb65e1"
+rows = 94
+
+[files."accessors.27810.csv"]
+sha256 = "6c5ef878f5ec96ecf9e6df365aac609307d52a0e6834f1da83c756b8e30edba1"
+rows = 9
+
+[files."accessors.27848.csv"]
+sha256 = "7bb3b5630b8b14f251eb0e819caedc6ceb36307b6353610138a19113e31f6ca8"
+rows = 2
+
+[files."accessors.27868.csv"]
+sha256 = "973645e5dfff8645665c6ab99e91515af67fcb1e7ffd3f03aea4c06dc85d40cd"
+rows = 6
+
+[files."accessors.2790c.csv"]
+sha256 = "3a1a669bb489b733448b519676d8dca88c53a913f5a0f5e12487528d401ea250"
+rows = 37
+
+[files."accessors.279a4.csv"]
+sha256 = "fcbdb067f80eeec676886323bc91cf4f1cc3e4e96c77facde1e6ff458facdbcf"
+rows = 2
+
+[files."calls.csv"]
+sha256 = "5e33af2d1bec493613d64d4c2d76172c0542e018e9f5b9f2e6b9a12c64a08637"
+rows = 4104
+
+[files."funcs.csv"]
+sha256 = "1b4428a9958a007ba003a0408d8a5b820c582e5d27ee95064cc048b2e83f08d6"
+rows = 2535
+
+[files."function_ranges.csv"]
+sha256 = "a3e64cecfeb7eec76df367f9b8fcbf905732171e864ecac3b69fbf1f1d3368c8"
+rows = 4520
+
+[files."function_references.csv"]
+sha256 = "4ad6452ab0a25cb24286e013b3ed34df002aef1d1aa16adf1b37da12d49e02c3"
+rows = 71940
+
+[files."function_signatures.csv"]
+sha256 = "8f48898732585fda16a5a109a4cb76db725163478b8e17c56fff349b3666c35d"
+rows = 2535
+
+[files."xrefs.csv"]
+sha256 = "30ba1158a714908312b9eb3b492d8a02bd4f9a061d8b7dbc651417c6b981479f"
+rows = 44165

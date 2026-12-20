@@ -12,6 +12,54 @@ fields = ["role", "semantics", "confidence"]
 identity = [0, 1]
 
 [[symbol]]
+layout = "1bf0a"
+address = "000274e8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000274e8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:000274e8"
+to = "jk00d:00027664"
+sha256 = "18d2e5e34ffbc3f0bcc865eb430585daa73f830f745077c679c977c763a840be"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000277e8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000277e8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:000277e8"
+to = "jk00d:00027664"
+sha256 = "18d2e5e34ffbc3f0bcc865eb430585daa73f830f745077c679c977c763a840be"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00027618"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00027618"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00027618"
+to = "jk00d:00027664"
+sha256 = "18d2e5e34ffbc3f0bcc865eb430585daa73f830f745077c679c977c763a840be"
+
+[[symbol]]
 layout = "1nd"
 address = "00028ea4"
 former = ["micro-bumblebee/fn/1nd-00028ea4"]

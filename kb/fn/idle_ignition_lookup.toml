@@ -53,6 +53,55 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026df8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026df8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026df8"
+to = "jk00d:00026f74"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0002a9d0"
+
+[symbol.interp]
+access = "implicit"
+kernel = "idle_ignition_lookup/fn"
+cols = 8
+step = 32
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bu4a:0002a9d0"
+to = "1me3b:0002a9f4"
+sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000270f8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000270f8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:000270f8"
+to = "jk00d:00026f74"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002b588"
 
@@ -96,6 +145,39 @@ note = "Both target idle literal-pool hooks share this lookup"
 kind = "l0"
 supports = "identity"
 at = "1me3b:0002a9f4"
+
+[[symbol]]
+layout = "1my2a"
+address = "0002b3e8"
+
+[symbol.interp]
+access = "implicit"
+kernel = "idle_ignition_lookup/fn"
+cols = 8
+step = 32
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1my2a:0002b3e8"
+to = "1ek7a:0002b588"
+sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026f28"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026f28"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026f28"
+to = "jk00d:00026f74"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
 
 [[symbol]]
 layout = "1nd"
@@ -145,6 +227,23 @@ kind = "byte-identical"
 supports = "homology"
 at = "1pn5a:0002b58c"
 to = "1ek7a:0002b588"
+sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0002ad10"
+
+[symbol.interp]
+access = "implicit"
+kernel = "idle_ignition_lookup/fn"
+cols = 8
+step = 32
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ww3b:0002ad10"
+to = "1me3b:0002a9f4"
 sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
 
 [[symbol]]

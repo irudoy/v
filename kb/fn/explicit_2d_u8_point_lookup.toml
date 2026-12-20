@@ -40,6 +40,54 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026ac4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026ac4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026ac4"
+to = "jk00d:00026c40"
+sha256 = "cd73b4bddb665f8575391a443eeb648ab9427015ffb74fba1f5b78bfe7b61d1d"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00026dc4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00026dc4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00026dc4"
+to = "jk00d:00026c40"
+sha256 = "cd73b4bddb665f8575391a443eeb648ab9427015ffb74fba1f5b78bfe7b61d1d"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026bf4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026bf4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026bf4"
+to = "jk00d:00026c40"
+sha256 = "cd73b4bddb665f8575391a443eeb648ab9427015ffb74fba1f5b78bfe7b61d1d"
+
+[[symbol]]
 layout = "1nd"
 address = "00028478"
 former = ["azure-lori/fn/1nd-00028478"]

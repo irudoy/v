@@ -29,6 +29,54 @@ fields = ["role", "semantics", "confidence"]
 identity = [0, 1]
 
 [[symbol]]
+layout = "1bf0a"
+address = "0002740c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:0002740c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:0002740c"
+to = "jk00d:00027588"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
+layout = "1ca4a"
+address = "0002770c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:0002770c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:0002770c"
+to = "jk00d:00027588"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
+layout = "1nb0a"
+address = "0002753c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:0002753c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:0002753c"
+to = "jk00d:00027588"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
 layout = "1nd"
 address = "00028dc8"
 former = ["aromatic-caracal/fn/1nd-00028dc8"]

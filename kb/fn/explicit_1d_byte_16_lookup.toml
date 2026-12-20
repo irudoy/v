@@ -46,6 +46,56 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026f28"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026f28"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026f28"
+to = "jk00d:000270a4"
+sha256 = "d5d47dd218efa6c10779ef0cbfd9995274bd5379553916a11083a9b5cb566ed1"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0002ad48"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bu4a:0002ad48"
+to = "1me3b:0002ad6c"
+sha256 = "916156a35e3e655c6d881f0b060a3e68212a6dcf8e0d5223a8c665dcfdabbca3"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00027228"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00027228"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00027228"
+to = "jk00d:000270a4"
+sha256 = "d5d47dd218efa6c10779ef0cbfd9995274bd5379553916a11083a9b5cb566ed1"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002b900"
 former = ["copper-orca/fn/1ek7a-0002b900"]
@@ -92,6 +142,40 @@ note = """
 1ME3B compiles this explicit 1D-16 uint8 over uint8 axes lookup with its own \
 unrolled kernel at the library position of the shared entry; the \
 masked-match ranking from 1ND names 1nd:000288e4."""
+
+[[symbol]]
+layout = "1my2a"
+address = "0002b760"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1my2a:0002b760"
+to = "1ek7a:0002b900"
+sha256 = "916156a35e3e655c6d881f0b060a3e68212a6dcf8e0d5223a8c665dcfdabbca3"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00027058"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00027058"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00027058"
+to = "jk00d:000270a4"
+sha256 = "d5d47dd218efa6c10779ef0cbfd9995274bd5379553916a11083a9b5cb566ed1"
 
 [[symbol]]
 layout = "1nd"
@@ -142,6 +226,24 @@ kind = "byte-identical"
 supports = "homology"
 at = "1pn5a:0002b904"
 to = "1ek7a:0002b900"
+sha256 = "916156a35e3e655c6d881f0b060a3e68212a6dcf8e0d5223a8c665dcfdabbca3"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0002b088"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ww3b:0002b088"
+to = "1me3b:0002ad6c"
 sha256 = "916156a35e3e655c6d881f0b060a3e68212a6dcf8e0d5223a8c665dcfdabbca3"
 
 [[symbol]]

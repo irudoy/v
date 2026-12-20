@@ -19,6 +19,57 @@ step = 8192
 storage = "uint16"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026a44"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026a44"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026a44"
+to = "jk00d:00026bc0"
+sha256 = "60481dad61262da099fd3d86eb92f43499d8c416934f71aea3490df9be42a5fa"
+
+[[symbol]]
+layout = "1bu4a"
+address = "000289a8"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_word_entry/fn"
+cols = 8
+rows = 8
+step = 8192
+storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bu4a:000289a8"
+to = "1me3b:000289cc"
+sha256 = "d1498665b7e3e1ac900e11e9a27e4c8a025845c00572a021fcc7138dda49ab22"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00026d44"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00026d44"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00026d44"
+to = "jk00d:00026bc0"
+sha256 = "60481dad61262da099fd3d86eb92f43499d8c416934f71aea3490df9be42a5fa"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00029560"
 level = "code"
@@ -68,6 +119,41 @@ uint16 cells with row stride 8 in its body. Its readers are the 1ME3B \
 symbols of request_rise_step_builder/fn at 1me3b:000a7cf2 and of \
 request_transition_conditioner/fn at 1me3b:000b30a4, the readers of \
 jk78c:00027ddc at jk78c:0008ffbc and jk78c:00096ec4."""
+
+[[symbol]]
+layout = "1my2a"
+address = "000293c0"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_word_entry/fn"
+cols = 8
+rows = 8
+step = 8192
+storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1my2a:000293c0"
+to = "1ek7a:00029560"
+sha256 = "d1498665b7e3e1ac900e11e9a27e4c8a025845c00572a021fcc7138dda49ab22"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026b74"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026b74"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026b74"
+to = "jk00d:00026bc0"
+sha256 = "60481dad61262da099fd3d86eb92f43499d8c416934f71aea3490df9be42a5fa"
 
 [[symbol]]
 layout = "1nd"
@@ -120,6 +206,25 @@ kind = "byte-identical"
 supports = "homology"
 at = "1pn5a:00029564"
 to = "1ek7a:00029560"
+sha256 = "d1498665b7e3e1ac900e11e9a27e4c8a025845c00572a021fcc7138dda49ab22"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00028ce8"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_word_entry/fn"
+cols = 8
+rows = 8
+step = 8192
+storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ww3b:00028ce8"
+to = "1me3b:000289cc"
 sha256 = "d1498665b7e3e1ac900e11e9a27e4c8a025845c00572a021fcc7138dda49ab22"
 
 [[symbol]]

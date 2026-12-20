@@ -27,12 +27,10 @@ Unique 41-word masked prefix match against 1nd:00076ad2 and exact 190-byte \
 SHA-256 across 1BU4A, 1BU5A, 1WW2A, and 1WW3A."""
 
 [[symbol.evidence]]
-kind = "rom-bytes"
+kind = "l0"
 supports = "identity"
 at = "1bu4a:0007a732"
-count = 1
-value = "b424"
-key = "predicate_call"
+value = 1
 note = """
 The BSR at 0007a732 calls the first final-mask predicate, 0007af7e. The \
 periodic coordinator starts at 0007a574 from task-list word 00022144. The \
@@ -116,22 +114,20 @@ at fffe949c and armed bit 7 at fffe949d straddle a byte boundary)."""
 [[symbol.evidence]]
 kind = "masked-match"
 supports = "homology"
-at = "1my2a:0007c662"
-to = "1ek7a:0007c890"
+at = "1my2a:0007c716"
+to = "1ek7a:0007c942"
 count = 1
-value = {offset = 28, shape = true, size = 192, words = 19}
-sha256 = "96c24a0fe5034e2eb0124ba14a16a8f3624397fe00b4ef0958000fa5463ea903"
+value = 19
 note = """
-19-word register-invariant shape-masked match at +0x1c against \
-1ek7a:0007c890 and exact 192-byte SHA-256 across 1MY2A and 1MY3A."""
+Unique 19-word masked match inside 1my2a:0007c662 against 1ek7a:0007c890 \
+(function is 192 B vs 190 B because active bit 0 at fffe949c and armed bit 7 \
+at fffe949d straddle a byte boundary)."""
 
 [[symbol.evidence]]
-kind = "rom-bytes"
+kind = "l0"
 supports = "identity"
 at = "1my2a:0007bda6"
-count = 1
-value = "b45c"
-key = "predicate_call"
+value = 1
 note = """
 The BSR at 0007bda6 calls the first final-mask predicate, 0007c662. The \
 periodic coordinator starts at 0007bbe4 from task-list word 00022208. The \
@@ -232,12 +228,10 @@ Byte-identical 190-byte rev-limit fuel-cut predicate against 1me3b:0007b1a0 \
 across 1WW3B, 3EV2A, and 3EV3A."""
 
 [[symbol.evidence]]
-kind = "rom-bytes"
+kind = "l0"
 supports = "identity"
 at = "1ww3b:0007ac66"
-count = 1
-value = "b435"
-key = "predicate_call"
+value = 1
 note = """
 The BSR at 0007ac66 calls the first final-mask predicate, 0007b4d4. The \
 periodic coordinator starts at 0007aaa8 from task-list word 0002215c. The \

@@ -30,6 +30,54 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026b08"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026b08"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026b08"
+to = "jk00d:00026c84"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00026e08"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00026e08"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00026e08"
+to = "jk00d:00026c84"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026c38"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026c38"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026c38"
+to = "jk00d:00026c84"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
+
+[[symbol]]
 layout = "1nd"
 address = "000284bc"
 former = ["voracious-guppy/fn/1nd-000284bc"]

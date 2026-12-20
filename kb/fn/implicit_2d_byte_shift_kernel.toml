@@ -22,6 +22,54 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00027568"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00027568"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00027568"
+to = "jk00d:000276e4"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00027868"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00027868"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00027868"
+to = "jk00d:000276e4"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00027698"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00027698"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00027698"
+to = "jk00d:000276e4"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
 layout = "1nd"
 address = "00028f24"
 former = ["micro-rabbit/fn/1nd-00028f24"]

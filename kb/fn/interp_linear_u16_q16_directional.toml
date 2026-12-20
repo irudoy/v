@@ -43,6 +43,54 @@ identity = [0, 1]
 contract = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[symbol]]
+layout = "1bf0a"
+address = "000271c8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:000271c8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:000271c8"
+to = "jk00d:00027344"
+sha256 = "e5ebb39cde98cd32ad8cbf753572029a70a828ea592d112b2d4d5cef40cd2cb0"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000274c8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000274c8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:000274c8"
+to = "jk00d:00027344"
+sha256 = "e5ebb39cde98cd32ad8cbf753572029a70a828ea592d112b2d4d5cef40cd2cb0"
+
+[[symbol]]
+layout = "1nb0a"
+address = "000272f8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:000272f8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:000272f8"
+to = "jk00d:00027344"
+sha256 = "e5ebb39cde98cd32ad8cbf753572029a70a828ea592d112b2d4d5cef40cd2cb0"
+
+[[symbol]]
 layout = "1nd"
 address = "00028b84"
 former = ["fanatic-taipan/fn/1nd-00028b84"]

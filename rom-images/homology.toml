@@ -120,11 +120,12 @@ mcu = "SH7059"
 flash_size = 0x180000
 software_ids = ["9FZ3TJDA3"]
 same_address_inheritance = true
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1bu4a = "1BU4A" }
 calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x008200", "0x020000:0x180000"]
-evidence = "Lightweight non-L0 exact-code definitions family for Infiniti EX37 (J50) / FX37 (S51) VQ37VHR 7AT RUS/EUR (42.4 percent symmetric 64-byte code-window similarity against 1ME3B; all five SH7059 checksum domains verify cleanly with runtime_a 0x96c0/0x96c8). 1BU5A differs from 1BU4A at 33 calibration bytes in 0x8200..0x1b330; 1WW2A differs at 2,344 calibration bytes in 0x8200..0x1bfa7; 1WW3A differs at 2,370 calibration bytes in 0x8200..0x1bfa7; all bytes in 0x000000..0x0081ff and 0x020000..0x17ffff are byte-identical across all four images."
+evidence = "SH7059 1.5 MiB VQ37VHR 7AT RUS/EUR L0 exact-code definitions family for Infiniti EX37 (J50) / FX37 (S51) (42.4 percent symmetric 64-byte code-window similarity against 1ME3B; all five SH7059 checksum domains verify cleanly with runtime_a 0x96c0/0x96c8; all 37 fused interpolation kernels relocated byte-identically). 1BU5A differs from 1BU4A at 33 calibration bytes in 0x8200..0x1b330; 1WW2A differs at 2,344 calibration bytes in 0x8200..0x1bfa7; 1WW3A differs at 2,370 calibration bytes in 0x8200..0x1bfa7; all bytes in 0x000000..0x0081ff and 0x020000..0x17ffff are byte-identical across all four images."
 
 [family.sh7059_1ww3b]
 kind = "exact-code"
@@ -134,11 +135,12 @@ mcu = "SH7059"
 flash_size = 0x180000
 software_ids = ["2FZ35YN21"]
 same_address_inheritance = true
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1ww3b = "1WW3B" }
 calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x007000", "0x007030:0x008200", "0x020000:0x180000"]
-evidence = "Lightweight non-L0 exact-code definitions family for Infiniti FX37 / QX70 (S51) VQ37VHR 7AT RUS/EUR/General (44.1 percent symmetric 64-byte code-window similarity against 1ME3B; SH7059 runtime_a 0x9700/0x9708 and retained vector_sum16 0x7c56). All bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are byte-identical across 1WW3B, 3EV2A, and 3EV3A."
+evidence = "SH7059 1.5 MiB VQ37VHR 7AT RUS/EUR/General L0 exact-code definitions family for Infiniti FX37 / QX70 (S51) (44.1 percent symmetric 64-byte code-window similarity against 1ME3B; SH7059 runtime_a 0x9700/0x9708 and retained vector_sum16 0x7c56; all 37 fused interpolation kernels relocated byte-identically). All bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are byte-identical across 1WW3B, 3EV2A, and 3EV3A."
 
 [family.sh7059_1my2a]
 kind = "exact-code"
@@ -148,11 +150,12 @@ mcu = "SH7059"
 flash_size = 0x180000
 software_ids = ["2FZ35YN21"]
 same_address_inheritance = true
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1my2a = "1MY2A" }
 calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x007000", "0x007030:0x008200", "0x020000:0x180000"]
-evidence = "Lightweight non-L0 exact-code definitions family for Infiniti M37 / M37x (Y51) VQ37VHR 7AT RUS (27.5 percent symmetric 64-byte code-window similarity against 1EK7A; SH7059 runtime_a 0x9874/0x987c and retained vector_sum16 0x7c56). All bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are byte-identical across 1MY2A and 1MY3A."
+evidence = "SH7059 1.5 MiB VQ37VHR 7AT RUS L0 exact-code definitions family for Infiniti M37 / M37x (Y51) (27.5 percent symmetric 64-byte code-window similarity against 1EK7A; SH7059 runtime_a 0x9874/0x987c and retained vector_sum16 0x7c56; all 37 fused interpolation kernels relocated byte-identically). All bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are byte-identical across 1MY2A and 1MY3A."
 
 [family.sh7058_1ca4a]
 kind = "exact-code"
@@ -162,11 +165,12 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["9MFKLLN4"]
 same_address_inheritance = true
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1ca4a = "1CA4A" }
 calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x000c00", "0x000d04:0x008200", "0x020000:0x100000"]
-evidence = "Lightweight non-L0 exact-code definitions family for Infiniti FX35 (S51, 2009+) VQ35HR 7AT USA/RUS/EUR/GCC (14.6 percent symmetric 64-byte code-window similarity against JK00D; SH7058 four-domain checksums with runtime_a 0x98fc/0x9904 and runtime_b end 0x225bc). All bytes in 0x000000..0x000bff, 0x000d04..0x0081ff, and 0x020000..0x0fffff are byte-identical across all five images; 1CJ1A differs at 5 boot bytes in 0x000c00..0x000d03."
+evidence = "SH7058 1 MiB VQ35HR 7AT L0 exact-code definitions family for Infiniti FX35 (S51, 2009+) USA/RUS/EUR/GCC (14.6 percent symmetric 64-byte code-window similarity against JK00D; SH7058 four-domain checksums with runtime_a 0x98fc/0x9904 and runtime_b end 0x225bc; all 15 JK00D interpolation kernels and 38 wrappers relocated byte-identically). All bytes in 0x000000..0x000bff, 0x000d04..0x0081ff, and 0x020000..0x0fffff are byte-identical across all five images; 1CJ1A differs at 5 boot bytes in 0x000c00..0x000d03."
 
 [family.sh7058_1nb0a]
 kind = "exact-code"
@@ -176,11 +180,12 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["8MFKFMN12"]
 same_address_inheritance = true
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1nb0a = "1NB0A" }
 calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x007000", "0x007030:0x008080", "0x008100:0x008200", "0x020000:0x100000"]
-evidence = "Lightweight non-L0 exact-code definitions family for Infiniti G35x (V36) VQ35HR 5AT 4WD ASCD RUS/EUR (47.4 percent symmetric 64-byte code-window similarity against JK00C; SH7058 four-domain checksums with runtime_a 0x9778/0x9780 and runtime_b end 0x225e4). All code and low-memory bytes outside the 0x7000..0x702f and 0x8080..0x80ff stamps are byte-identical across 1NB0A and 1NB0B."
+evidence = "SH7058 1 MiB VQ35HR 5AT 4WD ASCD L0 exact-code definitions family for Infiniti G35x (V36) RUS/EUR (47.4 percent symmetric 64-byte code-window similarity against JK00C; SH7058 four-domain checksums with runtime_a 0x9778/0x9780 and runtime_b end 0x225e4; all 15 JK00D interpolation kernels and 38 wrappers relocated byte-identically). All code and low-memory bytes outside the 0x7000..0x702f and 0x8080..0x80ff stamps are byte-identical across 1NB0A and 1NB0B."
 
 [family.sh7058_1bf0a]
 kind = "exact-code"
@@ -190,11 +195,12 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["8MFKGGN4"]
 same_address_inheritance = true
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1bf0a = "1BF0A" }
 calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x008200", "0x020000:0x100000"]
-evidence = "Lightweight non-L0 exact-code definitions family for Infiniti EX35 (J50, 2008-2009) VQ35HR 5AT 4WD EUR/RUS (21.6 percent symmetric 64-byte code-window similarity against 1CA4A; SH7058 four-domain checksums with runtime_a 0x9818/0x9820 and runtime_b end 0x22574). All bytes in 0x000000..0x0081ff and 0x020000..0x0fffff are byte-identical across 1BF0A and 1BF2A."
+evidence = "SH7058 1 MiB VQ35HR 5AT 4WD L0 exact-code definitions family for Infiniti EX35 (J50, 2008-2009) EUR/RUS (21.6 percent symmetric 64-byte code-window similarity against 1CA4A; SH7058 four-domain checksums with runtime_a 0x9818/0x9820 and runtime_b end 0x22574; all 15 JK00D interpolation kernels and 38 wrappers relocated byte-identically). All bytes in 0x000000..0x0081ff and 0x020000..0x0fffff are byte-identical across 1BF0A and 1BF2A."
 
 [family.sh7058_1ba0a]
 kind = "distinct-code"

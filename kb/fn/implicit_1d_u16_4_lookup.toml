@@ -27,6 +27,55 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026e44"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026e44"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026e44"
+to = "jk00d:00026fc0"
+sha256 = "ce22b34cb5d0322caf00825f19abd4929352e1fcb4666bd9215fd13a12665b7f"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0002aac8"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_4_lookup/fn"
+cols = 4
+step = 16384
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bu4a:0002aac8"
+to = "1me3b:0002aaec"
+sha256 = "19233ddcdd18e00b6476315cae582e78446a51df8acfa37735108a805868d369"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00027144"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00027144"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00027144"
+to = "jk00d:00026fc0"
+sha256 = "ce22b34cb5d0322caf00825f19abd4929352e1fcb4666bd9215fd13a12665b7f"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002b680"
 former = ["fragrant-salamander/fn/1ek7a-0002b680"]
@@ -70,6 +119,39 @@ note = """
 that contract in the 1ME3B library, with its own unrolled kernel at the \
 library position of the shared entry; the masked-match ranking from 1ND \
 names 1nd:00028800."""
+
+[[symbol]]
+layout = "1my2a"
+address = "0002b4e0"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_4_lookup/fn"
+cols = 4
+step = 16384
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1my2a:0002b4e0"
+to = "1ek7a:0002b680"
+sha256 = "19233ddcdd18e00b6476315cae582e78446a51df8acfa37735108a805868d369"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026f74"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026f74"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026f74"
+to = "jk00d:00026fc0"
+sha256 = "ce22b34cb5d0322caf00825f19abd4929352e1fcb4666bd9215fd13a12665b7f"
 
 [[symbol]]
 layout = "1nd"
@@ -119,6 +201,23 @@ kind = "byte-identical"
 supports = "homology"
 at = "1pn5a:0002b684"
 to = "1ek7a:0002b680"
+sha256 = "19233ddcdd18e00b6476315cae582e78446a51df8acfa37735108a805868d369"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0002ae08"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_4_lookup/fn"
+cols = 4
+step = 16384
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ww3b:0002ae08"
+to = "1me3b:0002aaec"
 sha256 = "19233ddcdd18e00b6476315cae582e78446a51df8acfa37735108a805868d369"
 
 [[symbol]]

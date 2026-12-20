@@ -34,6 +34,58 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026c78"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026c78"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026c78"
+to = "jk00d:00026df4"
+sha256 = "2176f4225ad3356f24c52d11e5da14b2cdd5935f1970a667bd0d89a732bf81c3"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00029b84"
+
+[symbol.interp]
+access = "explicit"
+kernel = "ignition_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bu4a:00029b84"
+to = "1me3b:00029ba8"
+sha256 = "0a98be42d05db2bae133012c77f0992256484a0c85a21f19ee2fea3ba718315e"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00026f78"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00026f78"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00026f78"
+to = "jk00d:00026df4"
+sha256 = "2176f4225ad3356f24c52d11e5da14b2cdd5935f1970a667bd0d89a732bf81c3"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002a73c"
 
@@ -83,6 +135,42 @@ note = "Target ignition hooks share this lookup"
 kind = "l0"
 supports = "identity"
 at = "1me3b:00029ba8"
+
+[[symbol]]
+layout = "1my2a"
+address = "0002a59c"
+
+[symbol.interp]
+access = "explicit"
+kernel = "ignition_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1my2a:0002a59c"
+to = "1ek7a:0002a73c"
+sha256 = "0a98be42d05db2bae133012c77f0992256484a0c85a21f19ee2fea3ba718315e"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026da8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026da8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026da8"
+to = "jk00d:00026df4"
+sha256 = "2176f4225ad3356f24c52d11e5da14b2cdd5935f1970a667bd0d89a732bf81c3"
 
 [[symbol]]
 layout = "1nd"
@@ -135,6 +223,26 @@ kind = "byte-identical"
 supports = "homology"
 at = "1pn5a:0002a740"
 to = "1ek7a:0002a73c"
+sha256 = "0a98be42d05db2bae133012c77f0992256484a0c85a21f19ee2fea3ba718315e"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00029ec4"
+
+[symbol.interp]
+access = "explicit"
+kernel = "ignition_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ww3b:00029ec4"
+to = "1me3b:00029ba8"
 sha256 = "0a98be42d05db2bae133012c77f0992256484a0c85a21f19ee2fea3ba718315e"
 
 [[symbol]]

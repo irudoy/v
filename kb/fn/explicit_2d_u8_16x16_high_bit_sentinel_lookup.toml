@@ -51,6 +51,58 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026da8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026da8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026da8"
+to = "jk00d:00026f24"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
+
+[[symbol]]
+layout = "1bu4a"
+address = "0002a690"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_2d_u8_16x16_high_bit_sentinel_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bu4a:0002a690"
+to = "1me3b:0002a6b4"
+sha256 = "dcea0ae43b5adf7afbbb4599d04db1195185951355eff0851919344f39c9c2b4"
+
+[[symbol]]
+layout = "1ca4a"
+address = "000270a8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:000270a8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:000270a8"
+to = "jk00d:00026f24"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002b248"
 former = ["artichoke-fossa/fn/1ek7a-0002b248"]
@@ -110,6 +162,42 @@ counterpart, since the unrolled body shares no instruction run with the \
 wrapper."""
 
 [[symbol]]
+layout = "1my2a"
+address = "0002b0a8"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_2d_u8_16x16_high_bit_sentinel_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1my2a:0002b0a8"
+to = "1ek7a:0002b248"
+sha256 = "dcea0ae43b5adf7afbbb4599d04db1195185951355eff0851919344f39c9c2b4"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026ed8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026ed8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026ed8"
+to = "jk00d:00026f24"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
+
+[[symbol]]
 layout = "1nd"
 address = "00028764"
 former = ["amethyst-chachalaca/fn/1nd-00028764"]
@@ -160,6 +248,26 @@ kind = "byte-identical"
 supports = "homology"
 at = "1pn5a:0002b24c"
 to = "1ek7a:0002b248"
+sha256 = "dcea0ae43b5adf7afbbb4599d04db1195185951355eff0851919344f39c9c2b4"
+
+[[symbol]]
+layout = "1ww3b"
+address = "0002a9d0"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_2d_u8_16x16_high_bit_sentinel_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ww3b:0002a9d0"
+to = "1me3b:0002a6b4"
 sha256 = "dcea0ae43b5adf7afbbb4599d04db1195185951355eff0851919344f39c9c2b4"
 
 [[symbol]]

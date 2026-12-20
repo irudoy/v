@@ -30,6 +30,58 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1bf0a"
+address = "00026c38"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1bf0a:00026c38"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bf0a:00026c38"
+to = "jk00d:00026db4"
+sha256 = "2176f4225ad3356f24c52d11e5da14b2cdd5935f1970a667bd0d89a732bf81c3"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00029890"
+
+[symbol.interp]
+access = "explicit"
+kernel = "fuel_compensation_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1bu4a:00029890"
+to = "1me3b:000298b4"
+sha256 = "175384d5f4b6f104f95cf3d0f65adc54cf7e59d9bd54ee5b33fe6b22e685f0e8"
+
+[[symbol]]
+layout = "1ca4a"
+address = "00026f38"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1ca4a:00026f38"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ca4a:00026f38"
+to = "jk00d:00026db4"
+sha256 = "2176f4225ad3356f24c52d11e5da14b2cdd5935f1970a667bd0d89a732bf81c3"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002a448"
 
@@ -83,6 +135,42 @@ supports = "identity"
 at = "1me3b:000298b4"
 
 [[symbol]]
+layout = "1my2a"
+address = "0002a2a8"
+
+[symbol.interp]
+access = "explicit"
+kernel = "fuel_compensation_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1my2a:0002a2a8"
+to = "1ek7a:0002a448"
+sha256 = "175384d5f4b6f104f95cf3d0f65adc54cf7e59d9bd54ee5b33fe6b22e685f0e8"
+
+[[symbol]]
+layout = "1nb0a"
+address = "00026d68"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nb0a:00026d68"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nb0a:00026d68"
+to = "jk00d:00026db4"
+sha256 = "2176f4225ad3356f24c52d11e5da14b2cdd5935f1970a667bd0d89a732bf81c3"
+
+[[symbol]]
 layout = "1nd"
 address = "000285f4"
 
@@ -133,6 +221,26 @@ kind = "byte-identical"
 supports = "homology"
 at = "1pn5a:0002a44c"
 to = "1ek7a:0002a448"
+sha256 = "175384d5f4b6f104f95cf3d0f65adc54cf7e59d9bd54ee5b33fe6b22e685f0e8"
+
+[[symbol]]
+layout = "1ww3b"
+address = "00029bd0"
+
+[symbol.interp]
+access = "explicit"
+kernel = "fuel_compensation_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ww3b:00029bd0"
+to = "1me3b:000298b4"
 sha256 = "175384d5f4b6f104f95cf3d0f65adc54cf7e59d9bd54ee5b33fe6b22e685f0e8"
 
 [[symbol]]

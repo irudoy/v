@@ -1,7 +1,7 @@
 schema_version = 2
 rom = "1NB0B"
 label = "23710-1NB0B"
-annotation_source = "1nb0a non-L0 kb bindings, JK08A reviewed relocation projection, and projected DTC registry"
+annotation_source = "1nb0a L0 kb bindings, JK08A reviewed relocation projection, and projected DTC registry"
 image_registry = "rom-images/roms.csv"
 identity_registry = "defs/rom-identities.toml"
 dtc = "defs/registries/1NB0B.dtc.csv"
