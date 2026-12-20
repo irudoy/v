@@ -331,12 +331,13 @@ def validate_manifest_completeness(manifest_paths=None, registry=DEFAULT_IMAGE_R
     errors = []
     for rom, manifest in sorted(manifests.items()):
         rel = _display_path(manifest["_path"])
-        xml_candidate = ROOT / "defs" / f"{rom}.xml"
+        canonical_xml = exact_family_by_rom.get(rom, rom)
+        xml_candidate = ROOT / "defs" / f"{canonical_xml}.xml"
         if xml_candidate.is_file():
             declared_xml = manifest.get("definition_xml") or manifest.get("published_definition")
             if not declared_xml:
                 errors.append(
-                    f"{rel}: defs/{rom}.xml exists but neither definition_xml nor published_definition is declared"
+                    f"{rel}: defs/{canonical_xml}.xml exists but neither definition_xml nor published_definition is declared"
                 )
         dtc_candidate = ROOT / "defs" / "registries" / f"{rom}.dtc.csv"
         if dtc_candidate.is_file() and "dtc" not in manifest:
@@ -795,21 +796,59 @@ def _axis_objects(manifest, axis_uses, rom_size):
 
 
 def _definition_rom(path, target_rom):
-    """The single ROM element of a definition XML whose identity is the target."""
+    """The single ROM element of a definition XML whose identity is the target.
+
+    Resolves single-hop ``<rom base="...">`` inheritance strictly within the
+    same ``<roms>`` document (matching real RomRaider semantics).
+    """
     try:
         root = ET.parse(path).getroot()
     except (OSError, ET.ParseError) as error:
         raise ModelError(f"definition XML cannot be loaded: {path}: {error}") from error
     roms = root.findall("./rom")
-    if len(roms) != 1:
-        raise ModelError(f"{path}: expected one ROM definition")
-    rom = roms[0]
-    xml_id = (rom.findtext("./romid/xmlid") or "").strip()
-    if xml_id != target_rom:
+    if not roms:
+        raise ModelError(f"{path}: expected at least one ROM definition")
+    by_id = {}
+    for rom_el in roms:
+        xml_id = (rom_el.findtext("./romid/xmlid") or "").strip()
+        if not xml_id:
+            raise ModelError(f"{path}: <rom> element is missing <romid><xmlid>")
+        if xml_id in by_id:
+            raise ModelError(f"{path}: duplicate ROM definition for {xml_id!r}")
+        by_id[xml_id] = rom_el
+    rom = by_id.get(target_rom)
+    if rom is None:
+        found = ", ".join(repr(k) for k in sorted(by_id))
         raise ModelError(
-            f"{path}: definition identity is {xml_id!r}, expected {target_rom!r}"
+            f"{path}: definition identity {target_rom!r} not found (have {found})"
         )
-    return rom
+    base_id = (rom.get("base") or "").strip()
+    if not base_id:
+        return rom
+    if base_id == target_rom:
+        raise ModelError(f"{path}: ROM {target_rom!r} cannot inherit from itself")
+    if rom.findall("./checksum") or rom.findall("./table"):
+        raise ModelError(
+            f"{path}: child <rom base={base_id!r}> for {target_rom!r} must not declare <checksum> or <table>"
+        )
+    base_rom = by_id.get(base_id)
+    if base_rom is None:
+        raise ModelError(
+            f"{path}: base definition {base_id!r} for {target_rom!r} not found in the same <roms> file"
+        )
+    if (base_rom.get("base") or "").strip():
+        raise ModelError(
+            f"{path}: multi-hop <rom base={base_id!r}> inheritance is unsupported"
+        )
+    merged = ET.Element("rom")
+    romid = rom.find("./romid")
+    if romid is not None:
+        merged.append(romid)
+    for cs in base_rom.findall("./checksum"):
+        merged.append(cs)
+    for tbl in base_rom.findall("./table"):
+        merged.append(tbl)
+    return merged
 
 
 def _published_tables(manifest):

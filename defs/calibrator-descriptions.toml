@@ -14,11 +14,11 @@
 schema_version = 1
 
 [switch]
-"Cruise Control Switch" = "Exact {target_rom} only. Selects which steering-wheel cruise switch ladder the ECM decodes (Not Installed, Standard Cruise, or ICC). Match this setting to the vehicle's physical steering-wheel switch harness so Map Switching and Launch Control button inputs register reliably."
-"Developer Immobilizer" = "Exact {target_rom} only. Enables or bypasses ECM NATS immobilizer verification at startup. Use only for authorized bench testing or vehicle-matched immobilizer swaps; keep Enabled (Stock) on normal street vehicles."
-"Launch Control Stationary Enable by Map" = "Exact {target_rom}. Enables or disables Stationary Launch Control independently for each Map Switching slot (Maps 1 through 5). Unchecked maps bypass Stationary Launch completely."
-"Launch Control Rolling Enable by Map" = "Exact {target_rom}. Enables or disables Rolling Launch Control independently for each Map Switching slot (Maps 1 through 5). Unchecked maps bypass Rolling Launch completely."
-"Rotational Idle Enable by Map" = "Exact {target_rom}. Enables or disables Rotational Idle (lope idle) independently for each Map Switching slot (Maps 1 through 5). Requires the Rotational Idle patch."
+"Cruise Control Switch" = "Selects which steering-wheel cruise switch ladder the ECM decodes (Not Installed, Standard Cruise, or ICC). Match this setting to the vehicle's physical steering-wheel switch harness so Map Switching and Launch Control button inputs register reliably."
+"Developer Immobilizer" = "Enables or bypasses ECM NATS immobilizer verification at startup. Use only for authorized bench testing or vehicle-matched immobilizer swaps; keep Enabled (Stock) on normal street vehicles."
+"Launch Control Stationary Enable by Map" = "Enables or disables Stationary Launch Control independently for each Map Switching slot (Maps 1 through 5). Unchecked maps bypass Stationary Launch completely."
+"Launch Control Rolling Enable by Map" = "Enables or disables Rolling Launch Control independently for each Map Switching slot (Maps 1 through 5). Unchecked maps bypass Rolling Launch completely."
+"Rotational Idle Enable by Map" = "Enables or disables Rotational Idle (lope idle) independently for each Map Switching slot (Maps 1 through 5). Requires the Rotational Idle patch."
 
 [table]
 # --- Electronic Throttle Control ---

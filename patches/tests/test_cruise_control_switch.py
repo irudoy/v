@@ -388,9 +388,37 @@ def test_dtc_group_byte_and_the_monitors_that_read_it() -> None:
     assert any("P1564" in row for row in rows)
 
 
+def _canonical_xml_rom(image: str) -> str:
+    hom = tomllib.loads(HOMOLOGY_PATH.read_text(encoding="utf-8"))
+    for family in (hom.get("family") or {}).values():
+        if family.get("kind") == "exact-code" and family.get("same_address_inheritance"):
+            if image in (family.get("members") or ()):
+                return str(family["canonical"])
+    return image
+
+
 def _xml_switches(image: str) -> list[ET.Element]:
-    root = ET.parse(ROOT / f"defs/{image}.xml").getroot()
-    return [table for table in root.iter("table") if table.get("name") == NAME]
+    root = ET.parse(ROOT / f"defs/{_canonical_xml_rom(image)}.xml").getroot()
+    by_id = {
+        (el.findtext("./romid/xmlid") or "").strip(): el
+        for el in root.findall("./rom")
+    }
+    rom = by_id[image]
+    base_id = (rom.get("base") or "").strip()
+    source_rom = by_id[base_id] if base_id else rom
+    return [table for table in source_rom.iter("table") if table.get("name") == NAME]
+
+
+def _resolve_json_roms(pack_raw: dict) -> dict[str, dict]:
+    by_id = {rom["rom_id"]["xmlid"]: rom for rom in pack_raw["roms"]}
+    resolved: dict[str, dict] = {}
+    for xmlid, entry in by_id.items():
+        base_id = entry.get("inherits_tables_from")
+        if base_id is not None:
+            resolved[xmlid] = {**entry, "tables": by_id[base_id]["tables"]}
+        else:
+            resolved[xmlid] = entry
+    return resolved
 
 
 def _json_switches(pack_by_rom: dict, image: str) -> list[dict]:
@@ -406,7 +434,7 @@ def test_definitions_list_the_stock_state_first() -> None:
     assert int(entry["storageaddress"], 16) == _site("JK08A")[2]
     assert {state["name"]: int(state["data"], 16) for state in entry["state"]} == STATES
     pack_raw = json.loads((ROOT / "defs/vq-rom-defs.json").read_text(encoding="utf-8"))
-    pack_by_rom = {rom["rom_id"]["xmlid"]: rom for rom in pack_raw["roms"]}
+    pack_by_rom = _resolve_json_roms(pack_raw)
     for image, _, byte, stock, state in SITES:
         (other,) = [name for name in STATES if name != state]
         (table,) = _xml_switches(image)
@@ -414,7 +442,7 @@ def test_definitions_list_the_stock_state_first() -> None:
         assert int(table.get("storageaddress"), 16) == byte, image
         states = [(item.get("name"), int(item.get("data"), 16)) for item in table.iter("state")]
         assert states == [(state, stock), (other, STATES[other])], image
-        assert table.findtext("description").startswith(f"Exact {image} only."), image
+        assert "steering-wheel cruise switch ladder" in (table.findtext("description") or ""), image
         (jtable,) = _json_switches(pack_by_rom, image)
         assert jtable["address"] == byte, image
         jstates = [(item["name"], int(item["data_hex"], 16)) for item in jtable["states"]]

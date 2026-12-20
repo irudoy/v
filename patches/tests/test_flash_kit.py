@@ -139,3 +139,45 @@ def test_build_flash_kit_refuses_dirty_firmware_unless_skip_ci(tmp_path, capsys)
     assert rc == 1
     assert "FLASH_KIT status=REFUSE" in capsys.readouterr().err
     assert not (kit_dir / "firmware").exists()
+
+
+def test_build_flash_kit_packages_layout_canonical_xml_for_exact_code_sibling(tmp_path):
+    kit_dir = tmp_path / "jk03a-kit"
+    result = flash_kit.build_flash_kit(
+        rom="JK03A",
+        output_dir=kit_dir,
+        name="1JK03A-test",
+        local_defs=True,
+        skip_ci=True,
+        runner=Runner(),
+    )
+    assert result.rom == "JK03A"
+    assert (kit_dir / "defs" / "JK08A.xml").is_file()
+    assert not (kit_dir / "defs" / "JK03A.xml").exists()
+    assert (kit_dir / "defs" / "vq-rom-defs.json").is_file()
+
+    # Release download fails closed if the layout canonical XML is absent from vq-defs-*.zip.
+    def missing_xml_runner(command, **kwargs):
+        if command[:3] == ["gh", "release", "download"]:
+            out_dir = command[command.index("--dir") + 1]
+            if "vq-defs-*.zip" in command:
+                archive = tmp_path / "dl" / "vq-defs-missing.zip"
+                archive.parent.mkdir(parents=True, exist_ok=True)
+                with zipfile.ZipFile(archive, "w") as zf:
+                    zf.writestr("defs/vq-rom-defs.json", "{}")
+                archive.replace(f"{out_dir}/vq-defs-missing.zip")
+            elif "nulz-plugin-vq-v*.zip" in command:
+                dummy = tmp_path / "_dummy"
+                dummy.write_bytes(b"plugin-zip")
+                dummy.replace(f"{out_dir}/nulz-plugin-vq-v1.0.0.zip")
+            return SimpleNamespace(returncode=0, stdout="", stderr="")
+        return Runner()(command, **kwargs)
+
+    with pytest.raises(flash_kit.FlashKitError, match="missing layout XML JK08A.xml"):
+        flash_kit.build_flash_kit(
+            rom="JK03A",
+            output_dir=tmp_path / "jk03a-missing",
+            release="build-test",
+            skip_ci=True,
+            runner=missing_xml_runner,
+        )

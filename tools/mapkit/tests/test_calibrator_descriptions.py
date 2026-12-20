@@ -8,7 +8,7 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from tools.mapkit import calibrator_descriptions
+from tools.mapkit import build_rom_defs, calibrator_descriptions, emit_def
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -40,7 +40,7 @@ def test_hygiene_gate_rejects_reverse_engineering_proof_tokens(bad_text, expecte
 
 def test_every_json_table_parameter_and_axis_has_clean_calibrator_description():
     pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    roms = pack.get("roms") or []
+    roms = list(build_rom_defs.resolve_pack_roms(pack).values())
     assert len(roms) > 0
     for rdef in roms:
         rid = rdef["rom_id"]["xmlid"]
@@ -67,7 +67,7 @@ def test_every_json_table_parameter_and_axis_has_clean_calibrator_description():
 
 @pytest.mark.parametrize("rom", ("JK08A", "JK00D", "JK78C", "1ND0A", "1ME3B", "1EK7A"))
 def test_compatibility_xml_descriptions_have_no_re_proof_leaks(rom):
-    root = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
+    root = emit_def.resolve_rom_xml(rom)
     assert root is not None
     for table in root.findall("./table"):
         name = table.get("name") or ""

@@ -172,20 +172,27 @@ def test_editor_without_runtime_uses_stock_checksum_domain():
 
 @pytest.fixture(scope="module")
 def rom_defs_pack():
+    from tools.mapkit import build_rom_defs
+
     raw = json.loads((ROOT / "defs/vq-rom-defs.json").read_text(encoding="utf-8"))
-    return {entry["rom_id"]["xmlid"]: entry for entry in raw["roms"]}
+    return build_rom_defs.resolve_pack_roms(raw)
 
 
 @pytest.mark.parametrize("rom", definition_targets.registered_targets())
 def test_registered_editor_artifacts_fit_builder_ranges(rom, rom_defs_pack):
+    from tools.mapkit import emit_def
+
     editor_ranges.require_json_coverage(rom, rom_defs_pack[rom])
-    editor_ranges.require_coverage(
-        rom, (ROOT / f"defs/{rom}.xml").read_text(),
+    resolved_xml = ET.tostring(
+        emit_def.resolve_rom_xml(rom), encoding="unicode"
     )
+    editor_ranges.require_coverage(rom, resolved_xml)
 
 
 @pytest.mark.parametrize("rom", definition_targets.registered_targets())
 def test_registered_torque_axis_labels_match_each_stock_image(rom, rom_defs_pack):
+    from tools.mapkit import emit_def
+
     target = definition_targets.load_target(rom)
     address = "0002378c"
     if target.definition_projection is not None:
@@ -202,7 +209,7 @@ def test_registered_torque_axis_labels_match_each_stock_image(rom, rom_defs_pack
     assert json_table["x_axis"]["kind"] == "static"
     assert [format(v, ".15g") for v in json_table["x_axis"]["static_values"]] == expected
 
-    xml = ET.parse(ROOT / f"defs/{rom}.xml").getroot()
+    xml = emit_def.resolve_rom_xml(rom)
     table = next(row for row in xml.iter("table")
                  if row.get("name") == "Engine Torque Surface")
     axis = table.find("./table[@type='Static X Axis']")

@@ -3,7 +3,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 from patches import rom_address_profiles
-from tools.mapkit import logparams
+from tools.mapkit import build_rom_defs, emit_def, logparams
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -58,8 +58,7 @@ ONE_ND_MAP_ADDRESSES = {
 
 
 def _xml_tables(rom):
-    root = ET.parse(DEFS / f"{rom}.xml").getroot()
-    target = root.find("./rom")
+    target = emit_def.resolve_rom_xml(rom)
     return target, {
         table.get("name"): table
         for table in target.findall("table")
@@ -68,7 +67,7 @@ def _xml_tables(rom):
 
 def _json_pack():
     raw = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    return {"roms": {entry["rom_id"]["xmlid"]: entry for entry in raw["roms"]}}
+    return {"roms": build_rom_defs.resolve_pack_roms(raw)}
 
 
 def _json_tables(pack, rom):
@@ -426,7 +425,7 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
         for name, address in ONE_ND_MAP_ADDRESSES.items():
             assert tables[name].get("storageaddress") == address
 
-        xml_text = (DEFS / f"{rom}.xml").read_text(encoding="utf-8")
+        xml_text = emit_def.xml_path_for_rom(rom).read_text(encoding="utf-8")
         assert "defs/registries/JK08A-1ND.definition-addresses.csv" in xml_text
 
         pack = _json_pack()

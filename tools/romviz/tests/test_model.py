@@ -502,7 +502,7 @@ def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, 
     assert rom["metadata"]["ECU ID"] == f"1{rom_id}"
     assert rom["metadata"]["MCU"] == "SH7059"
     assert maf_factor["start"] == 0x08939
-    assert maf_factor["source"] == f"defs/{rom_id}.xml"
+    assert maf_factor["source"] == "defs/1ND0A.xml"
     assert any(
         item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Caps"
         and item["start"] == 0x091D2

@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 
 import pytest
 
-from tools.mapkit import rom as romkit
+from tools.mapkit import build_rom_defs, emit_def, rom as romkit
 from tools.mapkit import vq37_native_tables
 
 
@@ -133,10 +133,10 @@ def test_registry_refuses_a_byte_reading_of_a_word_curve(rom):
 def test_definitions_publish_the_word_curves_on_the_explicit_axis(rom):
     expected = END_OF_INJECTION[rom]
     axis_address = expected[AXIS][0]
-    target = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
+    target = emit_def.resolve_rom_xml(rom)
     tables = {table.get("name"): table for table in target.findall("table")}
     pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    roms_by_id = {entry["rom_id"]["xmlid"]: entry for entry in pack["roms"]}
+    roms_by_id = build_rom_defs.resolve_pack_roms(pack)
     json_tables = {table["name"]: table for table in roms_by_id[rom]["tables"]}
 
     for role in (BASE, CONDITIONAL):
@@ -220,7 +220,7 @@ def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
     cvtc_axes = ("intake_cvtc_target_word_bfs_axis", "intake_cvtc_target_word_rpm_axis")
     registry = vq37_native_tables.load_registry()
     pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    roms_by_id = {entry["rom_id"]["xmlid"]: entry for entry in pack["roms"]}
+    roms_by_id = build_rom_defs.resolve_pack_roms(pack)
 
     for rom, (base_addr, axis_addr, cond_addr) in expected_eoi.items():
         target = registry[rom]
@@ -247,7 +247,7 @@ def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
         assert f"{base_addr:08x}" in maps
         assert f"{cond_addr:08x}" in maps
 
-        xml_root = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
+        xml_root = emit_def.resolve_rom_xml(rom)
         xml_tables = {table.get("name"): table for table in xml_root.findall("table")}
         json_tables = {table["name"]: table for table in roms_by_id[rom]["tables"]}
         if rom in sh705828n_cvtc:

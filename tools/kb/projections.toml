@@ -355,6 +355,7 @@ inputs = [
     "patches/rom-address-profiles.toml",
     "patches/can-telemetry-schema.json",
     "rom-images/roms.csv",
+    "rom-images/homology.toml",
     "tools/mapkit/",
 ]
 consumers = [
@@ -738,6 +739,7 @@ inputs = [
     "patches/checksum-layouts.toml",
     "patches/can-telemetry-schema.json",
     "rom-images/roms.csv",
+    "rom-images/homology.toml",
     "tools/rom_supersessions.py",
     "tools/logs/live_tuning_protocol.py",
     "tools/mapkit/",

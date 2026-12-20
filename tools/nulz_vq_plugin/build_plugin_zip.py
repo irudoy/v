@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 from dataclasses import dataclass
 import hashlib
+import json
 from pathlib import Path
 import re
 import sys
@@ -53,8 +54,9 @@ HITACHI_FLASHER_MODULES: tuple[str, ...] = (
 DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
     ("patches/can-telemetry-schema.json", "data/can-telemetry-schema.json"),
     ("patches/can-telemetry-watch-catalog.json", "data/can-telemetry-watch-catalog.json"),
-    ("defs/vq-rom-defs.json", "data/vq-rom-defs.json"),
 )
+ROM_DEFS_REPO_REL = "defs/vq-rom-defs.json"
+ROM_DEFS_ZIP_DIR = "data/rom-defs"
 
 _REWRITE_FROM_DOT = re.compile(r"^(\s*)from tools\.hitachi_flasher\.([A-Za-z0-9_]+)\b", re.MULTILINE)
 _REWRITE_FROM_ROOT = re.compile(r"^(\s*)from tools\.hitachi_flasher import\b", re.MULTILINE)
@@ -122,9 +124,75 @@ def _build_pack_toml(version: str) -> bytes:
         f'version = "{version}"\n'
         'telemetry_schema = "can-telemetry-schema.json"\n'
         'watch_catalog = "can-telemetry-watch-catalog.json"\n'
-        'rom_defs = "vq-rom-defs.json"\n'
+        'rom_defs = "rom-defs"\n'
     )
     return text.encode("utf-8")
+
+
+def _load_rom_layout_map(repo_root: Path) -> dict[str, str]:
+    """Map each ROM xmlid to its layout id from ``rom-images/homology.toml``."""
+    homology_path = repo_root / "rom-images" / "homology.toml"
+    if not homology_path.is_file():
+        return {}
+    doc = tomllib.loads(homology_path.read_text(encoding="utf-8"))
+    mapping: dict[str, str] = {}
+    for family in (doc.get("family") or {}).values():
+        layouts = family.get("layouts") or {}
+        if not isinstance(layouts, dict) or not layouts:
+            continue
+        if len(layouts) == 1:
+            layout_id = str(next(iter(layouts)))
+            for member in family.get("members") or ():
+                mapping[str(member)] = layout_id
+        else:
+            for layout_id, member in layouts.items():
+                mapping[str(member)] = str(layout_id)
+    return mapping
+
+
+def _split_rom_defs(rom_defs_path: Path, *, repo_root: Path) -> list[tuple[str, bytes]]:
+    """Split ``defs/vq-rom-defs.json`` into per-layout ``data/rom-defs/*.romdef.json`` members."""
+    doc = json.loads(rom_defs_path.read_text(encoding="utf-8"))
+    if not isinstance(doc, dict):
+        raise ValueError(f"invalid ROM definitions root in {rom_defs_path}")
+    schema_version = doc.get("schema_version", 1)
+    generated_by = doc.get("generated_by")
+    roms = doc.get("roms") or []
+    if not isinstance(roms, list) or not roms:
+        raise ValueError(f"ROM definitions in {rom_defs_path} contain no 'roms' entries")
+    supersessions = doc.get("supersessions") or {}
+
+    layout_map = _load_rom_layout_map(repo_root)
+    grouped: dict[str, list[dict]] = {}
+    for entry in roms:
+        xmlid = str(entry["rom_id"]["xmlid"])
+        raw_key = layout_map.get(xmlid)
+        if not raw_key:
+            raw_key = str(entry.get("inherits_tables_from") or xmlid)
+        key = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_key.strip()).lower()
+        if not key or key == "supersessions":
+            raise ValueError(f"invalid layout file key {key!r} for ROM {xmlid!r}")
+        grouped.setdefault(key, []).append(entry)
+
+    out: list[tuple[str, bytes]] = []
+    for key in sorted(grouped):
+        payload: dict = {"schema_version": schema_version}
+        if generated_by:
+            payload["generated_by"] = generated_by
+        payload["roms"] = grouped[key]
+        raw = (json.dumps(payload, separators=(",", ":"), ensure_ascii=True) + "\n").encode("utf-8")
+        out.append((f"{ROM_DEFS_ZIP_DIR}/{key}.romdef.json", raw))
+
+    if supersessions:
+        sup_payload: dict = {"schema_version": schema_version}
+        if generated_by:
+            sup_payload["generated_by"] = generated_by
+        sup_payload["supersessions"] = supersessions
+        sup_raw = (
+            json.dumps(sup_payload, separators=(",", ":"), ensure_ascii=True) + "\n"
+        ).encode("utf-8")
+        out.append((f"{ROM_DEFS_ZIP_DIR}/supersessions.romdef.json", sup_raw))
+    return out
 
 
 def _sha256_file(path: Path) -> str:
@@ -199,13 +267,17 @@ def build_plugin_archive(
     )
     entries.append(("live_tuning_protocol.py", lt_proto_rewritten.encode("utf-8")))
 
-    # 3. Bundled data pack (pack.toml + telemetry schema + watch catalog + ROM defs)
+    # 3. Bundled data pack (pack.toml + telemetry schema + watch catalog + split ROM defs)
     entries.append(("data/pack.toml", _build_pack_toml(ver)))
     for repo_rel, zip_rel in DATA_PACK_ASSETS:
         src = rroot / repo_rel
         if src.is_symlink() or not src.is_file():
             raise FileNotFoundError(f"required data-pack asset missing: {src}")
         entries.append((zip_rel, src.read_bytes()))
+    rom_defs_src = rroot / ROM_DEFS_REPO_REL
+    if rom_defs_src.is_symlink() or not rom_defs_src.is_file():
+        raise FileNotFoundError(f"required data-pack asset missing: {rom_defs_src}")
+    entries.extend(_split_rom_defs(rom_defs_src, repo_root=rroot))
 
     # Enforce deterministic order and PluginHost safety caps before writing.
     entries.sort(key=lambda item: item[0])

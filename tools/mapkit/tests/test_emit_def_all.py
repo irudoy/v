@@ -30,7 +30,7 @@ def test_emit_all_generates_every_registered_target():
         ) as emitter:
             emit_def.emit_all(output_dir)
 
-        targets = definition_targets.registered_targets()
+        targets = emit_def.canonical_xml_targets()
         assert [call.args[0] for call in emitter.call_args_list] == list(targets)
         caches = [call.kwargs["facts_cache"] for call in emitter.call_args_list]
         assert all(cache is caches[0] for cache in caches)
@@ -41,16 +41,17 @@ def test_emit_all_generates_every_registered_target():
 def test_emit_all_keeps_existing_outputs_when_one_target_fails():
     with tempfile.TemporaryDirectory() as directory:
         output_dir = Path(directory)
-        targets = definition_targets.registered_targets()
+        targets = emit_def.canonical_xml_targets()
+        failing = targets[1]
         for rom in targets:
             (output_dir / f"{rom}.xml").write_text("old xml\n")
 
         with mock.patch.object(
             emit_def,
             "emit_target",
-            side_effect=_fake_emitter(failing_rom="JK03B"),
+            side_effect=_fake_emitter(failing_rom=failing),
         ):
-            with pytest.raises(RuntimeError, match="failed JK03B"):
+            with pytest.raises(RuntimeError, match=f"failed {failing}"):
                 emit_def.emit_all(output_dir)
 
         for rom in targets:

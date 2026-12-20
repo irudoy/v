@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from tools.mapkit import rom as romkit
+from tools.mapkit import build_rom_defs, emit_def, rom as romkit
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -12,12 +12,11 @@ ROMS = ("JK00A", "JK03A", "JK03B", "JK08A")
 
 def _rom_defs_pack():
     raw = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    return {"roms": {entry["rom_id"]["xmlid"]: entry for entry in raw["roms"]}}
+    return {"roms": build_rom_defs.resolve_pack_roms(raw)}
 
 
-def _romraider_signature(path):
-    root = ET.parse(path).getroot()
-    rom = root.find("rom")
+def _romraider_signature(rom_name):
+    rom = emit_def.resolve_rom_xml(rom_name)
     romid = rom.find("romid")
     tables = rom.findall("table")
     checksums = rom.findall("checksum")
@@ -50,7 +49,7 @@ def _json_signature(rom_entry):
 def test_exact_family_editor_artifacts_share_structure_and_keep_identity():
     pack = _rom_defs_pack()
     xml = {
-        rom: _romraider_signature(DEFS / f"{rom}.xml")
+        rom: _romraider_signature(rom)
         for rom in ROMS
     }
     json_sigs = {
@@ -74,7 +73,7 @@ def test_exact_family_editor_artifacts_share_structure_and_keep_identity():
         assert json_sigs[rom]["table_addresses"] == canonical_json["table_addresses"]
         assert json_sigs[rom]["checksum_layout"] == canonical_json["checksum_layout"]
         if rom != "JK08A":
-            xml_text = (DEFS / f"{rom}.xml").read_text(encoding="utf-8")
+            xml_text = emit_def.xml_path_for_rom(rom).read_text(encoding="utf-8")
             assert f"defs/analysis/calibration/{rom}.notes.md" not in xml_text
             assert "defs/analysis/calibration/JK08A.notes.md" in xml_text
 

@@ -619,7 +619,7 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
                 }
             else:
                 missing = set(self.published)
-            root = ET.parse(ROOT / "defs" / f"{rom}.xml").getroot()
+            root = emit_def.resolve_rom_xml(rom)
             bound = {
                 element.get("logparam")
                 for element in root.iter("table")

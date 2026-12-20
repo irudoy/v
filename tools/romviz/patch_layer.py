@@ -153,9 +153,23 @@ def _published_xml_entries(manifest, root):
         return None, []
     root_el = ET.parse(path).getroot()
     roms = root_el.findall("./rom")
-    if len(roms) != 1:
+    if not roms:
         return None, []
-    rom_el = roms[0]
+    by_id = {
+        (el.findtext("./romid/xmlid") or "").strip(): el
+        for el in roms
+        if (el.findtext("./romid/xmlid") or "").strip()
+    }
+    target_rom = str(manifest.get("rom") or "").strip()
+    rom_el = by_id.get(target_rom) if target_rom else (roms[0] if len(roms) == 1 else None)
+    if rom_el is None:
+        return None, []
+    base_id = (rom_el.get("base") or "").strip()
+    if base_id:
+        base_el = by_id.get(base_id)
+        if base_el is None or (base_el.get("base") or "").strip():
+            return None, []
+        rom_el = base_el
     try:
         display = path.resolve().relative_to(root).as_posix()
     except ValueError:

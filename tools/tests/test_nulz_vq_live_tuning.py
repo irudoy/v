@@ -15,6 +15,7 @@ import pytest
 
 from patches import live_tuning as lt_patch
 from tools.logs import live_tuning_protocol as ltp
+from tools.mapkit import build_rom_defs
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -361,7 +362,7 @@ class _ModelTransport:
 
 def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
     pack = json.loads(ROM_DEFS_PATH.read_text(encoding="utf-8"))
-    by_rom = {entry["rom_id"]["xmlid"]: entry for entry in pack["roms"]}
+    by_rom = build_rom_defs.resolve_pack_roms(pack)
 
     jk_entry = by_rom["JK08A"]
     assert jk_entry["live_tuning"]["config_addr"] == lt_patch.JK08A_CONFIG_ADDR
@@ -488,7 +489,7 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
 
 def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
     pack = json.loads(ROM_DEFS_PATH.read_text(encoding="utf-8"))
-    by_rom = {entry["rom_id"]["xmlid"]: entry for entry in pack["roms"]}
+    by_rom = build_rom_defs.resolve_pack_roms(pack)
 
     jk_dtcs = {
         tbl["name"]: tbl

@@ -12,7 +12,7 @@ from tools.mapkit import definition_targets, emit_def
 from tools.maps import build_tracker
 
 
-TARGETS = definition_targets.registered_targets()
+TARGETS = emit_def.canonical_xml_targets()
 SOURCES = definition_targets.registered_sources()
 FILES = [(emit_def, f'{rom}.xml') for rom in TARGETS]
 FILES += [(build_tracker, f'{rom}.maps.csv') for rom in SOURCES]

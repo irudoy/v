@@ -69,7 +69,7 @@ This creates two deterministic release artifacts:
   package bundling the Python plugin modules, relocatable `hitachi_flasher/`,
   self-contained `live_tuning_protocol.py`, and `data/` (`pack.toml`,
   `can-telemetry-schema.json`, `can-telemetry-watch-catalog.json`,
-  `vq-rom-defs.json`).
+  `rom-defs/*.romdef.json`).
 - `dist/nulz-plugin-vq/SHA256SUMS.txt` - Fail-closed SHA-256 manifest required
   by the `nulz` plugin catalog installer.
 

@@ -14,10 +14,11 @@ import pytest
 
 
 from tools import rom_supersessions
+from tools.mapkit import build_rom_defs, definition_targets, emit_def
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
-ROMS = sorted(path.stem for path in DEFS.glob("*.xml"))
+ROMS = sorted(definition_targets.registered_targets())
 CAL_TYPES = {"1D", "2D", "3D"}
 
 
@@ -28,7 +29,7 @@ def rom_defs_document():
 
 @pytest.fixture(scope="module")
 def rom_defs_pack(rom_defs_document):
-    return {entry["rom_id"]["xmlid"]: entry for entry in rom_defs_document["roms"]}
+    return build_rom_defs.resolve_pack_roms(rom_defs_document)
 
 
 def test_json_pack_projects_supersessions(rom_defs_document):
@@ -40,7 +41,7 @@ def test_json_pack_projects_supersessions(rom_defs_document):
 
 def _romraider_ranges(rom):
     """Return every reversible RomRaider Switch range as address, stock and patched."""
-    root = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
+    root = emit_def.resolve_rom_xml(rom)
     ranges = set()
     for table in root.findall("table"):
         if table.get("type") != "Switch":
@@ -89,7 +90,7 @@ def test_json_pack_covers_every_registered_rom(rom_defs_pack):
 
 @pytest.mark.parametrize("rom", ROMS)
 def test_calibration_tables_match(rom, rom_defs_pack):
-    root = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
+    root = emit_def.resolve_rom_xml(rom)
     xml_entries = sorted(
         (table.get("type"), int(table.get("storageaddress"), 16))
         for table in root.findall("table")
@@ -133,7 +134,7 @@ def test_scalar_parameters_emit_as_native_1d_without_synthetic_axes(rom, rom_def
         assert table["x_axis"] is None, f"{rom}: {table['name']} has synthetic x_axis"
         assert table["y_axis"] is None, f"{rom}: {table['name']} has synthetic y_axis"
 
-    root = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
+    root = emit_def.resolve_rom_xml(rom)
     scalar_names = {table["name"] for table in scalars}
     for node in root.findall("table"):
         if node.get("name") in scalar_names and node.get("type") in CAL_TYPES:
@@ -178,7 +179,7 @@ def test_json_dtc_switches_are_unified_with_clean_titles(rom, rom_defs_pack):
 
 @pytest.mark.parametrize("rom", ROMS)
 def test_bitwise_switch_bits_match(rom, rom_defs_pack):
-    root = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
+    root = emit_def.resolve_rom_xml(rom)
     xml_bits = set()
     for table in root.findall("table"):
         if table.get("type") != "BitwiseSwitch":

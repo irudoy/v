@@ -24,10 +24,80 @@ VQ_DATA_PACK_ENV_VAR = "NULZ_VQ_DATA_PACK"
 _DEFAULT_SCHEMA_NAME = "can-telemetry-schema.json"
 _DEFAULT_WATCH_CATALOG_NAME = "can-telemetry-watch-catalog.json"
 _DEFAULT_ROM_DEFS_NAME = "vq-rom-defs.json"
+_DEFAULT_ROM_DEFS_DIR = "rom-defs"
+_ROMDEF_SUFFIX = ".romdef.json"
 
 _REPO_SCHEMA_REL = Path("patches") / _DEFAULT_SCHEMA_NAME
 _REPO_WATCH_CATALOG_REL = Path("patches") / _DEFAULT_WATCH_CATALOG_NAME
 _REPO_ROM_DEFS_REL = Path("defs") / _DEFAULT_ROM_DEFS_NAME
+
+
+def _dir_romdef_files(path: Path | None) -> tuple[Path, ...]:
+    if path is None or not path.is_dir():
+        return ()
+    return tuple(
+        sorted(
+            p
+            for p in path.glob(f"*{_ROMDEF_SUFFIX}")
+            if p.is_file() and not p.is_symlink() and not p.name.startswith("._")
+        )
+    )
+
+
+def _merge_rom_defs_documents(docs: list[Any]) -> dict[str, Any]:
+    """Merge split ``*.romdef.json`` pack documents into one combined dict (fail-closed)."""
+    if not docs:
+        raise ValueError("cannot merge empty list of ROM definition documents")
+    generated_by: str | None = None
+    merged_roms: list[Any] = []
+    seen_xmlids: set[str] = set()
+    merged_supersessions: dict[str, Any] = {}
+    for idx, doc in enumerate(docs):
+        if not isinstance(doc, dict):
+            raise ValueError(
+                f"split ROM definition document #{idx} root must be a JSON object "
+                f"(got {type(doc).__name__})"
+            )
+        ver = doc.get("schema_version")
+        if not isinstance(ver, int) or isinstance(ver, bool) or ver != 1:
+            raise ValueError(
+                f"unsupported schema_version in split ROM definition document #{idx}: {ver!r} (expected 1)"
+            )
+        if generated_by is None and isinstance(doc.get("generated_by"), str):
+            generated_by = doc["generated_by"]
+        roms = doc.get("roms")
+        if roms is not None:
+            if not isinstance(roms, list):
+                raise ValueError("split ROM definition 'roms' must be a list")
+            for entry in roms:
+                if not isinstance(entry, dict) or not isinstance(entry.get("rom_id"), dict):
+                    raise ValueError("split ROM definition entry must be an object with 'rom_id'")
+                xmlid = str(entry["rom_id"].get("xmlid") or "").strip()
+                if not xmlid:
+                    raise ValueError("split ROM definition entry is missing 'rom_id.xmlid'")
+                norm_id = xmlid.upper()
+                if norm_id in seen_xmlids:
+                    raise ValueError(
+                        f"duplicate ROM definition for {xmlid!r} across split ROM defs"
+                    )
+                seen_xmlids.add(norm_id)
+                merged_roms.append(entry)
+        sup = doc.get("supersessions")
+        if sup is not None:
+            if not isinstance(sup, dict):
+                raise ValueError("split ROM definition 'supersessions' must be a dict")
+            for key, value in sup.items():
+                if key in merged_supersessions and merged_supersessions[key] != value:
+                    raise ValueError(
+                        f"conflicting supersession entry for {key!r} across split ROM defs"
+                    )
+                merged_supersessions[key] = value
+    result: dict[str, Any] = {"schema_version": 1}
+    if generated_by is not None:
+        result["generated_by"] = generated_by
+    result["roms"] = merged_roms
+    result["supersessions"] = merged_supersessions
+    return result
 
 
 @dataclass(frozen=True)
@@ -44,6 +114,7 @@ class VqDataPack:
     zip_schema_member: str = ""
     zip_watch_member: str = ""
     zip_rom_defs_member: str = ""
+    zip_rom_defs_members: tuple[str, ...] = ()
     metadata: Mapping[str, Any] = field(default_factory=dict)
 
     @property
@@ -62,9 +133,15 @@ class VqDataPack:
 
     @property
     def has_rom_defs(self) -> bool:
+        if self.rom_defs_path is not None:
+            if self.rom_defs_path.is_file():
+                return True
+            if self.rom_defs_path.is_dir() and bool(_dir_romdef_files(self.rom_defs_path)):
+                return True
         return bool(
-            (self.rom_defs_path is not None and self.rom_defs_path.is_file())
-            or (self.zip_archive is not None and self.zip_archive.is_file() and self.zip_rom_defs_member)
+            self.zip_archive is not None
+            and self.zip_archive.is_file()
+            and (self.zip_rom_defs_member or self.zip_rom_defs_members)
         )
 
     def _read_bytes(self, disk_path: Path | None, zip_member: str) -> bytes | None:
@@ -93,16 +170,48 @@ class VqDataPack:
         return parsed if isinstance(parsed, dict) else None
 
     def load_rom_defs_bytes(self) -> bytes | None:
-        """Return raw UTF-8 JSON bytes for ``vq-rom-defs.json``, or None if absent."""
-        return self._read_bytes(self.rom_defs_path, self.zip_rom_defs_member)
+        """Return UTF-8 JSON bytes for the ROM definition pack (single-file or merged split)."""
+        single = self._read_bytes(self.rom_defs_path, self.zip_rom_defs_member)
+        if single is not None:
+            return single
+        merged = self.load_rom_defs()
+        if merged is None:
+            return None
+        return (
+            json.dumps(merged, separators=(",", ":"), ensure_ascii=True) + "\n"
+        ).encode("utf-8")
 
     def load_rom_defs(self) -> dict[str, Any] | None:
-        """Load and decode ``vq-rom-defs.json``, or return None if absent."""
-        raw = self.load_rom_defs_bytes()
-        if raw is None:
-            return None
-        parsed = json.loads(raw.decode("utf-8"))
-        return parsed if isinstance(parsed, dict) else None
+        """Load and decode ROM definitions from a single file or split ``*.romdef.json`` set."""
+        if self.rom_defs_path is not None:
+            if self.rom_defs_path.is_file():
+                parsed = json.loads(self.rom_defs_path.read_text(encoding="utf-8"))
+                return parsed if isinstance(parsed, dict) else None
+            if self.rom_defs_path.is_dir():
+                files = _dir_romdef_files(self.rom_defs_path)
+                if not files:
+                    return None
+                docs = [
+                    json.loads(p.read_text(encoding="utf-8"))
+                    for p in files
+                ]
+                return _merge_rom_defs_documents(docs)
+        if self.zip_archive is not None and self.zip_archive.is_file():
+            if self.zip_rom_defs_member:
+                raw = self._read_bytes(None, self.zip_rom_defs_member)
+                if raw is None:
+                    return None
+                parsed = json.loads(raw.decode("utf-8"))
+                return parsed if isinstance(parsed, dict) else None
+            if self.zip_rom_defs_members:
+                with zipfile.ZipFile(self.zip_archive, "r") as archive:
+                    available = set(archive.namelist())
+                    docs = []
+                    for member in self.zip_rom_defs_members:
+                        if member in available:
+                            docs.append(json.loads(archive.read(member).decode("utf-8")))
+                return _merge_rom_defs_documents(docs) if docs else None
+        return None
 
 
 def _resolve_optional_path(base: Path, raw: Any, *, field_name: str) -> Path | None:
@@ -121,16 +230,68 @@ def _resolve_optional_path(base: Path, raw: Any, *, field_name: str) -> Path | N
     return cand
 
 
+def _normalize_zip_rel_path(raw: str) -> str:
+    """Normalize a relative ZIP path from ``pack.toml``, rejecting traversal/absolute paths."""
+    text = raw.strip().replace("\\", "/")
+    while text.startswith("./"):
+        text = text[2:]
+    if not text or text.startswith("/"):
+        return ""
+    parts = [seg for seg in text.rstrip("/").split("/")]
+    if any(seg in ("", ".", "..") for seg in parts):
+        raise ValueError(f"invalid relative data-pack path in manifest: {raw!r}")
+    return "/".join(parts)
+
+
+def _is_ignored_zip_member(name: str) -> bool:
+    norm = name.replace("\\", "/")
+    return (
+        norm.endswith("/")
+        or norm.startswith("__MACOSX/")
+        or "/__MACOSX/" in norm
+        or Path(norm).name.startswith("._")
+    )
+
+
 def _resolve_zip_member(prefix: str, raw: Any, names: set[str], fallback: str) -> str:
     if isinstance(raw, str) and raw.strip():
-        rel = raw.strip().lstrip("./").replace("\\", "/")
-        cand = f"{prefix}{rel}" if prefix and not rel.startswith(prefix) else rel
-        if cand in names:
-            return cand
-        if rel in names:
-            return rel
+        rel = _normalize_zip_rel_path(raw)
+        if rel:
+            cand = f"{prefix}{rel}" if prefix and not rel.startswith(prefix) else rel
+            if cand in names and not _is_ignored_zip_member(cand):
+                return cand
+            if rel in names and not _is_ignored_zip_member(rel):
+                return rel
     default_cand = f"{prefix}{fallback}" if prefix else fallback
-    return default_cand if default_cand in names else ""
+    if default_cand in names and not _is_ignored_zip_member(default_cand):
+        return default_cand
+    return ""
+
+
+def _resolve_zip_romdef_members(prefix: str, raw: Any, names: set[str]) -> tuple[str, ...]:
+    """Resolve split ``*.romdef.json`` members under a directory prefix inside a ZIP archive."""
+    candidates: list[str] = []
+    if isinstance(raw, str) and raw.strip():
+        rel = _normalize_zip_rel_path(raw)
+        if rel:
+            if prefix and not rel.startswith(prefix):
+                candidates.append(f"{prefix}{rel}/")
+            candidates.append(f"{rel}/")
+    default_dir = f"{prefix}{_DEFAULT_ROM_DEFS_DIR}/" if prefix else f"{_DEFAULT_ROM_DEFS_DIR}/"
+    if default_dir not in candidates:
+        candidates.append(default_dir)
+    for dir_prefix in candidates:
+        matched = sorted(
+            name
+            for name in names
+            if not _is_ignored_zip_member(name)
+            and name.startswith(dir_prefix)
+            and name.endswith(_ROMDEF_SUFFIX)
+            and "/" not in name[len(dir_prefix) :]
+        )
+        if matched:
+            return tuple(matched)
+    return ()
 
 
 def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> VqDataPack:
@@ -157,6 +318,11 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
         rom_defs_member = _resolve_zip_member(
             prefix, pack_tbl.get("rom_defs"), names, _DEFAULT_ROM_DEFS_NAME
         )
+        rom_defs_members: tuple[str, ...] = (
+            ()
+            if rom_defs_member
+            else _resolve_zip_romdef_members(prefix, pack_tbl.get("rom_defs"), names)
+        )
     return VqDataPack(
         pack_id=pack_id,
         version=version,
@@ -164,6 +330,7 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
         zip_schema_member=schema_member,
         zip_watch_member=watch_member,
         zip_rom_defs_member=rom_defs_member,
+        zip_rom_defs_members=rom_defs_members,
         metadata=pack_tbl,
     )
 
@@ -213,6 +380,12 @@ def load_data_pack(path: Path | str) -> VqDataPack:
                 return cand.resolve()
         return None
 
+    rom_defs_found = _first_existing(_DEFAULT_ROM_DEFS_NAME, _REPO_ROM_DEFS_REL)
+    if rom_defs_found is None:
+        split_dir = base_dir / _DEFAULT_ROM_DEFS_DIR
+        if _dir_romdef_files(split_dir):
+            rom_defs_found = split_dir.resolve()
+
     return VqDataPack(
         pack_id=base_dir.name,
         version="local",
@@ -220,7 +393,7 @@ def load_data_pack(path: Path | str) -> VqDataPack:
         watch_catalog_path=_first_existing(
             _DEFAULT_WATCH_CATALOG_NAME, _REPO_WATCH_CATALOG_REL
         ),
-        rom_defs_path=_first_existing(_DEFAULT_ROM_DEFS_NAME, _REPO_ROM_DEFS_REL),
+        rom_defs_path=rom_defs_found,
         source_dir=base_dir,
     )
 

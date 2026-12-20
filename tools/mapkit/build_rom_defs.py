@@ -1396,6 +1396,135 @@ def build_rom_entry(
     return rom_entry
 
 
+def _deduplicate_exact_code_siblings(
+    roms: list[dict],
+    *,
+    homology_path: Path | None = None,
+) -> list[dict]:
+    """Deduplicate 100%-identical ``tables`` across exact-code siblings (single-hop)."""
+    families = emit_def.load_exact_code_families(homology_path)
+    by_xmlid = {entry["rom_id"]["xmlid"]: entry for entry in roms}
+
+    inherited_from: dict[str, str] = {}
+    seen_families: set[str] = set()
+    for entry in roms:
+        xmlid = entry["rom_id"]["xmlid"]
+        info = families.get(xmlid)
+        if info is None:
+            continue
+        family_name, canonical, ordered = info
+        if family_name in seen_families:
+            continue
+        seen_families.add(family_name)
+
+        active = [m for m in ordered if m in by_xmlid]
+        bases: list[str] = []
+        for member in active:
+            member_entry = by_xmlid[member]
+            if member == canonical:
+                bases.append(member)
+                continue
+            matched_base: str | None = None
+            for base_id in bases:
+                if base_id in inherited_from:
+                    continue
+                if member_entry["tables"] == by_xmlid[base_id]["tables"]:
+                    matched_base = base_id
+                    break
+            if matched_base is not None:
+                inherited_from[member] = matched_base
+            else:
+                bases.append(member)
+
+    deduped: list[dict] = []
+    for entry in roms:
+        xmlid = entry["rom_id"]["xmlid"]
+        base_id = inherited_from.get(xmlid)
+        if base_id is None:
+            deduped.append(entry)
+            continue
+        compact = {
+            k: v for k, v in entry.items() if k != "tables"
+        }
+        compact["inherits_tables_from"] = base_id
+        deduped.append(compact)
+    return deduped
+
+
+def resolve_pack_roms(document: dict) -> dict[str, dict]:
+    """Return ``{xmlid: resolved_rom_entry}`` with single-hop ``inherits_tables_from`` resolved.
+
+    Fails closed on missing base ROMs, self-inheritance, multi-hop chains, or
+    siblings that declare both ``inherits_tables_from`` and non-empty ``tables``.
+    """
+    if not isinstance(document, dict):
+        raise ValueError("definition pack root must be a JSON object")
+    raw_roms = document.get("roms")
+    if not isinstance(raw_roms, list):
+        raise ValueError("definition pack 'roms' must be a list")
+
+    by_key: dict[str, dict] = {}
+    for entry in raw_roms:
+        if not isinstance(entry, dict) or not isinstance(entry.get("rom_id"), dict):
+            raise ValueError("ROM definition entry must be an object with 'rom_id'")
+        xmlid = str(entry["rom_id"].get("xmlid") or "").strip()
+        if not xmlid:
+            raise ValueError("ROM definition entry is missing 'rom_id.xmlid'")
+        key = xmlid.upper()
+        if key in by_key:
+            raise ValueError(f"duplicate ROM definition entry for {xmlid!r}")
+        by_key[key] = entry
+
+    resolved: dict[str, dict] = {}
+    for entry in raw_roms:
+        xmlid = str(entry["rom_id"]["xmlid"]).strip()
+        inherits_raw = entry.get("inherits_tables_from")
+        if inherits_raw is None:
+            if not isinstance(entry.get("tables"), list):
+                raise ValueError(
+                    f"ROM {xmlid!r} without 'inherits_tables_from' must provide 'tables' list"
+                )
+            resolved[xmlid] = dict(entry)
+            continue
+
+        if not isinstance(inherits_raw, str) or not inherits_raw.strip():
+            raise ValueError(
+                f"ROM {xmlid!r} 'inherits_tables_from' must be a non-empty string"
+            )
+        base_id = inherits_raw.strip()
+        raw_tables = entry.get("tables")
+        if raw_tables is not None and not isinstance(raw_tables, list):
+            raise ValueError(
+                f"ROM {xmlid!r} 'tables' must be a list, got {type(raw_tables).__name__}"
+            )
+        if raw_tables:
+            raise ValueError(
+                f"ROM {xmlid!r} cannot specify both 'inherits_tables_from' "
+                f"({base_id!r}) and non-empty 'tables'"
+            )
+        base_key = base_id.upper()
+        if base_key == xmlid.upper():
+            raise ValueError(f"ROM {xmlid!r} cannot inherit tables from itself")
+        base_entry = by_key.get(base_key)
+        if base_entry is None:
+            raise ValueError(
+                f"ROM {xmlid!r} inherits tables from unknown base {base_id!r}"
+            )
+        if base_entry.get("inherits_tables_from") is not None:
+            raise ValueError(
+                f"ROM {xmlid!r} cannot inherit tables from {base_id!r}, "
+                f"which itself declares 'inherits_tables_from'"
+            )
+        if not isinstance(base_entry.get("tables"), list):
+            raise ValueError(
+                f"base ROM {base_id!r} for {xmlid!r} has no 'tables' list"
+            )
+        merged = {k: v for k, v in entry.items() if k != "inherits_tables_from"}
+        merged["tables"] = base_entry["tables"]
+        resolved[xmlid] = merged
+    return resolved
+
+
 def build_pack(*, graph=None, supersessions_path: Path | None = None) -> dict:
     """Build the complete JSON ROM definition pack for all registered ROMs."""
     targets = definition_targets.registered_targets()
@@ -1428,12 +1557,15 @@ def build_pack(*, graph=None, supersessions_path: Path | None = None) -> dict:
                     logparam_map=logparam_map,
                 )
             )
-    return {
+    deduped_roms = _deduplicate_exact_code_siblings(roms)
+    pack = {
         "schema_version": SCHEMA_VERSION,
         "generated_by": GENERATOR_ID,
-        "roms": roms,
+        "roms": deduped_roms,
         "supersessions": rom_supersessions.export_json(supersessions),
     }
+    resolve_pack_roms(pack)
+    return pack
 
 
 def render_json(*, graph=None) -> str:

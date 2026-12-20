@@ -176,12 +176,12 @@ def validate():
         if name not in romraider_xml:
             raise ValueError(f"RomRaider projection lacks {name}")
 
-    xml_path = ROOT / "defs" / f"{layout.rom}.xml"
+    xml_path = emit_def.xml_path_for_rom(layout.rom)
     xml_text = xml_path.read_text(encoding="utf-8")
     if "JK08A-MS5" in xml_text:
         raise ValueError("common XML definition contains a separate MS5 identity")
-    xml_root = ET.fromstring(xml_text)
-    xml_id = xml_root.findtext("./rom/romid/xmlid")
+    xml_rom = emit_def.resolve_xml_rom(xml_path, xmlid=layout.rom)
+    xml_id = xml_rom.findtext("./romid/xmlid")
     if xml_id != layout.rom:
         raise ValueError(
             f"common RomRaider identity is {xml_id!r}, expected {layout.rom}"
@@ -192,7 +192,7 @@ def validate():
             table.get("storageaddress"),
             table.get("category"),
         )
-        for table in xml_root.findall("./rom/table")
+        for table in xml_rom.findall("./table")
     }
     for family in layout.families:
         for slot, address in enumerate(family.all_slot_addresses, 1):
