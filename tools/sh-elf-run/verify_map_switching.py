@@ -1476,6 +1476,19 @@ def verify(verbose=False, rom=None):
             raise VerificationError(
                 f"relocated runtime-target executable gate failed: {error}"
             ) from error
+    live_tuning_1me3b_result = None
+    if "1ME3B" in relocated_roms:
+        try:
+            import verify_live_tuning_1me3b
+
+            with stage('live_tuning_1me3b'):
+                live_tuning_1me3b_result = verify_live_tuning_1me3b.verify(
+                    verbose=verbose, check_toolchain=False
+                )
+        except Exception as error:
+            raise VerificationError(
+                f"1ME3B Live Tuning executable gate failed: {error}"
+            ) from error
     fields = [
         ("scope", "full" if rom is None else f"rom:{rom}"),
         ("simulator", EXPECTED_SIMULATOR_VERSION),
@@ -1504,6 +1517,11 @@ def verify(verbose=False, rom=None):
             ("runtime_targets", len(runtime_results)),
             ("runtime_target_cases",
              sum(item['dynamic_cases'] for item in runtime_results)),
+        ]
+    if live_tuning_1me3b_result is not None:
+        fields += [
+            ("live_tuning_1me3b_instructions", live_tuning_1me3b_result['instruction_count']),
+            ("live_tuning_1me3b_covered", live_tuning_1me3b_result['covered_instructions']),
         ]
     if native:
         fields += [

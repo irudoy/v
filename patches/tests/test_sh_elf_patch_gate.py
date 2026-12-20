@@ -64,6 +64,14 @@ def pipeline(driver, monkeypatch, tmp_path):
                 covered_entries=27,
                 cases=40,
             )
+        if name == 'verify_live_tuning_1me3b':
+            return dict(
+                instruction_count=2134,
+                covered_instructions=2129,
+                entries=51,
+                covered_entries=51,
+                cases=22453,
+            )
         if name == 'verify_launch_control':
             return dict(instruction_count=2163, covered_instructions=2163)
         return dict(audit=SimpleNamespace(instructions=1245), dynamic_cases=19)
@@ -73,6 +81,7 @@ def pipeline(driver, monkeypatch, tmp_path):
         'verify_can_telemetry',
         'verify_rotational_idle',
         'verify_live_tuning',
+        'verify_live_tuning_1me3b',
         'verify_runtime_targets',
     ):
         monkeypatch.setitem(sys.modules, name, SimpleNamespace(verify=lambda name=name, **kw: invoke(name, **kw)))
@@ -94,14 +103,17 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
         ('pipeline', 'can_telemetry'), ('pipeline', 'rotational_idle'),
         ('pipeline', 'live_tuning'),
         ('pipeline', 'relocated_runtime_targets'),
+        ('pipeline', 'live_tuning_1me3b'),
     ]
     assert events == [
         'fuel_cut_binding', 'throttle_scalar_binding', 'throttle_cluster_binding',
         'verify_launch_control', 'verify_can_telemetry',
         'verify_rotational_idle', 'verify_live_tuning', 'verify_runtime_targets',
+        'verify_live_tuning_1me3b',
     ]
     assert 'VQ_SH_ELF_VERIFY status=PASS scope=full ' in report and 'stock_code_' not in report
     assert 'live_tuning_instructions=480 live_tuning_covered=480' in report
+    assert 'live_tuning_1me3b_instructions=2134 live_tuning_1me3b_covered=2129' in report
 
 
 def _stages(report):
@@ -129,7 +141,13 @@ def test_failed_launch_control_prevents_telemetry_and_target_execution(pipeline,
 
     monkeypatch.setattr(sys.modules['verify_launch_control'], 'verify', fail)
     assert driver.main([]) == 1
-    assert not {'verify_can_telemetry', 'verify_rotational_idle', 'verify_live_tuning', 'verify_runtime_targets'} & set(events)
+    assert not {
+        'verify_can_telemetry',
+        'verify_rotational_idle',
+        'verify_live_tuning',
+        'verify_runtime_targets',
+        'verify_live_tuning_1me3b',
+    } & set(events)
     execution = importlib.import_module('execution_report')
     rows = execution.read(capsys.readouterr().out)
     assert rows[-1]['start']['name'] == 'launch_control'
@@ -151,6 +169,29 @@ def test_relocated_rom_scope_runs_its_target_only(pipeline, monkeypatch, capsys)
     assert events == [] and requested == [('JK00D',)]
     assert 'VQ_SH_ELF_VERIFY status=PASS scope=rom:JK00D ' in report
     assert 'runtime_targets=1 runtime_target_cases=31' in report
+    assert 'live_tuning_1me3b_' not in report
+    assert 'composition_sha256=' not in report
+
+
+def test_1me3b_rom_scope_runs_runtime_target_and_live_tuning_1me3b(pipeline, monkeypatch, capsys):
+    driver, events = pipeline
+    requested = []
+
+    def runtime(**kwargs):
+        requested.append(kwargs['roms'])
+        return [dict(dynamic_cases=31)]
+
+    monkeypatch.setattr(sys.modules['verify_runtime_targets'], 'verify', runtime)
+    assert driver.main(['--rom', '1ME3B']) == 0
+    report = capsys.readouterr().out
+    assert _stages(report) == [
+        'toolchain', 'simulator_memory', 'simulator_irq', 'eep_kernel',
+        'delay_slot_probe', 'relocated_runtime_targets', 'live_tuning_1me3b',
+    ]
+    assert events == ['verify_live_tuning_1me3b'] and requested == [('1ME3B',)]
+    assert 'VQ_SH_ELF_VERIFY status=PASS scope=rom:1ME3B ' in report
+    assert 'runtime_targets=1 runtime_target_cases=31' in report
+    assert 'live_tuning_1me3b_instructions=2134 live_tuning_1me3b_covered=2129' in report
     assert 'composition_sha256=' not in report
 
 
@@ -266,6 +307,7 @@ def test_failed_throttle_scalar_binding_prevents_execution(pipeline, monkeypatch
         'verify_rotational_idle',
         'verify_live_tuning',
         'verify_runtime_targets',
+        'verify_live_tuning_1me3b',
     ),
 )
 def test_any_failed_patch_stage_prevents_the_gate_pass(pipeline, stage, monkeypatch, capsys):
@@ -298,7 +340,7 @@ class NoKnowledge(importlib.abc.MetaPathFinder):
   if fullname=='kb' or fullname.startswith('kb.'):
    raise AssertionError('patch gate imports '+fullname)
 sys.meta_path.insert(0,NoKnowledge())
-import docker_lifecycle,verify_map_switching,verify_launch_control,verify_can_telemetry,verify_live_tuning
+import docker_lifecycle,verify_map_switching,verify_launch_control,verify_can_telemetry,verify_live_tuning,verify_live_tuning_1me3b
 import verify_runtime_targets,verify_ignition_consumers
 if {load_targets!r}:
  targets=verify_runtime_targets.runtime_targets
@@ -450,3 +492,137 @@ def test_consumer_process_refuses_failed_or_changed_execution(consumers, consume
     state.fault = fault
     with pytest.raises((ValueError, consumers.base.VerificationError)):
         consumers.verify(target, baseline, directory)
+
+
+@pytest.fixture
+def lt_1me3b(driver):
+    return importlib.import_module('verify_live_tuning_1me3b')
+
+
+@pytest.mark.parametrize(
+    ('name', 'asm'),
+    (
+        (
+            'uppercase-label-direct',
+            'mov.l @(HCAN_TXACK1,pc),r1\nmov.l r0,@r1\n.align 4\nHCAN_TXACK1:\n.long 0xFFFFD830\n',
+        ),
+        (
+            'register-copy-base',
+            'mov.l @(hcan_mb26,pc),r1\nmov r1,r2\nmov.l r0,@r2\n.align 4\nhcan_mb26:\n.long 0xFFFFDC40\n',
+        ),
+        (
+            'pre-decrement-store',
+            'mov.l @(hcan_mb22,pc),r1\nmov.l r0,@-r1\n.align 4\nhcan_mb22:\n.long 0xFFFFDBC4\n',
+        ),
+        (
+            'displaced-load',
+            'mov.l @(HCAN_REG,pc),r1\nmov.l @(0x4,r1),r0\n.align 4\nHCAN_REG:\n.long 0xFFFFD800\n',
+        ),
+        (
+            'displaced-store-end-of-range',
+            'mov.l @(hcan_top,pc),r1\nmov.l r0,@(0x4,r1)\n.align 4\nhcan_top:\n.long 0xFFFFDDF8\n',
+        ),
+    ),
+)
+def test_require_no_hcan_reg_movl_rejects_prohibited_32bit_accesses(lt_1me3b, name, asm):
+    parsed = lt_1me3b.map_switching_assembly.parse_source_text(
+        asm, f'{name}.s', 0x001405A0, 0x00140600
+    )
+    with pytest.raises(lt_1me3b.VerificationError, match='prohibited 32-bit mov.l'):
+        lt_1me3b.require_no_hcan_reg_movl({'unit': parsed})
+
+
+def test_require_no_hcan_reg_movl_allows_16bit_and_overwritten_base(lt_1me3b):
+    asm = (
+        'mov.l @(HCAN_TXACK1,pc),r1\n'
+        'mov.w @(0x8,r1),r0\n'
+        'mov.l r1,@-r15\n'
+        'mov r3,r1\n'
+        'mov.l r0,@r1\n'
+        'mov.l @(RAM_ADDR,pc),r2\n'
+        'mov.l r0,@r2\n'
+        '.align 4\n'
+        'HCAN_TXACK1:\n'
+        '.long 0xFFFFD830\n'
+        'RAM_ADDR:\n'
+        '.long 0xFFFF1000\n'
+    )
+    parsed = lt_1me3b.map_switching_assembly.parse_source_text(
+        asm, 'valid.s', 0x001405A0, 0x00140600
+    )
+    lt_1me3b.require_no_hcan_reg_movl({'unit': parsed})
+
+
+def test_expected_post_unmask_pc_handles_linear_bra_and_rejects_unsupported(lt_1me3b):
+    parse = lt_1me3b.map_switching_assembly.parse_source_text
+
+    linear = parse('ldc r8,sr\nmov.l @r15+,r8\nrts\nnop\n', 'linear.s', 0x00140600, 0x00140620)
+    assert lt_1me3b._expected_post_unmask_pc(linear, 0x00140600) == 0x00140604
+
+    bra_unit = parse(
+        'ldc r3,sr\nbra target_lbl\nnop\nnop\ntarget_lbl:\nrts\nnop\n',
+        'bra.s', 0x00140600, 0x00140620,
+    )
+    assert lt_1me3b._expected_post_unmask_pc(bra_unit, 0x00140600) == bra_unit.labels['target_lbl']
+
+    rts_unit = parse('ldc r3,sr\nrts\nnop\n', 'rts.s', 0x00140600, 0x00140620)
+    with pytest.raises(lt_1me3b.VerificationError, match='unsupported delayed transfer'):
+        lt_1me3b._expected_post_unmask_pc(rts_unit, 0x00140600)
+
+    missing_unit = parse('ldc r3,sr\n', 'missing.s', 0x00140600, 0x00140620)
+    with pytest.raises(lt_1me3b.VerificationError, match='missing instruction'):
+        lt_1me3b._expected_post_unmask_pc(missing_unit, 0x00140600)
+
+
+def test_assert_unstubbed_regions_intact_protects_owned_rom_and_startup_pools(lt_1me3b):
+    layout = SimpleNamespace(owned_rom=SimpleNamespace(start=0x00140000, end=0x00142800))
+    composed = bytes(0x00143000)
+    lt_1me3b._assert_unstubbed_regions_intact(composed, composed, layout)
+
+    protected_names = {name for name, _, _ in lt_1me3b.PROTECTED_UNSTUBBED_RANGES}
+    assert {'stock_cold_pool', 'stock_warm_pool'} <= protected_names
+
+    for addr, expected_msg in (
+        (0x00140000, 'owned_rom'),
+        (0x0002E18C, 'stock_cold_pool'),
+        (0x0002E098, 'stock_warm_pool'),
+        (0x000288B4, 'stock_fused_interp'),
+    ):
+        mutated = bytearray(composed)
+        mutated[addr] ^= 0xFF
+        with pytest.raises(lt_1me3b.VerificationError, match=expected_msg):
+            lt_1me3b._assert_unstubbed_regions_intact(bytes(mutated), composed, layout)
+
+
+def test_verify_branch_outcomes_enforces_both_outcomes_and_exact_allowlist(lt_1me3b):
+    st_a = SimpleNamespace(text='bt target_a')
+    st_b = SimpleNamespace(text='bf target_b')
+    branches = {
+        0x140010: ('hooks', st_a, 0x140020),
+        0x140548: ('wrappers', st_b, 0x140550),
+    }
+    allow = {'hooks': {}, 'wrappers': {0x140548: ('fallthrough', 'defensive guard')}}
+
+    cov = lt_1me3b._verify_branch_outcomes(
+        ('hooks', 'wrappers'),
+        branches,
+        {0x140010: {'taken', 'fallthrough'}, 0x140548: {'fallthrough'}},
+        allowed_single_outcome=allow,
+    )
+    assert cov == {'hooks': (1, 1), 'wrappers': (0, 1)}
+
+    with pytest.raises(lt_1me3b.VerificationError, match='hooks 0x00140010'):
+        lt_1me3b._verify_branch_outcomes(
+            ('hooks', 'wrappers'),
+            branches,
+            {0x140010: {'taken'}, 0x140548: {'fallthrough'}},
+            allowed_single_outcome=allow,
+        )
+
+    with pytest.raises(lt_1me3b.VerificationError, match='stale single-outcome'):
+        lt_1me3b._verify_branch_outcomes(
+            ('hooks', 'wrappers'),
+            branches,
+            {0x140010: {'taken', 'fallthrough'}, 0x140548: {'taken', 'fallthrough'}},
+            allowed_single_outcome={'hooks': {0x140099: ('taken', 'stale')}, 'wrappers': {}},
+        )

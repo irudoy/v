@@ -663,6 +663,41 @@ builds and executes its CAN parser, transport and flash-boundary harnesses.
 The repository patch gate remains independent of that checkout. To request both
 through the shell entry point, use `run.sh --with-npkern --verbose`.
 
+## Live Tuning (1ME3B SH7059 standalone HCAN1)
+
+`verify_live_tuning_1me3b.py` independently assembles the three 1ME3B Live
+Tuning (`LTCF` v1) SH-2E units (`hooks`, `wrappers`, `protocol`), verifies
+byte-for-byte identity against `patches/live-tuning-1me3b-payloads.toml` and
+the SHA-locked 1.5 MiB (`MSCF` v2 + `Live Tuning`) composition, rejects 32-bit
+`mov.l` accesses across HCAN-II (`0xFFFFD800..0xFFFFDDFF`), and runs
+`live_tuning_1me3b_harness.c` in GNU `sh-elf-run` with
+`VQ_SH_HIGH_RAM_BASE=0x01000000` and `VQ_SH_M95320_BASE=0x01010000` (zero RAM
+literal relocation, zero instruction mutation). Flat 64 KiB high-RAM aliasing
+is selected because `sh7059-mmio` intentionally bus-faults `0xFFFFC000..0xFFFFDFFF`
+where HCAN-II resides.
+
+All 39 stock 1ME3B interpolation routines (`0x000288B4..0x0002BF3A`) and all
+MSCF code regions (`0x0013B108..0x0013D0C0`, `0x0013E080..0x0013E100`,
+`0x0013F000..0x00140000`, including `startup_wrapper`, `eeprom_boot_restore`,
+`eeprom_warm_sync`, `limiter_commit`, and all 6 lookup adapters) execute
+verbatim and unstubbed from ROM. Only external stock call targets outside those
+regions (`0x0002BF9E`, `0x0002C0CE`, `0x0003357C`, `0x00099F7C`, `0x0009A01E`,
+`0x0011F2EC`, `0x00021240`, `0x00127910`, and the cold/warm return boundaries
+`0x0002E412` and `0x0002DF7E`) use documented simulator-only stubs. Because the
+simulator models HCAN-II W1C registers (`TXACK1`/`ABACK1`) as flat memory, the
+harness checks the exact W1C write `0x0400` in `lt_sle1_isr` and then clears the
+W1C bit before verifying immediate `lt_mb26_submit` launch of a queued `0x6FE`
+response.
+
+The gate enforces opcode parity, delay-slot discipline, zero execution inside
+the non-executable `[0x00142300, 0x00142800)` data/reserved window, 100% entry
+coverage (all 51/51 code-region entries plus both cold and warm MSCF startup
+branches), per-unit instruction coverage floors (`hooks` 100%, `wrappers` 100%,
+`protocol` >= 99%), and 4 `VQ_SH_IRQ_*` interrupt-boundary atomicity passes
+(`LT_MAP_COMMIT`, `LT_STREAM_COMMIT` ping-pong, `LT_REVERT_ALL`, and
+`lt_hcan1_init_wrapper`). It runs as the `live_tuning_1me3b` stage in both
+`run.sh --rom 1ME3B` and the full gate.
+
 ## Instruction-changing patches
 
 A patch extends this gate in the same change as its executable instructions.
