@@ -742,10 +742,13 @@ inputs = [
     "patches/map-switching-layout.toml",
     "patches/launch-control-layout.toml",
     "patches/rotational-idle-layout.toml",
+    "patches/live-tuning-layout.toml",
+    "patches/live_tuning.py",
     "patches/rom-address-profiles.toml",
     "patches/checksum-layouts.toml",
     "patches/can-telemetry-schema.json",
     "rom-images/roms.csv",
+    "tools/logs/live_tuning_protocol.py",
     "tools/mapkit/",
 ]
 consumers = [

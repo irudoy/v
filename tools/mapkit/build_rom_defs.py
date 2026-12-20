@@ -21,8 +21,13 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from kb import reader
-from patches import rom_checksums
-from tools.logs import can_telemetry
+from patches import (
+    live_tuning as live_tuning_patch,
+    map_switching_layout,
+    rom_checksums,
+    runtime_targets,
+)
+from tools.logs import can_telemetry, live_tuning_protocol
 from tools.mapkit import (
     calibrator_descriptions,
     definition_targets,
@@ -38,6 +43,213 @@ TELEMETRY_SCHEMA_PATH = ROOT / "patches/can-telemetry-schema.json"
 GENERATOR_ID = "tools/mapkit/build_rom_defs.py"
 
 _FILESIZE_RE = re.compile(r"^\s*(\d+)\s*(kb|mb|b)?\s*$", re.IGNORECASE)
+
+_LIVE_TUNING_PROTOCOL = "vq_ramtune_v1"
+_DUAL_MAF_BANK1_ADDR = 0x00014274
+_DUAL_MAF_BANK2_ADDR = 0x000141F4
+_DUAL_MAF_LINKED: dict[int, tuple[int, ...]] = {
+    _DUAL_MAF_BANK1_ADDR: (_DUAL_MAF_BANK2_ADDR,),
+    _DUAL_MAF_BANK2_ADDR: (_DUAL_MAF_BANK1_ADDR,),
+}
+_AXIS_MONO_BY_STORAGE: dict[str, str] = {
+    "uint8": "u8",
+    "uint16": "u16",
+}
+
+
+def _in_allowed_windows(
+    windows: tuple[tuple[int, int], ...], address: int, byte_len: int
+) -> bool:
+    return byte_len > 0 and any(
+        start <= address and address + byte_len <= end
+        for start, end in windows
+    )
+
+
+def _load_7mfk_live_tuning_context() -> dict:
+    """Build exact 7MFK live-tuning classification tables from patch owners."""
+    cfg = live_tuning_patch.default_jk08a_config()
+    ms_layout = map_switching_layout.load_layout()
+
+    scalar_by_name = {
+        spec.name: spec for spec in live_tuning_patch.JK08A_DIRECT_SCALARS
+    }
+    direct_scalars = tuple(
+        spec
+        for spec in live_tuning_patch.JK08A_DIRECT_SCALARS
+        if not spec.requires_mscf and spec.rom_addr is not None
+    )
+
+    ms_limiters: dict[int, tuple[int, int]] = {}
+    hooked_implicit_1d: set[int] = {_DUAL_MAF_BANK1_ADDR, _DUAL_MAF_BANK2_ADDR}
+    for family in ms_layout.families:
+        if family.key in ("rev_limit_fuel_cut", "rev_limit_throttle_cut"):
+            spec = scalar_by_name[family.key]
+            sub_off = (
+                int(family.selected_offset)
+                if family.selected_offset is not None
+                else int(spec.allowed_sub_offs[0])
+            )
+            for addr in family.all_slot_addresses:
+                ms_limiters[addr] = (spec.scalar_id, sub_off)
+        elif family.adapter in ("full_dfco_adapter", "idle_ignition_adapter"):
+            hooked_implicit_1d.update(family.all_slot_addresses)
+
+    rom_meta = {
+        "protocol": _LIVE_TUNING_PROTOCOL,
+        "pool_size": cfg.pool_size,
+        "pool_base": live_tuning_patch.JK08A_POOL_BASE,
+        "max_slots": cfg.max_slots,
+        "max_slot_length": live_tuning_protocol.MAX_SLOT_LENGTH,
+        "staging_size": live_tuning_protocol.STAGING_SIZE,
+        "allowed_windows": [[start, end] for start, end in cfg.allowed_windows],
+        "direct_scalars": [
+            {
+                "scalar_id": spec.scalar_id,
+                "name": spec.name,
+                "rom_addr": spec.rom_addr,
+                "shadow_off": spec.shadow_off,
+                "width": spec.width,
+                "total_bytes": spec.total_bytes,
+                "allowed_sub_offs": list(spec.allowed_sub_offs),
+                "reject_zero": spec.reject_zero,
+                "requires_mscf": spec.requires_mscf,
+            }
+            for spec in live_tuning_patch.JK08A_DIRECT_SCALARS
+        ],
+    }
+    return {
+        "rom_meta": rom_meta,
+        "allowed_windows": cfg.allowed_windows,
+        "max_slot_length": live_tuning_protocol.MAX_SLOT_LENGTH,
+        "direct_scalars": direct_scalars,
+        "ms_limiters": ms_limiters,
+        "hooked_implicit_1d": frozenset(hooked_implicit_1d),
+    }
+
+
+def _classify_7mfk_axis(axis: dict, ctx: dict) -> dict:
+    """Classify a ROM axis entry on exact 7MFK ROMs."""
+    if axis.get("kind") != "rom" or axis.get("address") is None:
+        return {"capability": "flash_only"}
+    mono = _AXIS_MONO_BY_STORAGE.get(str(axis.get("storage_type") or ""))
+    length = int(axis.get("length", 0))
+    if mono is None or length < 2:
+        return {"capability": "flash_only"}
+    byte_len = _axis_byte_len(axis)
+    if byte_len > ctx["max_slot_length"]:
+        return {"capability": "flash_only"}
+    windows = ctx["allowed_windows"]
+    addrs = (axis["address"], *(axis.get("mirrors") or ()))
+    if not all(_in_allowed_windows(windows, addr, byte_len) for addr in addrs):
+        return {"capability": "flash_only"}
+    return {"capability": "explicit_axis", "axis_mono": mono}
+
+
+def _classify_7mfk_table(
+    *,
+    address: int,
+    byte_len: int,
+    m: dict | None,
+    x_axis: dict | None,
+    is_axisview: bool,
+    storage_type: str,
+    length: int,
+    ctx: dict,
+) -> dict:
+    """Classify one table/parameter entry on exact 7MFK ROMs."""
+    windows = ctx["allowed_windows"]
+    max_slot_length = ctx["max_slot_length"]
+
+    if is_axisview:
+        mono = _AXIS_MONO_BY_STORAGE.get(storage_type)
+        if (
+            mono is not None
+            and length >= 2
+            and byte_len <= max_slot_length
+            and _in_allowed_windows(windows, address, byte_len)
+        ):
+            return {"capability": "explicit_axis", "axis_mono": mono}
+        return {"capability": "flash_only"}
+
+    if m is None:
+        return {"capability": "flash_only"}
+
+    if address in ctx["ms_limiters"]:
+        scalar_id, sub_off = ctx["ms_limiters"][address]
+        return {
+            "capability": "ms_limiter_shadow",
+            "scalar_id": scalar_id,
+            "sub_off": sub_off,
+        }
+
+    for spec in ctx["direct_scalars"]:
+        total = spec.total_bytes if spec.total_bytes is not None else spec.width
+        if spec.rom_addr <= address and address + byte_len <= spec.rom_addr + total:
+            sub_off = address - spec.rom_addr
+            if sub_off in spec.allowed_sub_offs and (byte_len % spec.width) == 0:
+                return {
+                    "capability": "direct_scalar",
+                    "scalar_id": spec.scalar_id,
+                    "sub_off": sub_off,
+                }
+
+    if (
+        address in ctx["hooked_implicit_1d"]
+        and byte_len <= max_slot_length
+        and _in_allowed_windows(windows, address, byte_len)
+    ):
+        meta: dict = {"capability": "hooked_implicit_1d"}
+        if address in _DUAL_MAF_LINKED:
+            meta["linked_addresses"] = list(_DUAL_MAF_LINKED[address])
+        return meta
+
+    family = m.get("family")
+    if (
+        m["dims"] == 2
+        and family in ("explicit", "implicit-2d")
+        and byte_len <= max_slot_length
+        and _in_allowed_windows(windows, address, byte_len)
+    ):
+        return {"capability": "2d_finisher"}
+
+    if (
+        not emit_def.is_scalar_1d(m)
+        and m["dims"] == 1
+        and family == "explicit"
+        and x_axis is not None
+        and x_axis.get("kind") == "rom"
+        and x_axis.get("address") is not None
+        and _in_allowed_windows(windows, x_axis["address"], _axis_byte_len(x_axis))
+        and byte_len <= max_slot_length
+        and _in_allowed_windows(windows, address, byte_len)
+    ):
+        return {"capability": "explicit_1d"}
+
+    return {"capability": "flash_only"}
+
+
+def _annotate_7mfk_live_tuning(tables: list[dict], ctx: dict) -> None:
+    """Finalize axis and mirrored-table live_tuning metadata after mirror folding."""
+    windows = ctx["allowed_windows"]
+    pool_caps = frozenset(
+        {"2d_finisher", "explicit_1d", "explicit_axis", "hooked_implicit_1d"}
+    )
+    for table in tables:
+        lt = table.get("live_tuning")
+        if lt is not None and lt.get("capability") in pool_caps:
+            byte_len = _table_byte_len(table)
+            mirrors = table.get("mirrors") or ()
+            if mirrors and not all(
+                _in_allowed_windows(windows, addr, byte_len) for addr in mirrors
+            ):
+                table["live_tuning"] = {"capability": "flash_only"}
+        for axis_key in ("x_axis", "y_axis"):
+            axis = table.get(axis_key)
+            if axis is not None and axis.get("kind") == "rom":
+                axis_copy = dict(axis)
+                axis_copy["live_tuning"] = _classify_7mfk_axis(axis_copy, ctx)
+                table[axis_key] = axis_copy
 
 
 def _parse_filesize(text: str) -> int:
@@ -528,6 +740,11 @@ def build_rom_entry(
         return table_id
 
     strict_descriptions = getattr(model, "target", None) is not None
+    lt_ctx = (
+        _load_7mfk_live_tuning_context()
+        if model.rom in runtime_targets.EXACT_ROMS
+        else None
+    )
     for entry in model.switches:
         address = int(str(entry["storageaddress"]), 0)
         name = str(entry["name"]).strip()
@@ -548,7 +765,7 @@ def build_rom_entry(
             fallback=str(entry.get("description") or ""),
             strict=strict_descriptions and not is_dtc,
         )
-        tables.append({
+        switch_entry = {
             "id": _next_id(address, name),
             "type": "Switch",
             "name": name,
@@ -565,7 +782,10 @@ def build_rom_entry(
             "y_axis": None,
             "states": states,
             "bits": None,
-        })
+        }
+        if lt_ctx is not None:
+            switch_entry["live_tuning"] = {"capability": "flash_only"}
+        tables.append(switch_entry)
 
     for entry in model.native_bitwise_switches:
         address = int(str(entry["storageaddress"]), 0)
@@ -583,7 +803,7 @@ def build_rom_entry(
             fallback=str(entry.get("description") or ""),
             strict=strict_descriptions,
         )
-        tables.append({
+        bitwise_entry = {
             "id": _next_id(address, name),
             "type": "BitwiseSwitch",
             "name": name,
@@ -600,7 +820,10 @@ def build_rom_entry(
             "y_axis": None,
             "states": None,
             "bits": bits,
-        })
+        }
+        if lt_ctx is not None:
+            bitwise_entry["live_tuning"] = {"capability": "flash_only"}
+        tables.append(bitwise_entry)
 
     for m in sorted(
         model.emit,
@@ -620,7 +843,23 @@ def build_rom_entry(
         )
         mask_raw = o.get("mask")
         bit_mask = int(str(mask_raw), 16) if mask_raw is not None else None
-        tables.append({
+        storage_type = str(m["storagetype"])
+        byte_len = editor_ranges.STORAGE_BYTES[storage_type] * size_x * size_y
+        table_lt = (
+            _classify_7mfk_table(
+                address=address,
+                byte_len=byte_len,
+                m=m,
+                x_axis=x_axis,
+                is_axisview=False,
+                storage_type=storage_type,
+                length=size_x * size_y,
+                ctx=lt_ctx,
+            )
+            if lt_ctx is not None
+            else None
+        )
+        table_entry = {
             "id": _next_id(address, name),
             "type": norm_type,
             "name": name,
@@ -629,7 +868,7 @@ def build_rom_entry(
                 m, name=name, mask=mask_raw, strict=strict_descriptions
             ),
             "address": address,
-            "storage_type": str(m["storagetype"]),
+            "storage_type": storage_type,
             "endian": "big",
             "size_x": size_x,
             "size_y": size_y,
@@ -647,11 +886,14 @@ def build_rom_entry(
             "y_axis": y_axis,
             "states": None,
             "bits": None,
-        })
+        }
+        if table_lt is not None:
+            table_entry["live_tuning"] = dict(table_lt)
+        tables.append(table_entry)
         for view in model.views_by_source.get(m["addr"], []):
             view_name = str(view["name"]).strip()
             view_mask = int(str(view["mask"]), 16)
-            tables.append({
+            view_entry = {
                 "id": _next_id(address, view_name),
                 "type": norm_type,
                 "name": view_name,
@@ -660,7 +902,7 @@ def build_rom_entry(
                     m, name=view_name, mask=view["mask"], strict=strict_descriptions
                 ),
                 "address": address,
-                "storage_type": str(m["storagetype"]),
+                "storage_type": storage_type,
                 "endian": "big",
                 "size_x": size_x,
                 "size_y": size_y,
@@ -678,7 +920,10 @@ def build_rom_entry(
                 "y_axis": y_axis,
                 "states": None,
                 "bits": None,
-            })
+            }
+            if table_lt is not None:
+                view_entry["live_tuning"] = dict(table_lt)
+            tables.append(view_entry)
 
     for a in sorted(
         ovr.get("axisview", {}),
@@ -688,14 +933,15 @@ def build_rom_entry(
         address = int(a, 16)
         name = str(o["name"]).strip()
         length = int(x["len"])
-        tables.append({
+        storage_type = str(x["storagetype"])
+        axisview_entry = {
             "id": _next_id(address, name),
             "type": "2D",
             "name": name,
             "category": _normalize_category(o.get("category")),
             "description": " ".join((x.get("note") or "").split()),
             "address": address,
-            "storage_type": str(x["storagetype"]),
+            "storage_type": storage_type,
             "endian": "big",
             "size_x": length,
             "size_y": 1,
@@ -717,13 +963,27 @@ def build_rom_entry(
             "y_axis": None,
             "states": None,
             "bits": None,
-        })
+        }
+        if lt_ctx is not None:
+            axisview_entry["live_tuning"] = _classify_7mfk_table(
+                address=address,
+                byte_len=editor_ranges.STORAGE_BYTES[storage_type] * length,
+                m=None,
+                x_axis=None,
+                is_axisview=True,
+                storage_type=storage_type,
+                length=length,
+                ctx=lt_ctx,
+            )
+        tables.append(axisview_entry)
 
     image_obj = getattr(getattr(model, "target", None), "image", None)
     image_bytes = getattr(image_obj, "data", None)
     tables = _fold_mirrored_tables(
         tables, rom_name=model.rom, image_bytes=image_bytes
     )
+    if lt_ctx is not None:
+        _annotate_7mfk_live_tuning(tables, lt_ctx)
 
     rom_entry = {
         "rom_id": rom_id,
@@ -734,6 +994,8 @@ def build_rom_entry(
         ),
         "tables": tables,
     }
+    if lt_ctx is not None:
+        rom_entry["live_tuning"] = lt_ctx["rom_meta"]
     editor_ranges.require_json_coverage(model.rom, rom_entry)
     return rom_entry
 
@@ -813,8 +1075,12 @@ def main(argv: list[str] | None = None) -> int:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(rendered, encoding="utf-8")
     pack = json.loads(rendered)
+    try:
+        shown_output = args.output.relative_to(ROOT)
+    except ValueError:
+        shown_output = args.output
     print(
-        f"wrote {args.output.relative_to(ROOT)} "
+        f"wrote {shown_output} "
         f"({len(pack['roms'])} ROMs, {len(rendered)} bytes)"
     )
     return 0
