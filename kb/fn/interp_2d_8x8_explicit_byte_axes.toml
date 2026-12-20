@@ -132,6 +132,22 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:00027eea"
 
+[[symbol]]
+layout = "jl20a"
+address = "0002613c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:0002613c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:0002613c"
+to = "7mfk:00026140"
+sha256 = "bc4c2a049efb136e85aa6db973ce4de0670438c6f9599c427616d6e54aed7751"
+
 [[link]]
 type = "depends"
 to = "flow_rate_transient_fuel_correction/fn"

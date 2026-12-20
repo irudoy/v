@@ -118,6 +118,26 @@ value = "normalized-wrapper-shape-and-call-topology"
 key = "00026230"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002a740"
+
+[symbol.interp]
+access = "explicit"
+kernel = "ignition_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002a740"
+to = "1ek7a:0002a73c"
+sha256 = "0a98be42d05db2bae133012c77f0992256484a0c85a21f19ee2fea3ba718315e"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026230"
 former = ["capable-badger/fn/7mfk-00026230"]
@@ -175,6 +195,22 @@ note = "Reviewed interpolation contract binds the common ignition lookup"
 kind = "l0"
 supports = "identity"
 at = "jk78c:00028032"
+
+[[symbol]]
+layout = "jl20a"
+address = "0002622c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:0002622c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:0002622c"
+to = "7mfk:00026230"
+sha256 = "2176f4225ad3356f24c52d11e5da14b2cdd5935f1970a667bd0d89a732bf81c3"
 
 [[link]]
 type = "depends"

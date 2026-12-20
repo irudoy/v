@@ -147,6 +147,22 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:00027e66"
 
+[[symbol]]
+layout = "jl20a"
+address = "000260b8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:000260b8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:000260b8"
+to = "7mfk:000260bc"
+sha256 = "cd73b4bddb665f8575391a443eeb648ab9427015ffb74fba1f5b78bfe7b61d1d"
+
 [[link]]
 type = "depends"
 to = "torque_request_dynamic_counter_reset/fn"

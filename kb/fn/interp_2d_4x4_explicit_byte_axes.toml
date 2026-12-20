@@ -150,6 +150,22 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:00027e2e"
 
+[[symbol]]
+layout = "jl20a"
+address = "00026080"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:00026080"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:00026080"
+to = "7mfk:00026084"
+sha256 = "004a2f46336e623c4a1cbca04daf2236b12cbb11aad72633fff4ea2abbe50846"
+
 [[link]]
 type = "depends"
 to = "fuel_composite_accumulator_update/fn"

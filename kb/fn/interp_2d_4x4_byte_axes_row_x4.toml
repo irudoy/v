@@ -123,6 +123,22 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:00027eba"
 
+[[symbol]]
+layout = "jl20a"
+address = "000260fc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:000260fc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:000260fc"
+to = "7mfk:00026100"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
+
 [[link]]
 type = "depends"
 to = "interp_2d_u8/fn"

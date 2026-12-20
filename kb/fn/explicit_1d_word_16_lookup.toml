@@ -125,6 +125,24 @@ value = "normalized-wrapper-shape-and-call-topology"
 key = "000264f8"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002bb20"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_16_lookup/fn"
+cols = 16
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002bb20"
+to = "1ek7a:0002bb1c"
+sha256 = "9eb0acccad16f1473290b843f9d24bd82f2587623ae87cbe5955331060a59490"
+
+[[symbol]]
 layout = "7mfk"
 address = "000264f8"
 former = ["eminent-lynx/fn/7mfk-000264f8"]
@@ -205,6 +223,22 @@ key = "000264f8"
 kind = "l0"
 supports = "identity"
 at = "jk78c:00028328"
+
+[[symbol]]
+layout = "jl20a"
+address = "000264f4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:000264f4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:000264f4"
+to = "7mfk:000264f8"
+sha256 = "447b6ff9e2250de46f0f19e880e6f6600b0da89b99ff5e85914495630fc7c5ce"
 
 [[link]]
 type = "depends"

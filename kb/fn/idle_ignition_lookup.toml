@@ -131,6 +131,23 @@ value = "exact-wrapper-bytes-and-call-topology"
 key = "00026370"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002b58c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "idle_ignition_lookup/fn"
+cols = 8
+step = 32
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002b58c"
+to = "1ek7a:0002b588"
+sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026370"
 former = ["rebel-cow/fn/7mfk-00026370"]
@@ -188,6 +205,22 @@ note = "Exact-byte target function serves both idle literal-pool hooks"
 kind = "l0"
 supports = "identity"
 at = "jk78c:000281a0"
+
+[[symbol]]
+layout = "jl20a"
+address = "0002636c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:0002636c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:0002636c"
+to = "7mfk:00026370"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
 
 [[link]]
 type = "depends"

@@ -92,9 +92,10 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["7MFKATN841"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { jl20a = "JL20A" }
-evidence = "Lightweight non-L0 definitions layout (87.0 percent symmetric 64-byte code-window similarity against JK08A; identical runtime_a 0x96d4/0x96dc and runtime_b end 0x2259c checksum domains; all 294 definitions tables and axes bound directly against the stock binary via bin-reader evidence)."
+evidence = "SH7058 1 MiB VQ25HR L0 definitions layout (87.0 percent symmetric 64-byte code-window similarity against JK08A; identical runtime_a 0x96d4/0x96dc and runtime_b end 0x2259c checksum domains; all 14 JK08A interpolation kernels and 35 wrappers relocated byte-identically, and all 294 definitions tables and axes bound against the stock binary)."
 
 [family.sh7059_1pn5a]
 kind = "exact-code"
@@ -104,11 +105,12 @@ mcu = "SH7059"
 flash_size = 0x180000
 software_ids = ["2FZ35YN21"]
 same_address_inheritance = true
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1pn5a = "1PN5A" }
 calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x007000", "0x007030:0x008200", "0x020000:0x180000"]
-evidence = "Lightweight non-L0 exact-code definitions family for Infiniti M37x (Y51) VQ37VHR 7AT RUS (85.0 percent symmetric 64-byte code-window similarity against 1EK7A; identical SH7059 runtime_a 0x986c/0x9870 and retained vector_sum16 0x7c56 checksum layout). 1PN5B differs from 1PN5A at 50 bytes (7 bytes in 0x7004/0x7028..0x702f and 43 calibration bytes in 0x8200..0x139b3); 1PP9A differs at 487 bytes (8 bytes in 0x7002..0x7003/0x7029..0x702f and 479 calibration bytes in 0x8200..0x1bfaf); all bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are identical."
+evidence = "SH7059 1.5 MiB VQ37VHR 7AT RUS L0 exact-code definitions family for Infiniti M37x (Y51) (85.0 percent symmetric 64-byte code-window similarity against 1EK7A; identical SH7059 runtime_a 0x986c/0x9870 and retained vector_sum16 0x7c56 checksum layout; all 37 fused interpolation kernels relocated byte-identically). 1PN5B differs from 1PN5A at 50 bytes (7 bytes in 0x7004/0x7028..0x702f and 43 calibration bytes in 0x8200..0x139b3); 1PP9A differs at 487 bytes (8 bytes in 0x7002..0x7003/0x7029..0x702f and 479 calibration bytes in 0x8200..0x1bfaf); all bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are identical."
 
 [family.sh7059_1bu4a]
 kind = "exact-code"

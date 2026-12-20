@@ -116,6 +116,26 @@ value = "normalized-wrapper-shape-and-call-topology"
 key = "000261f0"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002a44c"
+
+[symbol.interp]
+access = "explicit"
+kernel = "fuel_compensation_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002a44c"
+to = "1ek7a:0002a448"
+sha256 = "175384d5f4b6f104f95cf3d0f65adc54cf7e59d9bd54ee5b33fe6b22e685f0e8"
+
+[[symbol]]
 layout = "7mfk"
 address = "000261f0"
 former = ["mustard-kestrel/fn/7mfk-000261f0"]
@@ -173,6 +193,22 @@ note = "Reviewed interpolation contract binds the common fuel lookup"
 kind = "l0"
 supports = "identity"
 at = "jk78c:00027ff2"
+
+[[symbol]]
+layout = "jl20a"
+address = "000261ec"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:000261ec"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:000261ec"
+to = "7mfk:000261f0"
+sha256 = "2176f4225ad3356f24c52d11e5da14b2cdd5935f1970a667bd0d89a732bf81c3"
 
 [[link]]
 type = "depends"

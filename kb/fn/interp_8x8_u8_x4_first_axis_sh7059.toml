@@ -42,3 +42,14 @@ former = ["dashing-badger/fn/1me3b-000291dc"]
 kind = "l0"
 supports = "identity"
 at = "1me3b:000291dc"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00029d74"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:00029d74"
+to = "1ek7a:00029d70"
+sha256 = "8bd7167be84282f0a003c09ece33fbed4ae7a2e6cf6b89ec30a89a1b12b7f4e1"

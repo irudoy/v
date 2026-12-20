@@ -42,3 +42,14 @@ former = ["vague-peacock/fn/1me3b-00028e10"]
 kind = "l0"
 supports = "identity"
 at = "1me3b:00028e10"
+
+[[symbol]]
+layout = "1pn5a"
+address = "000299a8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:000299a8"
+to = "1ek7a:000299a4"
+sha256 = "49568206ab59d96a880539c7e42035ac3285701df2497dee9d42beeb3dada9e8"

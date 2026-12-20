@@ -143,6 +143,26 @@ value = "normalized-wrapper-shape-and-call-topology"
 key = "00026320"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002b24c"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_2d_u8_16x16_high_bit_sentinel_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002b24c"
+to = "1ek7a:0002b248"
+sha256 = "dcea0ae43b5adf7afbbb4599d04db1195185951355eff0851919344f39c9c2b4"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026320"
 former = ["black-cheetah/fn/7mfk-00026320"]
@@ -202,6 +222,22 @@ key = "00026320"
 kind = "l0"
 supports = "identity"
 at = "jk78c:00028152"
+
+[[symbol]]
+layout = "jl20a"
+address = "0002631c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:0002631c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:0002631c"
+to = "7mfk:00026320"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
 
 [[link]]
 type = "depends"

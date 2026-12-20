@@ -107,6 +107,23 @@ value = "exact-wrapper-bytes-and-call-topology"
 key = "00026410"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002b784"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_64_lookup/fn"
+cols = 64
+step = 256
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002b784"
+to = "1ek7a:0002b780"
+sha256 = "8f2439a9ff7942107512cd73b9752ad39f7ed214aeef14459d889d889c57279f"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026410"
 former = ["xanthic-kagu/fn/7mfk-00026410"]
@@ -166,6 +183,22 @@ key = "00026410"
 kind = "l0"
 supports = "identity"
 at = "jk78c:00028240"
+
+[[symbol]]
+layout = "jl20a"
+address = "0002640c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:0002640c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:0002640c"
+to = "7mfk:00026410"
+sha256 = "6aade16303b491140a6bc735a2ba21f5b45b978e3b4bbe8d04562d8acbe847c2"
 
 [[link]]
 type = "threshold"

@@ -127,6 +127,22 @@ The five shlr r4/rotcr r5 pairs, rts and swap.w r5,r5 match 7mfk:00026ae0. \
 Its only caller is the byte entry jk78c:00027d74, which loads it from the \
 pool word jk78c:00027db4 and calls it at jk78c:00027d80 and jk78c:00027d8a."""
 
+[[symbol]]
+layout = "jl20a"
+address = "00026adc"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:00026adc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:00026adc"
+to = "7mfk:00026ae0"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
 [[link]]
 type = "depends"
 to = "implicit_2d_u8_8x8_lookup/fn"

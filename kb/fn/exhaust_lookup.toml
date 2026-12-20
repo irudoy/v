@@ -103,6 +103,22 @@ kind = "l0"
 supports = "identity"
 at = "jk00d:00026d86"
 
+[[symbol]]
+layout = "jl20a"
+address = "000261b4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:000261b4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:000261b4"
+to = "7mfk:000261b8"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
+
 [[status]]
 layout = "1nd"
 state = "absent"

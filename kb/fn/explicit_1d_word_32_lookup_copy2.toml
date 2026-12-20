@@ -126,6 +126,24 @@ value = "normalized-wrapper-shape-and-call-topology"
 key = "00026714"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002c9b8"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_32_lookup_copy2/fn"
+cols = 32
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002c9b8"
+to = "1ek7a:0002c9b4"
+sha256 = "a85be9101cb4ff81509714cdd42cd950e43f52f3719f3d30c7e08a0d3a6c7e85"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026714"
 former = ["inescapable-dachshund/fn/7mfk-00026714"]
@@ -185,6 +203,22 @@ key = "00026714"
 kind = "l0"
 supports = "identity"
 at = "jk78c:00028544"
+
+[[symbol]]
+layout = "jl20a"
+address = "00026710"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:00026710"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:00026710"
+to = "7mfk:00026714"
+sha256 = "69a5b421e30c27f8b6033e258591cd9b5831edc0666426eea26235edf261d63e"
 
 [[link]]
 type = "depends"

@@ -146,6 +146,22 @@ to = "7mfk:00026984"
 value = "exact-wrapper-bytes-and-reviewed-library-order"
 key = "00026984"
 
+[[symbol]]
+layout = "jl20a"
+address = "00026980"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:00026980"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:00026980"
+to = "7mfk:00026984"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
 [[link]]
 type = "depends"
 to = "explicit_axis_second_pass_fraction/fn"

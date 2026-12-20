@@ -42,3 +42,14 @@ former = ["transparent-nuthatch/fn/1me3b-000295f4"]
 kind = "l0"
 supports = "identity"
 at = "1me3b:000295f4"
+
+[[symbol]]
+layout = "1pn5a"
+address = "0002a18c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002a18c"
+to = "1ek7a:0002a188"
+sha256 = "ffddec44964c186385b0500f15b48255fb32a68d6656ed555fd57d5e70499120"

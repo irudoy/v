@@ -97,6 +97,23 @@ value = "exact-wrapper-bytes-and-call-topology"
 key = "00026388"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002b5e0"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002b5e0"
+to = "1ek7a:0002b5dc"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026388"
 former = ["impartial-cuttlefish/fn/7mfk-00026388"]
@@ -154,3 +171,19 @@ note = "Exact-byte target function serves both DFCO hooks"
 kind = "l0"
 supports = "identity"
 at = "jk78c:000281b8"
+
+[[symbol]]
+layout = "jl20a"
+address = "00026384"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:00026384"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:00026384"
+to = "7mfk:00026388"
+sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"

@@ -42,3 +42,14 @@ former = ["rainbow-dove/fn/1me3b-00028c8c"]
 kind = "l0"
 supports = "identity"
 at = "1me3b:00028c8c"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00029824"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:00029824"
+to = "1ek7a:00029820"
+sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"

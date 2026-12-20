@@ -42,3 +42,14 @@ former = ["imperial-wolverine/fn/1me3b-00028ff0"]
 kind = "l0"
 supports = "identity"
 at = "1me3b:00028ff0"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00029b88"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:00029b88"
+to = "1ek7a:00029b84"
+sha256 = "22e943d708947cc60a89a2718a1f98b4f2f8651c0ed53b46152c720590a61f3e"

@@ -99,6 +99,23 @@ value = "exact-wrapper-bytes-and-call-topology"
 key = "000266a0"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002c73c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_word_16_step_4096_lookup_copy2/fn"
+cols = 16
+step = 4096
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002c73c"
+to = "1ek7a:0002c738"
+sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
+
+[[symbol]]
 layout = "7mfk"
 address = "000266a0"
 former = ["careful-chital/fn/7mfk-000266a0"]
@@ -158,3 +175,19 @@ key = "000266a0"
 kind = "l0"
 supports = "identity"
 at = "jk78c:000284d0"
+
+[[symbol]]
+layout = "jl20a"
+address = "0002669c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:0002669c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:0002669c"
+to = "7mfk:000266a0"
+sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"

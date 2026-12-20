@@ -166,6 +166,25 @@ value = "two-input-shift-kernel-and-2d-finisher-topology"
 key = "00026040"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002944c"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002944c"
+to = "1ek7a:00029448"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026040"
 former = ["gabby-vole/fn/7mfk-00026040"]
@@ -225,6 +244,22 @@ supports = "homology"
 to = "7mfk:00026040"
 value = "two-input-shift-kernel-and-2d-finisher-topology"
 key = "00026040"
+
+[[symbol]]
+layout = "jl20a"
+address = "0002603c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:0002603c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:0002603c"
+to = "7mfk:00026040"
+sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
 
 [[link]]
 type = "depends"

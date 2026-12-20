@@ -42,3 +42,14 @@ former = ["furry-puffin/fn/1me3b-00028ac0"]
 kind = "l0"
 supports = "identity"
 at = "1me3b:00028ac0"
+
+[[symbol]]
+layout = "1pn5a"
+address = "00029658"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:00029658"
+to = "1ek7a:00029654"
+sha256 = "5174d47295da070eb1d6bfe88d0b389aede0ba917c6036716e24ea23d2395934"

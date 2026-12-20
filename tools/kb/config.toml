@@ -20,6 +20,9 @@ interp = "defs/registries/1ND0A.interp.csv"
 interp = "defs/registries/1NH0C.interp.csv"
 copy_helpers = ["00022364"]
 
+[l0.census.1pn5a]
+interp = "defs/registries/1PN5A.interp.csv"
+
 [l0.census.7mfk]
 interp = "defs/registries/JK08A.interp.csv"
 copy_helpers = ["00022558"]
@@ -34,6 +37,10 @@ copy_helpers = ["000225e4"]
 
 [l0.census.jk78c]
 interp = "defs/registries/JK78C.interp.csv"
+
+[l0.census.jl20a]
+interp = "defs/registries/JL20A.interp.csv"
+copy_helpers = ["00022558"]
 
 # Memgraph instances of this repository that run at once, the main instance
 # included. The limit follows from the resident memory of a graph with the L0

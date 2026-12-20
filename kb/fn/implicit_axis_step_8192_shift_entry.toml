@@ -212,3 +212,19 @@ supports = "homology"
 to = "7mfk:00026a60"
 value = "exact-wrapper-bytes-and-reviewed-library-order"
 key = "00026a74"
+
+[[symbol]]
+layout = "jl20a"
+address = "00026a5c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:00026a5c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:00026a5c"
+to = "7mfk:00026a60"
+sha256 = "18d2e5e34ffbc3f0bcc865eb430585daa73f830f745077c679c977c763a840be"

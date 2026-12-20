@@ -115,6 +115,26 @@ value = "normalized-wrapper-shape-and-call-topology"
 key = "000262a8"
 
 [[symbol]]
+layout = "1pn5a"
+address = "0002ac4c"
+
+[symbol.interp]
+access = "explicit"
+kernel = "interp_2d_16x16_explicit_word_axes/fn"
+cols = 16
+rows = 16
+storage = "uint16"
+x_storage = "uint16"
+y_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1pn5a:0002ac4c"
+to = "1ek7a:0002ac48"
+sha256 = "7bd3a871dd7efbd605e5687c044d6cd3a550d08a3b28fd57374507b626821243"
+
+[[symbol]]
 layout = "7mfk"
 address = "000262a8"
 former = ["elegant-dragon/fn/7mfk-000262a8"]
@@ -174,6 +194,22 @@ key = "000262a8"
 kind = "l0"
 supports = "identity"
 at = "jk78c:0002809a"
+
+[[symbol]]
+layout = "jl20a"
+address = "000262a4"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl20a:000262a4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl20a:000262a4"
+to = "7mfk:000262a8"
+sha256 = "1e3fb259ea3aa0ddce0db21c2847270bd2c48614d2ccc98c15924eb0408929be"
 
 [[link]]
 type = "depends"

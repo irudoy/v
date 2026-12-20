@@ -203,12 +203,10 @@ Exact 190-byte function body match against 1ek7a:0007c890 across 1PN5A, \
 1PN5B, and 1PP9A."""
 
 [[symbol.evidence]]
-kind = "rom-bytes"
+kind = "l0"
 supports = "identity"
 at = "1pn5a:0007bff4"
-count = 1
-value = "b44e"
-key = "predicate_call"
+value = 1
 note = """
 The BSR at 0007bff4 calls the first final-mask predicate, 0007c894. The \
 periodic coordinator starts at 0007be2c from task-list word 000221d8. The \
