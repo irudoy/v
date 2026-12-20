@@ -275,6 +275,39 @@ def default_jk08a_config(
     return cfg
 
 
+def require_jk08a_structural_config(cfg: LiveTuningConfig) -> LiveTuningConfig:
+    """Pin ``LTCF v1`` structural fields to the exact ``JK08A`` (`7MFK`) contract.
+
+    Only ``build_fingerprint`` and ``session_key`` may vary across ``JK08A``
+    images; ``protocol_version``, ``max_slots``, ``scalar_count``,
+    ``pool_size``, ``cap_flags``, and ``allowed_windows`` must match the
+    canonical ``JK08A`` layout contract.
+    """
+    validate_config(cfg)
+    expected = default_jk08a_config(
+        build_fingerprint=cfg.build_fingerprint,
+        session_key=cfg.session_key,
+    )
+    if cfg != expected:
+        mismatched = [
+            field
+            for field in (
+                "protocol_version",
+                "max_slots",
+                "scalar_count",
+                "pool_size",
+                "cap_flags",
+                "allowed_windows",
+            )
+            if getattr(cfg, field) != getattr(expected, field)
+        ]
+        raise ValueError(
+            "LTCF structural fields differ from the JK08A contract: "
+            + ", ".join(mismatched)
+        )
+    return cfg
+
+
 def validate_config(cfg: LiveTuningConfig) -> None:
     """Validate all ``LTCF v1`` structural and fail-closed bounds invariants."""
     if cfg.protocol_version != PROTOCOL_VERSION:

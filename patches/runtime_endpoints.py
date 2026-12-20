@@ -25,6 +25,7 @@ from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import map_switching_layout
 from patches import launch_control
+from patches import live_tuning
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import runtime_targets
@@ -1474,6 +1475,7 @@ class Classification:
     telemetry: str
     rolling: str
     rotational_idle: str = "absent"
+    live_tuning: str = "absent"
 
 
 # Exact erased SHA-256 of the 192-byte isc_freeze span (0x000D8040..0x000D8100),
@@ -1614,6 +1616,102 @@ def strip_rotational_idle_endpoint(
     return bytes(rom_checksums.recalculate(data, checksum_layout))
 
 
+# Live Tuning hooks whose addresses are also owned by lower runtime layers
+# (Map Switching, Launch Control, CAN Telemetry, or Rotational Idle). When Live
+# Tuning is absent these addresses hold the lower layer's value, which the
+# lower layer validates directly.
+LIVE_TUNING_LOWER_LAYER_HOOK_KEYS = frozenset({
+    "startup_chain",
+    "main_loop_transport",
+    "hcan1_sle1_vector",
+    "r4_26388_d24c8",
+    "r4_26370_d402c",
+})
+
+
+def require_coherent_live_tuning_endpoint(
+    source, lt_layout, lt_payloads, context="image"
+):
+    """Classify the optional Live Tuning layer as 'absent' or 'current'."""
+    if lt_layout is None:
+        return "absent"
+    expected_units = set(lt_layout.assembly_unit_by_key)
+    if lt_payloads is None or set(lt_payloads) != expected_units:
+        raise EndpointError(
+            "internal Live Tuning payload set differs from the layout"
+        )
+
+    owned_erased = _erased(source, lt_layout.owned_rom)
+    hook_values = {
+        hook.key: read_integer(
+            source, hook.address, hook.width, lt_layout.byte_order
+        )
+        for hook in lt_layout.hooks
+    }
+    hooks_absent = all(
+        hook_values[hook.key] != hook.replacement
+        if hook.key in LIVE_TUNING_LOWER_LAYER_HOOK_KEYS
+        else hook_values[hook.key] == hook.stock
+        for hook in lt_layout.hooks
+    )
+    if owned_erased and hooks_absent:
+        return "absent"
+
+    current_units = all(
+        source[unit.span.start : unit.span.end] == lt_payloads[unit.key]
+        for unit in lt_layout.assembly_units
+    )
+    configuration = bytes(
+        source[lt_layout.configuration.start : lt_layout.configuration.end]
+    )
+    scalar_table = bytes(
+        source[lt_layout.scalar_table.start : lt_layout.scalar_table.end]
+    )
+    reserve_erased = _erased(source, lt_layout.reserved_rom)
+    hooks_current = all(
+        hook_values[hook.key] == hook.replacement for hook in lt_layout.hooks
+    )
+    try:
+        model = live_tuning.decode_config(configuration)
+        live_tuning.require_jk08a_structural_config(model)
+        configuration_current = (
+            live_tuning.encode_config(model) == configuration
+        )
+    except (TypeError, ValueError):
+        configuration_current = False
+    scalar_table_current = scalar_table == live_tuning.encode_scalar_table()
+    if all((
+        current_units,
+        configuration_current,
+        scalar_table_current,
+        reserve_erased,
+        hooks_current,
+    )):
+        return "current"
+
+    raise EndpointError(f"{context}: partial or unknown Live Tuning state")
+
+
+def strip_live_tuning_endpoint(
+    source, lt_layout, state, checksum_layout=None
+):
+    """Restore the exact lower-layer bytes below the Live Tuning layer."""
+    if state == "absent" or lt_layout is None:
+        return bytes(source)
+    if state != "current":
+        raise EndpointError(f"unsupported Live Tuning endpoint {state!r}")
+    checksum_layout = checksum_layout or canonical_checksums.LAYOUT
+    data = bytearray(source)
+    data[lt_layout.owned_rom.start : lt_layout.owned_rom.end] = (
+        bytes([0xFF]) * lt_layout.owned_rom.size
+    )
+    for hook in lt_layout.hooks:
+        data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(
+            hook.width, lt_layout.byte_order
+        )
+    return bytes(rom_checksums.recalculate(data, checksum_layout))
+
+
 def historical_endpoints(rom):
     """Return the registered historical Rolling Launch endpoints of a ROM."""
     return tuple(
@@ -1717,19 +1815,38 @@ def _require_stock_outside_history(
 def classify_runtime(source, target, context):
     """Classify the complete runtime of an image that differs from its stock
     image inside the builder write sets."""
+    if target.live_tuning_layout is not None:
+        lt_state = require_coherent_live_tuning_endpoint(
+            source,
+            target.live_tuning_layout,
+            target.live_tuning_payloads,
+            context,
+        )
+        below_lt = strip_live_tuning_endpoint(
+            source,
+            target.live_tuning_layout,
+            lt_state,
+            target.checksum_layout,
+        )
+    else:
+        lt_state = "absent"
+        below_lt = source
     if target.rotational_idle_layout is not None:
         ri_state = require_coherent_rotational_idle_endpoint(
-            source,
+            below_lt,
             target.rotational_idle_layout,
             target.rotational_idle_payloads,
             context,
         )
         below_ri = strip_rotational_idle_endpoint(
-            source, target.rotational_idle_layout, ri_state, target.checksum_layout
+            below_lt,
+            target.rotational_idle_layout,
+            ri_state,
+            target.checksum_layout,
         )
     else:
         ri_state = "absent"
-        below_ri = source
+        below_ri = below_lt
     telemetry_state = require_coherent_telemetry_endpoint(
         below_ri,
         target.telemetry_layout,
@@ -1770,6 +1887,15 @@ def classify_runtime(source, target, context):
             f"{context}: Rotational Idle is not layered "
             "over the current CAN telemetry endpoint"
         )
+    if lt_state != "absent" and (
+        ri_state != "current"
+        or telemetry_state != "current"
+        or rolling_state != "current"
+    ):
+        raise EndpointError(
+            f"{context}: Live Tuning is not layered "
+            "over the current Rotational Idle endpoint"
+        )
     if target.rolling_layout is None:
         # The map endpoint is the complete lower runtime of a target
         # without a Rolling Launch layer.
@@ -1778,4 +1904,5 @@ def classify_runtime(source, target, context):
         telemetry=telemetry_state,
         rolling=rolling_state,
         rotational_idle=ri_state,
+        live_tuning=lt_state,
     )

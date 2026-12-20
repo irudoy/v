@@ -15,6 +15,8 @@ from patches import build_rom
 from patches import jk08a_checksums as checksums
 from patches import launch_control
 from patches import launch_control_layout
+from patches import live_tuning
+from patches import live_tuning_layout
 from patches import map_switching_layout
 from patches import can_telemetry
 from patches import rom_checksums
@@ -32,7 +34,7 @@ STOCK = (
 )
 
 
-def profile_text(*, telemetry=None, **overrides):
+def profile_text(*, telemetry=None, live_tuning=None, **overrides):
     values = {
         "stationary_enabled_maps": "[1, 3]",
         "rolling_enabled_maps": "[1, 3]",
@@ -77,6 +79,10 @@ def profile_text(*, telemetry=None, **overrides):
     if telemetry is not None:
         result += "\n[can_telemetry]\n" + "\n".join(
             f"{key} = {value}" for key, value in telemetry.items()
+        ) + "\n"
+    if live_tuning is not None:
+        result += "\n[live_tuning]\n" + "\n".join(
+            f"{key} = {value}" for key, value in live_tuning.items()
         ) + "\n"
     return result
 
@@ -229,6 +235,64 @@ class ProfileSchemaTest(unittest.TestCase):
         with self.assertRaisesRegex(build_rom.BuildError, "axis"):
             build_rom.efficiency_table(broken)
 
+    def test_live_tuning_profile_section_parses_validates_and_round_trips(self):
+        default_lt = live_tuning.default_jk08a_config()
+        default_profile = parse(profile_text())
+        self.assertEqual(default_profile.live_tuning, default_lt)
+        self.assertFalse(default_profile.live_tuning_explicit)
+        self.assertNotIn(
+            "[live_tuning]",
+            build_rom.profile_text(
+                "default", "JK08A", default_profile.calibration, live_tuning_cfg=default_lt
+            ),
+        )
+
+        # Custom build_fingerprint derives a deterministic non-zero session_key.
+        fp_only = parse(profile_text(live_tuning={"build_fingerprint": "0x12345678"}))
+        self.assertTrue(fp_only.live_tuning_explicit)
+        self.assertEqual(fp_only.live_tuning.build_fingerprint, 0x12345678)
+        self.assertEqual(
+            fp_only.live_tuning.session_key,
+            live_tuning.derive_session_key(0x12345678),
+        )
+
+        # Custom build_fingerprint + session_key round-trips via profile_text.
+        custom = parse(
+            profile_text(
+                live_tuning={
+                    "build_fingerprint": "0x11223344",
+                    "session_key": "0xCAFEBABE",
+                }
+            )
+        )
+        self.assertEqual(custom.live_tuning.build_fingerprint, 0x11223344)
+        self.assertEqual(custom.live_tuning.session_key, 0xCAFEBABE)
+        rendered = build_rom.profile_text(
+            "lt-custom",
+            "JK08A",
+            custom.calibration,
+            live_tuning_cfg=custom.live_tuning,
+        )
+        self.assertIn("[live_tuning]", rendered)
+        self.assertIn("build_fingerprint = 0x11223344", rendered)
+        self.assertIn("session_key = 0xCAFEBABE", rendered)
+        self.assertEqual(parse(rendered).live_tuning, custom.live_tuning)
+
+        # Fail-closed validation on unknown fields, zero key/fingerprint, bad types, out-of-range u32.
+        invalid_cases = (
+            ({"unknown_field": "1"}, "unsupported fields"),
+            ({"session_key": "0"}, "session_key"),
+            ({"build_fingerprint": "0"}, "build_fingerprint"),
+            ({"session_key": "0x100000000"}, "session_key"),
+            ({"build_fingerprint": "0x100000000"}, "fingerprint"),
+            ({"session_key": "true"}, "expected an integer"),
+            ({"build_fingerprint": '"abc"'}, "expected an integer"),
+        )
+        for section, pattern in invalid_cases:
+            with self.subTest(section=section):
+                with self.assertRaisesRegex(build_rom.BuildError, pattern):
+                    parse(profile_text(live_tuning=section))
+
 
 @pytest.mark.slow
 class BuildRomTest(unittest.TestCase):
@@ -278,8 +342,13 @@ class BuildRomTest(unittest.TestCase):
         launch_layout = launch_control_layout.load_layout()
         telemetry_layout = build_rom.can_telemetry_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
+        lt_layout = live_tuning_layout.load_layout()
         component_offsets = build_rom._component_offsets(
-            self.map_layout, launch_layout, telemetry_layout, ri_layout=ri_layout
+            self.map_layout,
+            launch_layout,
+            telemetry_layout,
+            ri_layout=ri_layout,
+            lt_layout=lt_layout,
         )
         permitted = component_offsets | set(checksums.checksum_byte_offsets())
         output_hashes = set()
@@ -380,6 +449,8 @@ class BuildRomTest(unittest.TestCase):
                 self.assertEqual(result.rolling_instruction_count, 0)
                 self.assertIsNone(target.telemetry_layout)
                 self.assertEqual(result.telemetry_instruction_count, 0)
+                self.assertIsNone(target.live_tuning_layout)
+                self.assertEqual(result.live_tuning_instruction_count, 0)
                 self.assertEqual(
                     target.map_layout.variant,
                     (
@@ -447,6 +518,65 @@ class BuildRomTest(unittest.TestCase):
                 ):
                     build_rom.build_image(source, profile=profile)
 
+    def test_a_relocated_target_refuses_non_default_live_tuning_settings(self):
+        custom_lt = live_tuning.default_jk08a_config(
+            build_fingerprint=0x22334455, session_key=0x66778899
+        )
+        default_lt = live_tuning.default_jk08a_config()
+        pairs = (
+            (runtime_targets.RELOCATED_8MFK_FAMILY, "JK00C"),
+            (runtime_targets.SH7059_1ND_FAMILY, "1ND0A"),
+            (runtime_targets.SH7058_JK78C_FAMILY, "JK78C"),
+        )
+        for family, rom in pairs:
+            for label, cfg in (("custom", custom_lt), ("explicit-default", default_lt)):
+                with self.subTest(rom=rom, case=label):
+                    profile = replace(
+                        build_rom.builtin_profile(family),
+                        live_tuning=cfg,
+                        live_tuning_explicit=True,
+                    )
+                    source = self.family_images[rom].data
+                    with self.assertRaisesRegex(
+                        build_rom.BuildError,
+                        "Live Tuning settings are not supported on this ROM",
+                    ):
+                        build_rom.build_image(source, profile=profile)
+
+    def test_jk08a_build_installs_live_tuning_5th_layer(self):
+        result = self.base_result
+        self.assertEqual(result.live_tuning_instruction_count, 1932)
+        self.assertEqual(result.live_tuning_code_entry_count, 27)
+        self.assertEqual(
+            result.live_tuning_configuration,
+            live_tuning.encode_config(live_tuning.default_jk08a_config()),
+        )
+        self.assertNotEqual(result.rotational_idle_stage_sha256, result.output_sha256)
+        manifest = build_rom.manifest_data(result, "stock.bin", "output.bin")
+        self.assertEqual(
+            manifest["stages"]["rotational_idle_sha256"],
+            result.rotational_idle_stage_sha256,
+        )
+        self.assertEqual(
+            manifest["stages"]["live_tuning_sha256"],
+            result.output_sha256,
+        )
+        self.assertEqual(manifest["audit"]["live_tuning_instruction_count"], 1932)
+        self.assertEqual(manifest["audit"]["live_tuning_code_entry_count"], 27)
+        lt_summary = manifest["output"]["configuration"]["live_tuning"]
+        default_lt = live_tuning.default_jk08a_config()
+        self.assertEqual(
+            lt_summary,
+            {
+                "build_fingerprint": default_lt.build_fingerprint,
+                "pool_size": default_lt.pool_size,
+                "max_slots": default_lt.max_slots,
+                "scalar_count": default_lt.scalar_count,
+                "cap_flags": default_lt.cap_flags,
+            },
+        )
+        self.assertNotIn("session_key", lt_summary)
+
     def test_unknown_identity_and_unsupported_rom_are_rejected(self):
         wrong_identity = bytearray(self.stock)
         wrong_identity[
@@ -479,8 +609,13 @@ class BuildRomTest(unittest.TestCase):
         launch_layout = launch_control_layout.load_layout()
         telemetry_layout = build_rom.can_telemetry_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
+        lt_layout = live_tuning_layout.load_layout()
         permitted = build_rom._component_offsets(
-            map_layout, launch_layout, telemetry_layout, ri_layout=ri_layout
+            map_layout,
+            launch_layout,
+            telemetry_layout,
+            ri_layout=ri_layout,
+            lt_layout=lt_layout,
         ) | set(checksums.checksum_byte_offsets())
         changed = {
             offset
@@ -710,6 +845,18 @@ class BuildArtifactsTest(unittest.TestCase):
             self.assertEqual(
                 manifest["output"]["sha256"],
                 self.base_result.output_sha256,
+            )
+            self.assertEqual(
+                manifest["stages"]["live_tuning_sha256"],
+                self.base_result.output_sha256,
+            )
+            self.assertEqual(
+                manifest["stages"]["rotational_idle_sha256"],
+                self.base_result.rotational_idle_stage_sha256,
+            )
+            self.assertNotIn(
+                "session_key",
+                manifest["output"]["configuration"]["live_tuning"],
             )
 
             Path(f"{output_path}.sha256").write_text(

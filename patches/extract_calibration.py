@@ -42,6 +42,7 @@ from patches import can_telemetry
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import launch_control
+from patches import live_tuning
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import runtime_endpoints
@@ -67,6 +68,7 @@ class Extraction:
         map_switching_eeprom.EepromPersistenceConfig | None
     ) = None
     rotational_idle: rotational_idle.Calibration | None = None
+    live_tuning: live_tuning.LiveTuningConfig | None = None
 
     @property
     def has_profile(self):
@@ -170,7 +172,7 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         )
 
     if all(source[offset] == stock[offset] for offset in ranges.write_offsets):
-        map_state = rolling_state = telemetry_state = ri_state = ABSENT
+        map_state = rolling_state = telemetry_state = ri_state = lt_state = ABSENT
         reference = stock
     else:
         try:
@@ -183,6 +185,7 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         rolling_state = classification.rolling
         telemetry_state = classification.telemetry
         ri_state = classification.rotational_idle
+        lt_state = classification.live_tuning
         reference = fresh_build_reference(target)
 
     settings = []
@@ -248,6 +251,21 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
             raise ExtractionError(
                 f"{source_name}: Rotational Idle record does not round trip"
             )
+    live_tuning_cfg = None
+    if lt_state != ABSENT and target.live_tuning_layout is not None:
+        lt_span = target.live_tuning_layout.configuration
+        lt_record = bytes(source[lt_span.start : lt_span.end])
+        try:
+            live_tuning_cfg = live_tuning.decode_config(lt_record)
+            live_tuning.require_jk08a_structural_config(live_tuning_cfg)
+        except ValueError as error:
+            raise ExtractionError(
+                f"{source_name}: Live Tuning record is invalid: {error}"
+            ) from error
+        if live_tuning.encode_config(live_tuning_cfg) != lt_record:
+            raise ExtractionError(
+                f"{source_name}: Live Tuning record does not round trip"
+            )
     calibration = calibration_file.CalibrationFile(
         rom=selected,
         stock_sha256=sha256(stock),
@@ -268,6 +286,7 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         map_switching=map_switching_cfg,
         map_switching_eeprom=map_switching_ee_cfg,
         rotational_idle=rotational_idle_cfg,
+        live_tuning=live_tuning_cfg,
     )
 
 
@@ -281,6 +300,7 @@ def profile_bytes(extraction, name):
         extraction.map_switching,
         extraction.map_switching_eeprom,
         extraction.rotational_idle,
+        extraction.live_tuning,
     )
     profile = build_rom.parse_profile(text.encode("utf-8"), name)
     telemetry = extraction.telemetry or can_telemetry.default_configuration()
@@ -293,12 +313,14 @@ def profile_bytes(extraction, name):
         or map_switching_eeprom.EepromPersistenceConfig()
     )
     expected_ri = extraction.rotational_idle or rotational_idle.Calibration()
+    expected_lt = extraction.live_tuning or live_tuning.default_jk08a_config()
     if (
         profile.calibration != extraction.rolling
         or profile.telemetry != telemetry
         or profile.map_switching != expected_ms
         or profile.map_switching_eeprom != expected_ee
         or profile.rotational_idle != expected_ri
+        or profile.live_tuning != expected_lt
     ):
         raise ExtractionError("extracted profile does not round trip")
     return text.encode("utf-8")

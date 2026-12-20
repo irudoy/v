@@ -10,15 +10,20 @@ from types import SimpleNamespace
 import pytest
 
 from patches import apply_live_tuning
+from patches import build_rom
 from patches import can_telemetry
 from patches import can_telemetry_compose
+from patches import extract_calibration
 from patches import jk08a_checksums
 from patches import jk08a_runtime_reservations as reservations
 from patches import live_tuning as lt
 from patches import live_tuning_assembly
 from patches import live_tuning_compose
 from patches import live_tuning_layout as lt_layout
+from patches import preflash
 from patches import rotational_idle_compose
+from patches import runtime_endpoints
+from patches import runtime_targets
 from tools.logs import live_tuning_protocol as proto
 from tools.logs.can_telemetry_schema import crc16_ccitt_false
 
@@ -1155,3 +1160,137 @@ def test_read_region3_metadata_bounds_and_adjacent_window_rejection():
 
     assert _reply(adj_model, proto.build_map_prep(2, 0x0000A0FE, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
     assert _reply(adj_model, proto.build_map_commit(2, 0x0008, 4))[1] == proto.Status.ERR_BOUNDS
+
+
+# ---------------------------------------------------------------------------
+# 5. Builder, Extraction, Upgrade, and Preflash Integration (5-Layer JK08A)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.slow
+def test_build_rom_extract_upgrade_and_preflash_5layer_jk08a(
+    composed_base4: bytes,
+):
+    target = runtime_targets.load_runtime_target("JK08A")
+    stock = target.stock_image.data
+
+    # 1. Default 5-layer JK08A build includes Live Tuning with exact counts.
+    default_built = build_rom.build_image(stock, rom="JK08A", source_name="JK08A stock")
+    assert default_built.live_tuning_instruction_count == 1932
+    assert default_built.live_tuning_code_entry_count == 27
+    assert default_built.live_tuning_configuration == lt.encode_config(lt.default_jk08a_config())
+
+    # 2. Extract and classify the 5-layer build as live_tuning == "current".
+    cls5 = runtime_endpoints.classify_runtime(default_built.data, target, "built-5layer")
+    assert cls5.live_tuning == "current"
+    ext5 = extract_calibration.extract(default_built.data, rom="JK08A")
+    assert ext5.live_tuning == lt.default_jk08a_config()
+
+    # 3. Classify a 4-layer (v3-8 style, no LT) image as live_tuning == "absent"
+    #    and upgrade it cleanly to the exact 5-layer build.
+    base4_rom = bytes(jk08a_checksums.recalculate(composed_base4))
+    cls4 = runtime_endpoints.classify_runtime(base4_rom, target, "base4")
+    assert cls4.live_tuning == "absent"
+    assert cls4.rotational_idle == "current"
+    ext4 = extract_calibration.extract(base4_rom, rom="JK08A")
+    assert ext4.live_tuning is None
+    upgraded_from_4 = build_rom.upgrade_image(base4_rom, rom="JK08A")
+    assert upgraded_from_4.data == default_built.data
+
+    # 4. 5-layer image with custom [live_tuning] config + user calibrations:
+    #    extracts config, upgrades preserving both, and preflash.check_image qualifies byte-for-byte.
+    custom_lt = lt.default_jk08a_config(
+        build_fingerprint=0x2468ACE0,
+        session_key=0x90ABCDEF,
+    )
+    custom_profile = replace(
+        build_rom.builtin_profile("JK08A"),
+        live_tuning=custom_lt,
+        live_tuning_explicit=True,
+    )
+    custom_built = build_rom.build_image(
+        stock, rom="JK08A", profile=custom_profile, source_name="JK08A stock"
+    )
+    tuned = bytearray(custom_built.data)
+    cal_addr = target.map_layout.families[0].canonical_address
+    tuned[cal_addr] ^= 0x01
+    tuned_rom = bytes(jk08a_checksums.recalculate(tuned))
+
+    ext_custom = extract_calibration.extract(tuned_rom, rom="JK08A")
+    assert ext_custom.live_tuning == custom_lt
+    assert len(ext_custom.calibration.elements) == 1
+
+    upgraded_5 = build_rom.upgrade_image(tuned_rom, rom="JK08A")
+    assert upgraded_5.data == tuned_rom
+
+    report = preflash.check_image(tuned_rom, "JK08A")
+    assert (report.rom, report.runtime, report.calibration_bytes) == ("JK08A", "current", 1)
+
+
+@pytest.mark.parametrize(
+    ("label", "tamper"),
+    (
+        ("pool_size", lambda cfg: replace(cfg, pool_size=0x8000)),
+        (
+            "allowed_windows",
+            lambda cfg: replace(cfg, allowed_windows=((0x00008200, 0x00030000),)),
+        ),
+    ),
+)
+def test_ltcf_structural_tampering_rejected_fail_closed(
+    layout: lt_layout.Layout,
+    composed_base4: bytes,
+    label: str,
+    tamper,
+):
+    target = runtime_targets.load_runtime_target("JK08A")
+    default_cfg = lt.default_jk08a_config()
+    bad_cfg = tamper(default_cfg)
+    bad_raw = lt.encode_config(bad_cfg)
+
+    with pytest.raises(ValueError, match=label):
+        lt.require_jk08a_structural_config(bad_cfg)
+
+    with pytest.raises(ValueError, match=label):
+        live_tuning_compose.compose(
+            base=composed_base4, layout=layout, configuration=bad_cfg
+        )
+
+    bad_profile = replace(
+        build_rom.builtin_profile("JK08A"),
+        live_tuning=bad_cfg,
+        live_tuning_explicit=True,
+    )
+    with pytest.raises(build_rom.BuildError, match=label):
+        build_rom.build_image(
+            target.stock_image.data, rom="JK08A", profile=bad_profile
+        )
+
+    composed5 = bytearray(
+        live_tuning_compose.compose(base=composed_base4, layout=layout).data
+    )
+    composed5[layout.configuration.start : layout.configuration.end] = bad_raw
+    tampered_rom = bytes(jk08a_checksums.recalculate(composed5))
+
+    with pytest.raises(
+        runtime_endpoints.EndpointError,
+        match="partial or unknown Live Tuning state",
+    ):
+        runtime_endpoints.require_coherent_live_tuning_endpoint(
+            tampered_rom,
+            target.live_tuning_layout,
+            target.live_tuning_payloads,
+            "tampered",
+        )
+
+    with pytest.raises(
+        extract_calibration.ExtractionError,
+        match="partial or unknown Live Tuning state",
+    ):
+        extract_calibration.extract(tampered_rom, rom="JK08A")
+
+    with pytest.raises(
+        preflash.PreflashError,
+        match="partial or unknown Live Tuning state",
+    ):
+        preflash.check_image(tampered_rom, "JK08A")

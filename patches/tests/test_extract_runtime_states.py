@@ -1055,7 +1055,9 @@ def test_partial_map_pointer_state_is_rejected():
 )
 def test_partial_can_telemetry_states_are_rejected(case):
     layout = target("JK08A").telemetry_layout
-    source = bytearray(built("JK08A"))
+    source = bytearray(
+        endpoint_images.without_live_tuning_layer(target("JK08A"), built("JK08A"))
+    )
     if case == "damaged-unit":
         source[layout.assembly_units[0].span.start] ^= 1
     elif case == "damaged-hook":

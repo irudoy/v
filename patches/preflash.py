@@ -39,6 +39,7 @@ from patches import build_rom
 from patches import byte_diff
 from patches import can_telemetry
 from patches import extract_calibration
+from patches import live_tuning
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import launch_control
@@ -59,6 +60,7 @@ TESTS = (
     "patches/tests/test_can_telemetry.py",
     "patches/tests/test_extract_calibration.py",
     "patches/tests/test_extract_runtime_states.py",
+    "patches/tests/test_live_tuning.py",
     "patches/tests/test_rom_checksums.py",
     "patches/tests/test_rotational_idle.py",
     "patches/tests/test_runtime_endpoints.py",
@@ -102,6 +104,11 @@ def _rebuild(stock, target, extraction):
             f"(Launch Control {states['rolling_launch']}, CAN telemetry "
             f"{states['can_telemetry']}); rebuild it at HEAD"
         )
+    if target.live_tuning_layout is not None and extraction.live_tuning is None:
+        raise PreflashError(
+            "image carries a historical runtime endpoint "
+            "(Live Tuning absent); rebuild it at HEAD"
+        )
     profile = build_rom.Profile(
         name="image settings",
         rom=target.rom,
@@ -120,6 +127,10 @@ def _rebuild(stock, target, extraction):
         rotational_idle=(
             extraction.rotational_idle
             or rotational_idle.Calibration()
+        ),
+        live_tuning=(
+            extraction.live_tuning
+            or live_tuning.default_jk08a_config()
         ),
     )
     try:

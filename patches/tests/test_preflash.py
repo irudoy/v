@@ -10,6 +10,7 @@ import pytest
 
 from patches import build_rom
 from patches import launch_control as rolling_launch
+from patches import live_tuning
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import preflash
@@ -137,6 +138,48 @@ def test_non_default_rotational_idle_settings_qualify():
     ).data
     report = preflash.check_image(data, "JK08A")
     assert (report.rom, report.runtime, report.calibration_bytes) == ("JK08A", "current", 0)
+
+
+def test_non_default_live_tuning_settings_and_calibration_qualify():
+    profile = replace(
+        build_rom.builtin_profile("JK08A"),
+        live_tuning=live_tuning.default_jk08a_config(
+            build_fingerprint=0x12345678,
+            session_key=0xCAFEBABE,
+        ),
+        live_tuning_explicit=True,
+    )
+    built_img = build_rom.build_image(
+        target("JK08A").stock_image.data,
+        rom="JK08A",
+        profile=profile,
+        source_name="JK08A stock",
+    ).data
+    calibrated = edited("JK08A", built_img, map_edits("JK08A"))
+    report = preflash.check_image(calibrated, "JK08A")
+    assert (report.rom, report.runtime, report.calibration_bytes) == (
+        "JK08A",
+        "current",
+        len(target("JK08A").map_layout.families),
+    )
+    assert "patches/tests/test_live_tuning.py" in preflash.TESTS
+
+
+def test_pre_live_tuning_jk08a_image_is_refused_with_rebuild_guidance():
+    from patches import runtime_endpoints
+
+    jk08a = target("JK08A")
+    base4 = runtime_endpoints.strip_live_tuning_endpoint(
+        built("JK08A"),
+        jk08a.live_tuning_layout,
+        "current",
+        jk08a.checksum_layout,
+    )
+    with pytest.raises(
+        preflash.PreflashError,
+        match=r"Live Tuning absent.*rebuild it at HEAD",
+    ):
+        preflash.check_image(base4, "JK08A")
 
 
 def built_with(rom, **changes):

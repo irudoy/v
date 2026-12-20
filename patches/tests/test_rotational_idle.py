@@ -307,8 +307,14 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
 
     def test_pre_rotational_idle_image_upgrades_cleanly(self):
         built = build_rom.build_image(self.stock, rom="JK08A").data
-        legacy = runtime_endpoints.strip_rotational_idle_endpoint(
+        without_lt = runtime_endpoints.strip_live_tuning_endpoint(
             built,
+            self.target.live_tuning_layout,
+            "current",
+            self.target.checksum_layout,
+        )
+        legacy = runtime_endpoints.strip_rotational_idle_endpoint(
+            without_lt,
             self.target.rotational_idle_layout,
             "current",
             self.target.checksum_layout,
@@ -342,8 +348,15 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             for digest in digests.values():
                 self.assertEqual(len(digest), 64, key)
         # Reconstruct an exact ricf-v2-can-pn image (erased isc_freeze, pre-tail-jump
-        # ri_startup_wrapper, and stock ISC hooks).
-        built_can_pn = bytearray(build_rom.build_image(self.stock, rom="JK08A").data)
+        # ri_startup_wrapper, and stock ISC hooks) on top of a pre-Live-Tuning base.
+        built_5layer = build_rom.build_image(self.stock, rom="JK08A").data
+        base_4layer = runtime_endpoints.strip_live_tuning_endpoint(
+            built_5layer,
+            self.target.live_tuning_layout,
+            "current",
+            self.target.checksum_layout,
+        )
+        built_can_pn = bytearray(base_4layer)
         isc_unit = layout.assembly_unit_by_key["isc_freeze"]
         built_can_pn[isc_unit.span.start : isc_unit.span.end] = (
             bytes([0xFF]) * isc_unit.span.size
@@ -372,11 +385,11 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
         self.assertEqual(can_pn_cls.telemetry, "current")
         self.assertEqual(
             build_rom.upgrade_image(can_pn_image, rom="JK08A").data,
-            build_rom.build_image(self.stock, rom="JK08A").data,
+            built_5layer,
         )
 
         # Verify synthetic historical endpoint with all current hooks too.
-        built = bytearray(build_rom.build_image(self.stock, rom="JK08A").data)
+        built = bytearray(base_4layer)
         engine = layout.assembly_unit_by_key["engine"]
         built[engine.span.start] ^= 0x01
         historical_image = bytes(
@@ -399,10 +412,7 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             self.assertEqual(classification.rolling, "current")
             self.assertEqual(classification.telemetry, "current")
             upgraded = build_rom.upgrade_image(historical_image, rom="JK08A")
-            self.assertEqual(
-                upgraded.data,
-                build_rom.build_image(self.stock, rom="JK08A").data,
-            )
+            self.assertEqual(upgraded.data, built_5layer)
 
     def test_relocated_rom_rejects_custom_rotational_idle_profile(self):
         jk00d = runtime_targets.load_runtime_target("JK00D")

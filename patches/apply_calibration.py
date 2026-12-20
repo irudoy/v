@@ -41,6 +41,7 @@ from patches import extract_calibration
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
 from patches import launch_control
+from patches import live_tuning
 from patches import rom_checksums
 from patches import rotational_idle
 from patches import runtime_targets
@@ -92,6 +93,9 @@ def _records(target, data):
     if target.rotational_idle_layout is not None:
         ri = target.rotational_idle_layout.configuration
         records["rotational_idle"] = bytes(data[ri.start : ri.end])
+    if target.live_tuning_layout is not None:
+        lt = target.live_tuning_layout.configuration
+        records["live_tuning"] = bytes(data[lt.start : lt.end])
     return records
 
 
@@ -129,6 +133,21 @@ def _require_fresh_build(source, target, rom, source_name):
             if "rotational_idle" in records
             else rotational_idle.Calibration()
         )
+        live_tuning_cfg = (
+            live_tuning.require_jk08a_structural_config(
+                live_tuning.decode_config(records["live_tuning"])
+            )
+            if "live_tuning" in records
+            else live_tuning.default_jk08a_config()
+        )
+        if (
+            "live_tuning" in records
+            and live_tuning.encode_config(live_tuning_cfg)
+            != records["live_tuning"]
+        ):
+            raise ValueError(
+                "Live Tuning configuration record does not round trip"
+            )
     except (TypeError, ValueError) as error:
         raise ApplicationError(
             f"{source_name}: is not a fresh build of the {rom} stock image: "
@@ -155,6 +174,7 @@ def _require_fresh_build(source, target, rom, source_name):
         map_switching=map_switching_cfg,
         map_switching_eeprom=map_switching_ee_cfg,
         rotational_idle=rotational_idle_cfg,
+        live_tuning=live_tuning_cfg,
     )
     try:
         fresh = build_rom.build_image(

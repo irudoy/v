@@ -39,6 +39,7 @@ from patches import apply_map_switching
 from patches import apply_launch_control
 from patches import apply_can_telemetry
 from patches import apply_rotational_idle
+from patches import apply_live_tuning
 from patches import byte_diff
 from patches import can_telemetry
 from patches import can_telemetry_compose
@@ -46,6 +47,9 @@ from patches import can_telemetry_layout
 from patches import can_telemetry_profile
 from patches import jk08a_checksums as canonical_checksums
 from patches import jk08a_runtime_reservations
+from patches import live_tuning
+from patches import live_tuning_compose
+from patches import live_tuning_layout
 from patches import map_switching_compose
 from patches import map_switching_cruise_free
 from patches import map_switching_eeprom
@@ -73,7 +77,7 @@ PROFILE_REQUIRED_ROOT_KEYS = frozenset(
     ("schema_version", "rom", "name", "launch_control")
 )
 PROFILE_OPTIONAL_ROOT_KEYS = frozenset(
-    ("can_telemetry", "map_switching", "rotational_idle")
+    ("can_telemetry", "map_switching", "rotational_idle", "live_tuning")
 )
 MAP_SWITCHING_INTEGER_KEYS = (
     "cancel_hold_ticks",
@@ -161,6 +165,10 @@ ROTATIONAL_IDLE_PROFILE_KEYS = frozenset((
     *ROTATIONAL_IDLE_INTEGER_KEYS,
     *ROTATIONAL_IDLE_SLOT_KEYS,
 ))
+LIVE_TUNING_PROFILE_KEYS = frozenset((
+    "build_fingerprint",
+    "session_key",
+))
 
 
 class BuildError(ValueError):
@@ -193,6 +201,10 @@ class Profile:
     map_switching_eeprom_explicit: bool = False
     rotational_idle: rotational_idle.Calibration = rotational_idle.Calibration()
     rotational_idle_explicit: bool = False
+    live_tuning: live_tuning.LiveTuningConfig = (
+        live_tuning.default_jk08a_config()
+    )
+    live_tuning_explicit: bool = False
 
 
 @dataclass(frozen=True)
@@ -231,6 +243,10 @@ class BuildResult:
     rotational_idle_instruction_count: int = 0
     rotational_idle_code_entry_count: int = 0
     rotational_idle_diagnostic_count: int = 0
+    rotational_idle_stage_sha256: str = ""
+    live_tuning_configuration: bytes = b""
+    live_tuning_instruction_count: int = 0
+    live_tuning_code_entry_count: int = 0
 
 
 def sha256(data):
@@ -741,6 +757,45 @@ def parse_profile(raw_bytes, path):
             raise BuildError(
                 f"{path}: Rotational Idle configuration round trip differs"
             )
+    lt_values = raw.get("live_tuning")
+    lt_explicit = False
+    if lt_values is None:
+        lt_cfg = live_tuning.default_jk08a_config()
+    else:
+        if not isinstance(lt_values, dict):
+            raise BuildError(f"{path} [live_tuning]: expected a TOML table")
+        extra_lt = sorted(set(lt_values) - LIVE_TUNING_PROFILE_KEYS)
+        if extra_lt:
+            raise BuildError(
+                f"{path} [live_tuning]: unsupported fields {extra_lt}"
+            )
+        lt_explicit = True
+        default_lt = live_tuning.default_jk08a_config()
+        build_fingerprint = _require_integer(
+            lt_values.get("build_fingerprint", default_lt.build_fingerprint),
+            "live_tuning.build_fingerprint",
+        )
+        session_key = (
+            _require_integer(
+                lt_values["session_key"], "live_tuning.session_key"
+            )
+            if "session_key" in lt_values
+            else None
+        )
+        try:
+            lt_cfg = live_tuning.default_jk08a_config(
+                build_fingerprint=build_fingerprint,
+                session_key=session_key,
+            )
+            live_tuning.validate_config(lt_cfg)
+            encoded_lt = live_tuning.encode_config(lt_cfg)
+            decoded_lt = live_tuning.decode_config(encoded_lt)
+        except ValueError as error:
+            raise BuildError(f"{path}: {error}") from error
+        if decoded_lt != lt_cfg:
+            raise BuildError(
+                f"{path}: Live Tuning configuration round trip differs"
+            )
     return Profile(
         name=name.strip(),
         rom=rom,
@@ -754,6 +809,8 @@ def parse_profile(raw_bytes, path):
         map_switching_eeprom_explicit=map_switching_eeprom_explicit,
         rotational_idle=ri_cfg,
         rotational_idle_explicit=ri_explicit,
+        live_tuning=lt_cfg,
+        live_tuning_explicit=lt_explicit,
     )
 
 
@@ -765,6 +822,7 @@ def profile_text(
     map_switching=None,
     map_switching_eeprom_cfg=None,
     rotational_idle_cfg=None,
+    live_tuning_cfg=None,
 ):
     """Return a strict local TOML profile; ``telemetry=None`` omits the
     optional CAN telemetry table."""
@@ -865,6 +923,14 @@ def profile_text(
             items = [getattr(slot, key) for slot in rotational_idle_cfg.slots]
             value = items[0] if len(set(items)) == 1 else json.dumps(items)
             lines.append(f"{key} = {value}")
+    default_lt = live_tuning.default_jk08a_config()
+    if live_tuning_cfg is not None and live_tuning_cfg != default_lt:
+        lines += [
+            "",
+            "[live_tuning]",
+            f"build_fingerprint = 0x{live_tuning_cfg.build_fingerprint:08X}",
+            f"session_key = 0x{live_tuning_cfg.session_key:08X}",
+        ]
     return "\n".join(lines) + "\n"
 
 
@@ -875,7 +941,8 @@ def _range_offsets(ranges):
 
 
 def _component_ranges(
-    map_layout, launch_layout, telemetry_layout=None, ri_layout=None
+    map_layout, launch_layout, telemetry_layout=None, ri_layout=None,
+    lt_layout=None,
 ):
     return (
         map_switching_compose.composition_write_ranges(map_layout)
@@ -894,16 +961,23 @@ def _component_ranges(
             if ri_layout is None
             else rotational_idle_compose.composition_write_ranges(ri_layout)
         )
+        + (
+            ()
+            if lt_layout is None
+            else live_tuning_compose.composition_write_ranges(lt_layout)
+        )
     )
 
 
 def _component_offsets(
     map_layout, launch_layout, telemetry_layout=None,
-    checksum_layout=None, ri_layout=None,
+    checksum_layout=None, ri_layout=None, lt_layout=None,
 ):
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     result = _range_offsets(
-        _component_ranges(map_layout, launch_layout, telemetry_layout, ri_layout)
+        _component_ranges(
+            map_layout, launch_layout, telemetry_layout, ri_layout, lt_layout
+        )
     )
     overlap = result & set(
         rom_checksums.checksum_byte_offsets(checksum_layout)
@@ -1100,6 +1174,22 @@ def build_image(
             f"{selected_rom}: Rotational Idle settings are not "
             "supported on this ROM"
         )
+    if not isinstance(profile.live_tuning, live_tuning.LiveTuningConfig):
+        raise BuildError("profile Live Tuning configuration is invalid")
+    try:
+        live_tuning.require_jk08a_structural_config(profile.live_tuning)
+    except ValueError as error:
+        raise BuildError(
+            f"profile Live Tuning configuration is invalid: {error}"
+        ) from error
+    if target.live_tuning_layout is None and (
+        profile.live_tuning_explicit
+        or profile.live_tuning != live_tuning.default_jk08a_config()
+    ):
+        raise BuildError(
+            f"{selected_rom}: Live Tuning settings are not "
+            "supported on this ROM"
+        )
     cruise_free_bytes = (
         profile.map_switching.to_bytes()
         if map_layout.cruise_free is not None
@@ -1113,10 +1203,12 @@ def build_image(
     launch_layout = target.rolling_layout
     telemetry_layout = target.telemetry_layout
     ri_layout = target.rotational_idle_layout
+    lt_layout = target.live_tuning_layout
     map_payloads = target.map_payloads
     launch_payloads = target.rolling_payloads
     telemetry_payloads = target.telemetry_payloads
     ri_payloads = target.rotational_idle_payloads
+    lt_payloads = target.live_tuning_payloads
     checksum_layout = target.checksum_layout
     try:
         component_offsets = _component_offsets(
@@ -1125,6 +1217,7 @@ def build_image(
             telemetry_layout,
             checksum_layout,
             ri_layout=ri_layout,
+            lt_layout=lt_layout,
         )
         map_result = apply_map_switching.patch_image(
             source,
@@ -1189,9 +1282,27 @@ def build_image(
                 expected_source_sha256=sha256(telemetry_stage),
                 checksum_layout=checksum_layout,
             )
-            final_data = ri_result.data
+            rotational_idle_stage = ri_result.data
         else:
-            final_data = telemetry_stage
+            rotational_idle_stage = telemetry_stage
+        lt_result = None
+        if lt_layout is not None:
+            lt_result = apply_live_tuning.patch_image(
+                rotational_idle_stage,
+                configuration=profile.live_tuning,
+                layout=lt_layout,
+                blobs=lt_payloads,
+                telemetry_layout=telemetry_layout,
+                telemetry_payloads=telemetry_payloads,
+                ri_layout=ri_layout,
+                ri_payloads=ri_payloads,
+                source_name=f"{source_name} complete Rotational Idle stage",
+                expected_source_sha256=sha256(rotational_idle_stage),
+                checksum_layout=checksum_layout,
+            )
+            final_data = lt_result.data
+        else:
+            final_data = rotational_idle_stage
         output_verification = rom_checksums.require_valid(
             final_data,
             checksum_layout,
@@ -1206,6 +1317,7 @@ def build_image(
         apply_launch_control.PatchError,
         apply_can_telemetry.PatchError,
         apply_rotational_idle.PatchError,
+        apply_live_tuning.PatchError,
     ) as error:
         if isinstance(error, BuildError):
             raise
@@ -1277,6 +1389,16 @@ def build_image(
         ),
         rotational_idle_diagnostic_count=(
             0 if ri_result is None else ri_result.diagnostic_count
+        ),
+        rotational_idle_stage_sha256=sha256(rotational_idle_stage),
+        live_tuning_configuration=(
+            b"" if lt_result is None else lt_result.configuration
+        ),
+        live_tuning_instruction_count=(
+            0 if lt_result is None else lt_result.instruction_count
+        ),
+        live_tuning_code_entry_count=(
+            0 if lt_result is None else lt_result.code_entry_count
         ),
     )
 
@@ -1352,15 +1474,29 @@ def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None)
             )
             else extraction.rotational_idle or default_ri
         )
+        default_lt = live_tuning.default_jk08a_config()
+        lt_overridden = explicit and (
+            profile.live_tuning_explicit
+            or profile.live_tuning != default_lt
+        )
+        lt_cfg = (
+            profile.live_tuning
+            if lt_overridden
+            else extraction.live_tuning or default_lt
+        )
         profile = Profile(name=name, rom=scope, calibration=calibration,
                           telemetry=extraction.telemetry or can_telemetry.default_configuration(),
                           source=origin, sha256=digest, map_switching=ms_cfg,
-                          map_switching_eeprom=ee_cfg, rotational_idle=ri_cfg)
+                          map_switching_eeprom=ee_cfg, rotational_idle=ri_cfg,
+                          live_tuning=lt_cfg,
+                          live_tuning_explicit=lt_overridden)
         fresh = build_image(target.stock_image.data, rom=selected, profile=profile,
                             source_name=f"{selected} stock")
         application = apply_calibration.apply(
             fresh.data, extraction.calibration, replace_settings=explicit
         )
+        # calibration_file v1 pins [settings] to ("rolling_launch", "can_telemetry");
+        # map_switching, EEPROM, rotational_idle, and live_tuning travel via Profile.
         if any(
             state != "matched"
             and not (explicit and component == "rolling_launch")
@@ -1372,7 +1508,8 @@ def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None)
         changed, permitted, checksum_changed = _validate_preservation(
             source, application.data,
             _component_offsets(target.map_layout, target.rolling_layout, target.telemetry_layout,
-                               target.checksum_layout, ri_layout=target.rotational_idle_layout)
+                               target.checksum_layout, ri_layout=target.rotational_idle_layout,
+                               lt_layout=target.live_tuning_layout)
             | runtime_endpoints.historical_write_offsets(selected),
             target.checksum_layout)
         checksums = rom_checksums.require_valid(source, target.checksum_layout, source_name)
@@ -1410,7 +1547,12 @@ def _checksum_dict(values):
 
 
 def _runtime_configuration_data(
-    launch_data, telemetry_data, mailbox_record, efficiency=b"", ri_data=b""
+    launch_data,
+    telemetry_data,
+    mailbox_record,
+    efficiency=b"",
+    ri_data=b"",
+    lt_data=b"",
 ):
     launch = None
     if launch_data:
@@ -1437,6 +1579,15 @@ def _runtime_configuration_data(
         result["rotational_idle"] = {
             "configuration_hex": ri_data.hex(),
             "settings": ri_settings,
+        }
+    if lt_data:
+        lt_cfg = live_tuning.decode_config(lt_data)
+        result["live_tuning"] = {
+            "build_fingerprint": lt_cfg.build_fingerprint,
+            "pool_size": lt_cfg.pool_size,
+            "max_slots": lt_cfg.max_slots,
+            "scalar_count": lt_cfg.scalar_count,
+            "cap_flags": lt_cfg.cap_flags,
         }
     return result
 
@@ -1489,8 +1640,18 @@ def manifest_data(result, input_path, output_path):
                 result.telemetry_stage_sha256 or result.output_sha256
             ),
             **(
-                {"rotational_idle_sha256": result.output_sha256}
+                {
+                    "rotational_idle_sha256": (
+                        result.rotational_idle_stage_sha256
+                        or result.output_sha256
+                    )
+                }
                 if result.rotational_idle_instruction_count > 0
+                else {}
+            ),
+            **(
+                {"live_tuning_sha256": result.output_sha256}
+                if result.live_tuning_instruction_count > 0
                 else {}
             ),
         },
@@ -1506,6 +1667,7 @@ def manifest_data(result, input_path, output_path):
                 result.telemetry_mailbox_record,
                 result.rolling_efficiency,
                 result.rotational_idle_configuration,
+                result.live_tuning_configuration,
             ),
         },
         "audit": {
@@ -1537,11 +1699,25 @@ def manifest_data(result, input_path, output_path):
                 if result.rotational_idle_instruction_count > 0
                 else {}
             ),
+            **(
+                {
+                    "live_tuning_instruction_count": (
+                        result.live_tuning_instruction_count
+                    ),
+                    "live_tuning_code_entry_count": (
+                        result.live_tuning_code_entry_count
+                    ),
+                }
+                if result.live_tuning_instruction_count > 0
+                else {}
+            ),
         },
     }
     if result.calibration_transfer is not None:
         document["calibration_transfer"] = result.calibration_transfer
-        if result.rotational_idle_instruction_count > 0:
+        if result.live_tuning_instruction_count > 0:
+            document["stages"]["live_tuning_sha256"] = result.calibration_transfer["fresh_build_sha256"]
+        elif result.rotational_idle_instruction_count > 0:
             document["stages"]["rotational_idle_sha256"] = result.calibration_transfer["fresh_build_sha256"]
         else:
             document["stages"]["can_telemetry_sha256"] = result.calibration_transfer["fresh_build_sha256"]

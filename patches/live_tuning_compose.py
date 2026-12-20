@@ -87,6 +87,7 @@ def _validate_configuration(
             f"configuration is {len(raw)} bytes, expected {layout.configuration.size}"
         )
     model = live_tuning.decode_config(raw)
+    live_tuning.require_jk08a_structural_config(model)
     if live_tuning.encode_config(model) != raw:
         raise ValueError("Live Tuning configuration round trip differs")
     return model, raw

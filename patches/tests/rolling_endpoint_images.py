@@ -98,8 +98,22 @@ def telemetry_hooks(target, data):
     }
 
 
+def without_live_tuning_layer(target, data):
+    """Return ``data`` with any active Live Tuning layer stripped."""
+    if target.live_tuning_layout is None:
+        return bytes(data)
+    cfg = target.live_tuning_layout.configuration
+    if data[cfg.start : cfg.end] == bytes([0xFF]) * cfg.size:
+        return bytes(data)
+    return runtime_endpoints.strip_live_tuning_endpoint(
+        data, target.live_tuning_layout, "current", target.checksum_layout
+    )
+
+
 def without_rotational_idle_layer(target, data):
-    """Return ``data`` with any active Rotational Idle layer stripped."""
+    """Return ``data`` with any active Live Tuning and Rotational Idle layers
+    stripped."""
+    data = without_live_tuning_layer(target, data)
     if target.rotational_idle_layout is None:
         return bytes(data)
     cfg = target.rotational_idle_layout.configuration

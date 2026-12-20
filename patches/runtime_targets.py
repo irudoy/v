@@ -39,6 +39,8 @@ from patches import map_switching_layout
 from patches import launch_control_assembly
 from patches import launch_control_compose
 from patches import launch_control_layout
+from patches import live_tuning_assembly
+from patches import live_tuning_layout
 from patches import rom_address_profiles
 from patches import rom_checksums
 from patches import rotational_idle_assembly
@@ -186,6 +188,8 @@ class RuntimeTarget:
     telemetry_payloads: dict[str, bytes]
     rotational_idle_layout: rotational_idle_layout.Layout | None = None
     rotational_idle_payloads: dict[str, bytes] = field(default_factory=dict)
+    live_tuning_layout: live_tuning_layout.Layout | None = None
+    live_tuning_payloads: dict[str, bytes] | None = None
 
 
 def _sha256(data):
@@ -2033,6 +2037,7 @@ def load_runtime_target(rom, payload_path=DEFAULT_PAYLOADS):
         rolling_layout = launch_control_layout.load_layout()
         telemetry_layout = can_telemetry_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
+        lt_layout = live_tuning_layout.load_layout()
         stock = images[rom]
         return RuntimeTarget(
             rom=rom,
@@ -2052,6 +2057,10 @@ def load_runtime_target(rom, payload_path=DEFAULT_PAYLOADS):
             rotational_idle_layout=ri_layout,
             rotational_idle_payloads=rotational_idle_assembly.load_payloads(
                 ri_layout
+            ),
+            live_tuning_layout=lt_layout,
+            live_tuning_payloads=live_tuning_assembly.load_payloads(
+                lt_layout
             ),
         )
     if rom in RELOCATED_ROMS:
