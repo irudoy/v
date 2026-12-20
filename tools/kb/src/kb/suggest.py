@@ -2,18 +2,25 @@
 
 from collections import Counter, defaultdict
 
-from kb import compile, match, repo, write
+from kb import compile, l0graph, match, repo, write
 from kb.answer import Answer, DETAIL, FACTS, IDENTITY
 from kb.repo import KbError
 
 PROCEDURE = 'leiden_community_detection.get_subgraph'
+RW_MODES = tuple(sorted(l0graph.RAM_ACCESS_MODES))
+RESOLUTION = 0.05
 QUERY = '''
 MATCH (f:Kb:Function {layout: $layout})
-WITH collect(f) AS nodes
-OPTIONAL MATCH (a:Kb:Function {layout: $layout})-[r:CALL|SHARED_RAM]-(b:Kb:Function {layout: $layout})
-WITH nodes, collect(DISTINCT r) AS edges
-CALL leiden_community_detection.get_subgraph(nodes, edges, 'weight', 1.0, 0.01, 1.0)
+OPTIONAL MATCH (f)-[c:CALL]->(b:Kb:Function {layout: $layout})
+WITH collect(DISTINCT f) AS fns, collect(DISTINCT c) AS calls
+UNWIND fns AS x
+OPTIONAL MATCH (x)-[a:ACCESS]->(l:Kb:Location {layout: $layout, space: 'ram'})
+WHERE any(m IN coalesce(a.modes, []) WHERE m IN $rw)
+WITH fns + collect(DISTINCT l) AS nodes, calls + collect(DISTINCT a) AS rels
+WHERE size(rels) > 0
+CALL leiden_community_detection.get_subgraph(nodes, rels, 'weight', 1.0, 0.01, $resolution)
 YIELD node, community_id
+WHERE node:Kb:Function
 OPTIONAL MATCH (node)<-[:AT]-(s:Kb:Symbol)<-[:HAS]-(m:Kb:Meaning)
 OPTIONAL MATCH (m)-[:BLOCK]->(b:Kb:Entity {kind: 'block'})
 RETURN node.address AS address, community_id AS community,
@@ -95,20 +102,26 @@ def blocks(graph, layout_id, root=repo.ROOT):
     if not available or available[0]['is_write']:
         raise KbError(f'no read-only {PROCEDURE} is installed; block candidates require '
                       'the configured MAGE procedure', code=6)
-    rows = graph.run(QUERY, layout=layout)
+    rows = graph.run(QUERY, layout=layout, rw=RW_MODES, resolution=RESOLUTION)
     groups = communities(rows)
     unplaced = sum(len(item['functions']) for item in groups)
     stats = graph.run(
-        'MATCH (a:Kb:Function {layout: $layout})-[r:CALL|SHARED_RAM]->'
-        '(b:Kb:Function {layout: $layout}) '
-        'RETURN type(r) AS kind, count(r) AS count', layout=layout)
+        "MATCH (a:Kb:Function {layout: $layout})-[r:CALL]->"
+        "(b:Kb:Function {layout: $layout}) "
+        "RETURN 'CALL' AS kind, count(r) AS count "
+        "UNION ALL "
+        "MATCH (a:Kb:Function {layout: $layout})-[r:ACCESS]->"
+        "(l:Kb:Location {layout: $layout, space: 'ram'}) "
+        "WHERE any(m IN coalesce(r.modes, []) WHERE m IN $rw) "
+        "RETURN 'ACCESS' AS kind, count(r) AS count",
+        layout=layout, rw=RW_MODES)
     counts = {row['kind']: row['count'] for row in stats}
     answer = Answer(f'kb suggest --blocks --layout {layout}')
     answer.section(None, IDENTITY, [
-        f'[candidate] leiden_community_detection on {layout}: calls and shared RAM'])
+        f'[candidate] leiden_community_detection on {layout}: calls and RAM accesses'])
     answer.section(None, FACTS, [
         f'{len(rows)} functions; {counts.get("CALL", 0)} calls; '
-        f'{counts.get("SHARED_RAM", 0)} weighted shared-RAM pairs; '
+        f'{counts.get("ACCESS", 0)} RAM accesses; '
         f'{unplaced} unplaced functions in {len(groups)} candidate communities',
         'Candidates require review; they do not change blocks or knowledge levels.'])
     for item in groups:
@@ -122,7 +135,7 @@ def blocks(graph, layout_id, root=repo.ROOT):
               for row in item['functions'])])
     answer.data = {'producer': 'candidate', 'layout': layout, 'procedure': PROCEDURE,
                    'params': {'weight_property': 'weight', 'gamma': 1.0, 'theta': 0.01,
-                              'resolution_parameter': 1.0},
+                              'resolution_parameter': RESOLUTION},
                    'functions': len(rows), 'edges': counts, 'unplaced': unplaced,
                    'communities': groups}
     return answer

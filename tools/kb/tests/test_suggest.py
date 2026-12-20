@@ -2,24 +2,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from kb import l0graph, suggest
+from kb import suggest
 from kb.repo import KbError
-
-
-def test_shared_ram_counts_distinct_locations_and_excludes_rom_io_and_missing_functions():
-    functions = [{'key': key} for key in ('f1', 'f2', 'f3')]
-    locations = [{'key': key, 'space': space} for key, space in (
-        ('r1', 'ram'), ('r2', 'ram'), ('rom', 'rom'), ('reg', 'io'), ('pointer', 'ram'))]
-    accesses = [{'from': func, 'to': loc, 'props': {'modes': ['load']}} for func, loc in (
-        ('f1', 'r1'), ('f1', 'r1'), ('f2', 'r1'), ('f3', 'r1'), ('absent', 'r1'),
-        ('f1', 'r2'), ('f2', 'r2'), ('f1', 'rom'), ('f2', 'rom'),
-        ('f1', 'reg'), ('f2', 'reg'))]
-    accesses.extend({'from': func, 'to': 'pointer', 'props': {'modes': ['literal']}}
-                    for func in ('f1', 'f2'))
-    rows = l0graph.shared_ram(functions, locations, accesses)
-    assert {(row['from'], row['to']): row['props']['weight'] for row in rows} == {
-        ('f1', 'f2'): 2, ('f1', 'f3'): 1, ('f2', 'f3'): 1}
-    assert all(row['props']['producer'] == 'derived' for row in rows)
 
 
 def test_a_unique_dominant_block_guides_unplaced_members_without_changing_them():
@@ -55,6 +39,24 @@ def test_missing_or_writing_mage_procedures_are_refused_without_another_algorith
 
 def test_suggestions_are_read_only_and_layout_scoped():
     assert 'Function {layout: $layout}' in suggest.QUERY
-    assert 'CALL|SHARED_RAM' in suggest.QUERY
+    assert "Location {layout: $layout, space: 'ram'}" in suggest.QUERY
+    assert '-[c:CALL]->' in suggest.QUERY
+    assert '-[a:ACCESS]->' in suggest.QUERY
+    assert 'SHARED_RAM' not in suggest.QUERY
+    assert 'WHERE node:Kb:Function' in suggest.QUERY
     assert 'leiden_community_detection.get_subgraph' in suggest.QUERY
+    assert '$resolution' in suggest.QUERY
     assert 'SET ' not in suggest.QUERY and 'CREATE ' not in suggest.QUERY
+
+    graph = Mock()
+    graph.run.side_effect = [
+        [{'name': suggest.PROCEDURE, 'is_write': False}],
+        [{'address': 0x1000, 'community': 0, 'name': None, 'meaning': None, 'block': None}],
+        [{'kind': 'CALL', 'count': 3}, {'kind': 'ACCESS', 'count': 7}],
+    ]
+    answer = suggest.blocks(graph, '7mfk')
+    assert answer.data['params']['resolution_parameter'] == suggest.RESOLUTION
+    assert answer.data['edges'] == {'CALL': 3, 'ACCESS': 7}
+    assert '7 RAM accesses' in answer.text()
+    assert graph.run.call_args_list[1].kwargs == {
+        'layout': '7mfk', 'rw': suggest.RW_MODES, 'resolution': suggest.RESOLUTION}

@@ -1398,7 +1398,7 @@ writes carries the label `:Kb` in addition to its own label.
 | `Symbol` | `<layout>-<address>/<kind>` | `name`, `generated`, `former`, `layout`, `address`, `level`, `effective`, overrides | `claim` |
 | `Entity` | `<slug>/<kind>` | `kind`, `title`, and the keys of the kind | `claim` |
 | `Step` | `<chain slug>#<order>` | `effect`, `sign`, `note`, `specs` | `claim` |
-| `Function` | `<layout>:<address>` | `size`, `thunk`, `external`, signature hashes | `l0` |
+| `Function` | `<layout>:<address>` | `size`, `thunk`, `external`, `instructions` (signature hashes remain in `l0/<layout>/function_signatures.csv`) | `l0` |
 | `Location` | `<layout>:<address>` | `space` (`ram`, `rom`, or `io`) | `l0` |
 | `Candidate` | `<algorithm>:<run>:<id>` | `algorithm`, `params`, `score` | `candidate` |
 
@@ -1420,8 +1420,7 @@ writes carries the label `:Kb` in addition to its own label.
 | `AT` | `Symbol` | `Function`, `Location` | | `derived` |
 | `STATUS` | `Meaning` | `Layout` | `state`, `method`, `target`, `count`, `l0`, `stale` | `claim`; `derived` for `unknown` |
 | `CALL` | `Function` | `Function` | `sites`, `weight` (1 for block suggestions) | `l0` |
-| `SHARED_RAM` | `Function` | `Function` | `weight` (distinct RAM locations read or written by both functions; pointer-only literals excluded) | `derived` |
-| `ACCESS` | `Function` | `Location` | `modes`, `sites` | `l0`, `derived` for paired literals, `census` for census copy operands |
+| `ACCESS` | `Function` | `Location` | `modes`, optional `read_mask` and `write_mask` for 1-byte RAM accesses | `l0`, `derived` for paired literals, `census` for census copy operands |
 | `WRITER`, `READER`, `INPUT`, `COPY`, `INDEX`, `AXIS`, `LOOKUP`, `SELECTOR`, `THRESHOLD`, `BASE`, `TARGET`, `SOURCE`, `MONITOR`, `DEPENDS` | `Meaning` | `Meaning` | the link keys | `claim` |
 | the same types | `Symbol` | `Symbol` | `layout`, `verified`, and the link's `role`, `slot`, and `offset` | `derived` |
 | `CITES` | `Meaning`, `Symbol` | `Meaning`, `Symbol`, `Entity` | `kind`, `supports`, `relies` | `claim` |
@@ -1444,11 +1443,11 @@ writes carries the label `:Kb` in addition to its own label.
   with `verified` stating whether it holds there ([Links](#75-links)).
 - One `CALL` joins a caller and a callee, and one `ACCESS` of each producer
   joins a function and a location, so path queries see one edge per pair.
-  `sites` of a `CALL` lists the call instructions. `sites` of an `ACCESS`
-  holds one map per instruction with `site`, `mode`, `width`, and for a pool
-  literal `pool`, for a paired literal also `literal`, `base`, and
-  `indexed`, and for a census copy operand `operand`, `kernel`, and `wrapper`;
-  `modes` lists the distinct modes.
+  `sites` of a `CALL` lists the call instructions. `ACCESS` carries `modes`
+  (the distinct access modes) and, for 1-byte RAM accesses, `read_mask` and
+  `write_mask`; per-instruction access sites are cached on demand per layout
+  under `.kb/cache/match/<layout>.access-sites.pickle` from L0, paired
+  literals, and census copy operands rather than stored on graph edges.
 - `ACCESS` with producer `l0` records every reference of an instruction to RAM
   or a register, with the reference type of L0 as mode, every data or
   parameter reference to ROM, and every pool literal that names RAM or a

@@ -12,7 +12,7 @@ import math
 import re
 import tomllib
 
-from kb import carriers, names, project, refs, repo, spec, store, targets
+from kb import carriers, l0graph, names, project, refs, repo, spec, store, targets
 from kb.answer import DETAIL, EVIDENCE, FACTS, IDENTITY, LINKS, Answer
 from kb.refs import location_ref, symbol_ref
 from kb.repo import KbError
@@ -291,15 +291,19 @@ def link_lines(rows, other_ref, limit=None):
     return lines
 
 
-def accessors(graph, layout, address):
+def accessors(graph, layout, address, root=repo.ROOT):
     """The functions that access a location, one entry per function with the
     union of its producers, modes, and sites."""
     rows = graph.run(
         "MATCH (:Kb:Location {key: $key})<-[a:ACCESS]-(f:Kb:Function) "
         "OPTIONAL MATCH (s:Kb:Symbol {kind: 'fn'})-[:AT]->(f) "
         "RETURN f.key AS function, f.address AS address, a.producer AS producer, "
-        "a.modes AS modes, a.sites AS sites, s AS symbol",
+        "a.modes AS modes, s AS symbol",
         key=location_ref(layout, address))
+    if not rows:
+        return []
+    has_inline_sites = any("sites" in row for row in rows)
+    by_func = None if has_inline_sites else l0graph.access_sites(layout, root).get(address, {})
     found = {}
     for row in rows:
         entry = found.setdefault(row["function"], {
@@ -307,9 +311,14 @@ def accessors(graph, layout, address):
             "producers": set(), "modes": set(), "sites": {}})
         entry["producers"].add(row["producer"])
         entry["modes"].update(MODE_NAMES.get(mode, mode) for mode in row["modes"] or ())
-        for site in row["sites"] or ():
-            entry["sites"].setdefault(site["site"], set()).add(
-                MODE_NAMES.get(site["mode"], site["mode"]))
+        if has_inline_sites:
+            for site in row.get("sites") or ():
+                entry["sites"].setdefault(site["site"], set()).add(
+                    MODE_NAMES.get(site["mode"], site["mode"]))
+    if by_func is not None:
+        for entry in found.values():
+            for site, mode in by_func.get(entry["address"], ()):
+                entry["sites"].setdefault(site, set()).add(MODE_NAMES.get(mode, mode))
     return sorted(found.values(), key=lambda entry: (-len(entry["sites"]), entry["address"]))
 
 
@@ -508,7 +517,7 @@ def at(graph, text, layout=None, root=repo.ROOT, *, literal=False):
         answer.section(None, FACTS, _containing(graph, layout, address, space, root, data))
     l0 = []
     if space in ("ram", "io") or location_node(graph, layout, address):
-        entries = accessors(graph, layout, address)
+        entries = accessors(graph, layout, address, root=root)
         data["l0"]["accessors"] = [_access_data(entry) for entry in entries]
         l0.append(f"  [l0] {access_summary(entries)}" +
                   (f" (kb show {loc} lists them)" if entries else ""))
@@ -824,7 +833,7 @@ def compact(value):
 
 
 def _l0_sections(graph, answer, layout, address, data, root):
-    entries = accessors(graph, layout, address)
+    entries = accessors(graph, layout, address, root=root)
     if entries:
         data["accessors"] = [_access_data(entry) for entry in entries]
         answer.section(f"l0 accessors: {access_summary(entries)}", DETAIL,
@@ -847,7 +856,7 @@ def _show_location(graph, ref, root):
     for section in answer.sections:
         if section.priority == DETAIL:
             section.lines = []
-    entries = accessors(graph, ref.layout, ref.address)
+    entries = accessors(graph, ref.layout, ref.address, root=root)
     answer.section("l0 accessors", DETAIL, [access_line(entry) for entry in entries])
     rows = callers(graph, ref.layout, ref.address)
     answer.section("l0 callers", DETAIL,
@@ -1191,7 +1200,7 @@ def _insertion_points(graph, ref, root=repo.ROOT):
             if not rows:
                 lines.append(f"  {layout:<6} entry {address:08x}, no L0 caller")
             continue
-        entries = accessors(graph, layout, address)
+        entries = accessors(graph, layout, address, root=root)
         lines.extend(f"  {layout:<6}{access_line(entry)[1:]}" for entry in entries)
         if not entries:
             lines.append(f"  {layout:<6} no L0 access of {address:08x}")

@@ -7,11 +7,13 @@ decides when the loader replaces the L0 part of a layout.
 
 from collections import Counter, defaultdict
 import csv
-from itertools import combinations
+from functools import lru_cache
+from pathlib import Path
 import re
+import sys
 import tomllib
 
-from kb import bitmasks, derive, l0, repo, sites
+from kb import bitmasks, derive, l0, lock, repo, sites
 from kb.values import properties
 
 CALL_REFERENCES = ("unconditional_call", "computed_call")
@@ -21,6 +23,11 @@ SUFFIX = re.compile(r"\.([bwl])$")
 DERIVED_SRC = "literal-pairs"
 CENSUS_SRC = "census-copies"
 RAM_ACCESS_MODES = frozenset({'read', 'write', 'read_write', 'load', 'store', 'update'})
+FUNCTION_OMIT = frozenset({"exact_sha256", "mnemonic_sha256", "shape_sha256"})
+ACCESS_OMIT = frozenset({"sites", "src"})
+CACHE = repo.STATE / "cache" / "match"
+PACKAGE = Path(__file__).resolve().parent
+ACCESS_SITES_SOURCES = ("l0graph.py", "derive.py", "sites.py", "sh2.py", "l0.py", "repo.py")
 
 
 def _read(path):
@@ -41,39 +48,138 @@ def width_of(mnemonic):
     return WIDTH[match.group(1)] if match else None
 
 
-def shared_ram(functions, locations, accesses):
-    """One weighted candidate edge per pair, counting distinct RAM locations.
+def graph_functions(rows):
+    """Compact Function node dicts for Memgraph, omitting signature hashes."""
+    return [{k: v for k, v in row.items() if k not in FUNCTION_OMIT} for row in rows]
 
-    Duplicate access sites and producers do not increase a pair's weight.
-    ROM, peripheral registers, pointer-only literals, and functions outside
-    the layout are excluded. When 1-byte RAM accesses carry SH-2E bitmasks,
-    disjoint bit-sets do not form a shared-RAM edge.
-    These edges describe structural proximity, without a semantic claim.
-    """
-    entries = {row['key'] for row in functions}
-    ram = {row['key'] for row in locations if row['space'] == 'ram'}
-    users = defaultdict(dict)
-    for access in accesses:
-        if (access['from'] in entries and access['to'] in ram
-                and RAM_ACCESS_MODES.intersection(access['props']['modes'])):
-            props = access['props']
-            rm = props.get('read_mask')
-            wm = props.get('write_mask')
-            if rm is None and wm is None:
-                mask = bitmasks.FULL_BYTE
-            else:
-                mask = ((rm or 0) | (wm or 0)) or bitmasks.FULL_BYTE
-            loc_users = users[access['to']]
-            loc_users[access['from']] = loc_users.get(access['from'], 0) | mask
-    weights = Counter(
-        (first, second)
-        for loc_users in users.values()
-        for first, second in combinations(sorted(loc_users), 2)
-        if loc_users[first] & loc_users[second]
+
+def graph_accesses(rows):
+    """Compact ACCESS edge dicts for Memgraph, omitting sites and src."""
+    return [
+        {
+            "from": row["from"],
+            "to": row["to"],
+            "props": {k: v for k, v in row["props"].items() if k not in ACCESS_OMIT},
+        }
+        for row in rows
+    ]
+
+
+def _access_sites_key(layout, spaces, root):
+    from kb import fingerprint
+
+    plan = l0.census(layout.id, root)
+    base = repo.L0 / layout.id
+    image = repo.images(root)[layout.image]
+    paths = (
+        base / "function_references.csv",
+        base / "function_tokens.csv",
+        base / l0.MANIFEST,
+        image.path.relative_to(root),
+        *(base / l0.Census.file(kernel) for kernel in plan.kernels),
     )
-    return [{'from': first, 'to': second, 'props': {
-                'weight': weight, 'producer': 'derived', 'src': 'shared-ram'}}
-            for (first, second), weight in sorted(weights.items())]
+    hashes = fingerprint.Hashes(root)
+    pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
+    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes()))
+                 for name in ACCESS_SITES_SOURCES)
+    bounds = ",".join(
+        f"{name}={start:x}:{end:x}" for name, (start, end) in sorted(spaces.items())
+    )
+    pairs.extend((
+        ("image", image.sha256),
+        ("spaces", bounds),
+        ("access_sites", "v1"),
+    ))
+    hashes.save()
+    return fingerprint.digest(pairs)
+
+
+def _pack_access_sites(by_loc):
+    return {
+        loc: {func: tuple(sorted(pairs)) for func, pairs in sorted(funcs.items())}
+        for loc, funcs in sorted(by_loc.items())
+    }
+
+
+def _sites_from_accesses(accesses):
+    by_loc = defaultdict(lambda: defaultdict(set))
+    for access in accesses:
+        func = int(access["from"].rsplit(":", 1)[1], 16)
+        loc = int(access["to"].rsplit(":", 1)[1], 16)
+        target = by_loc[loc][func]
+        for site in access["props"]["sites"]:
+            target.add((site["site"], sys.intern(site["mode"])))
+    return _pack_access_sites(by_loc)
+
+
+def _build_access_sites(layout, spaces, root):
+    base = root / repo.L0 / layout.id
+    by_loc = defaultdict(lambda: defaultdict(set))
+    for row in _read(base / "function_references.csv"):
+        kind = row["ref_type"]
+        if kind in CALL_REFERENCES:
+            continue
+        func, site = int(row["func_addr"], 16), int(row["ins_addr"], 16)
+        target = int(row["ref_addr"], 16)
+        space = space_of(spaces, target)
+        if space in ("ram", "io") or (space == "rom" and kind in POINTER_REFERENCES):
+            by_loc[target][func].add((site, sys.intern(kind)))
+        if kind == "read" and row["width"] == "4" and row["value_hex"]:
+            literal = int(row["value_hex"], 16)
+            if space_of(spaces, literal) in ("ram", "io"):
+                by_loc[literal][func].add((site, sys.intern("literal")))
+    for pair in derive.literal_pairs(layout.id, root):
+        if space_of(spaces, pair.address) is None:
+            continue
+        by_loc[pair.address][pair.func].add((pair.ins, sys.intern(pair.mode)))
+    for (func, address), entries in census_copies(layout, spaces, root).items():
+        target = by_loc[address][func]
+        for entry in entries:
+            target.add((entry["site"], sys.intern(entry["mode"])))
+    return _pack_access_sites(by_loc)
+
+
+@lru_cache(maxsize=16)
+def _access_sites(layout_id, root):
+    from kb import compile
+
+    layout = repo.layout(layout_id, root)
+    if not repo.has_l0(layout):
+        return {}
+    spaces = compile.spaces(repo.config(root))[layout.mcu]
+    key = _access_sites_key(layout, spaces, root)
+    path = root / CACHE / f"{layout.id}.access-sites.pickle"
+    cached = repo.load_cache(path, key)
+    if cached is not None:
+        return cached
+    with lock.cache_lock(path):
+        cached = repo.load_cache(path, key)
+        if cached is not None:
+            return cached
+        payload = _build_access_sites(layout, spaces, root)
+        repo.save_cache(path, key, payload)
+        return payload
+
+
+def access_sites(layout_id, root=repo.ROOT):
+    """Per-layout mapping {loc_addr: {func_addr: ((site, mode), ...)}}."""
+    return _access_sites(layout_id, Path(root).resolve())
+
+
+access_sites.cache_clear = _access_sites.cache_clear
+
+
+def write_access_sites(layout, spaces, accesses, root=repo.ROOT):
+    """Persist the per-layout access-sites cache from l0_rows accesses."""
+    if not repo.has_l0(layout):
+        return
+    root = Path(root).resolve()
+    key = _access_sites_key(layout, spaces, root)
+    path = root / CACHE / f"{layout.id}.access-sites.pickle"
+    payload = _sites_from_accesses(accesses)
+    with lock.cache_lock(path):
+        repo.save_cache(path, key, payload)
+    _access_sites.cache_clear()
 
 
 def census_copies(layout, spaces, root=repo.ROOT):
@@ -216,6 +322,5 @@ def l0_rows(layout, spaces, root=repo.ROOT):
         "calls": calls,
         "locations": location_rows,
         "accesses": accesses,
-        "shared_ram": shared_ram(functions, location_rows, accesses),
         "outside": dict(outside),
     }

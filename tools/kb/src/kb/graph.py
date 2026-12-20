@@ -481,13 +481,13 @@ def _load(graph, model, fp, root, full, log, progress=None):
         graph.drain(f"MATCH (n:Kb) WHERE (n:Function OR n:Location) AND n.layout = '{layout.id}'")
         rows = l0graph.l0_rows(layout, model.spaces[layout.mcu], root)
         counts = {
-            "functions": _create_nodes(graph, "Function", rows["functions"]),
+            "functions": _create_nodes(graph, "Function", l0graph.graph_functions(rows["functions"])),
             "locations": _create_nodes(graph, "Location", rows["locations"]),
             "calls": _create_links(graph, "CALL", "Function", "Function", rows["calls"]),
-            "accesses": _create_links(graph, "ACCESS", "Function", "Location", rows["accesses"]),
-            "shared RAM": _create_links(graph, "SHARED_RAM", "Function", "Function",
-                                        rows["shared_ram"]),
+            "accesses": _create_links(graph, "ACCESS", "Function", "Location",
+                                      l0graph.graph_accesses(rows["accesses"])),
         }
+        l0graph.write_access_sites(layout, model.spaces[layout.mcu], rows["accesses"], root)
         graph.run("MATCH (l:Kb:Layout {key: $key}) SET l.loaded = $digest",
                   key=layout.id, digest=digest)
         summary[f"l0 {layout.id}"] = (counts, time.monotonic() - started, rows["outside"])

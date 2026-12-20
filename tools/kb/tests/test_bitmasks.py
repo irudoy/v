@@ -2,7 +2,7 @@ import unittest
 
 import pytest
 
-from kb import bitmasks, l0graph, reader
+from kb import bitmasks, reader
 
 
 def _blob(words: list[int], base: int = 0x1000) -> tuple[bytes, list[int]]:
@@ -94,35 +94,6 @@ class BitmaskDecodeTest(unittest.TestCase):
         )
         self.assertEqual(masks[0xFFFF247C], (0x00, 0xFF))
         self.assertEqual(masks[0xFFFF2482], (0xFF, 0x00))
-
-
-class SharedRamBitmaskTest(unittest.TestCase):
-    def test_disjoint_bitmasks_do_not_form_shared_ram_edge(self):
-        fns = [{"key": "7mfk:00010000"}, {"key": "7mfk:00010020"}, {"key": "7mfk:00010040"}]
-        locs = [{"key": "7mfk:ffff4250", "space": "ram"}]
-        accesses = [
-            {"from": "7mfk:00010000", "to": "7mfk:ffff4250",
-             "props": {"modes": ["write"], "read_mask": 0x00, "write_mask": 0x01}},
-            {"from": "7mfk:00010020", "to": "7mfk:ffff4250",
-             "props": {"modes": ["read"], "read_mask": 0x80, "write_mask": 0x00}},
-            {"from": "7mfk:00010040", "to": "7mfk:ffff4250",
-             "props": {"modes": ["read"], "read_mask": 0x01, "write_mask": 0x00}},
-        ]
-        rows = l0graph.shared_ram(fns, locs, accesses)
-        pairs = {(row["from"], row["to"]) for row in rows}
-        self.assertEqual(pairs, {("7mfk:00010000", "7mfk:00010040")})
-
-    def test_full_byte_or_missing_mask_preserves_edges(self):
-        fns = [{"key": "7mfk:00010000"}, {"key": "7mfk:00010020"}]
-        locs = [{"key": "7mfk:ffff4250", "space": "ram"}]
-        accesses = [
-            {"from": "7mfk:00010000", "to": "7mfk:ffff4250",
-             "props": {"modes": ["write"]}},  # no mask -> 0xFF
-            {"from": "7mfk:00010020", "to": "7mfk:ffff4250",
-             "props": {"modes": ["read"], "read_mask": 0x04, "write_mask": 0x00}},
-        ]
-        rows = l0graph.shared_ram(fns, locs, accesses)
-        self.assertEqual(len(rows), 1)
 
 
 @pytest.mark.graph

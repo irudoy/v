@@ -1,10 +1,11 @@
 from functools import lru_cache
 import os
 import unittest
+from unittest.mock import Mock
 
 import pytest
 
-from kb import compile, fingerprint, graph, l0graph, names, repo
+from kb import compile, fingerprint, graph, l0graph, names, read, repo
 from kb.model import Builder, SymbolKey
 
 
@@ -69,6 +70,142 @@ class L0RowsTest(unittest.TestCase):
         self.assertTrue(all(access["to"] in locations for access in rows["accesses"]))
         self.assertEqual({row["space"] for row in rows["locations"]}, {"rom", "ram", "io"})
         self.assertEqual(locations["7mfk:ffff106a"]["producer"], "l0")
+
+    def test_graph_projections_strip_heavy_fields_while_l0_rows_retains_them(self):
+        rows = l0("7mfk")
+        self.assertNotIn("shared_ram", rows)
+        full_fn = next(row for row in rows["functions"] if row["key"] == "7mfk:00026740")
+        for key in l0graph.FUNCTION_OMIT:
+            self.assertIn(key, full_fn)
+        compact_fns = l0graph.graph_functions(rows["functions"])
+        self.assertEqual(len(compact_fns), len(rows["functions"]))
+        compact_fn = next(row for row in compact_fns if row["key"] == "7mfk:00026740")
+        for key in l0graph.FUNCTION_OMIT:
+            self.assertNotIn(key, compact_fn)
+        self.assertEqual(
+            (compact_fn["address"], compact_fn["size"], compact_fn["instructions"]),
+            (full_fn["address"], full_fn["size"], full_fn["instructions"]),
+        )
+
+        compact_accesses = l0graph.graph_accesses(rows["accesses"])
+        self.assertEqual(len(compact_accesses), len(rows["accesses"]))
+        self.assertTrue(all(
+            "sites" not in row["props"] and "src" not in row["props"]
+            and "modes" in row["props"] and "producer" in row["props"]
+            for row in compact_accesses
+        ))
+        self.assertTrue(any(row["props"]["modes"] == ["literal"] for row in compact_accesses))
+        self.assertTrue(any(
+            "read_mask" in row["props"] and "write_mask" in row["props"]
+            for row in compact_accesses
+        ))
+        self.assertTrue(all("sites" in row["props"] for row in rows["accesses"]))
+
+    def test_access_sites_cache_matches_l0_rows_accesses_exactly(self):
+        rows = l0("7mfk")
+        expected = {}
+        for access in rows["accesses"]:
+            func = int(access["from"].rsplit(":", 1)[1], 16)
+            loc = int(access["to"].rsplit(":", 1)[1], 16)
+            bucket = expected.setdefault(loc, {}).setdefault(func, set())
+            for site in access["props"]["sites"]:
+                bucket.add((site["site"], site["mode"]))
+        expected = {
+            loc: {func: tuple(sorted(pairs)) for func, pairs in sorted(funcs.items())}
+            for loc, funcs in sorted(expected.items())
+        }
+        cache_path = repo.ROOT / l0graph.CACHE / "7mfk.access-sites.pickle"
+        cache_path.unlink(missing_ok=True)
+        l0graph.access_sites.cache_clear()
+        cold = l0graph.access_sites("7mfk")
+        self.assertEqual(cold, expected)
+        self.assertTrue(cache_path.is_file())
+
+        m = model()
+        layout = m.layouts["7mfk"]
+        l0graph.write_access_sites(layout, m.spaces[layout.mcu], rows["accesses"])
+        warm = l0graph.access_sites("7mfk")
+        self.assertEqual(warm, expected)
+
+        # Verify read.accessors reconstructs sites from the cache when Cypher omits a.sites.
+        sample_loc = 0xFFFF106A
+        sample_rows = [
+            {
+                "function": access["from"],
+                "address": int(access["from"].rsplit(":", 1)[1], 16),
+                "producer": access["props"]["producer"],
+                "modes": access["props"]["modes"],
+                "symbol": None,
+            }
+            for access in rows["accesses"]
+            if access["to"] == f"7mfk:{sample_loc:08x}"
+        ]
+        mock_graph = Mock()
+        mock_graph.run.return_value = sample_rows
+        entries = read.accessors(mock_graph, "7mfk", sample_loc)
+        self.assertTrue(entries)
+        for entry in entries:
+            want = {}
+            for site_addr, mode in expected[sample_loc][entry["address"]]:
+                want.setdefault(site_addr, set()).add(read.MODE_NAMES.get(mode, mode))
+            self.assertEqual(entry["sites"], want)
+
+
+class L0CompactionTest(unittest.TestCase):
+    def test_graph_functions_and_accesses_strip_omitted_keys_only(self):
+        fns = [{
+            "key": "7mfk:00001000", "layout": "7mfk", "address": 0x1000,
+            "size": 16, "thunk": False, "external": False, "instructions": 8,
+            "exact_sha256": "aa", "mnemonic_sha256": "bb", "shape_sha256": "cc",
+            "producer": "l0", "src": "l0/7mfk/funcs.csv",
+        }]
+        self.assertEqual(l0graph.graph_functions(fns), [{
+            "key": "7mfk:00001000", "layout": "7mfk", "address": 0x1000,
+            "size": 16, "thunk": False, "external": False, "instructions": 8,
+            "producer": "l0", "src": "l0/7mfk/funcs.csv",
+        }])
+        self.assertIn("exact_sha256", fns[0])
+
+        accs = [
+            {
+                "from": "7mfk:00001000", "to": "7mfk:ffff1000",
+                "props": {
+                    "modes": ["read", "write"], "sites": [{"site": 0x1004, "mode": "read"}],
+                    "producer": "l0", "src": "l0/7mfk/function_references.csv",
+                    "read_mask": 0x04, "write_mask": 0x08,
+                },
+            },
+            {
+                "from": "7mfk:00001000", "to": "7mfk:ffff1004",
+                "props": {
+                    "modes": ["literal"], "sites": [{"site": 0x1008, "mode": "literal", "pool": 0x1020}],
+                    "producer": "l0", "src": "l0/7mfk/function_references.csv",
+                },
+            },
+        ]
+        self.assertEqual(l0graph.graph_accesses(accs), [
+            {
+                "from": "7mfk:00001000", "to": "7mfk:ffff1000",
+                "props": {"modes": ["read", "write"], "producer": "l0",
+                          "read_mask": 0x04, "write_mask": 0x08},
+            },
+            {
+                "from": "7mfk:00001000", "to": "7mfk:ffff1004",
+                "props": {"modes": ["literal"], "producer": "l0"},
+            },
+        ])
+        self.assertIn("sites", accs[0]["props"])
+
+    def test_read_accessors_keeps_inline_mock_sites(self):
+        mock_graph = Mock()
+        mock_graph.run.return_value = [{
+            "function": "mock:00001000", "address": 0x1000, "producer": "l0",
+            "modes": ["read"], "sites": [{"site": 0x1004, "mode": "read"}], "symbol": None,
+        }]
+        entries = read.accessors(mock_graph, "mock", 0xFFFF1000)
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["modes"], {"load"})
+        self.assertEqual(entries[0]["sites"], {0x1004: {"load"}})
 
 
 class ClaimRowsTest(unittest.TestCase):
