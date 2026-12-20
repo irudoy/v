@@ -13,7 +13,11 @@ import pytest
 from kb import l0_store, repo, sh2
 
 
-def _make_rom(words_by_addr: dict[int, int], data_by_addr: dict[int, bytes] | None = None, size: int = 0x4000) -> bytes:
+def _make_rom(
+    words_by_addr: dict[int, int],
+    data_by_addr: dict[int, bytes] | None = None,
+    size: int = 0x4000,
+) -> bytes:
     buf = bytearray(size)
     for addr, word in words_by_addr.items():
         struct.pack_into(">H", buf, addr, word)
@@ -85,7 +89,7 @@ def test_sh2_mnemonic_reference_width_and_unknown():
     assert sh2.reference_width("jsr") == 0
 
 
-def test_sh2_token_shape_preserves_high_registers_and_disasm_consistency():
+def test_sh2_token_shape_preserves_high_registers_and_disasm_movi20():
     # High registers r10..r15 and fr10..fr15 must never collapse to r1#/fr1#.
     assert sh2.token_shape(0x2FD6) == "mov.l r13,@-r15"
     assert sh2.token_shape(0x6DF6) == "mov.l @r15+,r13"
@@ -104,6 +108,12 @@ def test_sh2_token_shape_preserves_high_registers_and_disasm_consistency():
     assert sh2.token_shape(0xD405) == "mov.l @(#,pc),r4"
     assert sh2.disasm(0xD405, 0x1000) == "mov.l @(0x00001018),r4"
     assert sh2.disasm(0x7FFC, 0x1000) == "add #-0x4,r15"
+
+    # Full 20-bit immediate disassembly for movi20 / movi20s when next_word is supplied.
+    assert sh2.disasm(0x0320, 0x1000, next_word=0x1234) == "movi20 #0x21234,r3"
+    assert sh2.disasm(0x03F0, 0x1000, next_word=0xFFFF) == "movi20 #-0x1,r3"
+    assert sh2.disasm(0x0411, 0x1000, next_word=0x0002) == "movi20s #0x1000200,r4"
+    assert sh2.disasm(0x04F1, 0x1000, next_word=0xFFFF) == "movi20s #-0x100,r4"
 
     # Exhaustive consistency across all 65,536 16-bit encodings.
     for word in range(0x10000):
@@ -125,7 +135,7 @@ def test_sh2_token_shape_preserves_high_registers_and_disasm_consistency():
 
 def test_discontiguous_dispatch_cutouts_merged_fragments_and_shared_tails(tmp_path):
     # Function 0x1000 has a dispatch table cutout [0x1006, 0x1010) and a merged
-    # fragment at 0x1040. Function 0x1020 shares the tail [0x1040, 0x1046).
+    # fragment at 0x1040. Function 0x1020 shares the tail [0x1040, 0x1048).
     rom = _make_rom(
         {
             0x1000: 0xD403,  # mov.l @(0x1010),r4  (ord 0)
@@ -136,10 +146,10 @@ def test_discontiguous_dispatch_cutouts_merged_fragments_and_shared_tails(tmp_pa
             0x1012: 0x0009,  # nop                 (ord 4)
             # Function 0x1020 body
             0x1020: 0x0103,  # bsrf r1 (NOT a jsr/bsr site)
-            0x1022: 0x0009,  # nop
+            0x1022: 0x430B,  # _jsr @r3 in delay slot of bsrf (MUST be excluded from sites)
             0x1024: 0xA00C,  # bra 0x1040 (NOT a jsr/bsr site)
             0x1026: 0x0009,  # nop
-            # Shared tail [0x1040, 0x1046)
+            # Shared tail [0x1040, 0x1048)
             0x1040: 0x420B,  # jsr @r2  (ord 5 in 0x1000, ord 4 in 0x1020)
             0x1042: 0x0009,  # nop
             0x1044: 0x000B,  # rts
@@ -183,7 +193,7 @@ def test_discontiguous_dispatch_cutouts_merged_fragments_and_shared_tails(tmp_pa
     ]
     assert l0_store.instructions_at_from_dir(tmp_path, 0x1008, image_data=rom) == []
 
-    # derive_sites: ONLY jsr (0x4n0B) and bsr (0xBnnn), never bsrf or bra.
+    # derive_sites: ONLY non-delay-slot jsr (0x4n0B) and bsr (0xBnnn), never bsrf/bra/_jsr.
     sites = l0_store.derive_sites(tmp_path, image_data=rom)
     assert sites == {
         ("00001000", "00001002"): (1, "jsr"),
@@ -193,10 +203,10 @@ def test_discontiguous_dispatch_cutouts_merged_fragments_and_shared_tails(tmp_pa
     }
 
 
-def test_four_byte_movi20_stepping(tmp_path):
+def test_four_byte_movi20_stepping_and_disasm(tmp_path):
     rom = _make_rom(
         {
-            0x1000: 0x0100,  # movi20 (4 bytes: 0x1000..0x1003)
+            0x1000: 0x0120,  # movi20 #0x21234,r1 (4 bytes: 0x1000..0x1003)
             0x1002: 0x1234,  # immediate halfword (NOT an instruction start)
             0x1004: 0x0009,  # nop
         }
@@ -207,6 +217,25 @@ def test_four_byte_movi20_stepping(tmp_path):
         0x1000: [0x1000],
         0x1004: [0x1000],
     }
+    assert l0_store.instructions_at_from_dir(tmp_path, 0x1000, image_data=rom) == [
+        (0x1000, 0, "movi20 #0x21234,r1"),
+    ]
+
+
+def test_v2_fail_closed_without_image_and_bounds_errors(tmp_path):
+    _write_ranges(tmp_path, [("00001000", "00001000", 4)])
+    # Fail closed: v2 directory with no manifest/known layout and image_data=None must error.
+    with pytest.raises(l0_store.L0StoreError):
+        l0_store.bodies_from_dir(tmp_path)
+    with pytest.raises(l0_store.L0StoreError):
+        l0_store.owners_of_addresses_from_dir(tmp_path, [0x1000])
+
+    # Out-of-bounds range against small image must raise L0StoreError, not IndexError.
+    tiny_rom = b"\x00\x09" * 4
+    with pytest.raises(l0_store.L0StoreError):
+        l0_store.bodies_from_dir(tmp_path, image_data=tiny_rom)
+    with pytest.raises(l0_store.L0StoreError):
+        l0_store.owners_of_addresses_from_dir(tmp_path, [0x1000], image_data=tiny_rom)
 
 
 @pytest.mark.parametrize(
@@ -215,11 +244,17 @@ def test_four_byte_movi20_stepping(tmp_path):
         ("bad,header,cols\n", "wrong header"),
         ("func_addr,start,len\n00001000,00001000,0\n", "zero len"),
         ("func_addr,start,len\n00001000,00001000,-2\n", "negative len"),
+        ("func_addr,start,len\n00001000,00001000,+4\n", "leading plus sign"),
+        ("func_addr,start,len\n00001000,00001000, 4\n", "leading whitespace"),
+        ("func_addr,start,len\n00001000,00001000,4 \n", "trailing whitespace"),
+        ("func_addr,start,len\n00001000,00001000,04\n", "leading zero"),
         ("func_addr,start,len\n00001000,00001000,3\n", "odd len"),
+        ("func_addr,start,len\n00001000,fffffffe,4\n", "32-bit overflow"),
         ("func_addr,start,len\n00001000,00001010,4\n00001000,00001000,4\n", "unsorted"),
         ("func_addr,start,len\n00001000,00001000,6\n00001000,00001004,4\n", "overlapping"),
         ("func_addr,start,len\n00001000,00001000,4\n00001000,00001004,4\n", "adjacent non-maximal"),
         ("func_addr,start,len\n1000,00001000,4\n", "short hex"),
+        ("func_addr,start,len\n00001000,00001000\n", "missing column"),
     ],
 )
 def test_read_ranges_rejects_invalid_inputs(tmp_path, csv_text, reason):
@@ -229,129 +264,138 @@ def test_read_ranges_rejects_invalid_inputs(tmp_path, csv_text, reason):
 
 
 # ---------------------------------------------------------------------------
-# Compaction, tombstones, delay slots, RAM/IO bases, literal_references_to
+# Compaction, pool+flow elision, tombstones, delay slots, RAM/IO, queries
 # ---------------------------------------------------------------------------
 
 
-def test_compact_expand_tombstones_delay_slots_and_queries(tmp_path):
-    # Layout:
-    # 0x1000: mov.l @(0x1020),r4 -> pool 0x1020 holds 0xFFFF1234 (Ghidra emits read + data)
-    # 0x1002: mov.w @(0x101E),r1 -> pool 0x101E holds 0x1234     (Ghidra omits read -> -read tombstone!)
-    # 0x1004: mov.l @r4,r0       -> non-PC-relative ROM read at 0x1024 (kept in 4-col, width=4)
-    # 0x1006: mov.b r0,@r4       -> RAM/IO write at 0xFFFF1234 (>= ROM_HI -> width=0, value="")
-    # 0x1008: bra 0x100E         -> unconditional_jump to 0x100E
-    # 0x100A: mov.b r0,@r4       -> delay slot (_mov.b) write to 0xFFFF1235
-    # 0x100C: mov.l @(0x1020),r5 -> another pool read of 0xFFFF1234 (normal read, elided)
-    # 0x100E: rts                -> return
-    # 0x1010: mov.l r0,@r4       -> delay slot (_mov.l) read to 0x1020 (must NOT match literal_references_to)
+def test_compact_expand_pool_flow_tombstones_delay_slots_and_queries(tmp_path):
+    # Layout of function 0x1000 (28 bytes, 0x1000..0x101B):
+    # 0x1000 (ord 0): mov.l @(0x1040),r4 -> pool 0x1040 holds 0xFFFF1234 (read elided, data kept)
+    # 0x1002 (ord 1): mov.w @(0x103E),r1 -> pool 0x103E omitted by Ghidra -> -read tombstone
+    # 0x1004 (ord 2): mov.l @r4,r0       -> non-PC-relative ROM read at 0x1044 (kept, width=4)
+    # 0x1006 (ord 3): mov.b r0,@r4       -> RAM write at 0xFFFF1234 (>= ROM_HI -> width=0)
+    # 0x1008 (ord 4): bt 0x1014          -> conditional_jump to 0x1014 (elided!)
+    # 0x100A (ord 5): bsr 0x1020         -> unconditional_call to 0x1020 (elided!)
+    # 0x100C (ord 6): mov.b r0,@r4       -> delay slot (_mov.b) write to 0xFFFF1235
+    # 0x100E (ord 7): bra 0x1020         -> Ghidra flow override: unconditional_call instead of
+    #                                       unconditional_jump -> emits -unconditional_jump tombstone
+    #                                       + keeps unconditional_call!
+    # 0x1010 (ord 8): nop                -> delay slot (_nop)
+    # 0x1012 (ord 9): bra 0x1018         -> normal unconditional_jump to 0x1018 (elided!)
+    # 0x1014 (ord 10): mov.l @(0x1040),r5 -> pool read (Note: delay slot of bra at 0x1012!)
+    # 0x1016 (ord 11): mov.l @(0x1040),r6 -> normal mov.l pool read of 0xFFFF1234 (elided!)
+    # 0x1018 (ord 12): rts               -> return
+    # 0x101A (ord 13): mov.l @r4,r0      -> delay slot (_mov.l) read to 0x1040
     rom = _make_rom(
         {
-            0x1000: 0xD407,  # ((0x1000 & ~3) + 4 + 7*4) = 0x1020
-            0x1002: 0x910C,  # 0x1002 + 4 + 12*2 = 0x101E
+            0x1000: 0xD40F,  # ((0x1000 & ~3) + 4 + 15*4) = 0x1040
+            0x1002: 0x911C,  # 0x1002 + 4 + 28*2 = 0x103E
             0x1004: 0x6042,  # mov.l @r4,r0
             0x1006: 0x2400,  # mov.b r0,@r4
-            0x1008: 0xA001,  # bra 0x100E
-            0x100A: 0x2400,  # _mov.b r0,@r4 (delay slot of bra)
-            0x100C: 0xD504,  # ((0x100C & ~3) + 4 + 4*4) = 0x1020
-            0x100E: 0x000B,  # rts
-            0x1010: 0x6042,  # _mov.l @r4,r0 (delay slot of rts)
+            0x1008: 0x8904,  # bt 0x1008 + 4 + 4*2 = 0x1014
+            0x100A: 0xB009,  # bsr 0x100A + 4 + 9*2 = 0x1020
+            0x100C: 0x2400,  # _mov.b r0,@r4
+            0x100E: 0xA007,  # bra 0x100E + 4 + 7*2 = 0x1020 (overridden to call)
+            0x1010: 0x0009,  # _nop
+            0x1012: 0xA001,  # bra 0x1012 + 4 + 1*2 = 0x1018
+            0x1014: 0x0009,  # _nop (delay slot of bra at 0x1012)
+            0x1016: 0xD60A,  # ((0x1016 & ~3) + 4 + 10*4) = 0x1040
+            0x1018: 0x000B,  # rts
+            0x101A: 0x6042,  # _mov.l @r4,r0 (delay slot of rts)
         },
         data_by_addr={
-            0x101E: bytes.fromhex("1234"),
-            0x1020: bytes.fromhex("ffff1234"),
-            0x1024: bytes.fromhex("deadbeef"),
+            0x103E: bytes.fromhex("1234"),
+            0x1040: bytes.fromhex("ffff1234"),
+            0x1044: bytes.fromhex("deadbeef"),
         },
     )
-    ranges = {0x1000: ((0x1000, 18),)}
-    _write_ranges(tmp_path, [("00001000", "00001000", 18)])
+    ranges = {0x1000: ((0x1000, 28),)}
+    _write_ranges(tmp_path, [("00001000", "00001000", 28)])
 
     raw = [
-        ("00001000", "00001000", "0", "mov.l", "00001020", "4", "ffff1234", "read"),
+        ("00001000", "00001000", "0", "mov.l", "00001040", "4", "ffff1234", "read"),
         ("00001000", "00001000", "0", "mov.l", "ffff1234", "0", "", "data"),
-        # Note: intentionally NO `read` row for 0x1002 -> 0x101E!
-        ("00001000", "00001004", "2", "mov.l", "00001024", "4", "deadbeef", "read"),
+        # 0x1002 -> 0x103E intentionally absent -> -read tombstone
+        ("00001000", "00001004", "2", "mov.l", "00001044", "4", "deadbeef", "read"),
         ("00001000", "00001006", "3", "mov.b", "ffff1234", "0", "", "write"),
-        ("00001000", "00001008", "4", "bra", "0000100e", "0", "", "unconditional_jump"),
-        ("00001000", "0000100a", "5", "_mov.b", "ffff1235", "0", "", "write"),
-        ("00001000", "0000100c", "6", "mov.l", "00001020", "4", "ffff1234", "read"),
-        ("00001000", "00001010", "8", "_mov.l", "00001020", "4", "ffff1234", "read"),
+        ("00001000", "00001008", "4", "bt", "00001014", "0", "", "conditional_jump"),
+        ("00001000", "0000100a", "5", "bsr", "00001020", "0", "", "unconditional_call"),
+        ("00001000", "0000100c", "6", "_mov.b", "ffff1235", "0", "", "write"),
+        ("00001000", "0000100e", "7", "bra", "00001020", "0", "", "unconditional_call"),
+        ("00001000", "00001012", "9", "bra", "00001018", "0", "", "unconditional_jump"),
+        ("00001000", "00001016", "11", "mov.l", "00001040", "4", "ffff1234", "read"),
+        ("00001000", "0000101a", "13", "_mov.l", "00001040", "4", "ffff1234", "read"),
     ]
 
     compacted = l0_store.compact_references(raw, ranges, rom)
-    # 0x1000->0x1020 and 0x100c->0x1020 elided; 0x1002->0x101e gets `-read` tombstone.
-    assert ("00001000", "00001000", "00001020", "read") not in compacted
-    assert ("00001000", "0000100c", "00001020", "read") not in compacted
-    assert ("00001000", "00001002", "0000101e", "-read") in compacted
-    assert ("00001000", "00001004", "00001024", "read") in compacted
-    assert ("00001000", "0000100a", "ffff1235", "write") in compacted
+    # Trivial pool reads and PC-relative flow refs are elided:
+    assert ("00001000", "00001000", "00001040", "read") not in compacted
+    assert ("00001000", "00001016", "00001040", "read") not in compacted
+    assert ("00001000", "00001008", "00001014", "conditional_jump") not in compacted
+    assert ("00001000", "0000100a", "00001020", "unconditional_call") not in compacted
+    assert ("00001000", "00001012", "00001018", "unconditional_jump") not in compacted
+    # Tombstones emitted for missing pool read and overridden bra->call:
+    assert ("00001000", "00001002", "0000103e", "-read") in compacted
+    assert ("00001000", "0000100e", "00001020", "-unconditional_jump") in compacted
+    assert ("00001000", "0000100e", "00001020", "unconditional_call") in compacted
+
+    # Reject raw input rows whose ref_type starts with "-".
+    with pytest.raises(l0_store.L0StoreError):
+        l0_store.compact_references(
+            [("00001000", "00001002", "0000103e", "-read")], ranges, rom
+        )
 
     _write_refs_v2(tmp_path, compacted)
     rebuilt = l0_store.read_references(tmp_path, image_data=rom)
     assert [r.to_csv_row() for r in rebuilt] == raw
 
-    # need_ordinal=False omits ordinal while preserving all other fields.
-    no_ord = l0_store.read_references(tmp_path, image_data=rom, need_ordinal=False)
-    assert all(r.ordinal is None for r in no_ord)
-    assert len(no_ord) == len(raw)
-
-    # include_pool_reads=False omits the two elided PC-relative pool reads.
-    no_pool = l0_store.read_references(tmp_path, image_data=rom, include_pool_reads=False)
-    assert len(no_pool) == len(raw) - 2
-    assert all(
-        not (r.ins_addr in ("00001000", "0000100c") and r.ref_type == "read")
-        for r in no_pool
+    # True streaming path (need_ordinal=False, sorted_output=False) yields the exact same multiset.
+    streamed = list(
+        l0_store._iter_references_from_dir(
+            tmp_path, data=rom, ranges=ranges, need_ordinal=False, sorted_output=False
+        )
     )
+    assert all(r.ordinal is None for r in streamed)
+    assert len(streamed) == len(raw)
+    assert {r._replace(ordinal=None) for r in rebuilt} == set(streamed)
 
-    # references_to: tombstoned pool 0x101E must NOT appear; 0x1020 and RAM 0xFFFF1235 must.
-    assert l0_store.references_to_from_dir(tmp_path, 0x101E, image_data=rom) == []
-    refs_1020 = l0_store.references_to_from_dir(tmp_path, 0x1020, image_data=rom)
-    assert refs_1020 == [
-        {"function": 0x1000, "site": 0x1000, "mnemonic": "mov.l", "width": "4", "value": "ffff1234", "type": "read"},
-        {"function": 0x1000, "site": 0x100C, "mnemonic": "mov.l", "width": "4", "value": "ffff1234", "type": "read"},
-        {"function": 0x1000, "site": 0x1010, "mnemonic": "_mov.l", "width": "4", "value": "ffff1234", "type": "read"},
-    ]
-    assert l0_store.references_to_from_dir(tmp_path, 0xFFFF1235, image_data=rom) == [
-        {"function": 0x1000, "site": 0x100A, "mnemonic": "_mov.b", "width": "0", "value": "", "type": "write"},
-    ]
-
-    # literal_references_to: matches 0x1000 and 0x100C (`mov.l`), excludes 0x1010 (`_mov.l`).
-    lits = l0_store.literal_references_to_from_dir(tmp_path, 0xFFFF1234, image_data=rom)
-    assert lits == [
-        {
-            "function": 0x1000,
-            "site": 0x1000,
-            "ordinal": 0,
-            "mnemonic": "mov.l",
-            "pool": 0x1020,
-            "width": 4,
-            "value_hex": "ffff1234",
-            "ref_type": "read",
-        },
-        {
-            "function": 0x1000,
-            "site": 0x100C,
-            "ordinal": 6,
-            "mnemonic": "mov.l",
-            "pool": 0x1020,
-            "width": 4,
-            "value_hex": "ffff1234",
-            "ref_type": "read",
-        },
-    ]
-    # Also matches non-PC-relative `mov.l @r4,r0` ROM read at 0x1004 -> 0x1024 (`deadbeef`).
-    lits_deadbeef = l0_store.literal_references_to_from_dir(tmp_path, 0xDEADBEEF, image_data=rom)
-    assert len(lits_deadbeef) == 1
-    assert lits_deadbeef[0]["site"] == 0x1004
-    assert lits_deadbeef[0]["pool"] == 0x1024
-
-    # Parity check against v1 8-col file written in a sibling dir.
+    # Filter flags: include_pool_reads=False / include_flow_refs=False parity with v1.
     v1_dir = tmp_path / "v1"
     v1_dir.mkdir()
     _write_refs_v1(v1_dir, rebuilt)
-    assert l0_store.references_to_from_dir(v1_dir, 0x1020) == refs_1020
-    assert l0_store.literal_references_to_from_dir(v1_dir, 0xFFFF1234) == lits
-    assert l0_store.literal_references_to_from_dir(v1_dir, 0xDEADBEEF) == lits_deadbeef
-    assert l0_store.read_references(v1_dir, image_data=rom, include_pool_reads=False) == no_pool
+    for inc_pool in (True, False):
+        for inc_flow in (True, False):
+            v2_sub = l0_store.read_references(
+                tmp_path, image_data=rom, include_pool_reads=inc_pool, include_flow_refs=inc_flow
+            )
+            v1_sub = l0_store.read_references(
+                v1_dir, image_data=rom, include_pool_reads=inc_pool, include_flow_refs=inc_flow
+            )
+            assert v2_sub == v1_sub
+
+    # references_to: tombstoned pool absent; pool, branch, call, tail-call override, RAM present.
+    assert l0_store.references_to_from_dir(tmp_path, 0x103E, image_data=rom) == []
+    assert l0_store.references_to_from_dir(tmp_path, 0x1014, image_data=rom) == [
+        {"function": 0x1000, "site": 0x1008, "mnemonic": "bt", "width": "0", "value": "", "type": "conditional_jump"},
+    ]
+    assert l0_store.references_to_from_dir(tmp_path, 0x1018, image_data=rom) == [
+        {"function": 0x1000, "site": 0x1012, "mnemonic": "bra", "width": "0", "value": "", "type": "unconditional_jump"},
+    ]
+    assert l0_store.references_to_from_dir(tmp_path, 0x1020, image_data=rom) == [
+        {"function": 0x1000, "site": 0x100A, "mnemonic": "bsr", "width": "0", "value": "", "type": "unconditional_call"},
+        {"function": 0x1000, "site": 0x100E, "mnemonic": "bra", "width": "0", "value": "", "type": "unconditional_call"},
+    ]
+    refs_1040 = l0_store.references_to_from_dir(tmp_path, 0x1040, image_data=rom)
+    assert refs_1040 == l0_store.references_to_from_dir(v1_dir, 0x1040)
+
+    # literal_references_to: normalizes value &= MASK and excludes delay-slot `_mov.l`.
+    lits = l0_store.literal_references_to_from_dir(tmp_path, 0xFFFF1234, image_data=rom)
+    assert lits == l0_store.literal_references_to_from_dir(v1_dir, 0xFFFF1234)
+    assert lits == l0_store.literal_references_to_from_dir(tmp_path, 0x1_FFFF1234, image_data=rom)
+    assert [item["site"] for item in lits] == [0x1000, 0x1016]
+
+    lits_deadbeef = l0_store.literal_references_to_from_dir(tmp_path, 0xDEADBEEF, image_data=rom)
+    assert len(lits_deadbeef) == 1 and lits_deadbeef[0]["site"] == 0x1004
 
 
 def test_read_shape_tokens_v1_and_v2_parity(tmp_path):
@@ -461,7 +505,16 @@ def test_all_tracked_l0_round_trip(tmp_path):
             writer.writerow(ref.to_csv_row())
         assert buf.getvalue().encode("utf-8") == v1_ref_bytes
 
-        # 5. Substantial disk footprint reduction (ranges < 256 KiB; total v2 < 30% of v1).
+        # 5. Fast streaming path matches full reconstructed row count and multiset.
+        streamed_count = sum(
+            1
+            for _ in l0_store._iter_references_from_dir(
+                v2_dir, data=data, ranges=ranges, need_ordinal=False
+            )
+        )
+        assert streamed_count == len(rebuilt)
+
+        # 6. Footprint reduction (ranges < 256 KiB; total v2 < 22% of v1).
         v1_total = sum(p.stat().st_size for p in base.iterdir() if p.is_file())
         other_kept = sum(
             p.stat().st_size
@@ -472,4 +525,4 @@ def test_all_tracked_l0_round_trip(tmp_path):
         ranges_size = len(ranges_csv.encode("utf-8"))
         v2_total = other_kept + ranges_size + len(v2_ref_csv.encode("utf-8"))
         assert ranges_size < 256 * 1024
-        assert v2_total < v1_total * 0.30
+        assert v2_total < v1_total * 0.22

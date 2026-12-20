@@ -523,7 +523,9 @@ def _fmt_hex(value: int, *, signed: bool = False) -> str:
     return f"0x{value:x}"
 
 
-def _format_insn(word: int, pc: int, *, normalized: bool) -> str:
+def _format_insn(
+    word: int, pc: int, *, normalized: bool, next_word: int | None = None
+) -> str:
     word &= 0xFFFF
     top = word >> 12
     n = (word >> 8) & 0xF
@@ -537,9 +539,19 @@ def _format_insn(word: int, pc: int, *, normalized: bool) -> str:
         if exact is not None:
             return exact
         if low == 0x0:
-            return f"movi20 #,{rn}" if normalized else f"movi20 #{_fmt_hex(m)},{rn}"
+            if normalized:
+                return f"movi20 #,{rn}"
+            if next_word is not None:
+                imm20 = sext((m << 16) | (next_word & 0xFFFF), 20)
+                return f"movi20 #{_fmt_hex(imm20, signed=True)},{rn}"
+            return f"movi20 #{_fmt_hex(m)},{rn}"
         if low == 0x1:
-            return f"movi20s #,{rn}" if normalized else f"movi20s #{_fmt_hex(m)},{rn}"
+            if normalized:
+                return f"movi20s #,{rn}"
+            if next_word is not None:
+                imm20 = sext((m << 16) | (next_word & 0xFFFF), 20) << 8
+                return f"movi20s #{_fmt_hex(imm20, signed=True)},{rn}"
+            return f"movi20s #{_fmt_hex(m)},{rn}"
         if low == 0x2 and m in _CTRL_REGS:
             return f"stc {_CTRL_REGS[m]},{rn}"
         if low == 0x3:
@@ -741,9 +753,13 @@ def _format_insn(word: int, pc: int, *, normalized: bool) -> str:
     return "unknown" if normalized else f".word 0x{word:04x}"
 
 
-def disasm(word: int, pc: int = 0) -> str:
-    """Readable SH-2E disassembly for one 16-bit instruction word at `pc`."""
-    return _format_insn(word, pc, normalized=False)
+def disasm(word: int, pc: int = 0, next_word: int | None = None) -> str:
+    """Readable SH-2E disassembly for one instruction word at `pc`.
+
+    When `next_word` is supplied for 32-bit `movi20`/`movi20s`, renders the full
+    signed 20-bit immediate (shifted left 8 bits for `movi20s`).
+    """
+    return _format_insn(word, pc, normalized=False, next_word=next_word)
 
 
 def token_shape(word: int) -> str:
