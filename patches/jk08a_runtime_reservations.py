@@ -22,6 +22,7 @@ from patches import map_switching_compose
 from patches import map_switching_layout
 from patches import launch_control_compose
 from patches import launch_control_layout
+from patches import live_tuning_layout
 from patches import rotational_idle_compose
 from patches import rotational_idle_layout
 
@@ -34,6 +35,7 @@ OWNERS = frozenset((
     "rolling_launch",
     "can_telemetry",
     "rotational_idle",
+    "live_tuning",
 ))
 
 
@@ -91,6 +93,7 @@ def load_ledger(path=DEFAULT_MANIFEST):
         launch_control_layout.DEFAULT_MANIFEST,
         can_telemetry_layout.DEFAULT_MANIFEST,
         rotational_idle_layout.DEFAULT_MANIFEST,
+        live_tuning_layout.DEFAULT_MANIFEST,
         can_telemetry_layout.can_telemetry_profile.DEFAULT_SOURCE,
     )
     key = tuple((p.resolve(), p.stat().st_mtime_ns, p.stat().st_size) for p in deps)
@@ -147,12 +150,13 @@ def _require_disjoint(items, context):
             )
 
 
-def _rom_write_ranges(map_layout, launch_layout, telemetry_layout, ri_layout):
+def _rom_write_ranges(map_layout, launch_layout, telemetry_layout, ri_layout, live_layout):
     return tuple(chain(
         map_switching_compose.composition_write_ranges(map_layout),
         launch_control_compose.composition_write_ranges(launch_layout),
         can_telemetry_compose.composition_write_ranges(telemetry_layout),
         rotational_idle_compose.composition_write_ranges(ri_layout),
+        live_layout.write_ranges,
     ))
 
 
@@ -171,11 +175,13 @@ def validate_ledger(ledger):
     launch_layout = launch_control_layout.load_layout()
     telemetry_layout = can_telemetry_layout.load_layout()
     ri_layout = rotational_idle_layout.load_layout()
+    live_layout = live_tuning_layout.load_layout()
     expected_active = {
         "map_switching": map_layout.ram.active_spans,
         "rolling_launch": launch_layout.ram.active_spans,
         "can_telemetry": (telemetry_layout.ram.active,),
         "rotational_idle": (ri_layout.ram.active,),
+        "live_tuning": (live_layout.ram.active,),
     }
     for owner, spans in expected_active.items():
         expected = sorted((span.start, span.end) for span in spans)
@@ -201,13 +207,26 @@ def validate_ledger(ledger):
         ri_layout.reserved_rom.end,
     )]:
         raise ValueError("Rotational Idle ROM reserve differs from its layout")
+    if _owner_spans(ledger.future_rom, "live_tuning") != [(
+        live_layout.reserved_rom.start,
+        live_layout.reserved_rom.end,
+    )]:
+        raise ValueError("Live Tuning ROM reserve differs from its layout")
+    if _owner_spans(ledger.future_ram, "live_tuning") != [(
+        live_layout.ram.future.start,
+        live_layout.ram.future.end,
+    )]:
+        raise ValueError("Live Tuning RAM reserve differs from its layout")
     free_by_owner = {
         "map_switching": map_layout.free_rom,
         "rolling_launch": launch_layout.free_rom,
         "can_telemetry": telemetry_layout.free_rom,
         "rotational_idle": ri_layout.free_rom,
+        "live_tuning": live_layout.free_rom,
     }
-    writes = _rom_write_ranges(map_layout, launch_layout, telemetry_layout, ri_layout)
+    writes = _rom_write_ranges(
+        map_layout, launch_layout, telemetry_layout, ri_layout, live_layout
+    )
     checksum_offsets = set(checksums.checksum_byte_offsets())
     for item in ledger.future_rom:
         if not free_by_owner[item.owner].contains(item.span):
@@ -220,8 +239,15 @@ def validate_ledger(ledger):
         if checksum_offsets & set(range(item.span.start, item.span.end)):
             raise ValueError(f"{item.owner}: ROM reserve overlaps a checksum")
 
+    if live_layout.payloads_ready:
+        raise NotImplementedError(
+            "live_tuning_compose is required when live_tuning payloads_ready is True"
+        )
     if not launch_layout.payloads_ready:
         return
+    # While live_layout.payloads_ready is False, validate erased reserves
+    # and claimed Live Tuning ROM spans against the 4-layer Rotational Idle
+    # composition.
     composition = rotational_idle_compose.compose(
         base=can_telemetry_compose.compose().data
     ).data
@@ -229,6 +255,12 @@ def validate_ledger(ledger):
         actual = composition[item.span.start : item.span.end]
         if actual != bytes([0xFF]) * item.span.size:
             raise ValueError(f"{item.owner}: ROM reserve is not erased")
+    for span in live_layout.claimed_rom_ranges:
+        actual = composition[span.start : span.end]
+        if actual != bytes([0xFF]) * span.size:
+            raise ValueError(
+                f"live_tuning: claimed ROM span {span.key} is not erased"
+            )
 
 
 def main():

@@ -83,11 +83,31 @@ def test_same_owner_active_and_future_spans_cannot_overlap(ledger):
 def test_ram_reserve_must_stay_inside_proven_free_space(ledger):
     rows = tuple(
         replace(item, span=replace(item.span, end=0xFFFF7001))
-        if item.span.end == 0xFFFF6280 else item
+        if item.span.end == 0xFFFF7000 else item
         for item in ledger.future_ram
     )
     with pytest.raises(ValueError, match="RAM lies outside the free range"):
         reservations.validate_ledger(replace(ledger, future_ram=rows))
+
+
+def test_live_tuning_rom_reserve_cannot_drift_from_layout(ledger):
+    rows = tuple(
+        replace(item, span=replace(item.span, start=0x000DB010))
+        if item.owner == "live_tuning" else item
+        for item in ledger.future_rom
+    )
+    with pytest.raises(ValueError, match="Live Tuning ROM reserve differs"):
+        reservations.validate_ledger(replace(ledger, future_rom=rows))
+
+
+def test_live_tuning_claimed_rom_blocks_overlapping_future_reserve(ledger):
+    rows = tuple(
+        replace(item, span=replace(item.span, start=0x000DA000, end=0x000DA100))
+        if item.owner == "rolling_launch" else item
+        for item in ledger.future_rom
+    )
+    with pytest.raises(ValueError, match="ROM reserve overlaps active write"):
+        reservations.validate_ledger(replace(ledger, future_rom=rows))
 
 
 def test_additional_can_rom_span_cannot_hide_behind_the_declared_reserve(ledger):

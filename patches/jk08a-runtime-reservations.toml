@@ -53,6 +53,12 @@ start = 0xFFFF6200
 end = 0xFFFF6240
 purpose = "Rotational Idle FSM state, PI controller state, 6-cylinder fuel-cut rotator, and diagnostics."
 
+[[active_ram]]
+owner = "live_tuning"
+start = 0xFFFF6280
+end = 0xFFFF6FC0
+purpose = "Live Tuning control state, scalar shadow block, redirect table and metadata, staging buffer, and 3,008-byte dynamic pool."
+
 [[future_rom]]
 owner = "can_telemetry"
 start = 0x000D5000
@@ -83,6 +89,12 @@ start = 0x000D8D00
 end = 0x000D9000
 purpose = "Rotational Idle executable and configuration expansion."
 
+[[future_rom]]
+owner = "live_tuning"
+start = 0x000DC000
+end = 0x000DC400
+purpose = "Live Tuning executable, descriptor table, and configuration expansion."
+
 [[future_ram]]
 owner = "can_telemetry"
 start = 0xFFFF5FA0
@@ -106,3 +118,9 @@ owner = "rotational_idle"
 start = 0xFFFF6240
 end = 0xFFFF6280
 purpose = "Rotational Idle state or diagnostic expansion."
+
+[[future_ram]]
+owner = "live_tuning"
+start = 0xFFFF6FC0
+end = 0xFFFF7000
+purpose = "Live Tuning state or pool expansion."

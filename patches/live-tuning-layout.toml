@@ -1,0 +1,855 @@
+# Authoritative storage, hook, and reserve contract for exact JK08A
+# Live Tuning (`LTCF` v1 / Dynamic RamTune).
+#
+# Layers on top of the complete SHA-locked Rotational Idle composition without
+# altering any existing runtime instruction bytes.
+
+schema_version = 1
+rom = "JK08A"
+byte_order = "big"
+payloads_ready = false
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+base_composition_sha256 = "242c08b916a26a3bbc2b38adec4e9022e82cf498b922631711689dd7f9cf7e38"
+expected_composition_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+free_rom_start = 0x000DA000
+free_rom_end = 0x000E1C2A
+owned_rom_start = 0x000DA000
+owned_rom_end = 0x000DC400
+reserved_rom_start = 0x000DC000
+reserved_rom_end = 0x000DC400
+configuration_address = 0x000DBF00
+configuration_size = 128
+scalar_table_address = 0x000DBF80
+scalar_table_size = 128
+
+[ram]
+proven_free_start = 0xFFFF5D00
+proven_free_end = 0xFFFF7000
+active_start = 0xFFFF6280
+active_end = 0xFFFF6FC0
+future_start = 0xFFFF6FC0
+future_end = 0xFFFF7000
+control_state_start = 0xFFFF6280
+control_state_size = 64
+scalar_shadow_start = 0xFFFF62C0
+scalar_shadow_size = 64
+redirect_table_start = 0xFFFF6300
+redirect_table_size = 128
+redirect_meta_start = 0xFFFF6380
+redirect_meta_size = 64
+staging_start = 0xFFFF63C0
+staging_size = 64
+pool_start = 0xFFFF6400
+pool_size = 3008
+
+[[code_region]]
+key = "lt_fin_26770"
+start = 0x000DA000
+end = 0x000DA030
+entry = 0x000DA000
+
+[[code_region]]
+key = "lt_fin_267cc"
+start = 0x000DA030
+end = 0x000DA050
+entry = 0x000DA030
+
+[[code_region]]
+key = "lt_fin_26848"
+start = 0x000DA050
+end = 0x000DA070
+entry = 0x000DA050
+
+[[code_region]]
+key = "lt_fin_26b28"
+start = 0x000DA070
+end = 0x000DA090
+entry = 0x000DA070
+
+[[code_region]]
+key = "lt_fin_268a4"
+start = 0x000DA090
+end = 0x000DA0B0
+entry = 0x000DA090
+
+[[code_region]]
+key = "lt_fin_common"
+start = 0x000DA0B0
+end = 0x000DA100
+entry = 0x000DA0B0
+
+[[code_region]]
+key = "lt_axis_26944"
+start = 0x000DA100
+end = 0x000DA118
+entry = 0x000DA100
+
+[[code_region]]
+key = "lt_axis_26984"
+start = 0x000DA118
+end = 0x000DA130
+entry = 0x000DA118
+
+[[code_region]]
+key = "lt_axis_269c4"
+start = 0x000DA130
+end = 0x000DA148
+entry = 0x000DA130
+
+[[code_region]]
+key = "lt_axis_26a0c"
+start = 0x000DA148
+end = 0x000DA160
+entry = 0x000DA148
+
+[[code_region]]
+key = "lt_axis_26b84"
+start = 0x000DA160
+end = 0x000DA178
+entry = 0x000DA160
+
+[[code_region]]
+key = "lt_axis_26bc4"
+start = 0x000DA178
+end = 0x000DA190
+entry = 0x000DA178
+
+[[code_region]]
+key = "lt_axis_common"
+start = 0x000DA190
+end = 0x000DA1E0
+entry = 0x000DA190
+
+[[code_region]]
+key = "lt_1d_26944"
+start = 0x000DA1E0
+end = 0x000DA1F8
+entry = 0x000DA1E0
+
+[[code_region]]
+key = "lt_1d_26984"
+start = 0x000DA1F8
+end = 0x000DA210
+entry = 0x000DA1F8
+
+[[code_region]]
+key = "lt_1d_26b84"
+start = 0x000DA210
+end = 0x000DA228
+entry = 0x000DA210
+
+[[code_region]]
+key = "lt_1d_common"
+start = 0x000DA228
+end = 0x000DA280
+entry = 0x000DA228
+
+[[code_region]]
+key = "lt_r4_260bc"
+start = 0x000DA280
+end = 0x000DA294
+entry = 0x000DA280
+
+[[code_region]]
+key = "lt_r4_26410"
+start = 0x000DA294
+end = 0x000DA2A8
+entry = 0x000DA294
+
+[[code_region]]
+key = "lt_r4_26388"
+start = 0x000DA2A8
+end = 0x000DA2BC
+entry = 0x000DA2A8
+
+[[code_region]]
+key = "lt_r4_26370"
+start = 0x000DA2BC
+end = 0x000DA2D0
+entry = 0x000DA2BC
+
+[[code_region]]
+key = "lt_r4_common"
+start = 0x000DA2D0
+end = 0x000DA300
+entry = 0x000DA2D0
+
+[[code_region]]
+key = "lt_startup_wrapper"
+start = 0x000DA300
+end = 0x000DA380
+entry = 0x000DA300
+
+[[code_region]]
+key = "lt_main_wrapper"
+start = 0x000DA380
+end = 0x000DA4C0
+entry = 0x000DA380
+
+[[code_region]]
+key = "lt_sle1_isr"
+start = 0x000DA4C0
+end = 0x000DA580
+entry = 0x000DA4C0
+
+[[code_region]]
+key = "lt_mb26_submit"
+start = 0x000DA580
+end = 0x000DA600
+entry = 0x000DA580
+
+[[code_region]]
+key = "lt_control_dispatch"
+start = 0x000DA600
+end = 0x000DBF00
+entry = 0x000DA600
+
+[[assembly_unit]]
+key = "hooks"
+source = "live-tuning-hooks.s"
+start = 0x000DA000
+end = 0x000DA300
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+instruction_count = 0
+data_bytes = 0
+code_regions = [
+    "lt_fin_26770",
+    "lt_fin_267cc",
+    "lt_fin_26848",
+    "lt_fin_26b28",
+    "lt_fin_268a4",
+    "lt_fin_common",
+    "lt_axis_26944",
+    "lt_axis_26984",
+    "lt_axis_269c4",
+    "lt_axis_26a0c",
+    "lt_axis_26b84",
+    "lt_axis_26bc4",
+    "lt_axis_common",
+    "lt_1d_26944",
+    "lt_1d_26984",
+    "lt_1d_26b84",
+    "lt_1d_common",
+    "lt_r4_260bc",
+    "lt_r4_26410",
+    "lt_r4_26388",
+    "lt_r4_26370",
+    "lt_r4_common",
+]
+
+[[assembly_unit]]
+key = "wrappers"
+source = "live-tuning-wrappers.s"
+start = 0x000DA300
+end = 0x000DA600
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+instruction_count = 0
+data_bytes = 0
+code_regions = [
+    "lt_startup_wrapper",
+    "lt_main_wrapper",
+    "lt_sle1_isr",
+    "lt_mb26_submit",
+]
+
+[[assembly_unit]]
+key = "protocol"
+source = "live-tuning-protocol.s"
+start = 0x000DA600
+end = 0x000DBF00
+fill = 0xFF
+language = "SuperH:BE:32:SH-2A"
+expected_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+instruction_count = 0
+data_bytes = 0
+code_regions = [
+    "lt_control_dispatch",
+]
+
+# ---------------------------------------------------------------------------
+# 1. 2D finisher literal pools (15 hooks)
+# ---------------------------------------------------------------------------
+
+[[hook]]
+key = "fin_26770_2607c"
+address = 0x0002607C
+width = 4
+stock = 0x00026770
+replacement = 0x000DA000
+purpose = "Redirect 2D u8 finisher 0x00026770 via wrapper pool 0x0002607C."
+
+[[hook]]
+key = "fin_26770_260b4"
+address = 0x000260B4
+width = 4
+stock = 0x00026770
+replacement = 0x000DA000
+purpose = "Redirect 2D u8 finisher 0x00026770 via wrapper pool 0x000260B4."
+
+[[hook]]
+key = "fin_26770_26134"
+address = 0x00026134
+width = 4
+stock = 0x00026770
+replacement = 0x000DA000
+purpose = "Redirect 2D u8 finisher 0x00026770 via wrapper pool 0x00026134."
+
+[[hook]]
+key = "fin_26770_26170"
+address = 0x00026170
+width = 4
+stock = 0x00026770
+replacement = 0x000DA000
+purpose = "Redirect 2D u8 finisher 0x00026770 via wrapper pool 0x00026170."
+
+[[hook]]
+key = "fin_26770_261ac"
+address = 0x000261AC
+width = 4
+stock = 0x00026770
+replacement = 0x000DA000
+purpose = "Redirect 2D u8 finisher 0x00026770 via wrapper pool 0x000261AC."
+
+[[hook]]
+key = "fin_26770_261e8"
+address = 0x000261E8
+width = 4
+stock = 0x00026770
+replacement = 0x000DA000
+purpose = "Redirect 2D u8 finisher 0x00026770 via wrapper pool 0x000261E8."
+
+[[hook]]
+key = "fin_26770_26224"
+address = 0x00026224
+width = 4
+stock = 0x00026770
+replacement = 0x000DA000
+purpose = "Redirect 2D u8 finisher 0x00026770 via wrapper pool 0x00026224."
+
+[[hook]]
+key = "fin_267cc_26264"
+address = 0x00026264
+width = 4
+stock = 0x000267CC
+replacement = 0x000DA030
+purpose = "Redirect 2D u7 preserve-flag ignition finisher 0x000267CC via wrapper pool 0x00026264."
+
+[[hook]]
+key = "fin_26848_262a0"
+address = 0x000262A0
+width = 4
+stock = 0x00026848
+replacement = 0x000DA050
+purpose = "Redirect 2D u16 bilinear finisher 0x00026848 via wrapper pool 0x000262A0."
+
+[[hook]]
+key = "fin_26848_262d8"
+address = 0x000262D8
+width = 4
+stock = 0x00026848
+replacement = 0x000DA050
+purpose = "Redirect 2D u16 bilinear finisher 0x00026848 via wrapper pool 0x000262D8."
+
+[[hook]]
+key = "fin_26848_26314"
+address = 0x00026314
+width = 4
+stock = 0x00026848
+replacement = 0x000DA050
+purpose = "Redirect 2D u16 bilinear finisher 0x00026848 via wrapper pool 0x00026314."
+
+[[hook]]
+key = "fin_26b28_26620"
+address = 0x00026620
+width = 4
+stock = 0x00026B28
+replacement = 0x000DA070
+purpose = "Redirect secondary 2D u16 bilinear finisher 0x00026B28 via wrapper pool 0x00026620."
+
+[[hook]]
+key = "fin_26b28_26658"
+address = 0x00026658
+width = 4
+stock = 0x00026B28
+replacement = 0x000DA070
+purpose = "Redirect secondary 2D u16 bilinear finisher 0x00026B28 via wrapper pool 0x00026658."
+
+[[hook]]
+key = "fin_26b28_26694"
+address = 0x00026694
+width = 4
+stock = 0x00026B28
+replacement = 0x000DA070
+purpose = "Redirect secondary 2D u16 bilinear finisher 0x00026B28 via wrapper pool 0x00026694."
+
+[[hook]]
+key = "fin_268a4_26350"
+address = 0x00026350
+width = 4
+stock = 0x000268A4
+replacement = 0x000DA090
+purpose = "Redirect 2D u7-or-128 sentinel finisher 0x000268A4 via wrapper pool 0x00026350."
+
+# ---------------------------------------------------------------------------
+# 2. 2D explicit axis-search literal pools (21 hooks)
+# ---------------------------------------------------------------------------
+
+[[hook]]
+key = "axis_26944_260b8"
+address = 0x000260B8
+width = 4
+stock = 0x00026944
+replacement = 0x000DA100
+purpose = "Redirect 2D explicit axis search 0x00026944 via wrapper pool 0x000260B8."
+
+[[hook]]
+key = "axis_26944_260fc"
+address = 0x000260FC
+width = 4
+stock = 0x00026944
+replacement = 0x000DA100
+purpose = "Redirect 2D explicit axis search 0x00026944 via wrapper pool 0x000260FC."
+
+[[hook]]
+key = "axis_26944_26138"
+address = 0x00026138
+width = 4
+stock = 0x00026944
+replacement = 0x000DA100
+purpose = "Redirect 2D explicit axis search 0x00026944 via wrapper pool 0x00026138."
+
+[[hook]]
+key = "axis_26944_26174"
+address = 0x00026174
+width = 4
+stock = 0x00026944
+replacement = 0x000DA100
+purpose = "Redirect 2D explicit axis search 0x00026944 via wrapper pool 0x00026174."
+
+[[hook]]
+key = "axis_26944_261b0"
+address = 0x000261B0
+width = 4
+stock = 0x00026944
+replacement = 0x000DA100
+purpose = "Redirect 2D explicit axis search 0x00026944 via wrapper pool 0x000261B0."
+
+[[hook]]
+key = "axis_26944_261ec"
+address = 0x000261EC
+width = 4
+stock = 0x00026944
+replacement = 0x000DA100
+purpose = "Redirect 2D explicit axis search 0x00026944 via wrapper pool 0x000261EC."
+
+[[hook]]
+key = "axis_26944_26228"
+address = 0x00026228
+width = 4
+stock = 0x00026944
+replacement = 0x000DA100
+purpose = "Redirect 2D explicit axis search 0x00026944 via wrapper pool 0x00026228."
+
+[[hook]]
+key = "axis_26944_26268"
+address = 0x00026268
+width = 4
+stock = 0x00026944
+replacement = 0x000DA100
+purpose = "Redirect 2D explicit axis search 0x00026944 via wrapper pool 0x00026268."
+
+[[hook]]
+key = "axis_26944_26354"
+address = 0x00026354
+width = 4
+stock = 0x00026944
+replacement = 0x000DA100
+purpose = "Redirect 2D explicit axis search 0x00026944 via wrapper pool 0x00026354."
+
+[[hook]]
+key = "axis_26984_262a4"
+address = 0x000262A4
+width = 4
+stock = 0x00026984
+replacement = 0x000DA118
+purpose = "Redirect 2D explicit axis search 0x00026984 via wrapper pool 0x000262A4."
+
+[[hook]]
+key = "axis_26984_262dc"
+address = 0x000262DC
+width = 4
+stock = 0x00026984
+replacement = 0x000DA118
+purpose = "Redirect 2D explicit axis search 0x00026984 via wrapper pool 0x000262DC."
+
+[[hook]]
+key = "axis_26984_2631c"
+address = 0x0002631C
+width = 4
+stock = 0x00026984
+replacement = 0x000DA118
+purpose = "Redirect 2D explicit axis search 0x00026984 via wrapper pool 0x0002631C."
+
+[[hook]]
+key = "axis_269c4_2613c"
+address = 0x0002613C
+width = 4
+stock = 0x000269C4
+replacement = 0x000DA130
+purpose = "Redirect 2D explicit axis search 0x000269C4 via wrapper pool 0x0002613C."
+
+[[hook]]
+key = "axis_269c4_261b4"
+address = 0x000261B4
+width = 4
+stock = 0x000269C4
+replacement = 0x000DA130
+purpose = "Redirect 2D explicit axis search 0x000269C4 via wrapper pool 0x000261B4."
+
+[[hook]]
+key = "axis_269c4_2622c"
+address = 0x0002622C
+width = 4
+stock = 0x000269C4
+replacement = 0x000DA130
+purpose = "Redirect 2D explicit axis search 0x000269C4 via wrapper pool 0x0002622C."
+
+[[hook]]
+key = "axis_269c4_2626c"
+address = 0x0002626C
+width = 4
+stock = 0x000269C4
+replacement = 0x000DA130
+purpose = "Redirect 2D explicit axis search 0x000269C4 via wrapper pool 0x0002626C."
+
+[[hook]]
+key = "axis_26a0c_26318"
+address = 0x00026318
+width = 4
+stock = 0x00026A0C
+replacement = 0x000DA148
+purpose = "Redirect 2D explicit axis search 0x00026A0C via wrapper pool 0x00026318."
+
+[[hook]]
+key = "axis_26b84_26624"
+address = 0x00026624
+width = 4
+stock = 0x00026B84
+replacement = 0x000DA160
+purpose = "Redirect 2D explicit axis search 0x00026B84 via wrapper pool 0x00026624."
+
+[[hook]]
+key = "axis_26b84_2665c"
+address = 0x0002665C
+width = 4
+stock = 0x00026B84
+replacement = 0x000DA160
+purpose = "Redirect 2D explicit axis search 0x00026B84 via wrapper pool 0x0002665C."
+
+[[hook]]
+key = "axis_26b84_2669c"
+address = 0x0002669C
+width = 4
+stock = 0x00026B84
+replacement = 0x000DA160
+purpose = "Redirect 2D explicit axis search 0x00026B84 via wrapper pool 0x0002669C."
+
+[[hook]]
+key = "axis_26bc4_26698"
+address = 0x00026698
+width = 4
+stock = 0x00026BC4
+replacement = 0x000DA178
+purpose = "Redirect 2D explicit axis search 0x00026BC4 via wrapper pool 0x00026698."
+
+# ---------------------------------------------------------------------------
+# 3. Explicit 1D axis-search literal pools (9 hooks)
+# ---------------------------------------------------------------------------
+
+[[hook]]
+key = "one_d_26944_2649c"
+address = 0x0002649C
+width = 4
+stock = 0x00026944
+replacement = 0x000DA1E0
+purpose = "Redirect explicit 1D axis search 0x00026944 and pushed table base via pool 0x0002649C."
+
+[[hook]]
+key = "one_d_26944_264c8"
+address = 0x000264C8
+width = 4
+stock = 0x00026944
+replacement = 0x000DA1E0
+purpose = "Redirect explicit 1D axis search 0x00026944 and pushed table base via pool 0x000264C8."
+
+[[hook]]
+key = "one_d_26984_264f4"
+address = 0x000264F4
+width = 4
+stock = 0x00026984
+replacement = 0x000DA1F8
+purpose = "Redirect explicit 1D axis search 0x00026984 and pushed table base via pool 0x000264F4."
+
+[[hook]]
+key = "one_d_26984_26520"
+address = 0x00026520
+width = 4
+stock = 0x00026984
+replacement = 0x000DA1F8
+purpose = "Redirect explicit 1D axis search 0x00026984 and pushed table base via pool 0x00026520."
+
+[[hook]]
+key = "one_d_26984_2654c"
+address = 0x0002654C
+width = 4
+stock = 0x00026984
+replacement = 0x000DA1F8
+purpose = "Redirect explicit 1D axis search 0x00026984 and pushed table base via pool 0x0002654C."
+
+[[hook]]
+key = "one_d_26984_26578"
+address = 0x00026578
+width = 4
+stock = 0x00026984
+replacement = 0x000DA1F8
+purpose = "Redirect explicit 1D axis search 0x00026984 and pushed table base via pool 0x00026578."
+
+[[hook]]
+key = "one_d_26b84_266e4"
+address = 0x000266E4
+width = 4
+stock = 0x00026B84
+replacement = 0x000DA210
+purpose = "Redirect explicit 1D axis search 0x00026B84 and pushed table base via pool 0x000266E4."
+
+[[hook]]
+key = "one_d_26b84_26710"
+address = 0x00026710
+width = 4
+stock = 0x00026B84
+replacement = 0x000DA210
+purpose = "Redirect explicit 1D axis search 0x00026B84 and pushed table base via pool 0x00026710."
+
+[[hook]]
+key = "one_d_26b84_2673c"
+address = 0x0002673C
+width = 4
+stock = 0x00026B84
+replacement = 0x000DA210
+purpose = "Redirect explicit 1D axis search 0x00026B84 and pushed table base via pool 0x0002673C."
+
+# ---------------------------------------------------------------------------
+# 4. r4-redirect caller / adapter literal pools (4 hooks)
+# ---------------------------------------------------------------------------
+
+[[hook]]
+key = "r4_260bc_79808"
+address = 0x00079808
+width = 4
+stock = 0x000260BC
+replacement = 0x000DA280
+purpose = "Redirect 16th inline 2D wrapper 0x000260BC via its single caller literal pool 0x00079808."
+
+[[hook]]
+key = "r4_26410_3ab64"
+address = 0x0003AB64
+width = 4
+stock = 0x00026410
+replacement = 0x000DA294
+purpose = "Redirect dual-bank MAF implicit 1D lookup 0x00026410 via coordinator pool 0x0003AB64."
+
+[[hook]]
+key = "r4_26388_d24c8"
+address = 0x000D24C8
+width = 4
+stock = 0x00026388
+replacement = 0x000DA2A8
+purpose = "Redirect DFCO implicit 1D wrapper 0x00026388 via MSCF full_dfco_adapter stock-wrapper literal 0x000D24C8."
+
+[[hook]]
+key = "r4_26370_d402c"
+address = 0x000D402C
+width = 4
+stock = 0x00026370
+replacement = 0x000DA2BC
+purpose = "Redirect Idle Ignition implicit 1D wrapper 0x00026370 via MSCF idle_ignition_adapter stock-wrapper literal 0x000D402C."
+
+# ---------------------------------------------------------------------------
+# 5. Direct scalar literal pools (18 hooks)
+# ---------------------------------------------------------------------------
+
+[[hook]]
+key = "scalar_0_3b9a8"
+address = 0x0003B9A8
+width = 4
+stock = 0x00009284
+replacement = 0xFFFF62C0
+purpose = "Point maf_fuel_k_value reader 0x0003B75C literal pool 0x0003B9A8 at scalar shadow 0xFFFF62C0."
+
+[[hook]]
+key = "scalar_0_5e7fc"
+address = 0x0005E7FC
+width = 4
+stock = 0x00009284
+replacement = 0xFFFF62C0
+purpose = "Point maf_fuel_k_value reader 0x0005E278 literal pool 0x0005E7FC at scalar shadow 0xFFFF62C0."
+
+[[hook]]
+key = "scalar_0_828c8"
+address = 0x000828C8
+width = 4
+stock = 0x00009284
+replacement = 0xFFFF62C0
+purpose = "Point maf_fuel_k_value reader 0x00082604 literal pool 0x000828C8 at scalar shadow 0xFFFF62C0."
+
+[[hook]]
+key = "scalar_1_3b9ac"
+address = 0x0003B9AC
+width = 4
+stock = 0x00008A27
+replacement = 0xFFFF62C2
+purpose = "Point maf_scaling_factor reader 0x0003B75C literal pool 0x0003B9AC at scalar shadow 0xFFFF62C2."
+
+[[hook]]
+key = "scalar_1_828cc"
+address = 0x000828CC
+width = 4
+stock = 0x00008A27
+replacement = 0xFFFF62C2
+purpose = "Point maf_scaling_factor reader 0x00082604 literal pool 0x000828CC at scalar shadow 0xFFFF62C2."
+
+[[hook]]
+key = "scalar_2_3be14"
+address = 0x0003BE14
+width = 4
+stock = 0x00009534
+replacement = 0xFFFF62C4
+purpose = "Point base_fuel_schedule_reference reader 0x0003B75C literal pool 0x0003BE14 at scalar shadow 0xFFFF62C4."
+
+[[hook]]
+key = "scalar_2_65ad0"
+address = 0x00065AD0
+width = 4
+stock = 0x00009534
+replacement = 0xFFFF62C4
+purpose = "Point base_fuel_schedule_reference reader 0x00065928 literal pool 0x00065AD0 at scalar shadow 0xFFFF62C4."
+
+[[hook]]
+key = "scalar_2_65d9c"
+address = 0x00065D9C
+width = 4
+stock = 0x00009534
+replacement = 0xFFFF62C4
+purpose = "Point base_fuel_schedule_reference reader 0x00065C26 literal pool 0x00065D9C at scalar shadow 0xFFFF62C4."
+
+[[hook]]
+key = "scalar_2_72ed8"
+address = 0x00072ED8
+width = 4
+stock = 0x00009534
+replacement = 0xFFFF62C4
+purpose = "Point base_fuel_schedule_reference reader 0x00072E52 literal pool 0x00072ED8 at scalar shadow 0xFFFF62C4."
+
+[[hook]]
+key = "scalar_2_73034"
+address = 0x00073034
+width = 4
+stock = 0x00009534
+replacement = 0xFFFF62C4
+purpose = "Point base_fuel_schedule_reference reader 0x00072F74 literal pool 0x00073034 at scalar shadow 0xFFFF62C4."
+
+[[hook]]
+key = "scalar_2_828b8"
+address = 0x000828B8
+width = 4
+stock = 0x00009534
+replacement = 0xFFFF62C4
+purpose = "Point base_fuel_schedule_reference reader 0x00082604 literal pool 0x000828B8 at scalar shadow 0xFFFF62C4."
+
+[[hook]]
+key = "scalar_3_57014"
+address = 0x00057014
+width = 4
+stock = 0x00008C9E
+replacement = 0xFFFF62C6
+purpose = "Point injector latency 14V reader 0x00056FC0 literal pool 0x00057014 at scalar shadow 0xFFFF62C6."
+
+[[hook]]
+key = "scalar_4_57010"
+address = 0x00057010
+width = 4
+stock = 0x000084F6
+replacement = 0xFFFF62C7
+purpose = "Point injector latency slope reader 0x00056FC0 literal pool 0x00057010 at scalar shadow 0xFFFF62C7."
+
+[[hook]]
+key = "scalar_5_4ec14"
+address = 0x0004EC14
+width = 4
+stock = 0x000094E8
+replacement = 0xFFFF62C8
+purpose = "Point injector min pulse precursor reader 0x0004E974 literal pool 0x0004EC14 at scalar shadow 0xFFFF62C8."
+
+[[hook]]
+key = "scalar_5_54eb0"
+address = 0x00054EB0
+width = 4
+stock = 0x000094E8
+replacement = 0xFFFF62C8
+purpose = "Point injector min pulse precursor reader 0x00054D3E literal pool 0x00054EB0 at scalar shadow 0xFFFF62C8."
+
+[[hook]]
+key = "scalar_5_569f8"
+address = 0x000569F8
+width = 4
+stock = 0x000094E8
+replacement = 0xFFFF62C8
+purpose = "Point injector min pulse precursor reader 0x00056714 literal pool 0x000569F8 at scalar shadow 0xFFFF62C8."
+
+[[hook]]
+key = "scalar_5_698cc"
+address = 0x000698CC
+width = 4
+stock = 0x000094E8
+replacement = 0xFFFF62C8
+purpose = "Point injector min pulse precursor reader 0x00069374 literal pool 0x000698CC at scalar shadow 0xFFFF62C8."
+
+[[hook]]
+key = "scalar_6_5b884"
+address = 0x0005B884
+width = 4
+stock = 0x000091DA
+replacement = 0xFFFF62CA
+purpose = "Point injector min pulse affine floor GBR reader 0x0005B7EC literal pool 0x0005B884 at scalar shadow 0xFFFF62CA."
+
+# ---------------------------------------------------------------------------
+# 6. System hooks chaining on RICF v2 and CAN Telemetry v3 (3 hooks)
+# ---------------------------------------------------------------------------
+
+[[hook]]
+key = "startup_chain"
+address = 0x00027D28
+width = 4
+stock = 0x000D8100
+replacement = 0x000DA300
+purpose = "Zero Live Tuning RAM, copy direct scalar shadows from Flash, and tail-jump to Rotational Idle startup wrapper 0x000D8100 without pushing PR."
+
+[[hook]]
+key = "main_loop_transport"
+address = 0x00028090
+width = 4
+stock = 0x000D4280
+replacement = 0x000DA380
+purpose = "Pre-dispatch 0x20..0x2F Live Tuning commands on Mailbox 31, arbitrate Mailbox 26 TXPR, and run CAN Telemetry v3 main-loop wrapper steps."
+
+[[hook]]
+key = "hcan1_sle1_vector"
+address = 0x000203A0
+width = 4
+stock = 0x000D4800
+replacement = 0x000DA4C0
+purpose = "Handle Live Tuning 0x6FE Mailbox 26 TXACK/ABACK completions, delegate telemetry completions, and tail-chain directly to stock SLE1 ISR 0x000C7914."

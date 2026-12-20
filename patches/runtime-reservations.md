@@ -1,10 +1,10 @@
 # Exact-family runtime ownership and growth reserves
 
 `jk08a-runtime-reservations.toml` is the canonical cross-runtime ownership
-ledger for Map Switching, Rolling Launch, and custom CAN telemetry in the
-exact JK00A/JK03A/JK03B/JK08A family. The corresponding validator is
-`jk08a_runtime_reservations.py`; the unified ROM builder loads it before
-composing an image.
+ledger for Map Switching, Rolling Launch, custom CAN telemetry, Rotational
+Idle, and Live Tuning in the exact JK00A/JK03A/JK03B/JK08A family. The
+corresponding validator is `jk08a_runtime_reservations.py`; the unified ROM
+builder loads it before composing an image.
 
 Each runtime layout remains authoritative for its active code, hooks, tables,
 configuration, and RAM records. The shared ledger adds two guarantees that an
@@ -19,15 +19,21 @@ individual layout cannot provide:
 | Runtime | Active RAM | Future RAM | Future ROM |
 | --- | ---: | ---: | ---: |
 | Map Switching | `0xFFFF5D00..0xFFFF5D3C`, `0xFFFF6000..0xFFFF6060` | `0xFFFF6060..0xFFFF6100` | `0x000D6D80..0x000D6E20`, `0x000D7A00..0x000D8000` |
-| Rolling Launch | `0xFFFF5D40..0xFFFF5D6C`, `0xFFFF6100..0xFFFF6120` | `0xFFFF6120..0xFFFF6160`, `0xFFFF6160..0xFFFF6200` | `0x000D67F0..0x000D6800` |
-| CAN telemetry | `0xFFFF5E00..0xFFFF5F90` | `0xFFFF5F90..0xFFFF6000` | `0x000D5000..0x000D6000` |
+| Rolling Launch | `0xFFFF5D40..0xFFFF5D6C`, `0xFFFF6100..0xFFFF6120`, `0xFFFF6120..0xFFFF6140` | `0xFFFF6140..0xFFFF6200` | `0x000D9EC0..0x000DA000` |
+| CAN telemetry | `0xFFFF5E00..0xFFFF5FA0` | `0xFFFF5FA0..0xFFFF6000` | `0x000D5000..0x000D6000` |
+| Rotational Idle | `0xFFFF6200..0xFFFF6240` | `0xFFFF6240..0xFFFF6280` | `0x000D8D00..0x000D9000` |
+| Live Tuning | `0xFFFF6280..0xFFFF6FC0` | `0xFFFF6FC0..0xFFFF7000` | `0x000DC000..0x000DC400` |
 
-A runtime may own several disjoint spans. The Rolling Launch state record and
-its extension are active; the first Rolling Launch future RAM span is the
-scratch budget of the spark-cut veto delivery and stays outside the active
-write set. Unassigned gaps remain unowned and are not silently available to a
-patch. `patches/jk08a_runtime_reservations.py` prints the active RAM, future
-RAM, and future ROM totals.
+A runtime may own several disjoint spans. Unassigned gaps remain unowned and
+are not silently available to a patch. `patches/jk08a_runtime_reservations.py`
+prints the active RAM, future RAM, and future ROM totals.
+
+Live Tuning claims `0x000DA000..0x000DC400` (`0x000DA000..0x000DC000` active
+code, `LTCF v1` configuration, and scalar descriptor table;
+`0x000DC000..0x000DC400` exclusive erased `future_rom`) and
+`0xFFFF6280..0xFFFF7000` (`3,392 B` active RAM spanning control state, scalar
+shadow block, redirect table and metadata, staging buffer, and the `3,008 B`
+dynamic pool, plus `64 B` exclusive `future_ram` at `0xFFFF6FC0..0xFFFF7000`).
 
 CAN telemetry schema 2 uses the complete active RAM allocation. Its
 two 88-byte frame banks end at `0xFFFF5ED0`; the remaining active bytes contain

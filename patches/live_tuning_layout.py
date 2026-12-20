@@ -1,0 +1,559 @@
+#!/usr/bin/env python3
+"""Validated ROM, RAM, hook, and reserve model for exact JK08A Live Tuning (`LTCF` v1)."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import lru_cache
+import hashlib
+from pathlib import Path
+import sys
+import tomllib
+
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from patches import live_tuning
+from patches import map_switching_layout as common
+
+
+DEFAULT_MANIFEST = Path(__file__).with_name("live-tuning-layout.toml")
+PLACEHOLDER_SHA256 = "0" * 64
+EXPECTED_CONFIG_SIZE = 128
+EXPECTED_SCALAR_TABLE_SIZE = 128
+EXPECTED_CONTROL_STATE_SIZE = 64
+EXPECTED_SCALAR_SHADOW_SIZE = 64
+EXPECTED_REDIRECT_TABLE_SIZE = 128
+EXPECTED_REDIRECT_META_SIZE = 64
+EXPECTED_STAGING_SIZE = 64
+EXPECTED_POOL_SIZE = 3008
+EXPECTED_ACTIVE_RAM_SIZE = (
+    EXPECTED_CONTROL_STATE_SIZE
+    + EXPECTED_SCALAR_SHADOW_SIZE
+    + EXPECTED_REDIRECT_TABLE_SIZE
+    + EXPECTED_REDIRECT_META_SIZE
+    + EXPECTED_STAGING_SIZE
+    + EXPECTED_POOL_SIZE
+)
+EXPECTED_FUTURE_RAM_SIZE = 64
+
+
+@dataclass(frozen=True)
+class RamLayout:
+    proven_free: common.AddressRange
+    active: common.AddressRange
+    future: common.AddressRange
+    control_state: common.AddressRange
+    scalar_shadow: common.AddressRange
+    redirect_table: common.AddressRange
+    redirect_meta: common.AddressRange
+    staging: common.AddressRange
+    pool: common.AddressRange
+
+    @property
+    def subregions(self) -> tuple[common.AddressRange, ...]:
+        return (
+            self.control_state,
+            self.scalar_shadow,
+            self.redirect_table,
+            self.redirect_meta,
+            self.staging,
+            self.pool,
+        )
+
+
+@dataclass(frozen=True)
+class Layout:
+    schema_version: int
+    rom: str
+    byte_order: str
+    payloads_ready: bool
+    source_sha256: str
+    base_composition_sha256: str
+    expected_composition_sha256: str
+    free_rom: common.AddressRange
+    owned_rom: common.AddressRange
+    reserved_rom: common.AddressRange
+    configuration: common.AddressRange
+    scalar_table: common.AddressRange
+    ram: RamLayout
+    code_regions: tuple[common.CodeRegion, ...]
+    assembly_units: tuple[common.AssemblyUnit, ...]
+    hooks: tuple[common.Hook, ...]
+
+    @property
+    def claimed_rom_ranges(self) -> tuple[common.AddressRange, ...]:
+        return tuple(
+            sorted(
+                [unit.span for unit in self.assembly_units]
+                + [self.configuration, self.scalar_table],
+                key=lambda item: (item.start, item.end, item.key),
+            )
+        )
+
+    @property
+    def write_ranges(self) -> tuple[common.AddressRange, ...]:
+        ranges = list(self.claimed_rom_ranges)
+        ranges.extend(
+            common.AddressRange(hook.address, hook.address + hook.width, f"hook.{hook.key}")
+            for hook in self.hooks
+        )
+        ranges.sort(key=lambda item: (item.start, item.end, item.key))
+        return tuple(ranges)
+
+    @property
+    def code_region_by_key(self) -> dict[str, common.CodeRegion]:
+        return {item.key: item for item in self.code_regions}
+
+    @property
+    def assembly_unit_by_key(self) -> dict[str, common.AssemblyUnit]:
+        return {item.key: item for item in self.assembly_units}
+
+    @property
+    def hook_by_key(self) -> dict[str, common.Hook]:
+        return {item.key: item for item in self.hooks}
+
+    @property
+    def assembled_instruction_count(self) -> int:
+        return sum(item.instruction_count for item in self.assembly_units)
+
+    @property
+    def assembled_data_bytes(self) -> int:
+        return sum(item.data_bytes for item in self.assembly_units)
+
+    @property
+    def source_text_by_unit(self) -> dict[str, str]:
+        return {}
+
+
+def _require_keys(table, expected, context):
+    if not isinstance(table, dict) or set(table) != set(expected):
+        actual = set(table) if isinstance(table, dict) else set()
+        raise ValueError(
+            f"{context}: fields differ; "
+            f"missing={sorted(set(expected) - actual)}; "
+            f"extra={sorted(actual - set(expected))}"
+        )
+
+
+def _require_sha256(value, context):
+    if (
+        not isinstance(value, str)
+        or len(value) != 64
+        or any(ch not in "0123456789abcdef" for ch in value)
+    ):
+        raise ValueError(f"{context}: expected 64-char lowercase hex SHA-256")
+    return value
+
+
+def load_layout(path=DEFAULT_MANIFEST) -> Layout:
+    path = Path(path)
+    st = path.stat()
+    return _load_layout_cached(path.resolve(), st.st_mtime_ns, st.st_size)
+
+
+@lru_cache(maxsize=None)
+def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
+    with path.open("rb") as source:
+        raw = tomllib.load(source)
+    _require_keys(
+        raw,
+        (
+            "schema_version",
+            "rom",
+            "byte_order",
+            "payloads_ready",
+            "source_sha256",
+            "base_composition_sha256",
+            "expected_composition_sha256",
+            "free_rom_start",
+            "free_rom_end",
+            "owned_rom_start",
+            "owned_rom_end",
+            "reserved_rom_start",
+            "reserved_rom_end",
+            "configuration_address",
+            "configuration_size",
+            "scalar_table_address",
+            "scalar_table_size",
+            "ram",
+            "code_region",
+            "assembly_unit",
+            "hook",
+        ),
+        path.name,
+    )
+    if not isinstance(raw["payloads_ready"], bool):
+        raise ValueError(f"{path.name}: payloads_ready must be a boolean")
+    ram_raw = raw["ram"]
+    _require_keys(
+        ram_raw,
+        (
+            "proven_free_start",
+            "proven_free_end",
+            "active_start",
+            "active_end",
+            "future_start",
+            "future_end",
+            "control_state_start",
+            "control_state_size",
+            "scalar_shadow_start",
+            "scalar_shadow_size",
+            "redirect_table_start",
+            "redirect_table_size",
+            "redirect_meta_start",
+            "redirect_meta_size",
+            "staging_start",
+            "staging_size",
+            "pool_start",
+            "pool_size",
+        ),
+        f"{path.name} [ram]",
+    )
+    ram = RamLayout(
+        proven_free=common.AddressRange(
+            ram_raw["proven_free_start"],
+            ram_raw["proven_free_end"],
+            "ram.proven_free",
+        ),
+        active=common.AddressRange(
+            ram_raw["active_start"],
+            ram_raw["active_end"],
+            "ram.active",
+        ),
+        future=common.AddressRange(
+            ram_raw["future_start"],
+            ram_raw["future_end"],
+            "ram.future",
+        ),
+        control_state=common.AddressRange(
+            ram_raw["control_state_start"],
+            ram_raw["control_state_start"] + ram_raw["control_state_size"],
+            "ram.control_state",
+        ),
+        scalar_shadow=common.AddressRange(
+            ram_raw["scalar_shadow_start"],
+            ram_raw["scalar_shadow_start"] + ram_raw["scalar_shadow_size"],
+            "ram.scalar_shadow",
+        ),
+        redirect_table=common.AddressRange(
+            ram_raw["redirect_table_start"],
+            ram_raw["redirect_table_start"] + ram_raw["redirect_table_size"],
+            "ram.redirect_table",
+        ),
+        redirect_meta=common.AddressRange(
+            ram_raw["redirect_meta_start"],
+            ram_raw["redirect_meta_start"] + ram_raw["redirect_meta_size"],
+            "ram.redirect_meta",
+        ),
+        staging=common.AddressRange(
+            ram_raw["staging_start"],
+            ram_raw["staging_start"] + ram_raw["staging_size"],
+            "ram.staging",
+        ),
+        pool=common.AddressRange(
+            ram_raw["pool_start"],
+            ram_raw["pool_start"] + ram_raw["pool_size"],
+            "ram.pool",
+        ),
+    )
+
+    code_regions = []
+    for index, row in enumerate(raw["code_region"]):
+        _require_keys(row, ("key", "start", "end", "entry"), f"code_region[{index}]")
+        code_regions.append(
+            common.CodeRegion(
+                key=row["key"],
+                span=common.AddressRange(row["start"], row["end"], f"code.{row['key']}"),
+                entry=row["entry"],
+            )
+        )
+
+    assembly_units = []
+    for index, row in enumerate(raw["assembly_unit"]):
+        _require_keys(
+            row,
+            (
+                "key",
+                "source",
+                "start",
+                "end",
+                "fill",
+                "language",
+                "expected_sha256",
+                "instruction_count",
+                "data_bytes",
+                "code_regions",
+            ),
+            f"assembly_unit[{index}]",
+        )
+        assembly_units.append(
+            common.AssemblyUnit(
+                key=row["key"],
+                source=row["source"],
+                span=common.AddressRange(row["start"], row["end"], f"assembly.{row['key']}"),
+                fill=row["fill"],
+                language=row["language"],
+                expected_sha256=_require_sha256(
+                    row["expected_sha256"], f"assembly_unit[{index}].expected_sha256"
+                ),
+                instruction_count=row["instruction_count"],
+                data_bytes=row["data_bytes"],
+                code_regions=tuple(row["code_regions"]),
+            )
+        )
+
+    hooks = []
+    for index, row in enumerate(raw["hook"]):
+        _require_keys(
+            row,
+            ("key", "address", "width", "stock", "replacement", "purpose"),
+            f"hook[{index}]",
+        )
+        hooks.append(
+            common.Hook(
+                key=row["key"],
+                address=row["address"],
+                width=row["width"],
+                stock=row["stock"],
+                replacement=row["replacement"],
+                purpose=row["purpose"],
+            )
+        )
+
+    layout = Layout(
+        schema_version=raw["schema_version"],
+        rom=raw["rom"],
+        byte_order=raw["byte_order"],
+        payloads_ready=raw["payloads_ready"],
+        source_sha256=_require_sha256(raw["source_sha256"], "source_sha256"),
+        base_composition_sha256=_require_sha256(
+            raw["base_composition_sha256"], "base_composition_sha256"
+        ),
+        expected_composition_sha256=_require_sha256(
+            raw["expected_composition_sha256"], "expected_composition_sha256"
+        ),
+        free_rom=common.AddressRange(
+            raw["free_rom_start"], raw["free_rom_end"], "free_rom"
+        ),
+        owned_rom=common.AddressRange(
+            raw["owned_rom_start"], raw["owned_rom_end"], "owned_rom"
+        ),
+        reserved_rom=common.AddressRange(
+            raw["reserved_rom_start"], raw["reserved_rom_end"], "reserved_rom"
+        ),
+        configuration=common.AddressRange(
+            raw["configuration_address"],
+            raw["configuration_address"] + raw["configuration_size"],
+            "configuration",
+        ),
+        scalar_table=common.AddressRange(
+            raw["scalar_table_address"],
+            raw["scalar_table_address"] + raw["scalar_table_size"],
+            "scalar_table",
+        ),
+        ram=ram,
+        code_regions=tuple(code_regions),
+        assembly_units=tuple(assembly_units),
+        hooks=tuple(hooks),
+    )
+    validate_structure(layout)
+    return layout
+
+
+def validate_structure(layout: Layout) -> None:
+    if layout.schema_version != 1 or layout.byte_order != "big":
+        raise ValueError("unsupported Live Tuning layout schema or endianness")
+    if layout.rom != "JK08A":
+        raise ValueError(f"unsupported Live Tuning ROM {layout.rom!r}")
+    if layout.source_sha256 == PLACEHOLDER_SHA256:
+        raise ValueError("source_sha256 cannot be placeholder")
+    if layout.base_composition_sha256 == PLACEHOLDER_SHA256:
+        raise ValueError("base_composition_sha256 cannot be placeholder")
+    if layout.payloads_ready and layout.expected_composition_sha256 == PLACEHOLDER_SHA256:
+        raise ValueError("expected_composition_sha256 must be locked when payloads_ready=True")
+
+    if not layout.free_rom.contains(layout.owned_rom):
+        raise ValueError("owned_rom lies outside free_rom")
+    if not layout.owned_rom.contains(layout.reserved_rom):
+        raise ValueError("reserved_rom lies outside owned_rom")
+    if not layout.owned_rom.contains(layout.configuration):
+        raise ValueError("configuration lies outside owned_rom")
+    if not layout.owned_rom.contains(layout.scalar_table):
+        raise ValueError("scalar_table lies outside owned_rom")
+    if layout.configuration.size != EXPECTED_CONFIG_SIZE:
+        raise ValueError(
+            f"configuration size {layout.configuration.size} != {EXPECTED_CONFIG_SIZE}"
+        )
+    if layout.scalar_table.size != EXPECTED_SCALAR_TABLE_SIZE:
+        raise ValueError(
+            f"scalar_table size {layout.scalar_table.size} != {EXPECTED_SCALAR_TABLE_SIZE}"
+        )
+    if (
+        layout.configuration.start % 4 != 0
+        or layout.scalar_table.start % 4 != 0
+        or layout.reserved_rom.start % 4 != 0
+        or layout.reserved_rom.end % 4 != 0
+    ):
+        raise ValueError("ROM configuration, scalar_table, and reserved_rom must be 4-byte aligned")
+
+    # RAM invariants.
+    if not layout.ram.proven_free.contains(layout.ram.active):
+        raise ValueError("active RAM lies outside proven_free")
+    if not layout.ram.proven_free.contains(layout.ram.future):
+        raise ValueError("future RAM lies outside proven_free")
+    if layout.ram.active.overlaps(layout.ram.future):
+        raise ValueError("active RAM overlaps future RAM")
+    if layout.ram.active.size != EXPECTED_ACTIVE_RAM_SIZE:
+        raise ValueError(
+            f"active RAM size {layout.ram.active.size} != {EXPECTED_ACTIVE_RAM_SIZE}"
+        )
+    if layout.ram.future.size != EXPECTED_FUTURE_RAM_SIZE:
+        raise ValueError(
+            f"future RAM size {layout.ram.future.size} != {EXPECTED_FUTURE_RAM_SIZE}"
+        )
+    expected_subregion_sizes = (
+        (layout.ram.control_state, EXPECTED_CONTROL_STATE_SIZE),
+        (layout.ram.scalar_shadow, EXPECTED_SCALAR_SHADOW_SIZE),
+        (layout.ram.redirect_table, EXPECTED_REDIRECT_TABLE_SIZE),
+        (layout.ram.redirect_meta, EXPECTED_REDIRECT_META_SIZE),
+        (layout.ram.staging, EXPECTED_STAGING_SIZE),
+        (layout.ram.pool, EXPECTED_POOL_SIZE),
+    )
+    for span, expected_size in expected_subregion_sizes:
+        if span.size != expected_size:
+            raise ValueError(f"{span.key} size {span.size} != {expected_size}")
+        if span.start % 4 != 0 or span.end % 4 != 0:
+            raise ValueError(f"{span.key} must be 4-byte aligned")
+        if not layout.ram.active.contains(span):
+            raise ValueError(f"{span.key} lies outside active RAM")
+    ordered_subregions = sorted(layout.ram.subregions, key=lambda item: (item.start, item.end))
+    for left, right in zip(ordered_subregions, ordered_subregions[1:]):
+        if left.overlaps(right):
+            raise ValueError(f"RAM subregions overlap: {left.key} and {right.key}")
+        if left.end != right.start:
+            raise ValueError(f"gap between RAM subregions {left.key} and {right.key}")
+    if (
+        ordered_subregions[0].start != layout.ram.active.start
+        or ordered_subregions[-1].end != layout.ram.active.end
+    ):
+        raise ValueError("RAM subregions must partition active RAM exactly")
+
+    # Code regions and assembly units.
+    region_by_key: dict[str, common.CodeRegion] = {}
+    for region in layout.code_regions:
+        if region.key in region_by_key:
+            raise ValueError(f"duplicate code region key {region.key!r}")
+        if region.span.start % 4 != 0 or region.span.end % 4 != 0:
+            raise ValueError(f"code region {region.key} must be 4-byte aligned")
+        if not (region.span.start <= region.entry < region.span.end) or region.entry % 2 != 0:
+            raise ValueError(f"code region {region.key} has invalid entry {region.entry:#x}")
+        region_by_key[region.key] = region
+
+    covered_regions: set[str] = set()
+    unit_keys: set[str] = set()
+    rom_spans = [layout.configuration, layout.scalar_table, layout.reserved_rom]
+    for unit in layout.assembly_units:
+        if unit.key in unit_keys:
+            raise ValueError(f"duplicate assembly unit key {unit.key!r}")
+        unit_keys.add(unit.key)
+        if unit.span.start % 4 != 0 or unit.span.end % 4 != 0:
+            raise ValueError(f"assembly unit {unit.key} must be 4-byte aligned")
+        if not layout.owned_rom.contains(unit.span):
+            raise ValueError(f"assembly unit {unit.key} lies outside owned_rom")
+        if unit.fill != 0xFF or unit.language != "SuperH:BE:32:SH-2A":
+            raise ValueError(f"assembly unit {unit.key} has unsupported fill or language")
+        if layout.payloads_ready:
+            if unit.expected_sha256 == PLACEHOLDER_SHA256:
+                raise ValueError(f"assembly unit {unit.key} missing expected_sha256")
+            if unit.instruction_count <= 0:
+                raise ValueError(f"assembly unit {unit.key} must have instruction_count > 0")
+        elif unit.instruction_count < 0 or unit.data_bytes < 0:
+            raise ValueError(f"assembly unit {unit.key} has negative counts")
+        rom_spans.append(unit.span)
+        unit_region_spans = []
+        for key in unit.code_regions:
+            region = region_by_key.get(key)
+            if region is None:
+                raise ValueError(f"assembly unit {unit.key} names unknown region {key}")
+            if key in covered_regions:
+                raise ValueError(f"code region {key} is claimed by multiple assembly units")
+            if not unit.span.contains(region.span):
+                raise ValueError(f"code region {key} lies outside unit {unit.key}")
+            covered_regions.add(key)
+            unit_region_spans.append(region.span)
+        unit_region_spans.sort(key=lambda item: (item.start, item.end))
+        for left, right in zip(unit_region_spans, unit_region_spans[1:]):
+            if left.overlaps(right):
+                raise ValueError(f"code regions overlap inside {unit.key}: {left.key} and {right.key}")
+    if covered_regions != set(region_by_key):
+        raise ValueError("code regions do not match assembly unit coverage")
+
+    rom_spans.sort(key=lambda item: (item.start, item.end))
+    for left, right in zip(rom_spans, rom_spans[1:]):
+        if left.overlaps(right):
+            raise ValueError(f"ROM spans overlap: {left.key} and {right.key}")
+
+    # Hooks.
+    valid_entries = {region.entry for region in layout.code_regions}
+    valid_scalar_pairs = {
+        (spec.rom_addr, layout.ram.scalar_shadow.start + spec.shadow_off)
+        for spec in live_tuning.JK08A_DIRECT_SCALARS[: live_tuning.JK08A_STATIC_SCALAR_COUNT]
+    }
+    hook_keys: set[str] = set()
+    hook_addrs: set[int] = set()
+    for hook in layout.hooks:
+        if hook.key in hook_keys:
+            raise ValueError(f"duplicate hook key {hook.key!r}")
+        hook_keys.add(hook.key)
+        if hook.width != 4 or hook.address % 4 != 0:
+            raise ValueError(f"hook {hook.key}: expected 4-byte aligned 4-byte hook")
+        if hook.address in hook_addrs:
+            raise ValueError(f"duplicate hook address {hook.address:#x} ({hook.key})")
+        hook_addrs.add(hook.address)
+        if hook.stock == hook.replacement:
+            raise ValueError(
+                f"hook {hook.key}: stock and replacement must differ ({hook.stock:#x})"
+            )
+        hook_span = common.AddressRange(hook.address, hook.address + hook.width, f"hook.{hook.key}")
+        if layout.owned_rom.overlaps(hook_span):
+            raise ValueError(f"hook {hook.key} overlaps owned_rom")
+        if not hook.purpose.strip():
+            raise ValueError(f"hook {hook.key}: purpose must be non-empty")
+        in_scalar_shadow = (
+            layout.ram.scalar_shadow.start <= hook.replacement < layout.ram.scalar_shadow.end
+        )
+        if in_scalar_shadow:
+            if (hook.stock, hook.replacement) not in valid_scalar_pairs:
+                raise ValueError(
+                    f"hook {hook.key}: scalar shadow target "
+                    f"({hook.stock:#x} -> {hook.replacement:#x}) does not match "
+                    "any static direct scalar descriptor"
+                )
+        elif hook.replacement not in valid_entries:
+            raise ValueError(
+                f"hook {hook.key}: replacement {hook.replacement:#x} targets neither a code entry nor scalar_shadow"
+            )
+
+
+def validate_assembled_blob(
+    unit: common.AssemblyUnit,
+    blob: bytes,
+    *,
+    payloads_ready: bool = True,
+) -> bytes:
+    blob = bytes(blob)
+    if len(blob) != unit.span.size:
+        raise ValueError(
+            f"{unit.key}: assembled blob is {len(blob)} bytes, expected {unit.span.size}"
+        )
+    digest = hashlib.sha256(blob).hexdigest()
+    if payloads_ready and unit.expected_sha256 == PLACEHOLDER_SHA256:
+        raise ValueError(f"{unit.key}: expected_sha256 is unset while payloads_ready=True")
+    if unit.expected_sha256 != PLACEHOLDER_SHA256 and digest != unit.expected_sha256:
+        raise ValueError(
+            f"{unit.key}: SHA-256 mismatch; expected {unit.expected_sha256}, got {digest}"
+        )
+    return blob
