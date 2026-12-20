@@ -44,6 +44,47 @@ TELEMETRY_SCHEMA_PATH = ROOT / "patches/can-telemetry-schema.json"
 GENERATOR_ID = "tools/mapkit/build_rom_defs.py"
 
 _FILESIZE_RE = re.compile(r"^\s*(\d+)\s*(kb|mb|b)?\s*$", re.IGNORECASE)
+_DTC_PAIR_1_RE = re.compile(
+    r"^DTC ([PCBU][0-9A-Fa-f]{4}) \[index (\d+)\] - 1/2 Descriptor$"
+)
+_DTC_PAIR_2_RE = re.compile(
+    r"^DTC ([PCBU][0-9A-Fa-f]{4}) \[index (\d+)\] - 2/2 Attribute$"
+)
+_DTC_SINGLE_RE = re.compile(
+    r"^DTC ([PCBU][0-9A-Fa-f]{4}) \[index (\d+)\] - Descriptor$"
+)
+_DTC_DESC_NOTE_RE = re.compile(
+    r"Internal DTC record \d+ \([^)]+\):\s*(.+?)\.\s+(?:Set both|The associated|DTC suppression)"
+)
+_DTC_SMALL_WORDS: frozenset[str] = frozenset(
+    {"or", "and", "of", "to", "in", "on", "by", "for", "the", "at", "with", "from"}
+)
+_DTC_ACRONYMS: frozenset[str] = frozenset(
+    {
+        "O2",
+        "EVAP",
+        "NATS",
+        "VTC",
+        "CVTC",
+        "VVEL",
+        "ECU",
+        "ECM",
+        "TCM",
+        "CAN",
+        "ABS",
+        "VDC",
+        "ASCD",
+        "DTC",
+        "MIL",
+        "MAF",
+        "MAP",
+        "TPS",
+        "APP",
+        "EGR",
+        "HO2S",
+        "A/F",
+    }
+)
 
 _LIVE_TUNING_PROTOCOL = "vq_ramtune_v1"
 _DUAL_MAF_BANK1_ADDR = 0x00014274
@@ -729,15 +770,228 @@ def _axis_byte_len(axis: dict) -> int:
 
 def _table_byte_len(table: dict) -> int:
     if table["type"] == "Switch":
-        return max(
-            len(bytes.fromhex(st["data_hex"]))
-            for st in (table.get("states") or ())
-        )
+        lengths: list[int] = []
+        for st in table.get("states") or ():
+            segs = st.get("segments")
+            if segs:
+                lengths.append(
+                    sum(len(bytes.fromhex(seg["data_hex"])) for seg in segs)
+                )
+            else:
+                lengths.append(len(bytes.fromhex(st["data_hex"])))
+        return max(lengths)
     return (
         editor_ranges.STORAGE_BYTES[table["storage_type"]]
         * int(table.get("size_x", 1))
         * int(table.get("size_y", 1))
     )
+
+
+def _title_word(word: str, *, is_edge: bool) -> str:
+    if not word:
+        return word
+    upper = word.upper()
+    if upper in _DTC_ACRONYMS:
+        return upper
+    if "/" in word:
+        return "/".join(
+            _title_word(part, is_edge=True) for part in word.split("/")
+        )
+    if "-" in word:
+        return "-".join(
+            _title_word(part, is_edge=True) for part in word.split("-")
+        )
+    low = word.lower()
+    if not is_edge and low in _DTC_SMALL_WORDS:
+        return low
+    if word.isdigit():
+        return word
+    if len(word) == 1 and word.isalpha():
+        return upper
+    return word[0].upper() + word[1:].lower()
+
+
+def _format_dtc_short_title(note: str, dtc_code: str) -> str:
+    """Build a concise English title fragment from a DTC note without repeating the code."""
+    cleaned = re.sub(
+        rf"\s*\({re.escape(dtc_code)}\)\s*$",
+        "",
+        " ".join((note or "").split()).rstrip("."),
+        flags=re.IGNORECASE,
+    ).strip()
+    if not cleaned:
+        return ""
+    tokens = cleaned.split()
+    last_idx = len(tokens) - 1
+    return " ".join(
+        _title_word(tok, is_edge=(idx == 0 or idx == last_idx))
+        for idx, tok in enumerate(tokens)
+    )
+
+
+def _extract_dtc_note(description: str) -> str:
+    match = _DTC_DESC_NOTE_RE.search(description or "")
+    return match.group(1).strip() if match is not None else ""
+
+
+def _build_json_switches(
+    raw_switches: list[dict],
+    *,
+    rom_name: str,
+    default_endian: str,
+    strict_descriptions: bool,
+    lt_ctx: dict | None,
+    next_id,
+) -> list[dict]:
+    """Serialize switches, folding paired DTC Descriptor + Attribute into multi-segment switches."""
+    entries: list[dict] = []
+    used_dtc_titles: set[str] = set()
+    idx = 0
+    count = len(raw_switches)
+
+    while idx < count:
+        entry = raw_switches[idx]
+        name = str(entry["name"]).strip()
+        m_pair1 = _DTC_PAIR_1_RE.match(name)
+        m_single = _DTC_SINGLE_RE.match(name) if m_pair1 is None else None
+
+        if m_pair1 is not None and idx + 1 < count:
+            next_entry = raw_switches[idx + 1]
+            next_name = str(next_entry["name"]).strip()
+            m_pair2 = _DTC_PAIR_2_RE.match(next_name)
+            if (
+                m_pair2 is not None
+                and m_pair2.group(1) == m_pair1.group(1)
+                and m_pair2.group(2) == m_pair1.group(2)
+            ):
+                dtc_code = m_pair1.group(1).upper()
+                rec_index = m_pair1.group(2)
+                desc_addr = int(str(entry["storageaddress"]), 0)
+                attr_addr = int(str(next_entry["storageaddress"]), 0)
+                desc_states = entry["state"]
+                attr_states = next_entry["state"]
+                if [str(s["name"]) for s in desc_states] != [
+                    str(s["name"]) for s in attr_states
+                ]:
+                    raise ValueError(
+                        f"{rom_name}: mismatched DTC state names for {dtc_code} [index {rec_index}]"
+                    )
+                raw_desc = str(entry.get("description") or "")
+                short = _format_dtc_short_title(_extract_dtc_note(raw_desc), dtc_code)
+                title = (
+                    f"DTC {dtc_code} - {short}"
+                    if short
+                    else f"DTC {dtc_code} [index {rec_index}]"
+                )
+                if title in used_dtc_titles:
+                    title = f"{title} [index {rec_index}]"
+                used_dtc_titles.add(title)
+                unified_desc = raw_desc.replace(
+                    "Set both the Descriptor and Attribute controls to the same state before saving.",
+                    "Atomically toggles both the DTC descriptor and attribute bytes.",
+                )
+                states = [
+                    {
+                        "name": str(d_st["name"]),
+                        "segments": [
+                            {
+                                "address": desc_addr,
+                                "data_hex": " ".join(str(d_st["data"]).upper().split()),
+                            },
+                            {
+                                "address": attr_addr,
+                                "data_hex": " ".join(str(a_st["data"]).upper().split()),
+                            },
+                        ],
+                    }
+                    for d_st, a_st in zip(desc_states, attr_states)
+                ]
+                total_bytes = sum(
+                    len(bytes.fromhex(seg["data_hex"]))
+                    for seg in states[0]["segments"]
+                )
+                switch_entry = {
+                    "id": next_id(desc_addr, title),
+                    "type": "Switch",
+                    "name": title,
+                    "category": _normalize_category(entry.get("category")),
+                    "description": " ".join(unified_desc.split()),
+                    "address": desc_addr,
+                    "storage_type": str(entry["storagetype"]),
+                    "endian": str(entry.get("endian") or default_endian or "big"),
+                    "size_x": max(1, total_bytes),
+                    "size_y": 1,
+                    "bit_mask": None,
+                    "scaling": None,
+                    "x_axis": None,
+                    "y_axis": None,
+                    "states": states,
+                    "bits": None,
+                }
+                if lt_ctx is not None:
+                    switch_entry["live_tuning"] = {"capability": "flash_only"}
+                entries.append(switch_entry)
+                idx += 2
+                continue
+
+        address = int(str(entry["storageaddress"]), 0)
+        size_x = int(str(entry.get("sizex") or 0), 0)
+        size_y = int(str(entry.get("sizey") or 0), 0)
+        elem_count = max(1, size_x or size_y or 1)
+        states = [
+            {
+                "name": str(st["name"]),
+                "data_hex": " ".join(str(st["data"]).upper().split()),
+            }
+            for st in entry["state"]
+        ]
+        if m_single is not None:
+            dtc_code = m_single.group(1).upper()
+            rec_index = m_single.group(2)
+            raw_desc = str(entry.get("description") or "")
+            short = _format_dtc_short_title(_extract_dtc_note(raw_desc), dtc_code)
+            title = (
+                f"DTC {dtc_code} - {short}"
+                if short
+                else f"DTC {dtc_code} [index {rec_index}]"
+            )
+            if title in used_dtc_titles:
+                title = f"{title} [index {rec_index}]"
+            used_dtc_titles.add(title)
+            desc = " ".join(raw_desc.split())
+        else:
+            title = name
+            is_dtc = name.startswith("DTC ")
+            desc = calibrator_descriptions.switch_description(
+                name,
+                target_rom=rom_name,
+                fallback=str(entry.get("description") or ""),
+                strict=strict_descriptions and not is_dtc,
+            )
+        switch_entry = {
+            "id": next_id(address, title),
+            "type": "Switch",
+            "name": title,
+            "category": _normalize_category(entry.get("category")),
+            "description": desc,
+            "address": address,
+            "storage_type": str(entry["storagetype"]),
+            "endian": str(entry.get("endian") or default_endian or "big"),
+            "size_x": elem_count,
+            "size_y": 1,
+            "bit_mask": None,
+            "scaling": None,
+            "x_axis": None,
+            "y_axis": None,
+            "states": states,
+            "bits": None,
+        }
+        if lt_ctx is not None:
+            switch_entry["live_tuning"] = {"capability": "flash_only"}
+        entries.append(switch_entry)
+        idx += 1
+
+    return entries
 
 
 def _mirror_match_key(name: str) -> tuple[str, str] | None:
@@ -917,47 +1171,16 @@ def build_rom_entry(
 
     strict_descriptions = getattr(model, "target", None) is not None
     lt_ctx = _load_live_tuning_context(model.rom)
-    for entry in model.switches:
-        address = int(str(entry["storageaddress"]), 0)
-        name = str(entry["name"]).strip()
-        size_x = int(str(entry.get("sizex") or 0), 0)
-        size_y = int(str(entry.get("sizey") or 0), 0)
-        elem_count = max(1, size_x or size_y or 1)
-        states = [
-            {
-                "name": str(st["name"]),
-                "data_hex": " ".join(str(st["data"]).upper().split()),
-            }
-            for st in entry["state"]
-        ]
-        is_dtc = name.startswith("DTC ")
-        desc = calibrator_descriptions.switch_description(
-            name,
-            target_rom=model.rom,
-            fallback=str(entry.get("description") or ""),
-            strict=strict_descriptions and not is_dtc,
+    tables.extend(
+        _build_json_switches(
+            model.switches,
+            rom_name=model.rom,
+            default_endian=rom_id["endian"],
+            strict_descriptions=strict_descriptions,
+            lt_ctx=lt_ctx,
+            next_id=_next_id,
         )
-        switch_entry = {
-            "id": _next_id(address, name),
-            "type": "Switch",
-            "name": name,
-            "category": _normalize_category(entry.get("category")),
-            "description": desc,
-            "address": address,
-            "storage_type": str(entry["storagetype"]),
-            "endian": str(entry.get("endian") or rom_id["endian"] or "big"),
-            "size_x": elem_count,
-            "size_y": 1,
-            "bit_mask": None,
-            "scaling": None,
-            "x_axis": None,
-            "y_axis": None,
-            "states": states,
-            "bits": None,
-        }
-        if lt_ctx is not None:
-            switch_entry["live_tuning"] = {"capability": "flash_only"}
-        tables.append(switch_entry)
+    )
 
     for entry in model.native_bitwise_switches:
         address = int(str(entry["storageaddress"]), 0)

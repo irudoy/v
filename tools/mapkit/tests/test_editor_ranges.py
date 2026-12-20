@@ -89,6 +89,35 @@ def test_complete_json_extent_must_fit_one_builder_range(kind):
         editor_ranges.require_json_coverage("probe", rom_entry, ((0x10, 0x12), (0x12, 0x14)))
 
 
+def test_json_multi_segment_switch_must_fit_builder_ranges():
+    rom_entry = {
+        "tables": [{
+            "name": "DTC P0420 - Catalyst System Efficiency Below Threshold Bank 1",
+            "type": "Switch",
+            "address": 0x10,
+            "states": [
+                {
+                    "name": "Enabled (Stock)",
+                    "segments": [
+                        {"address": 0x10, "data_hex": "06 06 0C 00"},
+                        {"address": 0x30, "data_hex": "00 A0"},
+                    ],
+                },
+                {
+                    "name": "Disabled",
+                    "segments": [
+                        {"address": 0x10, "data_hex": "00 00 00 00"},
+                        {"address": 0x30, "data_hex": "00 00"},
+                    ],
+                },
+            ],
+        }]
+    }
+    editor_ranges.require_json_coverage("probe", rom_entry, ((0x10, 0x14), (0x30, 0x32)))
+    with pytest.raises(ValueError, match="segment #1"):
+        editor_ranges.require_json_coverage("probe", rom_entry, ((0x10, 0x14), (0x30, 0x31)))
+
+
 def test_json_mirror_addresses_must_fit_builder_ranges():
     rom_entry = {
         "tables": [{

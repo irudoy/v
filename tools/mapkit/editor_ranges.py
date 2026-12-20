@@ -100,18 +100,32 @@ def require_json_coverage(rom, rom_entry, ranges=None):
 
     for table in rom_entry.get("tables", ()):
         address = table.get("address")
-        if address is not None:
-            if table.get("type") == "Switch":
+        if table.get("type") == "Switch":
+            states = table.get("states") or ()
+            if states and any(state.get("segments") for state in states):
+                for state in states:
+                    for seg_idx, seg in enumerate(state.get("segments") or ()):
+                        seg_addr = seg["address"]
+                        seg_size = len(bytes.fromhex(seg["data_hex"]))
+                        require(
+                            seg_addr,
+                            seg_size,
+                            f"JSON {table.get('name')} segment #{seg_idx}",
+                        )
+            elif address is not None:
                 size = max(
                     len(bytes.fromhex(state["data_hex"]))
-                    for state in (table.get("states") or ())
+                    for state in states
                 )
-            else:
-                size = (
-                    STORAGE_BYTES[table["storage_type"]]
-                    * int(table.get("size_x", 1))
-                    * int(table.get("size_y", 1))
-                )
+                require(address, size, f"JSON {table.get('name')}")
+                for mirror_addr in table.get("mirrors", ()):
+                    require(mirror_addr, size, f"JSON {table.get('name')} mirror")
+        elif address is not None:
+            size = (
+                STORAGE_BYTES[table["storage_type"]]
+                * int(table.get("size_x", 1))
+                * int(table.get("size_y", 1))
+            )
             require(address, size, f"JSON {table.get('name')}")
             for mirror_addr in table.get("mirrors", ()):
                 require(mirror_addr, size, f"JSON {table.get('name')} mirror")
