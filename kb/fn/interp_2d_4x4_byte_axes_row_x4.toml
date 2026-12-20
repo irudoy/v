@@ -30,6 +30,17 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00026b88"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:00026b88"
+to = "jk00d:00026c84"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
+
+[[symbol]]
 layout = "1bf0a"
 address = "00026b08"
 
@@ -59,6 +70,39 @@ kind = "byte-identical"
 supports = "homology"
 at = "1ca4a:00026e08"
 to = "jk00d:00026c84"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00026e08"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:00026e08"
+to = "jk00d:00026c84"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00026e08"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:00026e08"
+to = "jk00d:00026c84"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
+
+[[symbol]]
+layout = "1mb6a"
+address = "000272a0"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:000272a0"
+to = "1nh0c:0002763c"
 sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
 
 [[symbol]]
@@ -95,6 +139,17 @@ supports = "identity"
 at = "1nd:000284d6"
 
 [[symbol]]
+layout = "1nf2d"
+address = "0002763c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:0002763c"
+to = "1nh0c:0002763c"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0002763c"
 
@@ -109,6 +164,17 @@ supports = "homology"
 to = "7mfk:00026100"
 value = "normalized-wrapper-shape-and-call-topology"
 key = "00026100"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0002763c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:0002763c"
+to = "1nh0c:0002763c"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
 
 [[symbol]]
 layout = "7mfk"
@@ -153,6 +219,28 @@ key = "00026100"
 kind = "l0"
 supports = "identity"
 at = "jk00d:00026c9e"
+
+[[symbol]]
+layout = "jk71b"
+address = "00027bb4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:00027bb4"
+to = "jk78c:00027ea0"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
+
+[[symbol]]
+layout = "jk75c"
+address = "00027bb4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:00027bb4"
+to = "jk78c:00027ea0"
+sha256 = "6a0246f8b96f4056fb800fec71da94f6166b1754d29bcff7efd71d9cc6c740df"
 
 [[symbol]]
 layout = "jk78c"

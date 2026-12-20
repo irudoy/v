@@ -55,6 +55,17 @@ supports = "identity"
 at = "1me3b:00028c8c"
 
 [[symbol]]
+layout = "1mh2a"
+address = "00028ed4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mh2a:00028ed4"
+to = "1me3b:00028c8c"
+sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
+
+[[symbol]]
 layout = "1my2a"
 address = "00029680"
 
@@ -63,6 +74,17 @@ kind = "byte-identical"
 supports = "homology"
 at = "1my2a:00029680"
 to = "1ek7a:00029820"
+sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00028fa8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nk6a:00028fa8"
+to = "1me3b:00028c8c"
 sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
 
 [[symbol]]

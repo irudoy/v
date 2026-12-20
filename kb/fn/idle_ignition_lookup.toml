@@ -53,6 +53,17 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00026e78"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:00026e78"
+to = "jk00d:00026f74"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
+
+[[symbol]]
 layout = "1bf0a"
 address = "00026df8"
 
@@ -102,6 +113,28 @@ to = "jk00d:00026f74"
 sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
 
 [[symbol]]
+layout = "1cj0c"
+address = "000270f8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:000270f8"
+to = "jk00d:00026f74"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000270f8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:000270f8"
+to = "jk00d:00026f74"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002b588"
 
@@ -125,6 +158,17 @@ to = "1me3b:0002a9f4"
 sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
 
 [[symbol]]
+layout = "1mb6a"
+address = "00027550"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:00027550"
+to = "1nh0c:000278ec"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
+
+[[symbol]]
 layout = "1me3b"
 address = "0002a9f4"
 
@@ -145,6 +189,23 @@ note = "Both target idle literal-pool hooks share this lookup"
 kind = "l0"
 supports = "identity"
 at = "1me3b:0002a9f4"
+
+[[symbol]]
+layout = "1mh2a"
+address = "0002ac3c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "idle_ignition_lookup/fn"
+cols = 8
+step = 32
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mh2a:0002ac3c"
+to = "1me3b:0002a9f4"
+sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
 
 [[symbol]]
 layout = "1my2a"
@@ -197,6 +258,17 @@ supports = "identity"
 at = "1nd:000287bc"
 
 [[symbol]]
+layout = "1nf2d"
+address = "000278ec"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:000278ec"
+to = "1nh0c:000278ec"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
+
+[[symbol]]
 layout = "1nh0c"
 address = "000278ec"
 
@@ -211,6 +283,34 @@ supports = "homology"
 to = "7mfk:00026370"
 value = "exact-wrapper-bytes-and-call-topology"
 key = "00026370"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000278ec"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:000278ec"
+to = "1nh0c:000278ec"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0002ad10"
+
+[symbol.interp]
+access = "implicit"
+kernel = "idle_ignition_lookup/fn"
+cols = 8
+step = 32
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nk6a:0002ad10"
+to = "1me3b:0002a9f4"
+sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
 
 [[symbol]]
 layout = "1pn5a"
@@ -287,6 +387,28 @@ key = "00026370"
 kind = "l0"
 supports = "identity"
 at = "jk00d:00026f7c"
+
+[[symbol]]
+layout = "jk71b"
+address = "00027e6c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:00027e6c"
+to = "jk78c:00028198"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
+
+[[symbol]]
+layout = "jk75c"
+address = "00027e6c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:00027e6c"
+to = "jk78c:00028198"
+sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
 
 [[symbol]]
 layout = "jk78c"

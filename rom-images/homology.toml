@@ -210,9 +210,10 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["8MFKFGN3"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1ba0a = "1BA0A" }
-evidence = "Lightweight non-L0 definitions family for Infiniti EX35 (J50, 2008-2009) VQ35HR 5AT 2WD ASCD USA (24.2 percent symmetric 64-byte code-window similarity against JK00C; SH7058 four-domain checksums with runtime_a 0x97f4/0x97fc and runtime_b end 0x22574)."
+evidence = "SH7058 1 MiB VQ35HR 5AT 2WD ASCD L0 definitions family for Infiniti EX35 (J50, 2008-2009) USA (24.2 percent symmetric 64-byte code-window similarity against JK00C; SH7058 four-domain checksums with runtime_a 0x97f4/0x97fc and runtime_b end 0x22574; all 15 JK00D interpolation kernels and 38 wrappers relocated byte-identically)."
 
 [family.sh7058_1cj0c]
 kind = "distinct-code"
@@ -222,9 +223,10 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["9MFKXSN42"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1cj0c = "1CJ0C" }
-evidence = "Lightweight non-L0 definitions family for Infiniti FX35 (S51) VQ35HR 7AT RUS/EUR/General (75.4 percent symmetric 64-byte code-window similarity against 1CA4A; SH7058 four-domain checksums with runtime_a 0x9900/0x9908 and runtime_b end 0x225bc)."
+evidence = "SH7058 1 MiB VQ35HR 7AT L0 definitions family for Infiniti FX35 (S51) RUS/EUR/General (75.4 percent symmetric 64-byte code-window similarity against 1CA4A; SH7058 four-domain checksums with runtime_a 0x9900/0x9908 and runtime_b end 0x225bc; all 15 JK00D interpolation kernels and 38 wrappers relocated byte-identically)."
 
 [family.sh7058_1cj1b]
 kind = "distinct-code"
@@ -234,9 +236,10 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["9MFKNUN41"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1cj1b = "1CJ1B" }
-evidence = "Lightweight non-L0 definitions family for Infiniti FX35 (S51) VQ35HR 7AT RUS/EUR/General (75.6 percent symmetric 64-byte code-window similarity against 1CA4A; SH7058 four-domain checksums with runtime_a 0x9900/0x9908 and runtime_b end 0x225bc)."
+evidence = "SH7058 1 MiB VQ35HR 7AT L0 definitions family for Infiniti FX35 (S51) RUS/EUR/General (75.6 percent symmetric 64-byte code-window similarity against 1CA4A; SH7058 four-domain checksums with runtime_a 0x9900/0x9908 and runtime_b end 0x225bc; all 15 JK00D interpolation kernels and 38 wrappers relocated byte-identically)."
 
 [family.sh7059_1mh2a]
 kind = "distinct-code"
@@ -246,9 +249,10 @@ mcu = "SH7059"
 flash_size = 0x180000
 software_ids = ["1FZ3W9N11"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1mh2a = "1MH2A" }
-evidence = "Lightweight non-L0 definitions family for Infiniti M37 (Y51, 2010-2011) VQ37VHR 7AT General/Export/RUS (42.8 percent symmetric 64-byte code-window similarity against 1ME3B; all five SH7059 checksum domains verified with runtime_a 0x9740/0x9748)."
+evidence = "SH7059 1.5 MiB VQ37VHR 7AT General/Export/RUS L0 definitions family for Infiniti M37 (Y51, 2010-2011) (42.8 percent symmetric 64-byte code-window similarity against 1ME3B; all five SH7059 checksum domains verified with runtime_a 0x9740/0x9748; all 37 fused interpolation kernels relocated byte-identically)."
 
 [family.sh7059_1nk6a]
 kind = "distinct-code"
@@ -258,9 +262,10 @@ mcu = "SH7059"
 flash_size = 0x180000
 software_ids = ["2FZ35YN21"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1nk6a = "1NK6A" }
-evidence = "Lightweight non-L0 definitions family for Infiniti G37 (V36) VQ37VHR 7AT RUS/EUR/General (57.9 percent symmetric 64-byte code-window similarity against 1WW3B; SH7059 runtime_a 0x9714/0x971c and retained vector_sum16 0x7c56)."
+evidence = "SH7059 1.5 MiB VQ37VHR 7AT RUS/EUR/General L0 definitions family for Infiniti G37 (V36) (57.9 percent symmetric 64-byte code-window similarity against 1WW3B; SH7059 runtime_a 0x9714/0x971c and retained vector_sum16 0x7c56; all 37 fused interpolation kernels relocated byte-identically)."
 
 [family.sh7058_jk71b]
 kind = "distinct-code"
@@ -270,9 +275,10 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["7MFVH3NM1"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { jk71b = "JK71B" }
-evidence = "Lightweight non-L0 definitions family for Infiniti G37 Coupe (CV36, 2008) VQ37VHR 5AT 2WD USA (36.1 percent symmetric 64-byte code-window similarity against JK78C; SH7058 four-domain checksums with runtime_a 0x93a4/0x93ac and runtime_b end 0x225b0)."
+evidence = "SH7058 1 MiB VQ37VHR 5AT 2WD L0 definitions family for Infiniti G37 Coupe (CV36, 2008) USA (36.1 percent symmetric 64-byte code-window similarity against JK78C; SH7058 four-domain checksums with runtime_a 0x93a4/0x93ac and runtime_b end 0x225b0; all 15 JK78C interpolation kernels and 37 wrappers relocated byte-identically)."
 
 [family.sh7058_jk75c]
 kind = "distinct-code"
@@ -282,9 +288,10 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["7MFVHJNQ"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { jk75c = "JK75C" }
-evidence = "Lightweight non-L0 definitions family for Infiniti G37 Coupe (CV36, 2008) VQ37VHR 6MT 2WD ASCD USA (45.2 percent symmetric 64-byte code-window similarity against JK78C; SH7058 four-domain checksums with runtime_a 0x93b0/0x93b8 and runtime_b end 0x225b0)."
+evidence = "SH7058 1 MiB VQ37VHR 6MT 2WD ASCD L0 definitions family for Infiniti G37 Coupe (CV36, 2008) USA (45.2 percent symmetric 64-byte code-window similarity against JK78C; SH7058 four-domain checksums with runtime_a 0x93b0/0x93b8 and runtime_b end 0x225b0; all 15 JK78C interpolation kernels and 37 wrappers relocated byte-identically)."
 
 [family.sh7058_1nh0c]
 kind = "exact-code"
@@ -308,9 +315,10 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["11MF67N3"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1nh0d = "1NH0D" }
-evidence = "Lightweight non-L0 definitions family for facelift Infiniti G25 (V36) VQ25HR 7AT 2WD RUS (SH705828N, SWID 11MF67N3/DNN5; SH7058 four-domain checksums with runtime_a 0x9548/0x9550 and runtime_b end 0x22444; derived from 1nh0c L0 anchor)."
+evidence = "Facelift SH705828N 1 MiB VQ25HR 7AT 2WD L0 definitions family for Infiniti G25 (V36) RUS (SWID 11MF67N3/DNN5; SH7058 four-domain checksums with runtime_a 0x9548/0x9550 and runtime_b end 0x22444; all 15 1NH0C interpolation kernels and 37 wrappers relocated byte-identically)."
 
 [family.sh7058_1nf2d]
 kind = "distinct-code"
@@ -320,9 +328,10 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["11MF67N3"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1nf2d = "1NF2D" }
-evidence = "Lightweight non-L0 definitions family for facelift Nissan Skyline V36 250GT VQ25HR 7AT 2WD JDM (SH705828N, SWID 11MF67N3/7FN4; SH7058 four-domain checksums with runtime_a 0x9548/0x9550 and runtime_b end 0x22444; derived from 1nh0c L0 anchor)."
+evidence = "Facelift SH705828N 1 MiB VQ25HR 7AT 2WD L0 definitions family for Nissan Skyline V36 250GT JDM (SWID 11MF67N3/7FN4; SH7058 four-domain checksums with runtime_a 0x9548/0x9550 and runtime_b end 0x22444; all 15 1NH0C interpolation kernels and 37 wrappers relocated byte-identically)."
 
 [family.sh7058_1mb6a]
 kind = "distinct-code"
@@ -332,9 +341,10 @@ mcu = "SH7058"
 flash_size = 0x100000
 software_ids = ["11MFYQN2"]
 same_address_inheritance = false
-l0 = false
+l0 = true
+homology_anchor = false
 layouts = { 1mb6a = "1MB6A" }
-evidence = "Lightweight non-L0 definitions family for facelift Infiniti M25 (Y51) VQ25HR 7AT 2WD ASCD-ASL RUS (SH705828N, SWID 11MFYQN2; SH7058 four-domain checksums with runtime_a 0x9544/0x954c and runtime_b end 0x22444; derived from 1nh0c L0 anchor)."
+evidence = "Facelift SH705828N 1 MiB VQ25HR 7AT 2WD ASCD-ASL L0 definitions family for Infiniti M25 (Y51) RUS (SWID 11MFYQN2; SH7058 four-domain checksums with runtime_a 0x9544/0x954c and runtime_b end 0x22444; all 15 1NH0C interpolation kernels and 37 wrappers relocated byte-identically)."
 
 [[relationship]]
 left_family = "sh7058_8mfk"

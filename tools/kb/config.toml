@@ -7,6 +7,10 @@ scripts = [
     "ResolveAccessors.java",
 ]
 
+[l0.census.1ba0a]
+interp = "defs/registries/1BA0A.interp.csv"
+copy_helpers = ["00022530"]
+
 [l0.census.1bf0a]
 interp = "defs/registries/1BF0A.interp.csv"
 copy_helpers = ["00022530"]
@@ -18,11 +22,26 @@ interp = "defs/registries/1BU4A.interp.csv"
 interp = "defs/registries/1CA4A.interp.csv"
 copy_helpers = ["00022578"]
 
+[l0.census.1cj0c]
+interp = "defs/registries/1CJ0C.interp.csv"
+copy_helpers = ["00022578"]
+
+[l0.census.1cj1b]
+interp = "defs/registries/1CJ1B.interp.csv"
+copy_helpers = ["00022578"]
+
 [l0.census.1ek7a]
 interp = "defs/registries/1EK7A.interp.csv"
 
+[l0.census.1mb6a]
+interp = "defs/registries/1MB6A.interp.csv"
+copy_helpers = ["00022364"]
+
 [l0.census.1me3b]
 interp = "defs/registries/1ME3B.interp.csv"
+
+[l0.census.1mh2a]
+interp = "defs/registries/1MH2A.interp.csv"
 
 [l0.census.1my2a]
 interp = "defs/registries/1MY2A.interp.csv"
@@ -34,9 +53,20 @@ copy_helpers = ["000225a0"]
 [l0.census.1nd]
 interp = "defs/registries/1ND0A.interp.csv"
 
+[l0.census.1nf2d]
+interp = "defs/registries/1NF2D.interp.csv"
+copy_helpers = ["00022364"]
+
 [l0.census.1nh0c]
 interp = "defs/registries/1NH0C.interp.csv"
 copy_helpers = ["00022364"]
+
+[l0.census.1nh0d]
+interp = "defs/registries/1NH0D.interp.csv"
+copy_helpers = ["00022364"]
+
+[l0.census.1nk6a]
+interp = "defs/registries/1NK6A.interp.csv"
 
 [l0.census.1pn5a]
 interp = "defs/registries/1PN5A.interp.csv"
@@ -55,6 +85,12 @@ copy_helpers = ["000225e4"]
 [l0.census.jk00d]
 interp = "defs/registries/JK00D.interp.csv"
 copy_helpers = ["000225e4"]
+
+[l0.census.jk71b]
+interp = "defs/registries/JK71B.interp.csv"
+
+[l0.census.jk75c]
+interp = "defs/registries/JK75C.interp.csv"
 
 [l0.census.jk78c]
 interp = "defs/registries/JK78C.interp.csv"

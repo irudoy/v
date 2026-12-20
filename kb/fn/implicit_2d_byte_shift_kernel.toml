@@ -22,6 +22,17 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000275e8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:000275e8"
+to = "jk00d:000276e4"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
 layout = "1bf0a"
 address = "00027568"
 
@@ -51,6 +62,39 @@ kind = "byte-identical"
 supports = "homology"
 at = "1ca4a:00027868"
 to = "jk00d:000276e4"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00027868"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:00027868"
+to = "jk00d:000276e4"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00027868"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:00027868"
+to = "jk00d:000276e4"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00027cc0"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:00027cc0"
+to = "1nh0c:0002805c"
 sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
 
 [[symbol]]
@@ -90,6 +134,17 @@ Its only caller is the byte entry 1nd:00028390, which loads it from the pool \
 word 1nd:000283d0 and calls it at 1nd:0002839c and 1nd:000283a6."""
 
 [[symbol]]
+layout = "1nf2d"
+address = "0002805c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:0002805c"
+to = "1nh0c:0002805c"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0002805c"
 
@@ -103,6 +158,17 @@ kind = "byte-identical"
 supports = "homology"
 at = "1nh0c:0002805c"
 to = "7mfk:00026ae0"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0002805c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:0002805c"
+to = "1nh0c:0002805c"
 sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
 
 [[symbol]]
@@ -154,6 +220,28 @@ note = """
 The five shlr r4/rotcr r5 pairs, rts and swap.w r5,r5 match 7mfk:00026ae0. \
 Its only caller is the byte entry jk00d:00026b58, which loads it from the \
 pool word jk00d:00026b98 and calls it at jk00d:00026b64 and jk00d:00026b6e."""
+
+[[symbol]]
+layout = "jk71b"
+address = "000285dc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:000285dc"
+to = "jk78c:00028908"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
+
+[[symbol]]
+layout = "jk75c"
+address = "000285dc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:000285dc"
+to = "jk78c:00028908"
+sha256 = "7648924bbb836572e96b0a07e90dbcd9ef98feb1f0197f52cfefe299779790ab"
 
 [[symbol]]
 layout = "jk78c"

@@ -89,12 +89,10 @@ Exact 190-byte match against 1me3b:0007b1a0 (sha256 \
 6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690)."""
 
 [[symbol.evidence]]
-kind = "rom-bytes"
+kind = "l0"
 supports = "identity"
 at = "1mh2a:0007ae92"
-count = 1
-value = "b455"
-key = "predicate_call"
+value = 1
 note = """
 The BSR at coordinator instruction ordinal 223 targets 0007b740, the third \
 Boolean predicate aggregated by the final fuel-mask coordinator. It \
@@ -170,12 +168,10 @@ Exact 190-byte match against 1me3b:0007b1a0 (sha256 \
 6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690)."""
 
 [[symbol.evidence]]
-kind = "rom-bytes"
+kind = "l0"
 supports = "identity"
 at = "1nk6a:0007ac82"
-count = 1
-value = "b435"
-key = "predicate_call"
+value = 1
 note = """
 The BSR at coordinator instruction ordinal 223 targets 0007b4f0, the third \
 Boolean predicate aggregated by the final fuel-mask coordinator. It \
@@ -259,12 +255,10 @@ Unique 95-word full-body masked match against jk78c:0006aeb8 (190-byte \
 sha256 83a78cd7c59cb03459de5b7e5fa31f34872c07904c7c9926c37f1e0e2b1f9c33)."""
 
 [[symbol.evidence]]
-kind = "rom-bytes"
+kind = "l0"
 supports = "identity"
 at = "jk71b:000694b8"
-count = 3
-value = "b26c"
-key = "predicate_call"
+value = 1
 note = """
 The BSR at coordinator instruction ordinal 28 (000694b8) targets 00069994, \
 the third Boolean predicate aggregated by the final fuel-mask coordinator at \
@@ -294,12 +288,10 @@ Unique 95-word full-body masked match against jk78c:0006aeb8 (190-byte \
 sha256 83a78cd7c59cb03459de5b7e5fa31f34872c07904c7c9926c37f1e0e2b1f9c33)."""
 
 [[symbol.evidence]]
-kind = "rom-bytes"
+kind = "l0"
 supports = "identity"
 at = "jk75c:000699c4"
-count = 3
-value = "b26c"
-key = "predicate_call"
+value = 1
 note = """
 The BSR at coordinator instruction ordinal 28 (000699c4) targets 00069ea0, \
 the third Boolean predicate aggregated by the final fuel-mask coordinator at \

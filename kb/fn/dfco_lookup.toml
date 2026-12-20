@@ -19,6 +19,17 @@ fields = ["role", "semantics", "confidence"]
 identity = [0]
 
 [[symbol]]
+layout = "1ba0a"
+address = "00026e90"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:00026e90"
+to = "jk00d:00026f8c"
+sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"
+
+[[symbol]]
 layout = "1bf0a"
 address = "00026e10"
 
@@ -68,6 +79,28 @@ to = "jk00d:00026f8c"
 sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"
 
 [[symbol]]
+layout = "1cj0c"
+address = "00027110"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:00027110"
+to = "jk00d:00026f8c"
+sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00027110"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:00027110"
+to = "jk00d:00026f8c"
+sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002b5dc"
 
@@ -91,6 +124,17 @@ to = "1me3b:0002aa48"
 sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
 
 [[symbol]]
+layout = "1mb6a"
+address = "00027568"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:00027568"
+to = "1nh0c:00027904"
+sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"
+
+[[symbol]]
 layout = "1me3b"
 address = "0002aa48"
 
@@ -111,6 +155,23 @@ note = "Target DFCO hooks share this lookup"
 kind = "l0"
 supports = "identity"
 at = "1me3b:0002aa48"
+
+[[symbol]]
+layout = "1mh2a"
+address = "0002ac90"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mh2a:0002ac90"
+to = "1me3b:0002aa48"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
 
 [[symbol]]
 layout = "1my2a"
@@ -163,6 +224,17 @@ supports = "identity"
 at = "1nd:000287d4"
 
 [[symbol]]
+layout = "1nf2d"
+address = "00027904"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:00027904"
+to = "1nh0c:00027904"
+sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"
+
+[[symbol]]
 layout = "1nh0c"
 address = "00027904"
 
@@ -177,6 +249,34 @@ supports = "homology"
 to = "7mfk:00026388"
 value = "exact-wrapper-bytes-and-call-topology"
 key = "00026388"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00027904"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:00027904"
+to = "1nh0c:00027904"
+sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0002ad64"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nk6a:0002ad64"
+to = "1me3b:0002aa48"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
 
 [[symbol]]
 layout = "1pn5a"
@@ -253,6 +353,28 @@ key = "00026388"
 kind = "l0"
 supports = "identity"
 at = "jk00d:00026f94"
+
+[[symbol]]
+layout = "jk71b"
+address = "00027e84"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:00027e84"
+to = "jk78c:000281b0"
+sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"
+
+[[symbol]]
+layout = "jk75c"
+address = "00027e84"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:00027e84"
+to = "jk78c:000281b0"
+sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"
 
 [[symbol]]
 layout = "jk78c"

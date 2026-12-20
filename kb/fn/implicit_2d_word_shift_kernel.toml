@@ -8,6 +8,17 @@ role = "kernel"
 block = "library/block"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000275c8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:000275c8"
+to = "jk00d:000276c4"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
 layout = "1bf0a"
 address = "00027548"
 
@@ -37,6 +48,39 @@ kind = "byte-identical"
 supports = "homology"
 at = "1ca4a:00027848"
 to = "jk00d:000276c4"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
+layout = "1cj0c"
+address = "00027848"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:00027848"
+to = "jk00d:000276c4"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00027848"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:00027848"
+to = "jk00d:000276c4"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00027ca0"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:00027ca0"
+to = "1nh0c:0002803c"
 sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
 
 [[symbol]]
@@ -77,6 +121,17 @@ word entry 1nd:000283f8, which loads it from the pool word 1nd:0002843c and \
 calls it at 1nd:00028404 and 1nd:0002840e."""
 
 [[symbol]]
+layout = "1nf2d"
+address = "0002803c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:0002803c"
+to = "1nh0c:0002803c"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0002803c"
 level = "code"
@@ -91,6 +146,17 @@ kind = "byte-identical"
 supports = "homology"
 at = "1nh0c:0002803c"
 to = "jk00d:000276c4"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0002803c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:0002803c"
+to = "1nh0c:0002803c"
 sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
 
 [[symbol]]
@@ -134,6 +200,28 @@ Eight shlr r4/rotcr r5 pairs fall through into the byte kernel \
 jk00d:000276e4, as jk78c:000288e8 falls through into jk78c:00028908. Its \
 only caller is the word entry jk00d:00026bc0, which loads it from the pool \
 word jk00d:00026c04 and calls it at jk00d:00026bcc and jk00d:00026bd6."""
+
+[[symbol]]
+layout = "jk71b"
+address = "000285bc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:000285bc"
+to = "jk78c:000288e8"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
+
+[[symbol]]
+layout = "jk75c"
+address = "000285bc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:000285bc"
+to = "jk78c:000288e8"
+sha256 = "749ffb088b954caffab591a8560f990fe7c4533b84d11cf38e74db1eb7031d77"
 
 [[symbol]]
 layout = "jk78c"

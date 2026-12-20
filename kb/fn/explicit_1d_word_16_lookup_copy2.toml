@@ -28,6 +28,17 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000271f0"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:000271f0"
+to = "jk00d:000272ec"
+sha256 = "447b6ff9e2250de46f0f19e880e6f6600b0da89b99ff5e85914495630fc7c5ce"
+
+[[symbol]]
 layout = "1bf0a"
 address = "00027170"
 
@@ -78,6 +89,28 @@ to = "jk00d:000272ec"
 sha256 = "447b6ff9e2250de46f0f19e880e6f6600b0da89b99ff5e85914495630fc7c5ce"
 
 [[symbol]]
+layout = "1cj0c"
+address = "00027470"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:00027470"
+to = "jk00d:000272ec"
+sha256 = "447b6ff9e2250de46f0f19e880e6f6600b0da89b99ff5e85914495630fc7c5ce"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00027470"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:00027470"
+to = "jk00d:000272ec"
+sha256 = "447b6ff9e2250de46f0f19e880e6f6600b0da89b99ff5e85914495630fc7c5ce"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002c868"
 former = ["nifty-sunfish/fn/1ek7a-0002c868"]
@@ -95,6 +128,17 @@ supports = "homology"
 at = "1ek7a:0002c868"
 to = "1me3b:0002bcd4"
 sha256 = "9eb0acccad16f1473290b843f9d24bd82f2587623ae87cbe5955331060a59490"
+
+[[symbol]]
+layout = "1mb6a"
+address = "000278c8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:000278c8"
+to = "1nh0c:00027c64"
+sha256 = "447b6ff9e2250de46f0f19e880e6f6600b0da89b99ff5e85914495630fc7c5ce"
 
 [[symbol]]
 layout = "1me3b"
@@ -124,6 +168,24 @@ note = """
 1ME3B compiles this explicit 1D-16 uint16 over uint16 axes lookup with its \
 own unrolled kernel at the library position of the shared entry; the \
 masked-match ranking from 1ND names 1nd:00028b2c."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "0002bf1c"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_16_lookup_copy2/fn"
+cols = 16
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mh2a:0002bf1c"
+to = "1me3b:0002bcd4"
+sha256 = "9eb0acccad16f1473290b843f9d24bd82f2587623ae87cbe5955331060a59490"
 
 [[symbol]]
 layout = "1my2a"
@@ -177,6 +239,17 @@ supports = "identity"
 at = "1nd:00028b34"
 
 [[symbol]]
+layout = "1nf2d"
+address = "00027c64"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:00027c64"
+to = "1nh0c:00027c64"
+sha256 = "447b6ff9e2250de46f0f19e880e6f6600b0da89b99ff5e85914495630fc7c5ce"
+
+[[symbol]]
 layout = "1nh0c"
 address = "00027c64"
 
@@ -191,6 +264,35 @@ supports = "homology"
 to = "7mfk:000266e8"
 value = "normalized-wrapper-shape-and-call-topology"
 key = "000266e8"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00027c64"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:00027c64"
+to = "1nh0c:00027c64"
+sha256 = "447b6ff9e2250de46f0f19e880e6f6600b0da89b99ff5e85914495630fc7c5ce"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0002bff0"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_16_lookup_copy2/fn"
+cols = 16
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nk6a:0002bff0"
+to = "1me3b:0002bcd4"
+sha256 = "9eb0acccad16f1473290b843f9d24bd82f2587623ae87cbe5955331060a59490"
 
 [[symbol]]
 layout = "1pn5a"
@@ -271,6 +373,28 @@ key = "000266e8"
 kind = "l0"
 supports = "identity"
 at = "jk00d:000272f4"
+
+[[symbol]]
+layout = "jk71b"
+address = "000281e4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:000281e4"
+to = "jk78c:00028510"
+sha256 = "447b6ff9e2250de46f0f19e880e6f6600b0da89b99ff5e85914495630fc7c5ce"
+
+[[symbol]]
+layout = "jk75c"
+address = "000281e4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:000281e4"
+to = "jk78c:00028510"
+sha256 = "447b6ff9e2250de46f0f19e880e6f6600b0da89b99ff5e85914495630fc7c5ce"
 
 [[symbol]]
 layout = "jk78c"

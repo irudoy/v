@@ -18,6 +18,17 @@ fields = ["role", "semantics", "confidence"]
 identity = [0]
 
 [[symbol]]
+layout = "1ba0a"
+address = "000271a8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:000271a8"
+to = "jk00d:000272a4"
+sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"
+
+[[symbol]]
 layout = "1bf0a"
 address = "00027128"
 
@@ -67,6 +78,28 @@ to = "jk00d:000272a4"
 sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"
 
 [[symbol]]
+layout = "1cj0c"
+address = "00027428"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:00027428"
+to = "jk00d:000272a4"
+sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00027428"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:00027428"
+to = "jk00d:000272a4"
+sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002c738"
 former = ["tuscan-hyena/fn/1ek7a-0002c738"]
@@ -83,6 +116,17 @@ supports = "homology"
 at = "1ek7a:0002c738"
 to = "1me3b:0002bba4"
 sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00027880"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:00027880"
+to = "1nh0c:00027c1c"
+sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"
 
 [[symbol]]
 layout = "1me3b"
@@ -113,6 +157,23 @@ library position decides the binding: 0002bba4 lies between \
 interesting-horse 1me3b:0002b878 and cerise-tapir 1me3b:0002bbf8, as the \
 shared entry 1nd:00028ae4 lies between 1nd:00028aa4 and 1nd:00028b00. The \
 masked-match ranking from 1ND names 1nd:00028ae4."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "0002bdec"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_word_16_step_4096_lookup_copy2/fn"
+cols = 16
+step = 4096
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mh2a:0002bdec"
+to = "1me3b:0002bba4"
+sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
 
 [[symbol]]
 layout = "1my2a"
@@ -165,6 +226,17 @@ supports = "identity"
 at = "1nd:00028aec"
 
 [[symbol]]
+layout = "1nf2d"
+address = "00027c1c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:00027c1c"
+to = "1nh0c:00027c1c"
+sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"
+
+[[symbol]]
 layout = "1nh0c"
 address = "00027c1c"
 
@@ -179,6 +251,34 @@ supports = "homology"
 to = "7mfk:000266a0"
 value = "exact-wrapper-bytes-and-call-topology"
 key = "000266a0"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00027c1c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:00027c1c"
+to = "1nh0c:00027c1c"
+sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0002bec0"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_word_16_step_4096_lookup_copy2/fn"
+cols = 16
+step = 4096
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nk6a:0002bec0"
+to = "1me3b:0002bba4"
+sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
 
 [[symbol]]
 layout = "1pn5a"
@@ -257,6 +357,28 @@ key = "000266a0"
 kind = "l0"
 supports = "identity"
 at = "jk00d:000272ac"
+
+[[symbol]]
+layout = "jk71b"
+address = "0002819c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:0002819c"
+to = "jk78c:000284c8"
+sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"
+
+[[symbol]]
+layout = "jk75c"
+address = "0002819c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:0002819c"
+to = "jk78c:000284c8"
+sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"
 
 [[symbol]]
 layout = "jk78c"

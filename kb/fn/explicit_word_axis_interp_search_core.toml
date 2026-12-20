@@ -29,6 +29,17 @@ fields = ["role", "semantics", "confidence"]
 identity = [0, 1]
 
 [[symbol]]
+layout = "1ba0a"
+address = "0002748c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:0002748c"
+to = "jk00d:00027588"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
 layout = "1bf0a"
 address = "0002740c"
 
@@ -48,6 +59,39 @@ kind = "byte-identical"
 supports = "homology"
 at = "1ca4a:0002770c"
 to = "jk00d:00027588"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
+layout = "1cj0c"
+address = "0002770c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:0002770c"
+to = "jk00d:00027588"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
+layout = "1cj1b"
+address = "0002770c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:0002770c"
+to = "jk00d:00027588"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00027b64"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:00027b64"
+to = "1nh0c:00027f00"
 sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
 
 [[symbol]]
@@ -74,6 +118,17 @@ value = "exact-wrapper-bytes-and-reviewed-core-finisher-topology"
 key = "00026984"
 
 [[symbol]]
+layout = "1nf2d"
+address = "00027f00"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:00027f00"
+to = "1nh0c:00027f00"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
 layout = "1nh0c"
 address = "00027f00"
 
@@ -82,6 +137,17 @@ kind = "byte-identical"
 supports = "homology"
 at = "1nh0c:00027f00"
 to = "7mfk:00026984"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00027f00"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:00027f00"
+to = "1nh0c:00027f00"
 sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
 
 [[symbol]]
@@ -166,6 +232,28 @@ supports = "homology"
 to = "7mfk:00026984"
 value = "normalized-wrapper-shape-and-call-topology"
 key = "00026984"
+
+[[symbol]]
+layout = "jk71b"
+address = "00028480"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:00028480"
+to = "jk78c:000287ac"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
+
+[[symbol]]
+layout = "jk75c"
+address = "00028480"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:00028480"
+to = "jk78c:000287ac"
+sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
 
 [[symbol]]
 layout = "jk78c"

@@ -83,6 +83,17 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00026a5c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:00026a5c"
+to = "jk00d:00026b58"
+sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
+
+[[symbol]]
 layout = "1bf0a"
 address = "000269dc"
 
@@ -134,6 +145,28 @@ to = "jk00d:00026b58"
 sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
 
 [[symbol]]
+layout = "1cj0c"
+address = "00026cdc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:00026cdc"
+to = "jk00d:00026b58"
+sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00026cdc"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:00026cdc"
+to = "jk00d:00026b58"
+sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
+
+[[symbol]]
 layout = "1ek7a"
 address = "00029448"
 former = ["abstract-carp/fn/1ek7a-00029448"]
@@ -152,6 +185,17 @@ supports = "homology"
 at = "1ek7a:00029448"
 to = "1me3b:000288b4"
 sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00027174"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:00027174"
+to = "1nh0c:00027510"
+sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
 
 [[symbol]]
 layout = "1me3b"
@@ -182,6 +226,25 @@ inputs right by 5, gives index 7 a zero fraction, and interpolates the uint8 \
 cells with row stride 8 in its body. The readers of 0x9EDA call it where the \
 readers on the other layouts call the byte entry: 1me3b:0007ee7e in \
 1me3b:0007ee5c, as 1nd:0007a522 in 1nd:0007a508 calls 1nd:00028390."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "00028afc"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mh2a:00028afc"
+to = "1me3b:000288b4"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
 
 [[symbol]]
 layout = "1my2a"
@@ -236,6 +299,17 @@ value = "two-input-shift-kernel-and-2d-finisher-topology"
 key = "00026040"
 
 [[symbol]]
+layout = "1nf2d"
+address = "00027510"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:00027510"
+to = "1nh0c:00027510"
+sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
+
+[[symbol]]
 layout = "1nh0c"
 address = "00027510"
 
@@ -250,6 +324,36 @@ supports = "homology"
 to = "7mfk:00026040"
 value = "two-input-shift-kernel-and-2d-finisher-topology"
 key = "00026040"
+
+[[symbol]]
+layout = "1nh0d"
+address = "00027510"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:00027510"
+to = "1nh0c:00027510"
+sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
+
+[[symbol]]
+layout = "1nk6a"
+address = "00028bd0"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nk6a:00028bd0"
+to = "1me3b:000288b4"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
 
 [[symbol]]
 layout = "1pn5a"
@@ -332,6 +436,28 @@ supports = "homology"
 to = "7mfk:00026040"
 value = "two-input-shift-kernel-and-2d-finisher-topology"
 key = "00026040"
+
+[[symbol]]
+layout = "jk71b"
+address = "00027a88"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:00027a88"
+to = "jk78c:00027d74"
+sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
+
+[[symbol]]
+layout = "jk75c"
+address = "00027a88"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:00027a88"
+to = "jk78c:00027d74"
+sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
 
 [[symbol]]
 layout = "jk78c"

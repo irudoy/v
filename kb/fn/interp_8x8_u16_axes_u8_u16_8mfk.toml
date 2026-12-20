@@ -11,6 +11,17 @@ x_storage = "uint8"
 y_storage = "uint16"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00026c00"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:00026c00"
+to = "jk00d:00026cfc"
+sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
+
+[[symbol]]
 layout = "1bf0a"
 address = "00026b80"
 
@@ -43,6 +54,39 @@ to = "jk00d:00026cfc"
 sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
 
 [[symbol]]
+layout = "1cj0c"
+address = "00026e80"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:00026e80"
+to = "jk00d:00026cfc"
+sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
+
+[[symbol]]
+layout = "1cj1b"
+address = "00026e80"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:00026e80"
+to = "jk00d:00026cfc"
+sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00027318"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:00027318"
+to = "1nh0c:000276b4"
+sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
+
+[[symbol]]
 layout = "1nb0a"
 address = "00026cb0"
 
@@ -56,6 +100,17 @@ kind = "byte-identical"
 supports = "homology"
 at = "1nb0a:00026cb0"
 to = "jk00d:00026cfc"
+sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
+
+[[symbol]]
+layout = "1nf2d"
+address = "000276b4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:000276b4"
+to = "1nh0c:000276b4"
 sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
 
 [[symbol]]
@@ -74,6 +129,17 @@ supports = "homology"
 to = "jk00d:00026cfc"
 value = "normalized-wrapper-shape-and-call-topology"
 key = "00026cfc"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000276b4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:000276b4"
+to = "1nh0c:000276b4"
+sha256 = "3f469b2ed3baa0614ae19550294b63fd363ff6ca36eedb3d0966b0c68c86e340"
 
 [[symbol]]
 layout = "jk00c"

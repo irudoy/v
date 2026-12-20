@@ -51,6 +51,17 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00026e28"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:00026e28"
+to = "jk00d:00026f24"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
+
+[[symbol]]
 layout = "1bf0a"
 address = "00026da8"
 
@@ -103,6 +114,28 @@ to = "jk00d:00026f24"
 sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
 
 [[symbol]]
+layout = "1cj0c"
+address = "000270a8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:000270a8"
+to = "jk00d:00026f24"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000270a8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:000270a8"
+to = "jk00d:00026f24"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002b248"
 former = ["artichoke-fossa/fn/1ek7a-0002b248"]
@@ -122,6 +155,17 @@ supports = "homology"
 at = "1ek7a:0002b248"
 to = "1me3b:0002a6b4"
 sha256 = "dcea0ae43b5adf7afbbb4599d04db1195185951355eff0851919344f39c9c2b4"
+
+[[symbol]]
+layout = "1mb6a"
+address = "00027500"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:00027500"
+to = "1nh0c:0002789c"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
 
 [[symbol]]
 layout = "1me3b"
@@ -160,6 +204,26 @@ this entry uses, does with 7mfk:00026940. Of the two 1ND entries at that \
 position, only 1nd:00028764 has uint8 elements; masked-match finds no \
 counterpart, since the unrolled body shares no instruction run with the \
 wrapper."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "0002a8fc"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_2d_u8_16x16_high_bit_sentinel_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mh2a:0002a8fc"
+to = "1me3b:0002a6b4"
+sha256 = "dcea0ae43b5adf7afbbb4599d04db1195185951355eff0851919344f39c9c2b4"
 
 [[symbol]]
 layout = "1my2a"
@@ -215,6 +279,17 @@ supports = "identity"
 at = "1nd:0002876e"
 
 [[symbol]]
+layout = "1nf2d"
+address = "0002789c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:0002789c"
+to = "1nh0c:0002789c"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
+
+[[symbol]]
 layout = "1nh0c"
 address = "0002789c"
 
@@ -229,6 +304,37 @@ supports = "homology"
 to = "7mfk:00026320"
 value = "normalized-wrapper-shape-and-call-topology"
 key = "00026320"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0002789c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:0002789c"
+to = "1nh0c:0002789c"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0002a9d0"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_2d_u8_16x16_high_bit_sentinel_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nk6a:0002a9d0"
+to = "1me3b:0002a6b4"
+sha256 = "dcea0ae43b5adf7afbbb4599d04db1195185951355eff0851919344f39c9c2b4"
 
 [[symbol]]
 layout = "1pn5a"
@@ -313,6 +419,28 @@ key = "00026320"
 kind = "l0"
 supports = "identity"
 at = "jk00d:00026f2e"
+
+[[symbol]]
+layout = "jk71b"
+address = "00027e1c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:00027e1c"
+to = "jk78c:00028148"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
+
+[[symbol]]
+layout = "jk75c"
+address = "00027e1c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:00027e1c"
+to = "jk78c:00028148"
+sha256 = "abc367c96be1b198ca2bf39faa9a60506937d15533cd66b3810a3410d56b8321"
 
 [[symbol]]
 layout = "jk78c"

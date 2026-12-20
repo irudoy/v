@@ -1,0 +1,3 @@
+kernel,wrapper,slot,accessor,callsite,func,bt_r4,bt_r5,bt_r6,df_r4,df_r5,df_r6,df_r7,k4,k5,k6,k7,verdict,branch
+00028718,0002819c,000281b0,0008fd88,0008fd9a,orig,0001b24e,,ffff1064,0001b24e,,ffff1064,,pool,dyn,sp,none,agree,
+00028718,0002819c,000281b0,00091f04,00091f82,orig,0001b78e,,,0001b78e,,,,slice,dyn,none,none,agree,

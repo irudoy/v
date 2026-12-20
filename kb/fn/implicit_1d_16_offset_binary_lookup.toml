@@ -28,6 +28,17 @@ relies = "level"
 supports = "identity"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00026f34"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1ba0a:00026f34"
+to = "jk00d:00027030"
+sha256 = "fd167ca321089146f392ede5fb2b6067f5bbbfc2c9389f2452dd95f10be437bf"
+
+[[symbol]]
 layout = "1bf0a"
 address = "00026eb4"
 
@@ -77,6 +88,28 @@ to = "jk00d:00027030"
 sha256 = "fd167ca321089146f392ede5fb2b6067f5bbbfc2c9389f2452dd95f10be437bf"
 
 [[symbol]]
+layout = "1cj0c"
+address = "000271b4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj0c:000271b4"
+to = "jk00d:00027030"
+sha256 = "fd167ca321089146f392ede5fb2b6067f5bbbfc2c9389f2452dd95f10be437bf"
+
+[[symbol]]
+layout = "1cj1b"
+address = "000271b4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1cj1b:000271b4"
+to = "jk00d:00027030"
+sha256 = "fd167ca321089146f392ede5fb2b6067f5bbbfc2c9389f2452dd95f10be437bf"
+
+[[symbol]]
 layout = "1ek7a"
 address = "0002b7d0"
 former = ["idealistic-goldfish/fn/1ek7a-0002b7d0"]
@@ -93,6 +126,17 @@ supports = "homology"
 at = "1ek7a:0002b7d0"
 to = "1me3b:0002ac3c"
 sha256 = "7d0cd13e02069c1521f07a754981f9f181ab44203a0dd687087533f97fa58205"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0002760c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mb6a:0002760c"
+to = "1nh0c:000279a8"
+sha256 = "fd167ca321089146f392ede5fb2b6067f5bbbfc2c9389f2452dd95f10be437bf"
 
 [[symbol]]
 layout = "1me3b"
@@ -123,6 +167,23 @@ subtracts 128 from the kernel result. It lies at the library position of the \
 shared entry, between xanthic-kagu 1me3b:0002abec and brilliant-ibis \
 1me3b:0002ac9c, as 1nd:00028870 lies between 1nd:00028854 and 1nd:000288b8. \
 Masked-match from 7mfk names 1me3b:0002ac3c as its only candidate."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "0002ae84"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_16_offset_binary_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1mh2a:0002ae84"
+to = "1me3b:0002ac3c"
+sha256 = "7d0cd13e02069c1521f07a754981f9f181ab44203a0dd687087533f97fa58205"
 
 [[symbol]]
 layout = "1my2a"
@@ -175,6 +236,17 @@ supports = "identity"
 at = "1nd:00028898"
 
 [[symbol]]
+layout = "1nf2d"
+address = "000279a8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nf2d:000279a8"
+to = "1nh0c:000279a8"
+sha256 = "fd167ca321089146f392ede5fb2b6067f5bbbfc2c9389f2452dd95f10be437bf"
+
+[[symbol]]
 layout = "1nh0c"
 address = "000279a8"
 
@@ -189,6 +261,34 @@ supports = "homology"
 to = "7mfk:0002642c"
 value = "normalized-wrapper-shape-and-call-topology"
 key = "0002642c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "000279a8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nh0d:000279a8"
+to = "1nh0c:000279a8"
+sha256 = "fd167ca321089146f392ede5fb2b6067f5bbbfc2c9389f2452dd95f10be437bf"
+
+[[symbol]]
+layout = "1nk6a"
+address = "0002af58"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_16_offset_binary_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "1nk6a:0002af58"
+to = "1me3b:0002ac3c"
+sha256 = "7d0cd13e02069c1521f07a754981f9f181ab44203a0dd687087533f97fa58205"
 
 [[symbol]]
 layout = "1pn5a"
@@ -267,6 +367,28 @@ key = "0002642c"
 kind = "l0"
 supports = "identity"
 at = "jk00d:00027058"
+
+[[symbol]]
+layout = "jk71b"
+address = "00027f28"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk71b:00027f28"
+to = "jk78c:00028254"
+sha256 = "fd167ca321089146f392ede5fb2b6067f5bbbfc2c9389f2452dd95f10be437bf"
+
+[[symbol]]
+layout = "jk75c"
+address = "00027f28"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jk75c:00027f28"
+to = "jk78c:00028254"
+sha256 = "fd167ca321089146f392ede5fb2b6067f5bbbfc2c9389f2452dd95f10be437bf"
 
 [[symbol]]
 layout = "jk78c"
