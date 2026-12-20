@@ -911,16 +911,29 @@ class CompactCacheTest(unittest.TestCase):
         self.assertNotIn(0x101, owner)
         self.assertNotIn(0x108, owner)
         self.assertNotIn("bad", owner)
+        self.assertIsNone(owner.get("bad"))
+        self.assertEqual(owner.get(None, -1), -1)
         with self.assertRaises(KeyError):
             _ = owner[0x103]
+        with self.assertRaises(KeyError):
+            _ = owner["bad"]
+        with self.assertRaises(KeyError):
+            _ = owner[None]
 
     def test_compressed_cache_roundtrip_and_key_mismatch(self):
+        import struct
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "entry.pickle"
             repo.save_cache(path, "k1", {"a": [1, 2, 3]})
             self.assertTrue(path.read_bytes().startswith(repo.CACHE_MAGIC))
             self.assertEqual(repo.load_cache(path, "k1"), {"a": [1, 2, 3]})
             self.assertIsNone(repo.load_cache(path, "k2"))
+            # Key mismatch must reject before touching a corrupt/renamed payload.
+            key_bytes = b"\x80\x04\x95\x06\x00\x00\x00\x00\x00\x00\x00\x8c\x02k1\x94."
+            path.write_bytes(repo.CACHE_MAGIC + struct.pack(">I", len(key_bytes))
+                             + key_bytes + b"not-valid-zlib")
+            self.assertIsNone(repo.load_cache(path, "k2"))
+            self.assertIsNone(repo.load_cache(path, "k1"))
             path.write_bytes(b"legacy-uncompressed-pickle")
             self.assertIsNone(repo.load_cache(path, "k1"))
 
@@ -930,11 +943,15 @@ class CompactCacheTest(unittest.TestCase):
         self.assertIsNone(code._index)
         pat_bytes = code.pattern(0x100, 4)
         self.assertIsInstance(pat_bytes, bytes)
+        self.assertIsNone(code.pattern(0x100, -1))
         self.assertEqual(code.find(pat_bytes), [0x100])
+        self.assertEqual(code.find(pat_bytes + b"\x00"), [])
         self.assertIsNotNone(code._index)
         restored = pickle.loads(pickle.dumps(code))
         self.assertIsNone(restored._index)
         self.assertEqual(restored._found, {})
+        self.assertEqual(restored.data, code.data)
+        self.assertEqual(restored.bodies, code.bodies)
         pat_tuple = tuple(match.masked(PROGRAM[0x100 + 2 * i]) for i in range(4))
         self.assertEqual(restored.find(pat_tuple), [0x100])
 

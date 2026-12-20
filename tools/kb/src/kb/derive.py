@@ -225,7 +225,7 @@ def function_pairs(func, addresses, data):
 _DEFAULT_FUNCTION_PAIRS = function_pairs
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=16)
 def _literal_pairs(layout_id, root, digest):
     """Every literal pair of a layout, sorted."""
     from kb import lock

@@ -191,12 +191,16 @@ class _OwnerMap(collections.abc.Mapping):
         self._len = total
 
     def __getitem__(self, address):
+        if not isinstance(address, int):
+            raise KeyError(address)
         index = bisect.bisect_right(self._starts, address) - 1
         if index >= 0 and address < self._ends[index] and ((address - self._starts[index]) & 1) == 0:
             return self._funcs[index]
         raise KeyError(address)
 
     def get(self, address, default=None):
+        if not isinstance(address, int):
+            return default
         index = bisect.bisect_right(self._starts, address) - 1
         if index >= 0 and address < self._ends[index] and ((address - self._starts[index]) & 1) == 0:
             return self._funcs[index]
@@ -226,12 +230,9 @@ class Code:
         self.gram = gram
         self._root = root
         self._image_path = image_path
-        if root is None:
-            self._data = data
-            self._bodies = {func: tuple(addresses) for func, addresses in bodies.items()}
-        else:
-            self._data = None
-            self._bodies = None
+        self._data = data if image_path is None else None
+        self._bodies = ({func: tuple(addresses) for func, addresses in bodies.items()}
+                        if root is None else None)
         self.functions = functions
         owner_raw = {}
         for func, addresses in sorted(bodies.items()):
@@ -296,17 +297,20 @@ class Code:
         self._found = {}
 
     def __getstate__(self):
-        return {k: v for k, v in self.__dict__.items()
-                if k not in ("_index", "_found", "_words_bytes", "_data", "_bodies",
-                             "_root", "_image_path")}
+        omit = {"_index", "_found", "_words_bytes", "_root", "_image_path"}
+        if self._image_path is not None:
+            omit.add("_data")
+        if self._root is not None:
+            omit.add("_bodies")
+        return {k: v for k, v in self.__dict__.items() if k not in omit}
 
     def __setstate__(self, state):
         self.__dict__.update(state)
         self._index = None
         self._found = {}
         self._words_bytes = None
-        self._data = None
-        self._bodies = None
+        self.__dict__.setdefault("_data", None)
+        self.__dict__.setdefault("_bodies", None)
         self._root = None
         self._image_path = None
 
@@ -314,12 +318,16 @@ class Code:
     def data(self):
         if self._data is not None:
             return self._data
+        if self._image_path is None:
+            raise RuntimeError(f"Code({self.layout!r}) has no bound image path")
         return _image(self._image_path)
 
     @property
     def bodies(self):
         if self._bodies is not None:
             return self._bodies
+        if self._root is None:
+            raise RuntimeError(f"Code({self.layout!r}) has no bound root for bodies")
         return sites.bodies(self.layout, self._root)
 
     @property
@@ -419,7 +427,7 @@ class Code:
         number, position = place
         run_start = self._offsets[number]
         run_end = self._offsets[number + 1]
-        if run_start + position + words > run_end:
+        if words < 0 or run_start + position + words > run_end:
             return None
         off = run_start + position
         return self._wbytes[2 * off:2 * (off + words)]
@@ -430,7 +438,7 @@ class Code:
         found = self._found.get(key_bytes)
         if found is None:
             n_words = len(key_bytes) // 2
-            if n_words < self.gram:
+            if (len(key_bytes) & 1) or n_words < self.gram:
                 return []
             hits = self.index.get(key_bytes[:2 * self.gram])
             if hits is None:
@@ -564,8 +572,10 @@ def _cache_key(layout, root, gram):
 
 def _attach_runtime(found, layout, root):
     if isinstance(found, Code):
-        found._root = root
-        found._image_path = repo.images(root)[layout.image].path
+        if found._bodies is None and found._root is None:
+            found._root = root
+        if found._data is None and found._image_path is None:
+            found._image_path = repo.images(root)[layout.image].path
     return found
 
 
@@ -574,7 +584,7 @@ def code(layout_id, root=repo.ROOT):
     return _code(layout_id, root)
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=16)
 def _code(layout_id, root):
     layout = repo.layout(layout_id, root)
     if not repo.has_l0(layout):
@@ -2058,7 +2068,7 @@ def touching(model, symbol):
                    for site, _ in here.sites_of(address)})
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=16)
 def _named(layout_id, root):
     """{address: places of L0 whose references name it}."""
     found = defaultdict(set)

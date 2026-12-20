@@ -290,7 +290,7 @@ def _build_bundle(layout_id, root):
     return _compact_sets(refs_all), _compact_sets(refs_eff), tuple(sorted(link_set))
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=16)
 def _bundle(layout_id, root=repo.ROOT):
     root = Path(root)
     layout = repo.layout(layout_id, root)
@@ -314,7 +314,7 @@ def _bundle(layout_id, root=repo.ROOT):
         return found
 
 
-@lru_cache(maxsize=12)
+@lru_cache(maxsize=32)
 def _references(layout_id, root, effective):
     refs_all, refs_eff, _ = _bundle(layout_id, root)
     return _IntSetMap(refs_eff if effective else refs_all)
@@ -343,7 +343,7 @@ references.cache_clear = _clear_references
 references.cache_info = _references.cache_info
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=16)
 def _referenced(layout_id, root):
     return frozenset(address for found in references(layout_id, root).values()
                      for address in found)
@@ -363,7 +363,7 @@ referenced.cache_clear = _clear_referenced
 referenced.cache_info = _referenced.cache_info
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=16)
 def _bodies(layout_id, root):
     root = Path(root)
     if not repo.has_l0(repo.layout(layout_id, root)):
@@ -400,7 +400,7 @@ bodies.cache_clear = _clear_bodies
 bodies.cache_info = _bodies.cache_info
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=16)
 def _owners(layout_id, root):
     found = {}
     for func, addresses in bodies(layout_id, root).items():
@@ -430,7 +430,7 @@ owners.cache_clear = _clear_owners
 owners.cache_info = _owners.cache_info
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=16)
 def _linkers(layout_id, root):
     _, _, found = _bundle(layout_id, root)
     return found
@@ -527,7 +527,7 @@ def row_footprint(ledger, row):
     return named, extent(ledger, row)
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=16)
 def calls(layout_id, root=repo.ROOT):
     """{function entry: the entries it calls and the entries that call it}, by
     the call instructions of the L0 references."""
@@ -541,7 +541,7 @@ def calls(layout_id, root=repo.ROOT):
     return found
 
 
-@lru_cache(maxsize=6)
+@lru_cache(maxsize=16)
 def runs_into(layout_id, root=repo.ROOT):
     """{function entry: the entries its body continues into in sequence}: an
     instruction of the body that is no unconditional transfer or the delay

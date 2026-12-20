@@ -11,6 +11,7 @@ import io
 from pathlib import Path
 import pickle
 import re
+import struct
 import tempfile
 from threading import Lock
 import tomllib
@@ -257,7 +258,7 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
-CACHE_MAGIC = b"KBZ1"
+CACHE_MAGIC = b"KBZ2"
 
 
 @contextmanager
@@ -282,14 +283,20 @@ def load_cache(path, key):
     gc.disable()
     try:
         try:
-            raw = Path(path).read_bytes()
-            if raw[:4] != CACHE_MAGIC:
-                return None
-            stored_key, payload = pickle.loads(zlib.decompress(raw[4:]))
-            if stored_key == key:
-                return payload
+            with Path(path).open("rb") as source:
+                header = source.read(8)
+                if len(header) != 8 or header[:4] != CACHE_MAGIC:
+                    return None
+                (key_len,) = struct.unpack(">I", header[4:8])
+                key_bytes = source.read(key_len)
+                if len(key_bytes) != key_len:
+                    return None
+                if pickle.loads(key_bytes) != key:
+                    return None
+                return pickle.loads(zlib.decompress(source.read()))
         except (OSError, EOFError, zlib.error, pickle.UnpicklingError,
-                AttributeError, ValueError, TypeError):
+                ImportError, AttributeError, KeyError, IndexError,
+                ValueError, TypeError, struct.error):
             pass
     finally:
         if collecting:
@@ -304,12 +311,16 @@ def save_cache(path, key, payload, level=1):
     collecting = gc.isenabled()
     gc.disable()
     try:
-        blob = CACHE_MAGIC + zlib.compress(
-            pickle.dumps((key, payload), protocol=pickle.HIGHEST_PROTOCOL),
+        key_bytes = pickle.dumps(key, protocol=pickle.HIGHEST_PROTOCOL)
+        payload_bytes = zlib.compress(
+            pickle.dumps(payload, protocol=pickle.HIGHEST_PROTOCOL),
             level=level,
         )
         with cache_output(Path(path), "wb") as target:
-            target.write(blob)
+            target.write(CACHE_MAGIC)
+            target.write(struct.pack(">I", len(key_bytes)))
+            target.write(key_bytes)
+            target.write(payload_bytes)
     finally:
         if collecting:
             gc.enable()
