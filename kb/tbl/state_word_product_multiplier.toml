@@ -330,16 +330,16 @@ relies = "contract"
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "l0"
-target = "7mfk:000129ca"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-The source reference at 7mfk:0004ae20 supplies the word multiplier in the \
-three-factor accessor family. The JK78C native float models and state \
-compositor have their own roles. The current search yields zero qualified \
-reader and operand pairs for the word multiplier."""
+Homologous periodic_timing_coordinator/fn (jk78c:00068af8) calls native \
+timing_float_correction_builder/fn (jk78c:00058d98) at jk78c:00068b06, \
+replacing the 6-function fixed-point block 7mfk:0004ab74..0004ae6c \
+containing ignition_triple_lookup_product_builder/fn (0004ac7a)."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk78c:00068b06"
 
 [[link]]
 type = "depends"

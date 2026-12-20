@@ -273,6 +273,24 @@ jk78c:000a2706 loads 000141e8 for the call at jk78c:000a270c (prudent-loon). \
 Its 32 stock bytes equal JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0000eaac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:0003a240"
+to = "jk78c:000141e8"
+note = """
+Second of two 32-byte thermistor transfer curves (fff1c8ae...1b0800) in \
+1NH0C stock ROM. Loaded at 8 sites across 7 coolant/IAT/fuel/AN1/OBD \
+functions including fuel_temperature_sample_filter_and_transfer \
+(1nh0c:0003a208 at 0003a240), sh7059_iat_curve_update (1nh0c:0003e0ea at \
+0003e10c), and diagnostic_coolant_snapshot_publisher (1nh0c:0008888e at \
+00088892)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012dea"
 former = ["cautious-iguana/tbl/7mfk-00012dea"]

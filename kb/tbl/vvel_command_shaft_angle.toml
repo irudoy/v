@@ -437,6 +437,21 @@ path = """
 git:archive/stock-proofs-2026-10-26:tools/mapkit/tests/test_vq37_command_count_scales.py"""
 key = "test_vvel_command_shaft_angle_scale"
 
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+1NH0C (SH705828N, SWID 11MF67N3) is a VQ25HR dual-CVTC ECU without VVEL \
+hardware. Exhaustive scan of all 294 DTC descriptors at 0x01227C..0x013044 \
+finds only EVTC P10xx codes (P1078/P1080/P1084/P1086) and zero VVEL DTCs \
+(P1090..P10AD); the 1 MiB ROM has zero VVEL float constants \
+(0.05f/0.005f/478.0f); intake timing runs through the non-VVEL 16-bit \
+surface controller 1nh0c:000d18d2."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:000d18d2"
+
 [[link]]
 type = "axis"
 to = "vvel_shaft_angle_axis/axis"

@@ -2,9 +2,42 @@ summary = """
 Validation copy of throttle_angle_cap_coolant_axis. Its stock bytes equal \
 those of the primary axis."""
 level = "code"
+home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint16"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0001c7e6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:00058134"
+to = "jk78c:0001b5fa"
+note = """
+8-point uint16 validation coolant breakpoint axis (10, 30, 50, 70, 90, 110, \
+130, 150; byte-identical to jk78c:0001b5fa) loaded into r5 at 1ek7a:00058134 \
+inside bound throttle_angle_cap_lookup_validation/fn (1ek7a:00058110) for \
+validation surface 00019460."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0001bda8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00056e34"
+to = "jk78c:0001b5fa"
+note = """
+8-point uint16 validation coolant breakpoint axis (10, 30, 50, 70, 90, 110, \
+130, 150; byte-identical to jk78c:0001b5fa) loaded into r5 at 1me3b:00056e34 \
+inside bound throttle_angle_cap_lookup_validation/fn (1me3b:00056e10) for \
+validation surface 00018a34."""
 
 [[symbol]]
 layout = "jk78c"

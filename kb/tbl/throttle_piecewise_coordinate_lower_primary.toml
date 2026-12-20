@@ -96,6 +96,23 @@ coordinate of the lower branch over 00016d62 for call 4 of 5 at 000a5e6e \
 call 4 of 5 at 000931e2 (angelic-saluki). Stock words equal JK78C."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "000107fc"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:0007650c"
+to = "7mfk:00015690"
+note = """
+32 uint16 Q0.16 normalized airflow fraction values 0x0000..0xfc00, \
+byte-identical to 7mfk:00015690. Loaded at 1nh0c:0007650c inside primary \
+throttle reader 1nh0c:000764a8 alongside lower axis 000106bc, upper curve \
+0001083c (+0x40), and bound throttle_request_conversion_primary/tbl \
+(0000bf18)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00015690"
 level = "code"

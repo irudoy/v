@@ -313,16 +313,16 @@ masked words matching 7mfk:000bdb72), calling 00026470 at 000bd72c"""
 
 [[status]]
 layout = "1me3b"
-state = "unresolved"
-method = "l0"
-target = "jk78c:000138f8"
-count = 0
-l0 = "1f1f1c5a3daf77fd"
+state = "absent"
 note = """
-No S-curve operand is qualified in the independently reviewed 119b00/11aa10 \
-word-difference source mechanism. The 1ND binding of centered-product input \
-13d2a is not inherited. The canonical hidden role remains unresolved, \
-without an absence claim."""
+Exclusive S-curve operand of the removed intake_cvtc_idle_source_builder \
+(jk78c:000e63a8 / 1nd:0010eba4) centered-product mechanism; intake CVTC \
+coordinator 1me3b:00119b00 runs word-difference stage 1me3b:0011aa10 without \
+an S-curve lookup."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:00119bf6"
 
 [[link]]
 type = "depends"

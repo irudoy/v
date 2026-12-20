@@ -225,19 +225,16 @@ masked words matching 7mfk:00068d04), calling 0002636c at 000688b4"""
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "l0"
-target = "7mfk:000120ce"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-The first JK78C lookup at 000872b2 uses uint16 curve 00015d72 and input \
-min(0xffff, 2*u16(ffff1016)). The latter is the snapshot of ffff1022 \
-produced by 0004003a. The JK08A byte curve 000120ce uses min(255, \
-u16(ffff1024)>>7). The corresponding JK78C Base Fuel Schedule snapshot \
-address is ffff102c. Current KB already owns 00015d72 as \
-dual_curve_correction_first_curve/tbl. Its distinct input path and uint16 \
-geometry leave zero qualified matches for the canonical table."""
+Bound homologous reader evap_purge_dead_time_correction/fn (jk78c:00087288) \
+replaces the 7mfk uint8 BFS-indexed curve (000120ce) with uint16 \
+dual_curve_correction_first_curve/tbl (00015d72) indexed by min(0xffff, \
+2*u16[ffff1016]) at callsite jk78c:000872b2."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk78c:000872b2"
 
 [[link]]
 type = "reader"

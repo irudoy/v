@@ -103,6 +103,23 @@ at = "1nd:00076b48"
 note = "Exact ROM8 value zero governs the native activation delay state"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00008b1b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:0004f826"
+to = "7mfk:00008c69"
+note = """
+Stock uint8 byte 0x00, byte-identical to 7mfk:00008c69. Loaded at \
+1nh0c:0004f826 (pool 0x0004f988) inside main_rpm_fuel_cut_state_machine/fn \
+(1nh0c:0004f7ec, unique masked-match candidate to 7mfk:0004f282) when arming \
+bit 6 before cutting fuel on bit 7, alongside bound rev_limit_fuel_cut/tbl \
+(1nh0c:0000915e)."""
+
+[[symbol]]
 layout = "1nk6a"
 address = "00008b4b"
 level = "code"

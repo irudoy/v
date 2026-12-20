@@ -288,16 +288,16 @@ at = "jk78c:000e63a8"
 
 [[status]]
 layout = "1me3b"
-state = "unresolved"
-method = "l0"
-target = "jk78c:000e63a8"
-count = 0
-l0 = "1f1f1c5a3daf77fd"
+state = "absent"
 note = """
-The reviewed coordinator 119b00 and helper 11aa10 form a centered byte from \
-paired word differences; limiter 11aaf2 is a separate stage. These bodies do \
-not qualify the S/W centered-product and paired reload mechanism of E63A8. \
-No same-role reader is accepted; this is not a whole-image absence claim."""
+Intake CVTC coordinator 1me3b:00119b00 (13 callees vs 1nd:0010dd1c 13 \
+callees) replaces the 1nd:0010ea78 / 0010eba4 \
+(intake_cvtc_idle_source_builder) / 0010ecf8 slot with word-difference stage \
+1me3b:0011aa10 and limiter 1me3b:0011aaf2."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:00119bf6"
 
 [[link]]
 type = "selector"

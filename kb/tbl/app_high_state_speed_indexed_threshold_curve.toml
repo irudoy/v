@@ -212,12 +212,14 @@ key = "linked"
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "masked-match"
-target = "7mfk:0001473a"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-No accepted JK78C reader is established for the JK08A 1473A implicit \
-threshold curve. Its JK08A branch is disabled by the stock ROM selector; \
-that canonical inactivity does not establish target absence or inactivity."""
+Bound homologous reader accelerator_pedal_high_state_comparator/fn \
+(jk78c:00060f24, 722B vs 7mfk:00047a56, 936B) is a leaf function with zero \
+outgoing calls. At jk78c:00060f30..00060f36, when ROM8[00008606].bit7 is set \
+it skips directly to 00060fdc; the 7mfk else-branch calling implicit lookup \
+000263d8(0001473a, speed<<11) does not exist."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk78c:00060f36"

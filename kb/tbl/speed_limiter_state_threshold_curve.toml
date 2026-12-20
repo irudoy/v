@@ -504,6 +504,32 @@ While ffff4573.bit4 is set, the limiter takes the smaller of this word and \
 the base threshold ROM16[0000911e], rev_limit_throttle_cut/tbl, so the curve \
 shares its scale."""
 
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+Throttle rev-cut readers 1nh0c:00079494 and 1nh0c:0007b562 use scalar \
+rev_limit_throttle_cut/tbl (00009226) and 1nh0c:0004f7ec uses scalar \
+rev_limit_fuel_cut/tbl (0000915e); no consumer of \
+engine_oil_temperature_publisher (1nh0c:0003f700) feeds an oil-temperature \
+speed-limiter threshold curve."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0004f7ec"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0003f700"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:00079494"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0007b562"
+
 [[link]]
 type = "axis"
 to = "oil_thermistor_code_axis/axis"

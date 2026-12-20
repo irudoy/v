@@ -48,6 +48,22 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000d0280"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:000d0280"
+to = "7mfk:000bc9e4"
+note = """
+Stage 6 of developer_immobilizer_stage_dispatcher/fn at 1nh0c:000d03c6 (52 \
+bytes / 26 insns). Disassembly confirms exact 7mfk:000bc9e4 logic: tests \
+ROM8[0x0000868a].bit0, state flags mask 0x06, state word bit 2, and \
+cruise/test flag bit 7, then sets or clears inhibit bit 3 of @(0x4, r4)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000bc9e4"
 former = ["cordial-silkworm/fn/7mfk-000bc9e4"]
@@ -112,6 +128,69 @@ at = "jk00d:000c24ee"
 to = "7mfk:000bc9e4"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "jk78c"
+address = "000e5354"
+level = "code"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "jk78c:000e534a"
+to = "7mfk:000bc9da"
+count = 1
+value = 20
+note = """
+Unique kb suggest candidate jk78c:000e5354 (3 votes, count=1), corroborated \
+by callsite masked-match jk78c:000e54bc -> 7mfk:000bcb3c (value=33) inside \
+shared sole caller developer_immobilizer_stage_dispatcher/fn (jk78c:000e54e0 \
+/ 7mfk:000bcb60). Implements identical predicate from ROM8[0000861c].bit0, \
+u8[ffff40d9]&6, u16[ffff5b62]&4, and u8[ffff45c9]&0x10 to set/clear \
+ffff44f3.bit6."""
+
+[[status]]
+layout = "1ek7a"
+state = "unresolved"
+method = "masked-match"
+target = "7mfk:000bc9e4"
+count = 0
+l0 = "f25d8542f316f227"
+note = """
+Mechanism exists on 1ek7a but has no standalone function entry: \
+developer_immobilizer_stage_dispatcher (1ek7a:00137b56) inlines the exact \
+engine-inhibit update (writing *(byte*)(iVar8+5) bit 1 from ROM bit 0, \
+*DAT_00137edc & 6, psVar9[0x2f] & 4, and *(DAT_00137ee8+9) & 0x80) \
+immediately after the inlined state-normalizer block."""
+
+[[status]]
+layout = "1me3b"
+state = "unresolved"
+method = "masked-match"
+target = "7mfk:000bc9e4"
+count = 0
+l0 = "1f1f1c5a3daf77fd"
+note = """
+Mechanism exists on 1me3b but has no standalone function entry: \
+developer_immobilizer_stage_dispatcher (1me3b:001191d6) inlines the exact \
+engine-inhibit update (computing pbVar8[0x15] bit 0 from ROM bit 0, \
+*DAT_00119548 & 6, *DAT_00119544 & 4, and *(DAT_00119554+8) & 8) immediately \
+after the inlined state-normalizer block."""
+
+[[status]]
+layout = "1nd"
+state = "unresolved"
+method = "masked-match"
+target = "7mfk:000bc9e4"
+count = 0
+l0 = "555f780bc4fc0f82"
+note = """
+Mechanism exists on 1nd but has no standalone function entry: \
+developer_immobilizer_stage_dispatcher (1nd:0010d432) inlines the \
+engine-inhibit bit update (clearing/setting bit 1 of fffeb809 from ROM \
+1nd:00008668.bit0, DAT_0010d798 & 6, DAT_0010d794 & 4, and \
+*(DAT_0010d7a4+7).bit1) immediately after the inlined state normalizer and \
+before EEPROM dirty-word sync."""
 
 [[link]]
 type = "depends"

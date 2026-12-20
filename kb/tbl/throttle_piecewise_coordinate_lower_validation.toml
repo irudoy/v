@@ -98,6 +98,22 @@ MOV.L jk78c:000932c4 loads 0001b30a over 0001b1aa for call 4 of 5 at \
 000932da (inescapable-dachshund). Stock words equal JK78C."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0001216a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:000765fa"
+to = "7mfk:00018fd6"
+note = """
+32 uint16 Q0.16 values 0x0000..0xfc00, byte-identical to 7mfk:00018fd6, \
+immediately following upper validation curve 0001212a (+0x40). Loaded at \
+1nh0c:000765fa inside validation reader 1nh0c:0007659c alongside lower \
+validation axis 0001204a."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00018fd6"
 level = "code"

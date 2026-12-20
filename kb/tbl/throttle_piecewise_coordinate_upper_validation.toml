@@ -123,6 +123,23 @@ jk78c:000932d4 loads 0001b2ca for call 4 of 5 at 000932da \
 (inescapable-dachshund). Stock words equal JK78C."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0001212a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:00076610"
+to = "7mfk:00018f96"
+note = """
+32 uint16 Q0.16 values 0xfc00..0xffff, byte-identical to 7mfk:00018f96, \
+preceding lower validation curve 0001216a (-0x40, matching 7mfk validation \
+ordering). Loaded at 1nh0c:00076610 inside validation reader 1nh0c:0007659c \
+alongside upper validation axis 0001200a and bound \
+throttle_request_conversion_validation/tbl (00011668)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00018f96"
 level = "code"

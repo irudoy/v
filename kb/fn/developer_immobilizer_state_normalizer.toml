@@ -37,6 +37,22 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000d0118"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:000d0118"
+to = "7mfk:000bc82e"
+note = """
+Stage 5 of the 7-stage developer_immobilizer_stage_dispatcher/fn at \
+1nh0c:000d03c6 (matching 7mfk:000bcb60 topology). Disassembly at \
+1nh0c:000d0124..000d0154 confirms ROM8[0x0000868a].bit0 gate, 0x0f00 nibble \
+counter >= 0x0500, and state-word bit 1 / flag bit 2 updates."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000bc82e"
 former = ["spry-piculet/fn/7mfk-000bc82e"]
@@ -117,3 +133,48 @@ at = "jk78c:000e51b0"
 to = "7mfk:000bc844"
 count = 1
 value = 29
+
+[[status]]
+layout = "1ek7a"
+state = "unresolved"
+method = "masked-match"
+target = "7mfk:000bc82e"
+count = 0
+l0 = "f25d8542f316f227"
+note = """
+Mechanism exists on 1ek7a but has no standalone function entry: \
+developer_immobilizer_stage_dispatcher (1ek7a:00137b56, sole caller of bound \
+developer_immobilizer_state_machine/fn at 1ek7a:00136e8c) inlines the exact \
+state-normalizer block immediately after FUN_00137508() (checking \
+*PTR_DAT_00137ed8 & 1, 0x4ff/0x1fff counters, and ==8 latch into \
+psVar9[0x2f] bit 2)."""
+
+[[status]]
+layout = "1me3b"
+state = "unresolved"
+method = "masked-match"
+target = "7mfk:000bc82e"
+count = 0
+l0 = "1f1f1c5a3daf77fd"
+note = """
+Mechanism exists on 1me3b but has no standalone function entry: \
+developer_immobilizer_stage_dispatcher (1me3b:001191d6, sole caller of bound \
+developer_immobilizer_state_machine/fn at 1me3b:001184c8) inlines the exact \
+state-normalizer block immediately after FUN_00118b7c() (checking ROM bit 0 \
+*PTR_DAT_00119540 & 1, 0x4ff/0x1fff counters, and ==8 latch into \
+*DAT_00119544 bit 2)."""
+
+[[status]]
+layout = "1nd"
+state = "unresolved"
+method = "masked-match"
+target = "7mfk:000bc82e"
+count = 0
+l0 = "555f780bc4fc0f82"
+note = """
+Mechanism exists on 1nd but has no standalone function entry: \
+developer_immobilizer_stage_dispatcher (1nd:0010d432, sole caller of bound \
+developer_immobilizer_state_machine/fn at 1nd:0010c764) inlines the exact \
+state-normalizer block immediately after bsr 0010cdf8 at 1nd:0010d592 \
+(loading ROM flag 1nd:00008668 & 1 and normalizing state word DAT_0010d794 \
+and state flags DAT_0010d798)."""

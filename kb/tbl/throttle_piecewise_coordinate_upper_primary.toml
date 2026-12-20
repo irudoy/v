@@ -128,6 +128,22 @@ as MOV.L jk78c:000931dc loads 00016944 for call 4 of 5 at 000931e2 \
 (angelic-saluki). Stock words equal JK78C."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0001083c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:00076522"
+to = "7mfk:000156d0"
+note = """
+32 uint16 Q0.16 values 0xfc00..0xffff, byte-identical to 7mfk:000156d0, \
+immediately following lower primary curve 000107fc (+0x40). Loaded at \
+1nh0c:00076522 inside primary throttle reader 1nh0c:000764a8 alongside upper \
+axis 000106fc."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000156d0"
 level = "code"

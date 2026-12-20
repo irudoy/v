@@ -235,6 +235,32 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0006b070"
 
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+1nh0c:0004f7ec (main_rpm_fuel_cut_state_machine/fn) compares RPM directly \
+against scalar 2-word rev_limit_fuel_cut/tbl (0000915e) and delay byte \
+00008b1b with zero oil-temperature curve interpolation; calibration region \
+00008200..00020000 has zero occurrences of the oil-thermistor code axis \
+(000f..0014)."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0004f7ec"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0003f700"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:00079494"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0007b562"
+
 [[link]]
 type = "axis"
 to = "oil_thermistor_code_axis/axis"

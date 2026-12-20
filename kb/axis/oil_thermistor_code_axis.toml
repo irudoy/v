@@ -296,6 +296,31 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0006aee0"
 
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+Calibration region 00008200..00020000 has zero occurrences of the \
+oil-thermistor code axis (000f 0010 0011 0012 0013 0014), and neither \
+1nh0c:0004f7ec nor any consumer of engine_oil_temperature_publisher \
+(1nh0c:0003f700) interpolates an oil-temperature limiter curve."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0004f7ec"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0003f700"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:00079494"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0007b562"
+
 [[link]]
 type = "reader"
 to = "request_two_stage_limit_builder/fn"

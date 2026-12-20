@@ -109,17 +109,16 @@ key = "reference"
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "l0"
-target = "7mfk:00012908"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-No single JK78C curve takes the role of 00012908. FUN_0005FB58, the homolog \
-of FUN_00046938, blends two curves per selector state by a word weight: \
-00013DCE with 00013DDE when the selector holds and 00013DFE with 00013E0E \
-otherwise, all over axis 000154EC. JK08A selects the single curve 00012908 \
-or 00012918 instead; no target absence is asserted."""
+Bound homologous reader idle_air_target_floor_lookup/fn (jk78c:0005fb58) \
+replaces the single-curve alternate branch (7mfk:00012908) with a \
+Q15-weighted blend of two curves 00013dce and 00013dde over axis 000154ec at \
+jk78c:0005feb8..0005fed6."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk78c:0005fec4"
 
 [[link]]
 type = "axis"

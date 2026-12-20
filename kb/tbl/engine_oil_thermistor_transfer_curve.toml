@@ -129,6 +129,22 @@ jk78c:00043a48 (prudent-loon). Its 32 stock bytes equal JK78C on 1ND0A and \
 1ND3B."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0000e988"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:0003f772"
+to = "7mfk:00012c6e"
+note = """
+One of two 32-byte thermistor transfer curves (fff1c8ae...1b0800) in 1NH0C \
+stock ROM. MOV.L at 1nh0c:0003f772 inside sole reader 1nh0c:0003f700 \
+(engine_oil_temperature_publisher/fn) loads 0000e988, cleanly separating it \
+from the 7-reader shared curve at 0000eaac."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012c6e"
 former = ["subtle-turaco/tbl/7mfk-00012c6e"]

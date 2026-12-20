@@ -229,15 +229,16 @@ relies = "structure"
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "l0"
-target = "7mfk:00009d2a"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-No reviewed JK78C surface operand qualifies the third factor of the \
-canonical three-byte product. Shape similarity of a small surface is \
-insufficient without the associated reader and consumer chain."""
+Homologous periodic_timing_coordinator/fn (jk78c:00068af8) calls native \
+timing_float_correction_builder/fn (jk78c:00058d98) at jk78c:00068b06, \
+replacing the 6-function fixed-point block 7mfk:0004ab74..0004ae6c \
+containing ignition_triple_lookup_product_builder/fn (0004ac7a)."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk78c:00068b06"
 
 [[link]]
 type = "reader"

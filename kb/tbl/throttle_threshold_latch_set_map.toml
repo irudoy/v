@@ -189,16 +189,19 @@ masked words matching 7mfk:00073c6c), calling 0002626c at 00073828"""
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "masked-match"
-target = "7mfk:0000bb5a"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-No accepted JK78C homolog of the JK08A BB5A 8x8 flag-setting threshold is \
-established. FUN_00093534 instead reads two 16x16 centered-output surfaces \
-18E8C/1908C and writes FFFF1C94/FFFF1C96; that reader is not a qualified \
-counterpart of FUN_00073BDC. No absence is claimed."""
+7mfk:00073bdc (throttle_threshold_latch_update/fn) reads 0000bb5a via \
+interp_2d_8x8_explicit_word_axes/fn (7mfk:00026270 -> jk78c:00028058). Every \
+one of the 23 callers of jk78c:00028058 (the sole explicit 8x8 uint16 \
+wrapper in JK78C) is bound to a distinct meaning with zero homolog of \
+throttle_threshold_latch_update/fn, and the downstream Pass-2 blend consumer \
+in request_conditional_surface_inverse_builder/fn (jk78c:0009621c) was \
+removed."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk78c:00028058"
 
 [[link]]
 type = "reader"

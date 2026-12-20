@@ -43,18 +43,22 @@ kind = "spec"
 path = "defs/analysis/ignition/JK08A.ignition-state.md"
 key = "Bounded knock state selection"
 
-[[status]]
+[[symbol]]
 layout = "jk78c"
-state = "unresolved"
-method = "l0"
-target = "7mfk:00009078"
-count = 0
-l0 = "64e7483688eab609"
+address = "00008dae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk78c:00062f2e"
+to = "7mfk:00009078"
 note = """
-The JK78C knock coordinator has additional calibrated state and selector \
-curves, but an exact scalar operand for the canonical alternate signed-state \
-slew step is not qualified. The native curve bindings do not establish \
-scalar homology or target absence."""
+Sole reader bound knock_function/fn (jk78c:00062780). In the \
+direct-difference else branch (jk78c:00062f1c..00062f5a), mov.l/mov.w at \
+jk78c:00062f2e loads uint16[00008dae]=0x0500 to slew-limit int16[ffff1370] - \
+int16[ffff1242], matching 7mfk:000499b8..000499f8 (7mfk:00009078=0x0500) \
+instruction-for-instruction."""
 
 [[link]]
 type = "reader"

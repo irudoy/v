@@ -117,18 +117,17 @@ key = "body"
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "l0"
-target = "7mfk:00009434"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-The canonical scalar 00009434 is not a qualified single-cell JK78C \
-counterpart. Reader 00094d6c obtains its alternate desired threshold and \
-decrement floor from the explicit eight-point uint16 curve 00016c14 on axis \
-00016a64, and also uses the separately gated uint8 curve 00013c96. The \
-changed geometry and selector path remain distinct native roles; no \
-scalar-to-curve homology or target absence is asserted."""
+Bound homologous reader rotational_speed_request_limiter/fn (jk78c:00094d6c) \
+replaces the 1x1 uint16 scalar (7mfk:00009434) with an explicit 8-point \
+uint16 curve lookup (00016c14 on axis 00016a64 via 000282f4 at callsite \
+jk78c:00094eb2) feeding both the gated alternate threshold and decrement \
+floor."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk78c:00094eb2"
 
 [[link]]
 type = "reader"

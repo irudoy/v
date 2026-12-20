@@ -422,6 +422,25 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0006a198"
 
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+Only two functions in 1NH0C access ignition_normalized_bfs_axis (0000dd66) \
+and ignition_shared_rpm_axis (0000dd76): 1nh0c:00049b44 \
+(high_octane_timing_state 00009840 and high_detonation_timing_state \
+00009940) and 1nh0c:0004e9b4 (00009740, 00009840, 00009940). 1NH0C retains \
+the 7MFK 3-surface ignition coordinator and does not implement the VQ37VHR \
+VVEL-state 5-surface cold/hot ignition pair."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0004e9b4"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:00049b44"
+
 [[link]]
 type = "axis"
 to = "ignition_normalized_bfs_axis/axis"

@@ -84,6 +84,73 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "0001464a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:0012f610"
+to = "7mfk:000129d2"
+note = """
+16-point uint8 Q1.7 divisor curve (0..141, byte-identical to 7mfk:000129d2 \
+and jk78c:00013ed0) looked up at 1ek7a:0012f610 over axis 000138b0 by \
+high8(uint16[fffec160]) via 0002b900 in \
+obd_calculated_load_divisor_lookup/fn (1ek7a:0012f5fc), stored to fffea933, \
+and consumed at 1ek7a:000ce0e8..000ce0fe under ROM8[000086b9].bit4."""
+
+[[symbol]]
+layout = "1me3b"
+address = "000141da"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00114fe8"
+to = "7mfk:000129d2"
+note = """
+16-point uint8 Q1.7 divisor curve (0..141, byte-identical to 7mfk:000129d2 \
+and jk78c:00013ed0) looked up at 1me3b:00114fe8 over axis 00013418 by \
+high8(uint16[fffebda0]) via 0002ad6c in \
+obd_calculated_load_divisor_lookup/fn (1me3b:00114fd4), stored to fffea697, \
+and consumed at 1me3b:000c8f70..000c8f86 under ROM8[0000865c].bit4."""
+
+[[symbol]]
+layout = "1nd"
+address = "0001436e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:001092b0"
+to = "7mfk:000129d2"
+note = """
+Sole reader 1nd:0010929c (sole lookup producer of optional Q1.7 divisor \
+1nd:fffea5b7 consumed by 1nd:000bf45a) matches 7mfk:000b997c \
+instruction-for-instruction: passes r4=1nd:0001436e (0000464b, loaded at \
+001092b0) and axis r5=1nd:000136d4 (00050619) to \
+explicit_1d_byte_16_lookup/fn (1nd:000288e4)."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000e7b4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:000cac48"
+to = "7mfk:000129d2"
+note = """
+16 uint8 Q1.7 divisor bytes, byte-identical to 7mfk:000129d2. MOV.L at \
+1nh0c:000cac48 loads 0000e7b4 into r4 alongside axis 0000dab4 (r5) in \
+obd_calculated_load_divisor_lookup/fn (1nh0c:000cac34), writing the \
+interpolated byte to 0xffff3461 consumed by 1nh0c:000887f4."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000129d2"
 former = ["mini-starfish/tbl/7mfk-000129d2"]

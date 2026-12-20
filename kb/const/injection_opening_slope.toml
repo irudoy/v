@@ -6,6 +6,71 @@ width = 8
 storage = "uint8"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000084c0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:00085e96"
+to = "7mfk:000084f6"
+note = """
+Sole reader fuel_output_override_word/fn (1ek7a:00085e84) loads \
+uint8[000084c0]=0x5c (byte-identical to 7mfk:000084f6) at 1ek7a:00085e96, \
+multiplies (0xaf - uint8[fffe8116]), and shifts right arithmetically by 7 \
+via dmuls.l with 0x02000000."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00008493"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00084a4a"
+to = "7mfk:000084f6"
+note = """
+Sole reader fuel_output_override_word/fn (1me3b:00084a38) loads \
+uint8[00008493]=0x5c (byte-identical to 7mfk:000084f6) at 1me3b:00084a4a, \
+multiplies (0xaf - uint8[fffe80f0]), and shifts right arithmetically by 7 \
+via dmuls.l with 0x02000000."""
+
+[[symbol]]
+layout = "1nd"
+address = "00008489"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0007fcda"
+to = "7mfk:000084f6"
+note = """
+Sole reader fuel_output_override_word/fn (1nd:0007fcc8) loads \
+uint8[00008489]=0x5c at 1nd:0007fcda (pool 0007fd14) in the exact \
+7mfk:00056fc0 formula clamp_u16((((0xaf - uint8[fffe80fc]) * \
+uint8[00008489]) >> 7) + uint8[00008b28]) -> uint16[fffe944a]."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "000084b3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:000572c0"
+to = "7mfk:000084f6"
+note = """
+Stock uint8 byte 0x5c (92), byte-identical to 7mfk:000084f6. Loaded at \
+1nh0c:000572c0 (pool 0x00057300) inside fuel_output_override_word/fn \
+(1nh0c:000572b4): computes mul.l(175 - uint8[0xffff10f8], ROM8[0x000084b3]), \
+shifts right 7 via 1nh0c:00022304, adds ROM8[0x00008b4e], clamps to [0, \
+0xffff], and writes 0xffff243c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000084f6"
 level = "code"
@@ -40,6 +105,23 @@ key = "Connected injection calculation and raw scheduling"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Connected injection calculation and raw scheduling"
+
+[[symbol]]
+layout = "jk78c"
+address = "00008462"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk78c:0007372a"
+to = "7mfk:000084f6"
+note = """
+Sole reader bound fuel_output_override_word/fn (jk78c:00073714, 76B), \
+instruction-for-instruction identical to 7mfk:00056fc0. Loads \
+ROM8[00008462]=0x5c at jk78c:0007372a (matching 7mfk:000084f6=0x5c) and \
+multiplies (175 - battery_voltage_snapshot[ffff10f4]) * slope before calling \
+arithmetic_right_shift_7/fn (jk78c:00022560)."""
 
 [[link]]
 type = "reader"

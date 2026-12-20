@@ -220,16 +220,18 @@ value = "32768-32768=0"
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "l0"
-target = "7mfk:0000e28e"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-No unique JK78C counterpart is qualified for the alternate inverse 16x16 \
-surface 0000e28e of canonical reader 00076ad0. Existing primary \
-requested-torque and forward endpoint surfaces do not establish this \
-separate dynamic inverse branch; no target absence is asserted."""
+Bound homologous reader request_conditional_surface_inverse_builder/fn \
+(jk78c:0009621c, 624B vs 7mfk:00076ad0, 1328B) executes only Pass 1 on \
+request_conditional_signed_endpoint_a/tbl (jk78c:0000f14e) and stores the \
+inverse coordinate at jk78c:0009642a (ffff1eba). Pass 2 inverse lookup on \
+alternate_inverse_request_surface/tbl and its downstream blend are removed; \
+control proceeds directly to final scaling at jk78c:0009642c..00096474."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk78c:0009642a"
 
 [[link]]
 type = "index"

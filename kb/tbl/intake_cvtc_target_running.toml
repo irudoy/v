@@ -380,6 +380,28 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0005668c"
 
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+Belongs to the VQ37VHR VVEL mode selector (mode 15 1x16 running curve). \
+1nh0c:000d18d2 instead runs a non-VVEL 16-bit 0x8000-centered intake CVTC \
+surface controller reading four 16x16 uint16 surfaces \
+(0x0b698/0x0b898/0x0c618/0x0c898), one 8x8 uint16 cold surface (0x0c818), \
+and a 4x4 uint8 correction (0x0a3a0) with no VVEL selector."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:000d18d2"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:000d191e"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:000d1970"
+
 [[link]]
 type = "axis"
 to = "intake_cvtc_target_running_axis/axis"

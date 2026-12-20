@@ -299,16 +299,18 @@ relies = "structure"
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "l0"
-target = "7mfk:0001211e"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-The source reference at 7mfk:0004ad26 supplies the first byte factor to the \
-three-byte product in 0004ac7a, before its right shift by 14 and byte cap. \
-The current JK78C search returns zero candidates with this reader and \
-operand contract."""
+Homologous periodic_timing_coordinator/fn (jk78c:00068af8) calls only native \
+timing_float_correction_builder/fn (jk78c:00058d98) at jk78c:00068b06 \
+between bounded_mode_state_source/fn (000643ac) and \
+ignition_iat_rpm_retard_clamp_update homolog (0006860e), replacing the \
+entire 6-function fixed-point block 7mfk:0004ab74..0004ae6c containing \
+ignition_triple_lookup_product_builder/fn (0004ac7a)."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk78c:00068b06"
 
 [[link]]
 type = "depends"

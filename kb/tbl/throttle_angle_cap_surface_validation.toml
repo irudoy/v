@@ -3,11 +3,63 @@ Validation copy of throttle_angle_cap_surface, read by \
 throttle_angle_cap_lookup_validation. Its stock bytes equal those of the \
 primary table throttle_angle_cap_surface."""
 level = "code"
+home = "jk78c"
 role = "table"
 access = "explicit"
 cols = 8
 rows = 8
 storage = "uint16"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00019460"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:00058136"
+to = "jk78c:0001830c"
+note = """
+8x8 uint16 validation surface (848..1696, byte-identical to jk78c:0001830c) \
+passed in r4 at 1ek7a:00058136 inside bound \
+throttle_angle_cap_lookup_validation/fn (1ek7a:00058110) to validation 8x8 \
+lookup 0002bf44 over coolant axis 0001c7e6 (r5) and speed axis 0001be66 \
+(r6), scaled by 0x3ae147ae (0.00171875f) into fffeee24."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00018a34"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00056e36"
+to = "jk78c:0001830c"
+note = """
+8x8 uint16 validation surface (848..1696, byte-identical to jk78c:0001830c) \
+passed in r4 at 1me3b:00056e36 inside bound \
+throttle_angle_cap_lookup_validation/fn (1me3b:00056e10) to validation 8x8 \
+lookup 0002b3b0 over coolant axis 0001bda8 (r5) and speed axis 0001b428 \
+(r6), scaled by 0x3ae147ae (0.00171875f) into fffeeedc."""
+
+[[symbol]]
+layout = "1nd"
+address = "0001895c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:00052fd0"
+to = "jk78c:0001830c"
+note = """
+Sole reader throttle_angle_cap_lookup_validation/fn (1nd:00052fb0) passes \
+r4=1nd:0001895c (first cells 0x06a0=1696, validation copy of 1nd:0000f448, \
+loaded at 00052fd0), r5=1nd:0001bc4e, r6=1nd:0001b34e to \
+interp_2d_8x8_explicit_word_axes_copy2/fn (1nd:00028a34) and scales by float \
+0x3ae147ae (0.00171875) into 1nd:fffeeeac."""
 
 [[symbol]]
 layout = "jk78c"
@@ -20,6 +72,37 @@ at = "jk78c:0004bae4"
 note = """
 The load at 0004bae4 passes this table to its lookup in \
 throttle_angle_cap_lookup_validation."""
+
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+1NH0C uses the fixed-point throttle request/validation architecture with \
+zero occurrences of the VQ37VHR throttle_angle_cap_lookup float scalars \
+0.00171875f (3ae147ae) and 0.0016f (3ad1b717), zero masked-match candidates \
+from 1ek7a:00055452, and all 5 throttle-region callers of \
+interp_2d_8x8_explicit_word_axes (000277ec: 00075556, 00075a38, 00077a3c, \
+0007e18e, 0007e84c) audited."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:00075556"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:00075a38"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:00077a3c"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0007e18e"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0007e84c"
 
 [[link]]
 type = "axis"

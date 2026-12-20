@@ -18,6 +18,38 @@ fields = ["kind", "units", "scale_expr", "to_byte"]
 notes = [0]
 
 [[symbol]]
+layout = "1ek7a"
+address = "000138b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:0012f60e"
+to = "7mfk:00011b7b"
+note = """
+16-point uint8 axis (byte-identical to 7mfk:00011b7b and jk78c:0001333a) \
+loaded at 1ek7a:0012f60e inside obd_calculated_load_divisor_lookup/fn \
+(1ek7a:0012f5fc) for obd_calculated_load_secondary_divisor_q7/tbl \
+(0001464a)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00013418"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00114fe6"
+to = "7mfk:00011b7b"
+note = """
+16-point uint8 axis (byte-identical to 7mfk:00011b7b and jk78c:0001333a) \
+loaded at 1me3b:00114fe6 inside obd_calculated_load_divisor_lookup/fn \
+(1me3b:00114fd4) for obd_calculated_load_secondary_divisor_q7/tbl \
+(000141da)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00011b7b"
 former = ["overjoyed-markhor/axis/7mfk-00011b7b"]

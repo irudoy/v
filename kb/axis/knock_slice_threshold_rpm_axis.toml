@@ -56,6 +56,22 @@ call at jk78c:000638b8 (helper 00028320) in r5. Its 32 stock bytes equal \
 JK78C on 1ND0A and 1ND3B."""
 
 [[symbol]]
+layout = "1nh0c"
+address = "0001052c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:0004a66c"
+to = "7mfk:00015340"
+note = """
+16 uint16 RPM breakpoints 32..512 step 32 (400..6400 RPM), byte-identical to \
+7mfk:00015340. MOV.L at 1nh0c:0004a66c loads 0001052c into r5 alongside \
+bound knock_slice_threshold/tbl (1nh0c:0000d198 in r4) before calling \
+explicit_1d_word_16_lookup/fn (1nh0c:00027a74) inside 1nh0c:0004a63c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00015340"
 level = "code"

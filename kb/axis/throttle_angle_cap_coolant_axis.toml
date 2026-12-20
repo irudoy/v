@@ -2,9 +2,40 @@ summary = """
 Coolant byte ffff1069 axis of throttle_angle_cap_surface, raw breakpoints \
 10..150."""
 level = "code"
+home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint16"
+
+[[symbol]]
+layout = "1ek7a"
+address = "00017ffe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:00055470"
+to = "jk78c:00016f34"
+note = """
+8-point uint16 coolant breakpoint axis (10, 30, 50, 70, 90, 110, 130, 150; \
+byte-identical to jk78c:00016f34) loaded into r5 at 1ek7a:00055470 inside \
+bound throttle_angle_cap_lookup/fn (1ek7a:00055452) for surface 0000f464."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00017606"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0005417a"
+to = "jk78c:00016f34"
+note = """
+8-point uint16 coolant breakpoint axis (10, 30, 50, 70, 90, 110, 130, 150; \
+byte-identical to jk78c:00016f34) loaded into r5 at 1me3b:0005417a inside \
+bound throttle_angle_cap_lookup/fn (1me3b:00054156) for surface 0000ee7c."""
 
 [[symbol]]
 layout = "jk78c"

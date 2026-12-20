@@ -4,6 +4,69 @@ width = 8
 storage = "uint8"
 
 [[symbol]]
+layout = "1ek7a"
+address = "00008bf8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:00085ea8"
+to = "7mfk:00008c9e"
+note = """
+Sole reader fuel_output_override_word/fn (1ek7a:00085e84) loads \
+uint8[00008bf8]=0x41 (matching jk78c:00008a4e) at 1ek7a:00085ea8, adds it \
+after the signed >>7 shift, and clamps [0, 0xffff] into fffe9424."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00008b79"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:00084a5c"
+to = "7mfk:00008c9e"
+note = """
+Sole reader fuel_output_override_word/fn (1me3b:00084a38) loads \
+uint8[00008b79]=0x41 (matching jk78c:00008a4e) at 1me3b:00084a5c, adds it \
+after the signed >>7 shift, and clamps [0, 0xffff] into fffe941a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00008b28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:0007fcec"
+to = "7mfk:00008c9e"
+note = """
+Sole reader fuel_output_override_word/fn (1nd:0007fcc8) loads \
+uint8[00008b28]=0x41 at 1nd:0007fcec (pool 0007fd18) and adds it after \
+signed arithmetic >>7 of the slope product, identical to \
+7mfk:00056fde/00056fe8."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008b4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:000572ce"
+to = "7mfk:00008c9e"
+note = """
+Stock uint8 byte 0x46 (70), byte-identical to 7mfk:00008c9e. Loaded at \
+1nh0c:000572ce..000572d4 (pool 0x00057308) inside \
+fuel_output_override_word/fn (1nh0c:000572b4) and added after \
+arithmetic_right_shift_7/fn (1nh0c:00022304) before [0, 0xffff] clamp into \
+0xffff243c."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00008c9e"
 level = "code"
@@ -36,6 +99,22 @@ key = "Connected injection calculation and raw scheduling"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Connected injection calculation and raw scheduling"
+
+[[symbol]]
+layout = "jk78c"
+address = "00008a4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk78c:00073732"
+to = "7mfk:00008c9e"
+note = """
+Sole reader bound fuel_output_override_word/fn (jk78c:00073714, 76B), \
+instruction-for-instruction identical to 7mfk:00056fc0. Loads \
+ROM8[00008a4e]=0x41 at jk78c:00073732 and adds it after \
+arithmetic_right_shift_7/fn before clamping to [0, 0xffff] into ffff238e."""
 
 [[link]]
 type = "reader"

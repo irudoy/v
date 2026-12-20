@@ -363,6 +363,20 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:00056c88"
 
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+1NH0C (SH705828N, SWID 11MF67N3) is a VQ25HR dual-CVTC ECU without VVEL \
+hardware. Exhaustive scan of all 294 DTC descriptors at 0x01227C..0x013044 \
+finds zero VVEL DTCs (P1090..P10AD), zero VVEL float scaling constants \
+(0.05f/0.005f/478.0f), and intake timing runs through non-VVEL controller \
+1nh0c:000d18d2."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:000d18d2"
+
 [[link]]
 type = "axis"
 to = "vvel_cold_axis/axis"

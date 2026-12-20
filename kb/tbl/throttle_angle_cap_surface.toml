@@ -4,11 +4,61 @@ throttle_angle_cap_lookup reads it times 0.00171875 into ffff9a68. Stock \
 values are 848..1696; each row of eight cells holds one value, 1696 in the \
 first three rows falling to 848 in the last."""
 level = "code"
+home = "jk78c"
 role = "table"
 access = "explicit"
 cols = 8
 rows = 8
 storage = "uint16"
+
+[[symbol]]
+layout = "1ek7a"
+address = "0000f464"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:00055472"
+to = "jk78c:0000eece"
+note = """
+8x8 uint16 surface (848..1696, byte-identical to jk78c:0000eece) passed in \
+r4 at 1ek7a:00055472 inside bound throttle_angle_cap_lookup/fn \
+(1ek7a:00055452) to 8x8 lookup 0002aa54 over coolant axis 00017ffe (r5) and \
+speed axis 00015d16 (r6), scaled by 0x3ae147ae (0.00171875f) into fffeecc0."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0000ee7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:0005417c"
+to = "jk78c:0000eece"
+note = """
+8x8 uint16 surface (848..1696, byte-identical to jk78c:0000eece) passed in \
+r4 at 1me3b:0005417c inside bound throttle_angle_cap_lookup/fn \
+(1me3b:00054156) to 8x8 lookup 00029ec0 over coolant axis 00017606 (r5) and \
+speed axis 00015596 (r6), scaled by 0x3ae147ae (0.00171875f) into fffeed78."""
+
+[[symbol]]
+layout = "1nd"
+address = "0000f448"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:00050324"
+to = "jk78c:0000eece"
+note = """
+Sole reader throttle_angle_cap_lookup/fn (1nd:000502fe) passes \
+r4=1nd:0000f448 (first cells 0x06a0=1696, loaded at 00050324), \
+r5=1nd:00017532, r6=1nd:00015712 to interp_2d_8x8_explicit_word_axes/fn \
+(1nd:00028674) and scales by float 0x3ae147ae (0.00171875) into \
+1nd:fffeed48."""
 
 [[symbol]]
 layout = "jk78c"
@@ -21,6 +71,37 @@ at = "jk78c:00049908"
 note = """
 The load at 00049908 passes this table to its lookup in \
 throttle_angle_cap_lookup."""
+
+[[status]]
+layout = "1nh0c"
+state = "absent"
+note = """
+1NH0C uses the fixed-point throttle request/validation architecture with \
+zero occurrences of the VQ37VHR throttle_angle_cap_lookup float scalars \
+0.00171875f (3ae147ae) and 0.0016f (3ad1b717), zero masked-match candidates \
+from 1ek7a:00055452, and all 5 throttle-region callers of \
+interp_2d_8x8_explicit_word_axes (000277ec: 00075556, 00075a38, 00077a3c, \
+0007e18e, 0007e84c) audited."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:00075556"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:00075a38"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:00077a3c"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0007e18e"
+
+[[status.evidence]]
+kind = "l0"
+at = "1nh0c:0007e84c"
 
 [[link]]
 type = "axis"

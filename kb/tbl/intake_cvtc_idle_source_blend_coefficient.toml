@@ -216,16 +216,16 @@ JL20A reader 000bd712 loads base 000122ea (+0x8 = 000122f2) from pool \
 
 [[status]]
 layout = "1me3b"
-state = "unresolved"
-method = "l0"
-target = "jk78c:00013900"
-count = 0
-l0 = "1f1f1c5a3daf77fd"
+state = "absent"
 note = """
-No W-curve operand is qualified in the independently reviewed 119b00/11aa10 \
-word-difference source mechanism. It does not establish the S/W product of \
-E63A8. The canonical hidden role remains unresolved, without an absence \
-claim."""
+Exclusive Q0.7 W-curve operand of the removed \
+intake_cvtc_idle_source_builder (jk78c:000e63a8 / 1nd:0010eba4) S/W \
+centered-product mechanism; intake CVTC coordinator 1me3b:00119b00 runs \
+word-difference stage 1me3b:0011aa10 without a W-curve blend."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:00119bf6"
 
 [[link]]
 type = "reader"

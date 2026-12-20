@@ -113,6 +113,76 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "000167ac"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:000ce0c6"
+to = "7mfk:0001491a"
+note = """
+16-point uint16 BFS normalization reference curve (0..44653, byte-identical \
+to jk78c:00015ba2) looked up at 1ek7a:000ce0c6 via 0002b72c by fffe81bb<<8 \
+inside obd_calculated_load_byte_builder/fn (1ek7a:000ce036); divides \
+(uint16[fffe8030]<<8) with optional Q1.7 normalization and writes bound \
+calculated_load/ram 1ek7a:fffebc80."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00016074"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:000c8f4e"
+to = "7mfk:0001491a"
+note = """
+16-point uint16 BFS normalization reference curve (0..44653, byte-identical \
+to jk78c:00015ba2) looked up at 1me3b:000c8f4e via 0002ab98 by fffe8195<<8 \
+inside obd_calculated_load_byte_builder/fn (1me3b:000c8f10); divides \
+(uint16[fffe802c]<<8) with optional Q1.7 normalization and writes bound \
+calculated_load/ram 1me3b:fffeb8f8."""
+
+[[symbol]]
+layout = "1nd"
+address = "000161b0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nd:000bf498"
+to = "7mfk:0001491a"
+note = """
+Sole reader 1nd:000bf45a (sole writer of bound calculated_load/ram \
+1nd:fffeb796) passes 1nd:000161b0 (r4, loaded at 000bf498) and \
+uint8[fffe81ad]<<8 (r5) to implicit_1d_word_16_step_4096_lookup/fn \
+(1nd:00028838), divides BFS<<8 via unsigned_divide/fn (00022318), applies \
+optional Q1.7 divisor uint8[fffea5b7] gated by ROM[00008654]&0x10, and \
+clamps to 0xff."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000fb0a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1nh0c:0008881e"
+to = "7mfk:0001491a"
+note = """
+16 uint16 BFS normalization reference words (peak 0x74a4 = 29860 -> 14.580 \
+ms, matching 7mfk). MOV.L at 1nh0c:0008881e loads 0000fb0a for \
+implicit_1d_word_16_step_4096_lookup/fn (1nh0c:00027970) in \
+obd_calculated_load_byte_builder/fn (1nh0c:000887f4), which divides BFS << 8 \
+by the looked-up word and gates optional secondary divisor 0xffff3461 by \
+ROM8[0x00008675].bit4."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0001491a"
 former = ["colorful-dogfish/tbl/7mfk-0001491a"]

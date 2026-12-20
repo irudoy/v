@@ -244,16 +244,16 @@ masked words matching 7mfk:000bde7a), calling 0002636c at 000bda2e"""
 
 [[status]]
 layout = "1me3b"
-state = "unresolved"
-method = "l0"
-target = "jk78c:000142e4"
-count = 0
-l0 = "1f1f1c5a3daf77fd"
+state = "absent"
 note = """
-The reviewed 119b00/11aa10 source stages do not qualify a coolant-selected \
-reload curve for the E63A8 paired rise/countdown mechanism. The separately \
-qualified settle-count curve 14572 has a different role. No absence is \
-asserted."""
+Exclusive operand of the removed intake_cvtc_idle_source_builder \
+(jk78c:000e63a8 / 1nd:0010eba4) paired rise/countdown mechanism in intake \
+CVTC coordinator 1me3b:00119b00; replaced by settle-count curve 00014572 in \
+1me3b:0011aa10/0011aaf2."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:00119bf6"
 
 [[link]]
 type = "index"

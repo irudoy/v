@@ -42,6 +42,38 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1ek7a"
+address = "fffea933"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1ek7a:000ce0ea"
+to = "7mfk:ffff329f"
+note = """
+Optional Q1.7 calculated-load secondary divisor RAM byte written at \
+1ek7a:0012f61c by obd_calculated_load_divisor_lookup/fn (1ek7a:0012f5fc) and \
+read at 1ek7a:000ce0ea by obd_calculated_load_byte_builder/fn \
+(1ek7a:000ce036)."""
+
+[[symbol]]
+layout = "1me3b"
+address = "fffea697"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "1me3b:000c8f72"
+to = "7mfk:ffff329f"
+note = """
+Optional Q1.7 calculated-load secondary divisor RAM byte written at \
+1me3b:00114ff4 by obd_calculated_load_divisor_lookup/fn (1me3b:00114fd4) and \
+read at 1me3b:000c8f72 by obd_calculated_load_byte_builder/fn \
+(1me3b:000c8f10)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff329f"
 former = ["adaptable-hamster/ram/7mfk-ffff329f"]
