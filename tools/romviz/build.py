@@ -25,6 +25,7 @@ DEFAULT_OUTPUT = model.ROOT / "tmp" / "romviz" / "rom-atlas"
 SCRIPTS = ("loader.js", "shell.js", "architecture.js", "app.js")
 ASSETS = ("app.css",) + SCRIPTS
 SCHEMA_VERSION = 2
+FUNCTION_KINDS = frozenset({"reviewed-function", "function-structure"})
 
 
 def _safe_json(value):
@@ -74,6 +75,20 @@ def _rom_summary(rom):
     }
 
 
+def _strip_binding_image(obj, rom_id):
+    binding = obj.get("binding")
+    if binding is None:
+        return obj
+    if not isinstance(binding, dict):
+        return None
+    if binding.get("images"):
+        return None
+    if "image" not in binding or binding["image"] != rom_id:
+        return None
+    stripped_binding = {key: value for key, value in binding.items() if key != "image"}
+    return {**obj, "binding": stripped_binding}
+
+
 def build_bundle_files(atlas, asset_prefix=""):
     """Return relative file paths and UTF-8 contents for the lazy multi-file bundle."""
     prefix = asset_prefix.rstrip("/") + "/" if asset_prefix else ""
@@ -85,11 +100,55 @@ def build_bundle_files(atlas, asset_prefix=""):
         asset_hash.update(name.encode("utf-8"))
         asset_hash.update(content.encode("utf-8"))
 
+    by_layout = {}
+    for rom in atlas["roms"]:
+        layout = rom.get("layout") or ""
+        if layout:
+            by_layout.setdefault(layout, []).append(rom)
+
+    function_chunks = {}
+    shared_by_layout = {}
+    for layout, group in sorted(by_layout.items()):
+        candidates = {}
+        for rom in group:
+            rom_id = rom["id"]
+            per_rom = {}
+            for obj in rom.get("objects", ()):
+                if obj.get("kind") not in FUNCTION_KINDS:
+                    continue
+                stripped = _strip_binding_image(obj, rom_id)
+                if stripped is not None:
+                    per_rom[obj["id"]] = stripped
+            candidates[rom_id] = per_rom
+        first_id = group[0]["id"]
+        shared_funcs = []
+        shared_ids = set()
+        for obj_id, stripped in candidates[first_id].items():
+            if all(candidates[other["id"]].get(obj_id) == stripped for other in group[1:]):
+                shared_funcs.append(stripped)
+                shared_ids.add(obj_id)
+        if shared_funcs:
+            filename = f"{_safe_filename(layout)}.js"
+            rel_path = f"{prefix}data/functions/{filename}"
+            files[rel_path] = _chunk_script(f"functions:{layout}", shared_funcs)
+            function_chunks[layout] = rel_path
+            shared_by_layout[layout] = shared_ids
+
     rom_chunks = {}
     for rom in atlas["roms"]:
+        layout = rom.get("layout") or ""
+        shared_ids = shared_by_layout.get(layout)
+        if shared_ids:
+            remaining = [obj for obj in rom["objects"] if obj["id"] not in shared_ids]
+            if len(remaining) < len(rom["objects"]):
+                rom_payload = {**rom, "objects": remaining, "functionsChunk": layout}
+            else:
+                rom_payload = rom
+        else:
+            rom_payload = rom
         filename = f"{_safe_filename(rom['id'])}.js"
         rel_path = f"{prefix}data/roms/{filename}"
-        files[rel_path] = _chunk_script(f"rom:{rom['id']}", rom)
+        files[rel_path] = _chunk_script(f"rom:{rom['id']}", rom_payload)
         rom_chunks[rom["id"]] = rel_path
 
     arch_chunks = {}
@@ -111,6 +170,7 @@ def build_bundle_files(atlas, asset_prefix=""):
         "roms": [_rom_summary(rom) for rom in atlas["roms"]],
         "chunks": {
             "roms": rom_chunks,
+            "functions": function_chunks,
             "architectures": arch_chunks,
             "coverage": coverage_chunk,
         },

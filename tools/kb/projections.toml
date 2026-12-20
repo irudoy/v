@@ -76,10 +76,7 @@ inputs = [
     "kb/axis/",
     "kb/const/",
     "rom-images/roms.csv",
-    "l0/jk78c/",
-    "l0/1nd/",
-    "l0/1me3b/",
-    "l0/1ek7a/",
+    "l0/",
     "tools/kb/src/kb/adapters/native.py",
 ]
 consumers = [
@@ -98,12 +95,7 @@ inputs = [
     "kb/tbl/",
     "kb/axis/",
     "kb/feature/",
-    "l0/jk00c/",
-    "l0/jk00d/",
-    "l0/jk78c/",
-    "l0/1nd/",
-    "l0/1me3b/",
-    "l0/1ek7a/",
+    "l0/",
     "tools/kb/src/kb/adapters/definitions.py",
     "tools/kb/src/kb/match.py",
 ]

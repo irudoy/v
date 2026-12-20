@@ -632,6 +632,147 @@ def test_map_and_axis_extents_are_derived_from_geometry(rom_models):
     assert rpm_axis["end"] - rpm_axis["start"] == 16
 
 
+def _parse_chunk(text, key):
+    prefix = f'window.__ROMVIZ_CHUNK__({json.dumps(key)},'
+    assert text.startswith(prefix)
+    assert text.endswith(");\n")
+    return json.loads(text[len(prefix):-3])
+
+
+def _reconstruct_objects(rom_payload, shared_functions):
+    rom_id = rom_payload["id"]
+    hydrated = []
+    for item in shared_functions:
+        if item.get("binding"):
+            hydrated.append({**item, "binding": {**item["binding"], "image": rom_id}})
+        else:
+            hydrated.append(dict(item))
+    merged = list(rom_payload["objects"]) + hydrated
+    merged.sort(key=lambda item: (item["start"], item["end"], item["layer"], item["id"]))
+    return merged
+
+
+def test_build_bundle_files_deduplicates_shared_functions_per_layout():
+    def make_rom(rom_id, layout, objects):
+        return {
+            "id": rom_id,
+            "label": rom_id,
+            "size": 0x100000,
+            "sha256": "0" * 64,
+            "image": f"rom-images/{rom_id}.bin",
+            "metadata": {},
+            "identity": {},
+            "registry": {},
+            "layout": layout,
+            "family": None,
+            "counts": {},
+            "reviewedFunctions": 1,
+            "structuralFunctions": 2,
+            "warnings": [],
+            "architecture": None,
+            "objects": objects,
+        }
+
+    def reviewed_fn(rom_id):
+        return {
+            "id": "function:00020000",
+            "layer": "structure",
+            "kind": "reviewed-function",
+            "start": 0x20000,
+            "end": 0x20040,
+            "label": "shared_fn",
+            "binding": {
+                "meaning": "shared_fn/fn",
+                "layout": "syn",
+                "image": rom_id,
+                "images": [],
+            },
+        }
+
+    struct_fn = {
+        "id": "function:00020100",
+        "layer": "structure",
+        "kind": "function-structure",
+        "start": 0x20100,
+        "end": 0x20120,
+        "label": "FUN_00020100",
+    }
+    restricted_fn = {
+        "id": "function:00020200",
+        "layer": "structure",
+        "kind": "reviewed-function",
+        "start": 0x20200,
+        "end": 0x20220,
+        "label": "only_a_fn",
+        "binding": {
+            "meaning": "only_a_fn/fn",
+            "layout": "syn",
+            "image": "SYN_A",
+            "images": ["SYN_A"],
+        },
+    }
+    map_a = {
+        "id": "map:00009000",
+        "layer": "maps",
+        "kind": "definition-map",
+        "start": 0x9000,
+        "end": 0x9100,
+        "label": "Map A",
+    }
+    map_b = {
+        "id": "map:00009000",
+        "layer": "maps",
+        "kind": "definition-map",
+        "start": 0x9000,
+        "end": 0x9100,
+        "label": "Map B",
+    }
+
+    orig_a = [map_a, reviewed_fn("SYN_A"), struct_fn, restricted_fn]
+    orig_b = [map_b, reviewed_fn("SYN_B"), struct_fn]
+    orig_non_l0 = [map_a]
+    atlas = {
+        "layers": [{"id": "maps", "label": "Maps"}, {"id": "structure", "label": "Structure"}],
+        "roms": [
+            make_rom("SYN_A", "syn", list(orig_a)),
+            make_rom("SYN_B", "syn", list(orig_b)),
+            make_rom("SYN_NOL0", "nol0", list(orig_non_l0)),
+        ],
+        "architectures": {},
+    }
+
+    _, files, manifest = build.build_bundle_files(atlas)
+
+    assert manifest["schemaVersion"] == 2
+    assert manifest["chunks"]["functions"] == {"syn": "data/functions/syn.js"}
+    assert "data/functions/syn.js" in files
+    assert "data/functions/nol0.js" not in files
+
+    # Input atlas objects remain untouched.
+    assert atlas["roms"][0]["objects"] == orig_a
+    assert atlas["roms"][1]["objects"] == orig_b
+    assert "functionsChunk" not in atlas["roms"][0]
+
+    shared = _parse_chunk(files["data/functions/syn.js"], "functions:syn")
+    assert [item["id"] for item in shared] == ["function:00020000", "function:00020100"]
+    assert "image" not in shared[0]["binding"]
+    assert "binding" not in shared[1]
+
+    payload_a = _parse_chunk(files["data/roms/SYN_A.js"], "rom:SYN_A")
+    payload_b = _parse_chunk(files["data/roms/SYN_B.js"], "rom:SYN_B")
+    payload_nol0 = _parse_chunk(files["data/roms/SYN_NOL0.js"], "rom:SYN_NOL0")
+
+    assert payload_a["functionsChunk"] == "syn"
+    assert [item["id"] for item in payload_a["objects"]] == ["map:00009000", "function:00020200"]
+    assert payload_b["functionsChunk"] == "syn"
+    assert [item["id"] for item in payload_b["objects"]] == ["map:00009000"]
+    assert "functionsChunk" not in payload_nol0
+    assert payload_nol0["objects"] == orig_non_l0
+
+    assert _reconstruct_objects(payload_a, shared) == orig_a
+    assert _reconstruct_objects(payload_b, shared) == orig_b
+
+
 @pytest.mark.slow
 @pytest.mark.graph
 def test_generated_bundle_uses_lazy_script_chunks(tmp_path):
@@ -655,22 +796,28 @@ def test_generated_bundle_uses_lazy_script_chunks(tmp_path):
         assert "fetch(" not in asset_path.read_text(encoding="utf-8")
 
     manifest_js = (written / "data" / "manifest.js").read_text(encoding="utf-8")
-    prefix = 'window.__ROMVIZ_CHUNK__("manifest",'
-    assert manifest_js.startswith(prefix)
-    manifest = json.loads(manifest_js[len(prefix):-3])
+    manifest = _parse_chunk(manifest_js, "manifest")
     assert manifest["schemaVersion"] == 2
     assert manifest["roms"][0]["id"] == "JK08A"
     assert "objects" not in manifest["roms"][0]
     assert (written / manifest["chunks"]["roms"]["JK08A"]).exists()
+    assert manifest["chunks"]["functions"]["7mfk"] == "data/functions/7mfk.js"
+    assert (written / manifest["chunks"]["functions"]["7mfk"]).exists()
     assert (written / manifest["chunks"]["architectures"]["JK08A"]).exists()
     assert (written / manifest["chunks"]["coverage"]).exists()
 
     rom_js = (written / manifest["chunks"]["roms"]["JK08A"]).read_text(encoding="utf-8")
-    rom_prefix = 'window.__ROMVIZ_CHUNK__("rom:JK08A",'
-    assert rom_js.startswith(rom_prefix)
-    rom_payload = json.loads(rom_js[len(rom_prefix):-3])
+    rom_payload = _parse_chunk(rom_js, "rom:JK08A")
     assert rom_payload["objects"]
+    assert rom_payload["functionsChunk"] == "7mfk"
     assert rom_payload["patchLayer"]["nodes"]
+
+    fn_js = (written / manifest["chunks"]["functions"]["7mfk"]).read_text(encoding="utf-8")
+    shared_functions = _parse_chunk(fn_js, "functions:7mfk")
+    assert shared_functions
+    shared_ids = {item["id"] for item in shared_functions}
+    assert not any(item["id"] in shared_ids for item in rom_payload["objects"])
+    assert _reconstruct_objects(rom_payload, shared_functions) == atlas["roms"][0]["objects"]
 
 
 @pytest.mark.slow

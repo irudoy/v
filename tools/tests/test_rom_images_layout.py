@@ -413,6 +413,126 @@ class ParkedAndAnchorHomologyTest(unittest.TestCase):
                 rom_homology.validate_parked({"JK08A": parked}, root / "roms.csv")
             self.assertIn("missing MD5 sidecar", str(raised.exception))
 
+    def test_homology_anchor_decouples_anchor_labels_and_validates_type(self):
+        families = {
+            "default_l0": {
+                "layouts": {"l0a": "A1"},
+            },
+            "l0_not_anchor": {
+                "l0": True,
+                "homology_anchor": False,
+                "layouts": {"l0b": "B1"},
+            },
+            "non_l0_anchor": {
+                "l0": False,
+                "homology_anchor": True,
+                "layouts": {"nl0c": "C1"},
+            },
+            "non_l0_default": {
+                "l0": False,
+                "layouts": {"nl0d": "D1"},
+            },
+        }
+        self.assertEqual(rom_homology.anchor_labels(families), ("A1", "C1"))
+
+        active = build_image("JK08A", "1JK08A00000", first="7MFKAVN86")
+        valid_family = {
+            "test": {
+                "kind": "distinct-code",
+                "members": ["JK08A"],
+                "canonical": "JK08A",
+                "mcu": "SH7058",
+                "flash_size": len(active.data),
+                "software_ids": ["7MFKAVN86"],
+                "same_address_inheritance": False,
+                "l0": True,
+                "homology_anchor": False,
+                "layouts": {"7mfk": "JK08A"},
+                "evidence": "synthetic",
+            }
+        }
+        rom_homology.validate_families({"JK08A": active}, valid_family)
+
+        for bad in ("true", 1, None):
+            with self.subTest(homology_anchor=bad):
+                bad_family = {"test": {**valid_family["test"], "homology_anchor": bad}}
+                with self.assertRaises(rom_homology.HomologyError) as raised:
+                    rom_homology.validate_families({"JK08A": active}, bad_family)
+                self.assertIn("homology_anchor must be a boolean", str(raised.exception))
+
+    def test_select_pairs_collapses_exact_code_siblings_to_canonical_pair(self):
+        def fake_image(label, size):
+            return rom_homology.Image(
+                label=label,
+                path=Path(f"{label}.bin"),
+                registry_path=f"23710-{label}/1{label}-20260101-stock.bin",
+                sha256="0" * 64,
+                data=b"\xff" * size,
+            )
+
+        images = {
+            "A58": fake_image("A58", 0x1000),
+            "A58_SIB": fake_image("A58_SIB", 0x1000),
+            "B58": fake_image("B58", 0x1000),
+            "C58": fake_image("C58", 0x1000),
+            "C58_SIB": fake_image("C58_SIB", 0x1000),
+            "D58": fake_image("D58", 0x1000),
+            "D58_NEAR": fake_image("D58_NEAR", 0x1000),
+        }
+        families = {
+            "fam_a": {
+                "kind": "exact-code",
+                "members": ["A58", "A58_SIB"],
+                "canonical": "A58",
+                "same_address_inheritance": True,
+                "layouts": {"a58": "A58"},
+            },
+            "fam_b": {
+                "kind": "distinct-code",
+                "members": ["B58"],
+                "canonical": "B58",
+                "same_address_inheritance": False,
+                "layouts": {"b58": "B58"},
+            },
+            "fam_c_non_anchor": {
+                "kind": "exact-code",
+                "members": ["C58", "C58_SIB"],
+                "canonical": "C58",
+                "same_address_inheritance": True,
+                "l0": False,
+                "layouts": {"c58": "C58"},
+            },
+            "fam_d_near": {
+                "kind": "near-code",
+                "members": ["D58", "D58_NEAR"],
+                "canonical": "D58",
+                "same_address_inheritance": False,
+                "l0": False,
+                "layouts": {"d58": "D58", "d58n": "D58_NEAR"},
+            },
+        }
+        pairs = rom_homology.select_pairs(
+            images, anchors=rom_homology.anchor_labels(families), families=families
+        )
+        expected = sorted(
+            [
+                # Anchor-to-anchor
+                ("A58", "B58"),
+                # Anchor exact-code sibling collapses to canonical only
+                ("A58", "A58_SIB"),
+                # Non-anchor exact-code canonical compares against anchors; sibling collapses to canonical
+                ("A58", "C58"),
+                ("B58", "C58"),
+                ("C58", "C58_SIB"),
+                # Non-inheriting near-code members compare against all same-size anchors
+                ("A58", "D58"),
+                ("B58", "D58"),
+                ("A58", "D58_NEAR"),
+                ("B58", "D58_NEAR"),
+            ]
+        )
+        self.assertEqual(pairs, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

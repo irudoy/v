@@ -299,7 +299,7 @@ def validate_families(images, families, path: Path = HOMOLOGY_REGISTRY):
         "layouts",
         "evidence",
     }
-    optional = {"calibration_region", "exact_ranges", "l0"}
+    optional = {"calibration_region", "exact_ranges", "l0", "homology_anchor"}
     layout_ids = set()
     for key, row in families.items():
         context = f"{path} [family.{key}]"
@@ -314,6 +314,8 @@ def validate_families(images, families, path: Path = HOMOLOGY_REGISTRY):
             )
         if "l0" in row and type(row["l0"]) is not bool:
             raise HomologyError(f"{context}: l0 must be a boolean")
+        if "homology_anchor" in row and type(row["homology_anchor"]) is not bool:
+            raise HomologyError(f"{context}: homology_anchor must be a boolean")
         if row["kind"] not in allowed_kinds:
             raise HomologyError(f"{context}: unsupported kind {row['kind']!r}")
         members = row["members"]
@@ -600,13 +602,13 @@ def validate_parked(images: dict[str, Image], path: Path = IMAGE_REGISTRY):
 
 
 def anchor_labels(families: dict) -> tuple[str, ...]:
-    """Return the sorted L0-backed layout-owning anchor ROM labels declared in homology.toml."""
+    """Return the sorted layout-owning homology anchor ROM labels declared in homology.toml."""
     return tuple(
         sorted(
             {
                 image
                 for row in families.values()
-                if row.get("l0", True)
+                if row.get("homology_anchor", row.get("l0", True))
                 for image in row["layouts"].values()
             }
         )
@@ -783,7 +785,10 @@ def _offset_metrics(left: bytes, right: bytes, page_size: int):
 
 
 def select_pairs(
-    images: dict[str, Image], anchors: tuple[str, ...] | list[str] | set[str] | None = None
+    images: dict[str, Image],
+    anchors: tuple[str, ...] | list[str] | set[str] | None = None,
+    *,
+    families: dict | None = None,
 ) -> list[tuple[str, str]]:
     """Select deterministic comparison pairs: O(K^2) anchor pairs plus O(N*K) same-size anchor pairs."""
     labels = sorted(images)
@@ -795,12 +800,24 @@ def select_pairs(
         ]
     anchor_list = sorted(set(anchors) & set(images))
     anchor_set = set(anchor_list)
+    exact_canonical: dict[str, str] = {}
+    for row in (families or {}).values():
+        if row.get("kind") == "exact-code" and row.get("same_address_inheritance"):
+            canonical = row.get("canonical")
+            for member in row.get("members", ()):
+                if member != canonical:
+                    exact_canonical[member] = canonical
     pairs: set[tuple[str, str]] = set()
     for idx, left in enumerate(anchor_list):
         for right in anchor_list[idx + 1 :]:
             pairs.add((left, right))
     for label in labels:
         if label in anchor_set:
+            continue
+        canonical = exact_canonical.get(label)
+        if canonical is not None and canonical in images:
+            pair = (label, canonical) if label < canonical else (canonical, label)
+            pairs.add(pair)
             continue
         size = len(images[label].data)
         for anchor in anchor_list:
@@ -815,8 +832,9 @@ def measure_pairs(
     settings: Settings,
     *,
     anchors: tuple[str, ...] | list[str] | set[str] | None = None,
+    families: dict | None = None,
 ) -> list[PairMetrics]:
-    pairs = select_pairs(images, anchors=anchors)
+    pairs = select_pairs(images, anchors=anchors, families=families)
     partners: dict[str, set[str]] = {}
     for left_label, right_label in pairs:
         partners.setdefault(left_label, set()).add(right_label)
@@ -930,7 +948,11 @@ def build_report(image_registry=IMAGE_REGISTRY, homology_registry=HOMOLOGY_REGIS
     validate_software_ids(images, families, homology_registry)
     validate_relationships(families, relationships, homology_registry)
     validate_parked(images, image_registry)
-    return render_csv(measure_pairs(images, settings, anchors=anchor_labels(families)))
+    return render_csv(
+        measure_pairs(
+            images, settings, anchors=anchor_labels(families), families=families
+        )
+    )
 
 
 def check_report(path, report):

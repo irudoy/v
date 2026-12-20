@@ -543,12 +543,18 @@ def _kb_meta(annotation, layout):
     )
 
 
-def _function_objects(manifest, rom_size, warnings, annotations=None, layout=""):
+def _function_objects(manifest, rom_size, warnings, annotations=None, layout="", cache=None):
     review_path = None
     reviewed = {}
     if "reviewed_functions" in manifest:
         review_path = _repo_path(manifest["reviewed_functions"])
-        reviewed = _reviewed_functions(review_path)
+        if cache is not None:
+            reviewed_cache = cache.setdefault("_reviewed_functions", {})
+            if review_path not in reviewed_cache:
+                reviewed_cache[review_path] = _reviewed_functions(review_path)
+            reviewed = reviewed_cache[review_path]
+        else:
+            reviewed = _reviewed_functions(review_path)
     elif annotations is not None:
         reviewed = {item["address"]: item for item in annotations if item["kind"] == "fn"}
     else:
@@ -562,17 +568,40 @@ def _function_objects(manifest, rom_size, warnings, annotations=None, layout="")
     if rom_sources.has_l0(manifest["rom"]):
         try:
             graph_path = rom_sources.l0_dir(manifest["rom"]) / "funcs.csv"
-            names = rom_sources.function_names(manifest["rom"])
+            l0_key = graph_path.parent
+            if cache is not None:
+                names_cache = cache.setdefault("_function_names", {})
+                if l0_key not in names_cache:
+                    names_cache[l0_key] = rom_sources.function_names(manifest["rom"])
+                names = names_cache[l0_key]
+            else:
+                names = rom_sources.function_names(manifest["rom"])
         except ValueError as error:
             raise ModelError(str(error)) from error
-        for row in _read_csv(graph_path):
-            start = _parse_address(row["addr"], f"{graph_path}:{row['_line']}")
-            if start >= rom_size or row.get("is_external") == "true":
-                continue
-            size = int(row["size"])
-            if size <= 0:
-                continue
-            structural[start] = row
+        funcs_key = (graph_path, rom_size)
+        if cache is not None:
+            funcs_cache = cache.setdefault("_l0_funcs", {})
+            if funcs_key not in funcs_cache:
+                parsed = {}
+                for row in _read_csv(graph_path):
+                    start = _parse_address(row["addr"], f"{graph_path}:{row['_line']}")
+                    if start >= rom_size or row.get("is_external") == "true":
+                        continue
+                    size = int(row["size"])
+                    if size <= 0:
+                        continue
+                    parsed[start] = row
+                funcs_cache[funcs_key] = parsed
+            structural = funcs_cache[funcs_key]
+        else:
+            for row in _read_csv(graph_path):
+                start = _parse_address(row["addr"], f"{graph_path}:{row['_line']}")
+                if start >= rom_size or row.get("is_external") == "true":
+                    continue
+                size = int(row["size"])
+                if size <= 0:
+                    continue
+                structural[start] = row
     else:
         warnings.append(
             "Lightweight non-L0 layout: disassembled function structure is omitted."
@@ -2016,16 +2045,18 @@ def build_rom_model(manifest_path, architecture_cache=None):
         overrides_path = _repo_path(manifest["overrides"])
         overrides, presentation = _presentation(overrides_path, manifest["rom"])
 
+    cache = {} if architecture_cache is None else architecture_cache
     architecture = knowledge = annotations = None
     if "architecture" in manifest:
-        cache = {} if architecture_cache is None else architecture_cache
         architecture = _architecture_binding(manifest, cache)
         knowledge = cache['_knowledge']
         annotations = _kb_annotations(manifest, knowledge, architecture)
     layout = architecture["layout"] if architecture else ""
 
     objects = []
-    objects.extend(_function_objects(manifest, rom_size, warnings, annotations, layout))
+    objects.extend(
+        _function_objects(manifest, rom_size, warnings, annotations, layout, cache=cache)
+    )
     if "map_ledger" in manifest:
         map_objects, axis_uses = _map_objects(manifest, presentation, rom_size)
         objects.extend(map_objects)

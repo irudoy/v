@@ -72,9 +72,11 @@ jobs:
         name: Restore KB match index
         uses: actions/cache/restore@v6
         with:
-          path: .kb/cache/match
-          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py') }}
-          restore-keys: kb-match-
+          path: |
+            .kb/cache/match
+            .kb/cache/l0-normal.json
+          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
+          restore-keys: kb-match-v2-
       - id: graph-key
         name: Fingerprint the graph inputs
         run: |
@@ -141,8 +143,10 @@ jobs:
         if: always() && steps.sync.outcome == 'success' && steps.match-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v6
         with:
-          path: .kb/cache/match
-          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py') }}
+          path: |
+            .kb/cache/match
+            .kb/cache/l0-normal.json
+          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
       - name: Collect the Memgraph log
         if: failure()
         run: sudo chown -R "$(id -u):$(id -g)" tools/memgraph/data/log || true
@@ -203,9 +207,11 @@ jobs:
         if: matrix.need_match_cache
         uses: actions/cache/restore@v6
         with:
-          path: .kb/cache/match
-          key: kb-match-${{ hashFiles('l0/**', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py') }}
-          restore-keys: kb-match-
+          path: |
+            .kb/cache/match
+            .kb/cache/l0-normal.json
+          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
+          restore-keys: kb-match-v2-
       - name: Offline Python tests
         env:
           PYTEST_ADDOPTS: -rs --durations=15 --durations-min=2.0

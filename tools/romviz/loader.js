@@ -99,6 +99,14 @@
     }
   }
 
+  function compareObjects(left, right) {
+    if (left.start !== right.start) return left.start - right.start;
+    if (left.end !== right.end) return left.end - right.end;
+    if (left.layer !== right.layer) return left.layer < right.layer ? -1 : 1;
+    if (left.id !== right.id) return left.id < right.id ? -1 : 1;
+    return 0;
+  }
+
   function createStore(manifest) {
     const roms = manifest.roms.map((summary) => ({...summary, _loaded: false}));
     const romIndexById = new Map(roms.map((rom, index) => [rom.id, index]));
@@ -126,7 +134,19 @@
         if (showBar) setLoadingBar(true, `Loading ${id} data…`);
         try {
           const full = await loadChunk(`rom:${id}`, src);
-          roms[index] = {...full, _loaded: true};
+          let objects = full.objects || [];
+          const fnLayout = full.functionsChunk;
+          const fnSrc = fnLayout && manifest.chunks.functions?.[fnLayout];
+          if (fnSrc) {
+            const shared = await loadChunk(`functions:${fnLayout}`, fnSrc);
+            const hydrated = shared.map((item) => (
+              item.binding
+                ? {...item, binding: {...item.binding, image: id}}
+                : {...item}
+            ));
+            objects = [...objects, ...hydrated].sort(compareObjects);
+          }
+          roms[index] = {...full, objects, _loaded: true};
           return roms[index];
         } finally {
           if (showBar) setLoadingBar(false);
