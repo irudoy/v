@@ -79,6 +79,7 @@ def build_lanes(python_cmd, uv_cmd, node_cmd, romviz_output):
         ("import-370z-logger", [*py, "tools/diagnostics/import_370z_logger.py", "--check"]),
         ("import-ecudocs", [*py, "tools/diagnostics/import_ecudocs.py", "--check"]),
         ("single-source", [*py, "tools/single_source.py", "--check"]),
+        ("rom-supersessions", [*py, "tools/rom_supersessions.py", "--check"]),
         ("rom-address-profiles", [*py, "patches/rom_address_profiles.py", "--check"]),
         ("runtime-targets", [*py, "patches/runtime_targets.py", "--check"]),
         ("dtc-projection", [*py, "tools/mapkit/dtc_projection.py", "--check"]),

@@ -13,6 +13,8 @@ import xml.etree.ElementTree as ET
 import pytest
 
 
+from tools import rom_supersessions
+
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
 ROMS = sorted(path.stem for path in DEFS.glob("*.xml"))
@@ -20,9 +22,20 @@ CAL_TYPES = {"1D", "2D", "3D"}
 
 
 @pytest.fixture(scope="module")
-def rom_defs_pack():
-    raw = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    return {entry["rom_id"]["xmlid"]: entry for entry in raw["roms"]}
+def rom_defs_document():
+    return json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
+
+
+@pytest.fixture(scope="module")
+def rom_defs_pack(rom_defs_document):
+    return {entry["rom_id"]["xmlid"]: entry for entry in rom_defs_document["roms"]}
+
+
+def test_json_pack_projects_supersessions(rom_defs_document):
+    assert rom_defs_document["schema_version"] == 1
+    assert isinstance(rom_defs_document["supersessions"], dict)
+    expected = rom_supersessions.export_json(rom_supersessions.load_registry())
+    assert rom_defs_document["supersessions"] == expected
 
 
 def _romraider_ranges(rom):

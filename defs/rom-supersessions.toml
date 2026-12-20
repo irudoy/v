@@ -1,0 +1,34 @@
+# Authoritative single-hop factory ROM supersession registry (v1/v2 -> v3).
+#
+# Maps superseded factory software revisions (source) to their registered,
+# active latest factory baseline (target) where executable code changed between
+# official Nissan/Infiniti TSB updates while ECU hardware, trim scope, and low-
+# ROM bootloader remain compatible.
+#
+# Contract:
+# - Superseded source ROMs are NOT onboarded into rom-images/roms.csv or l0/.
+# - Exact-code siblings that retain their own registered stock .bin belong in
+#   defs/rom-inheritance.toml; source keys here must stay disjoint from
+#   defs/rom-inheritance.toml.
+# - Every mapping is strictly single-hop and acyclic: no source may equal its
+#   target and no source may appear as any entry's target.
+# - Every target must be an active ROM in rom-images/roms.csv with entries in
+#   defs/rom-identities.toml and patches/checksum-layouts.toml.
+#
+# Entry schema ([supersede.<SOURCE>]):
+#   target                    - uppercase active target ROM ID
+#   kind                      - optional; defaults to "factory-update"
+#   mcu                       - "SH7058" or "SH7059" (must match target)
+#   flash_size                - exact flash size in bytes (must match target)
+#   required_key32            - non-empty list of allowed u32 Feistel keys at 0x5FE0
+#   allowed_bootloader_sha256 - mandatory non-empty list of lowercase SHA-256
+#                               digests over [0x0000..0x6EFE)
+#   requires_full_write       - optional bool; defaults to true (must be true)
+#   trim_scope                - vehicle/drivetrain/transmission/ASCD/ICC/FPCM/
+#                               4WAS/SyncRev parity scope
+#   tcm_pairing_note          - optional TCM update or pairing note (default "")
+#   evidence                  - provenance citation (CONSULT catalog / TSB)
+
+schema_version = 1
+
+[supersede]

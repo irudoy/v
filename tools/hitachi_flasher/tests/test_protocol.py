@@ -20,9 +20,11 @@ from tools.hitachi_flasher.protocol import (
     EEPROM_VIRTUAL_SIZE,
     FlashNegativeResponseError,
     FlashProtocolError,
+    FlashSafetyViolationError,
     HitachiCanFlasher,
     HitachiFlasherConfig,
     save_atomic_backup,
+    validate_write_image,
 )
 from tools.hitachi_flasher.simulator import (
     FaultScript,
@@ -325,3 +327,56 @@ def test_read_eeprom_sh7059_virtual_base_and_async_nrc23_polling() -> None:
     )
     eep_got = flasher.read_eeprom()
     assert eep_got == eep_expected
+
+
+def test_cal_only_rejects_embedded_rom_id_change_even_when_code_region_matches() -> None:
+    """Same-code supersession (v2 -> v3) must be blocked by cal_only (34 81) and allowed only in full mode (34 82)."""
+    v2 = bytearray(build_synthetic_rom(rom_size=0x180000, key32=0xF8F6B875, part_tag=b"13LW0A00000"))
+    v2[0x8204:0x820F] = b"13LW0A00000"
+    v2[0x820F:0x821A] = b"13LW0A00000"
+    recalc_dual_sum16(v2)
+
+    # cal_only without reference_image must fail closed.
+    with pytest.raises(FlashSafetyViolationError, match="requires reference_image"):
+        validate_write_image(bytes(v2), mode="cal_only", reference_image=None)
+
+    # Same-code v3: identical low-ROM [:0x8200] AND identical code [0x20000:], differing only in cal & embedded ROM ID.
+    v3_spliced = bytearray(v2)
+    v3_spliced[0x8204:0x820F] = b"13LW0C00000"
+    v3_spliced[0x820F:0x821A] = b"13LW0C00000"
+    v3_spliced[0x8500] ^= 0x33
+    recalc_dual_sum16(v3_spliced)
+
+    # Copy-2-only mutation at [0x820F..0x821A) (Copy 1 unchanged!) must also fail closed in cal_only.
+    copy2_only = bytearray(v2)
+    copy2_only[0x820F:0x821A] = b"13LW0C00000"
+    recalc_dual_sum16(copy2_only)
+
+    assert bytes(v3_spliced[CAL_END:]) == bytes(v2[CAL_END:])
+    assert bytes(copy2_only[CAL_END:]) == bytes(v2[CAL_END:])
+
+    # cal_only must fail closed on embedded ROM ID difference (both copies AND copy-2-only)!
+    with pytest.raises(FlashSafetyViolationError, match="embedded ROM ID"):
+        validate_write_image(bytes(v3_spliced), mode="cal_only", reference_image=bytes(v2))
+    with pytest.raises(FlashSafetyViolationError, match="embedded ROM ID"):
+        validate_write_image(bytes(copy2_only), mode="cal_only", reference_image=bytes(v2))
+
+    # Full mode accepts spliced v2[:0x8200] + v3[0x8200:] against backup_v2 reference.
+    sha_hex, k32, _a, _c = validate_write_image(
+        bytes(v3_spliced), mode="full", reference_image=bytes(v2)
+    )
+    assert len(sha_hex) == 64
+    assert k32 == 0xF8F6B875
+
+    # End-to-end simulator check: cal_only fails pre-erase; full write succeeds cleanly!
+    sim = HitachiEcuSimulator(bytes(v2), part_number=b"13LW0A00000")
+    flasher = _make_flasher(sim)
+    with pytest.raises(FlashSafetyViolationError, match="embedded ROM ID"):
+        flasher.write_calibrations(bytes(v3_spliced), reference_image=bytes(v2))
+    assert bytes(sim.flash) == bytes(v2)
+
+    report = flasher.write_rom(bytes(v3_spliced), reference_image=bytes(v2))
+    assert report.ok is True
+    assert report.mode == "full"
+    assert bytes(sim.flash[LOW_ROM_END:]) == bytes(v3_spliced[LOW_ROM_END:])
+    assert bytes(sim.flash[:0x7000]) == bytes(v2[:0x7000])

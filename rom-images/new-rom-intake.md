@@ -26,8 +26,59 @@ Intake ends in one of three complete states.
   anchor similarity rows in `homology.csv`. Parked ROMs require no `l0/` export,
   `kb` layout, `homology.toml` family, or `romviz` manifest, and do not
   invalidate existing `l0/` manifests or `kb` fingerprints.
+- **Declared factory supersession (`defs/rom-supersessions.toml`).** When an
+  older factory revision (`v1`/`v2`) has an official latest Nissan/Infiniti TSB
+  successor (`v3`) for the exact same vehicle hardware and trim scope and shares
+  a verified compatible low-ROM bootloader, it is declared as a single-hop
+  `source -> target` entry in `../defs/rom-supersessions.toml` rather than
+  onboarded into `roms.csv` or `l0/`.
 
-A definition published on candidate-grade evidence is not a fourth state.
+A definition published on candidate-grade evidence is not an admissible state.
+
+## Supersession vs onboarding policy
+
+Use `../defs/rom-supersessions.toml` instead of onboarding a separate stock ROM
+when all of the following hold:
+
+1. **Official single-hop factory update:** `target` (`v3`) is an active ROM in
+   `roms.csv` with entries in `../defs/rom-identities.toml` and
+   `../patches/checksum-layouts.toml`, and is not itself superseded (no
+   multi-hop chains or cycles). Exact-code siblings (`0x020000..end`
+   byte-identical) that keep their own registered `.bin` belong in
+   `../defs/rom-inheritance.toml`; supersession sources and inheritance targets
+   must remain disjoint.
+2. **Verified hardware and trim parity:** `trim_scope` matches drivetrain,
+   transmission, ASCD/ICC, FPCM, 4WAS, and SyncRev options, with any TCM
+   update requirement recorded in `tcm_pairing_note` and provenance cited in
+   `evidence` (for example CONSULT `BLNK_1_ALL` catalog or TSB reference).
+3. **Mandatory `[0x0000..0x6EFE)` bootloader SHA-256 allowlist:** Neither
+   part-number suffix progression (`1WW3A` vs `1WW3B`) nor `key32@0x5FE0`
+   equality alone (`1MB6A` vs `1NH0C`) proves low-ROM bootloader compatibility.
+   Every entry must declare both `required_key32` and a non-empty
+   `allowed_bootloader_sha256` list over `[0x0000..0x6EFE)`. Flashing always
+   requires full write (`34 82`), mandatory pre-write readback backup, and
+   low-ROM preservation (`backup_v2[0x0000:0x8200] + built_v3[0x8200:]`).
+
+Onboard the ROM into `roms.csv` instead when the calibration has no compatible
+active `v3` successor, when the trim/hardware scope differs, or when no
+verified full ECU read establishes `[0x0000..0x6EFE)` bootloader compatibility.
+
+## CONSULT `.dat` donor bootloader provenance policy
+
+CONSULT reprogramming `.dat` payloads cover only the writable application
+region `[0x008200..ROM_END)` and omit low-ROM `[0x0000..0x8200)`. Because
+factory software-ID validation, `boot_sum16`, boot header flags, and
+`key32@0x5FE0` require intact low-ROM bytes, `.dat`-sourced stock binaries in
+`rom-images/` attach a single pinned verified donor low-ROM prefix from the
+same blank hardware part number via `tools/consult_dat.py convert --bootloader`:
+
+1. Record the donor provenance explicitly in both `roms.csv` `note` and
+   `23710-<PART>/README.md` (`CONSULT .dat-converted with donor <BLANK>
+   [0x0000..0x8200); never flash raw without ECU low-ROM splice`).
+2. Never declare a cross-blank supersession in `../defs/rom-supersessions.toml`
+   from `.dat` metadata or `key32@0x5FE0` equality alone. A physical full ECU
+   read of the blank hardware part number is required to verify
+   `[0x0000..0x6EFE)` before adding its digest to `allowed_bootloader_sha256`.
 
 ## Step 1 - Register the identity
 

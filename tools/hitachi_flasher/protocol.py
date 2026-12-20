@@ -39,6 +39,9 @@ from tools.hitachi_flasher.crypto import (
     CAL_END,
     CAL_START,
     CODE_START,
+    EMBEDDED_ROM_ID_BLOCK_END,
+    EMBEDDED_ROM_ID_END,
+    EMBEDDED_ROM_ID_START,
     FEISTEL_KEY_OFFSET,
     KNOWN_ROM_SIZES,
     LOW_ROM_END,
@@ -413,6 +416,12 @@ def validate_write_image(
     if extra_checksum_validator is not None:
         extra_checksum_validator(raw)
 
+    if mode == "cal_only" and reference_image is None:
+        raise FlashSafetyViolationError(
+            "calibration-only mode (34 81) requires reference_image to verify "
+            "low-ROM, embedded ROM ID [0x008204..0x008219], and code region [0x020000..end]"
+        )
+
     if reference_image is not None:
         ref = bytes(reference_image)
         if len(ref) < LOW_ROM_END:
@@ -426,6 +435,14 @@ def validate_write_image(
             if len(ref) != len(raw):
                 raise FlashSafetyViolationError(
                     f"calibration-only write requires reference size match (ref=0x{len(ref):X}, target=0x{len(raw):X})"
+                )
+            if (
+                raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+                != ref[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+            ):
+                raise FlashSafetyViolationError(
+                    "target image embedded ROM ID block [0x008204..0x008219] differs from reference image; "
+                    "calibration-only mode (34 81) cannot change ROM ID - use full write (34 82)"
                 )
             if raw[CAL_END:] != ref[CAL_END:]:
                 raise FlashSafetyViolationError(
@@ -1210,6 +1227,21 @@ class HitachiCanFlasher:
                 "-> selecting 34 82 Full Flash"
             )
             return False
+        if base[:LOW_ROM_IMMUTABLE_END] != raw[:LOW_ROM_IMMUTABLE_END]:
+            log.info(
+                "Code-region probe mismatch (baseline_image differs in low-ROM < 0x007000) "
+                "-> selecting 34 82 Full Flash"
+            )
+            return False
+        if (
+            base[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+            != raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+        ):
+            log.info(
+                "Code-region probe mismatch (embedded ROM ID [0x008204..0x00821A) differs) "
+                "-> selecting 34 82 Full Flash"
+            )
+            return False
 
         code_probes: list[tuple[int, int, str]] = [
             (CODE_START, CODE_FINGERPRINT_PROBE_LEN, "SUM16_B+code_head"),
@@ -1275,7 +1307,10 @@ class HitachiCanFlasher:
                     ):
                         code_probes.append((addr, 4, field_label))
 
-        total_bytes = sum(length for _addr, length, _label in code_probes) + CODE_FINGERPRINT_PROBE_LEN
+        cal_hdr_probe_len = max(
+            CODE_FINGERPRINT_PROBE_LEN, EMBEDDED_ROM_ID_BLOCK_END - CAL_START
+        )
+        total_bytes = sum(length for _addr, length, _label in code_probes) + cal_hdr_probe_len
 
         entered = False
         try:
@@ -1283,13 +1318,14 @@ class HitachiCanFlasher:
             self._enter_session(SESSION_ENGINEERING, quiet=True)
             entered = True
 
-            # Always probe 0x008200 (16 B: SUM16 A + calibration base header bytes +2..+15).
-            ecu_cal_hdr = self._read_mem_once(CAL_START, CODE_FINGERPRINT_PROBE_LEN)
-            if ecu_cal_hdr[2:] != raw[CAL_START + 2 : CAL_START + CODE_FINGERPRINT_PROBE_LEN]:
+            # Always probe 0x008200..0x00821A (SUM16 A + calibration base header + dual embedded ROM ID).
+            ecu_cal_hdr = self._read_mem_once(CAL_START, cal_hdr_probe_len)
+            if ecu_cal_hdr[2:] != raw[CAL_START + 2 : CAL_START + cal_hdr_probe_len]:
                 log.info(
-                    "Code-region probe mismatch at cal base header (0x%06X+2..+15) "
+                    "Code-region probe mismatch at cal base header / embedded ROM ID (0x%06X+2..+%d) "
                     "-> selecting 34 82 Full Flash",
                     CAL_START,
+                    cal_hdr_probe_len - 1,
                 )
                 return False
 
@@ -1954,6 +1990,7 @@ class HitachiCanFlasher:
         ``baseline_image``, fails closed to full ``34 82`` flash.
         """
         selected_mode: WriteMode = "full"
+        effective_reference: bytes | bytearray | None = reference_image
         engine_checked = False
         pre_ident: EcuIdentity | None = None
         if auto_cal_only:
@@ -1967,14 +2004,29 @@ class HitachiCanFlasher:
             )
             if reference_image is not None:
                 ref = bytes(reference_image)
-                if len(ref) == len(raw) and ref[CAL_END:] == raw[CAL_END:]:
+                if (
+                    len(ref) == len(raw)
+                    and ref[:LOW_ROM_IMMUTABLE_END] == raw[:LOW_ROM_IMMUTABLE_END]
+                    and ref[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+                    == raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+                    and ref[CAL_END:] == raw[CAL_END:]
+                ):
                     log.info("Reference image matches at >= 0x020000 -> selecting fast 34 81 Cal-Only")
                     selected_mode = "cal_only"
                 else:
-                    log.info("Reference image differs at >= 0x020000 -> selecting 34 82 Full Flash")
+                    log.info(
+                        "Reference image differs in low-ROM, embedded ROM ID, or >= 0x020000 "
+                        "-> selecting 34 82 Full Flash"
+                    )
             elif baseline_image is not None:
                 base = bytes(baseline_image)
-                if len(base) == len(raw) and base[CAL_END:] == raw[CAL_END:]:
+                if (
+                    len(base) == len(raw)
+                    and base[:LOW_ROM_IMMUTABLE_END] == raw[:LOW_ROM_IMMUTABLE_END]
+                    and base[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+                    == raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+                    and base[CAL_END:] == raw[CAL_END:]
+                ):
                     enforce_koeo = (not allow_engine_running) and self.config.check_engine_off
                     self._check_engine_off(
                         allow_engine_running=allow_engine_running,
@@ -1989,8 +2041,12 @@ class HitachiCanFlasher:
                         rom_checksum_layout=rom_checksum_layout,
                     ):
                         selected_mode = "cal_only"
+                        effective_reference = base
                 else:
-                    log.info("Baseline image differs at >= 0x020000 -> selecting 34 82 Full Flash")
+                    log.info(
+                        "Baseline image differs in low-ROM, embedded ROM ID, or >= 0x020000 "
+                        "-> selecting 34 82 Full Flash"
+                    )
             else:
                 log.info(
                     "auto_cal_only requested without reference_image or baseline_image "
@@ -1999,7 +2055,7 @@ class HitachiCanFlasher:
         return self._program_ners(
             image,
             mode=selected_mode,
-            reference_image=reference_image,
+            reference_image=effective_reference,
             extra_checksum_validator=extra_checksum_validator,
             on_progress=on_progress,
             cancel_check=cancel_check,

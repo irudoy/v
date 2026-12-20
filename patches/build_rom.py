@@ -62,6 +62,8 @@ from patches import rotational_idle_compose
 from patches import rotational_idle_layout
 from patches import runtime_targets
 from tools import rom_homology
+from tools import rom_supersessions
+from tools.hitachi_flasher import crypto as flasher_crypto
 
 
 AUTO_ROM = "auto"
@@ -72,6 +74,15 @@ PROFILE_SCHEMA_VERSION = 5
 MANIFEST_SCHEMA_VERSION = 6
 TOOL_NAME = "patches/build_rom.py"
 DISABLED_PROFILE_NAME = "disabled"
+RUNTIME_MAGIC_HEADERS = (
+    b"MSCF",
+    b"MSPE",
+    b"LCCF",
+    b"CTCF",
+    b"RICF",
+    b"LTCF",
+    b"TEL3",
+)
 
 PROFILE_REQUIRED_ROOT_KEYS = frozenset(
     ("schema_version", "rom", "name", "launch_control")
@@ -279,6 +290,7 @@ class BuildResult:
     live_tuning_configuration: bytes = b""
     live_tuning_instruction_count: int = 0
     live_tuning_code_entry_count: int = 0
+    supersession: dict | None = None
 
 
 def sha256(data):
@@ -1446,6 +1458,237 @@ def build_image(
     )
 
 
+def _scan_runtime_magics(data):
+    """Return any known runtime configuration magic headers found at or above 0x8200."""
+    body = data[rom_supersessions.LOW_ROM_END :]
+    return tuple(
+        magic.decode("ascii")
+        for magic in RUNTIME_MAGIC_HEADERS
+        if magic in body
+    )
+
+
+def build_superseded_image(
+    source,
+    *,
+    rom=AUTO_ROM,
+    profile=None,
+    source_name="<memory>",
+    discard_source_calibrations=False,
+    supersessions=None,
+):
+    """Build a complete runtime image on declared target v3 and splice source v2 low-ROM."""
+    source = bytes(source)
+    try:
+        registry = (
+            rom_supersessions.load_registry()
+            if supersessions is None
+            else supersessions
+        )
+        rom_supersessions.check_single_hop_acyclic(
+            registry, source_name=source_name
+        )
+        source_rom_id = rom_supersessions.extract_embedded_rom_id(source)
+    except rom_supersessions.SupersessionError as error:
+        raise BuildError(f"{source_name}: {error}") from error
+
+    entry = registry.get(source_rom_id)
+    if entry is None:
+        raise BuildError(
+            f"{source_name}: source ROM {source_rom_id!r} has no declared "
+            "supersession entry in defs/rom-supersessions.toml"
+        )
+
+    requested = str(rom).strip()
+    if requested.lower() == AUTO_ROM:
+        target_rom = entry.target
+        detection = "supersession-auto"
+    else:
+        selected_target = requested.upper()
+        if selected_target != entry.target:
+            raise BuildError(
+                f"{source_name}: declared supersession for {source_rom_id} "
+                f"targets {entry.target}, not {selected_target}"
+            )
+        target_rom = entry.target
+        detection = "supersession-explicit"
+
+    if target_rom not in SUPPORTED_ROMS:
+        raise BuildError(
+            f"{source_name}: supersession target {target_rom} is not a "
+            f"runtime-supported builder target ({', '.join(SUPPORTED_ROMS)})"
+        )
+
+    try:
+        key32, bl_sha = rom_supersessions.verify_source_image(
+            entry, source, source_name=source_name
+        )
+        boot_ok, boot_stored, boot_calc = rom_supersessions.verify_boot_sum16(source)
+    except rom_supersessions.SupersessionError as error:
+        raise BuildError(str(error)) from error
+    if not boot_ok:
+        raise BuildError(
+            f"{source_name}: source {source_rom_id} boot_sum16 mismatch "
+            f"(stored={boot_stored:#06x}, calculated={boot_calc:#06x})"
+        )
+    if not flasher_crypto.has_valid_boot_header_flags(source):
+        raise BuildError(
+            f"{source_name}: source {source_rom_id} low-ROM boot header flags invalid "
+            f"(0x8000=0x{source[0x8000]:02x}, 0x8080=0x{source[0x8080]:02x})"
+        )
+
+    found_magics = _scan_runtime_magics(source)
+    if found_magics and not discard_source_calibrations:
+        raise BuildError(
+            f"{source_name}: source {source_rom_id} carries runtime magic headers "
+            f"({', '.join(found_magics)}); pass --discard-source-calibrations to "
+            f"explicitly discard source calibrations and build clean {target_rom} baseline"
+        )
+
+    try:
+        registered_images = rom_homology.load_images(include_parked=True)
+    except rom_homology.HomologyError as error:
+        raise BuildError(f"ROM image registry is invalid: {error}") from error
+
+    splice_offset = rom_supersessions.LOW_ROM_END
+    if source_rom_id in registered_images:
+        stock_v2 = registered_images[source_rom_id].data
+        if (
+            source[splice_offset:] != stock_v2[splice_offset:]
+            and not discard_source_calibrations
+        ):
+            raise BuildError(
+                f"{source_name}: source {source_rom_id} differs from registered stock "
+                "above 0x8200; pass --discard-source-calibrations to explicitly "
+                f"discard source calibrations and build clean {target_rom} baseline"
+            )
+    elif not discard_source_calibrations:
+        raise BuildError(
+            f"{source_name}: source {source_rom_id} is not registered in "
+            "rom-images/roms.csv so calibrations cannot be verified as stock; "
+            "pass --discard-source-calibrations to explicitly build on clean "
+            f"{target_rom} stock baseline"
+        )
+
+    try:
+        target = runtime_targets.load_runtime_target(target_rom)
+    except runtime_targets.RuntimeTargetError as error:
+        raise BuildError(str(error)) from error
+
+    try:
+        rom_supersessions.verify_source_image(
+            entry,
+            target.stock_image.data,
+            source_name=f"{target_rom} stock target",
+        )
+    except rom_supersessions.SupersessionError as error:
+        raise BuildError(str(error)) from error
+
+    built_v3 = build_image(
+        target.stock_image.data,
+        rom=target_rom,
+        profile=profile,
+        source_name=f"{target_rom} stock",
+    )
+
+    spliced = source[:splice_offset] + built_v3.data[splice_offset:]
+    if len(spliced) != len(built_v3.data) or len(spliced) != entry.flash_size:
+        raise BuildError(
+            f"{source_name}: spliced output size {len(spliced):#x} differs from "
+            f"target size {len(built_v3.data):#x}"
+        )
+    if spliced[:splice_offset] != source[:splice_offset]:
+        raise BuildError(
+            f"{source_name}: spliced low-ROM [0x0000..0x8200) differs from source"
+        )
+    if spliced[splice_offset:] != built_v3.data[splice_offset:]:
+        raise BuildError(
+            f"{source_name}: spliced application [0x8200..end) differs from built {target_rom}"
+        )
+
+    verify_layout = target.checksum_layout
+    if verify_layout.build_stock_prefix is not None:
+        prefix = verify_layout.build_stock_prefix
+        if prefix.end > splice_offset:
+            raise BuildError(
+                f"{source_name}: target {target_rom} build_stock_prefix.end "
+                f"({prefix.end:#x}) exceeds low-ROM splice boundary ({splice_offset:#x})"
+            )
+        if prefix.retained_sum16 == "vector_sum16":
+            vector_domain = next(
+                (d for d in verify_layout.sum16_domains if d.key == "vector_sum16"),
+                None,
+            )
+            if vector_domain is None:
+                raise BuildError(
+                    f"{source_name}: target {target_rom} layout lacks vector_sum16 domain"
+                )
+            off = vector_domain.field
+            expected_word = target.stock_image.data[off : off + 2]
+            actual_word = source[off : off + 2]
+            if actual_word != expected_word:
+                raise BuildError(
+                    f"{source_name}: source {source_rom_id} retained vector_sum16 at "
+                    f"{off:#x} (0x{int.from_bytes(actual_word, 'big'):04x}) differs from "
+                    f"target {target_rom} (0x{int.from_bytes(expected_word, 'big'):04x})"
+                )
+        verify_layout = replace(
+            verify_layout,
+            build_stock_prefix=replace(
+                prefix,
+                sha256=sha256(source[: prefix.end]),
+            ),
+        )
+    try:
+        spliced_verification = rom_checksums.require_valid(
+            spliced,
+            verify_layout,
+            f"spliced {source_rom_id}->{target_rom} output",
+        )
+    except rom_checksums.ChecksumError as error:
+        raise BuildError(str(error)) from error
+
+    source_checksums = rom_checksums.ChecksumValues(
+        sum16_a=int.from_bytes(source[0x8200:0x8202], "big"),
+        sum16_b=int.from_bytes(source[0x20000:0x20002], "big"),
+        extra=(("boot_sum16", boot_stored),),
+    )
+    supersession_meta = {
+        "source_rom_id": source_rom_id,
+        "target_rom_id": target_rom,
+        "source_sha256": sha256(source),
+        "bootloader_sha256": bl_sha,
+        "bootloader_range": (
+            f"0x{rom_supersessions.BOOTLOADER_HASH_START:04x}"
+            f"..0x{rom_supersessions.BOOTLOADER_HASH_END:04x}"
+        ),
+        "key32_5fe0": f"0x{key32:08x}",
+        "bootloader_preserved": True,
+        "required_write_mode": "full",
+        "discard_source_calibrations": bool(discard_source_calibrations),
+        "target_stock_sha256": built_v3.source_sha256,
+        "target_built_sha256": built_v3.output_sha256,
+        "trim_scope": entry.trim_scope,
+        "tcm_pairing_note": entry.tcm_pairing_note,
+    }
+
+    return replace(
+        built_v3,
+        data=spliced,
+        detection=detection,
+        source_sha256=sha256(source),
+        output_sha256=sha256(spliced),
+        output_md5=md5(spliced),
+        source_checksums=source_checksums,
+        output_checksums=spliced_verification.stored,
+        retained_checksum_calculations=tuple(
+            (field, getattr(spliced_verification.calculated, field))
+            for field in spliced_verification.retained
+        ),
+        supersession=supersession_meta,
+    )
+
+
 def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None):
     """Compose the current runtime while preserving an existing calibration.
 
@@ -1765,6 +2008,15 @@ def manifest_data(result, input_path, output_path):
         else:
             document["stages"]["can_telemetry_sha256"] = result.calibration_transfer["fresh_build_sha256"]
         document["stages"]["calibration_sha256"] = result.output_sha256
+    if result.supersession is not None:
+        document["supersession"] = result.supersession
+        if result.live_tuning_instruction_count > 0:
+            document["stages"]["live_tuning_sha256"] = result.supersession["target_built_sha256"]
+        elif result.rotational_idle_instruction_count > 0:
+            document["stages"]["rotational_idle_sha256"] = result.supersession["target_built_sha256"]
+        else:
+            document["stages"]["can_telemetry_sha256"] = result.supersession["target_built_sha256"]
+        document["stages"]["supersession_splice_sha256"] = result.output_sha256
     if result.retained_checksum_calculations:
         document["audit"]["retained_checksums"] = {
             field: {"stored": getattr(result.output_checksums, field),
@@ -1840,9 +2092,30 @@ def main(argv=None):
                              "--profile replaces its Rolling Launch settings")
     parser.add_argument("--disable-launch-control", action="store_true",
                         help="with --upgrade, build with Launch Control disabled on every map")
+    parser.add_argument(
+        "--allow-supersession",
+        action="store_true",
+        help=(
+            "opt-in factory ROM supersession (v2 -> v3): validate a full source "
+            "ECU backup against defs/rom-supersessions.toml, build on registered "
+            "stock target v3, and splice source low-ROM [0x0000..0x8200)"
+        ),
+    )
+    parser.add_argument(
+        "--discard-source-calibrations",
+        action="store_true",
+        help=(
+            "with --allow-supersession, explicitly discard source calibrations "
+            "and build on the clean target stock baseline"
+        ),
+    )
     args = parser.parse_args(argv)
     if args.disable_launch_control and (not args.upgrade or args.profile):
         parser.error("--disable-launch-control takes --upgrade and no --profile")
+    if args.discard_source_calibrations and not args.allow_supersession:
+        parser.error("--discard-source-calibrations requires --allow-supersession")
+    if args.allow_supersession and args.upgrade:
+        parser.error("--allow-supersession cannot be combined with --upgrade")
 
     try:
         source = args.input.read_bytes()
@@ -1850,7 +2123,15 @@ def main(argv=None):
         if args.disable_launch_control:
             selected, _detection = select_rom(source, args.rom)
             profile = builtin_profile(_series_context(selected).key)
-        if args.upgrade:
+        if args.allow_supersession:
+            result = build_superseded_image(
+                source,
+                rom=args.rom,
+                profile=profile,
+                source_name=str(args.input),
+                discard_source_calibrations=args.discard_source_calibrations,
+            )
+        elif args.upgrade:
             result = upgrade_image(source, rom=args.rom, source_name=str(args.input), profile=profile)
         else:
             result = build_image(source, rom=args.rom, profile=profile, source_name=str(args.input))
@@ -1862,6 +2143,13 @@ def main(argv=None):
         f"status=PASS series={result.series} rom={result.rom} "
         f"detection={result.detection}"
     )
+    if result.supersession is not None:
+        sup = result.supersession
+        print(
+            f"supersession={sup['source_rom_id']}->{sup['target_rom_id']} "
+            f"bootloader_sha256={sup['bootloader_sha256']} "
+            f"discard_source_calibrations={str(sup['discard_source_calibrations']).lower()}"
+        )
     print(
         f"source={args.input} source_sha256={result.source_sha256} "
         f"source_checksums={_format_checksums(result.source_checksums)}"

@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
 from patches import runtime_targets
 from kb import spec as kb_spec
 from kb.repo import KbError
+from tools import rom_supersessions
 from tools.mapkit import dtc_projection
 
 COMPOSE = "tools/memgraph/docker-compose.yml"
@@ -28,6 +29,7 @@ IDENTITY_REGISTRY = "defs/rom-identities.toml"
 HOMOLOGY_REGISTRY = "rom-images/homology.toml"
 CHECKSUM_REGISTRY = "patches/checksum-layouts.toml"
 INHERITANCE_REGISTRY = "defs/rom-inheritance.toml"
+SUPERSESSION_REGISTRY = "defs/rom-supersessions.toml"
 ATLAS_MANIFESTS = "tools/romviz/roms/"
 KB_BENCH = "tools/kb/bench.toml"
 
@@ -331,13 +333,49 @@ def check_rom_registries():
                 f"patches/runtime_targets.py places {sorted(roms)} in {family}, "
                 f"{HOMOLOGY_REGISTRY} declares {sorted(members.get(family, ()))}"
             )
-    inheritors = frozenset(_toml(INHERITANCE_REGISTRY)["inherit"])
+    inherit_table = _toml(INHERITANCE_REGISTRY)["inherit"]
+    inheritors = frozenset(inherit_table)
+    inherit_bases = frozenset(
+        row["source"]
+        for row in inherit_table.values()
+        if isinstance(row, dict) and row.get("source")
+    )
     if inheritors != set(dtc_projection.INHERITED_ROMS):
         raise SourceError(
             f"tools/mapkit/dtc_projection.py shares the canonical registry with "
             f"{sorted(dtc_projection.INHERITED_ROMS)}, {INHERITANCE_REGISTRY} "
             f"declares {sorted(inheritors)}"
         )
+    try:
+        supersessions = rom_supersessions.parse_registry(
+            _toml(SUPERSESSION_REGISTRY),
+            source_name=SUPERSESSION_REGISTRY,
+        )
+    except rom_supersessions.SupersessionError as error:
+        raise SourceError(str(error)) from error
+    supersede_sources = frozenset(supersessions)
+    overlap = supersede_sources & (inheritors | inherit_bases)
+    if overlap:
+        raise SourceError(
+            f"{SUPERSESSION_REGISTRY} sources {sorted(overlap)} collide with "
+            f"{INHERITANCE_REGISTRY}"
+        )
+    for source, entry in supersessions.items():
+        if entry.target not in labels:
+            raise SourceError(
+                f"{SUPERSESSION_REGISTRY} target {entry.target} for {source} "
+                f"is not an active image in {IMAGE_REGISTRY}"
+            )
+        if entry.target not in identities:
+            raise SourceError(
+                f"{SUPERSESSION_REGISTRY} target {entry.target} for {source} "
+                f"is missing from {IDENTITY_REGISTRY}"
+            )
+        if entry.target not in layouts:
+            raise SourceError(
+                f"{SUPERSESSION_REGISTRY} target {entry.target} for {source} "
+                f"has no layout in {CHECKSUM_REGISTRY}"
+            )
     registries = frozenset(
         Path(path).name.removesuffix(".dtc.csv")
         for path in _tracked(".dtc.csv")

@@ -173,3 +173,85 @@ def test_dashboard_import_boundary_resolves_package_init_relative_imports():
         )
         is None
     )
+
+
+@pytest.mark.parametrize(
+    ("supersede_toml", "pattern"),
+    [
+        (
+            (
+                'schema_version = 1\n'
+                '[supersede.JK00A]\n'
+                'target = "JK08A"\n'
+                'mcu = "SH7058"\n'
+                'flash_size = 0x100000\n'
+                'required_key32 = [0xca908466]\n'
+                'allowed_bootloader_sha256 = ["' + "a" * 64 + '"]\n'
+                'trim_scope = "test"\n'
+                'evidence = "test"\n'
+            ),
+            "collide with defs/rom-inheritance.toml",
+        ),
+        (
+            (
+                'schema_version = 1\n'
+                '[supersede.JK08A]\n'
+                'target = "JK00D"\n'
+                'mcu = "SH7058"\n'
+                'flash_size = 0x100000\n'
+                'required_key32 = [0xca908466]\n'
+                'allowed_bootloader_sha256 = ["' + "a" * 64 + '"]\n'
+                'trim_scope = "test"\n'
+                'evidence = "test"\n'
+            ),
+            "collide with defs/rom-inheritance.toml",
+        ),
+        (
+            (
+                'schema_version = 1\n'
+                '[supersede.EY00C]\n'
+                'target = "NOPE1"\n'
+                'mcu = "SH7059"\n'
+                'flash_size = 0x180000\n'
+                'required_key32 = [0xf8f6b875]\n'
+                'allowed_bootloader_sha256 = ["' + "a" * 64 + '"]\n'
+                'trim_scope = "test"\n'
+                'evidence = "test"\n'
+            ),
+            "is not an active image",
+        ),
+        (
+            (
+                'schema_version = 1\n'
+                '[supersede.V100A]\n'
+                'target = "V200B"\n'
+                'mcu = "SH7058"\n'
+                'flash_size = 0x100000\n'
+                'required_key32 = [0xca908466]\n'
+                'allowed_bootloader_sha256 = ["' + "a" * 64 + '"]\n'
+                'trim_scope = "test"\n'
+                'evidence = "test"\n'
+                '[supersede.V200B]\n'
+                'target = "JK08A"\n'
+                'mcu = "SH7058"\n'
+                'flash_size = 0x100000\n'
+                'required_key32 = [0xca908466]\n'
+                'allowed_bootloader_sha256 = ["' + "a" * 64 + '"]\n'
+                'trim_scope = "test"\n'
+                'evidence = "test"\n'
+            ),
+            "multi-hop or cyclic",
+        ),
+    ],
+)
+def test_supersession_registry_drift_fails_single_source(monkeypatch, supersede_toml, pattern):
+    read = single_source._text
+
+    def drifted(path):
+        if path == single_source.SUPERSESSION_REGISTRY:
+            return supersede_toml
+        return read(path)
+
+    monkeypatch.setattr(single_source, "_text", drifted)
+    with pytest.raises(single_source.SourceError, match=pattern):
+        single_source.check_rom_registries()

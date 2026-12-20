@@ -722,6 +722,7 @@ inputs = [
     "defs/calibrator-descriptions.toml",
     "defs/rom-identities.toml",
     "defs/rom-inheritance.toml",
+    "defs/rom-supersessions.toml",
     "defs/definition-projections.toml",
     "defs/registries/JK08A-*.definition-addresses.csv",
     "defs/registries/*.dtc.csv",
@@ -737,6 +738,7 @@ inputs = [
     "patches/checksum-layouts.toml",
     "patches/can-telemetry-schema.json",
     "rom-images/roms.csv",
+    "tools/rom_supersessions.py",
     "tools/logs/live_tuning_protocol.py",
     "tools/mapkit/",
 ]

@@ -22,6 +22,7 @@ def test_lanes_partition_graph_docker_and_offline_checks():
     assert {
         "projection-contract",
         "single-source",
+        "rom-supersessions",
         "rom-address-profiles",
         "runtime-targets",
         "definition-projections",

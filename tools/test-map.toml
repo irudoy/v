@@ -78,6 +78,8 @@ paths = ["tools/hitachi_flasher/*.py"]
 pytest = [
     "patches/tests",
     "tools/hitachi_flasher/tests",
+    "tools/logs/tests",
+    "tools/mapkit/tests",
     "tools/tests",
 ]
 
@@ -305,6 +307,19 @@ pytest = [
     "tools/maps/tests",
     "tools/memgraph/tests",
     "tools/romviz/tests",
+    "tools/tests",
+]
+
+[[subsystem]]
+name = "rom supersessions"
+paths = [
+    "defs/rom-supersessions.toml",
+    "tools/rom_supersessions.py",
+]
+pytest = [
+    "patches/tests",
+    "tools/logs/tests",
+    "tools/mapkit/tests",
     "tools/tests",
 ]
 

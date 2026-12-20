@@ -297,7 +297,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             if args.reference:
                 ref_bytes = Path(args.reference).read_bytes()
             mode = "cal_only" if args.cal_only else "full"
-            validate_write_image(target_bytes, expected_size=None, mode=mode, reference_image=ref_bytes)
+            pre_mode = mode if (ref_bytes is not None or args.dry_run) else "full"
+            validate_write_image(target_bytes, expected_size=None, mode=pre_mode, reference_image=ref_bytes)
         elif args.command == "recover":
             if not args.allow_write:
                 print("Refusing live recovery write without --allow-write.", file=sys.stderr)
@@ -379,7 +380,10 @@ def main(argv: Sequence[str] | None = None) -> int:
                     "use the 'recover' command with a known-good backup image"
                 )
             expected = ident.rom_size if ident.rom_size > 0 else None
-            sha, key32, _, _ = validate_write_image(target_bytes, expected_size=expected, mode=mode)
+            pre_mode = mode if (ref_bytes is not None or args.dry_run) else "full"
+            sha, key32, _, _ = validate_write_image(
+                target_bytes, expected_size=expected, mode=pre_mode, reference_image=ref_bytes
+            )
             if ident.key32_5fe0 is not None and ident.key32_5fe0 != key32:
                 raise FlashSafetyViolationError(
                     f"key32 mismatch: image=0x{key32:08X} != ecu=0x{ident.key32_5fe0:08X}"

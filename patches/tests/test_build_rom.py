@@ -23,6 +23,7 @@ from patches import rom_checksums
 from patches import rotational_idle_layout
 from patches import runtime_targets
 from tools import rom_homology
+from tools import rom_supersessions
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -1083,6 +1084,323 @@ class BuildArtifactsTest(unittest.TestCase):
                     write.assert_not_called()
                     self.assertEqual(build_rom.main([str(STOCK), "--verify-only"]), 0)
                     write.assert_not_called()
+
+
+class SupersessionBuildTest(unittest.TestCase):
+    """Fail-closed ROM supersession (--allow-supersession) splice, checksums, and guards."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.images = rom_homology.load_images()
+        cls.jk08a = cls.images["JK08A"].data
+        cls.ek7a = cls.images["1EK7A"].data
+        cls.jk00c = cls.images["JK00C"].data
+        cls.jk00d = cls.images["JK00D"].data
+
+    @staticmethod
+    def _synthetic_unregistered_v2(base_stock: bytes, source_id: str, stamp_xor: int = 0x5A) -> bytes:
+        """Create a synthetic unregistered v2 backup sharing [0x0000..0x6EFE) with distinct [0x7000..0x702F] stamp."""
+        raw = bytearray(base_stock)
+        # Distinct HIEOLPG/low-ROM stamp outside [0x0000..0x6EFE)
+        raw[0x7010] ^= stamp_xor
+        tag = f"1{source_id}00000".encode("ascii")
+        raw[0x8204:0x820F] = tag
+        raw[0x820F:0x821A] = tag
+        # Modify calibration byte so v2 differs from v3 above 0x8200
+        raw[0x8500] ^= 0x11
+        return bytes(raw)
+
+    def test_unregistered_v2_to_jk08a_splice_manifest_and_fail_closed_guards(self):
+        v2 = self._synthetic_unregistered_v2(self.jk08a, "JK99A")
+        bl_sha = rom_supersessions.bootloader_sha256(self.jk08a)
+        k32 = rom_supersessions.key32_5fe0(self.jk08a)
+        registry = {
+            "JK99A": rom_supersessions.Supersession(
+                source="JK99A",
+                target="JK08A",
+                mcu="SH7058",
+                flash_size=0x100000,
+                required_key32=(k32,),
+                allowed_bootloader_sha256=(bl_sha,),
+                trim_scope="V36 synthetic test trim",
+                evidence="Synthetic unit test",
+                tcm_pairing_note="No TCM update required",
+            )
+        }
+
+        # Without --allow-supersession, build_image remains strictly fail-closed.
+        with self.assertRaises(build_rom.BuildError):
+            build_rom.build_image(v2, source_name="v2-backup.bin")
+
+        # Unregistered source requires explicit --discard-source-calibrations.
+        with self.assertRaisesRegex(build_rom.BuildError, "--discard-source-calibrations"):
+            build_rom.build_superseded_image(
+                v2, source_name="v2-backup.bin", supersessions=registry
+            )
+
+        # Unregistered source not present in supersessions is rejected.
+        with self.assertRaisesRegex(build_rom.BuildError, "no declared supersession"):
+            build_rom.build_superseded_image(
+                v2,
+                source_name="v2-backup.bin",
+                discard_source_calibrations=True,
+                supersessions={},
+            )
+
+        # Wrong explicit --rom selector is rejected.
+        with self.assertRaisesRegex(build_rom.BuildError, "targets JK08A, not JK00D"):
+            build_rom.build_superseded_image(
+                v2,
+                rom="JK00D",
+                source_name="v2-backup.bin",
+                discard_source_calibrations=True,
+                supersessions=registry,
+            )
+
+        # Happy path: builds on stock JK08A and splices v2[:0x8200] + built_v3[0x8200:].
+        result = build_rom.build_superseded_image(
+            v2,
+            source_name="v2-backup.bin",
+            discard_source_calibrations=True,
+            supersessions=registry,
+        )
+        built_v3 = build_rom.build_image(self.jk08a, rom="JK08A", source_name="JK08A stock")
+        self.assertEqual(result.rom, "JK08A")
+        self.assertEqual(result.detection, "supersession-auto")
+        self.assertEqual(result.data[:0x8200], v2[:0x8200])
+        self.assertNotEqual(result.data[:0x8200], self.jk08a[:0x8200])
+        self.assertEqual(result.data[0x8200:], built_v3.data[0x8200:])
+
+        manifest = build_rom.manifest_data(result, Path("/tmp/v2.bin"), Path("/tmp/v3.bin"))
+        self.assertIn("supersession", manifest)
+        sup = manifest["supersession"]
+        self.assertEqual(sup["source_rom_id"], "JK99A")
+        self.assertEqual(sup["target_rom_id"], "JK08A")
+        self.assertEqual(sup["source_sha256"], build_rom.sha256(v2))
+        self.assertEqual(sup["bootloader_sha256"], bl_sha)
+        self.assertTrue(sup["bootloader_preserved"])
+        self.assertEqual(sup["required_write_mode"], "full")
+        self.assertTrue(sup["discard_source_calibrations"])
+        self.assertEqual(manifest["stages"]["supersession_splice_sha256"], result.output_sha256)
+
+    def test_build_stock_prefix_rebind_for_1ek7a_retained_vector_sum16(self):
+        v2 = self._synthetic_unregistered_v2(self.ek7a, "1EK9A", stamp_xor=0xA5)
+        bl_sha = rom_supersessions.bootloader_sha256(self.ek7a)
+        k32 = rom_supersessions.key32_5fe0(self.ek7a)
+        registry = {
+            "1EK9A": rom_supersessions.Supersession(
+                source="1EK9A",
+                target="1EK7A",
+                mcu="SH7059",
+                flash_size=0x180000,
+                required_key32=(k32,),
+                allowed_bootloader_sha256=(bl_sha,),
+                trim_scope="Z34 13MY 6MT test trim",
+                evidence="Synthetic 2FZ35YN21 prefix test",
+            )
+        }
+        # Confirm v2's [:0x8200] prefix SHA-256 differs from stock 1EK7A's pinned build_stock_prefix.
+        target = runtime_targets.load_runtime_target("1EK7A")
+        self.assertIsNotNone(target.checksum_layout.build_stock_prefix)
+        self.assertNotEqual(
+            build_rom.sha256(v2[:0x8200]),
+            target.checksum_layout.build_stock_prefix.sha256,
+        )
+
+        result = build_rom.build_superseded_image(
+            v2,
+            rom="1EK7A",
+            source_name="1ek9a-backup.bin",
+            discard_source_calibrations=True,
+            supersessions=registry,
+        )
+        self.assertEqual(result.rom, "1EK7A")
+        self.assertEqual(result.detection, "supersession-explicit")
+        self.assertEqual(result.data[:0x8200], v2[:0x8200])
+        self.assertEqual(
+            dict(result.retained_checksum_calculations).keys(), {"vector_sum16"}
+        )
+
+    def test_bootloader_key32_boot_sum16_and_runtime_magic_rejections(self):
+        bl_sha = rom_supersessions.bootloader_sha256(self.jk00d)
+        k32 = rom_supersessions.key32_5fe0(self.jk00d)
+        registry = {
+            "JK00C": rom_supersessions.Supersession(
+                source="JK00C",
+                target="JK00D",
+                mcu="SH7058",
+                flash_size=0x100000,
+                required_key32=(k32,),
+                allowed_bootloader_sha256=(bl_sha,),
+                trim_scope="V36 350GT test",
+                evidence="Tracked JK00C/JK00D pair",
+            )
+        }
+
+        # Registered unmodified stock JK00C -> JK00D succeeds without --discard-source-calibrations.
+        clean = build_rom.build_superseded_image(
+            self.jk00c, source_name="jk00c-stock.bin", supersessions=registry
+        )
+        self.assertEqual(clean.data[:0x8200], self.jk00c[:0x8200])
+        self.assertFalse(clean.supersession["discard_source_calibrations"])
+
+        # Modified calibration in registered source fails without --discard-source-calibrations.
+        tuned_v2 = bytearray(self.jk00c)
+        tuned_v2[0x8500] ^= 0xFF
+        with self.assertRaisesRegex(build_rom.BuildError, "differs from registered stock"):
+            build_rom.build_superseded_image(
+                bytes(tuned_v2), source_name="jk00c-tuned.bin", supersessions=registry
+            )
+
+        # Runtime magic headers (MSCF, MSPE) fail without --discard-source-calibrations.
+        for magic in (b"MSCF", b"MSPE"):
+            with self.subTest(magic=magic):
+                with_magic = bytearray(self.jk00c)
+                with_magic[0xD6800:0xD6804] = magic
+                with self.assertRaisesRegex(build_rom.BuildError, magic.decode("ascii")):
+                    build_rom.build_superseded_image(
+                        bytes(with_magic), source_name="jk00c-magic.bin", supersessions=registry
+                    )
+
+        # Half-corrupted embedded ROM ID (Copy 2 != Copy 1) fails closed.
+        half_corrupt = bytearray(self.jk00c)
+        half_corrupt[0x820F:0x821A] = b"1JK00D00000"
+        with self.assertRaisesRegex(build_rom.BuildError, "copy mismatch"):
+            build_rom.build_superseded_image(
+                bytes(half_corrupt),
+                source_name="jk00c-halfcorrupt.bin",
+                discard_source_calibrations=True,
+                supersessions=registry,
+            )
+
+        # Wrong key32@0x5FE0 is rejected even with --discard-source-calibrations.
+        bad_key = bytearray(self.jk00c)
+        bad_key[0x5FE0] ^= 0x01
+        with self.assertRaisesRegex(build_rom.BuildError, "key32@0x5FE0"):
+            build_rom.build_superseded_image(
+                bytes(bad_key),
+                source_name="jk00c-badkey.bin",
+                discard_source_calibrations=True,
+                supersessions=registry,
+            )
+
+        # Same key32 but altered bootloader byte inside [0x0000..0x6EFE) is rejected.
+        bad_bl = bytearray(self.jk00c)
+        bad_bl[0x1000] ^= 0x01
+        with self.assertRaisesRegex(build_rom.BuildError, "bootloader"):
+            build_rom.build_superseded_image(
+                bytes(bad_bl),
+                source_name="jk00c-badbl.bin",
+                discard_source_calibrations=True,
+                supersessions=registry,
+            )
+
+        # Corrupt boot_sum16 (at 0x5FFE, which lies inside [0x0000..0x6EFE), so allow its bl_sha explicitly).
+        bad_boot = bytearray(self.jk00c)
+        bad_boot[0x5FFE] ^= 0x01
+        bad_boot_reg = {
+            "JK00C": replace(
+                registry["JK00C"],
+                allowed_bootloader_sha256=(rom_supersessions.bootloader_sha256(bytes(bad_boot)),),
+            )
+        }
+        with self.assertRaisesRegex(build_rom.BuildError, "boot_sum16"):
+            build_rom.build_superseded_image(
+                bytes(bad_boot),
+                source_name="jk00c-badboot.bin",
+                discard_source_calibrations=True,
+                supersessions=bad_boot_reg,
+            )
+
+        # Corrupted boot header flags at 0x8000/0x8080 fail closed.
+        bad_flags = bytearray(self.jk00c)
+        bad_flags[0x8000] = 0x00
+        bad_flags[0x8080] = 0x00
+        with self.assertRaisesRegex(build_rom.BuildError, "boot header flags invalid"):
+            build_rom.build_superseded_image(
+                bytes(bad_flags),
+                source_name="jk00c-badflags.bin",
+                discard_source_calibrations=True,
+                supersessions=registry,
+            )
+
+        # Corrupted retained vector_sum16 at 0x6EFE on 1EK7A (2FZ35YN21) fails closed.
+        ek_v2 = bytearray(self._synthetic_unregistered_v2(self.ek7a, "1EK9A", stamp_xor=0xA5))
+        ek_v2[0x6EFE] ^= 0xFF
+        ek_reg = {
+            "1EK9A": rom_supersessions.Supersession(
+                source="1EK9A",
+                target="1EK7A",
+                mcu="SH7059",
+                flash_size=0x180000,
+                required_key32=(rom_supersessions.key32_5fe0(self.ek7a),),
+                allowed_bootloader_sha256=(rom_supersessions.bootloader_sha256(self.ek7a),),
+                trim_scope="Z34 13MY 6MT test trim",
+                evidence="Corrupted 0x6EFE test",
+            )
+        }
+        with self.assertRaisesRegex(build_rom.BuildError, "retained vector_sum16"):
+            build_rom.build_superseded_image(
+                bytes(ek_v2),
+                rom="1EK7A",
+                source_name="1ek9a-bad6efe.bin",
+                discard_source_calibrations=True,
+                supersessions=ek_reg,
+            )
+
+        # Unvalidated/incompatible local registry entry targeting 1EK7A with 1WW3A key/bl fails closed.
+        ww3a = self.images["1WW3A"].data
+        incompat_reg = {
+            "1WW3A": rom_supersessions.Supersession(
+                source="1WW3A",
+                target="1EK7A",
+                mcu="SH7059",
+                flash_size=0x180000,
+                required_key32=(rom_supersessions.key32_5fe0(ww3a),),
+                allowed_bootloader_sha256=(rom_supersessions.bootloader_sha256(ww3a),),
+                trim_scope="Incompatible bootloader test",
+                evidence="Adversarial fixture",
+            )
+        }
+        with self.assertRaisesRegex(build_rom.BuildError, "1EK7A stock target.*key32@0x5FE0"):
+            build_rom.build_superseded_image(
+                ww3a,
+                rom="1EK7A",
+                source_name="1ww3a-stock.bin",
+                discard_source_calibrations=True,
+                supersessions=incompat_reg,
+            )
+
+        # Multi-hop registry passed directly to build_superseded_image is rejected fail-closed.
+        multihop_reg = {
+            "JK00C": registry["JK00C"],
+            "JK00D": rom_supersessions.Supersession(
+                source="JK00D",
+                target="JK08A",
+                mcu="SH7058",
+                flash_size=0x100000,
+                required_key32=(k32,),
+                allowed_bootloader_sha256=(bl_sha,),
+                trim_scope="Chain test",
+                evidence="Chain test",
+            ),
+        }
+        with self.assertRaisesRegex(build_rom.BuildError, "multi-hop or cyclic"):
+            build_rom.build_superseded_image(
+                self.jk00c,
+                source_name="jk00c-stock.bin",
+                discard_source_calibrations=True,
+                supersessions=multihop_reg,
+            )
+
+    def test_cli_supersession_flag_combinations_fail_closed(self):
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as e1:
+                build_rom.main([str(STOCK), "--discard-source-calibrations", "--verify-only"])
+            self.assertEqual(e1.exception.code, 2)
+            with self.assertRaises(SystemExit) as e2:
+                build_rom.main([str(STOCK), "--allow-supersession", "--upgrade", "--verify-only"])
+            self.assertEqual(e2.exception.code, 2)
 
 
 if __name__ == "__main__":

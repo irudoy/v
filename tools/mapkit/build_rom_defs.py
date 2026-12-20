@@ -27,6 +27,7 @@ from patches import (
     rom_checksums,
     runtime_targets,
 )
+from tools import rom_supersessions
 from tools.logs import can_telemetry, live_tuning_protocol
 from tools.mapkit import (
     calibrator_descriptions,
@@ -1395,11 +1396,20 @@ def build_rom_entry(
     return rom_entry
 
 
-def build_pack(*, graph=None) -> dict:
+def build_pack(*, graph=None, supersessions_path: Path | None = None) -> dict:
     """Build the complete JSON ROM definition pack for all registered ROMs."""
     targets = definition_targets.registered_targets()
     _layouts, layout_by_rom = rom_checksums.load_registry()
     logparam_map = _logparam_to_channel_map()
+    registry_path = (
+        rom_supersessions.DEFAULT_REGISTRY
+        if supersessions_path is None
+        else Path(supersessions_path)
+    )
+    supersessions = rom_supersessions.load_registry(registry_path)
+    rom_supersessions.validate_registry(
+        supersessions, source_name=str(registry_path)
+    )
     facts_cache: dict = {}
 
     roms: list[dict] = []
@@ -1422,6 +1432,7 @@ def build_pack(*, graph=None) -> dict:
         "schema_version": SCHEMA_VERSION,
         "generated_by": GENERATOR_ID,
         "roms": roms,
+        "supersessions": rom_supersessions.export_json(supersessions),
     }
 
 

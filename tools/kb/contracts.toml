@@ -84,6 +84,7 @@ rows = [
   ["`rom-images/roms.csv`", "Images and digests", "itself"],
   ["`rom-images/homology.toml`", "Families, relationships and layouts", "itself"],
   ["`defs/rom-identities.toml`, `defs/rom-inheritance.toml`", "Image identities and definition inheritance", "themselves"],
+  ["`defs/rom-supersessions.toml`", "Single-hop factory ROM supersessions (`source -> target`) and bootloader allowlists", "itself"],
   ["Ghidra export directories", "Code structure", "`l0/<layout>/`"],
   ["`tools/ghidra/symbols/7mfk.csv`", "Curated function names of `7mfk`", "Names of `fn` meanings"],
   ["`tools/ghidra/symbols/1nd.csv`", "Curated function names of `1nd`", "Names of `fn` meanings"],

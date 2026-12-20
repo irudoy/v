@@ -43,10 +43,58 @@ make rom-build INPUT=STOCK.bin OUTPUT=OUTPUT.bin ROM=1ND0A
 The default `--rom auto` mode identifies the exact member from the registered
 image size and immutable identity bytes at `0x8204..0x8219`. It does not inspect
 the file name. An explicit selector bypasses selection ambiguity but does not
-bypass image validation. Without `UPGRADE=1`, both modes require the input to be byte-identical to
-the registered stock image of the selected member. A built, calibrated, or
-otherwise modified image is rejected before composition, and the message names
-the calibration transfer commands.
+bypass image validation. Without `UPGRADE=1` or `--allow-supersession`, both
+modes require the input to be byte-identical to the registered stock image of
+the selected member. A built, calibrated, or otherwise modified image is
+rejected before composition, and the message names the calibration transfer
+commands.
+
+## Fail-closed ROM supersession (`--allow-supersession`)
+
+When moving an ECU from a superseded factory revision (`v1`/`v2`) to its
+declared latest active baseline (`v3`) in `../defs/rom-supersessions.toml`,
+pass `--allow-supersession` with the vehicle's full ECU readback backup:
+
+```bash
+uv run python patches/build_rom.py tmp/v2-backup.bin \
+  --allow-supersession --discard-source-calibrations \
+  --output tmp/v3-spliced.bin
+```
+
+Without `--allow-supersession`, the builder remains strictly 1-to-1 and
+fail-closed. With `--allow-supersession`:
+
+1. **Registry and bootloader gate:** The dual embedded ROM ID stamps at
+   `0x8204..0x8219` (both copies identical) must match a declared
+   `source -> target` entry in `../defs/rom-supersessions.toml`, and `--rom`
+   (if specified) must equal `target`. The registry is checked for single-hop
+   acyclicity, both `source` and target stock images must satisfy `flash_size`,
+   non-blank low-ROM bootloader, `key32@0x5FE0` in `required_key32`, and
+   `sha256([0x0000..0x6EFE))` in `allowed_bootloader_sha256`, and `source` must
+   pass low-ROM `boot_sum16` (`0x0000..0x5FFE` against `0x5FFE`) and boot
+   header flags at `0x8000`/`0x8080`.
+2. **Non-stock and unverified calibration guard:** The builder scans
+   `backup[0x8200:]` for runtime magic headers (`MSCF`, `MSPE`, `LCCF`, `CTCF`,
+   `RICF`, `LTCF`, `TEL3`) and compares against registered stock when `source`
+   exists in `rom-images/roms.csv`. When `source` is unregistered (the normal
+   supersession case) or carries non-stock bytes or runtime headers, the build
+   refuses to proceed unless `--discard-source-calibrations` is passed
+   explicitly.
+3. **Target runtime build and low-ROM splice:** The builder runs the normal
+   stock composition and preservation checks on the registered stock `target`
+   (`stock_v3 -> built_v3`), then splices `backup_v2[0x0000:0x8200] +
+   built_v3[0x8200:]`. For layouts with a pinned `build_stock_prefix` (such as
+   `2FZ35YN21` retained `vector_sum16`), the builder verifies `prefix.end <=
+   0x8200` and matching retained `vector_sum16` at `0x6EFE`, then rebinds the
+   prefix SHA-256 to `backup_v2[:prefix.end]` before final checksum
+   verification across all writable and low-ROM domains.
+4. **Manifest provenance:** Output manifests include a `supersession` object
+   recording `source_rom_id`, `target_rom_id`, `source_sha256`,
+   `bootloader_sha256`, `bootloader_preserved = true`,
+   `required_write_mode = "full"`, `discard_source_calibrations`, and the
+   intermediate `target_stock_sha256` / `target_built_sha256` digests. Spliced
+   images must be written in `full` mode (`34 82`); `cal_only` (`34 81`)
+   rejects any embedded ROM ID change.
 
 An existing complete image upgrades in one invocation of the same builder:
 
