@@ -843,7 +843,11 @@ class MergeTest(unittest.TestCase):
         symbol = result.symbols[SymbolKey("jk00c", "fn", 0x4B27C)]
         self.assertEqual(symbol.meaning.key, self.EVALUATOR)
         self.assertEqual(symbol.former, ("vivid-capuchin",))
-        self.assertEqual(sorted(symbol.meaning.symbols), ["7mfk", "jk00c", "jk00d", "jk78c"])
+        expected_layouts = sorted({
+            *self.base.meaning_of(SymbolKey("7mfk", "fn", 0x4A238)).symbols,
+            "jk00c",
+        })
+        self.assertEqual(sorted(symbol.meaning.symbols), expected_layouts)
         self.assertEqual(change.lines, [
             f"merge {self.CAPUCHIN} into {self.EVALUATOR}: jk00c:0004b27c function-match at "
             "jk00c:0004b27c to 7mfk:0004a238 count 1 value mnemonic; 1 reference rewritten"])
