@@ -266,6 +266,7 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
         'rolling': tmp_path / 'rolling.toml',
         'telemetry': tmp_path / 'telemetry.toml',
         'rotational_idle': tmp_path / 'rotational.toml',
+        'live_tuning': tmp_path / 'live_tuning.toml',
         'relocated': tmp_path / 'relocated.toml',
     }
     for path in paths.values():
@@ -273,11 +274,13 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     monkeypatch.setattr(generator.launch_control_assembly, 'DEFAULT_PAYLOADS', paths['rolling'])
     monkeypatch.setattr(generator.can_telemetry_assembly, 'DEFAULT_PAYLOADS', paths['telemetry'])
     monkeypatch.setattr(generator.rotational_idle_assembly, 'DEFAULT_PAYLOADS', paths['rotational_idle'])
+    monkeypatch.setattr(generator.live_tuning_assembly, 'DEFAULT_PAYLOADS', paths['live_tuning'])
     monkeypatch.setattr(generator.runtime_targets, 'DEFAULT_PAYLOADS', paths['relocated'])
     monkeypatch.setattr(generator.runtime_targets, 'RELOCATED_ROMS', ('FIRST', 'SECOND'))
     monkeypatch.setattr(generator, 'build_rolling', lambda: CONTENT)
     monkeypatch.setattr(generator, 'build_telemetry', lambda: CONTENT)
     monkeypatch.setattr(generator, 'build_rotational_idle', lambda: CONTENT)
+    monkeypatch.setattr(generator, 'build_live_tuning', lambda: CONTENT)
     monkeypatch.setattr(generator, 'build_locks', lambda rom: rom)
     monkeypatch.setattr(generator, 'render', lambda locks: CONTENT if locks == ['FIRST', 'SECOND'] else '')
     assert generator.main(['--all', '--check']) == 0
@@ -285,10 +288,14 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     assert 'family=launch_control' in out
     assert 'family=telemetry' in out
     assert 'family=rotational_idle' in out
+    assert 'family=live_tuning' in out
     assert 'targets=2' in out
     with pytest.raises(SystemExit) as error:
         generator.main(['--all', '--telemetry', '--check'])
     assert error.value.code == 2
+    with pytest.raises(SystemExit) as error_lt:
+        generator.main(['--all', '--live-tuning', '--check'])
+    assert error_lt.value.code == 2
 
 
 def test_eep_kernel_mode_checks_and_writes_without_update(tmp_path, monkeypatch, capsys):
