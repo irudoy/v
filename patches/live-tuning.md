@@ -342,10 +342,11 @@ Live Tuning hooks two stock 4-byte vectors above `CAN Telemetry v3`:
      preserves `SR.I == 15` on exit.
    - **Mailbox 31 pre-dispatch (`base + 0x0F`, default `0x6FF`):** If
      `telemetry_config_valid() == 1`, `RXPR1[31] == 1`, `RFPR1[31] == 0` (data
-     frame, not remote frame), `(CTRL0 & 0x0008) == 0` (standard 11-bit ID,
-     `IDE == 0`), and `DLC == 8`, reads both 32-bit payload words
-     (`r4 = @(8, mb31)`, `r5 = @(12, mb31)`) and inspects
-     `opcode = (r4 >> 24)`:
+     frame, not remote frame), `(CTRL0 & 0x000C) == 0` (`RTR == 0 && IDE == 0`,
+     standard 11-bit data frame), and `(DLC & 0x0F) == 8`, reads the 8-byte
+     payload via four 16-bit `mov.w` transfers (`@(8..14, mb31)` packed into
+     `r4`/`r5`, per SH7058S HCAN-II Section 17.2.1 forbidding 32-bit `mov.l`
+     accesses on 16-bit mailbox registers) and inspects `opcode = (r4 >> 24)`:
      - If `0x20 <= opcode <= 0x2F`: clears `RXPR1`/`RFPR1`/`UMSR1` for
        mailbox 31, verifies CRC-16/CCITT-FALSE via `telemetry_crc16`
        (`0x000D44C0`), dispatches `lt_control_dispatch`, and queues the 8-byte
@@ -376,20 +377,29 @@ Live Tuning hooks two stock 4-byte vectors above `CAN Telemetry v3`:
    - Calls `telemetry_capture` (`0x000D4340`).
    - **Post-capture immediate transmit:** After `telemetry_capture` returns,
      if `resp_pending == 1 && telemetry.tx_active == 0 && (TXPR1 & mb26_mask) == 0`,
-     loads `base + 0x0E` (`0x6FE`) into Mailbox 26, sets `lt_tx_active = 1`,
-     clears `lt_tx_age = 0` and `resp_pending = 0`, and sets `TXPR1[26] = 1`.
+     loads `base + 0x0E` (`0x6FE`) into Mailbox 26 (writing the 8-byte payload
+     via four 16-bit `mov.w` transfers per SH7058S HCAN-II Section 17.2.1),
+     sets `lt_tx_active = 1`, clears `lt_tx_age = 0` and `resp_pending = 0`, and
+     sets `TXPR1[26] = 1`.
 
 2. **HCAN1 `SLE1` ISR hook (`0x000203A0` -> `lt_sle1_isr`):**
    - Saves `r0..r7, pr`.
-   - If `lt_tx_active == 1` and (`TXACK1[26] == 1` or `ABACK1[26] == 1`):
-     clears `TXACK1[26]`/`ABACK1[26]` and `IRR1` (`0x0100`), clears
-     `lt_tx_active = 0` and `lt_tx_age = 0`, and skips
-     `telemetry_handle_completion` (preventing false telemetry `abort_count`
-     increments if a `0x6FE` frame aborts).
-   - Otherwise calls `telemetry_handle_completion` (`0x000D4880`).
-   - Immediately afterward, if `resp_pending == 1 && telemetry.tx_active == 0 && (TXPR1 & mb26_mask) == 0`,
-     loads the queued `0x6FE` frame into Mailbox 26, sets `lt_tx_active = 1`,
-     clears `lt_tx_age = 0` and `resp_pending = 0`, and sets `TXPR1[26] = 1`.
+   - Whenever `lt_tx_active == 1`, skips `telemetry_handle_completion`
+     (preventing both false telemetry `abort_count` increments and any Mailbox 26
+     completion TOCTOU race while a `0x6FE` frame is in flight):
+     - If `TXACK1[26] == 1` or `ABACK1[26] == 1`: clears `TXACK1[26]`/`ABACK1[26]`
+       and `IRR1` (`0x0100`), clears `lt_tx_active = 0` and `lt_tx_age = 0`,
+       then calls `lt_mb26_submit`.
+     - If `(TXACK1[26] | ABACK1[26]) == 0` (ISR triggered by another mailbox
+       while `0x6FE` is still pending): branches directly to register restore
+       and tail-chains to the stock `SLE1` ISR without calling
+       `telemetry_handle_completion` or `lt_mb26_submit`.
+   - When `lt_tx_active == 0`, calls `telemetry_handle_completion` (`0x000D4880`),
+     then calls `lt_mb26_submit`.
+   - In `lt_mb26_submit`, if `resp_pending == 1 && lt_tx_active == 0 && telemetry.tx_active == 0 && (TXPR1 & mb26_mask) == 0`,
+     loads the queued `0x6FE` frame into Mailbox 26 via four 16-bit `mov.w`
+     writes, sets `lt_tx_active = 1`, clears `lt_tx_age = 0` and
+     `resp_pending = 0`, and sets `TXPR1[26] = 1`.
    - Restores `r1..r7, pr` and **tail-chains directly to the stock `SLE1` ISR**
      (`0x000C7914` on `JK08A`, restoring `r0` in the `jmp @r0` delay slot,
      identical to `patches/can-telemetry-tail-chain-wrapper.s`), avoiding any

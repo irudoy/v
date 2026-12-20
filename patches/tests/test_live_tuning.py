@@ -9,9 +9,14 @@ from types import SimpleNamespace
 
 import pytest
 
+from patches import apply_live_tuning
+from patches import can_telemetry
 from patches import can_telemetry_compose
+from patches import jk08a_checksums
 from patches import jk08a_runtime_reservations as reservations
 from patches import live_tuning as lt
+from patches import live_tuning_assembly
+from patches import live_tuning_compose
 from patches import live_tuning_layout as lt_layout
 from patches import rotational_idle_compose
 from tools.logs import live_tuning_protocol as proto
@@ -85,7 +90,7 @@ def test_layout_matches_model_constants_and_budget(layout: lt_layout.Layout):
     assert layout.schema_version == 1
     assert layout.rom == "JK08A"
     assert layout.byte_order == "big"
-    assert layout.payloads_ready is False
+    assert layout.payloads_ready is True
     assert (layout.free_rom.start, layout.free_rom.end) == (0x000DA000, 0x000E1C2A)
     assert (layout.owned_rom.start, layout.owned_rom.end) == (0x000DA000, 0x000DC400)
     assert (layout.reserved_rom.start, layout.reserved_rom.end) == (0x000DC000, 0x000DC400)
@@ -173,8 +178,36 @@ def test_layout_validation_fails_closed(layout: lt_layout.Layout):
         hooks[idx] = new_hook
         return replace(layout, hooks=tuple(hooks))
 
+    # ABI-only layout remains structurally valid when payloads_ready=False.
+    lt_layout.validate_structure(replace(layout, payloads_ready=False))
+
     bad_cases = (
-        replace(layout, payloads_ready=True),
+        replace(layout, expected_composition_sha256=lt_layout.PLACEHOLDER_SHA256),
+        replace(
+            layout,
+            assembly_units=(
+                replace(
+                    layout.assembly_units[0],
+                    expected_sha256=lt_layout.PLACEHOLDER_SHA256,
+                ),
+            )
+            + layout.assembly_units[1:],
+        ),
+        replace(
+            layout,
+            assembly_units=(
+                replace(layout.assembly_units[0], instruction_count=0),
+            )
+            + layout.assembly_units[1:],
+        ),
+        replace(
+            layout,
+            payloads_ready=False,
+            assembly_units=(
+                replace(layout.assembly_units[0], instruction_count=-1),
+            )
+            + layout.assembly_units[1:],
+        ),
         replace(
             layout,
             reserved_rom=replace(layout.reserved_rom, start=layout.reserved_rom.start - 4),
@@ -210,17 +243,41 @@ def test_runtime_reservations_guard_live_tuning_payloads_and_erased_claims(
 ):
     ledger = reservations.load_ledger()
 
-    # payloads_ready=True must fail closed until live_tuning_compose is wired in LT-2.
+    # payloads_ready=True composes Live Tuning on top of the 4-layer base and
+    # checks every owner's future_rom reserve is erased.
     monkeypatch.setattr(
         reservations.live_tuning_layout,
         "load_layout",
-        lambda: replace(layout, payloads_ready=True),
+        lambda: layout,
     )
-    with pytest.raises(NotImplementedError, match="live_tuning_compose"):
+    erased_rom = bytearray(b"\xff" * 0x100000)
+    calls = []
+
+    def fake_live_compose(*, base):
+        calls.append(len(base))
+        return SimpleNamespace(data=erased_rom)
+
+    monkeypatch.setattr(reservations.rotational_idle_compose, "compose", lambda *_a, **_kw: SimpleNamespace(data=b"\xff" * 0x100000))
+    monkeypatch.setattr(reservations.live_tuning_compose, "compose", fake_live_compose)
+    reservations.validate_ledger(ledger)
+    assert calls == [0x100000]
+
+    dirty_reserve = bytearray(erased_rom)
+    dirty_reserve[layout.reserved_rom.start] = 0x00
+    monkeypatch.setattr(
+        reservations.live_tuning_compose,
+        "compose",
+        lambda *, base: SimpleNamespace(data=dirty_reserve),
+    )
+    with pytest.raises(ValueError, match="ROM reserve is not erased"):
         reservations.validate_ledger(ledger)
 
     # While payloads_ready=False, non-erased bytes inside claimed_rom_ranges fail closed.
-    monkeypatch.setattr(reservations.live_tuning_layout, "load_layout", lambda: layout)
+    monkeypatch.setattr(
+        reservations.live_tuning_layout,
+        "load_layout",
+        lambda: replace(layout, payloads_ready=False),
+    )
     dirty_rom = bytearray(b"\xff" * 0x100000)
     dirty_rom[layout.configuration.start] = 0x00
     monkeypatch.setattr(
@@ -235,13 +292,91 @@ def test_runtime_reservations_guard_live_tuning_payloads_and_erased_claims(
 def test_validate_assembled_blob_respects_payloads_ready(layout: lt_layout.Layout):
     unit = layout.assembly_unit_by_key["hooks"]
     blob = bytes([0xFF]) * unit.span.size
-    assert lt_layout.validate_assembled_blob(unit, blob, payloads_ready=False) == blob
+    unlocked_unit = replace(unit, expected_sha256=lt_layout.PLACEHOLDER_SHA256)
+    assert lt_layout.validate_assembled_blob(unlocked_unit, blob, payloads_ready=False) == blob
     with pytest.raises(ValueError, match="expected_sha256 is unset"):
-        lt_layout.validate_assembled_blob(unit, blob, payloads_ready=True)
+        lt_layout.validate_assembled_blob(unlocked_unit, blob, payloads_ready=True)
     locked_unit = replace(unit, expected_sha256=hashlib.sha256(blob).hexdigest())
     assert lt_layout.validate_assembled_blob(locked_unit, blob, payloads_ready=True) == blob
+    assert lt_layout.validate_assembled_blob(locked_unit, blob, payloads_ready=False) == blob
     with pytest.raises(ValueError, match="SHA-256 mismatch"):
-        lt_layout.validate_assembled_blob(locked_unit, b"\x00" * unit.span.size)
+        lt_layout.validate_assembled_blob(locked_unit, b"\x00" * unit.span.size, payloads_ready=True)
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        lt_layout.validate_assembled_blob(locked_unit, b"\x00" * unit.span.size, payloads_ready=False)
+
+
+def test_assembly_sources_and_instruction_semantics(layout: lt_layout.Layout):
+    parsed = live_tuning_assembly.validate_assembly_sources(layout)
+    assert set(parsed) == set(layout.assembly_unit_by_key)
+    blobs = live_tuning_assembly.load_payloads(layout)
+    audit = live_tuning_assembly.validate_instruction_semantics(layout, parsed, blobs)
+    assert audit.instructions == layout.assembled_instruction_count
+    assert audit.instructions > 0
+    assert (
+        live_tuning_assembly.render_payloads(layout, blobs)
+        == live_tuning_assembly.DEFAULT_PAYLOADS.read_text(encoding="utf-8")
+    )
+
+
+def test_compose_and_can_id_collision_rejection(
+    layout: lt_layout.Layout,
+    composed_base4: bytes,
+):
+    composed = live_tuning_compose.compose()
+    assert composed.sha256 == layout.expected_composition_sha256
+    assert composed.response_can_id == 0x6FE
+    assert composed.hook_count == len(layout.hooks)
+    assert composed.code_entry_count == len(layout.code_regions)
+    assert composed.instruction_count == layout.assembled_instruction_count
+    assert (
+        composed.data[layout.reserved_rom.start : layout.reserved_rom.end]
+        == bytes([0xFF]) * layout.reserved_rom.size
+    )
+    assert (
+        composed.data[layout.configuration.start : layout.configuration.end]
+        == lt.encode_config(lt.default_jk08a_config())
+    )
+    assert (
+        composed.data[layout.scalar_table.start : layout.scalar_table.end]
+        == lt.encode_scalar_table()
+    )
+
+    colliding = bytearray(composed_base4)
+    mb1 = live_tuning_compose.HCAN1_MAILBOX_TABLE_START
+    colliding[mb1 : mb1 + 4] = bytes((0x04, 0x08)) + struct.pack(">H", 0x6FE << 5)
+    with pytest.raises(ValueError, match="conflicts with stock HCAN1 mailbox"):
+        live_tuning_compose.compose(base=bytes(colliding), layout=layout)
+
+
+def test_apply_live_tuning_patch_image_and_endpoint_guards(
+    layout: lt_layout.Layout,
+    composed_base4: bytes,
+):
+    source_rom = bytes(jk08a_checksums.recalculate(composed_base4))
+    result = apply_live_tuning.patch_image(source_rom)
+    assert result.response_can_id == 0x6FE
+    assert result.hook_count == len(layout.hooks)
+    assert result.code_entry_count == len(layout.code_regions)
+    assert result.instruction_count == layout.assembled_instruction_count
+    assert result.final_changed_bytes <= result.permitted_write_bytes
+    jk08a_checksums.require_valid(result.data, "live tuning patched")
+
+    # Fail closed if CAN Telemetry Mailbox 26 ROM record is inactive.
+    mb26_inactive = bytearray(composed_base4)
+    mb26_inactive[0x000097BE:0x000097C2] = can_telemetry.STOCK_MAILBOX_RECORD
+    mb26_inactive_rom = bytes(jk08a_checksums.recalculate(mb26_inactive))
+    with pytest.raises(apply_live_tuning.PatchError, match="mailbox 26 ROM record"):
+        apply_live_tuning.patch_image(mb26_inactive_rom)
+
+    # Fail closed if a stock HCAN1 mailbox collides with base + 0x0E (0x6FE).
+    colliding = bytearray(composed_base4)
+    mb1 = live_tuning_compose.HCAN1_MAILBOX_TABLE_START
+    colliding[mb1 : mb1 + 4] = bytes((0x04, 0x08)) + struct.pack(">H", 0x6FE << 5)
+    colliding_rom = bytes(jk08a_checksums.recalculate(colliding))
+    with pytest.raises(
+        apply_live_tuning.PatchError, match="conflicts with stock HCAN1 mailbox"
+    ):
+        apply_live_tuning.patch_image(colliding_rom)
 
 
 # ---------------------------------------------------------------------------

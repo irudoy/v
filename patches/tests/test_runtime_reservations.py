@@ -146,14 +146,19 @@ def test_ready_layout_still_checks_the_complete_composition(ledger, monkeypatch,
         data[ledger.future_rom[0].span.start] = 0
     calls = []
 
-    def composition(*_args, **_kwargs):
-        calls.append(True)
+    def ri_composition(*_args, **_kwargs):
+        calls.append("rotational_idle")
+        return SimpleNamespace(data=b"\xff" * 0x100000)
+
+    def lt_composition(*_args, **_kwargs):
+        calls.append("live_tuning")
         return SimpleNamespace(data=data)
 
-    monkeypatch.setattr(reservations.rotational_idle_compose, "compose", composition)
+    monkeypatch.setattr(reservations.rotational_idle_compose, "compose", ri_composition)
+    monkeypatch.setattr(reservations.live_tuning_compose, "compose", lt_composition)
     if erased:
         reservations.validate_ledger(ledger)
     else:
         with pytest.raises(ValueError, match="ROM reserve is not erased"):
             reservations.validate_ledger(ledger)
-    assert calls == [True]
+    assert calls == ["rotational_idle", "live_tuning"]

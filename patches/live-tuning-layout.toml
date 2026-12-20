@@ -7,10 +7,10 @@
 schema_version = 1
 rom = "JK08A"
 byte_order = "big"
-payloads_ready = false
+payloads_ready = true
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
 base_composition_sha256 = "242c08b916a26a3bbc2b38adec4e9022e82cf498b922631711689dd7f9cf7e38"
-expected_composition_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
+expected_composition_sha256 = "ccdb8b2ce9bfccf78aeb9edd065cee0e67420baf6c0a09804ea18a4599f811a4"
 free_rom_start = 0x000DA000
 free_rom_end = 0x000E1C2A
 owned_rom_start = 0x000DA000
@@ -211,9 +211,9 @@ start = 0x000DA000
 end = 0x000DA300
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
-instruction_count = 0
-data_bytes = 0
+expected_sha256 = "8fe63b09ba20e80d6530e466d604149f9565a749328dd988a9cbf1d6d4fdecfc"
+instruction_count = 135
+data_bytes = 104
 code_regions = [
     "lt_fin_26770",
     "lt_fin_267cc",
@@ -246,9 +246,9 @@ start = 0x000DA300
 end = 0x000DA600
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
-instruction_count = 0
-data_bytes = 0
+expected_sha256 = "eac6195d9f8b10ffa1f1d31c6ed46967cbdf0d6b657b76b70c4e462a522a542e"
+instruction_count = 236
+data_bytes = 104
 code_regions = [
     "lt_startup_wrapper",
     "lt_main_wrapper",
@@ -263,9 +263,9 @@ start = 0x000DA600
 end = 0x000DBF00
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "0000000000000000000000000000000000000000000000000000000000000000"
-instruction_count = 0
-data_bytes = 0
+expected_sha256 = "62fd1131c730e0810e3370c55a64956406dadb18a099acf32d80f45d3fa163e3"
+instruction_count = 1561
+data_bytes = 148
 code_regions = [
     "lt_control_dispatch",
 ]

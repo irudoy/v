@@ -22,6 +22,7 @@ from patches import map_switching_compose
 from patches import map_switching_layout
 from patches import launch_control_compose
 from patches import launch_control_layout
+from patches import live_tuning_compose
 from patches import live_tuning_layout
 from patches import rotational_idle_compose
 from patches import rotational_idle_layout
@@ -156,7 +157,7 @@ def _rom_write_ranges(map_layout, launch_layout, telemetry_layout, ri_layout, li
         launch_control_compose.composition_write_ranges(launch_layout),
         can_telemetry_compose.composition_write_ranges(telemetry_layout),
         rotational_idle_compose.composition_write_ranges(ri_layout),
-        live_layout.write_ranges,
+        live_tuning_compose.composition_write_ranges(live_layout),
     ))
 
 
@@ -239,24 +240,27 @@ def validate_ledger(ledger):
         if checksum_offsets & set(range(item.span.start, item.span.end)):
             raise ValueError(f"{item.owner}: ROM reserve overlaps a checksum")
 
-    if live_layout.payloads_ready:
-        raise NotImplementedError(
-            "live_tuning_compose is required when live_tuning payloads_ready is True"
-        )
     if not launch_layout.payloads_ready:
+        return
+    base4 = rotational_idle_compose.compose(
+        base=can_telemetry_compose.compose().data
+    ).data
+    if live_layout.payloads_ready:
+        composition = live_tuning_compose.compose(base=base4).data
+        for item in ledger.future_rom:
+            actual = composition[item.span.start : item.span.end]
+            if actual != bytes([0xFF]) * item.span.size:
+                raise ValueError(f"{item.owner}: ROM reserve is not erased")
         return
     # While live_layout.payloads_ready is False, validate erased reserves
     # and claimed Live Tuning ROM spans against the 4-layer Rotational Idle
     # composition.
-    composition = rotational_idle_compose.compose(
-        base=can_telemetry_compose.compose().data
-    ).data
     for item in ledger.future_rom:
-        actual = composition[item.span.start : item.span.end]
+        actual = base4[item.span.start : item.span.end]
         if actual != bytes([0xFF]) * item.span.size:
             raise ValueError(f"{item.owner}: ROM reserve is not erased")
     for span in live_layout.claimed_rom_ranges:
-        actual = composition[span.start : span.end]
+        actual = base4[span.start : span.end]
         if actual != bytes([0xFF]) * span.size:
             raise ValueError(
                 f"live_tuning: claimed ROM span {span.key} is not erased"

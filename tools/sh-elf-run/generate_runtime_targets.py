@@ -33,6 +33,9 @@ from patches import map_switching_layout
 from patches import launch_control_assembly
 from patches import launch_control_compose
 from patches import launch_control_layout
+from patches import live_tuning_assembly
+from patches import live_tuning_compose
+from patches import live_tuning_layout
 from patches import rotational_idle_assembly
 from patches import rotational_idle_compose
 from patches import rotational_idle_layout
@@ -146,6 +149,117 @@ def update_rotational_idle(layout, layout_text, assemble=None):
             composition.sha256,
         ))
     return rendered, rotational_idle_assembly.render_payloads(updated, blobs), changed
+
+
+def build_live_tuning():
+    """Reconstruct the canonical Live Tuning manifest with GNU sh-elf-as."""
+    layout = live_tuning_layout.load_layout()
+    live_tuning_layout.validate_structure(layout)
+    parsed = live_tuning_assembly.validate_assembly_sources(layout)
+    with tempfile.TemporaryDirectory(prefix="vq-lt-payloads-") as directory:
+        blobs = _assemble(layout, parsed, Path(directory), canonical=True)
+    live_tuning_assembly.validate_instruction_semantics(layout, parsed, blobs)
+    live_tuning_compose.compose(layout=layout, blobs=blobs)
+    return live_tuning_assembly.render_payloads(layout, blobs)
+
+
+def update_live_tuning(layout, layout_text, assemble=None):
+    """Derive Live Tuning SHA/count locks from assembled units."""
+    assemble = assemble or _assemble
+    live_tuning_layout.validate_structure(layout)
+    unlocked = replace(
+        layout,
+        payloads_ready=False,
+        expected_composition_sha256="0" * 64,
+        assembly_units=tuple(
+            replace(u, expected_sha256="0" * 64, instruction_count=0, data_bytes=0)
+            for u in layout.assembly_units
+        ),
+    )
+    parsed = live_tuning_assembly.validate_assembly_sources(unlocked)
+    with tempfile.TemporaryDirectory(prefix="vq-lt-payloads-") as directory:
+        blobs = assemble(unlocked, parsed, Path(directory), canonical=True)
+    units = []
+    counts_by_key = {}
+    for unit in layout.assembly_units:
+        ic = parsed[unit.key].instruction_count
+        db = parsed[unit.key].data_bytes
+        counts_by_key[unit.key] = (ic, db)
+        units.append(replace(
+            unit,
+            expected_sha256=hashlib.sha256(blobs[unit.key]).hexdigest(),
+            instruction_count=ic,
+            data_bytes=db,
+        ))
+    provisional = replace(
+        layout,
+        payloads_ready=False,
+        assembly_units=tuple(units),
+        expected_composition_sha256="0" * 64,
+    )
+    composition = live_tuning_compose.compose(layout=provisional, blobs=blobs)
+    updated = replace(
+        provisional,
+        payloads_ready=True,
+        expected_composition_sha256=composition.sha256,
+    )
+    live_tuning_layout.validate_structure(updated)
+    live_tuning_assembly.validate_instruction_semantics(updated, parsed, blobs)
+    live_tuning_compose.compose(layout=updated, blobs=blobs)
+    blocks = layout_text.split("[[assembly_unit]]")
+    changed = []
+    for index, block in enumerate(blocks[1:], 1):
+        key = re.match(r'\s*key = "([^"]+)"', block).group(1)
+        old_unit = layout.assembly_unit_by_key[key]
+        new_unit = updated.assembly_unit_by_key[key]
+        ic, db = counts_by_key[key]
+        block = re.sub(
+            r'expected_sha256 = "[0-9a-f]{64}"',
+            f'expected_sha256 = "{new_unit.expected_sha256}"',
+            block,
+            count=1,
+        )
+        block = re.sub(
+            r'instruction_count = \d+',
+            f'instruction_count = {ic}',
+            block,
+            count=1,
+        )
+        block = re.sub(
+            r'data_bytes = \d+',
+            f'data_bytes = {db}',
+            block,
+            count=1,
+        )
+        blocks[index] = block
+        if old_unit.expected_sha256 != new_unit.expected_sha256:
+            changed.append((f"{key}.sha256", old_unit.expected_sha256, new_unit.expected_sha256))
+        if old_unit.instruction_count != ic:
+            changed.append((f"{key}.instruction_count", old_unit.instruction_count, ic))
+        if old_unit.data_bytes != db:
+            changed.append((f"{key}.data_bytes", old_unit.data_bytes, db))
+    rendered = "[[assembly_unit]]".join(blocks)
+    rendered = re.sub(
+        r'payloads_ready = (?:true|false)',
+        'payloads_ready = true',
+        rendered,
+        count=1,
+    )
+    if not layout.payloads_ready:
+        changed.append(("payloads_ready", False, True))
+    rendered = re.sub(
+        r'expected_composition_sha256 = "[0-9a-f]{64}"',
+        f'expected_composition_sha256 = "{composition.sha256}"',
+        rendered,
+        count=1,
+    )
+    if layout.expected_composition_sha256 != composition.sha256:
+        changed.append((
+            "expected_composition_sha256",
+            layout.expected_composition_sha256,
+            composition.sha256,
+        ))
+    return rendered, live_tuning_assembly.render_payloads(updated, blobs), changed
 
 
 def build_rolling():
@@ -409,30 +523,31 @@ def _worker_count(task_count, jobs=None):
     return max(1, min(task_count, os.cpu_count() or 1))
 
 
-def _run_all_builders(roms, *, jobs=None):
-    workers = _worker_count(len(roms) + 3, jobs)
-    if (
-        workers > 1
-        and all(
-            _is_native_fn(fn)
-            for fn in (build_rolling, build_telemetry, build_rotational_idle, build_locks)
-        )
-    ):
+def _run_all_builders(roms, *, jobs=None, include_live_tuning=False):
+    task_count = len(roms) + (4 if include_live_tuning else 3)
+    workers = _worker_count(task_count, jobs)
+    builders = [build_rolling, build_telemetry, build_rotational_idle, build_locks]
+    if include_live_tuning:
+        builders.append(build_live_tuning)
+    if workers > 1 and all(_is_native_fn(fn) for fn in builders):
         with ProcessPoolExecutor(max_workers=workers) as pool:
             rolling_f = pool.submit(build_rolling)
             telemetry_f = pool.submit(build_telemetry)
             rotational_f = pool.submit(build_rotational_idle)
+            live_tuning_f = pool.submit(build_live_tuning) if include_live_tuning else None
             lock_fs = [pool.submit(build_locks, rom) for rom in roms]
             return (
                 rolling_f.result(),
                 telemetry_f.result(),
                 rotational_f.result(),
+                live_tuning_f.result() if live_tuning_f is not None else None,
                 render([future.result() for future in lock_fs]),
             )
     return (
         build_rolling(),
         build_telemetry(),
         build_rotational_idle(),
+        build_live_tuning() if include_live_tuning else None,
         render([build_locks(rom) for rom in roms]),
     )
 
@@ -458,6 +573,10 @@ def main(argv=None):
         help="reconstruct canonical JK08A Rotational Idle instead of relocated targets",
     )
     parser.add_argument(
+        "--live-tuning", action="store_true",
+        help="reconstruct canonical JK08A Live Tuning instead of relocated targets",
+    )
+    parser.add_argument(
         "--eep-kernel", action="store_true",
         help="reconstruct and verify the SH-2E Serial EEPROM 10 FA RAM-kernel payload module",
     )
@@ -472,35 +591,56 @@ def main(argv=None):
     parser.add_argument(
         "--update", action="store_true",
         help=(
-            "with --telemetry, --rolling, or --rotational-idle, derive the layout locks from the assembled units "
+            "with --telemetry, --rolling, --rotational-idle, or --live-tuning, derive the layout locks from the assembled units "
             "and rewrite them with the manifest"
         ),
     )
     args = parser.parse_args(argv)
     selected_families = sum(
-        bool(flag) for flag in (args.rolling, args.telemetry, args.rotational_idle, args.eep_kernel)
+        bool(flag) for flag in (
+            args.rolling,
+            args.telemetry,
+            args.rotational_idle,
+            args.live_tuning,
+            args.eep_kernel,
+        )
     )
     if args.all and (selected_families > 0 or args.update or args.output):
         parser.error(
-            "--all excludes --rolling, --telemetry, --rotational-idle, --eep-kernel, --update, and --output"
+            "--all excludes --rolling, --telemetry, --rotational-idle, --live-tuning, --eep-kernel, --update, and --output"
         )
     if selected_families > 1:
-        parser.error("--rolling, --telemetry, --rotational-idle, and --eep-kernel are mutually exclusive")
+        parser.error("--rolling, --telemetry, --rotational-idle, --live-tuning, and --eep-kernel are mutually exclusive")
     if args.update and (selected_families == 0 or args.eep_kernel or args.check):
-        parser.error("--update requires --telemetry, --rolling, or --rotational-idle and excludes --check")
+        parser.error("--update requires --telemetry, --rolling, --rotational-idle, or --live-tuning and excludes --check")
     if args.all:
         roms = runtime_targets.RELOCATED_ROMS
+        include_live_tuning = live_tuning_layout.load_layout().payloads_ready
         try:
-            rolling_content, telemetry_content, rotational_content, relocated_content = _run_all_builders(
-                roms, jobs=args.jobs
+            (
+                rolling_content,
+                telemetry_content,
+                rotational_content,
+                live_tuning_content,
+                relocated_content,
+            ) = _run_all_builders(
+                roms,
+                jobs=args.jobs,
+                include_live_tuning=include_live_tuning,
             )
         except can_telemetry_locks.LockError as error:
             parser.error(str(error))
-        results = (
+        results = [
             ("family=launch_control", launch_control_assembly.DEFAULT_PAYLOADS, rolling_content),
             ("family=telemetry", can_telemetry_assembly.DEFAULT_PAYLOADS, telemetry_content),
             ("family=rotational_idle", rotational_idle_assembly.DEFAULT_PAYLOADS, rotational_content),
-            (f"targets={len(roms)}", runtime_targets.DEFAULT_PAYLOADS, relocated_content),
+        ]
+        if include_live_tuning:
+            results.append(
+                ("family=live_tuning", live_tuning_assembly.DEFAULT_PAYLOADS, live_tuning_content)
+            )
+        results.append(
+            (f"targets={len(roms)}", runtime_targets.DEFAULT_PAYLOADS, relocated_content)
         )
         for scope, path, content in results:
             encoded = content.encode("utf-8")
@@ -519,6 +659,7 @@ def main(argv=None):
         launch_control_assembly.DEFAULT_PAYLOADS if args.rolling
         else can_telemetry_assembly.DEFAULT_PAYLOADS if args.telemetry
         else rotational_idle_assembly.DEFAULT_PAYLOADS if args.rotational_idle
+        else live_tuning_assembly.DEFAULT_PAYLOADS if args.live_tuning
         else verify_eep_kernel.PAYLOAD_PY if args.eep_kernel
         else runtime_targets.DEFAULT_PAYLOADS
     )
@@ -527,8 +668,10 @@ def main(argv=None):
             layout_module, update, family = launch_control_layout, update_rolling, "launch_control"
         elif args.telemetry:
             layout_module, update, family = can_telemetry_layout, update_telemetry, "telemetry"
-        else:
+        elif args.rotational_idle:
             layout_module, update, family = rotational_idle_layout, update_rotational_idle, "rotational_idle"
+        else:
+            layout_module, update, family = live_tuning_layout, update_live_tuning, "live_tuning"
         layout_path = layout_module.DEFAULT_MANIFEST
         try:
             layout_text, content, changed = update(
@@ -551,6 +694,9 @@ def main(argv=None):
     elif args.rotational_idle:
         content = build_rotational_idle()
         scope = "family=rotational_idle"
+    elif args.live_tuning:
+        content = build_live_tuning()
+        scope = "family=live_tuning"
     elif args.eep_kernel:
         content = build_eep_kernel()
         scope = "family=eep_kernel"
