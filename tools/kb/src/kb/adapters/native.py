@@ -146,7 +146,7 @@ def _location(layout, address):
     return f"{layout}:{address:08x}"
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=32)
 def _image(path):
     return path.read_bytes()
 
@@ -162,7 +162,7 @@ def _values(data, address, storage, count):
 OPERANDS = ("bt_r4", "bt_r5", "bt_r6", "df_r4", "df_r5", "df_r6", "df_r7")
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=6)
 def census(layout, root=repo.ROOT):
     """(callsite, accessor, operands) of every census call of a layout, by
     callsite."""

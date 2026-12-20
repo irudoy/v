@@ -6,18 +6,17 @@ new difference. They bind one exact difference and the normalized L0 digest.
 
 from collections import defaultdict
 from functools import lru_cache
-import gc
 import hashlib
 import json
 from pathlib import Path
-import pickle
 
 from kb import evidence_ref, fingerprint, graph, l0graph, match, repo
 from kb.model import Issue
 
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
-SOURCES = ("reconciliation.py", "l0graph.py", "derive.py", "sites.py", "sh2.py", "values.py", "l0.py")
+SOURCES = ("reconciliation.py", "l0graph.py", "bitmasks.py", "derive.py",
+           "sites.py", "sh2.py", "values.py", "l0.py", "repo.py")
 _DEFAULT_L0_ROWS = l0graph.l0_rows
 
 
@@ -41,28 +40,10 @@ def _access_cache_key(layout_id, spaces, source_digest):
         ("layout", layout_id),
         ("l0_digest", source_digest),
         ("spaces", json.dumps(spaces, sort_keys=True, separators=(",", ":"))),
-        ("reconcile_summary", "v1"),
+        ("reconcile_summary", "v2"),
     ]
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
     return fingerprint.digest(pairs)
-
-
-def _load_cached_accesses(path, key):
-    collecting = gc.isenabled()
-    gc.disable()
-    try:
-        try:
-            with path.open("rb") as source:
-                if pickle.load(source) == key:
-                    return pickle.load(source)
-        except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
-            pass
-    finally:
-        if collecting:
-            gc.enable()
-        else:
-            gc.disable()
-    return None
 
 
 def _compute_accesses(layout, spaces, root):
@@ -84,7 +65,7 @@ def _compute_accesses(layout, spaces, root):
     )
 
 
-@lru_cache(maxsize=24)
+@lru_cache(maxsize=64)
 def accesses(layout, spaces, root, source_digest):
     from kb import lock
     disk = l0graph.l0_rows is _DEFAULT_L0_ROWS
@@ -92,25 +73,15 @@ def accesses(layout, spaces, root, source_digest):
         return _compute_accesses(layout, spaces, root)
     key = _access_cache_key(layout.id, spaces, source_digest)
     path = Path(root) / CACHE / f"{layout.id}.reconcile.pickle"
-    cached = _load_cached_accesses(path, key)
+    cached = repo.load_cache(path, key)
     if cached is not None:
         return cached
     with lock.cache_lock(path):
-        cached = _load_cached_accesses(path, key)
+        cached = repo.load_cache(path, key)
         if cached is not None:
             return cached
         result = _compute_accesses(layout, spaces, root)
-        collecting = gc.isenabled()
-        gc.disable()
-        try:
-            with repo.cache_output(path, "wb") as target:
-                pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
-                pickle.dump(result, target, protocol=pickle.HIGHEST_PROTOCOL)
-        finally:
-            if collecting:
-                gc.enable()
-            else:
-                gc.disable()
+        repo.save_cache(path, key, result)
         return result
 
 

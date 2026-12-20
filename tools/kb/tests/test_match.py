@@ -897,5 +897,47 @@ class FileChecksTest(unittest.TestCase):
         ])
 
 
+class CompactCacheTest(unittest.TestCase):
+    def test_owner_map_collapses_intervals_and_matches_mapping_contract(self):
+        owner = match._OwnerMap([
+            (0x100, 0x100), (0x102, 0x100), (0x104, 0x100),
+            (0x106, 0x106), (0x110, 0x100),
+        ])
+        self.assertEqual(len(owner), 5)
+        self.assertEqual(list(owner), [0x100, 0x102, 0x104, 0x106, 0x110])
+        self.assertEqual(owner[0x102], 0x100)
+        self.assertEqual(owner[0x106], 0x106)
+        self.assertEqual(owner.get(0x101), None)
+        self.assertNotIn(0x101, owner)
+        self.assertNotIn(0x108, owner)
+        self.assertNotIn("bad", owner)
+        with self.assertRaises(KeyError):
+            _ = owner[0x103]
+
+    def test_compressed_cache_roundtrip_and_key_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "entry.pickle"
+            repo.save_cache(path, "k1", {"a": [1, 2, 3]})
+            self.assertTrue(path.read_bytes().startswith(repo.CACHE_MAGIC))
+            self.assertEqual(repo.load_cache(path, "k1"), {"a": [1, 2, 3]})
+            self.assertIsNone(repo.load_cache(path, "k2"))
+            path.write_bytes(b"legacy-uncompressed-pickle")
+            self.assertIsNone(repo.load_cache(path, "k1"))
+
+    def test_code_pickle_omits_lazy_index_and_supports_tuple_find(self):
+        import pickle
+        code = code_of(PROGRAM, [(0x120, (0xFFFF2020).to_bytes(4, "big"))])
+        self.assertIsNone(code._index)
+        pat_bytes = code.pattern(0x100, 4)
+        self.assertIsInstance(pat_bytes, bytes)
+        self.assertEqual(code.find(pat_bytes), [0x100])
+        self.assertIsNotNone(code._index)
+        restored = pickle.loads(pickle.dumps(code))
+        self.assertIsNone(restored._index)
+        self.assertEqual(restored._found, {})
+        pat_tuple = tuple(match.masked(PROGRAM[0x100 + 2 * i]) for i in range(4))
+        self.assertEqual(restored.find(pat_tuple), [0x100])
+
+
 if __name__ == "__main__":
     unittest.main()

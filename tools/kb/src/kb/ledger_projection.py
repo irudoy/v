@@ -246,7 +246,7 @@ def _row(model, symbol, document, marker, lookup=None):
         row["index"] = str(symbol.value("index"))
         row["attribute_addr"] = str(symbol.value("attribute"))
         address = int(row["attribute_addr"], 16)
-        row["stock_attribute"] = match.code(ledgers.LAYOUT, model.root).data[
+        row["stock_attribute"] = match.layout_image_bytes(model, ledgers.LAYOUT)[
             address:address + 2].hex()
     return row
 

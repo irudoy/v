@@ -29,9 +29,11 @@ the L0 files it indexes, the image, the census plan, and the sources of this
 module and of the derivations.
 """
 
+from array import array
 import ast
 import bisect
 from collections import Counter, defaultdict
+import collections.abc
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -40,7 +42,6 @@ import gc
 import hashlib
 import json
 from pathlib import Path
-import pickle
 import tomllib
 import weakref
 
@@ -74,7 +75,7 @@ CONTRACT_KEYS = ("access", "offset", "cols", "rows", "step", "storage", "x_stora
 CANDIDATE = vocab.LEVEL_RANK["candidate"]
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
-SOURCES = ("match.py", "derive.py", "sh2.py", "sites.py", "l0.py")
+SOURCES = ("match.py", "derive.py", "sh2.py", "sites.py", "l0.py", "repo.py")
 
 
 @contextmanager
@@ -96,7 +97,7 @@ def record_input(root, path):
 
 def reset_indexes():
     """Start a write plan with indexes of the current source files."""
-    for index in (_code, _image, sites.references, sites.referenced,
+    for index in (_code, _image, _named, sites.references, sites.referenced,
                   sites.bodies, sites.owners, sites.linkers):
         index.cache_clear()
 
@@ -162,34 +163,97 @@ class Region:
         return self.match + 2 * self.offset
 
 
+class _OwnerMap(collections.abc.Mapping):
+    """Compact interval map from instruction address to owning function entry.
+
+    Instruction addresses lie on 2-byte steps; consecutive addresses owned by
+    the same function collapse into half-open intervals [start, end).
+    """
+
+    __slots__ = ("_starts", "_ends", "_funcs", "_len")
+
+    def __init__(self, pairs):
+        starts = array("I")
+        ends = array("I")
+        funcs = array("I")
+        total = 0
+        for address, func in pairs:
+            if starts and address == ends[-1] and func == funcs[-1]:
+                ends[-1] = address + 2
+            else:
+                starts.append(address)
+                ends.append(address + 2)
+                funcs.append(func)
+            total += 1
+        self._starts = starts
+        self._ends = ends
+        self._funcs = funcs
+        self._len = total
+
+    def __getitem__(self, address):
+        index = bisect.bisect_right(self._starts, address) - 1
+        if index >= 0 and address < self._ends[index] and ((address - self._starts[index]) & 1) == 0:
+            return self._funcs[index]
+        raise KeyError(address)
+
+    def get(self, address, default=None):
+        index = bisect.bisect_right(self._starts, address) - 1
+        if index >= 0 and address < self._ends[index] and ((address - self._starts[index]) & 1) == 0:
+            return self._funcs[index]
+        return default
+
+    def __contains__(self, address):
+        if not isinstance(address, int):
+            return False
+        index = bisect.bisect_right(self._starts, address) - 1
+        return index >= 0 and address < self._ends[index] and ((address - self._starts[index]) & 1) == 0
+
+    def __len__(self):
+        return self._len
+
+    def __iter__(self):
+        for start, end in zip(self._starts, self._ends):
+            yield from range(start, end, 2)
+
+
 class Code:
     """The L0 code of one layout for matching: `touch` maps an instruction to
     the (address, relation) pairs it touches, and `touched` the reverse."""
 
-    def __init__(self, layout, data, bodies, functions, calls, pairs, operands, gram):
+    def __init__(self, layout, data, bodies, functions, calls, pairs, operands, gram,
+                 *, root=None, image_path=None):
         self.layout = layout
-        self.data = data
         self.gram = gram
-        self.bodies = {func: tuple(addresses) for func, addresses in bodies.items()}
+        self._root = root
+        self._image_path = image_path
+        if root is None:
+            self._data = data
+            self._bodies = {func: tuple(addresses) for func, addresses in bodies.items()}
+        else:
+            self._data = None
+            self._bodies = None
         self.functions = functions
-        self.owner = {}
-        for func, addresses in sorted(self.bodies.items()):
+        owner_raw = {}
+        for func, addresses in sorted(bodies.items()):
             for address in addresses:
-                self.owner.setdefault(address, func)
-        starts, runs = [], []
+                owner_raw.setdefault(address, func)
+        sorted_owner = sorted(owner_raw.items())
+        self.owner = _OwnerMap(sorted_owner)
+        starts = array("I")
+        offsets = array("I", [0])
+        flat_words = array("H")
         self.literals, self.call_sites = {}, set()
         targets = defaultdict(set)
         for site, target in calls:
             targets[site].add(target)
-        words, previous = [], None
-        for address in sorted(self.owner):
+        previous = None
+        for address, _ in sorted_owner:
             if previous is None or address != previous + 2:
-                if words:
-                    runs.append(tuple(words))
+                if previous is not None:
+                    offsets.append(len(flat_words))
                 starts.append(address)
-                words = []
             word = derive._word(data, address)
-            words.append(masked(word))
+            flat_words.append(masked(word))
             previous = address
             insn = sh2.decode(word, address)
             if insn.flow == "call":
@@ -197,19 +261,17 @@ class Code:
                 if insn.target is not None:
                     targets[address].add(insn.target)
             if insn.value and insn.value[0] == "pool":
-                literal = self._pool(insn.value[1], insn.value[2])
+                literal = self._pool(data, insn.value[1], insn.value[2])
                 if literal is not None:
                     self.literals[address] = literal
-        if words:
-            runs.append(tuple(words))
-        self.starts = tuple(starts)
-        self.runs = tuple(runs)
+        if previous is not None:
+            offsets.append(len(flat_words))
+        self.starts = starts
+        self._words = flat_words
+        self._offsets = offsets
+        self._words_bytes = None
+        self._index = None
         self.call_sites = frozenset(self.call_sites)
-        index = defaultdict(list)
-        for number, run in enumerate(self.runs):
-            for position in range(len(run) - gram + 1):
-                index[run[position:position + gram]].append((number, position))
-        self.index = {k: tuple(v) for k, v in index.items()}
         touch = defaultdict(set)
         for pair in pairs:
             touch[pair.ins].add((pair.address, pair.mode))
@@ -234,23 +296,87 @@ class Code:
         self._found = {}
 
     def __getstate__(self):
-        return {**self.__dict__, "_found": {}}
+        return {k: v for k, v in self.__dict__.items()
+                if k not in ("_index", "_found", "_words_bytes", "_data", "_bodies",
+                             "_root", "_image_path")}
 
-    def _close(self, words):
-        if words:
-            self.runs.append(tuple(words))
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        self._index = None
+        self._found = {}
+        self._words_bytes = None
+        self._data = None
+        self._bodies = None
+        self._root = None
+        self._image_path = None
 
-    def _pool(self, pool, size):
-        if pool + size > len(self.data):
+    @property
+    def data(self):
+        if self._data is not None:
+            return self._data
+        return _image(self._image_path)
+
+    @property
+    def bodies(self):
+        if self._bodies is not None:
+            return self._bodies
+        return sites.bodies(self.layout, self._root)
+
+    @property
+    def _wbytes(self):
+        wb = self._words_bytes
+        if wb is None:
+            wb = self._words.tobytes()
+            self._words_bytes = wb
+        return wb
+
+    @property
+    def index(self):
+        found = self._index
+        if found is not None:
+            return found
+        collecting = gc.isenabled()
+        gc.disable()
+        try:
+            wb = self._wbytes
+            gram = self.gram
+            span = 2 * gram
+            offsets = self._offsets
+            index = {}
+            for number in range(len(self.starts)):
+                run_start = offsets[number]
+                run_end = offsets[number + 1]
+                limit = run_end - gram + 1
+                for flat_pos in range(run_start, limit):
+                    key = wb[2 * flat_pos:2 * flat_pos + span]
+                    existing = index.get(key)
+                    if existing is None:
+                        index[key] = flat_pos
+                    elif type(existing) is int:
+                        index[key] = array("I", (existing, flat_pos))
+                    else:
+                        existing.append(flat_pos)
+            self._index = index
+            return index
+        finally:
+            if collecting:
+                gc.enable()
+            else:
+                gc.disable()
+
+    @staticmethod
+    def _pool(data, pool, size):
+        if pool + size > len(data):
             return None
         if size == 4:
-            return pool, derive._long(self.data, pool)
-        return pool, sh2.sext(derive._word(self.data, pool), 16) & sh2.MASK
+            return pool, derive._long(data, pool)
+        return pool, sh2.sext(derive._word(data, pool), 16) & sh2.MASK
 
     @classmethod
     def load(cls, layout_id, root=repo.ROOT, gram=DEFAULT_WORDS):
         layout = repo.layout(layout_id, root)
-        data = derive.image_bytes(layout, root)
+        image_path = repo.images(root)[layout.image].path
+        data = _image(image_path)
         base = root / repo.L0 / layout_id
         functions = {}
         for row in derive.read_rows(base / "function_signatures.csv"):
@@ -267,8 +393,9 @@ class Code:
                 site = int(row["callsite"], 16)
                 operands.extend((site, column, address)
                                 for column, address in sites.census_operands(row, data))
-        return cls(layout_id, data, derive.bodies(layout_id, root),
-                   functions, calls, derive.literal_pairs(layout_id, root), operands, gram)
+        return cls(layout_id, data, sites.bodies(layout_id, root),
+                   functions, calls, derive.literal_pairs(layout_id, root), operands, gram,
+                   root=root, image_path=image_path)
 
     def raw(self, address):
         return derive._word(self.data, address)
@@ -279,7 +406,8 @@ class Code:
         if number < 0:
             return None
         position, odd = divmod(address - self.starts[number], 2)
-        if odd or position >= len(self.runs[number]):
+        run_len = self._offsets[number + 1] - self._offsets[number]
+        if odd or position >= run_len:
             return None
         return number, position
 
@@ -289,17 +417,42 @@ class Code:
         if place is None:
             return None
         number, position = place
-        found = self.runs[number][position:position + words]
-        return found if len(found) == words else None
+        run_start = self._offsets[number]
+        run_end = self._offsets[number + 1]
+        if run_start + position + words > run_end:
+            return None
+        off = run_start + position
+        return self._wbytes[2 * off:2 * (off + words)]
 
     def find(self, pattern):
         """Start addresses of every occurrence of a pattern of at least `gram` words."""
-        found = self._found.get(pattern)
+        key_bytes = pattern if type(pattern) is bytes else array("H", pattern).tobytes()
+        found = self._found.get(key_bytes)
         if found is None:
-            found = [self.starts[number] + 2 * position
-                     for number, position in self.index.get(pattern[:self.gram], ())
-                     if self.runs[number][position:position + len(pattern)] == pattern]
-            self._found[pattern] = found
+            n_words = len(key_bytes) // 2
+            if n_words < self.gram:
+                return []
+            hits = self.index.get(key_bytes[:2 * self.gram])
+            if hits is None:
+                found = []
+            else:
+                if type(hits) is int:
+                    hits = (hits,)
+                offsets = self._offsets
+                starts = self.starts
+                wb = self._wbytes
+                span = 2 * n_words
+                found = []
+                for flat_pos in hits:
+                    number = bisect.bisect_right(offsets, flat_pos) - 1
+                    run_start = offsets[number]
+                    run_end = offsets[number + 1]
+                    if n_words == self.gram or (
+                        flat_pos + n_words <= run_end
+                        and wb[2 * flat_pos:2 * flat_pos + span] == key_bytes
+                    ):
+                        found.append(starts[number] + 2 * (flat_pos - run_start))
+            self._found[key_bytes] = found
         return found
 
     def touches(self, site):
@@ -335,27 +488,49 @@ class Code:
         if place is None:
             return []
         number, position = place
-        words, gram = self.runs[number], self.gram
+        run_start = self._offsets[number]
+        run_end = self._offsets[number + 1]
+        run_len = run_end - run_start
+        gram = self.gram
+        wb = self._wbytes
+        other_index = other.index
         aligned = set()
-        for start in range(max(0, position - gram + 1), min(position, len(words) - gram) + 1):
-            for other_number, other_position in other.index.get(words[start:start + gram], ()):
-                aligned.add((other_number, other_position + position - start))
+        for start in range(max(0, position - gram + 1), min(position, run_len - gram) + 1):
+            off = run_start + start
+            hits = other_index.get(wb[2 * off:2 * (off + gram)])
+            if hits is None:
+                continue
+            delta = position - start
+            if type(hits) is int:
+                aligned.add(hits + delta)
+            else:
+                for other_flat in hits:
+                    aligned.add(other_flat + delta)
         regions = []
-        for other_number, other_position in aligned:
-            theirs = other.runs[other_number]
+        words = self._words
+        other_words = other._words
+        other_offsets = other._offsets
+        other_starts = other.starts
+        for other_flat in aligned:
+            other_number = bisect.bisect_right(other_offsets, other_flat) - 1
+            o_start = other_offsets[other_number]
+            o_end = other_offsets[other_number + 1]
+            o_pos = other_flat - o_start
+            o_len = o_end - o_start
             left = 0
-            while (position - left > 0 and other_position - left > 0
-                   and words[position - left - 1] == theirs[other_position - left - 1]):
+            while (position - left > 0 and o_pos - left > 0
+                   and words[run_start + position - left - 1] == other_words[o_start + o_pos - left - 1]):
                 left += 1
             right = 0
-            while (position + right + 1 < len(words) and other_position + right + 1 < len(theirs)
-                   and words[position + right + 1] == theirs[other_position + right + 1]):
+            while (position + right + 1 < run_len and o_pos + right + 1 < o_len
+                   and words[run_start + position + right + 1] == other_words[o_start + o_pos + right + 1]):
                 right += 1
             size = left + right + 1
-            pattern = words[position - left:position + right + 1]
+            p_start = run_start + position - left
+            pattern = wb[2 * p_start:2 * (p_start + size)]
             regions.append(Region(
                 self.starts[number] + 2 * (position - left),
-                other.starts[other_number] + 2 * (other_position - left),
+                other_starts[other_number] + 2 * (o_pos - left),
                 size, left, len(self.find(pattern)), len(other.find(pattern))))
         return sorted(regions, key=lambda region: (-region.words, region.match))
 
@@ -383,7 +558,15 @@ def _cache_key(layout, root, gram):
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
     hashes.save()
-    return fingerprint.digest([*pairs, ("words", str(gram)), ("image", image.sha256)])
+    return fingerprint.digest([*pairs, ("words", str(gram)), ("image", image.sha256),
+                               ("code_format", "v2")])
+
+
+def _attach_runtime(found, layout, root):
+    if isinstance(found, Code):
+        found._root = root
+        found._image_path = repo.images(root)[layout.image].path
+    return found
 
 
 def code(layout_id, root=repo.ROOT):
@@ -391,7 +574,7 @@ def code(layout_id, root=repo.ROOT):
     return _code(layout_id, root)
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=6)
 def _code(layout_id, root):
     layout = repo.layout(layout_id, root)
     if not repo.has_l0(layout):
@@ -405,24 +588,16 @@ def _code(layout_id, root):
     collecting = gc.isenabled()
     gc.disable()
     try:
-        try:
-            with path.open("rb") as source:
-                if pickle.load(source) == key:
-                    return pickle.load(source)
-        except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
-            pass
+        cached = repo.load_cache(path, key)
+        if cached is not None:
+            return _attach_runtime(cached, layout, root)
         with lock.cache_lock(path):
-            try:
-                with path.open("rb") as source:
-                    if pickle.load(source) == key:
-                        return pickle.load(source)
-            except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
-                pass
+            cached = repo.load_cache(path, key)
+            if cached is not None:
+                return _attach_runtime(cached, layout, root)
             found = Code.load(layout_id, root, gram)
-            with repo.cache_output(path, "wb") as target:
-                pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
-                pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
-            return found
+            repo.save_cache(path, key, found)
+            return _attach_runtime(found, layout, root)
     finally:
         if collecting:
             gc.enable()
@@ -500,9 +675,15 @@ def storage_size(symbol):
     return width
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=64)
 def _image(path):
     return path.read_bytes()
+
+
+def layout_image_bytes(model, layout):
+    """Bytes of the canonical ROM image of `layout` without loading `Code`."""
+    info = model.layouts.get(layout) or repo.layout(layout, model.root)
+    return _image(repo.images(model.root)[info.image].path)
 
 
 def images(model, layout, only=None):
@@ -792,7 +973,7 @@ def _verify_l0_context(ctx):
                            {int(address, 16) for address in named},
                            sites.references(layout, ctx.model.root),
                            sites.owners(layout, ctx.model.root),
-                           ctx.code("at").data,
+                           layout_image_bytes(ctx.model, layout),
                            sites.linkers(layout, ctx.model.root))
     if found != ctx.item.get("key") or found is None:
         return f"L0 reproduces {found or 'no relation'}, not {ctx.item.get('key')}"
@@ -1877,7 +2058,7 @@ def touching(model, symbol):
                    for site, _ in here.sites_of(address)})
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=6)
 def _named(layout_id, root):
     """{address: places of L0 whose references name it}."""
     found = defaultdict(set)

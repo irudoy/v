@@ -30,9 +30,7 @@ import collections.abc
 import csv
 from dataclasses import dataclass
 from functools import lru_cache
-import gc
 from pathlib import Path
-import pickle
 import re
 
 from kb import derive, l0, repo, sh2
@@ -184,9 +182,9 @@ def _bodies_cache_key(layout_id, root):
     hashes = fingerprint.Hashes(root)
     pairs = [(tokens.as_posix(), hashes.of(tokens.as_posix()))]
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes()))
-                 for name in ("sites.py", "derive.py"))
+                 for name in ("sites.py", "derive.py", "repo.py"))
     hashes.save()
-    return fingerprint.digest([*pairs, ("sites_bodies", "v1")])
+    return fingerprint.digest([*pairs, ("sites_bodies", "v2")])
 
 
 def _sites_cache_key(layout, root):
@@ -202,7 +200,7 @@ def _sites_cache_key(layout, root):
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
     hashes.save()
-    return fingerprint.digest([*pairs, ("image", image.sha256), ("sites_bundle", "v2")])
+    return fingerprint.digest([*pairs, ("image", image.sha256), ("sites_bundle", "v3")])
 
 
 def _build_bundle(layout_id, root):
@@ -292,7 +290,7 @@ def _build_bundle(layout_id, root):
     return _compact_sets(refs_all), _compact_sets(refs_eff), tuple(sorted(link_set))
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=6)
 def _bundle(layout_id, root=repo.ROOT):
     root = Path(root)
     layout = repo.layout(layout_id, root)
@@ -304,35 +302,19 @@ def _bundle(layout_id, root=repo.ROOT):
     key = _sites_cache_key(layout, root)
     path = root / CACHE / f"{layout_id}.sites.pickle"
     from kb import lock
-    collecting = gc.isenabled()
-    gc.disable()
-    try:
-        try:
-            with path.open("rb") as source:
-                if pickle.load(source) == key:
-                    return pickle.load(source)
-        except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
-            pass
-        with lock.cache_lock(path):
-            try:
-                with path.open("rb") as source:
-                    if pickle.load(source) == key:
-                        return pickle.load(source)
-            except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
-                pass
-            found = _build_bundle(layout_id, root)
-            with repo.cache_output(path, "wb") as target:
-                pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
-                pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
-            return found
-    finally:
-        if collecting:
-            gc.enable()
-        else:
-            gc.disable()
+    cached = repo.load_cache(path, key)
+    if cached is not None:
+        return cached
+    with lock.cache_lock(path):
+        cached = repo.load_cache(path, key)
+        if cached is not None:
+            return cached
+        found = _build_bundle(layout_id, root)
+        repo.save_cache(path, key, found)
+        return found
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=12)
 def _references(layout_id, root, effective):
     refs_all, refs_eff, _ = _bundle(layout_id, root)
     return _IntSetMap(refs_eff if effective else refs_all)
@@ -361,7 +343,7 @@ references.cache_clear = _clear_references
 references.cache_info = _references.cache_info
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=6)
 def _referenced(layout_id, root):
     return frozenset(address for found in references(layout_id, root).values()
                      for address in found)
@@ -381,7 +363,7 @@ referenced.cache_clear = _clear_referenced
 referenced.cache_info = _referenced.cache_info
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=6)
 def _bodies(layout_id, root):
     root = Path(root)
     if not repo.has_l0(repo.layout(layout_id, root)):
@@ -391,32 +373,16 @@ def _bodies(layout_id, root):
         key = _bodies_cache_key(layout_id, root)
         path = root / CACHE / f"{layout_id}.bodies.pickle"
         from kb import lock
-        collecting = gc.isenabled()
-        gc.disable()
-        try:
-            try:
-                with path.open("rb") as source:
-                    if pickle.load(source) == key:
-                        return pickle.load(source)
-            except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
-                pass
-            with lock.cache_lock(path):
-                try:
-                    with path.open("rb") as source:
-                        if pickle.load(source) == key:
-                            return pickle.load(source)
-                except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
-                    pass
-                found = {func: tuple(addrs) for func, addrs in derive.bodies(layout_id, root).items()}
-                with repo.cache_output(path, "wb") as target:
-                    pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
-                    pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
-                return found
-        finally:
-            if collecting:
-                gc.enable()
-            else:
-                gc.disable()
+        cached = repo.load_cache(path, key)
+        if cached is not None:
+            return cached
+        with lock.cache_lock(path):
+            cached = repo.load_cache(path, key)
+            if cached is not None:
+                return cached
+            found = {func: tuple(addrs) for func, addrs in derive.bodies(layout_id, root).items()}
+            repo.save_cache(path, key, found)
+            return found
     return {func: tuple(addrs) for func, addrs in derive.bodies(layout_id, root).items()}
 
 
@@ -434,7 +400,7 @@ bodies.cache_clear = _clear_bodies
 bodies.cache_info = _bodies.cache_info
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=6)
 def _owners(layout_id, root):
     found = {}
     for func, addresses in bodies(layout_id, root).items():
@@ -464,7 +430,7 @@ owners.cache_clear = _clear_owners
 owners.cache_info = _owners.cache_info
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=6)
 def _linkers(layout_id, root):
     _, _, found = _bundle(layout_id, root)
     return found
@@ -561,7 +527,7 @@ def row_footprint(ledger, row):
     return named, extent(ledger, row)
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=6)
 def calls(layout_id, root=repo.ROOT):
     """{function entry: the entries it calls and the entries that call it}, by
     the call instructions of the L0 references."""
@@ -575,7 +541,7 @@ def calls(layout_id, root=repo.ROOT):
     return found
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=6)
 def runs_into(layout_id, root=repo.ROOT):
     """{function entry: the entries its body continues into in sequence}: an
     instruction of the body that is no unconditional transfer or the delay

@@ -5,6 +5,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import lru_cache
 import csv
+import gc
 import hashlib
 import io
 from pathlib import Path
@@ -13,6 +14,7 @@ import re
 import tempfile
 from threading import Lock
 import tomllib
+import zlib
 
 from kb import source_documents
 
@@ -225,7 +227,7 @@ def config(root=ROOT, overlay=None):
     return document
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=64)
 def _signatures_from_bytes(data):
     return {int(row["addr"], 16): (int(row["size"]), row["exact_sha256"])
             for row in csv.DictReader(io.StringIO(data.decode("utf-8")))}
@@ -255,6 +257,9 @@ def sha256_file(path):
     return digest.hexdigest()
 
 
+CACHE_MAGIC = b"KBZ1"
+
+
 @contextmanager
 def cache_output(path, mode="w"):
     """Atomically replace a cache file, using a temporary file per writer."""
@@ -269,3 +274,44 @@ def cache_output(path, mode="w"):
         staged.replace(path)
     finally:
         staged.unlink(missing_ok=True)
+
+
+def load_cache(path, key):
+    """Read a zlib-compressed pickle cache entry when its key matches."""
+    collecting = gc.isenabled()
+    gc.disable()
+    try:
+        try:
+            raw = Path(path).read_bytes()
+            if raw[:4] != CACHE_MAGIC:
+                return None
+            stored_key, payload = pickle.loads(zlib.decompress(raw[4:]))
+            if stored_key == key:
+                return payload
+        except (OSError, EOFError, zlib.error, pickle.UnpicklingError,
+                AttributeError, ValueError, TypeError):
+            pass
+    finally:
+        if collecting:
+            gc.enable()
+        else:
+            gc.disable()
+    return None
+
+
+def save_cache(path, key, payload, level=1):
+    """Atomically write a zlib-compressed pickle cache entry."""
+    collecting = gc.isenabled()
+    gc.disable()
+    try:
+        blob = CACHE_MAGIC + zlib.compress(
+            pickle.dumps((key, payload), protocol=pickle.HIGHEST_PROTOCOL),
+            level=level,
+        )
+        with cache_output(Path(path), "wb") as target:
+            target.write(blob)
+    finally:
+        if collecting:
+            gc.enable()
+        else:
+            gc.disable()
