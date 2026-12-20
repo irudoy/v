@@ -148,6 +148,25 @@ relies = "structure"
 supports = "identity"
 
 [[symbol]]
+layout = "1nh0c"
+address = "000d18d2"
+level = "code"
+note = """
+Facelift SH705828N intake-cam target lookup within CVTC dispatcher 000d0ad8. \
+With ROM8[0x8a4d] bit 3 set (stock 0x0c on all facelift ROMs), selects \
+Normal (0000c618 main, 0000c898 cold) when ffff2474 bit 6 is clear or \
+High-Detonation (0000b698 main, 0000b898 cold) when set, interpolates each \
+16x16 uint16 surface through 00027824 on axes 000109cc (Normalized BFS) and \
+000109ec (RPM/50), writes 16-bit 0x8000-centered targets ffff1c86/ffff1c8a, \
+and converts both to 8-bit 0x80-centered bytes ffff1c84/ffff1c88 via \
++(-32640) clamp [0,255]."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d18d2"
+
+[[symbol]]
 layout = "7mfk"
 address = "000bda64"
 former = ["victorious-catfish/fn/7mfk-000bda64"]

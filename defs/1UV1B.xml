@@ -834,6 +834,34 @@
       </table>
     </table>
 
+    <!-- 0x0C618  16x16 uint16  map [code]
+         accessor 0xD18D2; r4 operand: reviewed-target
+         scaling (x-32768)*0.5 degCA [code]; Y Axis 0x109EC rpm [code]; X Axis 0x109CC load
+         [code]
+         Exact 1UV1B target-native table at 0xc618 bound to accessor 0xd18d2 through literal
+         0xd1a50. Warm/main intake-cam target surface (Normal / High-Octane state) loaded from
+         literal 000d1a50 in FUN_000d18d2 (call 000d1932 to wrapper 00027824) when ROM8[0x8a4d]
+         bit 3 is set and ffff2474 bit 6 is clear, and also selected as mode 4 in FUN_000d3de0.
+         Stock range 0x8000..0x8050 (0.0..40.0 degCA).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="3D" name="Intake CVTC Target - Main"
+           category="Variable Valve Timing//Intake Cam" storagetype="uint16"
+           storageaddress="0x0C618" sizex="16" sizey="16" endian="big">
+      <description>Warm-engine target intake camshaft advance (deg CA) by engine speed and load. Increasing values advances the intake cam (earlier intake opening/closing) to boost low- and mid-range cylinder filling and overlap; reducing advance at high RPM helps top-end breathing. Verify AFR and knock after changes.</description>
+      <scaling units="degCA" expression="(x-32768)*0.5" to_byte="x*2+32768" format="0.0"
+               fineincrement="0.5" coarseincrement="2.0"/>
+      <table type="X Axis" name="Engine Load" storagetype="uint16" storageaddress="0x109CC"
+             sizex="16" endian="big">
+        <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
+                 format="0.00" fineincrement="0.78125" coarseincrement="6.25"/>
+      </table>
+      <table type="Y Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x109EC" sizey="16" endian="big">
+        <scaling units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50"
+                 coarseincrement="200"/>
+      </table>
+    </table>
+
     <!-- 0x08F8E  1 uint16  map [code]
          scaling x accumulator counts
          The stock value is 381 accumulator counts. The threshold controls readiness for
@@ -874,6 +902,34 @@
       <table type="Y Axis" name="Engine Speed [RPM]" storagetype="uint8"
              storageaddress="0x0EB54" sizey="8" endian="big" logparam="X_VQ_Engine_Speed">
         <scaling units="RPM" expression="x*50" to_byte="x/50" format="0"/>
+      </table>
+    </table>
+
+    <!-- 0x0C898  16x16 uint16  map [code]
+         accessor 0xD18D2; r4 operand: reviewed-target
+         scaling (x-32768)*0.5 degCA [code]; Y Axis 0x109EC rpm [code]; X Axis 0x109CC load
+         [code]
+         Exact 1UV1B target-native table at 0xc898 bound to accessor 0xd18d2 through literal
+         0xd1a44. Cold intake-cam target surface (Normal / High-Octane state) loaded from
+         literal 000d1a44 in FUN_000d18d2 (call 000d191e to wrapper 00027824) when ROM8[0x8a4d]
+         bit 3 is set and ffff2474 bit 6 is clear, and also selected as mode 3 in FUN_000d3de0.
+         Stock range 0x8000..0x8014 (0.0..10.0 degCA).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="3D" name="Intake CVTC Target - Cold"
+           category="Variable Valve Timing//Intake Cam" storagetype="uint16"
+           storageaddress="0x0C898" sizex="16" sizey="16" endian="big">
+      <description>Cold-engine target intake camshaft advance (deg CA) used during warmup. Keeps low-overlap combustion stable while engine oil is cold and cam-phaser response is slower.</description>
+      <scaling units="degCA" expression="(x-32768)*0.5" to_byte="x*2+32768" format="0.0"
+               fineincrement="0.5" coarseincrement="2.0"/>
+      <table type="X Axis" name="Engine Load" storagetype="uint16" storageaddress="0x109CC"
+             sizex="16" endian="big">
+        <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
+                 format="0.00" fineincrement="0.78125" coarseincrement="6.25"/>
+      </table>
+      <table type="Y Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x109EC" sizey="16" endian="big">
+        <scaling units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50"
+                 coarseincrement="200"/>
       </table>
     </table>
 
@@ -980,6 +1036,35 @@
                coarseincrement="2.0"/>
     </table>
 
+    <!-- 0x0B698  16x16 uint16  map [code]
+         accessor 0xD18D2; r4 operand: reviewed-target
+         scaling (x-32768)*0.5 degCA [code]; Y Axis 0x109EC rpm [code]; X Axis 0x109CC load
+         [code]
+         Exact 1UV1B target-native table at 0xb698 bound to accessor 0xd18d2 through literal
+         0xd1a58. Warm/main intake-cam target surface (High-Detonation state) loaded from
+         literal 000d1a58 in FUN_000d18d2 (call 000d1956 to wrapper 00027824) when ROM8[0x8a4d]
+         bit 3 and knock flag ffff2474 bit 6 are set, and also selected as mode 6 in
+         FUN_000d3de0. Stock range 0x8000..0x8050 (0.0..40.0 degCA; differs from Normal Main in
+         54 cells on 1NH0C/1MB6A and 45 cells on 1NF2D/1NH0D).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="3D" name="Intake CVTC Target - Main (High-Detonation)"
+           category="Variable Valve Timing//Intake Cam" storagetype="uint16"
+           storageaddress="0x0B698" sizex="16" sizey="16" endian="big">
+      <description>Warm-engine target intake camshaft advance (deg CA) used in High-Detonation (knock) state. Lowering advance in knock-prone load/RPM regions reduces effective compression and overlap to help suppress detonation.</description>
+      <scaling units="degCA" expression="(x-32768)*0.5" to_byte="x*2+32768" format="0.0"
+               fineincrement="0.5" coarseincrement="2.0"/>
+      <table type="X Axis" name="Engine Load" storagetype="uint16" storageaddress="0x109CC"
+             sizex="16" endian="big">
+        <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
+                 format="0.00" fineincrement="0.78125" coarseincrement="6.25"/>
+      </table>
+      <table type="Y Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x109EC" sizey="16" endian="big">
+        <scaling units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50"
+                 coarseincrement="200"/>
+      </table>
+    </table>
+
     <!-- 0x08C9F  1 uint8  map [code]
          scaling x*50 RPM [code]
          Stock value 36 is 1800 RPM with release below 1600 RPM. The flag is one input of
@@ -996,6 +1081,35 @@
       <description>Minimum engine speed (RPM) for the standstill exhaust-VTC override window. Below this RPM the override does not engage.</description>
       <scaling units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50"
                coarseincrement="200"/>
+    </table>
+
+    <!-- 0x0B898  16x16 uint16  map [code]
+         accessor 0xD18D2; r4 operand: reviewed-target
+         scaling (x-32768)*0.5 degCA [code]; Y Axis 0x109EC rpm [code]; X Axis 0x109CC load
+         [code]
+         Exact 1UV1B target-native table at 0xb898 bound to accessor 0xd18d2 through literal
+         0xd1a54. Cold intake-cam target surface (High-Detonation state) loaded from literal
+         000d1a54 in FUN_000d18d2 (call 000d1942 to wrapper 00027824) when ROM8[0x8a4d] bit 3
+         and knock flag ffff2474 bit 6 are set, and also selected as mode 5 in FUN_000d3de0.
+         Stock range 0x8000..0x8014 (0.0..10.0 degCA; differs from Normal Cold in 9 cells on
+         1NF2D).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="3D" name="Intake CVTC Target - Cold (High-Detonation)"
+           category="Variable Valve Timing//Intake Cam" storagetype="uint16"
+           storageaddress="0x0B898" sizex="16" sizey="16" endian="big">
+      <description>Cold-engine target intake camshaft advance (deg CA) used in High-Detonation (knock) state during warmup. Limits cam advance under knock while oil temperature is low.</description>
+      <scaling units="degCA" expression="(x-32768)*0.5" to_byte="x*2+32768" format="0.0"
+               fineincrement="0.5" coarseincrement="2.0"/>
+      <table type="X Axis" name="Engine Load" storagetype="uint16" storageaddress="0x109CC"
+             sizex="16" endian="big">
+        <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
+                 format="0.00" fineincrement="0.78125" coarseincrement="6.25"/>
+      </table>
+      <table type="Y Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x109EC" sizey="16" endian="big">
+        <scaling units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50"
+                 coarseincrement="200"/>
+      </table>
     </table>
 
     <!-- 0x08C9E  1 uint8  map [code]

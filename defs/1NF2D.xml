@@ -42,6 +42,13 @@
     <checksum type="alt2" start="0x8200" end="0x100000" skiploc="0x20000" sumloc="0x9550"
               xorloc="0x9548"/>
 
+    <table type="Switch" name="Cruise Control Switch" category="Cruise Control//Steering Switch"
+           storageaddress="0x8A33" storagetype="uint8" sizex="1" endian="big" userlevel="5">
+      <description>Exact 1NF2D only. Selects which steering-wheel cruise switch ladder the ECM decodes (Not Installed, Standard Cruise, or ICC). Match this setting to the vehicle&#x27;s physical steering-wheel switch harness so Map Switching and Launch Control button inputs register reliably.</description>
+      <state name="Not Installed" data="00"/>
+      <state name="ICC Switch (5 Buttons)" data="2B"/>
+    </table>
+
     <table type="Switch" name="Developer Immobilizer" category="NATS//Immobilizer"
            storageaddress="0x868A" storagetype="uint8" sizex="1" endian="big" userlevel="5">
       <description>Exact 1NF2D only. Enables or bypasses ECM NATS immobilizer verification at startup. Use only for authorized bench testing or vehicle-matched immobilizer swaps; keep Enabled (Stock) on normal street vehicles.</description>
@@ -836,6 +843,32 @@
       </table>
     </table>
 
+    <!-- 0x0CC1C  16x16 uint16  map [code]
+         accessor 0xD1AB6; r4 operand: reviewed-target
+         scaling (x-32768)*0.5 degCA [code]; Y Axis 0x10FF0 rpm [code]; X Axis 0x10FD0 load
+         [code]
+         Exact 1NF2D target-native table at 0xcc1c bound to accessor 0xd1ab6 through literal
+         0xd1c34. Direct stock-binary bin-reader match against 1nh0c:000d192e (reader 000d1ab6,
+         pool 000d1c34, wrapper 00027824, 155 masked words).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="3D" name="Intake CVTC Target - Main"
+           category="Variable Valve Timing//Intake Cam" storagetype="uint16"
+           storageaddress="0x0CC1C" sizex="16" sizey="16" endian="big">
+      <description>Warm-engine target intake camshaft advance (deg CA) by engine speed and load. Increasing values advances the intake cam (earlier intake opening/closing) to boost low- and mid-range cylinder filling and overlap; reducing advance at high RPM helps top-end breathing. Verify AFR and knock after changes.</description>
+      <scaling units="degCA" expression="(x-32768)*0.5" to_byte="x*2+32768" format="0.0"
+               fineincrement="0.5" coarseincrement="2.0"/>
+      <table type="X Axis" name="Engine Load" storagetype="uint16" storageaddress="0x10FD0"
+             sizex="16" endian="big">
+        <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
+                 format="0.00" fineincrement="0.78125" coarseincrement="6.25"/>
+      </table>
+      <table type="Y Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x10FF0" sizey="16" endian="big">
+        <scaling units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50"
+                 coarseincrement="200"/>
+      </table>
+    </table>
+
     <!-- 0x08F92  1 uint16  map [candidate]
          scaling x accumulator counts
          The stock value is 381 accumulator counts. The threshold controls readiness for
@@ -879,6 +912,32 @@
       <table type="Y Axis" name="Engine Speed [RPM]" storagetype="uint8"
              storageaddress="0x0F158" sizey="8" endian="big">
         <scaling units="RPM [cand]" expression="x*50" to_byte="x/50" format="0"/>
+      </table>
+    </table>
+
+    <!-- 0x0CE9C  16x16 uint16  map [code]
+         accessor 0xD1AB6; r4 operand: reviewed-target
+         scaling (x-32768)*0.5 degCA [code]; Y Axis 0x10FF0 rpm [code]; X Axis 0x10FD0 load
+         [code]
+         Exact 1NF2D target-native table at 0xce9c bound to accessor 0xd1ab6 through literal
+         0xd1c28. Direct stock-binary bin-reader match against 1nh0c:000d191a (reader 000d1ab6,
+         pool 000d1c28, wrapper 00027824, 155 masked words).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="3D" name="Intake CVTC Target - Cold"
+           category="Variable Valve Timing//Intake Cam" storagetype="uint16"
+           storageaddress="0x0CE9C" sizex="16" sizey="16" endian="big">
+      <description>Cold-engine target intake camshaft advance (deg CA) used during warmup. Keeps low-overlap combustion stable while engine oil is cold and cam-phaser response is slower.</description>
+      <scaling units="degCA" expression="(x-32768)*0.5" to_byte="x*2+32768" format="0.0"
+               fineincrement="0.5" coarseincrement="2.0"/>
+      <table type="X Axis" name="Engine Load" storagetype="uint16" storageaddress="0x10FD0"
+             sizex="16" endian="big">
+        <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
+                 format="0.00" fineincrement="0.78125" coarseincrement="6.25"/>
+      </table>
+      <table type="Y Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x10FF0" sizey="16" endian="big">
+        <scaling units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50"
+                 coarseincrement="200"/>
       </table>
     </table>
 
@@ -988,6 +1047,32 @@
                fineincrement="0.5" coarseincrement="2.0"/>
     </table>
 
+    <!-- 0x0B89C  16x16 uint16  map [code]
+         accessor 0xD1AB6; r4 operand: reviewed-target
+         scaling (x-32768)*0.5 degCA [code]; Y Axis 0x10FF0 rpm [code]; X Axis 0x10FD0 load
+         [code]
+         Exact 1NF2D target-native table at 0xb89c bound to accessor 0xd1ab6 through literal
+         0xd1c3c. Direct stock-binary bin-reader match against 1nh0c:000d1952 (reader 000d1ab6,
+         pool 000d1c3c, wrapper 00027824, 155 masked words).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="3D" name="Intake CVTC Target - Main (High-Detonation)"
+           category="Variable Valve Timing//Intake Cam" storagetype="uint16"
+           storageaddress="0x0B89C" sizex="16" sizey="16" endian="big">
+      <description>Warm-engine target intake camshaft advance (deg CA) used in High-Detonation (knock) state. Lowering advance in knock-prone load/RPM regions reduces effective compression and overlap to help suppress detonation.</description>
+      <scaling units="degCA" expression="(x-32768)*0.5" to_byte="x*2+32768" format="0.0"
+               fineincrement="0.5" coarseincrement="2.0"/>
+      <table type="X Axis" name="Engine Load" storagetype="uint16" storageaddress="0x10FD0"
+             sizex="16" endian="big">
+        <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
+                 format="0.00" fineincrement="0.78125" coarseincrement="6.25"/>
+      </table>
+      <table type="Y Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x10FF0" sizey="16" endian="big">
+        <scaling units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50"
+                 coarseincrement="200"/>
+      </table>
+    </table>
+
     <!-- 0x08CA0  1 uint8  map [candidate]
          scaling x*50 RPM [candidate]
          Stock value 36 is 1800 RPM with release below 1600 RPM. The flag is one input of
@@ -1004,6 +1089,32 @@
       <description>Minimum engine speed (RPM) for the standstill exhaust-VTC override window. Below this RPM the override does not engage.</description>
       <scaling units="RPM [cand]" expression="x*50" to_byte="x/50" format="0" fineincrement="50"
                coarseincrement="200"/>
+    </table>
+
+    <!-- 0x0BC9C  16x16 uint16  map [code]
+         accessor 0xD1AB6; r4 operand: reviewed-target
+         scaling (x-32768)*0.5 degCA [code]; Y Axis 0x10FF0 rpm [code]; X Axis 0x10FD0 load
+         [code]
+         Exact 1NF2D target-native table at 0xbc9c bound to accessor 0xd1ab6 through literal
+         0xd1c38. Direct stock-binary bin-reader match against 1nh0c:000d193e (reader 000d1ab6,
+         pool 000d1c38, wrapper 00027824, 155 masked words).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="3D" name="Intake CVTC Target - Cold (High-Detonation)"
+           category="Variable Valve Timing//Intake Cam" storagetype="uint16"
+           storageaddress="0x0BC9C" sizex="16" sizey="16" endian="big">
+      <description>Cold-engine target intake camshaft advance (deg CA) used in High-Detonation (knock) state during warmup. Limits cam advance under knock while oil temperature is low.</description>
+      <scaling units="degCA" expression="(x-32768)*0.5" to_byte="x*2+32768" format="0.0"
+               fineincrement="0.5" coarseincrement="2.0"/>
+      <table type="X Axis" name="Engine Load" storagetype="uint16" storageaddress="0x10FD0"
+             sizex="16" endian="big">
+        <scaling units="Normalized BFS [%]" expression="x*0.78125" to_byte="x/0.78125"
+                 format="0.00" fineincrement="0.78125" coarseincrement="6.25"/>
+      </table>
+      <table type="Y Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x10FF0" sizey="16" endian="big">
+        <scaling units="RPM" expression="x*50" to_byte="x/50" format="0" fineincrement="50"
+                 coarseincrement="200"/>
+      </table>
     </table>
 
     <!-- 0x08C9F  1 uint8  map [candidate]

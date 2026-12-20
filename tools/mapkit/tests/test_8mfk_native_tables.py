@@ -203,6 +203,21 @@ def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
         "1NF2D": (0x1055E, 0x1056E, 0x1057E),
         "1NH0D": (0x1055E, 0x1056E, 0x1057E),
     }
+    sh705828n_cvtc = {
+        "1NH0C": (0x0C618, 0x0C898, 0x0B698, 0x0B898, 0x109CC, 0x109EC),
+        "1NH1C": (0x0C618, 0x0C898, 0x0B698, 0x0B898, 0x109CC, 0x109EC),
+        "1UV1B": (0x0C618, 0x0C898, 0x0B698, 0x0B898, 0x109CC, 0x109EC),
+        "1MB6A": (0x0C618, 0x0C898, 0x0B698, 0x0B898, 0x109CC, 0x109EC),
+        "1NF2D": (0x0CC1C, 0x0CE9C, 0x0B89C, 0x0BC9C, 0x10FD0, 0x10FF0),
+        "1NH0D": (0x0CC1C, 0x0CE9C, 0x0B89C, 0x0BC9C, 0x10FD0, 0x10FF0),
+    }
+    cvtc_roles = (
+        ("intake_cvtc_target_main_word", "Intake CVTC Target - Main"),
+        ("intake_cvtc_target_cold_word", "Intake CVTC Target - Cold"),
+        ("intake_cvtc_target_high_detonation_word", "Intake CVTC Target - Main (High-Detonation)"),
+        ("intake_cvtc_target_cold_high_detonation_word", "Intake CVTC Target - Cold (High-Detonation)"),
+    )
+    cvtc_axes = ("intake_cvtc_target_word_bfs_axis", "intake_cvtc_target_word_rpm_axis")
     registry = vq37_native_tables.load_registry()
     pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
     roms_by_id = {entry["rom_id"]["xmlid"]: entry for entry in pack["roms"]}
@@ -211,8 +226,12 @@ def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
         target = registry[rom]
         reg_tables = {table.identifier: table for table in target.tables}
         reg_axes = {axis.identifier: axis for axis in target.axes}
-        assert set(reg_tables) == {BASE, CONDITIONAL}
-        assert set(reg_axes) == {AXIS}
+        if rom in sh705828n_cvtc:
+            assert set(reg_tables) == {BASE, CONDITIONAL, *(role for role, _ in cvtc_roles)}
+            assert set(reg_axes) == {AXIS, *cvtc_axes}
+        else:
+            assert set(reg_tables) == {BASE, CONDITIONAL}
+            assert set(reg_axes) == {AXIS}
         assert target.absent == {}
         assert reg_axes[AXIS].address == axis_addr
         assert reg_tables[BASE].address == base_addr
@@ -231,6 +250,32 @@ def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
         xml_root = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
         xml_tables = {table.get("name"): table for table in xml_root.findall("table")}
         json_tables = {table["name"]: table for table in roms_by_id[rom]["tables"]}
+        if rom in sh705828n_cvtc:
+            main_a, cold_a, hd_main_a, hd_cold_a, bfs_a, rpm_a = sh705828n_cvtc[rom]
+            assert reg_axes[cvtc_axes[0]].address == bfs_a
+            assert reg_axes[cvtc_axes[1]].address == rpm_a
+            for (role, label), addr in zip(cvtc_roles, (main_a, cold_a, hd_main_a, hd_cold_a)):
+                assert reg_tables[role].address == addr
+                assert reg_tables[role].pointer_bindings
+                assert f"{addr:08x}" in maps
+                jt = json_tables[label]
+                assert (jt["type"], jt["storage_type"], jt["address"], jt["size_x"], jt["size_y"]) == (
+                    "3D", "uint16", addr, 16, 16
+                )
+                assert jt["scaling"]["expression"] == "(x-32768)*0.5"
+                assert (jt["x_axis"]["address"], jt["x_axis"]["scaling"]["expression"]) == (bfs_a, "x*0.78125")
+                assert (jt["y_axis"]["address"], jt["y_axis"]["scaling"]["expression"]) == (rpm_a, "x*50")
+                xt = xml_tables[label]
+                assert (xt.get("type"), xt.get("storagetype"), xt.get("storageaddress"),
+                        xt.get("sizex"), xt.get("sizey")) == ("3D", "uint16", f"0x{addr:05X}", "16", "16")
+                assert xt.find("scaling").get("expression") == "(x-32768)*0.5"
+                xml_axes = {ax.get("type"): ax for ax in xt.findall("table")}
+                assert (xml_axes["X Axis"].get("storageaddress"), xml_axes["X Axis"].find("scaling").get("expression")) == (
+                    f"0x{bfs_a:05X}", "x*0.78125"
+                )
+                assert (xml_axes["Y Axis"].get("storageaddress"), xml_axes["Y Axis"].find("scaling").get("expression")) == (
+                    f"0x{rpm_a:05X}", "x*50"
+                )
         for role, addr in ((BASE, base_addr), (CONDITIONAL, cond_addr)):
             xml_table = xml_tables[NAMES[role]]
             xml_axis = xml_table.find("table")

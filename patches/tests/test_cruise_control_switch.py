@@ -2,7 +2,7 @@
 
 The steering switch decoders run in the SH-2 interpreter of
 tools/mapkit/sh2_interpreter.py on the stock images and on copies that differ
-only in the configuration byte, a selector byte, or ROM8[0x8A23]. Cells outside
+only in the configuration byte, a selector byte, or a second return gate. Cells outside
 the image read zero until a seed or a store sets them, and each pass seeds the
 input word of the decoder. The static checks bind the switch tables below to
 the images, the editor definitions, the mailbox tables, the DTC group bytes,
@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from kb import match
+from kb import match, repo
 from patches import apply_calibration, build_rom, extract_calibration, rom_checksums
 from tools.mapkit import rom as romkit
 from tools.mapkit.sh2_interpreter import RETURN, STACK_TOP, Sh2, sext, u16
@@ -41,23 +41,23 @@ FRAME = 0x200
 WITHOUT_SWITCH = {"jk78c": ("JK78C", 0x894F), "1me3b": ("1ME3B", 0x8A62)}
 # The selector byte of the second ICC ladder per image.
 SELECTORS = {
-    "JK00C": 0x8B64, "JK00D": 0x8B65, "1ND0A": 0x8A1D, "1ND3B": 0x8A1D,
-    "1ME3B": 0x8A6E, "1EK7A": 0x8AE6,
+    "JK00C": 0x8B64, "JK00D": 0x8B65, "1NF2D": 0x8A3F,
+    "1ND0A": 0x8A1D, "1ND3B": 0x8A1D, "1ME3B": 0x8A6E, "1EK7A": 0x8AE6,
 }
 # Count 400 lies between the CANCEL and DISTANCE windows of the first ladder and
 # in the CANCEL window of the second ladder.
 SECOND_LADDER_CANCEL = 400
-FIRST_LADDERS = {"JK08A": 0x24C08, "1EK7A": 0x26BD0}
-RETURN_GATES = {"1ND0A": (0x8A23, 0x0012B424), "1ND3B": (0x8A23, 0x0012B424),
-                "1EK7A": (0x8AEC, 0x0015A0D4)}
+FIRST_LADDERS = {"JK08A": 0x24C08, "1NF2D": 0x252D8, "1EK7A": 0x26BD0}
+RETURN_GATES = {"1NF2D": (0x8A44, 0x000ED216), "1ND0A": (0x8A23, 0x0012B424),
+                "1ND3B": (0x8A23, 0x0012B424), "1EK7A": (0x8AEC, 0x0015A0D4)}
 # Mailbox table per layout and the ICC records of JK08A: identifier, type, DLC.
 MAILBOXES = {"7mfk": (0x975A, 32), "jk00c": (0x9822, 32), "jk00d": (0x9832, 32),
-             "1nd": (0x975C, 32), "1ek7a": (0x9944, 36)}
+             "1nf2d": (0x9624, 36), "1nd": (0x975C, 32), "1ek7a": (0x9944, 36)}
 ICC_RECORDS = {0x975A: (0x239, 3, 5), 0x975E: (0x2B0, 1, 8), 0x979A: (0x1A5, 1, 5)}
 COMMON_FRAMES = {0x551, 0x580, 0x6E2}
 # DTC group enable table per layout and the byte of the steering switch group.
-GROUP_TABLES = {"7mfk": 0x186C8, "jk00c": 0x1B638, "jk00d": 0x1B658, "1nd": 0x1AEDC,
-                "1ek7a": 0x1B9E0}
+GROUP_TABLES = {"7mfk": 0x186C8, "jk00c": 0x1B638, "jk00d": 0x1B658, "1nf2d": 0x1226C,
+                "1nd": 0x1AEDC, "1ek7a": 0x1B9E0}
 GROUP_BYTE = 0x28
 # Monitor entry, literal load of the configuration byte, literal load of the
 # group table.
@@ -65,9 +65,25 @@ MONITORS = {
     "7mfk": (0x000913D0, 0x000913DC, 0x00091410),
     "jk00c": (0x0009608C, 0x00096098, 0x000960CC),
     "jk00d": (0x00096078, 0x00096084, 0x000960B8),
+    "1nf2d": (0x00099FB4, 0x00099FBC, 0x00099FE0),
     "1nd": (0x000D1CBC, 0x000D1CC4, 0x000D1CE8),
     "1ek7a": (0x000E6828, 0x000E6830, 0x000E6854),
 }
+# L0 donor monitor (layout, image, entry, configuration load, group load) for
+# non-L0 layouts whose monitor function ownership is proven by exact shape
+# homology against an L0 donor.
+NON_L0_MONITOR_DONORS = {
+    "1nf2d": ("1nh0c", "1NH0C", 0x00099DD4, 0x00099DDC, 0x00099E00),
+}
+# Facelift SH705828N siblings whose stock byte at 0x8A33 already sets bit 0
+# and which therefore omit the Cruise Control Switch from editor definitions.
+FACELIFT_STOCK_ENABLED = (
+    ("1NH0C", 0x8A33),
+    ("1NH1C", 0x8A33),
+    ("1UV1B", 0x8A33),
+    ("1MB6A", 0x8A33),
+    ("1NH0D", 0x8A33),
+)
 BUILDS = ("JK00A", "1ND0A", "1EK7A")
 
 
@@ -81,6 +97,7 @@ SITES = [
     ("JK03B", "7mfk", 0x8B28, 0x00, NOT_INSTALLED),
     ("JK00C", "jk00c", 0x8B59, 0x00, NOT_INSTALLED),
     ("JK00D", "jk00d", 0x8B5A, 0x00, NOT_INSTALLED),
+    ("1NF2D", "1nf2d", 0x8A33, 0x00, NOT_INSTALLED),
     ("1ND0A", "1nd", 0x8A11, 0x00, NOT_INSTALLED),
     ("1ND3B", "1nd", 0x8A11, 0x00, NOT_INSTALLED),
     ("1EK7A", "1ek7a", 0x8AD9, 0x00, NOT_INSTALLED),
@@ -90,6 +107,7 @@ DECODERS = {
     "7mfk": (0x000D185C, 0xFFFF3630, 0xFFFF36D9, 0xFFFF36D8),
     "jk00c": (0x000DD6F4, 0xFFFF3728, 0xFFFF37E5, 0xFFFF37E4),
     "jk00d": (0x000DDE30, 0xFFFF373C, 0xFFFF37F9, 0xFFFF37F8),
+    "1nf2d": (0x000ED0DC, 0xFFFF3914, 0xFFFF39CA, 0xFFFF39C8),
     "1nd": (0x0012B270, 0xFFFEAAC0, 0xFFFEAB76, 0xFFFEAB74),
     "jk78c": (0x000FE2B8, 0xFFFF3854, 0xFFFF3909, 0xFFFF3908),
     "1me3b": (0x001386A4, 0xFFFEAC00, 0xFFFEACBC, 0xFFFEACBA),
@@ -188,6 +206,8 @@ def test_sites_hold_the_stated_stock_bytes() -> None:
         assert layouts[image] == layout
         value = romkit.load(image).data[byte]
         assert value & 0x01, image
+    for image, byte in FACELIFT_STOCK_ENABLED:
+        assert romkit.load(image).data[byte] & 0x01, image
 
 
 @pytest.mark.parametrize("image", IMAGES)
@@ -351,8 +371,18 @@ def test_dtc_group_byte_and_the_monitors_that_read_it() -> None:
     for layout, (entry, configuration, group) in MONITORS.items():
         image, _, byte, _, _ = layouts[layout]
         data = romkit.load(image).data
-        owner = match.code(layout).owner
-        assert owner[configuration] == owner[group] == entry, layout
+        if repo.has_l0(repo.layout(layout)):
+            owner = match.code(layout).owner
+            assert owner[configuration] == owner[group] == entry, layout
+        else:
+            donor_layout, donor_image, donor_entry, donor_cfg, donor_grp = NON_L0_MONITOR_DONORS[layout]
+            donor_owner = match.code(donor_layout).owner
+            assert donor_owner[donor_cfg] == donor_owner[donor_grp] == donor_entry, donor_layout
+            donor_data = romkit.load(donor_image).data
+            assert (configuration - entry, group - entry) == (donor_cfg - donor_entry, donor_grp - donor_entry), layout
+            assert [_shape(u16(data, pc)) for pc in range(entry, group + 6, 2)] == [
+                _shape(u16(donor_data, pc)) for pc in range(donor_entry, donor_grp + 6, 2)
+            ], layout
         register, value = _literal(data, configuration)
         assert value == byte, layout
         assert u16(data, configuration + 2) == 0x6000 | register << 4, layout
@@ -405,7 +435,7 @@ def test_definitions_list_the_stock_state_first() -> None:
         assert jtable["address"] == byte, image
         jstates = [(item["name"], int(item["data_hex"], 16)) for item in jtable["states"]]
         assert jstates == [(state, stock), (other, STATES[other])], image
-    for image, _ in WITHOUT_SWITCH.values():
+    for image, _ in (*WITHOUT_SWITCH.values(), *FACELIFT_STOCK_ENABLED):
         assert not _xml_switches(image) and not _json_switches(pack_by_rom, image), image
 
 

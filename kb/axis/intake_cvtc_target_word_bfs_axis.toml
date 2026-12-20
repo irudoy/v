@@ -1,0 +1,104 @@
+summary = """
+Shared 16-point uint16 normalized-BFS column axis for the facelift SH705828N \
+16-bit intake CVTC target surfaces."""
+home = "1nh0c"
+quantity = "load"
+points = 16
+storage = "uint16"
+unit = "Normalized BFS [%]"
+scale = "x*0.78125"
+to_raw = "x/0.78125"
+scale_level = "code"
+
+[editor]
+name = "Engine Load"
+format = "0.00"
+fine = 0.78125
+coarse = 6.25
+
+[[symbol]]
+layout = "1mb6a"
+address = "000109cc"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d1916 (reader \
+000d138e, pool 000d14f8, wrapper 00027488, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000d13d2"
+to = "1nh0c:000d1916"
+value = {call = "000d13da", pool = "000d14f8", reader = "000d138e", words = 155, wrapper = "00027488"}
+
+[[symbol]]
+layout = "1nf2d"
+address = "00010fd0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d1916 (reader \
+000d1ab6, pool 000d1c20, wrapper 00027824, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000d1afa"
+to = "1nh0c:000d1916"
+value = {call = "000d1b02", pool = "000d1c20", reader = "000d1ab6", words = 155, wrapper = "00027824"}
+
+[[symbol]]
+layout = "1nh0c"
+address = "000109cc"
+level = "code"
+note = """
+Shared 16-point uint16 column (Normalized BFS) axis loaded from literal \
+000d1a3c in FUN_000d18d2 (and 000d3f6c in FUN_000d3de0) for all four active \
+16x16 intake CVTC target surfaces. Stored points 8..128 represent \
+6.25..100.0 percent normalized BFS."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d1a3c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "scale"
+at = "1nh0c:000d18fe"
+note = """
+FUN_000d18d2 passes Q7 normalized-BFS byte ffff1048 (clamped to 0xffff when \
+ffff2476 bit 3 and ROM8[0x858f] bit 0 are set) as column coordinate into \
+16x16 word wrapper 00027824."""
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/valve-timing/JK08A.cvtc.md"
+note = """
+Q7 normalized-BFS load coordinate has exact step 100/128 = 0.78125 percent \
+per count."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00010fd0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d1916 (reader \
+000d1b7a, pool 000d1ce4, wrapper 00027824, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:000d1bbe"
+to = "1nh0c:000d1916"
+value = {call = "000d1bc6", pool = "000d1ce4", reader = "000d1b7a", words = 155, wrapper = "00027824"}
+
+[[link]]
+type = "reader"
+to = "intake_cvtc_target_surface_lookup/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d1a3c"

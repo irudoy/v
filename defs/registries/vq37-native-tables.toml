@@ -97858,6 +97858,102 @@ note = "Direct stock-binary bin-reader shape match against jk00d:00058bca and jk
 stock_sha256 = "f10d3dc979501026072f1460d13659eb6aa9b1691adb933e59a91914948c2557"
 
 [[target.1NH0C.table]]
+id = "intake_cvtc_target_high_detonation_word"
+address = 0x0000B698
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "47e2a16b0db340f7048eb9e0bbe6403be7560a58240326fd38da004eb76c328f"
+pointer_bindings = [{ site = 0x000D1A58, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Main (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 13
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Replaces the 7mfk subtractive 4x4 correction when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set (FUN_000d18d2 and mode-6 selector FUN_000d3de0) at 0.5 degCA per count."
+note = "Warm/main intake-cam target surface (High-Detonation state) loaded from literal 000d1a58 in FUN_000d18d2 (call 000d1956 to wrapper 00027824) when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set, and also selected as mode 6 in FUN_000d3de0. Stock range 0x8000..0x8050 (0.0..40.0 degCA; differs from Normal Main in 54 cells on 1NH0C/1MB6A and 45 cells on 1NF2D/1NH0D)."
+
+[[target.1NH0C.table]]
+id = "intake_cvtc_target_cold_high_detonation_word"
+address = 0x0000B898
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "7ac7fa72f3a28413b214432750c99d30dfabe83638215b8cc6f1ea18c91d67ba"
+pointer_bindings = [{ site = 0x000D1A54, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Cold (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 14
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Selected by FUN_000d18d2 and mode-5 selector FUN_000d3de0 when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set at 0.5 degCA per count."
+note = "Cold intake-cam target surface (High-Detonation state) loaded from literal 000d1a54 in FUN_000d18d2 (call 000d1942 to wrapper 00027824) when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set, and also selected as mode 5 in FUN_000d3de0. Stock range 0x8000..0x8014 (0.0..10.0 degCA; differs from Normal Cold in 9 cells on 1NF2D)."
+
+[[target.1NH0C.table]]
+id = "intake_cvtc_target_main_word"
+address = 0x0000C618
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "1074609cc118dc6231d749a53641a45f4e5e8277051849c5e9c056d7e1a822b3"
+pointer_bindings = [{ site = 0x000D1A50, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Main"
+category = "Variable Valve Timing / Intake Cam"
+order = 10
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-4 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Warm/main intake-cam target surface (Normal / High-Octane state) loaded from literal 000d1a50 in FUN_000d18d2 (call 000d1932 to wrapper 00027824) when ROM8[0x8a4d] bit 3 is set and ffff2474 bit 6 is clear, and also selected as mode 4 in FUN_000d3de0. Stock range 0x8000..0x8050 (0.0..40.0 degCA)."
+
+[[target.1NH0C.table]]
+id = "intake_cvtc_target_cold_word"
+address = 0x0000C898
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "7ac7fa72f3a28413b214432750c99d30dfabe83638215b8cc6f1ea18c91d67ba"
+pointer_bindings = [{ site = 0x000D1A44, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Cold"
+category = "Variable Valve Timing / Intake Cam"
+order = 11
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-3 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Cold intake-cam target surface (Normal / High-Octane state) loaded from literal 000d1a44 in FUN_000d18d2 (call 000d191e to wrapper 00027824) when ROM8[0x8a4d] bit 3 is set and ffff2474 bit 6 is clear, and also selected as mode 3 in FUN_000d3de0. Stock range 0x8000..0x8014 (0.0..10.0 degCA)."
+
+[[target.1NH0C.table]]
 id = "injection_end_angle_base"
 address = 0x0000FF5A
 width = 8
@@ -97922,8 +98018,142 @@ scale_expr = "x*12.5"
 to_byte = "x/12.5"
 note = "Writer 00056e00 loads the axis from literals 0005705c and 0005725c and passes engine-speed word ffff11a8 directly to wrapper 00027a48. Stored points 0, 64, 128, 192, 256, 352, 464 and 608 give 0, 800, 1600, 2400, 3200, 4400, 5800 and 7600 RPM."
 
+[[target.1NH0C.axis]]
+id = "intake_cvtc_target_word_bfs_axis"
+address = 0x000109CC
+length = 16
+storagetype = "uint16"
+values_sha256 = "7e0253774f260af74bc9184e1c3339fed4f945e8f8da44945f303b4e9644a87e"
+pointer_bindings = [{ site = 0x000D1A3C, accessor = 0x000D18D2 }]
+name = "Engine Load"
+kind = "load"
+format = "0.00"
+fine = 0.78125
+coarse = 6.25
+units = "Normalized BFS [%]"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*0.78125"
+to_byte = "x/0.78125"
+note = "Shared 16-point uint16 column (Normalized BFS) axis loaded from literal 000d1a3c in FUN_000d18d2 (and 000d3f6c in FUN_000d3de0) for all four active 16x16 intake CVTC target surfaces. Stored points 8..128 represent 6.25..100.0 percent normalized BFS."
+
+[[target.1NH0C.axis]]
+id = "intake_cvtc_target_word_rpm_axis"
+address = 0x000109EC
+length = 16
+storagetype = "uint16"
+values_sha256 = "eeb48ebe0f28eaa11cd692f8a0e55e18201c4e39c44cc8c4e134fabbee4728d9"
+pointer_bindings = [{ site = 0x000D1A40, accessor = 0x000D18D2 }]
+name = "Engine Speed [RPM]"
+kind = "rpm"
+format = "0"
+fine = 50
+coarse = 200
+units = "RPM"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*50"
+to_byte = "x/50"
+note = "Shared 16-point uint16 row (engine speed) axis loaded from literal 000d1a40 in FUN_000d18d2 (and 000d3f70 in FUN_000d3de0) for all four active 16x16 intake CVTC target surfaces. Stored points 16..128 represent 800..6400 RPM."
+
 [target.1NH1C]
 stock_sha256 = "63be7ab0f22c7e2b9476d674830ca477b932bc0e4385bdc0ea62f0e7c71cc831"
+
+[[target.1NH1C.table]]
+id = "intake_cvtc_target_high_detonation_word"
+address = 0x0000B698
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "47e2a16b0db340f7048eb9e0bbe6403be7560a58240326fd38da004eb76c328f"
+pointer_bindings = [{ site = 0x000D1A58, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Main (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 13
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Replaces the 7mfk subtractive 4x4 correction when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set (FUN_000d18d2 and mode-6 selector FUN_000d3de0) at 0.5 degCA per count."
+note = "Warm/main intake-cam target surface (High-Detonation state) loaded from literal 000d1a58 in FUN_000d18d2 (call 000d1956 to wrapper 00027824) when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set, and also selected as mode 6 in FUN_000d3de0. Stock range 0x8000..0x8050 (0.0..40.0 degCA; differs from Normal Main in 54 cells on 1NH0C/1MB6A and 45 cells on 1NF2D/1NH0D)."
+
+[[target.1NH1C.table]]
+id = "intake_cvtc_target_cold_high_detonation_word"
+address = 0x0000B898
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "7ac7fa72f3a28413b214432750c99d30dfabe83638215b8cc6f1ea18c91d67ba"
+pointer_bindings = [{ site = 0x000D1A54, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Cold (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 14
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Selected by FUN_000d18d2 and mode-5 selector FUN_000d3de0 when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set at 0.5 degCA per count."
+note = "Cold intake-cam target surface (High-Detonation state) loaded from literal 000d1a54 in FUN_000d18d2 (call 000d1942 to wrapper 00027824) when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set, and also selected as mode 5 in FUN_000d3de0. Stock range 0x8000..0x8014 (0.0..10.0 degCA; differs from Normal Cold in 9 cells on 1NF2D)."
+
+[[target.1NH1C.table]]
+id = "intake_cvtc_target_main_word"
+address = 0x0000C618
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "1074609cc118dc6231d749a53641a45f4e5e8277051849c5e9c056d7e1a822b3"
+pointer_bindings = [{ site = 0x000D1A50, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Main"
+category = "Variable Valve Timing / Intake Cam"
+order = 10
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-4 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Warm/main intake-cam target surface (Normal / High-Octane state) loaded from literal 000d1a50 in FUN_000d18d2 (call 000d1932 to wrapper 00027824) when ROM8[0x8a4d] bit 3 is set and ffff2474 bit 6 is clear, and also selected as mode 4 in FUN_000d3de0. Stock range 0x8000..0x8050 (0.0..40.0 degCA)."
+
+[[target.1NH1C.table]]
+id = "intake_cvtc_target_cold_word"
+address = 0x0000C898
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "7ac7fa72f3a28413b214432750c99d30dfabe83638215b8cc6f1ea18c91d67ba"
+pointer_bindings = [{ site = 0x000D1A44, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Cold"
+category = "Variable Valve Timing / Intake Cam"
+order = 11
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-3 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Cold intake-cam target surface (Normal / High-Octane state) loaded from literal 000d1a44 in FUN_000d18d2 (call 000d191e to wrapper 00027824) when ROM8[0x8a4d] bit 3 is set and ffff2474 bit 6 is clear, and also selected as mode 3 in FUN_000d3de0. Stock range 0x8000..0x8014 (0.0..10.0 degCA)."
 
 [[target.1NH1C.table]]
 id = "injection_end_angle_base"
@@ -97990,8 +98220,142 @@ scale_expr = "x*12.5"
 to_byte = "x/12.5"
 note = "Writer 00056e00 loads the axis from literals 0005705c and 0005725c and passes engine-speed word ffff11a8 directly to wrapper 00027a48. Stored points 0, 64, 128, 192, 256, 352, 464 and 608 give 0, 800, 1600, 2400, 3200, 4400, 5800 and 7600 RPM."
 
+[[target.1NH1C.axis]]
+id = "intake_cvtc_target_word_bfs_axis"
+address = 0x000109CC
+length = 16
+storagetype = "uint16"
+values_sha256 = "7e0253774f260af74bc9184e1c3339fed4f945e8f8da44945f303b4e9644a87e"
+pointer_bindings = [{ site = 0x000D1A3C, accessor = 0x000D18D2 }]
+name = "Engine Load"
+kind = "load"
+format = "0.00"
+fine = 0.78125
+coarse = 6.25
+units = "Normalized BFS [%]"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*0.78125"
+to_byte = "x/0.78125"
+note = "Shared 16-point uint16 column (Normalized BFS) axis loaded from literal 000d1a3c in FUN_000d18d2 (and 000d3f6c in FUN_000d3de0) for all four active 16x16 intake CVTC target surfaces. Stored points 8..128 represent 6.25..100.0 percent normalized BFS."
+
+[[target.1NH1C.axis]]
+id = "intake_cvtc_target_word_rpm_axis"
+address = 0x000109EC
+length = 16
+storagetype = "uint16"
+values_sha256 = "eeb48ebe0f28eaa11cd692f8a0e55e18201c4e39c44cc8c4e134fabbee4728d9"
+pointer_bindings = [{ site = 0x000D1A40, accessor = 0x000D18D2 }]
+name = "Engine Speed [RPM]"
+kind = "rpm"
+format = "0"
+fine = 50
+coarse = 200
+units = "RPM"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*50"
+to_byte = "x/50"
+note = "Shared 16-point uint16 row (engine speed) axis loaded from literal 000d1a40 in FUN_000d18d2 (and 000d3f70 in FUN_000d3de0) for all four active 16x16 intake CVTC target surfaces. Stored points 16..128 represent 800..6400 RPM."
+
 [target.1UV1B]
 stock_sha256 = "d9aed87663d26bd825cbb83fa7859dece2a2122aa2a3d89c70c95757572d0078"
+
+[[target.1UV1B.table]]
+id = "intake_cvtc_target_high_detonation_word"
+address = 0x0000B698
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "47e2a16b0db340f7048eb9e0bbe6403be7560a58240326fd38da004eb76c328f"
+pointer_bindings = [{ site = 0x000D1A58, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Main (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 13
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Replaces the 7mfk subtractive 4x4 correction when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set (FUN_000d18d2 and mode-6 selector FUN_000d3de0) at 0.5 degCA per count."
+note = "Warm/main intake-cam target surface (High-Detonation state) loaded from literal 000d1a58 in FUN_000d18d2 (call 000d1956 to wrapper 00027824) when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set, and also selected as mode 6 in FUN_000d3de0. Stock range 0x8000..0x8050 (0.0..40.0 degCA; differs from Normal Main in 54 cells on 1NH0C/1MB6A and 45 cells on 1NF2D/1NH0D)."
+
+[[target.1UV1B.table]]
+id = "intake_cvtc_target_cold_high_detonation_word"
+address = 0x0000B898
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "7ac7fa72f3a28413b214432750c99d30dfabe83638215b8cc6f1ea18c91d67ba"
+pointer_bindings = [{ site = 0x000D1A54, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Cold (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 14
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Selected by FUN_000d18d2 and mode-5 selector FUN_000d3de0 when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set at 0.5 degCA per count."
+note = "Cold intake-cam target surface (High-Detonation state) loaded from literal 000d1a54 in FUN_000d18d2 (call 000d1942 to wrapper 00027824) when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set, and also selected as mode 5 in FUN_000d3de0. Stock range 0x8000..0x8014 (0.0..10.0 degCA; differs from Normal Cold in 9 cells on 1NF2D)."
+
+[[target.1UV1B.table]]
+id = "intake_cvtc_target_main_word"
+address = 0x0000C618
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "1074609cc118dc6231d749a53641a45f4e5e8277051849c5e9c056d7e1a822b3"
+pointer_bindings = [{ site = 0x000D1A50, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Main"
+category = "Variable Valve Timing / Intake Cam"
+order = 10
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-4 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Warm/main intake-cam target surface (Normal / High-Octane state) loaded from literal 000d1a50 in FUN_000d18d2 (call 000d1932 to wrapper 00027824) when ROM8[0x8a4d] bit 3 is set and ffff2474 bit 6 is clear, and also selected as mode 4 in FUN_000d3de0. Stock range 0x8000..0x8050 (0.0..40.0 degCA)."
+
+[[target.1UV1B.table]]
+id = "intake_cvtc_target_cold_word"
+address = 0x0000C898
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "7ac7fa72f3a28413b214432750c99d30dfabe83638215b8cc6f1ea18c91d67ba"
+pointer_bindings = [{ site = 0x000D1A44, accessor = 0x000D18D2 }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Cold"
+category = "Variable Valve Timing / Intake Cam"
+order = 11
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-3 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Cold intake-cam target surface (Normal / High-Octane state) loaded from literal 000d1a44 in FUN_000d18d2 (call 000d191e to wrapper 00027824) when ROM8[0x8a4d] bit 3 is set and ffff2474 bit 6 is clear, and also selected as mode 3 in FUN_000d3de0. Stock range 0x8000..0x8014 (0.0..10.0 degCA)."
 
 [[target.1UV1B.table]]
 id = "injection_end_angle_base"
@@ -98058,8 +98422,142 @@ scale_expr = "x*12.5"
 to_byte = "x/12.5"
 note = "Writer 00056e00 loads the axis from literals 0005705c and 0005725c and passes engine-speed word ffff11a8 directly to wrapper 00027a48. Stored points 0, 64, 128, 192, 256, 352, 464 and 608 give 0, 800, 1600, 2400, 3200, 4400, 5800 and 7600 RPM."
 
+[[target.1UV1B.axis]]
+id = "intake_cvtc_target_word_bfs_axis"
+address = 0x000109CC
+length = 16
+storagetype = "uint16"
+values_sha256 = "7e0253774f260af74bc9184e1c3339fed4f945e8f8da44945f303b4e9644a87e"
+pointer_bindings = [{ site = 0x000D1A3C, accessor = 0x000D18D2 }]
+name = "Engine Load"
+kind = "load"
+format = "0.00"
+fine = 0.78125
+coarse = 6.25
+units = "Normalized BFS [%]"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*0.78125"
+to_byte = "x/0.78125"
+note = "Shared 16-point uint16 column (Normalized BFS) axis loaded from literal 000d1a3c in FUN_000d18d2 (and 000d3f6c in FUN_000d3de0) for all four active 16x16 intake CVTC target surfaces. Stored points 8..128 represent 6.25..100.0 percent normalized BFS."
+
+[[target.1UV1B.axis]]
+id = "intake_cvtc_target_word_rpm_axis"
+address = 0x000109EC
+length = 16
+storagetype = "uint16"
+values_sha256 = "eeb48ebe0f28eaa11cd692f8a0e55e18201c4e39c44cc8c4e134fabbee4728d9"
+pointer_bindings = [{ site = 0x000D1A40, accessor = 0x000D18D2 }]
+name = "Engine Speed [RPM]"
+kind = "rpm"
+format = "0"
+fine = 50
+coarse = 200
+units = "RPM"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*50"
+to_byte = "x/50"
+note = "Shared 16-point uint16 row (engine speed) axis loaded from literal 000d1a40 in FUN_000d18d2 (and 000d3f70 in FUN_000d3de0) for all four active 16x16 intake CVTC target surfaces. Stored points 16..128 represent 800..6400 RPM."
+
 [target.1NH0D]
 stock_sha256 = "550e474f2c01fa093734e2dea476f18e41bccc8ebf6426a4cbf18b48b5818f6d"
+
+[[target.1NH0D.table]]
+id = "intake_cvtc_target_high_detonation_word"
+address = 0x0000B89C
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "91b07f4015c8a5b85369f8a012ad534185414cd48a5f97bab952ac505e02a074"
+pointer_bindings = [{ site = 0x000D1D00, accessor = 0x000D1B7A }]
+axis_x = 0x00010FF0
+axis_y = 0x00010FD0
+name = "Intake CVTC Target - Main (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 13
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Replaces the 7mfk subtractive 4x4 correction when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set (FUN_000d18d2 and mode-6 selector FUN_000d3de0) at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d1952 (reader 000d1b7a, pool 000d1d00, wrapper 00027824, 155 masked words)."
+
+[[target.1NH0D.table]]
+id = "intake_cvtc_target_cold_high_detonation_word"
+address = 0x0000BC9C
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "7ac7fa72f3a28413b214432750c99d30dfabe83638215b8cc6f1ea18c91d67ba"
+pointer_bindings = [{ site = 0x000D1CFC, accessor = 0x000D1B7A }]
+axis_x = 0x00010FF0
+axis_y = 0x00010FD0
+name = "Intake CVTC Target - Cold (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 14
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Selected by FUN_000d18d2 and mode-5 selector FUN_000d3de0 when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d193e (reader 000d1b7a, pool 000d1cfc, wrapper 00027824, 155 masked words)."
+
+[[target.1NH0D.table]]
+id = "intake_cvtc_target_main_word"
+address = 0x0000CC1C
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "e4dee7eed1e6a1eb41ab73d7353d476e6d434533523c7abd332551ee00ca3970"
+pointer_bindings = [{ site = 0x000D1CF8, accessor = 0x000D1B7A }]
+axis_x = 0x00010FF0
+axis_y = 0x00010FD0
+name = "Intake CVTC Target - Main"
+category = "Variable Valve Timing / Intake Cam"
+order = 10
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-4 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d192e (reader 000d1b7a, pool 000d1cf8, wrapper 00027824, 155 masked words)."
+
+[[target.1NH0D.table]]
+id = "intake_cvtc_target_cold_word"
+address = 0x0000CE9C
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "7ac7fa72f3a28413b214432750c99d30dfabe83638215b8cc6f1ea18c91d67ba"
+pointer_bindings = [{ site = 0x000D1CEC, accessor = 0x000D1B7A }]
+axis_x = 0x00010FF0
+axis_y = 0x00010FD0
+name = "Intake CVTC Target - Cold"
+category = "Variable Valve Timing / Intake Cam"
+order = 11
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-3 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d191a (reader 000d1b7a, pool 000d1cec, wrapper 00027824, 155 masked words)."
 
 [[target.1NH0D.table]]
 id = "injection_end_angle_base"
@@ -98126,8 +98624,142 @@ scale_expr = "x*12.5"
 to_byte = "x/12.5"
 note = "Direct stock-binary bin-reader match against 1nh0c:00056ec6 and 1nh0c:0005713c (reader 000570a4, pools 00057300 and 00057500, wrapper 00027a48, 293 and 106 masked words)."
 
+[[target.1NH0D.axis]]
+id = "intake_cvtc_target_word_bfs_axis"
+address = 0x00010FD0
+length = 16
+storagetype = "uint16"
+values_sha256 = "7e0253774f260af74bc9184e1c3339fed4f945e8f8da44945f303b4e9644a87e"
+pointer_bindings = [{ site = 0x000D1CE4, accessor = 0x000D1B7A }]
+name = "Engine Load"
+kind = "load"
+format = "0.00"
+fine = 0.78125
+coarse = 6.25
+units = "Normalized BFS [%]"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*0.78125"
+to_byte = "x/0.78125"
+note = "Direct stock-binary bin-reader match against 1nh0c:000d1916 (reader 000d1b7a, pool 000d1ce4, wrapper 00027824, 155 masked words)."
+
+[[target.1NH0D.axis]]
+id = "intake_cvtc_target_word_rpm_axis"
+address = 0x00010FF0
+length = 16
+storagetype = "uint16"
+values_sha256 = "eeb48ebe0f28eaa11cd692f8a0e55e18201c4e39c44cc8c4e134fabbee4728d9"
+pointer_bindings = [{ site = 0x000D1CE8, accessor = 0x000D1B7A }]
+name = "Engine Speed [RPM]"
+kind = "rpm"
+format = "0"
+fine = 50
+coarse = 200
+units = "RPM"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*50"
+to_byte = "x/50"
+note = "Direct stock-binary bin-reader match against 1nh0c:000d1918 (reader 000d1b7a, pool 000d1ce8, wrapper 00027824, 155 masked words)."
+
 [target.1NF2D]
 stock_sha256 = "02445d13a1362d8f7e05ab18185dc2c0ef0750004672ce3aaa48cfdfcbd283d5"
+
+[[target.1NF2D.table]]
+id = "intake_cvtc_target_high_detonation_word"
+address = 0x0000B89C
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "91b07f4015c8a5b85369f8a012ad534185414cd48a5f97bab952ac505e02a074"
+pointer_bindings = [{ site = 0x000D1C3C, accessor = 0x000D1AB6 }]
+axis_x = 0x00010FF0
+axis_y = 0x00010FD0
+name = "Intake CVTC Target - Main (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 13
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Replaces the 7mfk subtractive 4x4 correction when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set (FUN_000d18d2 and mode-6 selector FUN_000d3de0) at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d1952 (reader 000d1ab6, pool 000d1c3c, wrapper 00027824, 155 masked words)."
+
+[[target.1NF2D.table]]
+id = "intake_cvtc_target_cold_high_detonation_word"
+address = 0x0000BC9C
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "935d800b37ca266e89a728e7ae8cdddc00b3bc3858e08e98b1952df2d68e199c"
+pointer_bindings = [{ site = 0x000D1C38, accessor = 0x000D1AB6 }]
+axis_x = 0x00010FF0
+axis_y = 0x00010FD0
+name = "Intake CVTC Target - Cold (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 14
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Selected by FUN_000d18d2 and mode-5 selector FUN_000d3de0 when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d193e (reader 000d1ab6, pool 000d1c38, wrapper 00027824, 155 masked words)."
+
+[[target.1NF2D.table]]
+id = "intake_cvtc_target_main_word"
+address = 0x0000CC1C
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "e4dee7eed1e6a1eb41ab73d7353d476e6d434533523c7abd332551ee00ca3970"
+pointer_bindings = [{ site = 0x000D1C34, accessor = 0x000D1AB6 }]
+axis_x = 0x00010FF0
+axis_y = 0x00010FD0
+name = "Intake CVTC Target - Main"
+category = "Variable Valve Timing / Intake Cam"
+order = 10
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-4 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d192e (reader 000d1ab6, pool 000d1c34, wrapper 00027824, 155 masked words)."
+
+[[target.1NF2D.table]]
+id = "intake_cvtc_target_cold_word"
+address = 0x0000CE9C
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "ea0bb77c2f729dd27c3f19aa87e11c4ffdf1292ca8217581618b8f281bd458b9"
+pointer_bindings = [{ site = 0x000D1C28, accessor = 0x000D1AB6 }]
+axis_x = 0x00010FF0
+axis_y = 0x00010FD0
+name = "Intake CVTC Target - Cold"
+category = "Variable Valve Timing / Intake Cam"
+order = 11
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-3 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d191a (reader 000d1ab6, pool 000d1c28, wrapper 00027824, 155 masked words)."
 
 [[target.1NF2D.table]]
 id = "injection_end_angle_base"
@@ -98194,8 +98826,142 @@ scale_expr = "x*12.5"
 to_byte = "x/12.5"
 note = "Direct stock-binary bin-reader match against 1nh0c:00056ec6 and 1nh0c:0005713c (reader 00056ff8, pools 00057254 and 00057454, wrapper 00027a48, 293 and 106 masked words)."
 
+[[target.1NF2D.axis]]
+id = "intake_cvtc_target_word_bfs_axis"
+address = 0x00010FD0
+length = 16
+storagetype = "uint16"
+values_sha256 = "7e0253774f260af74bc9184e1c3339fed4f945e8f8da44945f303b4e9644a87e"
+pointer_bindings = [{ site = 0x000D1C20, accessor = 0x000D1AB6 }]
+name = "Engine Load"
+kind = "load"
+format = "0.00"
+fine = 0.78125
+coarse = 6.25
+units = "Normalized BFS [%]"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*0.78125"
+to_byte = "x/0.78125"
+note = "Direct stock-binary bin-reader match against 1nh0c:000d1916 (reader 000d1ab6, pool 000d1c20, wrapper 00027824, 155 masked words)."
+
+[[target.1NF2D.axis]]
+id = "intake_cvtc_target_word_rpm_axis"
+address = 0x00010FF0
+length = 16
+storagetype = "uint16"
+values_sha256 = "eeb48ebe0f28eaa11cd692f8a0e55e18201c4e39c44cc8c4e134fabbee4728d9"
+pointer_bindings = [{ site = 0x000D1C24, accessor = 0x000D1AB6 }]
+name = "Engine Speed [RPM]"
+kind = "rpm"
+format = "0"
+fine = 50
+coarse = 200
+units = "RPM"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*50"
+to_byte = "x/50"
+note = "Direct stock-binary bin-reader match against 1nh0c:000d1918 (reader 000d1ab6, pool 000d1c24, wrapper 00027824, 155 masked words)."
+
 [target.1MB6A]
 stock_sha256 = "057c6536eff8123928fbe053e2765617e3dc16cb01bc219ff1117a956a5ea401"
+
+[[target.1MB6A.table]]
+id = "intake_cvtc_target_high_detonation_word"
+address = 0x0000B698
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "47e2a16b0db340f7048eb9e0bbe6403be7560a58240326fd38da004eb76c328f"
+pointer_bindings = [{ site = 0x000D1514, accessor = 0x000D138E }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Main (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 13
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Replaces the 7mfk subtractive 4x4 correction when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set (FUN_000d18d2 and mode-6 selector FUN_000d3de0) at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d1952 (reader 000d138e, pool 000d1514, wrapper 00027488, 155 masked words)."
+
+[[target.1MB6A.table]]
+id = "intake_cvtc_target_cold_high_detonation_word"
+address = 0x0000B898
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "7ac7fa72f3a28413b214432750c99d30dfabe83638215b8cc6f1ea18c91d67ba"
+pointer_bindings = [{ site = 0x000D1510, accessor = 0x000D138E }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Cold (High-Detonation)"
+category = "Variable Valve Timing / Intake Cam"
+order = 14
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (High-Detonation state). Selected by FUN_000d18d2 and mode-5 selector FUN_000d3de0 when ROM8[0x8a4d] bit 3 and knock flag ffff2474 bit 6 are set at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d193e (reader 000d138e, pool 000d1510, wrapper 00027488, 155 masked words)."
+
+[[target.1MB6A.table]]
+id = "intake_cvtc_target_main_word"
+address = 0x0000C618
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "1074609cc118dc6231d749a53641a45f4e5e8277051849c5e9c056d7e1a822b3"
+pointer_bindings = [{ site = 0x000D150C, accessor = 0x000D138E }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Main"
+category = "Variable Valve Timing / Intake Cam"
+order = 10
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N warm/main 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-4 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d192e (reader 000d138e, pool 000d150c, wrapper 00027488, 155 masked words)."
+
+[[target.1MB6A.table]]
+id = "intake_cvtc_target_cold_word"
+address = 0x0000C898
+width = 16
+height = 16
+storagetype = "uint16"
+values_sha256 = "7ac7fa72f3a28413b214432750c99d30dfabe83638215b8cc6f1ea18c91d67ba"
+pointer_bindings = [{ site = 0x000D1500, accessor = 0x000D138E }]
+axis_x = 0x000109EC
+axis_y = 0x000109CC
+name = "Intake CVTC Target - Cold"
+category = "Variable Valve Timing / Intake Cam"
+order = 11
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+units = "degCA"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "(x-32768)*0.5"
+to_byte = "x*2+32768"
+semantics = "Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface (Normal / High-Octane state). Interpolated by FUN_000d18d2 (with ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-3 selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 degCA per count."
+note = "Direct stock-binary bin-reader match against 1nh0c:000d191a (reader 000d138e, pool 000d1500, wrapper 00027488, 155 masked words)."
 
 [[target.1MB6A.table]]
 id = "injection_end_angle_base"
@@ -98261,3 +99027,41 @@ scale_conf = "code"
 scale_expr = "x*12.5"
 to_byte = "x/12.5"
 note = "Direct stock-binary bin-reader match against 1nh0c:00056ec6 and 1nh0c:0005713c (reader 00056a60, pools 00056cbc and 00056ebc, wrapper 000276ac, 293 and 104 masked words)."
+
+[[target.1MB6A.axis]]
+id = "intake_cvtc_target_word_bfs_axis"
+address = 0x000109CC
+length = 16
+storagetype = "uint16"
+values_sha256 = "7e0253774f260af74bc9184e1c3339fed4f945e8f8da44945f303b4e9644a87e"
+pointer_bindings = [{ site = 0x000D14F8, accessor = 0x000D138E }]
+name = "Engine Load"
+kind = "load"
+format = "0.00"
+fine = 0.78125
+coarse = 6.25
+units = "Normalized BFS [%]"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*0.78125"
+to_byte = "x/0.78125"
+note = "Direct stock-binary bin-reader match against 1nh0c:000d1916 (reader 000d138e, pool 000d14f8, wrapper 00027488, 155 masked words)."
+
+[[target.1MB6A.axis]]
+id = "intake_cvtc_target_word_rpm_axis"
+address = 0x000109EC
+length = 16
+storagetype = "uint16"
+values_sha256 = "eeb48ebe0f28eaa11cd692f8a0e55e18201c4e39c44cc8c4e134fabbee4728d9"
+pointer_bindings = [{ site = 0x000D14FC, accessor = 0x000D138E }]
+name = "Engine Speed [RPM]"
+kind = "rpm"
+format = "0"
+fine = 50
+coarse = 200
+units = "RPM"
+confidence = "code"
+scale_conf = "code"
+scale_expr = "x*50"
+to_byte = "x/50"
+note = "Direct stock-binary bin-reader match against 1nh0c:000d1918 (reader 000d138e, pool 000d14fc, wrapper 00027488, 155 masked words)."

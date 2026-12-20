@@ -538,6 +538,7 @@ evidence = "Direct stock-binary bin-reader and code-site homology bindings again
 
 [projection.1NF2D.switch]
 developer_immobilizer = 0x0000868A
+cruise_control_switch = 0x00008A33
 
 [projection.1NH0C]
 source = "JK08A"

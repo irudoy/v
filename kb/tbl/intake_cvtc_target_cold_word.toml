@@ -1,0 +1,129 @@
+summary = """
+Facelift SH705828N cold 16-bit 0x8000-centered intake-cam target surface \
+(Normal / High-Octane state). Interpolated by FUN_000d18d2 (with \
+ROM8[0x8a4d] bit 3 set and knock flag ffff2474 bit 6 clear) and mode-3 \
+selector FUN_000d3de0 over 16x16 word axes (Normalized BFS x RPM/50) at 0.5 \
+degCA per count."""
+home = "1nh0c"
+access = "explicit"
+cols = 16
+rows = 16
+storage = "uint16"
+unit = "degCA"
+scale = "(x-32768)*0.5"
+to_raw = "x*2+32768"
+scale_level = "code"
+
+[editor]
+name = "Intake CVTC Target - Cold"
+category = "Variable Valve Timing / Intake Cam"
+order = 11
+format = "0.0"
+fine = 0.5
+coarse = 2.0
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000c898"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d191a (reader \
+000d138e, pool 000d1500, wrapper 00027488, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000d13d6"
+to = "1nh0c:000d191a"
+value = {call = "000d13da", pool = "000d1500", reader = "000d138e", words = 155, wrapper = "00027488"}
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000ce9c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d191a (reader \
+000d1ab6, pool 000d1c28, wrapper 00027824, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000d1afe"
+to = "1nh0c:000d191a"
+value = {call = "000d1b02", pool = "000d1c28", reader = "000d1ab6", words = 155, wrapper = "00027824"}
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000c898"
+level = "code"
+note = """
+Cold intake-cam target surface (Normal / High-Octane state) loaded from \
+literal 000d1a44 in FUN_000d18d2 (call 000d191e to wrapper 00027824) when \
+ROM8[0x8a4d] bit 3 is set and ffff2474 bit 6 is clear, and also selected as \
+mode 3 in FUN_000d3de0. Stock range 0x8000..0x8014 (0.0..10.0 degCA)."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d1a44"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "scale"
+at = "1nh0c:000d19ce"
+note = """
+FUN_000d18d2 adds signed word 0x8080 (-32640 = -0x8000+0x80) and clamps to \
+[0,255] to publish the 8-bit 0x80-centered cold byte ffff1c88."""
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+path = "defs/analysis/valve-timing/JK08A.cvtc.md"
+note = """
+Common 0x80-centered intake CVTC target byte has exact 0.5 degCA/count \
+resolution, so the 0x8000-centered word coordinate is (x-32768)*0.5 degCA."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000ce9c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d191a (reader \
+000d1b7a, pool 000d1cec, wrapper 00027824, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:000d1bc2"
+to = "1nh0c:000d191a"
+value = {call = "000d1bc6", pool = "000d1cec", reader = "000d1b7a", words = 155, wrapper = "00027824"}
+
+[[link]]
+type = "axis"
+to = "intake_cvtc_target_word_bfs_axis/axis"
+slot = "y"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d191e"
+
+[[link]]
+type = "axis"
+to = "intake_cvtc_target_word_rpm_axis/axis"
+slot = "x"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d191e"
+
+[[link]]
+type = "reader"
+to = "intake_cvtc_target_surface_lookup/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d1a44"

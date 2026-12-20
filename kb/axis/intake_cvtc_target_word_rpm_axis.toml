@@ -1,0 +1,100 @@
+summary = """
+Shared 16-point uint16 engine-speed row axis for the facelift SH705828N \
+16-bit intake CVTC target surfaces."""
+home = "1nh0c"
+quantity = "rpm"
+points = 16
+storage = "uint16"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
+
+[editor]
+name = "Engine Speed [RPM]"
+format = "0"
+fine = 50
+coarse = 200
+
+[[symbol]]
+layout = "1mb6a"
+address = "000109ec"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d1918 (reader \
+000d138e, pool 000d14fc, wrapper 00027488, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:000d13d4"
+to = "1nh0c:000d1918"
+value = {call = "000d13da", pool = "000d14fc", reader = "000d138e", words = 155, wrapper = "00027488"}
+
+[[symbol]]
+layout = "1nf2d"
+address = "00010ff0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d1918 (reader \
+000d1ab6, pool 000d1c24, wrapper 00027824, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000d1afc"
+to = "1nh0c:000d1918"
+value = {call = "000d1b02", pool = "000d1c24", reader = "000d1ab6", words = 155, wrapper = "00027824"}
+
+[[symbol]]
+layout = "1nh0c"
+address = "000109ec"
+level = "code"
+note = """
+Shared 16-point uint16 row (engine speed) axis loaded from literal 000d1a40 \
+in FUN_000d18d2 (and 000d3f70 in FUN_000d3de0) for all four active 16x16 \
+intake CVTC target surfaces. Stored points 16..128 represent 800..6400 RPM."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d1a40"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "scale"
+at = "1nh0c:000d18e6"
+note = """
+FUN_000d18d2 passes RPM/50 byte ffff1199 directly as row coordinate into \
+16x16 word wrapper 00027824."""
+
+[[symbol.evidence]]
+kind = "spec"
+supports = "scale"
+key = "axis-rpm-x50"
+note = "Engine speed byte has exact step 50 RPM per count."
+
+[[symbol]]
+layout = "1nh0d"
+address = "00010ff0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:000d1918 (reader \
+000d1b7a, pool 000d1ce8, wrapper 00027824, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:000d1bc0"
+to = "1nh0c:000d1918"
+value = {call = "000d1bc6", pool = "000d1ce8", reader = "000d1b7a", words = 155, wrapper = "00027824"}
+
+[[link]]
+type = "reader"
+to = "intake_cvtc_target_surface_lookup/fn"
+role = "accessor"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:000d1a40"

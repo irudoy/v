@@ -1855,6 +1855,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "02445d13a1362d8f7e05ab18185dc2c0ef0750004672ce3aaa48cfdfcbd283d5"
 
 [target.images.1NF2D.switch]
+cruise_control_switch = "00008a33"
 developer_immobilizer = "0000868a"
 
 [[target.variants]]
