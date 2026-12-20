@@ -8,6 +8,7 @@ from unittest.mock import mock_open, patch
 import pytest
 
 from tools.mapkit import dtc_projection
+from tools.mapkit import emit_def
 from tools.mapkit import rom as romkit
 
 
@@ -304,6 +305,52 @@ def test_ambiguous_masked_collision_omits_record(source):
     assert dropped[0].code == row["dtc"]
     assert dropped[0].exact_matches == 2
     assert dropped[0].target_indices == (17, 18)
+
+
+def test_match_key_rejects_wrong_record_length():
+    for bad in (b"", b"\x00" * 11, b"\x00" * 13):
+        with pytest.raises(ValueError, match="expected 12-byte"):
+            dtc_projection._match_key(bad)
+
+
+def test_duplicate_source_match_keys_raise_value_error(source):
+    rows, data = source
+    row_a = next(row for row in rows if row["index"] == "17")
+    row_b = dict(next(row for row in rows if row["index"] == "18"))
+    tables = dtc_projection.canonical_tables()
+    colliding = bytearray(tables.record(data, 17))
+    colliding[8] ^= 0x04
+    mutated = bytearray(data)
+    addr_b = tables.record_address(18)
+    mutated[addr_b:addr_b + dtc_projection.RECORD_SIZE] = colliding
+    parts = row_b["evidence"].split(";")
+    record_part = next(
+        idx for idx, part in enumerate(parts)
+        if part.strip().startswith(f"rom_const:{row_b['record_addr']}=")
+    )
+    parts[record_part] = f"rom_const:{row_b['record_addr']}={colliding.hex()}"
+    row_b.update(dtc=row_a["dtc"], evidence=";".join(parts))
+    with pytest.raises(ValueError, match="collapse to the same match key"):
+        dtc_projection.project(
+            "JK00D", source_rows=[row_a, row_b], source=mutated, target=data
+        )
+
+
+def test_emit_def_preserves_target_byte8_stock_bytes_on_1ek7a():
+    image = romkit.load("1EK7A")
+    switches = {entry["name"]: entry for entry in emit_def.dtc_switches("1EK7A", image=image)}
+    expected_byte8 = {
+        ("P0420", 17): 0x14,
+        ("P0443", 48): 0x10,
+        ("P0441", 203): 0x04,
+    }
+    for (dtc, index), byte8 in expected_byte8.items():
+        entry = switches[f"DTC {dtc} [index {index}] - 1/2 Descriptor"]
+        enabled = next(s for s in entry["state"] if s["name"] == "Enabled (Stock)")
+        stock_bytes = bytes.fromhex(enabled["data"])
+        addr = int(entry["storageaddress"], 16)
+        assert stock_bytes == image.data[addr:addr + dtc_projection.RECORD_SIZE]
+        assert stock_bytes[8] == byte8
 
 
 SH705828N_PARKED = (

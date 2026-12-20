@@ -506,21 +506,25 @@ exactly. `../tools/mapkit/dtc_projection.py` therefore reads a target binding
 out of the target image instead of deriving it from an offset.
 
 A canonical record is carried to a relocated target only when exactly one target
-record is byte-identical to it, which fixes group, sub-index, monitor class,
-code, and trailing flag together. Each target's DTC projection owns its record
-inventory. VQ37 declares no P1422 or exhaust valve timing records. The two
-stock 1ME3B P0443 records differ from the JK08A descriptor and have no editor
-switch. The exact-code members of `7MFKAVN86`
-reproduce the canonical registry from their own images and share it rather than
-tracking a copy.
+record matches it after masking the descriptor byte-8 calibration-policy bits
+(`BYTE8_POLICY_MASK = 0x14`: bit 2 `0x04` Mode 0A Permanent DTC queue clearing
+policy and bit 4 `0x10` monitor-completion-gated healing policy). All remaining
+bytes (group, sub-index, monitor-class bits `0x80`/`0x40`/`0x20` and unused bits
+in byte 8, packed code, and padding) remain exact-matched. Each target's DTC
+projection owns its record inventory. VQ37 declares no P1422 or exhaust valve
+timing records; `1ME3B` projects `P0443` uniquely at index `47` (byte 8 `0x10`
+vs `JK08A` `0x00`), leaving zero unresolved packed codes. The exact-code members
+of `7MFKAVN86` reproduce the canonical registry from their own images and share
+it rather than tracking a copy.
 
-Byte identity carries a record across a relocation that is not uniform. The
-projection needs no address model: it locates the descriptor run and the pointer
-table in the target image and matches records. 1ME3B is the case that separates
-the two, and it also shows that this registry precedes every other analysis
-layer. Its descriptor records share codes with `1ND0A` at nonuniform address
-and index relocations, and the projection matches them without reference to the
-structural export, checksum layout, or definition correspondence of the image.
+Masked descriptor matching carries a record across a relocation that is not
+uniform. The projection needs no address model: it locates the descriptor run
+and the pointer table in the target image and matches records. 1ME3B is the case
+that separates the two, and it also shows that this registry precedes every
+other analysis layer. Its descriptor records share codes with `1ND0A` at
+nonuniform address and index relocations, and the projection matches them
+without reference to the structural export, checksum layout, or definition
+correspondence of the image.
 
 The Developer Immobilizer flag is a definition-controlled data edit, not a
 standalone instruction patch. Its execution path and safety boundary are in

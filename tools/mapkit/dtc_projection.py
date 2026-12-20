@@ -198,6 +198,10 @@ def _is_record(chunk):
 
 def _match_key(record):
     """Return a 12-byte match key with byte-8 calibration policy bits masked."""
+    if len(record) != RECORD_SIZE:
+        raise ValueError(
+            f"expected {RECORD_SIZE}-byte descriptor record, got {len(record)}"
+        )
     key = bytearray(record)
     key[8] &= ~BYTE8_POLICY_MASK
     return bytes(key)
@@ -271,12 +275,20 @@ def project(target_rom, source_rows=None, source=None, target=None):
         target_records.setdefault(_match_key(record), []).append(index)
         target_codes.setdefault(dtc_code(record), []).append(index)
 
+    seen_source_keys = {}
     rows, dropped = [], []
     for source_row in source_rows:
         source_index = int(source_row["index"], 10)
         code = source_row["dtc"]
         record = bytes(source_tables.record(source, source_index))
-        matches = target_records.get(_match_key(record), [])
+        key = _match_key(record)
+        if key in seen_source_keys:
+            raise ValueError(
+                f"{SOURCE_ROM}: source indices {seen_source_keys[key]} and "
+                f"{source_index} collapse to the same match key {key.hex()}"
+            )
+        seen_source_keys[key] = source_index
+        matches = target_records.get(key, [])
         if len(matches) != 1:
             dropped.append(OmittedRecord(
                 code, source_index, tuple(target_codes.get(code, ())), len(matches)

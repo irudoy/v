@@ -227,8 +227,8 @@ class RomTriageUnitTest(unittest.TestCase):
                 self.assertTrue(probe.ok, f"{rom}: {probe.error}")
                 self.assertEqual(probe.descriptor_start, expected_start)
                 self.assertEqual(probe.record_count, 294)
-                self.assertEqual(probe.carried_count, 46)
-                self.assertEqual(probe.omitted_count, 2)
+                self.assertEqual(probe.carried_count, 47)
+                self.assertEqual(probe.omitted_count, 1)
 
 
 if __name__ == "__main__":
