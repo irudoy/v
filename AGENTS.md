@@ -5,7 +5,7 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
 `23710-JK08A` ECU (V36 Skyline 250GT).
 
 - If `AGENTS.local.md` exists in the repository root, read and apply it as
-  machine-local rules alongside this file.
+  machine-local rules alongside this file (re-read it after context compaction).
 
 ## Workspace boundary
 
