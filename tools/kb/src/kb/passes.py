@@ -75,7 +75,8 @@ class Passes:
         self.root = root
         self.path = root / RECORD
         try:
-            self.passed = json.loads(self.path.read_text(encoding="utf-8"))
+            loaded = json.loads(self.path.read_text(encoding="utf-8"))
+            self.passed = loaded if isinstance(loaded, dict) else {}
         except (OSError, ValueError):
             self.passed = {}
         self.hashes = fingerprint.Hashes(root)
@@ -157,10 +158,10 @@ class Passes:
                     current.pop(name, None)
                 else:
                     current[name] = entry
+            with repo.cache_output(self.path) as output:
+                output.write(json.dumps(current, indent=1, sort_keys=True) + "\n")
             self.passed = current
             self._dirty.clear()
-            with repo.cache_output(self.path) as output:
-                output.write(json.dumps(self.passed, indent=1, sort_keys=True) + "\n")
 
 
 def _model_inputs(record):

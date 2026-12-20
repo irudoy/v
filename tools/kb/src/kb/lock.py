@@ -100,9 +100,30 @@ def _read_status(path, *, default_empty="another process (no valid lock status)"
 
 
 def active_sync(root=repo.ROOT):
-    """Whether a live exclusive holder currently advertises an active graph sync."""
-    state, _ = _read_status(Path(root) / PATH)
-    return state is not None and state.get("operation") == "sync"
+    """Whether a live exclusive holder actually holds LOCK_EX in sync mode."""
+    path = Path(root) / PATH
+    if not path.is_file():
+        return False
+    try:
+        handle = _open_readonly(path)
+    except OSError:
+        return False
+    try:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            state, _ = _status(handle)
+            return state is not None and state.get("operation") == "sync"
+        else:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+            return False
+    finally:
+        handle.close()
+
+
+def holds_exclusive(root=repo.ROOT):
+    """Whether the current execution context already owns LOCK_EX on `root`."""
+    return Path(root).resolve() in _holders.get()
 
 
 def require_exclusive(root=repo.ROOT, operation="write"):
@@ -190,6 +211,9 @@ def _acquire(handle, flags, status_fn, timeout, log, wait_state):
                         wait_state["deadline"] = now + timeout
                         wait_state["renewed"] = True
                         notice = True
+            elif description == "active reader(s)":
+                wait_state["observed"] = None
+                wait_state["renewed"] = False
             if (state is not None or wait_state["holder"] is None
                     or description.startswith("pid ") or description == "active reader(s)"):
                 if description != wait_state["holder"]:
@@ -271,8 +295,12 @@ def held(root=repo.ROOT, timeout=None, log=sys.stderr, *, recovery=False, shared
                          lambda: _status(lock_handle), timeout, log, wait_state)
             finally:
                 fcntl.flock(queue_handle, fcntl.LOCK_UN)
-        except Exception:
+        except BaseException:
             if lock_handle is not None:
+                try:
+                    fcntl.flock(lock_handle, fcntl.LOCK_UN)
+                except OSError:
+                    pass
                 lock_handle.close()
             raise
         finally:

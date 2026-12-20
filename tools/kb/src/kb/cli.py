@@ -87,33 +87,48 @@ def containing_function(layout, address, root=repo.ROOT):
     return f"{owners[0]:08x}"
 
 
-def code_target(args, root=repo.ROOT,held=False):
-    """The layout and the address that `kb code` shows, with the reference of
-    their symbol: a location of the form `<layout>:<address>` as it stands,
-    or else the function symbol that the reference names on `--layout`, or
-    for a meaning on its home layout."""
+def _resolve_code_target(args, root=repo.ROOT, held=False):
+    """Resolve `kb code` target into `(layout_id, address, symbol, meta_fp)`."""
     if refs.LOCATION.fullmatch(args.ref.strip()):
-        return (*parse_location(args.ref, args.layout, root), None)
-    with reader.graph_session(root,args.no_sync,held=held) as session:
+        layout, address = parse_location(args.ref, args.layout, root)
+        return layout.id, address, None, None
+    with reader.graph_session(root, args.no_sync, held=held) as session:
         ref = refs.resolve(session, args.ref, args.layout, root)
         if ref.kind == "meaning" and args.layout is None and ref.node.get("home"):
             ref = refs.resolve(session, args.ref, ref.node["home"], root)
+        meta_fp = (graph.meta(session) or {}).get("fingerprint") if session is not None else None
     if ref.kind == "location":
-        return repo.layout(ref.layout, root), ref.address, None
+        return ref.layout, ref.address, None, meta_fp
     if ref.kind == "meaning" and ref.node["kind"] == "fn":
         raise KbError(f"{ref.text} has no symbol on {ref.layout or 'its home layout'}", code=5)
     if ref.kind != "symbol" or ref.node["kind"] != "fn":
         raise KbError(f"{ref.text} is no function; kb code shows the code of a function "
                       f"(kb show {ref.text})", code=2)
-    return repo.layout(ref.node["layout"], root), ref.node["address"], ref.text
+    return ref.node["layout"], ref.node["address"], ref.text, meta_fp
+
+
+def code_target(args, root=repo.ROOT, held=False):
+    """The layout and the address that `kb code` shows, with the reference of
+    their symbol."""
+    layout_id, address, symbol, _ = _resolve_code_target(args, root, held=held)
+    return repo.layout(layout_id, root), address, symbol
 
 
 def command_code(args, root=repo.ROOT):
-    # Resolve symbolic refs before entering LOCK_SH so stale-graph sync runs
-    # through reader.graph_session's safe LOCK_SH -> LOCK_EX DCL upgrade.
-    layout, address, symbol = code_target(args, root, held=False)
+    is_location = bool(refs.LOCATION.fullmatch(args.ref.strip()))
+    layout_id = address = symbol = meta_fp = None
+    if not is_location:
+        # Resolve symbolic refs before entering LOCK_SH so stale-graph sync runs
+        # through reader.graph_session's safe LOCK_SH -> LOCK_EX DCL upgrade.
+        layout_id, address, symbol, meta_fp = _resolve_code_target(args, root, held=False)
     with lock.held(root, shared=True):
         before = fingerprint.compute(root)
+        if meta_fp is not None and before.value != meta_fp:
+            raise KbError('the source fingerprint changes during the isolated read', code=6)
+        if is_location:
+            layout, address = parse_location(args.ref, args.layout, root)
+        else:
+            layout = repo.layout(layout_id, root)
         entry = containing_function(layout, address, root)
         command = [str(root / "tools/ghidra/decompile.sh"), "-r", layout.image]
         if args.listing:
@@ -121,18 +136,21 @@ def command_code(args, root=repo.ROOT):
         if args.force:
             command.append("-f")
         command.append(entry)
-        result = subprocess.run(command, cwd=root, capture_output=True, text=True)
-        if result.returncode != 0:
-            raise KbError(result.stderr.strip() or "decompile.sh failed", code=6)
-        paths = [Path(line) for line in result.stdout.splitlines() if line.strip()]
-        parts = [symbol] if symbol else []
-        parts.append(f"{layout.id}:{entry}  fn  [l0] Ghidra {repo.ghidra_version(root)}, "
-                     f"program of {layout.image}")
-        if entry != f"{address:08x}":
-            parts.append(f"  {layout.id}:{address:08x} lies in the body of {layout.id}:{entry}")
-        for path in paths:
-            parts.append(f"--- {path.name}")
-            parts.append(path.read_text(encoding="utf-8").rstrip("\n"))
+        # Serialize per-ROM decompile + file read so promote_directory in a
+        # concurrent cache-miss decompile cannot race with path.read_text().
+        with lock.cache_lock(root / repo.STATE / "cache" / f"decompile-{layout.image}"):
+            result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+            if result.returncode != 0:
+                raise KbError(result.stderr.strip() or "decompile.sh failed", code=6)
+            paths = [Path(line) for line in result.stdout.splitlines() if line.strip()]
+            parts = [symbol] if symbol else []
+            parts.append(f"{layout.id}:{entry}  fn  [l0] Ghidra {repo.ghidra_version(root)}, "
+                         f"program of {layout.image}")
+            if entry != f"{address:08x}":
+                parts.append(f"  {layout.id}:{address:08x} lies in the body of {layout.id}:{entry}")
+            for path in paths:
+                parts.append(f"--- {path.name}")
+                parts.append(path.read_text(encoding="utf-8").rstrip("\n"))
         text = "\n".join(parts) + "\n"
         rendered = fit(text, budget_of(args, "code", root),
                        f"kb code {layout.id}:{entry} --budget <tokens>")

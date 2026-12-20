@@ -317,5 +317,21 @@ def test_dead_pid_stale_status_cannot_renew_wait_and_reports_active_readers(tmp_
         t.join(5)
 
 
+def test_active_sync_requires_actual_exclusive_flock_not_stale_json(tmp_path):
+    stale_payload = json.dumps({
+        "version": 1, "pid": os.getpid(), "token": "zombie-or-reused",
+        "command": ["kb", "sync"], "operation": "sync", "stage": "claims", "progress": 5,
+    })
+    (tmp_path / lock.PATH).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / lock.PATH).write_text(stale_payload + "\n")
+    # Even with a live PID in stale JSON, unlocked .kb/lock is NOT an active sync.
+    assert lock.active_sync(tmp_path) is False
+    with lock.held(tmp_path, timeout=3):
+        assert lock.active_sync(tmp_path) is False
+        with lock.syncing(tmp_path, "claims"):
+            assert lock.active_sync(tmp_path) is True
+        assert lock.active_sync(tmp_path) is False
+
+
 if __name__ == "__main__":
     unittest.main()

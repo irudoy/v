@@ -130,9 +130,9 @@ def touch(root, state):
     if isinstance(last, str):
         try:
             seen = datetime.fromisoformat(last.replace("Z", "+00:00"))
-            if (_now() - seen).total_seconds() < 60:
+            if 0 <= (_now() - seen).total_seconds() < 60:
                 return
-        except ValueError:
+        except (ValueError, TypeError):
             pass
     write(root, state["container"], state["port"], state["image"])
 

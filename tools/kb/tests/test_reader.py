@@ -271,3 +271,29 @@ def test_stale_graph_waits_on_shared_lock_when_another_sync_is_active(monkeypatc
     assert ('lock', False) not in events
     assert events == [('lock', True), ('unlock', True), ('lock', True), ('unlock', True)]
     assert transaction.rolled_back == 1
+
+
+def test_reader_session_inside_exclusive_lock_does_not_self_deadlock(tmp_path, monkeypatch):
+    from kb import lock
+    transaction = Transaction()
+    source = SimpleNamespace(
+        driver=SimpleNamespace(session=lambda **kw: context(
+            SimpleNamespace(begin_transaction=lambda: transaction))),
+        run=lambda query: [],
+    )
+    calls = []
+
+    def fresh(root, *, no_sync=False, held=False, log=None):
+        calls.append((no_sync, held))
+        return context(source)
+
+    monkeypatch.setattr(reader.graph, 'fresh', fresh)
+    monkeypatch.setattr(reader.graph, 'meta', lambda src: {'fingerprint': 'ok'})
+    monkeypatch.setattr(reader.graph, 'stale', lambda original, after: False)
+    monkeypatch.setattr(reader.fingerprint, 'compute', lambda root: 'ok')
+
+    with lock.held(tmp_path, timeout=3):
+        with reader.session(tmp_path, no_sync=False, held=False) as view:
+            view.run('RETURN 1')
+    assert calls == [(False, True)]
+    assert transaction.rolled_back == 1

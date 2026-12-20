@@ -61,7 +61,7 @@ def session(root=repo.ROOT, no_sync=False, held=False):
     """Hold a shared read lock (upgrading cleanly via DCL on stale graph), check
     the source fingerprint, and always roll back the read transaction."""
     log = lambda text: print(text, file=sys.stderr)
-    if held:
+    if held or lock.holds_exclusive(root):
         with graph.fresh(root, no_sync=no_sync, held=True, log=log) as source:
             with _open_read(root, source) as view:
                 yield view
