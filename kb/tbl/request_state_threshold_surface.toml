@@ -277,20 +277,31 @@ masked words matching 7mfk:0007a48e), calling 00026080 at 0007a044"""
 
 [[status]]
 layout = "1me3b"
-state = "unresolved"
-method = "l0"
-target = "jk78c:000098ca"
-count = 3
-l0 = "1f1f1c5a3daf77fd"
+state = "absent"
 note = """
-JK78C 0009a16a calls its 4x4 helper at 0009a1c4 and compares four times the \
-result with a state word. In the 1ME3B request block, 000b7cb2 calls \
-00028ac0 at 000b7ee6 with 00009ee4 over 000132d4/000132c8. The result \
-weights an old/new blend at 000b7ef6 and 000b7efe and is bound to \
-request_state_mixing_weight_q8/tbl. Nearby callers supply three geometry \
-leads: 00009b44 and 00009b34 at 000bd61a and 000bd67e, and 00009b24 at \
-000bd8a6, all over 000134e0/000134e4. None reproduces the threshold call \
-context."""
+Bound homologous dispatcher torque_request_ch1_precondition_dispatch/fn \
+(1me3b:000b723c) calls 1me3b:000b8954 at 000b7244 in the slot of \
+torque_request_scaled_threshold_flag_update/fn (1nd:000b0f0a). \
+1me3b:000b8954 runs only 000b7fe4 (1D curve over 0001673c), 000b8098 (leaf \
+bit-flag routine, 0 callees), 000b81dc (upper-bound curves), and 000b85ac \
+(torque_request_raw_channel1_endpoint_blend/fn), omitting the 4x4 4*M \
+threshold-flag stage. Exhaustive caller closure of both 4x4 byte-axis \
+wrappers on 1me3b (interp_4x4_u8_byte_axes_sh7059/fn 00028ac0: 7 callers \
+0007f7b4, 00082450, 000964b8, 000b2f2c, 000b7cb2, 000bd598, 000bd7b0; \
+interp_4x4_u8_x4_first_axis_sh7059/fn 00028c8c: 1 caller 00048564) confirms \
+no caller implements this 4*M threshold comparison."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:000b7244"
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:000b8954"
+
+[[status.evidence]]
+kind = "l0"
+at = "1me3b:00028ac0"
 
 [[link]]
 type = "axis"

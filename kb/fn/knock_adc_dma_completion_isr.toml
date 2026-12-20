@@ -22,24 +22,23 @@ identity = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 
 [[symbol]]
 layout = "1ek7a"
-address = "00074698"
+address = "000743f6"
 level = "code"
 
 [[symbol.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1ek7a:000746a6"
-note = """
-Multi-anchor homology (2 shared, J=1.00) to 1me3b:00072e0e via \
-knock_channel_alternate/ram, knock_selector_config/tbl."""
+kind = "function-match"
+supports = "homology"
+at = "1ek7a:000743f6"
+to = "1me3b:00072e0e"
+count = 1
+value = "exact"
 
 [[symbol.evidence]]
-kind = "l0"
+kind = "rom-bytes"
 supports = "identity"
-at = "1ek7a:0007469e"
-note = """
-Multi-anchor homology (2 shared, J=1.00) to 1me3b:00072e0e via \
-knock_channel_alternate/ram, knock_selector_config/tbl."""
+at = "1ek7a:00020134"
+value = "000743f6"
+note = "DMAC channel-2 DEI2 interrupt vector table entry at VBR+0x134."
 
 [[symbol]]
 layout = "1me3b"
@@ -82,6 +81,26 @@ at = "1nd:0006ef66"
 note = """
 Multi-anchor homology (2 shared, J=1.00) to jk78c:00063f64 via \
 knock_channel_alternate/ram, knock_selector_config/tbl."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0004acde"
+level = "code"
+
+[[symbol.evidence]]
+kind = "function-match"
+supports = "homology"
+at = "1nh0c:0004acde"
+to = "1me3b:00072e0e"
+count = 1
+value = "mnemonic"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:00020134"
+value = "0004acde"
+note = "DMAC channel-2 DEI2 interrupt vector table entry at VBR+0x134."
 
 [[symbol]]
 layout = "7mfk"
