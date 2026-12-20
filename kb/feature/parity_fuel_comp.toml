@@ -7,8 +7,13 @@ Every listed catalog item has explicit ECU meaning bindings and a reviewed \
 mechanism. Bench or vehicle observations reproduce its documented behavior, \
 including the named input axes and output quantities where the source states \
 them."""
+requires = [
+    "fuel_compensation_main/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "fuel_compensation_rpm_axis/axis",
+]
 vendor = ["ecutek", "uprev"]
-requirements_state = "unresolved"
+requirements_state = "bound"
 
 [[catalog]]
 order = 113
