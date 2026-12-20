@@ -568,6 +568,7 @@ def sync(root=repo.ROOT, full=False, log=print):
 def sync_held(root=repo.ROOT, full=False, log=print, model=None):
     """`sync` under a lock that the caller holds, loading `model` when the
     caller has compiled the working tree."""
+    lock.require_exclusive(root, "graph sync")
     with lock.syncing(root) as progress:
         model = model or compile.build(root)
         added = names.enroll(model, model.names, root)

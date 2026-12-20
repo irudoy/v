@@ -48,7 +48,7 @@ def _source_read(command):
     """Keep source-only answers coherent and publish only a checked result."""
     @wraps(command)
     def run(args,root=repo.ROOT):
-        with lock.held(root):
+        with lock.held(root, shared=True):
             before=fingerprint.compute(root)
             output=io.StringIO()
             with redirect_stdout(output):
@@ -108,31 +108,37 @@ def code_target(args, root=repo.ROOT,held=False):
     return repo.layout(ref.node["layout"], root), ref.node["address"], ref.text
 
 
-@_source_read
 def command_code(args, root=repo.ROOT):
-    layout, address, symbol = code_target(args, root,held=True)
-    entry = containing_function(layout, address, root)
-    command = [str(root / "tools/ghidra/decompile.sh"), "-r", layout.image]
-    if args.listing:
-        command.append("-l")
-    if args.force:
-        command.append("-f")
-    command.append(entry)
-    result = subprocess.run(command, cwd=root, capture_output=True, text=True)
-    if result.returncode != 0:
-        raise KbError(result.stderr.strip() or "decompile.sh failed", code=6)
-    paths = [Path(line) for line in result.stdout.splitlines() if line.strip()]
-    parts = [symbol] if symbol else []
-    parts.append(f"{layout.id}:{entry}  fn  [l0] Ghidra {repo.ghidra_version(root)}, "
-                 f"program of {layout.image}")
-    if entry != f"{address:08x}":
-        parts.append(f"  {layout.id}:{address:08x} lies in the body of {layout.id}:{entry}")
-    for path in paths:
-        parts.append(f"--- {path.name}")
-        parts.append(path.read_text(encoding="utf-8").rstrip("\n"))
-    text = "\n".join(parts) + "\n"
-    sys.stdout.write(fit(text, budget_of(args, "code", root),
-                         f"kb code {layout.id}:{entry} --budget <tokens>"))
+    # Resolve symbolic refs before entering LOCK_SH so stale-graph sync runs
+    # through reader.graph_session's safe LOCK_SH -> LOCK_EX DCL upgrade.
+    layout, address, symbol = code_target(args, root, held=False)
+    with lock.held(root, shared=True):
+        before = fingerprint.compute(root)
+        entry = containing_function(layout, address, root)
+        command = [str(root / "tools/ghidra/decompile.sh"), "-r", layout.image]
+        if args.listing:
+            command.append("-l")
+        if args.force:
+            command.append("-f")
+        command.append(entry)
+        result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+        if result.returncode != 0:
+            raise KbError(result.stderr.strip() or "decompile.sh failed", code=6)
+        paths = [Path(line) for line in result.stdout.splitlines() if line.strip()]
+        parts = [symbol] if symbol else []
+        parts.append(f"{layout.id}:{entry}  fn  [l0] Ghidra {repo.ghidra_version(root)}, "
+                     f"program of {layout.image}")
+        if entry != f"{address:08x}":
+            parts.append(f"  {layout.id}:{address:08x} lies in the body of {layout.id}:{entry}")
+        for path in paths:
+            parts.append(f"--- {path.name}")
+            parts.append(path.read_text(encoding="utf-8").rstrip("\n"))
+        text = "\n".join(parts) + "\n"
+        rendered = fit(text, budget_of(args, "code", root),
+                       f"kb code {layout.id}:{entry} --budget <tokens>")
+        if fingerprint.compute(root) != before:
+            raise KbError('the source fingerprint changes during the isolated read', code=6)
+    sys.stdout.write(rendered)
     return 0
 
 
@@ -444,7 +450,8 @@ def command_coverage(args, root=repo.ROOT):
 
 def command_project(args, root=repo.ROOT):
     if args.check:
-        found = project.write(root, args.paths, check=True)
+        with lock.held(root, shared=True):
+            found = project.write(root, args.paths, check=True)
         for path, changed in found:
             print(f"{path}: {'differs from its rendering' if changed else 'current'}")
         return 1 if any(changed for _, changed in found) else 0
@@ -956,7 +963,7 @@ def main(argv=None):
         if not independent and publication.pending(repo.ROOT):
             # Wait for a live writer first. Once its lock is available, an
             # outstanding journal means the publication needs recovery.
-            with lock.held(repo.ROOT):
+            with lock.held(repo.ROOT, shared=True):
                 pass
         return args.handler(args)
     except KbError as error:

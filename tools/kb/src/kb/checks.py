@@ -1088,12 +1088,16 @@ def code_check(model):
 
 def check_l0(root=repo.ROOT, only=None):
     """The `l0` check over every L0-backed layout, forbidding `l0/<layout>/` on non-L0 layouts."""
-    from kb import ghidra_preparation as preparation, l0
+    from kb import ghidra_preparation as preparation, l0, lock
 
     known = repo.layouts(root)
     l0_known = {layout_id for layout_id, info in known.items() if repo.has_l0(info)}
     selected = sorted(l0_known if only is None else (set(only) & l0_known))
-    failures = list(l0.check_all(root, only=selected)) if selected else []
+    if selected:
+        with lock.cache_lock(root / repo.STATE / "cache" / "l0-normal.json"):
+            failures = list(l0.check_all(root, only=selected))
+    else:
+        failures = []
     base = root / repo.L0
     for layout_id, info in sorted(known.items()):
         if repo.has_l0(info) or (only is not None and layout_id not in only):

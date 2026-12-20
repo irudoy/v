@@ -50,17 +50,17 @@ def test_mutations_and_discovered_write_procedures_are_refused_before_execution(
 def test_all_reads_hold_the_lock_check_freshness_and_rollback(monkeypatch,stale,body_error):
     events=[];transaction=Transaction()
     @contextmanager
-    def held(root):
-        events.append('lock')
+    def held(root, *, shared=False, **kwargs):
+        events.append(('lock', shared))
         try:yield
-        finally:events.append('unlock')
+        finally:events.append(('unlock', shared))
     class Driver:
         def session(self,**options):
             assert options=={'default_access_mode':'READ'}
             return context(SimpleNamespace(begin_transaction=lambda:transaction))
     source=SimpleNamespace(driver=Driver(),run=lambda query:[{'name':'mutate.write'}])
     def fresh(root,**options):
-        assert events==['lock'] and options['held'] is True
+        assert events==[('lock', True)] and options['held'] is True and options['no_sync'] is True
         return context(source)
     monkeypatch.setattr(reader.lock,'held',held)
     monkeypatch.setattr(reader.graph,'fresh',fresh)
@@ -75,8 +75,8 @@ def test_all_reads_hold_the_lock_check_freshness_and_rollback(monkeypatch,stale,
     else:
         with reader.session('root') as view:view.run('MATCH (n) RETURN n')
     assert transaction.rolled_back==1
-    assert events[0]=='lock'
-    assert events[-1]=='unlock'
+    assert events[0]==('lock', True)
+    assert events[-1]==('unlock', True)
 
 
 @pytest.mark.parametrize('query', [
@@ -114,7 +114,7 @@ def test_read_waits_for_actual_writer_lock_before_opening_graph(tmp_path, monkey
                 waiting.set()
             return super().write(text)
     original = lock.held
-    monkeypatch.setattr(lock, 'held', lambda root: original(root, timeout=5, log=Log()))
+    monkeypatch.setattr(lock, 'held', lambda root, **kw: original(root, timeout=5, log=Log(), **kw))
     monkeypatch.setattr(reader.graph, 'fresh', fresh)
     monkeypatch.setattr(reader.graph, 'meta', lambda source: {})
     monkeypatch.setattr(reader.graph, 'stale', lambda *args: False)
@@ -164,7 +164,7 @@ def test_deferred_server_error_is_a_usage_error_and_rolls_back(monkeypatch):
     transaction = Transaction()
     source = SimpleNamespace(driver=SimpleNamespace(session=lambda **kwargs:
         context(SimpleNamespace(begin_transaction=lambda: transaction))), run=lambda query: [])
-    monkeypatch.setattr(reader.lock, 'held', lambda root: context(None))
+    monkeypatch.setattr(reader.lock, 'held', lambda root, **kw: context(None))
     monkeypatch.setattr(reader.graph, 'fresh', lambda *args, **kwargs: context(source))
     monkeypatch.setattr(reader.graph, 'meta', lambda source: {})
     with pytest.raises(KbError) as refused:
@@ -179,7 +179,7 @@ def test_read_inside_an_owned_source_boundary_does_not_reacquire_lock(monkeypatc
     transaction = Transaction()
     source = SimpleNamespace(driver=SimpleNamespace(session=lambda **kwargs:
         context(SimpleNamespace(begin_transaction=lambda: transaction))), run=lambda query: [])
-    monkeypatch.setattr(reader.lock, 'held', lambda root: pytest.fail('caller already owns the lock'))
+    monkeypatch.setattr(reader.lock, 'held', lambda root, **kw: pytest.fail('caller already owns the lock'))
     monkeypatch.setattr(reader.graph, 'fresh', lambda *args, **kwargs: context(source))
     monkeypatch.setattr(reader.graph, 'meta', lambda source: {})
     monkeypatch.setattr(reader.graph, 'stale', lambda *args: False)
@@ -187,4 +187,87 @@ def test_read_inside_an_owned_source_boundary_does_not_reacquire_lock(monkeypatc
     with reader.session('root', held=True) as view:
         view.run('RETURN 1')
     assert transaction.calls == [('RETURN 1', {})]
+    assert transaction.rolled_back == 1
+
+
+def test_stale_graph_releases_shared_lock_and_upgrades_via_dcl(monkeypatch):
+    events = []
+    transaction = Transaction()
+    synced = [False]
+
+    @contextmanager
+    def held(root, *, shared=False, **kwargs):
+        events.append(('lock', shared))
+        try:
+            yield
+        finally:
+            events.append(('unlock', shared))
+
+    source = SimpleNamespace(
+        driver=SimpleNamespace(session=lambda **kw: context(
+            SimpleNamespace(begin_transaction=lambda: transaction))),
+        run=lambda query: [],
+    )
+
+    def fresh(root, *, no_sync=False, held=False, log=None):
+        events.append(('fresh', no_sync))
+        if no_sync and not synced[0]:
+            raise KbError('the graph is stale for this working tree; run `uv run kb sync`', code=6)
+        if not no_sync:
+            synced[0] = True
+        return context(source)
+
+    monkeypatch.setattr(reader.lock, 'held', held)
+    monkeypatch.setattr(reader.lock, 'active_sync', lambda root: False)
+    monkeypatch.setattr(reader.graph, 'fresh', fresh)
+    monkeypatch.setattr(reader.graph, 'meta', lambda src: {'fingerprint': 'ok'})
+    monkeypatch.setattr(reader.graph, 'stale', lambda original, after: False)
+    monkeypatch.setattr(reader.fingerprint, 'compute', lambda root: 'ok')
+
+    with reader.session('root', no_sync=False) as view:
+        view.run('RETURN 1')
+    assert events == [
+        ('lock', True), ('fresh', True), ('unlock', True),
+        ('lock', False), ('fresh', False), ('unlock', False),
+        ('lock', True), ('fresh', True), ('unlock', True),
+    ]
+    assert transaction.rolled_back == 1
+
+
+def test_stale_graph_waits_on_shared_lock_when_another_sync_is_active(monkeypatch):
+    events = []
+    transaction = Transaction()
+    calls = [0]
+
+    @contextmanager
+    def held(root, *, shared=False, **kwargs):
+        events.append(('lock', shared))
+        try:
+            yield
+        finally:
+            events.append(('unlock', shared))
+
+    source = SimpleNamespace(
+        driver=SimpleNamespace(session=lambda **kw: context(
+            SimpleNamespace(begin_transaction=lambda: transaction))),
+        run=lambda query: [],
+    )
+
+    def fresh(root, *, no_sync=False, held=False, log=None):
+        calls[0] += 1
+        if calls[0] == 1:
+            raise KbError('the graph is stale for this working tree; run `uv run kb sync`', code=6)
+        return context(source)
+
+    monkeypatch.setattr(reader.lock, 'held', held)
+    monkeypatch.setattr(reader.lock, 'active_sync', lambda root: True)
+    monkeypatch.setattr(reader.graph, 'fresh', fresh)
+    monkeypatch.setattr(reader.graph, 'meta', lambda src: {'fingerprint': 'ok'})
+    monkeypatch.setattr(reader.graph, 'stale', lambda original, after: False)
+    monkeypatch.setattr(reader.fingerprint, 'compute', lambda root: 'ok')
+
+    with reader.session('root', no_sync=False) as view:
+        view.run('RETURN 1')
+    assert ('lock', False) not in events
+    assert events == [('lock', True), ('unlock', True), ('lock', True), ('unlock', True)]
     assert transaction.rolled_back == 1

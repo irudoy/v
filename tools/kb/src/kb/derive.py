@@ -262,12 +262,27 @@ def _save_cached_pairs(path, digest, pairs):
 @lru_cache(maxsize=32)
 def _literal_pairs(layout_id, root, digest):
     """Every literal pair of a layout, sorted."""
+    from kb import lock
     disk = function_pairs is _DEFAULT_FUNCTION_PAIRS
     cache_path = root / CACHE / f"{layout_id}.pairs.pickle"
     if disk:
         cached = _load_cached_pairs(cache_path, digest)
         if cached is not None:
             return cached
+        with lock.cache_lock(cache_path):
+            cached = _load_cached_pairs(cache_path, digest)
+            if cached is not None:
+                return cached
+            layout = repo.layout(layout_id, root)
+            data = image_bytes(layout, root)
+            pairs = []
+            for func, addresses in bodies(layout_id, root).items():
+                pairs.extend(function_pairs(func, addresses, data))
+            if _pair_digest(layout_id, root) != digest:
+                raise repo.KbError('literal-pair inputs change during derivation', code=3)
+            result = tuple(sorted(pairs))
+            _save_cached_pairs(cache_path, digest, result)
+            return result
     layout = repo.layout(layout_id, root)
     data = image_bytes(layout, root)
     pairs = []
@@ -275,10 +290,7 @@ def _literal_pairs(layout_id, root, digest):
         pairs.extend(function_pairs(func, addresses, data))
     if _pair_digest(layout_id, root) != digest:
         raise repo.KbError('literal-pair inputs change during derivation', code=3)
-    result = tuple(sorted(pairs))
-    if disk:
-        _save_cached_pairs(cache_path, digest, result)
-    return result
+    return tuple(sorted(pairs))
 
 
 def _pair_digest(layout_id, root):

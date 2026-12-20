@@ -130,7 +130,7 @@ def test_complete_graph_answer_is_rendered_before_final_check_and_never_partiall
 
 
 def test_source_only_answer_is_withheld_when_fingerprint_changes(monkeypatch, capsys):
-    monkeypatch.setattr(cli.lock, 'held', lambda root: nullcontext())
+    monkeypatch.setattr(cli.lock, 'held', lambda root, **kw: nullcontext())
     values = iter(['before', 'after'])
     monkeypatch.setattr(fingerprint, 'compute', lambda root: next(values))
     @cli._source_read

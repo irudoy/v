@@ -1273,8 +1273,24 @@ before the first query. `kb` syncs on a mismatch; a gate or a tool raises
 
 ### 9.6 Lock
 
-`.kb/lock` serializes reads, syncs and writes within a working tree. While
-held, its contents are a JSON object with these fields:
+`.kb/lock` and `.kb/lock.queue` coordinate concurrent reads, syncs and writes
+within a working tree using a writer-preference turnstile.
+
+- Exclusive holders (`LOCK_EX`: syncs, native writes, recovery and formatting)
+  acquire `.kb/lock.queue` (`LOCK_EX`), then `.kb/lock` (`LOCK_EX`), publish
+  their status JSON in `.kb/lock`, and release `.kb/lock` before
+  `.kb/lock.queue`.
+- Shared readers (`LOCK_SH`: read-only source and graph commands) acquire
+  `.kb/lock.queue` (`LOCK_SH`), acquire `.kb/lock` (`LOCK_SH`, opened read-only
+  without writing or truncating it), and immediately release `.kb/lock.queue`
+  so concurrent reads run in parallel while incoming writers drain active
+  readers without starving. Nested shared locks within the same context bypass
+  the turnstile, and in-place shared-to-exclusive upgrades are refused; a read
+  that observes a stale graph releases `LOCK_SH` before performing a
+  double-checked `LOCK_EX` synchronization.
+
+While an exclusive holder owns `.kb/lock`, its contents are a JSON object with
+these fields:
 
 | Field | Value |
 |---|---|

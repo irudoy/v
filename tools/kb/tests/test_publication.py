@@ -334,7 +334,7 @@ def test_a_previous_journal_without_a_timeout_keeps_recovery_available(sources):
     assert snapshot(sources) == before and not publication.pending(sources.root)
 
 
-@pytest.mark.parametrize('link', ['state', 'lock'])
+@pytest.mark.parametrize('link', ['state', 'lock', 'queue'])
 def test_recovery_does_not_open_a_lock_through_a_symlink(sources, link):
     before = snapshot(sources)
     incomplete(sources)
@@ -347,18 +347,37 @@ def test_recovery_does_not_open_a_lock_through_a_symlink(sources, link):
         saved = sources.root / 'saved-publication-state'
         state.rename(saved)
         state.symlink_to(outside, target_is_directory=True)
-    else:
+    elif link == 'lock':
         (state / 'lock').symlink_to(external_lock)
+    else:
+        (state / 'lock.queue').symlink_to(external_lock)
     with pytest.raises(KbError, match='symlink'):
         publication.recover(sources.root)
     assert external_lock.read_bytes() == b'unrelated lock bytes'
     if link == 'state':
         state.unlink()
         saved.rename(state)
-    else:
+    elif link == 'lock':
         (state / 'lock').unlink()
+    else:
+        (state / 'lock.queue').unlink()
     publication.recover(sources.root)
     assert snapshot(sources) == before
+
+
+def test_publication_refuses_shared_lock_and_shared_read_refuses_pending_journal(sources):
+    from kb import lock
+    with lock.held(sources.root, timeout=3, shared=True):
+        with pytest.raises(KbError, match='exclusive') as err:
+            with publication.transaction(sources.root, {Path('kb/names.csv'): 'changed\n'}):
+                pass
+        assert err.value.code == 6
+    incomplete(sources)
+    with pytest.raises(KbError, match='incomplete KB publication') as err:
+        with lock.held(sources.root, timeout=3, shared=True):
+            pass
+    assert err.value.code == 6
+    publication.recover(sources.root)
 
 
 def child_environment():

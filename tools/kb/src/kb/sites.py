@@ -303,6 +303,7 @@ def _bundle(layout_id, root=repo.ROOT):
         return _build_bundle(layout_id, root)
     key = _sites_cache_key(layout, root)
     path = root / CACHE / f"{layout_id}.sites.pickle"
+    from kb import lock
     collecting = gc.isenabled()
     gc.disable()
     try:
@@ -312,11 +313,18 @@ def _bundle(layout_id, root=repo.ROOT):
                     return pickle.load(source)
         except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
             pass
-        found = _build_bundle(layout_id, root)
-        with repo.cache_output(path, "wb") as target:
-            pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
-            pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
-        return found
+        with lock.cache_lock(path):
+            try:
+                with path.open("rb") as source:
+                    if pickle.load(source) == key:
+                        return pickle.load(source)
+            except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
+                pass
+            found = _build_bundle(layout_id, root)
+            with repo.cache_output(path, "wb") as target:
+                pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
+                pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
+            return found
     finally:
         if collecting:
             gc.enable()
@@ -382,6 +390,7 @@ def _bodies(layout_id, root):
     if disk:
         key = _bodies_cache_key(layout_id, root)
         path = root / CACHE / f"{layout_id}.bodies.pickle"
+        from kb import lock
         collecting = gc.isenabled()
         gc.disable()
         try:
@@ -391,11 +400,18 @@ def _bodies(layout_id, root):
                         return pickle.load(source)
             except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
                 pass
-            found = {func: tuple(addrs) for func, addrs in derive.bodies(layout_id, root).items()}
-            with repo.cache_output(path, "wb") as target:
-                pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
-                pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
-            return found
+            with lock.cache_lock(path):
+                try:
+                    with path.open("rb") as source:
+                        if pickle.load(source) == key:
+                            return pickle.load(source)
+                except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
+                    pass
+                found = {func: tuple(addrs) for func, addrs in derive.bodies(layout_id, root).items()}
+                with repo.cache_output(path, "wb") as target:
+                    pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
+                    pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
+                return found
         finally:
             if collecting:
                 gc.enable()

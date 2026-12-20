@@ -265,6 +265,8 @@ def transaction(root, changes):
     if not changes:
         yield None
         return
+    from kb import lock
+    lock.require_exclusive(root, "publication")
     root = root.resolve()
     held = _active.get().get(root)
     if held is not None:

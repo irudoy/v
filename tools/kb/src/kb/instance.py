@@ -118,15 +118,22 @@ def _now():
 
 def write(root, container, port, image):
     path = root / FILE
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(
-        f'container = "{container}"\nport = {port}\nimage = "{image}"\n'
-        f'last_used = "{_now().isoformat().replace("+00:00", "Z")}"\n', encoding="utf-8")
-    temporary.replace(path)
+    with repo.cache_output(path) as output:
+        output.write(
+            f'container = "{container}"\nport = {port}\nimage = "{image}"\n'
+            f'last_used = "{_now().isoformat().replace("+00:00", "Z")}"\n'
+        )
 
 
 def touch(root, state):
+    last = state.get("last_used")
+    if isinstance(last, str):
+        try:
+            seen = datetime.fromisoformat(last.replace("Z", "+00:00"))
+            if (_now() - seen).total_seconds() < 60:
+                return
+        except ValueError:
+            pass
     write(root, state["container"], state["port"], state["image"])
 
 

@@ -80,6 +80,7 @@ class Passes:
             self.passed = {}
         self.hashes = fingerprint.Hashes(root)
         self.lists = {}
+        self._dirty = {}
 
     def inputs(self, name):
         """The input paths that a check states in advance."""
@@ -132,14 +133,34 @@ class Passes:
             digest = self.digest(name, read)
         if failures:
             self.passed.pop(name, None)
+            self._dirty[name] = None
         else:
-            self.passed[name] = {"digest": digest, "read": read}
+            entry = {"digest": digest, "read": read}
+            self.passed[name] = entry
+            self._dirty[name] = entry
         return failures
 
     def save(self):
+        from kb import lock
         self.hashes.save()
-        with repo.cache_output(self.path) as output:
-            output.write(json.dumps(self.passed, indent=1, sort_keys=True) + "\n")
+        if not self._dirty and self.path.is_file():
+            return
+        with lock.cache_lock(self.path):
+            try:
+                current = json.loads(self.path.read_text(encoding="utf-8"))
+                if not isinstance(current, dict):
+                    current = {}
+            except (OSError, ValueError):
+                current = {}
+            for name, entry in self._dirty.items():
+                if entry is None:
+                    current.pop(name, None)
+                else:
+                    current[name] = entry
+            self.passed = current
+            self._dirty.clear()
+            with repo.cache_output(self.path) as output:
+                output.write(json.dumps(self.passed, indent=1, sort_keys=True) + "\n")
 
 
 def _model_inputs(record):

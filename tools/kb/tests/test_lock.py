@@ -159,5 +159,163 @@ def test_sync_status_and_lock_are_released_after_a_loader_failure(tmp_path):
         assert json.loads((tmp_path / lock.PATH).read_text())["operation"] is None
 
 
+def test_shared_readers_run_concurrently_without_writing_lock_status(tmp_path):
+    import threading
+    barrier = threading.Barrier(2, timeout=3)
+    errors = []
+
+    def reader():
+        try:
+            with lock.held(tmp_path, timeout=3, shared=True):
+                barrier.wait()
+        except Exception as exc:
+            errors.append(exc)
+
+    threads = [threading.Thread(target=reader) for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(5)
+    assert not errors
+    assert (tmp_path / lock.PATH).read_text() == ""
+
+
+def test_writer_preference_turnstile_blocks_new_readers_and_prevents_starvation(tmp_path):
+    import threading
+    order = []
+    reader1_ready = threading.Event()
+    writer_waiting = threading.Event()
+    release_reader1 = threading.Event()
+    writer_done = threading.Event()
+    errors = []
+
+    class WaitLog(io.StringIO):
+        def write(self, text):
+            if "waiting for" in text:
+                writer_waiting.set()
+            return super().write(text)
+
+    def reader1():
+        try:
+            with lock.held(tmp_path, timeout=5, shared=True):
+                order.append("r1-enter")
+                reader1_ready.set()
+                assert release_reader1.wait(5)
+                order.append("r1-exit")
+        except Exception as exc:
+            errors.append(exc)
+
+    def writer():
+        try:
+            assert reader1_ready.wait(5)
+            with lock.held(tmp_path, timeout=5, log=WaitLog()):
+                order.append("writer-enter")
+                order.append("writer-exit")
+            writer_done.set()
+        except Exception as exc:
+            errors.append(exc)
+
+    def reader2():
+        try:
+            assert writer_waiting.wait(5)
+            with lock.held(tmp_path, timeout=5, shared=True, log=io.StringIO()):
+                order.append("r2-enter")
+        except Exception as exc:
+            errors.append(exc)
+
+    t1 = threading.Thread(target=reader1)
+    tw = threading.Thread(target=writer)
+    t2 = threading.Thread(target=reader2)
+    t1.start()
+    tw.start()
+    t2.start()
+    assert writer_waiting.wait(5)
+    # Give reader2 a moment to block on the turnstile before releasing reader1.
+    lock.time.sleep(0.05)
+    release_reader1.set()
+    for t in (t1, tw, t2):
+        t.join(5)
+    assert not errors
+    assert writer_done.is_set()
+    assert order.index("writer-enter") < order.index("r2-enter")
+
+
+def test_nested_shared_lock_reenters_without_turnstile_self_deadlock(tmp_path):
+    import threading
+    outer_ready = threading.Event()
+    writer_waiting = threading.Event()
+    nested_done = threading.Event()
+    errors = []
+
+    class WaitLog(io.StringIO):
+        def write(self, text):
+            if "waiting for" in text:
+                writer_waiting.set()
+            return super().write(text)
+
+    def writer():
+        try:
+            assert outer_ready.wait(5)
+            with lock.held(tmp_path, timeout=5, log=WaitLog()):
+                pass
+        except Exception as exc:
+            errors.append(exc)
+
+    tw = threading.Thread(target=writer)
+    tw.start()
+    with lock.held(tmp_path, timeout=5, shared=True):
+        outer_ready.set()
+        assert writer_waiting.wait(5)
+        with lock.held(tmp_path, timeout=1, shared=True):
+            nested_done.set()
+    tw.join(5)
+    assert nested_done.is_set()
+    assert not errors
+
+
+def test_shared_lock_forbids_in_place_upgrade_and_syncing(tmp_path):
+    with lock.held(tmp_path, timeout=3, shared=True):
+        with pytest.raises(KbError, match="upgrade") as upgrade:
+            with lock.held(tmp_path, timeout=0, shared=False):
+                pass
+        assert upgrade.value.code == 6
+        with pytest.raises(KbError, match="exclusive") as sync_err:
+            with lock.syncing(tmp_path):
+                pass
+        assert sync_err.value.code == 6
+
+
+def test_dead_pid_stale_status_cannot_renew_wait_and_reports_active_readers(tmp_path, monkeypatch):
+    import threading
+    stale_payload = json.dumps({
+        "version": 1, "pid": 99999999, "token": "dead-token",
+        "command": ["kb", "sync"], "operation": "sync", "stage": "claims", "progress": 5,
+    })
+    (tmp_path / lock.PATH).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / lock.PATH).write_text(stale_payload + "\n")
+    monkeypatch.setattr(lock, "_pid_alive", lambda pid: False)
+    reader_ready = threading.Event()
+    release_reader = threading.Event()
+
+    def hold_shared():
+        with lock.held(tmp_path, timeout=3, shared=True):
+            reader_ready.set()
+            release_reader.wait(5)
+
+    t = threading.Thread(target=hold_shared)
+    t.start()
+    try:
+        assert reader_ready.wait(3)
+        output = io.StringIO()
+        with pytest.raises(KbError, match="active reader\\(s\\)") as caught:
+            with lock.held(tmp_path, timeout=0, log=output):
+                pass
+        assert caught.value.code == 7
+        assert "active reader(s)" in output.getvalue()
+    finally:
+        release_reader.set()
+        t.join(5)
+
+
 if __name__ == "__main__":
     unittest.main()

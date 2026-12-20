@@ -47,26 +47,25 @@ def _access_cache_key(layout_id, spaces, source_digest):
     return fingerprint.digest(pairs)
 
 
-@lru_cache(maxsize=24)
-def accesses(layout, spaces, root, source_digest):
-    disk = l0graph.l0_rows is _DEFAULT_L0_ROWS
-    key = _access_cache_key(layout.id, spaces, source_digest) if disk else None
-    path = Path(root) / CACHE / f"{layout.id}.reconcile.pickle"
-    if disk:
-        collecting = gc.isenabled()
-        gc.disable()
+def _load_cached_accesses(path, key):
+    collecting = gc.isenabled()
+    gc.disable()
+    try:
         try:
-            try:
-                with path.open("rb") as source:
-                    if pickle.load(source) == key:
-                        return pickle.load(source)
-            except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
-                pass
-        finally:
-            if collecting:
-                gc.enable()
-            else:
-                gc.disable()
+            with path.open("rb") as source:
+                if pickle.load(source) == key:
+                    return pickle.load(source)
+        except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
+            pass
+    finally:
+        if collecting:
+            gc.enable()
+        else:
+            gc.disable()
+    return None
+
+
+def _compute_accesses(layout, spaces, root):
     rows = l0graph.l0_rows(layout, dict(spaces), root)
     pair_modes = defaultdict(set)
     loc_widths = defaultdict(set)
@@ -79,11 +78,28 @@ def accesses(layout, spaces, root, source_digest):
             modes.add(mode)
             if mode in l0graph.RAM_ACCESS_MODES and type(site.get('width')) is int:
                 widths.add((src_fn, site['site'], mode, site['width']))
-    result = (
+    return (
         {pair: tuple(sorted(modes)) for pair, modes in pair_modes.items() if modes},
         {loc: tuple(sorted(items)) for loc, items in loc_widths.items() if items},
     )
-    if disk:
+
+
+@lru_cache(maxsize=24)
+def accesses(layout, spaces, root, source_digest):
+    from kb import lock
+    disk = l0graph.l0_rows is _DEFAULT_L0_ROWS
+    if not disk:
+        return _compute_accesses(layout, spaces, root)
+    key = _access_cache_key(layout.id, spaces, source_digest)
+    path = Path(root) / CACHE / f"{layout.id}.reconcile.pickle"
+    cached = _load_cached_accesses(path, key)
+    if cached is not None:
+        return cached
+    with lock.cache_lock(path):
+        cached = _load_cached_accesses(path, key)
+        if cached is not None:
+            return cached
+        result = _compute_accesses(layout, spaces, root)
         collecting = gc.isenabled()
         gc.disable()
         try:
@@ -95,7 +111,7 @@ def accesses(layout, spaces, root, source_digest):
                 gc.enable()
             else:
                 gc.disable()
-    return result
+        return result
 
 
 def access_claims(model):

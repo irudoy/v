@@ -401,6 +401,7 @@ def _code(layout_id, root):
     path = root / CACHE / f"{layout_id}.pickle"
     # Pause automatic collection while the index allocates. Restore the
     # caller's mode after successful and failed loads.
+    from kb import lock
     collecting = gc.isenabled()
     gc.disable()
     try:
@@ -410,11 +411,18 @@ def _code(layout_id, root):
                     return pickle.load(source)
         except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
             pass
-        found = Code.load(layout_id, root, gram)
-        with repo.cache_output(path, "wb") as target:
-            pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
-            pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
-        return found
+        with lock.cache_lock(path):
+            try:
+                with path.open("rb") as source:
+                    if pickle.load(source) == key:
+                        return pickle.load(source)
+            except (OSError, EOFError, pickle.UnpicklingError, AttributeError, ValueError):
+                pass
+            found = Code.load(layout_id, root, gram)
+            with repo.cache_output(path, "wb") as target:
+                pickle.dump(key, target, protocol=pickle.HIGHEST_PROTOCOL)
+                pickle.dump(found, target, protocol=pickle.HIGHEST_PROTOCOL)
+            return found
     finally:
         if collecting:
             gc.enable()
