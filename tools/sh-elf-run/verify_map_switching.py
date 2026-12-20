@@ -1288,10 +1288,35 @@ def _stage_rotational_idle(verbose):
     }, buffer.getvalue()
 
 
+def _stage_live_tuning(verbose):
+    buffer = io.StringIO()
+    with redirect_stdout(buffer):
+        try:
+            import verify_live_tuning
+
+            with stage('live_tuning'):
+                result = verify_live_tuning.verify(
+                    verbose=verbose, check_toolchain=False
+                )
+        except Exception as error:
+            raise VerificationError(
+                f"Live Tuning executable gate failed: {error}"
+            ) from error
+    return {
+        "instruction_count": result['instruction_count'],
+        "covered_instructions": result['covered_instructions'],
+    }, buffer.getvalue()
+
+
 def _can_parallelize_native_stages():
     if (os.cpu_count() or 1) <= 1:
         return False
-    for name in ("verify_launch_control", "verify_can_telemetry", "verify_rotational_idle"):
+    for name in (
+        "verify_launch_control",
+        "verify_can_telemetry",
+        "verify_rotational_idle",
+        "verify_live_tuning",
+    ):
         module = sys.modules.get(name)
         if module is not None and not isinstance(module, types.ModuleType):
             return False
@@ -1336,6 +1361,17 @@ def _run_native_stages_sequential(verbose):
         raise VerificationError(
             f"Rotational Idle executable gate failed: {error}"
         ) from error
+    try:
+        import verify_live_tuning
+
+        with stage('live_tuning'):
+            live_tuning_result = verify_live_tuning.verify(
+                verbose=verbose, check_toolchain=False
+            )
+    except Exception as error:
+        raise VerificationError(
+            f"Live Tuning executable gate failed: {error}"
+        ) from error
     return (
         launch_result,
         {
@@ -1345,6 +1381,10 @@ def _run_native_stages_sequential(verbose):
         {
             "instruction_count": rotational_idle_result['instruction_count'],
             "covered_instructions": rotational_idle_result['covered_instructions'],
+        },
+        {
+            "instruction_count": live_tuning_result['instruction_count'],
+            "covered_instructions": live_tuning_result['covered_instructions'],
         },
     )
 
@@ -1403,15 +1443,17 @@ def verify(verbose=False, rom=None):
     if native:
         print(dynamic_marker, flush=True)
         if _can_parallelize_native_stages():
-            workers = min(3, max(1, os.cpu_count() or 1))
+            workers = min(4, max(1, os.cpu_count() or 1))
             with ProcessPoolExecutor(max_workers=workers) as pool:
                 launch_future = pool.submit(_stage_launch_control, verbose)
                 telemetry_future = pool.submit(_stage_can_telemetry, verbose)
                 rotational_future = pool.submit(_stage_rotational_idle, verbose)
+                live_tuning_future = pool.submit(_stage_live_tuning, verbose)
                 launch_result, launch_out = launch_future.result()
                 telemetry_result, telemetry_out = telemetry_future.result()
                 rotational_idle_result, rotational_out = rotational_future.result()
-            for output in (launch_out, telemetry_out, rotational_out):
+                live_tuning_result, live_tuning_out = live_tuning_future.result()
+            for output in (launch_out, telemetry_out, rotational_out, live_tuning_out):
                 if output:
                     sys.stdout.write(output)
             sys.stdout.flush()
@@ -1420,6 +1462,7 @@ def verify(verbose=False, rom=None):
                 launch_result,
                 telemetry_result,
                 rotational_idle_result,
+                live_tuning_result,
             ) = _run_native_stages_sequential(verbose)
     if relocated_roms:
         try:
@@ -1453,6 +1496,8 @@ def verify(verbose=False, rom=None):
             ("can_telemetry_cases", telemetry_result['dynamic_cases']),
             ("rotational_idle_instructions", rotational_idle_result['instruction_count']),
             ("rotational_idle_covered", rotational_idle_result['covered_instructions']),
+            ("live_tuning_instructions", live_tuning_result['instruction_count']),
+            ("live_tuning_covered", live_tuning_result['covered_instructions']),
         ]
     if relocated_roms:
         fields += [

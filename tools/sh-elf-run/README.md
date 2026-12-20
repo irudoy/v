@@ -497,6 +497,15 @@ The reconstruction and lookup stubs embed only their linked `.text` section;
 the default GNU linker script's loadable `.stack` section is outside the
 fixture content. The stubs retain their declared stock entry addresses.
 
+The canonical JK08A Live Tuning SH-2E execution gate (`live_tuning`) runs with
+`VQ_SH_HIGH_RAM_BASE=0x01000000` and zero RAM literal relocations. It
+independently assembles and binds all 3 Live Tuning assembly units and all 27
+code entries against the composed ROM and final ELF, requires complete PC-trace
+opcode binding and entry coverage, and exercises the real stock 2D, 1D, axis,
+MAF, DFCO, and Idle-Ignition wrappers together with `CAN Telemetry v3` and
+`limiter_commit`. Interrupt-injection runs via `VQ_SH_IRQ_*` check
+IRQ-boundary atomicity across live overlay updates and consumer reads.
+
 ## Container lifecycle and results
 
 The standard-library container runner serializes one gate per checkout and

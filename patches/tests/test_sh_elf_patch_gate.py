@@ -56,6 +56,14 @@ def pipeline(driver, monkeypatch, tmp_path):
             return [dict(dynamic_cases=31)]
         if name == 'verify_rotational_idle':
             return dict(instruction_count=1268, covered_instructions=1252)
+        if name == 'verify_live_tuning':
+            return dict(
+                instruction_count=480,
+                covered_instructions=480,
+                entries=27,
+                covered_entries=27,
+                cases=40,
+            )
         if name == 'verify_launch_control':
             return dict(instruction_count=2163, covered_instructions=2163)
         return dict(audit=SimpleNamespace(instructions=1245), dynamic_cases=19)
@@ -64,6 +72,7 @@ def pipeline(driver, monkeypatch, tmp_path):
         'verify_launch_control',
         'verify_can_telemetry',
         'verify_rotational_idle',
+        'verify_live_tuning',
         'verify_runtime_targets',
     ):
         monkeypatch.setitem(sys.modules, name, SimpleNamespace(verify=lambda name=name, **kw: invoke(name, **kw)))
@@ -83,14 +92,16 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
         ('pipeline', 'map_switching'), ('pipeline', 'delay_slot_probe'),
         ('pipeline', 'launch_control'),
         ('pipeline', 'can_telemetry'), ('pipeline', 'rotational_idle'),
+        ('pipeline', 'live_tuning'),
         ('pipeline', 'relocated_runtime_targets'),
     ]
     assert events == [
         'fuel_cut_binding', 'throttle_scalar_binding', 'throttle_cluster_binding',
         'verify_launch_control', 'verify_can_telemetry',
-        'verify_rotational_idle', 'verify_runtime_targets',
+        'verify_rotational_idle', 'verify_live_tuning', 'verify_runtime_targets',
     ]
     assert 'VQ_SH_ELF_VERIFY status=PASS scope=full ' in report and 'stock_code_' not in report
+    assert 'live_tuning_instructions=480 live_tuning_covered=480' in report
 
 
 def _stages(report):
@@ -103,9 +114,10 @@ def test_exact_rom_scope_runs_the_native_stages_only(pipeline, capsys):
     assert driver.main(['--rom', 'JK03B']) == 0
     report = capsys.readouterr().out
     assert _stages(report) == ['toolchain', 'simulator_memory', 'simulator_irq', 'eep_kernel', 'reconstruction_fixture', 'map_switching',
-                               'delay_slot_probe', 'launch_control', 'can_telemetry', 'rotational_idle']
+                               'delay_slot_probe', 'launch_control', 'can_telemetry', 'rotational_idle', 'live_tuning']
     assert 'verify_runtime_targets' not in events
     assert 'VQ_SH_ELF_VERIFY status=PASS scope=rom:JK03B ' in report
+    assert 'live_tuning_instructions=480 live_tuning_covered=480' in report
     assert 'runtime_targets=' not in report
 
 
@@ -117,7 +129,7 @@ def test_failed_launch_control_prevents_telemetry_and_target_execution(pipeline,
 
     monkeypatch.setattr(sys.modules['verify_launch_control'], 'verify', fail)
     assert driver.main([]) == 1
-    assert not {'verify_can_telemetry', 'verify_runtime_targets'} & set(events)
+    assert not {'verify_can_telemetry', 'verify_rotational_idle', 'verify_live_tuning', 'verify_runtime_targets'} & set(events)
     execution = importlib.import_module('execution_report')
     rows = execution.read(capsys.readouterr().out)
     assert rows[-1]['start']['name'] == 'launch_control'
@@ -246,7 +258,16 @@ def test_failed_throttle_scalar_binding_prevents_execution(pipeline, monkeypatch
     assert 'VQ_SH_ELF_VERIFY status=PASS' not in capsys.readouterr().out
 
 
-@pytest.mark.parametrize('stage', ('verify_launch_control', 'verify_can_telemetry', 'verify_runtime_targets'))
+@pytest.mark.parametrize(
+    'stage',
+    (
+        'verify_launch_control',
+        'verify_can_telemetry',
+        'verify_rotational_idle',
+        'verify_live_tuning',
+        'verify_runtime_targets',
+    ),
+)
 def test_any_failed_patch_stage_prevents_the_gate_pass(pipeline, stage, monkeypatch, capsys):
     driver, _ = pipeline
 
@@ -277,7 +298,7 @@ class NoKnowledge(importlib.abc.MetaPathFinder):
   if fullname=='kb' or fullname.startswith('kb.'):
    raise AssertionError('patch gate imports '+fullname)
 sys.meta_path.insert(0,NoKnowledge())
-import docker_lifecycle,verify_map_switching,verify_launch_control,verify_can_telemetry
+import docker_lifecycle,verify_map_switching,verify_launch_control,verify_can_telemetry,verify_live_tuning
 import verify_runtime_targets,verify_ignition_consumers
 if {load_targets!r}:
  targets=verify_runtime_targets.runtime_targets
