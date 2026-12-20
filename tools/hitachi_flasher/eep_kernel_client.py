@@ -447,11 +447,17 @@ def _open_eep_kernel_session(
     on_progress: ProgressCallback | None = None,
     on_reboot_stage: Callable[[], None] | None = None,
     cancel_check: Callable[[], bool] | None = None,
+    auto_reboot: bool = True,
+    reboot_on_cancel: bool = False,
     verify_reboot: bool = True,
     clock: Callable[[], float] | None = None,
     sleep: Callable[[float], None] | None = None,
 ) -> Iterator[tuple[EepKernelClient, EepKernelInfo, EepStatusReg, EcuIdentity | None]]:
-    """Upload and launch the 10 FA EEPROM RAM-kernel, yield an active client, and reboot cleanly."""
+    """Attach to or upload the 10 FA EEPROM RAM-kernel, yield an active client, and optionally reboot.
+
+    WDT reboot (``0xA7``) is never issued on errors so the RAM-kernel remains active
+    for inspection, retry, or rollback.
+    """
     kernel = bytes(kernel_image) if kernel_image is not None else load_default_eep_kernel_image()
     ok, _ = verify_ram_kernel_image(kernel)
     if not ok:
@@ -462,62 +468,139 @@ def _open_eep_kernel_session(
     eff_clock = clock if clock is not None else flasher._clock
     eff_sleep = sleep if sleep is not None else flasher._sleep
     pre_ident: EcuIdentity | None = None
-    if a_val is None or c_val is None:
-        if on_progress is not None:
-            on_progress(0, EEP_TOTAL_SIZE, "Identifying ECU for 10 FA RAM-kernel...")
-        pre_ident = flasher.identify()
-        if check_write_voltage:
-            flasher._check_battery_voltage_for_write(pre_ident.battery_voltage_v)
-        eff_a = pre_ident.sec27_a_6f2e if pre_ident.sec27_a_6f2e is not None else 0xFFFF
-        eff_c = pre_ident.sec27_c_fa if pre_ident.sec27_c_fa is not None else 0xFFFF
-    else:
-        eff_a = int(a_val) & 0xFFFF
-        eff_c = int(c_val) & 0xFFFF
 
-    if cancel_check is not None and cancel_check():
-        raise FlashCancelledError("EEPROM operation cancelled before RAM-kernel upload")
-    if on_progress is not None:
-        on_progress(0, EEP_TOTAL_SIZE, "Uploading EEPROM RAM-kernel (10 FA)...")
-    flasher.upload_ram_kernel(
-        kernel,
-        a_val=eff_a,
-        c_val=eff_c,
-        on_progress=(
-            (lambda d, t, msg: on_progress(0, EEP_TOTAL_SIZE, f"{msg} ({d}/{t} B)"))
-            if on_progress is not None
-            else None
-        ),
-        cancel_check=cancel_check,
+    # Reuse an already-running EEPROM RAM-kernel (e.g. after auto_reboot=False or a write error).
+    probe_client = EepKernelClient(
+        flasher.transport, timeout_s=0.15, max_retries=1, clock=eff_clock
     )
-
-    eff_sleep(0.05)
-    client = EepKernelClient(flasher.transport, clock=eff_clock)
-    client.flush()
-    completed_ok = False
+    probe_client.flush()
+    active_info: EepKernelInfo | None = None
     try:
+        cand = probe_client.ping(timeout_s=0.15)
+        if cand.sci2_ready:
+            active_info = cand
+    except (EepKernelError, TransportError):
+        active_info = None
+
+    if active_info is not None:
+        if on_progress is not None:
+            on_progress(
+                0,
+                EEP_TOTAL_SIZE,
+                f"Reusing active EEPROM RAM-kernel v{active_info.ver_major}.{active_info.ver_minor}...",
+            )
+        client = EepKernelClient(flasher.transport, clock=eff_clock)
+        info = active_info
+    else:
+        if a_val is None or c_val is None:
+            if on_progress is not None:
+                on_progress(0, EEP_TOTAL_SIZE, "Identifying ECU for 10 FA RAM-kernel...")
+            pre_ident = flasher.identify()
+            if check_write_voltage:
+                flasher._check_battery_voltage_for_write(pre_ident.battery_voltage_v)
+            eff_a = pre_ident.sec27_a_6f2e if pre_ident.sec27_a_6f2e is not None else 0xFFFF
+            eff_c = pre_ident.sec27_c_fa if pre_ident.sec27_c_fa is not None else 0xFFFF
+        else:
+            eff_a = int(a_val) & 0xFFFF
+            eff_c = int(c_val) & 0xFFFF
+
+        if cancel_check is not None and cancel_check():
+            raise FlashCancelledError("EEPROM operation cancelled before RAM-kernel upload")
+        if on_progress is not None:
+            on_progress(0, EEP_TOTAL_SIZE, "Uploading EEPROM RAM-kernel (10 FA)...")
+        flasher.upload_ram_kernel(
+            kernel,
+            a_val=eff_a,
+            c_val=eff_c,
+            on_progress=(
+                (lambda d, t, msg: on_progress(0, EEP_TOTAL_SIZE, f"{msg} ({d}/{t} B)"))
+                if on_progress is not None
+                else None
+            ),
+            cancel_check=cancel_check,
+        )
+
+        eff_sleep(0.05)
+        client = EepKernelClient(flasher.transport, clock=eff_clock)
+        client.flush()
         info = client.ping()
         if not info.sci2_ready:
             raise EepKernelError("EEPROM RAM-kernel reported sci2_ready=False")
+
+    completed_ok = False
+    cancelled_cleanly = False
+    try:
         sr = client.read_status_register()
         yield client, info, sr, pre_ident
         completed_ok = True
+    except FlashCancelledError:
+        cancelled_cleanly = True
+        raise
     finally:
-        if on_reboot_stage is not None:
-            on_reboot_stage()
-        if on_progress is not None:
-            on_progress(EEP_TOTAL_SIZE, EEP_TOTAL_SIZE, "Rebooting ECU via WDT (0xA7)...")
-        try:
-            client.reboot()
-        except Exception:
-            pass
+        should_reboot = auto_reboot and (completed_ok or (cancelled_cleanly and reboot_on_cancel))
+        if should_reboot:
+            if on_reboot_stage is not None:
+                on_reboot_stage()
+            if on_progress is not None:
+                on_progress(EEP_TOTAL_SIZE, EEP_TOTAL_SIZE, "Rebooting ECU via WDT (0xA7)...")
+            try:
+                client.reboot()
+            except Exception:
+                pass
 
-    if completed_ok and verify_reboot:
+    if completed_ok and auto_reboot and verify_reboot:
         eff_sleep(max(0.0, float(flasher.config.post_reset_delay_s)))
         flasher.transport.flush()
         post = flasher.identify()
         was_in_bootloader = bool(pre_ident is not None and pre_ident.in_bootloader)
         if post.in_bootloader and not was_in_bootloader:
             raise EepKernelError("ECU reported in_bootloader=True after EEPROM RAM-kernel reboot")
+
+
+def reboot_eeprom_kernel(
+    flasher: HitachiCanFlasher,
+    *,
+    verify_reboot: bool = True,
+    on_progress: ProgressCallback | None = None,
+    clock: Callable[[], float] | None = None,
+    sleep: Callable[[float], None] | None = None,
+) -> tuple[str, EcuIdentity | None]:
+    """Send WDT reboot to an active EEPROM RAM-kernel (0xA7) or exit bootloader (10 81).
+
+    Returns ``(method, post_identity)`` where ``method`` is ``"ram_kernel_wdt"`` or
+    ``"session_1081"``.
+    """
+    eff_clock = clock if clock is not None else flasher._clock
+    eff_sleep = sleep if sleep is not None else flasher._sleep
+    probe = EepKernelClient(flasher.transport, timeout_s=0.25, max_retries=1, clock=eff_clock)
+    probe.flush()
+    in_kernel = False
+    try:
+        probe.ping(timeout_s=0.25)
+        in_kernel = True
+    except (EepKernelError, TransportError):
+        in_kernel = False
+
+    if in_kernel:
+        if on_progress is not None:
+            on_progress(0, 1, "Sending WDT reboot (0xA7) to EEPROM RAM-kernel...")
+        client = EepKernelClient(flasher.transport, clock=eff_clock)
+        client.reboot()
+        method = "ram_kernel_wdt"
+    else:
+        if on_progress is not None:
+            on_progress(0, 1, "Sending default session / ECU reset (10 81)...")
+        flasher._enter_session(0x81)
+        method = "session_1081"
+
+    post: EcuIdentity | None = None
+    if verify_reboot:
+        eff_sleep(max(0.0, float(flasher.config.post_reset_delay_s)))
+        flasher.transport.flush()
+        post = flasher.identify()
+    if on_progress is not None:
+        on_progress(1, 1, "ECU reboot complete.")
+    return method, post
 
 
 def run_eeprom_kernel_read(
@@ -528,11 +611,12 @@ def run_eeprom_kernel_read(
     c_val: int | None = None,
     on_progress: ProgressCallback | None = None,
     cancel_check: Callable[[], bool] | None = None,
+    auto_reboot: bool = True,
     verify_reboot: bool = True,
     clock: Callable[[], float] | None = None,
     sleep: Callable[[float], None] | None = None,
 ) -> EepReadReport:
-    """Upload the 10 FA EEPROM RAM-kernel, read & CRC-verify all 4 KiB, and reboot cleanly."""
+    """Attach/upload the 10 FA EEPROM RAM-kernel, read & CRC-verify all 4 KiB, and optionally reboot."""
     with _open_eep_kernel_session(
         flasher,
         kernel_image=kernel_image,
@@ -540,6 +624,8 @@ def run_eeprom_kernel_read(
         c_val=c_val,
         on_progress=on_progress,
         cancel_check=cancel_check,
+        auto_reboot=auto_reboot,
+        reboot_on_cancel=True,
         verify_reboot=verify_reboot,
         clock=clock,
         sleep=sleep,
@@ -559,6 +645,7 @@ def run_eeprom_kernel_write(
     on_progress: ProgressCallback | None = None,
     on_stage: Callable[[str], None] | None = None,
     cancel_check: Callable[[], bool] | None = None,
+    auto_reboot: bool = True,
     verify_reboot: bool = True,
     clock: Callable[[], float] | None = None,
     sleep: Callable[[float], None] | None = None,
@@ -566,6 +653,7 @@ def run_eeprom_kernel_write(
     """Fail-closed 4 KiB Serial EEPROM write via 10 FA RAM-kernel with mandatory pre-write backup.
 
     Returns ``(write_report, pre_write_backup_report, saved_backup_path)``.
+    WDT reboot is never triggered if an error occurs during write.
     """
     target = bytes(target_image)
     if len(target) != EEP_TOTAL_SIZE:
@@ -585,6 +673,8 @@ def run_eeprom_kernel_write(
         on_progress=on_progress,
         on_reboot_stage=(lambda: on_stage("verifying")) if on_stage is not None else None,
         cancel_check=cancel_check,
+        auto_reboot=auto_reboot,
+        reboot_on_cancel=True,
         verify_reboot=verify_reboot,
         clock=clock,
         sleep=sleep,

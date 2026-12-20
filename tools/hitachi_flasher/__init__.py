@@ -56,6 +56,7 @@ from tools.hitachi_flasher.eep_kernel_client import (
     EepStatusReg,
     EepWriteReport,
     load_default_eep_kernel_image,
+    reboot_eeprom_kernel,
     run_eeprom_kernel_read,
     run_eeprom_kernel_write,
 )
@@ -194,6 +195,7 @@ __all__ = [
     "open_candlelight_isotp_transport",
     "open_python_can_transport",
     "probe_candlelight_isotp",
+    "reboot_eeprom_kernel",
     "recalc_dual_sum16",
     "ripemd160",
     "run_eeprom_kernel_read",

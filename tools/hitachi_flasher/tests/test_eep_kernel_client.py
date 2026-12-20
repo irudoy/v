@@ -362,3 +362,83 @@ def test_cli_reboot_subcommand_works_without_kernel_arg(monkeypatch) -> None:
     rc = cli_main(["--no-verify-reboot", "reboot"])
     assert rc == 0
     assert bus.rebooted is True
+
+
+def test_eeprom_kernel_no_wdt_on_error_session_reuse_and_explicit_reboot(tmp_path) -> None:
+    from tools.hitachi_flasher.eep_kernel_client import reboot_eeprom_kernel
+
+    stock_rom = build_synthetic_rom(rom_size=0x180000, part_tag=b"11ME3B00000")
+    orig_eep = bytes((i * 19 + 5) & 0xFF for i in range(EEP_TOTAL_SIZE))
+    new_eep = bytearray(orig_eep)
+    new_eep[0x0040:0x0060] = b"\x5A" * 32
+
+    ecu = HitachiEcuSimulator(stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000")
+    bridge = _HandoffCanBus(ecu)
+    tr = IsoTpTransport(bridge, clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher = HitachiCanFlasher(
+        tr,
+        config=HitachiFlasherConfig(verify_poll_interval_s=0.0, post_reset_delay_s=0.0),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+
+    # 1. Inject COMMIT_PAGE error during write: must NEVER trigger WDT reboot (0xA7).
+    def _inject_commit_error(stage: str) -> None:
+        if stage == "writing" and bridge.kernel_bus is not None:
+            bridge.kernel_bus.fail_commit_at = 0x0040
+
+    with pytest.raises(EepKernelError):
+        run_eeprom_kernel_write(
+            flasher,
+            bytes(new_eep),
+            backup_path=tmp_path / "err_bkp.bin",
+            on_stage=_inject_commit_error,
+            auto_reboot=True,
+            clock=lambda: 0.0,
+            sleep=lambda _s: None,
+        )
+    assert bridge.kernel_bus is not None
+    assert bridge.kernel_bus.rebooted is False
+
+    # 2. Clear fault and re-run with auto_reboot=False: reuses active RAM-kernel without 10 FA upload.
+    bridge.kernel_bus.fail_commit_at = None
+    upload_calls = 0
+    orig_upload = flasher.upload_ram_kernel
+
+    def _counting_upload(*args, **kwargs):
+        nonlocal upload_calls
+        upload_calls += 1
+        return orig_upload(*args, **kwargs)
+
+    flasher.upload_ram_kernel = _counting_upload  # type: ignore[method-assign]
+    wrep, _cur, _bkp = run_eeprom_kernel_write(
+        flasher,
+        bytes(new_eep),
+        backup_path=tmp_path / "retry_bkp.bin",
+        auto_reboot=False,
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    assert upload_calls == 0
+    assert wrep.pages_written == 1
+    assert bytes(ecu.eeprom) == bytes(new_eep)
+    assert bridge.kernel_bus is not None
+
+    # 3. Explicit reboot_eeprom_kernel sends 0xA7 and returns ECU to application.
+    method, post_ident = reboot_eeprom_kernel(
+        flasher,
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    assert method == "ram_kernel_wdt"
+    assert bridge.kernel_bus is None
+    assert post_ident is not None and post_ident.in_bootloader is False
+
+    # 4. Calling reboot_eeprom_kernel when already in application falls back to 10 81.
+    method2, post_ident2 = reboot_eeprom_kernel(
+        flasher,
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    assert method2 == "session_1081"
+    assert post_ident2 is not None and post_ident2.in_bootloader is False

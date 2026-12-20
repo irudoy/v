@@ -924,7 +924,11 @@ class HitachiEepHandoffBus:
             and self.ecu.launched_ram_kernel_entry is not None
             and self.kernel_bus is None
         ):
-            self.kernel_bus = EepKernelSimulator(bytes(self.ecu.eeprom))
+            kbus = EepKernelSimulator(self.ecu.eeprom)
+            # Share the backing bytearray directly, mirroring real SPI M95320 writes
+            # that persist immediately on COMMIT_PAGE without waiting for WDT reboot.
+            kbus.eeprom = self.ecu.eeprom
+            self.kernel_bus = kbus
 
     def recv(self, timeout_s: float) -> CanFrame | None:
         if self.ecu._rx_queue:
