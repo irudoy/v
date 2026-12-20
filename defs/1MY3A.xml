@@ -181,6 +181,21 @@
       <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
     </table>
 
+    <table type="Switch" name="DTC P0443 [index 48] - 1/2 Descriptor"
+           category="Diagnostics//DTC" storageaddress="0x1CCD8" storagetype="uint8" sizey="12"
+           endian="big" userlevel="5">
+      <description>Exact 1MY3A only. Internal DTC record 48 (evap): EVAP canister purge volume control valve circuit (P0443). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <state name="Enabled (Stock)" data="0F 02 06 00 00 00 04 43 10 00 00 00"/>
+      <state name="Disabled" data="00 00 00 00 00 00 00 00 00 00 00 00"/>
+    </table>
+
+    <table type="Switch" name="DTC P0443 [index 48] - 2/2 Attribute" category="Diagnostics//DTC"
+           storageaddress="0x185C2" storagetype="uint8" sizey="2" endian="big" userlevel="5">
+      <description>Exact 1MY3A only. Internal DTC record 48 (evap): EVAP canister purge volume control valve circuit (P0443). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
+      <state name="Enabled (Stock)" data="00 A0"/>
+      <state name="Disabled" data="00 00"/>
+    </table>
+
     <table type="Switch" name="DTC P0448 [index 49] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1CCE4" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">

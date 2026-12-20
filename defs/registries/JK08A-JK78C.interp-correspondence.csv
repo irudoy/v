@@ -5,7 +5,6 @@ source_kernel,source_wrapper,target_kernel,target_wrapper,status,evidence
 00026944,00026100,0002876c,00027ea0,mapped,exact-wrapper-bytes-and-reviewed-library-order
 00026944,00026140,0002876c,00027ee0,mapped,exact-wrapper-bytes-and-reviewed-library-order
 00026944,00026178,0002876c,00027f58,mapped,exact-wrapper-bytes-and-reviewed-library-order
-00026944,000261b8,,,unsupported,complete-JK78C-interpolation-library-census-has-no-matching-standard-finisher-contract
 00026944,000261f0,0002876c,00027fd8,mapped,exact-wrapper-bytes-and-reviewed-library-order
 00026944,00026230,0002876c,00028018,mapped,exact-wrapper-bytes-and-reviewed-library-order
 00026984,00026270,000287ac,00028058,mapped,exact-wrapper-bytes-and-reviewed-library-order
