@@ -70,97 +70,6 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
-  package-dashboard-windows:
-    name: Package Windows x64 dashboard installer
-    needs: package-defs
-    runs-on: windows-2025
-    timeout-minutes: 25
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.package-defs.outputs.sha }}
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.3.2
-        with:
-          version: "0.12.19"
-          python-version: "3.11"
-          enable-cache: false
-      - name: Build and verify the Windows x64 installer
-        run: |
-          uv run --no-project python tools/can_dashboard/package_windows.py \
-            --prepare-environment tmp/windows-build
-          installer=$(tmp/windows-build/Scripts/python.exe -c \
-            'from tools.can_dashboard import PRODUCT_SLUG, __version__; print(f"{PRODUCT_SLUG}-v{__version__}-windows-x64-setup.exe")')
-          # Runs Qt plugin allowlist, schema data checks, offscreen + windows QPA smoke tests, and Inno Setup compilation.
-          tmp/windows-build/Scripts/python.exe tools/can_dashboard/package_windows.py \
-            --force --output "tmp/$installer"
-      - name: Install, smoke-test installed executable, and uninstall
-        run: |
-          installer=$(ls tmp/vq-can-telemetry-v*-windows-x64-setup.exe | head -n 1)
-          install_dir="${RUNNER_TEMP}/vq-dashboard-install"
-          install_win=$(cygpath -w "$install_dir")
-          MSYS_NO_PATHCONV=1 "$installer" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CURRENTUSER "/DIR=$install_win"
-          test -f "$install_dir/VQ CAN Telemetry.exe"
-          "$install_dir/VQ CAN Telemetry.exe" --smoke-test --expect-qpa windows
-          QT_QPA_PLATFORM=offscreen "$install_dir/VQ CAN Telemetry.exe" --smoke-test --expect-qpa offscreen
-          MSYS_NO_PATHCONV=1 "$install_dir/unins000.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
-          for _ in $(seq 1 20); do
-            [ ! -f "$install_dir/VQ CAN Telemetry.exe" ] && break
-            sleep 0.5
-          done
-          test ! -f "$install_dir/VQ CAN Telemetry.exe"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: dashboard-windows
-          path: tmp/vq-can-telemetry-v*-windows-x64-setup.exe
-          if-no-files-found: error
-          overwrite: true
-
-  package-dashboard-macos:
-    name: Package macOS arm64 dashboard
-    needs: package-defs
-    runs-on: macos-26
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ needs.package-defs.outputs.sha }}
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@v10.3.2
-        with:
-          version: "0.12.19"
-          python-version: "3.11"
-          enable-cache: false
-      - name: Install MacCAN for the packaged app's driver check
-        working-directory: ${{ runner.temp }}
-        run: |
-          curl --fail --silent --show-error --location --output pcbusb.tar.gz \
-            https://github.com/mac-can/PCBUSB-Library/releases/download/v0.13/macOS_Library_for_PCANUSB_v0.13.tar.gz
-          echo 'e06e5d650868b11ecb4c27f03749e61ab43825580c644ec593dd3e7ac7be0dd5  pcbusb.tar.gz' | shasum -a 256 --check
-          tar -xzf pcbusb.tar.gz PCBUSB/libPCBUSB.0.13.dylib
-          sudo install -d /usr/local/lib
-          sudo install -m 755 PCBUSB/libPCBUSB.0.13.dylib /usr/local/lib/libPCBUSB.dylib
-      - name: Build the native application
-        env:
-          UV_MANAGED_PYTHON: "1"
-        run: |
-          uv run --no-project python tools/can_dashboard/package_macos.py \
-            --prepare-environment tmp/macos-build
-          package=$(tmp/macos-build/bin/python -c \
-            'from tools.can_dashboard import PRODUCT_SLUG, __version__; print(f"{PRODUCT_SLUG}-v{__version__}-macos-arm64.zip")')
-          # Runs codesign, arm64 lipo, Qt plugin allowlist, Mach-O closure, PCAN driver check, and offscreen QPA smoke test.
-          tmp/macos-build/bin/python tools/can_dashboard/package_macos.py \
-            --output "tmp/$package"
-      - uses: actions/upload-artifact@v7
-        with:
-          name: dashboard-macos-arm64
-          path: tmp/vq-can-telemetry-v*-macos-arm64.zip
-          if-no-files-found: error
-          overwrite: true
-
   package-nulz-plugin:
     name: Package nulz VQ HR plugin
     needs: package-defs
@@ -190,7 +99,7 @@ jobs:
 
   publish-release:
     name: Publish the verified build
-    needs: [package-defs, package-nulz-plugin, package-dashboard-windows, package-dashboard-macos]
+    needs: [package-defs, package-nulz-plugin]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -209,14 +118,6 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: nulz-vq-plugin
-          path: tmp/release
-      - uses: actions/download-artifact@v8
-        with:
-          name: dashboard-windows
-          path: tmp/release
-      - uses: actions/download-artifact@v8
-        with:
-          name: dashboard-macos-arm64
           path: tmp/release
       - name: Write release notes and checksums
         run: |
@@ -242,7 +143,7 @@ jobs:
             exit 0
           fi
 
-          assets=(tmp/release/*.zip tmp/release/*.exe tmp/release/SHA256SUMS.txt)
+          assets=(tmp/release/*.zip tmp/release/SHA256SUMS.txt)
           if [[ "$draft" != "true" ]]; then
             gh release create "$tag" --draft --target "$SOURCE_SHA" \
               --title "$tag" --notes-file tmp/release-notes.md

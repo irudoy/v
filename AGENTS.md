@@ -90,11 +90,6 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
 - Reviews adding functions, maps, or calculations update
   `defs/registries/JK08A.architecture.toml` in the same commit
   (`tools/romviz/architecture.py suggest|check`; enforced by `make check`).
-- `VQ CAN Telemetry` (`tools/can_dashboard/`) follows SemVer owned by
-  `tools/can_dashboard/__init__.py` (`__version__`) and `tools/README.md`:
-  bump `__version__` and update `tools/README.md` in the same commit for every
-  release-bound change (`MAJOR` incompatible contracts, `MINOR` features,
-  `PATCH` fixes/perf/refactors).
 - Commit coherent single-subsystem changes locally on `master` without waiting
   (explain cross-subsystem exceptions in the body; leave unrelated/other-session
   changes unstaged). Use Conventional Commits (`type(scope): concise

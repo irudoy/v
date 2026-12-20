@@ -26,7 +26,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | Diagnostics | Build, validate, ingest, and query factory and community diagnostic evidence | [`diagnostics/README.md`](diagnostics/README.md) |
 | SH-2E execution | Independently assemble exact patch bytes and execute firmware behavior fixtures | [`sh-elf-run/README.md`](sh-elf-run/README.md) |
 | Logs | Audit PEAK CAN traces and convert CONSULT-style CSV recordings to MegaLogViewer MLG | [`logs/README.md`](logs/README.md) |
-| CAN dashboard | Display VQ custom telemetry through PCAN-USB on Windows and macOS | [`can_dashboard/README.md`](can_dashboard/README.md) |
+| nulz VQ plugin | External `nulz.vq` platform plugin for the standalone [`nulz`](https://github.com/nulz-org/studio) workbench | [`nulz_vq_plugin/README.md`](nulz_vq_plugin/README.md) |
 | Hitachi CAN flasher | Standalone SH7058/SH7059 native CAN flasher (`10 FB`/`0x23` read, `10 85`/`34 81-82` write & recovery) | [`hitachi_flasher/README.md`](hitachi_flasher/README.md) |
 | Pin tracer | Record reviewed ECM terminal-to-board-to-MCU continuity observations | [`pin-tracer/README.md`](pin-tracer/README.md) |
 | ROM atlas | Generate an interactive flash layout from reviewed evidence and patch manifests | [`romviz/README.md`](romviz/README.md) |
@@ -52,17 +52,8 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `census_homology.py` | Pair the accessor census of two ROMs at table level from L0 and validate the tracked ledger |
 | `maps/build_tracker.py` | Emit the reviewable map ledger projection |
 | `diagnostics/*.py` | Source-preserving diagnostic import and read-only query layer |
-| `can_dashboard/app.py` | PySide6 workbench entry point for strict custom telemetry, replay, stock CAN context, and `--mcp-stdio` proxy |
-| `can_dashboard/mcp/` | Toolkit-free local Streamable HTTP MCP server, stdio proxy, raw CAN monitor/confirmed TX tools, mutating workbench/ROM tools, and optional read-only repo proxies |
 | `hitachi_flasher/` | Standalone Hitachi SH7058/SH7059 native CAN flashing library, CLI, silicon-faithful ECU simulator, and fault-recovery test suite |
-| `can_dashboard/agent/` | Toolkit-free embedded chat agent core, session store, and 6 local CLI engine adapters (`codex`, `claude`, `antigravity`, `cursor`, `opencode`, `kimi`) |
-| `can_dashboard/qt_ui/` | Pure QPainter telemetry widgets, grid canvas, ROM calibration workbench with Live Tuning / Dynamic RamTune sync UI, docks (including left-side AI Chat dock), replay transport, and configuration dialogs |
-| `can_dashboard/rom/live_tuning.py` | Toolkit-free Live Tuning (Dynamic RamTune `vq_ramtune_v1`) session manager, fail-closed capability enforcement, readback verification, and CAN transport binding |
-| `can_dashboard/windows_launcher.py` | Windows `pythonw.exe` startup supervisor writing `startup.log` and showing Win32 error dialogs |
-| `can_dashboard/package_windows.py` | Native Windows x64 PyInstaller and Inno Setup installer builder |
-| `can_dashboard/package_locks.py` | Hash-locked dependency sets of the dashboard packages, resolved per platform from their requirement files |
-| `can_dashboard/package_macos.py` | Native arm64 macOS application and ZIP generator |
-| `can_dashboard/updater.py` | Toolkit-free GitHub Releases update checker, mandatory SHA-256 verifier, safety gate, and Windows/macOS installer hand-off |
+| `nulz_vq_plugin/` | External nulz Plugin API v1.0 package and archive builder for VQ HR telemetry, Hitachi/TCM flashing, Live Tuning, and VQ data packs |
 | `sh-elf-run/run.sh` | Repository-contained instruction execution gate |
 | `sh-elf-run/run-npkern.sh` | Optional exact-revision external npkern gate |
 | `romviz/build.py` | Self-contained interactive ROM address-space atlas generator |
@@ -71,7 +62,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `rom_triage.py` | Triage candidate stock ROMs: identity, checksum audit, `O(N*K)` anchor homology, interpolation-kernel relocation, and DTC probing |
 | `consult_dat.py` | Parse, verify, decrypt, and convert Nissan CONSULT-III Plus `.dat` reprogramming files (Hitachi CAN ECM, Bosch MPC555 5AT TCM, and Renesas M32186 5AT/7AT TCM) into raw `.bin` images |
 | `consult_kb.py` | Build and query a local SQLite + FTS5 factory diagnostic knowledge base (`~/tools/consult-kb/c3p_v202.sqlite`) from extracted CONSULT-III Plus assets and reprogramming catalogs |
-| `version_index.py` | Validate execution-image bindings and dashboard locks, and provide version readers used by packagers |
+| `version_index.py` | Validate execution-image bindings and provide version readers |
 | `single_source.py` | Check executable constants and ROM registry bindings against their machine owners |
 | `changed_tests.py` | Run the fast tests that `test-map.toml` selects for the changed paths, or `make test` for an unmapped path |
 
@@ -95,16 +86,6 @@ This table describes the local deployment and tool locations.
 | GNU SH toolchain | GCC 13.3.0, binutils 2.44, GDB SH simulator 16.3 | Image built from `sh-elf-run/Dockerfile`; the simulator version is required by `sh-elf-run/verify_map_switching.py` |
 | Python | 3.11 | `../pyproject.toml` and `../uv.lock` |
 | Poppler | 26.09.0 | Reference extraction release, installed through Homebrew; `pdftotext` and `pdfinfo` on PATH; `diagnostics/extract_esm.py` reports this reference and the installed releases; every release must meet inventory and projection checks |
-| CAN dashboard | 14.23.0 | `can_dashboard/__init__.py` |
-| `PySide6-Essentials`, `shiboken6` | 6.11.2 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
-| `PySide6-QtAds` | 5.1.1 | `can_dashboard/requirements-qt.txt` and all platform `can_dashboard/requirements-*.txt` pins |
-| PyInstaller | 6.21.0 | `can_dashboard/requirements-macos-build.txt` |
-| `python-can` | 4.6.1 | `can_dashboard/requirements-{windows,macos,macos-build}.txt` |
-| `gs-usb`, `pyusb`, `libusb-package`, `pyserial` | 0.3.0, 1.3.1, 1.0.26.3, 3.5 | `can_dashboard/requirements-{windows,macos,macos-build}.txt`; bundles `gs_usb` / `candleLight` (including hardware ISO-TP), `libusb`, and `slcan` support into packaged macOS/Windows apps |
-| `tzdata` | 2026.3 | `can_dashboard/requirements-windows.txt` |
-| `setuptools` | 84.2.1 | `can_dashboard/requirements-windows.txt` and `requirements-macos-build.txt`; builds the `uptime` source distribution |
-| `pip` | 26.2.2 | `can_dashboard/requirements-windows.txt`; installs the Windows lock |
-| Dashboard dependency locks | Generated | `can_dashboard/requirements-*.lock` from `can_dashboard/package_locks.py --write` |
 | External npkern source | Revision locked by `run-npkern.sh` | Default `../../oss/npkern` |
 
 The headless Ghidra wrapper preserves explicit installation paths and checks
@@ -127,7 +108,6 @@ the pinned Ghidra release. Its installation contract is in
 | `127.0.0.1:7687` | Main working-tree Memgraph Bolt | Empty local authentication; published by `memgraph/docker-compose.yml` |
 | `[instances].ports` in [`kb/config.toml`](kb/config.toml) | Linked working-tree Memgraph Bolt | A free loopback port from the configured range, whose upper bound is exclusive; selected port is recorded in `.kb/instance.toml` |
 | `127.0.0.1:7444` | Memgraph log stream | Loopback mapping of the main Compose instance |
-| `127.0.0.1:47821` | CAN dashboard local MCP server (`/mcp`, `/health`, `/agent-mcp/*`) | Loopback-only, bearer-token authenticated (`mcp-auth.json`), automatic ephemeral port fallback |
 | `127.0.0.1:3100` | Memgraph Lab | Optional local browser UI |
 | `127.0.0.1:8765` | Pin tracer static server | Local browser UI started on demand |
 

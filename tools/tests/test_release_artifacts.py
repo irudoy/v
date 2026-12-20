@@ -8,7 +8,6 @@ import zipfile
 import pytest
 import yaml
 
-from tools.can_dashboard import PRODUCT_SLUG, __version__
 from tools.ci import package_defs, release_notes
 
 
@@ -70,13 +69,10 @@ def test_definitions_package_contains_exact_committed_files(repository):
 def package_assets(root, sha):
     assets = root / "assets"
     assets.mkdir()
-    dashboard = f"{PRODUCT_SLUG}-v{__version__}"
     plugin_ver = f"v{release_notes.nulz_plugin_version()}"
     packages = {
         f"vq-defs-{sha[:8]}.zip": b"definitions",
         f"nulz-plugin-vq-{plugin_ver}.zip": b"nulz-plugin-vq",
-        f"{dashboard}-windows-x64-setup.exe": b"windows-installer",
-        f"{dashboard}-macos-arm64.zip": b"macos",
     }
     for name, data in packages.items():
         (assets / name).write_bytes(data)
@@ -122,8 +118,7 @@ def test_release_notes_group_changes_after_previous_build_and_list_checksums(rep
     assert "document the table" in other and "package the build" in other
     assert "Unstructured change" in other
     assert "| Artifact | File | SHA-256 |" in artifacts
-    assert f"Windows x64 Dashboard Installer v{__version__}" in artifacts
-    assert f"macOS arm64 Dashboard v{__version__}" in artifacts
+    assert f"nulz VQ HR / Hitachi Plugin v{release_notes.nulz_plugin_version()}" in artifacts
     for name, digest in checksums.items():
         assert f"| `{name}` | `{digest}` |" in artifacts
     assert (assets / "SHA256SUMS.txt").read_text(encoding="ascii").splitlines() == [
@@ -164,20 +159,9 @@ def test_release_workflow_has_valid_yaml_and_wires_the_packages(workflow):
     jobs = workflow["jobs"]
     publish = jobs["publish-release"]
     assert publish["permissions"] == {"contents": "write"}
-    assert "package-dashboard-windows" in publish["needs"]
-    assert "smoke-dashboard-windows" not in jobs
-    win_pkg = jobs["package-dashboard-windows"]
-    assert win_pkg["runs-on"] == "windows-2025"
-    win_runs = "\n".join(
-        step["run"] for step in win_pkg["steps"] if "run" in step
-    )
-    assert "--skip-smoke-test" not in win_runs
-    assert "/VERYSILENT" in win_runs
-    assert "--expect-qpa windows" in win_runs
-    macos_runs = "\n".join(
-        step["run"] for step in jobs["package-dashboard-macos"]["steps"] if "run" in step
-    )
-    assert "--skip-smoke-test" not in macos_runs
+    assert set(publish["needs"]) == {"package-defs", "package-nulz-plugin"}
+    assert "package-dashboard-windows" not in jobs
+    assert "package-dashboard-macos" not in jobs
     archives = {
         step["with"]["name"]
         for job in publish["needs"]
@@ -191,28 +175,11 @@ def test_release_workflow_has_valid_yaml_and_wires_the_packages(workflow):
     assert archives == downloads == {
         "defs-package",
         "nulz-vq-plugin",
-        "dashboard-windows",
-        "dashboard-macos-arm64",
     }
     for job in jobs.values():
         for step in job["steps"]:
             if "run" in step:
                 subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
-
-
-def test_verify_workflow_has_unconditional_dashboard_qt_job():
-    verify_path = ROOT / ".github/workflows/verify.yml"
-    verify = yaml.load(verify_path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
-    qt_job = verify["jobs"]["dashboard-qt"]
-    assert qt_job["runs-on"] == "ubuntu-24.04"
-    assert "if" not in qt_job
-    runs = "\n".join(step["run"] for step in qt_job["steps"] if "run" in step)
-    assert "requirements-qt-test-linux.lock" in runs
-    assert "tools/can_dashboard/qt_tests" in runs
-    assert "--smoke-test --expect-qpa offscreen" in runs
-    for step in qt_job["steps"]:
-        if "run" in step:
-            subprocess.run(["bash", "-n"], input=step["run"], text=True, check=True)
 
 
 @pytest.mark.parametrize(

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check execution image tags and dashboard locks, and read packaging pins."""
+"""Check execution image tags against the simulator version pin."""
 
 import argparse
 import re
@@ -36,14 +36,6 @@ def _single(path, pattern):
     return found[0]
 
 
-def requirement_pin(path, package):
-    """Read one `package==version` pin from a requirements file."""
-    return _single(
-        path,
-        rf"^\s*{re.escape(package)}(?:\[[^\]]*\])?==([^\s#]+)\s*$",
-    )
-
-
 def simulator_version():
     """Read the GDB SH simulator version the execution gate demands."""
     return _single(
@@ -70,48 +62,20 @@ def check_execution_image():
             )
 
 
-def check_dashboard_locks():
-    """Require every dashboard lock to follow its declared requirements."""
-    from tools.can_dashboard import package_locks as locks
-
-    python = python_version()
-    problems = []
-    requirements_by_path = {}
-    for target in locks.TARGETS:
-        req_text = _text(target.requirements)
-        requirements_by_path[target.requirements] = req_text
-        problems.extend(
-            locks.check_lock(target, req_text, _text(target.lock), python)
-        )
-    qt_text = requirements_by_path.get(locks.QT_REQUIREMENTS) or _text(
-        locks.QT_REQUIREMENTS
-    )
-    problems.extend(locks.check_qt_parity(requirements_by_path, qt_text))
-    if problems:
-        raise VersionError("; ".join(problems))
-
-
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--check",
         action="store_true",
-        help=(
-            "validate execution image tags against the simulator version and "
-            "dashboard locks against their requirements"
-        ),
+        help="validate execution image tags against the simulator version",
     )
     parser.parse_args(argv)
     try:
         check_execution_image()
-        check_dashboard_locks()
     except VersionError as error:
         print(f"version index: {error}", file=sys.stderr)
         return 1
-    print(
-        "version pins: execution image tags match the simulator; "
-        "dashboard locks match their requirements"
-    )
+    print("version pins: execution image tags match the simulator")
     return 0
 
 

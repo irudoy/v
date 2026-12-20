@@ -1,8 +1,8 @@
 # ECU definition sources and projections
 
-`defs/` contains the primary VQ CAN Telemetry definition pack
-(`vq-rom-defs.json`), compatibility-only RomRaider XML files (`<ROM>.xml`), and
-the configuration for generating them. See [registries/](registries/) for
+`defs/` contains the primary [`nulz`](https://github.com/nulz-org/studio)
+(`nulz.vq`) definition pack (`vq-rom-defs.json`), compatibility-only RomRaider
+XML files (`<ROM>.xml`), and the configuration for generating them. See [registries/](registries/) for
 machine-readable ledgers and cross-ROM correspondence and [analysis/](analysis/)
 for mechanism specifications and their claim manifests, grouped by subsystem.
 Pinned external definition sources live under
@@ -44,7 +44,7 @@ Editor outputs and their configuration files are listed by filename in `defs/`.
 | `vq37-native-tables.toml` | Exact VQ37 calibration tables and axes that have no canonical source, with stock value and accessor bindings and declared absent roles | no, `kb` projection |
 | `rom-identities.toml` | Target-specific ROM identity metadata | yes |
 | `JK08A.maps.csv` | Catalog ledger projected from Memgraph | no, regenerate |
-| `vq-rom-defs.json` | Primary multi-ROM definition pack for VQ CAN Telemetry | no, regenerate |
+| `vq-rom-defs.json` | Primary multi-ROM definition pack for `nulz` (`nulz.vq`) | no, regenerate |
 | `<ROM>.xml` | Target-specific compatibility-only RomRaider XML projection | no, regenerate |
 
 The exact ROM supplies every map and axis value during ingestion. Handwritten

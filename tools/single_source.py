@@ -18,16 +18,10 @@ if str(ROOT) not in sys.path:
 from patches import runtime_targets
 from kb import spec as kb_spec
 from kb.repo import KbError
-from tools.can_dashboard import (
-    PRODUCT_NAME,
-    PRODUCT_SHORT_NAME,
-    PRODUCT_SLUG,
-)
 from tools.mapkit import dtc_projection
 
 COMPOSE = "tools/memgraph/docker-compose.yml"
 EXPORT_OWNER = "tools/rom_sources.py"
-PRODUCT_OWNER = "tools/can_dashboard/brand.py"
 TELEMETRY_PROFILE = "patches/can-telemetry-profile.toml"
 IMAGE_REGISTRY = "rom-images/roms.csv"
 IDENTITY_REGISTRY = "defs/rom-identities.toml"
@@ -41,16 +35,6 @@ KB_BENCH = "tools/kb/bench.toml"
 UNSCANNED = ("refs/",)
 # The tests of this gate carry drifted copies on purpose.
 DRIFT_FIXTURES = ("tools/tests/test_single_source.py",)
-DASHBOARD_IMPORT_ALLOWLIST = frozenset(
-    {
-        "patches/flash_kit.py",
-        "tools/ci/release_notes.py",
-        "tools/single_source.py",
-        "tools/version_index.py",
-        "tools/tests/test_release_artifacts.py",
-        "tools/tests/test_version_index.py",
-    }
-)
 TEXT_SUFFIXES = (".py", ".sh", ".toml", ".yml", ".java", ".js")
 LOOPBACK_HOSTS = ("localhost", "127.0.0.1")
 EXPORT_PATH = re.compile(r"(?:~|\$\{?HOME\}?)((?:/[\w.-]+)*?/ghidra-projects)(?![\w.-])")
@@ -187,20 +171,6 @@ def check_can_id():
     return copies
 
 
-def check_product_identity():
-    """Require code to take the product name and slug from the package."""
-    for path in (*_tracked(".py"), "Makefile"):
-        if path == PRODUCT_OWNER or _is_test(path):
-            continue
-        text = _text(path)
-        for value in (PRODUCT_NAME, PRODUCT_SHORT_NAME, PRODUCT_SLUG):
-            if value in text:
-                raise SourceError(
-                    f"{path} spells the product identity {value!r}; "
-                    f"{PRODUCT_OWNER} is its one record"
-                )
-
-
 def _is_can_dashboard_name(name):
     return name in ("tools.can_dashboard", "can_dashboard") or name.startswith(
         ("tools.can_dashboard.", "can_dashboard.")
@@ -241,11 +211,9 @@ def _imports_can_dashboard(path, source):
 
 
 def check_dashboard_import_boundary():
-    """Enforce zero imports of tools.can_dashboard outside the dashboard and allowlisted packaging/version files."""
+    """Enforce zero imports of the retired tools.can_dashboard package anywhere in the repository."""
     checked = 0
     for path in _tracked(".py"):
-        if path.startswith("tools/can_dashboard/") or path in DASHBOARD_IMPORT_ALLOWLIST:
-            continue
         checked += 1
         found = _imports_can_dashboard(path, _text(path))
         if found is not None:
@@ -396,7 +364,6 @@ def main(argv=None):
         check_graph_endpoint()
         check_export_root()
         check_can_id()
-        check_product_identity()
         check_dashboard_import_boundary()
         check_kb_questions()
         check_rom_registries()

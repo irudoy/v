@@ -427,6 +427,6 @@ make verify-firmware
 | `build_rom.py` | complete three-runtime image composition |
 | `../tools/logs/can_telemetry.py` | strict v3 Multi-ID and Dynamic Watch decoder |
 | `../tools/logs/trc_to_mlg.py` | PEAK TRC to MLVLG converter (with `.watch.json` sidecar support) |
-| `../tools/can_dashboard/` | versioned PySide6 workbench, Dynamic Watch configurator, and MLVLG recorder |
+| `../tools/nulz_vq_plugin/` | external `nulz.vq` plugin for [`nulz`](https://github.com/nulz-org/studio) providing CAN v3 decoding, Dynamic Watch configuration, Live Tuning, and bundled VQ data packs |
 | `../tools/sh-elf-run/verify_can_telemetry.py` | executable instruction gate |
 | `jk08a-runtime-reservations.toml` | cross-runtime ownership and future budgets |

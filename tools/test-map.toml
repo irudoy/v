@@ -26,7 +26,6 @@ paths = [
 ]
 pytest = [
     "patches/tests",
-    "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
     "tools/hitachi_flasher/tests",
     "tools/kb/tests",
@@ -44,7 +43,6 @@ name = "patches"
 paths = ["patches/*.py"]
 pytest = [
     "patches/tests",
-    "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
     "tools/hitachi_flasher/tests",
     "tools/kb/tests",
@@ -70,34 +68,6 @@ paths = ["patches/tests/rolling_endpoint_images.py"]
 pytest = ["tools/logs/tests"]
 
 [[subsystem]]
-name = "can_dashboard"
-paths = [
-    "tools/can_dashboard/*.py",
-    "tools/can_dashboard/agent/*.py",
-    "tools/can_dashboard/mcp/*.py",
-    "tools/can_dashboard/rom/*.py",
-    "tools/can_dashboard/qt_ui/**/*.py",
-]
-pytest = [
-    "patches/tests",
-    "tools/can_dashboard/tests",
-    "tools/diagnostics/tests",
-    "tools/hitachi_flasher/tests",
-    "tools/kb/tests",
-    "tools/logs/tests",
-    "tools/mapkit/tests",
-    "tools/maps/tests",
-    "tools/memgraph/tests",
-    "tools/romviz/tests",
-    "tools/tests",
-]
-
-[[subsystem]]
-name = "can_dashboard tests"
-paths = ["tools/can_dashboard/tests/**", "tools/can_dashboard/qt_tests/**"]
-pytest = ["tools/can_dashboard/tests", "tools/logs/tests"]
-
-[[subsystem]]
 name = "nulz_vq_plugin"
 paths = ["tools/nulz_vq_plugin/**"]
 pytest = ["tools/tests"]
@@ -108,7 +78,6 @@ paths = ["tools/hitachi_flasher/*.py"]
 pytest = [
     "patches/tests",
     "tools/hitachi_flasher/tests",
-    "tools/can_dashboard/tests",
     "tools/tests",
 ]
 
@@ -174,7 +143,6 @@ name = "logs"
 paths = ["tools/logs/*.py"]
 pytest = [
     "patches/tests",
-    "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
     "tools/hitachi_flasher/tests",
     "tools/kb/tests",
@@ -196,7 +164,6 @@ name = "mapkit"
 paths = ["tools/mapkit/*.py"]
 pytest = [
     "patches/tests",
-    "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
     "tools/hitachi_flasher/tests",
     "tools/kb/tests",
@@ -262,7 +229,6 @@ name = "sh-elf-run"
 paths = ["tools/sh-elf-run/*.py"]
 pytest = [
     "patches/tests",
-    "tools/can_dashboard/tests",
     "tools/tests",
 ]
 
@@ -324,14 +290,13 @@ pytest = [
 [[subsystem]]
 name = "version index"
 paths = ["tools/version_index.py"]
-pytest = ["tools/can_dashboard/tests", "tools/tests"]
+pytest = ["tools/tests"]
 
 [[subsystem]]
 name = "rom homology"
 paths = ["tools/rom_homology.py"]
 pytest = [
     "patches/tests",
-    "tools/can_dashboard/tests",
     "tools/diagnostics/tests",
     "tools/hitachi_flasher/tests",
     "tools/kb/tests",

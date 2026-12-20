@@ -74,7 +74,6 @@ def build_lanes(python_cmd, uv_cmd, node_cmd, romviz_output):
     offline_checks = [
         ("projection-contract", [*py, "tools/check_projection_contract.py"]),
         ("version-index", [*py, "tools/version_index.py", "--check"]),
-        ("package-locks", [*py, "tools/can_dashboard/package_locks.py", "--check"]),
         ("vendor-catalog", [*py, "tools/vendor/build_catalog.py", "--check"]),
         ("extract-rom-dtc", [*py, "tools/diagnostics/extract_rom_dtc.py", "--check"]),
         ("import-370z-logger", [*py, "tools/diagnostics/import_370z_logger.py", "--check"]),

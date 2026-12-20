@@ -142,12 +142,12 @@ def test_unmapped_path_is_named_and_falls_back_to_make_test(monkeypatch, capsys)
 
 
 def test_file_level_narrowing_selects_only_importing_test_files():
-    logfile = ("/".join(("tools", "can_dashboard", "logfile.py")),)
+    raw_log = ("/".join(("tools", "logs", "raw_log.py")),)
     targets = changed_tests.narrow_pytest_targets(
-        logfile, changed_tests.select(logfile, SUBSYSTEMS), SUBSYSTEMS
+        raw_log, changed_tests.select(raw_log, SUBSYSTEMS), SUBSYSTEMS
     )
     assert all(target.endswith(".py") for target in targets)
-    assert any(target.endswith("/test_logfile.py") for target in targets)
+    assert any(target.endswith("/test_telemetry_acceptance.py") for target in targets)
     assert not any(target.startswith("tools/kb/tests/") for target in targets)
     assert not any(target.startswith("patches/tests/") for target in targets)
 

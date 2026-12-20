@@ -12,14 +12,17 @@ and Infiniti VQ25HR, VQ35HR, and VQ37VHR engines.
 ## Implemented features
 
 - **Editor definitions** in [`defs/vq-rom-defs.json`](defs/README.md) (primary
-  format for VQ CAN Telemetry) and compatibility RomRaider XML, with calibration
-  tables, axes, and supported switches for each registered ROM.
+  format for [`nulz`](https://github.com/nulz-org/studio) via the
+  [`nulz.vq`](tools/nulz_vq_plugin/README.md) plugin) and compatibility
+  RomRaider XML, with calibration tables, axes, and supported switches for each
+  registered ROM.
 - **[ROM builder](patches/rom-builder.md)** with calibration transfer, checksum
   verification, and a build manifest.
 - **[Map Switching](patches/map-switching-selector.md)** for selecting calibration
   slots with the steering-wheel switches.
-- **[Custom CAN telemetry](patches/can-telemetry.md)** with a
-  [PCAN-USB dashboard](tools/can_dashboard/README.md) for Windows and macOS and
+- **[Custom CAN telemetry](patches/can-telemetry.md)** with the
+  [`nulz.vq` platform plugin](tools/nulz_vq_plugin/README.md) for the standalone
+  [`nulz`](https://github.com/nulz-org/studio) workbench (Windows and macOS) and
   [log conversion tools](tools/logs/README.md).
 - **Firmware analysis and verification** through the [knowledge base](tools/kb/README.md),
   [ROM atlas](tools/romviz/README.md), and [GNU SH-2E simulator](tools/sh-elf-run/README.md).
@@ -111,8 +114,8 @@ make verify
   slow Python tests.
 - `make verify` runs the firmware gate, source checks, and full tests.
 
-Run `make help` for targets and options, including definition generation, the
-ROM atlas, and dashboard packaging.
+Run `make help` for targets and options, including definition generation and
+the ROM atlas.
 
 ## Continuous verification
 
@@ -123,30 +126,31 @@ checks sources and tests against an initialized Memgraph index. Select
 
 | Check outside the standard CI run | Where to run it |
 | --- | --- |
-| Dashboard GUI tests | Local `make verify` with a display |
 | Tests that use local road captures or images | Local `make verify` with the matching inputs |
 | `tools/check_projection_contract.py --run` | Manual run with all registered sources, including `VQ_OBD2TOOLS_SOURCE` |
 
 ## Release artifacts
 
 The [Release artifacts workflow](.github/workflows/release-artifacts.yml)
-publishes an editor definitions ZIP, the portable Windows dashboard, the
-native macOS arm64 dashboard, and `SHA256SUMS.txt` for a successful `Verify`
-run at the current `master` commit. Manual dispatch on `master` requires a
-successful `Verify` run for the same commit. The tag uses the commit's UTC
-timestamp and first eight SHA characters in `build-YYYYMMDD-HHMMSS-<sha8>` format. The release
-notes include the changes since the previous build tag and the download
-checksums.
+publishes the editor definitions archive (`vq-defs-<sha8>.zip`), the external
+`nulz.vq` plugin archive (`nulz-plugin-vq-v<version>.zip`), and
+`SHA256SUMS.txt` for a successful `Verify` run at the current `master` commit.
+Manual dispatch on `master` requires a successful `Verify` run for the same
+commit. The tag uses the commit's UTC timestamp and first eight SHA characters
+in `build-YYYYMMDD-HHMMSS-<sha8>` format. The release notes include the changes
+since the previous build tag and the download checksums.
 
 The definitions ZIP preserves the `defs/` directory and includes its README,
-`defs/vq-rom-defs.json`, and every registered compatibility RomRaider XML. `VERSION.txt` records the
-source commit and `MANIFEST.json` lists the SHA-256 of each archived payload.
-Build the same ZIP locally with
+`defs/vq-rom-defs.json`, and every registered compatibility RomRaider XML.
+`VERSION.txt` records the source commit and `MANIFEST.json` lists the SHA-256
+of each archived payload. Build the same ZIP locally with
 `uv run python tools/ci/package_defs.py --output tmp/defs.zip`.
 
-The macOS package runs the bundle, signature, archive, and MacCAN driver
-checks. Run `make dashboard-package-macos` with a graphical session to
-exercise the Tk demo smoke test.
+The `nulz.vq` plugin archive packages VQ HR telemetry, Hitachi CAN and RE5R05A
+TCM flashers, ROM checksums, Live Tuning, workspace presets, and the bundled VQ
+data pack for the standalone [`nulz`](https://github.com/nulz-org/studio)
+workbench. Build the same archive and checksum manifest locally with
+`uv run python tools/nulz_vq_plugin/build_plugin_zip.py --output tmp/nulz-plugin`.
 
 ## Contributing
 

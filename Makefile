@@ -12,15 +12,6 @@ ROM ?= auto
 ROMS ?= all
 DEFS_ROM ?= all
 ROMVIZ_OUTPUT ?= tmp/romviz/rom-atlas
-CAN_DASHBOARD_NAME := $(shell sed -n 's/^PRODUCT_NAME = "\([^"]*\)"/\1/p' tools/can_dashboard/brand.py)
-CAN_DASHBOARD_SLUG := $(shell sed -n 's/^PRODUCT_SLUG = "\([^"]*\)"/\1/p' tools/can_dashboard/brand.py)
-CAN_DASHBOARD_VERSION := $(shell sed -n 's/^__version__ = "\([^"]*\)"/\1/p' tools/can_dashboard/__init__.py)
-CAN_DASHBOARD_OUTPUT ?= tmp/$(CAN_DASHBOARD_SLUG)-v$(CAN_DASHBOARD_VERSION)-windows-x64-setup.exe
-CAN_DASHBOARD_WINDOWS_BUILD_ENV ?= tmp/$(CAN_DASHBOARD_SLUG)-windows-build-env
-CAN_DASHBOARD_MACOS_OUTPUT ?= tmp/$(CAN_DASHBOARD_SLUG)-v$(CAN_DASHBOARD_VERSION)-macos-arm64.zip
-CAN_DASHBOARD_MACOS_APP_OUTPUT ?= tmp/$(CAN_DASHBOARD_NAME).app
-CAN_DASHBOARD_MACOS_BUILD_ENV ?= tmp/$(CAN_DASHBOARD_SLUG)-macos-build-env
-CAN_DASHBOARD_QT_TEST_ENV ?= tmp/$(CAN_DASHBOARD_SLUG)-qt-test-env
 INPUT ?=
 OUTPUT ?=
 OUTPUT_DIR ?=
@@ -45,8 +36,7 @@ CALIBRATION_OPTION = $(if $(strip $(CALIBRATION)),--calibration "$(CALIBRATION)"
 
 .PHONY: help setup check test-python test-js test verify-firmware verify-npkern verify vendor-catalog
 .PHONY: test-python-fast test-full test-changed test-hardware-records
-.PHONY: dashboard-qt-test-env test-dashboard-qt
-.PHONY: romviz dashboard-package dashboard-package-macos defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash flash-kit
+.PHONY: romviz defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash flash-kit
 
 help:
 	@printf '%s\n' \
@@ -71,8 +61,6 @@ help:
 		'  verify            Qualify firmware evidence, then run check and test-full.' \
 		'  vendor-catalog    Rebuild the machine-readable vendor catalog.' \
 		'  romviz            Rebuild the multi-file interactive ROM atlas bundle.' \
-		'  dashboard-package Build the native Windows x64 PCAN dashboard installer.' \
-		'  dashboard-package-macos Build the native macOS PCAN dashboard app and ZIP.' \
 		'  defs-generate     Regenerate primary JSON definitions, compatibility XML, and the map ledger from Memgraph.' \
 		'  runtime-targets-generate Rebuild GNU SH-2E payload locks for relocated ROMs.' \
 		'  telemetry-update  Derive the JK08A CAN telemetry layout locks and payload manifest' \
@@ -91,11 +79,6 @@ help:
 		'  DEFS_ROM          Definition target or all (default: all).' \
 		'  ROMS              ROM models or all for romviz (default: all).' \
 		'  ROMVIZ_OUTPUT     ROM atlas output path.' \
-		'  CAN_DASHBOARD_OUTPUT  Windows x64 installer EXE path.' \
-		'  CAN_DASHBOARD_WINDOWS_BUILD_ENV  Windows build environment created from the Windows lock.' \
-		'  CAN_DASHBOARD_MACOS_OUTPUT  macOS arm64 app ZIP path.' \
-		'  CAN_DASHBOARD_MACOS_APP_OUTPUT  Unarchived macOS app path.' \
-		'  CAN_DASHBOARD_MACOS_BUILD_ENV  macOS build environment created from the build lock.' \
 		'  INPUT             Input ROM path for rom-verify, rom-build, rom-extract, rom-calibrate, and preflash.' \
 		'  OUTPUT            Output ROM path for rom-build and rom-calibrate.' \
 		'  PROFILE           Local unified-builder profile: optional rom-build input, rom-extract output.' \
@@ -143,13 +126,6 @@ test-full: test-python test-js
 test-changed:
 	$(PYTHON) tools/changed_tests.py --pytest "$(PYTEST)" --npm "$(NPM)" --make "$(MAKE)"
 
-dashboard-qt-test-env:
-	@test -x "$(CAN_DASHBOARD_QT_TEST_ENV)/bin/python" || $(UV) venv --python 3.11 "$(CAN_DASHBOARD_QT_TEST_ENV)"
-	$(UV) pip install --python "$(CAN_DASHBOARD_QT_TEST_ENV)/bin/python" -r tools/can_dashboard/requirements-qt.txt pytest
-
-test-dashboard-qt: dashboard-qt-test-env
-	QT_QPA_PLATFORM=offscreen "$(CAN_DASHBOARD_QT_TEST_ENV)/bin/python" -m pytest -q tools/can_dashboard/qt_tests
-
 verify-firmware:
 	tools/sh-elf-run/run.sh --verbose
 
@@ -167,22 +143,6 @@ verify:
 romviz:
 	@test -n "$(strip $(ROMVIZ_OUTPUT))" || { printf '%s\n' 'ROMVIZ_OUTPUT is required' >&2; exit 2; }
 	$(PYTHON) tools/romviz/build.py $(ROMS) --output "$(ROMVIZ_OUTPUT)"
-
-dashboard-package:
-	@test -n "$(strip $(CAN_DASHBOARD_OUTPUT))" || { printf '%s\n' 'CAN_DASHBOARD_OUTPUT is required' >&2; exit 2; }
-	@test -n "$(strip $(CAN_DASHBOARD_WINDOWS_BUILD_ENV))" || { printf '%s\n' 'CAN_DASHBOARD_WINDOWS_BUILD_ENV is required' >&2; exit 2; }
-	$(PYTHON) tools/can_dashboard/package_windows.py --prepare-environment "$(CAN_DASHBOARD_WINDOWS_BUILD_ENV)"
-	"$(CAN_DASHBOARD_WINDOWS_BUILD_ENV)/Scripts/python.exe" tools/can_dashboard/package_windows.py --force \
-		--output "$(CAN_DASHBOARD_OUTPUT)"
-
-dashboard-package-macos:
-	@test -n "$(strip $(CAN_DASHBOARD_MACOS_OUTPUT))" || { printf '%s\n' 'CAN_DASHBOARD_MACOS_OUTPUT is required' >&2; exit 2; }
-	@test -n "$(strip $(CAN_DASHBOARD_MACOS_APP_OUTPUT))" || { printf '%s\n' 'CAN_DASHBOARD_MACOS_APP_OUTPUT is required' >&2; exit 2; }
-	@test -n "$(strip $(CAN_DASHBOARD_MACOS_BUILD_ENV))" || { printf '%s\n' 'CAN_DASHBOARD_MACOS_BUILD_ENV is required' >&2; exit 2; }
-	$(PYTHON) tools/can_dashboard/package_macos.py --prepare-environment "$(CAN_DASHBOARD_MACOS_BUILD_ENV)"
-	"$(CAN_DASHBOARD_MACOS_BUILD_ENV)/bin/python" tools/can_dashboard/package_macos.py --force \
-		--output "$(CAN_DASHBOARD_MACOS_OUTPUT)" \
-		--app-output "$(CAN_DASHBOARD_MACOS_APP_OUTPUT)"
 
 defs-generate:
 	@test -n "$(strip $(DEFS_ROM))" || { printf '%s\n' 'DEFS_ROM is required' >&2; exit 2; }

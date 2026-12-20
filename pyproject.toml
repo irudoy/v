@@ -34,7 +34,6 @@ testpaths = [
     "tools/memgraph/tests",
     "tools/diagnostics/tests",
     "tools/logs/tests",
-    "tools/can_dashboard/tests",
     "tools/hitachi_flasher/tests",
     "tools/romviz/tests",
     "tools/kb/tests",

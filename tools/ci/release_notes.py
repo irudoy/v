@@ -17,8 +17,6 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.can_dashboard import PRODUCT_SLUG, __version__
-
 
 HEADINGS = ("Features", "Fixes", "Refactoring and KB", "Docs, CI, and other changes")
 COMMIT_TYPES = {
@@ -61,14 +59,10 @@ def nulz_plugin_version(root=ROOT):
 def write_release_notes(assets, output, *, revision="HEAD", root=ROOT):
     commit = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
     previous = previous_build(root, commit)
-    version = f"v{__version__}"
     plugin_ver = f"v{nulz_plugin_version(root)}"
-    dashboard = f"{PRODUCT_SLUG}-{version}"
     filenames = {
         "Editor definitions": f"vq-defs-{commit[:8]}.zip",
         f"nulz VQ HR / Hitachi Plugin {plugin_ver}": f"nulz-plugin-vq-{plugin_ver}.zip",
-        f"Windows x64 Dashboard Installer {version}": f"{dashboard}-windows-x64-setup.exe",
-        f"macOS arm64 Dashboard {version}": f"{dashboard}-macos-arm64.zip",
     }
     artifact_rows = []
     checksums = []

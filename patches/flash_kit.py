@@ -32,9 +32,9 @@ from patches import calibration_file
 from patches import extract_calibration
 from patches import preflash
 from patches import runtime_targets
-from tools.can_dashboard import PRODUCT_SLUG
 
 DEFAULT_REPO = "nulz-org/vq"
+DEFAULT_STUDIO_REPO = "nulz-org/studio"
 
 
 class FlashKitError(Exception):
@@ -70,6 +70,32 @@ def _copy_if_distinct(src: Path, dst: Path) -> None:
     shutil.copy2(src, dst)
 
 
+def _download_studio_assets(
+    studio_release: str,
+    dashboard_dir: Path,
+    *,
+    studio_repo: str = DEFAULT_STUDIO_REPO,
+    runner=subprocess.run,
+) -> None:
+    """Download packaged nulz Studio installers from a GitHub Release."""
+    dashboard_dir.mkdir(parents=True, exist_ok=True)
+    studio_tag_args = [] if studio_release == "latest" else [studio_release]
+    studio_cmd = [
+        "gh", "release", "download", *studio_tag_args,
+        "--repo", studio_repo,
+        "--pattern", "nulz-v*-windows-x64-setup.exe",
+        "--pattern", "nulz-v*-macos-arm64.zip",
+        "--dir", str(dashboard_dir),
+        "--clobber",
+    ]
+    res = runner(studio_cmd, cwd=ROOT, capture_output=True, text=True, check=False)
+    if res.returncode != 0:
+        raise FlashKitError(
+            f"failed to download nulz Studio release assets ({studio_release}): "
+            f"{res.stderr.strip() or res.returncode}"
+        )
+
+
 def _download_release_assets(
     release: str,
     rom: str,
@@ -77,26 +103,32 @@ def _download_release_assets(
     defs_dir: Path,
     *,
     repo: str = DEFAULT_REPO,
+    studio_release: str | None = None,
+    studio_repo: str = DEFAULT_STUDIO_REPO,
     runner=subprocess.run,
 ) -> None:
-    """Download packaged dashboard installers and ROM definitions from a GitHub Release."""
+    """Download packaged nulz VQ plugin, optional nulz Studio installers, and ROM definitions."""
     dashboard_dir.mkdir(parents=True, exist_ok=True)
     defs_dir.mkdir(parents=True, exist_ok=True)
     tag_args = [] if release == "latest" else [release]
 
-    dash_cmd = [
+    plugin_cmd = [
         "gh", "release", "download", *tag_args,
         "--repo", repo,
-        "--pattern", f"{PRODUCT_SLUG}-*-windows-x64-setup.exe",
-        "--pattern", f"{PRODUCT_SLUG}-*-macos-arm64.zip",
+        "--pattern", "nulz-plugin-vq-v*.zip",
         "--dir", str(dashboard_dir),
         "--clobber",
     ]
-    res = runner(dash_cmd, cwd=ROOT, capture_output=True, text=True, check=False)
+    res = runner(plugin_cmd, cwd=ROOT, capture_output=True, text=True, check=False)
     if res.returncode != 0:
         raise FlashKitError(
-            f"failed to download dashboard release assets ({release}): "
+            f"failed to download nulz VQ plugin release asset ({release}): "
             f"{res.stderr.strip() or res.returncode}"
+        )
+
+    if studio_release is not None:
+        _download_studio_assets(
+            studio_release, dashboard_dir, studio_repo=studio_repo, runner=runner
         )
 
     with tempfile.TemporaryDirectory(prefix="vq-defs-") as tmp:
@@ -177,9 +209,11 @@ def build_flash_kit(
     session_path: Path | None = None,
     guide_path: Path | None = None,
     release: str | None = None,
+    studio_release: str | None = None,
     local_defs: bool = False,
     skip_ci: bool = False,
     repo: str = DEFAULT_REPO,
+    studio_repo: str = DEFAULT_STUDIO_REPO,
     runner=subprocess.run,
 ) -> FlashKitResult:
     """Assemble and qualify a complete flash kit directory in one pass."""
@@ -295,10 +329,22 @@ def build_flash_kit(
 
     if release is not None:
         _download_release_assets(
-            release, rom, dashboard_dir, defs_dir, repo=repo, runner=runner
+            release,
+            rom,
+            dashboard_dir,
+            defs_dir,
+            repo=repo,
+            studio_release=studio_release,
+            studio_repo=studio_repo,
+            runner=runner,
         )
-    elif local_defs:
-        _copy_local_defs(rom, defs_dir)
+    else:
+        if local_defs:
+            _copy_local_defs(rom, defs_dir)
+        if studio_release is not None:
+            _download_studio_assets(
+                studio_release, dashboard_dir, studio_repo=studio_repo, runner=runner
+            )
 
     if session_path is not None:
         _copy_if_distinct(session_path, dashboard_dir / session_path.name)
@@ -353,14 +399,23 @@ def main(argv=None, runner=subprocess.run) -> int:
     defs_group = parser.add_mutually_exclusive_group()
     defs_group.add_argument(
         "--release",
-        help="GitHub Release tag (or 'latest') to download dashboard installers and ROM defs from",
+        help="GitHub Release tag (or 'latest') to download the nulz VQ plugin and ROM defs from",
     )
     defs_group.add_argument(
         "--local-defs",
         action="store_true",
         help="copy local defs/ files for the target ROM instead of downloading a release",
     )
+    parser.add_argument(
+        "--studio-release",
+        help="optional GitHub Release tag (or 'latest') to download nulz Studio installers from",
+    )
     parser.add_argument("--repo", default=DEFAULT_REPO, help="GitHub repo for --release downloads")
+    parser.add_argument(
+        "--studio-repo",
+        default=DEFAULT_STUDIO_REPO,
+        help="GitHub repo for --studio-release downloads",
+    )
     parser.add_argument(
         "--skip-ci",
         action="store_true",
@@ -380,9 +435,11 @@ def main(argv=None, runner=subprocess.run) -> int:
             session_path=args.session,
             guide_path=args.guide,
             release=args.release,
+            studio_release=args.studio_release,
             local_defs=args.local_defs,
             skip_ci=args.skip_ci,
             repo=args.repo,
+            studio_repo=args.studio_repo,
             runner=runner,
         )
     except FlashKitError as error:

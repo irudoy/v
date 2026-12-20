@@ -1,6 +1,6 @@
 """Shared wire constants and frame codec for Live Tuning (Dynamic RamTune).
 
-Usable by ``patches/``, ``tools/sh-elf-run/``, and ``tools/can_dashboard/``
+Usable by ``patches/``, ``tools/sh-elf-run/``, and ``tools/nulz_vq_plugin/``
 without importing any dashboard modules.
 """
 

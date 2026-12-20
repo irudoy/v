@@ -114,16 +114,11 @@ writer preserves delivered error frames as Error rows and emits no Warng
 rows. Delivery by the installed MacCAN library requires separate evidence.
 Observed notifications fail the section regardless of the declaration.
 
-Restart examples name the elapsed time and the old and new ticks. Select
-one engine run from a longer recording with the paired excerpt command:
-
-```bash
-uv run python -m tools.can_dashboard.excerpt drive.mlg drive.trc 1:20 2:05.5
-```
-
-The command shifts both files by the same origin and moves the TRC Unix
-anchor with it. Apply the report to the resulting pair to assess that
-interval without treating another ignition cycle as an interior failure.
+Restart examples name the elapsed time and the old and new ticks. When a paired
+MLG/TRC excerpt is trimmed to one engine run by shifting both files by the same
+origin and moving the TRC Unix anchor with it, apply the report to the resulting
+pair to assess that interval without treating another ignition cycle as an
+interior failure.
 At an excerpt's synchronization prefix, the report identifies the MLG row
 whose raw group opens before the cut and reacquires held rotating and stock
 context before comparing those channels. Known values and dates remain
@@ -233,13 +228,15 @@ schema-mismatch counts together with the number of producer restarts. The
 decoder never fills a missing page, combines different sequence groups, or
 interpolates a dropped snapshot.
 
-The cross-platform live dashboard in `../can_dashboard/` uses this same decoder. It
-retains the latest values from rotating contexts, exposes loss and queue health,
-and keeps candidate transforms visibly distinct from proven physical outputs.
+The standalone [`nulz`](https://github.com/nulz-org/studio) workbench with the
+[`nulz.vq`](../nulz_vq_plugin/README.md) plugin uses the same wire schema and
+decoder semantics. It retains the latest values from rotating contexts, exposes
+loss and queue health, and keeps candidate transforms visibly distinct from
+proven physical outputs.
 The generated schema also declares exact START, STOP, AUTOSTART_ON, and
-AUTOSTART_OFF control frames on `data_can_id + 1`. `can_telemetry_schema.py` validates their transport fields,
-payload length, and CRC for the dashboard. Offline decoders and converters do
-not transmit CAN frames.
+AUTOSTART_OFF control frames on `data_can_id + 1`. `can_telemetry_schema.py`
+validates their transport fields, payload length, and CRC for live clients.
+Offline decoders and converters do not transmit CAN frames.
 
 ## JK08A load-coordinate audit
 

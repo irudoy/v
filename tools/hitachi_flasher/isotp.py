@@ -1,8 +1,7 @@
 """Standalone ISO 15765-2 (ISO-TP) transport and raw CAN bus protocol for ``hitachi_flasher``.
 
-Kept completely independent of ``tools.can_dashboard`` so ``tools/hitachi_flasher``
-can be used standalone from CLI/bench scripts or wrapped as an external plugin
-when the dashboard workbench moves to its own repository.
+Kept self-contained so ``tools/hitachi_flasher`` can run standalone from CLI/bench
+scripts or inside the external ``tools/nulz_vq_plugin`` package for ``nulz``.
 """
 
 from __future__ import annotations

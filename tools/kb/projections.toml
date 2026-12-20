@@ -213,8 +213,6 @@ consumers = [
     "tools/diagnostics/tuning_signal_coverage.py",
     "tools/sh-elf-run/verify_can_telemetry.py",
     "tools/single_source.py",
-    "tools/can_dashboard/package_macos.py",
-    "tools/can_dashboard/package_windows.py",
     "patches/tests/",
     "tools/diagnostics/tests/test_tuning_signal_coverage.py",
     "tools/logs/tests/",
@@ -496,7 +494,7 @@ consumers = [
     "tools/sh-elf-run/verify_can_telemetry.py",
     "tools/sh-elf-run/can_telemetry_harness.c",
     "tools/logs/",
-    "tools/can_dashboard/",
+    "tools/nulz_vq_plugin/",
     "tools/mapkit/logparams.py",
     "tools/mapkit/build_rom_defs.py",
     "tools/mapkit/definition_projections.py",
@@ -710,25 +708,6 @@ consumers = ["patches/runtime_bindings.py", "patches/runtime_targets.py"]
 read = "open"
 
 [[projection]]
-path = "tools/can_dashboard/requirements-{windows,macos,macos-build,qt-test-linux}.lock"
-generator = "uv run python tools/can_dashboard/package_locks.py --write"
-check = ["uv","run","python","tools/can_dashboard/package_locks.py","--check"]
-inputs = [
-    "tools/can_dashboard/requirements-windows.txt",
-    "tools/can_dashboard/requirements-macos.txt",
-    "tools/can_dashboard/requirements-macos-build.txt",
-    "tools/can_dashboard/requirements-qt.txt",
-    "pyproject.toml",
-    "tools/can_dashboard/package_locks.py",
-]
-consumers = [
-    "tools/can_dashboard/package_windows.py",
-    "tools/can_dashboard/package_macos.py",
-    "tools/version_index.py",
-]
-read = "open"
-
-[[projection]]
 path = "defs/vq-rom-defs.json"
 generator = "uv run python tools/mapkit/build_rom_defs.py"
 check = ["uv","run","python","tools/mapkit/build_rom_defs.py","--check"]
@@ -762,7 +741,7 @@ inputs = [
     "tools/mapkit/",
 ]
 consumers = [
-    "tools/can_dashboard/rom/defs.py",
+    "tools/nulz_vq_plugin/",
     "tools/ci/package_defs.py",
     "tools/mapkit/validate_map_switching.py",
 ]
@@ -784,6 +763,6 @@ inputs = [
 consumers = [
     "tools/hitachi_flasher/eep_kernel_client.py",
     "tools/hitachi_flasher/__init__.py",
-    "tools/can_dashboard/plugins/flashers/hitachi_can.py",
+    "tools/nulz_vq_plugin/",
 ]
 read = "open"

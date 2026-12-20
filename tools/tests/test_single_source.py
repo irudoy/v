@@ -104,18 +104,6 @@ def test_benchmark_needs_name_known_capabilities_in_the_source_gate(monkeypatch,
             "import can_dashboard.model",
         ),
         (
-            single_source.check_product_identity,
-            "tools/can_dashboard/logfile.py",
-            "LOGGER_NAME = PRODUCT_SLUG",
-            'LOGGER_NAME = "vq-can-telemetry"',
-        ),
-        (
-            single_source.check_product_identity,
-            "Makefile",
-            "tmp/$(CAN_DASHBOARD_NAME).app",
-            "tmp/VQ CAN Telemetry.app",
-        ),
-        (
             single_source.check_rom_registries,
             "defs/rom-identities.toml",
             "[rom.JK08A]",

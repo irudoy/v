@@ -61,8 +61,10 @@ def test_build_flash_kit_from_previous_image_in_one_pass(tmp_path):
 
 def test_build_flash_kit_downloads_release_assets(tmp_path):
     base_runner = Runner()
+    commands = []
 
     def runner(command, **kwargs):
+        commands.append(command)
         if command[:3] == ["gh", "release", "download"]:
             out_dir = command[command.index("--dir") + 1]
             if "vq-defs-*.zip" in command:
@@ -75,12 +77,15 @@ def test_build_flash_kit_downloads_release_assets(tmp_path):
                 (tmp_path / "dl" / "vq-defs-test.zip").replace(
                     f"{out_dir}/vq-defs-test.zip"
                 )
-            else:
+            elif "nulz-plugin-vq-v*.zip" in command:
+                (tmp_path / "_dummy").write_bytes(b"plugin-zip")
+                (tmp_path / "_dummy").replace(f"{out_dir}/nulz-plugin-vq-v1.0.0.zip")
+            elif "nulz-v*-windows-x64-setup.exe" in command:
                 for fname in (
-                    "vq-can-telemetry-v14.1.4-windows-x64-setup.exe",
-                    "vq-can-telemetry-v14.1.4-macos-arm64.zip",
+                    "nulz-v1.0.0-windows-x64-setup.exe",
+                    "nulz-v1.0.0-macos-arm64.zip",
                 ):
-                    (tmp_path / "_dummy").write_bytes(b"bin")
+                    (tmp_path / "_dummy").write_bytes(b"studio-bin")
                     (tmp_path / "_dummy").replace(f"{out_dir}/{fname}")
             return SimpleNamespace(returncode=0, stdout="", stderr="")
         return base_runner(command, **kwargs)
@@ -97,11 +102,32 @@ def test_build_flash_kit_downloads_release_assets(tmp_path):
         runner=runner,
     )
     assert rc == 0
-    assert (kit_dir / "dashboard" / "vq-can-telemetry-v14.1.4-windows-x64-setup.exe").is_file()
-    assert (kit_dir / "dashboard" / "vq-can-telemetry-v14.1.4-macos-arm64.zip").is_file()
+    assert (kit_dir / "dashboard" / "nulz-plugin-vq-v1.0.0.zip").is_file()
+    assert not (kit_dir / "dashboard" / "nulz-v1.0.0-windows-x64-setup.exe").exists()
     assert (kit_dir / "defs" / "JK08A.xml").is_file()
     assert (kit_dir / "defs" / "vq-rom-defs.json").is_file()
     assert not (kit_dir / "defs" / "JK00D.xml").exists()
+
+    kit_with_studio = tmp_path / "kit-release-studio"
+    rc = flash_kit.main(
+        [
+            "--rom", "JK08A",
+            "--output-dir", str(kit_with_studio),
+            "--name", "1JK08A-test",
+            "--release", "build-test",
+            "--studio-release", "v1.0.0",
+            "--skip-ci",
+        ],
+        runner=runner,
+    )
+    assert rc == 0
+    assert (kit_with_studio / "dashboard" / "nulz-plugin-vq-v1.0.0.zip").is_file()
+    assert (kit_with_studio / "dashboard" / "nulz-v1.0.0-windows-x64-setup.exe").is_file()
+    assert (kit_with_studio / "dashboard" / "nulz-v1.0.0-macos-arm64.zip").is_file()
+    assert any(
+        "--repo" in cmd and flash_kit.DEFAULT_STUDIO_REPO in cmd
+        for cmd in commands
+    )
 
 
 def test_build_flash_kit_refuses_dirty_firmware_unless_skip_ci(tmp_path, capsys):
