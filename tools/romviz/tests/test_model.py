@@ -102,29 +102,78 @@ def test_family_carries_its_fields_and_both_sides_of_its_relationships():
     assert model._family("XXXXX") is None
 
 
-PUBLISHED_DEFINITION = """<roms><rom><romid><xmlid>JK08A</xmlid></romid>
-  <table name="Timing" category="Ignition//Main" type="3D" storageaddress="0x9A1A">
-    <table name="Engine Speed" type="X Axis" storageaddress="0x11000"/>
-    <table name="Load" type="Y Axis" storageaddress="0x11010"/>
-  </table>
-  <table name="Fuel" category="Fuel" type="2D" storageaddress="0x9B00">
-    <table name="Engine Speed" type="Y Axis" storageaddress="0x11000"/>
-  </table>
-  <table name="Enable" category="Switches" type="Switch" storageaddress="0x8300"/>
-</rom></roms>"""
+PUBLISHED_DEFINITION = json.dumps({
+    "schema_version": 1,
+    "roms": [{
+        "rom_id": {"xmlid": "JK08A"},
+        "tables": [
+            {
+                "name": "Timing",
+                "category": "Ignition / Main",
+                "type": "3D",
+                "address": 0x9A1A,
+                "storage_type": "uint8",
+                "size_x": 16,
+                "size_y": 16,
+                "x_axis": {
+                    "kind": "rom",
+                    "name": "Engine Speed",
+                    "address": 0x11000,
+                    "storage_type": "uint8",
+                    "length": 16,
+                },
+                "y_axis": {
+                    "kind": "rom",
+                    "name": "Load",
+                    "address": 0x11010,
+                    "storage_type": "uint8",
+                    "length": 16,
+                },
+            },
+            {
+                "name": "Fuel",
+                "category": "Fuel",
+                "type": "2D",
+                "address": 0x9B00,
+                "storage_type": "uint8",
+                "size_x": 16,
+                "size_y": 1,
+                "x_axis": {
+                    "kind": "rom",
+                    "name": "Engine Speed",
+                    "address": 0x11000,
+                    "storage_type": "uint8",
+                    "length": 16,
+                },
+                "y_axis": None,
+            },
+            {
+                "name": "Enable",
+                "category": "Switches",
+                "type": "Switch",
+                "address": 0x8300,
+                "storage_type": "uint8",
+                "states": [
+                    {"name": "Off", "data_hex": "00"},
+                    {"name": "On", "data_hex": "01"},
+                ],
+            },
+        ],
+    }],
+})
 
 
 def test_published_definition_names_tables_and_the_tables_of_each_axis(tmp_path, monkeypatch):
     root = (tmp_path / "repository").resolve()
-    path = root / "defs" / "JK08A.xml"
+    path = root / "defs" / "vq-rom-defs.json"
     path.parent.mkdir(parents=True)
     path.write_text(PUBLISHED_DEFINITION)
     monkeypatch.setattr(model, "ROOT", root)
     published = model._published_tables({"rom": "JK08A", "published_definition": str(path)})
 
-    assert published["source"] == "defs/JK08A.xml"
+    assert published["source"] == "defs/vq-rom-defs.json"
     assert published["tables"] == {
-        "00009a1a": [{"name": "Timing", "category": "Ignition//Main"}],
+        "00009a1a": [{"name": "Timing", "category": "Ignition / Main"}],
         "00009b00": [{"name": "Fuel", "category": "Fuel"}],
         "00011000": [{"name": "Engine Speed", "axisOf": ["Timing", "Fuel"]}],
         "00011010": [{"name": "Load", "axisOf": ["Timing"]}],
@@ -138,7 +187,7 @@ def test_published_definition_outside_the_repository_keeps_its_absolute_source(t
                                                                              monkeypatch):
     root = (tmp_path / "repository").resolve()
     root.mkdir()
-    path = tmp_path / "JK08A.xml"
+    path = tmp_path / "vq-rom-defs.json"
     path.write_text(PUBLISHED_DEFINITION)
     monkeypatch.setattr(model, "ROOT", root)
     published = model._published_tables({"rom": "JK08A", "published_definition": str(path)})
@@ -150,10 +199,191 @@ def test_published_definition_conflicts_with_a_definition_source(tmp_path):
     manifest = tmp_path / "1ND0A.toml"
     source = model.resolve_manifest("1ND0A").read_text()
     manifest.write_text(source.replace(
-        'definition_xml = "defs/1ND0A.xml"\n',
-        'definition_xml = "defs/1ND0A.xml"\npublished_definition = "defs/1ND0A.xml"\n'))
+        'definition_pack = "defs/vq-rom-defs.json"\n',
+        'definition_pack = "defs/vq-rom-defs.json"\npublished_definition = "defs/vq-rom-defs.json"\n'))
     with pytest.raises(model.ModelError, match="published_definition conflicts"):
         model._load_manifest(manifest)
+
+
+def test_definition_pack_objects_handles_mirrors_static_axes_switches_and_bitwise(
+    tmp_path, monkeypatch
+):
+    root = (tmp_path / "repository").resolve()
+    path = root / "defs" / "vq-rom-defs.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        json.dumps({
+            "schema_version": 1,
+            "roms": [{
+                "rom_id": {"xmlid": "SYN1"},
+                "tables": [
+                    {
+                        "name": "Mirrored Surface",
+                        "category": "ETC / Torque",
+                        "type": "3D",
+                        "address": 0x1000,
+                        "mirrors": [0x2000],
+                        "storage_type": "uint16",
+                        "size_x": 4,
+                        "size_y": 2,
+                        "scaling": {"units": "Nm", "expression": "x"},
+                        "x_axis": {
+                            "kind": "rom",
+                            "name": "Pedal",
+                            "address": 0x1100,
+                            "mirrors": [0x2100],
+                            "storage_type": "uint16",
+                            "length": 4,
+                        },
+                        "y_axis": {
+                            "kind": "static",
+                            "name": "Static Index",
+                            "address": None,
+                            "length": 2,
+                            "static_values": [0.0, 1.0],
+                        },
+                    },
+                    {
+                        "name": "DTC P0420 - Catalyst",
+                        "category": "Diagnostics / DTC",
+                        "type": "Switch",
+                        "address": 0x3000,
+                        "storage_type": "uint8",
+                        "states": [
+                            {
+                                "name": "Enabled (Stock)",
+                                "segments": [
+                                    {"address": 0x3000, "data_hex": "06 06 0C 00"},
+                                    {"address": 0x3200, "data_hex": "00 A0"},
+                                ],
+                            },
+                            {
+                                "name": "Disabled",
+                                "segments": [
+                                    {"address": 0x3000, "data_hex": "00 00 00 00"},
+                                    {"address": 0x3200, "data_hex": "00 00"},
+                                ],
+                            },
+                        ],
+                    },
+                    {
+                        "name": "Enable Bits",
+                        "category": "Launch Control / Map Enable",
+                        "type": "BitwiseSwitch",
+                        "address": 0x4000,
+                        "storage_type": "uint8",
+                        "size_x": 1,
+                        "size_y": 1,
+                        "bits": [
+                            {"name": "Map 1", "position": 0},
+                            {"name": "Map 2", "position": 1},
+                        ],
+                    },
+                ],
+            }],
+        }),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(model, "ROOT", root)
+    maps, axes, switches = model._definition_pack_objects(
+        {"rom": "SYN1", "definition_pack": str(path)}, rom_size=0x10000
+    )
+
+    assert [(m["start"], m["end"], m["label"]) for m in maps] == [
+        (0x1000, 0x1010, "Mirrored Surface"),
+        (0x2000, 0x2010, "Mirrored Surface"),
+    ]
+    assert maps[0]["related"] == [{"label": "Pedal", "address": 0x1100}]
+    assert maps[1]["related"] == [{"label": "Pedal", "address": 0x2100}]
+    assert [(a["start"], a["end"], a["label"]) for a in axes] == [
+        (0x1100, 0x1108, "Pedal"),
+        (0x2100, 0x2108, "Pedal"),
+    ]
+    assert [(s["start"], s["end"], s["label"]) for s in switches] == [
+        (0x3000, 0x3004, "DTC P0420 - Catalyst"),
+        (0x3200, 0x3202, "DTC P0420 - Catalyst"),
+        (0x4000, 0x4001, "Enable Bits"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("switch_table", "match"),
+    [
+        (
+            {"name": "Empty", "type": "Switch", "address": 0x1000, "states": []},
+            "has no states",
+        ),
+        (
+            {
+                "name": "Mixed",
+                "type": "Switch",
+                "address": 0x1000,
+                "states": [
+                    {"name": "A", "segments": [{"address": 0x1000, "data_hex": "01"}]},
+                    {"name": "B", "data_hex": "00"},
+                ],
+            },
+            "missing non-empty segments",
+        ),
+        (
+            {
+                "name": "DiffLen",
+                "type": "Switch",
+                "address": 0x1000,
+                "states": [
+                    {
+                        "name": "A",
+                        "segments": [
+                            {"address": 0x1000, "data_hex": "01"},
+                            {"address": 0x1010, "data_hex": "02"},
+                        ],
+                    },
+                    {"name": "B", "segments": [{"address": 0x1000, "data_hex": "00"}]},
+                ],
+            },
+            "mismatched segment counts",
+        ),
+        (
+            {
+                "name": "DiffAddr",
+                "type": "Switch",
+                "address": 0x1000,
+                "states": [
+                    {"name": "A", "segments": [{"address": 0x1000, "data_hex": "01"}]},
+                    {"name": "B", "segments": [{"address": 0x1004, "data_hex": "00"}]},
+                ],
+            },
+            "addresses differ",
+        ),
+        (
+            {
+                "name": "BadHex",
+                "type": "Switch",
+                "address": 0x1000,
+                "states": [{"name": "A", "data_hex": "ZZ"}],
+            },
+            "invalid data_hex",
+        ),
+    ],
+)
+def test_definition_pack_objects_rejects_malformed_switch_states(
+    tmp_path, monkeypatch, switch_table, match
+):
+    root = (tmp_path / "repository").resolve()
+    path = root / "defs" / "bad.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        json.dumps({
+            "schema_version": 1,
+            "roms": [{"rom_id": {"xmlid": "SYN1"}, "tables": [switch_table]}],
+        }),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(model, "ROOT", root)
+    with pytest.raises(model.ModelError, match=match):
+        model._definition_pack_objects(
+            {"rom": "SYN1", "definition_pack": str(path)}, rom_size=0x10000
+        )
 
 
 @pytest.mark.slow
@@ -251,7 +481,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
     assert rom["registry"]["note"].startswith("owned bench read")
     assert rom["layout"] == "1me3b"
     assert rom["family"]["key"] == "sh7059_1me3b"
-    assert rom["published"]["source"] == "defs/1ME3B.xml"
+    assert rom["published"]["source"] == "defs/vq-rom-defs.json"
     assert rom["family"]["fields"]["canonical"] == "1ME3B"
     assert {item["family"] for item in rom["family"]["relationships"]} == {
         "sh7059_1nd", "sh7058_jk78c", "sh7059_1bu4a", "sh7059_1ww3b", "sh7059_1mh2a"}
@@ -273,7 +503,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
         item for item in rom["objects"] if item["label"] == "MAF Factor"
     )
     assert maf_factor["start"] == 0x8965
-    assert maf_factor["source"] == "defs/1ME3B.xml"
+    assert maf_factor["source"] == "defs/vq-rom-defs.json"
     immobilizer = next(
         item
         for item in rom["objects"]
@@ -286,7 +516,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
         if item["label"] == "VVEL Duration Target - Running [stored count]"
     )
     assert running_duration["start"] == 0x17276
-    assert running_duration["source"] == "defs/1ME3B.xml"
+    assert running_duration["source"] == "defs/vq-rom-defs.json"
     assert all(
         item["source"].startswith("defs/registries/1ME3B.dtc.csv:")
         for item in rom["objects"]
@@ -407,7 +637,7 @@ def test_jk78c_model_includes_target_runtime_and_checksum_evidence(rom_models):
 def test_jk08a_publication_names_the_editor_tables_of_its_definition(rom_models):
     rom = rom_models["JK08A"]
 
-    assert rom["published"]["source"] == "defs/JK08A.xml"
+    assert rom["published"]["source"] == "defs/vq-rom-defs.json"
     names = [entry["name"] for entry in rom["published"]["tables"]["00009a1a"]]
     assert "Map 1 - Ignition Timing Surface - High-Octane State" in names
 
@@ -473,7 +703,7 @@ def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, 
     assert rom["metadata"]["ECU ID"] == f"1{rom_id}"
     assert rom["metadata"]["MCU"] == "SH7059"
     assert maf_factor["start"] == 0x08939
-    assert maf_factor["source"] == "defs/1ND0A.xml"
+    assert maf_factor["source"] == "defs/vq-rom-defs.json"
     assert any(
         item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Caps"
         and item["start"] == 0x091D2
@@ -575,9 +805,9 @@ def test_relocated_definitions_use_target_map_addresses(
     )
 
     assert intake["start"] == intake_address
-    assert intake["source"] == f"defs/{rom_id}.xml"
+    assert intake["source"] == "defs/vq-rom-defs.json"
     assert exhaust["start"] == exhaust_address
-    assert exhaust["source"] == f"defs/{rom_id}.xml"
+    assert exhaust["source"] == "defs/vq-rom-defs.json"
     assert profile["patchStatus"] == "composed"
     assert profile["label"] == "Unified production runtime profile composed allocation"
     assert profile["description"] == (

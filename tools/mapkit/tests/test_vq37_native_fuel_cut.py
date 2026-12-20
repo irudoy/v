@@ -1,10 +1,9 @@
 import copy
-import xml.etree.ElementTree as ET
 
 import pytest
 
 from tools.mapkit import build_rom_defs
-from tools.mapkit import emit_def
+from tools.mapkit import definition_model
 from tools.mapkit import native_targets
 from tools.mapkit import rom as romkit
 from tools.mapkit import vq37_native_fuel_cut
@@ -134,11 +133,6 @@ def editor_model(rom):
     return image, maps, axes, overrides, axis, f"{target.curves_address:08x}", threshold
 
 
-def xml_axes(maps, axes, overrides, key):
-    lines = emit_def.table_axes_xml(maps[key], overrides["table"][key], overrides, axes)
-    return ET.fromstring("<table>" + "\n".join(lines) + "</table>")
-
-
 def json_axes(maps, axes, overrides, key):
     return build_rom_defs._build_table_axes(
         maps[key], overrides["table"][key], overrides, axes, logparam_map={},
@@ -148,7 +142,7 @@ def json_axes(maps, axes, overrides, key):
 @pytest.mark.parametrize("rom", TARGETS)
 def test_both_tables_read_the_breakpoints_of_the_shared_axis_from_the_image(rom):
     image, maps, axes, overrides, axis, curves, threshold = editor_model(rom)
-    assert emit_def.definition_failure(maps[curves], axes, overrides["table"][curves]) is None
+    assert definition_model.definition_failure(maps[curves], axes, overrides["table"][curves]) is None
     changed = bytearray(image.data)
     stock = image.values(axis, 8, "uint16")
     edited = [value + 2 * index + 1 for index, value in enumerate(stock)]
@@ -158,23 +152,14 @@ def test_both_tables_read_the_breakpoints_of_the_shared_axis_from_the_image(rom)
     tuned = romkit.Image(image.rom, image.path, bytes(changed))
 
     for key in (curves, threshold):
-        graph = xml_axes(maps, axes, overrides, key).find("table[@type='X Axis']")
-        assert int(graph.get("storageaddress"), 16) == int(axis, 16)
-        assert graph.get("storagetype") == "uint16"
-        assert graph.get("sizex") == "8"
-        address = int(graph.get("storageaddress"), 16)
-        assert tuned.values(address, 8, "uint16") == edited
-        assert image.values(address, 8, "uint16") == stock
-
         x_axis, _ = json_axes(maps, axes, overrides, key)
         assert x_axis["kind"] == "rom"
         assert x_axis["address"] == int(axis, 16)
         assert x_axis["storage_type"] == "uint16"
         assert x_axis["length"] == 8
+        assert tuned.values(x_axis["address"], 8, "uint16") == edited
+        assert image.values(x_axis["address"], 8, "uint16") == stock
 
-    rows = xml_axes(maps, axes, overrides, curves).find("table[@type='Static Y Axis']")
-    assert rows.get("name") == "Transition"
-    assert [item.text for item in rows.findall("data")] == ["Activation", "Release"]
     _, y_axis = json_axes(maps, axes, overrides, curves)
     assert y_axis["kind"] == "static"
     assert y_axis["name"] == "Transition"
@@ -187,7 +172,7 @@ def changed_curves(change):
     override = copy.deepcopy(overrides["table"][curves])
     axes = copy.deepcopy(axes)
     change(calibration, override, axes, axis)
-    return emit_def.definition_failure(calibration, axes, override)
+    return definition_model.definition_failure(calibration, axes, override)
 
 
 def drop(mapping, key):

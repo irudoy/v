@@ -1,14 +1,14 @@
 import csv
 from dataclasses import replace
+import json
 from pathlib import Path
 import tomllib
 import unittest
 from unittest.mock import patch
-import xml.etree.ElementTree as ET
 
 from tools.logs import can_telemetry
 from patches import rom_address_profiles
-from tools.mapkit import definition_projections, emit_def, logparams
+from tools.mapkit import build_rom_defs, definition_model, definition_projections, logparams
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -85,40 +85,45 @@ def stream_fields():
     return list(profile["field"])
 
 
+def load_resolved_pack():
+    raw = json.loads((ROOT / "defs" / "vq-rom-defs.json").read_text(encoding="utf-8"))
+    return build_rom_defs.resolve_pack_roms(raw)
+
+
 class AxisLogparamRuleTest(unittest.TestCase):
     def test_code_scaled_axis_names_the_parameter_of_its_single_operand(self):
         self.assertEqual(
-            emit_def.axis_logparam(axis(), BINDINGS), "X_VQ_Engine_Speed"
+            definition_model.axis_logparam(axis(), BINDINGS), "X_VQ_Engine_Speed"
         )
 
     def test_axis_without_a_declaration_section_stays_without_live_data(self):
-        self.assertIsNone(emit_def.axis_logparam(axis(), {}))
+        self.assertIsNone(definition_model.axis_logparam(axis(), {}))
 
     def test_scaling_below_code_stays_without_live_data(self):
         self.assertIsNone(
-            emit_def.axis_logparam(axis(scale_conf="candidate"), BINDINGS)
+            definition_model.axis_logparam(axis(scale_conf="candidate"), BINDINGS)
         )
 
     def test_axis_without_an_operand_stays_without_live_data(self):
         self.assertIsNone(
-            emit_def.axis_logparam(
+            definition_model.axis_logparam(
                 axis(scale_evidence="site:0004e250;spec:4*12.5=50"), BINDINGS
             )
         )
         self.assertIsNone(
-            emit_def.axis_logparam(axis(scale_evidence=None), BINDINGS)
+            definition_model.axis_logparam(axis(scale_evidence=None), BINDINGS)
         )
 
     def test_undeclared_operand_stays_without_live_data(self):
         self.assertIsNone(
-            emit_def.axis_logparam(
+            definition_model.axis_logparam(
                 axis(scale_evidence="indexed_by:ffff11b6@structural"), BINDINGS
             )
         )
 
     def test_two_operands_stay_without_live_data(self):
         self.assertIsNone(
-            emit_def.axis_logparam(
+            definition_model.axis_logparam(
                 axis(
                     scale_evidence=(
                         "indexed_by:ffff11ae@structural;"
@@ -131,7 +136,7 @@ class AxisLogparamRuleTest(unittest.TestCase):
 
     def test_operand_with_an_offset_stays_without_live_data(self):
         self.assertIsNone(
-            emit_def.axis_logparam(
+            definition_model.axis_logparam(
                 axis(scale_evidence="indexed_by:ffff11ae+2@structural"),
                 BINDINGS,
             )
@@ -139,7 +144,7 @@ class AxisLogparamRuleTest(unittest.TestCase):
 
     def test_units_other_than_the_declared_units_stay_without_live_data(self):
         self.assertIsNone(
-            emit_def.axis_logparam(
+            definition_model.axis_logparam(
                 axis(
                     units="Base Fuel Schedule (ms)",
                     scale_evidence="indexed_by:ffff102c@structural",
@@ -149,8 +154,6 @@ class AxisLogparamRuleTest(unittest.TestCase):
         )
 
     def test_a_declared_scale_binds_an_axis_of_any_confidence(self):
-        # The overlay compares domains, so a declaration that repeats the axis
-        # expression binds the axis while the physical quantity stays a candidate.
         declared = {
             "logparam": {
                 "ffff11ae": {
@@ -161,11 +164,11 @@ class AxisLogparamRuleTest(unittest.TestCase):
             }
         }
         self.assertEqual(
-            emit_def.axis_logparam(axis(scale_conf="candidate"), declared),
+            definition_model.axis_logparam(axis(scale_conf="candidate"), declared),
             "X_VQ_Engine_Speed",
         )
         self.assertEqual(
-            emit_def.axis_logparam(axis(), declared), "X_VQ_Engine_Speed"
+            definition_model.axis_logparam(axis(), declared), "X_VQ_Engine_Speed"
         )
 
     def test_a_scale_other_than_the_axis_expression_stays_without_live_data(self):
@@ -181,25 +184,22 @@ class AxisLogparamRuleTest(unittest.TestCase):
         for conf in ("candidate", "code"):
             with self.subTest(scale_conf=conf):
                 self.assertIsNone(
-                    emit_def.axis_logparam(axis(scale_conf=conf), declared)
+                    definition_model.axis_logparam(axis(scale_conf=conf), declared)
                 )
 
     def test_malformed_scale_evidence_stops_generation(self):
         with self.assertRaises(SystemExit):
-            emit_def.axis_logparam(
+            definition_model.axis_logparam(
                 axis(scale_evidence="indexed_by:ffff11ae"), BINDINGS
             )
 
-    def test_axis_xml_carries_the_attribute_only_for_a_bound_axis(self):
-        bound = "\n".join(emit_def.axis_xml("Y Axis", axis(), BINDINGS, "sizey"))
-        self.assertIn('logparam="X_VQ_Engine_Speed"', bound)
-        ET.fromstring(bound)
-        unbound = "\n".join(
-            emit_def.axis_xml(
-                "Y Axis", axis(scale_conf="candidate"), BINDINGS, "sizey"
-            )
+    def test_rom_axis_carries_logparam_only_for_a_bound_axis(self):
+        bound = build_rom_defs._build_rom_axis(axis(), BINDINGS, logparam_map={})
+        self.assertEqual(bound["logparam"], "X_VQ_Engine_Speed")
+        unbound = build_rom_defs._build_rom_axis(
+            axis(scale_conf="candidate"), BINDINGS, logparam_map={}
         )
-        self.assertNotIn("logparam", unbound)
+        self.assertIsNone(unbound["logparam"])
 
 
 class LogparamDeclarationTest(unittest.TestCase):
@@ -216,7 +216,6 @@ class LogparamDeclarationTest(unittest.TestCase):
             {"logparam": {"ffff11ae": {"id": "X_A", "units": 1}}},
             {"logparam": {"ffff11ae": {"id": "X_A", "units": "RPM", "x": 1}}},
             {"logparam": {"ffff11ae": {"id": "X_A", "units": "RPM", "scale": ""}}},
-            # A scale is the expression of stored points, which static labels lack.
             {
                 "logparam": {
                     "ffff11ae": {
@@ -230,9 +229,9 @@ class LogparamDeclarationTest(unittest.TestCase):
         for overrides in rejected:
             with self.subTest(overrides=overrides):
                 with self.assertRaises(SystemExit):
-                    emit_def.logparam_bindings(overrides)
-        self.assertEqual(emit_def.logparam_bindings({}), {})
-        binding = emit_def.logparam_bindings(BINDINGS)["ffff102c"]
+                    definition_model.logparam_bindings(overrides)
+        self.assertEqual(definition_model.logparam_bindings({}), {})
+        binding = definition_model.logparam_bindings(BINDINGS)["ffff102c"]
         self.assertEqual(binding.id, "X_VQ_Engine_Load")
         self.assertEqual(binding.units, "Normalized BFS [%]")
         self.assertIsNone(binding.scale)
@@ -242,22 +241,15 @@ class LogparamDeclarationTest(unittest.TestCase):
         published = {
             channel.logger_id for channel in logparams.default_logparam_channels()
         }
-        bindings = emit_def.logparam_bindings(tracked_overrides())
+        bindings = definition_model.logparam_bindings(tracked_overrides())
         self.assertTrue(bindings)
         for operand, binding in bindings.items():
             with self.subTest(operand=operand):
                 self.assertIn(binding.id, published)
 
     def test_tracked_declarations_publish_the_domain_of_their_axes(self):
-        # Overlay Log places the published value on the stored points of every
-        # axis a declaration binds. Where the operand is a stream field, the chain
-        # is checked end to end: the operand address names the field, the
-        # dashboard converts that field into the value the channel publishes, and
-        # the axis expression is that conversion of the stored point times the
-        # power of two its interpolation core multiplies each point by. A declared
-        # scale is the conversion itself, so its multiplier is one.
         overrides = tracked_overrides()
-        declarations = emit_def.logparam_bindings(overrides)
+        declarations = definition_model.logparam_bindings(overrides)
         fields = {
             field["source"]: field["name"]
             for field in stream_fields()
@@ -271,12 +263,12 @@ class LogparamDeclarationTest(unittest.TestCase):
         calibrations = can_telemetry.calibrations(schema)
         checked = {}
         for row in tracked_axes().values():
-            parameter = emit_def.axis_logparam(row, overrides)
+            parameter = definition_model.axis_logparam(row, overrides)
             if not parameter:
                 continue
             (operand,) = [
                 token.target_addr
-                for token in emit_def.provenance.parse_evidence(
+                for token in definition_model.provenance.parse_evidence(
                     row["scale_evidence"], "scale_conf"
                 )
                 if token.role == "indexed_by"
@@ -306,7 +298,6 @@ class LogparamDeclarationTest(unittest.TestCase):
                             eval(declared, {"__builtins__": {}}, {"x": raw}),
                         )
             checked[row["addr"]] = (operand, round(multiplier))
-        # Count-valued flow channels do not bind percentage-presented axes.
         count_sources = {"ffff1170", "ffff1980"}
         for operand in count_sources:
             self.assertEqual(declarations[operand].scale, "x")
@@ -322,10 +313,10 @@ class LogparamDeclarationTest(unittest.TestCase):
         overrides = tracked_overrides()
         used = set()
         for row in tracked_axes().values():
-            if emit_def.axis_logparam(row, overrides):
+            if definition_model.axis_logparam(row, overrides):
                 used.update(
                     token.target_addr
-                    for token in emit_def.provenance.parse_evidence(
+                    for token in definition_model.provenance.parse_evidence(
                         row["scale_evidence"], "scale_conf"
                     )
                     if token.role == "indexed_by"
@@ -334,17 +325,17 @@ class LogparamDeclarationTest(unittest.TestCase):
             operand = table.get("static_axis_operand")
             if operand:
                 used.add(operand)
-        declarations = emit_def.logparam_bindings(overrides)
+        declarations = definition_model.logparam_bindings(overrides)
         self.assertEqual(set(declarations) - used, {"ffff1170", "ffff1980"})
         for row in tracked_axes().values():
             if row["addr"] in {"00011d4c", "00014114"}:
-                self.assertIsNone(emit_def.axis_logparam(row, overrides))
+                self.assertIsNone(definition_model.axis_logparam(row, overrides))
 
 
 class StaticAxisLogparamRuleTest(unittest.TestCase):
     def test_labels_of_a_declared_operand_name_the_parameter(self):
         self.assertEqual(
-            emit_def.static_axis_logparam(
+            definition_model.static_axis_logparam(
                 implicit_map(), labelled_table(), BINDINGS
             ),
             "X_VQ_Coolant_Temperature",
@@ -352,7 +343,7 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
 
     def test_a_table_without_the_declaration_stays_without_live_data(self):
         self.assertIsNone(
-            emit_def.static_axis_logparam(
+            definition_model.static_axis_logparam(
                 implicit_map(),
                 labelled_table(static_axis_operand=None),
                 BINDINGS,
@@ -361,7 +352,7 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
 
     def test_an_operand_outside_the_map_evidence_stops_generation(self):
         with self.assertRaises(SystemExit):
-            emit_def.static_axis_logparam(
+            definition_model.static_axis_logparam(
                 implicit_map(evidence="consumer:0004fbe2@structural"),
                 labelled_table(),
                 BINDINGS,
@@ -369,13 +360,13 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
 
     def test_an_undeclared_operand_stops_generation(self):
         with self.assertRaises(SystemExit):
-            emit_def.static_axis_logparam(
+            definition_model.static_axis_logparam(
                 implicit_map(), labelled_table(), {"logparam": {}}
             )
 
     def test_an_axis_name_other_than_the_declared_name_stops_generation(self):
         with self.assertRaises(SystemExit):
-            emit_def.static_axis_logparam(
+            definition_model.static_axis_logparam(
                 implicit_map(),
                 labelled_table(static_axis_name="Coolant Temperature"),
                 BINDINGS,
@@ -383,7 +374,7 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
 
     def test_a_rom_axis_declaration_does_not_reach_static_labels(self):
         with self.assertRaises(SystemExit):
-            emit_def.static_axis_logparam(
+            definition_model.static_axis_logparam(
                 implicit_map(evidence="indexed_by:ffff11ae@structural"),
                 labelled_table(
                     static_axis_operand="ffff11ae",
@@ -394,7 +385,7 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
 
     def test_a_relocated_map_keeps_its_labels_without_live_data(self):
         self.assertIsNone(
-            emit_def.static_axis_logparam(
+            definition_model.static_axis_logparam(
                 implicit_map(confidence="candidate"), labelled_table(),
                 BINDINGS,
             )
@@ -404,17 +395,20 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
         table = labelled_table()
         del table["static_axis"]
         with self.assertRaises(SystemExit):
-            emit_def.static_axis_logparam(implicit_map(), table, BINDINGS)
+            definition_model.static_axis_logparam(implicit_map(), table, BINDINGS)
 
-    def test_static_axis_xml_carries_the_attribute_only_when_bound(self):
-        bound = "\n".join(emit_def.static_axis_xml(
-            [-40, -30], "Coolant Temperature [deg C]",
+    def test_static_axis_carries_logparam_only_when_bound(self):
+        bound = build_rom_defs._build_static_axis(
+            [-40, -30],
+            "Coolant Temperature [deg C]",
             logparam="X_VQ_Coolant_Temperature",
-        ))
-        self.assertIn('logparam="X_VQ_Coolant_Temperature"', bound)
-        ET.fromstring(bound)
-        unbound = "\n".join(emit_def.static_axis_xml([-40, -30], "Index"))
-        self.assertNotIn("logparam", unbound)
+            logparam_map={},
+        )
+        self.assertEqual(bound["logparam"], "X_VQ_Coolant_Temperature")
+        unbound = build_rom_defs._build_static_axis(
+            [-40, -30], "Index", logparam_map={}
+        )
+        self.assertIsNone(unbound["logparam"])
 
 
 class TrackedDefinitionLogparamTest(unittest.TestCase):
@@ -422,35 +416,38 @@ class TrackedDefinitionLogparamTest(unittest.TestCase):
     def setUpClass(cls):
         cls.overrides = tracked_overrides()
         cls.axes = tracked_axes()
-        cls.rom = ET.parse(ROOT / "defs" / f"{SOURCE_ROM}.xml").getroot().find("rom")
+        cls.pack = load_resolved_pack()
+        cls.rom = cls.pack[SOURCE_ROM]
 
-    def axis_elements(self):
-        for table in self.rom.findall("table"):
-            for element in table.findall("table"):
-                if element.get("type") in {"X Axis", "Y Axis"}:
-                    yield table, element
+    def axis_entries(self):
+        for table in self.rom["tables"]:
+            for axis_key in ("x_axis", "y_axis"):
+                ax = table.get(axis_key)
+                if ax and ax["kind"] == "rom" and ax["address"] is not None:
+                    yield table, ax
 
     def test_every_rom_axis_follows_the_declared_rule(self):
         checked = 0
-        for table, element in self.axis_elements():
-            address = f'{int(element.get("storageaddress"), 16):08x}'
-            with self.subTest(table=table.get("name"), axis=address):
+        for table, ax in self.axis_entries():
+            address = f'{ax["address"]:08x}'
+            with self.subTest(table=table["name"], axis=address):
                 self.assertEqual(
-                    element.get("logparam"),
-                    emit_def.axis_logparam(self.axes[address], self.overrides),
+                    ax["logparam"],
+                    definition_model.axis_logparam(self.axes[address], self.overrides),
                 )
             checked += 1
         self.assertGreater(checked, 0)
 
     def test_every_static_axis_follows_the_declared_rule(self):
         bound = set()
-        for table in self.rom.findall("table"):
-            for element in table.findall("table"):
-                if not element.get("type", "").startswith("Static"):
+        for table in self.rom["tables"]:
+            for axis_key in ("x_axis", "y_axis"):
+                ax = table.get(axis_key)
+                if not ax or ax["kind"] != "static":
                     continue
-                if element.get("logparam"):
-                    bound.add((table.get("name"), element.get("logparam")))
-                    self.assertIsNotNone(element.get("name"))
+                if ax.get("logparam"):
+                    bound.add((table["name"], ax["logparam"]))
+                    self.assertTrue(ax.get("name"))
         parameters = {parameter for _name, parameter in bound}
         self.assertEqual(
             parameters,
@@ -467,25 +464,22 @@ class TrackedDefinitionLogparamTest(unittest.TestCase):
             "End of Injection Angle - Conditional": "X_VQ_Engine_Speed",
         }
         found = {}
-        for table in self.rom.findall("table"):
-            for element in table.findall("table"):
-                if element.get("logparam") and element.get(
-                        "type", "").startswith("Static"):
-                    found[table.get("name")] = element.get("logparam")
+        for table in self.rom["tables"]:
+            for axis_key in ("x_axis", "y_axis"):
+                ax = table.get(axis_key)
+                if ax and ax["kind"] == "static" and ax.get("logparam"):
+                    found[table["name"]] = ax["logparam"]
         for name, parameter in expected.items():
             with self.subTest(table=name):
                 self.assertEqual(found.get(name), parameter)
 
     def surface_parameters(self):
         params = {}
-        for table in self.rom.findall("table"):
-            if table.get("type") == "3D":
-                axes = {
-                    element.get("type").removeprefix("Static "): element.get("logparam")
-                    for element in table.findall("table")
-                }
-                params[table.get("name")] = (
-                    axes.get("X Axis"), axes.get("Y Axis")
+        for table in self.rom["tables"]:
+            if table["type"] == "3D":
+                params[table["name"]] = (
+                    table["x_axis"]["logparam"] if table.get("x_axis") else None,
+                    table["y_axis"]["logparam"] if table.get("y_axis") else None,
                 )
         return params
 
@@ -506,8 +500,6 @@ class TrackedDefinitionLogparamTest(unittest.TestCase):
                 )
 
     def test_fuel_compensation_count_columns_do_not_bind_percentage_axes(self):
-        # The feed publishes 0xFFFF1170 counts; axis 0x11D4C retains a
-        # candidate percentage presentation with no physical reference.
         params = self.surface_parameters()
         for index in range(1, 6):
             name = f"Map {index} - Fuel Compensation - Main"
@@ -517,15 +509,9 @@ class TrackedDefinitionLogparamTest(unittest.TestCase):
                 )
 
     def test_requested_torque_count_columns_do_not_bind_percentage_axes(self):
-        # The primary feed carries counts and the validation copy is not
-        # streamed. Neither binds an axis presented in candidate percent.
         params = self.surface_parameters()
         self.assertEqual(
-            params["Requested Torque Conversion by QH0 - Primary"],
-            (None, "X_VQ_Engine_Speed"),
-        )
-        self.assertEqual(
-            params["Requested Torque Conversion by QH0 - Validation Copy"],
+            params["Requested Torque Conversion by QH0"],
             (None, "X_VQ_Engine_Speed"),
         )
 
@@ -538,10 +524,9 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
         cls.overrides = tracked_overrides()
         cls.profiles = rom_address_profiles.load_registry()
         cls.published = logparams.published_fields()
+        cls.pack = load_resolved_pack()
 
     def test_a_parameter_from_an_unavailable_field_loses_its_operands(self):
-        # Relocated targets with planned CAN telemetry withhold every
-        # custom-telemetry operand while keeping stock-bus operands.
         expected_telemetry_operands = {
             operand
             for operand, entry in self.overrides["logparam"].items()
@@ -576,8 +561,6 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
             ),
             telemetry_unavailable=(*profile.telemetry_unavailable, *unavailable_fields),
         )
-        # An unavailable load field withholds both declared operands even
-        # when the tracked target has a reviewed source for that field.
         with patch.object(rom_address_profiles, "profile_for_rom", return_value=unavailable):
             self.assertEqual(
                 definition_projections.unpublished_operands("1ND0A", self.overrides),
@@ -601,11 +584,12 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
         )
 
     def test_1ek7a_mixture_overlay_keeps_stock_bus_engine_speed_while_telemetry_is_planned(self):
-        root = ET.parse(ROOT / "defs" / "1EK7A.xml").getroot()
-        mixture = root.find("./rom/table[@name='Target Mixture - Main']")
-        axes = {axis.get("type"): axis.get("logparam") for axis in mixture.findall("table")}
-        self.assertIsNone(axes["X Axis"])
-        self.assertEqual(axes["Y Axis"], "X_VQ_Engine_Speed")
+        mixture = next(
+            table for table in self.pack["1EK7A"]["tables"]
+            if table["name"] == "Target Mixture - Main"
+        )
+        self.assertIsNone(mixture["x_axis"]["logparam"])
+        self.assertEqual(mixture["y_axis"]["logparam"], "X_VQ_Engine_Speed")
 
     def test_no_projected_axis_names_an_unpublished_parameter(self):
         checked = 0
@@ -619,11 +603,12 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
                 }
             else:
                 missing = set(self.published)
-            root = emit_def.resolve_rom_xml(rom)
             bound = {
-                element.get("logparam")
-                for element in root.iter("table")
-                if element.get("logparam")
+                ax["logparam"]
+                for table in self.pack[rom]["tables"]
+                for axis_key in ("x_axis", "y_axis")
+                for ax in (table.get(axis_key),)
+                if ax and ax.get("logparam")
             }
             with self.subTest(rom=rom):
                 self.assertFalse(bound & missing)

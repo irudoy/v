@@ -66,7 +66,7 @@ Exclusions:
 - graphify is not connected. [Commands](#12-commands) and
   [Access guard](#15-access-guard) list the mechanisms `kb` takes over from
   it.
-- `defs/vq-rom-defs.json`, compatibility RomRaider XML, and the host decoder
+- `defs/vq-rom-defs.json` and the host decoder
   stay generated files that anyone may read; `kb` does not replace them.
 
 ## 2. Terms
@@ -753,7 +753,7 @@ describe, so a rename or a move carries them:
 |---|---|---|
 | `[editor]` | `tbl`, `axis`, `const` | `name`, `category`, `order`, `emit`, `format`, `fine`, `coarse`, `mask`, `constant_content`, `static_axis`, `static_axis_name`, `static_axis_operand`, `static_axis_x`, `static_axis_x_name`, `static_axis_y`, `static_axis_y_name` |
 | `[[editor.view]]` | `tbl`, `const` | A masked view: `name`, `category`, `mask`, `unit`, `scale`, `to_raw`, `format`, `fine`, `coarse` |
-| `[logparam]` | `ram`, `reg` | RomRaider logger parameter: `id`, `unit`, `scale`, `static_axis_name` |
+| `[logparam]` | `ram`, `reg` | Logger parameter binding: `id`, `unit`, `scale`, `static_axis_name` |
 | `[[diagnostic]]` | any meaning | Diagnostic binding: `id`, `kind`, `label`, `key`, `claim` (an inline table of `label` and `id`), `applicability`, `scope` (image or layout ids), `priority`, `level`, `note`, and `[[diagnostic.evidence]]` |
 | `[[ledger]]` | a meaning with a legacy row | View selectors: `registry`, `order`, selected `fields`, `notes` indices, evidence indices for `identity`, `contract`, and `scale`; optional diagnostic `binding`, curated `title` or former `name`, and `storage_description` |
 | `[[ledger.dependency]]` | a ledger view | A selected canonical link: token `role`, meaning `to`, link `type`, claiming `end`, optional `link_role`, `relies`, `supports`, and optional numeric `offset` with its `offset_text` spelling |
@@ -771,7 +771,7 @@ state, the 8MFK images JK00C and JK00D. The role set of each family, VQ37VHR
 or 8MFK, is the union of the roles that its images carry: every image of the
 family carries each role of that set or declares it absent with a reason, and
 an absence outside that set is stale. The generators of the editor
-definitions, the RomRaider files, and the diagnostic bindings read these
+definitions and the diagnostic bindings read these
 tables.
 
 Ledger selectors reproduce column presence and row order without owning a
@@ -2005,7 +2005,7 @@ read = "guarded"
   complete run and supplies no reproduction evidence.
 - No projection is edited by hand: the access guard refuses the edit and the
   check reports the difference.
-- Editor definitions (`defs/vq-rom-defs.json` and compatibility RomRaider XML)
+- Editor definitions (`defs/vq-rom-defs.json`)
   and the host decoder are `open`. Ledgers and registries whose facts live in
   `kb/` are `guarded`.
 - A projection without consumers is removed.

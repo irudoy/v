@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-import xml.etree.ElementTree as ET
 
 import pytest
 
-from tools.mapkit import build_rom_defs, calibrator_descriptions, emit_def
+from tools.mapkit import build_rom_defs, calibrator_descriptions
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -63,15 +62,3 @@ def test_every_json_table_parameter_and_axis_has_clean_calibrator_description():
                 assert not ax_violations, (
                     f"{rid}: {tname} {axis_name} ({aname}): {ax_violations}"
                 )
-
-
-@pytest.mark.parametrize("rom", ("JK08A", "JK00D", "JK78C", "1ND0A", "1ME3B", "1EK7A"))
-def test_compatibility_xml_descriptions_have_no_re_proof_leaks(rom):
-    root = emit_def.resolve_rom_xml(rom)
-    assert root is not None
-    for table in root.findall("./table"):
-        name = table.get("name") or ""
-        desc = (table.findtext("./description") or "").strip()
-        assert desc, f"{rom}.xml: {name} lacks <description>"
-        violations = calibrator_descriptions.find_hygiene_violations(desc)
-        assert not violations, f"{rom}.xml: {name}: {violations} ({desc!r})"

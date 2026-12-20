@@ -2,7 +2,7 @@ import hashlib
 
 import pytest
 
-from tools.mapkit import emit_def
+from tools.mapkit import build_rom_defs, definition_model
 from tools.mapkit import rom as romkit
 from tools.mapkit import vq37_native_tables
 
@@ -777,10 +777,12 @@ def test_registry_labels_a_2d_table_without_graph_axes_by_static_axes():
     }
     assert "static_axis" not in presentation
     model = vq37_native_tables._model(table, "Probe note.")
-    assert emit_def.definition_failure(model, {}, presentation) is None
-    xml = "\n".join(emit_def.table_axes_xml(model, presentation, {}, {}))
-    assert 'type="Static X Axis" name="Column" sizex="2"' in xml
-    assert 'type="Static Y Axis" name="Row" sizey="3"' in xml
+    assert definition_model.definition_failure(model, {}, presentation) is None
+    x_axis, y_axis = build_rom_defs._build_table_axes(
+        model, presentation, {}, {}, logparam_map={}
+    )
+    assert (x_axis["kind"], x_axis["name"], x_axis["length"]) == ("static", "Column", 2)
+    assert (y_axis["kind"], y_axis["name"], y_axis["length"]) == ("static", "Row", 3)
 
 
 def test_registry_labels_a_scalar_by_one_text_label():

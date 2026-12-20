@@ -1,8 +1,7 @@
 # ECU definition sources and projections
 
-`defs/` contains the primary [`nulz`](https://github.com/nulz-org/studio)
-(`nulz.vq`) definition pack (`vq-rom-defs.json`), compatibility-only per-layout
-RomRaider XML files (`<CANONICAL>.xml`), and the configuration for generating them. See [registries/](registries/) for
+`defs/` contains the project-native [`nulz`](https://github.com/nulz-org/studio)
+(`nulz.vq`) definition pack (`vq-rom-defs.json`) and the configuration for generating it. See [registries/](registries/) for
 machine-readable ledgers and cross-ROM correspondence and [analysis/](analysis/)
 for mechanism specifications and their claim manifests, grouped by subsystem.
 Pinned external definition sources live under
@@ -44,8 +43,7 @@ Editor outputs and their configuration files are listed by filename in `defs/`.
 | `vq37-native-tables.toml` | Exact VQ37 calibration tables and axes that have no canonical source, with stock value and accessor bindings and declared absent roles | no, `kb` projection |
 | `rom-identities.toml` | Target-specific ROM identity metadata | yes |
 | `JK08A.maps.csv` | Catalog ledger projected from Memgraph | no, regenerate |
-| `vq-rom-defs.json` | Primary multi-ROM definition pack for `nulz` (`nulz.vq`) | no, regenerate |
-| `<CANONICAL>.xml` | Self-contained per-layout compatibility-only RomRaider XML projection (canonical ROM and exact-code siblings under one `<roms>` root) | no, regenerate |
+| `vq-rom-defs.json` | Project-native multi-ROM definition pack for `nulz` (`nulz.vq`) | no, regenerate |
 
 The exact ROM supplies every map and axis value during ingestion. Handwritten
 files must not duplicate image values. The graph is a reproducible relationship
@@ -207,8 +205,8 @@ dispatcher slots, the exhaust-cam surfaces and standstill exhaust-VTC override
 constants of the removed exhaust valve timing subsystem, target algorithms
 whose table geometry differs, and the three
 canonical ignition surfaces, whose homologs sit in the coordinator half that
-the stock configuration leaves unexecuted. The JK78C registry enables native
-RomRaider checksum handling, target-specific Map Switching, and the CAN
+the stock configuration leaves unexecuted. The JK78C registry enables checksum
+support, target-specific Map Switching, and the CAN
 telemetry startup switch from the validated runtime profile. The target-native fuel-cut projection adds the adjacent activation and
 release caps plus independent eight-point curves used by the registered
 native state machine. The target-native table registry adds the
@@ -253,8 +251,7 @@ because all address-bearing executable code is byte-identical to 1ND0A, while
 its identity, stock calibration values, and image hash remain independent.
 Both 1ND definitions expose target-specific Map Switching storage and the CAN
 telemetry startup switch. The project checksum implementation covers the
-fields owned by the selected checksum layout, but native RomRaider checksum
-metadata cannot represent the complete layout. Their target-native fuel-cut maps are shared at the same
+fields owned by the selected checksum layout. Their target-native fuel-cut maps are shared at the same
 addresses, while each definition remains bound to its independent stock image
 hash. The
 1ND VVEL registry carries its target-native tables and axes at
@@ -295,8 +292,8 @@ whose contract equals the 1ND0A wrapper, exact target storage, and target
 literals. The unsupported roles follow the 1ND projection; the
 canonical ignition surfaces among them have no homolog at all: the target ignition coordinator `0x0797CC` carries only its
 mode-selected surfaces and no target function reproduces the gated stock-inert
-trio path of 1ND0A `0x074D98`. The projection declares checksum support with
-native RomRaider metadata over the `sh7059_1me3b` layout. The definition
+trio path of 1ND0A `0x074D98`. The projection declares checksum support
+over the `sh7059_1me3b` layout. The definition
 exposes the 1ME3B runtime allocation of `rom-address-profiles.toml`: Map 2-5
 storage for the registered switched families, the target-native fuel-cut caps
 and curves of the VQ37 registry, and the CAN telemetry
@@ -411,57 +408,46 @@ claims and evidence remain in the CSV layer rather than being copied into prose.
 
 ## Generated definitions
 
-`tools/mapkit/emit_def.py` resolves the selected ROM through either exact-code
-inheritance or a SHA-bound relocated definition projection. It reads the
-canonical live graph projection, applicable DTC manifest,
+`tools/mapkit/definition_model.py` resolves each selected ROM through either
+exact-code inheritance or a SHA-bound relocated definition projection. It reads
+the canonical live graph projection, applicable DTC manifest,
 `JK08A.overrides.toml`, `rom-identities.toml`, the selected exact stock image,
 and current patch layout manifests into one validated `TargetDefinitionModel`.
 `tools/mapkit/build_rom_defs.py` projects every registered model directly into
-the primary `defs/vq-rom-defs.json` pack (with native `1D` scalar parameters
-and no synthetic axes), while `emit_def.py` renders compatibility-only
-RomRaider XML (`defs/<ROM>.xml`). The `all` mode renders every identity
-registered in `rom-identities.toml`; it stages the full set and leaves existing
-outputs unchanged if any target fails.
+`defs/vq-rom-defs.json` (with native `1D` scalar parameters, synchronized
+mirrors, unified multi-segment DTC switches, and single-hop
+`inherits_tables_from` deduplication across exact-code siblings).
 
 ```bash
 make defs-generate
 ```
 
-Use `make defs-generate DEFS_ROM=JK00A` to regenerate only one target. Canonical
-ledgers are derived independently from the registered inheritance sources. The
-generated RomRaider identity intentionally omits the optional `flashmethod`
-field. A dump tool or a community definition does not establish a validated
-flashing path for this ECU family.
+Canonical ledgers are derived independently from the registered inheritance
+sources.
 
 The generator validates ROM identity, exact inheritance or projection hashes,
 map geometry, scaling, visibility, DTC stock bytes, and every target capability
 enabled in `definition-projections.toml`. The `checksum` capability binds a
-target to a verified project checksum layout, while `romraider_checksum`
-states that native RomRaider handlers maintain every checksum field that a
-definition entity can invalidate: a checksum domain without a native handler
-is admissible only when its whole region lies below the editable floor, the
-first primary SUM16 field, and `emit_def.py` fails when a published entity
-lies outside every native checksum region. A visible map must
-pass the definition gate. Hidden research maps remain in the graph and ledger.
-Presentation text uses the explicit `{target_rom}` token where a target label
-is required; source ROM labels and evidence filenames are never rewritten as
-target labels.
+target to a verified project checksum layout. Every editable extent in
+`defs/vq-rom-defs.json` is validated against builder writable ranges or the
+stock calibration checksum domain (`tools/mapkit/editor_ranges.py`). A visible
+map must pass the definition gate. Hidden research maps remain in the graph and
+ledger. Presentation text uses the explicit `{target_rom}` token where a target
+label is required; source ROM labels and evidence filenames are never rewritten
+as target labels.
 
 Each definition keeps the selected ROM identity. A target with map switching
 enabled uses its own stock Map 1 storage. The exact-code family derives Map 2
 through Map 5 from `patches/map-switching-layout.toml`; relocated targets with
 that capability use an explicit `patches/rom-address-profiles.toml` allocation,
-including separate exhaust-bank families. Rolling Launch and native checksum
-metadata are emitted only when their independent target capabilities are
-enabled.
+including separate exhaust-bank families. Rolling Launch and checksum layouts
+are emitted only when their independent target capabilities are enabled.
 Neither projection creates speculative canonical graph maps or copies JK08A
 calibration values into another ROM.
 
-`defs/vq-rom-defs.json` and compatibility RomRaider XML receive equivalent
-calibration tables, switches, and controls from the same in-memory model. A ROM
-with a verified builder must pass the builder and checksum gates documented in
-`../patches/rom-builder.md`; a definition-only target remains ineligible for
-flashing.
+A ROM with a verified builder must pass the builder and checksum gates
+documented in `../patches/rom-builder.md`; a definition-only target remains
+ineligible for flashing.
 
 ## DTC controls
 
@@ -481,9 +467,9 @@ not the complete physical meaning of a monitor or complete disabling.
 Relocated registries retain their nine-column format and carry no canonical
 byte evidence.
 
-The generator validates stock bytes before creating controls. Both
-`defs/vq-rom-defs.json` and compatibility RomRaider XML expose coordinated
-native switches for descriptor and attribute ranges. Duplicate public codes remain
+The generator validates stock bytes before creating controls.
+`defs/vq-rom-defs.json` exposes atomic multi-segment switches covering both
+descriptor and attribute ranges for each record. Duplicate public codes remain
 separate records when the ROM contains distinct paths. No implicit all-DTC
 control exists.
 

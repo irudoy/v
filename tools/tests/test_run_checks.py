@@ -11,7 +11,8 @@ def test_lanes_partition_graph_docker_and_offline_checks():
     assert graph_labels == [
         "kb-check",
         "kb-bench",
-        "emit-def",
+        "rom-defs",
+        "validate-map-switching",
         "build-tracker",
         "romviz-build",
     ]

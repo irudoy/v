@@ -66,54 +66,40 @@ labels when the stock reader selects a different grid.
 
 ## Generated editor definitions
 
-Generate the primary `defs/vq-rom-defs.json` pack and compatibility-only
-RomRaider XML for every registered ROM:
+Generate the `defs/vq-rom-defs.json` pack and map ledger for every registered ROM:
 
 ```bash
 make defs-generate
 ```
 
-The all-target mode obtains its ordered target set from
-`defs/rom-identities.toml`, reuses each canonical graph projection, and stages
-the complete output set before replacing tracked artifacts. A failure for one
-target leaves every existing definition unchanged. Use
-`make defs-generate DEFS_ROM=<ROM>` to regenerate one compatibility XML target
-while retaining the independently selected canonical ledger. `emit_def.py`'s
-optional second positional argument selects an alternate XML path for a
-reproducibility comparison; `build_rom_defs.py` builds `defs/vq-rom-defs.json`
-directly from `emit_def.build_target_model()` without reading XML files.
+`build_rom_defs.py` obtains its ordered target set from
+`defs/rom-identities.toml`, reuses each canonical graph projection, builds each
+ROM via `definition_model.build_target_model()`, deduplicates identical table
+sets across exact-code siblings with single-hop `inherits_tables_from`, and
+validates every target before writing `defs/vq-rom-defs.json`.
 The generator validates the selected ROM identity, inheritance or relocated
 projection hashes, canonical graph facts, definition gate, applicable target
 DTC storage, presentation schema, and each capability enabled for a relocated
-target before writing either projection. The registry distinguishes a verified
-project checksum layout from native RomRaider metadata that maintains every
-checksum field a definition entity can invalidate. `alt2` covers the runtime
-XOR and SUM pair together with both primary SUM16 fields, and `alt` covers a
-second runtime pair when the layout declares one. A layout domain without a
-native handler is admissible only when its whole region lies below the lowest
-published entity, and the generator fails when any entity falls outside the
-declared regions.
-Native checksum metadata, map switching, Rolling Launch, and editor switches
+target. Checksum layouts, map switching, Rolling Launch, and editor switches
 remain absent when the target registry does not declare their contracts.
 Target-specific wording uses only the explicit
 `{target_rom}` presentation token. Canonical source labels and evidence paths
 are preserved verbatim.
 
-The generated headers identify their inputs and warn that manual changes do not
-survive regeneration. Change the tracked canonical source layer or target
-identity and run the generator again instead of editing generated definitions.
+Change the tracked canonical source layer or target identity and run the
+generator again instead of editing `defs/vq-rom-defs.json` directly.
 
-For a runtime target, every writable extent in both `defs/vq-rom-defs.json` and
-compatibility XML must fit a builder calibration range or a Rolling Launch or
-Rotational Idle configuration record transferred in a build profile. The
-generator checks complete table, axis, switch, and bitwise-switch extents before
-writing either projection. The allowed storage comes from
+For a runtime target, every writable extent in `defs/vq-rom-defs.json` must fit
+a builder calibration range or a Rolling Launch or Rotational Idle
+configuration record transferred in a build profile. The generator checks
+complete table, axis, switch, mirror, and bitwise-switch extents before writing
+the pack. The allowed storage comes from
 `patches/calibration_ranges.py` and the target runtime layouts. An image with
 editor support alone takes its writable window from the stock calibration
 SUM16 domain, with the identity and checksum fields excluded.
 
 An axis outside that storage, including the load axis of Engine Torque Surface,
-uses fixed read-only labels in `defs/vq-rom-defs.json` and compatibility XML.
+uses fixed read-only labels in `defs/vq-rom-defs.json`.
 The labels are calculated from the selected ROM's SHA-bound stock bytes with
 the reviewed axis expression. They carry no writable ROM address and retain any
 applicable Logger binding. The artifact tests compare the labels against each
@@ -148,8 +134,7 @@ uv run python tools/mapkit/presentation_audit.py
 `make check` runs the same audit as `--check`, which prints one status line and
 fails on the same violations.
 
-Validate the live graph model against both tracked common definition files
-without writing a ROM:
+Validate the live graph model against `defs/vq-rom-defs.json` without writing a ROM:
 
 ```bash
 uv run python tools/mapkit/validate_map_switching.py
@@ -163,13 +148,11 @@ ROM:
 uv run python tools/mapkit/definition_projections.py --check
 ```
 
-Compare `defs/vq-rom-defs.json`, every registered compatibility XML, and the
-canonical map ledger with the same production renderers without replacing
-existing outputs:
+Compare `defs/vq-rom-defs.json`, the canonical map ledger, and projected DTC
+registries with the production renderers without replacing existing outputs:
 
 ```bash
 uv run python tools/mapkit/build_rom_defs.py --check
-uv run python tools/mapkit/emit_def.py all --check
 uv run python tools/maps/build_tracker.py all --check
 uv run python tools/mapkit/dtc_projection.py --check
 ```
@@ -180,12 +163,12 @@ maps the differing stock records to their readers and monitor call sites.
 Each command retains one primary read lock and read-only graph transaction
 through rendering and byte comparison. Temporary files are outside the output
 directory. Missing, changed, and unexpected projection files cause failure;
-regenerate with `make defs-generate`. `make check` runs both comparisons after
+regenerate with `make defs-generate`. `make check` runs these comparisons after
 the graph preflight and compares the complete bytes of the relocated DTC
 registries, including CSV framing and line endings. DTC regeneration uses
 `uv run python tools/mapkit/dtc_projection.py --write`; `--check` and `--write`
-are mutually exclusive. The full Python unit contract also exercises primary JSON, compatibility XML,
-DTC, map-switching, and native `1D` scalar behavior:
+are mutually exclusive. The full Python unit contract also exercises JSON
+definition models, DTC switches, map-switching, and native `1D` scalar behavior:
 
 ```bash
 uv run pytest -q tools/mapkit/tests
@@ -242,14 +225,13 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
   address bounds are validated before emission.
 - Relocated definitions retain canonical provenance while applying only
   explicit target-address bindings.
-- `defs/vq-rom-defs.json` and compatibility RomRaider XML render from the same
-  validated `TargetDefinitionModel`.
+- `defs/vq-rom-defs.json` renders directly from the validated
+  `TargetDefinitionModel`.
 - Single-cell (`1x1`) calibration scalars emit as native `1D` parameters with
-  no synthetic axis in both JSON (`x_axis = null, y_axis = null`) and
-  compatibility XML (`type="1D"`).
+  no synthetic axis (`x_axis = null, y_axis = null`).
 - `[logparam]` of the meaning of a runtime lookup operand, which the
-  presentation layer renders as `[logparam.<operand>]`, declares the Logger
-  ID, the axis units, and optionally the axis expression for the operand. A RomRaider axis names a Logger parameter in `logparam` only when
+  presentation layer renders as `[logparam.<operand>]`, declares the logger
+  ID, the axis units, and optionally the axis expression for the operand. An axis names a logger parameter in `logparam` only when
   its scale evidence names exactly that one `indexed_by` operand without an
   offset, its units equal the declared units, and both sides convert through
   the same multiplier: the declaration repeats the axis expression in `scale`,
@@ -263,8 +245,6 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
   encodes such a field from a cleared zero source, so the parameter reads zero
   there.
 - Canonical category paths use ` / ` internally and in `defs/vq-rom-defs.json`.
-  Compatibility RomRaider XML renders those paths with its `//` hierarchy
-  separator.
 - Map slots remain in their canonical functional categories and use the slot
   number in the editor name; each target retains its own ROM identity.
 - `presentation.default_emit` sets default visibility, and `emit = false` hides

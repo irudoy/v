@@ -3,12 +3,11 @@
 import struct
 from types import SimpleNamespace
 import unittest
-import xml.etree.ElementTree as ET
 
 from patches import launch_control as contract
 from patches import launch_control_layout
 from tools.mapkit import build_rom_defs
-from tools.mapkit import emit_def
+from tools.mapkit import definition_model
 from tools.mapkit import launch_control as projection_module
 
 
@@ -89,7 +88,7 @@ class LaunchControlDefinitionTest(unittest.TestCase):
         offset_addr = result.address("target_speed_offset")
         self.assertEqual(result.maps[offset_addr]["storagetype"], "int16")
 
-    def test_primary_json_and_romraider_render_all_launch_control_views(self):
+    def test_primary_json_renders_all_launch_control_views(self):
         result = projection_module.project_definition_model(
             {},
             {
@@ -114,18 +113,8 @@ class LaunchControlDefinitionTest(unittest.TestCase):
             target_rom="JK08A",
         )
         calibrations = [result.maps[addr] for _, addr in result.control_addresses]
-        xml_lines = []
-        for cal in calibrations:
-            xml_lines.extend(emit_def.table_xml(cal, result.overrides, {}, "JK08A"))
-        bitwise = emit_def.bitwise_switches(result.overrides)
-        for idx, entry in enumerate(bitwise, 1):
-            xml_lines.extend(emit_def.bitwise_switch_xml(entry, idx))
+        bitwise = definition_model.bitwise_switches(result.overrides)
         switches = result.overrides.get("switch", [])
-        for idx, entry in enumerate(switches, 1):
-            xml_lines.extend(emit_def.switch_xml(entry, idx))
-        xml_text = "<rom>" + "\n".join(xml_lines) + "</rom>"
-        root = ET.fromstring(xml_text)
-        self.assertEqual(len(root.findall("./table")), 55)
 
         model = SimpleNamespace(
             rom="JK08A",
@@ -140,6 +129,7 @@ class LaunchControlDefinitionTest(unittest.TestCase):
             model, checksum_layout=None, logparam_map={},
         )
         json_tables = rom_entry["tables"]
+        self.assertEqual(len(json_tables), 55)
         cal_json = [t for t in json_tables if t["type"] == "1D"]
         bw_json = [t for t in json_tables if t["type"] == "BitwiseSwitch"]
         self.assertEqual(len(cal_json), 53)
@@ -155,8 +145,6 @@ class LaunchControlDefinitionTest(unittest.TestCase):
         self.assertEqual(offset_tbl["storage_type"], "int16")
         bw_bit_names = {bit["name"] for t in bw_json for bit in t["bits"]}
         for slot in range(1, 6):
-            self.assertIn(f"Map {slot} - Stationary Launch Enable", xml_text)
-            self.assertIn(f"Map {slot} - Rolling Launch Enable", xml_text)
             self.assertIn(f"Map {slot} - Stationary Launch Enable", bw_bit_names)
             self.assertIn(f"Map {slot} - Rolling Launch Enable", bw_bit_names)
 

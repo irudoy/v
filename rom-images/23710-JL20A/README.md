@@ -16,7 +16,7 @@ Closest L0 anchor: `JK08A` (87.0% symmetric 64-byte code windows, 14/14
 interpolation kernels shifted by +76..+112 bytes). All 294 `definitions`
 tables and axes are verified directly against the stock binary via `bin-reader`
 evidence, with 48 projected DTC records (`defs/registries/JL20A.dtc.csv`) and
-generated `defs/JL20A.xml` / `defs/JL20A.xdf`.
+the `JL20A` entry in `defs/vq-rom-defs.json`.
 
 Identity and stock hashes are authoritative in `../roms.csv` and
 `../homology.csv`.

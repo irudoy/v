@@ -1,68 +1,61 @@
 import json
 from pathlib import Path
-import xml.etree.ElementTree as ET
 
 from patches import rom_address_profiles
-from tools.mapkit import build_rom_defs, emit_def, logparams
+from tools.mapkit import build_rom_defs, definition_model, logparams
 
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
 TARGETS = {
     "JK00C": {
-        "checksum_sum": "0x97A0",
-        "checksum_xor": "0x9798",
-        "intake_cvtc_target": "0x0B7BE",
-        "exhaust_cvtc_target": "0x0B6BE",
-        "exhaust_cvtc_cold": "0x0B67E",
-        "exhaust_cvtc_correction": "0x0AECE",
+        "checksum_sum": 0x97A0,
+        "checksum_xor": 0x9798,
+        "runtime_b_end": 0x22628,
+        "intake_cvtc_target": 0x0B7BE,
+        "exhaust_cvtc_target": 0x0B6BE,
+        "exhaust_cvtc_cold": 0x0B67E,
+        "exhaust_cvtc_correction": 0x0AECE,
         "switches": {
-            "Developer Immobilizer": "0x873F",
-            "Cruise Control Switch": "0x8B59",
+            "Developer Immobilizer": 0x873F,
+            "Cruise Control Switch": 0x8B59,
         },
     },
     "JK00D": {
-        "checksum_sum": "0x97B0",
-        "checksum_xor": "0x97A8",
-        "intake_cvtc_target": "0x0B7CE",
-        "exhaust_cvtc_target": "0x0B6CE",
-        "exhaust_cvtc_cold": "0x0B68E",
-        "exhaust_cvtc_correction": "0x0AEDE",
+        "checksum_sum": 0x97B0,
+        "checksum_xor": 0x97A8,
+        "runtime_b_end": 0x22628,
+        "intake_cvtc_target": 0x0B7CE,
+        "exhaust_cvtc_target": 0x0B6CE,
+        "exhaust_cvtc_cold": 0x0B68E,
+        "exhaust_cvtc_correction": 0x0AEDE,
         "switches": {
-            "Developer Immobilizer": "0x8740",
-            "Cruise Control Switch": "0x8B5A",
+            "Developer Immobilizer": 0x8740,
+            "Cruise Control Switch": 0x8B5A,
         },
     },
 }
 
 JK78C_MAP_ADDRESSES = {
-    "Map 1 - Fuel Compensation - Main - Default": "0x09EBA",
-    "Map 1 - Fuel Compensation - Main - Alternate [stored count]": "0x09FBA",
-    "Map 1 - Engine Speed Limit - Fuel Cut Caps": "0x09040",
-    "Map 1 - Engine Speed Limit - Fuel Cut Curves": "0x16BF4",
-    "Map 1 - Timing-State Addend - Warm DFCO Transition - Default": "0x137E8",
-    "Map 1 - Timing-State Addend - Warm DFCO Transition - Alternate": "0x137F0",
-    "Target Mixture - Main": "0x0A3CA",
-    "Target Mixture Multiplier - High-Detonation State": "0x13AD8",
+    "Map 1 - Fuel Compensation - Main - Default": 0x09EBA,
+    "Map 1 - Fuel Compensation - Main - Alternate [stored count]": 0x09FBA,
+    "Map 1 - Engine Speed Limit - Fuel Cut Caps": 0x09040,
+    "Map 1 - Engine Speed Limit - Fuel Cut Curves": 0x16BF4,
+    "Map 1 - Timing-State Addend - Warm DFCO Transition - Default": 0x137E8,
+    "Map 1 - Timing-State Addend - Warm DFCO Transition - Alternate": 0x137F0,
+    "Target Mixture - Main": 0x0A3CA,
+    "Target Mixture Multiplier - High-Detonation State": 0x13AD8,
 }
 
 ONE_ND_MAP_ADDRESSES = {
-    "MAF Factor": "0x08939",
-    "Map 1 - Fuel Compensation - Main - Default": "0x0A1C0",
-    "Map 1 - Fuel Compensation - Main - Alternate [stored count]": "0x0A2C0",
-    "Map 1 - Engine Speed Limit - Fuel Cut Caps": "0x091D2",
-    "Map 1 - Engine Speed Limit - Fuel Cut Curves": "0x17202",
-    "Map 1 - Timing-State Addend - Warm DFCO Transition - Default": "0x13C1A",
-    "Map 1 - Timing-State Addend - Warm DFCO Transition - Alternate": "0x13C22",
+    "MAF Factor": 0x08939,
+    "Map 1 - Fuel Compensation - Main - Default": 0x0A1C0,
+    "Map 1 - Fuel Compensation - Main - Alternate [stored count]": 0x0A2C0,
+    "Map 1 - Engine Speed Limit - Fuel Cut Caps": 0x091D2,
+    "Map 1 - Engine Speed Limit - Fuel Cut Curves": 0x17202,
+    "Map 1 - Timing-State Addend - Warm DFCO Transition - Default": 0x13C1A,
+    "Map 1 - Timing-State Addend - Warm DFCO Transition - Alternate": 0x13C22,
 }
-
-
-def _xml_tables(rom):
-    target = emit_def.resolve_rom_xml(rom)
-    return target, {
-        table.get("name"): table
-        for table in target.findall("table")
-    }
 
 
 def _json_pack():
@@ -73,6 +66,13 @@ def _json_pack():
 def _json_tables(pack, rom):
     rom_entry = pack["roms"][rom]
     return rom_entry, {table["name"]: table for table in rom_entry["tables"]}
+
+
+def _runtime32_by_key(rom_entry):
+    return {
+        domain["key"]: domain
+        for domain in rom_entry["checksum_layout"]["runtime32"]
+    }
 
 
 def test_native_fuel_artifacts_preserve_stored_counts_and_mixed_axis_storage():
@@ -96,40 +96,28 @@ def test_native_fuel_artifacts_preserve_stored_counts_and_mixed_axis_storage():
     bindings["1ND3B"] = bindings["1ND0A"]
     pack = _json_pack()
     for rom, rows in bindings.items():
-        _, xml = _xml_tables(rom)
         _, jtables = _json_tables(pack, rom)
         for name, (address, row, column, column_bits) in zip(names, rows):
-            table = xml[name]
-            assert int(table.get("storageaddress"), 16) == address
-            assert (table.get("storagetype"), table.get("sizex"), table.get("sizey")) == (
-                "uint8", "8", "8"
-            )
-            for entity in (table, *table.findall("table")):
-                scale = entity.find("scaling")
-                assert (scale.get("units"), scale.get("expression"), scale.get("to_byte")) == (
-                    "Stored count", "x", "x"
-                )
             jt = jtables[name]
             assert jt["address"] == address
             assert (jt["storage_type"], jt["size_x"], jt["size_y"]) == ("uint8", 8, 8)
             assert (jt["scaling"]["units"], jt["scaling"]["expression"], jt["scaling"]["to_raw"]) == (
                 "Stored count", "x", "x"
             )
-            for kind, axis_address, bits, axis_key in (
-                ("X Axis", column, column_bits, "x_axis"),
-                ("Y Axis", row, 8, "y_axis"),
+            for axis_address, bits, axis_key in (
+                (column, column_bits, "x_axis"),
+                (row, 8, "y_axis"),
             ):
-                axis = table.find(f"table[@type='{kind}']")
-                assert int(axis.get("storageaddress"), 16) == axis_address
-                assert axis.get("storagetype") == f"uint{bits}"
                 jaxis = jt[axis_key]
                 assert jaxis["kind"] == "rom"
                 assert jaxis["address"] == axis_address
                 assert jaxis["storage_type"] == f"uint{bits}"
                 assert jaxis["length"] == 8
-                assert (jaxis["scaling"]["units"], jaxis["scaling"]["expression"]) == (
-                    "Stored count", "x"
-                )
+                assert (
+                    jaxis["scaling"]["units"],
+                    jaxis["scaling"]["expression"],
+                    jaxis["scaling"]["to_raw"],
+                ) == ("Stored count", "x", "x")
 
 
 def test_sh7059_mixture_artifacts_keep_q7_values_and_candidate_rpm_axes():
@@ -140,102 +128,83 @@ def test_sh7059_mixture_artifacts_keep_q7_values_and_candidate_rpm_axes():
     }
     pack = _json_pack()
     for rom, (main, high, rpm, load, high_rpm) in bindings.items():
-        _, xml = _xml_tables(rom)
         _, jtables = _json_tables(pack, rom)
-        for name, address, axis_type, rpm_address, axis_key in (
-            ("Target Mixture - Main", main, "Y Axis", rpm, "y_axis"),
-            ("Target Mixture Multiplier - High-Detonation State", high,
-             "X Axis", high_rpm, "x_axis"),
+        for name, address, rpm_address, axis_key in (
+            ("Target Mixture - Main", main, rpm, "y_axis"),
+            ("Target Mixture Multiplier - High-Detonation State", high, high_rpm, "x_axis"),
         ):
-            table = xml[name]
-            assert int(table.get("storageaddress"), 16) == address
-            assert table.find("scaling").get("expression") == "x/128"
-            axis = table.find(f"table[@type='{axis_type}']")
-            assert int(axis.get("storageaddress"), 16) == rpm_address
-            assert axis.find("scaling").get("units") == "RPM [cand]"
             jt = jtables[name]
             assert jt["address"] == address
             assert jt["scaling"]["expression"] == "x/128"
             assert jt[axis_key]["address"] == rpm_address
             assert jt[axis_key]["scaling"]["units"] == "RPM [cand]"
-        load_axis = xml["Target Mixture - Main"].find("table[@type='X Axis']")
-        assert int(load_axis.get("storageaddress"), 16) == load
-        assert load_axis.find("scaling").get("units") == "Normalized BFS [%]"
+        load_axis = jtables["Target Mixture - Main"]["x_axis"]
+        assert load_axis["address"] == load
+        assert load_axis["scaling"]["units"] == "Normalized BFS [%]"
 
 
-def test_relocated_romraider_artifacts_keep_target_addresses_and_provenance():
+def test_relocated_json_artifacts_keep_target_addresses_and_checksums():
+    pack = _json_pack()
     for rom, expected in TARGETS.items():
-        target, tables = _xml_tables(rom)
-        romid = target.find("romid")
-        checksums = {entry.get("type"): entry for entry in target.findall("checksum")}
+        rom_entry, jtables = _json_tables(pack, rom)
+        romid = rom_entry["rom_id"]
+        rt = _runtime32_by_key(rom_entry)
 
-        assert romid.findtext("xmlid") == rom
-        assert romid.findtext("internalidstring") == rom
-        assert romid.find("flashmethod") is None
-        assert checksums["alt"].get("end") == "0x22628"
-        assert checksums["alt2"].get("sumloc") == expected["checksum_sum"]
-        assert checksums["alt2"].get("xorloc") == expected["checksum_xor"]
-        assert sum(1 for name in tables if name.startswith("DTC ")) == 95
+        assert romid["xmlid"] == rom
+        assert romid["internal_id_string"] == rom
+        assert rt["runtime_b"]["end"] == expected["runtime_b_end"]
+        assert rt["runtime_a"]["sum_field"] == expected["checksum_sum"]
+        assert rt["runtime_a"]["xor_field"] == expected["checksum_xor"]
+        dtc_count = sum(
+            1 for t in jtables.values()
+            if t["type"] == "Switch" and t["category"] == "Diagnostics / DTC"
+        )
+        assert dtc_count == len(definition_model.dtc_records(rom))
+        assert not any(t["type"] == "BitwiseSwitch" for t in jtables.values())
 
         for name, address in expected["switches"].items():
-            assert tables[name].get("storageaddress") == address
-        assert not any("Rolling Launch" in name for name in tables)
-        assert (
-            tables["Map 1 - Intake CVTC Target - Main"].get(
-                "storageaddress"
-            )
-            == expected["intake_cvtc_target"]
-        )
-        assert (
-            tables["Map 1 - Exhaust CVTC Target - Main"].get(
-                "storageaddress"
-            )
-            == expected["exhaust_cvtc_target"]
-        )
-        assert "Intake CVTC Target - Cold" in tables
-        assert "Intake CVTC Target Correction - High-Detonation State" in tables
-        assert tables["Exhaust CVTC Target - Cold"].get(
-            "storageaddress"
-        ) == expected["exhaust_cvtc_cold"]
-        assert tables[
+            assert jtables[name]["address"] == address
+        assert not any("Rolling Launch" in name for name in jtables)
+        assert jtables["Map 1 - Intake CVTC Target - Main"]["address"] == expected["intake_cvtc_target"]
+        assert jtables["Map 1 - Exhaust CVTC Target - Main"]["address"] == expected["exhaust_cvtc_target"]
+        assert "Intake CVTC Target - Cold" in jtables
+        assert "Intake CVTC Target Correction - High-Detonation State" in jtables
+        assert jtables["Exhaust CVTC Target - Cold"]["address"] == expected["exhaust_cvtc_cold"]
+        assert jtables[
             "Exhaust CVTC Target Correction - High-Detonation State"
-        ].get("storageaddress") == expected["exhaust_cvtc_correction"]
-        assert "Stationary Engine Speed Limit" in tables
-        assert "Stationary Limiter Readiness Threshold" in tables
-        assert "Stationary Limiter Readiness Step" in tables
-        assert "Accelerator Pedal High-State Hysteresis" in tables
-
-        text = (DEFS / f"{rom}.xml").read_text(encoding="utf-8")
-        correspondence = f"JK08A-{rom}.definition-addresses.csv"
-        assert correspondence in text
-        assert f"{rom}-{rom}.definition-addresses.csv" not in text
-        assert "flashmethod" not in text
+        ]["address"] == expected["exhaust_cvtc_correction"]
+        assert "Stationary Engine Speed Limit" in jtables
+        assert "Stationary Limiter Readiness Threshold" in jtables
+        assert "Stationary Limiter Readiness Step" in jtables
+        assert "Accelerator Pedal High-State Hysteresis" in jtables
 
 
 def _scale_confidence_and_logger_bindings(table):
-    parts = [table, *table.findall("table")]
-    candidate = {
-        part.get("type"): part.find("scaling").get("units").endswith(" [cand]")
-        for part in parts
-        if part.find("scaling") is not None
-    }
-    # A relocated static axis has no target storage to log against.
-    bindings = {
-        (part.get("type"), part.get("logparam"))
-        for part in parts
-        if part.get("logparam") and not part.get("type").startswith("Static")
-    }
+    candidate = {}
+    if table.get("scaling") is not None:
+        candidate[table["type"]] = table["scaling"]["units"].endswith(" [cand]")
+    bindings = set()
+    for axis_key in ("x_axis", "y_axis"):
+        axis = table.get(axis_key)
+        if not axis:
+            continue
+        if axis.get("kind") == "rom":
+            if axis.get("scaling") is not None:
+                candidate[axis_key] = axis["scaling"]["units"].endswith(" [cand]")
+            if axis.get("logparam"):
+                bindings.add((axis_key, axis["logparam"]))
     return candidate, bindings
 
 
 def test_8mfk_artifacts_keep_jk08a_scale_confidence_and_logger_bindings():
-    _, source = _xml_tables("JK08A")
+    pack = _json_pack()
+    _, source = _json_tables(pack, "JK08A")
     published = set(logparams.published_fields())
     for rom in TARGETS:
         telemetry_enabled = rom_address_profiles.profile_for_rom(
             rom
         ).capabilities.can_telemetry
-        _, tables = _xml_tables(rom)
+        _, tables = _json_tables(pack, rom)
         for name in sorted(set(source) & set(tables)):
             candidate, bindings = _scale_confidence_and_logger_bindings(tables[name])
             expected, expected_bindings = _scale_confidence_and_logger_bindings(
@@ -243,8 +212,8 @@ def test_8mfk_artifacts_keep_jk08a_scale_confidence_and_logger_bindings():
             )
             if not telemetry_enabled:
                 expected_bindings = {
-                    (axis_type, param)
-                    for axis_type, param in expected_bindings
+                    (axis_key, param)
+                    for axis_key, param in expected_bindings
                     if param not in published
                 }
             # A target-native table may store an axis that JK08A leaves implicit.
@@ -255,182 +224,122 @@ def test_8mfk_artifacts_keep_jk08a_scale_confidence_and_logger_bindings():
             assert bindings == expected_bindings, (rom, name)
 
 
-def test_relocated_json_artifacts_match_romraider_projection():
-    pack = _json_pack()
-    for rom, expected in TARGETS.items():
-        rom_entry, jtables = _json_tables(pack, rom)
-
-        assert rom_entry["rom_id"]["xmlid"] == rom
-        assert rom_entry["rom_id"]["internal_id_string"] == rom
-        assert len(jtables) > 0
-        assert not any(t["type"] == "BitwiseSwitch" for t in jtables.values())
-        assert jtables["Map 1 - Intake CVTC Target - Main"]["address"] == int(
-            expected["intake_cvtc_target"], 16
-        )
-        assert jtables["Map 1 - Exhaust CVTC Target - Main"]["address"] == int(
-            expected["exhaust_cvtc_target"], 16
-        )
-        assert not any("Rolling Launch" in title for title in jtables)
-
-
 def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
-    target, tables = _xml_tables("JK78C")
-    romid = target.find("romid")
-    checksums = {
-        entry.get("type"): entry for entry in target.findall("checksum")
-    }
+    pack = _json_pack()
+    rom_entry, jtables = _json_tables(pack, "JK78C")
+    romid = rom_entry["rom_id"]
+    rt = _runtime32_by_key(rom_entry)
 
-    assert romid.findtext("xmlid") == "JK78C"
-    assert romid.findtext("internalidstring") == "JK78C"
-    assert romid.findtext("memmodel") == "SH7058"
-    assert romid.findtext("filesize") == "1024kb"
-    assert romid.find("flashmethod") is None
-    assert checksums["alt"].get("end") == "0x22604"
-    assert checksums["alt"].get("sumloc") == "0x20404"
-    assert checksums["alt"].get("xorloc") == "0x20408"
-    assert checksums["alt2"].get("sumloc") == "0x93DC"
-    assert checksums["alt2"].get("xorloc") == "0x93D4"
-    assert len(target.findall("table")) == len(tables) > 0
-    assert "Engine Speed Limit - Throttle Request - Oil Temperature" in tables
-    # The ignition families select the two executed surfaces; the canonical
-    # trio reaches only the gated coordinator half and stays unpublished.
-    assert tables["Map 1 - Ignition Timing Surface - Hot Coolant [stored count]"].get(
-        "storageaddress"
-    ) == "0x0A10A"
-    assert tables["Map 1 - Ignition Timing Surface - Cold Coolant [stored count]"].get(
-        "storageaddress"
-    ) == "0x0A20A"
-    hot_slot = tables["Map 3 - Ignition Timing Surface - Hot Coolant [stored count]"]
-    assert hot_slot.get("storageaddress") == "0x1D000"
-    assert hot_slot.get("mask") == "7F"
-    assert tables["Map 3 - Ignition Timing Surface - Cold Coolant [stored count]"].get(
-        "storageaddress"
-    ) == "0x1D400"
+    assert romid["xmlid"] == "JK78C"
+    assert romid["internal_id_string"] == "JK78C"
+    assert romid["memmodel"] == "SH7058"
+    assert romid["file_size"] == 1024 * 1024
+    assert rt["runtime_b"]["end"] == 0x22604
+    assert rt["runtime_b"]["sum_field"] == 0x20404
+    assert rt["runtime_b"]["xor_field"] == 0x20408
+    assert rt["runtime_a"]["sum_field"] == 0x93DC
+    assert rt["runtime_a"]["xor_field"] == 0x93D4
+    assert len(rom_entry["tables"]) == len(jtables) > 0
+    assert "Engine Speed Limit - Throttle Request - Oil Temperature" in jtables
+    assert jtables["Map 1 - Ignition Timing Surface - Hot Coolant [stored count]"]["address"] == 0x0A10A
+    assert jtables["Map 1 - Ignition Timing Surface - Cold Coolant [stored count]"]["address"] == 0x0A20A
+    hot_slot = jtables["Map 3 - Ignition Timing Surface - Hot Coolant [stored count]"]
+    assert hot_slot["address"] == 0x1D000
+    assert hot_slot["bit_mask"] == 0x7F
+    assert jtables["Map 3 - Ignition Timing Surface - Cold Coolant [stored count]"]["address"] == 0x1D400
     assert not any(
         name.endswith(("Cold State", "High-Octane State", "High-Detonation State"))
         and "Ignition" in name
-        for name in tables
+        for name in jtables
     )
-    assert not any("Knock-State Path Enable" in name for name in tables)
-    assert any(name.startswith("DTC ") for name in tables)
-    assert not any("Rolling Launch" in name for name in tables)
-    assert any(name.startswith("Map 2 -") for name in tables)
-    assert "Map 2 - Engine Speed Limit - Fuel Cut" not in tables
-    assert "Map 2 - Engine Speed Limit - Fuel Cut Caps" in tables
-    assert "Map 2 - Engine Speed Limit - Fuel Cut Curves" in tables
-    assert "Map 2 - Engine Speed Limit - Throttle Request" in tables
-    assert "Map 2 - Fuel Compensation - Main - Default" in tables
-    assert "Map 2 - Fuel Compensation - Main - Alternate [stored count]" in tables
-    assert "CAN Telemetry at Startup" not in tables
-    for name, address in JK78C_MAP_ADDRESSES.items():
-        assert tables[name].get("storageaddress") == address
-
-    xml_text = (DEFS / "JK78C.xml").read_text(encoding="utf-8")
-    assert "defs/registries/JK08A-JK78C.definition-addresses.csv" in xml_text
-    assert "storageaddress=\"0x099DB0\"" not in xml_text
-
-    pack = _json_pack()
-    _, jtables = _json_tables(pack, "JK78C")
-    assert len(jtables) > 0
+    assert not any("Knock-State Path Enable" in name for name in jtables)
+    assert any(
+        name.startswith("DTC ") and table["type"] == "Switch"
+        for name, table in jtables.items()
+    )
+    assert not any("Rolling Launch" in name for name in jtables)
+    assert any(name.startswith("Map 2 -") for name in jtables)
+    assert "Map 2 - Engine Speed Limit - Fuel Cut" not in jtables
+    assert "Map 2 - Engine Speed Limit - Fuel Cut Caps" in jtables
+    assert "Map 2 - Engine Speed Limit - Fuel Cut Curves" in jtables
+    assert "Map 2 - Engine Speed Limit - Throttle Request" in jtables
+    assert "Map 2 - Fuel Compensation - Main - Default" in jtables
+    assert "Map 2 - Fuel Compensation - Main - Alternate [stored count]" in jtables
+    assert "CAN Telemetry at Startup" not in jtables
+    assert all(table["address"] != 0x099DB0 for table in jtables.values())
     non_dtc_switches = {
         name for name, table in jtables.items()
         if table["type"] == "Switch" and not name.startswith("DTC ")
     }
     assert non_dtc_switches == {"Developer Immobilizer"}
-    assert any(
-        name.startswith("DTC ") and table["type"] == "Switch"
-        for name, table in jtables.items()
-    )
     assert not any(table["type"] == "BitwiseSwitch" for table in jtables.values())
     for name, address in JK78C_MAP_ADDRESSES.items():
-        assert jtables[name]["address"] == int(address, 16)
+        assert jtables[name]["address"] == address
 
 
 def test_1nd_artifacts_use_shared_sh7059_definition_projection():
+    pack = _json_pack()
     for rom in ("1ND0A", "1ND3B"):
-        target, tables = _xml_tables(rom)
-        romid = target.find("romid")
+        rom_entry, jtables = _json_tables(pack, rom)
+        romid = rom_entry["rom_id"]
+        rt = _runtime32_by_key(rom_entry)
 
-        assert romid.findtext("xmlid") == rom
-        assert romid.findtext("internalidstring") == rom
-        assert romid.findtext("ecuid") == f"1{rom}"
-        assert romid.findtext("caseid") == "8FZ35NEE6"
-        assert romid.findtext("memmodel") == "SH7059"
-        assert romid.findtext("filesize") == "1536kb"
-        assert romid.find("flashmethod") is None
-        checksums = {
-            entry.get("type"): entry for entry in target.findall("checksum")
-        }
-        assert set(checksums) == {"alt2"}
-        assert checksums["alt2"].get("start") == "0x8200"
-        assert checksums["alt2"].get("end") == "0x180000"
-        assert checksums["alt2"].get("skiploc") == "0x20000"
-        assert checksums["alt2"].get("sumloc") == "0x9618"
-        assert checksums["alt2"].get("xorloc") == "0x9610"
-        assert len(target.findall("table")) == len(tables) > 0
-        assert "Engine Speed Limit - Throttle Request - Oil Temperature" in tables
-        # The ignition families select the two executed 16x16 surfaces and the
-        # four 8x8 state-code surfaces; the canonical trio reaches only the
-        # gated coordinator half.
-        assert tables[
+        assert romid["xmlid"] == rom
+        assert romid["internal_id_string"] == rom
+        assert romid["ecu_id"] == f"1{rom}"
+        assert romid["case_id"] == "8FZ35NEE6"
+        assert romid["memmodel"] == "SH7059"
+        assert romid["file_size"] == 1536 * 1024
+        assert set(rt) == {"runtime_a"}
+        assert rt["runtime_a"]["start"] == 0x8200
+        assert rt["runtime_a"]["end"] == 0x180000
+        assert rt["runtime_a"]["sum_field"] == 0x9618
+        assert rt["runtime_a"]["xor_field"] == 0x9610
+        assert len(rom_entry["tables"]) == len(jtables) > 0
+        assert "Engine Speed Limit - Throttle Request - Oil Temperature" in jtables
+        assert jtables[
             "Map 1 - Ignition Timing Surface - VVEL State Codes 2 and 8 [stored count]"
-        ].get("storageaddress") == "0x0A410"
-        assert tables["Map 1 - Ignition Timing Surface - VVEL State Code 1 [stored count]"].get(
-            "storageaddress"
-        ) == "0x0A510"
-        cold_slot = tables["Map 3 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]
-        assert cold_slot.get("storageaddress") == "0x132A00"
-        assert cold_slot.get("mask") == "7F"
+        ]["address"] == 0x0A410
+        assert jtables["Map 1 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]["address"] == 0x0A510
+        cold_slot = jtables["Map 3 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]
+        assert cold_slot["address"] == 0x132A00
+        assert cold_slot["bit_mask"] == 0x7F
         assert not any(
             name.endswith(
                 ("Cold State", "High-Octane State", "High-Detonation State")
             )
             and "Ignition" in name
-            for name in tables
+            for name in jtables
         )
-        assert not any("Knock-State Path Enable" in name for name in tables)
-        assert tables[
+        assert not any("Knock-State Path Enable" in name for name in jtables)
+        assert jtables[
             "Map 1 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"
-        ].get("storageaddress") == "0x0A6D0"
-        state_slot = tables[
+        ]["address"] == 0x0A6D0
+        state_slot = jtables[
             "Map 3 - Ignition Timing Surface - VVEL State Code 3 [stored count]"
         ]
-        assert state_slot.get("storageaddress") == "0x1351C0"
-        assert (state_slot.get("sizex"), state_slot.get("sizey")) == ("8", "8")
-        assert state_slot.get("mask") == "7F"
-        assert tables[
+        assert state_slot["address"] == 0x1351C0
+        assert (state_slot["size_x"], state_slot["size_y"]) == (8, 8)
+        assert state_slot["bit_mask"] == 0x7F
+        assert jtables[
             "Map 5 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"
-        ].get("storageaddress") == "0x135540"
-        assert any(name.startswith("DTC ") for name in tables)
-        assert not any("Rolling Launch" in name for name in tables)
-        assert any(name.startswith("Map 2 -") for name in tables)
-        assert "CAN Telemetry at Startup" not in tables
-        assert tables["Cruise Control Switch"].get(
-            "storageaddress"
-        ) == "0x8A11"
-        assert "Map 2 - Engine Speed Limit - Fuel Cut" not in tables
-        assert "Map 2 - Engine Speed Limit - Fuel Cut Caps" in tables
-        assert "Map 2 - Engine Speed Limit - Fuel Cut Curves" in tables
-        assert "Map 2 - Engine Speed Limit - Throttle Request" in tables
-        assert "Map 2 - Fuel Compensation - Main - Default" in tables
-        assert "Map 2 - Fuel Compensation - Main - Alternate [stored count]" in tables
-        assert (
-            "Map 2 - Timing-State Addend - Warm DFCO Transition - Default"
-            in tables
+        ]["address"] == 0x135540
+        assert any(
+            name.startswith("DTC ") and table["type"] == "Switch"
+            for name, table in jtables.items()
         )
-        assert (
-            "Map 2 - Timing-State Addend - Warm DFCO Transition - Alternate"
-            in tables
-        )
-        for name, address in ONE_ND_MAP_ADDRESSES.items():
-            assert tables[name].get("storageaddress") == address
-
-        xml_text = emit_def.xml_path_for_rom(rom).read_text(encoding="utf-8")
-        assert "defs/registries/JK08A-1ND.definition-addresses.csv" in xml_text
-
-        pack = _json_pack()
-        _, jtables = _json_tables(pack, rom)
-        assert len(jtables) > 0
+        assert not any("Rolling Launch" in name for name in jtables)
+        assert any(name.startswith("Map 2 -") for name in jtables)
+        assert "CAN Telemetry at Startup" not in jtables
+        assert jtables["Cruise Control Switch"]["address"] == 0x8A11
+        assert "Map 2 - Engine Speed Limit - Fuel Cut" not in jtables
+        assert "Map 2 - Engine Speed Limit - Fuel Cut Caps" in jtables
+        assert "Map 2 - Engine Speed Limit - Fuel Cut Curves" in jtables
+        assert "Map 2 - Engine Speed Limit - Throttle Request" in jtables
+        assert "Map 2 - Fuel Compensation - Main - Default" in jtables
+        assert "Map 2 - Fuel Compensation - Main - Alternate [stored count]" in jtables
+        assert "Map 2 - Timing-State Addend - Warm DFCO Transition - Default" in jtables
+        assert "Map 2 - Timing-State Addend - Warm DFCO Transition - Alternate" in jtables
         non_dtc_switches = {
             name for name, table in jtables.items()
             if table["type"] == "Switch" and not name.startswith("DTC ")
@@ -439,106 +348,71 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
             "Developer Immobilizer",
             "Cruise Control Switch",
         }
-        assert any(
-            name.startswith("DTC ") and table["type"] == "Switch"
-            for name, table in jtables.items()
-        )
         assert not any(table["type"] == "BitwiseSwitch" for table in jtables.values())
         for name, address in ONE_ND_MAP_ADDRESSES.items():
-            assert jtables[name]["address"] == int(address, 16)
+            assert jtables[name]["address"] == address
 
 
 def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
-    target, tables = _xml_tables("1ME3B")
-    romid = target.find("romid")
+    pack = _json_pack()
+    rom_entry, jtables = _json_tables(pack, "1ME3B")
+    romid = rom_entry["rom_id"]
+    rt = _runtime32_by_key(rom_entry)
 
-    assert romid.findtext("xmlid") == "1ME3B"
-    assert romid.findtext("internalidstring") == "1ME3B"
-    assert romid.findtext("ecuid") == "11ME3B"
-    assert romid.findtext("caseid") == "9FZ3V5DD1"
-    assert romid.findtext("memmodel") == "SH7059"
-    assert romid.findtext("filesize") == "1536kb"
-    assert romid.find("flashmethod") is None
-    checksums = {
-        entry.get("type"): entry for entry in target.findall("checksum")
-    }
-    assert set(checksums) == {"alt2"}
-    assert checksums["alt2"].get("start") == "0x8200"
-    assert checksums["alt2"].get("end") == "0x180000"
-    assert checksums["alt2"].get("skiploc") == "0x20000"
-    assert checksums["alt2"].get("sumloc") == "0x96FC"
-    assert checksums["alt2"].get("xorloc") == "0x96F4"
-    assert len(target.findall("table")) == len(tables) > 0
-    assert "Engine Speed Limit - Throttle Request - Oil Temperature" in tables
-    assert any(name.startswith("DTC ") for name in tables)
-    assert tables["MAF Factor"].get("storageaddress") == "0x08965"
-    assert tables["Map 1 - Fuel Compensation - Main - Default"].get(
-        "storageaddress"
-    ) == "0x0A0F4"
-    assert tables["Map 1 - Fuel Compensation - Main - Alternate [stored count]"].get(
-        "storageaddress"
-    ) == "0x0A1F4"
-    assert tables["VVEL Duration Target - Running [stored count]"].get(
-        "storageaddress"
-    ) == "0x17276"
-    assert tables["VVEL Duration Target - Hot Intake Idle [stored count]"].get(
-        "storageaddress"
-    ) == "0x0E17C"
-    assert tables["Base Fuel Schedule K-Value"].get("storageaddress") == "0x09170"
-    assert tables["Developer Immobilizer"].get("storageaddress") == "0x8671"
+    assert romid["xmlid"] == "1ME3B"
+    assert romid["internal_id_string"] == "1ME3B"
+    assert romid["ecu_id"] == "11ME3B"
+    assert romid["case_id"] == "9FZ3V5DD1"
+    assert romid["memmodel"] == "SH7059"
+    assert romid["file_size"] == 1536 * 1024
+    assert set(rt) == {"runtime_a"}
+    assert rt["runtime_a"]["start"] == 0x8200
+    assert rt["runtime_a"]["end"] == 0x180000
+    assert rt["runtime_a"]["sum_field"] == 0x96FC
+    assert rt["runtime_a"]["xor_field"] == 0x96F4
+    assert len(rom_entry["tables"]) == len(jtables) > 0
+    assert "Engine Speed Limit - Throttle Request - Oil Temperature" in jtables
+    assert any(name.startswith("DTC ") for name in jtables)
+    assert jtables["MAF Factor"]["address"] == 0x08965
+    assert jtables["MAF Factor"]["type"] == "1D"
+    assert jtables["MAF Factor"]["x_axis"] is None
+    assert jtables["Map 1 - Fuel Compensation - Main - Default"]["address"] == 0x0A0F4
+    assert jtables["Map 1 - Fuel Compensation - Main - Alternate [stored count]"]["address"] == 0x0A1F4
+    assert jtables["VVEL Duration Target - Running [stored count]"]["address"] == 0x17276
+    assert jtables["VVEL Duration Target - Hot Intake Idle [stored count]"]["address"] == 0x0E17C
+    assert jtables["Base Fuel Schedule K-Value"]["address"] == 0x09170
+    assert jtables["Developer Immobilizer"]["address"] == 0x8671
     assert not any(
         name.endswith(("Cold State", "High-Octane State", "High-Detonation State"))
         and "Ignition" in name
-        for name in tables
+        for name in jtables
     )
-    # The coordinator dispatches by the VVEL state code alone: two 16x16 and
-    # four 8x8 surfaces are the switched ignition families.
-    hot = tables["Map 1 - Ignition Timing Surface - VVEL State Codes 2 and 8 [stored count]"]
-    assert hot.get("storageaddress") == "0x0A344"
-    assert hot.get("mask") == "7F"
-    assert tables["Map 1 - Ignition Timing Surface - VVEL State Code 1 [stored count]"].get(
-        "storageaddress"
-    ) == "0x0A444"
-    cold_slot = tables["Map 3 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]
-    assert cold_slot.get("storageaddress") == "0x13BA00"
-    assert cold_slot.get("mask") == "7F"
-    assert tables["Map 1 - Ignition Timing Surface - VVEL State Code 3 [stored count]"].get(
-        "storageaddress"
-    ) == "0x0A544"
-    assert tables[
+    hot = jtables["Map 1 - Ignition Timing Surface - VVEL State Codes 2 and 8 [stored count]"]
+    assert hot["address"] == 0x0A344
+    assert hot["bit_mask"] == 0x7F
+    assert jtables["Map 1 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]["address"] == 0x0A444
+    cold_slot = jtables["Map 3 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]
+    assert cold_slot["address"] == 0x13BA00
+    assert cold_slot["bit_mask"] == 0x7F
+    assert jtables["Map 1 - Ignition Timing Surface - VVEL State Code 3 [stored count]"]["address"] == 0x0A544
+    assert jtables[
         "Map 1 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"
-    ].get("storageaddress") == "0x0A604"
-    state_slot = tables["Map 3 - Ignition Timing Surface - VVEL State Code 3 [stored count]"]
-    assert state_slot.get("storageaddress") == "0x13E1C0"
-    assert (state_slot.get("sizex"), state_slot.get("sizey")) == ("8", "8")
-    assert state_slot.get("mask") == "7F"
-    assert tables[
+    ]["address"] == 0x0A604
+    state_slot = jtables["Map 3 - Ignition Timing Surface - VVEL State Code 3 [stored count]"]
+    assert state_slot["address"] == 0x13E1C0
+    assert (state_slot["size_x"], state_slot["size_y"]) == (8, 8)
+    assert state_slot["bit_mask"] == 0x7F
+    assert jtables[
         "Map 5 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"
-    ].get("storageaddress") == "0x13E540"
-    assert not any("Rolling Launch" in name for name in tables)
-    assert "CAN Telemetry at Startup" not in tables
-    assert "Map 2 - Engine Speed Limit - Fuel Cut" not in tables
-    assert tables["Map 2 - Engine Speed Limit - Fuel Cut Caps"].get(
-        "storageaddress"
-    ) == "0x13B4F4"
-    assert tables["Map 2 - Engine Speed Limit - Fuel Cut Curves"].get(
-        "storageaddress"
-    ) == "0x13C6E0"
-    assert tables["Map 2 - Engine Speed Limit - Throttle Request"].get(
-        "storageaddress"
-    ) == "0x13C520"
-    assert "Map 2 - Fuel Compensation - Main - Default" in tables
-    assert "Map 2 - Fuel Compensation - Main - Alternate [stored count]" in tables
-
-    xml_text = (DEFS / "1ME3B.xml").read_text(encoding="utf-8")
-    assert "defs/registries/JK08A-1ME3B.definition-addresses.csv" in xml_text
-
-    pack = _json_pack()
-    _, jtables = _json_tables(pack, "1ME3B")
-    assert len(jtables) > 0
-    assert jtables["MAF Factor"]["address"] == 0x8965
-    assert jtables["MAF Factor"]["type"] == "1D"
-    assert jtables["MAF Factor"]["x_axis"] is None
+    ]["address"] == 0x13E540
+    assert not any("Rolling Launch" in name for name in jtables)
+    assert "CAN Telemetry at Startup" not in jtables
+    assert "Map 2 - Engine Speed Limit - Fuel Cut" not in jtables
+    assert jtables["Map 2 - Engine Speed Limit - Fuel Cut Caps"]["address"] == 0x13B4F4
+    assert jtables["Map 2 - Engine Speed Limit - Fuel Cut Curves"]["address"] == 0x13C6E0
+    assert jtables["Map 2 - Engine Speed Limit - Throttle Request"]["address"] == 0x13C520
+    assert "Map 2 - Fuel Compensation - Main - Default" in jtables
+    assert "Map 2 - Fuel Compensation - Main - Alternate [stored count]" in jtables
     assert {
         name for name, table in jtables.items()
         if table["type"] == "Switch" and not name.startswith("DTC ")

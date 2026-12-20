@@ -2,8 +2,7 @@
 
 ## Purpose
 
-The presentation layer for `defs/vq-rom-defs.json` and compatibility RomRaider
-XML is `[editor]` of the `7mfk`
+The presentation layer for `defs/vq-rom-defs.json` is `[editor]` of the `7mfk`
 tables and axes and `[logparam]` of the `7mfk` RAM in `kb/`, with the default
 visibility, the switches, and the JK08A header metadata of
 `kb/feature/definitions.toml`. `uv run kb project` renders it into
@@ -77,8 +76,8 @@ name, display format, and edit increments, and its facts stay in the graph and
 
 ## Logger parameters
 
-`[logparam]` of the meaning of a runtime lookup operand names the RomRaider
-Logger parameter that carries its physical quantity for the Overlay Log, the
+`[logparam]` of the meaning of a runtime lookup operand names the logger
+parameter that carries its physical quantity for live map tracing, the
 axis units of that parameter, and the name of the static axis whose reviewed
 labels it compares with. A ROM array axis names the parameter when its scale
 evidence rests on exactly that `indexed_by` operand, its units equal the

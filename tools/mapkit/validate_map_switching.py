@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
-"""Validate map-switching models against primary JSON and compatibility XML definitions."""
+"""Validate map-switching models against the tracked JSON ROM definition pack."""
 
 import json
 from pathlib import Path
 import sys
-import xml.etree.ElementTree as ET
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -16,16 +15,15 @@ from patches import map_switching_layout
 from patches import rom_checksums
 from tools.mapkit import (
     build_rom_defs,
-    emit_def,
+    definition_model,
     launch_control as launch_projection,
-    presentation as presentation_policy,
 )
 
 
 def validate():
     layout = map_switching_layout.load_layout()
     image = map_switching_layout.validate_image(layout)
-    model = emit_def.build_target_model(layout.rom)
+    model = definition_model.build_target_model(layout.rom)
     projection = model.definition_projection
     if projection is None:
         raise ValueError("common JK08A definition disables map switching")
@@ -41,8 +39,6 @@ def validate():
         checksum_layout=rom_checksums.layout_for_rom(layout.rom, for_build=False),
         logparam_map=build_rom_defs._logparam_to_channel_map(),
     )
-    romraider_xml = emit_def.render_xml(model)
-    ET.fromstring(romraider_xml)
 
     materialized = map_switching_layout.materialize_calibration_copies(
         layout, image
@@ -75,14 +71,6 @@ def validate():
         raise ValueError("JSON projection lacks the exhaust CVTC group")
     if any(t["category"].startswith("Map Switching") for t in rom_json["tables"]):
         raise ValueError("JSON projection creates a separate map-switching group")
-    if 'name="Map 5 - Exhaust CVTC Target - Main"' not in romraider_xml:
-        raise ValueError("RomRaider projection lacks Map 5 exhaust CVTC target")
-    if 'category="Variable Valve Timing//Exhaust Cam"' not in romraider_xml:
-        raise ValueError("RomRaider projection lacks the exhaust CVTC group")
-    if "Map Switching//" in romraider_xml:
-        raise ValueError(
-            "RomRaider projection creates a separate map-switching group"
-        )
     if projection.slot_editor_view_count != 70:
         raise ValueError(
             "runtime does not expose 70 slot-specific editor views"
@@ -129,11 +117,6 @@ def validate():
             raise ValueError(f"JSON projection lacks {name} at {address:#x}")
         if entry["type"] != "1D" or entry["x_axis"] is not None or entry["y_axis"] is not None:
             raise ValueError(f"JSON projection does not emit {name} as a native 1D scalar")
-        if (
-            name not in romraider_xml
-            or f'storageaddress="0x{address:X}"' not in romraider_xml
-        ):
-            raise ValueError(f"RomRaider projection lacks {name}")
     bitwise_json = [t for t in rom_json["tables"] if t["type"] == "BitwiseSwitch"]
     if len(bitwise_json) != 3:
         raise ValueError("JSON projection lacks the expected three bitwise switches")
@@ -142,26 +125,14 @@ def validate():
     }
     if len(all_bit_names) != 15:
         raise ValueError("JSON bitwise switches do not contain fifteen bits")
-    if romraider_xml.count('type="BitwiseSwitch"') != 3:
-        raise ValueError(
-            "RomRaider projection lacks the expected three bitwise switches"
-        )
-    if romraider_xml.count("<bit ") != 15:
-        raise ValueError(
-            "RomRaider bitwise switches do not contain fifteen bits"
-        )
     for slot in range(1, 6):
         for branch_label in ("Stationary", "Rolling"):
             bit_name = f"Map {slot} - {branch_label} Launch Enable"
             if bit_name not in all_bit_names:
                 raise ValueError(f"JSON bitwise switch lacks {bit_name}")
-            if bit_name not in romraider_xml:
-                raise ValueError(f"RomRaider bitwise switch lacks {bit_name}")
         ri_bit = f"Map {slot} - Rotational Idle Enable"
         if ri_bit not in all_bit_names:
             raise ValueError(f"JSON bitwise switch lacks {ri_bit}")
-        if ri_bit not in romraider_xml:
-            raise ValueError(f"RomRaider bitwise switch lacks {ri_bit}")
     ri = projection.rotational_idle
     if ri.table_count != 18 or ri.bitwise_switch_count != 1 or ri.enable_bit_count != 5:
         raise ValueError("Rotational Idle projection counts differ")
@@ -173,42 +144,12 @@ def validate():
         entry = json_by_name.get(name)
         if entry is None or entry["type"] != "1D" or entry["x_axis"] is not None:
             raise ValueError(f"JSON projection lacks native 1D scalar {name}")
-        if name not in romraider_xml:
-            raise ValueError(f"RomRaider projection lacks {name}")
 
-    xml_path = emit_def.xml_path_for_rom(layout.rom)
-    xml_text = xml_path.read_text(encoding="utf-8")
-    if "JK08A-MS5" in xml_text:
-        raise ValueError("common XML definition contains a separate MS5 identity")
-    xml_rom = emit_def.resolve_xml_rom(xml_path, xmlid=layout.rom)
-    xml_id = xml_rom.findtext("./romid/xmlid")
-    if xml_id != layout.rom:
-        raise ValueError(
-            f"common RomRaider identity is {xml_id!r}, expected {layout.rom}"
-        )
-    xml_tables = {
-        (
-            table.get("name"),
-            table.get("storageaddress"),
-            table.get("category"),
-        )
-        for table in xml_rom.findall("./table")
-    }
     for family in layout.families:
         for slot, address in enumerate(family.all_slot_addresses, 1):
             key = f"{address:08x}"
             name = projection.overrides["table"][key]["name"]
             category = projection.overrides["table"][key]["category"]
-            expected = (
-                name,
-                emit_def.hexa(address),
-                presentation_policy.romraider_category_name(category),
-            )
-            if expected not in xml_tables:
-                raise ValueError(
-                    f"common RomRaider definition lacks {name} at "
-                    f"{address:#x}"
-                )
             if (name, address, category) not in json_tables:
                 raise ValueError(
                     f"JSON definition lacks {name} at {address:#x}"
@@ -216,6 +157,11 @@ def validate():
 
     pack_path = ROOT / "defs" / "vq-rom-defs.json"
     pack = json.loads(pack_path.read_text(encoding="utf-8"))
+    if any(
+        entry.get("rom_id", {}).get("xmlid") == "JK08A-MS5"
+        for entry in pack.get("roms", ())
+    ):
+        raise ValueError("JSON definition pack contains a separate MS5 identity")
     tracked_rom = next(
         (entry for entry in pack["roms"] if entry["rom_id"]["xmlid"] == layout.rom),
         None,
@@ -253,7 +199,7 @@ def main():
         "map-switching definition model: "
         + ", ".join(f"{key}={value}" for key, value in stats.items())
     )
-    print("status=PASS; primary JSON and compatibility XML matched; no ROM file was written")
+    print("status=PASS; JSON definition pack matched; no ROM file was written")
 
 
 if __name__ == "__main__":

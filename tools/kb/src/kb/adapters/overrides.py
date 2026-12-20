@@ -234,9 +234,8 @@ HEADER = """\
 # scaling, and confidence do not belong here. The graph carries them, and sources
 # diverge precisely when one fact is declared twice.
 #
-# Read by tools/mapkit/emit_def.py for defs/vq-rom-defs.json and compatibility
-# RomRaider XML. The merge key is the graph map or axis address: eight lowercase
-# hexadecimal digits.
+# Read by tools/mapkit/definition_model.py for defs/vq-rom-defs.json. The merge
+# key is the graph map or axis address: eight lowercase hexadecimal digits.
 """
 # The file spellings of the keys of section 7.8.
 VIEW_SPELLINGS = {name: spelling for spelling, name in VIEW_NAMES.items()}

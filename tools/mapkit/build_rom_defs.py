@@ -4,7 +4,7 @@
 Compiles the registered ROM identities, shared tools/mapkit definition models,
 authoritative checksum layouts, and telemetry channel bindings directly into a
 self-contained ``defs/vq-rom-defs.json`` package (``schema_version = 1``)
-consumed by the project ROM editor without depending on RomRaider XML parsing.
+consumed by the project ROM editor.
 """
 
 from __future__ import annotations
@@ -31,13 +31,16 @@ from tools import rom_supersessions
 from tools.logs import can_telemetry, live_tuning_protocol
 from tools.mapkit import (
     calibrator_descriptions,
+    definition_model,
     definition_targets,
     editor_ranges,
-    emit_def,
     logparams,
     presentation as presentation_policy,
+    rom_defs_pack,
     vq37_native_tables,
 )
+
+resolve_pack_roms = rom_defs_pack.resolve_pack_roms
 
 SCHEMA_VERSION = 1
 DEFAULT_OUTPUT = ROOT / "defs/vq-rom-defs.json"
@@ -394,7 +397,7 @@ def _classify_live_tuning_table(
     family = m.get("family")
     is_hooked_implicit_1d = address in ctx["hooked_implicit_1d"] or (
         ctx["all_implicit_1d_hooked"]
-        and not emit_def.is_scalar_1d(m)
+        and not definition_model.is_scalar_1d(m)
         and m["dims"] == 1
         and family == "implicit"
     )
@@ -421,7 +424,7 @@ def _classify_live_tuning_table(
         return {"capability": "2d_finisher"}
 
     if (
-        not emit_def.is_scalar_1d(m)
+        not definition_model.is_scalar_1d(m)
         and m["dims"] == 1
         and (family == "explicit" or address in ctx["native_hooked_1d_explicit"])
         and x_axis is not None
@@ -558,7 +561,7 @@ def _build_scaling(
     coarse=None,
 ) -> dict:
     shown_units = str(units)
-    if conf and conf not in emit_def.ESTABLISHED_SCALE:
+    if conf and conf not in definition_model.ESTABLISHED_SCALE:
         shown_units += " [cand]"
     return {
         "units": shown_units,
@@ -618,8 +621,8 @@ def _build_rom_axis(
     strict_descriptions: bool = False,
 ) -> dict:
     axis_ovr = ovr.get("axis", {}).get(axis["addr"], {})
-    name = axis_ovr.get("name") or emit_def.AXIS_NAMES[axis["kind"]]
-    logparam = emit_def.axis_logparam(axis, ovr)
+    name = axis_ovr.get("name") or definition_model.AXIS_NAMES[axis["kind"]]
+    logparam = definition_model.axis_logparam(axis, ovr)
     if "read_only_values" in axis:
         return _build_static_axis(
             axis["read_only_values"],
@@ -662,7 +665,7 @@ def _build_table_axes(
     logparam_map: dict[str, str],
     strict_descriptions: bool = False,
 ) -> tuple[dict | None, dict | None]:
-    if emit_def.is_scalar_1d(m):
+    if definition_model.is_scalar_1d(m):
         return None, None
     if m["dims"] == 2:
         if m["axis_x"] and m["axis_y"]:
@@ -722,7 +725,7 @@ def _build_table_axes(
                 _build_static_axis(
                     o["static_axis"],
                     o.get("static_axis_name", "X Axis"),
-                    logparam=emit_def.static_axis_logparam(m, o, ovr),
+                    logparam=definition_model.static_axis_logparam(m, o, ovr),
                     logparam_map=logparam_map,
                     strict_descriptions=strict_descriptions,
                 ),
@@ -750,7 +753,7 @@ def _build_table_axes(
 
 
 def _table_shape(m: dict) -> tuple[str, int, int]:
-    if emit_def.is_scalar_1d(m):
+    if definition_model.is_scalar_1d(m):
         return "1D", 1, 1
     if m["dims"] == 2:
         if m["family"] == "direct-row-major":
@@ -1133,7 +1136,7 @@ def _fold_mirrored_tables(
 
 
 def build_rom_entry(
-    model: emit_def.TargetDefinitionModel,
+    model: definition_model.TargetDefinitionModel,
     *,
     checksum_layout: rom_checksums.ChecksumLayout | None,
     logparam_map: dict[str, str],
@@ -1260,7 +1263,7 @@ def build_rom_entry(
             "type": norm_type,
             "name": name,
             "category": _normalize_category(o.get("category")),
-            "description": emit_def._table_description(
+            "description": definition_model._table_description(
                 m, name=name, mask=mask_raw, strict=strict_descriptions
             ),
             "address": address,
@@ -1294,7 +1297,7 @@ def build_rom_entry(
                 "type": norm_type,
                 "name": view_name,
                 "category": _normalize_category(view.get("category")),
-                "description": emit_def._table_description(
+                "description": definition_model._table_description(
                     m, name=view_name, mask=view["mask"], strict=strict_descriptions
                 ),
                 "address": address,
@@ -1402,7 +1405,7 @@ def _deduplicate_exact_code_siblings(
     homology_path: Path | None = None,
 ) -> list[dict]:
     """Deduplicate 100%-identical ``tables`` across exact-code siblings (single-hop)."""
-    families = emit_def.load_exact_code_families(homology_path)
+    families = definition_model.load_exact_code_families(homology_path)
     by_xmlid = {entry["rom_id"]["xmlid"]: entry for entry in roms}
 
     inherited_from: dict[str, str] = {}
@@ -1451,80 +1454,6 @@ def _deduplicate_exact_code_siblings(
     return deduped
 
 
-def resolve_pack_roms(document: dict) -> dict[str, dict]:
-    """Return ``{xmlid: resolved_rom_entry}`` with single-hop ``inherits_tables_from`` resolved.
-
-    Fails closed on missing base ROMs, self-inheritance, multi-hop chains, or
-    siblings that declare both ``inherits_tables_from`` and non-empty ``tables``.
-    """
-    if not isinstance(document, dict):
-        raise ValueError("definition pack root must be a JSON object")
-    raw_roms = document.get("roms")
-    if not isinstance(raw_roms, list):
-        raise ValueError("definition pack 'roms' must be a list")
-
-    by_key: dict[str, dict] = {}
-    for entry in raw_roms:
-        if not isinstance(entry, dict) or not isinstance(entry.get("rom_id"), dict):
-            raise ValueError("ROM definition entry must be an object with 'rom_id'")
-        xmlid = str(entry["rom_id"].get("xmlid") or "").strip()
-        if not xmlid:
-            raise ValueError("ROM definition entry is missing 'rom_id.xmlid'")
-        key = xmlid.upper()
-        if key in by_key:
-            raise ValueError(f"duplicate ROM definition entry for {xmlid!r}")
-        by_key[key] = entry
-
-    resolved: dict[str, dict] = {}
-    for entry in raw_roms:
-        xmlid = str(entry["rom_id"]["xmlid"]).strip()
-        inherits_raw = entry.get("inherits_tables_from")
-        if inherits_raw is None:
-            if not isinstance(entry.get("tables"), list):
-                raise ValueError(
-                    f"ROM {xmlid!r} without 'inherits_tables_from' must provide 'tables' list"
-                )
-            resolved[xmlid] = dict(entry)
-            continue
-
-        if not isinstance(inherits_raw, str) or not inherits_raw.strip():
-            raise ValueError(
-                f"ROM {xmlid!r} 'inherits_tables_from' must be a non-empty string"
-            )
-        base_id = inherits_raw.strip()
-        raw_tables = entry.get("tables")
-        if raw_tables is not None and not isinstance(raw_tables, list):
-            raise ValueError(
-                f"ROM {xmlid!r} 'tables' must be a list, got {type(raw_tables).__name__}"
-            )
-        if raw_tables:
-            raise ValueError(
-                f"ROM {xmlid!r} cannot specify both 'inherits_tables_from' "
-                f"({base_id!r}) and non-empty 'tables'"
-            )
-        base_key = base_id.upper()
-        if base_key == xmlid.upper():
-            raise ValueError(f"ROM {xmlid!r} cannot inherit tables from itself")
-        base_entry = by_key.get(base_key)
-        if base_entry is None:
-            raise ValueError(
-                f"ROM {xmlid!r} inherits tables from unknown base {base_id!r}"
-            )
-        if base_entry.get("inherits_tables_from") is not None:
-            raise ValueError(
-                f"ROM {xmlid!r} cannot inherit tables from {base_id!r}, "
-                f"which itself declares 'inherits_tables_from'"
-            )
-        if not isinstance(base_entry.get("tables"), list):
-            raise ValueError(
-                f"base ROM {base_id!r} for {xmlid!r} has no 'tables' list"
-            )
-        merged = {k: v for k, v in entry.items() if k != "inherits_tables_from"}
-        merged["tables"] = base_entry["tables"]
-        resolved[xmlid] = merged
-    return resolved
-
-
 def build_pack(*, graph=None, supersessions_path: Path | None = None) -> dict:
     """Build the complete JSON ROM definition pack for all registered ROMs."""
     targets = definition_targets.registered_targets()
@@ -1544,7 +1473,7 @@ def build_pack(*, graph=None, supersessions_path: Path | None = None) -> dict:
     roms: list[dict] = []
     with reader.session() if graph is None else nullcontext(graph) as session:
         for rom_name in targets:
-            model = emit_def.build_target_model(
+            model = definition_model.build_target_model(
                 rom_name, facts_cache=facts_cache, graph=session
             )
             layout = layout_by_rom.get(rom_name)

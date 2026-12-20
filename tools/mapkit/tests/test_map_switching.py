@@ -6,7 +6,7 @@ import unittest
 from unittest import mock
 
 from patches import map_switching_layout
-from tools.mapkit import build_rom_defs, emit_def, map_switching
+from tools.mapkit import build_rom_defs, definition_model, map_switching
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -306,52 +306,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
                 maps, self.overrides, self.layout
             )
 
-    def test_romraider_fragments_describe_projected_storage(self):
-        projection = self.project()
-        emitted = {
-            address: model
-            for address, model in projection.maps.items()
-            if address in projection.overrides["table"]
-            and projection.overrides["table"][address].get("emit", False)
-        }
-        _, views_by_source = emit_def.masked_views(
-            projection.overrides, emitted
-        )
-        target = "000d2600"
-        xml = "\n".join(
-            emit_def.table_xml(
-                projection.maps[target],
-                projection.overrides,
-                self.axes,
-                "JK08A",
-            )
-        )
-        self.assertIn(
-            'name="Map 3 - Ignition Timing Surface - High-Octane State"', xml
-        )
-        self.assertIn(
-            'category="Ignition Timing//State Surfaces"',
-            xml,
-        )
-        self.assertIn('storageaddress="0xD2600"', xml)
-        self.assertIn(
-            "common-definition Map 3 storage projected from 0x09A1A", xml
-        )
-        view_xml = "\n".join(
-            emit_def.masked_view_xml(
-                projection.maps[target],
-                views_by_source[target][0],
-                projection.overrides,
-                self.axes,
-                "JK08A",
-            )
-        )
-        self.assertIn(
-            'name="Map 3 - Knock-State Path Enable - High-Octane State"', view_xml
-        )
-        self.assertIn('mask="80"', view_xml)
-
-    def test_primary_json_renderer_accepts_the_same_projected_model(self):
+    def test_primary_json_renderer_accepts_the_projected_model(self):
         projection = self.project()
         calibrations = [
             model
@@ -360,7 +315,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
                 "emit", False
             )
         ]
-        _, views_by_source = emit_def.masked_views(
+        _, views_by_source = definition_model.masked_views(
             projection.overrides,
             {model["addr"]: model for model in calibrations},
         )
@@ -407,8 +362,15 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         self.assertIn("Map 5 slot", exhaust["description"])
         self.assertIn("exhaust camshaft phase", exhaust["description"])
 
+        ign_m3 = by_name["Map 3 - Ignition Timing Surface - High-Octane State"]
+        self.assertEqual(ign_m3["address"], 0xD2600)
+        self.assertEqual(ign_m3["category"], "Ignition Timing / State Surfaces")
+        knock_m3 = by_name["Map 3 - Knock-State Path Enable - High-Octane State"]
+        self.assertEqual(knock_m3["address"], 0xD2600)
+        self.assertEqual(knock_m3["bit_mask"], 0x80)
+
     def test_common_jk08a_definition_enables_the_projection(self):
-        maps, overrides, projection = emit_def.apply_definition_projections(
+        maps, overrides, projection = definition_model.apply_definition_projections(
             "JK08A", self.maps, self.overrides
         )
         self.assertIsNotNone(projection)

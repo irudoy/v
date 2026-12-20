@@ -3,30 +3,14 @@
 import json
 from pathlib import Path
 from unittest.mock import patch
-import xml.etree.ElementTree as ET
 
 import pytest
 
 from patches import rom_checksums
-from tools.mapkit import definition_targets, editor_ranges, rom as romkit
+from tools.mapkit import build_rom_defs, definition_targets, editor_ranges, rom as romkit
 
 
 ROOT = Path(__file__).resolve().parents[3]
-
-
-@pytest.mark.parametrize("kind", ("table", "axis", "switch"))
-def test_complete_editor_extent_must_fit_one_builder_range(kind):
-    if kind in {"table", "axis"}:
-        xml = ('<roms><table type="2D" name="probe" storageaddress="0x10" '
-               'storagetype="uint16" sizex="2"/></roms>')
-    else:
-        xml = ('<roms><table type="Switch" name="probe" storageaddress="0x10">'
-               '<state data="00 01 02 03"/></table></roms>')
-    editor_ranges.require_coverage("probe", xml, ((0x10, 0x14),))
-    with pytest.raises(ValueError, match="outside builder"):
-        editor_ranges.require_coverage("probe", xml, ((0x10, 0x13),))
-    with pytest.raises(ValueError, match="outside builder"):
-        editor_ranges.require_coverage("probe", xml, ((0x10, 0x12), (0x12, 0x14)))
 
 
 @pytest.mark.parametrize("kind", ("table", "axis", "switch", "bitwise"))
@@ -172,27 +156,17 @@ def test_editor_without_runtime_uses_stock_checksum_domain():
 
 @pytest.fixture(scope="module")
 def rom_defs_pack():
-    from tools.mapkit import build_rom_defs
-
     raw = json.loads((ROOT / "defs/vq-rom-defs.json").read_text(encoding="utf-8"))
     return build_rom_defs.resolve_pack_roms(raw)
 
 
 @pytest.mark.parametrize("rom", definition_targets.registered_targets())
 def test_registered_editor_artifacts_fit_builder_ranges(rom, rom_defs_pack):
-    from tools.mapkit import emit_def
-
     editor_ranges.require_json_coverage(rom, rom_defs_pack[rom])
-    resolved_xml = ET.tostring(
-        emit_def.resolve_rom_xml(rom), encoding="unicode"
-    )
-    editor_ranges.require_coverage(rom, resolved_xml)
 
 
 @pytest.mark.parametrize("rom", definition_targets.registered_targets())
 def test_registered_torque_axis_labels_match_each_stock_image(rom, rom_defs_pack):
-    from tools.mapkit import emit_def
-
     target = definition_targets.load_target(rom)
     address = "0002378c"
     if target.definition_projection is not None:
@@ -208,11 +182,3 @@ def test_registered_torque_axis_labels_match_each_stock_image(rom, rom_defs_pack
     )
     assert json_table["x_axis"]["kind"] == "static"
     assert [format(v, ".15g") for v in json_table["x_axis"]["static_values"]] == expected
-
-    xml = emit_def.resolve_rom_xml(rom)
-    table = next(row for row in xml.iter("table")
-                 if row.get("name") == "Engine Torque Surface")
-    axis = table.find("./table[@type='Static X Axis']")
-    assert axis is not None
-    assert "storageaddress" not in axis.attrib
-    assert [item.text for item in axis.findall("data")] == expected

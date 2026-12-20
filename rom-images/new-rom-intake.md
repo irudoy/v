@@ -357,8 +357,8 @@ These hold in every branch.
    instructions extends and passes `../tools/sh-elf-run/`.
 6. XML, XDF, ledgers, and diagnostic projections are outputs. Edit the declared
    sources and regenerate.
-7. The generated RomRaider identity omits `flashmethod`. A dump tool does not
-   establish a validated flashing path.
+7. The generated ROM identity records no speculative flashing method. A dump
+   tool does not establish a validated flashing path.
 
 Definition emission reads the canonical Memgraph projection of the source ROM.
 A relocated target does not need its own graph layer to emit. A target export

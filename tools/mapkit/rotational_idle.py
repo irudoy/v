@@ -2,8 +2,8 @@
 
 The runtime stores its map-enable mask, global engineering controller controls,
 and five map slots in a validated RICF v2 record (`patches/rotational_idle.py`).
-This module projects the editable fields into the shared definition model
-(primary vq-rom-defs.json and compatibility-only RomRaider XML) backed by
+This module projects the editable fields into the definition model
+(`defs/vq-rom-defs.json`) backed by
 the canonical executable layout. Header magic,
 schema version, dual 0xA55A sentinels, and reserved bytes remain hidden. This
 module does not write definitions or ROM images.

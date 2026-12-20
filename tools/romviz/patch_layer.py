@@ -13,10 +13,10 @@ from functools import lru_cache
 from pathlib import Path
 import re
 import tomllib
-import xml.etree.ElementTree as ET
 
 from patches import rom_address_profiles
 from patches import runtime_targets
+from tools.mapkit import rom_defs_pack
 
 
 @lru_cache(maxsize=None)
@@ -94,14 +94,6 @@ def _addr8(value):
     return f"{int(value):08x}"
 
 
-def _parse_address(value):
-    text = str(value).strip()
-    match = re.fullmatch(r"(?:0x)?([0-9a-fA-F]{1,8})", text)
-    if not match:
-        return None
-    return int(match.group(1), 16)
-
-
 def _applicable_roms(spec, manifest, family):
     if (
         spec.get("kind") == "layout"
@@ -141,9 +133,9 @@ def _find_stock_node(by_addr, by_kind_addr, address, preferred_kinds=()):
     return candidates[0] if candidates else None
 
 
-def _published_xml_entries(manifest, root):
-    """Read published definition tables, switches, and explicit child axes."""
-    source = manifest.get("definition_xml") or manifest.get("published_definition")
+def _published_definition_entries(manifest, root):
+    """Read published definition tables, switches, and explicit ROM axes from the JSON pack."""
+    source = manifest.get("definition_pack") or manifest.get("published_definition")
     if not source:
         return None, []
     path = Path(source)
@@ -151,66 +143,88 @@ def _published_xml_entries(manifest, root):
         path = root / path
     if not path.exists():
         return None, []
-    root_el = ET.parse(path).getroot()
-    roms = root_el.findall("./rom")
-    if not roms:
-        return None, []
-    by_id = {
-        (el.findtext("./romid/xmlid") or "").strip(): el
-        for el in roms
-        if (el.findtext("./romid/xmlid") or "").strip()
-    }
+    by_id = rom_defs_pack.load_resolved_pack(path)
     target_rom = str(manifest.get("rom") or "").strip()
-    rom_el = by_id.get(target_rom) if target_rom else (roms[0] if len(roms) == 1 else None)
-    if rom_el is None:
+    rom_entry = by_id.get(target_rom) if target_rom else (next(iter(by_id.values())) if len(by_id) == 1 else None)
+    if rom_entry is None:
         return None, []
-    base_id = (rom_el.get("base") or "").strip()
-    if base_id:
-        base_el = by_id.get(base_id)
-        if base_el is None or (base_el.get("base") or "").strip():
-            return None, []
-        rom_el = base_el
     try:
         display = path.resolve().relative_to(root).as_posix()
     except ValueError:
         display = str(path)
     entries = []
-    for table in rom_el.findall("./table"):
-        address = _parse_address(table.get("storageaddress", ""))
-        if address is None:
-            continue
+    for table in rom_entry.get("tables") or ():
         name = (table.get("name") or "").strip()
         category = (table.get("category") or "").strip()
         table_type = (table.get("type") or "").strip()
-        storage = (table.get("storagetype") or "").strip()
+        storage = (table.get("storage_type") or "").strip()
+        if table_type == "Switch":
+            states = table.get("states") or ()
+            if states and any(st.get("segments") for st in states):
+                for seg_idx, seg0 in enumerate(states[0].get("segments") or ()):
+                    seg_addr = seg0.get("address")
+                    if seg_addr is None:
+                        continue
+                    seg_size = max(
+                        1,
+                        max(len(bytes.fromhex(st["segments"][seg_idx]["data_hex"])) for st in states),
+                    )
+                    entries.append({
+                        "start": int(seg_addr),
+                        "end": int(seg_addr) + seg_size,
+                        "name": name,
+                        "category": category,
+                        "type": table_type,
+                        "storage": storage,
+                        "axes": [],
+                    })
+                continue
+            address = table.get("address")
+            if address is None:
+                continue
+            size = max(1, max(len(bytes.fromhex(st["data_hex"])) for st in states)) if states else 1
+            entries.append({
+                "start": int(address),
+                "end": int(address) + size,
+                "name": name,
+                "category": category,
+                "type": table_type,
+                "storage": storage,
+                "axes": [],
+            })
+            continue
+
+        address = table.get("address")
+        if address is None:
+            continue
         width = STORAGE_BYTES.get(storage, 1)
         try:
-            sizex = max(1, int(table.get("sizex", "1"), 10))
-            sizey = max(1, int(table.get("sizey", "1"), 10))
-        except ValueError:
+            sizex = max(1, int(table.get("size_x", 1)))
+            sizey = max(1, int(table.get("size_y", 1)))
+        except (TypeError, ValueError):
             sizex, sizey = 1, 1
         size = max(1, sizex * sizey * width)
         axes = []
-        for axis in table.findall("./table"):
-            axis_addr = _parse_address(axis.get("storageaddress", ""))
-            if axis_addr is None:
+        for axis_key, axis_type in (("x_axis", "X Axis"), ("y_axis", "Y Axis")):
+            axis = table.get(axis_key)
+            if not axis or axis.get("kind") != "rom" or axis.get("address") is None:
                 continue
-            axis_storage = (axis.get("storagetype") or "").strip()
+            axis_storage = (axis.get("storage_type") or "").strip()
             axis_width = STORAGE_BYTES.get(axis_storage, 1)
             try:
-                axis_len = max(1, int(axis.get("sizex", "1"), 10))
-            except ValueError:
+                axis_len = max(1, int(axis.get("length", 1)))
+            except (TypeError, ValueError):
                 axis_len = 1
             axes.append({
-                "address": axis_addr,
+                "address": int(axis["address"]),
                 "size": max(1, axis_len * axis_width),
                 "name": (axis.get("name") or "").strip(),
-                "type": (axis.get("type") or "").strip(),
+                "type": axis_type,
                 "storage": axis_storage,
             })
         entries.append({
-            "start": address,
-            "end": address + size,
+            "start": int(address),
+            "end": int(address) + size,
             "name": name,
             "category": category,
             "type": table_type,
@@ -1964,8 +1978,8 @@ def build_patch_layer(
                 )
                 break
 
-    # Enrich bank copies and emit explicit editor parameters and custom axes from published XML.
-    xml_source, xml_entries = _published_xml_entries(manifest, root)
+    # Enrich bank copies and emit explicit editor parameters and custom axes from the JSON definition pack.
+    def_source, def_entries = _published_definition_entries(manifest, root)
     map_copies_by_start = {
         node["start"]: node
         for node in nodes_by_id.values()
@@ -1980,7 +1994,7 @@ def build_patch_layer(
                     return p_id, st, rms, p_label, src
         return None
 
-    for entry in xml_entries:
+    for entry in def_entries:
         start = entry["start"]
         copy_node = map_copies_by_start.get(start)
         if copy_node is not None:
@@ -1999,8 +2013,8 @@ def build_patch_layer(
                         role="axis",
                         patch_id=copy_node["patch"],
                         status=copy_node["patchStatus"],
-                        source=xml_source,
-                        binding=f"xml.axis={_hex(axis_addr)}",
+                        source=def_source,
+                        binding=f"definition.axis={_hex(axis_addr)}",
                     )
                 else:
                     owner = find_claimed_owner(axis_addr)
@@ -2021,7 +2035,7 @@ def build_patch_layer(
                                 start=axis_addr,
                                 end=min(rom_size, axis_addr + axis["size"]),
                                 space="flash",
-                                source=xml_source,
+                                source=def_source,
                                 description="Custom calibration axis published in the editor definition.",
                                 meta={"storage": axis["storage"], "axisType": axis["type"]},
                             )
@@ -2032,8 +2046,8 @@ def build_patch_layer(
                             role="axis",
                             patch_id=copy_node["patch"],
                             status=copy_node["patchStatus"],
-                            source=xml_source,
-                            binding=f"xml.axis={_hex(axis_addr)}",
+                            source=def_source,
+                            binding=f"definition.axis={_hex(axis_addr)}",
                         )
             continue
 
@@ -2073,7 +2087,7 @@ def build_patch_layer(
                 "end": int(min(rom_size, entry["end"])),
                 "space": "flash",
                 "exactExtent": True,
-                "source": xml_source,
+                "source": def_source,
                 "description": f"Editor parameter published under {entry['category']}." if entry["category"] else "Published patch editor parameter.",
                 "addressObjectId": fallback_obj_id,
                 "addressObjectIds": linked_ids or ([fallback_obj_id] if fallback_obj_id else []),
@@ -2092,8 +2106,8 @@ def build_patch_layer(
                 role="config-field",
                 patch_id=p_id,
                 status=st,
-                source=xml_source,
-                binding=f"xml.storageaddress={_hex(start)}",
+                source=def_source,
+                binding=f"definition.address={_hex(start)}",
             )
             break
 

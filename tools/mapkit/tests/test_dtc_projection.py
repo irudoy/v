@@ -8,7 +8,7 @@ from unittest.mock import mock_open, patch
 import pytest
 
 from tools.mapkit import dtc_projection
-from tools.mapkit import emit_def
+from tools.mapkit import definition_model
 from tools.mapkit import rom as romkit
 
 
@@ -355,9 +355,9 @@ def test_duplicate_source_match_keys_raise_value_error(source):
         )
 
 
-def test_emit_def_preserves_target_byte8_stock_bytes_on_1ek7a():
+def test_definition_model_preserves_target_byte8_stock_bytes_on_1ek7a():
     image = romkit.load("1EK7A")
-    switches = {entry["name"]: entry for entry in emit_def.dtc_switches("1EK7A", image=image)}
+    switches = {entry["name"]: entry for entry in definition_model.dtc_switches("1EK7A", image=image)}
     expected_byte8 = {
         ("P0420", 17): 0x14,
         ("P0443", 48): 0x10,

@@ -5,7 +5,7 @@ annotation_source = "1ND0A structural export, 1nd kb bindings, and projected DTC
 image_registry = "rom-images/roms.csv"
 identity_registry = "defs/rom-identities.toml"
 dtc = "defs/registries/1ND0A.dtc.csv"
-definition_xml = "defs/1ND0A.xml"
+definition_pack = "defs/vq-rom-defs.json"
 checksum_registry = "patches/checksum-layouts.toml"
 
 [architecture]

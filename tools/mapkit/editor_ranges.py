@@ -2,7 +2,6 @@
 
 from functools import lru_cache
 import math
-import xml.etree.ElementTree as ET
 
 from patches import calibration_ranges, rom_checksums, runtime_targets
 
@@ -61,30 +60,6 @@ def bind_axes(rom, image, axes, addresses):
         if not contains(ranges, int(address, 16), size):
             result[address] = dict(axis, read_only_values=axis_labels(image, axis))
     return result
-
-
-def require_coverage(rom, xml, ranges=None):
-    """Check every complete writable extent in rendered compatibility XML."""
-    ranges = writable_ranges(rom) if ranges is None else ranges
-
-    def require(address, size, name):
-        if not contains(ranges, address, size):
-            raise ValueError(
-                f"{rom}: editable {name} at {address:#x} ({size} bytes) "
-                "is outside builder calibration, profile, or stock calibration ranges"
-            )
-
-    for table in ET.fromstring(xml).iter("table"):
-        if "storageaddress" not in table.attrib:
-            continue
-        address = int(table.get("storageaddress"), 16)
-        if table.get("type") == "Switch":
-            size = max(len(bytes.fromhex(state.get("data")))
-                       for state in table.findall("state"))
-        else:
-            size = (STORAGE_BYTES[table.get("storagetype")]
-                    * int(table.get("sizex", "1")) * int(table.get("sizey", "1")))
-        require(address, size, f"RomRaider {table.get('name')}")
 
 
 def require_json_coverage(rom, rom_entry, ranges=None):

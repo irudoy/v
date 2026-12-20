@@ -5,7 +5,7 @@ annotation_source = "1pn5a L0 kb bindings (exact-code sibling of 1PN5A), JK08A r
 image_registry = "rom-images/roms.csv"
 identity_registry = "defs/rom-identities.toml"
 dtc = "defs/registries/3GY1D.dtc.csv"
-definition_xml = "defs/1PN5A.xml"
+definition_pack = "defs/vq-rom-defs.json"
 checksum_registry = "patches/checksum-layouts.toml"
 
 [architecture]

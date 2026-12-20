@@ -238,7 +238,7 @@ shared helper at `0xD2270`. Selector indices outside `0..4` fall back to Map 1.
 An unrecognized base tail-jumps to stock wrapper `0x26388` unchanged.
 
 Map 2 through Map 5 are initialized byte-identically from the input Map 1.
-RomRaider and TunerPro expose five independent tables for each family. Hardware
+`defs/vq-rom-defs.json` exposes five independent tables for each family. Hardware
 overlays 15 through 17 install the inactive payload and then activate the two
 shared hook literals independently before selector execution is introduced.
 

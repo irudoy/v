@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Archive the primary JSON and compatibility RomRaider definitions at HEAD."""
+"""Archive the project JSON ROM definitions at HEAD."""
 
 from __future__ import annotations
 
@@ -10,7 +10,6 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
-import tomllib
 import zipfile
 
 
@@ -29,38 +28,10 @@ def build_package(output, *, force=False, root=ROOT):
     def read_blob(path):
         return subprocess.check_output(["git", "cat-file", "blob", f"{commit}:{path}"], cwd=root)
 
-    def read_optional_blob(path):
-        result = subprocess.run(
-            ["git", "cat-file", "blob", f"{commit}:{path}"],
-            cwd=root,
-            capture_output=True,
-            check=False,
-        )
-        return result.stdout if result.returncode == 0 else None
-
-    identities = tomllib.loads(read_blob("defs/rom-identities.toml").decode("utf-8"))
-    canonical_by_rom = {}
-    homology_blob = read_optional_blob("rom-images/homology.toml")
-    if homology_blob is not None:
-        homology = tomllib.loads(homology_blob.decode("utf-8"))
-        for family in (homology.get("family") or {}).values():
-            if family.get("kind") == "exact-code" and family.get("same_address_inheritance"):
-                canonical = str(family["canonical"])
-                for member in family.get("members") or ():
-                    canonical_by_rom[str(member)] = canonical
-
     members = {
         "defs/README.md": read_blob("defs/README.md"),
         "defs/vq-rom-defs.json": read_blob("defs/vq-rom-defs.json"),
     }
-    seen_xmls = set()
-    for rom in identities["rom"]:
-        xml_rom = canonical_by_rom.get(rom, rom)
-        if xml_rom in seen_xmls:
-            continue
-        seen_xmls.add(xml_rom)
-        path = f"defs/{xml_rom}.xml"
-        members[path] = read_blob(path)
 
     members["VERSION.txt"] = f"{commit}\n".encode("ascii")
     manifest = {

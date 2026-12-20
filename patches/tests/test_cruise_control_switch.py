@@ -14,7 +14,6 @@ from __future__ import annotations
 import csv
 import json
 import tomllib
-import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -388,27 +387,6 @@ def test_dtc_group_byte_and_the_monitors_that_read_it() -> None:
     assert any("P1564" in row for row in rows)
 
 
-def _canonical_xml_rom(image: str) -> str:
-    hom = tomllib.loads(HOMOLOGY_PATH.read_text(encoding="utf-8"))
-    for family in (hom.get("family") or {}).values():
-        if family.get("kind") == "exact-code" and family.get("same_address_inheritance"):
-            if image in (family.get("members") or ()):
-                return str(family["canonical"])
-    return image
-
-
-def _xml_switches(image: str) -> list[ET.Element]:
-    root = ET.parse(ROOT / f"defs/{_canonical_xml_rom(image)}.xml").getroot()
-    by_id = {
-        (el.findtext("./romid/xmlid") or "").strip(): el
-        for el in root.findall("./rom")
-    }
-    rom = by_id[image]
-    base_id = (rom.get("base") or "").strip()
-    source_rom = by_id[base_id] if base_id else rom
-    return [table for table in source_rom.iter("table") if table.get("name") == NAME]
-
-
 def _resolve_json_roms(pack_raw: dict) -> dict[str, dict]:
     by_id = {rom["rom_id"]["xmlid"]: rom for rom in pack_raw["roms"]}
     resolved: dict[str, dict] = {}
@@ -437,18 +415,13 @@ def test_definitions_list_the_stock_state_first() -> None:
     pack_by_rom = _resolve_json_roms(pack_raw)
     for image, _, byte, stock, state in SITES:
         (other,) = [name for name in STATES if name != state]
-        (table,) = _xml_switches(image)
-        assert table.get("type") == "Switch", image
-        assert int(table.get("storageaddress"), 16) == byte, image
-        states = [(item.get("name"), int(item.get("data"), 16)) for item in table.iter("state")]
-        assert states == [(state, stock), (other, STATES[other])], image
-        assert "steering-wheel cruise switch ladder" in (table.findtext("description") or ""), image
         (jtable,) = _json_switches(pack_by_rom, image)
         assert jtable["address"] == byte, image
         jstates = [(item["name"], int(item["data_hex"], 16)) for item in jtable["states"]]
         assert jstates == [(state, stock), (other, STATES[other])], image
+        assert "steering-wheel cruise switch ladder" in (jtable.get("description") or ""), image
     for image, _ in (*WITHOUT_SWITCH.values(), *FACELIFT_STOCK_ENABLED):
-        assert not _xml_switches(image) and not _json_switches(pack_by_rom, image), image
+        assert not _json_switches(pack_by_rom, image), image
 
 
 @pytest.mark.parametrize("image", BUILDS)

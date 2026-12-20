@@ -9,10 +9,9 @@
 #   rom.py       - image registry, array reads, and measurement;
 #   show.py      - map or axis in physical units from graph plus image;
 #   ptrscan.py   - address candidate scan without Ghidra;
-#   emit_def.py  - shared definition model builder and compatibility-only
-#                  RomRaider XML emitter from graph, DTC, and overrides
-#                  (Stage 8, section 9);
-#   build_rom_defs.py - primary project JSON definition pack builder;
+#   definition_model.py - format-agnostic definition model builder from graph,
+#                         DTC, and overrides (Stage 8, section 9);
+#   build_rom_defs.py - project JSON definition pack builder;
 #   calibrator_descriptions.py - calibrator-oriented description catalog and hygiene checks;
 #   presentation.py - shared functional-category presentation policy.
 #

@@ -60,7 +60,8 @@ def build_lanes(python_cmd, uv_cmd, node_cmd, romviz_output):
     graph_lane = [
         ("kb-check", [*uv, "run", "kb", "check"]),
         ("kb-bench", [*uv, "run", "kb", "bench", "--check"]),
-        ("emit-def", [*py, "tools/mapkit/emit_def.py", "all", "--check"]),
+        ("rom-defs", [*py, "tools/mapkit/build_rom_defs.py", "--check"]),
+        ("validate-map-switching", [*py, "tools/mapkit/validate_map_switching.py"]),
         ("build-tracker", [*py, "tools/maps/build_tracker.py", "all", "--check"]),
         ("romviz-build", [*py, "tools/romviz/build.py", "all", "--output", romviz_output]),
     ]
@@ -89,8 +90,6 @@ def build_lanes(python_cmd, uv_cmd, node_cmd, romviz_output):
         ("census-homology-1ek7a", [*py, "tools/census_homology.py", "--source", "1ME3B", "--target", "1EK7A", "--check"]),
         ("rom-homology", [*py, "tools/rom_homology.py", "--check"]),
         ("can-telemetry-profile", [*py, "patches/can_telemetry_profile.py", "--check"]),
-        ("rom-defs", [*py, "tools/mapkit/build_rom_defs.py", "--check"]),
-        ("validate-map-switching", [*py, "tools/mapkit/validate_map_switching.py"]),
         ("architecture", [*py, "tools/romviz/architecture.py", "check"]),
         ("node-loader", [*node, "--check", "tools/romviz/loader.js"]),
         ("node-shell", [*node, "--check", "tools/romviz/shell.js"]),

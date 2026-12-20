@@ -10,7 +10,6 @@ NPM ?= npm
 
 ROM ?= auto
 ROMS ?= all
-DEFS_ROM ?= all
 ROMVIZ_OUTPUT ?= tmp/romviz/rom-atlas
 INPUT ?=
 OUTPUT ?=
@@ -61,7 +60,7 @@ help:
 		'  verify            Qualify firmware evidence, then run check and test-full.' \
 		'  vendor-catalog    Rebuild the machine-readable vendor catalog.' \
 		'  romviz            Rebuild the multi-file interactive ROM atlas bundle.' \
-		'  defs-generate     Regenerate primary JSON definitions, compatibility XML, and the map ledger from Memgraph.' \
+		'  defs-generate     Regenerate primary JSON definitions and the map ledger from Memgraph.' \
 		'  runtime-targets-generate Rebuild GNU SH-2E payload locks for relocated ROMs.' \
 		'  telemetry-update  Derive the JK08A CAN telemetry layout locks and payload manifest' \
 		'                    from the telemetry sources, then rebuild the relocated payloads.' \
@@ -76,7 +75,6 @@ help:
 		'' \
 		'Variables:' \
 		'  ROM               Exact ROM or auto detection for ROM builds (default: auto); exact for preflash.' \
-		'  DEFS_ROM          Definition target or all (default: all).' \
 		'  ROMS              ROM models or all for romviz (default: all).' \
 		'  ROMVIZ_OUTPUT     ROM atlas output path.' \
 		'  INPUT             Input ROM path for rom-verify, rom-build, rom-extract, rom-calibrate, and preflash.' \
@@ -145,9 +143,7 @@ romviz:
 	$(PYTHON) tools/romviz/build.py $(ROMS) --output "$(ROMVIZ_OUTPUT)"
 
 defs-generate:
-	@test -n "$(strip $(DEFS_ROM))" || { printf '%s\n' 'DEFS_ROM is required' >&2; exit 2; }
 	$(PYTHON) tools/mapkit/dtc_projection.py --write
-	$(PYTHON) tools/mapkit/emit_def.py "$(DEFS_ROM)"
 	$(PYTHON) tools/mapkit/build_rom_defs.py
 	$(PYTHON) tools/maps/build_tracker.py all
 	$(PYTHON) tools/mapkit/validate_map_switching.py

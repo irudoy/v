@@ -22,7 +22,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | Memgraph | Validate tracked sources, ingest ROM and diagnostic layers, audit provenance, query relationships, and back up graph state | [`memgraph/README.md`](memgraph/README.md) |
 | Knowledge model | Specify the per-layout symbols, meanings, links, and evidence, the `kb` entry point, and the transition from the current registries | [`kb/SPEC.md`](kb/SPEC.md), [`kb/README.md`](kb/README.md) |
 | Map analysis | Inputs, graph schema, current analysis stages, confidence, provenance, and reproducibility | [`map-analysis-pipeline.md`](map-analysis-pipeline.md) |
-| Definitions | Project reviewed facts into `defs/vq-rom-defs.json`, compatibility RomRaider XML, and the map ledger | [`mapkit/README.md`](mapkit/README.md) |
+| Definitions | Project reviewed facts into `defs/vq-rom-defs.json` and the map ledger | [`mapkit/README.md`](mapkit/README.md) |
 | Diagnostics | Build, validate, ingest, and query factory and community diagnostic evidence | [`diagnostics/README.md`](diagnostics/README.md) |
 | SH-2E execution | Independently assemble exact patch bytes and execute firmware behavior fixtures | [`sh-elf-run/README.md`](sh-elf-run/README.md) |
 | Logs | Audit PEAK CAN traces and convert CONSULT-style CSV recordings to MegaLogViewer MLG | [`logs/README.md`](logs/README.md) |
@@ -45,8 +45,8 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `kb/src/kb/` | The `kb` entry point: the `l0` check, literal pairing, `site:` reproduction, and `kb code` |
 | `memgraph/ingest.py` | Complete preflight and ordered ingestion for one ROM |
 | `memgraph/ingest_diagnostics.py` | Validate and ingest the global diagnostic corpus |
-| `mapkit/build_rom_defs.py` | Emit the primary `defs/vq-rom-defs.json` definition pack from shared target models |
-| `mapkit/emit_def.py` | Build shared target definition models and emit compatibility-only RomRaider XML |
+| `mapkit/build_rom_defs.py` | Emit the `defs/vq-rom-defs.json` definition pack from target definition models |
+| `mapkit/definition_model.py` | Build validated format-agnostic target definition models from graph, DTC, and overrides |
 | `mapkit/definition_targets.py` | Bind target editor identity and stock ROM to canonical exact-code definition sources |
 | `mapkit/definition_projections.py` | Validate and apply SHA-bound relocated map and axis correspondences |
 | `census_homology.py` | Pair the accessor census of two ROMs at table level from L0 and validate the tracked ledger |

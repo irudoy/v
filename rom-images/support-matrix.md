@@ -92,7 +92,7 @@ board-qualified status is read only from `../patches/hardware-results.toml`.
 
 ## Diagnostic layer
 
-| Family | DTC codes | Developer Immobilizer | Native RomRaider checksum |
+| Family | DTC codes | Developer Immobilizer | Runtime checksum domains |
 | --- | ---: | --- | --- |
 | `7MFKAVN86` | 48 | `0x8725` | `alt` and `alt2` |
 | JK00C | 48 | `0x873F` | `alt` and `alt2` |
@@ -104,7 +104,8 @@ board-qualified status is read only from `../patches/hardware-results.toml`.
 
 `tools/mapkit/dtc_projection.py` prints these counts per target.
 The `1EK7A` DTC projection carries the exact matching descriptors and stock
-attributes. Its RomRaider definition uses one `alt2` checksum handler.
+attributes. Its `defs/vq-rom-defs.json` entry embeds the verified `1EK7A`
+checksum layout.
 
 The Cruise Control Switch sets the cruise control configuration byte, whose bit
 0 enables the steering switch decoder that Map Switching and Rolling Launch
@@ -200,13 +201,10 @@ Runtime capability does not imply complete source-map parity. Every visible
 canonical map and required axis either reaches a reviewed target address or is
 an established architectural removal. No canonical role is left unlocalised.
 
-RomRaider XML and TunerPro XDF publish the same entities on every ROM. The two
-formats use different constructs for one control: RomRaider models a reversible
-two-state range as a `Switch` table and TunerPro as an `XDFPATCH` entry, so
-parity is asserted over exact ROM ranges and their stock and patched bytes.
-TunerPro additionally publishes one group patch per DTC group; RomRaider has no
-construct for a switch spanning discontiguous ranges. Every group entry repeats
-an individual entry.
+`defs/vq-rom-defs.json` publishes the complete table, switch, and bitwise-switch
+set for every registered ROM, folding paired DTC descriptor/attribute pairs into
+atomic multi-segment switches and synchronized DBW validation copies into table
+mirrors.
 
 VQ37 duplicates two canonical roles into a default and an alternate table.
 Neither pair carries an engine-bank identity: both members of each pair are read

@@ -31,20 +31,17 @@ def test_definitions_package_contains_exact_committed_files(repository):
     root, git = repository
     (root / "defs").mkdir()
     definitions = {
-        "defs/ZZZ.xml": b"<roms>\r\n</roms>\r\n",
-        "defs/AAA.xml": b"<roms/>\n",
-        "defs/vq-rom-defs.json": b'{"schema_version": 1, "roms": {}}\n',
+        "defs/vq-rom-defs.json": b'{"schema_version": 1, "roms": []}\n',
         "defs/README.md": b"Definition documentation\n",
     }
     for name, data in definitions.items():
         (root / name).write_bytes(data)
-    (root / "defs/rom-identities.toml").write_text("[rom.ZZZ]\n[rom.AAA]\n", encoding="utf-8")
-    (root / "defs/unregistered.xml").write_text("<other/>", encoding="utf-8")
+    (root / "defs/extra.json").write_text("{}", encoding="utf-8")
     git("-c", "core.autocrlf=false", "add", "defs")
     git("commit", "-qm", "test: add definitions")
     sha = git("rev-parse", "HEAD")
-    (root / "defs/AAA.xml").write_text("local changes", encoding="utf-8")
-    (root / "defs/local.xml").write_text("<local/>", encoding="utf-8")
+    (root / "defs/vq-rom-defs.json").write_text("local changes", encoding="utf-8")
+    (root / "defs/local.json").write_text("{}", encoding="utf-8")
 
     archive = package_defs.build_package(root / "out/defs.zip", root=root)
     other = package_defs.build_package(root / "other.zip", root=root)
@@ -64,28 +61,6 @@ def test_definitions_package_contains_exact_committed_files(repository):
             "commit": sha,
             "sha256": {name: hashlib.sha256(data).hexdigest() for name, data in payload.items()},
         }
-
-
-def test_definitions_package_deduplicates_exact_code_layout_xmls(repository):
-    root, git = repository
-    (root / "defs").mkdir()
-    (root / "rom-images").mkdir()
-    (root / "defs/BASE.xml").write_bytes(b"<roms><rom/><rom base=\"BASE\"/></roms>\n")
-    (root / "defs/vq-rom-defs.json").write_bytes(b'{"schema_version": 1, "roms": []}\n')
-    (root / "defs/README.md").write_bytes(b"Docs\n")
-    (root / "defs/rom-identities.toml").write_text("[rom.BASE]\n[rom.SIB]\n", encoding="utf-8")
-    (root / "rom-images/homology.toml").write_text(
-        '[family.f1]\nkind = "exact-code"\nsame_address_inheritance = true\n'
-        'canonical = "BASE"\nmembers = ["BASE", "SIB"]\n',
-        encoding="utf-8",
-    )
-    git("-c", "core.autocrlf=false", "add", "defs", "rom-images")
-    git("commit", "-qm", "test: add exact-code layout")
-
-    archive = package_defs.build_package(root / "out/defs.zip", root=root)
-    with zipfile.ZipFile(archive) as zipped:
-        assert "defs/BASE.xml" in zipped.namelist()
-        assert "defs/SIB.xml" not in zipped.namelist()
 
 
 def package_assets(root, sha):

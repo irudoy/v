@@ -325,31 +325,23 @@ The JK08A homologs are `0x02167A` (scanner, cursor `0xFFFF2FF4`, accumulators
 `0xFFFF2B1C` and `0xFFFF2B20`). JK08A scans Runtime B in the background;
 JK78C scans Runtime A.
 
-## RomRaider 7MFKAVN86 projection
+## Editor checksum domain order
 
-The native RomRaider handlers reproduce the layout in this order:
+`defs/vq-rom-defs.json` embeds the authoritative `checksum_layout` for each ROM
+from `patches/checksum-layouts.toml`, including explicit `recalculation_order`.
 
-1. `alt` with `start=0x2040C`, `end=0x2259C`, `sumloc=0x20404`, and
-   `xorloc=0x20408` writes self-test B.
-2. `alt2` with `start=0x8200`, `end=0x100000`, `skiploc=0x20000`,
-   `sumloc=0x96DC`, and `xorloc=0x96D4` writes self-test A and both SUM16
-   values.
+On `7MFKAVN86`, self-test B (`0x2040C..0x2259C`, `sumloc=0x20404`,
+`xorloc=0x20408`) is recalculated before self-test A (`0x8200..0x100000`,
+`skiploc=0x20000`, `sumloc=0x96DC`, `xorloc=0x96D4`) because the B fields lie
+inside domain A.
 
-The B fields are part of domain A, so the reverse order is incorrect.
-`defs/JK08A.xml` contains the handlers in `alt` -> `alt2` order.
-
-## RomRaider 1ND projection
-
-The SH7059 layout declares one runtime domain, so it projects to a single
-handler: `alt2` with `start=0x8200`, `end=0x180000`, `skiploc=0x20000`,
-`sumloc=0x9618`, and `xorloc=0x9610`. It writes Runtime A together with the
-calibration and application SUM16 values.
-
-The boot and vector SUM16 domains have no native handler. Both end at `0x8200`,
-and the lowest published 1ND entity is `0x8524`, so no editor session can reach
-their regions and leave a field stale. `tools/mapkit/emit_def.py` enforces the
-precondition: it fails when any published entity falls outside the declared
-checksum regions.
+On `1ND`, the layout declares one runtime domain (`0x8200..0x180000`,
+`skiploc=0x20000`, `sumloc=0x9618`, `xorloc=0x9610`) together with the
+calibration and application SUM16 domains. The boot and vector SUM16 domains
+end at `0x8200`, below the lowest published 1ND entity at `0x8524`, so no
+editor session can reach their regions. `tools/mapkit/editor_ranges.py` enforces
+that every editable entity in `defs/vq-rom-defs.json` stays within the declared
+writable calibration ranges.
 
 ## Verified stock values
 

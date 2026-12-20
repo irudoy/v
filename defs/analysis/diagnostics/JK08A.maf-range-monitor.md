@@ -116,7 +116,7 @@ would activate a different semantic regime and requires separate validation.
 ## Definition boundary
 
 `0x1236A` remains in the canonical ledger with code confidence and a raw
-diagnostic-factor role. It is hidden from RomRaider and TunerPro because:
+diagnostic-factor role. It is hidden from editor definitions because:
 
 - it has no fuel or tuning-output consumer;
 - its active comparison is bypassed in stock JK08A;

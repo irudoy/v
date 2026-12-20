@@ -77,7 +77,7 @@ bits that remain exact-matched:
 
 ## Effects of the editor operation
 
-For every projected DTC record, `tools/mapkit/emit_def.py` reads the target
+For every projected DTC record, `tools/mapkit/definition_model.py` reads the target
 image's actual stock twelve-byte descriptor and two-byte attribute word for
 the `Enabled (Stock)` state, preserving the target calibration's stock byte-8
 policy bits. The `Disabled` state clears the twelve-byte descriptor and sets

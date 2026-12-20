@@ -181,7 +181,7 @@ exit-delay and state handling.
 ## Definition boundary
 
 `0x1202E` is retained in the canonical map ledger with code confidence and an
-exact Boolean-gate role. It is hidden from RomRaider and TunerPro because:
+exact Boolean-gate role. It is hidden from editor definitions because:
 
 - its old Initial Retard Quantity identity is contradicted by the machine path;
 - byte magnitude is irrelevant beyond zero versus nonzero;

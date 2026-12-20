@@ -20,7 +20,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import tomllib
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -97,18 +96,6 @@ def _download_studio_assets(
         )
 
 
-def _canonical_xml_rom(rom: str) -> str:
-    """Resolve the layout canonical ROM whose self-contained ``defs/<CANONICAL>.xml`` holds ``rom``."""
-    homology_path = ROOT / "rom-images" / "homology.toml"
-    if homology_path.is_file():
-        doc = tomllib.loads(homology_path.read_text(encoding="utf-8"))
-        for family in (doc.get("family") or {}).values():
-            if family.get("kind") == "exact-code" and family.get("same_address_inheritance"):
-                if rom in (family.get("members") or ()):
-                    return str(family["canonical"])
-    return rom
-
-
 def _download_release_assets(
     release: str,
     rom: str,
@@ -162,8 +149,7 @@ def _download_release_assets(
         archives = sorted(tmp_dir.glob("vq-defs-*.zip"))
         if not archives:
             raise FlashKitError(f"release {release} contained no vq-defs-*.zip archive")
-        xml_name = f"{_canonical_xml_rom(rom)}.xml"
-        want = {xml_name, "vq-rom-defs.json"}
+        want = {"vq-rom-defs.json"}
         found: set[str] = set()
         with zipfile.ZipFile(archives[0]) as zf:
             for member in zf.namelist():
@@ -171,10 +157,6 @@ def _download_release_assets(
                 if name in want:
                     (defs_dir / name).write_bytes(zf.read(member))
                     found.add(name)
-        if xml_name not in found:
-            raise FlashKitError(
-                f"release archive {archives[0].name} is missing layout XML {xml_name} for {rom}"
-            )
         if "vq-rom-defs.json" not in found:
             raise FlashKitError(
                 f"release archive {archives[0].name} is missing vq-rom-defs.json"
@@ -183,10 +165,8 @@ def _download_release_assets(
 
 def _copy_local_defs(rom: str, defs_dir: Path) -> None:
     defs_root = ROOT / "defs"
-    xml_name = f"{_canonical_xml_rom(rom)}.xml"
     required = [
         defs_root / "vq-rom-defs.json",
-        defs_root / xml_name,
     ]
     missing = [path.name for path in required if not path.is_file()]
     if missing:

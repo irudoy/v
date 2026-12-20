@@ -11,11 +11,10 @@ and Infiniti VQ25HR, VQ35HR, and VQ37VHR engines.
 
 ## Implemented features
 
-- **Editor definitions** in [`defs/vq-rom-defs.json`](defs/README.md) (primary
-  format for [`nulz`](https://github.com/nulz-org/studio) via the
-  [`nulz.vq`](tools/nulz_vq_plugin/README.md) plugin) and compatibility
-  RomRaider XML, with calibration tables, axes, and supported switches for each
-  registered ROM.
+- **Editor definitions** in [`defs/vq-rom-defs.json`](defs/README.md) (project-native
+  JSON pack for [`nulz`](https://github.com/nulz-org/studio) via the
+  [`nulz.vq`](tools/nulz_vq_plugin/README.md) plugin), with calibration tables,
+  axes, and supported switches for each registered ROM.
 - **[ROM builder](patches/rom-builder.md)** with calibration transfer, checksum
   verification, and a build manifest.
 - **[Map Switching](patches/map-switching-selector.md)** for selecting calibration
@@ -140,8 +139,8 @@ commit. The tag uses the commit's UTC timestamp and first eight SHA characters
 in `build-YYYYMMDD-HHMMSS-<sha8>` format. The release notes include the changes
 since the previous build tag and the download checksums.
 
-The definitions ZIP preserves the `defs/` directory and includes its README,
-`defs/vq-rom-defs.json`, and every registered compatibility RomRaider XML.
+The definitions ZIP preserves the `defs/` directory and includes its README and
+`defs/vq-rom-defs.json`.
 `VERSION.txt` records the source commit and `MANIFEST.json` lists the SHA-256
 of each archived payload. Build the same ZIP locally with
 `uv run python tools/ci/package_defs.py --output tmp/defs.zip`.

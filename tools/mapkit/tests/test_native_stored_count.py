@@ -2,11 +2,10 @@
 
 from dataclasses import replace
 import tomllib
-import xml.etree.ElementTree as ET
 
 import pytest
 
-from tools.mapkit import build_rom_defs, emit_def, rom as romkit, vq37_native_tables as native
+from tools.mapkit import build_rom_defs, rom as romkit, vq37_native_tables as native
 from tools.mapkit.tests.test_vq37_native_tables import _projected_axes, _registry_text
 
 
@@ -42,31 +41,22 @@ def test_unasserted_conversion_renders_counts_without_scale_evidence(kind, level
     assert (view["format"], view["fine"], view["coarse"]) == ("0", 1, 10)
     if kind == "axis":
         assert model["scale_evidence"] == ""
-        xml = ET.fromstring("\n".join(emit_def.axis_xml(
-            "X Axis", model, {"axis": {model["addr"]: view}}, "sizex",
-        )))
         json_axis = build_rom_defs._build_rom_axis(
             model, {"axis": {model["addr"]: view}}, logparam_map={},
         )
-        assert json_axis["scaling"]["units"] == "Stored count"
-        assert json_axis["scaling"]["expression"] == "x"
-        assert json_axis["scaling"]["to_raw"] == "x"
+        scale = json_axis["scaling"]
     else:
-        xml = ET.fromstring(emit_def.scaling(
-            model["units"], model["scale_expr"], model["to_byte"], model["scale_conf"],
-            view["format"], view["fine"], view["coarse"], 0,
-        ))
-        json_scaling = build_rom_defs._build_scaling(
+        scale = build_rom_defs._build_scaling(
             model["units"], model["scale_expr"], model["to_byte"], model["scale_conf"],
             view["format"], view["fine"], view["coarse"],
         )
-        assert json_scaling["units"] == "Stored count"
-        assert json_scaling["expression"] == "x"
-        assert json_scaling["to_raw"] == "x"
-    scale = xml.find("scaling") if kind == "axis" else xml
-    assert scale.attrib == {
-        "units": "Stored count", "expression": "x", "to_byte": "x", "format": "0",
-        "fineincrement": "1", "coarseincrement": "10",
+    assert scale == {
+        "units": "Stored count",
+        "expression": "x",
+        "to_raw": "x",
+        "format": "0",
+        "fine": 1.0,
+        "coarse": 10.0,
     }
 
 

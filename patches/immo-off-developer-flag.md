@@ -194,7 +194,7 @@ P0 `read -> patch -> write` cycle is complete.
 
 ## Definition control
 
-`defs/vq-rom-defs.json` and compatibility-only `defs/JK08A.xml` expose
-Developer Immobilizer as a reversible switch. Both controls use `01` for the
+`defs/vq-rom-defs.json` exposes
+Developer Immobilizer as a reversible switch. It uses `01` for the
 stock state and `00` for immo-off. Checksum correction remains part of the editor
 and flashing workflow.

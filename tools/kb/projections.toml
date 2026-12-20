@@ -115,7 +115,7 @@ inputs = [
 consumers = [
     "tools/mapkit/definition_projections.py",
     "tools/mapkit/definition_targets.py",
-    "tools/mapkit/emit_def.py",
+    "tools/mapkit/definition_model.py",
     "tools/mapkit/validate_map_switching.py",
     "tools/maps/build_tracker.py",
     "tools/romviz/model.py",
@@ -135,7 +135,7 @@ inputs = [
 consumers = [
     "tools/mapkit/definition_projections.py",
     "tools/mapkit/definition_targets.py",
-    "tools/mapkit/emit_def.py",
+    "tools/mapkit/definition_model.py",
     "tools/mapkit/validate_map_switching.py",
     "tools/maps/build_tracker.py",
     "tools/romviz/model.py",
@@ -163,7 +163,7 @@ consumers = [
     "patches/rom_address_profiles.py",
     "patches/runtime_targets.py",
     "tools/mapkit/definition_projections.py",
-    "tools/mapkit/emit_def.py",
+    "tools/mapkit/definition_model.py",
     "tools/romviz/model.py",
     "tools/single_source.py",
     "tools/sh-elf-run/verify_runtime_targets.py",
@@ -257,7 +257,7 @@ inputs = [
     "tools/kb/src/kb/adapters/overrides.py",
 ]
 consumers = [
-    "tools/mapkit/emit_def.py",
+    "tools/mapkit/definition_model.py",
     "tools/mapkit/presentation_audit.py",
     "tools/mapkit/validate_map_switching.py",
     "tools/romviz/model.py",
@@ -332,52 +332,12 @@ consumers = ["tools/romviz/", "tools/kb/tests/"]
 read = "guarded"
 
 [[projection]]
-path = "defs/*.xml"
-generator = "uv run python tools/mapkit/emit_def.py all"
-check = ["uv","run","python","tools/mapkit/emit_def.py","all","--check"]
-inputs = [
-    "kb/",
-    "l0/",
-    "tools/memgraph/",
-    "tools/kb/src/kb/",
-    "tools/diagnostic_context.py",
-    "tools/projection_check.py",
-    "rom-images/",
-    "defs/JK08A.overrides.toml",
-    "defs/calibrator-descriptions.toml",
-    "defs/rom-identities.toml",
-    "defs/rom-inheritance.toml",
-    "defs/definition-projections.toml",
-    "defs/registries/JK08A-*.definition-addresses.csv",
-    "defs/registries/*.dtc.csv",
-    "defs/registries/vq37-native-tables.toml",
-    "defs/registries/vq37-native-fuel-cut.toml",
-    "defs/registries/JK08A.{findings,axes,funcs,vars,interp,diagnostic-bindings}.csv",
-    "patches/map-switching-layout.toml",
-    "patches/launch-control-layout.toml",
-    "patches/rotational-idle-layout.toml",
-    "patches/rom-address-profiles.toml",
-    "patches/can-telemetry-schema.json",
-    "rom-images/roms.csv",
-    "rom-images/homology.toml",
-    "tools/mapkit/",
-]
-consumers = [
-    "tools/mapkit/validate_map_switching.py",
-    "tools/mapkit/tests/",
-    "tools/romviz/model.py",
-    "tools/ci/package_defs.py",
-    "RomRaider",
-]
-read = "open"
-
-[[projection]]
 path = "defs/registries/{JK00C,JK00D,JK78C,1ND0A,1ND3B,JU66B,1ME3B,1EK7A}.dtc.csv"
 generator = "uv run python tools/mapkit/dtc_projection.py --write"
 check = ["uv","run","python","tools/mapkit/dtc_projection.py","--check"]
 inputs = ["defs/registries/JK08A.dtc.csv", "rom-images/", "tools/mapkit/dtc_projection.py", "tools/mapkit/rom.py", "tools/rom_sources.py", "tools/kb/src/kb/"]
 consumers = [
-    "tools/mapkit/emit_def.py",
+    "tools/mapkit/definition_model.py",
     "tools/romviz/model.py",
     "tools/single_source.py",
     "tools/mapkit/tests/test_dtc_projection.py",
@@ -752,6 +712,9 @@ consumers = [
     "tools/nulz_vq_plugin/",
     "tools/ci/package_defs.py",
     "tools/mapkit/validate_map_switching.py",
+    "tools/romviz/model.py",
+    "tools/romviz/patch_layer.py",
+    "patches/flash_kit.py",
 ]
 read = "open"
 
