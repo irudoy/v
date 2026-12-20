@@ -116,36 +116,7 @@ def test_proposed_layout_is_implicitly_planned_without_touching_feature_files(tm
     }
 
 
-def test_prune_default_targets_strips_only_boilerplate(tmp_path):
-    inventory = [row('First', 'shared'), row('Second', 'other')]
-    docs = catalog.documents(inventory)
-    shared = {
-        **docs['parity_shared'],
-        'target': [
-            {'layout': 'home', 'status': 'planned', 'note': catalog.DEFAULT_TARGET_NOTE},
-            {'layout': 'other', 'status': 'unsupported', 'note': 'Hardware absent.'},
-        ],
-    }
-    only_default = {
-        **docs['parity_other'],
-        'target': [
-            {'layout': 'home', 'status': 'planned', 'note': catalog.DEFAULT_TARGET_NOTE},
-            {'layout': 'other', 'status': 'planned'},
-        ],
-    }
-    for slug, doc in (('parity_shared', shared), ('parity_other', only_default)):
-        path = tmp_path / store.path_of('feature', slug)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(store.render('feature', doc), encoding='utf-8')
-    summary = catalog.prune_default_targets(tmp_path)
-    assert summary == {'files': 2, 'removed': 3, 'kept': 1}
-    assert tomllib.loads((tmp_path / store.path_of('feature', 'parity_shared')).read_text())['target'] == [
-        {'layout': 'other', 'status': 'unsupported', 'note': 'Hardware absent.'}
-    ]
-    assert 'target' not in tomllib.loads((tmp_path / store.path_of('feature', 'parity_other')).read_text())
-
-
-def test_write_set_creates_missing_target_on_catalog_feature_with_or_without_status(
+def test_write_set_creates_and_reverts_catalog_targets(
     tmp_path, monkeypatch
 ):
     from kb import repo, write
@@ -169,11 +140,22 @@ def test_write_set_creates_missing_target_on_catalog_feature_with_or_without_sta
                 'keys': {'status': 'unsupported', 'note': 'Not fitted.'}, 'unset': []}, 1)
     change.run({'cmd': 'set', 'ref': 'parity_shared/feature', 'layout': 'other',
                 'keys': {'note': 'Custom plan'}, 'unset': []}, 2)
+    change.run({'cmd': 'set', 'ref': 'parity_shared/feature', 'layout': 'parked',
+                'keys': {'status': 'planned'}, 'unset': []}, 3)
     written = tomllib.loads(change.texts()[path])['target']
     assert written == [
         {'layout': 'home', 'status': 'unsupported', 'note': 'Not fitted.'},
         {'layout': 'other', 'status': 'planned', 'note': 'Custom plan'},
+        {'layout': 'parked', 'status': 'planned'},
     ]
+
+    # Reverting L0 targets back to default planned omits them; non-L0 planned stays.
+    change.run({'cmd': 'set', 'ref': 'parity_shared/feature', 'layout': 'other',
+                'keys': {}, 'unset': ['note']}, 4)
+    change.run({'cmd': 'set', 'ref': 'parity_shared/feature', 'layout': 'home',
+                'keys': {'status': 'planned'}, 'unset': ['note']}, 5)
+    reverted = tomllib.loads(change.texts()[path])['target']
+    assert reverted == [{'layout': 'parked', 'status': 'planned'}]
 
     empty = write.Change(found, None, root=tmp_path)
     with pytest.raises(KbError) as caught:

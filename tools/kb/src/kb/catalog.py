@@ -25,8 +25,8 @@ def is_default_planned(entry):
         return False
     if not set(entry) <= {'layout', 'status', 'note'}:
         return False
-    note = entry.get('note', DEFAULT_TARGET_NOTE)
-    return note in ('', DEFAULT_TARGET_NOTE)
+    note = entry.get('note')
+    return note is None or note in ('', DEFAULT_TARGET_NOTE, [], [''], [DEFAULT_TARGET_NOTE])
 
 
 def _is_default_planned_target(target):
@@ -36,7 +36,7 @@ def _is_default_planned_target(target):
     if not set(target.props) <= {'note'}:
         return False
     note = target.props.get('note')
-    return note is None or note in ('', DEFAULT_TARGET_NOTE, [], [DEFAULT_TARGET_NOTE])
+    return note is None or note in ('', DEFAULT_TARGET_NOTE, [], [''], [DEFAULT_TARGET_NOTE])
 
 
 def exact(row):
@@ -111,38 +111,10 @@ def plan(model, root=repo.ROOT, *, layout=None):
     return change.texts()
 
 
-def prune_default_targets(root=repo.ROOT, *, dry_run=False):
-    """Strip default-planned target boilerplate from catalog feature files."""
-    changes = {}
-    removed = 0
-    kept_total = 0
-    for kind, _, path in store.files(root):
-        if kind != 'feature':
-            continue
-        document = store.load(root, path)
-        if not document.get('catalog') or 'target' not in document:
-            continue
-        targets = document['target']
-        kept = [entry for entry in targets if not is_default_planned(entry)]
-        stripped = len(targets) - len(kept)
-        kept_total += len(kept)
-        if not stripped:
-            continue
-        removed += stripped
-        if kept:
-            document['target'] = kept
-        else:
-            document.pop('target', None)
-        changes[path] = store.render('feature', document)
-    if changes and not dry_run:
-        store.write(root, changes)
-    return {'files': len(changes), 'removed': removed, 'kept': kept_total}
-
-
 def check(model, inventory=None):
     """Every exact source row belongs to one feature; L0 targets default to planned."""
     inventory = rows(model.root) if inventory is None else inventory
-    l0_layouts = {name for name, info in model.layouts.items() if repo.has_l0(info)}
+    l0_layouts = sorted(name for name, info in model.layouts.items() if repo.has_l0(info))
     selected, issues = {}, []
     for (kind, slug), feature in model.entities.items():
         markers = feature.props.get('catalog') if kind == 'feature' else None
@@ -158,8 +130,9 @@ def check(model, inventory=None):
             refuse('catalog requirements_state must be unresolved or bound')
         if state == 'bound' and not feature.refs.get('requires'):
             refuse('bound catalog requirements need explicit ECU references')
-        for (owner, target_layout), target in sorted(model.targets.items()):
-            if owner == slug and target_layout in l0_layouts and _is_default_planned_target(target):
+        for target_layout in l0_layouts:
+            target = model.targets.get((slug, target_layout))
+            if target is not None and _is_default_planned_target(target):
                 refuse(f'omit default planned target on L0 layout {target_layout}')
         if not isinstance(markers, list) or any(not isinstance(marker, dict) for marker in markers):
             refuse('catalog must be an array of source selectors')
@@ -223,23 +196,3 @@ def report(model, layout=None):
                    'unresolved_requirements': sum(item['requirements_state'] == 'unresolved'
                                                   for item in features)}
     return answer
-
-
-def main(argv=None):
-    import argparse
-    parser = argparse.ArgumentParser(description='Maintain parity catalog features.')
-    parser.add_argument('--prune-default-targets', action='store_true',
-                        help='strip default-planned target boilerplate from catalog features')
-    parser.add_argument('--dry-run', action='store_true',
-                        help='report counts without modifying files')
-    args = parser.parse_args(argv)
-    if args.prune_default_targets:
-        summary = prune_default_targets(dry_run=args.dry_run)
-        print(json.dumps(summary, sort_keys=True))
-        return 0
-    parser.print_help()
-    return 2
-
-
-if __name__ == '__main__':
-    raise SystemExit(main())

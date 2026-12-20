@@ -157,7 +157,7 @@ def syncing(root=repo.ROOT, stage="compiling sources"):
 
 
 def timeout_of(root=repo.ROOT):
-    return repo.config(root)["lock"]["timeout"]
+    return repo.config(root).get("lock", {}).get("timeout", 300)
 
 
 def publication_timeout(root=repo.ROOT):

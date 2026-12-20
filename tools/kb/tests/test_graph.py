@@ -137,7 +137,8 @@ class ClaimRowsTest(unittest.TestCase):
         m = model()
         rows = graph.claim_rows(m)
         requires = {(row["from"], row["to"]): row["props"]["layouts"]
-                    for row in rows["entity_links"][("REQUIRES", "Entity", "Meaning")]}
+                    for row in rows["entity_links"][("REQUIRES", "Entity", "Meaning")]
+                    if "layouts" in row["props"]}
         self.assertEqual(requires[("map_switching/feature", "rev_fuel_cut_state/ram")],
                          ["1me3b", "1nd", "jk78c"])
         self.assertIn("7mfk", requires[("map_switching/feature", "over_run_fuel_cut/tbl")])

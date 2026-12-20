@@ -903,6 +903,20 @@ class Change:
         for name, value in keys.items():
             spec = None if whole else specs.get(name)
             table[name] = _merged(table.get(name), checked(spec, name, value))
+        if op.get("layout") is not None:
+            found_ref = MEANING_REF.fullmatch(str(op["ref"]).strip())
+            if found_ref and found_ref.group("kind") == "feature":
+                _, doc = self.designed("feature", found_ref.group("name"))
+                target_layout = table.get("layout")
+                if (doc.get("catalog") and target_layout is not None
+                        and repo.has_l0(self.model.layouts.get(target_layout))):
+                    from kb import catalog
+                    if catalog.is_default_planned(table):
+                        kept = [entry for entry in doc.get("target", ()) if entry is not table]
+                        if kept:
+                            doc["target"] = kept
+                        else:
+                            doc.pop("target", None)
         if op.get("layout") is None and isinstance(table, dict) and table.get("ledger"):
             scale_cols = (("unit", "units"), ("scale", "scale_expr"),
                           ("to_raw", "to_byte"), ("scale_level", "scale_conf"))

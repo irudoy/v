@@ -7,7 +7,7 @@ import random
 
 import pytest
 
-from kb import graph
+from kb import reader
 from tools.romviz import graph_atlas, model
 
 
@@ -67,7 +67,7 @@ def test_copy_ownership_and_edge_inventory_agree_for_equivalent_row_orders():
 @pytest.mark.slow
 @pytest.mark.graph
 def test_fresh_complete_atlases_agree_for_reversed_and_shuffled_graph_rows(monkeypatch):
-    original = graph.Graph.run
+    original = reader.ReadGraph.run
     fingerprints, digests, query_counts = [], [], []
     for mode in ('original', 'reversed', 'shuffled'):
         queries = []
@@ -83,7 +83,7 @@ def test_fresh_complete_atlases_agree_for_reversed_and_shuffled_graph_rows(monke
             return result
 
         with monkeypatch.context() as patch:
-            patch.setattr(graph.Graph, 'run', reordered)
+            patch.setattr(reader.ReadGraph, 'run', reordered)
             atlas = model.build_atlas(['all'])
         assert {rom['id'] for rom in atlas['roms']} == set(model.registered_roms())
         fingerprints.append({view['fingerprint'] for view in atlas['architectures'].values()})
