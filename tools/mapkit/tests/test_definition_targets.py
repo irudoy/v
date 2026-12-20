@@ -1,3 +1,4 @@
+import csv
 from pathlib import Path
 import tempfile
 import tomllib
@@ -8,107 +9,30 @@ from tools.mapkit import definition_targets
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
-ROMS = (
-    "JK00A",
-    "JK03A",
-    "JK03B",
-    "JK08A",
-    "JK00C",
-    "JK00D",
-    "JK78C",
-    "1ND0A",
-    "1ND3B",
-    "JU66B",
-    "1ME3B",
-    "1EK7A",
-    "JL20A",
-    "1PN5A",
-    "1PN5B",
-    "1PP9A",
-    "1BU4A",
-    "1BU5A",
-    "1WW2A",
-    "1WW3A",
-    "1WW3B",
-    "3EV2A",
-    "3EV3A",
-    "1MY2A",
-    "1MY3A",
-    "1CA4A",
-    "1CA5A",
-    "1CJ0A",
-    "1CJ1A",
-    "1CL0A",
-    "1NB0A",
-    "1NB0B",
-    "1BF0A",
-    "1BF2A",
-    "1BA0A",
-    "1CJ0C",
-    "1CJ1B",
-    "1MH2A",
-    "1NK6A",
-    "JK71B",
-    "JK75C",
-    "1NH0C",
-    "1NH1C",
-    "1UV1B",
-    "1NH0D",
-    "1NF2D",
-    "1MB6A",
-)
-RELOCATED_ROMS = frozenset(
-    {
-        "JK00C",
-        "JK00D",
-        "JK78C",
-        "JL20A",
-        "1ND0A",
-        "1ND3B",
-        "JU66B",
-        "1ME3B",
-        "1EK7A",
-        "1PN5A",
-        "1PN5B",
-        "1PP9A",
-        "1BU4A",
-        "1BU5A",
-        "1WW2A",
-        "1WW3A",
-        "1WW3B",
-        "3EV2A",
-        "3EV3A",
-        "1MY2A",
-        "1MY3A",
-        "1CA4A",
-        "1CA5A",
-        "1CJ0A",
-        "1CJ1A",
-        "1CL0A",
-        "1NB0A",
-        "1NB0B",
-        "1BF0A",
-        "1BF2A",
-        "1BA0A",
-        "1CJ0C",
-        "1CJ1B",
-        "1MH2A",
-        "1NK6A",
-        "JK71B",
-        "JK75C",
-        "1NH0C",
-        "1NH1C",
-        "1UV1B",
-        "1NH0D",
-        "1NF2D",
-        "1MB6A",
-    }
-)
+
+
+def _load_expected_roms():
+    identities = tomllib.loads((DEFS / "rom-identities.toml").read_text(encoding="utf-8"))
+    homology = tomllib.loads((ROOT / "rom-images" / "homology.toml").read_text(encoding="utf-8"))
+    with (ROOT / "rom-images" / "roms.csv").open(newline="", encoding="utf-8") as handle:
+        active = {
+            row["rom"].strip()
+            for row in csv.DictReader(handle)
+            if row.get("rom", "").strip() and row.get("stage", "").strip() == "active"
+        }
+    canonical_family = set(homology["family"]["sh7058_7mfkavn86"]["members"])
+    roms = tuple(identities["rom"])
+    relocated = frozenset(rom for rom in roms if rom not in canonical_family)
+    return roms, active, relocated
+
+
+ROMS, ACTIVE_FLASH_ROMS, RELOCATED_ROMS = _load_expected_roms()
 
 
 class DefinitionTargetsTest(unittest.TestCase):
     def test_registered_targets_have_deterministic_family_order(self):
         self.assertEqual(definition_targets.registered_targets(), ROMS)
+        self.assertEqual(set(ROMS), ACTIVE_FLASH_ROMS)
         self.assertEqual(definition_targets.registered_sources(), ("JK08A",))
 
     def test_all_registered_targets_bind_to_their_stock_identity(self):

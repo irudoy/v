@@ -257,13 +257,15 @@ def published_pairs(source_rom, target_rom):
     with NATIVE_REGISTRY.open("rb") as source:
         native = tomllib.load(source)["target"]
     if source_rom in native and target_rom in native:
+        src_target = native[native[source_rom]["inherits"]] if "inherits" in native[source_rom] else native[source_rom]
+        dst_target = native[native[target_rom]["inherits"]] if "inherits" in native[target_rom] else native[target_rom]
         for kind in ("table", "axis"):
             left = {
                 row["id"]: row["address"]
-                for row in native[source_rom].get(kind, ())
+                for row in src_target.get(kind, ())
                 if "address" in row
             }
-            for row in native[target_rom].get(kind, ()):
+            for row in dst_target.get(kind, ()):
                 if "address" in row and row["id"] in left:
                     pairs.setdefault(row["address"], left[row["id"]])
     return pairs

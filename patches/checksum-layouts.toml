@@ -318,10 +318,17 @@ end = 0x02259C
 exclusions = []
 
 [layout.sh7059_1pn5a]
-roms = ["1PN5A"]
+roms = [
+  "1A45B", "1A46C", "1A46D", "1A47B",
+  "1PN5A",
+  "3GY0D", "3GY1D", "3GY2D", "3GY3D",
+  "3LW0C", "3LW1C", "3LW2C", "3LW3C", "3LW4C", "3LW5C", "3LW6C",
+  "CT60C", "CT61C", "CT62C", "CT63C", "CT64C",
+  "JK35C", "JK36C", "JK37C", "JK38C", "JK39C", "JK50C", "JK51C",
+]
 rom_size = 0x180000
 recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Application verifier 0x21be2 reads the XOR and SUM fields at 0x986c and 0x9870 (pools 0x21d30/0x21d34). Both fields and the calibration, application, and boot SUM16 fields reproduce on the cataloged 1PN5A image. Self-test 0x154524 compares the vector SUM16 over 0x6000:0x8200 against 0x6efe, skipping that word. The read stores 0x7c56; the verifier's range and exclusion calculate 0x85ad."
+evidence = "Application verifier 0x21be2 reads the XOR and SUM fields at 0x986c and 0x9870 (pools 0x21d30/0x21d34). Both fields and the calibration, application, and boot SUM16 fields reproduce on 1PN5A and all 27 CONSULT .dat-converted 2013 MY USDM 3VQVEGN6 siblings sharing the pinned 1UX0A donor prefix 1PN5A[:0x8200]. Self-test 0x154524 compares the vector SUM16 over 0x6000:0x8200 against 0x6efe, skipping that word. The read stores 0x7c56; the verifier's range and exclusion calculate 0x85ad."
 
 [layout.sh7059_1pn5a.build_stock_prefix]
 end = 0x008200

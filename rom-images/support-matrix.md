@@ -48,7 +48,7 @@ required meanings without a symbol there, each by the state of its status.
 | `1nh0c` | 1NH0C, 1NH1C, 1UV1B | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
 | `1nh0d` | 1NH0D | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
 | `1nk6a` | 1NK6A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `1pn5a` | 1PN5A, 1PN5B, 1PP9A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `1pn5a` | 1A45B, 1A46C, 1A46D, 1A47B, 1PN5A, 1PN5B, 1PP9A, 3GY0D, 3GY1D, 3GY2D, 3GY3D, 3LW0C, 3LW1C, 3LW2C, 3LW3C, 3LW4C, 3LW5C, 3LW6C, CT60C, CT61C, CT62C, CT63C, CT64C, JK35C, JK36C, JK37C, JK38C, JK39C, JK50C, JK51C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1ww3b` | 1WW3B, 3EV2A, 3EV3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `7mfk` | JK00A, JK03A, JK03B, JK08A | supported; ROM `0xD2108..0xD6000`, RAM `0xFFFF5D00..0xFFFF6000` | supported; 12 switched families | supported | supported; mailbox 26; every field available | supported |
 | `jk00c` | JK00C | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | planned; mailbox 26; every field available | supported; 2 meanings without a symbol (2 absent) |

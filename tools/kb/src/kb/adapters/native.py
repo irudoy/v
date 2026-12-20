@@ -77,9 +77,14 @@ from functools import lru_cache
 import hashlib
 from pathlib import Path
 import re
+import sys
 import tomllib
 
 from kb import derive, l0, match, repo, sites, store, vocab
+
+if str(repo.ROOT) not in sys.path:
+    sys.path.insert(0, str(repo.ROOT))
+from tools.mapkit import native_targets
 
 TABLES = Path("defs/registries/vq37-native-tables.toml")
 FUEL_CUT = Path("defs/registries/vq37-native-fuel-cut.toml")
@@ -100,6 +105,10 @@ ENTRY_KEYS = frozenset({"id", "address", "width", "height", "length", "kind", "s
                         "values_sha256", "pointer_bindings", "axis_x", "axis_y", "note",
                         *EDITOR, *(source for _, source in KEYS)})
 TARGET_KEYS = frozenset({"stock_sha256", *KINDS, "absent"})
+INHERITED_TABLE_KEYS = frozenset({"inherits", "stock_sha256", "values_sha256"})
+FUEL_CUT_VALUE_KEYS = frozenset({
+    "delay_calibration_value", "axis_values", "caps_values", "curve_values",
+})
 FUNCTION = re.compile(r"\bFUN_([0-9A-Fa-f]{8})\b")
 # Fuel-cut keys that give symbols, with their kind; None takes the kind of the
 # address space.
@@ -116,6 +125,7 @@ FUEL_CUT_DATA = (("axis_address", "axis_values", "uint16"),
                  ("delay_calibration_address", "delay_calibration_value", "uint8"))
 BINDINGS = {"pointer_bindings": ("tbl", "axis", "const"), "ram_pointer_bindings": ("ram", "reg")}
 FUEL_CUT_KEYS = frozenset({
+    "inherits",
     "stock_sha256", "function_size", "function_sha256", "coordinator_pointer_site",
     "coordinator_predicate_ordinal", "predicate_call_site", "predicate_instruction_ordinal",
     "delay_calibration_value", "axis_values", "caps_values", "curve_values", "evidence",
@@ -204,8 +214,64 @@ def _targets(b, src, document, catalog, known):
 
 # Native tables -------------------------------------------------------------
 
+def _expand_table_targets(b, src, document):
+    """Resolve single-hop `inherits` table targets against their standalone base."""
+    raw = document.get("target", {})
+    expanded = {}
+    for rom, target in raw.items():
+        if not isinstance(target, dict) or "inherits" not in target:
+            expanded[rom] = target
+            continue
+        subject = f"target.{rom}"
+        for key in sorted(set(target) - INHERITED_TABLE_KEYS):
+            b.issue("schema", src, subject, f"unknown key {key}")
+        base_rom = target.get("inherits")
+        base = raw.get(base_rom)
+        if base_rom == rom or not isinstance(base, dict) or "inherits" in base:
+            b.issue("schema", src, f"{subject}.inherits",
+                    f"invalid single-hop base target {base_rom!r}")
+            continue
+        overrides = target.get("values_sha256") or {}
+        merged = {"stock_sha256": target.get("stock_sha256")}
+        for kind_key in KINDS:
+            if kind_key in base:
+                merged[kind_key] = [
+                    {**entry, "values_sha256": overrides.get(entry["id"], entry["values_sha256"])}
+                    if "values_sha256" in entry
+                    else dict(entry)
+                    for entry in base[kind_key]
+                ]
+        if "absent" in base:
+            merged["absent"] = dict(base["absent"])
+        expanded[rom] = merged
+    return {"schema_version": document.get("schema_version"), "target": expanded}
+
+
+def _expand_fuel_cut_targets(b, src, document):
+    """Resolve single-hop `inherits` fuel-cut targets against their standalone base."""
+    raw = document.get("target", {})
+    expanded = {}
+    for rom, target in raw.items():
+        if not isinstance(target, dict) or "inherits" not in target:
+            expanded[rom] = target
+            continue
+        subject = f"target.{rom}"
+        base_rom = target.get("inherits")
+        base = raw.get(base_rom)
+        if base_rom == rom or not isinstance(base, dict) or "inherits" in base:
+            b.issue("schema", src, f"{subject}.inherits",
+                    f"invalid single-hop base target {base_rom!r}")
+            continue
+        expanded[rom] = {
+            **base,
+            **{k: v for k, v in target.items() if k != "inherits"},
+        }
+    return {"schema_version": document.get("schema_version"), "target": expanded}
+
+
 def declare_tables(b, document, src, catalog):
     pending = b.stash.setdefault(__name__, [])
+    document = _expand_table_targets(b, src, document)
     targets = list(_targets(b, src, document, catalog, TARGET_KEYS))
     found = defaultdict(list)
     for rom, layout, target in targets:
@@ -323,6 +389,7 @@ def _declare_absent(b, src, subject, group, layout, text):
 
 def declare_fuel_cut(b, root, document, src, catalog):
     pending = b.stash.setdefault(__name__, [])
+    document = _expand_fuel_cut_targets(b, src, document)
     signatures = {}
     evidence = {}
     for rom, layout, target in _targets(b, src, document, catalog, FUEL_CUT_KEYS):
@@ -496,7 +563,7 @@ AXIS_ORDER = ("id", "address", "length", "storagetype", "values_sha256", "pointe
               "name", "kind", "format", "fine", "coarse", "units", "confidence", "scale_conf",
               "scale_expr", "to_byte", "note")
 FUEL_CUT_ORDER = (
-    "stock_sha256", "function_address", "function_size", "function_sha256",
+    "inherits", "stock_sha256", "function_address", "function_size", "function_sha256",
     "coordinator_address", "coordinator_pointer_site", "coordinator_predicate_ordinal",
     "predicate_call_site", "predicate_instruction_ordinal", "selector_address", "rpm_address",
     "state_address", "state_armed_address", "state_active_mask", "state_armed_mask",
@@ -514,6 +581,16 @@ def render_tables(document):
     document order, and the keys of an entry in the order of the file."""
     lines = [f"schema_version = {document['schema_version']}"]
     for rom, target in document["target"].items():
+        if "inherits" in target:
+            _known(target, ("inherits", "stock_sha256", "values_sha256"), f"target.{rom}")
+            lines += ["", f"[target.{rom}]",
+                      f"inherits = {_string(target['inherits'])}",
+                      f"stock_sha256 = {_string(target['stock_sha256'])}"]
+            if target.get("values_sha256"):
+                lines += ["", f"[target.{rom}.values_sha256]"]
+                lines += [f"{key} = {_string(digest)}"
+                          for key, digest in target["values_sha256"].items()]
+            continue
         lines += ["", f"[target.{rom}]", f"stock_sha256 = {_string(target['stock_sha256'])}"]
         for name, order in (("table", TABLE_ORDER), ("axis", AXIS_ORDER)):
             for entry in target.get(name, ()):
@@ -600,33 +677,11 @@ def _pointer(item):
 
 # Projections ---------------------------------------------------------------
 
-# Target images in the order of the registry files: the table registry holds
-# the VQ37VHR, SH7058 EOI, and SH705828N images; the fuel-cut registry holds
-# the VQ37VHR images.
-FUEL_CUT_TARGETS = (
-    "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
-    "1PN5A", "1PN5B", "1PP9A",
-    "1BU4A", "1BU5A", "1WW2A", "1WW3A",
-    "1WW3B", "3EV2A", "3EV3A",
-    "1MY2A", "1MY3A",
-    "1MH2A", "1NK6A",
-    "JK71B", "JK75C",
-)
-SH7058_EOI_TARGETS = (
-    "JK00C", "JK00D",
-    "1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A",
-    "1NB0A", "1NB0B", "1BF0A", "1BF2A", "1BA0A", "1CJ0C", "1CJ1B",
-)
-SH705828N_TARGETS = (
-    "1NH0C", "1NH1C", "1UV1B", "1NH0D", "1NF2D", "1MB6A",
-)
-TARGETS = (*FUEL_CUT_TARGETS, *SH7058_EOI_TARGETS, *SH705828N_TARGETS)
-TABLE_TARGET_FAMILIES = (
-    frozenset({"JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1BU4A", "1BU5A", "1WW2A", "1WW3A", "JK71B", "JK75C"}),
-    frozenset({"1EK7A", "1PN5A", "1PN5B", "1PP9A", "1WW3B", "3EV2A", "3EV3A", "1MY2A", "1MY3A", "1MH2A", "1NK6A"}),
-    frozenset(SH7058_EOI_TARGETS),
-    frozenset(SH705828N_TARGETS),
-)
+# Target images in canonical layout order, dynamically expanded from
+# layout declarations in tools/mapkit/native_targets.py + rom-images/homology.toml.
+FUEL_CUT_TARGETS = native_targets.fuel_cut_targets()
+TARGETS = native_targets.table_targets()
+TABLE_TARGET_FAMILIES = native_targets.table_target_families()
 # The meaning of the symbol at each fuel-cut key; the axis is the x axis of
 # the curves.
 FUEL_CUT_MEANINGS = (("function_address", "rev_fuel_cut_state_machine/fn"),
@@ -654,9 +709,11 @@ def fuel_cut(root=repo.ROOT):
     return render_fuel_cut(fuel_cut_document(compile.cached(root)))
 
 
-def targets(model, roms=TARGETS):
+def targets(model, roms=None):
     """(ROM, layout, image) of each target image of the table registry, or of
     the images that `roms` names."""
+    if roms is None:
+        roms = native_targets.table_targets(model.root)
     catalog = repo.images(model.root)
     layout_of = {rom: layout.id for layout in model.layouts.values() for rom in layout.images}
     return [(rom, layout_of[rom], catalog[rom]) for rom in roms]
@@ -815,12 +872,37 @@ def _table_entry(meaning, symbol, rom, image, notes, carriers, canonical=None, m
     return entry
 
 
+def _strip_entry_hashes(target):
+    """Return structural signature of a table target ignoring stock/value digests."""
+    return (
+        tuple(
+            {k: v for k, v in entry.items() if k != "values_sha256"}
+            for entry in target.get("table", ())
+        ),
+        tuple(
+            {k: v for k, v in entry.items() if k != "values_sha256"}
+            for entry in target.get("axis", ())
+        ),
+        target.get("absent") or {},
+    )
+
+
+def _entry_hashes(target):
+    return {
+        entry["id"]: entry["values_sha256"]
+        for name in ("table", "axis")
+        for entry in target.get(name, ())
+        if "values_sha256" in entry
+    }
+
+
 def tables_document(model, notes=None):
     """The document of `defs/registries/vq37-native-tables.toml`: for each target, an
     entry of every native meaning with a symbol on its layout that the image
     carries and whose effective editor policy permits publication, by address,
     and the native meanings absent there whose role is carried by another
-    target in the same family, by name.
+    target in the same family, by name. Exact-code siblings whose structure
+    matches their layout canonical emit compact single-hop `inherits` entries.
     `notes` gives the notes of the symbols, by default those of the files."""
     chosen = meanings(model)
     notes = file_notes(model, chosen) if notes is None else notes
@@ -831,7 +913,8 @@ def tables_document(model, notes=None):
     }
     document = {"schema_version": SCHEMA_VERSIONS[TABLES], "target": {}}
     resolved_targets = targets(model)
-    family_of = {rom: idx for idx, family in enumerate(TABLE_TARGET_FAMILIES) for rom in family}
+    families = native_targets.table_target_families(model.root) if hasattr(model, "root") else TABLE_TARGET_FAMILIES
+    family_of = {rom: idx for idx, family in enumerate(families) for rom in family}
     family_roles = defaultdict(set)
     for rom, layout, image in resolved_targets:
         target = {"stock_sha256": image.sha256}
@@ -866,6 +949,34 @@ def tables_document(model, notes=None):
                 absent[meaning.name] = status.props["note"]
         if absent:
             document["target"][rom]["absent"] = dict(sorted(absent.items()))
+
+    # Compact exact-code siblings against their layout canonical via single-hop inherits.
+    full_targets = document["target"]
+    base_sigs = {}
+    base_hashes = {}
+    for rom, layout, _image in resolved_targets:
+        canonical = layout_canonical[layout]
+        if rom == canonical or canonical not in full_targets:
+            continue
+        base = full_targets[canonical]
+        if "inherits" in base:
+            continue
+        if canonical not in base_sigs:
+            base_sigs[canonical] = _strip_entry_hashes(base)
+            base_hashes[canonical] = _entry_hashes(base)
+        sibling = full_targets[rom]
+        if _strip_entry_hashes(sibling) != base_sigs[canonical]:
+            continue
+        sib_hashes = _entry_hashes(sibling)
+        diff_hashes = {
+            entity_id: digest
+            for entity_id, digest in sorted(sib_hashes.items())
+            if digest != base_hashes[canonical].get(entity_id)
+        }
+        compact = {"inherits": canonical, "stock_sha256": sibling["stock_sha256"]}
+        if diff_hashes:
+            compact["values_sha256"] = diff_hashes
+        full_targets[rom] = compact
     return document
 
 
@@ -873,10 +984,16 @@ def fuel_cut_document(model):
     """The document of `defs/registries/vq37-native-fuel-cut.toml`: for each target, the
     fuel-cut symbols of its layout, the call and the scheduler word from their
     evidence, the values from the image, and the pointer bindings from the
-    evidence of the reader links to the predicate function."""
+    evidence of the reader links to the predicate function. Exact-code siblings
+    matching their layout canonical emit compact single-hop `inherits` entries."""
     by_key = {meaning.key: meaning for meaning in model.meanings}
+    layout_canonical = {
+        layout.id: getattr(layout, "image", layout.images[0])
+        for layout in model.layouts.values()
+    }
     document = {"schema_version": SCHEMA_VERSIONS[FUEL_CUT], "target": {}}
-    for rom, layout, image in targets(model, FUEL_CUT_TARGETS):
+    fc_roms = native_targets.fuel_cut_targets(model.root)
+    for rom, layout, image in targets(model, fc_roms):
         subject = f"target.{rom}"
         found = {}
         for name, key in FUEL_CUT_MEANINGS:
@@ -952,6 +1069,17 @@ def fuel_cut_document(model):
                   **values, "delay_calibration_value": values["delay_calibration_value"][0],
                   **_function_bindings(model, function, layout, data),
                   "evidence": call["note"]}
+        canonical = layout_canonical[layout]
+        if rom != canonical and canonical in document["target"] and "inherits" not in document["target"][canonical]:
+            base = document["target"][canonical]
+            static_keys = set(target) - {"stock_sha256"} - FUEL_CUT_VALUE_KEYS
+            base_static_keys = set(base) - {"stock_sha256"} - FUEL_CUT_VALUE_KEYS
+            if static_keys == base_static_keys and all(target[k] == base[k] for k in static_keys):
+                compact = {"inherits": canonical, "stock_sha256": target["stock_sha256"]}
+                for key in ("delay_calibration_value", "axis_values", "caps_values", "curve_values"):
+                    if target[key] != base[key]:
+                        compact[key] = target[key]
+                target = compact
         document["target"][rom] = target
     return document
 

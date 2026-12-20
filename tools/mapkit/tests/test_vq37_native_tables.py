@@ -1089,3 +1089,65 @@ def test_apply_target_ignores_a_rom_without_native_tables():
     assert maps == {}
     assert axes == {}
     assert overrides == {"table": {}}
+
+
+def test_native_table_registry_resolves_single_hop_inherits_and_fails_closed(
+    tmp_path, monkeypatch
+):
+    import tomllib
+    from kb.adapters import native
+
+    doc = tomllib.loads(vq37_native_tables.DEFAULT_REGISTRY.read_text(encoding="utf-8"))
+    base_row = doc["target"]["1PN5A"]
+    sib_row = doc["target"]["1PN5B"]
+    assert sib_row["inherits"] == "1PN5A"
+
+    # Resolved sibling inherits identical structure and applies values_sha256 overrides.
+    registry = vq37_native_tables.load_registry()
+    base = registry["1PN5A"]
+    sib = registry["1PN5B"]
+    assert len(sib.tables) == len(base.tables)
+    assert len(sib.axes) == len(base.axes)
+    assert sib.absent == base.absent
+    overrides = sib_row.get("values_sha256", {})
+    for b_tbl, s_tbl in zip(base.tables, sib.tables):
+        expected_sha = overrides.get(b_tbl.identifier, b_tbl.values_sha256)
+        assert s_tbl.values_sha256 == expected_sha
+
+    monkeypatch.setattr(
+        vq37_native_tables, "SUPPORTED_TARGETS", frozenset({"1PN5A", "1PN5B", "1PP9A"})
+    )
+    monkeypatch.setattr(
+        vq37_native_tables, "TARGET_FAMILIES", (frozenset({"1PN5A", "1PN5B", "1PP9A"}),)
+    )
+    base_only = native.render_tables({
+        "schema_version": vq37_native_tables.SCHEMA_VERSION,
+        "target": {
+            "1PN5A": base_row,
+            "1PP9A": {"inherits": "1PN5A", "stock_sha256": doc["target"]["1PP9A"]["stock_sha256"]},
+        },
+    })
+    first_tbl = base_row["table"][0]
+    cases = (
+        ('inherits = "MISSING"\n', "unknown base target"),
+        ('inherits = "1PN5B"\n', "cannot inherit from itself"),
+        ('inherits = "1PP9A"\n', "multi-hop inheritance"),
+        ('inherits = "1PN5A"\nabsent = {}\n', "fields differ"),
+        (
+            'inherits = "1PN5A"\n[target.1PN5B.values_sha256]\nunknown_entity = "' + "a" * 64 + '"\n',
+            "unknown entity in base",
+        ),
+        (
+            f'inherits = "1PN5A"\n[target.1PN5B.values_sha256]\n{first_tbl["id"]} = "{first_tbl["values_sha256"]}"\n',
+            "redundant digest equals base",
+        ),
+    )
+    for index, (extra, pattern) in enumerate(cases):
+        path = tmp_path / f"bad_{index}.toml"
+        path.write_text(
+            base_only
+            + f'\n[target.1PN5B]\nstock_sha256 = "{sib_row["stock_sha256"]}"\n{extra}',
+            encoding="utf-8",
+        )
+        with pytest.raises(vq37_native_tables.NativeTableError, match=pattern):
+            vq37_native_tables.load_registry(path)

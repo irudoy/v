@@ -9,13 +9,14 @@ SH705828N images.
 from __future__ import annotations
 
 import copy
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 import hashlib
 from pathlib import Path
 import re
 import tomllib
 
+from tools.mapkit import native_targets
 from tools.mapkit import rom as romkit
 
 
@@ -24,20 +25,14 @@ DEFAULT_REGISTRY = ROOT / "defs" / "registries" / "vq37-native-tables.toml"
 SCHEMA_VERSION = 4
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 IDENTIFIER_RE = re.compile(r"^[a-z][a-z0-9_]*$")
-# The target images by family. The images of one family share a role set.
-TARGET_FAMILIES = (
-    frozenset({"JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1BU4A", "1BU5A", "1WW2A", "1WW3A", "JK71B", "JK75C"}),
-    frozenset({"1EK7A", "1PN5A", "1PN5B", "1PP9A", "1WW3B", "3EV2A", "3EV3A", "1MY2A", "1MY3A", "1MH2A", "1NK6A"}),
-    frozenset({
-        "JK00C", "JK00D",
-        "1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A",
-        "1NB0A", "1NB0B", "1BF0A", "1BF2A", "1BA0A", "1CJ0C", "1CJ1B",
-    }),
-    frozenset({"1NH0C", "1NH1C", "1UV1B", "1NH0D", "1NF2D", "1MB6A"}),
-)
+# The target images by family, dynamically expanded from layout declarations in
+# tools/mapkit/native_targets.py and rom-images/homology.toml.
+TARGET_FAMILIES = native_targets.table_target_families()
 SUPPORTED_TARGETS = frozenset().union(*TARGET_FAMILIES)
 TARGET_FIELDS = frozenset({"stock_sha256", "table"})
 OPTIONAL_TARGET_FIELDS = frozenset({"axis", "absent"})
+INHERITED_TARGET_FIELDS = frozenset({"inherits", "stock_sha256"})
+INHERITED_OPTIONAL_FIELDS = frozenset({"values_sha256"})
 AXIS_KINDS = frozenset({"rpm", "load", "temp", "raw"})
 SCALE_FIELDS = frozenset({"units", "scale_conf", "scale_expr", "to_byte"})
 REQUIRED_TABLE_FIELDS = frozenset({
@@ -515,6 +510,82 @@ def _parse_target(rom, row, context):
     )
 
 
+def _parse_inherited_target(rom, row, base, context):
+    _fields(row, context, INHERITED_TARGET_FIELDS, INHERITED_OPTIONAL_FIELDS)
+    stock_sha256 = _sha256(row["stock_sha256"], f"{context}.stock_sha256")
+    raw_overrides = row.get("values_sha256")
+    overrides = {}
+    if raw_overrides is not None:
+        if not isinstance(raw_overrides, dict) or not raw_overrides:
+            raise NativeTableError(
+                f"{context}.values_sha256 must be a non-empty mapping"
+            )
+        base_hashes = {
+            entity.identifier: entity.values_sha256
+            for entity in (*base.tables, *base.axes)
+        }
+        for identifier, digest in raw_overrides.items():
+            if not IDENTIFIER_RE.fullmatch(str(identifier)):
+                raise NativeTableError(
+                    f"{context}.values_sha256.{identifier} is not a lowercase identifier"
+                )
+            if identifier not in base_hashes:
+                raise NativeTableError(
+                    f"{context}.values_sha256.{identifier}: unknown entity in base {base.rom}"
+                )
+            checked = _sha256(digest, f"{context}.values_sha256.{identifier}")
+            if checked == base_hashes[identifier]:
+                raise NativeTableError(
+                    f"{context}.values_sha256.{identifier}: redundant digest equals base {base.rom}"
+                )
+            overrides[identifier] = checked
+    tables = tuple(
+        replace(table, values_sha256=overrides[table.identifier])
+        if table.identifier in overrides
+        else table
+        for table in base.tables
+    )
+    axes = tuple(
+        replace(axis, values_sha256=overrides[axis.identifier])
+        if axis.identifier in overrides
+        else axis
+        for axis in base.axes
+    )
+    return Target(
+        rom=rom,
+        stock_sha256=stock_sha256,
+        tables=tables,
+        axes=axes,
+        absent=dict(base.absent),
+    )
+
+
+def _resolve_targets(rows, path):
+    bases = {}
+    inherited = []
+    for rom, row in rows.items():
+        context = f"{path} [target.{rom}]"
+        if not isinstance(row, dict):
+            raise NativeTableError(f"{context}: target is not a mapping")
+        if "inherits" in row:
+            inherited.append((rom, row, context))
+        else:
+            bases[rom] = _parse_target(rom, row, context)
+    result = dict(bases)
+    for rom, row, context in inherited:
+        base_rom = _text(row["inherits"], f"{context}.inherits")
+        if base_rom == rom:
+            raise NativeTableError(f"{context}: cannot inherit from itself")
+        if base_rom not in rows:
+            raise NativeTableError(f"{context}: unknown base target {base_rom!r}")
+        if base_rom not in bases:
+            raise NativeTableError(
+                f"{context}: multi-hop inheritance through {base_rom!r} is forbidden"
+            )
+        result[rom] = _parse_inherited_target(rom, row, bases[base_rom], context)
+    return {rom: result[rom] for rom in rows}
+
+
 def load_registry(path=DEFAULT_REGISTRY):
     """Return the validated target-native registry keyed by ROM."""
     path = Path(path)
@@ -548,10 +619,7 @@ def _load_registry_cached(path, _mtime_ns, _size):
             f"{path}: target set differs; "
             f"actual={actual} expected={sorted(SUPPORTED_TARGETS)}"
         )
-    result = {
-        rom: _parse_target(rom, row, f"{path} [target.{rom}]")
-        for rom, row in rows.items()
-    }
+    result = _resolve_targets(rows, path)
     # Every image of a family is reviewed against the role set of its family.
     # A role that a target neither carries nor declares absent with a reason is
     # stale rather than different, and an absence that no target of the family

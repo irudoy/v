@@ -80,84 +80,12 @@ ram_pointer_bindings = [
 evidence = "The BSR at coordinator instruction ordinal 223 targets FUN_00076ad2, the first Boolean predicate aggregated by the final fuel-mask coordinator. Its 190-byte implementation preserves the JK78C cap, interpolation, activation, release, and hysteresis structure with target-local storage and RAM state."
 
 [target.1ND3B]
+inherits = "1ND0A"
 stock_sha256 = "0e428cff9e601db74b380ae2e05d3c4ec0ff31313eb7d70aa3badd49a232ec7e"
-function_address = 0x00076AD2
-function_size = 190
-function_sha256 = "0099964ae24cd7ff6ee7b93be8e386af6d681ea659f6af7f09e43ca66633dcd6"
-coordinator_address = 0x000760CC
-coordinator_pointer_site = 0x000220D8
-coordinator_predicate_ordinal = 1
-predicate_call_site = 0x0007628A
-predicate_instruction_ordinal = 223
-selector_address = 0xFFFE80ED
-rpm_address = 0xFFFE81B6
-state_address = 0xFFFE94BA
-state_active_mask = 0x20
-state_armed_mask = 0x10
-delay_address = 0xFFFE950E
-delay_calibration_address = 0x00008AF3
-delay_calibration_value = 0
-axis_address = 0x00017072
-axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
-caps_address = 0x000091D2
-caps_values = [612, 596]
-curves_address = 0x00017202
-curve_values = [
-  612, 612, 612, 612, 612, 612, 612, 612,
-  596, 596, 596, 596, 596, 596, 596, 596,
-]
-pointer_bindings = [
-  { site = 0x00076C98, target = 0x000091D2 },
-  { site = 0x00076CA4, target = 0x00017202 },
-  { site = 0x00076CAC, target = 0x00017212 },
-]
-ram_pointer_bindings = [
-  { site = 0x00076C84, target = 0xFFFE9492 },
-  { site = 0x00076CA0, target = 0xFFFE80ED },
-  { site = 0x00076CB0, target = 0xFFFE81B6 },
-  { site = 0x00076CB8, target = 0xFFFE950E },
-]
-evidence = "The BSR at coordinator instruction ordinal 223 targets FUN_00076ad2, the first Boolean predicate aggregated by the final fuel-mask coordinator. Its 190-byte implementation preserves the JK78C cap, interpolation, activation, release, and hysteresis structure with target-local storage and RAM state."
 
 [target.JU66B]
+inherits = "1ND0A"
 stock_sha256 = "c83f93a30860d15289595c400490155a6de3b5f984556cf94017598e83021735"
-function_address = 0x00076AD2
-function_size = 190
-function_sha256 = "0099964ae24cd7ff6ee7b93be8e386af6d681ea659f6af7f09e43ca66633dcd6"
-coordinator_address = 0x000760CC
-coordinator_pointer_site = 0x000220D8
-coordinator_predicate_ordinal = 1
-predicate_call_site = 0x0007628A
-predicate_instruction_ordinal = 223
-selector_address = 0xFFFE80ED
-rpm_address = 0xFFFE81B6
-state_address = 0xFFFE94BA
-state_active_mask = 0x20
-state_armed_mask = 0x10
-delay_address = 0xFFFE950E
-delay_calibration_address = 0x00008AF3
-delay_calibration_value = 0
-axis_address = 0x00017072
-axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
-caps_address = 0x000091D2
-caps_values = [612, 596]
-curves_address = 0x00017202
-curve_values = [
-  612, 612, 612, 612, 612, 612, 612, 612,
-  596, 596, 596, 596, 596, 596, 596, 596,
-]
-pointer_bindings = [
-  { site = 0x00076C98, target = 0x000091D2 },
-  { site = 0x00076CA4, target = 0x00017202 },
-  { site = 0x00076CAC, target = 0x00017212 },
-]
-ram_pointer_bindings = [
-  { site = 0x00076C84, target = 0xFFFE9492 },
-  { site = 0x00076CA0, target = 0xFFFE80ED },
-  { site = 0x00076CB0, target = 0xFFFE81B6 },
-  { site = 0x00076CB8, target = 0xFFFE950E },
-]
-evidence = "The BSR at coordinator instruction ordinal 223 targets FUN_00076ad2, the first Boolean predicate aggregated by the final fuel-mask coordinator. Its 190-byte implementation preserves the JK78C cap, interpolation, activation, release, and hysteresis structure with target-local storage and RAM state."
 
 [target.1ME3B]
 stock_sha256 = "f905b78901b4ca96002a31c2fca8f1cd00dee57b02bea1921a341caa6db2a6f3"
@@ -279,85 +207,121 @@ ram_pointer_bindings = [
 ]
 evidence = "The BSR at 0007bff4 calls the first final-mask predicate, 0007c894. The periodic coordinator starts at 0007be2c from task-list word 000221d8. The predicate compares the two caps and interpolated selector curves, arms bit 6, and sets bit 7 while fuel cut is active."
 
+[target.1A45B]
+inherits = "1PN5A"
+stock_sha256 = "4275fd6b03f82eaa163b2c4bf5b0d56ba61576c1ed53cb6f80ba69c2ecbf8eb7"
+
+[target.1A46C]
+inherits = "1PN5A"
+stock_sha256 = "b20d030912f5c7510e5146b661538fa1c45ed4a059d087eafab6156b63cd44b0"
+
+[target.1A46D]
+inherits = "1PN5A"
+stock_sha256 = "c4a4eb8c757a942c6006636c95ef936f894e104c663731fb1289424d855a4f27"
+
+[target.1A47B]
+inherits = "1PN5A"
+stock_sha256 = "6892d40a4840b7870d0e097f0775dde0c0a23b04ec204cabb755da5ff06f4adc"
+
 [target.1PN5B]
+inherits = "1PN5A"
 stock_sha256 = "0f2b676f583f0e66d2204e1cc65c409de2e223c36f439a948c384e88fa2c5b28"
-function_address = 0x0007C894
-function_size = 190
-function_sha256 = "35712fcd366211f5a5becc162e3e5d1ccb95ccf40485b7f79eeefe06e1657283"
-coordinator_address = 0x0007BE2C
-coordinator_pointer_site = 0x000221D8
-coordinator_predicate_ordinal = 1
-predicate_call_site = 0x0007BFF4
-predicate_instruction_ordinal = 228
-selector_address = 0xFFFE8109
-rpm_address = 0xFFFE81C4
-state_address = 0xFFFE9497
-state_active_mask = 0x08
-state_armed_mask = 0x04
-delay_address = 0xFFFE94EF
-delay_calibration_address = 0x00008BBF
-delay_calibration_value = 0
-axis_address = 0x00017B3E
-axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
-caps_address = 0x000093A6
-caps_values = [612, 596]
-curves_address = 0x00017D1E
-curve_values = [
-  612, 612, 612, 612, 612, 612, 612, 612,
-  596, 596, 596, 596, 596, 596, 596, 596,
-]
-pointer_bindings = [
-  { site = 0x0007CA14, target = 0x000093A6 },
-  { site = 0x0007CA20, target = 0x00017D1E },
-  { site = 0x0007CA28, target = 0x00017D2E },
-]
-ram_pointer_bindings = [
-  { site = 0x0007CA04, target = 0xFFFE946E },
-  { site = 0x0007CA1C, target = 0xFFFE8109 },
-  { site = 0x0007CA2C, target = 0xFFFE81C4 },
-  { site = 0x0007CA34, target = 0xFFFE94EF },
-]
-evidence = "The BSR at 0007bff4 calls the first final-mask predicate, 0007c894. The periodic coordinator starts at 0007be2c from task-list word 000221d8. The predicate compares the two caps and interpolated selector curves, arms bit 6, and sets bit 7 while fuel cut is active."
 
 [target.1PP9A]
+inherits = "1PN5A"
 stock_sha256 = "da8f5029201add0d26fac27888911520abe3f315b04a6b4cedd22432fc9cb724"
-function_address = 0x0007C894
-function_size = 190
-function_sha256 = "35712fcd366211f5a5becc162e3e5d1ccb95ccf40485b7f79eeefe06e1657283"
-coordinator_address = 0x0007BE2C
-coordinator_pointer_site = 0x000221D8
-coordinator_predicate_ordinal = 1
-predicate_call_site = 0x0007BFF4
-predicate_instruction_ordinal = 228
-selector_address = 0xFFFE8109
-rpm_address = 0xFFFE81C4
-state_address = 0xFFFE9497
-state_active_mask = 0x08
-state_armed_mask = 0x04
-delay_address = 0xFFFE94EF
-delay_calibration_address = 0x00008BBF
-delay_calibration_value = 0
-axis_address = 0x00017B3E
-axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
-caps_address = 0x000093A6
-caps_values = [612, 596]
-curves_address = 0x00017D1E
-curve_values = [
-  612, 612, 612, 612, 612, 612, 612, 612,
-  596, 596, 596, 596, 596, 596, 596, 596,
-]
-pointer_bindings = [
-  { site = 0x0007CA14, target = 0x000093A6 },
-  { site = 0x0007CA20, target = 0x00017D1E },
-  { site = 0x0007CA28, target = 0x00017D2E },
-]
-ram_pointer_bindings = [
-  { site = 0x0007CA04, target = 0xFFFE946E },
-  { site = 0x0007CA1C, target = 0xFFFE8109 },
-  { site = 0x0007CA2C, target = 0xFFFE81C4 },
-  { site = 0x0007CA34, target = 0xFFFE94EF },
-]
-evidence = "The BSR at 0007bff4 calls the first final-mask predicate, 0007c894. The periodic coordinator starts at 0007be2c from task-list word 000221d8. The predicate compares the two caps and interpolated selector curves, arms bit 6, and sets bit 7 while fuel cut is active."
+
+[target.3GY0D]
+inherits = "1PN5A"
+stock_sha256 = "501cbd8e93cd6dc39201f5378c3238be9f3be7ba0544ec6d19b1182bcf09ba31"
+
+[target.3GY1D]
+inherits = "1PN5A"
+stock_sha256 = "9d29013ceb49ce7230675da53b623a35551cf62434a80393e110d88582ddb2a1"
+
+[target.3GY2D]
+inherits = "1PN5A"
+stock_sha256 = "c395cfa21e6cb41e7eae30ec2dbb117b160b24578175b2216d65475b25bc3494"
+
+[target.3GY3D]
+inherits = "1PN5A"
+stock_sha256 = "708809ec6b0b89559f25643158c84b3f2b4173d47a783fd1efd296ffbb81d39c"
+
+[target.3LW0C]
+inherits = "1PN5A"
+stock_sha256 = "ffcffcc48e905edf89816bb8e4338c53365bad053da6854c2983d349435c73f1"
+
+[target.3LW1C]
+inherits = "1PN5A"
+stock_sha256 = "f34f3ec32f810a75dc54105205169ae4b83aff0787bb31297abb3392dc39ec21"
+
+[target.3LW2C]
+inherits = "1PN5A"
+stock_sha256 = "438d0a5d08544d3b1dc0b902cc7f6d89ef3978af44bc65643537f4e3525157c8"
+
+[target.3LW3C]
+inherits = "1PN5A"
+stock_sha256 = "1fd709037adb65ac82b0e6ab9e040061afb87e6f76f5587edff105f9fa4a9440"
+
+[target.3LW4C]
+inherits = "1PN5A"
+stock_sha256 = "62ae66900ba03bd164471114c5ae3a53734ada18cdf4318ec85b120d41812ee0"
+
+[target.3LW5C]
+inherits = "1PN5A"
+stock_sha256 = "51db770ef503b711de5a85ec0a0deb989c84a14b14113937b8edf5a2f663e2e7"
+
+[target.3LW6C]
+inherits = "1PN5A"
+stock_sha256 = "2eedded526e5b68b7cb5d88e1d9c3541cc5f1d15eee2cb2b5074305ad26d573d"
+
+[target.CT60C]
+inherits = "1PN5A"
+stock_sha256 = "4f8a81b4184e08a825811b86322a48cb166e4c432075c32606e95b58fef5646a"
+
+[target.CT61C]
+inherits = "1PN5A"
+stock_sha256 = "7858c684944f7a6492c262a6dd93039e4e0e00b1005ecb2588155e4103e72161"
+
+[target.CT62C]
+inherits = "1PN5A"
+stock_sha256 = "d369de852094c852ec5e75049412aa32298f8e8744121d95fbe6957232a4b799"
+
+[target.CT63C]
+inherits = "1PN5A"
+stock_sha256 = "42551c8be51a67fdc19eb3e3dc5811fafccb08fe35be3d4195618011aab26fdb"
+
+[target.CT64C]
+inherits = "1PN5A"
+stock_sha256 = "d7de9b0a41997575babc0800aaa6c19306545e28208306a3ddfc171ebedaa947"
+
+[target.JK35C]
+inherits = "1PN5A"
+stock_sha256 = "64d56e59b4d7030dc6b82d937fc460ca700f869055b8ca0530d4b560063646b6"
+
+[target.JK36C]
+inherits = "1PN5A"
+stock_sha256 = "9dfb6944b771bccd419d417661727101949598f00ef9f9f8c24ac0c1b12aa34a"
+
+[target.JK37C]
+inherits = "1PN5A"
+stock_sha256 = "1be261aba89375b0c6bab7a24f317b035b54717601755e314ffaf8d8be15d0f8"
+
+[target.JK38C]
+inherits = "1PN5A"
+stock_sha256 = "58738abeded73089d0713fc7d555d45c17ee3ecb7fd08fb70f7cb9ba9e512282"
+
+[target.JK39C]
+inherits = "1PN5A"
+stock_sha256 = "084ac990133bef51f4d0965206599d64bc3e1a5a23053f90fde512c738d86218"
+
+[target.JK50C]
+inherits = "1PN5A"
+stock_sha256 = "dcb1c088564c26138ee87320009a8d637e0755ba4ea69930abfb5beec11d1e5e"
+
+[target.JK51C]
+inherits = "1PN5A"
+stock_sha256 = "e90424a1fd0078f467482b71c5a8bf0a2dc3b5177b0e9afd9d390e0493e9547b"
 
 [target.1BU4A]
 stock_sha256 = "4ed87693de71d2d140b98e1b30bb0849b87a8526f8b6e8663c2343b2bd7765fb"
@@ -400,124 +364,16 @@ ram_pointer_bindings = [
 evidence = "The BSR at 0007a732 calls the first final-mask predicate, 0007af7e. The periodic coordinator starts at 0007a574 from task-list word 00022144. The predicate compares the two caps and interpolated selector curves, arms bit 1, and sets bit 2 while fuel cut is active."
 
 [target.1BU5A]
+inherits = "1BU4A"
 stock_sha256 = "3ac6d6022703ab66c36ba0ce967d084981b267f453bbbeaeeac0e4eb67e169fb"
-function_address = 0x0007AF7E
-function_size = 190
-function_sha256 = "6ea93e6dd12696bc61e283e94de2835b4bb551c9b3ffa1e4b9f2ca42b9b15494"
-coordinator_address = 0x0007A574
-coordinator_pointer_site = 0x00022144
-coordinator_predicate_ordinal = 1
-predicate_call_site = 0x0007A732
-predicate_instruction_ordinal = 223
-selector_address = 0xFFFE80E5
-rpm_address = 0xFFFE819E
-state_address = 0xFFFE948A
-state_active_mask = 0x04
-state_armed_mask = 0x02
-delay_address = 0xFFFE94E2
-delay_calibration_address = 0x00008B27
-delay_calibration_value = 0
-axis_address = 0x0001749A
-axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
-caps_address = 0x0000923A
-caps_values = [612, 596]
-curves_address = 0x0001762A
-curve_values = [
-  612, 612, 612, 612, 612, 612, 612, 612,
-  596, 596, 596, 596, 596, 596, 596, 596,
-]
-pointer_bindings = [
-  { site = 0x0007B144, target = 0x0000923A },
-  { site = 0x0007B150, target = 0x0001762A },
-  { site = 0x0007B158, target = 0x0001763A },
-]
-ram_pointer_bindings = [
-  { site = 0x0007B130, target = 0xFFFE9462 },
-  { site = 0x0007B14C, target = 0xFFFE80E5 },
-  { site = 0x0007B15C, target = 0xFFFE819E },
-  { site = 0x0007B164, target = 0xFFFE94E2 },
-]
-evidence = "The BSR at 0007a732 calls the first final-mask predicate, 0007af7e. The periodic coordinator starts at 0007a574 from task-list word 00022144. The predicate compares the two caps and interpolated selector curves, arms bit 1, and sets bit 2 while fuel cut is active."
 
 [target.1WW2A]
+inherits = "1BU4A"
 stock_sha256 = "c8ca546c9bbe89d2de47a8233b9bafd73f60bf709f633fbabde896e81629463f"
-function_address = 0x0007AF7E
-function_size = 190
-function_sha256 = "6ea93e6dd12696bc61e283e94de2835b4bb551c9b3ffa1e4b9f2ca42b9b15494"
-coordinator_address = 0x0007A574
-coordinator_pointer_site = 0x00022144
-coordinator_predicate_ordinal = 1
-predicate_call_site = 0x0007A732
-predicate_instruction_ordinal = 223
-selector_address = 0xFFFE80E5
-rpm_address = 0xFFFE819E
-state_address = 0xFFFE948A
-state_active_mask = 0x04
-state_armed_mask = 0x02
-delay_address = 0xFFFE94E2
-delay_calibration_address = 0x00008B27
-delay_calibration_value = 0
-axis_address = 0x0001749A
-axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
-caps_address = 0x0000923A
-caps_values = [612, 596]
-curves_address = 0x0001762A
-curve_values = [
-  612, 612, 612, 612, 612, 612, 612, 612,
-  596, 596, 596, 596, 596, 596, 596, 596,
-]
-pointer_bindings = [
-  { site = 0x0007B144, target = 0x0000923A },
-  { site = 0x0007B150, target = 0x0001762A },
-  { site = 0x0007B158, target = 0x0001763A },
-]
-ram_pointer_bindings = [
-  { site = 0x0007B130, target = 0xFFFE9462 },
-  { site = 0x0007B14C, target = 0xFFFE80E5 },
-  { site = 0x0007B15C, target = 0xFFFE819E },
-  { site = 0x0007B164, target = 0xFFFE94E2 },
-]
-evidence = "The BSR at 0007a732 calls the first final-mask predicate, 0007af7e. The periodic coordinator starts at 0007a574 from task-list word 00022144. The predicate compares the two caps and interpolated selector curves, arms bit 1, and sets bit 2 while fuel cut is active."
 
 [target.1WW3A]
+inherits = "1BU4A"
 stock_sha256 = "ced3b691c4a5e9b619b0caf14c9580d1621b68d74f43f9c4bbefdd655791eed2"
-function_address = 0x0007AF7E
-function_size = 190
-function_sha256 = "6ea93e6dd12696bc61e283e94de2835b4bb551c9b3ffa1e4b9f2ca42b9b15494"
-coordinator_address = 0x0007A574
-coordinator_pointer_site = 0x00022144
-coordinator_predicate_ordinal = 1
-predicate_call_site = 0x0007A732
-predicate_instruction_ordinal = 223
-selector_address = 0xFFFE80E5
-rpm_address = 0xFFFE819E
-state_address = 0xFFFE948A
-state_active_mask = 0x04
-state_armed_mask = 0x02
-delay_address = 0xFFFE94E2
-delay_calibration_address = 0x00008B27
-delay_calibration_value = 0
-axis_address = 0x0001749A
-axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
-caps_address = 0x0000923A
-caps_values = [612, 596]
-curves_address = 0x0001762A
-curve_values = [
-  612, 612, 612, 612, 612, 612, 612, 612,
-  596, 596, 596, 596, 596, 596, 596, 596,
-]
-pointer_bindings = [
-  { site = 0x0007B144, target = 0x0000923A },
-  { site = 0x0007B150, target = 0x0001762A },
-  { site = 0x0007B158, target = 0x0001763A },
-]
-ram_pointer_bindings = [
-  { site = 0x0007B130, target = 0xFFFE9462 },
-  { site = 0x0007B14C, target = 0xFFFE80E5 },
-  { site = 0x0007B15C, target = 0xFFFE819E },
-  { site = 0x0007B164, target = 0xFFFE94E2 },
-]
-evidence = "The BSR at 0007a732 calls the first final-mask predicate, 0007af7e. The periodic coordinator starts at 0007a574 from task-list word 00022144. The predicate compares the two caps and interpolated selector curves, arms bit 1, and sets bit 2 while fuel cut is active."
 
 [target.1WW3B]
 stock_sha256 = "1e3cb3712541778e2bb55c91d016db060aa35bffb92cbd2c516d721eeaca1c63"
@@ -560,84 +416,12 @@ ram_pointer_bindings = [
 evidence = "The BSR at 0007ac66 calls the first final-mask predicate, 0007b4d4. The periodic coordinator starts at 0007aaa8 from task-list word 0002215c. The predicate compares the two caps and interpolated selector curves, arms bit 2, and sets bit 3 while fuel cut is active."
 
 [target.3EV2A]
+inherits = "1WW3B"
 stock_sha256 = "42306158867ff0bd3e9d12009ed06e0231bb73b078728c1ebba2527146cfc2c2"
-function_address = 0x0007B4D4
-function_size = 190
-function_sha256 = "6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690"
-coordinator_address = 0x0007AAA8
-coordinator_pointer_site = 0x0002215C
-coordinator_predicate_ordinal = 1
-predicate_call_site = 0x0007AC66
-predicate_instruction_ordinal = 223
-selector_address = 0xFFFE80E5
-rpm_address = 0xFFFE819E
-state_address = 0xFFFE948A
-state_active_mask = 0x08
-state_armed_mask = 0x04
-delay_address = 0xFFFE94E2
-delay_calibration_address = 0x00008B4B
-delay_calibration_value = 0
-axis_address = 0x000170FA
-axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
-caps_address = 0x00009272
-caps_values = [612, 596]
-curves_address = 0x000172AA
-curve_values = [
-  612, 612, 612, 612, 612, 612, 612, 612,
-  596, 596, 596, 596, 596, 596, 596, 596,
-]
-pointer_bindings = [
-  { site = 0x0007B654, target = 0x00009272 },
-  { site = 0x0007B660, target = 0x000172AA },
-  { site = 0x0007B668, target = 0x000172BA },
-]
-ram_pointer_bindings = [
-  { site = 0x0007B644, target = 0xFFFE9462 },
-  { site = 0x0007B65C, target = 0xFFFE80E5 },
-  { site = 0x0007B66C, target = 0xFFFE819E },
-  { site = 0x0007B674, target = 0xFFFE94E2 },
-]
-evidence = "The BSR at 0007ac66 calls the first final-mask predicate, 0007b4d4. The periodic coordinator starts at 0007aaa8 from task-list word 0002215c. The predicate compares the two caps and interpolated selector curves, arms bit 2, and sets bit 3 while fuel cut is active."
 
 [target.3EV3A]
+inherits = "1WW3B"
 stock_sha256 = "12a0bd37295ffa67cdcbb9488431e290933c28b3250f1065fae8a35d219d9754"
-function_address = 0x0007B4D4
-function_size = 190
-function_sha256 = "6c0e235303e67a9c332088dad78396f915562f450ea05ae38081765e8635f690"
-coordinator_address = 0x0007AAA8
-coordinator_pointer_site = 0x0002215C
-coordinator_predicate_ordinal = 1
-predicate_call_site = 0x0007AC66
-predicate_instruction_ordinal = 223
-selector_address = 0xFFFE80E5
-rpm_address = 0xFFFE819E
-state_address = 0xFFFE948A
-state_active_mask = 0x08
-state_armed_mask = 0x04
-delay_address = 0xFFFE94E2
-delay_calibration_address = 0x00008B4B
-delay_calibration_value = 0
-axis_address = 0x000170FA
-axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
-caps_address = 0x00009272
-caps_values = [612, 596]
-curves_address = 0x000172AA
-curve_values = [
-  612, 612, 612, 612, 612, 612, 612, 612,
-  596, 596, 596, 596, 596, 596, 596, 596,
-]
-pointer_bindings = [
-  { site = 0x0007B654, target = 0x00009272 },
-  { site = 0x0007B660, target = 0x000172AA },
-  { site = 0x0007B668, target = 0x000172BA },
-]
-ram_pointer_bindings = [
-  { site = 0x0007B644, target = 0xFFFE9462 },
-  { site = 0x0007B65C, target = 0xFFFE80E5 },
-  { site = 0x0007B66C, target = 0xFFFE819E },
-  { site = 0x0007B674, target = 0xFFFE94E2 },
-]
-evidence = "The BSR at 0007ac66 calls the first final-mask predicate, 0007b4d4. The periodic coordinator starts at 0007aaa8 from task-list word 0002215c. The predicate compares the two caps and interpolated selector curves, arms bit 2, and sets bit 3 while fuel cut is active."
 
 [target.1MY2A]
 stock_sha256 = "d50dbcbadbfc837b3e536330bdf16a0a9df12fcebf11592c0f17266783919d8a"
@@ -681,45 +465,8 @@ ram_pointer_bindings = [
 evidence = "The BSR at 0007bda6 calls the first final-mask predicate, 0007c662. The periodic coordinator starts at 0007bbe4 from task-list word 00022208. The predicate compares the two caps and interpolated selector curves, arms bit 7 at fffe949d (base+0x29), and sets bit 0 at fffe949c (base+0x28) while fuel cut is active."
 
 [target.1MY3A]
+inherits = "1MY2A"
 stock_sha256 = "c4a7839d9f902582379c0d22aaab3167a73651472c77418ed4a21d312bfa8a6c"
-function_address = 0x0007C662
-function_size = 192
-function_sha256 = "96c24a0fe5034e2eb0124ba14a16a8f3624397fe00b4ef0958000fa5463ea903"
-coordinator_address = 0x0007BBE4
-coordinator_pointer_site = 0x00022208
-coordinator_predicate_ordinal = 1
-predicate_call_site = 0x0007BDA6
-predicate_instruction_ordinal = 225
-selector_address = 0xFFFE8102
-rpm_address = 0xFFFE81BA
-state_address = 0xFFFE949C
-state_armed_address = 0xFFFE949D
-state_active_mask = 0x01
-state_armed_mask = 0x80
-delay_address = 0xFFFE94F3
-delay_calibration_address = 0x00008BC9
-delay_calibration_value = 0
-axis_address = 0x00017BDA
-axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
-caps_address = 0x0000939A
-caps_values = [612, 596]
-curves_address = 0x00017DBA
-curve_values = [
-  612, 612, 612, 612, 612, 612, 612, 612,
-  596, 596, 596, 596, 596, 596, 596, 596,
-]
-pointer_bindings = [
-  { site = 0x0007C7E8, target = 0x0000939A },
-  { site = 0x0007C7F0, target = 0x00017DBA },
-  { site = 0x0007C7F8, target = 0x00017DCA },
-]
-ram_pointer_bindings = [
-  { site = 0x0007C7D4, target = 0xFFFE9474 },
-  { site = 0x0007C7E4, target = 0xFFFE8102 },
-  { site = 0x0007C7FC, target = 0xFFFE81BA },
-  { site = 0x0007C804, target = 0xFFFE94F3 },
-]
-evidence = "The BSR at 0007bda6 calls the first final-mask predicate, 0007c662. The periodic coordinator starts at 0007bbe4 from task-list word 00022208. The predicate compares the two caps and interpolated selector curves, arms bit 7 at fffe949d (base+0x29), and sets bit 0 at fffe949c (base+0x28) while fuel cut is active."
 
 [target.1MH2A]
 stock_sha256 = "30a29ac21d43284aba26e28aa78ad81900e33a05f4c15973a48af320ce4888c5"

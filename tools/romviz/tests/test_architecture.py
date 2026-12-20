@@ -36,36 +36,33 @@ IMPACT_CLAIMS = (
     ("electronic-throttle", "0000e98e", "mixed"),
 )
 
-# ROM: architecture mode, relocated tables and axes, unsupported tables and axes.
-ROM_BINDINGS = {
-    'JK08A': '7mfk', 'JK00A': '7mfk', 'JK03A': '7mfk', 'JK03B': '7mfk',
-    'JK00C': 'jk00c', 'JK00D': 'jk00d', 'JK78C': 'jk78c', 'JL20A': 'jl20a',
-    '1ND0A': '1nd', '1ND3B': '1nd', 'JU66B': '1nd', '1ME3B': '1me3b', '1EK7A': '1ek7a',
-    '1PN5A': '1pn5a', '1PN5B': '1pn5a', '1PP9A': '1pn5a',
-    '1BU4A': '1bu4a', '1BU5A': '1bu4a', '1WW2A': '1bu4a', '1WW3A': '1bu4a',
-    '1WW3B': '1ww3b', '3EV2A': '1ww3b', '3EV3A': '1ww3b',
-    '1MY2A': '1my2a', '1MY3A': '1my2a',
-    '1CA4A': '1ca4a', '1CA5A': '1ca4a', '1CJ0A': '1ca4a', '1CJ1A': '1ca4a', '1CL0A': '1ca4a',
-    '1NB0A': '1nb0a', '1NB0B': '1nb0a',
-    '1BF0A': '1bf0a', '1BF2A': '1bf0a',
-    '1BA0A': '1ba0a',
-    '1CJ0C': '1cj0c', '1CJ1B': '1cj1b',
-    '1MH2A': '1mh2a', '1NK6A': '1nk6a',
-    'JK71B': 'jk71b', 'JK75C': 'jk75c',
-    '1NH0C': '1nh0c', '1NH1C': '1nh0c', '1UV1B': '1nh0c',
-    '1NH0D': '1nh0d', '1NF2D': '1nf2d', '1MB6A': '1mb6a',
-}
+# ROM -> layout bindings and shared architecture views derived from homology.toml.
 # Images of one layout share a view while every image-restricted symbol treats
-# them alike; the exact-mode byte table keeps JK08A apart, and the mailbox-26
-# ICC record keeps JU66B apart from 1ND0A+1ND3B.
-SHARED_VIEWS = {
-    'JK08A', 'JK00A+JK03A+JK03B', 'JK00C', 'JK00D', 'JK78C', 'JL20A',
-    '1ND0A+1ND3B', 'JU66B', '1ME3B', '1EK7A', '1PN5A+1PN5B+1PP9A',
-    '1BU4A+1BU5A+1WW2A+1WW3A', '1WW3B+3EV2A+3EV3A', '1MY2A+1MY3A',
-    '1CA4A+1CA5A+1CJ0A+1CJ1A+1CL0A', '1NB0A+1NB0B', '1BF0A+1BF2A',
-    '1BA0A', '1CJ0C', '1CJ1B', '1MH2A', '1NK6A', 'JK71B', 'JK75C',
-    '1NH0C+1NH1C+1UV1B', '1NH0D', '1NF2D', '1MB6A',
-}
+# them alike; the exact-mode byte table keeps JK08A apart from JK00A+JK03A+JK03B,
+# and the mailbox-26 ICC record keeps JU66B apart from 1ND0A+1ND3B.
+def _derive_rom_bindings_and_views():
+    from tools.mapkit import native_targets
+
+    by_layout = native_targets.layout_members()
+    bindings = {
+        rom: layout
+        for layout, members in by_layout.items()
+        for rom in members
+    }
+    views = set()
+    for layout, members in by_layout.items():
+        if layout == "7mfk":
+            views.add("JK08A")
+            views.add("+".join(sorted(m for m in members if m != "JK08A")))
+        elif layout == "1nd":
+            views.add("JU66B")
+            views.add("+".join(sorted(m for m in members if m != "JU66B")))
+        else:
+            views.add("+".join(sorted(members)))
+    return bindings, views
+
+
+ROM_BINDINGS, SHARED_VIEWS = _derive_rom_bindings_and_views()
 
 
 def _source_text():

@@ -5,6 +5,7 @@ import tomllib
 import pytest
 
 from tools.mapkit import definition_projections
+from tools.mapkit import native_targets
 from tools.mapkit import rom as romkit
 from tools.mapkit import vq37_native_fuel_cut
 from tools.mapkit import vq37_native_tables
@@ -12,18 +13,14 @@ from tools.mapkit import vq37_native_tables
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
-TARGETS = (
-    "JK00C", "JK00D", "JK78C", "JL20A",
-    "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
-    "1PN5A", "1PN5B", "1PP9A",
-    "1BU4A", "1BU5A", "1WW2A", "1WW3A",
-    "1WW3B", "3EV2A", "3EV3A",
-    "1MY2A", "1MY3A",
-    "1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A",
-    "1NB0A", "1NB0B", "1BF0A", "1BF2A", "1BA0A", "1CJ0C", "1CJ1B",
-    "1MH2A", "1NK6A",
-    "JK71B", "JK75C",
-    "1NH0C", "1NH1C", "1UV1B", "1NH0D", "1NF2D", "1MB6A",
+SH7058_HR_TARGETS = native_targets.expand_layouts(native_targets.SH7058_EOI_LAYOUTS)
+SH705828N_HR_TARGETS = native_targets.expand_layouts(native_targets.SH705828N_LAYOUTS)
+VQ37_TARGETS = native_targets.fuel_cut_targets()
+TARGETS = tuple(
+    rom
+    for layout, members in native_targets.layout_members().items()
+    if layout != "7mfk"
+    for rom in members
 )
 SH7058_HR_UNSUPPORTED = frozenset({"00012302", "0001230a"})
 SH705828N_HR_UNSUPPORTED = frozenset({"0000b43a", "0000b53a", "00012302", "0001230a"})
@@ -58,13 +55,11 @@ def test_registry_binds_relocated_targets_without_a_default():
     for projection in projections.values():
         definition_projections.verify_image_binding(projection)
         assert projection.source == "JK08A"
-    for rom in ("JK00C", "JK00D", "1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A",
-                "1NB0A", "1NB0B", "1BF0A", "1BF2A", "1BA0A", "1CJ0C", "1CJ1B"):
+    for rom in SH7058_HR_TARGETS:
         assert projections[rom].unsupported_maps == SH7058_HR_UNSUPPORTED
-    for rom in ("1NH0C", "1NH1C", "1UV1B", "1NH0D", "1NF2D", "1MB6A"):
+    for rom in SH705828N_HR_TARGETS:
         assert projections[rom].unsupported_maps == SH705828N_HR_UNSUPPORTED
-    assert projections["JK78C"].unsupported_maps == JK78C_UNSUPPORTED
-    for rom in ("1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "1PN5A", "1PN5B", "1PP9A", "1BU4A", "1BU5A", "1WW2A", "1WW3A", "1WW3B", "3EV2A", "3EV3A", "1MY2A", "1MY3A", "1MH2A", "1NK6A", "JK71B", "JK75C"):
+    for rom in VQ37_TARGETS:
         assert projections[rom].unsupported_maps == VQ37_UNSUPPORTED
     assert dict(projections["1EK7A"].switch_addresses)["cruise_control_switch"] == 0x8AD9
 

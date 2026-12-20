@@ -60,8 +60,10 @@ inputs = [
     "kb/tbl/",
     "kb/axis/",
     "kb/fn/",
+    "rom-images/homology.toml",
     "rom-images/roms.csv",
     "tools/kb/src/kb/adapters/native.py",
+    "tools/mapkit/native_targets.py",
 ]
 consumers = [
     "tools/mapkit/vq37_native_tables.py",
@@ -80,11 +82,13 @@ inputs = [
     "kb/tbl/",
     "kb/axis/",
     "kb/const/",
+    "rom-images/homology.toml",
     "rom-images/roms.csv",
     "l0/",
     "tools/kb/src/kb/adapters/native.py",
     "tools/kb/src/kb/l0_store.py",
     "tools/kb/src/kb/sh2.py",
+    "tools/mapkit/native_targets.py",
 ]
 consumers = [
     "tools/mapkit/vq37_native_fuel_cut.py",

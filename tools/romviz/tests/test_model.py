@@ -1,5 +1,7 @@
+import csv
 import json
 from pathlib import Path
+import tomllib
 
 import pytest
 
@@ -7,55 +9,28 @@ from tools.romviz import build
 from tools.romviz import model
 
 
-REGISTERED_ROMS = (
-    "1BA0A",
-    "1BF0A",
-    "1BF2A",
-    "1BU4A",
-    "1BU5A",
-    "1CA4A",
-    "1CA5A",
-    "1CJ0A",
-    "1CJ0C",
-    "1CJ1A",
-    "1CJ1B",
-    "1CL0A",
-    "1EK7A",
-    "1MB6A",
-    "1ME3B",
-    "1MH2A",
-    "1MY2A",
-    "1MY3A",
-    "1NB0A",
-    "1NB0B",
-    "1ND0A",
-    "1ND3B",
-    "1NF2D",
-    "1NH0C",
-    "1NH0D",
-    "1NH1C",
-    "1NK6A",
-    "1PN5A",
-    "1PN5B",
-    "1PP9A",
-    "1UV1B",
-    "1WW2A",
-    "1WW3A",
-    "1WW3B",
-    "3EV2A",
-    "3EV3A",
-    "JK00A",
-    "JK00C",
-    "JK00D",
-    "JK03A",
-    "JK03B",
-    "JK08A",
-    "JK71B",
-    "JK75C",
-    "JK78C",
-    "JL20A",
-    "JU66B",
-)
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def _load_registered_roms():
+    with (ROOT / "rom-images" / "roms.csv").open(newline="", encoding="utf-8") as handle:
+        active = sorted(
+            row["rom"].strip()
+            for row in csv.DictReader(handle)
+            if row.get("rom", "").strip() and row.get("stage", "").strip() == "active"
+        )
+    homology = tomllib.loads((ROOT / "rom-images" / "homology.toml").read_text(encoding="utf-8"))
+    sh7059 = {
+        rom
+        for family in homology["family"].values()
+        if family.get("mcu") == "SH7059"
+        for rom in family.get("members", ())
+        if rom in active
+    }
+    return tuple(active), sh7059
+
+
+REGISTERED_ROMS, SH7059_ROMS = _load_registered_roms()
 
 
 def test_dimension_contract():
@@ -187,14 +162,10 @@ def test_all_models_build_with_exact_registered_identities(atlas):
     by_id = {rom["id"]: rom for rom in atlas["roms"]}
 
     assert tuple(by_id) == REGISTERED_ROMS
-    sh7059 = {
-        "1BU4A", "1BU5A", "1EK7A", "1ME3B", "1MH2A", "1MY2A", "1MY3A", "1ND0A", "1ND3B",
-        "1NK6A", "1PN5A", "1PN5B", "1PP9A", "1WW2A", "1WW3A", "1WW3B", "3EV2A", "3EV3A", "JU66B",
-    }
-    assert all(by_id[rom]["size"] == 0x180000 for rom in sh7059)
+    assert all(by_id[rom]["size"] == 0x180000 for rom in SH7059_ROMS)
     assert all(
         by_id[rom]["size"] == 0x100000
-        for rom in set(REGISTERED_ROMS) - sh7059
+        for rom in set(REGISTERED_ROMS) - SH7059_ROMS
     )
     assert by_id["JK78C"]["warnings"]
     assert by_id["JK78C"]["structuralFunctions"] > by_id["JK78C"]["reviewedFunctions"] > 0

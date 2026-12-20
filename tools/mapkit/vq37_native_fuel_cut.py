@@ -11,22 +11,22 @@ from pathlib import Path
 import re
 import tomllib
 
+from tools.mapkit import native_targets
 from tools.mapkit import rom as romkit
 
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "defs" / "registries" / "vq37-native-fuel-cut.toml"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-SUPPORTED_TARGETS = frozenset({
-    "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
-    "1PN5A", "1PN5B", "1PP9A",
-    "1BU4A", "1BU5A", "1WW2A", "1WW3A",
-    "1WW3B", "3EV2A", "3EV3A",
-    "1MY2A", "1MY3A",
-    "1MH2A", "1NK6A",
-    "JK71B", "JK75C",
-})
+SUPPORTED_TARGETS = frozenset(native_targets.fuel_cut_targets())
 OPTIONAL_TARGET_FIELDS = frozenset({"state_armed_address"})
+INHERITED_OVERRIDE_FIELDS = frozenset({
+    "delay_calibration_value",
+    "axis_values",
+    "caps_values",
+    "curve_values",
+})
+INHERITED_TARGET_FIELDS = frozenset({"inherits", "stock_sha256"})
 TARGET_FIELDS = frozenset({
     "stock_sha256",
     "function_address",
@@ -163,8 +163,40 @@ def _load_registry_cached(path, _mtime_ns, _size):
             f"actual={sorted(rows)} expected={sorted(SUPPORTED_TARGETS)}"
         )
     result = {}
-    for rom, row in rows.items():
+    for rom, raw_row in rows.items():
         context = f"{path} [target.{rom}]"
+        if not isinstance(raw_row, dict):
+            raise NativeFuelCutError(f"{context}: target is not a mapping")
+        if "inherits" in raw_row:
+            actual = set(raw_row)
+            allowed = INHERITED_TARGET_FIELDS | INHERITED_OVERRIDE_FIELDS
+            if not (INHERITED_TARGET_FIELDS <= actual <= allowed):
+                raise NativeFuelCutError(
+                    f"{context}: fields differ; "
+                    f"missing={sorted(INHERITED_TARGET_FIELDS - actual)}; "
+                    f"extra={sorted(actual - allowed)}"
+                )
+            base_rom = raw_row["inherits"]
+            if not isinstance(base_rom, str) or not base_rom.strip():
+                raise NativeFuelCutError(f"{context}.inherits is empty")
+            base_rom = base_rom.strip()
+            if base_rom == rom:
+                raise NativeFuelCutError(f"{context}: cannot inherit from itself")
+            if base_rom not in rows:
+                raise NativeFuelCutError(
+                    f"{context}: unknown base target {base_rom!r}"
+                )
+            base_raw = rows[base_rom]
+            if not isinstance(base_raw, dict) or "inherits" in base_raw:
+                raise NativeFuelCutError(
+                    f"{context}: multi-hop inheritance through {base_rom!r} is forbidden"
+                )
+            row = {
+                **base_raw,
+                **{k: v for k, v in raw_row.items() if k != "inherits"},
+            }
+        else:
+            row = raw_row
         if (
             not isinstance(row, dict)
             or not (TARGET_FIELDS <= set(row) <= (TARGET_FIELDS | OPTIONAL_TARGET_FIELDS))

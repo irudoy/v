@@ -5,20 +5,13 @@ import pytest
 
 from tools.mapkit import build_rom_defs
 from tools.mapkit import emit_def
+from tools.mapkit import native_targets
 from tools.mapkit import rom as romkit
 from tools.mapkit import vq37_native_fuel_cut
 from tools.mapkit import vq37_native_tables
 
 
-TARGETS = (
-    "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
-    "1PN5A", "1PN5B", "1PP9A",
-    "1BU4A", "1BU5A", "1WW2A", "1WW3A",
-    "1WW3B", "3EV2A", "3EV3A",
-    "1MY2A", "1MY3A",
-    "1MH2A", "1NK6A",
-    "JK71B", "JK75C",
-)
+TARGETS = native_targets.fuel_cut_targets()
 
 
 def test_registry_requires_the_complete_vq37_target_set(tmp_path):
@@ -215,3 +208,41 @@ def drop(mapping, key):
 ))
 def test_a_row_labelled_table_requires_declared_rows_and_a_matching_column_axis(change, reason):
     assert reason in changed_curves(change)
+
+
+@pytest.mark.parametrize(
+    ("inherits_value", "extra_line", "match"),
+    (
+        ("MISSING", "", "unknown base target"),
+        ("1PN5B", "", "cannot inherit from itself"),
+        ("1PP9A", "", "multi-hop inheritance"),
+        ("1PN5A", "function_size = 100\n", "fields differ"),
+    ),
+)
+def test_fuel_cut_registry_inherits_fails_closed(
+    tmp_path, monkeypatch, inherits_value, extra_line, match
+):
+    base_text = vq37_native_fuel_cut.DEFAULT_REGISTRY.read_text(encoding="utf-8")
+    # Build a minimal 3-ROM registry (1PN5A base, 1PP9A inherited, 1PN5B under test).
+    import tomllib
+    doc = tomllib.loads(base_text)
+    monkeypatch.setattr(
+        vq37_native_fuel_cut, "SUPPORTED_TARGETS", frozenset({"1PN5A", "1PN5B", "1PP9A"})
+    )
+    from kb.adapters import native
+    subset = {
+        "schema_version": 1,
+        "target": {
+            "1PN5A": doc["target"]["1PN5A"],
+            "1PP9A": {"inherits": "1PN5A", "stock_sha256": doc["target"]["1PP9A"]["stock_sha256"]},
+        },
+    }
+    rendered = native.render_fuel_cut(subset) + (
+        f'\n[target.1PN5B]\ninherits = "{inherits_value}"\n'
+        f'stock_sha256 = "{doc["target"]["1PN5B"]["stock_sha256"]}"\n'
+        f"{extra_line}"
+    )
+    path = tmp_path / "fuel_cut.toml"
+    path.write_text(rendered, encoding="utf-8")
+    with pytest.raises(vq37_native_fuel_cut.NativeFuelCutError, match=match):
+        vq37_native_fuel_cut.load_registry(path)

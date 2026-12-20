@@ -99,7 +99,14 @@ evidence = "SH7058 1 MiB VQ35HR L0 definitions layout (87.0 percent symmetric 64
 
 [family.sh7059_1pn5a]
 kind = "exact-code"
-members = ["1PN5A", "1PN5B", "1PP9A"]
+members = [
+  "1A45B", "1A46C", "1A46D", "1A47B",
+  "1PN5A", "1PN5B", "1PP9A",
+  "3GY0D", "3GY1D", "3GY2D", "3GY3D",
+  "3LW0C", "3LW1C", "3LW2C", "3LW3C", "3LW4C", "3LW5C", "3LW6C",
+  "CT60C", "CT61C", "CT62C", "CT63C", "CT64C",
+  "JK35C", "JK36C", "JK37C", "JK38C", "JK39C", "JK50C", "JK51C",
+]
 canonical = "1PN5A"
 mcu = "SH7059"
 flash_size = 0x180000
@@ -110,7 +117,7 @@ homology_anchor = false
 layouts = { 1pn5a = "1PN5A" }
 calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x007000", "0x007030:0x008200", "0x020000:0x180000"]
-evidence = "SH7059 1.5 MiB VQ37VHR 7AT RUS L0 exact-code definitions family for Infiniti M37x (Y51) (85.0 percent symmetric 64-byte code-window similarity against 1EK7A; identical SH7059 runtime_a 0x986c/0x9870 and retained vector_sum16 0x7c56 checksum layout; all 37 fused interpolation kernels relocated byte-identically). 1PN5B differs from 1PN5A at 50 bytes (7 bytes in 0x7004/0x7028..0x702f and 43 calibration bytes in 0x8200..0x139b3); 1PP9A differs at 487 bytes (8 bytes in 0x7002..0x7003/0x7029..0x702f and 479 calibration bytes in 0x8200..0x1bfaf); all bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are identical."
+evidence = "SH7059 1.5 MiB VQ37VHR L0 exact-code definitions family for Infiniti M37x (Y51) RUS and 2013 MY USDM G37/370Z (CONSULT SWID 3VQVEGN6, 27 .dat-converted siblings with pinned 1UX0A donor 1PN5A[:0x8200]) (85.0 percent symmetric 64-byte code-window similarity against 1EK7A; identical SH7059 runtime_a 0x986c/0x9870 and retained vector_sum16 0x7c56 checksum layout; all 37 fused interpolation kernels relocated byte-identically). 1PN5B differs from 1PN5A at 50 bytes (7 bytes in 0x7004/0x7028..0x702f and 43 calibration bytes in 0x8200..0x139b3); 1PP9A differs at 487 bytes (8 bytes in 0x7002..0x7003/0x7029..0x702f and 479 calibration bytes in 0x8200..0x1bfaf); all 27 USDM 3VQVEGN6 siblings share 1PN5A[0x0000..0x8200) and code region 0x020000..0x180000 (SHA-256 75551b4f0ab1a424) byte-identically; all bytes in 0x000000..0x006fff, 0x007030..0x0081ff, and 0x020000..0x17ffff are identical across all 30 members."
 
 [family.sh7059_1bu4a]
 kind = "exact-code"
