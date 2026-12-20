@@ -348,8 +348,15 @@ def _architecture(b, kind, slug, document, src):
 
 
 def _feature(b, slug, document, src):
-    props = {key: value for key, value in document.items() if key != "target"}
-    b.entity("feature", slug, src, props=props)
+    props = {key: value for key, value in document.items() if key not in ("target", "requires")}
+    refs = None
+    requires = document.get("requires")
+    if requires is not None:
+        if not isinstance(requires, list) or not all(isinstance(item, str) for item in requires):
+            b.issue("schema", src, f"{slug}/feature", "requires is no array of references")
+        else:
+            refs = {"requires": [Ref(item, src) for item in requires]}
+    b.entity("feature", slug, src, props=props, refs=refs)
     for entry in document.get("target", ()):
         layout = entry.get("layout")
         if layout not in b.layouts:

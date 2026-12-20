@@ -127,3 +127,34 @@ def test_symbol_and_block_syntax_share_read_only_mcp_without_required_reference(
     assert mcp.argv('suggest', {'ref': 'home:00000100', 'layout': 'other'}) == [
         'suggest', 'home:00000100', '--layout', 'other']
     assert parser.parse_args(['gaps', '--catalog']).catalog
+
+
+def test_feature_adapter_populates_requires_refs_for_bound_catalog_feature():
+    from kb.adapters import files as file_adapter
+    from kb.model import Ref
+
+    recorded = {}
+
+    class StubBuilder:
+        layouts = {'home': None}
+
+        def entity(self, kind, slug, src, props=None, refs=None):
+            recorded['entity'] = (kind, slug, props, refs)
+
+        def target(self, feature, layout, src, status=None, props=None):
+            recorded['target'] = (feature, layout, status, props)
+
+        def issue(self, *args):
+            recorded.setdefault('issues', []).append(args)
+
+    document = {
+        'title': 'Bfs multiplier',
+        'requirements_state': 'bound',
+        'requires': ['maf_fuel_k_value/tbl'],
+        'target': [{'layout': 'home', 'status': 'planned'}],
+    }
+    file_adapter._feature(StubBuilder(), 'parity_bfs_multiplier', document, 'kb/feature/parity_bfs_multiplier.toml')
+    assert 'issues' not in recorded
+    _, _, props, refs = recorded['entity']
+    assert 'requires' not in props
+    assert refs == {'requires': [Ref('maf_fuel_k_value/tbl', 'kb/feature/parity_bfs_multiplier.toml')]}
