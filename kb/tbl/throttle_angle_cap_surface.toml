@@ -103,6 +103,106 @@ at = "1nh0c:0007e18e"
 kind = "l0"
 at = "1nh0c:0007e84c"
 
+[[status]]
+layout = "7mfk"
+state = "absent"
+note = """
+7MFK (JK08A) uses the fixed-point throttle request/validation architecture \
+with zero 4-byte-aligned occurrences of the VQ37VHR \
+throttle_angle_cap_lookup float scalars 0.00171875f (3ae147ae) and 0.0016f \
+(3ad1b717), zero kb suggest masked-match candidates from 1ek7a:00055452, and \
+all 4 throttle-region callers of interp_2d_8x8_explicit_word_axes/fn \
+(00026270: 00073bdc, 000753d4, 0007a592, 0007ab18) audited and bound to \
+distinct non-angle-cap fixed-point functions."""
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:00073bdc"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:000753d4"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:0007a592"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:0007ab18"
+
+[[status]]
+layout = "jk00c"
+state = "absent"
+note = """
+JK00C uses the fixed-point throttle request/validation architecture with \
+zero 4-byte-aligned occurrences of the VQ37VHR throttle_angle_cap_lookup \
+float scalars 0.00171875f (3ae147ae) and 0.0016f (3ad1b717), zero kb suggest \
+masked-match candidates from 1ek7a:00055452, and all 6 throttle-region \
+callers of interp_2d_8x8_explicit_word_axes/fn (00026e34: 00074fa0, \
+00075544, 00076378, 00077b76, 0007d424, 0007d9f8) audited as distinct \
+non-angle-cap fixed-point functions."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:00074fa0"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:00075544"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:00076378"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:00077b76"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:0007d424"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:0007d9f8"
+
+[[status]]
+layout = "jk00d"
+state = "absent"
+note = """
+JK00D uses the fixed-point throttle request/validation architecture with \
+zero 4-byte-aligned occurrences of the VQ37VHR throttle_angle_cap_lookup \
+float scalars 0.00171875f (3ae147ae) and 0.0016f (3ad1b717), zero kb suggest \
+masked-match candidates from 1ek7a:00055452, and all 6 throttle-region \
+callers of interp_2d_8x8_explicit_word_axes/fn (00026e34: 00074fa0, \
+00075544, 00076378, 00077b76, 0007d424, 0007d9f8) audited as distinct \
+non-angle-cap fixed-point functions."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:00074fa0"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:00075544"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:00076378"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:00077b76"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:0007d424"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:0007d9f8"
+
 [[link]]
 type = "axis"
 to = "throttle_angle_cap_coolant_axis/axis"

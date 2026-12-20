@@ -952,14 +952,12 @@ class InterpFilesTest(unittest.TestCase):
         self.assertEqual(match.kernel_calls(m, symbol, entry)[0], 0x00026FC8)
         self.assertTrue(all(source.startswith("kb/fn/") for source in symbol.sources))
 
-    def test_an_unsupported_correspondence_is_an_unresolved_search(self):
+    def test_an_unsupported_correspondence_is_an_absent_or_unresolved_status(self):
         meaning = model().meaning_of(SymbolKey("7mfk", "fn", 0x000261B8))
         for layout in ("1nd", "jk78c"):
             status = meaning.statuses[layout]
-            self.assertEqual((status.state, status.props["method"], status.props["count"]),
-                             ("unresolved", "interp-contract", 0))
-            self.assertEqual(list(status.evidence), [])
-            self.assertRegex(status.props["l0"], r"^[0-9a-f]{16}$")
+            self.assertEqual(status.state, "absent")
+            self.assertTrue(list(status.evidence))
 
     def test_the_registries_are_projections_of_the_files(self):
         m = model()

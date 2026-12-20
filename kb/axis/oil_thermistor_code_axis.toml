@@ -321,6 +321,81 @@ at = "1nh0c:00079494"
 kind = "l0"
 at = "1nh0c:0007b562"
 
+[[status]]
+layout = "7mfk"
+state = "absent"
+note = """
+Calibration region 00008200..00020000 of 7MFK (JK08A) has zero occurrences \
+of the oil-thermistor code axis (000f 0010 0011 0012 0013 0014), and neither \
+7mfk:0004f282 nor any consumer of engine_oil_temperature_publisher/fn \
+(7mfk:0003eb84) interpolates an oil-temperature limiter curve."""
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:0004f282"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:0003eb84"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:0007584e"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:00077892"
+
+[[status]]
+layout = "jk00c"
+state = "absent"
+note = """
+Calibration region 00008200..00020000 of JK00C has zero occurrences of the \
+oil-thermistor code axis (000f 0010 0011 0012 0013 0014), and neither \
+jk00c:00050bf8 nor any consumer of engine_oil_temperature_publisher/fn \
+(jk00c:0003f8dc) interpolates an oil-temperature limiter curve."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:00050bf8"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:0003f8dc"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:00077fee"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:0007a244"
+
+[[status]]
+layout = "jk00d"
+state = "absent"
+note = """
+Calibration region 00008200..00020000 of JK00D has zero occurrences of the \
+oil-thermistor code axis (000f 0010 0011 0012 0013 0014), and neither \
+jk00d:00050bf4 nor any consumer of engine_oil_temperature_publisher/fn \
+(jk00d:0003f8dc) interpolates an oil-temperature limiter curve."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:00050bf4"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:0003f8dc"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:00077fee"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:0007a244"
+
 [[link]]
 type = "reader"
 to = "request_two_stage_limit_builder/fn"

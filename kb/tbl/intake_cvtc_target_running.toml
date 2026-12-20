@@ -402,6 +402,71 @@ at = "1nh0c:000d191e"
 kind = "l0"
 at = "1nh0c:000d1970"
 
+[[status]]
+layout = "7mfk"
+state = "absent"
+note = """
+Belongs to the VQ37VHR VVEL mode selector (mode 15 1x16 running curve). 7MFK \
+(JK08A, SH705822N, VQ25HR) instead runs the non-VVEL 8-bit 16x16 intake CVTC \
+controller 7mfk:000bda64 / 7mfk:000bdc66 reading intake_cvtc_target/tbl \
+(0000b43a) with coolant blending and no VVEL mode selector."""
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:000bd170"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:000bda64"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:000bdc66"
+
+[[status]]
+layout = "jk00c"
+state = "absent"
+note = """
+Belongs to the VQ37VHR VVEL mode selector (mode 15 1x16 running curve). \
+JK00C (SH705822N, 8MFK, VQ35HR) instead runs the non-VVEL 8-bit 16x16 intake \
+CVTC controller jk00c:000c35c8 / jk00c:000c37ce reading \
+intake_cvtc_target/tbl (0000b7be) with coolant blending and no VVEL mode \
+selector."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:000c2cb0"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:000c35c8"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:000c37ce"
+
+[[status]]
+layout = "jk00d"
+state = "absent"
+note = """
+Belongs to the VQ37VHR VVEL mode selector (mode 15 1x16 running curve). \
+JK00D (SH705822N, 8MFK, VQ35HR) instead runs the non-VVEL 8-bit 16x16 intake \
+CVTC controller jk00d:000c35cc / jk00d:000c37d2 reading \
+intake_cvtc_target/tbl (0000b7ce) with coolant blending and no VVEL mode \
+selector."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:000c2cac"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:000c35cc"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:000c37d2"
+
 [[link]]
 type = "axis"
 to = "intake_cvtc_target_running_axis/axis"

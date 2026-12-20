@@ -101,6 +101,38 @@ path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Connected injection calculation and raw scheduling"
 
 [[symbol]]
+layout = "jk00c"
+address = "00008ccd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk00c:00058ef8"
+to = "7mfk:00008c9e"
+note = """
+Stock uint8 byte 0x4a (74). Loaded at jk00c:00058ef8/00058efe (pool \
+00058f34) inside bound fuel_output_override_word/fn (jk00c:00058ee0) and \
+added after arithmetic right shift 7 (00022584) before [0, 0xffff] clamp \
+into ffff24b6."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00008ccf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk00d:00058ef4"
+to = "7mfk:00008c9e"
+note = """
+Stock uint8 byte 0x4a (74). Loaded at jk00d:00058ef4/00058efa (pool \
+00058f30) inside bound fuel_output_override_word/fn (jk00d:00058edc) and \
+added after arithmetic right shift 7 (00022584) before [0, 0xffff] clamp \
+into ffff24be."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00008a4e"
 level = "code"

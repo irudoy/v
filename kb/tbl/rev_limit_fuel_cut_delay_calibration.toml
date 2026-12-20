@@ -209,6 +209,40 @@ path = "defs/analysis/fuel/JK08A.main-rpm-fuel-cut.md"
 key = "Main RPM fuel-cut state"
 
 [[symbol]]
+layout = "jk00c"
+address = "00008c97"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk00c:00050c70"
+to = "7mfk:00008c69"
+note = """
+Stock uint8 byte 0x00, byte-identical to 7mfk:00008c69. Loaded at \
+jk00c:00050c6e/00050c70 (pool 00050d94) inside bound \
+main_rpm_fuel_cut_state_machine/fn (jk00c:00050bf8) into delay byte ffff2579 \
+when arming bit 5 (0x20) of ffff251f before cutting fuel on bit 6 (0x40), \
+alongside bound rev_limit_fuel_cut/tbl (000093e6)."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00008c99"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk00d:00050c6c"
+to = "7mfk:00008c69"
+note = """
+Stock uint8 byte 0x00, byte-identical to 7mfk:00008c69. Loaded at \
+jk00d:00050c6a/00050c6c (pool 00050d90) inside bound \
+main_rpm_fuel_cut_state_machine/fn (jk00d:00050bf4) into delay byte ffff2581 \
+when arming bit 5 (0x20) of ffff2527 before cutting fuel on bit 6 (0x40), \
+alongside bound rev_limit_fuel_cut/tbl (000093f4)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00008a13"
 level = "code"

@@ -26468,6 +26468,9 @@ coarse = 12.5
 confidence = "code"
 note = "FUN_00067F48 uses the literal at 00067f7c for the operand corresponding to 1ME3B 0001bd98."
 
+[target.1EK7A.absent]
+vvel_duration_mode_14 = "The 1EK7A VVEL resolver vvel_duration_and_intake_phase_candidates/fn (1ek7a:000642be) executes the exact 1ME3B-identical constant-50.0 store at 1ek7a:00064670 (mova @(0x6475c,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 1ek7a:0006475c directly into pair 13 (fffef350) with no table, matching 1me3b:00062fac."
+
 [target.1PN5A]
 stock_sha256 = "1309a66e6ed0ffa8540bfce6a46298e67cbdaf0e1dd947997ee64b893d183b34"
 
@@ -30981,6 +30984,9 @@ fine = 3.125
 coarse = 12.5
 confidence = "code"
 note = "Direct stock-binary bin-reader match against 1ek7a:00067f4c (reader 00067f4c, pool 00067f80, 12 masked words)."
+
+[target.1PN5A.absent]
+vvel_duration_mode_14 = "The 1PN5A/1PN5B/1PP9A VVEL resolver executes the exact 1ME3B-identical constant-50.0 store at 00064674 (mova @(0x64760,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 00064760 directly into pair 13 (mode 14) with no table, matching 1me3b:0006335c/00063448."
 
 [target.1PN5B]
 stock_sha256 = "0f2b676f583f0e66d2204e1cc65c409de2e223c36f439a948c384e88fa2c5b28"
@@ -35496,6 +35502,9 @@ coarse = 12.5
 confidence = "code"
 note = "Direct stock-binary bin-reader match against 1ek7a:00067f4c (reader 00067f4c, pool 00067f80, 12 masked words)."
 
+[target.1PN5B.absent]
+vvel_duration_mode_14 = "The 1PN5A/1PN5B/1PP9A VVEL resolver executes the exact 1ME3B-identical constant-50.0 store at 00064674 (mova @(0x64760,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 00064760 directly into pair 13 (mode 14) with no table, matching 1me3b:0006335c/00063448."
+
 [target.1PP9A]
 stock_sha256 = "da8f5029201add0d26fac27888911520abe3f315b04a6b4cedd22432fc9cb724"
 
@@ -40009,6 +40018,9 @@ fine = 3.125
 coarse = 12.5
 confidence = "code"
 note = "Direct stock-binary bin-reader match against 1ek7a:00067f4c (reader 00067f4c, pool 00067f80, 12 masked words)."
+
+[target.1PP9A.absent]
+vvel_duration_mode_14 = "The 1PN5A/1PN5B/1PP9A VVEL resolver executes the exact 1ME3B-identical constant-50.0 store at 00064674 (mova @(0x64760,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 00064760 directly into pair 13 (mode 14) with no table, matching 1me3b:0006335c/00063448."
 
 [target.1BU4A]
 stock_sha256 = "4ed87693de71d2d140b98e1b30bb0849b87a8526f8b6e8663c2343b2bd7765fb"
@@ -62060,6 +62072,9 @@ coarse = 12.5
 confidence = "code"
 note = "Direct stock-binary bin-reader match against 1me3b:00066c1c (reader 00066f7c, pool 00066fb0, 12 masked words)."
 
+[target.1WW3B.absent]
+vvel_duration_mode_14 = "The 1WW3B/3EV2A/3EV3A VVEL resolver executes the exact 1ME3B-identical constant-50.0 store at 000636b4 (mova @(0x637a0,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 000637a0 directly into pair 13 (mode 14) with no table, matching 1me3b:0006335c/00063448."
+
 [target.3EV2A]
 stock_sha256 = "42306158867ff0bd3e9d12009ed06e0231bb73b078728c1ebba2527146cfc2c2"
 
@@ -66573,6 +66588,9 @@ fine = 3.125
 coarse = 12.5
 confidence = "code"
 note = "Direct stock-binary bin-reader match against 1me3b:00066c1c (reader 00066f7c, pool 00066fb0, 12 masked words)."
+
+[target.3EV2A.absent]
+vvel_duration_mode_14 = "The 1WW3B/3EV2A/3EV3A VVEL resolver executes the exact 1ME3B-identical constant-50.0 store at 000636b4 (mova @(0x637a0,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 000637a0 directly into pair 13 (mode 14) with no table, matching 1me3b:0006335c/00063448."
 
 [target.3EV3A]
 stock_sha256 = "12a0bd37295ffa67cdcbb9488431e290933c28b3250f1065fae8a35d219d9754"
@@ -71088,6 +71106,9 @@ coarse = 12.5
 confidence = "code"
 note = "Direct stock-binary bin-reader match against 1me3b:00066c1c (reader 00066f7c, pool 00066fb0, 12 masked words)."
 
+[target.3EV3A.absent]
+vvel_duration_mode_14 = "The 1WW3B/3EV2A/3EV3A VVEL resolver executes the exact 1ME3B-identical constant-50.0 store at 000636b4 (mova @(0x637a0,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 000637a0 directly into pair 13 (mode 14) with no table, matching 1me3b:0006335c/00063448."
+
 [target.1MY2A]
 stock_sha256 = "d50dbcbadbfc837b3e536330bdf16a0a9df12fcebf11592c0f17266783919d8a"
 
@@ -75601,6 +75622,9 @@ fine = 3.125
 coarse = 12.5
 confidence = "code"
 note = "Direct stock-binary bin-reader match against 1ek7a:00067f4c (reader 00068048, pool 0006807c, 12 masked words)."
+
+[target.1MY2A.absent]
+vvel_duration_mode_14 = "The 1MY2A/1MY3A VVEL resolver executes the exact 1ME3B-identical constant-50.0 store at 00064770 (mova @(0x64860,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 00064860 directly into pair 13 (mode 14) with no table, matching 1me3b:0006335c/00063448."
 
 [target.1MY3A]
 stock_sha256 = "c4a7839d9f902582379c0d22aaab3167a73651472c77418ed4a21d312bfa8a6c"
@@ -80116,6 +80140,9 @@ coarse = 12.5
 confidence = "code"
 note = "Direct stock-binary bin-reader match against 1ek7a:00067f4c (reader 00068048, pool 0006807c, 12 masked words)."
 
+[target.1MY3A.absent]
+vvel_duration_mode_14 = "The 1MY2A/1MY3A VVEL resolver executes the exact 1ME3B-identical constant-50.0 store at 00064770 (mova @(0x64860,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 00064860 directly into pair 13 (mode 14) with no table, matching 1me3b:0006335c/00063448."
+
 [target.1MH2A]
 stock_sha256 = "30a29ac21d43284aba26e28aa78ad81900e33a05f4c15973a48af320ce4888c5"
 
@@ -84630,6 +84657,9 @@ coarse = 12.5
 confidence = "code"
 note = "Direct stock-binary bin-reader match against 1me3b:00066c1c (reader 0006710c, pool 00067140, 12 masked words)."
 
+[target.1MH2A.absent]
+vvel_duration_mode_14 = "The 1MH2A VVEL resolver executes the exact 1ME3B-identical constant-50.0 store at 00063850 (mova @(0x63940,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 00063940 directly into pair 13 (mode 14) with no table, matching 1me3b:0006335c/00063448."
+
 [target.1NK6A]
 stock_sha256 = "307e1c7313180721770dd9d1f82868d55d22b206b7cb426d52794fe9c584f613"
 
@@ -89143,6 +89173,9 @@ fine = 3.125
 coarse = 12.5
 confidence = "code"
 note = "Direct stock-binary bin-reader match against 1me3b:00066c1c (reader 00066f8c, pool 00066fc0, 12 masked words)."
+
+[target.1NK6A.absent]
+vvel_duration_mode_14 = "The 1NK6A VVEL resolver executes the exact 1ME3B-identical constant-50.0 store at 000636c4 (mova @(0x637b0,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 000637b0 directly into pair 13 (mode 14) with no table, matching 1me3b:0006335c/00063448."
 
 [target.JK71B]
 stock_sha256 = "c0dbb8d864c4a71557d1a247f83ec394670856eaf66dcb907d9e6d391d4a4df3"
@@ -96970,6 +97003,32 @@ scale_expr = "x*12.5"
 to_byte = "x/12.5"
 note = "Writer 00058ae4 loads the axis from literals 00058d14 and 00058e98 and passes engine-speed word ffff11ca directly to wrapper 000270d0. Stored points 0, 64, 128, 192, 256, 352, 464 and 608 give 0, 800, 1600, 2400, 3200, 4400, 5800 and 7600 RPM."
 
+[target.JK00C.absent]
+ignition_surface_cold = "Exhaustive L0 reader closure shows only two functions on jk00c access ignition_normalized_bfs_axis (0001419b) and ignition_shared_rpm_axis (000141ab): knock_function/fn (jk00c:0004a42c, reading high_octane_timing_state 00009ade and high_detonation_timing_state 00009bde) and cold_hot_timing_map_selector/fn (jk00c:0004fb18, reading high_octane_timing_state and ignition_gated_surface_1). JK00C uses the 3-surface HR ignition coordinator and does not implement the VQ37VHR VVEL-state 5-surface cold/hot ignition pair."
+ignition_surface_hot = "Exhaustive L0 reader closure shows only two functions on jk00c access ignition_normalized_bfs_axis (0001419b) and ignition_shared_rpm_axis (000141ab): knock_function/fn (jk00c:0004a42c, reading high_octane_timing_state 00009ade and high_detonation_timing_state 00009bde) and cold_hot_timing_map_selector/fn (jk00c:0004fb18, reading high_octane_timing_state and ignition_gated_surface_1). JK00C uses the 3-surface HR ignition coordinator and does not implement the VQ37VHR VVEL-state 5-surface cold/hot ignition pair."
+intake_cvtc_target_cold = "Belongs to the VQ37VHR VVEL mode selector (mode 3 1x8 cold curve). JK00C (SH705822N, 8MFK, VQ35HR) instead runs the non-VVEL 8-bit 16x16 intake CVTC controller jk00c:000c35c8 / jk00c:000c37ce reading intake_cvtc_target/tbl (0000b7be) with coolant blending and no VVEL mode selector."
+intake_cvtc_target_limit = "Belongs to the VQ37VHR VVEL control-shaft-angle interference limiter (1x16 intake_cvtc_target_limit). JK00C (SH705822N, 8MFK, VQ35HR) runs the non-VVEL 8-bit 16x16 intake CVTC controller jk00c:000c35c8 / jk00c:000c37ce with no VVEL shaft-angle interference bound."
+intake_cvtc_target_running = "Belongs to the VQ37VHR VVEL mode selector (mode 15 1x16 running curve). JK00C (SH705822N, 8MFK, VQ35HR) instead runs the non-VVEL 8-bit 16x16 intake CVTC controller jk00c:000c35c8 / jk00c:000c37ce reading intake_cvtc_target/tbl (0000b7be) with coolant blending and no VVEL mode selector."
+intake_cvtc_target_throttled = "Belongs to the VQ37VHR VVEL mode selector (mode 4 throttled surface). JK00C (SH705822N, 8MFK, VQ35HR) instead runs the non-VVEL 8-bit 16x16 intake CVTC controller jk00c:000c35c8 / jk00c:000c37ce reading intake_cvtc_target/tbl (0000b7be) with coolant blending and no VVEL mode selector."
+oil_thermistor_code_axis = "Calibration region 00008200..00020000 of JK00C has zero occurrences of the oil-thermistor code axis (000f 0010 0011 0012 0013 0014), and neither jk00c:00050bf8 nor any consumer of engine_oil_temperature_publisher/fn (jk00c:0003f8dc) interpolates an oil-temperature limiter curve."
+speed_limiter_state_threshold_curve = "Throttle rev-cut readers jk00c:00077fee (rotational_speed_request_limiter/fn) and jk00c:0007a244 use scalar rev_limit_throttle_cut/tbl (000094d6) and jk00c:00050bf8 uses scalar rev_limit_fuel_cut/tbl (000093e6); no consumer of engine_oil_temperature_publisher/fn (jk00c:0003f8dc) feeds an oil-temperature speed-limiter threshold curve."
+vvel_command_shaft_angle = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_command_shaft_angle_second = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_duration_cold = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_duration_hot_intake_idle = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_duration_hot_intake_idle_knock = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_duration_running = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_duration_startup = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_duration_throttled = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_idle_model_duration = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_idle_model_high_load_duration = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_shaft_angle_limit_cvtc = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_shaft_angle_limit_engine_speed = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_shaft_angle_monitor_floor_a = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_shaft_angle_monitor_floor_a_second = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_shaft_angle_monitor_floor_b = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+vvel_shaft_angle_monitor_floor_b_second = "JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup jk00c:000c35c8."
+
 [target.JK00D]
 stock_sha256 = "e2d7a374b4f7cb42d1963e7aeea424f2147ef01afd231f31b599d83f87f315d3"
 
@@ -97037,3 +97096,29 @@ scale_conf = "code"
 scale_expr = "x*12.5"
 to_byte = "x/12.5"
 note = "Writer 00058ae0 loads the axis from literals 00058d10 and 00058e94 and passes engine-speed word ffff11ca directly to wrapper 000270d0. Stored points 0, 64, 128, 192, 256, 352, 464 and 608 give 0, 800, 1600, 2400, 3200, 4400, 5800 and 7600 RPM."
+
+[target.JK00D.absent]
+ignition_surface_cold = "Exhaustive L0 reader closure shows only two functions on jk00d access ignition_normalized_bfs_axis (000141ab) and ignition_shared_rpm_axis (000141bb): knock_function/fn (jk00d:0004a430, reading high_octane_timing_state 00009aee and high_detonation_timing_state 00009bee) and cold_hot_timing_map_selector/fn (jk00d:0004fb14, reading high_octane_timing_state and ignition_gated_surface_1). JK00D uses the 3-surface HR ignition coordinator and does not implement the VQ37VHR VVEL-state 5-surface cold/hot ignition pair."
+ignition_surface_hot = "Exhaustive L0 reader closure shows only two functions on jk00d access ignition_normalized_bfs_axis (000141ab) and ignition_shared_rpm_axis (000141bb): knock_function/fn (jk00d:0004a430, reading high_octane_timing_state 00009aee and high_detonation_timing_state 00009bee) and cold_hot_timing_map_selector/fn (jk00d:0004fb14, reading high_octane_timing_state and ignition_gated_surface_1). JK00D uses the 3-surface HR ignition coordinator and does not implement the VQ37VHR VVEL-state 5-surface cold/hot ignition pair."
+intake_cvtc_target_cold = "Belongs to the VQ37VHR VVEL mode selector (mode 3 1x8 cold curve). JK00D (SH705822N, 8MFK, VQ35HR) instead runs the non-VVEL 8-bit 16x16 intake CVTC controller jk00d:000c35cc / jk00d:000c37d2 reading intake_cvtc_target/tbl (0000b7ce) with coolant blending and no VVEL mode selector."
+intake_cvtc_target_limit = "Belongs to the VQ37VHR VVEL control-shaft-angle interference limiter (1x16 intake_cvtc_target_limit). JK00D (SH705822N, 8MFK, VQ35HR) runs the non-VVEL 8-bit 16x16 intake CVTC controller jk00d:000c35cc / jk00d:000c37d2 with no VVEL shaft-angle interference bound."
+intake_cvtc_target_running = "Belongs to the VQ37VHR VVEL mode selector (mode 15 1x16 running curve). JK00D (SH705822N, 8MFK, VQ35HR) instead runs the non-VVEL 8-bit 16x16 intake CVTC controller jk00d:000c35cc / jk00d:000c37d2 reading intake_cvtc_target/tbl (0000b7ce) with coolant blending and no VVEL mode selector."
+intake_cvtc_target_throttled = "Belongs to the VQ37VHR VVEL mode selector (mode 4 throttled surface). JK00D (SH705822N, 8MFK, VQ35HR) instead runs the non-VVEL 8-bit 16x16 intake CVTC controller jk00d:000c35cc / jk00d:000c37d2 reading intake_cvtc_target/tbl (0000b7ce) with coolant blending and no VVEL mode selector."
+oil_thermistor_code_axis = "Calibration region 00008200..00020000 of JK00D has zero occurrences of the oil-thermistor code axis (000f 0010 0011 0012 0013 0014), and neither jk00d:00050bf4 nor any consumer of engine_oil_temperature_publisher/fn (jk00d:0003f8dc) interpolates an oil-temperature limiter curve."
+speed_limiter_state_threshold_curve = "Throttle rev-cut readers jk00d:00077fee (rotational_speed_request_limiter/fn) and jk00d:0007a244 use scalar rev_limit_throttle_cut/tbl (000094e4) and jk00d:00050bf4 uses scalar rev_limit_fuel_cut/tbl (000093f4); no consumer of engine_oil_temperature_publisher/fn (jk00d:0003f8dc) feeds an oil-temperature speed-limiter threshold curve."
+vvel_command_shaft_angle = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_command_shaft_angle_second = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_duration_cold = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_duration_hot_intake_idle = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_duration_hot_intake_idle_knock = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_duration_running = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_duration_startup = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_duration_throttled = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_idle_model_duration = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_idle_model_high_load_duration = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_shaft_angle_limit_cvtc = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_shaft_angle_limit_engine_speed = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_shaft_angle_monitor_floor_a = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_shaft_angle_monitor_floor_a_second = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_shaft_angle_monitor_floor_b = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."
+vvel_shaft_angle_monitor_floor_b_second = "JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup jk00d:000c35cc."

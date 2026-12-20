@@ -441,6 +441,69 @@ at = "1nh0c:0004e9b4"
 kind = "l0"
 at = "1nh0c:00049b44"
 
+[[status]]
+layout = "7mfk"
+state = "absent"
+note = """
+Exhaustive L0 reader closure shows only two functions on 7mfk access \
+ignition_normalized_bfs_axis (00011ebe) and ignition_shared_rpm_axis \
+(00011ece): knock_function/fn (7mfk:000493e8, reading \
+high_octane_timing_state 00009a1a and high_detonation_timing_state 00009b1a) \
+and cold_hot_timing_map_selector/fn (7mfk:0004e1c0, reading \
+high_octane_timing_state and ignition_gated_surface_1). 7MFK uses the \
+3-surface HR ignition coordinator and does not implement the VQ37VHR \
+VVEL-state 5-surface cold/hot ignition pair."""
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:000493e8"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:0004e1c0"
+
+[[status]]
+layout = "jk00c"
+state = "absent"
+note = """
+Exhaustive L0 reader closure shows only two functions on jk00c access \
+ignition_normalized_bfs_axis (0001419b) and ignition_shared_rpm_axis \
+(000141ab): knock_function/fn (jk00c:0004a42c, reading \
+high_octane_timing_state 00009ade and high_detonation_timing_state 00009bde) \
+and cold_hot_timing_map_selector/fn (jk00c:0004fb18, reading \
+high_octane_timing_state and ignition_gated_surface_1). JK00C uses the \
+3-surface HR ignition coordinator and does not implement the VQ37VHR \
+VVEL-state 5-surface cold/hot ignition pair."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:0004a42c"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:0004fb18"
+
+[[status]]
+layout = "jk00d"
+state = "absent"
+note = """
+Exhaustive L0 reader closure shows only two functions on jk00d access \
+ignition_normalized_bfs_axis (000141ab) and ignition_shared_rpm_axis \
+(000141bb): knock_function/fn (jk00d:0004a430, reading \
+high_octane_timing_state 00009aee and high_detonation_timing_state 00009bee) \
+and cold_hot_timing_map_selector/fn (jk00d:0004fb14, reading \
+high_octane_timing_state and ignition_gated_surface_1). JK00D uses the \
+3-surface HR ignition coordinator and does not implement the VQ37VHR \
+VVEL-state 5-surface cold/hot ignition pair."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:0004a430"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:0004fb14"
+
 [[link]]
 type = "axis"
 to = "ignition_normalized_bfs_axis/axis"

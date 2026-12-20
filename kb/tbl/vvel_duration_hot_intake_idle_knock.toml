@@ -386,6 +386,63 @@ finds zero VVEL DTCs (P1090..P10AD), zero VVEL float scaling constants \
 kind = "l0"
 at = "1nh0c:000d18d2"
 
+[[status]]
+layout = "7mfk"
+state = "absent"
+note = """
+7MFK (JK08A, SH705822N, VQ25HR) is a dual-CVTC HR ECU without VVEL hardware: \
+all 297 DTC descriptors carry only EVTC P10xx codes \
+(P1078/P1080/P1084/P1086) and zero VVEL DTCs (P1090..P10AD); the 1 MiB stock \
+ROM has zero 4-byte-aligned VVEL float scaling constants \
+(0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL 8-bit \
+dual-CVTC dispatcher 7mfk:000bd170 and surface lookup 7mfk:000bda64."""
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:000bd170"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:000bda64"
+
+[[status]]
+layout = "jk00c"
+state = "absent"
+note = """
+JK00C (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: \
+bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or \
+VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling \
+constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL \
+8-bit dual-CVTC dispatcher jk00c:000c2cb0 and surface lookup \
+jk00c:000c35c8."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:000c2cb0"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:000c35c8"
+
+[[status]]
+layout = "jk00d"
+state = "absent"
+note = """
+JK00D (SH705822N, 8MFK, VQ35HR) is a dual-CVTC HR ECU without VVEL hardware: \
+bound DTCs carry EVTC P10xx codes (P1078/P1084) with zero VVEL hardware or \
+VVEL DTCs; the 1 MiB stock ROM has zero 4-byte-aligned VVEL float scaling \
+constants (0.05f/0.005f/478.0f); intake valve timing runs through non-VVEL \
+8-bit dual-CVTC dispatcher jk00d:000c2cac and surface lookup \
+jk00d:000c35cc."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:000c2cac"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:000c35cc"
+
 [[link]]
 type = "axis"
 to = "vvel_duration_hot_intake_idle_axis_x/axis"

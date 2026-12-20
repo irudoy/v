@@ -530,6 +530,87 @@ at = "1nh0c:00079494"
 kind = "l0"
 at = "1nh0c:0007b562"
 
+[[status]]
+layout = "7mfk"
+state = "absent"
+note = """
+Throttle rev-cut readers 7mfk:0007584e (rotational_speed_request_limiter/fn) \
+and 7mfk:00077892 (automatic_transmission_request_coordinator/fn) use scalar \
+rev_limit_throttle_cut/tbl (0000942c) and 7mfk:0004f282 uses scalar \
+rev_limit_fuel_cut/tbl (0000934e); no consumer of \
+engine_oil_temperature_publisher/fn (7mfk:0003eb84) feeds an oil-temperature \
+speed-limiter threshold curve."""
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:0004f282"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:0003eb84"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:0007584e"
+
+[[status.evidence]]
+kind = "l0"
+at = "7mfk:00077892"
+
+[[status]]
+layout = "jk00c"
+state = "absent"
+note = """
+Throttle rev-cut readers jk00c:00077fee \
+(rotational_speed_request_limiter/fn) and jk00c:0007a244 use scalar \
+rev_limit_throttle_cut/tbl (000094d6) and jk00c:00050bf8 uses scalar \
+rev_limit_fuel_cut/tbl (000093e6); no consumer of \
+engine_oil_temperature_publisher/fn (jk00c:0003f8dc) feeds an \
+oil-temperature speed-limiter threshold curve."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:00050bf8"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:0003f8dc"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:00077fee"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00c:0007a244"
+
+[[status]]
+layout = "jk00d"
+state = "absent"
+note = """
+Throttle rev-cut readers jk00d:00077fee \
+(rotational_speed_request_limiter/fn) and jk00d:0007a244 use scalar \
+rev_limit_throttle_cut/tbl (000094e4) and jk00d:00050bf4 uses scalar \
+rev_limit_fuel_cut/tbl (000093f4); no consumer of \
+engine_oil_temperature_publisher/fn (jk00d:0003f8dc) feeds an \
+oil-temperature speed-limiter threshold curve."""
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:00050bf4"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:0003f8dc"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:00077fee"
+
+[[status.evidence]]
+kind = "l0"
+at = "jk00d:0007a244"
+
 [[link]]
 type = "axis"
 to = "oil_thermistor_code_axis/axis"

@@ -348,11 +348,17 @@ def render_correspondences(model):
                     _hex(symbol.address), "mapped", item.get("value", ""))))
         for meaning in model.meanings:
             status = meaning.statuses.get(layout)
-            if (status is None or status.state != "unresolved"
-                    or status.props.get("method") != "interp-contract"):
+            if status is None:
                 continue
-            target = match.location(status.props.get("target"))
-            other = model.symbols.get(SymbolKey(target[0], "fn", target[1])) if target else None
+            if status.state == "unresolved" and status.props.get("method") == "interp-contract":
+                target = match.location(status.props.get("target"))
+                other = model.symbols.get(SymbolKey(target[0], "fn", target[1])) if target else None
+            elif status.state == "absent":
+                other = meaning.symbols.get(CANONICAL)
+                if other is None or not isinstance(other.value("interp"), dict):
+                    other = None
+            else:
+                continue
             if other is None:
                 continue
             rows.append((other.address, (

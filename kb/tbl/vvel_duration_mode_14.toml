@@ -148,6 +148,26 @@ Anchored stock-binary bin-reader match against 1nd:0005f696 (reader \
 000562f8, pool 00056538, anchor 00056308/0005f478, 14 masked words)."""
 
 [[status]]
+layout = "1ek7a"
+state = "absent"
+note = """
+The 1EK7A VVEL resolver vvel_duration_and_intake_phase_candidates/fn \
+(1ek7a:000642be) executes the exact 1ME3B-identical constant-50.0 store at \
+1ek7a:00064670 (mova @(0x6475c,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; \
+fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at \
+1ek7a:0006475c directly into pair 13 (fffef350) with no table, matching \
+1me3b:00062fac."""
+
+[[status.evidence]]
+kind = "l0"
+at = "1ek7a:00064670"
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:0006475c"
+value = "42480000"
+
+[[status]]
 layout = "1me3b"
 state = "absent"
 note = """
@@ -159,6 +179,106 @@ its two 8x8 calls read the hot-intake idle surfaces."""
 kind = "l0"
 supports = "identity"
 at = "1me3b:00062fac"
+
+[[status]]
+layout = "1mh2a"
+state = "absent"
+note = """
+The 1MH2A VVEL resolver executes the exact 1ME3B-identical constant-50.0 \
+store at 00063850 (mova @(0x63940,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; \
+fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 00063940 \
+directly into pair 13 (mode 14) with no table, matching \
+1me3b:0006335c/00063448."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1mh2a:00063850"
+value = "c73bf808e09cfe87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1mh2a:00063940"
+value = "42480000"
+
+[[status]]
+layout = "1my2a"
+state = "absent"
+note = """
+The 1MY2A/1MY3A VVEL resolver executes the exact 1ME3B-identical \
+constant-50.0 store at 00064770 (mova @(0x64860,pc), r0; fmov.s @r0, fr8; \
+mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 \
+(50.0f) at 00064860 directly into pair 13 (mode 14) with no table, matching \
+1me3b:0006335c/00063448."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1my2a:00064770"
+value = "c73bf808e09cfe87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1my2a:00064860"
+value = "42480000"
+
+[[status]]
+layout = "1nk6a"
+state = "absent"
+note = """
+The 1NK6A VVEL resolver executes the exact 1ME3B-identical constant-50.0 \
+store at 000636c4 (mova @(0x637b0,pc), r0; fmov.s @r0, fr8; mov #-0x64, r0; \
+fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 (50.0f) at 000637b0 \
+directly into pair 13 (mode 14) with no table, matching \
+1me3b:0006335c/00063448."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1nk6a:000636c4"
+value = "c73af808e09cfe87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1nk6a:000637b0"
+value = "42480000"
+
+[[status]]
+layout = "1pn5a"
+state = "absent"
+note = """
+The 1PN5A/1PN5B/1PP9A VVEL resolver executes the exact 1ME3B-identical \
+constant-50.0 store at 00064674 (mova @(0x64760,pc), r0; fmov.s @r0, fr8; \
+mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 \
+(50.0f) at 00064760 directly into pair 13 (mode 14) with no table, matching \
+1me3b:0006335c/00063448."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1pn5a:00064674"
+value = "c73af808e09cfe87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1pn5a:00064760"
+value = "42480000"
+
+[[status]]
+layout = "1ww3b"
+state = "absent"
+note = """
+The 1WW3B/3EV2A/3EV3A VVEL resolver executes the exact 1ME3B-identical \
+constant-50.0 store at 000636b4 (mova @(0x637a0,pc), r0; fmov.s @r0, fr8; \
+mov #-0x64, r0; fmov.s fr8, @(r0, r14)) loading float literal 0x42480000 \
+(50.0f) at 000637a0 directly into pair 13 (mode 14) with no table, matching \
+1me3b:0006335c/00063448."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1ww3b:000636b4"
+value = "c73af808e09cfe87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1ww3b:000637a0"
+value = "42480000"
 
 [[status]]
 layout = "jk78c"

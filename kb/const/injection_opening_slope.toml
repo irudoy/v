@@ -107,6 +107,40 @@ path = "defs/analysis/fuel/JK08A.injection.md"
 key = "Connected injection calculation and raw scheduling"
 
 [[symbol]]
+layout = "jk00c"
+address = "000084ff"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk00c:00058ef6"
+to = "7mfk:000084f6"
+note = """
+Stock uint8 byte 0x5c (92), byte-identical to 7mfk:000084f6. Loaded at \
+jk00c:00058eea/00058ef6 (pool 00058f30) inside bound \
+fuel_output_override_word/fn (jk00c:00058ee0): computes mul.l(175 - \
+uint8[ffff1113], ROM8[000084ff]), shifts right 7 via 00022584, adds \
+ROM8[00008ccd], clamps to [0, 0xffff], and writes ffff24b6."""
+
+[[symbol]]
+layout = "jk00d"
+address = "000084ff"
+level = "code"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "homology"
+at = "jk00d:00058ef2"
+to = "7mfk:000084f6"
+note = """
+Stock uint8 byte 0x5c (92), byte-identical to 7mfk:000084f6. Loaded at \
+jk00d:00058ee6/00058ef2 (pool 00058f2c) inside bound \
+fuel_output_override_word/fn (jk00d:00058edc): computes mul.l(175 - \
+uint8[ffff1113], ROM8[000084ff]), shifts right 7 via 00022584, adds \
+ROM8[00008ccf], clamps to [0, 0xffff], and writes ffff24be."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00008462"
 level = "code"
