@@ -9,6 +9,7 @@ index,dtc,record_addr,attribute_addr,stock_attribute,disabled_attribute,group,co
 17,P0420,0001cb64,00018556,00a0,0000,catalyst,code,Catalyst system efficiency below threshold bank 1 (P0420)
 18,P0430,0001cb70,00018558,00a0,0000,catalyst,code,Catalyst system efficiency below threshold bank 2 (P0430)
 42,P1610,0001cc90,00018638,0000,0000,nats,code,NATS lock mode immobilizer fault (P1610)
+48,P0443,0001ccd8,000185c2,00a0,0000,evap,code,EVAP canister purge volume control valve circuit (P0443)
 49,P0448,0001cce4,0001855e,00a0,0000,evap,code,EVAP canister vent control valve circuit shorted (P0448)
 50,P0455,0001ccf0,000185f0,00a0,0000,evap,code,EVAP control system gross leak detected (P0455)
 51,P0447,0001ccfc,00018560,00a0,0000,evap,code,EVAP canister vent control valve circuit open (P0447)

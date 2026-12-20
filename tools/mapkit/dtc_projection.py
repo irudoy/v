@@ -7,10 +7,16 @@ table is the ECU's own attribute reference: on JK08A it reproduces all
 independently established attribute addresses exactly. A target binding is
 therefore read out of the target image rather than inferred from an offset.
 
-A canonical record is carried to a target only when exactly one target record is
-byte-identical to it. Byte identity fixes the group, the sub-index, the monitor
-class, the code and the trailing flag together, so a partial match cannot be
-mistaken for the same monitor.
+A canonical record is carried to a target only when exactly one target record
+matches it under ``_match_key``. The key fixes all twelve bytes except the
+calibration-policy bits in descriptor byte 8 masked by ``BYTE8_POLICY_MASK``
+(``0x14``): bit 2 (``0x04``, Mode 0A Permanent DTC queue clearing policy) and
+bit 4 (``0x10``, monitor-completion-gated healing policy). Monitor-class bits
+in byte 8 (bit 7 ``0x80`` fuel system, bit 6 ``0x40`` misfire, and bit 5
+``0x20``), the remaining byte-8 bits, the group, the sub-index, the packed
+code, and the zero-padding bytes remain exact-matched so a partial match cannot
+be mistaken for the same monitor. Canonical evidence validation on JK08A checks
+all twelve raw descriptor bytes unmodified.
 """
 
 from __future__ import annotations
@@ -63,6 +69,13 @@ SEARCH_START = 0x8200
 SEARCH_END = 0x22000
 MIN_RECORDS = 50
 DISABLED_ATTRIBUTE = "0000"
+# Descriptor byte 8 policy bits that vary across calibrations without changing
+# monitor identity:
+#   0x04 (bit 2): Mode 0A Permanent DTC queue clearing policy
+#   0x10 (bit 4): monitor-completion-gated healing policy
+# Non-policy bits (0x80 fuel system, 0x40 misfire, 0x20, and unused bits) stay
+# exact-matched.
+BYTE8_POLICY_MASK = 0x14
 
 
 class DtcProjectionError(Exception):
@@ -183,6 +196,13 @@ def _is_record(chunk):
     )
 
 
+def _match_key(record):
+    """Return a 12-byte match key with byte-8 calibration policy bits masked."""
+    key = bytearray(record)
+    key[8] &= ~BYTE8_POLICY_MASK
+    return bytes(key)
+
+
 def locate_tables(data):
     """Locate the longest ascending descriptor run and validate its pointers."""
     best = None
@@ -248,7 +268,7 @@ def project(target_rom, source_rows=None, source=None, target=None):
     target_codes = {}
     for index in range(target_tables.count):
         record = bytes(target_tables.record(target, index))
-        target_records.setdefault(record, []).append(index)
+        target_records.setdefault(_match_key(record), []).append(index)
         target_codes.setdefault(dtc_code(record), []).append(index)
 
     rows, dropped = [], []
@@ -256,7 +276,7 @@ def project(target_rom, source_rows=None, source=None, target=None):
         source_index = int(source_row["index"], 10)
         code = source_row["dtc"]
         record = bytes(source_tables.record(source, source_index))
-        matches = target_records.get(record, [])
+        matches = target_records.get(_match_key(record), [])
         if len(matches) != 1:
             dropped.append(OmittedRecord(
                 code, source_index, tuple(target_codes.get(code, ())), len(matches)

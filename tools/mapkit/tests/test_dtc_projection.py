@@ -19,17 +19,13 @@ EXPECTED_CODE_COUNT = {
     "1ND0A": 39,
     "1ND3B": 39,
     "JU66B": 39,
-    "1ME3B": 38,
-    "1EK7A": 26,
-    "1PN5A": 26,
-    "1PN5B": 26,
-    "1PP9A": 26,
+    "1ME3B": 39,
+    "1EK7A": 39,
+    "1PN5A": 39,
+    "1PN5B": 39,
+    "1PP9A": 39,
 }
 EXHAUST_VTC_CODES = ["P0014", "P0024", "P0078", "P0084", "P1078", "P1078", "P1084", "P1084"]
-TWO_FZ_OMITTED = sorted(EXHAUST_VTC_CODES + [
-    "P0137", "P0138", "P0139", "P0157", "P0158", "P0159", "P0420",
-    "P0430", "P0441", "P0442", "P0443", "P0455", "P0456", "P1422",
-])
 EXPECTED_OMITTED = {
     "JK00C": [],
     "JK00D": [],
@@ -37,11 +33,26 @@ EXPECTED_OMITTED = {
     "1ND0A": EXHAUST_VTC_CODES + ["P1422"],
     "1ND3B": EXHAUST_VTC_CODES + ["P1422"],
     "JU66B": EXHAUST_VTC_CODES + ["P1422"],
-    "1ME3B": ["P0014", "P0024", "P0078", "P0084", "P0443", "P1078", "P1078", "P1084", "P1084", "P1422"],
-    "1EK7A": TWO_FZ_OMITTED,
-    "1PN5A": TWO_FZ_OMITTED,
-    "1PN5B": TWO_FZ_OMITTED,
-    "1PP9A": TWO_FZ_OMITTED,
+    "1ME3B": EXHAUST_VTC_CODES + ["P1422"],
+    "1EK7A": EXHAUST_VTC_CODES + ["P1422"],
+    "1PN5A": EXHAUST_VTC_CODES + ["P1422"],
+    "1PN5B": EXHAUST_VTC_CODES + ["P1422"],
+    "1PP9A": EXHAUST_VTC_CODES + ["P1422"],
+}
+EXPECTED_1EK7A_POLICY_RESTORED = {
+    17: "P0420",
+    18: "P0430",
+    48: "P0443",
+    50: "P0455",
+    162: "P0139",
+    163: "P0159",
+    164: "P0138",
+    165: "P0158",
+    166: "P0137",
+    167: "P0157",
+    203: "P0441",
+    205: "P0456",
+    207: "P0442",
 }
 ATTRIBUTE_ALPHABET = {"00a0", "0030", "00b0", "0020", "02a0", "0000"}
 
@@ -215,25 +226,84 @@ def test_exact_code_members_reproduce_the_canonical_registry(rom, source):
 
 
 @pytest.mark.parametrize("rom", sorted(EXPECTED_OMITTED))
-def test_editor_requires_exactly_one_identical_target_record(rom, source):
+def test_editor_requires_exactly_one_matching_target_record(rom, source):
     rows, data = source
     _, dropped = dtc_projection.project(rom, source_rows=rows, source=data)
     assert sorted(record.code for record in dropped) == EXPECTED_OMITTED[rom]
 
 
-def test_1ek7a_distinguishes_unpublished_descriptors_from_absent_codes(source):
+def test_1ek7a_restores_byte8_policy_variants_without_secondary_collisions(source):
     rows, data = source
     projected, dropped = dtc_projection.project("1EK7A", source_rows=rows, source=data)
     absent = sorted(record.code for record in dropped if not record.target_indices)
     assert absent == EXHAUST_VTC_CODES + ["P1422"]
     unresolved = [record for record in dropped if record.target_indices]
-    assert len(unresolved) == 13
-    assert all(record.exact_matches == 0 for record in unresolved)
-    assert next(record for record in unresolved if record.code == "P0443").target_indices == (
-        24, 48,
+    assert unresolved == []
+
+    by_index = {int(row["index"], 10): row for row in projected}
+    assert len(by_index) == len(projected)
+    for index, code in EXPECTED_1EK7A_POLICY_RESTORED.items():
+        assert index in by_index
+        assert by_index[index]["dtc"] == code
+        assert by_index[index]["stock_attribute"] == "00a0"
+
+    assert {24, 218, 319, 320}.isdisjoint(by_index)
+    assert by_index[168]["dtc"] == "P0138"
+    assert by_index[164]["note"] != by_index[168]["note"]
+    assert by_index[169]["dtc"] == "P0158"
+    assert by_index[165]["note"] != by_index[169]["note"]
+
+
+@pytest.mark.parametrize("mask", (0x04, 0x10, 0x14))
+def test_byte8_policy_bits_match_across_calibrations(mask, source):
+    rows, data = source
+    row = next(row for row in rows if row["index"] == "17")
+    record_addr = int(row["record_addr"], 16)
+    target = bytearray(data)
+    target[record_addr + 8] ^= mask
+    projected, dropped = dtc_projection.project(
+        "JK00D", source_rows=[row], source=data, target=target
     )
-    published_codes = {row["dtc"] for row in projected}
-    assert {record.code for record in unresolved} & published_codes == {"P0138", "P0158"}
+    assert dropped == []
+    assert len(projected) == 1
+    assert projected[0]["index"] == row["index"]
+    assert projected[0]["dtc"] == row["dtc"]
+
+
+@pytest.mark.parametrize("bit", (0x01, 0x02, 0x08, 0x20, 0x40, 0x80))
+def test_byte8_non_policy_bits_still_prevent_matching(bit, source):
+    rows, data = source
+    row = next(row for row in rows if row["index"] == "17")
+    record_addr = int(row["record_addr"], 16)
+    target = bytearray(data)
+    target[record_addr + 8] ^= bit
+    projected, dropped = dtc_projection.project(
+        "JK00D", source_rows=[row], source=data, target=target
+    )
+    assert projected == []
+    assert len(dropped) == 1
+    assert dropped[0].code == row["dtc"]
+    assert dropped[0].exact_matches == 0
+    assert int(row["index"], 10) in dropped[0].target_indices
+
+
+def test_ambiguous_masked_collision_omits_record(source):
+    rows, data = source
+    row = next(row for row in rows if row["index"] == "17")
+    tables = dtc_projection.canonical_tables()
+    target = bytearray(data)
+    source_record = bytearray(tables.record(data, 17))
+    source_record[8] ^= 0x04
+    collision_addr = tables.record_address(18)
+    target[collision_addr:collision_addr + dtc_projection.RECORD_SIZE] = source_record
+    projected, dropped = dtc_projection.project(
+        "JK00D", source_rows=[row], source=data, target=target
+    )
+    assert projected == []
+    assert len(dropped) == 1
+    assert dropped[0].code == row["dtc"]
+    assert dropped[0].exact_matches == 2
+    assert dropped[0].target_indices == (17, 18)
 
 
 SH705828N_PARKED = (
@@ -260,8 +330,8 @@ def test_sh705828n_lower_calibration_dtc_tables_locate_and_project(
     projected, dropped = dtc_projection.project(
         rom, source_rows=rows, source=data, target=target_data
     )
-    assert len(projected) == 46
-    assert sorted(record.code for record in dropped) == ["P0443", "P1422"]
+    assert len(projected) == 47
+    assert sorted(record.code for record in dropped) == ["P1422"]
     sh705828n_attributes = ATTRIBUTE_ALPHABET | {"04a0", "06a0"}
     for row in projected:
         attr = int(row["attribute_addr"], 16)
