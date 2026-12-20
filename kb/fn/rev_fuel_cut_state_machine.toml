@@ -107,21 +107,21 @@ layout = "1my2a"
 address = "0007c662"
 level = "code"
 note = """
-192-byte rev-limit fuel-cut predicate at 0007c662 (19-word shape-masked \
-match at +0x1c against 1ek7a:0007c890; 2 bytes longer because active bit 0 \
-at fffe949c and armed bit 7 at fffe949d straddle a byte boundary)."""
+192-byte rev-limit fuel-cut predicate at 0007c662 called from homologous \
+fuel_cut_coordinator 0007bbe4 at callsite 0007bda6 (2 bytes longer than \
+1ek7a:0007c890 because active bit 0 at fffe949c and armed bit 7 at fffe949d \
+straddle a byte boundary)."""
 
 [[symbol.evidence]]
-kind = "masked-match"
+kind = "call-ordinal"
 supports = "homology"
-at = "1my2a:0007c716"
-to = "1ek7a:0007c942"
+at = "1my2a:0007bda6"
+to = "1ek7a:0007bff0"
 count = 1
-value = 19
+value = 2
 note = """
-Unique 19-word masked match inside 1my2a:0007c662 against 1ek7a:0007c890 \
-(function is 192 B vs 190 B because active bit 0 at fffe949c and armed bit 7 \
-at fffe949d straddle a byte boundary)."""
+Call ordinal 2 inside homologous fuel_cut_coordinator (1my2a:0007bbe4 -> bsr \
+0007c662 vs 1ek7a:0007be28 -> bsr 0007c890)."""
 
 [[symbol.evidence]]
 kind = "l0"

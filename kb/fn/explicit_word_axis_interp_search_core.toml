@@ -33,11 +33,6 @@ layout = "1bf0a"
 address = "0002740c"
 
 [[symbol.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1bf0a:0002740c"
-
-[[symbol.evidence]]
 kind = "byte-identical"
 supports = "homology"
 at = "1bf0a:0002740c"
@@ -49,11 +44,6 @@ layout = "1ca4a"
 address = "0002770c"
 
 [[symbol.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1ca4a:0002770c"
-
-[[symbol.evidence]]
 kind = "byte-identical"
 supports = "homology"
 at = "1ca4a:0002770c"
@@ -63,11 +53,6 @@ sha256 = "ab62a51b7580cfa4bff1a671bb9db89aa74b5a51e133600f7fb351dfbe4275d7"
 [[symbol]]
 layout = "1nb0a"
 address = "0002753c"
-
-[[symbol.evidence]]
-kind = "l0"
-supports = "identity"
-at = "1nb0a:0002753c"
 
 [[symbol.evidence]]
 kind = "byte-identical"
@@ -197,11 +182,6 @@ key = "00026984"
 [[symbol]]
 layout = "jl20a"
 address = "00026980"
-
-[[symbol.evidence]]
-kind = "l0"
-supports = "identity"
-at = "jl20a:00026980"
 
 [[symbol.evidence]]
 kind = "byte-identical"
