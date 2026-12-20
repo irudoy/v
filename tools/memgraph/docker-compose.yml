@@ -27,7 +27,7 @@ services:
     command:
       - "--storage-snapshot-interval-sec=300"   # periodic snapshot (5 minutes)
       - "--storage-snapshot-on-exit=true"       # snapshot on shutdown
-      - "--storage-snapshot-retention-count=3"
+      - "--storage-snapshot-retention-count=1"
       - "--storage-wal-enabled=true"            # WAL between snapshots
       - "--data-recovery-on-startup=true"       # graph recovery on startup
       - "--schema-info-enabled=true"            # runtime schema introspection for MCP agents

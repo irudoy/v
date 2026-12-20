@@ -24,7 +24,6 @@ A2L = REFERENCE / 'Nissan Definitions/A2L.xml'
 PIN = REFERENCE.as_posix() + '#commit'
 MODULES = (
     'tools/rom_sources.py', 'tools/mapkit/rom.py',
-    'tools/memgraph/load_graph.py', 'tools/memgraph/load_xrefs.py',
     'tools/memgraph/load_maps.py', 'tools/memgraph/load_code.py',
     'tools/memgraph/load_diagnostic_bindings.py', 'tools/memgraph/ingest_diagnostics.py',
     'tools/memgraph/load_vendor.py', 'tools/memgraph/load_a2l.py',
@@ -47,6 +46,13 @@ ROM_CODE = tuple(path for path in MODULES if path not in CORPUS_CODE + EXTERNAL_
     'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/repo.py',
 )
 ROM_LABELS = ('DiagnosticBinding', 'Map', 'Axis', 'Interp', 'Reg', 'Func')
+LEGACY_SINGLE_INDEXES = (
+    ('Func', ('addr',)),
+    ('Reg', ('addr',)),
+    ('Map', ('addr',)),
+    ('Axis', ('addr',)),
+    ('Interp', ('addr',)),
+)
 
 
 def inputs(root=repo.ROOT):
@@ -68,12 +74,11 @@ def modules(root=repo.ROOT):
     """Import the repository-contained builders without opening a connection."""
     sys.path.insert(0, str(root / 'tools'))
     from memgraph import (ingest_diagnostics, load_a2l, load_code, load_diagnostic_bindings,
-                          load_graph, load_maps, load_vendor, load_xrefs)
+                          load_maps, load_vendor)
     import rom_sources
     return dict(diagnostics=ingest_diagnostics, a2l=load_a2l, code=load_code,
-                bindings=load_diagnostic_bindings, functions=load_graph,
-                maps=load_maps, vendor=load_vendor, accesses=load_xrefs,
-                sources=rom_sources)
+                bindings=load_diagnostic_bindings, maps=load_maps,
+                vendor=load_vendor, sources=rom_sources)
 
 
 def _git(root, *args):
@@ -138,15 +143,6 @@ def selected_path(paths, path, root):
     return paths.get(path.relative_to(root).as_posix(), path)
 
 
-def curated_names(paths, layout, root):
-    path = selected_path(paths, root / f'tools/ghidra/symbols/{layout}.csv', root)
-    if not path.exists():
-        return {}
-    with path.open(newline='', encoding='utf-8') as source:
-        return {row['addr']: row['name'] for row in
-                csv.DictReader(line for line in source if not line.startswith('#'))}
-
-
 def empty_views(paths, code):
     """Represent an absent manual catalog as no rows, without inferred claims."""
     headers = {'Map': code.MAP_FIELDS, 'Axis': code.AXIS_FIELDS}
@@ -208,29 +204,37 @@ def _rom_catalog_slice(source, needed, destination):
     return destination
 
 
-def rom_inputs(root, builders, rom, layout, source, declared, paths, names_path,
+def rom_inputs(root, builders, rom, layout, source, declared, paths,
                census, registry, corpus_digest, original_paths, catalog_path=None,
-               code_rom=None):
+               code_rom=None, load_maps=None):
     """Bind physical L0/images and logical, current-model catalog views."""
     code_rom = code_rom or rom
+    has_func = original_paths['Func'].exists()
+    has_bindings = original_paths['DiagnosticBinding'].exists()
+    if load_maps is None:
+        load_maps = bool(census) and (rom == code_rom or has_func or has_bindings)
+    else:
+        load_maps = bool(load_maps)
     files = producer_files(root, ROM_CODE)
     files.append(('defs/rom-inheritance.toml', root / 'defs/rom-inheritance.toml'))
     files.append((repo.CATALOG.as_posix(), catalog_path or (root / repo.CATALOG)))
     outdir = root / repo.L0 / layout.id
     if rom == code_rom:
-        files.extend((f'l0:{layout.id}/{name}', outdir / name)
-                     for name in ('funcs.csv', 'calls.csv', 'xrefs.csv'))
-        files.append((f'names:{layout.id}', names_path))
+        if census or has_func or has_bindings:
+            files.append((f'l0:{layout.id}/funcs.csv', outdir / 'funcs.csv'))
+        if has_func or has_bindings:
+            files.append((f'l0:{layout.id}/xrefs.csv', outdir / 'xrefs.csv'))
     files.extend((f'catalog:{label}', paths[label])
                  for label in ('Func', 'Reg', 'Map', 'Axis', 'DiagnosticBinding'))
-    if census:
+    if load_maps:
         files.append(('interpolation', registry))
     catalog = repo.images(root)
-    for image in sorted({rom, source.source}):
+    image_roms = sorted({rom, source.source}) if (load_maps or source.target != source.source) else ()
+    for image in image_roms:
         files.append((f'image:{image}', catalog[image].path))
     def current_files():
         found = list(files)
-        if census:
+        if load_maps:
             # The builder also refuses extra census filenames. Bind and capture
             # their complete inventory, rather than selecting only declared cores.
             selected = set(outdir.glob('accessors.*.csv'))
@@ -240,11 +244,12 @@ def rom_inputs(root, builders, rom, layout, source, declared, paths, names_path,
         return found
     def values():
         return dict(rom=rom, code_rom=code_rom, layout=layout.id, source=asdict(source),
-                    census=census,
+                    census=census if load_maps else None,
+                    load_maps=load_maps,
                     catalogs={label: path.relative_to(root).as_posix()
                               for label, path in declared.items()},
                     image_paths={image: catalog[image].path.relative_to(root).as_posix()
-                                 for image in sorted({rom, source.source})},
+                                 for image in image_roms},
                     presence={label: path.exists() for label, path in original_paths.items()},
                     diagnostic_corpus=corpus_digest)
     return group_inputs(current_files, values, ROM_CODE)
@@ -258,8 +263,6 @@ def rom_destinations(captured):
             found[name] = repo.L0 / name.removeprefix('l0:')
         elif name.startswith('census:'):
             found[name] = repo.L0 / name.removeprefix('census:')
-        elif name.startswith('names:'):
-            found[name] = f'tools/ghidra/symbols/{name.removeprefix("names:")}.csv'
         elif name.startswith('catalog:'):
             found[name] = values['catalogs'][name.removeprefix('catalog:')]
         elif name.startswith('image:'):
@@ -267,6 +270,33 @@ def rom_destinations(captured):
         elif name == 'interpolation':
             found[name] = values['census']['interp']
     return found
+
+
+def _listed(item):
+    if item is None:
+        return []
+    return item if isinstance(item, list) else [item]
+
+
+def drain_legacy_code_layer(graph, completed):
+    """Drain legacy :Func/:Reg/:CALLS/:USES state and single-property indexes on VERSION bump."""
+    stale_version = any(row.get('version') != state.VERSION
+                        for row in completed.records.values())
+    if not stale_version and not graph.run('MATCH ()-[r:CALLS|USES]->() RETURN 1 LIMIT 1'):
+        return False
+    for key in list(completed.roms()):
+        completed.invalidate(key)
+    graph.drain('MATCH (n:Func)')
+    graph.drain('MATCH (n:Reg)')
+    indexes = {
+        (row.get('label'), tuple(_listed(row.get('property'))))
+        for row in graph.run('SHOW INDEX INFO')
+        if row.get('label')
+    }
+    for label, props in LEGACY_SINGLE_INDEXES:
+        if (label, props) in indexes:
+            graph.run(f'DROP INDEX ON :{label}({", ".join(props)})')
+    return True
 
 
 def clear_rom(graph, rom):
@@ -300,13 +330,14 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
     check_reference(root)
     builders = modules(root)
     completed = state.Completed(graph, log)
+    drain_legacy_code_layer(graph, completed)
     summary = {}
-    def run(name, function, *args):
+    def run(name, function, *args, **kwargs):
         started = time.monotonic()
         advance(name)
         state.progress(log, f'graph layer: {name} loading')
         with redirect_stdout(io.StringIO()):
-            result = function(graph.driver, *args)
+            result = function(graph.driver, *args, **kwargs)
         summary[name] = (result or {}, time.monotonic() - started, {})
         advance(f"{name} complete")
         state.progress(log, f'graph layer: {name} complete ({summary[name][1]:.1f} s)')
@@ -357,10 +388,14 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
                 paths = {label: selected_path(projected, path, root)
                          for label, path in declared.items()}
                 original_paths = dict(paths)
-                names_path = selected_path(projected, root / f'tools/ghidra/symbols/{layout.id}.csv', root)
                 census = model.config.get('l0', {}).get('census', {}).get(layout.id)
+                needs_maps = bool(census) and (
+                    rom == code_rom
+                    or original_paths['Func'].exists()
+                    or original_paths['DiagnosticBinding'].exists()
+                )
                 registry = None
-                if census:
+                if needs_maps:
                     registry = selected_path(projected, root / census['interp'], root)
                     if census['interp'] not in projected:
                         raise repo.KbError(f'{rom}: interpolation view is not model-owned', code=3)
@@ -381,8 +416,9 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
                     Path(catalog_dir) / f'{rom}.roms.csv',
                 )
                 inputs = rom_inputs(root, builders, rom, layout, source, declared, paths,
-                                    names_path, census, registry, corpus_digest, original_paths,
-                                    catalog_path=catalog_slice, code_rom=code_rom)
+                                    census, registry, corpus_digest, original_paths,
+                                    catalog_path=catalog_slice, code_rom=code_rom,
+                                    load_maps=needs_maps)
 
                 def build_rom(captured, *, _rom=rom, _code_rom=code_rom, _layout_id=layout.id):
                     arguments = json.loads(captured.arguments)
@@ -390,31 +426,30 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
                         actual = sources.resolve(_rom, frozen / 'defs/rom-inheritance.toml')
                         if json.loads(json.dumps(asdict(actual))) != arguments['source']:
                             raise repo.KbError(f'{_rom}: captured inheritance differs from the plan', code=6)
-                        actual_images = repo.images(frozen)
-                        if any(actual_images[image].path.relative_to(frozen).as_posix() != path
-                               for image, path in arguments['image_paths'].items()):
-                            raise repo.KbError(f'{_rom}: captured image paths differ from the plan', code=6)
+                        if arguments['image_paths']:
+                            actual_images = repo.images(frozen)
+                            if any(actual_images[image].path.relative_to(frozen).as_posix() != path
+                                   for image, path in arguments['image_paths'].items()):
+                                raise repo.KbError(f'{_rom}: captured image paths differ from the plan', code=6)
                         sources.verify_image_binding(actual, frozen / repo.CATALOG)
                         selected = {label: frozen / path for label, path in arguments['catalogs'].items()}
                         directory = frozen / repo.L0 / _layout_id
                         clear_rom(graph, _rom)
                         if _rom == _code_rom:
-                            run(f'{_rom} functions', builders['functions'].load, _rom, directory,
-                                curated_names({}, _layout_id, frozen))
-                            run(f'{_rom} accesses', builders['accesses'].load, _rom, directory)
                             extra = ()
                         else:
                             _link_code_rom(graph, _rom, _code_rom, _layout_id)
                             extra = (_code_rom,)
-                        if arguments['census']:
+                        if arguments['load_maps']:
                             run(f'{_rom} maps', builders['maps'].load, _rom, directory,
                                 frozen / arguments['census']['interp'], selected['Map'],
                                 selected['Axis'], frozen, *extra)
                         if selected['Func'].exists():
-                            run(f'{_rom} claims', builders['code'].load, _rom, selected, frozen, *extra)
+                            run(f'{_rom} claims', builders['code'].load, _rom, selected, frozen,
+                                *extra, l0_dir=directory)
                         if selected['DiagnosticBinding'].exists():
                             run(f'{_rom} bindings', builders['bindings'].load, _rom,
-                                selected['DiagnosticBinding'], frozen, *extra)
+                                selected['DiagnosticBinding'], frozen, *extra, l0_dir=directory)
 
                 invalidates = [f'rom:{sibling}' for sibling in siblings] if rom == code_rom else ()
                 completed.run(f'rom:{rom}', inputs, build_rom, kind='rom', rom=rom,

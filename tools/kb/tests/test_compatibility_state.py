@@ -20,6 +20,8 @@ class Projection:
         self.events = []
         self.facts = {}
         self.edges = set()
+        self.indexes = set()
+        self.legacy_edges = False
         self.meta = None
         self.driver = self
 
@@ -31,6 +33,16 @@ class Projection:
             self.records.pop(params['key'], None)
         elif query.startswith('MERGE (s:Kb:CompatibilityState'):
             self.records[params['key']] = deepcopy(params['props'])
+        elif query == 'MATCH ()-[r:CALLS|USES]->() RETURN 1 LIMIT 1':
+            return [{'1': 1}] if self.legacy_edges else []
+        elif query == 'SHOW INDEX INFO':
+            return [{'label': label, 'property': list(props)}
+                    for label, props in sorted(self.indexes)]
+        elif query.startswith('DROP INDEX ON :'):
+            spec = query.removeprefix('DROP INDEX ON :')
+            label, rest = spec.split('(', 1)
+            props = tuple(part.strip() for part in rest.rstrip(')').split(',') if part.strip())
+            self.indexes.discard((label, props))
         elif query.startswith('MATCH (n:') and 'DETACH DELETE n' in query and 'rom' in params:
             label = query.split(':', 1)[1].split(' ', 1)[0]
             self.facts.pop((params['rom'], label), None)
@@ -45,6 +57,11 @@ class Projection:
         self.events.append((query, {}))
         if query == 'MATCH (n:Kb)':
             self.records.clear()
+        elif query in ('MATCH (n:Func)', 'MATCH (n:Reg)'):
+            label = query.split(':', 1)[1].rstrip(')')
+            self.facts = {key: value for key, value in self.facts.items() if key[1] != label}
+            self.edges = {edge for edge in self.edges if not any(part[1] == label for part in edge)}
+            self.legacy_edges = False
 
     def rows(self, query, rows):
         assert not rows
@@ -199,7 +216,7 @@ def cohorts(tmp_path, monkeypatch):
     failure = set()
     mutate = {}
     def loader(label):
-        def load(driver, *args):
+        def load(driver, *args, **kwargs):
             rom = args[0] if label not in ('corpus', 'vendor', 'a2l') else None
             calls.append((rom, label))
             if (rom, label) in failure:
@@ -212,19 +229,13 @@ def cohorts(tmp_path, monkeypatch):
                                     if not any(part[1] == 'DiagnosticBinding' for part in edge)}
             elif rom:
                 assert f'rom:{rom}' not in projection.records
-                if label == 'functions':
-                    projection.facts[(rom, 'Func')] = {'addr': '00000001', 'community': 1}
-                elif label == 'accesses':
-                    assert (rom, 'Func') in projection.facts
-                    projection.facts[(rom, 'Reg')] = {'addr': 'ffff0000'}
-                    projection.edges.add(((rom, 'Func'), (rom, 'Reg')))
-                elif label == 'maps':
-                    assert (rom, 'Reg') in projection.facts
+                if label == 'maps':
                     projection.facts[(rom, 'Map')] = {'value': 42}
                     projection.facts[(rom, 'Axis')] = {'value': 12}
                 elif label == 'claims':
                     assert (rom, 'Map') in projection.facts
-                    projection.facts[(rom, 'Func')]['claim'] = 'reviewed'
+                    projection.facts[(rom, 'Func')] = {'addr': '00000001', 'claim': 'reviewed'}
+                    projection.facts[(rom, 'Reg')] = {'addr': 'ffff0000'}
                     projection.edges.add(((rom, 'Map'), (rom, 'Func')))
                 elif label == 'bindings':
                     projection.facts[(rom, 'DiagnosticBinding')] = {'did': '0100'}
@@ -234,9 +245,8 @@ def cohorts(tmp_path, monkeypatch):
             return {'facts': 1}
         return load
     builders = {name: SimpleNamespace(load=loader(label)) for name, label in
-                (('diagnostics', 'corpus'), ('functions', 'functions'), ('accesses', 'accesses'),
-                 ('maps', 'maps'), ('code', 'claims'), ('bindings', 'bindings'),
-                 ('vendor', 'vendor'), ('a2l', 'a2l'))}
+                (('diagnostics', 'corpus'), ('maps', 'maps'), ('code', 'claims'),
+                 ('bindings', 'bindings'), ('vendor', 'vendor'), ('a2l', 'a2l'))}
     builders['sources'] = SimpleNamespace(resolve=lambda rom, path: sources[rom],
                                          verify_image_binding=lambda *args: None,
                                          definition_paths=lambda source, root: paths[source.target])
@@ -265,15 +275,15 @@ def test_compatibility_layers_report_structured_start_and_completion(cohorts):
     c = cohorts
     stages = []
     compatibility.load(c.graph, c.model, c.root, lambda text: None, progress=stages.append)
-    assert stages.index('A accesses') < stages.index('A accesses complete')
-    assert stages.index('B accesses') < stages.index('B accesses complete')
+    assert stages.index('A maps') < stages.index('A maps complete')
+    assert stages.index('B maps') < stages.index('B maps complete')
     assert 'diagnostic corpus' in stages and 'reference A2L complete' in stages
 
 
 def test_changed_common_fingerprint_reuses_all_cohorts_and_exact_outputs(cohorts, monkeypatch):
     c = cohorts
     first = c.load()
-    assert len(first) == 13
+    assert len(first) == 9
     assert set(c.graph.records) == {'diagnostic corpus', 'rom:A', 'rom:B', 'external vocabularies'}
     original = deepcopy((c.graph.facts, c.graph.edges, c.graph.records))
     c.calls.clear()
@@ -289,17 +299,17 @@ def test_changed_common_fingerprint_reuses_all_cohorts_and_exact_outputs(cohorts
     assert c.graph.meta['fingerprint'] == changed.value
 
 
-@pytest.mark.parametrize('dependency', ['l0', 'image', 'names', 'catalog', 'census', 'source-model'])
+@pytest.mark.parametrize('dependency', ['l0-funcs', 'l0-xrefs', 'image', 'catalog', 'census', 'source-model'])
 def test_only_the_changed_rom_cohort_reloads(cohorts, dependency):
     c = cohorts
     c.load()
     c.calls.clear()
-    if dependency == 'l0':
+    if dependency == 'l0-funcs':
+        write(c.root / 'l0/b/funcs.csv', 'changed\n')
+    elif dependency == 'l0-xrefs':
         write(c.root / 'l0/b/xrefs.csv', 'changed\n')
     elif dependency == 'image':
         write(c.root / 'rom-images/B.bin', 'changed\n')
-    elif dependency == 'names':
-        write(c.root / 'tools/ghidra/symbols/b.csv', 'addr,name\n00000001,renamed\n')
     elif dependency == 'catalog':
         write(c.paths['B']['Func'], 'changed\n')
     elif dependency == 'census':
@@ -308,8 +318,18 @@ def test_only_the_changed_rom_cohort_reloads(cohorts, dependency):
         c.sources['B'] = Source('B', 'A', evidence='different evidence')
     retained = deepcopy((c.graph.facts[('A', 'Func')], c.graph.records['rom:A']))
     c.load()
-    assert c.calls == [('B', name) for name in ('functions', 'accesses', 'maps', 'claims', 'bindings')]
+    assert c.calls == [('B', name) for name in ('maps', 'claims', 'bindings')]
     assert (c.graph.facts[('A', 'Func')], c.graph.records['rom:A']) == retained
+
+
+def test_calls_csv_and_curated_names_do_not_trigger_reload(cohorts):
+    c = cohorts
+    c.load()
+    c.calls.clear()
+    write(c.root / 'l0/b/calls.csv', 'changed calls\n')
+    write(c.root / 'tools/ghidra/symbols/b.csv', 'addr,name\n00000001,renamed\n')
+    assert c.load() == {}
+    assert c.calls == []
 
 
 def test_unrelated_rom_row_in_catalog_does_not_reload_other_roms(cohorts):
@@ -329,18 +349,18 @@ def test_unrelated_rom_row_in_catalog_does_not_reload_other_roms(cohorts):
     write(c.root / 'rom-images/roms.csv',
           catalog_header + row_a + '23710-B/B.bin,B,active,bbb2,B\n')
     c.load()
-    assert c.calls == [('B', name) for name in ('functions', 'accesses', 'maps', 'claims', 'bindings')]
+    assert c.calls == [('B', name) for name in ('maps', 'claims', 'bindings')]
 
 
 def test_shared_image_and_producer_changes_reload_all_affected_roms(cohorts):
     c = cohorts
     c.load()
-    for path in ('rom-images/A.bin', 'tools/memgraph/load_xrefs.py'):
+    for path in ('rom-images/A.bin', 'tools/memgraph/load_code.py'):
         c.calls.clear()
         write(c.root / path, f'changed {path}\n')
         c.load()
         assert c.calls == [(rom, name) for rom in ('A', 'B')
-                           for name in ('functions', 'accesses', 'maps', 'claims', 'bindings')]
+                           for name in ('maps', 'claims', 'bindings')]
 
 
 def test_owned_views_ignore_stale_projection_and_temporary_directory_identity(cohorts):
@@ -355,7 +375,7 @@ def test_owned_views_ignore_stale_projection_and_temporary_directory_identity(co
     assert c.calls == []
     write(c.projected['defs/registries/B.Func.csv'], 'different current model\n')
     c.load()
-    assert c.calls == [('B', name) for name in ('functions', 'accesses', 'maps', 'claims', 'bindings')]
+    assert c.calls == [('B', name) for name in ('maps', 'claims', 'bindings')]
 
 
 def test_shared_canonical_view_rebuilds_every_inheriting_rom(cohorts):
@@ -366,7 +386,7 @@ def test_shared_canonical_view_rebuilds_every_inheriting_rom(cohorts):
     write(c.paths['A']['Func'], 'changed shared reviewed claims\n')
     c.load()
     assert c.calls == [(rom, name) for rom in ('A', 'B')
-                       for name in ('functions', 'accesses', 'maps', 'claims', 'bindings')]
+                       for name in ('maps', 'claims', 'bindings')]
 
 
 @pytest.mark.parametrize('reset', ['missing-marker', 'changed-bytes'])
@@ -381,21 +401,21 @@ def test_corpus_reset_rebuilds_bindings_even_when_its_bytes_are_unchanged(cohort
         write(c.root / 'refs/diagnostics/pack/documents.csv', 'changed\n')
     c.load()
     assert c.calls == [(None, 'corpus')] + [(rom, name) for rom in ('A', 'B')
-                                           for name in ('functions', 'accesses', 'maps', 'claims', 'bindings')]
+                                           for name in ('maps', 'claims', 'bindings')]
     assert (c.graph.facts, c.graph.edges) == original
 
 
 def test_failed_rom_resumes_without_repeating_completed_groups(cohorts):
     c = cohorts
-    c.failure.add(('B', 'accesses'))
-    with pytest.raises(KbError, match='B accesses fails'):
+    c.failure.add(('B', 'claims'))
+    with pytest.raises(KbError, match='B claims fails'):
         c.load()
     assert set(c.graph.records) == {'diagnostic corpus', 'rom:A'}
     retained = deepcopy(c.graph.records['rom:A'])
     c.failure.clear()
     c.calls.clear()
     c.load()
-    assert c.calls == [('B', name) for name in ('functions', 'accesses', 'maps', 'claims', 'bindings')] + [
+    assert c.calls == [('B', name) for name in ('maps', 'claims', 'bindings')] + [
         (None, 'vendor'), (None, 'a2l')]
     assert c.graph.records['rom:A'] == retained
 
@@ -440,15 +460,13 @@ def test_corpus_inventory_drift_refuses_before_any_rom_is_accepted(cohorts):
     assert c.calls == [(None, 'corpus')]
 
 
-@pytest.mark.parametrize('layer', ['corpus', 'functions', 'accesses', 'maps', 'claims', 'bindings', 'vendor', 'a2l'])
+@pytest.mark.parametrize('layer', ['corpus', 'maps', 'claims', 'bindings', 'vendor', 'a2l'])
 def test_every_builder_consumes_captured_inputs_during_live_mutation_and_restore(cohorts, layer):
     c = cohorts
     c.load()
     c.calls.clear()
     locations = {
         'corpus': ('diagnostics', 'refs/diagnostics/pack/documents.csv'),
-        'functions': ('functions', 'l0/b/funcs.csv'),
-        'accesses': ('accesses', 'l0/b/xrefs.csv'),
         'maps': ('maps', 'rom-images/B.bin'),
         'claims': ('code', 'defs/registries/B.Func.csv'),
         'bindings': ('bindings', 'defs/registries/B.DiagnosticBinding.csv'),
@@ -462,14 +480,15 @@ def test_every_builder_consumes_captured_inputs_during_live_mutation_and_restore
     c.graph.records.pop(checkpoint)
     original = c.builders[builder].load
     consumed = []
-    def transient(driver, *args):
+    def transient(driver, *args, **kwargs):
         target = None
         if layer == 'corpus':
             target = args[0] / 'pack/documents.csv'
         elif args[0] == 'B' or layer in ('vendor', 'a2l'):
+            if layer in ('claims', 'bindings'):
+                assert 'l0_dir' in kwargs
+                assert kwargs['l0_dir'] != c.root / 'l0/b'
             target = {
-                'functions': lambda: args[1] / 'funcs.csv',
-                'accesses': lambda: args[1] / 'xrefs.csv',
                 'maps': lambda: args[-1] / 'rom-images/B.bin',
                 'claims': lambda: args[1]['Func'],
                 'bindings': lambda: args[1],
@@ -483,7 +502,7 @@ def test_every_builder_consumes_captured_inputs_during_live_mutation_and_restore
             live.write_bytes(before)
             assert target != live
             assert consumed[-1] == before
-        return original(driver, *args)
+        return original(driver, *args, **kwargs)
     c.builders[builder].load = transient
     c.load()
     assert consumed
@@ -514,7 +533,7 @@ def test_an_unexpected_census_rebuilds_and_preserves_the_actual_builder_refusal(
     write(c.root / 'l0/b/accessors.2.csv', 'unexpected\n')
     with pytest.raises(SystemExit, match='censuses outside the registry: accessors.2.csv'):
         c.load()
-    assert c.calls == [('B', 'functions'), ('B', 'accesses')]
+    assert c.calls == []
     assert 'rom:B' not in c.graph.records
     assert c.graph.records['rom:A'] == retained
     assert c.graph.meta is None
@@ -528,11 +547,12 @@ def test_absent_optional_catalogs_remove_previous_outputs_and_bind_presence(coho
     c.paths['B']['Func'].unlink()
     c.paths['B']['DiagnosticBinding'].unlink()
     c.load()
-    assert c.calls == [('B', 'functions'), ('B', 'accesses')]
+    assert c.calls == []
     assert ('B', 'Map') not in c.graph.facts
     assert ('B', 'Axis') not in c.graph.facts
+    assert ('B', 'Func') not in c.graph.facts
+    assert ('B', 'Reg') not in c.graph.facts
     assert ('B', 'DiagnosticBinding') not in c.graph.facts
-    assert 'claim' not in c.graph.facts[('B', 'Func')]
     assert not any((('B', 'Map'), ('B', 'Func')) == edge for edge in c.graph.edges)
 
 
@@ -603,13 +623,15 @@ def test_exact_code_sibling_shares_canonical_code_graph_and_reloads_with_it(coho
     orig_bindings = c.builders['bindings'].load
     seen_code_roms = []
     def wrap(fn, label):
-        def inner(driver, *args):
+        def inner(driver, *args, **kwargs):
             rom = args[0]
             if rom == 'A2':
                 code_rom = args[-1]
                 seen_code_roms.append((label, code_rom))
                 assert (code_rom, 'Func') in c.graph.facts
                 assert (code_rom, 'Reg') in c.graph.facts
+                if label in ('claims', 'bindings'):
+                    assert 'l0_dir' in kwargs
                 c.calls.append((rom, label))
                 if label == 'maps':
                     c.graph.facts[(rom, 'Map')] = {'value': 99}
@@ -619,17 +641,15 @@ def test_exact_code_sibling_shares_canonical_code_graph_and_reloads_with_it(coho
                     c.graph.facts[(rom, 'DiagnosticBinding')] = {'did': '0100'}
                     c.graph.edges.add(((rom, 'DiagnosticBinding'), (code_rom, 'Reg')))
                 return {'facts': 1}
-            return fn(driver, *args)
+            return fn(driver, *args, **kwargs)
         return inner
     c.builders['maps'].load = wrap(orig_maps, 'maps')
     c.builders['code'].load = wrap(orig_code, 'claims')
     c.builders['bindings'].load = wrap(orig_bindings, 'bindings')
 
     c.load()
-    # Canonical A loads before sibling A2; A2 skips functions and accesses.
-    assert c.calls.index(('A', 'accesses')) < c.calls.index(('A2', 'maps'))
-    assert ('A2', 'functions') not in c.calls
-    assert ('A2', 'accesses') not in c.calls
+    # Canonical A loads before sibling A2; A2 runs maps/claims/bindings against canonical A.
+    assert c.calls.index(('A', 'claims')) < c.calls.index(('A2', 'maps'))
     assert ('A2', 'Func') not in c.graph.facts
     assert ('A2', 'Reg') not in c.graph.facts
     assert seen_code_roms == [('maps', 'A'), ('claims', 'A'), ('bindings', 'A')]
@@ -641,8 +661,88 @@ def test_exact_code_sibling_shares_canonical_code_graph_and_reloads_with_it(coho
     seen_code_roms.clear()
     write(c.root / 'l0/a/xrefs.csv', 'changed\n')
     c.load()
-    assert ('A', 'accesses') in c.calls
+    assert ('A', 'claims') in c.calls
     assert ('A2', 'maps') in c.calls
-    assert ('A2', 'functions') not in c.calls
-    assert ('A2', 'accesses') not in c.calls
+    assert ('A2', 'claims') in c.calls
+    assert ('A2', 'bindings') in c.calls
     assert seen_code_roms == [('maps', 'A'), ('claims', 'A'), ('bindings', 'A')]
+
+
+def test_catalog_free_exact_code_sibling_skips_maps_and_emits_only_code_from(cohorts, monkeypatch):
+    c = cohorts
+    c.sources['A3'] = Source('A3', 'A3', kind='canonical')
+    c.paths['A3'] = {label: c.root / f'defs/registries/A3.{label}.csv'
+                     for label in ('Func', 'Reg', 'Map', 'Axis', 'Interp', 'DiagnosticBinding')}
+    sibling_bin = write(c.root / 'rom-images/A3.bin', 'sibling bytes\n')
+    orig_images = compatibility.repo.images
+    monkeypatch.setattr(compatibility.repo, 'images', lambda root: {
+        **orig_images(root),
+        'A3': SimpleNamespace(path=root / sibling_bin.relative_to(c.root)),
+    })
+    c.model.layouts['a'] = SimpleNamespace(id='a', image='A', images=['A3', 'A'])
+
+    c.load()
+    assert ('A', 'maps') in c.calls
+    assert ('A3', 'maps') not in c.calls
+    assert ('A3', 'claims') not in c.calls
+    assert ('A3', 'bindings') not in c.calls
+    assert ('A3', 'Map') not in c.graph.facts
+    assert ('A3', 'Axis') not in c.graph.facts
+    assert ('A3', 'Func') not in c.graph.facts
+    assert ('A3', 'Reg') not in c.graph.facts
+    assert 'rom:A3' in c.graph.records
+    assert c.graph.records['rom:A3']['version'] == state.VERSION
+    assert any('CODE_FROM' in query and params.get('rom') == 'A3' and params.get('code_rom') == 'A'
+               for query, params in c.graph.events)
+
+    # Sibling image bytes are not bound when load_maps is False and source is canonical.
+    c.calls.clear()
+    c.graph.events.clear()
+    write(sibling_bin, 'different sibling bytes\n')
+    c.load()
+    assert c.calls == []
+    assert not any('CODE_FROM' in query for query, _ in c.graph.events)
+
+
+@pytest.mark.parametrize('trigger', ['stale-version', 'legacy-edges'])
+def test_version_3_migration_drains_legacy_code_layer_and_drops_single_property_indexes(cohorts, trigger):
+    c = cohorts
+    c.graph.facts[('A', 'Func')] = {'addr': '00000001', 'legacy': True}
+    c.graph.facts[('A', 'Reg')] = {'addr': 'ffff0000', 'legacy': True}
+    c.graph.indexes = {
+        ('Func', ('addr',)),
+        ('Reg', ('addr',)),
+        ('Map', ('addr',)),
+        ('Axis', ('addr',)),
+        ('Interp', ('addr',)),
+        ('Func', ('rom', 'addr')),
+        ('Func', ('rom',)),
+        ('Reg', ('rom', 'addr')),
+        ('Reg', ('rom',)),
+        ('Map', ('rom', 'addr')),
+        ('Map', ('rom',)),
+    }
+    if trigger == 'stale-version':
+        c.graph.records['rom:A'] = {'key': 'rom:A', 'digest': 'old', 'version': 2, 'kind': 'rom', 'rom': 'A'}
+        c.graph.records['rom:B'] = {'key': 'rom:B', 'digest': 'old', 'version': 2, 'kind': 'rom', 'rom': 'B'}
+    else:
+        c.graph.legacy_edges = True
+
+    c.load()
+    drained = [query for query, _ in c.graph.events if query in ('MATCH (n:Func)', 'MATCH (n:Reg)')]
+    assert drained == ['MATCH (n:Func)', 'MATCH (n:Reg)']
+    for label in ('Func', 'Reg', 'Map', 'Axis', 'Interp'):
+        assert (label, ('addr',)) not in c.graph.indexes
+    assert ('Func', ('rom', 'addr')) in c.graph.indexes
+    assert ('Func', ('rom',)) in c.graph.indexes
+    assert ('Reg', ('rom', 'addr')) in c.graph.indexes
+    assert ('Map', ('rom', 'addr')) in c.graph.indexes
+    assert all(row['version'] == state.VERSION for row in c.graph.records.values())
+    assert ('A', 'maps') in c.calls and ('B', 'maps') in c.calls
+
+    # Subsequent load under VERSION=3 does not re-drain or rebuild.
+    c.calls.clear()
+    c.graph.events.clear()
+    c.load()
+    assert c.calls == []
+    assert not any(query in ('MATCH (n:Func)', 'MATCH (n:Reg)') for query, _ in c.graph.events)

@@ -12,7 +12,7 @@ import kb
 from kb import repo
 
 LABEL = 'CompatibilityState'
-VERSION = 2
+VERSION = 3
 
 
 def progress(log, text):

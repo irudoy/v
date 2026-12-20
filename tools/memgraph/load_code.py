@@ -11,12 +11,12 @@
 # Default ROM: JK08A.
 import csv
 import os
+from pathlib import Path
 import sys
 from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from load_xrefs import classify  # noqa: E402
 import rom_sources  # noqa: E402
 from provenance import (  # noqa: E402
     ADDR_RE,
@@ -62,6 +62,74 @@ SOURCE_COLUMNS = {
             ("scale_conf", "scale_evidence", True)),
     "Axis": (("scale_conf", "scale_evidence", True),),
 }
+
+
+CAN_OFFS = {
+    0x00: "MCR", 0x02: "GSR", 0x04: "BCR1", 0x06: "BCR0", 0x08: "IRR",
+    0x0A: "IMR", 0x20: "TXPR", 0x28: "TXCR", 0x30: "TXACK", 0x38: "ABACK",
+    0x40: "RXPR", 0x48: "RFPR", 0x50: "MBIMR", 0x58: "UMSR", 0x80: "TCNTR",
+}
+SCI_OFFS = {0: "SMR", 1: "BRR", 2: "SCR", 3: "TDR", 4: "SSR", 5: "RDR", 6: "SDCR"}
+
+
+def classify(addr):
+    if 0xFFFFD000 <= addr <= 0xFFFFDFFF:
+        base = 0xFFFFD000 if addr < 0xFFFFD800 else 0xFFFFD800
+        ch = 0 if base == 0xFFFFD000 else 1
+        off = addr - base
+        if off >= 0x100:
+            return "CAN", f"HCAN{ch}_MB{(off - 0x100) // 0x20}"
+        return "CAN", f"HCAN{ch}_" + CAN_OFFS.get(off & 0xFE, f"{off:03x}")
+    if 0xFFFFF000 <= addr <= 0xFFFFF027:
+        ch = (addr - 0xFFFFF000) // 8
+        off = (addr - 0xFFFFF000) % 8
+        return "SCI", f"SCI{ch}_" + SCI_OFFS.get(off, f"{off}")
+    if 0xFFFFF720 <= addr <= 0xFFFFF77F:
+        return "PORT", f"PORT_{addr:08x}"
+    if 0xFFFE8000 <= addr <= 0xFFFF3FFF:            # on-chip RAM SH7059 (48 KB)
+        return "RAM", f"RAM_{addr:08x}"
+    if 0xFFFFC000 <= addr <= 0xFFFFFFFF:
+        return "REG", f"REG_{addr:08x}"
+    return "OTHER", f"{addr:08x}"
+
+
+def create_indexes(session):
+    for idx in (
+        "CREATE INDEX ON :Func(rom, addr)",
+        "CREATE INDEX ON :Func(rom)",
+        "CREATE INDEX ON :Reg(rom, addr)",
+        "CREATE INDEX ON :Reg(rom)",
+    ):
+        try:
+            session.run(idx)
+        except Exception:
+            pass
+
+
+def read_l0_funcs(l0_dir):
+    path = Path(l0_dir) / "funcs.csv"
+    if not path.is_file():
+        raise LoadError(f"L0 funcs.csv not found: {path}")
+    l0_funcs = {}
+    with path.open(newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            addr = row["addr"]
+            if addr not in l0_funcs:
+                l0_funcs[addr] = {
+                    "addr": addr,
+                    "size": row["size"],
+                    "is_thunk": row["is_thunk"],
+                    "is_external": row["is_external"],
+                }
+    return l0_funcs
+
+
+def read_l0_regs(l0_dir):
+    path = Path(l0_dir) / "xrefs.csv"
+    if not path.is_file():
+        raise LoadError(f"L0 xrefs.csv not found: {path}")
+    with path.open(newline="", encoding="utf-8") as fh:
+        return {row["periph_addr"] for row in csv.DictReader(fh)}
 
 
 class LoadError(ProvenanceError):
@@ -242,51 +310,97 @@ def check_source_claim_properties(tx, rom, label, rows, code_rom=None):
         )
 
 
-def ensure_sources(tx, rom, funcs, vars_, maps, axes, code_rom=None):
+def ensure_sources(tx, rom, funcs, vars_, maps, axes, code_rom=None, claims=(), l0_dir=None):
     code_rom = code_rom or rom
     func_addrs = [r["addr"] for r in funcs]
-    present = {
-        r["addr"] for r in tx.run(
-            "MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs "
-            "RETURN n.addr AS addr",
-            rom=code_rom, addrs=func_addrs,
-        )
-    }
-    missing = sorted(set(func_addrs) - present)
-    if missing:
-        raise LoadError(f"funcs.csv: {len(missing)} addresses do not resolve to :Func: {missing}")
-
-    # Some manual Reg nodes use base+offset addressing and have no direct xref. vars.csv may
-    # legitimately introduce such a Reg; an arbitrary evidence target without a vars row
-    # still fails.
     var_rows = []
     for row in vars_:
         region, name = classify(int(row["addr"], 16))
         var_rows.append({**row, "region": region, "name": name})
-    if code_rom == rom:
-        tx.run(
-            """
-            UNWIND $rows AS r
-            MERGE (n:Reg {rom:$rom, addr:r.addr})
-            ON CREATE SET n.region = r.region, n.name = r.name
-            """,
-            rom=rom, rows=var_rows,
-        )
+
+    if code_rom == rom and l0_dir is not None:
+        l0_funcs = read_l0_funcs(l0_dir)
+        l0_regs = read_l0_regs(l0_dir)
+        missing = sorted(set(func_addrs) - set(l0_funcs))
+        if missing:
+            raise LoadError(
+                f"funcs.csv: {len(missing)} addresses do not resolve to :Func: {missing}"
+            )
+        needed_funcs = set(func_addrs)
+        needed_regs = {r["addr"] for r in vars_}
+        for item in claims:
+            for token in item["tokens"]:
+                if not (token.is_dependency and token.target_prop == STRUCTURAL):
+                    continue
+                roles = EDGE_ROLES[token.role]
+                if "Func" in roles and token.target_addr in l0_funcs:
+                    needed_funcs.add(token.target_addr)
+                if "Reg" in roles and token.target_addr in l0_regs:
+                    needed_regs.add(token.target_addr)
+        func_stub_rows = [l0_funcs[addr] for addr in sorted(needed_funcs)]
+        if func_stub_rows:
+            tx.run(
+                """
+                UNWIND $rows AS r
+                MERGE (n:Func {rom:$rom, addr:r.addr})
+                ON CREATE SET n.size = toInteger(r.size),
+                              n.is_thunk = (r.is_thunk = 'true'),
+                              n.is_external = (r.is_external = 'true')
+                """,
+                rom=rom, rows=func_stub_rows,
+            )
+        reg_stub_rows = []
+        for addr in sorted(needed_regs):
+            region, name = classify(int(addr, 16))
+            reg_stub_rows.append({"addr": addr, "region": region, "name": name})
+        if reg_stub_rows:
+            tx.run(
+                """
+                UNWIND $rows AS r
+                MERGE (n:Reg {rom:$rom, addr:r.addr})
+                ON CREATE SET n.region = r.region, n.name = r.name
+                """,
+                rom=rom, rows=reg_stub_rows,
+            )
     else:
-        var_addrs = [r["addr"] for r in vars_]
-        present_vars = {
+        present = {
             r["addr"] for r in tx.run(
-                "MATCH (n:Reg {rom:$rom}) WHERE n.addr IN $addrs "
+                "MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs "
                 "RETURN n.addr AS addr",
-                rom=code_rom, addrs=var_addrs,
+                rom=code_rom, addrs=func_addrs,
             )
         }
-        missing_vars = sorted(set(var_addrs) - present_vars)
-        if missing_vars:
-            raise LoadError(
-                f"vars.csv: {len(missing_vars)} addresses do not resolve to :Reg on {code_rom}: "
-                f"{missing_vars[:10]}"
+        missing = sorted(set(func_addrs) - present)
+        if missing:
+            raise LoadError(f"funcs.csv: {len(missing)} addresses do not resolve to :Func: {missing}")
+
+        # Some manual Reg nodes use base+offset addressing and have no direct xref. vars.csv may
+        # legitimately introduce such a Reg; an arbitrary evidence target without a vars row
+        # still fails.
+        if code_rom == rom:
+            tx.run(
+                """
+                UNWIND $rows AS r
+                MERGE (n:Reg {rom:$rom, addr:r.addr})
+                ON CREATE SET n.region = r.region, n.name = r.name
+                """,
+                rom=rom, rows=var_rows,
             )
+        else:
+            var_addrs = [r["addr"] for r in vars_]
+            present_vars = {
+                r["addr"] for r in tx.run(
+                    "MATCH (n:Reg {rom:$rom}) WHERE n.addr IN $addrs "
+                    "RETURN n.addr AS addr",
+                    rom=code_rom, addrs=var_addrs,
+                )
+            }
+            missing_vars = sorted(set(var_addrs) - present_vars)
+            if missing_vars:
+                raise LoadError(
+                    f"vars.csv: {len(missing_vars)} addresses do not resolve to :Reg on {code_rom}: "
+                    f"{missing_vars[:10]}"
+                )
 
     for label, rows in (("Map", maps), ("Axis", axes)):
         addrs = [r["addr"] for r in rows]
@@ -645,7 +759,7 @@ def report_analysis(claims, dependencies, levels, grounded, gaps):
     return analysis
 
 
-def load(driver, rom, paths, root, code_rom=None):
+def load(driver, rom, paths, root, code_rom=None, l0_dir=None):
     """Load reviewed claims from views of the compiler's current model."""
     code_rom = code_rom or rom
     model = rom_sources.resolve(rom, root / "defs/rom-inheritance.toml")
@@ -667,9 +781,14 @@ def load(driver, rom, paths, root, code_rom=None):
     )
 
     with driver.session() as session:
+        if code_rom == rom and l0_dir is not None:
+            create_indexes(session)
         tx = session.begin_transaction()
         try:
-            ensure_sources(tx, rom, funcs, vars_, maps, axes, code_rom=code_rom)
+            ensure_sources(
+                tx, rom, funcs, vars_, maps, axes,
+                code_rom=code_rom, claims=claims, l0_dir=l0_dir,
+            )
             project_properties(tx, rom, model.source, funcs, vars_, maps, axes, code_rom=code_rom)
             for label, rows in (("Func", funcs), ("Reg", vars_), ("Map", maps), ("Axis", axes)):
                 check_source_claim_properties(tx, rom, label, rows, code_rom=code_rom)

@@ -687,30 +687,32 @@ def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
     print(f"image: {os.path.relpath(img.path)} ({len(img)} B, SHA-256 verified)")
     report(rows, maps, axes, interps, kernels, accesses, dropped, taken, found, naxes)
 
+    orphan = 0
+    funcs_path = os.path.join(outdir, "funcs.csv")
+    if os.path.exists(funcs_path):
+        with open(funcs_path, newline="", encoding="utf-8") as fh:
+            known_funcs = {row["addr"] for row in csv.DictReader(fh)}
+        orphan = len({x["accessor"] for x in accesses} - known_funcs)
+
     with driver.session() as s:
         for lbl in ("Map", "Axis", "Interp"):
             s.run(f"MATCH (n:{lbl} {{rom:$rom}}) DETACH DELETE n", rom=rom)
             for idx in (
                 f"CREATE INDEX ON :{lbl}(rom, addr)",
-                f"CREATE INDEX ON :{lbl}(addr)",
                 f"CREATE INDEX ON :{lbl}(rom)",
             ):
                 try:
                     s.run(idx)
                 except Exception:
                     pass
-
-        # An accessor without a :Func node indicates a graph built before Stage 0 definitions.
-        orphan = s.run(
-            """
-            UNWIND $addrs AS a
-            OPTIONAL MATCH (f:Func {rom:$code_rom, addr:a})
-            WITH a, f WHERE f IS NULL
-            RETURN count(DISTINCT a) AS n
-            """,
-            addrs=sorted({x["accessor"] for x in accesses}),
-            code_rom=code_rom,
-        ).single()["n"]
+        for idx in (
+            "CREATE INDEX ON :Func(rom, addr)",
+            "CREATE INDEX ON :Func(rom)",
+        ):
+            try:
+                s.run(idx)
+            except Exception:
+                pass
 
         s.run(
             """
@@ -819,7 +821,7 @@ def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
         print(f"Memgraph: {counts['maps']} :Map, {counts['axes']} :Axis, "
               f"{counts['acc']} :ACCESSES, {counts['via']} :VIA")
         if orphan:
-            print(f"WARNING: {orphan} accessors are absent from :Func - the graph predates "
+            print(f"WARNING: {orphan} accessors are absent from funcs.csv - the L0 export predates "
                   f"Stage 0 definitions; re-export with RecoverFuncs.java + ExportGraph.java")
 
         print("Maps by interpolation entry (Stage 2 catalog):")

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from kb import compatibility, fingerprint, graph
+from kb import compatibility, compatibility_state, fingerprint, graph
 from kb.repo import KbError
 
 
@@ -98,3 +98,125 @@ def test_image_registry_resolves_paths_beside_its_own_catalog(tmp_path):
     path.write_text('rom,path,sha256\nTEST,nested/image.bin,declared\n')
     rows = rom.registry(path)
     assert rows[0]['path'] == str(tmp_path / 'nested/image.bin')
+
+
+def test_compatibility_layer_drops_legacy_func_and_xref_loaders():
+    assert compatibility_state.VERSION == 3
+    assert 'tools/memgraph/load_graph.py' not in compatibility.MODULES
+    assert 'tools/memgraph/load_xrefs.py' not in compatibility.MODULES
+    builders = compatibility.modules()
+    assert 'functions' not in builders
+    assert 'accesses' not in builders
+
+
+def test_load_code_ensure_sources_validates_against_l0_and_merges_structural_stubs(tmp_path):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'memgraph'))
+    import load_code
+    from provenance import ClaimKey, parse_evidence
+
+    l0_dir = tmp_path / 'l0'
+    l0_dir.mkdir()
+    (l0_dir / 'funcs.csv').write_text(
+        'addr,size,is_thunk,is_external\n'
+        '00020000,16,false,false\n'
+        '00020100,32,true,false\n',
+        encoding='utf-8',
+    )
+    (l0_dir / 'xrefs.csv').write_text(
+        'func_addr,periph_addr,kind\n'
+        '00020000,ffff1000,read\n'
+        '00020000,ffffd040,read\n',
+        encoding='utf-8',
+    )
+
+    class FakeTx:
+        def __init__(self):
+            self.calls = []
+
+        def run(self, query, **params):
+            self.calls.append((query, params))
+            return []
+
+    funcs = [{'addr': '00020000'}]
+    vars_ = [{'addr': 'ffff1000'}]
+    claims = [{
+        'claim': ClaimKey('TEST', 'Func', '00020000', 'confidence'),
+        'level': 'code',
+        'tokens': parse_evidence(
+            'consumer:00020100@structural;writes:ffffd040@structural;'
+            'consumer:00020999@structural;writes:ffff9999@structural',
+            'confidence',
+            'fixture',
+        ),
+        'strict': True,
+        'path': 'fixture',
+    }]
+
+    tx = FakeTx()
+    load_code.ensure_sources(tx, 'TEST', funcs, vars_, [], [], claims=claims, l0_dir=l0_dir)
+    func_rows = next(params['rows'] for query, params in tx.calls if 'MERGE (n:Func' in query)
+    reg_rows = next(params['rows'] for query, params in tx.calls if 'MERGE (n:Reg' in query)
+    assert [row['addr'] for row in func_rows] == ['00020000', '00020100']
+    assert [row['addr'] for row in reg_rows] == ['ffff1000', 'ffffd040']
+    assert reg_rows[1]['region'] == 'CAN'
+    assert reg_rows[1]['name'] == 'HCAN0_RXPR'
+
+    # Missing reviewed func fails closed against l0 funcs.csv.
+    with pytest.raises(load_code.LoadError, match='do not resolve to :Func'):
+        load_code.ensure_sources(
+            FakeTx(), 'TEST', [{'addr': '0002dead'}], [], [], [], claims=[], l0_dir=l0_dir,
+        )
+
+
+def test_load_diagnostic_bindings_merges_validated_structural_stubs_from_l0(tmp_path):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'memgraph'))
+    import load_diagnostic_bindings as bindings
+
+    l0_dir = tmp_path / 'l0'
+    l0_dir.mkdir()
+    (l0_dir / 'funcs.csv').write_text(
+        'addr,size,is_thunk,is_external\n00035856,48,false,false\n',
+        encoding='utf-8',
+    )
+    (l0_dir / 'xrefs.csv').write_text(
+        'func_addr,periph_addr,kind\n00035856,ffff1234,read\n',
+        encoding='utf-8',
+    )
+    rows = bindings.validate_rows([{
+        'id': 'sample-binding',
+        'kind': 'runtime_value',
+        'firmware_label': 'Reg',
+        'firmware_addr': 'ffff11ae',
+        'diagnostic_label': 'DiagnosticParameter',
+        'diagnostic_key': 'diagnostic-parameter:semantic:eng-speed',
+        'source_claim_label': 'ParameterDefinition',
+        'source_claim_id': 'manual:eng-speed',
+        'confidence': 'code',
+        'applicability': 'exact_rom',
+        'rom_scope': 'exact-rom',
+        'priority': '50',
+        'evidence': 'consumer:00035856@structural;writes:ffff1234@structural;consumer:0003ffff@structural',
+        'note': '',
+    }], 'fixture.csv')
+
+    class FakeResult(list):
+        def consume(self):
+            return None
+
+    class FakeTx:
+        def __init__(self):
+            self.calls = []
+
+        def run(self, query, **params):
+            self.calls.append((query, params))
+            return FakeResult()
+
+    tx = FakeTx()
+    bindings.ensure_structural_targets(tx, 'TEST', rows, l0_dir)
+    func_rows = next(params['rows'] for query, params in tx.calls if 'MERGE (n:Func' in query)
+    reg_rows = next(params['rows'] for query, params in tx.calls if 'MERGE (n:Reg' in query)
+    assert [row['addr'] for row in func_rows] == ['00035856']
+    assert [row['addr'] for row in reg_rows] == ['ffff1234']
+    assert reg_rows[0]['region'] == 'RAM'

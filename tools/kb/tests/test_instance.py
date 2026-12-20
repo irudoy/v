@@ -11,6 +11,7 @@ class InstanceTest(unittest.TestCase):
         self.assertTrue(service.image.startswith("memgraph/memgraph-mage:"))
         self.assertEqual(service.container, "vq-memgraph-mage")
         self.assertIn("--data-recovery-on-startup=true", service.flags)
+        self.assertIn("--storage-snapshot-retention-count=1", service.flags)
         self.assertIsInstance(service.port, int)
 
     def test_a_linked_tree_takes_a_container_name_from_its_path(self):

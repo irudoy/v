@@ -29,6 +29,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import rom_sources  # noqa: E402
+from load_code import (  # noqa: E402
+    classify,
+    create_indexes as create_code_indexes,
+    read_l0_funcs,
+    read_l0_regs,
+)
 from provenance import (  # noqa: E402
     ADDR_RE,
     EDGE_ROLES,
@@ -587,7 +593,81 @@ def load_source(rom: str, path=None, root=rom_sources.ROOT) -> tuple[
     return model, path, rows
 
 
-def load(driver, rom, path, root, code_rom=None):
+def ensure_structural_targets(
+    tx: Any, rom: str, rows: Iterable[dict[str, Any]], l0_dir: str | Path
+) -> None:
+    """Materialize L0-validated :Func/:Reg stubs for @structural evidence targets."""
+    structural_tokens = [
+        token
+        for row in rows
+        for token in row["tokens"]
+        if token.is_dependency and token.target_prop == STRUCTURAL
+    ]
+    if not structural_tokens:
+        return
+    l0_dir = Path(l0_dir)
+    want_funcs = sorted({
+        token.target_addr
+        for token in structural_tokens
+        if "Func" in EDGE_ROLES[token.role]
+    })
+    if want_funcs:
+        present_funcs = {
+            r["addr"] for r in tx.run(
+                "MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs "
+                "RETURN n.addr AS addr",
+                rom=rom, addrs=want_funcs,
+            )
+        }
+        missing_funcs = [addr for addr in want_funcs if addr not in present_funcs]
+        if missing_funcs and (l0_dir / "funcs.csv").is_file():
+            l0_funcs = read_l0_funcs(l0_dir)
+            stubs = [l0_funcs[addr] for addr in missing_funcs if addr in l0_funcs]
+            if stubs:
+                tx.run(
+                    """
+                    UNWIND $rows AS r
+                    MERGE (n:Func {rom:$rom, addr:r.addr})
+                    ON CREATE SET n.size = toInteger(r.size),
+                                  n.is_thunk = (r.is_thunk = 'true'),
+                                  n.is_external = (r.is_external = 'true')
+                    """,
+                    rom=rom, rows=stubs,
+                ).consume()
+
+    want_regs = sorted({
+        token.target_addr
+        for token in structural_tokens
+        if "Reg" in EDGE_ROLES[token.role]
+    })
+    if want_regs:
+        present_regs = {
+            r["addr"] for r in tx.run(
+                "MATCH (n:Reg {rom:$rom}) WHERE n.addr IN $addrs "
+                "RETURN n.addr AS addr",
+                rom=rom, addrs=want_regs,
+            )
+        }
+        missing_regs = [addr for addr in want_regs if addr not in present_regs]
+        if missing_regs and (l0_dir / "xrefs.csv").is_file():
+            l0_regs = read_l0_regs(l0_dir)
+            stubs = []
+            for addr in missing_regs:
+                if addr in l0_regs:
+                    region, name = classify(int(addr, 16))
+                    stubs.append({"addr": addr, "region": region, "name": name})
+            if stubs:
+                tx.run(
+                    """
+                    UNWIND $rows AS r
+                    MERGE (n:Reg {rom:$rom, addr:r.addr})
+                    ON CREATE SET n.region = r.region, n.name = r.name
+                    """,
+                    rom=rom, rows=stubs,
+                ).consume()
+
+
+def load(driver, rom, path, root, code_rom=None, l0_dir=None):
     """Load static bindings after the compiler loads the diagnostic corpus."""
     code_rom = code_rom or rom
     model, path, rows = load_source(rom, path, root)
@@ -597,8 +677,12 @@ def load(driver, rom, path, root, code_rom=None):
     )
     with driver.session() as session:
         create_indexes(session)
+        if code_rom == rom and l0_dir is not None:
+            create_code_indexes(session)
         tx = session.begin_transaction()
         try:
+            if code_rom == rom and l0_dir is not None:
+                ensure_structural_targets(tx, rom, rows, l0_dir)
             resolved = resolve_rows(tx, rom, rows, code_rom=code_rom)
             write_projection(tx, rom, resolved, code_rom=code_rom)
             audit(tx, rom, len(resolved))
