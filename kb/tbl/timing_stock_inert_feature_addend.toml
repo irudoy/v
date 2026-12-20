@@ -629,6 +629,24 @@ to = "final_timing_coordinate_builder/fn/7mfk"
 relies = "level"
 
 [[symbol]]
+layout = "ey00e"
+address = "00013b86"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000748fe (reader \
+00074c12, pool 00074da4, 70 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00074cea"
+to = "1ek7a:000748fe"
+value = {pool = "00074da4", reader = "00074c12", words = 70}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000748fe (reader \
+00074c12, pool 00074da4, 70 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00013b20"
 level = "code"
@@ -677,6 +695,24 @@ to = "7mfk:000121a6"
 note = """
 homologous early branch guarded by the same 0x4000 comparison preserves the \
 stock-inert table role"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001414a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000748fe (reader \
+00074716, pool 000748a8, 127 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000747ee"
+to = "1ek7a:000748fe"
+value = {anchor = "00074c76", donor_anchor = "00074d86", pool = "000748a8", reader = "00074716", words = 127}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000748fe (reader \
+00074716, pool 000748a8, 127 masked words)."""
 
 [[link]]
 type = "index"

@@ -287,6 +287,27 @@ Direct stock-binary bin-reader match against 1me3b:00033cf4 (reader \
 000338a0, pool 00034204, 317 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00013e0e"
+level = "code"
+summary = """
+Fuel Compensation - Coefficient Curve uses the target-local operand at \
+00013e0e. Its geometry and role correspond to 1ME3B 00013cf6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034a4e (reader \
+00034298, pool 00034c04, 301 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00034a26"
+to = "1ek7a:00034a4e"
+value = {pool = "00034c04", reader = "00034298", words = 301}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034a4e (reader \
+00034298, pool 00034c04, 301 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00013e08"
 level = "code"
@@ -365,11 +386,32 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:00040e16"
 
+[[symbol]]
+layout = "jl26b"
+address = "0001440a"
+level = "code"
+summary = """
+Fuel Compensation - Coefficient Curve uses the target-local operand at \
+0001440a. Its geometry and role correspond to 1ME3B 00013cf6."""
+note = """
+Direct stock-binary bin-reader match against 1my2a:000499a4 (reader \
+000496a4, pool 00049b2c, 221 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000499d8"
+to = "1my2a:000499a4"
+value = {pool = "00049b2c", reader = "000496a4", words = 221}
+note = """
+Direct stock-binary bin-reader match against 1my2a:000499a4 (reader \
+000496a4, pool 00049b2c, 221 masked words)."""
+
 [[link]]
 type = "axis"
 to = "fuel_compensation_coefficient_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = ["jk78c", "1nd", "1me3b", "1ek7a", "jl26b"]
 
 [[link.evidence]]
 kind = "l0"
@@ -415,6 +457,11 @@ The startup initializer passes this axis with the curve to groovy-lynx at \
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00034a54"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl26b:00034756"
 
 [[link]]
 type = "reader"

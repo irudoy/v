@@ -290,6 +290,27 @@ Direct stock-binary bin-reader match against 1me3b:00072140 (reader \
 000720c0, pool 00072568, 247 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "000142b2"
+level = "code"
+summary = """
+Knock Selector Threshold Curve uses the target-local operand at 000142b2. \
+Its geometry and role correspond to 1ME3B 000141ba."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073728 (reader \
+00073734, pool 00073be0, 202 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00073b14"
+to = "1ek7a:00073728"
+value = {pool = "00073be0", reader = "00073734", words = 202}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073728 (reader \
+00073734, pool 00073be0, 202 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "000141a8"
 level = "code"
@@ -367,6 +388,27 @@ The complete primary listing establishes the 16x1 uint8 table operand at \
 ffff119d selects the output cached at ffff17c5; the threshold for state \
 ffff17c0 is 0x25800+lookup*256. Stock output is 192. This does not establish \
 a physical threshold unit."""
+
+[[symbol]]
+layout = "jl26b"
+address = "000148c6"
+level = "code"
+summary = """
+Knock Selector Threshold Curve uses the target-local operand at 000148c6. \
+Its geometry and role correspond to 1ME3B 000141ba."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073728 (reader \
+00073238, pool 000736e4, 202 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00073618"
+to = "1ek7a:00073728"
+value = {pool = "000736e4", reader = "00073238", words = 202}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073728 (reader \
+00073238, pool 000736e4, 202 masked words)."""
 
 [[link]]
 type = "axis"

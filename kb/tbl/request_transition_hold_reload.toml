@@ -320,6 +320,27 @@ Direct stock-binary bin-reader match against 1me3b:000b348e (reader \
 000b2e1c, pool 000b344c, offset 0x2, 121 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00008aa8"
+level = "code"
+summary = """
+Gear Transition Request - Hold Reload uses the target-local operand at \
+00008aa8. Its geometry and role correspond to 1ME3B 00008a48."""
+note = """
+Direct stock-binary bin-reader match against 1my2a:000b6510 (reader \
+000b7480, pool 000b7b10, offset 0x2, 164 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000b79f4"
+to = "1my2a:000b6510"
+value = {offset = 2, pool = "000b7b10", reader = "000b7480", words = 164}
+note = """
+Direct stock-binary bin-reader match against 1my2a:000b6510 (reader \
+000b7480, pool 000b7b10, offset 0x2, 164 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0000892e"
 level = "code"
@@ -395,6 +416,27 @@ no frame 0x174 record, so the latched gear indices do not diverge."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:00096dfe"
+
+[[symbol]]
+layout = "jl26b"
+address = "00008ad6"
+level = "code"
+summary = """
+Gear Transition Request - Hold Reload uses the target-local operand at \
+00008ad6. Its geometry and role correspond to 1ME3B 00008a48."""
+note = """
+Direct stock-binary bin-reader match against 1my2a:000b6510 (reader \
+000b6f5c, pool 000b75ec, offset 0x2, 211 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000b74d0"
+to = "1my2a:000b6510"
+value = {offset = 2, pool = "000b75ec", reader = "000b6f5c", words = 211}
+note = """
+Direct stock-binary bin-reader match against 1my2a:000b6510 (reader \
+000b6f5c, pool 000b75ec, offset 0x2, 211 masked words)."""
 
 [[link]]
 type = "reader"

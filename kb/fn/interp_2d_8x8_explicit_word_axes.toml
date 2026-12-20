@@ -400,6 +400,26 @@ path = "defs/analysis/fuel/JK08A.closed-loop-conversion.md"
 key = "Coordinate conditioning"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002aa40"
+
+[symbol.interp]
+access = "explicit"
+kernel = "interp_2d_8x8_explicit_word_axes/fn"
+cols = 8
+rows = 8
+storage = "uint16"
+x_storage = "uint16"
+y_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002aa40"
+to = "1ek7a:0002aa54"
+sha256 = "f23a8bd2fd5e7a1a0d6049892ea42a04d7ea02f345ad6df3350f21df5658bcf6"
+
+[[symbol]]
 layout = "jk00c"
 address = "00026e34"
 former = ["careful-kittiwake/fn/jk00c-00026e34"]
@@ -487,6 +507,26 @@ supports = "homology"
 at = "jl20a:0002626c"
 to = "7mfk:00026270"
 sha256 = "373d6ce5ad77bc710cc083a06316ed282f3471b578bb5e5db0592606cf34e3fa"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002a8b0"
+
+[symbol.interp]
+access = "explicit"
+kernel = "interp_2d_8x8_explicit_word_axes/fn"
+cols = 8
+rows = 8
+storage = "uint16"
+x_storage = "uint16"
+y_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002a8b0"
+to = "1ek7a:0002aa54"
+sha256 = "f23a8bd2fd5e7a1a0d6049892ea42a04d7ea02f345ad6df3350f21df5658bcf6"
 
 [[link]]
 type = "depends"

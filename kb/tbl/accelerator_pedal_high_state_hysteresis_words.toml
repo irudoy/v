@@ -475,6 +475,24 @@ to = "coherent_snapshot/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "00008f2c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader \
+00071aaa, pool 00071c84, 41 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00071abe"
+to = "1ek7a:000716d6"
+value = {pool = "00071c84", reader = "00071aaa", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader \
+00071aaa, pool 00071c84, 41 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "00009030"
 former = ["sweet-galago/tbl/jk00c-00009030"]
@@ -566,6 +584,24 @@ value = {pool = "00047d34", reader = "00047a42", words = 237}
 note = """
 JL20A reader 00047a42 loads 00008fdc from pool 00047d34 at 00047b8e (237 \
 masked words matching 7mfk:00047ba2)"""
+
+[[symbol]]
+layout = "jl26b"
+address = "00008f82"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader \
+000715b2, pool 0007178c, 41 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000715c6"
+to = "1ek7a:000716d6"
+value = {pool = "0007178c", reader = "000715b2", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader \
+000715b2, pool 0007178c, 41 masked words)."""
 
 [[link]]
 type = "index"

@@ -635,6 +635,24 @@ supports = "scale"
 value = "36*50=1800"
 
 [[symbol]]
+layout = "ey00e"
+address = "0000855a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1my2a:0007c866 (reader \
+0007cd9e, pool 0007d0c0, 40 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0007cee2"
+to = "1my2a:0007c866"
+value = {pool = "0007d0c0", reader = "0007cd9e", words = 40}
+note = """
+Direct stock-binary bin-reader match against 1my2a:0007c866 (reader \
+0007cd9e, pool 0007d0c0, 40 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "000085e4"
 former = ["spectacular-prawn/tbl/jk00c-000085e4"]
@@ -726,6 +744,24 @@ value = {pool = "0004f3fc", reader = "0004f290", words = 150}
 note = """
 JL20A reader 0004f290 loads 000085d9 from pool 0004f3fc at 0004f374 (150 \
 masked words matching 7mfk:0004f408)"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0000856d"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1my2a:0007c866 (reader \
+0007c84e, pool 0007cb70, 40 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0007c992"
+to = "1my2a:0007c866"
+value = {pool = "0007cb70", reader = "0007c84e", words = 40}
+note = """
+Direct stock-binary bin-reader match against 1my2a:0007c866 (reader \
+0007c84e, pool 0007cb70, 40 masked words)."""
 
 [[link]]
 type = "index"

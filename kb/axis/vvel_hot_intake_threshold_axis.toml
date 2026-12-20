@@ -289,6 +289,24 @@ Direct stock-binary bin-reader match against 1me3b:0006a3ce (reader \
 000691d4, pool 0006a828, 31 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0001461a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006b8e2 (reader \
+0006a804, pool 0006c0cc, 26 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0006bf22"
+to = "1ek7a:0006b8e2"
+value = {pool = "0006c0cc", reader = "0006a804", words = 26}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006b8e2 (reader \
+0006a804, pool 0006c0cc, 26 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00014500"
 level = "code"
@@ -356,6 +374,24 @@ hot-intake idle thresholds 0x00013F88 and 0x00013F90 in FUN_00059C2C, \
 kind = "l0"
 supports = "identity"
 at = "jk78c:00059c48"
+
+[[symbol]]
+layout = "jl26b"
+address = "00014c46"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006b8e2 (reader \
+0006a304, pool 0006bbe0, 29 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0006ba22"
+to = "1ek7a:0006b8e2"
+value = {pool = "0006bbe0", reader = "0006a304", words = 29}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006b8e2 (reader \
+0006a304, pool 0006bbe0, 29 masked words)."""
 
 [[link]]
 type = "reader"

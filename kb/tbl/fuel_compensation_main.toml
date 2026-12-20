@@ -496,6 +496,24 @@ supports = "scale"
 value = "Percentage (x*0.78125)"
 
 [[symbol]]
+layout = "ey00e"
+address = "0000a16c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034a1e (reader \
+00034298, pool 00034bf0, 301 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000349f6"
+to = "1ek7a:00034a1e"
+value = {pool = "00034bf0", reader = "00034298", words = 301}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034a1e (reader \
+00034298, pool 00034bf0, 301 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "0000a3de"
 
@@ -577,6 +595,24 @@ value = {call = "0002cc98", pool = "0002cf0c", reader = "0002c644", words = 367,
 note = """
 JL20A reader 0002c644 loads 0000a29a from pool 0002cf0c at 0002cc90 (367 \
 masked words matching 7mfk:0002cc94), calling 000261ec at 0002cc98"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0000a320"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1my2a:00049964 (reader \
+000496a4, pool 00049b1c, 221 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00049998"
+to = "1my2a:00049964"
+value = {pool = "00049b1c", reader = "000496a4", words = 221}
+note = """
+Direct stock-binary bin-reader match against 1my2a:00049964 (reader \
+000496a4, pool 00049b1c, 221 masked words)."""
 
 [[link]]
 type = "axis"

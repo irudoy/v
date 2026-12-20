@@ -78,6 +78,9 @@ interp = "defs/registries/1WW3B.interp.csv"
 interp = "defs/registries/JK08A.interp.csv"
 copy_helpers = ["00022558"]
 
+[l0.census.ey00e]
+interp = "defs/registries/EY00E.interp.csv"
+
 [l0.census.jk00c]
 interp = "defs/registries/JK00D.interp.csv"
 copy_helpers = ["000225e4"]
@@ -94,6 +97,9 @@ interp = "defs/registries/JK75C.interp.csv"
 
 [l0.census.jk78c]
 interp = "defs/registries/JK78C.interp.csv"
+
+[l0.census.jl26b]
+interp = "defs/registries/JL26B.interp.csv"
 
 [l0.census.jl20a]
 interp = "defs/registries/JL20A.interp.csv"

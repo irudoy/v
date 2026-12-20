@@ -495,6 +495,25 @@ at = "1ww3b:0001bfd0"
 value = "05050d00000003064000000005040d000000030540000000"
 
 [[status]]
+layout = "ey00e"
+state = "absent"
+note = """
+The standstill exhaust-CVTC vehicle-speed threshold belongs to the \
+exhaust-CVTC actuator path absent on VQ37VHR EY00E."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0001ce28"
+value = "370300000000001100000000370200000000002100000000380306000000045200000000"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0001c738"
+value = "130400000000007500000000130300000000008100000000"
+
+[[status]]
 layout = "jk71b"
 state = "absent"
 note = """
@@ -538,6 +557,25 @@ value = "370200000000002100000000380306000000045200000000"
 note = """
 the group 0x37 descriptor records end with P0021 and group 0x38 follows, so \
 P0014 and P0024 have no record"""
+
+[[status]]
+layout = "jl26b"
+state = "absent"
+note = """
+The standstill exhaust-CVTC vehicle-speed threshold belongs to the \
+exhaust-CVTC actuator path absent on VQ37VHR JL26B."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0001d4e8"
+value = "370300000000001100000000370200000000002100000000380306000000045200000000"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0001cdf8"
+value = "130400000000007500000000130300000000008100000000"
 
 [[link]]
 type = "index"

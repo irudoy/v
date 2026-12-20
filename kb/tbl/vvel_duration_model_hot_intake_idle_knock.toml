@@ -221,6 +221,27 @@ Direct stock-binary bin-reader match against 1me3b:000750c8 (reader \
 000747ec, pool 000755ac, 287 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "000105a4"
+level = "code"
+summary = """
+VVEL Duration State Word - Hot Intake Idle, Knock uses the target-local \
+operand at 000105a4. Its geometry and role correspond to 1ME3B 000102fc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076744 (reader \
+00075ef8, pool 00076cb8, 289 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00076b34"
+to = "1ek7a:00076744"
+value = {pool = "00076cb8", reader = "00075ef8", words = 289}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076744 (reader \
+00075ef8, pool 00076cb8, 289 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0001034e"
 note = """
@@ -240,6 +261,27 @@ r4 holds the surface selected before the call through the 8x8 uint16 wrapper \
 kind = "l0"
 supports = "identity"
 at = "jk78c:00066674"
+
+[[symbol]]
+layout = "jl26b"
+address = "000109a8"
+level = "code"
+summary = """
+VVEL Duration State Word - Hot Intake Idle, Knock uses the target-local \
+operand at 000109a8. Its geometry and role correspond to 1ME3B 000102fc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076744 (reader \
+000759e0, pool 000767a0, 289 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0007661c"
+to = "1ek7a:00076744"
+value = {pool = "000767a0", reader = "000759e0", words = 289}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076744 (reader \
+000759e0, pool 000767a0, 289 masked words)."""
 
 [[status]]
 layout = "1bu4a"

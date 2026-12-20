@@ -301,6 +301,27 @@ Direct stock-binary bin-reader match against 1me3b:00065a40 (reader \
 00065c78, pool 00065f30, 317 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00015b3e"
+level = "code"
+summary = """
+Timing Float Normalized Multiplier Curve uses the target-local operand at \
+00015b3e. Its geometry and role correspond to 1ME3B 00015806."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066d70 (reader \
+0006727c, pool 00067534, 305 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000673a4"
+to = "1ek7a:00066d70"
+value = {pool = "00067534", reader = "0006727c", words = 305}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066d70 (reader \
+0006727c, pool 00067534, 305 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00015730"
 level = "code"
@@ -380,6 +401,27 @@ The complete primary listing establishes the 32x1 uint16 table operand at \
 FUN_000593E8 and FUN_000596D8. Both readers divide a float input by a scaled \
 word with explicit zero alternatives, bound the coordinate and multiply \
 another float input by this curve's scaled result."""
+
+[[symbol]]
+layout = "jl26b"
+address = "000160ea"
+level = "code"
+summary = """
+Timing Float Normalized Multiplier Curve uses the target-local operand at \
+000160ea. Its geometry and role correspond to 1ME3B 00015806."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066d70 (reader \
+00066d98, pool 00067050, 305 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00066ec0"
+to = "1ek7a:00066d70"
+value = {pool = "00067050", reader = "00066d98", words = 305}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066d70 (reader \
+00066d98, pool 00067050, 305 masked words)."""
 
 [[link]]
 type = "axis"

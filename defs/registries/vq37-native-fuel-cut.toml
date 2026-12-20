@@ -548,6 +548,294 @@ ram_pointer_bindings = [
 ]
 evidence = "The BSR at coordinator instruction ordinal 223 targets 0007b4f0, the third Boolean predicate aggregated by the final fuel-mask coordinator. It interpolates the adjacent activation and release curves on the shared eight-point axis, caps both results with the adjacent scalar limits, and compares them with the current native RPM word."
 
+[target.EY00E]
+stock_sha256 = "7a4f5881095becc976f26d77afb988d685b04f0dfa5e9bec4bd761ef3c0947f4"
+function_address = 0x0007CCDE
+function_size = 190
+function_sha256 = "71ff1a5d3020a018f5ae186c831b711a2dedb371ff8d41681251f6cf9ebb47fb"
+coordinator_address = 0x0007C228
+coordinator_pointer_site = 0x000221DC
+coordinator_predicate_ordinal = 1
+predicate_call_site = 0x0007C3F6
+predicate_instruction_ordinal = 231
+selector_address = 0xFFFE8102
+rpm_address = 0xFFFE81BC
+state_address = 0xFFFE94A1
+state_active_mask = 0x08
+state_armed_mask = 0x04
+delay_address = 0xFFFE94F7
+delay_calibration_address = 0x00008BAB
+delay_calibration_value = 0
+axis_address = 0x00017676
+axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
+caps_address = 0x0000937C
+caps_values = [612, 596]
+curves_address = 0x00017856
+curve_values = [
+  612, 612, 612, 612, 612, 612, 612, 612,
+  596, 596, 596, 596, 596, 596, 596, 596,
+]
+pointer_bindings = [
+  { site = 0x0007CE5C, target = 0x0000937C },
+  { site = 0x0007CE68, target = 0x00017856 },
+  { site = 0x0007CE70, target = 0x00017866 },
+]
+ram_pointer_bindings = [
+  { site = 0x0007CE4C, target = 0xFFFE9478 },
+  { site = 0x0007CE64, target = 0xFFFE8102 },
+  { site = 0x0007CE74, target = 0xFFFE81BC },
+  { site = 0x0007CE7C, target = 0xFFFE94F7 },
+]
+evidence = "The BSR at 0007c3f6 calls the first final-mask predicate, 0007ccde. The periodic coordinator starts at 0007c228 from task-list word 000221dc. The predicate compares the two caps and interpolated selector curves, arms bit 6, and sets bit 7 while fuel cut is active."
+
+[target.1A45A]
+inherits = "EY00E"
+stock_sha256 = "0e620136ca0212905195119cef2be5cc239d71811b56d6121fb96d0ad04bfa1a"
+
+[target.1A46A]
+inherits = "EY00E"
+stock_sha256 = "8562dcc0aa6e8ab0443f177310f0b9eb6e39d879438dbdfe386494a629e6a795"
+
+[target.1A46B]
+inherits = "EY00E"
+stock_sha256 = "1f2b9240e2ff1abd5c66aad5b61908cb54a700d5f73b9a20b4ab568ce4828608"
+
+[target.1EH0D]
+inherits = "EY00E"
+stock_sha256 = "15e69fb8410e9de6cd8d2de09e5cd9874f20d1ba54e7b793fa6ac4e09ec114c1"
+
+[target.1EH1D]
+inherits = "EY00E"
+stock_sha256 = "0c8a7175a395b2496093f22f0040e86eb81c050e92baa08048f8eb131c439210"
+
+[target.1JT0E]
+inherits = "EY00E"
+stock_sha256 = "c5c86a2215f68cfbde86d3b452c9688bec252c0de99fc8237606a74ef01daca2"
+
+[target.1JT1E]
+inherits = "EY00E"
+stock_sha256 = "dd03efd014061487d8afed00c27588bb1ae58e384303fc60543e976925c41f87"
+
+[target.1JT2E]
+inherits = "EY00E"
+stock_sha256 = "cfe8ac369624cb78a66875af0ffb1690cbe4566628cdd732816f13e04b53b14a"
+
+[target.1JT3E]
+inherits = "EY00E"
+stock_sha256 = "459be4f9e1bb1824abfe68e0c8a877e09a76b682204a630cb87c22d75522b3a6"
+
+[target.1JT4E]
+inherits = "EY00E"
+stock_sha256 = "0a646c7d37a1df81d43f8f6d3a22de744d147dc4fac6dcccdd1fdd396f835982"
+
+[target.1JT5E]
+inherits = "EY00E"
+stock_sha256 = "4a8fde206ab63840f044add61d57aa9851a6a34ad8c93f8b49b467ae9510885e"
+
+[target.1JT6E]
+inherits = "EY00E"
+stock_sha256 = "568ec2bf3af3d364297123a086e0ff9c223c533ff520daa9cb975a598b63bf5a"
+
+[target.1TH0D]
+inherits = "EY00E"
+stock_sha256 = "756c4b808fcf3608cc356010e884006e78b47228053caa71e57d53053e0f0986"
+
+[target.1TH1D]
+inherits = "EY00E"
+stock_sha256 = "9160daf84569b2af13dd31ecc42c8424dfd72f9356c9415fcc3cc113d1b3b50f"
+
+[target.1VZ4E]
+inherits = "EY00E"
+stock_sha256 = "20ef4527f645aa079b89d34f8ec6b419a1e1671098effda6e164d6f33b8d560f"
+
+[target.EY01E]
+inherits = "EY00E"
+stock_sha256 = "57e05b7f5f3cd3fbfea696a1079399a9b7c0019a96a43179e3f2199a2262b90e"
+
+[target.EY02E]
+inherits = "EY00E"
+stock_sha256 = "ce22f713b6d8ef1a7d44481a17b8193bd776affd46f29f1362f79d0603532824"
+
+[target.EY03E]
+inherits = "EY00E"
+stock_sha256 = "82a2cf90d09ff8632a52a60d1d988d1c3e975b0db329af4a7f9d34c26d34fc67"
+
+[target.EY04E]
+inherits = "EY00E"
+stock_sha256 = "53284021fbe39924a48c0c45af953f24aeb41c2995fe56249dfe552806e047b4"
+
+[target.EY05E]
+inherits = "EY00E"
+stock_sha256 = "bdf51672efdec3acae565f8031a312e3cbac140365382ccfa602d5404ccd5b96"
+
+[target.EY06E]
+inherits = "EY00E"
+stock_sha256 = "19ced07df42bb320218436be56e715a9227fc215e352f5128f0ccd255c87cfbe"
+
+[target.JJ78A]
+inherits = "EY00E"
+stock_sha256 = "1af47a8fa795b59132cf1cd2c084fef11e38cb88025534fd4f2336e8c6ad36ff"
+
+[target.JJ78B]
+inherits = "EY00E"
+stock_sha256 = "25fcf3f6d347c3a7b26cb88a567ff52a772a5e917092cc5d529ebf650ba1645d"
+
+[target.JJ79A]
+inherits = "EY00E"
+stock_sha256 = "73bd795110398baec6faefbddb3da472b04a049db6d8cebfd8976fd9d916487f"
+
+[target.JJ79B]
+inherits = "EY00E"
+stock_sha256 = "2ed39efb45139792e62b1a1855cf85807159fe20409a72e97dc7911c0ee687a6"
+
+[target.JL26B]
+stock_sha256 = "d5234068560e8244893e7cc88b8e80e158cf77681f207d073c36e7e23d102c82"
+function_address = 0x0007C78E
+function_size = 190
+function_sha256 = "71ff1a5d3020a018f5ae186c831b711a2dedb371ff8d41681251f6cf9ebb47fb"
+coordinator_address = 0x0007BCEC
+coordinator_pointer_site = 0x00022204
+coordinator_predicate_ordinal = 1
+predicate_call_site = 0x0007BEBA
+predicate_instruction_ordinal = 231
+selector_address = 0xFFFE8102
+rpm_address = 0xFFFE81BC
+state_address = 0xFFFE949D
+state_active_mask = 0x08
+state_armed_mask = 0x04
+delay_address = 0xFFFE94F3
+delay_calibration_address = 0x00008BDC
+delay_calibration_value = 0
+axis_address = 0x00017CCA
+axis_values = [15, 16, 17, 17, 18, 18, 19, 20]
+caps_address = 0x000093BC
+caps_values = [612, 596]
+curves_address = 0x00017EAA
+curve_values = [
+  612, 612, 612, 612, 612, 612, 612, 612,
+  596, 596, 596, 596, 596, 596, 596, 596,
+]
+pointer_bindings = [
+  { site = 0x0007C90C, target = 0x000093BC },
+  { site = 0x0007C918, target = 0x00017EAA },
+  { site = 0x0007C920, target = 0x00017EBA },
+]
+ram_pointer_bindings = [
+  { site = 0x0007C8FC, target = 0xFFFE9474 },
+  { site = 0x0007C914, target = 0xFFFE8102 },
+  { site = 0x0007C924, target = 0xFFFE81BC },
+  { site = 0x0007C92C, target = 0xFFFE94F3 },
+]
+evidence = "The BSR at 0007beba calls the first final-mask predicate, 0007c78e. The periodic coordinator starts at 0007bcec from task-list word 00022204. The predicate compares the two caps and interpolated selector curves, arms bit 6, and sets bit 7 while fuel cut is active."
+
+[target.1A44H]
+inherits = "JL26B"
+stock_sha256 = "66d0a1b8c95406b7e90719e543536b924cbfccaa9016f0987eff4a989602e3f9"
+
+[target.1A45D]
+inherits = "JL26B"
+stock_sha256 = "4d8e1f23b5fa807478cf269e63113938459ee4eee2abf696bd90451889b48d6f"
+
+[target.1A45E]
+inherits = "JL26B"
+stock_sha256 = "cc9d8b80076c6d86aeaa69e3b70f243a57617bd45c35c8b6681d5584761bb0f6"
+
+[target.1EW0E]
+inherits = "JL26B"
+stock_sha256 = "4844134674ae27f2bb4511718aeb29bd08d5c0c41cf20b57cccda0d9e3d5e13e"
+
+[target.1NY4E]
+inherits = "JL26B"
+stock_sha256 = "96c6c660d254ade14186f4fd8f905701857d4855e080f9b61dc5e6cf92c0894c"
+
+[target.1NY5E]
+inherits = "JL26B"
+stock_sha256 = "b332969db3483e87ec962335bdf85c4e24647068f969d7e96cf11de3c22c897a"
+
+[target.1TG0E]
+inherits = "JL26B"
+stock_sha256 = "07fcd991a948f2e488ae6d3ba7d7edcd5349829191f00ec62feb0b50e385bb03"
+
+[target.1TG1E]
+inherits = "JL26B"
+stock_sha256 = "52a027d87cf6805033502ed9edd6744df13970d3dd502114b2c000afd80925ee"
+
+[target.1TG2E]
+inherits = "JL26B"
+stock_sha256 = "b4ce0b523215b8d9c57afefcca920f016a37b2ec455dce186507a54dfb763056"
+
+[target.1VU4E]
+inherits = "JL26B"
+stock_sha256 = "d588831a54e5cf7a25d2bbdf7646e17a726cc9bc56d71682e6660ceabac34156"
+
+[target.1VU5E]
+inherits = "JL26B"
+stock_sha256 = "c5ecd285028002f8e7d440de12f38362d1200e4a078cd060a0a002c6687196f6"
+
+[target.3WN6C]
+inherits = "JL26B"
+stock_sha256 = "c0605952b97d38d28fa1e003f664c427cb0be6256c24b14c12f632b06fa2b07f"
+
+[target.3WN7C]
+inherits = "JL26B"
+stock_sha256 = "808a1a28d2a2fcead2f8641146425cd5cacb9e6834a758002f5b1b7d91bc884f"
+
+[target.3WN8C]
+inherits = "JL26B"
+stock_sha256 = "87c4ee1710f23551fb727b0ee8403194de20adc29fdea7c9775b2163c81ae9ab"
+
+[target.3WP4C]
+inherits = "JL26B"
+stock_sha256 = "53425a263c81a3f6566a88b0fdc83be17518d37258683a6c37f3856f7d34a213"
+
+[target.3WP5C]
+inherits = "JL26B"
+stock_sha256 = "0ba418af5554d8a87e29d40baf1b12d5d852c984a81d6aa01fedbc4b6b271df8"
+
+[target.3WP6C]
+inherits = "JL26B"
+stock_sha256 = "a95b7eb2c604f0effcc5e6001776c3d94b6bfc7e49dff576fcb29d44368a5585"
+
+[target.3WP7E]
+inherits = "JL26B"
+stock_sha256 = "b7507c95062110e53f6253dddf7f6ac61efbe34851bc26294920ea3e173111ab"
+
+[target.JL27B]
+inherits = "JL26B"
+stock_sha256 = "e2fc6f5e8fb585a59afc42292bd90a607215219b81c83fadb94e0c5e1d057f41"
+
+[target.JL28B]
+inherits = "JL26B"
+stock_sha256 = "eba1d6d648c18ed8d4d604c5ce4260e16e31a119e48d5ff1b62481a068711ed0"
+
+[target.JL29B]
+inherits = "JL26B"
+stock_sha256 = "ccb9d689b8945b3c8143b518918031da435c7b0d395e7086d9e16004628cabc3"
+
+[target.JL36B]
+inherits = "JL26B"
+stock_sha256 = "0e81223a4b3e9b9974586171aec79e355b2ba792b69d1edbe179cbd5a9691410"
+
+[target.JL37B]
+inherits = "JL26B"
+stock_sha256 = "d1e8b80f582e459fca973270a58e2bb11274dd43856eb10d076421d16763bef3"
+
+[target.JL38B]
+inherits = "JL26B"
+stock_sha256 = "90e0fafaebacd2c9820d6f04e3f0dd1eff7dead8659af0962edc48e6f1d684fb"
+
+[target.JL39B]
+inherits = "JL26B"
+stock_sha256 = "424acf1caae27bb4bc25bb6b2b65de2f6b978a52c1f6b7d497a5687faef2ec30"
+
+[target.JL48B]
+inherits = "JL26B"
+stock_sha256 = "0dfa3682cdbda130806ea3dba4356908dc8bdac02b7dc9dd18e0d67cd8216a06"
+
+[target.JL49B]
+inherits = "JL26B"
+stock_sha256 = "538bc7508d5b0391f1ae20cb7403ec35046c05cca86e7429663ddbd007160c03"
+
 [target.JK71B]
 stock_sha256 = "c0dbb8d864c4a71557d1a247f83ec394670856eaf66dcb907d9e6d391d4a4df3"
 function_address = 0x00069994

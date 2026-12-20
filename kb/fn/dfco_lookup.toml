@@ -323,6 +323,23 @@ supports = "identity"
 path = "defs/registries/JK08A.interp.csv"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002b5c8"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002b5c8"
+to = "1ek7a:0002b5dc"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
+
+[[symbol]]
 layout = "jk00c"
 address = "00026f8c"
 
@@ -408,3 +425,20 @@ supports = "homology"
 at = "jl20a:00026384"
 to = "7mfk:00026388"
 sha256 = "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002b438"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002b438"
+to = "1ek7a:0002b5dc"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"

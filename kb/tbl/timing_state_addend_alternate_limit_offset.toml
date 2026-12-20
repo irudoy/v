@@ -313,6 +313,27 @@ Direct stock-binary bin-reader match against 1me3b:00075d78 (reader \
 00075fac, pool 00076280, 197 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "000138b6"
+level = "code"
+summary = """
+Timing State Addend Alternate Limit Offset uses the target-local operand at \
+000138b6. Its geometry and role correspond to 1ME3B 00013776."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000773f4 (reader \
+000776b8, pool 00077988, 261 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000777e4"
+to = "1ek7a:000773f4"
+value = {pool = "00077988", reader = "000776b8", words = 261}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000773f4 (reader \
+000776b8, pool 00077988, 261 masked words)."""
+
+[[symbol]]
 layout = "jk75c"
 address = "00013944"
 level = "code"
@@ -358,6 +379,27 @@ engineering conversions are unresolved."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:000646e8"
+
+[[symbol]]
+layout = "jl26b"
+address = "00013e7a"
+level = "code"
+summary = """
+Timing State Addend Alternate Limit Offset uses the target-local operand at \
+00013e7a. Its geometry and role correspond to 1ME3B 00013776."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000773f4 (reader \
+000771a0, pool 00077470, 129 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000772cc"
+to = "1ek7a:000773f4"
+value = {pool = "00077470", reader = "000771a0", words = 129}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000773f4 (reader \
+000771a0, pool 00077470, 129 masked words)."""
 
 [[status]]
 layout = "jk71b"

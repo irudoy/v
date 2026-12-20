@@ -323,6 +323,23 @@ supports = "identity"
 path = "defs/registries/JK08A.interp.csv"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002b524"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_4_lookup/fn"
+cols = 4
+step = 64
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002b524"
+to = "1ek7a:0002b538"
+sha256 = "e3642cfce12bcbeb0dbc70c2ef3f95d25e9683f3df5234a18e4b1858b4d850ff"
+
+[[symbol]]
 layout = "jk00c"
 address = "00026f5c"
 former = ["proud-hog/fn/jk00c-00026f5c"]
@@ -410,3 +427,20 @@ supports = "homology"
 at = "jl20a:00026354"
 to = "7mfk:00026358"
 sha256 = "879785c4cb7add021c9dbb3613f0b4f3874f2bbf384ab64f064ede217db0148b"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002b394"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_4_lookup/fn"
+cols = 4
+step = 64
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002b394"
+to = "1ek7a:0002b538"
+sha256 = "e3642cfce12bcbeb0dbc70c2ef3f95d25e9683f3df5234a18e4b1858b4d850ff"

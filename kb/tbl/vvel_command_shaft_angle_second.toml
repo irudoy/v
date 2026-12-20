@@ -314,6 +314,36 @@ Direct stock-binary bin-reader match against 1me3b:0005c7e2 (reader \
 0005cb20, pool 0005ccc0, 46 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0001bca8"
+level = "code"
+summary = """
+VVEL Command Word - Shaft Angle Conversion, Second Copy uses the \
+target-local operand at 0001bca8. Its geometry and role correspond to 1ME3B \
+0001b738."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
+0005e0fc, pool 0005e29c, 46 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion, Second Copy"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 15
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0005e10a"
+to = "1ek7a:0005dada"
+value = {pool = "0005e29c", reader = "0005e0fc", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
+0005e0fc, pool 0005e29c, 46 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0001b20e"
 level = "code"
@@ -397,6 +427,36 @@ supports = "scale"
 path = """
 git:archive/stock-proofs-2026-10-26:tools/mapkit/tests/test_vq37_command_count_scales.py"""
 key = "test_vvel_command_shaft_angle_second_scale"
+
+[[symbol]]
+layout = "jl26b"
+address = "0001c368"
+level = "code"
+summary = """
+VVEL Command Word - Shaft Angle Conversion, Second Copy uses the \
+target-local operand at 0001c368. Its geometry and role correspond to 1ME3B \
+0001b738."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
+0005dc10, pool 0005ddb0, 46 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion, Second Copy"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 15
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0005dc1e"
+to = "1ek7a:0005dada"
+value = {pool = "0005ddb0", reader = "0005dc10", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
+0005dc10, pool 0005ddb0, 46 masked words)."""
 
 [[status]]
 layout = "1nh0c"

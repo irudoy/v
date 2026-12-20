@@ -487,6 +487,24 @@ path = "defs/analysis/fuel/JK08A.fuel.md"
 key = "Bounded channel pulse calculation and word snapshot"
 
 [[symbol]]
+layout = "ey00e"
+address = "00014288"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader \
+0007bf36, pool 0007c200, 97 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0007c01e"
+to = "1ek7a:0007bc1e"
+value = {pool = "0007c200", reader = "0007bf36", words = 97}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader \
+0007bf36, pool 0007c200, 97 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "00014d45"
 
@@ -567,6 +585,24 @@ value = {call = "0004ebd8", pool = "0004ece4", reader = "0004eb0e", words = 76, 
 note = """
 JL20A reader 0004eb0e loads 000129c0 from pool 0004ece4 at 0004ebcc (76 \
 masked words matching 7mfk:0004ec60), calling 000224f8 at 0004ebd8"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001489c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader \
+0007b9fa, pool 0007bcc4, 97 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0007bae2"
+to = "1ek7a:0007bc1e"
+value = {pool = "0007bcc4", reader = "0007b9fa", words = 97}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader \
+0007b9fa, pool 0007bcc4, 97 masked words)."""
 
 [[link]]
 type = "reader"

@@ -420,6 +420,28 @@ Direct stock-binary bin-reader match against 1me3b:000aff84 (reader \
 000b0058, pool 000b0330, 13 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00017876"
+level = "code"
+summary = """
+Engine Speed Limit - Throttle Request - Oil Temperature uses the \
+target-local operand at 00017876. Its geometry and role correspond to 1ME3B \
+000172d6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b4226 (reader \
+000b4290, pool 000b44b0, 38 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000b43c2"
+to = "1ek7a:000b4226"
+value = {pool = "000b44b0", reader = "000b4290", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b4226 (reader \
+000b4290, pool 000b44b0, 38 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00016e38"
 level = "code"
@@ -503,6 +525,28 @@ note = """
 While ffff4573.bit4 is set, the limiter takes the smaller of this word and \
 the base threshold ROM16[0000911e], rev_limit_throttle_cut/tbl, so the curve \
 shares its scale."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00017eca"
+level = "code"
+summary = """
+Engine Speed Limit - Throttle Request - Oil Temperature uses the \
+target-local operand at 00017eca. Its geometry and role correspond to 1ME3B \
+000172d6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b4226 (reader \
+000b3d80, pool 000b3fa0, 38 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000b3eb2"
+to = "1ek7a:000b4226"
+value = {pool = "000b3fa0", reader = "000b3d80", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b4226 (reader \
+000b3d80, pool 000b3fa0, 38 masked words)."""
 
 [[status]]
 layout = "1nh0c"

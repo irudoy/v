@@ -704,6 +704,24 @@ to = "final_timing_coordinate_builder/fn/7mfk"
 relies = "level"
 
 [[symbol]]
+layout = "ey00e"
+address = "00013b76"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007494c (reader \
+00074c12, pool 00074db0, 19 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00074d38"
+to = "1ek7a:0007494c"
+value = {pool = "00074db0", reader = "00074c12", words = 19}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007494c (reader \
+00074c12, pool 00074db0, 19 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "0001448b"
 
@@ -785,6 +803,24 @@ value = {call = "0004b07a", pool = "0004b214", reader = "0004afc8", words = 293,
 note = """
 JL20A reader 0004afc8 loads 0001219e from pool 0004b214 at 0004b074 (293 \
 masked words matching 7mfk:0004b088), calling 0002636c at 0004b07a"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001413a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007494c (reader \
+00074716, pool 000748b4, 127 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0007483c"
+to = "1ek7a:0007494c"
+value = {anchor = "00074cee", donor_anchor = "00074dfe", pool = "000748b4", reader = "00074716", words = 127}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007494c (reader \
+00074716, pool 000748b4, 127 masked words)."""
 
 [[link]]
 type = "index"

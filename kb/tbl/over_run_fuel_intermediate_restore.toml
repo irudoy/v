@@ -573,6 +573,24 @@ to = "engine_speed_rpm_div_25_byte_publisher/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "0001426c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db0e (reader \
+0007deca, pool 0007e060, 23 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0007df5c"
+to = "1ek7a:0007db0e"
+value = {pool = "0007e060", reader = "0007deca", words = 23}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db0e (reader \
+0007deca, pool 0007e060, 23 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "00014d11"
 
@@ -652,6 +670,24 @@ value = {call = "00050018", pool = "000501c0", reader = "0004ff84", words = 275,
 note = """
 JL20A reader 0004ff84 loads 0001298c from pool 000501c0 at 00050012 (275 \
 masked words matching 7mfk:000500a6), calling 00026384 at 00050018"""
+
+[[symbol]]
+layout = "jl26b"
+address = "00014880"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db0e (reader \
+0007d98c, pool 0007dc18, 17 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0007da1e"
+to = "1ek7a:0007db0e"
+value = {pool = "0007dc18", reader = "0007d98c", words = 17}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db0e (reader \
+0007d98c, pool 0007dc18, 17 masked words)."""
 
 [[link]]
 type = "index"

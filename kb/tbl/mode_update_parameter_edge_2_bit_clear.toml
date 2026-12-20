@@ -316,6 +316,27 @@ Direct stock-binary bin-reader match against 1me3b:00096092 (reader \
 000961f8, pool 00096378, 159 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00014436"
+level = "code"
+summary = """
+Mode Update Parameter Edge 2 Bit Clear uses the target-local operand at \
+00014436. Its geometry and role correspond to 1ME3B 0001434e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b10 (reader \
+00099b3c, pool 00099de0, 143 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00099c8c"
+to = "1ek7a:00099b10"
+value = {pool = "00099de0", reader = "00099b3c", words = 143}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b10 (reader \
+00099b3c, pool 00099de0, 143 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00014334"
 level = "code"
@@ -401,6 +422,27 @@ clamp(((0x2d0e*uint16[ffff43dc])>>15)-32,0,255). The registered primitive \
 result is written as byte ffff3517. The branch selector is uint8[ffff1077]; \
 the bank selector is ffff23c6.bit6. Physical parameter and conversion remain \
 unresolved."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00014a5a"
+level = "code"
+summary = """
+Mode Update Parameter Edge 2 Bit Clear uses the target-local operand at \
+00014a5a. Its geometry and role correspond to 1ME3B 0001434e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b10 (reader \
+00099374, pool 00099618, 143 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000994c4"
+to = "1ek7a:00099b10"
+value = {pool = "00099618", reader = "00099374", words = 143}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b10 (reader \
+00099374, pool 00099618, 143 masked words)."""
 
 [[link]]
 type = "reader"

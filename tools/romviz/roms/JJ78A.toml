@@ -1,0 +1,12 @@
+schema_version = 2
+rom = "JJ78A"
+label = "23710-JJ78A"
+annotation_source = "ey00e L0 kb bindings (exact-code sibling of EY00E), JK08A reviewed relocation projection, VQ37 native tables, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/JJ78A.dtc.csv"
+definition_xml = "defs/EY00E.xml"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "ey00e"

@@ -488,6 +488,29 @@ supports = "scale"
 value = "QH0/ Torque Conversion Map Trustful|Requested Torque (x*0.1)-3276.8"
 
 [[symbol]]
+layout = "ey00e"
+address = "0001a194"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b0044, pool 000b02b4, 188 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000b00b8"
+to = "1ek7a:000aff54"
+value = {pool = "000b02b4", reader = "000b0044", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b0044, pool 000b02b4, 188 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "0001a2b8"
 former = ["nimble-bug/tbl/jk00c-0001a2b8"]
@@ -592,6 +615,29 @@ value = {pool = "00073458", reader = "000731d4", words = 228}
 note = """
 JL20A reader 000731d4 loads 000175c8 from pool 00073458 at 00073256 (228 \
 masked words matching 7mfk:000736aa)"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001a854"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000af8a8, pool 000afb18, 188 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000af91c"
+to = "1ek7a:000aff54"
+value = {pool = "000afb18", reader = "000af8a8", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000af8a8, pool 000afb18, 188 masked words)."""
 
 [[link]]
 type = "depends"

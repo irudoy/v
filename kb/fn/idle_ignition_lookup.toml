@@ -357,6 +357,23 @@ supports = "identity"
 path = "defs/registries/JK08A.interp.csv"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002b574"
+
+[symbol.interp]
+access = "implicit"
+kernel = "idle_ignition_lookup/fn"
+cols = 8
+step = 32
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002b574"
+to = "1ek7a:0002b588"
+sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
+
+[[symbol]]
 layout = "jk00c"
 address = "00026f74"
 
@@ -442,6 +459,23 @@ supports = "homology"
 at = "jl20a:0002636c"
 to = "7mfk:00026370"
 sha256 = "4387e8c3fbaf776df95ee0effce48fd3a3c861449944218a5fc619fb536e1edb"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002b3e4"
+
+[symbol.interp]
+access = "implicit"
+kernel = "idle_ignition_lookup/fn"
+cols = 8
+step = 32
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002b3e4"
+to = "1ek7a:0002b588"
+sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
 
 [[link]]
 type = "depends"

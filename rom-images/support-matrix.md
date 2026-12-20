@@ -51,12 +51,14 @@ required meanings without a symbol there, each by the state of its status.
 | `1pn5a` | 1A45B, 1A46C, 1A46D, 1A47B, 1PN5A, 1PN5B, 1PP9A, 3GY0D, 3GY1D, 3GY2D, 3GY3D, 3LW0C, 3LW1C, 3LW2C, 3LW3C, 3LW4C, 3LW5C, 3LW6C, CT60C, CT61C, CT62C, CT63C, CT64C, JK35C, JK36C, JK37C, JK38C, JK39C, JK50C, JK51C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1ww3b` | 1WW3B, 3EV2A, 3EV3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `7mfk` | JK00A, JK03A, JK03B, JK08A | supported; ROM `0xD2108..0xD6000`, RAM `0xFFFF5D00..0xFFFF6000` | supported; 12 switched families | supported | supported; mailbox 26; every field available | supported |
+| `ey00e` | 1A45A, 1A46A, 1A46B, 1EH0D, 1EH1D, 1JT0E, 1JT1E, 1JT2E, 1JT3E, 1JT4E, 1JT5E, 1JT6E, 1TH0D, 1TH1D, 1VZ4E, EY00E, EY01E, EY02E, EY03E, EY04E, EY05E, EY06E, JJ78A, JJ78B, JJ79A, JJ79B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `jk00c` | JK00C | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | planned; mailbox 26; every field available | supported; 2 meanings without a symbol (2 absent) |
 | `jk00d` | JK00D | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | planned; mailbox 26; every field available | supported; 2 meanings without a symbol (2 absent) |
 | `jk71b` | JK71B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `jk75c` | JK75C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `jk78c` | JK78C | supported; ROM `0x1CB08..0x20000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 14 switched families, 4 unsupported | planned | planned; mailbox 26; 3 fields unavailable (3 absent) | supported; 13 meanings without a symbol (13 absent) |
 | `jl20a` | JL20A | no target | no target | no target | no target | supported |
+| `jl26b` | 1A44H, 1A45D, 1A45E, 1EW0E, 1NY4E, 1NY5E, 1TG0E, 1TG1E, 1TG2E, 1VU4E, 1VU5E, 3WN6C, 3WN7C, 3WN8C, 3WP4C, 3WP5C, 3WP6C, 3WP7E, JL26B, JL27B, JL28B, JL29B, JL36B, JL37B, JL38B, JL39B, JL48B, JL49B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 
 | Feature | Summary | Specifications |
 | --- | --- | --- |

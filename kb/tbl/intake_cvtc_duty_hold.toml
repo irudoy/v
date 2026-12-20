@@ -264,6 +264,27 @@ Direct stock-binary bin-reader match against 1me3b:0011cfea (reader \
 0011dd08, pool 0011de94, 151 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "000120a4"
+level = "code"
+summary = """
+Intake CVTC - Hold Duty uses the target-local operand at 000120a4. Its \
+geometry and role correspond to 1ME3B 00011efc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c3b4 (reader \
+00139726, pool 00139860, 126 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00139754"
+to = "1ek7a:0013c3b4"
+value = {pool = "00139860", reader = "00139726", words = 126}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c3b4 (reader \
+00139726, pool 00139860, 126 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0001239e"
 level = "code"
@@ -334,6 +355,27 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:000e844c"
 
+[[symbol]]
+layout = "jl26b"
+address = "000125a8"
+level = "code"
+summary = """
+Intake CVTC - Hold Duty uses the target-local operand at 000125a8. Its \
+geometry and role correspond to 1ME3B 00011efc."""
+note = """
+Direct stock-binary bin-reader match against 1my2a:00134392 (reader \
+0013542c, pool 001355b8, 151 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00135486"
+to = "1my2a:00134392"
+value = {pool = "001355b8", reader = "0013542c", words = 151}
+note = """
+Direct stock-binary bin-reader match against 1my2a:00134392 (reader \
+0013542c, pool 001355b8, 151 masked words)."""
+
 [[link]]
 type = "axis"
 to = "intake_cvtc_duty_axis_x/axis"
@@ -357,6 +399,11 @@ at = "1me3b:0011cfe6"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0013c3bc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl26b:0013548a"
 
 [[link]]
 type = "axis"
@@ -382,6 +429,11 @@ at = "1me3b:0011cfe8"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0013c3bc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl26b:0013548a"
 
 [[link]]
 type = "reader"

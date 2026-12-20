@@ -353,6 +353,36 @@ homology_anchor = false
 layouts = { 1mb6a = "1MB6A" }
 evidence = "Facelift SH705828N 1 MiB VQ25HR 7AT 2WD ASCD-ASL L0 definitions family for Infiniti M25 (Y51) RUS (SWID 11MFYQN2; SH7058 four-domain checksums with runtime_a 0x9544/0x954c and runtime_b end 0x22444; all 15 1NH0C interpolation kernels and 37 wrappers relocated byte-identically)."
 
+[family.sh7059_ey00e]
+kind = "exact-code"
+members = ["1A45A", "1A46A", "1A46B", "1EH0D", "1EH1D", "1JT0E", "1JT1E", "1JT2E", "1JT3E", "1JT4E", "1JT5E", "1JT6E", "1TH0D", "1TH1D", "1VZ4E", "EY00E", "EY01E", "EY02E", "EY03E", "EY04E", "EY05E", "EY06E", "JJ78A", "JJ78B", "JJ79A", "JJ79B"]
+canonical = "EY00E"
+mcu = "SH7059"
+flash_size = 0x180000
+software_ids = ["2FZ35YN21"]
+same_address_inheritance = true
+l0 = true
+homology_anchor = false
+layouts = { ey00e = "EY00E" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x008200", "0x020000:0x180000"]
+evidence = "CONSULT .dat-converted SH7059 1.5 MiB VQ37VHR USDM L0 exact-code family (2012 MY USDM G37 + 370Z, CONSULT SWID 2FZ3Z6N9, 26 final revisions; donor 1UX0A [0x0000..0x8200) prefix a260abb3de99; 37.0 percent symmetric 64-byte code-window similarity against 1EK7A; runtime_a 0x982c/0x9830, retained vector_sum16 0x7c56; code region 0x020000..0x180000 SHA-256 065db7c81b959bf8 byte-identical across all members)."
+
+[family.sh7059_jl26b]
+kind = "exact-code"
+members = ["1A44H", "1A45D", "1A45E", "1EW0E", "1NY4E", "1NY5E", "1TG0E", "1TG1E", "1TG2E", "1VU4E", "1VU5E", "3WN6C", "3WN7C", "3WN8C", "3WP4C", "3WP5C", "3WP6C", "3WP7E", "JL26B", "JL27B", "JL28B", "JL29B", "JL36B", "JL37B", "JL38B", "JL39B", "JL48B", "JL49B"]
+canonical = "JL26B"
+mcu = "SH7059"
+flash_size = 0x180000
+software_ids = ["2FZ35YN21"]
+same_address_inheritance = true
+l0 = true
+homology_anchor = false
+layouts = { jl26b = "JL26B" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x008200", "0x020000:0x180000"]
+evidence = "CONSULT .dat-converted SH7059 1.5 MiB VQ37VHR USDM L0 exact-code family (2011 MY USDM G37 + 370Z, CONSULT SWID 2FZ3Z5N212, 28 final revisions; donor 1UX0A [0x0000..0x8200) prefix a260abb3de99; 28.4 percent symmetric 64-byte code-window similarity against 1EK7A; runtime_a 0x989c/0x98a4, retained vector_sum16 0x7c56; code region 0x020000..0x180000 SHA-256 311bfe2bb22cd31e byte-identical across all members)."
+
 [[relationship]]
 left_family = "sh7058_8mfk"
 right_family = "sh7058_1nb0a"
@@ -513,3 +543,17 @@ right_family = "sh7058_jk78c"
 kind = "cross-generation-engine-homolog"
 direct_address_inheritance = false
 evidence = "Both applications carry the VQ37 diagnostic descriptor layout without the exhaust camshaft records. Exact relocated anchors exist, the longest being 1,387 bytes from 1ME3B 0x025464 to JK78C 0x024c98, but symmetric code-window coverage is 1.17 percent. Semantic transfer requires independent structure recovery."
+
+[[relationship]]
+left_family = "sh7059_1ek7a"
+right_family = "sh7059_ey00e"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7059 1.5 MiB VQ37VHR 2FZ35YN21 images with 37.0 percent symmetric 64-byte code-window similarity, 37/37 fused interpolation kernels relocated byte-identically, and a 95-word masked-identical rev-limit fuel-cut state machine; all definitions, VQ37 native tables, and fuel-cut bindings verify directly against the stock binaries."
+
+[[relationship]]
+left_family = "sh7059_1ek7a"
+right_family = "sh7059_jl26b"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7059 1.5 MiB VQ37VHR 2FZ35YN21 images with 28.4 percent symmetric 64-byte code-window similarity, 37/37 fused interpolation kernels relocated byte-identically, and a 95-word masked-identical rev-limit fuel-cut state machine; all definitions, VQ37 native tables, and fuel-cut bindings verify directly against the stock binaries."

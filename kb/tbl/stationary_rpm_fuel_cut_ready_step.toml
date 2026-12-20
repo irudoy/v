@@ -478,6 +478,24 @@ value = {named = ["0000911c", "000124d2", "0004f324", "ffff11bc", "ffff16a6", "f
 key = "body"
 
 [[symbol]]
+layout = "ey00e"
+address = "00013da6"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader \
+0007cd9c, pool 0007ce90, 62 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0007cdfe"
+to = "1ek7a:0007c9b0"
+value = {pool = "0007ce90", reader = "0007cd9c", words = 62}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader \
+0007cd9c, pool 0007ce90, 62 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "000147cf"
 former = ["vanilla-warthog/tbl/jk00c-000147cf"]
@@ -567,6 +585,24 @@ value = {call = "0004f304", pool = "0004f3e4", reader = "0004f290", words = 150,
 note = """
 JL20A reader 0004f290 loads 000124d2 from pool 0004f3e4 at 0004f300 (150 \
 masked words matching 7mfk:0004f394), calling 00026384 at 0004f304"""
+
+[[symbol]]
+layout = "jl26b"
+address = "00014392"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader \
+0007c84c, pool 0007c940, 62 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0007c8ae"
+to = "1ek7a:0007c9b0"
+value = {pool = "0007c940", reader = "0007c84c", words = 62}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader \
+0007c84c, pool 0007c940, 62 masked words)."""
 
 [[link]]
 type = "index"

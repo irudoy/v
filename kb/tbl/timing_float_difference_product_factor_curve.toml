@@ -304,6 +304,27 @@ Direct stock-binary bin-reader match against 1me3b:00066258 (reader \
 000664e0, pool 00066808, 96 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0001523e"
+level = "code"
+summary = """
+Timing Float Difference Product Factor Curve uses the target-local operand \
+at 0001523e. Its geometry and role correspond to 1ME3B 000150e6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067588 (reader \
+00067ae4, pool 00067e0c, 96 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00067bbc"
+to = "1ek7a:00067588"
+value = {pool = "00067e0c", reader = "00067ae4", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067588 (reader \
+00067ae4, pool 00067e0c, 96 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00015050"
 level = "code"
@@ -383,6 +404,27 @@ The complete primary listing establishes the 32x1 uint16 table operand at \
 scaled lookup joins two independently indexed factors and a bounded word \
 difference in the output product, followed by a separate calibrated \
 subtraction."""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001581a"
+level = "code"
+summary = """
+Timing Float Difference Product Factor Curve uses the target-local operand \
+at 0001581a. Its geometry and role correspond to 1ME3B 000150e6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067588 (reader \
+00067600, pool 00067928, 96 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000676d8"
+to = "1ek7a:00067588"
+value = {pool = "00067928", reader = "00067600", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067588 (reader \
+00067600, pool 00067928, 96 masked words)."""
 
 [[link]]
 type = "axis"

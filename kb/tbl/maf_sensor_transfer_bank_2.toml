@@ -792,6 +792,24 @@ to = "dual_bank_maf_diagnostic_coordinator/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "00015c4e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00047920 (reader \
+000477e2, pool 00047970, 165 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000478ec"
+to = "1ek7a:00047920"
+value = {pool = "00047970", reader = "000477e2", words = 165}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00047920 (reader \
+000477e2, pool 00047970, 165 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "000165d6"
 former = ["hypnotic-collie/tbl/jk00c-000165d6"]
@@ -903,6 +921,24 @@ value = {call = "0003a942", pool = "0003ab68", reader = "0003a900", words = 63, 
 note = """
 JL20A reader 0003a900 loads 000141f4 from pool 0003ab68 at 0003a932 (63 \
 masked words matching 7mfk:0003a936), calling 0002640c at 0003a942"""
+
+[[symbol]]
+layout = "jl26b"
+address = "000161fa"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00047920 (reader \
+00047494, pool 00047628, 165 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0004759e"
+to = "1ek7a:00047920"
+value = {pool = "00047628", reader = "00047494", words = 165}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00047920 (reader \
+00047494, pool 00047628, 165 masked words)."""
 
 [[link]]
 type = "index"

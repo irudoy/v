@@ -430,6 +430,24 @@ to = "ignition_lookup/fn/7mfk"
 relies = "level"
 
 [[symbol]]
+layout = "ey00e"
+address = "00013856"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b8e (reader \
+00075ef8, pool 00076044, 124 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00075f7e"
+to = "1ek7a:00075b8e"
+value = {pool = "00076044", reader = "00075ef8", words = 124}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b8e (reader \
+00075ef8, pool 00076044, 124 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "0001419b"
 former = ["abstract-firefly/axis/jk00c-0001419b"]
@@ -543,6 +561,24 @@ value = {call = "000495e6", pool = "000496a8", reader = "000493d4", words = 365,
 note = """
 JL20A reader 000493d4 loads 00011ebe from pool 000496a8 at 000495de (365 \
 masked words matching 7mfk:000495f2), calling 0002622c at 000495e6"""
+
+[[symbol]]
+layout = "jl26b"
+address = "00013e1a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b8e (reader \
+000759e0, pool 00075b2c, 124 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00075a66"
+to = "1ek7a:00075b8e"
+value = {pool = "00075b2c", reader = "000759e0", words = 124}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b8e (reader \
+000759e0, pool 00075b2c, 124 masked words)."""
 
 [[link]]
 type = "depends"

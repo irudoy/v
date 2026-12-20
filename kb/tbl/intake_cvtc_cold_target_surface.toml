@@ -731,6 +731,20 @@ at = "1ww3b:000634b0"
 value = "d4ac66936de34a0b"
 
 [[status]]
+layout = "ey00e"
+state = "absent"
+note = """
+The EY00E intake-CVTC coordinator at 00135910 (task-list word 000222f4) uses \
+the VQ37 uint16 intake-CVTC target and duty architecture rather than the \
+7MFK uint8 coolant-blended surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:000222f4"
+value = "00135910"
+
+[[status]]
 layout = "jk71b"
 state = "absent"
 note = """
@@ -768,6 +782,20 @@ at = "jk78c:000e5942"
 note = """
 dispatcher 000e5930 calls 000e635a, which is rts; nop, where source \
 dispatcher 000bd170 calls target accessor 000bda64"""
+
+[[status]]
+layout = "jl26b"
+state = "absent"
+note = """
+The JL26B intake-CVTC coordinator at 00131e78 (task-list word 0002231c) uses \
+the VQ37 uint16 intake-CVTC target and duty architecture rather than the \
+7MFK uint8 coolant-blended surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0002231c"
+value = "00131e78"
 
 [[link]]
 type = "depends"

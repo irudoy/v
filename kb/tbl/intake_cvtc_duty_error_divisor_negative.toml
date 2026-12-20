@@ -262,6 +262,27 @@ Direct stock-binary bin-reader match against 1me3b:0011d22c (reader \
 0011df32, pool 0011e180, 209 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "000121a4"
+level = "code"
+summary = """
+Intake CVTC - Negative Error Divisor uses the target-local operand at \
+000121a4. Its geometry and role correspond to 1ME3B 0001207c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c26c (reader \
+001395c0, pool 00139840, 179 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0013960c"
+to = "1ek7a:0013c26c"
+value = {pool = "00139840", reader = "001395c0", words = 179}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c26c (reader \
+001395c0, pool 00139840, 179 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0001251e"
 level = "code"
@@ -332,6 +353,27 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:000e8680"
 
+[[symbol]]
+layout = "jl26b"
+address = "00012728"
+level = "code"
+summary = """
+Intake CVTC - Negative Error Divisor uses the target-local operand at \
+00012728. Its geometry and role correspond to 1ME3B 0001207c."""
+note = """
+Direct stock-binary bin-reader match against 1my2a:001345d4 (reader \
+00135656, pool 001358a4, 209 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:001356c8"
+to = "1my2a:001345d4"
+value = {pool = "001358a4", reader = "00135656", words = 209}
+note = """
+Direct stock-binary bin-reader match against 1my2a:001345d4 (reader \
+00135656, pool 001358a4, 209 masked words)."""
+
 [[link]]
 type = "axis"
 to = "intake_cvtc_duty_axis_x/axis"
@@ -355,6 +397,11 @@ at = "1me3b:0011d22a"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0013c274"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl26b:001356d8"
 
 [[link]]
 type = "axis"
@@ -380,6 +427,11 @@ at = "1me3b:0011d228"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0013c274"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jl26b:001356d8"
 
 [[link]]
 type = "reader"

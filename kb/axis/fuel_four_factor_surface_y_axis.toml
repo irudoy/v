@@ -247,6 +247,24 @@ Direct stock-binary bin-reader match against 1me3b:0008281c (reader \
 000829a0, pool 00082c28, 216 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0001467a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c58 (reader \
+000848fc, pool 00084b88, 216 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00084a54"
+to = "1ek7a:00083c58"
+value = {pool = "00084b88", reader = "000848fc", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c58 (reader \
+000848fc, pool 00084b88, 216 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00014538"
 level = "code"
@@ -322,6 +340,24 @@ The y coordinate is the bounded raw result derived from word ffff33a4 \
 through helper 00021ce8 and offset 420. The explicit byte-axis resolver \
 bounds the final index at 7. Physical quantity and conversion remain \
 unresolved."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00014ca6"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c58 (reader \
+000843b4, pool 00084640, 216 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0008450c"
+to = "1ek7a:00083c58"
+value = {pool = "00084640", reader = "000843b4", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c58 (reader \
+000843b4, pool 00084640, 216 masked words)."""
 
 [[link]]
 type = "reader"

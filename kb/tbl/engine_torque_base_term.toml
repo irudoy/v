@@ -572,6 +572,24 @@ supports = "scale"
 value = "Engine Torque Map|Metric Engine Torque (x*0.1-3276.8)"
 
 [[symbol]]
+layout = "ey00e"
+address = "00017266"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009b8da (reader \
+0009b9f8, pool 0009bba8, 74 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0009ba5a"
+to = "1ek7a:0009b8da"
+value = {pool = "0009bba8", reader = "0009b9f8", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009b8da (reader \
+0009b9f8, pool 0009bba8, 74 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "000179a2"
 former = ["vigorous-dinosaur/tbl/jk00c-000179a2"]
@@ -666,6 +684,24 @@ value = {call = "0006584a", pool = "00065954", reader = "000657d2", words = 89, 
 note = """
 JL20A reader 000657d2 loads 000154a0 from pool 00065954 at 00065844 (89 \
 masked words matching 7mfk:00065c98), calling 000264c8 at 0006584a"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001789a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009b8da (reader \
+0009b22c, pool 0009b3dc, 74 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0009b28e"
+to = "1ek7a:0009b8da"
+value = {pool = "0009b3dc", reader = "0009b22c", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009b8da (reader \
+0009b22c, pool 0009b3dc, 74 masked words)."""
 
 [[link]]
 type = "depends"

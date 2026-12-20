@@ -706,6 +706,45 @@ supports = "scale"
 value = "Knock Strength Threshold (x*0.0015259)"
 
 [[symbol]]
+layout = "ey00e"
+address = "00011f24"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
+00074130, pool 00074374, 38 masked words)."""
+
+[symbol.editor]
+static_axis_x = [
+    400,
+    800,
+    1200,
+    1600,
+    2000,
+    2400,
+    2800,
+    3200,
+    3600,
+    4000,
+    4400,
+    4800,
+    5200,
+    5800,
+    6300,
+    6800,
+]
+static_axis_x_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0007415a"
+to = "1ek7a:00073d6e"
+value = {pool = "00074374", reader = "00074130", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
+00074130, pool 00074374, 38 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "00012e12"
 former = ["towering-pronghorn/tbl/jk00c-00012e12"]
@@ -833,6 +872,45 @@ value = {call = "0004a018", pool = "0004a1f0", reader = "00049fe8", words = 39, 
 note = """
 JL20A reader 00049fe8 loads 0001108e from pool 0004a1f0 at 0004a000 (39 \
 masked words matching 7mfk:0004a014), calling 000264f4 at 0004a018"""
+
+[[symbol]]
+layout = "jl26b"
+address = "000124a8"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
+00073c34, pool 00073e78, 38 masked words)."""
+
+[symbol.editor]
+static_axis_x = [
+    400,
+    800,
+    1200,
+    1600,
+    2000,
+    2400,
+    2800,
+    3200,
+    3600,
+    4000,
+    4400,
+    4800,
+    5200,
+    5800,
+    6300,
+    6800,
+]
+static_axis_x_name = "Engine Speed [RPM]"
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00073c5e"
+to = "1ek7a:00073d6e"
+value = {pool = "00073e78", reader = "00073c34", words = 38}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
+00073c34, pool 00073e78, 38 masked words)."""
 
 [[link]]
 type = "axis"

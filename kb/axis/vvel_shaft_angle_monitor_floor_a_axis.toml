@@ -322,6 +322,24 @@ Anchored stock-binary bin-reader match against 1me3b:00061dfa (reader \
 00062010, pool 000622d0, anchor 00062090/00061d48, 13 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "000159ae"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000630f2 (reader \
+0006367a, pool 000638b4, 85 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0006372e"
+to = "1ek7a:000630f2"
+value = {anchor = "00063c40", donor_anchor = "0006360c", pool = "000638b4", reader = "0006367a", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000630f2 (reader \
+0006367a, pool 000638b4, 85 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00015550"
 level = "code"
@@ -396,6 +414,24 @@ floor A; the coordinate is 0xFFFF11A6."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:00055298"
+
+[[symbol]]
+layout = "jl26b"
+address = "00015f1a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000630f2 (reader \
+00063182, pool 000633bc, 41 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00063236"
+to = "1ek7a:000630f2"
+value = {anchor = "0006376e", donor_anchor = "00063634", pool = "000633bc", reader = "00063182", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000630f2 (reader \
+00063182, pool 000633bc, 41 masked words)."""
 
 [[link]]
 type = "reader"

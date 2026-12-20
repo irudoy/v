@@ -394,6 +394,24 @@ value = {named = ["00026524", "00026740", "0003b520", "0003e548"], span = 1}
 key = "reference"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002bc54"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_32_lookup/fn"
+cols = 32
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002bc54"
+to = "1ek7a:0002bc68"
+sha256 = "a85be9101cb4ff81509714cdd42cd950e43f52f3719f3d30c7e08a0d3a6c7e85"
+
+[[symbol]]
 layout = "jk00c"
 address = "00027128"
 former = ["jasmine-wallaby/fn/jk00c-00027128"]
@@ -481,6 +499,24 @@ supports = "homology"
 at = "jl20a:00026520"
 to = "7mfk:00026524"
 sha256 = "69a5b421e30c27f8b6033e258591cd9b5831edc0666426eea26235edf261d63e"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002bac4"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_32_lookup/fn"
+cols = 32
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002bac4"
+to = "1ek7a:0002bc68"
+sha256 = "a85be9101cb4ff81509714cdd42cd950e43f52f3719f3d30c7e08a0d3a6c7e85"
 
 [[link]]
 type = "depends"

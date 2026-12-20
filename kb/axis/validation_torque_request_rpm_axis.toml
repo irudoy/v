@@ -432,6 +432,24 @@ to = "validation_torque_row_inverse_lookup/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "0001b588"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000afef4 (reader \
+000b0044, pool 000b02ac, 188 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000b0058"
+to = "1ek7a:000afef4"
+value = {pool = "000b02ac", reader = "000b0044", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000afef4 (reader \
+000b0044, pool 000b02ac, 188 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "0001b694"
 former = ["notorious-marmoset/axis/jk00c-0001b694"]
@@ -542,6 +560,24 @@ value = {pool = "00073450", reader = "000731d4", words = 228}
 note = """
 JL20A reader 000731d4 loads 00018716 from pool 00073450 at 000731e8 (228 \
 masked words matching 7mfk:0007363c)"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001bc47"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000afef4 (reader \
+000af8a8, pool 000afb10, 188 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000af8bc"
+to = "1ek7a:000afef4"
+value = {pool = "000afb10", reader = "000af8a8", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000afef4 (reader \
+000af8a8, pool 000afb10, 188 masked words)."""
 
 [[link]]
 type = "index"

@@ -853,6 +853,20 @@ at = "1ww3b:000759a2"
 value = "d45cd25c420b670d"
 
 [[status]]
+layout = "ey00e"
+state = "absent"
+note = """
+The EY00E ignition coordinator at 0007b2b4 (task-list word 00022284) \
+dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK \
+high-octane/high-detonation/gated surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00022284"
+value = "0007b2b4"
+
+[[status]]
 layout = "jk71b"
 state = "absent"
 note = """
@@ -877,6 +891,20 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk75c:000656a0"
 value = "d485602cd68580f8"
+
+[[status]]
+layout = "jl26b"
+state = "absent"
+note = """
+The JL26B ignition coordinator at 0007ad78 (task-list word 000222ac) \
+dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK \
+high-octane/high-detonation/gated surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000222ac"
+value = "0007ad78"
 
 [[link]]
 type = "depends"

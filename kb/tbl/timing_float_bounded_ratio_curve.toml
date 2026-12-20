@@ -303,6 +303,27 @@ Direct stock-binary bin-reader match against 1me3b:00065688 (reader \
 00065962, pool 00065be0, 120 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00015de8"
+level = "code"
+summary = """
+Timing Float Bounded Ratio Curve uses the target-local operand at 00015de8. \
+Its geometry and role correspond to 1ME3B 00015ab0."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000669b8 (reader \
+00066f6e, pool 00067200, 120 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00066fec"
+to = "1ek7a:000669b8"
+value = {pool = "00067200", reader = "00066f6e", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000669b8 (reader \
+00066f6e, pool 00067200, 120 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "000159fa"
 level = "code"
@@ -382,6 +403,27 @@ The complete primary listing establishes the 16x1 uint16 table operand at \
 00015736 in reader 000584bc. Shared response curve in FUN_000584BC and \
 FUN_000589E8. Both readers form a protected ratio, bound the float \
 coordinate, and apply this curve in separate producer-model branches."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00016394"
+level = "code"
+summary = """
+Timing Float Bounded Ratio Curve uses the target-local operand at 00016394. \
+Its geometry and role correspond to 1ME3B 00015ab0."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000669b8 (reader \
+00066a8a, pool 00066d1c, 120 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00066b08"
+to = "1ek7a:000669b8"
+value = {pool = "00066d1c", reader = "00066a8a", words = 120}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000669b8 (reader \
+00066a8a, pool 00066d1c, 120 masked words)."""
 
 [[link]]
 type = "axis"

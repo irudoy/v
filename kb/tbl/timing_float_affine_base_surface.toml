@@ -303,6 +303,27 @@ Direct stock-binary bin-reader match against 1me3b:00064ea2 (reader \
 000651ba, pool 0006531c, 85 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00011224"
+level = "code"
+summary = """
+Timing Float Affine Base Surface uses the target-local operand at 00011224. \
+Its geometry and role correspond to 1ME3B 000110fc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661d2 (reader \
+000667c6, pool 00066928, 85 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00066806"
+to = "1ek7a:000661d2"
+value = {pool = "00066928", reader = "000667c6", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661d2 (reader \
+000667c6, pool 00066928, 85 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0001159e"
 level = "code"
@@ -382,6 +403,27 @@ The complete primary listing establishes the 16x16 uint16 table operand at \
 0001124e in reader 00057d88. Base surface in the float producer tree rooted \
 at FUN_00057782. FUN_00057D88 applies nominal -300 + raw*0.01 and combines \
 the result with a separately looked-up gain and byte-scaled term."""
+
+[[symbol]]
+layout = "jl26b"
+address = "000117a8"
+level = "code"
+summary = """
+Timing Float Affine Base Surface uses the target-local operand at 000117a8. \
+Its geometry and role correspond to 1ME3B 000110fc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661d2 (reader \
+000662d6, pool 00066444, 85 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00066316"
+to = "1ek7a:000661d2"
+value = {pool = "00066444", reader = "000662d6", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661d2 (reader \
+000662d6, pool 00066444, 85 masked words)."""
 
 [[link]]
 type = "axis"

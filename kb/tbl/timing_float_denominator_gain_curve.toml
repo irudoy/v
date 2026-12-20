@@ -301,6 +301,27 @@ Direct stock-binary bin-reader match against 1me3b:00065d5c (reader \
 0006608a, pool 00066248, 115 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00014fde"
+level = "code"
+summary = """
+Timing Float Denominator Gain Curve uses the target-local operand at \
+00014fde. Its geometry and role correspond to 1ME3B 00014e86."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006708c (reader \
+0006768e, pool 0006784c, 115 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000676c0"
+to = "1ek7a:0006708c"
+value = {pool = "0006784c", reader = "0006768e", words = 115}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006708c (reader \
+0006768e, pool 0006784c, 115 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00014df0"
 level = "code"
@@ -379,6 +400,27 @@ The complete primary listing establishes the 16x1 uint16 table operand at \
 00014b0c in reader 00058f94. Gain curve used in the denominator product of \
 FUN_00058F94. The float-derived coordinate is bounded before lookup, and the \
 scaled word contributes to a separate protected ratio."""
+
+[[symbol]]
+layout = "jl26b"
+address = "000155ba"
+level = "code"
+summary = """
+Timing Float Denominator Gain Curve uses the target-local operand at \
+000155ba. Its geometry and role correspond to 1ME3B 00014e86."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006708c (reader \
+000671aa, pool 00067368, 115 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000671dc"
+to = "1ek7a:0006708c"
+value = {pool = "00067368", reader = "000671aa", words = 115}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006708c (reader \
+000671aa, pool 00067368, 115 masked words)."""
 
 [[link]]
 type = "axis"

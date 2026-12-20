@@ -323,6 +323,27 @@ Direct stock-binary bin-reader match against 1me3b:000a6436 (reader \
 000a65a8, pool 000a6a40, 560 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00017006"
+level = "code"
+summary = """
+Gear Transition Request - Reference Multiplier uses the target-local operand \
+at 00017006. Its geometry and role correspond to 1ME3B 00016af6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b821c (reader \
+000b8264, pool 000b84e0, 22 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000b8324"
+to = "1ek7a:000b821c"
+value = {pool = "000b84e0", reader = "000b8264", words = 22}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b821c (reader \
+000b8264, pool 000b84e0, 22 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "000166c8"
 level = "code"
@@ -398,6 +419,27 @@ no frame 0x174 record, so the latched gear indices do not diverge."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:00096f8c"
+
+[[symbol]]
+layout = "jl26b"
+address = "0001763a"
+level = "code"
+summary = """
+Gear Transition Request - Reference Multiplier uses the target-local operand \
+at 0001763a. Its geometry and role correspond to 1ME3B 00016af6."""
+note = """
+Direct stock-binary bin-reader match against 1my2a:000aa22a (reader \
+000aad8e, pool 000aae64, 102 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000aad9e"
+to = "1my2a:000aa22a"
+value = {pool = "000aae64", reader = "000aad8e", words = 102}
+note = """
+Direct stock-binary bin-reader match against 1my2a:000aa22a (reader \
+000aad8e, pool 000aae64, 102 masked words)."""
 
 [[link]]
 type = "reader"

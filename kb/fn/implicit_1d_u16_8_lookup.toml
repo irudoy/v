@@ -321,6 +321,23 @@ supports = "identity"
 path = "defs/registries/JK08A.interp.csv"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002b6c0"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_8_lookup/fn"
+cols = 8
+step = 8192
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002b6c0"
+to = "1ek7a:0002b6d4"
+sha256 = "78e203bfbc44dd183a9e0e48185c7f5dac94f89c1ead2478c904f06dcc22c039"
+
+[[symbol]]
 layout = "jk00c"
 address = "00026fdc"
 former = ["viridian-bird/fn/jk00c-00026fdc"]
@@ -408,3 +425,20 @@ supports = "homology"
 at = "jl20a:000263d4"
 to = "7mfk:000263d8"
 sha256 = "ddd42efc04d77b07a6a8a33bd9a80e20712de9c000ff8915564d739f51fa3903"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002b530"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_8_lookup/fn"
+cols = 8
+step = 8192
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002b530"
+to = "1ek7a:0002b6d4"
+sha256 = "78e203bfbc44dd183a9e0e48185c7f5dac94f89c1ead2478c904f06dcc22c039"

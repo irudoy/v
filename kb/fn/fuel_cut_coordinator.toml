@@ -147,6 +147,19 @@ Task-list word 0002215c dispatches the periodic fuel-cut coordinator at \
 0007aaa8."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0007c228"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:000221dc"
+value = "0007c228"
+note = """
+Task-list word 000221dc dispatches the periodic fuel-cut coordinator at \
+0007c228."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00069480"
 level = "code"
@@ -192,3 +205,16 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jk78c:00021ac8"
 value = "0006a9b0"
+
+[[symbol]]
+layout = "jl26b"
+address = "0007bcec"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00022204"
+value = "0007bcec"
+note = """
+Task-list word 00022204 dispatches the periodic fuel-cut coordinator at \
+0007bcec."""

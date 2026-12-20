@@ -485,6 +485,24 @@ value = {named = ["0000a9aa", "00012552", "000224f8"], span = 1}
 key = "linked"
 
 [[symbol]]
+layout = "ey00e"
+address = "00013dfe"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084396 (reader \
+000850fa, pool 00085354, 73 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00085192"
+to = "1ek7a:00084396"
+value = {pool = "00085354", reader = "000850fa", words = 73}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084396 (reader \
+000850fa, pool 00085354, 73 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "0001487f"
 former = ["dancing-silkworm/tbl/jk00c-0001487f"]
@@ -578,6 +596,24 @@ value = {call = "0005591c", pool = "00055a5c", reader = "00055896", words = 212,
 note = """
 JL20A reader 00055896 loads 00012552 from pool 00055a5c at 00055914 (212 \
 masked words matching 7mfk:000559c8), calling 00026470 at 0005591c"""
+
+[[symbol]]
+layout = "jl26b"
+address = "000143fa"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084396 (reader \
+00084bb2, pool 00084e0c, 73 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00084c4a"
+to = "1ek7a:00084396"
+value = {pool = "00084e0c", reader = "00084bb2", words = 73}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084396 (reader \
+00084bb2, pool 00084e0c, 73 masked words)."""
 
 [[link]]
 type = "depends"

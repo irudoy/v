@@ -328,6 +328,27 @@ Direct stock-binary bin-reader match against 1me3b:000b3fe0 (reader \
 000b3c1a, pool 000b3fb0, 54 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00009562"
+level = "code"
+summary = """
+Gear Transition Request - Input Word Gate Threshold uses the target-local \
+operand at 00009562. Its geometry and role correspond to 1ME3B 00009456."""
+note = """
+Direct stock-binary bin-reader match against 1mh2a:000b3e46 (reader \
+000b7482, pool 000b7920, offset 0x6, 34 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000b7848"
+to = "1mh2a:000b3e46"
+value = {offset = 6, pool = "000b7920", reader = "000b7482", words = 34}
+note = """
+Direct stock-binary bin-reader match against 1mh2a:000b3e46 (reader \
+000b7482, pool 000b7920, offset 0x6, 34 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00009168"
 level = "code"
@@ -406,6 +427,27 @@ no frame 0x174 record, so the latched gear indices do not diverge. The stock \
 kind = "l0"
 supports = "identity"
 at = "jk78c:00096d8c"
+
+[[symbol]]
+layout = "jl26b"
+address = "000095c2"
+level = "code"
+summary = """
+Gear Transition Request - Input Word Gate Threshold uses the target-local \
+operand at 000095c2. Its geometry and role correspond to 1ME3B 00009456."""
+note = """
+Direct stock-binary bin-reader match against 1my2a:000b7646 (reader \
+000b7d44, pool 000b86d0, 180 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000b8606"
+to = "1my2a:000b7646"
+value = {pool = "000b86d0", reader = "000b7d44", words = 180}
+note = """
+Direct stock-binary bin-reader match against 1my2a:000b7646 (reader \
+000b7d44, pool 000b86d0, 180 masked words)."""
 
 [[link]]
 type = "reader"

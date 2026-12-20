@@ -302,6 +302,27 @@ Direct stock-binary bin-reader match against 1me3b:00064844 (reader \
 00064886, pool 00064dec, 361 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0001492a"
+level = "code"
+summary = """
+Timing Float Scale Coefficient Curve uses the target-local operand at \
+0001492a. Its geometry and role correspond to 1ME3B 00014892."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065b74 (reader \
+00065e92, pool 000663f8, 355 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000661a8"
+to = "1ek7a:00065b74"
+value = {pool = "000663f8", reader = "00065e92", words = 355}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065b74 (reader \
+00065e92, pool 000663f8, 355 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0001487c"
 level = "code"
@@ -381,6 +402,27 @@ The complete primary listing establishes the 16x1 uint16 table operand at \
 00014598 in reader 00058ae8. Word coefficient curve of FUN_00058AE8. The \
 lookup result is converted to float and scaled by a fixed binary coefficient \
 in the producer tree."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00014fa6"
+level = "code"
+summary = """
+Timing Float Scale Coefficient Curve uses the target-local operand at \
+00014fa6. Its geometry and role correspond to 1ME3B 00014892."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065b74 (reader \
+0006599a, pool 00065f00, 193 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00065cb0"
+to = "1ek7a:00065b74"
+value = {pool = "00065f00", reader = "0006599a", words = 193}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065b74 (reader \
+0006599a, pool 00065f00, 193 masked words)."""
 
 [[link]]
 type = "axis"

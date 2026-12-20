@@ -287,6 +287,27 @@ Direct stock-binary bin-reader match against 1me3b:000789c8 (reader \
 00078c34, pool 00078e2c, 235 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00009adc"
+level = "code"
+summary = """
+Timing Adjusted Coordinate Upper Bound uses the target-local operand at \
+00009adc. Its geometry and role correspond to 1ME3B 00009924."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+0007a354, pool 0007a4cc, 113 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0007a3b0"
+to = "1ek7a:00079fb0"
+value = {pool = "0007a4cc", reader = "0007a354", words = 113}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+0007a354, pool 0007a4cc, 113 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0000955a"
 level = "code"
@@ -365,6 +386,27 @@ The complete primary listing establishes the 8x8 uint8 table operand at \
 indexed by word ffff11e0 and byte ffff1042. Result-128 is cached at ffff1f47 \
 and limits the adjusted ffff12be term before subsequent slew, clamp and mode \
 paths publish ffff1f45. It is not the sole final timing term."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00009b50"
+level = "code"
+summary = """
+Timing Adjusted Coordinate Upper Bound uses the target-local operand at \
+00009b50. Its geometry and role correspond to 1ME3B 00009924."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+00079e30, pool 00079fa8, 113 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00079e8c"
+to = "1ek7a:00079fb0"
+value = {pool = "00079fa8", reader = "00079e30", words = 113}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+00079e30, pool 00079fa8, 113 masked words)."""
 
 [[link]]
 type = "axis"

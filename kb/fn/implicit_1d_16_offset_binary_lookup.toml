@@ -335,6 +335,23 @@ supports = "identity"
 path = "defs/registries/JK08A.interp.csv"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002b7bc"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_16_offset_binary_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002b7bc"
+to = "1ek7a:0002b7d0"
+sha256 = "7d0cd13e02069c1521f07a754981f9f181ab44203a0dd687087533f97fa58205"
+
+[[symbol]]
 layout = "jk00c"
 address = "00027030"
 former = ["discerning-mouflon/fn/jk00c-00027030"]
@@ -422,6 +439,23 @@ supports = "homology"
 at = "jl20a:00026428"
 to = "7mfk:0002642c"
 sha256 = "fd167ca321089146f392ede5fb2b6067f5bbbfc2c9389f2452dd95f10be437bf"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002b62c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_16_offset_binary_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002b62c"
+to = "1ek7a:0002b7d0"
+sha256 = "7d0cd13e02069c1521f07a754981f9f181ab44203a0dd687087533f97fa58205"
 
 [[link]]
 type = "depends"

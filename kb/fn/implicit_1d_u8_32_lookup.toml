@@ -321,6 +321,23 @@ supports = "identity"
 path = "defs/registries/JK08A.interp.csv"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002b618"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_32_lookup/fn"
+cols = 32
+step = 8
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002b618"
+to = "1ek7a:0002b62c"
+sha256 = "61d6059f238c1d65e06a8201b660b4ce1d9636b227f2d082baa4f468d1beb963"
+
+[[symbol]]
 layout = "jk00c"
 address = "00026fa4"
 former = ["remarkable-carp/fn/jk00c-00026fa4"]
@@ -408,3 +425,20 @@ supports = "homology"
 at = "jl20a:0002639c"
 to = "7mfk:000263a0"
 sha256 = "00637ae66153127093e9477ddf2a7b8aee265f038d3b4b4012becbe9a61a1730"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002b488"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_32_lookup/fn"
+cols = 32
+step = 8
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002b488"
+to = "1ek7a:0002b62c"
+sha256 = "61d6059f238c1d65e06a8201b660b4ce1d9636b227f2d082baa4f468d1beb963"

@@ -275,6 +275,24 @@ Direct stock-binary bin-reader match against 1me3b:000b330c (reader \
 000b2e66, pool 000b341c, 146 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0001379d"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b775a (reader \
+000b7478, pool 000b7940, 67 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000b7862"
+to = "1ek7a:000b775a"
+value = {pool = "000b7940", reader = "000b7478", words = 67}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b775a (reader \
+000b7478, pool 000b7940, 67 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00013867"
 level = "code"
@@ -342,6 +360,24 @@ no frame 0x174 record, so the latched gear indices do not diverge."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:00097062"
+
+[[symbol]]
+layout = "jl26b"
+address = "00013d61"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b775a (reader \
+000b6f54, pool 000b741c, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000b733e"
+to = "1ek7a:000b775a"
+value = {pool = "000b741c", reader = "000b6f54", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b775a (reader \
+000b6f54, pool 000b741c, 95 masked words)."""
 
 [[link]]
 type = "reader"

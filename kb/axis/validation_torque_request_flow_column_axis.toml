@@ -405,6 +405,24 @@ to = "validation_throttle_torque_request_builder/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "0001baf8"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b0032 (reader \
+000b0044, pool 000b02c8, 188 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000b0196"
+to = "1ek7a:000b0032"
+value = {pool = "000b02c8", reader = "000b0044", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b0032 (reader \
+000b0044, pool 000b02c8, 188 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "0001bb14"
 former = ["golden-pig/axis/jk00c-0001bb14"]
@@ -499,6 +517,24 @@ value = {call = "0007337a", pool = "00073464", reader = "000731d4", words = 228,
 note = """
 JL20A reader 000731d4 loads 00018ac6 from pool 00073464 at 00073374 (228 \
 masked words matching 7mfk:000737c8), calling 000266e4 at 0007337a"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001c1b8"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b0032 (reader \
+000af8a8, pool 000afb2c, 188 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000af9fa"
+to = "1ek7a:000b0032"
+value = {pool = "000afb2c", reader = "000af8a8", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b0032 (reader \
+000af8a8, pool 000afb2c, 188 masked words)."""
 
 [[link]]
 type = "index"

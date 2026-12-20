@@ -230,6 +230,27 @@ Direct stock-binary bin-reader match against 1me3b:000750aa (reader \
 000747ec, pool 000755a4, 287 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00010524"
+level = "code"
+summary = """
+VVEL Duration State Word - Hot Intake Idle uses the target-local operand at \
+00010524. Its geometry and role correspond to 1ME3B 0001027c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076726 (reader \
+00075ef8, pool 00076cb0, 289 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00076b16"
+to = "1ek7a:00076726"
+value = {pool = "00076cb0", reader = "00075ef8", words = 289}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076726 (reader \
+00075ef8, pool 00076cb0, 289 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "000102ce"
 note = """
@@ -255,6 +276,27 @@ and 13 is a separate pair of surfaces with its own axes."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:00066670"
+
+[[symbol]]
+layout = "jl26b"
+address = "00010928"
+level = "code"
+summary = """
+VVEL Duration State Word - Hot Intake Idle uses the target-local operand at \
+00010928. Its geometry and role correspond to 1ME3B 0001027c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076726 (reader \
+000759e0, pool 00076798, 289 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000765fe"
+to = "1ek7a:00076726"
+value = {pool = "00076798", reader = "000759e0", words = 289}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076726 (reader \
+000759e0, pool 00076798, 289 masked words)."""
 
 [[status]]
 layout = "1bu4a"

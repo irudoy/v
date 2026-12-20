@@ -1339,6 +1339,24 @@ supports = "scale"
 key = "throttle_rev_limiter.vehicle_2026_09_21"
 
 [[symbol]]
+layout = "ey00e"
+address = "00009482"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034cd6 (reader \
+00034298, pool 00034f24, 118 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00034cae"
+to = "1ek7a:00034cd6"
+value = {pool = "00034f24", reader = "00034298", words = 118}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034cd6 (reader \
+00034298, pool 00034f24, 118 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "000094d6"
 
@@ -1420,6 +1438,24 @@ value = {pool = "00077758", reader = "0007743e", words = 646}
 note = """
 JL20A reader 0007743e loads 0000942c from pool 00077758 at 0007766c (646 \
 masked words matching 7mfk:00077ac0)"""
+
+[[symbol]]
+layout = "jl26b"
+address = "000094c4"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034cd6 (reader \
+00033fc6, pool 00034c4c, 112 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000349dc"
+to = "1ek7a:00034cd6"
+value = {pool = "00034c4c", reader = "00033fc6", words = 112}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034cd6 (reader \
+00033fc6, pool 00034c4c, 112 masked words)."""
 
 [[link]]
 type = "index"

@@ -661,6 +661,24 @@ to = "arithmetic_right_shift_7/fn/7mfk"
 relies = "contract"
 
 [[symbol]]
+layout = "ey00e"
+address = "0000a77c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0008437e (reader \
+000850fa, pool 00085348, 73 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0008517a"
+to = "1ek7a:0008437e"
+value = {pool = "00085348", reader = "000850fa", words = 73}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0008437e (reader \
+000850fa, pool 00085348, 73 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "0000ad2e"
 former = ["vengeful-loon/tbl/jk00c-0000ad2e"]
@@ -754,6 +772,24 @@ value = {call = "00055902", pool = "00055a4c", reader = "00055896", words = 212,
 note = """
 JL20A reader 00055896 loads 0000a9aa from pool 00055a4c at 000558f8 (212 \
 masked words matching 7mfk:000559ac), calling 00026174 at 00055902"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0000a930"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0008437e (reader \
+00084bb2, pool 00084e00, 73 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00084c32"
+to = "1ek7a:0008437e"
+value = {pool = "00084e00", reader = "00084bb2", words = 73}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0008437e (reader \
+00084bb2, pool 00084e00, 73 masked words)."""
 
 [[link]]
 type = "depends"

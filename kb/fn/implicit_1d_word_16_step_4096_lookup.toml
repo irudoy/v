@@ -326,6 +326,23 @@ supports = "identity"
 path = "defs/registries/JK08A.interp.csv"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002b718"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_word_16_step_4096_lookup/fn"
+cols = 16
+step = 4096
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002b718"
+to = "1ek7a:0002b72c"
+sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
+
+[[symbol]]
 layout = "jk00c"
 address = "00026ff8"
 former = ["chirpy-dog/fn/jk00c-00026ff8"]
@@ -413,3 +430,20 @@ supports = "homology"
 at = "jl20a:000263f0"
 to = "7mfk:000263f4"
 sha256 = "368784d430908f7aa113f019a784c0fbba06fe641bd5f71417b8d1abefdcfa14"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002b588"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_word_16_step_4096_lookup/fn"
+cols = 16
+step = 4096
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002b588"
+to = "1ek7a:0002b72c"
+sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"

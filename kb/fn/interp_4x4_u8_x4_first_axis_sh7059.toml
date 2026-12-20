@@ -108,3 +108,25 @@ supports = "homology"
 at = "1ww3b:00028fa8"
 to = "1me3b:00028c8c"
 sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
+
+[[symbol]]
+layout = "ey00e"
+address = "0002980c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002980c"
+to = "1ek7a:00029820"
+sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002967c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002967c"
+to = "1ek7a:00029820"
+sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"

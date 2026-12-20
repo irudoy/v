@@ -301,6 +301,27 @@ Direct stock-binary bin-reader match against 1me3b:0006628a (reader \
 000664e0, pool 0006682c, 96 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0001527e"
+level = "code"
+summary = """
+Timing Float Difference Product Word Factor uses the target-local operand at \
+0001527e. Its geometry and role correspond to 1ME3B 00015126."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675ba (reader \
+00067ae4, pool 00067e30, 96 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00067bee"
+to = "1ek7a:000675ba"
+value = {pool = "00067e30", reader = "00067ae4", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675ba (reader \
+00067ae4, pool 00067e30, 96 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00015090"
 level = "code"
@@ -379,6 +400,27 @@ The complete primary listing establishes the 32x1 uint16 table operand at \
 00014dac in reader 0005974a. Word-indexed factor of FUN_0005974A, multiplied \
 with its float-coordinate factor, auxiliary factor and bounded word \
 difference before the independent subtraction."""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001585a"
+level = "code"
+summary = """
+Timing Float Difference Product Word Factor uses the target-local operand at \
+0001585a. Its geometry and role correspond to 1ME3B 00015126."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675ba (reader \
+00067600, pool 0006794c, 96 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0006770a"
+to = "1ek7a:000675ba"
+value = {pool = "0006794c", reader = "00067600", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675ba (reader \
+00067600, pool 0006794c, 96 masked words)."""
 
 [[link]]
 type = "axis"

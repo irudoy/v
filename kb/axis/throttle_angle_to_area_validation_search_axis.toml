@@ -482,6 +482,24 @@ supports = "scale"
 value = "Target Throttle Valve Opening Table (Trustful)|Degrees (x*0.0275)"
 
 [[symbol]]
+layout = "ey00e"
+address = "0001c1c8"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000ae19c (reader \
+000ae1bc, pool 000ae4c4, 16 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000ae316"
+to = "1ek7a:000ae19c"
+value = {pool = "000ae4c4", reader = "000ae1bc", words = 16}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000ae19c (reader \
+000ae1bc, pool 000ae4c4, 16 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "0001c1de"
 former = ["tentacled-turtle/axis/jk00c-0001c1de"]
@@ -576,6 +594,24 @@ value = {call = "0007a942", pool = "0007aa04", reader = "0007a860", words = 185,
 note = """
 JL20A reader 0007a860 loads 000190d0 from pool 0007aa04 at 0007a93e (185 \
 masked words matching 7mfk:0007ad92), calling 00026710 at 0007a942"""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001c888"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1my2a:000bc296 (reader \
+000bd234, pool 000bd388, 168 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000bd242"
+to = "1my2a:000bc296"
+value = {pool = "000bd388", reader = "000bd234", words = 168}
+note = """
+Direct stock-binary bin-reader match against 1my2a:000bc296 (reader \
+000bd234, pool 000bd388, 168 masked words)."""
 
 [[link]]
 type = "depends"

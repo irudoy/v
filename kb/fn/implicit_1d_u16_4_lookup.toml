@@ -331,6 +331,23 @@ supports = "identity"
 path = "defs/registries/JK08A.interp.csv"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002b66c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_4_lookup/fn"
+cols = 4
+step = 16384
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002b66c"
+to = "1ek7a:0002b680"
+sha256 = "19233ddcdd18e00b6476315cae582e78446a51df8acfa37735108a805868d369"
+
+[[symbol]]
 layout = "jk00c"
 address = "00026fc0"
 former = ["platinum-pegasus/fn/jk00c-00026fc0"]
@@ -418,6 +435,23 @@ supports = "homology"
 at = "jl20a:000263b8"
 to = "7mfk:000263bc"
 sha256 = "ce22b34cb5d0322caf00825f19abd4929352e1fcb4666bd9215fd13a12665b7f"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002b4dc"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_4_lookup/fn"
+cols = 4
+step = 16384
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002b4dc"
+to = "1ek7a:0002b680"
+sha256 = "19233ddcdd18e00b6476315cae582e78446a51df8acfa37735108a805868d369"
 
 [[link]]
 type = "depends"

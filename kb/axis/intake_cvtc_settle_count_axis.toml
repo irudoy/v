@@ -228,6 +228,24 @@ Direct stock-binary bin-reader match against 1me3b:0011cab6 (reader \
 0011d71e, pool 0011d86c, 148 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00013600"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d0 (reader \
+00138916, pool 00138c08, 33 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00138a60"
+to = "1ek7a:0013b6d0"
+value = {pool = "00138c08", reader = "00138916", words = 33}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d0 (reader \
+00138916, pool 00138c08, 33 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "000136e2"
 level = "code"
@@ -297,6 +315,24 @@ FUN_000E56D4 with the live byte 0xFFFF1171."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:000e80a4"
+
+[[symbol]]
+layout = "jl26b"
+address = "00013b7c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d0 (reader \
+00134dfc, pool 00134f84, 21 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00134f46"
+to = "1ek7a:0013b6d0"
+value = {pool = "00134f84", reader = "00134dfc", words = 21}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d0 (reader \
+00134dfc, pool 00134f84, 21 masked words)."""
 
 [[link]]
 type = "reader"

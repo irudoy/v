@@ -341,6 +341,24 @@ supports = "identity"
 path = "defs/registries/JK08A.interp.csv"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002bd70"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_axis_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002bd70"
+to = "1ek7a:0002bd84"
+sha256 = "a201d2a8fcf943bcc2033988af9f47aa24b9fc7c3225248cb2efd54570b187b1"
+
+[[symbol]]
 layout = "jk00c"
 address = "00027154"
 former = ["nondescript-tapir/fn/jk00c-00027154"]
@@ -428,6 +446,24 @@ supports = "homology"
 at = "jl20a:0002654c"
 to = "7mfk:00026550"
 sha256 = "1f258269f37ae068ddb1e215803bb6c0592c75df70789d742ff72ffb03079036"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002bbe0"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_axis_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002bbe0"
+to = "1ek7a:0002bd84"
+sha256 = "a201d2a8fcf943bcc2033988af9f47aa24b9fc7c3225248cb2efd54570b187b1"
 
 [[link]]
 type = "depends"

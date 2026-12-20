@@ -309,6 +309,27 @@ Direct stock-binary bin-reader match against 1me3b:00074dde (reader \
 000747ec, pool 000752fc, 295 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0000ef24"
+level = "code"
+summary = """
+Timing State Word A Reference Bit Clear uses the target-local operand at \
+0000ef24. Its geometry and role correspond to 1ME3B 0000ea7c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007645a (reader \
+00075ef8, pool 00076a08, 213 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0007684a"
+to = "1ek7a:0007645a"
+value = {pool = "00076a08", reader = "00075ef8", words = 213}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007645a (reader \
+00075ef8, pool 00076a08, 213 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0000ef1e"
 level = "code"
@@ -391,6 +412,27 @@ min(65535,uint16[ffff11ac]*4) and uint8[ffff1032]*256. The compositor \
 combines the paired word samples with separate calibrated intermediates, \
 saturation and later centered arithmetic; the stored words retain raw \
 presentation."""
+
+[[symbol]]
+layout = "jl26b"
+address = "0000f128"
+level = "code"
+summary = """
+Timing State Word A Reference Bit Clear uses the target-local operand at \
+0000f128. Its geometry and role correspond to 1ME3B 0000ea7c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007645a (reader \
+000759e0, pool 000764f0, 213 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00076332"
+to = "1ek7a:0007645a"
+value = {pool = "000764f0", reader = "000759e0", words = 213}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007645a (reader \
+000759e0, pool 000764f0, 213 masked words)."""
 
 [[link]]
 type = "axis"

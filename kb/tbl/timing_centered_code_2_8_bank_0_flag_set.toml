@@ -311,6 +311,27 @@ Direct stock-binary bin-reader match against 1me3b:00075656 (reader \
 000747ec, pool 00075b1c, 335 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0000aeec"
+level = "code"
+summary = """
+Timing Centered Code 2/8 Bank 0 Flag Set uses the target-local operand at \
+0000aeec. Its geometry and role correspond to 1ME3B 0000ae84."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076ad0 (reader \
+00075ef8, pool 00076f64, 301 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00076ec0"
+to = "1ek7a:00076ad0"
+value = {pool = "00076f64", reader = "00075ef8", words = 301}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076ad0 (reader \
+00075ef8, pool 00076f64, 301 masked words)."""
+
+[[symbol]]
 layout = "jk78c"
 address = "0000a9ca"
 level = "code"
@@ -334,6 +355,27 @@ means ffff23c6.bit6 clear, and flag means ffff23cb.bit7 set. On the \
 state-dispatch path it supplies codes 2 and 8; the parallel path caches this \
 sample at ffff1385. Samples enter the secondary state blend around raw \
 center 128. Physical output conversion remains unresolved."""
+
+[[symbol]]
+layout = "jl26b"
+address = "0000b0b0"
+level = "code"
+summary = """
+Timing Centered Code 2/8 Bank 0 Flag Set uses the target-local operand at \
+0000b0b0. Its geometry and role correspond to 1ME3B 0000ae84."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076ad0 (reader \
+000759e0, pool 00076a4c, 183 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000769a8"
+to = "1ek7a:00076ad0"
+value = {pool = "00076a4c", reader = "000759e0", words = 183}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076ad0 (reader \
+000759e0, pool 00076a4c, 183 masked words)."""
 
 [[status]]
 layout = "jk71b"

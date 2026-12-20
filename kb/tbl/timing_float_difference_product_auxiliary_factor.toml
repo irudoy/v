@@ -301,6 +301,27 @@ Direct stock-binary bin-reader match against 1me3b:00066272 (reader \
 000664e0, pool 0006681c, 96 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "000152be"
+level = "code"
+summary = """
+Timing Float Difference Product Auxiliary Factor uses the target-local \
+operand at 000152be. Its geometry and role correspond to 1ME3B 00015166."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+00067ae4, pool 00067e20, 96 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00067bd6"
+to = "1ek7a:000675a2"
+value = {pool = "00067e20", reader = "00067ae4", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+00067ae4, pool 00067e20, 96 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "000150d0"
 level = "code"
@@ -379,6 +400,27 @@ The complete primary listing establishes the 16x1 uint16 table operand at \
 00014dec in reader 0005974a. Auxiliary word-indexed factor of FUN_0005974A. \
 The reader scales this curve's output and multiplies it with the other \
 branch factors and the bounded difference."""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001589a"
+level = "code"
+summary = """
+Timing Float Difference Product Auxiliary Factor uses the target-local \
+operand at 0001589a. Its geometry and role correspond to 1ME3B 00015166."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+00067600, pool 0006793c, 96 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000676f2"
+to = "1ek7a:000675a2"
+value = {pool = "0006793c", reader = "00067600", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+00067600, pool 0006793c, 96 masked words)."""
 
 [[link]]
 type = "axis"

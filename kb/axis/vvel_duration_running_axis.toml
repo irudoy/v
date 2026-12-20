@@ -383,6 +383,24 @@ Direct stock-binary bin-reader match against 1me3b:0006313c (reader \
 00063304, pool 00063754, 379 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00017906"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064450 (reader \
+000648f6, pool 00064d48, 160 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00064a88"
+to = "1ek7a:00064450"
+value = {pool = "00064d48", reader = "000648f6", words = 160}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064450 (reader \
+000648f6, pool 00064d48, 160 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00016ec8"
 level = "code"
@@ -472,6 +490,24 @@ kind = "spec"
 supports = "scale"
 path = "defs/analysis/valve-timing/VQ37.running-rpm-axis-scale.md"
 note = "Bounded fine/coarse PID0C relation and separate integer axis placements."
+
+[[symbol]]
+layout = "jl26b"
+address = "00017f5a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064450 (reader \
+000643fe, pool 00064850, 160 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00064590"
+to = "1ek7a:00064450"
+value = {pool = "00064850", reader = "000643fe", words = 160}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064450 (reader \
+000643fe, pool 00064850, 160 masked words)."""
 
 [[link]]
 type = "reader"

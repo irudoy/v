@@ -302,6 +302,27 @@ Direct stock-binary bin-reader match against 1me3b:00066466 (reader \
 000666c6, pool 000668a4, 155 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0001517e"
+level = "code"
+summary = """
+Timing Float Multi Product Difference Curve uses the target-local operand at \
+0001517e. Its geometry and role correspond to 1ME3B 00015026."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+00067cca, pool 00067ea8, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00067dca"
+to = "1ek7a:00067796"
+value = {pool = "00067ea8", reader = "00067cca", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+00067cca, pool 00067ea8, 155 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00014f90"
 level = "code"
@@ -380,6 +401,27 @@ The complete primary listing establishes the 16x1 uint16 table operand at \
 00014cac in reader 0005995c. Difference-response curve of FUN_0005995C. A \
 bounded difference between a word argument and a fixed word supplies its \
 coordinate; the scaled result enters the final multi-factor float product."""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001575a"
+level = "code"
+summary = """
+Timing Float Multi Product Difference Curve uses the target-local operand at \
+0001575a. Its geometry and role correspond to 1ME3B 00015026."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+000677e6, pool 000679c4, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000678e6"
+to = "1ek7a:00067796"
+value = {pool = "000679c4", reader = "000677e6", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+000677e6, pool 000679c4, 155 masked words)."""
 
 [[link]]
 type = "axis"

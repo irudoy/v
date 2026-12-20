@@ -358,6 +358,24 @@ supports = "identity"
 path = "defs/registries/JK08A.interp.csv"
 
 [[symbol]]
+layout = "ey00e"
+address = "0002c9a0"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_32_lookup_copy2/fn"
+cols = 32
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:0002c9a0"
+to = "1ek7a:0002c9b4"
+sha256 = "a85be9101cb4ff81509714cdd42cd950e43f52f3719f3d30c7e08a0d3a6c7e85"
+
+[[symbol]]
 layout = "jk00c"
 address = "00027318"
 former = ["hopping-pogona/fn/jk00c-00027318"]
@@ -445,6 +463,24 @@ supports = "homology"
 at = "jl20a:00026710"
 to = "7mfk:00026714"
 sha256 = "69a5b421e30c27f8b6033e258591cd9b5831edc0666426eea26235edf261d63e"
+
+[[symbol]]
+layout = "jl26b"
+address = "0002c810"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_32_lookup_copy2/fn"
+cols = 32
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:0002c810"
+to = "1ek7a:0002c9b4"
+sha256 = "a85be9101cb4ff81509714cdd42cd950e43f52f3719f3d30c7e08a0d3a6c7e85"
 
 [[link]]
 type = "depends"

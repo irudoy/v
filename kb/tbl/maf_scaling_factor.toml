@@ -532,6 +532,24 @@ supports = "scale"
 value = "109*0.0001=0.0109"
 
 [[symbol]]
+layout = "ey00e"
+address = "000089c1"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004967a (reader \
+000495a4, pool 00049718, 183 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00049656"
+to = "1ek7a:0004967a"
+value = {pool = "00049718", reader = "000495a4", words = 183}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004967a (reader \
+000495a4, pool 00049718, 183 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "00008a4c"
 former = ["smart-mastiff/tbl/jk00c-00008a4c"]
@@ -615,6 +633,24 @@ value = {pool = "0003b9a8", reader = "0003b758", words = 309}
 note = """
 JL20A reader 0003b758 loads 00008a27 from pool 0003b9a8 at 0003b81c (309 \
 masked words matching 7mfk:0003b820)"""
+
+[[symbol]]
+layout = "jl26b"
+address = "000089ee"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004967a (reader \
+00049258, pool 000493cc, 183 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0004930a"
+to = "1ek7a:0004967a"
+value = {pool = "000493cc", reader = "00049258", words = 183}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004967a (reader \
+00049258, pool 000493cc, 183 masked words)."""
 
 [[link]]
 type = "reader"

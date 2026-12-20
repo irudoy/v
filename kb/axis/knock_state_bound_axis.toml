@@ -267,6 +267,24 @@ Direct stock-binary bin-reader match against 1me3b:00071db4 (reader \
 000720c0, pool 000722f0, 269 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00015e2c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339a (reader \
+00073734, pool 00073964, 52 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00073786"
+to = "1ek7a:0007339a"
+value = {pool = "00073964", reader = "00073734", words = 52}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339a (reader \
+00073734, pool 00073964, 52 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00015a3e"
 level = "code"
@@ -348,6 +366,24 @@ note = """
 The reviewed reader passes axis 0001577a in the x slot for table 00016504. \
 The stored-axis geometry is independently recorded by the explicit \
 interpolation contract; no engineering conversion is inferred."""
+
+[[symbol]]
+layout = "jl26b"
+address = "000163d8"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339a (reader \
+00073238, pool 00073468, 52 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0007328a"
+to = "1ek7a:0007339a"
+value = {pool = "00073468", reader = "00073238", words = 52}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339a (reader \
+00073238, pool 00073468, 52 masked words)."""
 
 [[link]]
 type = "reader"

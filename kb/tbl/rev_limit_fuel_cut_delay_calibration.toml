@@ -209,6 +209,24 @@ path = "defs/analysis/fuel/JK08A.main-rpm-fuel-cut.md"
 key = "Main RPM fuel-cut state"
 
 [[symbol]]
+layout = "ey00e"
+address = "00008bab"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c906 (reader \
+0007ccde, pool 0007ce78, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0007cd54"
+to = "1ek7a:0007c906"
+value = {pool = "0007ce78", reader = "0007ccde", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c906 (reader \
+0007ccde, pool 0007ce78, 95 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "00008c97"
 level = "code"
@@ -287,6 +305,24 @@ kind = "l0"
 supports = "identity"
 at = "jk78c:0006af3e"
 note = "Exact ROM8 value zero governs the native activation delay state"
+
+[[symbol]]
+layout = "jl26b"
+address = "00008bdc"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c906 (reader \
+0007c78e, pool 0007c928, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0007c804"
+to = "1ek7a:0007c906"
+value = {pool = "0007c928", reader = "0007c78e", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c906 (reader \
+0007c78e, pool 0007c928, 95 masked words)."""
 
 [[link]]
 type = "reader"

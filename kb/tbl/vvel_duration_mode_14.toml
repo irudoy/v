@@ -281,6 +281,26 @@ at = "1ww3b:000637a0"
 value = "42480000"
 
 [[status]]
+layout = "ey00e"
+state = "absent"
+note = """
+The EY00E VVEL resolver executes the exact 1ME3B/1EK7A float 50.0 clamp \
+(0x42480000 at 00064d94) at 00064ca4 rather than looking up a 1ND0A-era \
+mode-14 duration surface."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00064ca4"
+value = "c73bf808e09cfe87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00064d94"
+value = "42480000"
+
+[[status]]
 layout = "jk78c"
 state = "absent"
 note = """
@@ -291,6 +311,26 @@ reads no table for it; JK78C.vvel.md lists the mode."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:000564a4"
+
+[[status]]
+layout = "jl26b"
+state = "absent"
+note = """
+The JL26B VVEL resolver executes the exact 1ME3B/1EK7A float 50.0 clamp \
+(0x42480000 at 0006489c) at 000647ac rather than looking up a 1ND0A-era \
+mode-14 duration surface."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000647ac"
+value = "c73bf808e09cfe87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0006489c"
+value = "42480000"
 
 [[link]]
 type = "axis"

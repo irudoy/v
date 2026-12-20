@@ -404,6 +404,25 @@ supports = "identity"
 at = "7mfk:00026040"
 
 [[symbol]]
+layout = "ey00e"
+address = "00029434"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "ey00e:00029434"
+to = "1ek7a:00029448"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
+
+[[symbol]]
 layout = "jk00c"
 address = "00026b58"
 former = ["cuddly-pegasus/fn/jk00c-00026b58"]
@@ -491,6 +510,25 @@ supports = "homology"
 at = "jl20a:0002603c"
 to = "7mfk:00026040"
 sha256 = "686d47b29f9aa387db1d6a90d99acd7dc2b212dccb78ae663c70a32ec6abba43"
+
+[[symbol]]
+layout = "jl26b"
+address = "000292a4"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "jl26b:000292a4"
+to = "1ek7a:00029448"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
 
 [[link]]
 type = "depends"

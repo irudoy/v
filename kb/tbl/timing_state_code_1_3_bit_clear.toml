@@ -313,6 +313,27 @@ Direct stock-binary bin-reader match against 1me3b:00074926 (reader \
 000747ec, pool 00074e00, 243 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0000aaec"
+level = "code"
+summary = """
+Timing State Code 1/3 Bit Clear uses the target-local operand at 0000aaec. \
+Its geometry and role correspond to 1ME3B 0000aa84."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075bae (reader \
+00075ef8, pool 00076090, 124 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00075f9e"
+to = "1ek7a:00075bae"
+value = {pool = "00076090", reader = "00075ef8", words = 124}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075bae (reader \
+00075ef8, pool 00076090, 124 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0000a49a"
 level = "code"
@@ -397,6 +418,27 @@ ffff4480 are evaluated, then selected or blended according to ffff2814. The \
 bit-clear path also evaluates its two endpoint samples. The alternative bank \
 selector is ffff23c6.bit6; input load may be forced to 255 by the separate \
 override gate. Stored-byte timing units are not established here."""
+
+[[symbol]]
+layout = "jl26b"
+address = "0000acb0"
+level = "code"
+summary = """
+Timing State Code 1/3 Bit Clear uses the target-local operand at 0000acb0. \
+Its geometry and role correspond to 1ME3B 0000aa84."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075bae (reader \
+000759e0, pool 00075b78, 124 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00075a86"
+to = "1ek7a:00075bae"
+value = {pool = "00075b78", reader = "000759e0", words = 124}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075bae (reader \
+000759e0, pool 00075b78, 124 masked words)."""
 
 [[link]]
 type = "axis"

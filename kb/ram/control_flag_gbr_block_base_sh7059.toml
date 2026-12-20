@@ -156,6 +156,42 @@ note = """
 Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 0007b4d4, pool 0007b644, 95 masked words)."""
 
+[[symbol]]
+layout = "ey00e"
+address = "fffe9478"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+0007ccde, pool 0007ce4c, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0007cd26"
+to = "1ek7a:0007c8d8"
+value = {pool = "0007ce4c", reader = "0007ccde", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+0007ccde, pool 0007ce4c, 95 masked words)."""
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe9474"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+0007c78e, pool 0007c8fc, 95 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0007c7d6"
+to = "1ek7a:0007c8d8"
+value = {pool = "0007c8fc", reader = "0007c78e", words = 95}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+0007c78e, pool 0007c8fc, 95 masked words)."""
+
 [[link]]
 type = "reader"
 to = "rev_fuel_cut_state_machine/fn"
@@ -209,3 +245,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1ww3b:0007b644"
 value = "fffe9462"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007ce4c"
+value = "fffe9478"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007c8fc"
+value = "fffe9474"

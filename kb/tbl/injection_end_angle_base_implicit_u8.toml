@@ -589,6 +589,20 @@ at = "1ww3b:0008493e"
 value = "d41eda16dc0e4a0b"
 
 [[status]]
+layout = "ey00e"
+state = "absent"
+note = """
+The EY00E injection writer at 000863fc (task-list word 0002227c) reads the \
+explicit-axis uint16 injection end-angle curves rather than the 7MFK \
+implicit uint8 curves."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0002227c"
+value = "000863fc"
+
+[[status]]
 layout = "jk00c"
 state = "absent"
 note = """
@@ -663,6 +677,20 @@ at = "jk78c:0007335e"
 kind = "l0"
 supports = "identity"
 at = "jk78c:000733a2"
+
+[[status]]
+layout = "jl26b"
+state = "absent"
+note = """
+The JL26B injection writer at 00085eb4 (task-list word 000222a4) reads the \
+explicit-axis uint16 injection end-angle curves rather than the 7MFK \
+implicit uint8 curves."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000222a4"
+value = "00085eb4"
 
 [[link]]
 type = "index"

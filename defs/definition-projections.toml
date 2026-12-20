@@ -1,5 +1,53 @@
 schema_version = 3
 
+[projection.1A44H]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "66d0a1b8c95406b7e90719e543536b924cbfccaa9016f0987eff4a989602e3f9"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1A44H (Nissan 370Z Z34 NISMO (2011) VQ37VHR 6MT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1A44H.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.1A45A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "0e620136ca0212905195119cef2be5cc239d71811b56d6121fb96d0ad04bfa1a"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1A45A (Nissan 370Z Z34 NISMO (2012) VQ37VHR 6MT
+USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1A45A.switch]
+developer_immobilizer = 0x000086C1
+
 [projection.1A45B]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -23,6 +71,102 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.1A45B.switch]
 developer_immobilizer = 0x000086D0
+
+[projection.1A45D]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "4d8e1f23b5fa807478cf269e63113938459ee4eee2abf696bd90451889b48d6f"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1A45D (Infiniti G37 Coupe CV36 IPL (2011) VQ37VHR
+7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1A45D.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.1A45E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "cc9d8b80076c6d86aeaa69e3b70f243a57617bd45c35c8b6681d5584761bb0f6"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1A45E (Infiniti G37 Coupe CV36 IPL (2011) VQ37VHR
+6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1A45E.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.1A46A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "8562dcc0aa6e8ab0443f177310f0b9eb6e39d879438dbdfe386494a629e6a795"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1A46A (Infiniti G37 Coupe CV36 IPL (2012) VQ37VHR
+7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1A46A.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.1A46B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "1f2b9240e2ff1abd5c66aad5b61908cb54a700d5f73b9a20b4ab568ce4828608"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1A46B (Infiniti G37 Coupe CV36 IPL (2012) VQ37VHR
+6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1A46B.switch]
+developer_immobilizer = 0x000086C1
 
 [projection.1A46C]
 source = "JK08A"
@@ -362,6 +506,54 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk 
 [projection.1CL0A.switch]
 developer_immobilizer = 0x00008773
 
+[projection.1EH0D]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "15e69fb8410e9de6cd8d2de09e5cd9874f20d1ba54e7b793fa6ac4e09ec114c1"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1EH0D (Nissan 370Z CZ34 Coupe (2012) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1EH0D.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.1EH1D]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "0c8a7175a395b2496093f22f0040e86eb81c050e92baa08048f8eb131c439210"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1EH1D (Nissan 370Z HZ34 Roadster (2012) VQ37VHR
+7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1EH1D.switch]
+developer_immobilizer = 0x000086C1
+
 [projection.1EK7A]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -382,6 +574,198 @@ evidence = "Reviewed target operands, relocated 1ME3B interpolation functions, a
 [projection.1EK7A.switch]
 developer_immobilizer = 0x000086D0
 cruise_control_switch = 0x00008AD9
+
+[projection.1EW0E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "4844134674ae27f2bb4511718aeb29bd08d5c0c41cf20b57cccda0d9e3d5e13e"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1EW0E (Nissan 370Z HZ34 Roadster (2011) VQ37VHR
+7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1EW0E.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.1JT0E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "c5c86a2215f68cfbde86d3b452c9688bec252c0de99fc8237606a74ef01daca2"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1JT0E (Infiniti G37 Coupe CV36 (2012) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1JT0E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.1JT1E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "dd03efd014061487d8afed00c27588bb1ae58e384303fc60543e976925c41f87"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1JT1E (Infiniti G37 Coupe CV36 (2012) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1JT1E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.1JT2E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "cfe8ac369624cb78a66875af0ffb1690cbe4566628cdd732816f13e04b53b14a"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1JT2E (Infiniti G37 Coupe CV36 FPCM (2012)
+VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1JT2E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.1JT3E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "459be4f9e1bb1824abfe68e0c8a877e09a76b682204a630cb87c22d75522b3a6"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1JT3E (Infiniti G37 Coupe CV36 FPCM (2012)
+VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1JT3E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.1JT4E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "0a646c7d37a1df81d43f8f6d3a22de744d147dc4fac6dcccdd1fdd396f835982"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1JT4E (Infiniti G37 Coupe CV36 FPCM (2012)
+VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1JT4E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.1JT5E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "4a8fde206ab63840f044add61d57aa9851a6a34ad8c93f8b49b467ae9510885e"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1JT5E (Infiniti G37 Coupe CV36 (2012) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1JT5E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.1JT6E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "568ec2bf3af3d364297123a086e0ff9c223c533ff520daa9cb975a598b63bf5a"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1JT6E (Infiniti G37 Coupe CV36 (2012) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1JT6E.switch]
+developer_immobilizer = 0x000086C1
 
 [projection.1MB6A]
 source = "JK08A"
@@ -727,6 +1111,54 @@ evidence = "Direct stock-binary bin-reader and byte-identical homology bindings 
 [projection.1NK6A.switch]
 developer_immobilizer = 0x00008676
 
+[projection.1NY4E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "96c6c660d254ade14186f4fd8f905701857d4855e080f9b61dc5e6cf92c0894c"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1NY4E (Infiniti G37 Convertible HV36 FPCM (2011)
+VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1NY4E.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.1NY5E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "b332969db3483e87ec962335bdf85c4e24647068f969d7e96cf11de3c22c897a"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1NY5E (Infiniti G37 Convertible HV36 FPCM (2011)
+VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1NY5E.switch]
+developer_immobilizer = 0x000086D4
+
 [projection.1PN5A]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -799,6 +1231,126 @@ evidence = "Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 reade
 [projection.1PP9A.switch]
 developer_immobilizer = 0x000086D0
 
+[projection.1TG0E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "07fcd991a948f2e488ae6d3ba7d7edcd5349829191f00ec62feb0b50e385bb03"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1TG0E (Nissan 370Z CZ34 Coupe (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1TG0E.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.1TG1E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "52a027d87cf6805033502ed9edd6744df13970d3dd502114b2c000afd80925ee"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1TG1E (Nissan 370Z Z34 (2011) VQ37VHR 6MT USDM,
+CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte code-window
+similarity against 1EK7A). Relocates the canonical JK08A stock presentation and
+target-native VQ37 tables, axes, and fuel-cut limits via L0 and stock-binary
+bin-reader bindings. RomRaider maintains the application and calibration
+checksums; the retained stock vector SUM16 lies below the editable window.
+Stock definitions only (no map switching, rolling launch, or CAN telemetry
+patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1TG1E.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.1TG2E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "b4ce0b523215b8d9c57afefcca920f016a37b2ec455dce186507a54dfb763056"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1TG2E (Nissan 370Z Z34 (2011) VQ37VHR 6MT USDM,
+CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte code-window
+similarity against 1EK7A). Relocates the canonical JK08A stock presentation and
+target-native VQ37 tables, axes, and fuel-cut limits via L0 and stock-binary
+bin-reader bindings. RomRaider maintains the application and calibration
+checksums; the retained stock vector SUM16 lies below the editable window.
+Stock definitions only (no map switching, rolling launch, or CAN telemetry
+patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1TG2E.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.1TH0D]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "756c4b808fcf3608cc356010e884006e78b47228053caa71e57d53053e0f0986"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1TH0D (Nissan 370Z Z34 (2012) VQ37VHR 6MT USDM,
+CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte code-window
+similarity against 1EK7A). Relocates the canonical JK08A stock presentation and
+target-native VQ37 tables, axes, and fuel-cut limits via L0 and stock-binary
+bin-reader bindings. RomRaider maintains the application and calibration
+checksums; the retained stock vector SUM16 lies below the editable window.
+Stock definitions only (no map switching, rolling launch, or CAN telemetry
+patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1TH0D.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.1TH1D]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "9160daf84569b2af13dd31ecc42c8424dfd72f9356c9415fcc3cc113d1b3b50f"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1TH1D (Nissan 370Z Z34 SyncRev (2012) VQ37VHR 6MT
+USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1TH1D.switch]
+developer_immobilizer = 0x000086C1
+
 [projection.1UV1B]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -821,6 +1373,78 @@ evidence = "Full L0 Ghidra export (l0/1nh0c/), relocated interpolation library (
 
 [projection.1UV1B.switch]
 developer_immobilizer = 0x0000868A
+
+[projection.1VU4E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "d588831a54e5cf7a25d2bbdf7646e17a726cc9bc56d71682e6660ceabac34156"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1VU4E (Infiniti G37 Coupe CV36 (2011) VQ37VHR 6MT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1VU4E.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.1VU5E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "c5ecd285028002f8e7d440de12f38362d1200e4a078cd060a0a002c6687196f6"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1VU5E (Infiniti G37 Coupe CV36 (2011) VQ37VHR 6MT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1VU5E.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.1VZ4E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "20ef4527f645aa079b89d34f8ec6b419a1e1671098effda6e164d6f33b8d560f"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 1VZ4E (Infiniti G37 Convertible HV36 FPCM (2012)
+VQ37VHR 6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.1VZ4E.switch]
+developer_immobilizer = 0x000086C1
 
 [projection.1WW2A]
 source = "JK08A"
@@ -1201,6 +1825,174 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 [projection.3LW6C.switch]
 developer_immobilizer = 0x000086D0
 
+[projection.3WN6C]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "c0605952b97d38d28fa1e003f664c427cb0be6256c24b14c12f632b06fa2b07f"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 3WN6C (Infiniti G37 Convertible HV36 (2011)
+VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.3WN6C.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.3WN7C]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "808a1a28d2a2fcead2f8641146425cd5cacb9e6834a758002f5b1b7d91bc884f"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 3WN7C (Infiniti G37 Convertible HV36 (2011)
+VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.3WN7C.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.3WN8C]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "87c4ee1710f23551fb727b0ee8403194de20adc29fdea7c9775b2163c81ae9ab"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 3WN8C (Infiniti G37 Convertible HV36 (2011)
+VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.3WN8C.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.3WP4C]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "53425a263c81a3f6566a88b0fdc83be17518d37258683a6c37f3856f7d34a213"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 3WP4C (Infiniti G37 Sedan V36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.3WP4C.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.3WP5C]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "0ba418af5554d8a87e29d40baf1b12d5d852c984a81d6aa01fedbc4b6b271df8"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 3WP5C (Infiniti G37 Coupe CV36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.3WP5C.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.3WP6C]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "a95b7eb2c604f0effcc5e6001776c3d94b6bfc7e49dff576fcb29d44368a5585"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 3WP6C (Infiniti G37 Coupe CV36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.3WP6C.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.3WP7E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "b7507c95062110e53f6253dddf7f6ac61efbe34851bc26294920ea3e173111ab"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for 3WP7E (Infiniti G37 Convertible HV36 (2011)
+VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.3WP7E.switch]
+developer_immobilizer = 0x000086D4
+
 [projection.CT60C]
 source = "JK08A"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
@@ -1320,6 +2112,270 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.CT64C.switch]
 developer_immobilizer = 0x000086D0
+
+[projection.EY00E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "7a4f5881095becc976f26d77afb988d685b04f0dfa5e9bec4bd761ef3c0947f4"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for EY00E (Infiniti G37 Sedan V36 (2012) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z6N9, ey00e canonical, 37.0% 64-byte code-window
+similarity against 1EK7A). Relocates the canonical JK08A stock presentation and
+target-native VQ37 tables, axes, and fuel-cut limits via L0 and stock-binary
+bin-reader bindings. RomRaider maintains the application and calibration
+checksums; the retained stock vector SUM16 lies below the editable window.
+Stock definitions only (no map switching, rolling launch, or CAN telemetry
+patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.EY00E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.EY01E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "57e05b7f5f3cd3fbfea696a1079399a9b7c0019a96a43179e3f2199a2262b90e"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for EY01E (Infiniti G37 Sedan V36 (2012) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.EY01E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.EY02E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "ce22f713b6d8ef1a7d44481a17b8193bd776affd46f29f1362f79d0603532824"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for EY02E (Infiniti G37 Sedan V36 FPCM (2012) VQ37VHR
+7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.EY02E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.EY03E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "82a2cf90d09ff8632a52a60d1d988d1c3e975b0db329af4a7f9d34c26d34fc67"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for EY03E (Infiniti G37 Sedan V36 FPCM (2012) VQ37VHR
+7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.EY03E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.EY04E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "53284021fbe39924a48c0c45af953f24aeb41c2995fe56249dfe552806e047b4"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for EY04E (Infiniti G37 Sedan V36 FPCM (2012) VQ37VHR
+6MT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.EY04E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.EY05E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "bdf51672efdec3acae565f8031a312e3cbac140365382ccfa602d5404ccd5b96"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for EY05E (Infiniti G37 Sedan V36 (2012) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.EY05E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.EY06E]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "19ced07df42bb320218436be56e715a9227fc215e352f5128f0ccd255c87cfbe"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for EY06E (Infiniti G37 Sedan V36 (2012) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.EY06E.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.JJ78A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "1af47a8fa795b59132cf1cd2c084fef11e38cb88025534fd4f2336e8c6ad36ff"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JJ78A (Infiniti G37 Convertible HV36 (2012)
+VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JJ78A.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.JJ78B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "25fcf3f6d347c3a7b26cb88a567ff52a772a5e917092cc5d529ebf650ba1645d"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JJ78B (Infiniti G37 Convertible HV36 (2012)
+VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JJ78B.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.JJ79A]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "73bd795110398baec6faefbddb3da472b04a049db6d8cebfd8976fd9d916487f"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JJ79A (Infiniti G37 Convertible HV36 FPCM (2012)
+VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JJ79A.switch]
+developer_immobilizer = 0x000086C1
+
+[projection.JJ79B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "2ed39efb45139792e62b1a1855cf85807159fe20409a72e97dc7911c0ee687a6"
+addresses = "registries/JK08A-EY00E.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JJ79B (Infiniti G37 Convertible HV36 FPCM (2012)
+VQ37VHR 7AT USDM, CONSULT SWID 2FZ3Z6N9, exact-code sibling of EY00E, 37.0%
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits via
+L0 and stock-binary bin-reader bindings. RomRaider maintains the application
+and calibration checksums; the retained stock vector SUM16 lies below the
+editable window. Stock definitions only (no map switching, rolling launch, or
+CAN telemetry patches).
+"""
+evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JJ79B.switch]
+developer_immobilizer = 0x000086C1
 
 [projection.JK00C]
 source = "JK08A"
@@ -1630,6 +2686,246 @@ evidence = "Direct stock-binary SH-2E bin-reader bindings against 7mfk L0 reader
 
 [projection.JL20A.switch]
 developer_immobilizer = 0x00008725
+
+[projection.JL26B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "d5234068560e8244893e7cc88b8e80e158cf77681f207d073c36e7e23d102c82"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JL26B (Infiniti G37 Sedan V36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, jl26b canonical, 28.4% 64-byte code-window
+similarity against 1EK7A). Relocates the canonical JK08A stock presentation and
+target-native VQ37 tables, axes, and fuel-cut limits via L0 and stock-binary
+bin-reader bindings. RomRaider maintains the application and calibration
+checksums; the retained stock vector SUM16 lies below the editable window.
+Stock definitions only (no map switching, rolling launch, or CAN telemetry
+patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JL26B.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.JL27B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "e2fc6f5e8fb585a59afc42292bd90a607215219b81c83fadb94e0c5e1d057f41"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JL27B (Infiniti G37 Sedan V36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JL27B.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.JL28B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "eba1d6d648c18ed8d4d604c5ce4260e16e31a119e48d5ff1b62481a068711ed0"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JL28B (Infiniti G37 Sedan V36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JL28B.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.JL29B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "ccb9d689b8945b3c8143b518918031da435c7b0d395e7086d9e16004628cabc3"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JL29B (Infiniti G37 Sedan V36 (2011) VQ37VHR 6MT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JL29B.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.JL36B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "0e81223a4b3e9b9974586171aec79e355b2ba792b69d1edbe179cbd5a9691410"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JL36B (Infiniti G37 Sedan V36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JL36B.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.JL37B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "d1e8b80f582e459fca973270a58e2bb11274dd43856eb10d076421d16763bef3"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JL37B (Infiniti G37 Sedan V36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JL37B.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.JL38B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "90e0fafaebacd2c9820d6f04e3f0dd1eff7dead8659af0962edc48e6f1d684fb"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JL38B (Infiniti G37 Coupe CV36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JL38B.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.JL39B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "424acf1caae27bb4bc25bb6b2b65de2f6b978a52c1f6b7d497a5687faef2ec30"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JL39B (Infiniti G37 Coupe CV36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JL39B.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.JL48B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "0dfa3682cdbda130806ea3dba4356908dc8bdac02b7dc9dd18e0d67cd8216a06"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JL48B (Infiniti G37 Coupe CV36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JL48B.switch]
+developer_immobilizer = 0x000086D4
+
+[projection.JL49B]
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "538bc7508d5b0391f1ae20cb7403ec35046c05cca86e7429663ddbd007160c03"
+addresses = "registries/JK08A-JL26B.definition-addresses.csv"
+checksum = true
+romraider_checksum = true
+map_switching = false
+rolling_launch = false
+comment = """
+L0 definitions projection for JL49B (Infiniti G37 Coupe CV36 (2011) VQ37VHR 7AT
+USDM, CONSULT SWID 2FZ3Z5N212, exact-code sibling of JL26B, 28.4% 64-byte
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0
+and stock-binary bin-reader bindings. RomRaider maintains the application and
+calibration checksums; the retained stock vector SUM16 lies below the editable
+window. Stock definitions only (no map switching, rolling launch, or CAN
+telemetry patches).
+"""
+evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings (45/45 definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native tables, 90/90 VQ37 native axes, and 95-word masked-identical VQ37 native fuel-cut predicate), verified SH7059 checksum layout with retained vector_sum16 prefix, and 39/39 exact projected DTC records."
+
+[projection.JL49B.switch]
+developer_immobilizer = 0x000086D4
 
 [projection.JU66B]
 source = "JK08A"

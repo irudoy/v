@@ -680,6 +680,27 @@ at = "1ww3b:0007ac66"
 value = "b435"
 
 [[status]]
+layout = "ey00e"
+state = "absent"
+note = """
+The first predicate of the periodic final fuel-mask coordinator at 0007c228 \
+(BSR at 0007c3f6) invokes the VQ37 rev-limit fuel-cut state machine 0007ccde \
+with oil-temp-indexed uint16 curves and dual uint16 caps rather than the \
+7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:000221dc"
+value = "0007c228"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007c3f6"
+value = "b4722e2b"
+
+[[status]]
 layout = "jk71b"
 state = "absent"
 note = """
@@ -730,6 +751,27 @@ of the source 2x2 table"""
 kind = "l0"
 supports = "identity"
 at = "jk78c:0006aeb8"
+
+[[status]]
+layout = "jl26b"
+state = "absent"
+note = """
+The first predicate of the periodic final fuel-mask coordinator at 0007bcec \
+(BSR at 0007beba) invokes the VQ37 rev-limit fuel-cut state machine 0007c78e \
+with oil-temp-indexed uint16 curves and dual uint16 caps rather than the \
+7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00022204"
+value = "0007bcec"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007beba"
+value = "b4682e2b"
 
 [[link]]
 type = "index"

@@ -324,6 +324,24 @@ Anchored stock-binary bin-reader match against 1ek7a:0006311c (reader \
 00062010, pool 000622e8, anchor 00062090/0006303c, 13 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "000179c6"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1my2a:00063224 (reader \
+0006367a, pool 000638cc, 55 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00063758"
+to = "1my2a:00063224"
+value = {pool = "000638cc", reader = "0006367a", words = 55}
+note = """
+Direct stock-binary bin-reader match against 1my2a:00063224 (reader \
+0006367a, pool 000638cc, 55 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00016f68"
 level = "code"
@@ -398,6 +416,24 @@ engine-speed shaft-angle limit; the coordinate is 0xFFFF11A6."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:000552b0"
+
+[[symbol]]
+layout = "jl26b"
+address = "0001801a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1my2a:00063224 (reader \
+00063182, pool 000633d4, 20 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00063260"
+to = "1my2a:00063224"
+value = {pool = "000633d4", reader = "00063182", words = 20}
+note = """
+Direct stock-binary bin-reader match against 1my2a:00063224 (reader \
+00063182, pool 000633d4, 20 masked words)."""
 
 [[link]]
 type = "reader"

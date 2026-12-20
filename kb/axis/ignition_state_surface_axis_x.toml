@@ -273,6 +273,42 @@ note = """
 Direct stock-binary bin-reader match against 1me3b:00079844 (reader \
 00079b34, pool 00079d30, 223 masked words)."""
 
+[[symbol]]
+layout = "ey00e"
+address = "00013ee6"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007af2c (reader \
+0007b2b4, pool 0007b4b0, 221 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0007b32c"
+to = "1ek7a:0007af2c"
+value = {pool = "0007b4b0", reader = "0007b2b4", words = 221}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007af2c (reader \
+0007b2b4, pool 0007b4b0, 221 masked words)."""
+
+[[symbol]]
+layout = "jl26b"
+address = "000144e2"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007af2c (reader \
+0007ad78, pool 0007af74, 221 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0007adf0"
+to = "1ek7a:0007af2c"
+value = {pool = "0007af74", reader = "0007ad78", words = 221}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007af2c (reader \
+0007ad78, pool 0007af74, 221 masked words)."""
+
 [[status]]
 layout = "jk71b"
 state = "absent"

@@ -338,6 +338,27 @@ Direct stock-binary bin-reader match against 1me3b:000b3066 (reader \
 000b2e68, pool 000b31b4, 100 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "0000b76c"
+level = "code"
+summary = """
+Gear Transition Request - Duration Limit uses the target-local operand at \
+0000b76c. Its geometry and role correspond to 1ME3B 0000b844."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b74b4 (reader \
+000b7480, pool 000b76ac, 47 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000b75c4"
+to = "1ek7a:000b74b4"
+value = {pool = "000b76ac", reader = "000b7480", words = 47}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b74b4 (reader \
+000b7480, pool 000b76ac, 47 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0000a91a"
 level = "code"
@@ -417,6 +438,27 @@ no frame 0x174 record, so the latched gear indices do not diverge."""
 kind = "l0"
 supports = "identity"
 at = "jk78c:00096e70"
+
+[[symbol]]
+layout = "jl26b"
+address = "0000ba70"
+level = "code"
+summary = """
+Gear Transition Request - Duration Limit uses the target-local operand at \
+0000ba70. Its geometry and role correspond to 1ME3B 0000b844."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b74b4 (reader \
+000b6f5e, pool 000b7188, 57 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000b70a2"
+to = "1ek7a:000b74b4"
+value = {pool = "000b7188", reader = "000b6f5e", words = 57}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b74b4 (reader \
+000b6f5e, pool 000b7188, 57 masked words)."""
 
 [[link]]
 type = "reader"

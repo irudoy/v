@@ -300,6 +300,27 @@ Direct stock-binary bin-reader match against 1me3b:000744e4 (reader \
 000747ee, pool 0007496c, 147 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00013e6e"
+level = "code"
+summary = """
+Timing State Positive Difference Gain uses the target-local operand at \
+00013e6e. Its geometry and role correspond to 1ME3B 00013d56."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b60 (reader \
+00075ef8, pool 00076078, 124 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00075f50"
+to = "1ek7a:00075b60"
+value = {pool = "00076078", reader = "00075ef8", words = 124}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b60 (reader \
+00075ef8, pool 00076078, 124 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "00013e68"
 level = "code"
@@ -377,6 +398,27 @@ The complete primary listing establishes the 16x1 uint8 table operand at \
 min(255,uint16[ffff11ac]>>2), cached at ffff1377. It multiplies the positive \
 part of uint16[ffff2242]-uint16[ffff2264]-16384; the product is shifted by \
 14 and capped to a byte at ffff177a. The nonpositive branch publishes zero."""
+
+[[symbol]]
+layout = "jl26b"
+address = "0001446a"
+level = "code"
+summary = """
+Timing State Positive Difference Gain uses the target-local operand at \
+0001446a. Its geometry and role correspond to 1ME3B 00013d56."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b60 (reader \
+000759e0, pool 00075b60, 124 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00075a38"
+to = "1ek7a:00075b60"
+value = {pool = "00075b60", reader = "000759e0", words = 124}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b60 (reader \
+000759e0, pool 00075b60, 124 masked words)."""
 
 [[link]]
 type = "axis"

@@ -33,6 +33,42 @@
 
 schema_version = 1
 
+[supersede.1A33C]
+target = "1A44H"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 11MY VQ37VHR NAM 6MT 2WD ASCD NISMO"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17123 (CAN_ECM_SC002.ini): 1A33C -> 1A44H -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101A44H.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1A34C]
+target = "1A46A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17169 (CAN_ECM_SC002.ini): 1A34C -> 1A46A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101A46A.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1A34D]
+target = "1A46B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 6MT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17180 (CAN_ECM_SC002.ini): 1A34D -> 1A46B -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101A46B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
 [supersede.1A34E]
 target = "1A47B"
 kind = "factory-update"
@@ -57,6 +93,42 @@ trim_scope = "Z34 13MY VQ37VHR NAM 6MT 2WD ASCD NISMO"
 tcm_pairing_note = ""
 evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17139 (CAN_ECM_SC002.ini): 1A35C -> 1A45B -> 3VQVEGN6 (blank 23710-1UX0A; target 237101A45B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
 
+[supersede.1A36A]
+target = "1A45D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17155 (CAN_ECM_SC002.ini): 1A36A -> 1A45D -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101A45D.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1A36B]
+target = "1A45E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 6MT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17162 (CAN_ECM_SC002.ini): 1A36B -> 1A45E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101A45E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1A36C]
+target = "1A45A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 12MY VQ37VHR NAM 6MT 2WD ASCD NISMO"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17130 (CAN_ECM_SC002.ini): 1A36C -> 1A45A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101A45A.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
 [supersede.1A36D]
 target = "1A46C"
 kind = "factory-update"
@@ -80,6 +152,102 @@ requires_full_write = true
 trim_scope = "CV36 13MY VQ37VHR NAM 6MT 2WD ASCD IPL"
 tcm_pairing_note = ""
 evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17198 (CAN_ECM_SC002.ini): 3VQVEGN6 -> 3VQVEGN6 (1A36E -> 1A42C -> 1A46D; blank 23710-1UX0A; source 237101A36E.dat -> target 237101A46D.dat)"
+
+[supersede.1A37A]
+target = "1A46A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17171 (CAN_ECM_SC002.ini): 1A37A -> 1A46A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101A46A.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1A37B]
+target = "1A46B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 6MT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17182 (CAN_ECM_SC002.ini): 1A37B -> 1A46B -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101A46B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1A38C]
+target = "1A44H"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 11MY VQ37VHR NAM 6MT 2WD ASCD NISMO"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17125 (CAN_ECM_SC002.ini): 2FZ3EXN211 -> 2FZ3Z5N212 (1A38C -> 1A44H; blank 23710-1UX0A; source 237101A38C.dat -> target 237101A44H.dat)"
+
+[supersede.1A38D]
+target = "1A45D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17157 (CAN_ECM_SC002.ini): 2FZ3EXN211 -> 2FZ3Z5N212 (1A38D -> 1A45D; blank 23710-1UX0A; source 237101A38D.dat -> target 237101A45D.dat)"
+
+[supersede.1A38E]
+target = "1A45E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 6MT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17164 (CAN_ECM_SC002.ini): 2FZ3EXN211 -> 2FZ3Z5N212 (1A38E -> 1A45E; blank 23710-1UX0A; source 237101A38E.dat -> target 237101A45E.dat)"
+
+[supersede.1A39A]
+target = "1A45A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 12MY VQ37VHR NAM 6MT 2WD ASCD NISMO"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17132 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1A39A -> 1A45A; blank 23710-1UX0A; source 237101A39A.dat -> target 237101A45A.dat)"
+
+[supersede.1A39B]
+target = "1A46A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17173 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1A39B -> 1A46A; blank 23710-1UX0A; source 237101A39B.dat -> target 237101A46A.dat)"
+
+[supersede.1A39C]
+target = "1A46B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 6MT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17184 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1A39C -> 1A46B; blank 23710-1UX0A; source 237101A39C.dat -> target 237101A46B.dat)"
 
 [supersede.1A39D]
 target = "1A45B"
@@ -140,6 +308,1362 @@ requires_full_write = true
 trim_scope = "HV36 13MY VQ37VHR NAM 7AT 2WD ASCD IPL"
 tcm_pairing_note = ""
 evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17221 (CAN_ECM_SC002.ini): 3VQVEGN6 -> 3VQVEGN6 (1A42D -> 1A47B; blank 23710-1UX0A; source 237101A42D.dat -> target 237101A47B.dat)"
+
+[supersede.1A42E]
+target = "1A45A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 12MY VQ37VHR NAM 6MT 2WD ASCD NISMO"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17134 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1A42E -> 1A45A; blank 23710-1UX0A; source 237101A42E.dat -> target 237101A45A.dat)"
+
+[supersede.1A43A]
+target = "1A46A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17175 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1A43A -> 1A46A; blank 23710-1UX0A; source 237101A43A.dat -> target 237101A46A.dat)"
+
+[supersede.1A43B]
+target = "1A46B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 6MT 2WD ASCD IPL"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:17186 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1A43B -> 1A46B; blank 23710-1UX0A; source 237101A43B.dat -> target 237101A46B.dat)"
+
+[supersede.1EH0A]
+target = "1EH0D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CZ34 Coupe 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12263 (CAN_ECM_SC002.ini): 1EH0A -> 1EH0D -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101EH0D.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1EH0B]
+target = "1EH0D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CZ34 Coupe 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12265 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1EH0B -> 1EH0D; blank 23710-1UX0A; source 237101EH0B.dat -> target 237101EH0D.dat)"
+
+[supersede.1EH0C]
+target = "1EH0D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CZ34 Coupe 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12267 (CAN_ECM_SC002.ini): 1EH0C -> 1EH0D -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101EH0D.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1EH1A]
+target = "1EH1D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HZ34 Roadster 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12271 (CAN_ECM_SC002.ini): 1EH1A -> 1EH1D -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101EH1D.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1EH1B]
+target = "1EH1D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HZ34 Roadster 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12273 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1EH1B -> 1EH1D; blank 23710-1UX0A; source 237101EH1B.dat -> target 237101EH1D.dat)"
+
+[supersede.1EH1C]
+target = "1EH1D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HZ34 Roadster 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12275 (CAN_ECM_SC002.ini): 1EH1C -> 1EH1D -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101EH1D.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1EW0B]
+target = "1EW0E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HZ34 Roadster 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12235 (CAN_ECM_SC002.ini): 1EW0B -> 1EW0E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101EW0E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1EW0D]
+target = "1EW0E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HZ34 Roadster 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12237 (CAN_ECM_SC002.ini): 1EW0D -> 1EW0E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101EW0E.dat; NAM factory-line supersession; archive 237101EW0D.dat is TWN-only, not NAM; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT0A]
+target = "1JT0E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12504 (CAN_ECM_SC002.ini): 1JT0A -> 1JT0E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT0E.dat; NAM factory-line supersession; archive 237101JT0A.dat is TWN-only, not NAM; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT0B]
+target = "1JT0E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12506 (CAN_ECM_SC002.ini): 1JT0B -> 1JT0E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT0E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT0C]
+target = "1JT0E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12508 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1JT0C -> 1JT0E; blank 23710-1UX0A; source 237101JT0C.dat -> target 237101JT0E.dat)"
+
+[supersede.1JT0D]
+target = "1JT0E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12510 (CAN_ECM_SC002.ini): 1JT0D -> 1JT0E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT0E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT1A]
+target = "1JT1E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12526 (CAN_ECM_SC002.ini): 1JT1A -> 1JT1E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT1E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT1B]
+target = "1JT1E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12528 (CAN_ECM_SC002.ini): 1JT1B -> 1JT1E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT1E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT1C]
+target = "1JT1E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12530 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1JT1C -> 1JT1E; blank 23710-1UX0A; source 237101JT1C.dat -> target 237101JT1E.dat)"
+
+[supersede.1JT1D]
+target = "1JT1E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12532 (CAN_ECM_SC002.ini): 1JT1D -> 1JT1E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT1E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT2A]
+target = "1JT2E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12514 (CAN_ECM_SC002.ini): 1JT2A -> 1JT2E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT2E.dat; NAM factory-line supersession; archive 237101JT2A.dat is TWN-only, not NAM; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT2B]
+target = "1JT2E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12516 (CAN_ECM_SC002.ini): 1JT2B -> 1JT2E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT2E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT2C]
+target = "1JT2E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12518 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1JT2C -> 1JT2E; blank 23710-1UX0A; source 237101JT2C.dat -> target 237101JT2E.dat)"
+
+[supersede.1JT2D]
+target = "1JT2E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12520 (CAN_ECM_SC002.ini): 1JT2D -> 1JT2E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT2E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT3A]
+target = "1JT3E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12536 (CAN_ECM_SC002.ini): 1JT3A -> 1JT3E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT3E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT3B]
+target = "1JT3E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12538 (CAN_ECM_SC002.ini): 1JT3B -> 1JT3E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT3E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT3C]
+target = "1JT3E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12540 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1JT3C -> 1JT3E; blank 23710-1UX0A; source 237101JT3C.dat -> target 237101JT3E.dat)"
+
+[supersede.1JT3D]
+target = "1JT3E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12542 (CAN_ECM_SC002.ini): 1JT3D -> 1JT3E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT3E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT4A]
+target = "1JT4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12569 (CAN_ECM_SC002.ini): 1JT4A -> 1JT4E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT4E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT4B]
+target = "1JT4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12571 (CAN_ECM_SC002.ini): 1JT4B -> 1JT4E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT4E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT4C]
+target = "1JT4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12573 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1JT4C -> 1JT4E; blank 23710-1UX0A; source 237101JT4C.dat -> target 237101JT4E.dat)"
+
+[supersede.1JT4D]
+target = "1JT4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12575 (CAN_ECM_SC002.ini): 1JT4D -> 1JT4E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT4E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT5A]
+target = "1JT5E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12547 (CAN_ECM_SC002.ini): 1JT5A -> 1JT5E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT5E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT5B]
+target = "1JT5E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12549 (CAN_ECM_SC002.ini): 1JT5B -> 1JT5E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT5E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT5C]
+target = "1JT5E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12551 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1JT5C -> 1JT5E; blank 23710-1UX0A; source 237101JT5C.dat -> target 237101JT5E.dat)"
+
+[supersede.1JT5D]
+target = "1JT5E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12553 (CAN_ECM_SC002.ini): 1JT5D -> 1JT5E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT5E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT6A]
+target = "1JT6E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12558 (CAN_ECM_SC002.ini): 1JT6A -> 1JT6E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT6E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT6B]
+target = "1JT6E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12560 (CAN_ECM_SC002.ini): 1JT6B -> 1JT6E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT6E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1JT6C]
+target = "1JT6E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12562 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1JT6C -> 1JT6E; blank 23710-1UX0A; source 237101JT6C.dat -> target 237101JT6E.dat)"
+
+[supersede.1JT6D]
+target = "1JT6E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 12MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12564 (CAN_ECM_SC002.ini): 1JT6D -> 1JT6E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101JT6E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX0D]
+target = "3WP4C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12644 (CAN_ECM_SC002.ini): 1NX0D -> 3WP4C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WP4C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX1C]
+target = "JL26B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12658 (CAN_ECM_SC002.ini): 1NX1C -> JL26B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL26B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX1E]
+target = "JL26B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12660 (CAN_ECM_SC002.ini): 1NX1E -> JL26B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL26B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX2C]
+target = "JL27B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12646 (CAN_ECM_SC002.ini): 1NX2C -> JL27B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL27B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX2E]
+target = "JL27B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12648 (CAN_ECM_SC002.ini): 1NX2E -> JL27B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL27B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX3C]
+target = "JL28B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12662 (CAN_ECM_SC002.ini): 1NX3C -> JL28B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL28B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX3E]
+target = "JL28B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12664 (CAN_ECM_SC002.ini): 1NX3E -> JL28B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL28B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX4B]
+target = "JL29B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12685 (CAN_ECM_SC002.ini): 1NX4B -> JL29B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL29B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX4D]
+target = "JL29B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12687 (CAN_ECM_SC002.ini): 1NX4D -> JL29B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL29B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX6C]
+target = "JL36B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12671 (CAN_ECM_SC002.ini): 1NX6C -> JL36B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL36B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX6E]
+target = "JL36B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12673 (CAN_ECM_SC002.ini): 1NX6E -> JL36B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL36B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX7C]
+target = "JL37B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12678 (CAN_ECM_SC002.ini): 1NX7C -> JL37B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL37B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NX7E]
+target = "JL37B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12680 (CAN_ECM_SC002.ini): 1NX7E -> JL37B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL37B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NY0D]
+target = "3WP7E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12749 (CAN_ECM_SC002.ini): 1NY0D -> 3WP7E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WP7E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NY1C]
+target = "3WN6C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12767 (CAN_ECM_SC002.ini): 1NY1C -> 3WN6C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WN6C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NY1E]
+target = "3WN6C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12769 (CAN_ECM_SC002.ini): 1NY1E -> 3WN6C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WN6C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NY2C]
+target = "3WN7C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12751 (CAN_ECM_SC002.ini): 1NY2C -> 3WN7C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WN7C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NY2E]
+target = "3WN7C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12753 (CAN_ECM_SC002.ini): 1NY2E -> 3WN7C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WN7C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NY3C]
+target = "3WN8C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12771 (CAN_ECM_SC002.ini): 1NY3C -> 3WN8C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WN8C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NY3E]
+target = "3WN8C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12773 (CAN_ECM_SC002.ini): 1NY3E -> 3WN8C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WN8C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NY4B]
+target = "1NY4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12784 (CAN_ECM_SC002.ini): 1NY4B -> 1NY4E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101NY4E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NY4D]
+target = "1NY4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12786 (CAN_ECM_SC002.ini): 2FZ3EXN211 -> 2FZ3Z5N212 (1NY4D -> 1NY4E; blank 23710-1UX0A; source 237101NY4D.dat -> target 237101NY4E.dat)"
+
+[supersede.1NY5B]
+target = "1NY5E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 6MT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12791 (CAN_ECM_SC002.ini): 1NY5B -> 1NY5E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101NY5E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1NY5D]
+target = "1NY5E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 6MT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12793 (CAN_ECM_SC002.ini): 2FZ3EXN211 -> 2FZ3Z5N212 (1NY5D -> 1NY5E; blank 23710-1UX0A; source 237101NY5D.dat -> target 237101NY5E.dat)"
+
+[supersede.1TG0B]
+target = "1TG0E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CZ34 Coupe 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12241 (CAN_ECM_SC002.ini): 1TG0B -> 1TG0E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101TG0E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1TG0D]
+target = "1TG0E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CZ34 Coupe 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12243 (CAN_ECM_SC002.ini): 1TG0D -> 1TG0E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101TG0E.dat; NAM factory-line supersession; archive 237101TG0D.dat is TWN/MEX-only, not NAM; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1TG1B]
+target = "1TG1E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 11MY VQ37VHR NAM 6MT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12249 (CAN_ECM_SC002.ini): 1TG1B -> 1TG1E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101TG1E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1TG1D]
+target = "1TG1E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 11MY VQ37VHR NAM 6MT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12251 (CAN_ECM_SC002.ini): 1TG1D -> 1TG1E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101TG1E.dat; NAM factory-line supersession; archive 237101TG1D.dat is MEX-only, not NAM; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1TG2B]
+target = "1TG2E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 11MY VQ37VHR NAM 6MT 2WD ASCD SyncRev"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12255 (CAN_ECM_SC002.ini): 1TG2B -> 1TG2E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101TG2E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1TG2D]
+target = "1TG2E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 11MY VQ37VHR NAM 6MT 2WD ASCD SyncRev"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12257 (CAN_ECM_SC002.ini): 1TG2D -> 1TG2E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101TG2E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1TH0A]
+target = "1TH0D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 12MY VQ37VHR NAM 6MT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12281 (CAN_ECM_SC002.ini): 1TH0A -> 1TH0D -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101TH0D.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1TH0B]
+target = "1TH0D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 12MY VQ37VHR NAM 6MT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12283 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1TH0B -> 1TH0D; blank 23710-1UX0A; source 237101TH0B.dat -> target 237101TH0D.dat)"
+
+[supersede.1TH0C]
+target = "1TH0D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 12MY VQ37VHR NAM 6MT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12285 (CAN_ECM_SC002.ini): 1TH0C -> 1TH0D -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101TH0D.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1TH1A]
+target = "1TH1D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 12MY VQ37VHR NAM 6MT 2WD ASCD SyncRev"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12289 (CAN_ECM_SC002.ini): 1TH1A -> 1TH1D -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101TH1D.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1TH1B]
+target = "1TH1D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 12MY VQ37VHR NAM 6MT 2WD ASCD SyncRev"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12291 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1TH1B -> 1TH1D; blank 23710-1UX0A; source 237101TH1B.dat -> target 237101TH1D.dat)"
+
+[supersede.1TH1C]
+target = "1TH1D"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "Z34 12MY VQ37VHR NAM 6MT 2WD ASCD SyncRev"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12293 (CAN_ECM_SC002.ini): 1TH1C -> 1TH1D -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101TH1D.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU0D]
+target = "3WP5C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12693 (CAN_ECM_SC002.ini): 1VU0D -> 3WP5C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WP5C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU1C]
+target = "JL38B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12707 (CAN_ECM_SC002.ini): 1VU1C -> JL38B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL38B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU1E]
+target = "JL38B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12709 (CAN_ECM_SC002.ini): 1VU1E -> JL38B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL38B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU2D]
+target = "3WP6C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12695 (CAN_ECM_SC002.ini): 1VU2D -> 3WP6C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WP6C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU3C]
+target = "JL39B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12711 (CAN_ECM_SC002.ini): 1VU3C -> JL39B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL39B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU3E]
+target = "JL39B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12713 (CAN_ECM_SC002.ini): 1VU3E -> JL39B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL39B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU4B]
+target = "1VU4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12734 (CAN_ECM_SC002.ini): 1VU4B -> 1VU4E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101VU4E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU4D]
+target = "1VU4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12736 (CAN_ECM_SC002.ini): 1VU4D -> 1VU4E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101VU4E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU5B]
+target = "1VU5E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 6MT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12741 (CAN_ECM_SC002.ini): 1VU5B -> 1VU5E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101VU5E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU5D]
+target = "1VU5E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 6MT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12743 (CAN_ECM_SC002.ini): 1VU5D -> 1VU5E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237101VU5E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU6C]
+target = "JL48B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12720 (CAN_ECM_SC002.ini): 1VU6C -> JL48B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL48B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU6E]
+target = "JL48B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12722 (CAN_ECM_SC002.ini): 1VU6E -> JL48B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL48B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU7C]
+target = "JL49B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12727 (CAN_ECM_SC002.ini): 1VU7C -> JL49B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL49B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VU7E]
+target = "JL49B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12729 (CAN_ECM_SC002.ini): 1VU7E -> JL49B -> 2FZ3Z5N212 (blank 23710-1UX0A; target 23710JL49B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ0A]
+target = "JJ78A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12581 (CAN_ECM_SC002.ini): 1VZ0A -> JJ78A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ78A.dat; NAM factory-line supersession; archive 237101VZ0A.dat is TWN-only, not NAM; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ0B]
+target = "JJ78A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12583 (CAN_ECM_SC002.ini): 1VZ0B -> JJ78A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ78A.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ0C]
+target = "JJ78A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12585 (CAN_ECM_SC002.ini): 1VZ0C -> JJ78A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ78A.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ0D]
+target = "JJ78A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12587 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1VZ0D -> JJ78A; blank 23710-1UX0A; source 237101VZ0D.dat -> target 23710JJ78A.dat)"
+
+[supersede.1VZ0E]
+target = "JJ78A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12589 (CAN_ECM_SC002.ini): 1VZ0E -> JJ78A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ78A.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ1A]
+target = "JJ78B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12607 (CAN_ECM_SC002.ini): 1VZ1A -> JJ78B -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ78B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ1B]
+target = "JJ78B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12609 (CAN_ECM_SC002.ini): 1VZ1B -> JJ78B -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ78B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ1C]
+target = "JJ78B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12611 (CAN_ECM_SC002.ini): 1VZ1C -> JJ78B -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ78B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ1D]
+target = "JJ78B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12613 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1VZ1D -> JJ78B; blank 23710-1UX0A; source 237101VZ1D.dat -> target 23710JJ78B.dat)"
+
+[supersede.1VZ1E]
+target = "JJ78B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12615 (CAN_ECM_SC002.ini): 1VZ1E -> JJ78B -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ78B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ2A]
+target = "JJ79A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12591 (CAN_ECM_SC002.ini): 1VZ2A -> JJ79A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ79A.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ2B]
+target = "JJ79A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12593 (CAN_ECM_SC002.ini): 1VZ2B -> JJ79A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ79A.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ2C]
+target = "JJ79A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12595 (CAN_ECM_SC002.ini): 1VZ2C -> JJ79A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ79A.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ2D]
+target = "JJ79A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12597 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1VZ2D -> JJ79A; blank 23710-1UX0A; source 237101VZ2D.dat -> target 23710JJ79A.dat)"
+
+[supersede.1VZ2E]
+target = "JJ79A"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12599 (CAN_ECM_SC002.ini): 1VZ2E -> JJ79A -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ79A.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ3A]
+target = "JJ79B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12617 (CAN_ECM_SC002.ini): 1VZ3A -> JJ79B -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ79B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ3B]
+target = "JJ79B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12619 (CAN_ECM_SC002.ini): 1VZ3B -> JJ79B -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ79B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ3C]
+target = "JJ79B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12621 (CAN_ECM_SC002.ini): 1VZ3C -> JJ79B -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ79B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ3D]
+target = "JJ79B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12623 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1VZ3D -> JJ79B; blank 23710-1UX0A; source 237101VZ3D.dat -> target 23710JJ79B.dat)"
+
+[supersede.1VZ3E]
+target = "JJ79B"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12625 (CAN_ECM_SC002.ini): 1VZ3E -> JJ79B -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710JJ79B.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ4A]
+target = "1VZ4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12632 (CAN_ECM_SC002.ini): 1VZ4A -> 1VZ4E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101VZ4E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ4B]
+target = "1VZ4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12634 (CAN_ECM_SC002.ini): 1VZ4B -> 1VZ4E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101VZ4E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.1VZ4C]
+target = "1VZ4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12636 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (1VZ4C -> 1VZ4E; blank 23710-1UX0A; source 237101VZ4C.dat -> target 237101VZ4E.dat)"
+
+[supersede.1VZ4D]
+target = "1VZ4E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12638 (CAN_ECM_SC002.ini): 1VZ4D -> 1VZ4E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 237101VZ4E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
 
 [supersede.3GY0A]
 target = "3GY0D"
@@ -453,6 +1977,102 @@ trim_scope = "V36 13MY VQ37VHR NAM 7AT 4WD ICC"
 tcm_pairing_note = ""
 evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:14151 (CAN_ECM_SC002.ini): 3LW6B -> 3LW6C -> 3VQVEGN6 (blank 23710-1UX0A; target 237103LW6C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
 
+[supersede.3WN6B]
+target = "3WN6C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12775 (CAN_ECM_SC002.ini): 3WN6B -> 3WN6C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WN6C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.3WN7B]
+target = "3WN7C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12755 (CAN_ECM_SC002.ini): 3WN7B -> 3WN7C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WN7C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.3WN8B]
+target = "3WN8C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12779 (CAN_ECM_SC002.ini): 3WN8B -> 3WN8C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WN8C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.3WP4B]
+target = "3WP4C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12650 (CAN_ECM_SC002.ini): 3WP4B -> 3WP4C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WP4C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.3WP5B]
+target = "3WP5C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12697 (CAN_ECM_SC002.ini): 3WP5B -> 3WP5C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WP5C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.3WP6B]
+target = "3WP6C"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "CV36 11MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12701 (CAN_ECM_SC002.ini): 3WP6B -> 3WP6C -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WP6C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.3WP7B]
+target = "3WP7E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12759 (CAN_ECM_SC002.ini): 3WP7B -> 3WP7E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WP7E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.3WP7D]
+target = "3WP7E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "HV36 11MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12761 (CAN_ECM_SC002.ini): 3WP7D -> 3WP7E -> 2FZ3Z5N212 (blank 23710-1UX0A; target 237103WP7E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
 [supersede.CT60A]
 target = "CT60C"
 kind = "factory-update"
@@ -572,6 +2192,342 @@ requires_full_write = true
 trim_scope = "HV36 13MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
 tcm_pairing_note = ""
 evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:14109 (CAN_ECM_SC002.ini): CT64B -> CT64C -> 3VQVEGN6 (blank 23710-1UX0A; target 23710CT64C.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY00A]
+target = "EY00E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12427 (CAN_ECM_SC002.ini): EY00A -> EY00E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY00E.dat; NAM factory-line supersession; archive 23710EY00A.dat is TWN-only, not NAM; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY00B]
+target = "EY00E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12429 (CAN_ECM_SC002.ini): EY00B -> EY00E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY00E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY00C]
+target = "EY00E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12431 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (EY00C -> EY00E; blank 23710-1UX0A; source 23710EY00C.dat -> target 23710EY00E.dat)"
+
+[supersede.EY00D]
+target = "EY00E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12433 (CAN_ECM_SC002.ini): EY00D -> EY00E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY00E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY01A]
+target = "EY01E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12449 (CAN_ECM_SC002.ini): EY01A -> EY01E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY01E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY01B]
+target = "EY01E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12451 (CAN_ECM_SC002.ini): EY01B -> EY01E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY01E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY01C]
+target = "EY01E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12453 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (EY01C -> EY01E; blank 23710-1UX0A; source 23710EY01C.dat -> target 23710EY01E.dat)"
+
+[supersede.EY01D]
+target = "EY01E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12455 (CAN_ECM_SC002.ini): EY01D -> EY01E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY01E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY02A]
+target = "EY02E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12437 (CAN_ECM_SC002.ini): EY02A -> EY02E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY02E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY02B]
+target = "EY02E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12439 (CAN_ECM_SC002.ini): EY02B -> EY02E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY02E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY02C]
+target = "EY02E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12441 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (EY02C -> EY02E; blank 23710-1UX0A; source 23710EY02C.dat -> target 23710EY02E.dat)"
+
+[supersede.EY02D]
+target = "EY02E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12443 (CAN_ECM_SC002.ini): EY02D -> EY02E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY02E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY03A]
+target = "EY03E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12459 (CAN_ECM_SC002.ini): EY03A -> EY03E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY03E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY03B]
+target = "EY03E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12461 (CAN_ECM_SC002.ini): EY03B -> EY03E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY03E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY03C]
+target = "EY03E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12463 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (EY03C -> EY03E; blank 23710-1UX0A; source 23710EY03C.dat -> target 23710EY03E.dat)"
+
+[supersede.EY03D]
+target = "EY03E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 2WD ICC FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12465 (CAN_ECM_SC002.ini): EY03D -> EY03E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY03E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY04A]
+target = "EY04E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12492 (CAN_ECM_SC002.ini): EY04A -> EY04E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY04E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY04B]
+target = "EY04E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12494 (CAN_ECM_SC002.ini): EY04B -> EY04E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY04E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY04C]
+target = "EY04E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12496 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (EY04C -> EY04E; blank 23710-1UX0A; source 23710EY04C.dat -> target 23710EY04E.dat)"
+
+[supersede.EY04D]
+target = "EY04E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 6MT 2WD ASCD FPCM"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12498 (CAN_ECM_SC002.ini): EY04D -> EY04E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY04E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY05A]
+target = "EY05E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12470 (CAN_ECM_SC002.ini): EY05A -> EY05E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY05E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY05B]
+target = "EY05E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12472 (CAN_ECM_SC002.ini): EY05B -> EY05E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY05E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY05C]
+target = "EY05E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12474 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (EY05C -> EY05E; blank 23710-1UX0A; source 23710EY05C.dat -> target 23710EY05E.dat)"
+
+[supersede.EY05D]
+target = "EY05E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 4WD ASCD"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12476 (CAN_ECM_SC002.ini): EY05D -> EY05E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY05E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY06A]
+target = "EY06E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12481 (CAN_ECM_SC002.ini): EY06A -> EY06E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY06E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY06B]
+target = "EY06E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12483 (CAN_ECM_SC002.ini): EY06B -> EY06E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY06E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
+
+[supersede.EY06C]
+target = "EY06E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12485 (CAN_ECM_SC002.ini): 2FZ3DTN8 -> 2FZ3Z6N9 (EY06C -> EY06E; blank 23710-1UX0A; source 23710EY06C.dat -> target 23710EY06E.dat)"
+
+[supersede.EY06D]
+target = "EY06E"
+kind = "factory-update"
+mcu = "SH7059"
+flash_size = 0x180000
+required_key32 = [0xf8f6b875]
+allowed_bootloader_sha256 = ["3acb6fac1464b8da9f4b497aaf437899faf852784f3384b5b3a7a129df9c4564"]
+requires_full_write = true
+trim_scope = "V36 12MY VQ37VHR NAM 7AT 4WD ICC"
+tcm_pairing_note = ""
+evidence = "CONSULT BLNK_1_ALL_Ver83.4.csv:12487 (CAN_ECM_SC002.ini): EY06D -> EY06E -> 2FZ3Z6N9 (blank 23710-1UX0A; target 23710EY06E.dat; no standalone source .dat; fail-closed key32 + bootloader SHA-256 enforced on live ECU)"
 
 [supersede.JK35A]
 target = "JK35C"

@@ -303,6 +303,27 @@ Direct stock-binary bin-reader match against 1me3b:00064ec6 (reader \
 000651ba, pool 00065330, 85 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00011424"
+level = "code"
+summary = """
+Timing Float Affine Gain Surface uses the target-local operand at 00011424. \
+Its geometry and role correspond to 1ME3B 000112fc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661f6 (reader \
+000667c6, pool 0006693c, 85 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:0006682a"
+to = "1ek7a:000661f6"
+value = {pool = "0006693c", reader = "000667c6", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661f6 (reader \
+000667c6, pool 0006693c, 85 masked words)."""
+
+[[symbol]]
 layout = "jk71b"
 address = "0001179e"
 level = "code"
@@ -382,6 +403,27 @@ The complete primary listing establishes the 16x16 uint16 table operand at \
 0001144e in reader 00057d88. Gain surface paired with the affine base in \
 FUN_00057D88. The reader applies nominal -3 + raw*0.0001 and uses that float \
 in the additional product term."""
+
+[[symbol]]
+layout = "jl26b"
+address = "000119a8"
+level = "code"
+summary = """
+Timing Float Affine Gain Surface uses the target-local operand at 000119a8. \
+Its geometry and role correspond to 1ME3B 000112fc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661f6 (reader \
+000662d6, pool 00066458, 85 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0006633a"
+to = "1ek7a:000661f6"
+value = {pool = "00066458", reader = "000662d6", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661f6 (reader \
+000662d6, pool 00066458, 85 masked words)."""
 
 [[link]]
 type = "axis"

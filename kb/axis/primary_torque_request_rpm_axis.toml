@@ -445,6 +445,24 @@ to = "primary_request_inverse_lookup/fn/7mfk"
 relies = "structure"
 
 [[symbol]]
+layout = "ey00e"
+address = "000136c1"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b439e (reader \
+000b4290, pool 000b4720, 20 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000b453a"
+to = "1ek7a:000b439e"
+value = {pool = "000b4720", reader = "000b4290", words = 20}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b439e (reader \
+000b4290, pool 000b4720, 20 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "00013fd9"
 former = ["brown-bullfinch/axis/jk00c-00013fd9"]
@@ -555,6 +573,24 @@ value = {call = "000755c6", pool = "0007575c", reader = "000753fa", words = 438,
 note = """
 JL20A reader 000753fa loads 00011d0c from pool 0007575c at 000755be (438 \
 masked words matching 7mfk:00075a12), calling 000262dc at 000755c6"""
+
+[[symbol]]
+layout = "jl26b"
+address = "00013c65"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b439e (reader \
+000b3d80, pool 000b4210, 20 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:000b402a"
+to = "1ek7a:000b439e"
+value = {pool = "000b4210", reader = "000b3d80", words = 20}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b439e (reader \
+000b3d80, pool 000b4210, 20 masked words)."""
 
 [[link]]
 type = "index"

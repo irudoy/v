@@ -665,6 +665,27 @@ Direct stock-binary bin-reader match against 1me3b:0008465c (reader \
 00084496, pool 000849b8, 101 masked words)."""
 
 [[symbol]]
+layout = "ey00e"
+address = "00016874"
+level = "code"
+summary = """
+End of Injection Angle - Base uses the target-local operand at 00016874. Its \
+geometry and role correspond to 1ME3B 000164e4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085aac (reader \
+000863fa, pool 00086924, 31 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:000868a6"
+to = "1ek7a:00085aac"
+value = {pool = "00086924", reader = "000863fa", words = 31}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085aac (reader \
+000863fa, pool 00086924, 31 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "0001715c"
 level = "code"
@@ -808,6 +829,27 @@ path = "defs/analysis/fuel/JK08A.fuel.md"
 note = """
 Homologous targets: the end-of-injection word of JK78C, 1ND and 1ME3B has \
 the JK08A coordinate raw*2-590 degrees after intake TDC."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00016eb8"
+level = "code"
+summary = """
+End of Injection Angle - Base uses the target-local operand at 00016eb8. Its \
+geometry and role correspond to 1ME3B 000164e4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085aac (reader \
+00085eb2, pool 000863dc, 31 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:0008635e"
+to = "1ek7a:00085aac"
+value = {pool = "000863dc", reader = "00085eb2", words = 31}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085aac (reader \
+00085eb2, pool 000863dc, 31 masked words)."""
 
 [[link]]
 type = "axis"

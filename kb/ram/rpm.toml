@@ -375,6 +375,24 @@ path = "defs/analysis/fuel/JK08A.main-rpm-fuel-cut.md"
 key = "Main RPM fuel-cut state"
 
 [[symbol]]
+layout = "ey00e"
+address = "fffe81bc"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1my2a:000659ec (reader \
+00065e92, pool 000660c4, 248 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "ey00e:00065f20"
+to = "1my2a:000659ec"
+value = {pool = "000660c4", reader = "00065e92", words = 248}
+note = """
+Direct stock-binary bin-reader match against 1my2a:000659ec (reader \
+00065e92, pool 000660c4, 248 masked words)."""
+
+[[symbol]]
 layout = "jk00c"
 address = "ffff11ca"
 
@@ -451,6 +469,24 @@ note = "Direct target consumers use the native RPM word"
 kind = "l0"
 supports = "identity"
 at = "jk78c:0006af24"
+
+[[symbol]]
+layout = "jl26b"
+address = "fffe81bc"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1my2a:000659ec (reader \
+0006599a, pool 00065bcc, 230 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "jl26b:00065a28"
+to = "1my2a:000659ec"
+value = {pool = "00065bcc", reader = "0006599a", words = 230}
+note = """
+Direct stock-binary bin-reader match against 1my2a:000659ec (reader \
+0006599a, pool 00065bcc, 230 masked words)."""
 
 [[link]]
 type = "base"
@@ -725,6 +761,18 @@ kind = "rom-bytes"
 supports = "identity"
 at = "1nk6a:0007b688"
 value = "fffe819e"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007ce74"
+value = "fffe81bc"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007c924"
+value = "fffe81bc"
 
 [[link]]
 type = "reader"
