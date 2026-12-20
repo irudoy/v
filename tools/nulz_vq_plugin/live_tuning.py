@@ -1267,6 +1267,26 @@ class VqLiveTuningManager:
                 getattr(tbl, "live_tuning", None) or LiveTuningTableMeta()
             )
             prefer = tbl.bit_mask is None
+            if getattr(tbl, "is_multi_segment_switch", False) and getattr(
+                tbl, "switch_regions", None
+            ):
+                for seg_addr, seg_len in tbl.switch_regions:
+                    reg = _OwnedRegion(
+                        rom_addr=seg_addr,
+                        byte_length=seg_len,
+                        table_id=tbl.id,
+                        table_name=tbl.name,
+                        capability=meta.capability,
+                        scalar_id=meta.scalar_id,
+                        sub_off=meta.sub_off,
+                        linked_addresses=meta.linked_addresses,
+                        mirror_addresses=(),
+                        axis_mono=meta.axis_mono,
+                        map_slot=meta.map_slot,
+                        element_width=1,
+                    )
+                    _register(reg, prefer=prefer)
+                continue
             tbl_addrs = tbl.all_addresses
             for base_addr in tbl_addrs:
                 mirrors = tuple(a for a in tbl_addrs if a != base_addr)
@@ -2192,6 +2212,28 @@ class VqLiveTuningManager:
                 self._cell_states.pop(pos, None)
 
         if not active_offsets:
+            self._recompute_ram_diverged()
+            if not self._ram_diverged and not any(
+                st == LiveSyncState.FAILED for st in self._cell_states.values()
+            ):
+                self._last_error = ""
+            self._notify_state_listeners()
+            return
+
+        # Calm LOCAL ONLY handling: if every active offset belongs strictly to a
+        # declared flash_only table/axis/switch, leave cells IDLE with zero CAN
+        # frames, without setting ram_diverged or last_error. Unowned/unknown
+        # addresses (owner is None) and mixed live+flash_only transactions still
+        # enter Phase 1 and fail closed.
+        if all(
+            (owner := self._find_owner(pos)) is not None
+            and owner.capability == "flash_only"
+            for pos in active_offsets
+        ):
+            for pos in active_offsets:
+                self._rejected_offsets.discard(pos)
+                if self._cell_states.get(pos) == LiveSyncState.FAILED:
+                    self._cell_states.pop(pos, None)
             self._recompute_ram_diverged()
             if not self._ram_diverged and not any(
                 st == LiveSyncState.FAILED for st in self._cell_states.values()

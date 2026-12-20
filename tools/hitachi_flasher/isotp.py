@@ -7,8 +7,11 @@ scripts or inside the external ``tools/nulz_vq_plugin`` package for ``nulz``.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import logging
 import time
 from typing import Any, Callable, Protocol, runtime_checkable
+
+log = logging.getLogger("hitachi_flasher.isotp")
 
 DEFAULT_TX_ID = 0x7E0
 DEFAULT_RX_ID = 0x7E8
@@ -148,6 +151,34 @@ class IsoTpTransport:
             if deadline is not None and self._clock() >= deadline:
                 break
 
+    def sniff_can_frame(self, can_id: int, timeout_s: float) -> bytes | None:
+        """Flush stale RX frames (when supported) and sniff briefly for a standard CAN frame."""
+        self.flush()
+        bus_sniff = getattr(self.bus, "sniff_can_frame", None)
+        if callable(bus_sniff):
+            return bus_sniff(can_id, timeout_s)
+        now = self._clock()
+        deadline = now + max(0.0, float(timeout_s))
+        empty_reads = 0
+        for _ in range(2048):
+            rem = deadline - now
+            if rem <= 0.0:
+                break
+            t_before = now
+            frame = self.bus.recv(min(rem, 0.02))
+            now = self._clock()
+            if frame is None:
+                if now <= t_before:
+                    break
+                empty_reads += 1
+                if empty_reads >= 4:
+                    break
+                continue
+            empty_reads = 0
+            if frame.arbitration_id == can_id and not bool(frame.is_extended_id):
+                return bytes(frame.data)
+        return None
+
     def _send_raw(self, data: bytes) -> None:
         self.bus.send(
             CanFrame(
@@ -162,6 +193,11 @@ class IsoTpTransport:
         while True:
             rem = deadline - self._clock()
             if rem <= 0.0:
+                log.warning(
+                    "ISO-TP timeout after %.3fs waiting for CAN ID 0x%03X",
+                    timeout_s,
+                    self.rx_id,
+                )
                 raise TransportTimeoutError(
                     f"ISO-TP timeout after {timeout_s:.3f}s waiting for CAN ID 0x{self.rx_id:03X}"
                 )
@@ -199,11 +235,13 @@ class IsoTpTransport:
                 return frame.data[1], parse_st_min_s(frame.data[2])
             if fs == FS_WAIT:
                 waits += 1
+                log.warning("ISO-TP Flow Control WAIT (%d/%d)", waits, self.max_wft)
                 if waits > self.max_wft:
                     raise TransportTimeoutError(f"ISO-TP Flow Control WAIT limit exceeded ({self.max_wft})")
                 deadline = self._clock() + max(0.0, self.n_bs_timeout_s)
                 continue
             if fs == FS_OVERFLOW:
+                log.warning("ISO-TP peer reported Flow Control OVERFLOW (0x32)")
                 raise TransportError("ISO-TP peer reported Flow Control OVERFLOW (0x32)")
             raise TransportError(f"invalid ISO-TP Flow Control status 0x{fs:X}")
 
@@ -242,6 +280,11 @@ class IsoTpTransport:
         while True:
             rem = deadline - self._clock()
             if rem <= 0.0:
+                log.warning(
+                    "ISO-TP timeout after %.3fs waiting for CAN ID 0x%03X",
+                    timeout_s,
+                    self.rx_id,
+                )
                 raise TransportTimeoutError(
                     f"ISO-TP timeout after {timeout_s:.3f}s waiting for CAN ID 0x{self.rx_id:03X}"
                 )
@@ -294,6 +337,7 @@ class IsoTpTransport:
                 break
             sn = cf.data[0] & 0x0F
             if sn != expected_sn:
+                log.warning("ISO-TP CF sequence mismatch: got %d, expected %d", sn, expected_sn)
                 raise TransportError(f"ISO-TP CF sequence mismatch: got {sn}, expected {expected_sn}")
             expected_sn = (expected_sn + 1) & 0x0F
             rem = total_len - len(buf)
@@ -324,6 +368,7 @@ class IsoTpTransport:
         if not req:
             raise TransportError("cannot send empty diagnostic PDU")
         req_sid = req[0]
+        log.debug("TX PDU SID=0x%02X len=%d", req_sid, len(req))
         self.send_pdu(req)
 
         pending_deadline = self._clock() + max(timeout_s, self.max_pending_s)
@@ -331,6 +376,7 @@ class IsoTpTransport:
         while True:
             resp = self.recv_pdu(timeout_s=cur_timeout)
             if len(resp) >= 3 and resp[0] == 0x7F and resp[1] == req_sid and resp[2] == NRC_RESPONSE_PENDING:
+                log.warning("ECU NRC 0x78 ResponsePending for SID 0x%02X", req_sid)
                 rem_pending = pending_deadline - self._clock()
                 if rem_pending <= 0.0:
                     raise TransportTimeoutError(
@@ -338,6 +384,7 @@ class IsoTpTransport:
                     )
                 cur_timeout = min(max(cur_timeout, self.pending_timeout_s), rem_pending)
                 continue
+            log.debug("RX PDU SID=0x%02X len=%d", resp[0] if resp else 0, len(resp))
             return resp
 
 
@@ -459,6 +506,8 @@ def open_python_can_transport(
 
     can_mask = 0x1FFFFFFF if is_extended_id else 0x7FF
     rx_filters = [{"can_id": int(rx_id), "can_mask": can_mask, "extended": bool(is_extended_id)}]
+    if is_extended_id or int(rx_id) != 0x180:
+        rx_filters.append({"can_id": 0x180, "can_mask": 0x7FF, "extended": False})
     open_kwargs: dict[str, Any] = {
         "interface": interface,
         "channel": channel,

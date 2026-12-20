@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum
 import importlib
+import json
+from pathlib import Path
 import struct
 import sys
 import types
@@ -12,9 +14,11 @@ import types
 import pytest
 
 from patches import live_tuning as lt_patch
-from patches import rom_checksums
 from tools.logs import live_tuning_protocol as ltp
-from tools.mapkit import build_rom_defs, emit_def
+
+
+ROOT = Path(__file__).resolve().parents[2]
+ROM_DEFS_PATH = ROOT / "defs" / "vq-rom-defs.json"
 
 
 # ---------------------------------------------------------------------------
@@ -150,6 +154,26 @@ class _FakeTableDef:
     bit_mask: int | None = None
     x_axis: object = None
     y_axis: object = None
+    switch_regions: tuple[tuple[int, int], ...] = ()
+
+    @property
+    def is_multi_segment_switch(self) -> bool:
+        return bool(self.switch_regions)
+
+    @property
+    def all_addresses(self) -> tuple[int, ...]:
+        return (self.address, *self.mirrors)
+
+
+@dataclass(frozen=True)
+class _FakeAxisDef:
+    kind: str
+    name: str
+    address: int
+    byte_length: int
+    element_width: int
+    live_tuning: object
+    mirrors: tuple[int, ...] = ()
 
     @property
     def all_addresses(self) -> tuple[int, ...]:
@@ -193,9 +217,15 @@ class _FakeRomSession:
         return found
 
     def write(self, offset: int, data: bytes) -> None:
-        before = bytes(self.working[offset : offset + len(data)])
-        self.working[offset : offset + len(data)] = data
-        tx = _FakeTransaction((_FakeByteChange(offset, before, bytes(data)),))
+        self.write_multi([(offset, data)])
+
+    def write_multi(self, writes: list[tuple[int, bytes]]) -> None:
+        changes = []
+        for offset, data in writes:
+            before = bytes(self.working[offset : offset + len(data)])
+            self.working[offset : offset + len(data)] = data
+            changes.append(_FakeByteChange(offset, before, bytes(data)))
+        tx = _FakeTransaction(tuple(changes))
         for listener in tuple(self._listeners):
             listener(tx, "edit")
 
@@ -330,21 +360,14 @@ class _ModelTransport:
 
 
 def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
-    logparam_map = build_rom_defs._logparam_to_channel_map()
+    pack = json.loads(ROM_DEFS_PATH.read_text(encoding="utf-8"))
+    by_rom = {entry["rom_id"]["xmlid"]: entry for entry in pack["roms"]}
 
-    jk_entry = build_rom_defs.build_rom_entry(
-        emit_def.build_target_model("JK08A"),
-        checksum_layout=rom_checksums.layout_for_rom("JK08A", for_build=False),
-        logparam_map=logparam_map,
-    )
+    jk_entry = by_rom["JK08A"]
     assert jk_entry["live_tuning"]["config_addr"] == lt_patch.JK08A_CONFIG_ADDR
     assert jk_entry["live_tuning"]["pool_size"] == lt_patch.JK08A_POOL_SIZE
 
-    me3b_entry = build_rom_defs.build_rom_entry(
-        emit_def.build_target_model("1ME3B"),
-        checksum_layout=rom_checksums.layout_for_rom("1ME3B", for_build=False),
-        logparam_map=logparam_map,
-    )
+    me3b_entry = by_rom["1ME3B"]
     meta = me3b_entry["live_tuning"]
     assert meta["protocol"] == "vq_ramtune_v1"
     assert meta["config_addr"] == lt_patch.ME3B_CONFIG_ADDR
@@ -459,12 +482,49 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
                     assert ax["live_tuning"] == {"capability": "flash_only"}
 
     # Non-live-tuning ROM emits no live_tuning block.
-    jk00d_entry = build_rom_defs.build_rom_entry(
-        emit_def.build_target_model("JK00D"),
-        checksum_layout=rom_checksums.layout_for_rom("JK00D", for_build=False),
-        logparam_map=logparam_map,
-    )
+    jk00d_entry = by_rom["JK00D"]
     assert "live_tuning" not in jk00d_entry
+
+
+def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
+    pack = json.loads(ROM_DEFS_PATH.read_text(encoding="utf-8"))
+    by_rom = {entry["rom_id"]["xmlid"]: entry for entry in pack["roms"]}
+
+    jk_dtcs = {
+        tbl["name"]: tbl
+        for tbl in by_rom["JK08A"]["tables"]
+        if tbl["type"] == "Switch" and tbl["category"] == "Diagnostics / DTC"
+    }
+    assert len(jk_dtcs) >= 1
+    assert not any(
+        token in name
+        for name in jk_dtcs
+        for token in ("1/2 Descriptor", "2/2 Attribute", "1/2", "2/2")
+    )
+    for tbl in jk_dtcs.values():
+        assert len(tbl["states"]) == 2
+        seg_lists = [state.get("segments") for state in tbl["states"]]
+        if any(seg_lists):
+            assert all(isinstance(segs, list) and len(segs) >= 2 for segs in seg_lists)
+            assert [s["address"] for s in seg_lists[0]] == [s["address"] for s in seg_lists[1]]
+            for segs in seg_lists:
+                assert all(seg["data_hex"].strip() for seg in segs)
+
+    p0306 = jk_dtcs["DTC P0306 - Cylinder 6 Misfire Detected"]
+    assert len(p0306["states"]) == 2
+    assert len(p0306["states"][0]["segments"]) == 2
+    assert len(p0306["states"][1]["segments"]) == 2
+
+    p0420 = jk_dtcs["DTC P0420 - Catalyst System Efficiency Below Threshold Bank 1"]
+    assert [seg["address"] for seg in p0420["states"][0]["segments"]] == [0x1942C, 0x1603A]
+    assert p0420["states"][0]["segments"][1]["data_hex"] == "00 A0"
+    assert p0420["states"][1]["segments"][1]["data_hex"] == "00 00"
+    assert "Atomically toggles both" in p0420["description"]
+
+    p1610 = jk_dtcs["DTC P1610 - NATS Lock Mode Immobilizer Fault"]
+    assert p1610["address"] == 0x19540
+    assert "segments" not in p1610["states"][0]
+    assert p1610["states"][0]["data_hex"].startswith("0D 05")
 
 
 # ---------------------------------------------------------------------------
@@ -657,12 +717,21 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
     assert mgr.cell_state(0x0000935E) == sdk.LiveSyncState.IDLE
     assert mgr.cell_state(0x000172B6 + 30) == sdk.LiveSyncState.IDLE
 
-    # Flash-only table is rejected fail-closed with zero ECU frames.
+    # Flash-only table edit stays calm/LOCAL ONLY: zero CAN frames, IDLE cells, no alarm.
     frames_before = transport.frames_sent
     session.write(0x00015D54, b"\x12\x34")
     assert transport.frames_sent == frames_before
-    assert mgr.cell_state(0x00015D54) == sdk.LiveSyncState.FAILED
+    assert mgr.cell_state(0x00015D54) == sdk.LiveSyncState.IDLE
+    assert mgr.ram_diverged is False
+    assert mgr.last_error == ""
+
+    # Unowned/unknown ROM address still fails closed -> FAILED + ram_diverged + last_error.
+    frames_before = transport.frames_sent
+    session.write(0x00015E00, b"\x99")
+    assert transport.frames_sent == frames_before
+    assert mgr.cell_state(0x00015E00) == sdk.LiveSyncState.FAILED
     assert mgr.ram_diverged is True
+    assert "unknown ROM range" in mgr.last_error
 
     # Mismatched 1ME3B fingerprint in LTCF at 0x00142300 fails arm closed.
     bad_image = bytearray(image)
@@ -699,3 +768,196 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
     assert synth_mgr._scalar_spec(0).rom_addr == 0x00009170
     assert synth_mgr._scalar_spec(9).name == "rev_limit_fuel_cut_curves"
     assert synth_mgr._scalar_spec(9).shadow_off == 0x04
+
+
+def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatch):
+    sdk = _ensure_nulz_sdk(monkeypatch)
+    sys.modules.pop("tools.nulz_vq_plugin.live_tuning", None)
+    plugin_lt = importlib.import_module("tools.nulz_vq_plugin.live_tuning")
+
+    cfg = lt_patch.default_1me3b_config()
+    image = bytearray(0x180000)
+    image[lt_patch.ME3B_CONFIG_ADDR : lt_patch.ME3B_CONFIG_ADDR + lt_patch.CONFIG_SIZE] = (
+        lt_patch.encode_config(cfg)
+    )
+    # Seed valid direct scalar 0 (non-zero), monotonic u16 axis, and MSCF limiters.
+    struct.pack_into(">H", image, 0x00009170, 0x1A2B)
+    for i in range(4):
+        struct.pack_into(">H", image, 0x00013000 + i * 2, (i + 1) * 100)
+    struct.pack_into(">HH", image, 0x00009266, 0x1D00, 0x1D40)
+    struct.pack_into(">HH", image, 0x0013B4F4, 0x1D00, 0x1D40)
+
+    rom_meta = sdk.LiveTuningRomMeta(
+        protocol="vq_ramtune_v1",
+        config_addr=lt_patch.ME3B_CONFIG_ADDR,
+        pool_size=cfg.pool_size,
+        pool_base=lt_patch.ME3B_POOL_BASE,
+        max_slots=cfg.max_slots,
+        max_slot_length=ltp.MAX_SLOT_LENGTH,
+        staging_size=ltp.STAGING_SIZE,
+        allowed_windows=cfg.allowed_windows,
+        direct_scalars=tuple(
+            sdk.LiveTuningDirectScalarMeta(
+                scalar_id=s.scalar_id,
+                name=s.name,
+                rom_addr=s.rom_addr,
+                shadow_off=s.shadow_off,
+                width=s.width,
+                total_bytes=s.total_bytes,
+                allowed_sub_offs=s.allowed_sub_offs,
+                reject_zero=s.reject_zero,
+                requires_mscf=s.requires_mscf,
+            )
+            for s in lt_patch.ME3B_DIRECT_SCALARS
+        ),
+    )
+
+    mono_axis = _FakeAxisDef(
+        kind="rom",
+        name="Engine Speed [RPM]",
+        address=0x00013000,
+        byte_length=8,
+        element_width=2,
+        live_tuning=sdk.LiveTuningTableMeta(
+            capability="explicit_axis",
+            axis_mono="u16",
+        ),
+    )
+    tables = [
+        _FakeTableDef(
+            id="flash_only_tbl",
+            name="Throttle Angle-to-Area Conversion",
+            address=0x00014832,
+            byte_length=16,
+            element_width=2,
+            live_tuning=sdk.LiveTuningTableMeta(capability="flash_only"),
+        ),
+        _FakeTableDef(
+            id="dtc_p0420",
+            name="DTC P0420 - Catalyst System Efficiency Below Threshold Bank 1",
+            address=0x0001942C,
+            byte_length=14,
+            element_width=1,
+            live_tuning=sdk.LiveTuningTableMeta(capability="flash_only"),
+            switch_regions=((0x0001942C, 12), (0x0001603A, 2)),
+        ),
+        _FakeTableDef(
+            id="live_2d",
+            name="Fuel Compensation - Main",
+            address=0x0000A0F4,
+            byte_length=16,
+            element_width=1,
+            live_tuning=sdk.LiveTuningTableMeta(capability="2d_finisher"),
+            x_axis=mono_axis,
+        ),
+        _FakeTableDef(
+            id="out_of_window_live",
+            name="Out-of-Window Live Table",
+            address=0x00005000,
+            byte_length=8,
+            element_width=1,
+            live_tuning=sdk.LiveTuningTableMeta(capability="2d_finisher"),
+        ),
+        _FakeTableDef(
+            id="k_value",
+            name="Base Fuel Schedule K-Value",
+            address=0x00009170,
+            byte_length=2,
+            element_width=2,
+            live_tuning=sdk.LiveTuningTableMeta(
+                capability="direct_scalar",
+                scalar_id=0,
+                sub_off=0,
+            ),
+        ),
+        _FakeTableDef(
+            id="lim_m2",
+            name="Map 2 - Engine Speed Limit - Fuel Cut Caps",
+            address=0x0013B4F4,
+            byte_length=4,
+            element_width=2,
+            live_tuning=sdk.LiveTuningTableMeta(
+                capability="ms_limiter_shadow",
+                scalar_id=7,
+                sub_off=0,
+                map_slot=1,
+            ),
+        ),
+    ]
+    rom_def = _FakeRomDef(
+        rom_id=types.SimpleNamespace(xmlid="1ME3B"),
+        live_tuning=rom_meta,
+        tables=tables,
+    )
+
+    def _new_armed_mgr():
+        model = lt_patch.LiveTuningModel(
+            rom="1ME3B",
+            config=cfg,
+            rom_bytes=bytes(image),
+            ms_fuel_cut_caps=tuple(bytes(image[0x00009266 : 0x00009266 + 4]) for _ in range(5)),
+            ms_fuel_cut_curves=tuple(bytes(32) for _ in range(5)),
+            ms_throttle_values=(0x1C00,) * 5,
+        )
+        tp = _ModelTransport(model)
+        sess = _FakeRomSession(rom_def, bytes(image))
+        mgr = plugin_lt.VqLiveTuningManager(sess, tp, initial_active_map_slot=0)
+        mgr.arm()
+        return sess, tp, mgr
+
+    # 1. Calm LOCAL ONLY: single-region flash_only table AND multi-segment DTC switch.
+    sess, tp, mgr = _new_armed_mgr()
+    before = tp.frames_sent
+    sess.write(0x00014832, b"\x01\x02")
+    sess.write_multi([(0x0001942C, bytes(12)), (0x0001603A, b"\x00\x00")])
+    assert tp.frames_sent == before
+    assert mgr.cell_state(0x00014832) == sdk.LiveSyncState.IDLE
+    assert mgr.cell_state(0x0001942C) == sdk.LiveSyncState.IDLE
+    assert mgr.cell_state(0x0001603A) == sdk.LiveSyncState.IDLE
+    assert mgr.ram_diverged is False
+    assert mgr.last_error == ""
+
+    # 2. Strict fail-closed: unowned/unknown address -> FAILED + ram_diverged + last_error.
+    sess, tp, mgr = _new_armed_mgr()
+    before = tp.frames_sent
+    sess.write(0x00015000, b"\x77")
+    assert tp.frames_sent == before
+    assert mgr.cell_state(0x00015000) == sdk.LiveSyncState.FAILED
+    assert mgr.ram_diverged is True
+    assert mgr.last_error != ""
+
+    # 3. Strict fail-closed: out-of-window address on a live-marked table.
+    sess, tp, mgr = _new_armed_mgr()
+    before = tp.frames_sent
+    sess.write(0x00005000, b"\x55")
+    assert tp.frames_sent == before
+    assert mgr.cell_state(0x00005000) == sdk.LiveSyncState.FAILED
+    assert mgr.ram_diverged is True
+    assert "outside allowed ECU calibration windows" in mgr.last_error
+
+    # 4. Strict fail-closed: non-monotonic axis edit.
+    sess, tp, mgr = _new_armed_mgr()
+    before = tp.frames_sent
+    sess.write(0x00013002, struct.pack(">H", 50))  # 100, 50, 300, 400 -> non-monotonic!
+    assert tp.frames_sent == before
+    assert mgr.cell_state(0x00013002) == sdk.LiveSyncState.FAILED
+    assert mgr.ram_diverged is True
+    assert "non-monotonic" in mgr.last_error
+
+    # 5. Strict fail-closed: zero-divisor direct scalar (scalar_id 0 written to 0).
+    sess, tp, mgr = _new_armed_mgr()
+    before = tp.frames_sent
+    sess.write(0x00009170, struct.pack(">H", 0))
+    assert tp.frames_sent == before
+    assert mgr.cell_state(0x00009170) == sdk.LiveSyncState.FAILED
+    assert mgr.ram_diverged is True
+    assert "zero value" in mgr.last_error
+
+    # 6. Strict fail-closed: non-active map_slot MSCF limiter (active=0, edited=1).
+    sess, tp, mgr = _new_armed_mgr()
+    before = tp.frames_sent
+    sess.write(0x0013B4F4, struct.pack(">H", 0x1E00))
+    assert tp.frames_sent == before
+    assert mgr.cell_state(0x0013B4F4) == sdk.LiveSyncState.FAILED
+    assert mgr.ram_diverged is True
+    assert "active ECU map slot" in mgr.last_error

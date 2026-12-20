@@ -26,17 +26,19 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import hashlib
+import logging
 import math
 import os
 from pathlib import Path
 import struct
 import tempfile
 import time
-from typing import Callable, Literal
+from typing import Any, Callable, Literal
 
 from tools.hitachi_flasher.crypto import (
     CAL_END,
     CAL_START,
+    CODE_START,
     FEISTEL_KEY_OFFSET,
     KNOWN_ROM_SIZES,
     LOW_ROM_END,
@@ -77,6 +79,24 @@ SID_TESTER_PRESENT = 0x3E
 
 DID_BATTERY_VOLTAGE = 0x1103  # Nissan CAN App BATTERY VOLT: 0.08 V / LSB (active in 10 C0)
 BATTERY_VOLTAGE_SCALE = 0.08
+DID_ENGINE_SPEED = 0x1201  # Nissan CAN App ENG SPEED: 12.5 RPM / LSB (u16 BE, active in 10 C0)
+ENGINE_SPEED_SCALE = 12.5
+STOCK_CAN_RPM_ID = 0x180  # Universal Nissan stock CAN engine speed frame: u16 BE [0..1] * 0.125 RPM
+STOCK_CAN_RPM_SCALE = 0.125
+
+CODE_FINGERPRINT_PROBE_LEN = 16
+SH7058_CANONICAL_MSCF_ADDRS: tuple[int, ...] = (0x000D6800, 0x000E2800, 0x000FEC00)
+SH7059_CANONICAL_MSCF_ADDRS: tuple[int, ...] = (0x00136000, 0x0013F000, 0x00166000)
+PATCH_CONFIG_MAGICS: tuple[tuple[bytes, int, str], ...] = (
+    (b"MSCF", 32, "MSCF"),
+    (b"LTCF", 32, "LTCF"),
+    (b"MSPE", 16, "MSPE"),
+    (b"LCCF", 16, "LCCF"),
+    (b"RICF", 16, "RICF"),
+)
+MAX_EXTRA_PATCH_PROBES = 8
+
+log = logging.getLogger("hitachi_flasher.protocol")
 
 SESSION_DEFAULT = 0x81
 SESSION_NERS_PROG = 0x85
@@ -113,6 +133,10 @@ class FlashProtocolError(RuntimeError):
 
 class FlashSafetyViolationError(FlashProtocolError):
     """Raised before erase/write when a fail-closed preflight safety check fails."""
+
+
+class EngineRunningError(FlashSafetyViolationError):
+    """Raised during KOEO preflight when engine RPM > 0 is detected."""
 
 
 class FlashCancelledError(FlashProtocolError):
@@ -177,6 +201,8 @@ class HitachiFlasherConfig:
     max_battery_voltage_v: float | None = 15.5
     warn_battery_voltage_v: float = 11.8
     voltage_poll_interval_s: float = 10.0  # periodic VBAT poll during long read/write (0 disables)
+    check_engine_off: bool = True  # fail-closed KOEO (RPM == 0) check before read/write/kernel
+    engine_off_sniff_s: float = 0.10  # passive CAN 0x180 sniff window (0 disables passive sniff)
 
 
 @dataclass(frozen=True)
@@ -190,6 +216,7 @@ class EcuIdentity:
     rom_size: int = 0
     in_bootloader: bool = False
     battery_voltage_v: float | None = None
+    engine_rpm: float | None = None
     key32_5fe0: int | None = None
     sec27_a_6f2e: int | None = None
     sec27_c_fa: int | None = None
@@ -450,12 +477,16 @@ class HitachiCanFlasher:
             )
         return resp
 
-    def _enter_session(self, session: int) -> None:
+    def _enter_session(self, session: int, *, quiet: bool = False) -> None:
         resp = self._req(bytes((SID_SESSION, session & 0xFF)), context=f"10 {session:02X}")
         if len(resp) < 2 or resp[1] != (session & 0xFF):
             raise FlashProtocolError(
                 f"10 {session:02X}: unexpected session echo: {resp.hex()}"
             )
+        if not quiet and session in (SESSION_NERS_PROG, SESSION_RAM_KERNEL, SESSION_ENGINEERING, SESSION_DEFAULT):
+            log.info("Session entered: 10 %02X", session & 0xFF)
+        else:
+            log.debug("Session entered: 10 %02X", session & 0xFF)
 
     def _read_21(self, lid: int) -> bytes | None:
         try:
@@ -583,7 +614,7 @@ class HitachiCanFlasher:
             return None
         v: float | None = None
         try:
-            self._enter_session(SESSION_EXTENDED)
+            self._enter_session(SESSION_EXTENDED, quiet=True)
             v = self._read_battery_voltage_22()
             if v is None:
                 self._can_vbat_supported = False
@@ -592,7 +623,7 @@ class HitachiCanFlasher:
         except (FlashProtocolError, TransportError):
             pass
         finally:
-            self._enter_session(SESSION_ENGINEERING)
+            self._enter_session(SESSION_ENGINEERING, quiet=True)
         return self._record_voltage(v, stage)
 
     def _check_battery_voltage_for_write(self, voltage: float | None) -> None:
@@ -601,20 +632,198 @@ class HitachiCanFlasher:
         min_v = self.config.min_battery_voltage_v
         max_v = self.config.max_battery_voltage_v
         if min_v is not None and voltage < min_v:
+            log.error("VBAT check failed: %.2fV < min %.2fV", voltage, min_v)
             raise FlashSafetyViolationError(
                 f"ECU battery voltage {voltage:.2f}V is below minimum safe write threshold {min_v:.2f}V "
                 "(stabilize power supply before flashing)"
             )
         if max_v is not None and voltage > max_v:
+            log.error("VBAT check failed: %.2fV > max %.2fV", voltage, max_v)
             raise FlashSafetyViolationError(
                 f"ECU battery voltage {voltage:.2f}V exceeds maximum safe write threshold {max_v:.2f}V"
             )
+        log.info("VBAT check passed: %.2fV", voltage)
+
+    # ------------------------------------------------------------------
+    # Engine-off (RPM == 0 / KOEO) preflight safety check
+    # ------------------------------------------------------------------
+
+    def _probe_passive_can_rpm(self) -> float | None:
+        """Sniff raw CAN bus briefly for universal Nissan stock CAN ``0x180`` RPM frame."""
+        sniff_s = max(0.0, float(self.config.engine_off_sniff_s))
+        if sniff_s <= 0.0:
+            return None
+
+        sniff_fn = getattr(self.transport, "sniff_can_frame", None)
+        if callable(sniff_fn):
+            try:
+                data = sniff_fn(STOCK_CAN_RPM_ID, sniff_s)
+            except (TransportDisconnectedError, TransportError):
+                raise
+            except Exception:
+                data = None
+            if data is not None and len(data) >= 2:
+                raw_rpm = (data[0] << 8) | data[1]
+                if raw_rpm != 0xFFFF:
+                    return round(raw_rpm * STOCK_CAN_RPM_SCALE, 1)
+            return None
+
+        bus = getattr(self.transport, "bus", None)
+        recv_fn = getattr(bus, "recv", None)
+        if not callable(recv_fn):
+            return None
+
+        # Flush stale queued frames before sniffing fresh 0x180 traffic so
+        # pre-shutdown RPM > 0 frames in the OS/driver RX ring never falsely block KOEO.
+        if getattr(bus, "supports_nonblocking_flush", True):
+            flush_fn = getattr(self.transport, "flush", None)
+            if callable(flush_fn):
+                try:
+                    flush_fn()
+                except (TransportDisconnectedError, TransportError):
+                    raise
+                except Exception:
+                    pass
+
+        bus_sniff = getattr(bus, "sniff_can_frame", None)
+        if callable(bus_sniff):
+            try:
+                data = bus_sniff(STOCK_CAN_RPM_ID, sniff_s)
+            except (TransportDisconnectedError, TransportError):
+                raise
+            except Exception:
+                data = None
+            if data is not None and len(data) >= 2:
+                raw_rpm = (data[0] << 8) | data[1]
+                if raw_rpm != 0xFFFF:
+                    return round(raw_rpm * STOCK_CAN_RPM_SCALE, 1)
+            return None
+
+        now = self._clock()
+        deadline = now + sniff_s
+        empty_reads = 0
+        for _ in range(2048):
+            rem = deadline - now
+            if rem <= 0.0:
+                break
+            t_before = now
+            try:
+                frame = recv_fn(min(rem, 0.02))
+            except (TransportDisconnectedError, TransportError):
+                raise
+            except Exception:
+                return None
+            now = self._clock()
+            if frame is None:
+                if now <= t_before:
+                    break
+                empty_reads += 1
+                if empty_reads >= 4:
+                    break
+                continue
+            empty_reads = 0
+            if (
+                getattr(frame, "arbitration_id", None) == STOCK_CAN_RPM_ID
+                and not bool(getattr(frame, "is_extended_id", False))
+                and len(getattr(frame, "data", b"")) >= 2
+            ):
+                fdata = frame.data
+                raw_rpm = (fdata[0] << 8) | fdata[1]
+                if raw_rpm != 0xFFFF:
+                    return round(raw_rpm * STOCK_CAN_RPM_SCALE, 1)
+        return None
+
+    def _read_engine_speed_22(self) -> float | None:
+        """Read ECU engine speed via ``22 12 01`` (12.5 RPM/LSB) in active ``10 C0`` session."""
+        try:
+            resp = self._req(
+                bytes((SID_READ_DID, (DID_ENGINE_SPEED >> 8) & 0xFF, DID_ENGINE_SPEED & 0xFF)),
+                context="22 12 01 (ENG SPEED)",
+            )
+        except TransportDisconnectedError:
+            raise
+        except FlashNegativeResponseError:
+            return None
+        except (FlashProtocolError, TransportError):
+            return None
+        if (
+            len(resp) >= 5
+            and resp[1] == ((DID_ENGINE_SPEED >> 8) & 0xFF)
+            and resp[2] == (DID_ENGINE_SPEED & 0xFF)
+        ):
+            raw_rpm = (resp[3] << 8) | resp[4]
+            return round(raw_rpm * ENGINE_SPEED_SCALE, 1)
+        return None
+
+    def read_engine_speed(self) -> float | None:
+        """Read ECU engine speed via ``10 C0 -> 22 12 01 -> 10 81``."""
+        entered = False
+        try:
+            self._enter_session(SESSION_EXTENDED, quiet=True)
+            entered = True
+            return self._read_engine_speed_22()
+        except TransportDisconnectedError:
+            raise
+        except (FlashProtocolError, TransportError):
+            return None
+        finally:
+            if entered:
+                try:
+                    self._enter_session(SESSION_DEFAULT, quiet=True)
+                except (FlashProtocolError, TransportError):
+                    pass
+
+    def _check_engine_off(
+        self,
+        *,
+        allow_engine_running: bool = False,
+        ident: EcuIdentity | None = None,
+        check_passive: bool = True,
+        query_sid22: bool = True,
+    ) -> None:
+        """Fail-closed KOEO preflight: reject reading/flashing if RPM > 0 on CAN 0x180 or SID 0x22."""
+        if allow_engine_running or not self.config.check_engine_off:
+            return
+
+        rpm_180 = self._probe_passive_can_rpm() if check_passive else None
+        if rpm_180 is not None and rpm_180 > 0.0:
+            msg = (
+                f"Engine is running ({rpm_180:.0f} RPM). "
+                "Stop the engine (KOEO) before reading or flashing."
+            )
+            log.error("Engine-off check failed (CAN 0x180): %s", msg)
+            raise EngineRunningError(msg)
+
+        rpm_22: float | None
+        if ident is not None:
+            rpm_22 = ident.engine_rpm
+        elif query_sid22:
+            rpm_22 = self.read_engine_speed()
+        else:
+            rpm_22 = None
+
+        if rpm_22 is not None and rpm_22 > 0.0:
+            msg = (
+                f"Engine is running ({rpm_22:.0f} RPM). "
+                "Stop the engine (KOEO) before reading or flashing."
+            )
+            log.error("Engine-off check failed (SID 0x22 1201): %s", msg)
+            raise EngineRunningError(msg)
+
+        if rpm_180 == 0.0 or rpm_22 == 0.0:
+            log.info(
+                "Engine-off check passed (RPM=0; can180=%s sid22=%s)",
+                rpm_180,
+                rpm_22,
+            )
+        else:
+            log.debug("Engine-off check passed (bench/KOEO; no running RPM observed)")
 
     # ------------------------------------------------------------------
     # Identification (application + stuck-in-bootloader detection)
     # ------------------------------------------------------------------
 
-    def _identify_once(self) -> EcuIdentity:
+    def _identify_once(self, *, abort_if_engine_running: bool = False) -> EcuIdentity:
         self.transport.flush()
         raw_21: dict[int, bytes] = {}
         part_number = ""
@@ -646,11 +855,25 @@ class HitachiCanFlasher:
         if 0xF1 in raw_21:
             hw_id = _decode_ascii_clean(raw_21[0xF1][5:15])
 
-        # Read ECU battery voltage while already in 10 C0 (zero extra session switch).
+        # Read ECU battery voltage & engine speed while already in 10 C0 (zero extra session switch).
         vbat = self._read_external_voltage()
         if vbat is None and entered_session:
             vbat = self._read_battery_voltage_22()
         vbat = self._record_voltage(vbat, "ident")
+        engine_rpm = self._read_engine_speed_22() if entered_session else None
+
+        if abort_if_engine_running and engine_rpm is not None and engine_rpm > 0.0:
+            if entered_session:
+                try:
+                    self._enter_session(SESSION_DEFAULT, quiet=True)
+                except (FlashProtocolError, TransportError):
+                    pass
+            msg = (
+                f"Engine is running ({engine_rpm:.0f} RPM). "
+                "Stop the engine (KOEO) before reading or flashing."
+            )
+            log.error("Engine-off check failed during identify (SID 0x22 1201): %s", msg)
+            raise EngineRunningError(msg)
 
         # Probe engineering session 10 FB + SID 0x23.
         # In low-ROM bootloader, 0x23 is NOT in the service table -> returns NRC 0x11.
@@ -663,7 +886,7 @@ class HitachiCanFlasher:
         c_ners: int | None = None
 
         try:
-            self._enter_session(SESSION_ENGINEERING)
+            self._enter_session(SESSION_ENGINEERING, quiet=True)
             entered_session = True
             key_bytes = self._read_mem_once(FEISTEL_KEY_OFFSET, 4)
             key32 = struct.unpack(">I", key_bytes)[0]
@@ -699,11 +922,11 @@ class HitachiCanFlasher:
         finally:
             if entered_session and not in_bootloader and not transport_broken:
                 try:
-                    self._enter_session(SESSION_DEFAULT)
+                    self._enter_session(SESSION_DEFAULT, quiet=True)
                 except (FlashProtocolError, TransportError):
                     pass
 
-        return EcuIdentity(
+        ident = EcuIdentity(
             part_number=part_number,
             cal_id=cal_id,
             hw_id=hw_id,
@@ -711,14 +934,26 @@ class HitachiCanFlasher:
             rom_size=rom_size,
             in_bootloader=in_bootloader,
             battery_voltage_v=vbat,
+            engine_rpm=engine_rpm,
             key32_5fe0=key32,
             sec27_a_6f2e=a_val,
             sec27_c_fa=c_fa,
             sec27_c_ners=c_ners,
             raw_21=raw_21,
         )
+        log.info(
+            "Identify: rom_id=%s mcu=%s size=0x%X in_bootloader=%s vbat=%s rpm=%s key32=%s",
+            ident.rom_id or "?",
+            ident.mcu or "?",
+            ident.rom_size,
+            ident.in_bootloader,
+            f"{vbat:.2f}V" if vbat is not None else "n/a",
+            f"{engine_rpm:.0f}" if engine_rpm is not None else "n/a",
+            f"0x{key32:08X}" if key32 is not None else "n/a",
+        )
+        return ident
 
-    def identify(self) -> EcuIdentity:
+    def identify(self, *, abort_if_engine_running: bool = False) -> EcuIdentity:
         """Probe ECU identity, ROM size, security words, and bootloader state.
 
         Handles the low-ROM silicon rule (``0x00004038`` / ``0x00004198``) where
@@ -726,16 +961,22 @@ class HitachiCanFlasher:
         ``10 85`` or ``10 FA`` programming session triggers a ~250 ms WDT reset:
         if the first probe hits a transient timeout mid-probe, waits
         ``post_reset_delay_s`` and retries once against the freshly reset ECU.
+
+        When ``abort_if_engine_running=True``, checks ``22 12 01`` engine speed
+        in ``10 C0`` and immediately returns to ``10 81`` and raises
+        ``EngineRunningError`` before entering ``10 FB`` or issuing any
+        ``SID 0x23`` reads.
         """
         attempts = max(2, int(self.config.post_reset_attempts))
         last_exc: TransportTimeoutError | None = None
         for attempt in range(attempts):
             try:
-                return self._identify_once()
+                return self._identify_once(abort_if_engine_running=abort_if_engine_running)
             except TransportTimeoutError as exc:
                 last_exc = exc
                 if attempt + 1 >= attempts:
                     raise
+                log.warning("Identify transient timeout (attempt %d/%d): %s", attempt + 1, attempts, exc)
                 if self.config.post_reset_delay_s > 0:
                     self._sleep(self.config.post_reset_delay_s)
                 self.transport.flush()
@@ -758,11 +999,13 @@ class HitachiCanFlasher:
         if length <= 0:
             raise ValueError(f"read length must be positive, got {length}")
         chunk_max = max(1, min(MAX_READ_CHUNK_SIZE, int(self.config.read_chunk_size)))
+        log.info("Starting memory read: 0x%08X..0x%08X (%d B, chunk=%d)", start_address, start_address + length, length, chunk_max)
         self.transport.flush()
         self._enter_session(SESSION_ENGINEERING)
 
         out = bytearray(length)
         done = 0
+        read_retries = 0
         vbat_interval = max(0.0, float(self.config.voltage_poll_interval_s))
         last_vbat_poll = self._clock()
         if vbat_interval > 0.0 and self.last_battery_voltage_v is None:
@@ -796,15 +1039,25 @@ class HitachiCanFlasher:
                         last_exc = exc
                         if attempt >= self.config.max_read_retries:
                             break
+                        read_retries += 1
+                        log.warning(
+                            "Read retry %d/%d at 0x%08X: %s",
+                            attempt + 1,
+                            self.config.max_read_retries,
+                            addr,
+                            exc,
+                        )
                         self.transport.flush()
                         try:
-                            self._enter_session(SESSION_ENGINEERING)
+                            self._enter_session(SESSION_ENGINEERING, quiet=True)
                         except (FlashProtocolError, TransportError):
                             pass
                 if chunk is None:
+                    log.error("Memory read failed at 0x%08X: %s", addr, last_exc)
                     raise FlashProtocolError(
                         f"read failed at 0x{addr:08X} after {self.config.max_read_retries + 1} attempts: {last_exc}"
                     ) from last_exc
+                log.debug("Read 0x%08X [%d B]", addr, step)
                 out[done : done + step] = chunk
                 done += step
                 if on_progress is not None:
@@ -814,6 +1067,13 @@ class HitachiCanFlasher:
                 self._enter_session(SESSION_DEFAULT)
             except (FlashProtocolError, TransportError):
                 pass
+        log.info(
+            "Memory read complete: 0x%08X..0x%08X (%d B, %d retries)",
+            start_address,
+            start_address + length,
+            length,
+            read_retries,
+        )
         return bytes(out)
 
     def read_rom(
@@ -822,11 +1082,18 @@ class HitachiCanFlasher:
         rom_size: int | None = None,
         on_progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
+        allow_engine_running: bool = False,
     ) -> bytes:
         """Read full internal flash ``[0x00000000 .. rom_size)`` via ``10 FB -> 0x23``."""
         target_size = rom_size
+        enforce_koeo = (not allow_engine_running) and self.config.check_engine_off
         if target_size is None or target_size <= 0:
-            ident = self.identify()
+            self._check_engine_off(
+                allow_engine_running=allow_engine_running,
+                check_passive=True,
+                query_sid22=False,
+            )
+            ident = self.identify(abort_if_engine_running=enforce_koeo)
             if ident.in_bootloader:
                 raise FlashSafetyViolationError(
                     "ECU is currently in low-ROM bootloader mode where SID 0x23 read is unavailable; "
@@ -835,6 +1102,12 @@ class HitachiCanFlasher:
             if ident.rom_size <= 0:
                 raise FlashProtocolError("unable to auto-detect ECU ROM size via NHU\\xF9 tail signature")
             target_size = ident.rom_size
+        else:
+            self._check_engine_off(
+                allow_engine_running=allow_engine_running,
+                check_passive=True,
+                query_sid22=True,
+            )
         return self.read_memory(0x00000000, target_size, on_progress=on_progress, cancel_check=cancel_check)
 
     def read_eeprom(
@@ -843,14 +1116,21 @@ class HitachiCanFlasher:
         base_address: int | None = None,
         on_progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
+        allow_engine_running: bool = False,
     ) -> bytes:
         """Read full 4 KiB Serial EEPROM mirror via ``10 FB -> 0x23`` (async SPI FSM).
 
         Auto-selects ``0xFFFE0000`` on SH7058 (1 MiB) and ``0xFFF50000`` on
         SH7059 (1.5 MiB) when ``base_address`` is omitted.
         """
+        enforce_koeo = (not allow_engine_running) and self.config.check_engine_off
         if base_address is None:
-            ident = self.identify()
+            self._check_engine_off(
+                allow_engine_running=allow_engine_running,
+                check_passive=True,
+                query_sid22=False,
+            )
+            ident = self.identify(abort_if_engine_running=enforce_koeo)
             if ident.in_bootloader:
                 raise FlashSafetyViolationError(
                     "ECU is currently in low-ROM bootloader mode where SID 0x23 EEPROM read is unavailable"
@@ -860,12 +1140,189 @@ class HitachiCanFlasher:
                 if (ident.rom_size >= 0x180000 or ident.mcu == "SH7059")
                 else EEPROM_VIRTUAL_BASE_SH7058
             )
+        else:
+            self._check_engine_off(
+                allow_engine_running=allow_engine_running,
+                check_passive=True,
+                query_sid22=True,
+            )
         return self.read_memory(
             base_address,
             EEPROM_VIRTUAL_SIZE,
             on_progress=on_progress,
             cancel_check=cancel_check,
         )
+
+    # ------------------------------------------------------------------
+    # Fast ~20-40 ms SUM16_B + code-region header probe for Cal-Only auto-detect
+    # ------------------------------------------------------------------
+
+    def probe_cal_only_eligible(
+        self,
+        target_image: bytes | bytearray,
+        *,
+        baseline_image: bytes | bytearray | None = None,
+        rom_checksum_layout: Any = None,
+    ) -> bool:
+        """Fail-closed ~20-40 ms ``10 FB -> SID 0x23`` code-region probe for ``34 81`` Cal-Only eligibility.
+
+        ``baseline_image`` is the previously opened/known base ROM image before
+        user edits (not necessarily an unpatched stock ROM). When
+        ``baseline_image is None``, this probe fails closed to ``False`` because
+        a ``SUM16 B`` collision in ``[0x020000..end)`` (e.g., Map 2..5 tables or
+        code edits) cannot be ruled out locally and could trigger ``P0605``.
+
+        When ``baseline_image`` matches ``target_image`` across
+        ``[0x020000..end)``, probes the live ECU at:
+        - ``0x020000`` (16 B: ``SUM16 B`` + code base header),
+        - ``0x008200`` (16 B: ``SUM16 A`` + calibration base header bytes ``+2..+15``),
+        - dynamically scanned 16-byte aligned patch config blocks in
+          ``target_image[0x020000:]`` (``MSCF`` 32 B, ``LTCF`` 32 B, ``MSPE``/``LCCF``/``RICF`` 16 B,
+          capped at ``MAX_EXTRA_PATCH_PROBES``),
+        - canonical MCU ``MSCF`` addresses (16 B each, deduplicated) to catch the
+          reverse direction where the ECU has a patch installed and
+          ``target_image`` is stock, and
+        - optional ``rom_checksum_layout`` ``runtime32`` fields at ``>= 0x020000``.
+
+        Returns ``True`` ONLY when ``baseline_image`` proves zero edits at
+        ``>= 0x020000`` AND every probed ECU byte matches ``target_image``.
+        Any mismatch or rejected probe fails closed to ``False`` (full ``34 82``).
+        """
+        raw = bytes(target_image)
+        if len(raw) not in KNOWN_ROM_SIZES:
+            log.info(
+                "Code-region probe skipped (unsupported size 0x%X) -> selecting 34 82 Full Flash",
+                len(raw),
+            )
+            return False
+
+        if baseline_image is None:
+            log.info(
+                "Code-region probe skipped (baseline_image is None; cannot prove [0x020000..end) unmodified) "
+                "-> selecting 34 82 Full Flash"
+            )
+            return False
+
+        base = bytes(baseline_image)
+        if len(base) != len(raw) or base[CAL_END:] != raw[CAL_END:]:
+            log.info(
+                "Code-region probe mismatch (baseline_image differs at >= 0x020000) "
+                "-> selecting 34 82 Full Flash"
+            )
+            return False
+
+        code_probes: list[tuple[int, int, str]] = [
+            (CODE_START, CODE_FINGERPRINT_PROBE_LEN, "SUM16_B+code_head"),
+        ]
+
+        def _is_covered(addr: int, length: int, regions: list[tuple[int, int, str]]) -> bool:
+            return any(p_addr <= addr and addr + length <= p_addr + p_len for p_addr, p_len, _ in regions)
+
+        # Dynamically scan target_image[CAL_END:] at 16-byte aligned offsets for patch config magics.
+        scanned_probes: list[tuple[int, int, str]] = []
+        for magic, probe_len, tag in PATCH_CONFIG_MAGICS:
+            pos = CAL_END
+            while len(scanned_probes) < MAX_EXTRA_PATCH_PROBES:
+                idx = raw.find(magic, pos)
+                if idx < 0:
+                    break
+                if (idx & 0xF) == 0:
+                    eff_len = min(probe_len, len(raw) - idx)
+                    if (
+                        eff_len >= 4
+                        and not _is_covered(idx, eff_len, code_probes)
+                        and not _is_covered(idx, eff_len, scanned_probes)
+                    ):
+                        scanned_probes.append((idx, eff_len, f"{tag}@0x{idx:06X}"))
+                    pos = idx + 16
+                else:
+                    pos = (idx + 15) & ~0xF
+        code_probes.extend(scanned_probes)
+
+        # Reverse direction: probe canonical MCU MSCF addresses so a stock target_image
+        # compared against a patched ECU mismatches on the ECU's MSCF bytes.
+        canonical_mscf: tuple[int, ...] = ()
+        if len(raw) == 0x100000:
+            canonical_mscf = SH7058_CANONICAL_MSCF_ADDRS
+        elif len(raw) == 0x180000:
+            canonical_mscf = SH7059_CANONICAL_MSCF_ADDRS
+        for addr in canonical_mscf:
+            if addr + CODE_FINGERPRINT_PROBE_LEN <= len(raw) and not _is_covered(
+                addr, CODE_FINGERPRINT_PROBE_LEN, code_probes
+            ):
+                code_probes.append((addr, CODE_FINGERPRINT_PROBE_LEN, f"MSCF_canon@0x{addr:06X}"))
+
+        # Include code-region runtime32 checksum fields (>= CAL_END) from rom_checksum_layout.
+        if rom_checksum_layout is not None:
+            rt_domains = getattr(rom_checksum_layout, "runtime32_domains", None)
+            if rt_domains is None and isinstance(rom_checksum_layout, dict):
+                rt_domains = rom_checksum_layout.get("runtime32")
+            for dom in rt_domains or ():
+                if isinstance(dom, dict):
+                    key = str(dom.get("key", "rt32"))
+                    xor_f = dom.get("xor_field")
+                    sum_f = dom.get("sum_field")
+                else:
+                    key = str(getattr(dom, "key", "rt32"))
+                    xor_f = getattr(dom, "xor_field", None)
+                    sum_f = getattr(dom, "sum_field", None)
+                for field_label, addr in ((f"{key}_xor", xor_f), (f"{key}_sum", sum_f)):
+                    if (
+                        isinstance(addr, int)
+                        and addr >= CAL_END
+                        and addr + 4 <= len(raw)
+                        and not _is_covered(addr, 4, code_probes)
+                    ):
+                        code_probes.append((addr, 4, field_label))
+
+        total_bytes = sum(length for _addr, length, _label in code_probes) + CODE_FINGERPRINT_PROBE_LEN
+
+        entered = False
+        try:
+            self.transport.flush()
+            self._enter_session(SESSION_ENGINEERING, quiet=True)
+            entered = True
+
+            # Always probe 0x008200 (16 B: SUM16 A + calibration base header bytes +2..+15).
+            ecu_cal_hdr = self._read_mem_once(CAL_START, CODE_FINGERPRINT_PROBE_LEN)
+            if ecu_cal_hdr[2:] != raw[CAL_START + 2 : CAL_START + CODE_FINGERPRINT_PROBE_LEN]:
+                log.info(
+                    "Code-region probe mismatch at cal base header (0x%06X+2..+15) "
+                    "-> selecting 34 82 Full Flash",
+                    CAL_START,
+                )
+                return False
+
+            for addr, length, label in code_probes:
+                ecu_bytes = self._read_mem_once(addr, length)
+                target_slice = raw[addr : addr + length]
+                if ecu_bytes != target_slice:
+                    log.info(
+                        "Code-region probe mismatch at %s (0x%06X, %d B) -> selecting 34 82 Full Flash",
+                        label,
+                        addr,
+                        length,
+                    )
+                    return False
+        except (FlashProtocolError, TransportError) as exc:
+            log.warning(
+                "Code-region probe unavailable (%s) -> selecting 34 82 Full Flash",
+                exc,
+            )
+            return False
+        finally:
+            if entered:
+                try:
+                    self._enter_session(SESSION_DEFAULT, quiet=True)
+                except (FlashProtocolError, TransportError):
+                    pass
+
+        log.info(
+            "Fast code-region probe matched SUM16_B + %d region(s) (%d B) -> selecting fast 34 81 Cal-Only",
+            len(code_probes),
+            total_bytes,
+        )
+        return True
 
     # ------------------------------------------------------------------
     # Low-ROM NERS Write (34 82 full / 34 81 cal-only) & Recovery
@@ -885,6 +1342,7 @@ class HitachiCanFlasher:
             raise FlashProtocolError(
                 f"27 {key_sub:02X}: unexpected key response {key_resp.hex()}"
             )
+        log.info("SecurityAccess 27 %02X/%02X unlocked (a=0x%04X c=0x%04X)", seed_sub, key_sub, a_val, eff_c)
 
     def _erase_flash(
         self,
@@ -893,6 +1351,7 @@ class HitachiCanFlasher:
         on_progress: ProgressCallback | None = None,
     ) -> int:
         erase_sub = 0x81 if cal_only else 0x82
+        log.info("Starting flash erase: 31 81 %02X (%s)", erase_sub, "Cal-Only" if cal_only else "Full")
         try:
             start_resp = self._req(
                 bytes((SID_ROUTINE, 0x81, erase_sub, 0xF0, 0x5A)),
@@ -922,6 +1381,7 @@ class HitachiCanFlasher:
                 phase="erase",
             )
         if start_resp[2] == 0x02:
+            log.info("Flash erase complete immediately (0 polls)")
             return 0
         if start_resp[2] != 0x01:
             raise FlashWriteInterruptedError(
@@ -951,6 +1411,7 @@ class HitachiCanFlasher:
                 ) from exc
             except TransportTimeoutError as exc:
                 consecutive_timeouts += 1
+                log.warning("Erase poll timeout (%d/%d): %s", consecutive_timeouts, self.config.max_erase_poll_timeouts, exc)
                 if consecutive_timeouts > self.config.max_erase_poll_timeouts:
                     raise FlashWriteInterruptedError(
                         f"erase poll lost contact after {consecutive_timeouts} timeouts: {exc}",
@@ -973,6 +1434,7 @@ class HitachiCanFlasher:
             if on_progress is not None:
                 on_progress(0, 1, f"Erasing flash (poll {polls}, status=0x{status:02X})")
             if status == 0x02:
+                log.info("Flash erase complete (%d polls)", polls)
                 return polls
             if self._voltage_reader is not None:
                 self._record_voltage(self._read_external_voltage(), "erase")
@@ -996,6 +1458,15 @@ class HitachiCanFlasher:
         bytes_written = 0
         blocks_written = 0
         total_retries = 0
+        log.info(
+            "Starting flash transfer: 34 %02X (%s) 0x%06X..0x%06X (%d B, %d blocks)",
+            subfunc,
+            "Cal-Only" if subfunc == 0x81 else "Full",
+            start_addr,
+            end_addr,
+            total_bytes,
+            total_bytes // TRANSFER_BLOCK_SIZE,
+        )
         vbat_interval = max(0.0, float(self.config.voltage_poll_interval_s))
         last_vbat_poll = self._clock()
 
@@ -1045,6 +1516,7 @@ class HitachiCanFlasher:
                     if attempt >= self.config.max_block_retries:
                         break
                     total_retries += 1
+                    log.warning("Block write retry %d at 0x%06X: %s", attempt + 1, addr, exc)
                     self.transport.flush()
                     # Re-sending the exact same address is idempotent in low-ROM (0x000017C6).
                     continue
@@ -1058,9 +1530,11 @@ class HitachiCanFlasher:
                     if attempt >= self.config.max_block_retries:
                         break
                     total_retries += 1
+                    log.warning("Block CRC retry %d (74 0A) at 0x%06X", attempt + 1, addr)
                     self.transport.flush()
                     continue
                 if len(resp) >= 2 and resp[1] == 0x04:
+                    log.error("ECU flash write error (74 04) at 0x%06X", addr)
                     raise FlashWriteInterruptedError(
                         f"ECU reported flash write error (74 04) at 0x{addr:06X}",
                         phase="write",
@@ -1084,9 +1558,17 @@ class HitachiCanFlasher:
 
             bytes_written += TRANSFER_BLOCK_SIZE
             blocks_written += 1
+            log.debug("Wrote block 0x%06X (%d/%d B)", addr, bytes_written, total_bytes)
             if on_progress is not None:
                 on_progress(bytes_written, total_bytes, f"Writing 0x{addr:06X}")
 
+        log.info(
+            "Flash transfer complete: 34 %02X (%d blocks, %d B, %d retries)",
+            subfunc,
+            blocks_written,
+            bytes_written,
+            total_retries,
+        )
         return blocks_written, total_retries
 
     def _verify_sum16_routine(self, *, bytes_written: int) -> None:
@@ -1105,6 +1587,7 @@ class HitachiCanFlasher:
                 bytes_written=bytes_written,
             )
         if resp[2] == 0x02:
+            log.info("ECU 31 82 dual-SUM16 verified immediately")
             return
         if resp[2] != 0x01:
             raise FlashWriteInterruptedError(
@@ -1158,6 +1641,7 @@ class HitachiCanFlasher:
                 )
             st = poll[2]
             if st == 0x02:
+                log.info("ECU 31 82 dual-SUM16 verified")
                 return
             if st == 0x01:
                 continue
@@ -1165,6 +1649,7 @@ class HitachiCanFlasher:
                 0x04: "calibration SUM16 mismatch (0x008200)",
                 0x08: "main code SUM16 mismatch (0x020000)",
             }.get(st, f"status 0x{st:02X}")
+            log.error("ECU 31 82 checksum verification failed: %s", reason)
             raise FlashWriteInterruptedError(
                 f"ECU 31 82 checksum verification failed: {reason}",
                 phase="verify",
@@ -1219,6 +1704,9 @@ class HitachiCanFlasher:
         extra_checksum_validator: ChecksumValidator | None = None,
         on_progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
+        allow_engine_running: bool = False,
+        _engine_checked: bool = False,
+        _ident: EcuIdentity | None = None,
     ) -> FlashWriteReport:
         raw = bytes(image)
         if cancel_check is not None and cancel_check():
@@ -1233,8 +1721,22 @@ class HitachiCanFlasher:
             extra_checksum_validator=extra_checksum_validator,
         )
 
-        # Probe current ECU state (application vs already stuck in low-ROM).
-        ident = self.identify()
+        enforce_koeo = (not allow_engine_running) and self.config.check_engine_off
+        if not _engine_checked:
+            # Check passive CAN 0x180 ONCE before identify() so transport.flush() cannot drain a live RPM frame.
+            self._check_engine_off(
+                allow_engine_running=allow_engine_running,
+                check_passive=True,
+                query_sid22=False,
+            )
+
+        # Probe current ECU state (application vs already stuck in low-ROM),
+        # aborting right after 22 12 01 before 10 FB / SID 0x23 if RPM > 0.
+        ident = (
+            _ident
+            if _ident is not None
+            else self.identify(abort_if_engine_running=enforce_koeo and not _engine_checked)
+        )
         if mode == "cal_only" and ident.in_bootloader:
             raise FlashSafetyViolationError(
                 "ECU is in low-ROM bootloader mode; calibration-only write (34 81) is forbidden "
@@ -1438,15 +1940,72 @@ class HitachiCanFlasher:
         extra_checksum_validator: ChecksumValidator | None = None,
         on_progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
+        auto_cal_only: bool = False,
+        baseline_image: bytes | bytearray | None = None,
+        rom_checksum_layout: Any = None,
+        allow_engine_running: bool = False,
     ) -> FlashWriteReport:
-        """Full flash write ``[0x008200..ROM_END)`` via native low-ROM ``34 82``."""
+        """Flash ROM via native low-ROM ``34 82`` (or auto-selected ``34 81`` Cal-Only when ``auto_cal_only=True``).
+
+        When ``auto_cal_only=True`` and ``reference_image is None``, fast
+        code-region probing (``probe_cal_only_eligible()``) is only performed
+        when ``baseline_image`` (the previously opened/known base ROM image
+        before user edits) is provided. Without ``reference_image`` or
+        ``baseline_image``, fails closed to full ``34 82`` flash.
+        """
+        selected_mode: WriteMode = "full"
+        engine_checked = False
+        pre_ident: EcuIdentity | None = None
+        if auto_cal_only:
+            raw = bytes(image)
+            validate_write_image(
+                raw,
+                expected_size=None,
+                mode="full",
+                reference_image=reference_image,
+                extra_checksum_validator=extra_checksum_validator,
+            )
+            if reference_image is not None:
+                ref = bytes(reference_image)
+                if len(ref) == len(raw) and ref[CAL_END:] == raw[CAL_END:]:
+                    log.info("Reference image matches at >= 0x020000 -> selecting fast 34 81 Cal-Only")
+                    selected_mode = "cal_only"
+                else:
+                    log.info("Reference image differs at >= 0x020000 -> selecting 34 82 Full Flash")
+            elif baseline_image is not None:
+                base = bytes(baseline_image)
+                if len(base) == len(raw) and base[CAL_END:] == raw[CAL_END:]:
+                    enforce_koeo = (not allow_engine_running) and self.config.check_engine_off
+                    self._check_engine_off(
+                        allow_engine_running=allow_engine_running,
+                        check_passive=True,
+                        query_sid22=False,
+                    )
+                    pre_ident = self.identify(abort_if_engine_running=enforce_koeo)
+                    engine_checked = True
+                    if not pre_ident.in_bootloader and self.probe_cal_only_eligible(
+                        raw,
+                        baseline_image=base,
+                        rom_checksum_layout=rom_checksum_layout,
+                    ):
+                        selected_mode = "cal_only"
+                else:
+                    log.info("Baseline image differs at >= 0x020000 -> selecting 34 82 Full Flash")
+            else:
+                log.info(
+                    "auto_cal_only requested without reference_image or baseline_image "
+                    "-> fail-closed 34 82 Full Flash"
+                )
         return self._program_ners(
             image,
-            mode="full",
+            mode=selected_mode,
             reference_image=reference_image,
             extra_checksum_validator=extra_checksum_validator,
             on_progress=on_progress,
             cancel_check=cancel_check,
+            allow_engine_running=allow_engine_running,
+            _engine_checked=engine_checked,
+            _ident=pre_ident,
         )
 
     def write_calibrations(
@@ -1457,6 +2016,7 @@ class HitachiCanFlasher:
         extra_checksum_validator: ChecksumValidator | None = None,
         on_progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
+        allow_engine_running: bool = False,
     ) -> FlashWriteReport:
         """Fast calibrations-only write ``[0x008200..0x01FFFF)`` via native low-ROM ``34 81``.
 
@@ -1470,6 +2030,7 @@ class HitachiCanFlasher:
             extra_checksum_validator=extra_checksum_validator,
             on_progress=on_progress,
             cancel_check=cancel_check,
+            allow_engine_running=allow_engine_running,
         )
 
     def recover_ecu(
@@ -1479,6 +2040,7 @@ class HitachiCanFlasher:
         extra_checksum_validator: ChecksumValidator | None = None,
         on_progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
+        allow_engine_running: bool = False,
     ) -> FlashWriteReport:
         """Recover an ECU stuck in low-ROM bootloader (or normal mode) with a full ``34 82`` write.
 
@@ -1494,6 +2056,7 @@ class HitachiCanFlasher:
             extra_checksum_validator=extra_checksum_validator,
             on_progress=on_progress,
             cancel_check=cancel_check,
+            allow_engine_running=allow_engine_running,
         )
 
     # ------------------------------------------------------------------
@@ -1509,6 +2072,9 @@ class HitachiCanFlasher:
         c_val: int = 0xFFFF,
         on_progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
+        allow_engine_running: bool = False,
+        ident: EcuIdentity | None = None,
+        _engine_checked: bool = False,
     ) -> int:
         """Upload a ``0xFFFF8500`` RAM-kernel image via ``10 FA -> 27 FA/FB -> 34 80 -> 31 82``.
 
@@ -1529,6 +2095,10 @@ class HitachiCanFlasher:
             )
         if cancel_check is not None and cancel_check():
             raise FlashCancelledError("RAM-kernel upload cancelled before session entry")
+
+        if not _engine_checked:
+            self._check_engine_off(allow_engine_running=allow_engine_running, ident=ident)
+        log.info("Uploading 10 FA RAM-kernel (%d B, entry=0x%08X)", len(raw), entry_vector)
 
         self.transport.flush()
         self._enter_session(SESSION_RAM_KERNEL)
@@ -1617,9 +2187,11 @@ class HitachiCanFlasher:
                     continue
                 if len(poll) >= 3 and poll[1] == 0x82:
                     if poll[2] == 0x02:
+                        log.info("RAM-kernel RIPEMD-160 verified and launched (entry=0x%08X)", entry_vector)
                         return entry_vector
                     if poll[2] == 0x01:
                         continue
+                    log.error("RAM-kernel RIPEMD-160 rejected (status=0x%02X)", poll[2])
                     raise FlashProtocolError(
                         f"ECU rejected RAM-kernel RIPEMD-160 with status 0x{poll[2]:02X}"
                     )
@@ -1636,12 +2208,16 @@ class HitachiCanFlasher:
 
 __all__ = [
     "BATTERY_VOLTAGE_SCALE",
+    "CODE_FINGERPRINT_PROBE_LEN",
     "DID_BATTERY_VOLTAGE",
+    "DID_ENGINE_SPEED",
     "EEPROM_VIRTUAL_BASE",
     "EEPROM_VIRTUAL_BASE_SH7058",
     "EEPROM_VIRTUAL_BASE_SH7059",
     "EEPROM_VIRTUAL_SIZE",
+    "ENGINE_SPEED_SCALE",
     "EcuIdentity",
+    "EngineRunningError",
     "FlashCancelledError",
     "FlashNegativeResponseError",
     "FlashProtocolError",
@@ -1650,7 +2226,13 @@ __all__ = [
     "FlashWriteReport",
     "HitachiCanFlasher",
     "HitachiFlasherConfig",
+    "MAX_EXTRA_PATCH_PROBES",
     "MAX_READ_CHUNK_SIZE",
+    "PATCH_CONFIG_MAGICS",
+    "SH7058_CANONICAL_MSCF_ADDRS",
+    "SH7059_CANONICAL_MSCF_ADDRS",
+    "STOCK_CAN_RPM_ID",
+    "STOCK_CAN_RPM_SCALE",
     "VoltageCallback",
     "VoltageReader",
     "WriteMode",

@@ -29,7 +29,7 @@ from tools.hitachi_flasher.isotp import (
     TransportTimeoutError,
 )
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger("hitachi_flasher.candlelight_isotp")
 _MACOS_PATCH_LOCK = threading.Lock()
 _LIBUSB_PATCH_LOCK = threading.Lock()
 _RECV_TIMEOUT_PATCH_LOCK = threading.Lock()

@@ -161,6 +161,9 @@ class HitachiEcuSimulator:
         cal_id_record: bytes | None = None,
         seed_fixed: bytes = b"\x58\xF6\x05\x8C",
         battery_voltage_v: float = 12.64,
+        engine_rpm: float = 0.0,
+        passive_can_rpm: float | None = None,
+        broadcast_can_rpm: bool = False,
         faults: FaultScript | None = None,
         tx_id: int = DEFAULT_TX_ID,
         rx_id: int = DEFAULT_RX_ID,
@@ -181,6 +184,9 @@ class HitachiEcuSimulator:
         )
         self.seed_fixed = bytes(seed_fixed)
         self.battery_voltage_v = float(battery_voltage_v)
+        self.engine_rpm = float(engine_rpm)
+        self.passive_can_rpm: float | None = None if passive_can_rpm is None else float(passive_can_rpm)
+        self.broadcast_can_rpm: bool = bool(broadcast_can_rpm)
         self.faults = faults if faults is not None else FaultScript()
         self.tx_id = int(tx_id)
         self.rx_id = int(rx_id)
@@ -260,6 +266,27 @@ class HitachiEcuSimulator:
         self._bus_connected = True
         if power_cycle:
             self.power_on_reset()
+
+    def inject_stock_rpm_frame(self, rpm: float) -> None:
+        """Enqueue one buffered passive stock Nissan CAN ``0x180`` RPM frame (``rpm * 8``)."""
+        raw = max(0, min(0xFFFE, int(round(float(rpm) * 8.0))))
+        payload = struct.pack(">H", raw) + b"\x00\x00\x00\x00\x00\x00"
+        self._rx_queue.append(CanFrame(arbitration_id=0x180, data=payload))
+
+    def sniff_can_frame(self, can_id: int, timeout_s: float) -> bytes | None:
+        """Emit a fresh live passive CAN ``0x180`` frame based on current ECU state (survives flush)."""
+        del timeout_s
+        if not self._bus_connected:
+            raise TransportDisconnectedError("simulated CAN bus is disconnected")
+        if can_id != 0x180 or self.in_bootloader:
+            return None
+        live_rpm: float | None = self.passive_can_rpm
+        if live_rpm is None and self.broadcast_can_rpm:
+            live_rpm = self.engine_rpm
+        if live_rpm is None:
+            return None
+        raw = max(0, min(0xFFFE, int(round(float(live_rpm) * 8.0))))
+        return struct.pack(">H", raw) + b"\x00\x00\x00\x00\x00\x00"
 
     # ------------------------------------------------------------------
     # RawCanBus implementation (ISO-TP peer)
@@ -422,6 +449,13 @@ class HitachiEcuSimulator:
                     return
                 raw_v = max(0, min(255, int(round(self.battery_voltage_v / 0.08))))
                 self._enqueue_response(bytes((0x62, 0x11, 0x03, raw_v)))
+                return
+            if did == 0x1201:
+                if self.session != 0xC0:
+                    self._nrc(sid, 0x80)
+                    return
+                raw_rpm = max(0, min(0xFFFF, int(round(self.engine_rpm / 12.5))))
+                self._enqueue_response(struct.pack(">BBBH", 0x62, 0x12, 0x01, raw_rpm))
                 return
             self._nrc(sid, 0x31)
             return
@@ -942,6 +976,11 @@ class HitachiEepHandoffBus:
                 self.kernel_bus = None
             return reply
         return self.ecu.recv(timeout_s)
+
+    def sniff_can_frame(self, can_id: int, timeout_s: float) -> bytes | None:
+        if self.kernel_bus is not None:
+            return None
+        return self.ecu.sniff_can_frame(can_id, timeout_s)
 
 
 __all__ = [

@@ -17,11 +17,14 @@ import argparse
 from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
+import logging
 from pathlib import Path
 import struct
 import sys
 import time
 from typing import Callable, Iterator
+
+log = logging.getLogger("hitachi_flasher.eep_kernel")
 
 from tools.hitachi_flasher.crypto import (
     crc16_ccitt_reflected,
@@ -187,7 +190,9 @@ class EepKernelClient:
 
         resp = bytes(self.transport.request(raw, timeout_s=wait_s))
         if len(resp) >= 3 and resp[0] == EEP_RESP_NRC:
-            raise EepKernelNrcError(resp[1], resp[2], resp)
+            err = EepKernelNrcError(resp[1], resp[2], resp)
+            log.warning("%s", err)
+            raise err
         if not resp or resp[0] != pos_id:
             raise EepKernelError(
                 f"unexpected response for cmd 0x{cmd:02X}: expected 0x{pos_id:02X}, got {resp.hex()}"
@@ -240,6 +245,7 @@ class EepKernelClient:
                 last_err = exc
                 if attempt >= self.max_retries:
                     break
+                log.warning("EEPROM READ_CHUNK timeout retry %d/%d at 0x%04X", attempt + 1, self.max_retries, addr)
                 self.flush()
         raise EepKernelError(f"READ_CHUNK failed at 0x{addr:04X}: {last_err}") from last_err
 
@@ -259,6 +265,7 @@ class EepKernelClient:
         cancel_check: Callable[[], bool] | None = None,
     ) -> EepReadReport:
         t0 = self._clock()
+        log.info("Starting EEPROM read (%d B)", EEP_TOTAL_SIZE)
         out = bytearray()
         addr = 0
         while addr < EEP_TOTAL_SIZE:
@@ -267,21 +274,32 @@ class EepKernelClient:
             step = min(EEP_READ_CHUNK_MAX, EEP_TOTAL_SIZE - addr)
             out.extend(self.read_chunk(addr, step))
             addr += step
+            log.debug("EEPROM read 0x%04X/%04X", addr, EEP_TOTAL_SIZE)
             if on_progress is not None:
                 on_progress(addr, EEP_TOTAL_SIZE, f"Reading EEPROM 0x{addr:04X}/{EEP_TOTAL_SIZE:04X}")
         data = bytes(out)
         crc_host = crc16_ccitt_reflected(data)
         crc_ecu = self.crc16_range(0, EEP_TOTAL_SIZE)
         if crc_host != crc_ecu:
+            log.error("EEPROM read CRC-16 mismatch: host=0x%04X ecu=0x%04X", crc_host, crc_ecu)
             raise EepKernelError(
                 f"EEPROM read CRC-16 mismatch: host=0x{crc_host:04X} != ecu=0x{crc_ecu:04X}"
             )
+        elapsed_s = max(0.0, self._clock() - t0)
+        sha = hashlib.sha256(data).hexdigest()
+        log.info(
+            "EEPROM read complete: %d B, CRC16=0x%04X, sha256=%s (%.2fs)",
+            len(data),
+            crc_ecu,
+            sha[:12],
+            elapsed_s,
+        )
         return EepReadReport(
             data=data,
-            sha256=hashlib.sha256(data).hexdigest(),
+            sha256=sha,
             crc16_host=crc_host,
             crc16_ecu=crc_ecu,
-            elapsed_s=max(0.0, self._clock() - t0),
+            elapsed_s=elapsed_s,
         )
 
     def arm_write(self, *, enable: bool) -> bool:
@@ -363,6 +381,7 @@ class EepKernelClient:
         pages_written = 0
         pages_skipped = 0
         bytes_written = 0
+        log.info("Starting EEPROM write (%d B, only_changed=%s)", EEP_TOTAL_SIZE, only_changed_pages)
 
         armed = self.arm_write(enable=True)
         if not armed:
@@ -384,6 +403,7 @@ class EepKernelClient:
                 self.commit_page(page_addr, page)
                 pages_written += 1
                 bytes_written += EEP_PAGE_SIZE
+                log.debug("EEPROM committed & verified page 0x%04X", page_addr)
                 if on_progress is not None:
                     on_progress(
                         page_addr + EEP_PAGE_SIZE,
@@ -399,19 +419,32 @@ class EepKernelClient:
         want_crc = crc16_ccitt_reflected(target)
         got_crc = self.crc16_range(0, EEP_TOTAL_SIZE)
         if got_crc != want_crc:
+            log.error("Post-write EEPROM CRC-16 mismatch: ecu=0x%04X want=0x%04X", got_crc, want_crc)
             raise EepKernelError(
                 f"post-write full EEPROM CRC-16 mismatch: ecu=0x{got_crc:04X} != expected=0x{want_crc:04X}"
             )
+        elapsed_s = max(0.0, self._clock() - t0)
+        sha = hashlib.sha256(target).hexdigest()
+        log.info(
+            "EEPROM write complete: %d page(s) written, %d skipped, %d B, CRC16=0x%04X, sha256=%s (%.2fs)",
+            pages_written,
+            pages_skipped,
+            bytes_written,
+            got_crc,
+            sha[:12],
+            elapsed_s,
+        )
         return EepWriteReport(
             pages_written=pages_written,
             pages_skipped=pages_skipped,
             bytes_written=bytes_written,
-            sha256=hashlib.sha256(target).hexdigest(),
+            sha256=sha,
             crc16_ecu=got_crc,
-            elapsed_s=max(0.0, self._clock() - t0),
+            elapsed_s=elapsed_s,
         )
 
     def reboot(self) -> None:
+        log.info("Sending EEPROM RAM-kernel WDT reboot (0xA7)")
         resp = self.request(bytes((EEP_CMD_REBOOT, 0x5A, 0xA5)))
         if len(resp) < 2 or resp[1] != 0:
             raise EepKernelError(f"malformed REBOOT response: {resp.hex()}")
@@ -469,6 +502,10 @@ def _open_eep_kernel_session(
     eff_sleep = sleep if sleep is not None else flasher._sleep
     pre_ident: EcuIdentity | None = None
 
+    # Check passive CAN 0x180 ONCE before PING/identify so flush/10 FB -> 0x23 are
+    # never entered on a running engine.
+    flasher._check_engine_off(check_passive=True, query_sid22=False)
+
     # Reuse an already-running EEPROM RAM-kernel (e.g. after auto_reboot=False or a write error).
     probe_client = EepKernelClient(
         flasher.transport, timeout_s=0.15, max_retries=1, clock=eff_clock
@@ -483,6 +520,7 @@ def _open_eep_kernel_session(
         active_info = None
 
     if active_info is not None:
+        log.info("Reusing active EEPROM RAM-kernel v%d.%d", active_info.ver_major, active_info.ver_minor)
         if on_progress is not None:
             on_progress(
                 0,
@@ -495,12 +533,15 @@ def _open_eep_kernel_session(
         if a_val is None or c_val is None:
             if on_progress is not None:
                 on_progress(0, EEP_TOTAL_SIZE, "Identifying ECU for 10 FA RAM-kernel...")
-            pre_ident = flasher.identify()
+            pre_ident = flasher.identify(
+                abort_if_engine_running=flasher.config.check_engine_off,
+            )
             if check_write_voltage:
                 flasher._check_battery_voltage_for_write(pre_ident.battery_voltage_v)
             eff_a = pre_ident.sec27_a_6f2e if pre_ident.sec27_a_6f2e is not None else 0xFFFF
             eff_c = pre_ident.sec27_c_fa if pre_ident.sec27_c_fa is not None else 0xFFFF
         else:
+            flasher._check_engine_off(check_passive=False, query_sid22=True)
             eff_a = int(a_val) & 0xFFFF
             eff_c = int(c_val) & 0xFFFF
 
@@ -518,6 +559,8 @@ def _open_eep_kernel_session(
                 else None
             ),
             cancel_check=cancel_check,
+            ident=pre_ident,
+            _engine_checked=True,
         )
 
         eff_sleep(0.05)

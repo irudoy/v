@@ -9,6 +9,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
+import logging
 from pathlib import Path
 import struct
 import threading
@@ -30,6 +31,39 @@ from nulz.sdk import (
     TransportError,
 )
 from nulz.transport.isotp import IsoTpError, IsoTpTimeoutError
+
+
+_FLASHER_BRIDGE_LOCK = threading.Lock()
+_NULZ_FLASHER_LOGGER_NAME = "nulz.flasher"
+_HITACHI_LOGGER_NAME = "hitachi_flasher"
+
+
+class _NulzFlasherBridgeHandler(logging.Handler):
+    """Forward ``hitachi_flasher`` wire logs into host ``nulz.flasher`` (``flasher.log``) without duplicates."""
+
+    _is_nulz_flasher_bridge = True
+
+    def emit(self, record: logging.LogRecord) -> None:
+        target = logging.getLogger(_NULZ_FLASHER_LOGGER_NAME)
+        if not target.isEnabledFor(record.levelno):
+            return
+        try:
+            target.handle(record)
+        except Exception:
+            self.handleError(record)
+
+
+def ensure_hitachi_flasher_log_bridge() -> logging.Logger:
+    """Attach the idempotent ``hitachi_flasher`` -> ``nulz.flasher`` log bridge once."""
+    with _FLASHER_BRIDGE_LOCK:
+        hf_log = logging.getLogger(_HITACHI_LOGGER_NAME)
+        nulz_log = logging.getLogger(_NULZ_FLASHER_LOGGER_NAME)
+        if not any(getattr(h, "_is_nulz_flasher_bridge", False) for h in hf_log.handlers):
+            hf_log.addHandler(_NulzFlasherBridgeHandler())
+        target_level = logging.DEBUG if nulz_log.isEnabledFor(logging.DEBUG) else logging.INFO
+        if hf_log.level == logging.NOTSET or hf_log.level > target_level:
+            hf_log.setLevel(target_level)
+        return hf_log
 
 
 def _import_hitachi_flasher() -> Any:
@@ -147,6 +181,63 @@ class _NulzIsoTpAdapter:
                 flush_fn()
             except Exception:
                 pass
+
+    def sniff_can_frame(self, can_id: int, timeout_s: float) -> bytes | None:
+        """Flush stale RX frames (when supported) and sniff briefly for a passive broadcast frame (e.g. 0x180 RPM)."""
+        conn = getattr(self._client, "connection", None)
+        recv_fn = getattr(conn, "recv_frame", None)
+        if not callable(recv_fn):
+            return None
+        hf = self._hf
+        if getattr(conn, "supports_nonblocking_flush", True):
+            flush_fn = getattr(conn, "flush", None)
+            if callable(flush_fn):
+                try:
+                    flush_fn()
+                except (NotImplementedError, AttributeError):
+                    pass
+                except (hf.TransportDisconnectedError, hf.TransportError):
+                    raise
+                except TransportError as exc:
+                    if "requires j2534 can protocol" in str(exc).lower():
+                        return None
+                    raise hf.TransportDisconnectedError(str(exc)) from exc
+        clock = getattr(self._client, "_clock", time.monotonic)
+        now = clock()
+        deadline = now + max(0.0, float(timeout_s))
+        empty_reads = 0
+        for _ in range(2048):
+            rem = deadline - now
+            if rem <= 0.0:
+                break
+            t_before = now
+            try:
+                frame = recv_fn(timeout_s=min(rem, 0.02))
+            except (NotImplementedError, AttributeError):
+                return None
+            except (hf.TransportDisconnectedError, hf.TransportError):
+                raise
+            except TransportError as exc:
+                if "requires j2534 can protocol" in str(exc).lower():
+                    return None
+                raise hf.TransportDisconnectedError(str(exc)) from exc
+            now = clock()
+            if frame is None:
+                if now <= t_before:
+                    break
+                empty_reads += 1
+                if empty_reads >= 4:
+                    break
+                continue
+            empty_reads = 0
+            if (
+                getattr(frame, "arbitration_id", None) == can_id
+                and not bool(getattr(frame, "is_extended_id", False))
+                and not bool(getattr(frame, "is_remote_frame", False))
+                and not bool(getattr(frame, "is_error_frame", False))
+            ):
+                return bytes(frame.data)
+        return None
 
 
 @dataclass(frozen=True)
@@ -311,6 +402,7 @@ class HitachiCanFlashProvider:
 
     @contextmanager
     def _open_flasher(self, connection: Any) -> Iterator[tuple[Any, Any]]:
+        ensure_hitachi_flasher_log_bridge()
         hf = _import_hitachi_flasher()
         borrowed = self._try_borrow_candlelight_isotp(connection, hf)
         if borrowed is not None:
@@ -624,6 +716,9 @@ class HitachiCanFlashProvider:
         *,
         confirmed: bool = False,
         on_progress: Callable[[int, int], None] | None = None,
+        auto_cal_only: bool = False,
+        baseline_image: bytes | bytearray | None = None,
+        rom_checksum_layout: Any = None,
     ) -> FlashResult:
         if not confirmed:
             return FlashResult(
@@ -638,6 +733,9 @@ class HitachiCanFlashProvider:
                 rep = flasher.write_rom(
                     image,
                     reference_image=ref,
+                    auto_cal_only=bool(auto_cal_only),
+                    baseline_image=baseline_image,
+                    rom_checksum_layout=rom_checksum_layout,
                     on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                 )
             wrote_ok = bool(rep.ok)
@@ -1560,5 +1658,6 @@ __all__ = [
     "SH7059_ERASE_BLOCKS",
     "SH7059_ROM_SIZE",
     "crc16_xmodem",
+    "ensure_hitachi_flasher_log_bridge",
     "verify_mpc555_image_checksums",
 ]
