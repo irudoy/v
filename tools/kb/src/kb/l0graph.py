@@ -68,15 +68,16 @@ def graph_accesses(rows):
 def _access_sites_key(layout, spaces, root):
     from kb import fingerprint
 
-    plan = l0.census(layout.id, root)
     base = repo.L0 / layout.id
+    manifest = tomllib.loads((root / base / l0.MANIFEST).read_text(encoding="utf-8"))
+    kernels = manifest.get("census", {}).get("kernels", ())
     image = repo.images(root)[layout.image]
     paths = (
         base / "function_references.csv",
         base / "function_tokens.csv",
         base / l0.MANIFEST,
         image.path.relative_to(root),
-        *(base / l0.Census.file(kernel) for kernel in plan.kernels),
+        *(base / l0.Census.file(kernel) for kernel in kernels),
     )
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
@@ -92,6 +93,37 @@ def _access_sites_key(layout, spaces, root):
     ))
     hashes.save()
     return fingerprint.digest(pairs)
+
+
+def census_copies(layout, spaces, root=repo.ROOT):
+    """{(function, ROM address): sites} of the census copy operands.
+
+    A census `copy` or `shared_copy` operand names the ROM source of a reviewed
+    byte copy into the stack buffer that a census call passes. The function whose body holds
+    the call reads that source through the copy; its site is the census call,
+    because the export records the operand there and not at the copy-helper
+    call. Only operands that `sites.census_operands` trusts qualify.
+    """
+    base = Path(root) / repo.L0 / layout.id
+    manifest = tomllib.loads((base / l0.MANIFEST).read_text(encoding="utf-8"))
+    data = derive.image_bytes(layout, root)
+    owned = sites.owners(layout.id, root)
+    found = defaultdict(list)
+    for kernel in manifest["census"]["kernels"]:
+        for row in _read(base / l0.Census.file(kernel)):
+            site = int(row["callsite"], 16)
+            for column, address in sites.census_operands(row, data):
+                if row[f"k{column[-1]}"] not in {"copy", "shared_copy"} \
+                        or space_of(spaces, address) != "rom":
+                    continue
+                for func in owned.get(site, ()):
+                    found[(func, address)].append({
+                        "site": site, "mode": "copy", "operand": column[-2:],
+                        "kernel": int(row["kernel"], 16), "wrapper": int(row["wrapper"], 16)})
+    return found
+
+
+_DEFAULT_DEPS = (derive.literal_pairs, census_copies, repo.layout, repo.images, repo.config)
 
 
 def _pack_access_sites(by_loc):
@@ -140,15 +172,10 @@ def _build_access_sites(layout, spaces, root):
 
 
 @lru_cache(maxsize=16)
-def _access_sites(layout_id, root):
+def _load_access_sites(layout_id, root, key):
     from kb import compile
 
-    layout = repo.layout(layout_id, root)
-    if not repo.has_l0(layout):
-        return {}
-    spaces = compile.spaces(repo.config(root))[layout.mcu]
-    key = _access_sites_key(layout, spaces, root)
-    path = root / CACHE / f"{layout.id}.access-sites.pickle"
+    path = root / CACHE / f"{layout_id}.access-sites.pickle"
     cached = repo.load_cache(path, key)
     if cached is not None:
         return cached
@@ -156,6 +183,8 @@ def _access_sites(layout_id, root):
         cached = repo.load_cache(path, key)
         if cached is not None:
             return cached
+        layout = repo.layout(layout_id, root)
+        spaces = compile.spaces(repo.config(root))[layout.mcu]
         payload = _build_access_sites(layout, spaces, root)
         repo.save_cache(path, key, payload)
         return payload
@@ -163,10 +192,20 @@ def _access_sites(layout_id, root):
 
 def access_sites(layout_id, root=repo.ROOT):
     """Per-layout mapping {loc_addr: {func_addr: ((site, mode), ...)}}."""
-    return _access_sites(layout_id, Path(root).resolve())
+    from kb import compile
+
+    root = Path(root).resolve()
+    layout = repo.layout(layout_id, root)
+    if not repo.has_l0(layout):
+        return {}
+    spaces = compile.spaces(repo.config(root))[layout.mcu]
+    if (derive.literal_pairs, census_copies, repo.layout, repo.images, repo.config) != _DEFAULT_DEPS:
+        return _build_access_sites(layout, spaces, root)
+    key = _access_sites_key(layout, spaces, root)
+    return _load_access_sites(layout.id, root, key)
 
 
-access_sites.cache_clear = _access_sites.cache_clear
+access_sites.cache_clear = _load_access_sites.cache_clear
 
 
 def write_access_sites(layout, spaces, accesses, root=repo.ROOT):
@@ -179,35 +218,7 @@ def write_access_sites(layout, spaces, accesses, root=repo.ROOT):
     payload = _sites_from_accesses(accesses)
     with lock.cache_lock(path):
         repo.save_cache(path, key, payload)
-    _access_sites.cache_clear()
-
-
-def census_copies(layout, spaces, root=repo.ROOT):
-    """{(function, ROM address): sites} of the census copy operands.
-
-    A census `copy` or `shared_copy` operand names the ROM source of a reviewed
-    byte copy into the stack buffer that a census call passes. The function whose body holds
-    the call reads that source through the copy; its site is the census call,
-    because the export records the operand there and not at the copy-helper
-    call. Only operands that `sites.census_operands` trusts qualify.
-    """
-    base = root / repo.L0 / layout.id
-    manifest = tomllib.loads((base / l0.MANIFEST).read_text(encoding="utf-8"))
-    data = derive.image_bytes(layout, root)
-    owned = sites.owners(layout.id, root)
-    found = defaultdict(list)
-    for kernel in manifest["census"]["kernels"]:
-        for row in _read(base / l0.Census.file(kernel)):
-            site = int(row["callsite"], 16)
-            for column, address in sites.census_operands(row, data):
-                if row[f"k{column[-1]}"] not in {"copy", "shared_copy"} \
-                        or space_of(spaces, address) != "rom":
-                    continue
-                for func in owned.get(site, ()):
-                    found[(func, address)].append({
-                        "site": site, "mode": "copy", "operand": column[-2:],
-                        "kernel": int(row["kernel"], 16), "wrapper": int(row["wrapper"], 16)})
-    return found
+    _load_access_sites.cache_clear()
 
 
 def l0_rows(layout, spaces, root=repo.ROOT):

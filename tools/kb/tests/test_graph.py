@@ -1,6 +1,9 @@
 from functools import lru_cache
 import os
+from pathlib import Path
+import tempfile
 import unittest
+from unittest import mock
 from unittest.mock import Mock
 
 import pytest
@@ -114,17 +117,22 @@ class L0RowsTest(unittest.TestCase):
             loc: {func: tuple(sorted(pairs)) for func, pairs in sorted(funcs.items())}
             for loc, funcs in sorted(expected.items())
         }
-        cache_path = repo.ROOT / l0graph.CACHE / "7mfk.access-sites.pickle"
-        cache_path.unlink(missing_ok=True)
-        l0graph.access_sites.cache_clear()
-        cold = l0graph.access_sites("7mfk")
-        self.assertEqual(cold, expected)
-        self.assertTrue(cache_path.is_file())
-
         m = model()
         layout = m.layouts["7mfk"]
-        l0graph.write_access_sites(layout, m.spaces[layout.mcu], rows["accesses"])
-        warm = l0graph.access_sites("7mfk")
+        spaces = m.spaces[layout.mcu]
+
+        # Cold 3-input build matches l0_rows()["accesses"] without touching disk cache.
+        cold = l0graph._build_access_sites(layout, spaces, repo.ROOT)
+        self.assertEqual(cold, expected)
+
+        # Warm-on-sync write_access_sites -> access_sites hits disk cache without rebuilding.
+        l0graph.write_access_sites(layout, spaces, rows["accesses"])
+        l0graph.access_sites.cache_clear()
+        with mock.patch.object(
+            l0graph, "_build_access_sites",
+            side_effect=AssertionError("should hit cache"),
+        ):
+            warm = l0graph.access_sites("7mfk")
         self.assertEqual(warm, expected)
 
         # Verify read.accessors reconstructs sites from the cache when Cypher omits a.sites.
@@ -206,6 +214,55 @@ class L0CompactionTest(unittest.TestCase):
         self.assertEqual(len(entries), 1)
         self.assertEqual(entries[0]["modes"], {"load"})
         self.assertEqual(entries[0]["sites"], {0x1004: {"load"}})
+
+    def test_access_sites_bypasses_disk_and_lru_when_dependencies_are_patched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            l0_dir = root / "l0" / "syn"
+            l0_dir.mkdir(parents=True)
+            (l0_dir / "function_references.csv").write_text(
+                "func_addr,ins_addr,ordinal,mnemonic,ref_addr,width,value_hex,ref_type\n"
+                "00001000,00001004,1,mov.b,ffff1000,1,,read\n",
+                encoding="utf-8",
+            )
+            fake_layout = repo.Layout("syn", "fam", "hr", "SH7058", "SYN", ("SYN",), has_l0=True)
+            fake_cfg = {"mcu": {"SH7058": {
+                "rom": ["00000000", "00100000"],
+                "ram": ["ffff0000", "ffffc000"],
+                "io": ["ffffc000", "100000000"],
+            }}}
+            with mock.patch.object(l0graph.repo, "layout", return_value=fake_layout), \
+                    mock.patch.object(l0graph.repo, "config", return_value=fake_cfg), \
+                    mock.patch.object(l0graph.derive, "literal_pairs", return_value=()), \
+                    mock.patch.object(l0graph, "census_copies", return_value={}):
+                found = l0graph.access_sites("syn", root=root)
+            self.assertEqual(found, {0xFFFF1000: {0x1000: ((0x1004, "read"),)}})
+            self.assertFalse((root / l0graph.CACHE / "syn.access-sites.pickle").exists())
+
+    def test_access_sites_key_reads_kernels_from_manifest_without_config_census(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            l0_dir = root / "l0" / "syn"
+            l0_dir.mkdir(parents=True)
+            (root / "rom-images").mkdir(parents=True)
+            rom_path = root / "rom-images" / "SYN.bin"
+            rom_path.write_bytes(b"\x00" * 16)
+            digest = repo.sha256_file(rom_path)
+            (root / "rom-images" / "roms.csv").write_text(
+                f"path,rom,sha256\nSYN.bin,SYN,{digest}\n", encoding="utf-8",
+            )
+            (l0_dir / "manifest.toml").write_text(
+                '[census]\nkernels = ["00001234"]\n', encoding="utf-8",
+            )
+            (l0_dir / "function_references.csv").write_text("h\n", encoding="utf-8")
+            (l0_dir / "function_tokens.csv").write_text("h\n", encoding="utf-8")
+            (l0_dir / "accessors.1234.csv").write_text("h\n", encoding="utf-8")
+            fake_layout = repo.Layout("syn", "fam", "hr", "SH7058", "SYN", ("SYN",), has_l0=True)
+            spaces = {"rom": (0, 0x100000), "ram": (0xFFFF0000, 0xFFFFC000), "io": (0xFFFFC000, 0x100000000)}
+            key1 = l0graph._access_sites_key(fake_layout, spaces, root)
+            (l0_dir / "accessors.1234.csv").write_text("h\nrow\n", encoding="utf-8")
+            key2 = l0graph._access_sites_key(fake_layout, spaces, root)
+            self.assertNotEqual(key1, key2)
 
 
 class ClaimRowsTest(unittest.TestCase):
