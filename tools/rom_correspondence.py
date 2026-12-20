@@ -878,10 +878,18 @@ def read_function_references(export_dir, image_data=None):
     return tuple(rows)
 
 
-def match_references(source_export, target_export, function_matches):
+def match_references(
+    source_export,
+    target_export,
+    function_matches,
+    source_image=None,
+    target_image=None,
+):
     """Pair ROM references at equal instruction ordinals in matched functions."""
-    source_rows = read_function_references(source_export)
-    target_rows = read_function_references(target_export)
+    source_data = Path(source_image).read_bytes() if source_image is not None else None
+    target_data = Path(target_image).read_bytes() if target_image is not None else None
+    source_rows = read_function_references(source_export, image_data=source_data)
+    target_rows = read_function_references(target_export, image_data=target_data)
     functions = {match.source: match for match in function_matches}
     target_index = defaultdict(list)
     for row in target_rows:
@@ -943,13 +951,17 @@ def match_entities(
     target_interp,
     function_matches,
     interp_correspondence=None,
+    source_image=None,
+    target_image=None,
 ):
     """Map calibration operands at equal call ordinals in homologous functions."""
     function_by_source = {match.source: match for match in function_matches}
     observations = defaultdict(lambda: defaultdict(set))
     caches = ({}, {})
-    source_sites = read_function_sites(source_export)
-    target_sites = read_function_sites(target_export)
+    source_data = Path(source_image).read_bytes() if source_image is not None else None
+    target_data = Path(target_image).read_bytes() if target_image is not None else None
+    source_sites = read_function_sites(source_export, image_data=source_data)
+    target_sites = read_function_sites(target_export, image_data=target_data)
     correspondence_rows = (
         read_interp_correspondence(interp_correspondence)
         if interp_correspondence is not None
@@ -1499,6 +1511,8 @@ def main(argv=None):
             args.source_export,
             args.target_export,
             matches,
+            source_image=args.source_image,
+            target_image=args.target_image,
         )
         write_reference_matches(args.reference_output, references)
         print(
@@ -1518,6 +1532,8 @@ def main(argv=None):
             args.target_interp,
             matches,
             args.interp_correspondence,
+            source_image=args.source_image,
+            target_image=args.target_image,
         )
         write_entities(args.entity_output, entities)
         unique = sum(match.status == "unique" for match in entities)

@@ -185,9 +185,11 @@ def _bodies_cache_key(layout_id, root):
     if body_name == "function_ranges.csv":
         layout = repo.layout(layout_id, root)
         image = repo.images(root)[layout.image]
+        image_rel = image.path.relative_to(root).as_posix()
+        pairs.append((image_rel, hashes.of(image_rel)))
         pairs.append(("image", image.sha256))
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes()))
-                 for name in ("sites.py", "derive.py", "l0_store.py", "repo.py"))
+                 for name in ("sites.py", "derive.py", "l0_store.py", "sh2.py", "repo.py"))
     hashes.save()
     return fingerprint.digest([*pairs, ("sites_bodies", "v2")])
 
@@ -378,8 +380,13 @@ def _bodies(layout_id, root):
     if not repo.has_l0(repo.layout(layout_id, root)):
         return {}
     base = root / repo.L0 / layout_id
-    disk = (repo.layout is _DEFAULT_DEPS[1]) and (
-        (base / "function_ranges.csv").is_file() or (base / "function_tokens.csv").is_file()
+    disk = (
+        repo.layout is _DEFAULT_DEPS[1]
+        and repo.images is _DEFAULT_DEPS[2]
+        and (
+            (base / "function_ranges.csv").is_file()
+            or (base / "function_tokens.csv").is_file()
+        )
     )
     if disk:
         key = _bodies_cache_key(layout_id, root)

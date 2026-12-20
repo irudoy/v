@@ -418,7 +418,6 @@ def test_read_shape_tokens_v1_and_v2_parity(tmp_path):
         "00001000": ("mov.l r13,@-r15", "mov.l @(#,pc),r4", "rts", "nop"),
     }
     assert l0_store.read_shape_tokens(v2_dir, image_data=rom) == expected
-    assert l0_store.read_shape_tokens(v2_dir, image_data=rom) == expected
     assert l0_store.read_shape_tokens(v1_dir, image_data=rom) == expected
 
 
