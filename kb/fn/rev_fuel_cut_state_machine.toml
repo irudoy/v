@@ -258,7 +258,7 @@ sha256 83a78cd7c59cb03459de5b7e5fa31f34872c07904c7c9926c37f1e0e2b1f9c33)."""
 kind = "l0"
 supports = "identity"
 at = "jk71b:000694b8"
-value = 1
+value = 3
 note = """
 The BSR at coordinator instruction ordinal 28 (000694b8) targets 00069994, \
 the third Boolean predicate aggregated by the final fuel-mask coordinator at \
@@ -291,7 +291,7 @@ sha256 83a78cd7c59cb03459de5b7e5fa31f34872c07904c7c9926c37f1e0e2b1f9c33)."""
 kind = "l0"
 supports = "identity"
 at = "jk75c:000699c4"
-value = 1
+value = 3
 note = """
 The BSR at coordinator instruction ordinal 28 (000699c4) targets 00069ea0, \
 the third Boolean predicate aggregated by the final fuel-mask coordinator at \

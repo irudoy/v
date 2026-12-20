@@ -19,7 +19,7 @@ from pathlib import Path
 
 import pytest
 
-from kb import match, repo
+from kb import match
 from patches import apply_calibration, build_rom, extract_calibration, rom_checksums
 from tools.mapkit import rom as romkit
 from tools.mapkit.sh2_interpreter import RETURN, STACK_TOP, Sh2, sext, u16
@@ -68,12 +68,6 @@ MONITORS = {
     "1nf2d": (0x00099FB4, 0x00099FBC, 0x00099FE0),
     "1nd": (0x000D1CBC, 0x000D1CC4, 0x000D1CE8),
     "1ek7a": (0x000E6828, 0x000E6830, 0x000E6854),
-}
-# L0 donor monitor (layout, image, entry, configuration load, group load) for
-# non-L0 layouts whose monitor function ownership is proven by exact shape
-# homology against an L0 donor.
-NON_L0_MONITOR_DONORS = {
-    "1nf2d": ("1nh0c", "1NH0C", 0x00099DD4, 0x00099DDC, 0x00099E00),
 }
 # Facelift SH705828N siblings whose stock byte at 0x8A33 already sets bit 0
 # and which therefore omit the Cruise Control Switch from editor definitions.
@@ -371,18 +365,8 @@ def test_dtc_group_byte_and_the_monitors_that_read_it() -> None:
     for layout, (entry, configuration, group) in MONITORS.items():
         image, _, byte, _, _ = layouts[layout]
         data = romkit.load(image).data
-        if repo.has_l0(repo.layout(layout)):
-            owner = match.code(layout).owner
-            assert owner[configuration] == owner[group] == entry, layout
-        else:
-            donor_layout, donor_image, donor_entry, donor_cfg, donor_grp = NON_L0_MONITOR_DONORS[layout]
-            donor_owner = match.code(donor_layout).owner
-            assert donor_owner[donor_cfg] == donor_owner[donor_grp] == donor_entry, donor_layout
-            donor_data = romkit.load(donor_image).data
-            assert (configuration - entry, group - entry) == (donor_cfg - donor_entry, donor_grp - donor_entry), layout
-            assert [_shape(u16(data, pc)) for pc in range(entry, group + 6, 2)] == [
-                _shape(u16(donor_data, pc)) for pc in range(donor_entry, donor_grp + 6, 2)
-            ], layout
+        owner = match.code(layout).owner
+        assert owner[configuration] == owner[group] == entry, layout
         register, value = _literal(data, configuration)
         assert value == byte, layout
         assert u16(data, configuration + 2) == 0x6000 | register << 4, layout
