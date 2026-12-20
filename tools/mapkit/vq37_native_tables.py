@@ -2,7 +2,8 @@
 """Load exact target-native calibration tables and axes for editor definitions.
 
 The registry covers the VQ37VHR images and, for the target-native tables that
-their relocated JK08A definition cannot state, the 8MFK images JK00C and JK00D.
+their relocated JK08A definition cannot state, the SH7058 (8MFK/9MFK) and
+SH705828N images.
 """
 
 from __future__ import annotations
@@ -27,7 +28,12 @@ IDENTIFIER_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 TARGET_FAMILIES = (
     frozenset({"JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1BU4A", "1BU5A", "1WW2A", "1WW3A", "JK71B", "JK75C"}),
     frozenset({"1EK7A", "1PN5A", "1PN5B", "1PP9A", "1WW3B", "3EV2A", "3EV3A", "1MY2A", "1MY3A", "1MH2A", "1NK6A"}),
-    frozenset({"JK00C", "JK00D"}),
+    frozenset({
+        "JK00C", "JK00D",
+        "1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A",
+        "1NB0A", "1NB0B", "1BF0A", "1BF2A", "1BA0A", "1CJ0C", "1CJ1B",
+    }),
+    frozenset({"1NH0C", "1NH1C", "1UV1B", "1NH0D", "1NF2D", "1MB6A"}),
 )
 SUPPORTED_TARGETS = frozenset().union(*TARGET_FAMILIES)
 TARGET_FIELDS = frozenset({"stock_sha256", "table"})

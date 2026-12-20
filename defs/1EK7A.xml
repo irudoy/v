@@ -44,6 +44,13 @@
       <state name="ICC Switch (5 Buttons)" data="2B"/>
     </table>
 
+    <table type="Switch" name="Developer Immobilizer" category="NATS//Immobilizer"
+           storageaddress="0x86D0" storagetype="uint8" sizex="1" endian="big" userlevel="5">
+      <description>Exact 1EK7A only. Enables or bypasses ECM NATS immobilizer verification at startup. Use only for authorized bench testing or vehicle-matched immobilizer swaps; keep Enabled (Stock) on normal street vehicles.</description>
+      <state name="Enabled (Stock)" data="01"/>
+      <state name="Disabled (IMMO OFF)" data="00"/>
+    </table>
+
     <table type="Switch" name="DTC P0306 [index 10] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1CA10" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">

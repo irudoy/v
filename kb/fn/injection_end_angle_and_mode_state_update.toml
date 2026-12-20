@@ -136,6 +136,21 @@ supports = "identity"
 at = "1nd:0007f4e0"
 
 [[symbol]]
+layout = "1nh0c"
+address = "00056e00"
+note = """
+Writer 00056e00 clamps the selected end-of-injection term at 209 counts and \
+stores twice it to ffff1946, as JK08A 00056bd0 stores ffff192e. It reads the \
+base curve 0000ff5a and the conditional curve 0000ff7a through the \
+explicit-axis wrapper 00027a48 on axis 0000ff6a and engine-speed word \
+ffff11a8."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:00056e00"
+
+[[symbol]]
 layout = "7mfk"
 address = "00056bd0"
 former = ["enthusiastic-salmon/fn/7mfk-00056bd0"]

@@ -173,3 +173,89 @@ def test_jk08a_keeps_the_byte_curves_on_the_implicit_axis():
         assert (table.get("storagetype"), table.get("storageaddress"),
                 table.get("sizex")) == ("uint8", address, "8")
         assert table.find("table").get("type") == "Static X Axis"
+
+
+def test_native_adapter_families_match_vq37_native_tables():
+    from kb.adapters import native
+
+    assert native.TABLE_TARGET_FAMILIES == vq37_native_tables.TARGET_FAMILIES
+    assert set(native.TARGETS) == vq37_native_tables.SUPPORTED_TARGETS
+
+
+def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
+    expected_eoi = {
+        "1BA0A": (0x176C4, 0x176D4, 0x176E4),
+        "1BF0A": (0x17740, 0x17750, 0x17760),
+        "1BF2A": (0x17740, 0x17750, 0x17760),
+        "1CA4A": (0x17BF6, 0x17C06, 0x17C16),
+        "1CA5A": (0x17BF6, 0x17C06, 0x17C16),
+        "1CJ0A": (0x17BF6, 0x17C06, 0x17C16),
+        "1CJ1A": (0x17BF6, 0x17C06, 0x17C16),
+        "1CL0A": (0x17BF6, 0x17C06, 0x17C16),
+        "1CJ0C": (0x17C0A, 0x17C1A, 0x17C2A),
+        "1CJ1B": (0x17C0A, 0x17C1A, 0x17C2A),
+        "1NB0A": (0x17128, 0x17138, 0x17148),
+        "1NB0B": (0x17128, 0x17138, 0x17148),
+        "1NH0C": (0x0FF5A, 0x0FF6A, 0x0FF7A),
+        "1NH1C": (0x0FF5A, 0x0FF6A, 0x0FF7A),
+        "1UV1B": (0x0FF5A, 0x0FF6A, 0x0FF7A),
+        "1MB6A": (0x0FF5A, 0x0FF6A, 0x0FF7A),
+        "1NF2D": (0x1055E, 0x1056E, 0x1057E),
+        "1NH0D": (0x1055E, 0x1056E, 0x1057E),
+    }
+    registry = vq37_native_tables.load_registry()
+    pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
+    roms_by_id = {entry["rom_id"]["xmlid"]: entry for entry in pack["roms"]}
+
+    for rom, (base_addr, axis_addr, cond_addr) in expected_eoi.items():
+        target = registry[rom]
+        reg_tables = {table.identifier: table for table in target.tables}
+        reg_axes = {axis.identifier: axis for axis in target.axes}
+        assert set(reg_tables) == {BASE, CONDITIONAL}
+        assert set(reg_axes) == {AXIS}
+        assert target.absent == {}
+        assert reg_axes[AXIS].address == axis_addr
+        assert reg_tables[BASE].address == base_addr
+        assert reg_tables[CONDITIONAL].address == cond_addr
+        assert reg_axes[AXIS].pointer_bindings
+        assert reg_tables[BASE].pointer_bindings
+        assert reg_tables[CONDITIONAL].pointer_bindings
+        image = romkit.load(rom)
+        maps, axes, _overrides = vq37_native_tables.apply_target(
+            rom, {}, {}, {"table": {}}, image
+        )
+        assert f"{axis_addr:08x}" in axes
+        assert f"{base_addr:08x}" in maps
+        assert f"{cond_addr:08x}" in maps
+
+        xml_root = ET.parse(DEFS / f"{rom}.xml").getroot().find("./rom")
+        xml_tables = {table.get("name"): table for table in xml_root.findall("table")}
+        json_tables = {table["name"]: table for table in roms_by_id[rom]["tables"]}
+        for role, addr in ((BASE, base_addr), (CONDITIONAL, cond_addr)):
+            xml_table = xml_tables[NAMES[role]]
+            xml_axis = xml_table.find("table")
+            assert (
+                xml_table.get("type"),
+                xml_table.get("storagetype"),
+                xml_table.get("storageaddress"),
+                xml_table.get("sizex"),
+            ) == ("2D", "uint16", f"0x{addr:05X}", "8")
+            assert xml_table.find("scaling").get("expression") == "x*4-590"
+            assert (
+                xml_axis.get("type"),
+                xml_axis.get("storagetype"),
+                xml_axis.get("storageaddress"),
+                xml_axis.get("sizex"),
+            ) == ("X Axis", "uint16", f"0x{axis_addr:05X}", "8")
+            assert xml_axis.find("scaling").get("expression") == "x*12.5"
+
+            jt = json_tables[NAMES[role]]
+            assert (jt["type"], jt["storage_type"], jt["address"], jt["size_x"]) == (
+                "2D", "uint16", addr, 8
+            )
+            assert jt["scaling"]["expression"] == "x*4-590"
+            jx = jt["x_axis"]
+            assert (jx["kind"], jx["storage_type"], jx["address"], jx["length"]) == (
+                "rom", "uint16", axis_addr, 8
+            )
+            assert jx["scaling"]["expression"] == "x*12.5"

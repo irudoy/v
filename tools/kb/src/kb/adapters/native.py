@@ -2,7 +2,7 @@
 
 `tools/kb/projections.toml` registers their generated native registries.
 
-The table registry also covers JK00C and JK00D of the 8MFK family for the
+The table registry also covers SH7058 (8MFK/9MFK) and SH705828N images for
 target-native tables that their relocated JK08A definition cannot state, such
 as word curves on an explicit axis; the fuel-cut registry covers the VQ37VHR
 images only.
@@ -601,8 +601,8 @@ def _pointer(item):
 # Projections ---------------------------------------------------------------
 
 # Target images in the order of the registry files: the table registry holds
-# the VQ37VHR images and the 8MFK images, the fuel-cut registry the VQ37VHR
-# images.
+# the VQ37VHR, SH7058 EOI, and SH705828N images; the fuel-cut registry holds
+# the VQ37VHR images.
 FUEL_CUT_TARGETS = (
     "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A",
     "1PN5A", "1PN5B", "1PP9A",
@@ -612,7 +612,21 @@ FUEL_CUT_TARGETS = (
     "1MH2A", "1NK6A",
     "JK71B", "JK75C",
 )
-TARGETS = (*FUEL_CUT_TARGETS, "JK00C", "JK00D")
+SH7058_EOI_TARGETS = (
+    "JK00C", "JK00D",
+    "1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A",
+    "1NB0A", "1NB0B", "1BF0A", "1BF2A", "1BA0A", "1CJ0C", "1CJ1B",
+)
+SH705828N_TARGETS = (
+    "1NH0C", "1NH1C", "1UV1B", "1NH0D", "1NF2D", "1MB6A",
+)
+TARGETS = (*FUEL_CUT_TARGETS, *SH7058_EOI_TARGETS, *SH705828N_TARGETS)
+TABLE_TARGET_FAMILIES = (
+    frozenset({"JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1BU4A", "1BU5A", "1WW2A", "1WW3A", "JK71B", "JK75C"}),
+    frozenset({"1EK7A", "1PN5A", "1PN5B", "1PP9A", "1WW3B", "3EV2A", "3EV3A", "1MY2A", "1MY3A", "1MH2A", "1NK6A"}),
+    frozenset(SH7058_EOI_TARGETS),
+    frozenset(SH705828N_TARGETS),
+)
 # The meaning of the symbol at each fuel-cut key; the axis is the x axis of
 # the curves.
 FUEL_CUT_MEANINGS = (("function_address", "rev_fuel_cut_state_machine/fn"),
@@ -805,7 +819,8 @@ def tables_document(model, notes=None):
     """The document of `defs/registries/vq37-native-tables.toml`: for each target, an
     entry of every native meaning with a symbol on its layout that the image
     carries and whose effective editor policy permits publication, by address,
-    and the native meanings absent there, by name.
+    and the native meanings absent there whose role is carried by another
+    target in the same family, by name.
     `notes` gives the notes of the symbols, by default those of the files."""
     chosen = meanings(model)
     notes = file_notes(model, chosen) if notes is None else notes
@@ -815,9 +830,13 @@ def tables_document(model, notes=None):
         for layout in model.layouts.values()
     }
     document = {"schema_version": SCHEMA_VERSIONS[TABLES], "target": {}}
-    for rom, layout, image in targets(model):
+    resolved_targets = targets(model)
+    family_of = {rom: idx for idx, family in enumerate(TABLE_TARGET_FAMILIES) for rom in family}
+    family_roles = defaultdict(set)
+    for rom, layout, image in resolved_targets:
         target = {"stock_sha256": image.sha256}
         canonical = layout_canonical[layout]
+        fam = family_of.get(rom)
         for name, kind in KINDS.items():
             entries = []
             for meaning in chosen:
@@ -834,14 +853,19 @@ def tables_document(model, notes=None):
                 ))
             if entries:
                 target[name] = sorted(entries, key=lambda entry: entry["address"])
+                family_roles[fam].update(entry["id"] for entry in entries)
+        document["target"][rom] = target
+    for rom, layout, _image in resolved_targets:
+        roles = family_roles[family_of.get(rom)]
         absent = {}
         for meaning in chosen:
+            if meaning.name not in roles:
+                continue
             status = meaning.statuses.get(layout)
             if status is not None and status.state == "absent":
                 absent[meaning.name] = status.props["note"]
         if absent:
-            target["absent"] = dict(sorted(absent.items()))
-        document["target"][rom] = target
+            document["target"][rom]["absent"] = dict(sorted(absent.items()))
     return document
 
 

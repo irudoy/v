@@ -41,6 +41,13 @@
     <checksum type="alt2" start="0x8200" end="0x100000" skiploc="0x20000" sumloc="0x954C"
               xorloc="0x9544"/>
 
+    <table type="Switch" name="Developer Immobilizer" category="NATS//Immobilizer"
+           storageaddress="0x868A" storagetype="uint8" sizex="1" endian="big" userlevel="5">
+      <description>Exact 1NH0C only. Enables or bypasses ECM NATS immobilizer verification at startup. Use only for authorized bench testing or vehicle-matched immobilizer swaps; keep Enabled (Stock) on normal street vehicles.</description>
+      <state name="Enabled (Stock)" data="01"/>
+      <state name="Disabled (IMMO OFF)" data="00"/>
+    </table>
+
     <table type="Switch" name="DTC P0306 [index 9] - 1/2 Descriptor" category="Diagnostics//DTC"
            storageaddress="0x122E8" storagetype="uint8" sizey="12" endian="big" userlevel="5">
       <description>Exact 1NH0C only. Internal DTC record 9 (misfire): Cylinder 6 misfire detected (P0306). Set both the Descriptor and Attribute controls to the same state before saving. DTC suppression does not disable the physical monitor.</description>
@@ -1064,6 +1071,48 @@
       <table type="Static X Axis" name="Channel" sizex="6">
         <data>1</data><data>2</data><data>3</data><data>4</data>
         <data>5</data><data>6</data>
+      </table>
+    </table>
+
+    <!-- 0x0FF5A  8 uint16  map [code]
+         accessor 0x56E00; r4 operand: reviewed-target
+         scaling x*4-590 deg after intake TDC [code]; axis 0x0FF6A rpm [code]
+         Exact 1NH0C target-native table at 0xff5a bound to accessor 0x56e00 through literal
+         0x57260. Writer 00056e00 loads the curve from literal 00057260 for the call at 00057144
+         to wrapper 00027a48 on axis 0000ff6a and engine-speed word ffff11a8. It adds the branch
+         correction byte to the interpolated value before the clamp at 209, and stores twice the
+         result to ffff1946.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="End of Injection Angle - Base" category="Fuelling//Injection"
+           storagetype="uint16" storageaddress="0x0FF5A" sizex="8" endian="big">
+      <description>Base crank angle at which the fuel injection pulse finishes relative to intake TDC across engine speed. Increasing values retards injection end later in the cycle; decreasing values advances injection earlier onto a closed or opening intake valve. Affects low-load atomization, idle stability, and transient response.</description>
+      <scaling units="deg after intake TDC" expression="x*4-590" to_byte="(x+590)/4" format="0"
+               fineincrement="4" coarseincrement="20"/>
+      <table type="X Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x0FF6A" sizex="8" endian="big">
+        <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0"
+                 fineincrement="12.5" coarseincrement="50"/>
+      </table>
+    </table>
+
+    <!-- 0x0FF7A  8 uint16  map [code]
+         accessor 0x56E00; r4 operand: reviewed-target
+         scaling x*4-590 deg after intake TDC [code]; axis 0x0FF6A rpm [code]
+         Exact 1NH0C target-native table at 0xff7a bound to accessor 0x56e00 through literal
+         0x57060. Writer 00056e00 loads the curve from literal 00057060 for the call at 00056ece
+         to wrapper 00027a48 on axis 0000ff6a and engine-speed word ffff11a8. It clamps the
+         interpolated value at 209 without a correction byte, and stores twice the result to
+         ffff1946.
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="End of Injection Angle - Conditional" category="Fuelling//Injection"
+           storagetype="uint16" storageaddress="0x0FF7A" sizex="8" endian="big">
+      <description>Alternate end-of-injection crank angle selected under conditional operating states (such as cold or alternate cam/airflow modes). Increasing values retards injection end later in the cycle; decreasing values advances it earlier.</description>
+      <scaling units="deg after intake TDC" expression="x*4-590" to_byte="(x+590)/4" format="0"
+               fineincrement="4" coarseincrement="20"/>
+      <table type="X Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x0FF6A" sizex="8" endian="big">
+        <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0"
+                 fineincrement="12.5" coarseincrement="50"/>
       </table>
     </table>
 

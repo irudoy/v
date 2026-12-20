@@ -39,6 +39,13 @@
     <checksum type="alt2" start="0x8200" end="0x180000" skiploc="0x20000" sumloc="0x987C"
               xorloc="0x9874"/>
 
+    <table type="Switch" name="Developer Immobilizer" category="NATS//Immobilizer"
+           storageaddress="0x86CF" storagetype="uint8" sizex="1" endian="big" userlevel="5">
+      <description>Exact 1MY3A only. Enables or bypasses ECM NATS immobilizer verification at startup. Use only for authorized bench testing or vehicle-matched immobilizer swaps; keep Enabled (Stock) on normal street vehicles.</description>
+      <state name="Enabled (Stock)" data="01"/>
+      <state name="Disabled (IMMO OFF)" data="00"/>
+    </table>
+
     <table type="Switch" name="DTC P0306 [index 10] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1CB10" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">

@@ -41,6 +41,13 @@
     <checksum type="alt2" start="0x8200" end="0x100000" skiploc="0x20000" sumloc="0x9904"
               xorloc="0x98FC"/>
 
+    <table type="Switch" name="Developer Immobilizer" category="NATS//Immobilizer"
+           storageaddress="0x8773" storagetype="uint8" sizex="1" endian="big" userlevel="5">
+      <description>Exact 1CL0A only. Enables or bypasses ECM NATS immobilizer verification at startup. Use only for authorized bench testing or vehicle-matched immobilizer swaps; keep Enabled (Stock) on normal street vehicles.</description>
+      <state name="Enabled (Stock)" data="01"/>
+      <state name="Disabled (IMMO OFF)" data="00"/>
+    </table>
+
     <table type="Switch" name="DTC P0306 [index 10] - 1/2 Descriptor"
            category="Diagnostics//DTC" storageaddress="0x1D0FC" storagetype="uint8" sizey="12"
            endian="big" userlevel="5">
@@ -1146,6 +1153,44 @@
       <table type="Static X Axis" name="Channel" sizex="6">
         <data>1</data><data>2</data><data>3</data><data>4</data>
         <data>5</data><data>6</data>
+      </table>
+    </table>
+
+    <!-- 0x17BF6  8 uint16  map [code]
+         accessor 0x5A43C; r4 operand: reviewed-target
+         scaling x*4-590 deg after intake TDC [code]; axis 0x17C06 rpm [code]
+         Exact 1CL0A target-native table at 0x17bf6 bound to accessor 0x5a43c through literal
+         0x5a7d8. Direct stock-binary bin-reader shape match against jk00d:00058d4c (reader
+         0005a43c, pool 0005a7d8, wrapper 00027254, 27 shape-matched words).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="End of Injection Angle - Base" category="Fuelling//Injection"
+           storagetype="uint16" storageaddress="0x17BF6" sizex="8" endian="big">
+      <description>Base crank angle at which the fuel injection pulse finishes relative to intake TDC across engine speed. Increasing values retards injection end later in the cycle; decreasing values advances injection earlier onto a closed or opening intake valve. Affects low-load atomization, idle stability, and transient response.</description>
+      <scaling units="deg after intake TDC" expression="x*4-590" to_byte="(x+590)/4" format="0"
+               fineincrement="4" coarseincrement="20"/>
+      <table type="X Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x17C06" sizex="8" endian="big">
+        <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0"
+                 fineincrement="12.5" coarseincrement="50"/>
+      </table>
+    </table>
+
+    <!-- 0x17C16  8 uint16  map [code]
+         accessor 0x5A43C; r4 operand: reviewed-target
+         scaling x*4-590 deg after intake TDC [code]; axis 0x17C06 rpm [code]
+         Exact 1CL0A target-native table at 0x17c16 bound to accessor 0x5a43c through literal
+         0x5a654. Direct stock-binary bin-reader shape match against jk00d:00058bc6 (reader
+         0005a43c, pool 0005a654, wrapper 00027254, 15 shape-matched words).
+         Analysis and method - defs/analysis/calibration/JK08A.notes.md -->
+    <table type="2D" name="End of Injection Angle - Conditional" category="Fuelling//Injection"
+           storagetype="uint16" storageaddress="0x17C16" sizex="8" endian="big">
+      <description>Alternate end-of-injection crank angle selected under conditional operating states (such as cold or alternate cam/airflow modes). Increasing values retards injection end later in the cycle; decreasing values advances it earlier.</description>
+      <scaling units="deg after intake TDC" expression="x*4-590" to_byte="(x+590)/4" format="0"
+               fineincrement="4" coarseincrement="20"/>
+      <table type="X Axis" name="Engine Speed [RPM]" storagetype="uint16"
+             storageaddress="0x17C06" sizex="8" endian="big">
+        <scaling units="RPM" expression="x*12.5" to_byte="x/12.5" format="0"
+                 fineincrement="12.5" coarseincrement="50"/>
       </table>
     </table>
 

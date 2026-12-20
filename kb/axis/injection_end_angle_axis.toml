@@ -15,6 +15,52 @@ fine = 12.5
 coarse = 50
 
 [[symbol]]
+layout = "1ba0a"
+address = "000176d4"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00058bca and \
+jk00d:00058d50 (reader 00058cbc, pools 00058eec and 00059070, wrapper \
+00026fd4, 44 and 31 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:00058da6"
+to = "jk00d:00058bca"
+value = {call = "00058daa", pool = "00058eec", reader = "00058cbc", words = 44, wrapper = "00026fd4"}
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ba0a:00058f2c"
+to = "jk00d:00058d50"
+value = {call = "00058f30", pool = "00059070", reader = "00058cbc", words = 31, wrapper = "00026fd4"}
+
+[[symbol]]
+layout = "1bf0a"
+address = "00017750"
+level = "code"
+note = """
+Direct stock-binary bin-reader shape match against jk00d:00058bca and \
+jk00d:00058d50 (reader 00058ed8, pools 000590f4 and 00059278, wrapper \
+00026f54, 40 and 27 shape-matched words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:00058fb8"
+to = "jk00d:00058bca"
+value = {call = "00058fbc", pool = "000590f4", reader = "00058ed8", shape = true, words = 40, wrapper = "00026f54"}
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1bf0a:00059130"
+to = "jk00d:00058d50"
+value = {call = "00059134", pool = "00059278", reader = "00058ed8", shape = true, words = 27, wrapper = "00026f54"}
+
+[[symbol]]
 layout = "1bu4a"
 address = "000168b8"
 level = "code"
@@ -40,6 +86,75 @@ value = {pool = "000841f8", reader = "00083cb6", words = 58}
 note = """
 Direct stock-binary bin-reader match against 1me3b:0008465a (reader \
 00083cb6, pool 000841f8, 58 masked words)."""
+
+[[symbol]]
+layout = "1ca4a"
+address = "00017c06"
+level = "code"
+note = """
+Direct stock-binary bin-reader shape match against jk00d:00058bca and \
+jk00d:00058d50 (reader 0005a43c, pools 0005a658 and 0005a7dc, wrapper \
+00027254, 15 and 27 shape-matched words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:0005a51c"
+to = "jk00d:00058bca"
+value = {call = "0005a520", pool = "0005a658", reader = "0005a43c", shape = true, words = 15, wrapper = "00027254"}
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1ca4a:0005a694"
+to = "jk00d:00058d50"
+value = {call = "0005a698", pool = "0005a7dc", reader = "0005a43c", shape = true, words = 27, wrapper = "00027254"}
+
+[[symbol]]
+layout = "1cj0c"
+address = "00017c1a"
+level = "code"
+note = """
+Direct stock-binary bin-reader shape match against jk00d:00058bca and \
+jk00d:00058d50 (reader 0005a648, pools 0005a864 and 0005a9e8, wrapper \
+00027254, 15 and 27 shape-matched words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:0005a728"
+to = "jk00d:00058bca"
+value = {call = "0005a72c", pool = "0005a864", reader = "0005a648", shape = true, words = 15, wrapper = "00027254"}
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj0c:0005a8a0"
+to = "jk00d:00058d50"
+value = {call = "0005a8a4", pool = "0005a9e8", reader = "0005a648", shape = true, words = 27, wrapper = "00027254"}
+
+[[symbol]]
+layout = "1cj1b"
+address = "00017c1a"
+level = "code"
+note = """
+Direct stock-binary bin-reader shape match against jk00d:00058bca and \
+jk00d:00058d50 (reader 0005a648, pools 0005a864 and 0005a9e8, wrapper \
+00027254, 15 and 27 shape-matched words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:0005a728"
+to = "jk00d:00058bca"
+value = {call = "0005a72c", pool = "0005a864", reader = "0005a648", shape = true, words = 15, wrapper = "00027254"}
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1cj1b:0005a8a0"
+to = "jk00d:00058d50"
+value = {call = "0005a8a4", pool = "0005a9e8", reader = "0005a648", shape = true, words = 27, wrapper = "00027254"}
 
 [[symbol]]
 layout = "1ek7a"
@@ -162,6 +277,29 @@ The conditional interpolation extends the same FFFE81C4 word unsigned in the \
 call delay slot."""
 
 [[symbol]]
+layout = "1mb6a"
+address = "0000ff6a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00056ec6 and \
+1nh0c:0005713c (reader 00056a60, pools 00056cbc and 00056ebc, wrapper \
+000276ac, 293 and 104 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00056b26"
+to = "1nh0c:00056ec6"
+value = {call = "00056b2e", pool = "00056cbc", reader = "00056a60", words = 293, wrapper = "000276ac"}
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1mb6a:00056d9c"
+to = "1nh0c:0005713c"
+value = {call = "00056da4", pool = "00056ebc", reader = "00056a60", words = 104, wrapper = "000276ac"}
+
+[[symbol]]
 layout = "1me3b"
 address = "000164f4"
 level = "code"
@@ -236,6 +374,29 @@ Direct stock-binary bin-reader match against 1ek7a:00085b58 (reader \
 0008591c, pool 00086078, 37 masked words)."""
 
 [[symbol]]
+layout = "1nb0a"
+address = "00017138"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jk00d:00058bca and \
+jk00d:00058d50 (reader 00058254, pools 00058484 and 00058608, wrapper \
+00027084, 102 and 31 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:0005833e"
+to = "jk00d:00058bca"
+value = {call = "00058342", pool = "00058484", reader = "00058254", words = 102, wrapper = "00027084"}
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nb0a:000584c4"
+to = "jk00d:00058d50"
+value = {call = "000584c8", pool = "00058608", reader = "00058254", words = 31, wrapper = "00027084"}
+
+[[symbol]]
 layout = "1nd"
 address = "00016550"
 level = "code"
@@ -249,6 +410,72 @@ JK78C; the other points equal those of JK78C."""
 kind = "l0"
 supports = "identity"
 at = "1nd:0007f9cc"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0001056e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00056ec6 and \
+1nh0c:0005713c (reader 00056ff8, pools 00057254 and 00057454, wrapper \
+00027a48, 293 and 106 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:000570be"
+to = "1nh0c:00056ec6"
+value = {call = "000570c6", pool = "00057254", reader = "00056ff8", words = 293, wrapper = "00027a48"}
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nf2d:00057334"
+to = "1nh0c:0005713c"
+value = {call = "0005733c", pool = "00057454", reader = "00056ff8", words = 106, wrapper = "00027a48"}
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000ff6a"
+level = "code"
+note = """
+Writer 00056e00 loads the axis from literals 0005705c and 0005725c and \
+passes engine-speed word ffff11a8 directly to wrapper 00027a48. Stored \
+points 0, 64, 128, 192, 256, 352, 464 and 608 give 0, 800, 1600, 2400, 3200, \
+4400, 5800 and 7600 RPM."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0005705c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0005725c"
+
+[[symbol]]
+layout = "1nh0d"
+address = "0001056e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1nh0c:00056ec6 and \
+1nh0c:0005713c (reader 000570a4, pools 00057300 and 00057500, wrapper \
+00027a48, 293 and 106 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:0005716a"
+to = "1nh0c:00056ec6"
+value = {call = "00057172", pool = "00057300", reader = "000570a4", words = 293, wrapper = "00027a48"}
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "1nh0d:000573e0"
+to = "1nh0c:0005713c"
+value = {call = "000573e8", pool = "00057500", reader = "000570a4", words = 106, wrapper = "00027a48"}
 
 [[symbol]]
 layout = "1nk6a"
@@ -529,3 +756,13 @@ at = "jk78c:000732f8"
 kind = "l0"
 supports = "identity"
 at = "jk78c:0007351c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0005705c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nh0c:0005725c"
