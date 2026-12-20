@@ -27,8 +27,7 @@ fused = []
 copy_helpers = []
 
 [scripts]
-"ExportFunctionSignatures.java" = "aa0992582a77b13bcf505cf906b6196f1d81979aeb17b96b6d9d25736c4872f5"
-"ExportFunctionTokens.java" = "39516fb4b67103380285a17cd3f1787dec9730b30825793208d252f8b9c29180"
+"ExportFunctionSignatures.java" = "c0b5511581d600149dac7c9ef8b2072e400c805da4fd7cecb8f14a64b9179ecb"
 "ExportGraph.java" = "2c450b1417b53e5401efb7aaa83de7e824a5e64f9972f47677305af4ea7055d9"
 "ExportXrefs.java" = "ae6b7be698e33f6172fc371b21fb86245d01ab887652a8471a35603fbf0c572c"
 "ProgramSha256.java" = "d9d345bc21e82ce5ba939be3787c7c2fd84e24bfa4959cb2b36da679b1f107bb"
@@ -102,21 +101,17 @@ rows = 4692
 sha256 = "1f74d8e6ee5c12a903c1abb556a219f999caef6b251443095bc092fad152d337"
 rows = 3034
 
+[files."function_ranges.csv"]
+sha256 = "edeac6d4759981d2b3f4651882167278b6c02725adc262842392de379e0254a6"
+rows = 5234
+
 [files."function_references.csv"]
-sha256 = "49818adcc692add249f6e26a3ac1f0c149b4fd869c637aea072ac9ee2a5c4202"
-rows = 177030
+sha256 = "1711942790ae66a006ca3f7d1ebe40e22c420daa4bf3348dd7dbfb882e3554a8"
+rows = 80006
 
 [files."function_signatures.csv"]
 sha256 = "5af68c5420c566692de9913d225d0a6380d28592ab249ead7706f4fa878b4c79"
 rows = 3029
-
-[files."function_sites.csv"]
-sha256 = "1e2fee74703dde00b88d7798fa7841f6420f14bf176a616bcba10f8e4bc8b661"
-rows = 6818
-
-[files."function_tokens.csv"]
-sha256 = "18ccb0601c140c392a74c1da21e1b96dc3dfce92d06a6a26f603cb69d67a992c"
-rows = 392174
 
 [files."xrefs.csv"]
 sha256 = "d51446c6e9e240f56d75c807bf9b0e3d2e954514b330a590ec8dfcc8be9777b9"

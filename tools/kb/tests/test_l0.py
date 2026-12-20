@@ -10,7 +10,10 @@ import unittest
 from kb import l0, repo
 from kb.repo import KbError
 
-IMAGE = b"\x00\x09" * 64
+_IMG = bytearray(b"\x00\x09" * 0x100)
+_IMG[0x100:0x104] = bytes.fromhex("910e430b")  # mov.w @(0x120),r1; jsr @r3
+_IMG[0x120:0x122] = bytes.fromhex("826e")
+IMAGE = bytes(_IMG)
 IMAGE_SHA = hashlib.sha256(IMAGE).hexdigest()
 
 
@@ -69,19 +72,15 @@ class SyntheticRoot:
             ("addr", "size", "instructions", "exact_sha256", "mnemonic_sha256", "shape_sha256"),
             ("100", "4", "2", "AB", "cd", "ef"),
         ))
-        write(stage / "function_sites.csv", table(
-            ("func_addr", "ins_addr", "ordinal", "mnemonic"), ("100", "102", "1", "jsr"),
+        write(stage / "function_ranges.csv", table(
+            ("func_addr", "start", "len"),
+            ("104", "104", "4"),
+            ("100", "100", "4"),
         ))
         write(stage / "function_references.csv", table(
-            ("func_addr", "ins_addr", "ordinal", "mnemonic", "ref_addr", "width",
-             "value_hex", "ref_type"),
-            ("100", "100", "0", "mov.w", "120", "2", "826E", "read"),
-            ("100", "102", "1", "mov.b", "ffff1000", "0", "", "read"),
-        ))
-        write(stage / "function_tokens.csv", table(
-            ("func_addr", "ins_addr", "ordinal", "mnemonic", "shape"),
-            ("100", "102", "1", "jsr", "jsr @r3"),
-            ("100", "100", "0", "mov.w", "mov.w @(#,pc),r1"),
+            ("func_addr", "ins_addr", "ref_addr", "ref_type"),
+            ("100", "100", "120", "read"),
+            ("100", "102", "ffff1000", "read"),
         ))
         census = ("kernel", "wrapper", "slot", "accessor", "callsite", "func", "bt_r4",
                   "bt_r5", "bt_r6", "df_r4", "df_r5", "df_r6", "df_r7", "k4", "k5", "k6",
@@ -108,21 +107,21 @@ class NormalFormTest(unittest.TestCase):
 
     def test_addresses_sort_by_value_and_empty_cells_first(self):
         columns = l0.columns_of("function_references.csv")
-        rows = [("00000100", "00000102", "2", "mov.w", "00000120", "2", "ab", "read"),
-                ("00000100", "00000102", "2", "mov.w", "00000120", "2", "", "read"),
-                ("00000100", "00000100", "10", "mov.b", "ffff1000", "0", "", "read")]
+        rows = [("00000100", "00000102", "00000120", "read"),
+                ("00000100", "00000102", "00000120", ""),
+                ("00000100", "00000100", "ffff1000", "read")]
         text, count = l0.render(columns, rows)
         lines = text.splitlines()[1:]
         self.assertEqual(count, 3)
-        self.assertTrue(lines[0].startswith("00000100,00000100,10"))
-        self.assertTrue(lines[1].endswith(",2,,read"))
+        self.assertEqual(lines[0], "00000100,00000100,ffff1000,read")
+        self.assertEqual(lines[1], "00000100,00000102,00000120,")
 
     def test_quoting_only_where_a_value_requires_it(self):
-        text = table(("func_addr", "ins_addr", "ordinal", "mnemonic", "shape"),
-                     ("100", "100", "0", "mov.l", "mov.l r1,@(#,r2)"))
-        normal, _ = l0.normalize("function_tokens.csv", text, "function_tokens.csv")
-        self.assertIn('"mov.l r1,@(#,r2)"', normal)
-        self.assertIn(",mov.l,", normal)
+        text = table(("func_addr", "ins_addr", "ref_addr", "ref_type"),
+                     ("100", "100", "ffff1000", "read,write"))
+        normal, _ = l0.normalize("function_references.csv", text, "function_references.csv")
+        self.assertIn('"read,write"', normal)
+        self.assertIn("00000100,00000100,ffff1000,", normal)
 
     def test_changed_columns_and_bad_cells_are_refused(self):
         with self.assertRaisesRegex(KbError, "columns differ"):
@@ -232,11 +231,56 @@ class LayoutTest(unittest.TestCase):
         shutil.rmtree(self.target)
         self.assertEqual(self.failures(), ["l0/t1/manifest.toml: layout"])
 
-    def test_the_normal_form_cache_skips_verified_files(self):
-        self.assertEqual(self.failures(), [])
+    def test_the_normal_form_cache_skips_verified_files_and_prunes_stale_keys(self):
         cache = self.root / repo.STATE / "cache" / "l0-normal.json"
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text('["stale-v1-digest"]\n', encoding="utf-8")
+        self.assertEqual(self.failures(), [])
         self.assertTrue(cache.is_file())
-        self.assertIn(repo.sha256_file(self.target / "calls.csv"), cache.read_text())
+        cached = cache.read_text(encoding="utf-8")
+        self.assertIn(repo.sha256_file(self.target / "calls.csv"), cached)
+        self.assertNotIn("stale-v1-digest", cached)
+
+    def test_build_compacts_trivial_pool_reads_and_check_rejects_unelided_refs(self):
+        # 0x100 mov.w @(0x120),r1 pool read was elided during build; RAM read stays.
+        refs_path = self.target / "function_references.csv"
+        self.assertEqual(
+            refs_path.read_text(encoding="utf-8"),
+            "func_addr,ins_addr,ref_addr,ref_type\n00000100,00000102,ffff1000,read\n",
+        )
+        # Re-injecting the trivial pool read and updating manifest still fails compact check.
+        unelided = (
+            "func_addr,ins_addr,ref_addr,ref_type\n"
+            "00000100,00000100,00000120,read\n"
+            "00000100,00000102,ffff1000,read\n"
+        )
+        refs_path.write_text(unelided, encoding="utf-8")
+        manifest = tomllib.loads((self.target / l0.MANIFEST).read_text(encoding="utf-8"))
+        manifest["files"]["function_references.csv"] = {
+            "sha256": repo.sha256_file(refs_path),
+            "rows": 2,
+        }
+        (self.target / l0.MANIFEST).write_text(l0.render_manifest(manifest), encoding="utf-8")
+        self.assertEqual(self.failures(), ["l0/t1/function_references.csv: compact"])
+
+    def test_check_rejects_invalid_function_ranges(self):
+        self.registry("00000100,00000102,in the body")
+        ranges_path = self.target / "function_ranges.csv"
+        ranges_path.write_text("func_addr,start,len\n00000100,00000100,3\n", encoding="utf-8")
+        manifest = tomllib.loads((self.target / l0.MANIFEST).read_text(encoding="utf-8"))
+        manifest["files"]["function_ranges.csv"] = {
+            "sha256": repo.sha256_file(ranges_path),
+            "rows": 1,
+        }
+        (self.target / l0.MANIFEST).write_text(l0.render_manifest(manifest), encoding="utf-8")
+        self.assertEqual(self.failures(), ["l0/t1/function_ranges.csv: ranges"])
+
+    def test_build_rejects_reference_outside_function_body(self):
+        with (self.stage / "function_references.csv").open("a", encoding="utf-8") as out:
+            out.write("00000100,00000108,ffff1000,read\n")
+        with self.assertRaisesRegex(KbError, "outside body of function 00000100"):
+            l0.build(self.layout, self.plan, self.stage, Path(self.scratch.name) / "bad",
+                     self.root)
 
     def registry(self, *rows):
         write(self.root / l0.MERGES / "t1.csv",
@@ -274,11 +318,23 @@ class ReviewTest(unittest.TestCase):
             ("addr", "size", "is_thunk", "is_external"),
             *((f"{entry:08x}", 2 * len(body), "false", "false")
               for entry, body in functions.items())))
-        write(base / "function_tokens.csv", table(
-            ("func_addr", "ins_addr", "ordinal", "mnemonic", "shape"),
-            *((f"{entry:08x}", f"{address:08x}", index, "nop", "nop")
-              for entry, body in functions.items()
-              for index, address in enumerate(body))))
+        range_rows = []
+        for entry, body in sorted(functions.items()):
+            addrs = sorted(body)
+            start = end = None
+            for address in addrs:
+                if start is None:
+                    start, end = address, address + 2
+                elif address == end:
+                    end += 2
+                else:
+                    range_rows.append((f"{entry:08x}", f"{start:08x}", end - start))
+                    start, end = address, address + 2
+            if start is not None:
+                range_rows.append((f"{entry:08x}", f"{start:08x}", end - start))
+        write(base / "function_ranges.csv", table(
+            ("func_addr", "start", "len"),
+            *range_rows))
         return base
 
     def test_joined_split_and_unchanged_functions_of_symbols(self):
@@ -291,7 +347,7 @@ class ReviewTest(unittest.TestCase):
                 0x130: (0x130,)})
             names = {0x100: "joined", 0x104: "fragment", 0x120: "split", 0x130: "same",
                      0x200: "elsewhere"}
-            self.assertEqual(l0.body_changes(old, new, names), [
+            self.assertEqual(l0.body_changes(old, new, names, image_data=IMAGE), [
                 "00000100 joined: size 4 -> 8",
                 "00000104 fragment: no function entry; the instruction lies in 00000100",
                 "00000120 split: size 4 -> 2; new entries in the former body: 00000122",

@@ -40,7 +40,7 @@ def prepared_root(tmp_path):
         path.write_text(f"fixture {name}\n")
     output_scripts = (
         "ProgramSha256.java", "ExportGraph.java", "ExportXrefs.java",
-        "ExportFunctionSignatures.java", "ExportFunctionTokens.java", "ResolveAccessors.java",
+        "ExportFunctionSignatures.java", "ResolveAccessors.java",
         "DecompileFuncs.java", "DumpFuncListing.java",
     )
     for name in output_scripts:
@@ -169,9 +169,9 @@ def dispatch_export(plan, output):
         "addr,size,instructions,exact_sha256\n"
         f"00000100,8,4,{seed.instruction_sha256}\n"
         f"00000040,10,5,{dispatch.instruction_sha256}\n")
-    (output / "function_tokens.csv").write_text("func_addr,ins_addr\n" + "".join(
-        f"{owner:08x},{site:08x}\n" for owner, sites in
-        ((0x100, range(0x100, 0x108, 2)), (0x40, sorted(dispatch.sites))) for site in sites))
+    (output / "function_ranges.csv").write_text(
+        "func_addr,start,len\n00000100,00000100,8\n"
+        + "".join(f"00000040,{start:08x},{end - start}\n" for start, end in dispatch.ranges))
     (output / "function_references.csv").write_text(
         "func_addr,ins_addr,ref_addr,ref_type\n00000100,00000104,ffff1000,write\n"
         "00000040,00000040,00000042,computed_jump\n"
@@ -193,8 +193,8 @@ def test_dispatch_export_rejects_executable_data_missing_flow_and_foreign_owners
         path.write_text(path.read_text().replace("00000040,00000040,00000090,computed_jump\n", ""))
         extra = ""
     else:
-        path = output / "function_tokens.csv"
-        extra = "00000200,00000080\n" if mutation == "data-instruction" else "00000200,00000042\n"
+        path = output / "function_ranges.csv"
+        extra = "00000200,00000080,2\n" if mutation == "data-instruction" else "00000200,00000042,2\n"
     path.write_text(path.read_text() + extra)
     with pytest.raises(KbError, match="dispatch"):
         prep.check_exports(plan, output, root)
@@ -378,18 +378,17 @@ def test_prepared_export_requires_body_sites_references_and_entry_limits(prepare
     (output / "function_signatures.csv").write_text(
         "addr,size,instructions,exact_sha256\n"
         f"00000100,8,4,{seed.instruction_sha256}\n")
-    (output / "function_tokens.csv").write_text(
-        "func_addr,ins_addr\n00000100,00000100\n00000100,00000102\n"
-        "00000100,00000104\n00000100,00000106\n")
+    (output / "function_ranges.csv").write_text(
+        "func_addr,start,len\n00000100,00000100,8\n")
     (output / "function_references.csv").write_text(
         "func_addr,ins_addr,ref_addr,ref_type\n00000100,00000104,ffff1000,write\n")
     prep.check_exports(plan, output, root)
-    tokens = output / "function_tokens.csv"
-    original_tokens = tokens.read_text()
-    tokens.write_text(original_tokens.replace("00000100,00000102", "00000100,00000108"))
+    ranges = output / "function_ranges.csv"
+    original_ranges = ranges.read_text()
+    ranges.write_text("func_addr,start,len\n00000100,00000100,2\n00000100,00000104,6\n")
     with pytest.raises(KbError, match="instruction sites differ"):
         prep.check_exports(plan, output, root)
-    tokens.write_text(original_tokens)
+    ranges.write_text(original_ranges)
     (output / "funcs.csv").write_text("addr\n00000100\n00000110\n")
     with pytest.raises(KbError, match="outside-function"):
         prep.check_exports(plan, output, root)

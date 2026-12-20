@@ -1,10 +1,11 @@
-"""Unified reader for tracked L0 exports (both v1 and compact v2 layouts).
+"""Unified reader for tracked compact v2 L0 exports.
 
-Supports both the legacy v1 format (`function_tokens.csv`, `function_sites.csv`,
-8-column `function_references.csv`) and the compact v2 format
-(`function_ranges.csv`, derived call sites, 4-column `function_references.csv`
-with lossless `-<ref_type>` tombstones for elided deterministic PC-relative
-ROM pool reads and branch/call flow references).
+Reads `function_ranges.csv` (`func_addr,start,len`) and 4-column compacted
+`function_references.csv` (`func_addr,ins_addr,ref_addr,ref_type`) with
+lossless `-<ref_type>` tombstones for elided deterministic PC-relative ROM
+pool reads and branch/call flow references, deriving instruction streams,
+call sites, mnemonics, widths, loaded values, and instruction shapes directly
+from the registered stock ROM bytes via `kb.sh2`.
 """
 
 from __future__ import annotations
@@ -29,24 +30,14 @@ RAM_LO = 0xFFFE8000
 _ADDR_LIMIT = 0x100000000
 
 RANGE_FIELDS = ("func_addr", "start", "len")
-REFERENCE_FIELDS_V1 = (
-    "func_addr",
-    "ins_addr",
-    "ordinal",
-    "mnemonic",
-    "ref_addr",
-    "width",
-    "value_hex",
-    "ref_type",
-)
 REFERENCE_FIELDS_V2 = ("func_addr", "ins_addr", "ref_addr", "ref_type")
+REFERENCE_FIELDS = REFERENCE_FIELDS_V2
 SITE_FIELDS = ("func_addr", "ins_addr", "ordinal", "mnemonic")
 TOMBSTONE_READ = "-read"
 FLOW_REF_TYPES = frozenset({"conditional_jump", "unconditional_jump", "unconditional_call"})
 
 _ADDR_RE = re.compile(r"^[0-9a-f]{8}$")
 _POS_INT_RE = re.compile(r"^[1-9][0-9]*$")
-_NONNEG_INT_RE = re.compile(r"^(?:0|[1-9][0-9]*)$")
 
 
 class L0StoreError(repo.KbError, ValueError):
@@ -212,7 +203,7 @@ def _iter_range_insns(start: int, length: int, image_data: bytes) -> Iterator[in
         pc += step
 
 
-def _validate_ranges_bounds(
+def validate_ranges_bounds(
     ranges: dict[int, tuple[tuple[int, int], ...]],
     data_len: int,
     context: str = "ranges",
@@ -224,6 +215,9 @@ def _validate_ranges_bounds(
                     f"{context}: function {fa:08x} range [{start:08x}, {start + length:08x}) "
                     f"out of image bounds (size 0x{data_len:x})"
                 )
+
+
+_validate_ranges_bounds = validate_ranges_bounds
 
 
 def _addr_in_span(addr: int, start: int, end: int, data: bytes) -> bool:
@@ -266,6 +260,18 @@ class _RangeIndex:
         self._ends = ends
         self._prefix_max_end = prefix_max
 
+    def contains_func_insn(self, fa: int, addr: int, data: bytes) -> bool:
+        spans = self._ranges.get(fa)
+        if spans is None:
+            return False
+        for start, length in spans:
+            end = start + length
+            if start <= addr < end:
+                return _addr_in_span(addr, start, end, data)
+            if start > addr:
+                break
+        return False
+
     def contains_insn(self, addr: int, data: bytes, hint_func: int | None = None) -> bool:
         if hint_func is not None:
             spans = self._ranges.get(hint_func)
@@ -294,13 +300,6 @@ class _RangeIndex:
         return self.contains_insn(ia - 2, data, hint_func)
 
 
-def body_filename(export_dir: str | Path) -> str:
-    """Return `'function_ranges.csv'` for v2 exports, else `'function_tokens.csv'`."""
-    if (Path(export_dir) / "function_ranges.csv").is_file():
-        return "function_ranges.csv"
-    return "function_tokens.csv"
-
-
 def _parse_addr(text: str, context: str) -> int:
     if not _ADDR_RE.fullmatch(text):
         raise L0StoreError(f"{context}: invalid 8-hex address {text!r}")
@@ -308,7 +307,10 @@ def _parse_addr(text: str, context: str) -> int:
 
 
 @lru_cache(maxsize=16)
-def _load_verified_image(path: Path, expected_sha256: str) -> bytes:
+def _load_verified_image_cached(
+    path: Path, expected_sha256: str, stat_key: tuple[int, int, int, int]
+) -> bytes:
+    del stat_key
     try:
         data = path.read_bytes()
     except OSError as error:
@@ -321,96 +323,76 @@ def _load_verified_image(path: Path, expected_sha256: str) -> bytes:
     return data
 
 
+def _load_verified_image(path: Path, expected_sha256: str) -> bytes:
+    try:
+        st = path.stat()
+    except OSError as error:
+        raise L0StoreError(f"{path}: cannot stat ROM image") from error
+    return _load_verified_image_cached(
+        path, expected_sha256, (st.st_size, st.st_mtime_ns, st.st_ctime_ns, st.st_ino)
+    )
+
+
+def _lookup_image(image_name: str, root: Path):
+    try:
+        catalog = repo.images(root)
+    except (OSError, repo.KbError, ValueError, KeyError) as error:
+        raise L0StoreError(f"{root}: cannot load ROM image catalog") from error
+    if image_name in catalog:
+        return catalog[image_name]
+    try:
+        full_catalog = repo.images(root, include_parked=True)
+    except TypeError:
+        return None
+    except (OSError, repo.KbError, ValueError, KeyError) as error:
+        raise L0StoreError(f"{root}: cannot load ROM image catalog") from error
+    return full_catalog.get(image_name)
+
+
 def resolve_image_bytes(export_dir: str | Path, root: str | Path = repo.ROOT) -> bytes:
     """Resolve and verify the ROM image bytes corresponding to an L0 export directory."""
     export_dir = Path(export_dir)
     root = Path(root)
     manifest_path = export_dir / "manifest.toml"
-    try:
-        catalog = repo.images(root, include_parked=True)
-    except (OSError, repo.KbError, ValueError, KeyError) as error:
-        raise L0StoreError(f"{root}: cannot load ROM image catalog") from error
+    image_name: str | None = None
+    recorded_sha: str | None = None
 
     if manifest_path.is_file():
         try:
             manifest = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
             raise L0StoreError(f"{manifest_path}: cannot read manifest") from error
-        image_name = manifest.get("image")
-        if not image_name or image_name not in catalog:
-            raise L0StoreError(
-                f"{manifest_path}: unknown ROM image {image_name!r}"
-            )
-        image = catalog[image_name]
+        if "image" in manifest:
+            image_name = manifest["image"]
+            if not isinstance(image_name, str) or not image_name:
+                raise L0StoreError(f"{manifest_path}: invalid ROM image {image_name!r}")
         recorded_sha = manifest.get("image_sha256")
-        if recorded_sha is not None and recorded_sha != image.sha256:
-            raise L0StoreError(
-                f"{manifest_path}: image_sha256 {recorded_sha} differs from catalog {image.sha256}"
-            )
-        return _load_verified_image(image.path.resolve(), image.sha256)
 
-    if (root / repo.HOMOLOGY).is_file():
+    if image_name is None:
         try:
-            layouts = repo.layouts(root)
-        except (OSError, repo.KbError, ValueError, KeyError) as error:
-            raise L0StoreError(f"{root}: cannot load layout registry") from error
-        if export_dir.name in layouts:
-            image_name = layouts[export_dir.name].image
-            if image_name not in catalog:
-                raise L0StoreError(f"{export_dir}: unknown ROM image {image_name!r}")
-            image = catalog[image_name]
-            return _load_verified_image(image.path.resolve(), image.sha256)
+            layout = repo.layout(export_dir.name, root)
+        except (OSError, repo.KbError, ValueError, KeyError):
+            layout = None
+        if layout is not None and getattr(layout, "image", None):
+            image_name = layout.image
 
-    raise L0StoreError(
-        f"{export_dir}: cannot resolve ROM image (no manifest.toml and unknown layout name)"
-    )
+    if not image_name:
+        raise L0StoreError(
+            f"{export_dir}: cannot resolve ROM image (no image in manifest.toml and unknown layout)"
+        )
 
-
-def ranges_from_tokens(export_dir: str | Path) -> dict[int, tuple[tuple[int, int], ...]]:
-    """Collapse v1 `function_tokens.csv` instruction rows into maximal `(start, len)` ranges."""
-    path = Path(export_dir) / "function_tokens.csv"
-    by_func: dict[int, list[tuple[int, int]]] = defaultdict(list)
-    try:
-        with path.open(newline="", encoding="utf-8") as source:
-            reader = csv.DictReader(source)
-            if not {"func_addr", "ins_addr", "mnemonic"} <= set(reader.fieldnames or ()):
-                raise L0StoreError(f"{path}: unexpected function_tokens.csv header")
-            for row_num, row in enumerate(reader, 2):
-                context = f"{path}:{row_num}"
-                if None in row or any(v is None for v in row.values()):
-                    raise L0StoreError(f"{context}: column count differs from header")
-                fa = _parse_addr(row["func_addr"], context)
-                ia = _parse_addr(row["ins_addr"], context)
-                base_mn = row["mnemonic"].lstrip("_")
-                insn_len = 4 if base_mn in ("movi20", "movi20s") else 2
-                if ia + insn_len > _ADDR_LIMIT:
-                    raise L0StoreError(f"{context}: address overflow at {ia:08x}")
-                by_func[fa].append((ia, insn_len))
-    except (OSError, UnicodeDecodeError, csv.Error) as error:
-        raise L0StoreError(f"{path}: cannot read function_tokens.csv") from error
-
-    result: dict[int, tuple[tuple[int, int], ...]] = {}
-    for fa in sorted(by_func):
-        items = sorted(by_func[fa])
-        merged: list[tuple[int, int]] = []
-        for ia, insn_len in items:
-            if merged:
-                prev_start, prev_len = merged[-1]
-                prev_end = prev_start + prev_len
-                if ia == prev_end:
-                    merged[-1] = (prev_start, prev_len + insn_len)
-                    continue
-                if ia < prev_end:
-                    raise L0StoreError(
-                        f"{path}: overlapping instructions in {fa:08x} at {ia:08x}"
-                    )
-            merged.append((ia, insn_len))
-        result[fa] = tuple(merged)
-    return result
+    image = _lookup_image(image_name, root)
+    if image is None:
+        raise L0StoreError(f"{export_dir}: unknown ROM image {image_name!r}")
+    if recorded_sha is not None and recorded_sha != image.sha256:
+        raise L0StoreError(
+            f"{manifest_path}: image_sha256 {recorded_sha} differs from catalog {image.sha256}"
+        )
+    return _load_verified_image(image.path.resolve(), image.sha256)
 
 
 def read_ranges(export_dir: str | Path) -> dict[int, tuple[tuple[int, int], ...]]:
-    """Read `{func_addr: ((start, len), ...)}` from `function_ranges.csv` or v1 tokens.
+    """Read `{func_addr: ((start, len), ...)}` from `function_ranges.csv`.
 
     Validates that every range has canonical decimal `len > 0`, `len % 2 == 0`,
     no 32-bit address overflow (`start + len <= 0x100000000`), and that ranges
@@ -422,11 +404,7 @@ def read_ranges(export_dir: str | Path) -> dict[int, tuple[tuple[int, int], ...]
     export_dir = Path(export_dir)
     ranges_path = export_dir / "function_ranges.csv"
     if not ranges_path.is_file():
-        if (export_dir / "function_tokens.csv").is_file():
-            return ranges_from_tokens(export_dir)
-        raise L0StoreError(
-            f"{export_dir}: missing both function_ranges.csv and function_tokens.csv"
-        )
+        raise L0StoreError(f"{export_dir}: missing function_ranges.csv")
 
     by_func: dict[int, list[tuple[int, int]]] = {}
     try:
@@ -505,45 +483,27 @@ def bodies_from_dir(
 ) -> dict[int, tuple[int, ...]]:
     """Return `{func_addr: sorted instruction addresses}` from an L0 export directory.
 
-    Fail-closed on v2 (`function_ranges.csv`): requires `image_data` or a
-    resolvable stock ROM image so 4-byte `movi20`/`movi20s` instructions are
-    never silently mis-stepped.
+    Fail-closed: requires `image_data` or a resolvable stock ROM image so
+    4-byte `movi20`/`movi20s` instructions are never silently mis-stepped.
     """
     export_dir = Path(export_dir)
-    if (export_dir / "function_ranges.csv").is_file():
-        ranges = read_ranges(export_dir)
-        data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
-        return expand_ranges(ranges, data)
-    tokens_path = export_dir / "function_tokens.csv"
-    if tokens_path.is_file():
-        by_func: dict[int, list[int]] = defaultdict(list)
-        try:
-            with tokens_path.open(newline="", encoding="utf-8") as source:
-                reader = csv.DictReader(source)
-                if not {"func_addr", "ins_addr"} <= set(reader.fieldnames or ()):
-                    raise L0StoreError(f"{tokens_path}: unexpected function_tokens.csv header")
-                for row_num, row in enumerate(reader, 2):
-                    context = f"{tokens_path}:{row_num}"
-                    if None in row or any(v is None for v in row.values()):
-                        raise L0StoreError(f"{context}: column count differs from header")
-                    fa = _parse_addr(row["func_addr"], context)
-                    ia = _parse_addr(row["ins_addr"], context)
-                    by_func[fa].append(ia)
-        except (OSError, UnicodeDecodeError, csv.Error) as error:
-            raise L0StoreError(f"{tokens_path}: cannot read function_tokens.csv") from error
-        return {fa: tuple(sorted(addrs)) for fa, addrs in sorted(by_func.items())}
-    raise L0StoreError(
-        f"{export_dir}: missing both function_ranges.csv and function_tokens.csv"
-    )
+    ranges = read_ranges(export_dir)
+    data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
+    return expand_ranges(ranges, data)
 
 
-def bodies(layout_id: str, root: str | Path = repo.ROOT) -> dict[int, tuple[int, ...]]:
+def bodies(
+    layout_id: str,
+    root: str | Path = repo.ROOT,
+    *,
+    image_data: bytes | None = None,
+) -> dict[int, tuple[int, ...]]:
     """Return `{func_addr: sorted instruction addresses}` for a layout."""
     root = Path(root)
     layout = repo.layout(layout_id, root)
     if not repo.has_l0(layout):
         return {}
-    return bodies_from_dir(root / repo.L0 / layout_id, root=root)
+    return bodies_from_dir(root / repo.L0 / layout_id, image_data=image_data, root=root)
 
 
 def owners_of_addresses_from_dir(
@@ -557,49 +517,23 @@ def owners_of_addresses_from_dir(
     if not wanted:
         return {}
     export_dir = Path(export_dir)
-    if (export_dir / "function_ranges.csv").is_file():
-        ranges = read_ranges(export_dir)
-        data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
-        _validate_ranges_bounds(ranges, len(data), str(export_dir))
-        found: dict[int, list[int]] = {}
-        for fa, spans in ranges.items():
-            for start, length in spans:
-                end = start + length
-                lo = bisect.bisect_left(wanted, start)
-                hi = bisect.bisect_left(wanted, end)
-                if lo >= hi:
-                    continue
-                for addr in wanted[lo:hi]:
-                    if _addr_in_span(addr, start, end, data):
-                        found.setdefault(addr, []).append(fa)
-        for addr in found:
-            found[addr].sort()
-        return found
-
-    if (export_dir / "function_tokens.csv").is_file():
-        wanted_set = set(wanted)
-        found_v1: dict[int, set[int]] = {}
-        tokens_path = export_dir / "function_tokens.csv"
-        try:
-            with tokens_path.open(newline="", encoding="utf-8") as source:
-                reader = csv.DictReader(source)
-                if not {"func_addr", "ins_addr"} <= set(reader.fieldnames or ()):
-                    raise L0StoreError(f"{tokens_path}: unexpected function_tokens.csv header")
-                for row_num, row in enumerate(reader, 2):
-                    context = f"{tokens_path}:{row_num}"
-                    if None in row or any(v is None for v in row.values()):
-                        raise L0StoreError(f"{context}: column count differs from header")
-                    ia = _parse_addr(row["ins_addr"], context)
-                    if ia in wanted_set:
-                        fa = _parse_addr(row["func_addr"], context)
-                        found_v1.setdefault(ia, set()).add(fa)
-        except (OSError, UnicodeDecodeError, csv.Error) as error:
-            raise L0StoreError(f"{tokens_path}: cannot read function_tokens.csv") from error
-        return {addr: sorted(funcs) for addr, funcs in sorted(found_v1.items())}
-
-    raise L0StoreError(
-        f"{export_dir}: missing both function_ranges.csv and function_tokens.csv"
-    )
+    ranges = read_ranges(export_dir)
+    data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
+    _validate_ranges_bounds(ranges, len(data), str(export_dir))
+    found: dict[int, list[int]] = {}
+    for fa, spans in ranges.items():
+        for start, length in spans:
+            end = start + length
+            lo = bisect.bisect_left(wanted, start)
+            hi = bisect.bisect_left(wanted, end)
+            if lo >= hi:
+                continue
+            for addr in wanted[lo:hi]:
+                if _addr_in_span(addr, start, end, data):
+                    found.setdefault(addr, []).append(fa)
+    for addr in found:
+        found[addr].sort()
+    return found
 
 
 def owners_of_addresses(
@@ -1043,8 +977,8 @@ def expand_references_4col(
     return tuple(sorted(rebuilt, key=_reference_sort_key))
 
 
-def _iter_references_from_dir(
-    export_dir: Path,
+def iter_references_from_dir(
+    export_dir: str | Path,
     *,
     data: bytes | None = None,
     ranges: dict[int, tuple[tuple[int, int], ...]] | None = None,
@@ -1054,6 +988,7 @@ def _iter_references_from_dir(
     root: str | Path = repo.ROOT,
     sorted_output: bool = False,
 ) -> Iterator[Reference]:
+    export_dir = Path(export_dir)
     ref_path = export_dir / "function_references.csv"
     try:
         source = ref_path.open(newline="", encoding="utf-8")
@@ -1069,52 +1004,9 @@ def _iter_references_from_dir(
 
         if header is None:
             raise L0StoreError(f"{ref_path}: empty function_references.csv")
-        header_tuple = tuple(header)
-
-        if header_tuple == REFERENCE_FIELDS_V1:
-            need_img = not (include_pool_reads and include_flow_refs)
-            img = (
-                (data if data is not None else resolve_image_bytes(export_dir, root))
-                if need_img
-                else None
-            )
-            img_len = len(img) if img is not None else 0
-            try:
-                for row_num, raw in enumerate(reader, 2):
-                    context = f"{ref_path}:{row_num}"
-                    if len(raw) != 8:
-                        raise L0StoreError(f"{context}: expected 8 columns, got {len(raw)}")
-                    fa_s, ia_s, ord_s, mn, ra_s, w_s, val_s, rt = raw
-                    if need_img and img is not None:
-                        ia = _parse_addr(ia_s, context)
-                        ra = _parse_addr(ra_s, context)
-                        if ia + 2 <= img_len:
-                            word = (img[ia] << 8) | img[ia + 1]
-                            synth = _synthesized_ref(word, ia, img_len)
-                            if synth is not None and synth[0] == ra and synth[1] == rt:
-                                if rt == "read" and not include_pool_reads:
-                                    continue
-                                if rt != "read" and not include_flow_refs:
-                                    continue
-                    if not _NONNEG_INT_RE.fullmatch(ord_s) or not _NONNEG_INT_RE.fullmatch(w_s):
-                        raise L0StoreError(f"{context}: invalid ordinal or width")
-                    yield Reference(
-                        func_addr=fa_s,
-                        ins_addr=ia_s,
-                        ordinal=int(ord_s),
-                        mnemonic=mn,
-                        ref_addr=ra_s,
-                        width=int(w_s),
-                        value_hex=val_s,
-                        ref_type=rt,
-                    )
-            except (OSError, UnicodeDecodeError, csv.Error) as error:
-                raise L0StoreError(f"{ref_path}: error reading v1 references") from error
-            return
-
-        if header_tuple != REFERENCE_FIELDS_V2:
+        if tuple(header) != REFERENCE_FIELDS_V2:
             raise L0StoreError(
-                f"{ref_path}: header {header!r}; expected v1 (8-col) or v2 (4-col)"
+                f"{ref_path}: header {header!r}; expected {list(REFERENCE_FIELDS_V2)}"
             )
 
         img = data if data is not None else resolve_image_bytes(export_dir, root)
@@ -1230,6 +1122,9 @@ def _iter_references_from_dir(
             )
 
 
+_iter_references_from_dir = iter_references_from_dir
+
+
 def iter_references(
     layout_id: str,
     root: str | Path = repo.ROOT,
@@ -1240,13 +1135,13 @@ def iter_references(
     include_pool_reads: bool = True,
     include_flow_refs: bool = True,
 ) -> Iterator[Reference]:
-    """Stream reconstructed `Reference` rows for a layout (both v1 and v2)."""
+    """Stream reconstructed `Reference` rows for a layout."""
     root = Path(root)
     layout = repo.layout(layout_id, root)
     if not repo.has_l0(layout):
         return iter(())
     export_dir = root / repo.L0 / layout_id
-    return _iter_references_from_dir(
+    return iter_references_from_dir(
         export_dir,
         data=data,
         ranges=ranges,
@@ -1269,7 +1164,7 @@ def read_references(
     """Read all reconstructed 8-column `Reference` rows from an L0 export directory."""
     export_dir = Path(export_dir)
     return tuple(
-        _iter_references_from_dir(
+        iter_references_from_dir(
             export_dir,
             data=image_data,
             need_ordinal=need_ordinal,
@@ -1279,6 +1174,104 @@ def read_references(
             sorted_output=True,
         )
     )
+
+
+def check_compact_references(
+    export_dir: str | Path,
+    ranges: dict[int, tuple[tuple[int, int], ...]],
+    image_data: bytes,
+    *,
+    limit: int = 10,
+) -> list[str]:
+    """Validate that 4-column `function_references.csv` is compact v2.
+
+    Checks that:
+    - the header is `func_addr,ins_addr,ref_addr,ref_type`,
+    - every row has 4 well-formed columns with `ins_addr + 2 <= len(image_data)`,
+    - zero unelided trivial PC-relative pool reads (`0x9xxx`/`0xDxxx`) or
+      PC-relative flow refs (`bt`/`bf`/`bt/s`/`bf/s`/`bra`/`bsr`) are present,
+    - every `-<ref_type>` tombstone corresponds to a real synthesized reference
+      at an instruction inside `ranges[func_addr]`.
+    """
+    export_dir = Path(export_dir)
+    ref_path = export_dir / "function_references.csv"
+    data_len = len(image_data)
+    _validate_ranges_bounds(ranges, data_len, str(export_dir))
+    range_index = _RangeIndex(ranges)
+    errors: list[str] = []
+    extra_errors = 0
+
+    def record(message: str) -> None:
+        nonlocal extra_errors
+        if len(errors) < limit:
+            errors.append(message)
+        else:
+            extra_errors += 1
+
+    try:
+        seen: set[tuple[int, int, int, str]] = set()
+        with ref_path.open(newline="", encoding="utf-8") as source:
+            reader = csv.reader(source)
+            header = next(reader, None)
+            if header is None or tuple(header) != REFERENCE_FIELDS_V2:
+                return [
+                    f"{ref_path}: header {header!r}; expected {list(REFERENCE_FIELDS_V2)}"
+                ]
+            for row_num, raw in enumerate(reader, 2):
+                context = f"{ref_path}:{row_num}"
+                if len(raw) != 4:
+                    record(f"{context}: expected 4 columns, got {len(raw)}")
+                    continue
+                fa_s, ia_s, ra_s, rt = raw
+                if (
+                    not _ADDR_RE.fullmatch(fa_s)
+                    or not _ADDR_RE.fullmatch(ia_s)
+                    or not _ADDR_RE.fullmatch(ra_s)
+                    or not rt
+                ):
+                    record(f"{context}: malformed v2 reference row")
+                    continue
+                fa = int(fa_s, 16)
+                ia = int(ia_s, 16)
+                ra = int(ra_s, 16)
+                key = (fa, ia, ra, rt)
+                if key in seen:
+                    record(
+                        f"{context}: duplicate reference row {fa_s}:{ia_s} -> {ra_s} ({rt})"
+                    )
+                    continue
+                seen.add(key)
+                if ia + 2 > data_len:
+                    record(f"{context}: ins_addr {ia_s} exceeds image size 0x{data_len:x}")
+                    continue
+                if not range_index.contains_func_insn(fa, ia, image_data):
+                    record(
+                        f"{context}: ins_addr {ia_s} is outside body of function {fa_s}"
+                    )
+                    continue
+                word = (image_data[ia] << 8) | image_data[ia + 1]
+                synth = _synthesized_ref(word, ia, data_len)
+                if rt[0] == "-":
+                    base_rt = rt[1:]
+                    if (
+                        not base_rt
+                        or synth is None
+                        or synth[0] != ra
+                        or synth[1] != base_rt
+                    ):
+                        record(
+                            f"{context}: invalid tombstone {rt!r} at {fa_s}:{ia_s} -> {ra_s}"
+                        )
+                elif synth is not None and synth[0] == ra and synth[1] == rt:
+                    record(
+                        f"{context}: unelided trivial {rt} reference at {fa_s}:{ia_s} -> {ra_s}"
+                    )
+    except (OSError, UnicodeDecodeError, csv.Error) as error:
+        return [f"{ref_path}: cannot read function_references.csv: {error}"]
+
+    if extra_errors:
+        errors.append(f"... and {extra_errors} more compact-reference violation(s)")
+    return errors
 
 
 def references_to_from_dir(
@@ -1297,26 +1290,6 @@ def references_to_from_dir(
         with ref_path.open(newline="", encoding="utf-8") as source:
             reader = csv.reader(source)
             header = tuple(next(reader, ()))
-            if header == REFERENCE_FIELDS_V1:
-                found: list[dict] = []
-                for row_num, raw in enumerate(reader, 2):
-                    if len(raw) != 8:
-                        raise L0StoreError(
-                            f"{ref_path}:{row_num}: expected 8 columns, got {len(raw)}"
-                        )
-                    if raw[4] == expected:
-                        found.append(
-                            {
-                                "function": _parse_addr(raw[0], f"{ref_path}:{row_num}"),
-                                "site": _parse_addr(raw[1], f"{ref_path}:{row_num}"),
-                                "mnemonic": raw[3],
-                                "width": raw[5],
-                                "value": raw[6],
-                                "type": raw[7],
-                            }
-                        )
-                return found
-
             if header != REFERENCE_FIELDS_V2:
                 raise L0StoreError(f"{ref_path}: unexpected header {header!r}")
 
@@ -1433,42 +1406,6 @@ def literal_references_to_from_dir(
         with ref_path.open(newline="", encoding="utf-8") as source:
             reader = csv.reader(source)
             header = tuple(next(reader, ()))
-            if header == REFERENCE_FIELDS_V1:
-                found: dict[tuple[int, int, int, str, int], dict] = {}
-                for row_num, raw in enumerate(reader, 2):
-                    if len(raw) != 8:
-                        raise L0StoreError(
-                            f"{ref_path}:{row_num}: expected 8 columns, got {len(raw)}"
-                        )
-                    if (
-                        raw[5] != "4"
-                        or raw[7] != "read"
-                        or raw[3] != "mov.l"
-                        or raw[6].lower() != expected
-                    ):
-                        continue
-                    context = f"{ref_path}:{row_num}"
-                    if not _NONNEG_INT_RE.fullmatch(raw[2]):
-                        raise L0StoreError(f"{context}: invalid ordinal {raw[2]!r}")
-                    key = (
-                        _parse_addr(raw[0], context),
-                        _parse_addr(raw[1], context),
-                        int(raw[2]),
-                        raw[3],
-                        _parse_addr(raw[4], context),
-                    )
-                    found[key] = {
-                        "function": key[0],
-                        "site": key[1],
-                        "ordinal": key[2],
-                        "mnemonic": key[3],
-                        "pool": key[4],
-                        "width": 4,
-                        "value_hex": expected,
-                        "ref_type": raw[7],
-                    }
-                return [found[key] for key in sorted(found)]
-
             if header != REFERENCE_FIELDS_V2:
                 raise L0StoreError(f"{ref_path}: unexpected header {header!r}")
 

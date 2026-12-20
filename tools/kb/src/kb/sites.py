@@ -178,16 +178,16 @@ def _compact_sets(mapping):
 def _bodies_cache_key(layout_id, root):
     from kb import fingerprint
 
-    body_name = l0_store.body_filename(root / repo.L0 / layout_id)
-    body = repo.L0 / layout_id / body_name
+    body = repo.L0 / layout_id / "function_ranges.csv"
     hashes = fingerprint.Hashes(root)
-    pairs = [(body.as_posix(), hashes.of(body.as_posix()))]
-    if body_name == "function_ranges.csv":
-        layout = repo.layout(layout_id, root)
-        image = repo.images(root)[layout.image]
-        image_rel = image.path.relative_to(root).as_posix()
-        pairs.append((image_rel, hashes.of(image_rel)))
-        pairs.append(("image", image.sha256))
+    layout = repo.layout(layout_id, root)
+    image = repo.images(root)[layout.image]
+    image_rel = image.path.relative_to(root).as_posix()
+    pairs = [
+        (body.as_posix(), hashes.of(body.as_posix())),
+        (image_rel, hashes.of(image_rel)),
+        ("image", image.sha256),
+    ]
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes()))
                  for name in ("sites.py", "derive.py", "l0_store.py", "sh2.py", "repo.py"))
     hashes.save()
@@ -201,7 +201,7 @@ def _sites_cache_key(layout, root):
     base = repo.L0 / layout.id
     image = repo.images(root)[layout.image]
     paths = (image.path.relative_to(root), Path(plan.interp),
-             base / l0_store.body_filename(root / base), base / "function_references.csv",
+             base / "function_ranges.csv", base / "function_references.csv",
              *(base / l0.Census.file(kernel) for kernel in plan.kernels))
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
@@ -383,10 +383,7 @@ def _bodies(layout_id, root):
     disk = (
         repo.layout is _DEFAULT_DEPS[1]
         and repo.images is _DEFAULT_DEPS[2]
-        and (
-            (base / "function_ranges.csv").is_file()
-            or (base / "function_tokens.csv").is_file()
-        )
+        and (base / "function_ranges.csv").is_file()
     )
     if disk:
         key = _bodies_cache_key(layout_id, root)

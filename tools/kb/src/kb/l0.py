@@ -24,7 +24,7 @@ import sys
 import tempfile
 import tomllib
 
-from kb import lock, repo
+from kb import l0_store, lock, repo
 from kb.repo import KbError
 from kb import ghidra_preparation as preparation
 
@@ -40,16 +40,11 @@ CORE = {
         ("addr", "a"), ("size", "i"), ("instructions", "i"),
         ("exact_sha256", "h"), ("mnemonic_sha256", "h"), ("shape_sha256", "h"),
     ),
-    "function_sites.csv": (
-        ("func_addr", "a"), ("ins_addr", "a"), ("ordinal", "i"), ("mnemonic", "s"),
+    "function_ranges.csv": (
+        ("func_addr", "a"), ("start", "a"), ("len", "i"),
     ),
     "function_references.csv": (
-        ("func_addr", "a"), ("ins_addr", "a"), ("ordinal", "i"), ("mnemonic", "s"),
-        ("ref_addr", "a"), ("width", "i"), ("value_hex", "h?"), ("ref_type", "s"),
-    ),
-    "function_tokens.csv": (
-        ("func_addr", "a"), ("ins_addr", "a"), ("ordinal", "i"), ("mnemonic", "s"),
-        ("shape", "s"),
+        ("func_addr", "a"), ("ins_addr", "a"), ("ref_addr", "a"), ("ref_type", "s"),
     ),
 }
 ACCESSORS = (
@@ -288,7 +283,6 @@ def sessions(plan, stage, prepared=None, root=repo.ROOT):
         "-postScript", "ExportGraph.java", stage,
         "-postScript", "ExportXrefs.java", stage,
         "-postScript", "ExportFunctionSignatures.java", stage,
-        "-postScript", "ExportFunctionTokens.java", stage,
     ]]
     # One session per kernel: a function that the resolver recovers in memory
     # must not carry over into the census of another kernel.
@@ -383,15 +377,19 @@ def verify_stage(layout, stage, root=repo.ROOT):
 
 
 def build(layout, plan, stage, out_dir, root=repo.ROOT):
-    """Normalize a staged export into `out_dir` and write its manifest."""
+    """Normalize a staged export into `out_dir`, compact references, and write its manifest."""
     stage, out_dir = Path(stage), Path(out_dir)
     catalog = repo.images(root)
     verify_stage(layout, stage, root)
     prepared = preparation.plan(layout.id, root, plan.source, layout=layout)
     preparation.verify_stage(prepared, stage, output_groups(plan), root)
+    image_data = catalog[layout.image].path.read_bytes()
     out_dir.mkdir(parents=True, exist_ok=True)
     files = {}
-    for name in expected_files(plan):
+    expected = expected_files(plan)
+    for name in expected:
+        if name == "function_references.csv":
+            continue
         source = stage / name
         if not source.is_file():
             raise KbError(f"{source}: the export lacks {name}; a partial export is refused")
@@ -399,6 +397,43 @@ def build(layout, plan, stage, out_dir, root=repo.ROOT):
         target = out_dir / name
         target.write_text(text, encoding="utf-8", newline="")
         files[name] = {"sha256": repo.sha256_file(target), "rows": rows}
+    ranges = l0_store.read_ranges(out_dir)
+    l0_store.validate_ranges_bounds(ranges, len(image_data), str(out_dir / "function_ranges.csv"))
+
+    ref_source = stage / "function_references.csv"
+    if not ref_source.is_file():
+        raise KbError(
+            f"{ref_source}: the export lacks function_references.csv; a partial export is refused"
+        )
+    raw_ref_text, _ = normalize(
+        "function_references.csv", ref_source.read_text(encoding="utf-8"), str(ref_source)
+    )
+    raw_rows = [tuple(row) for row in list(csv.reader(io.StringIO(raw_ref_text)))[1:]]
+    compacted = l0_store.compact_references(raw_rows, ranges, image_data)
+    expanded = l0_store.expand_references_4col(
+        compacted,
+        ranges,
+        image_data,
+        need_ordinal=True,
+        include_pool_reads=True,
+        include_flow_refs=True,
+    )
+    rebuilt_quads = {(r.func_addr, r.ins_addr, r.ref_addr, r.ref_type) for r in expanded}
+    raw_quads = set(raw_rows)
+    if rebuilt_quads != raw_quads:
+        raise KbError(
+            f"{ref_source}: compacted function_references.csv failed round-trip verification "
+            f"(missing={len(raw_quads - rebuilt_quads)}, extra={len(rebuilt_quads - raw_quads)})"
+        )
+    ref_text, ref_rows = normalize(
+        "function_references.csv",
+        l0_store.render_references_v2_csv(compacted),
+        str(ref_source),
+    )
+    ref_target = out_dir / "function_references.csv"
+    ref_target.write_text(ref_text, encoding="utf-8", newline="")
+    files["function_references.csv"] = {"sha256": repo.sha256_file(ref_target), "rows": ref_rows}
+
     manifest = {
         "layout": layout.id,
         "image": layout.image,
@@ -421,23 +456,25 @@ def build(layout, plan, stage, out_dir, root=repo.ROOT):
     return manifest
 
 
-def _functions(base):
+def _functions(base, *, image_data=None, root=repo.ROOT):
     """{entry: size} and {entry: instruction addresses} of an L0 directory."""
     with (Path(base) / "funcs.csv").open(newline="", encoding="utf-8") as source:
         sizes = {int(row["addr"], 16): int(row["size"]) for row in csv.DictReader(source)}
-    bodies = {}
-    with (Path(base) / "function_tokens.csv").open(newline="", encoding="utf-8") as source:
-        for row in csv.DictReader(source):
-            bodies.setdefault(int(row["func_addr"], 16), set()).add(int(row["ins_addr"], 16))
+    bodies = {
+        entry: set(addrs)
+        for entry, addrs in l0_store.bodies_from_dir(
+            base, image_data=image_data, root=root
+        ).items()
+    }
     return sizes, bodies
 
 
-def body_changes(old, new, names):
+def body_changes(old, new, names, *, image_data=None, root=repo.ROOT):
     """Lines for each entry of `names` ({entry: name}) whose function differs
     between the L0 directories `old` and `new`: the entry is no function entry,
     its size differs, or a new entry lies in its former body."""
-    old_sizes, old_bodies = _functions(old)
-    new_sizes, new_bodies = _functions(new)
+    old_sizes, old_bodies = _functions(old, image_data=image_data, root=root)
+    new_sizes, new_bodies = _functions(new, image_data=image_data, root=root)
     holders = {}
     for entry, body in new_bodies.items():
         for address in body:
@@ -475,7 +512,8 @@ def review(layout_id, old, new, root=repo.ROOT):
     for key, symbol in model.symbols.items():
         if key.layout == layout_id and key.kind == "fn":
             names[key.address] = symbol.meaning.key if symbol.meaning is not None else key.key
-    return body_changes(old, new, names)
+    image_data = repo.images(root)[repo.layout(layout_id, root).image].path.read_bytes()
+    return body_changes(old, new, names, image_data=image_data, root=root)
 
 
 def proposed(layout_id, batch, root=repo.ROOT, log=print):
@@ -531,7 +569,7 @@ def export(layout_id, *, check=False, stage=None, from_stage=None, workers=1,
         build(layout, plan, staged, built, root)
         target = root / repo.L0 / layout_id
         if (family_draft is None and (target / "funcs.csv").is_file()
-                and (target / "function_tokens.csv").is_file()):
+                and (target / "function_ranges.csv").is_file()):
             for line in review(layout_id, target, built, root):
                 log(f"review: {line}")
         if check:
@@ -582,7 +620,7 @@ def _normal_cache(root):
         return path, set()
 
 
-def check_layout(layout, root=repo.ROOT, verified=None, *, census_plan=None):
+def check_layout(layout, root=repo.ROOT, verified=None, *, census_plan=None, active_keys=None):
     """Failures of one layout's L0 against its manifest, the pins, and the catalog."""
     base = root / repo.L0 / layout.id
     shown = f"{repo.L0}/{layout.id}"
@@ -635,6 +673,7 @@ def check_layout(layout, root=repo.ROOT, verified=None, *, census_plan=None):
         fail(f"{shown}/{name}", "file", "the manifest does not list the file")
     for name in sorted(set(listed) - wanted):
         fail(where, f"files.{name}", "the file is not part of the layout's L0")
+    valid_files = set()
     for name in sorted(set(listed) & present):
         path = base / name
         digest = repo.sha256_file(path)
@@ -642,6 +681,9 @@ def check_layout(layout, root=repo.ROOT, verified=None, *, census_plan=None):
             fail(f"{shown}/{name}", "sha256", "differs from the manifest")
             continue
         if verified is not None and digest in verified:
+            if active_keys is not None:
+                active_keys.add(digest)
+            valid_files.add(name)
             continue
         text = path.read_bytes().decode("utf-8")
         try:
@@ -653,11 +695,75 @@ def check_layout(layout, root=repo.ROOT, verified=None, *, census_plan=None):
             fail(f"{shown}/{name}", "normal-form", "the file is not in normal form")
         elif rows != listed[name].get("rows"):
             fail(f"{shown}/{name}", "rows", f"{rows} rows, the manifest lists {listed[name].get('rows')}")
-        elif verified is not None:
-            verified.add(digest)
+        else:
+            valid_files.add(name)
+            if verified is not None:
+                verified.add(digest)
+            if active_keys is not None:
+                active_keys.add(digest)
     for name in sorted(set(listed) - present):
         fail(f"{shown}/{name}", "file", "the file is missing")
-    failures += _join_failures(layout, base, present, root)
+
+    image_data = None
+    ranges = None
+    ranges_ok = False
+    image_sha = catalog[layout.image].sha256
+    if "function_ranges.csv" in valid_files:
+        ranges_key = f"v2:ranges:{listed['function_ranges.csv']['sha256']}:{image_sha}"
+        if verified is not None and ranges_key in verified:
+            ranges_ok = True
+            if active_keys is not None:
+                active_keys.add(ranges_key)
+        else:
+            try:
+                image_data = catalog[layout.image].path.read_bytes()
+                ranges = l0_store.read_ranges(base)
+                l0_store.validate_ranges_bounds(
+                    ranges, len(image_data), f"{shown}/function_ranges.csv"
+                )
+            except (l0_store.L0StoreError, OSError) as error:
+                fail(f"{shown}/function_ranges.csv", "ranges", str(error))
+            else:
+                ranges_ok = True
+                if verified is not None:
+                    verified.add(ranges_key)
+                if active_keys is not None:
+                    active_keys.add(ranges_key)
+
+    if ranges_ok and "function_references.csv" in valid_files:
+        refs_key = (
+            f"v2:refs:{listed['function_references.csv']['sha256']}:"
+            f"{listed['function_ranges.csv']['sha256']}:{image_sha}"
+        )
+        if verified is not None and refs_key in verified:
+            if active_keys is not None:
+                active_keys.add(refs_key)
+        else:
+            try:
+                if image_data is None:
+                    image_data = catalog[layout.image].path.read_bytes()
+                if ranges is None:
+                    ranges = l0_store.read_ranges(base)
+                compact_errors = l0_store.check_compact_references(base, ranges, image_data)
+            except (l0_store.L0StoreError, OSError) as error:
+                fail(f"{shown}/function_references.csv", "compact", str(error))
+            else:
+                if compact_errors:
+                    fail(f"{shown}/function_references.csv", "compact", compact_errors[0])
+                else:
+                    if verified is not None:
+                        verified.add(refs_key)
+                    if active_keys is not None:
+                        active_keys.add(refs_key)
+
+    failures += _join_failures(
+        layout,
+        base,
+        present,
+        root,
+        image_data=image_data,
+        ranges_ok=ranges_ok and "funcs.csv" in valid_files,
+    )
     try:
         prepared = preparation.plan(layout.id, root, plan.source, layout=layout)
         expected_preparation = prepared.manifest if prepared is not None else None
@@ -695,7 +801,7 @@ def merges(layout_id, root=repo.ROOT):
     return pairs
 
 
-def _join_failures(layout, base, present, root):
+def _join_failures(layout, base, present, root, image_data=None, ranges_ok=True):
     """Each join of the merge registry of a layout that its L0 lacks."""
     registry = (MERGES / f"{layout.id}.csv").as_posix()
     fix = (f"run MergeFuncs.java with {registry} on the program, then "
@@ -704,9 +810,14 @@ def _join_failures(layout, base, present, root):
         joins = merges(layout.id, root)
     except KbError as error:
         return [Failure(registry, "syntax", str(error), "correct the registry")]
-    if not joins or not {"funcs.csv", "function_tokens.csv"} <= present:
+    if not joins or not ranges_ok or not {"funcs.csv", "function_ranges.csv"} <= present:
         return []
-    sizes, bodies = _functions(base)
+    try:
+        if image_data is None:
+            image_data = repo.images(root)[layout.image].path.read_bytes()
+        sizes, bodies = _functions(base, image_data=image_data, root=root)
+    except (l0_store.L0StoreError, OSError):
+        return []
     failures = []
     for entry, fragment in joins:
         if entry not in sizes:
@@ -744,9 +855,11 @@ def check_all(root=repo.ROOT, only=None):
     cache_path, verified = _normal_cache(root)
     failures = []
     known = repo.layouts(root)
+    l0_known = {lid for lid, info in known.items() if repo.has_l0(info)}
+    active_keys = set() if (only is None or l0_known <= set(only)) else None
     for layout in known.values():
         if only is None or layout.id in only:
-            failures += check_layout(layout, root, verified)
+            failures += check_layout(layout, root, verified, active_keys=active_keys)
     base = root / repo.L0
     if only is None and base.is_dir():
         for path in sorted(base.iterdir()):
@@ -772,6 +885,8 @@ def check_all(root=repo.ROOT, only=None):
                     "the preparation registry names an unknown layout",
                     "declare its layout or remove the registry",
                 ))
+    if active_keys is not None:
+        verified &= active_keys
     try:
         cache_path.parent.mkdir(parents=True, exist_ok=True)
         cache_path.write_text(json.dumps(sorted(verified)))

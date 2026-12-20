@@ -563,7 +563,7 @@ def _cache_key(layout, root, gram):
     base = repo.L0 / layout.id
     image = repo.images(root)[layout.image]
     names = ("function_signatures.csv", "function_references.csv",
-             l0_store.body_filename(root / base),
+             "function_ranges.csv",
              *(l0.Census.file(kernel) for kernel in plan.kernels))
     paths = (image.path.relative_to(root), Path(plan.interp), *(base / name for name in names))
     hashes = fingerprint.Hashes(root)

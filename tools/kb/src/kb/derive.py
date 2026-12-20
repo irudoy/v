@@ -40,9 +40,9 @@ def read_rows(path):
         yield from csv.DictReader(source)
 
 
-def bodies(layout_id, root=repo.ROOT):
+def bodies(layout_id, root=repo.ROOT, *, image_data=None):
     """{function entry: sorted instruction addresses} from L0."""
-    return l0_store.bodies(layout_id, root)
+    return l0_store.bodies(layout_id, root, image_data=image_data)
 
 
 def image_bytes(layout, root=repo.ROOT):
@@ -239,7 +239,7 @@ def _literal_pairs(layout_id, root, digest):
             layout = repo.layout(layout_id, root)
             data = image_bytes(layout, root)
             pairs = []
-            for func, addresses in bodies(layout_id, root).items():
+            for func, addresses in bodies(layout_id, root, image_data=data).items():
                 pairs.extend(function_pairs(func, addresses, data))
             if _pair_digest(layout_id, root) != digest:
                 raise repo.KbError('literal-pair inputs change during derivation', code=3)
@@ -249,7 +249,7 @@ def _literal_pairs(layout_id, root, digest):
     layout = repo.layout(layout_id, root)
     data = image_bytes(layout, root)
     pairs = []
-    for func, addresses in bodies(layout_id, root).items():
+    for func, addresses in bodies(layout_id, root, image_data=data).items():
         pairs.extend(function_pairs(func, addresses, data))
     if _pair_digest(layout_id, root) != digest:
         raise repo.KbError('literal-pair inputs change during derivation', code=3)
@@ -261,7 +261,7 @@ def _pair_digest(layout_id, root):
     from kb import fingerprint
     layout = repo.layout(layout_id, root)
     image = repo.images(root)[layout.image]
-    body_file = repo.L0 / layout_id / l0_store.body_filename(root / repo.L0 / layout_id)
+    body_file = repo.L0 / layout_id / "function_ranges.csv"
     paths = (repo.CONFIG, repo.HOMOLOGY, repo.CATALOG,
              body_file,
              image.path.relative_to(root),

@@ -148,24 +148,10 @@ def read_entities(registry_path, export_dir, image_size):
 
 def read_tokens(export_dir, image_data=None):
     """Return {function: instruction shapes in ordinal order}."""
-    export_dir = Path(export_dir)
-    if (export_dir / "function_ranges.csv").is_file():
-        try:
-            return l0_store.read_shape_tokens(export_dir, image_data=image_data)
-        except l0_store.L0StoreError as error:
-            raise CensusHomologyError(str(error)) from error
-    path = export_dir / "function_tokens.csv"
-    rows = defaultdict(list)
     try:
-        with path.open(newline="", encoding="utf-8") as source:
-            for row in csv.DictReader(source):
-                rows[row["func_addr"]].append((int(row["ordinal"]), row["shape"]))
-    except (OSError, KeyError, ValueError) as error:
-        raise CensusHomologyError(f"token export cannot be read: {path}") from error
-    return {
-        function: tuple(shape for _ordinal, shape in sorted(items))
-        for function, items in rows.items()
-    }
+        return l0_store.read_shape_tokens(export_dir, image_data=image_data)
+    except l0_store.L0StoreError as error:
+        raise CensusHomologyError(str(error)) from error
 
 
 def best_function(source, source_tokens, target_tokens, exact, reserved, target_counts=None):

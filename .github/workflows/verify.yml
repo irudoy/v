@@ -80,7 +80,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .kb/cache/l0-normal.json
-          key: kb-l0-normal-v1-${{ hashFiles('l0/**', 'tools/kb/src/kb/l0.py') }}
+          key: kb-l0-normal-v2-${{ hashFiles('l0/**', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/sh2.py') }}
       - id: graph-key
         name: Fingerprint the graph inputs
         run: |
@@ -155,7 +155,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .kb/cache/l0-normal.json
-          key: kb-l0-normal-v1-${{ hashFiles('l0/**', 'tools/kb/src/kb/l0.py') }}
+          key: kb-l0-normal-v2-${{ hashFiles('l0/**', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/sh2.py') }}
       - name: Collect the Memgraph log
         if: failure()
         run: sudo chown -R "$(id -u):$(id -g)" tools/memgraph/data/log || true

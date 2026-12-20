@@ -1,10 +1,14 @@
-// ExportFunctionSignatures.java - export relocation-tolerant function signatures.
+// ExportFunctionSignatures.java - export relocation-tolerant function
+// signatures, contiguous body ranges, and instruction references.
 //
 // Exact bytes remain the strongest equality test. Mnemonic and normalized
 // instruction-text hashes remove literal values, pool addresses, branch
 // displacements, and immediate constants so related ROMs can be paired before
-// their addressed operands are compared independently. The companion reference
-// export preserves each ROM reference and loaded value by instruction ordinal.
+// their addressed operands are compared independently. The companion range
+// export lists each function's maximal contiguous instruction byte spans, and
+// the reference export lists each valid ROM or direct SH7058/SH7059 RAM
+// reference as four columns (func_addr,ins_addr,ref_addr,ref_type) for offline
+// compaction and reconstruction by kb.l0_store.
 //
 // Usage: -postScript ExportFunctionSignatures.java <out_dir>
 //@category VQ
@@ -46,7 +50,7 @@ public class ExportFunctionSignatures extends GhidraScript {
         File outDir = new File(args[0]);
         outDir.mkdirs();
         File output = new File(outDir, "function_signatures.csv");
-        File sitesOutput = new File(outDir, "function_sites.csv");
+        File rangesOutput = new File(outDir, "function_ranges.csv");
         File referencesOutput = new File(
                 outDir, "function_references.csv");
         Listing listing = currentProgram.getListing();
@@ -64,13 +68,12 @@ public class ExportFunctionSignatures extends GhidraScript {
         functions.sort(Comparator.comparing(Function::getEntryPoint));
 
         PrintWriter out = new PrintWriter(new FileWriter(output));
-        PrintWriter sites = new PrintWriter(new FileWriter(sitesOutput));
+        PrintWriter ranges = new PrintWriter(new FileWriter(rangesOutput));
         PrintWriter references = new PrintWriter(
                 new FileWriter(referencesOutput));
         out.println("addr,size,instructions,exact_sha256,mnemonic_sha256,shape_sha256");
-        sites.println("func_addr,ins_addr,ordinal,mnemonic");
-        references.println(
-                "func_addr,ins_addr,ordinal,mnemonic,ref_addr,width,value_hex,ref_type");
+        ranges.println("func_addr,start,len");
+        references.println("func_addr,ins_addr,ref_addr,ref_type");
         Set<String> emittedReferences = new HashSet<>();
         int emitted = 0;
         for (Function function : functions) {
@@ -82,32 +85,37 @@ public class ExportFunctionSignatures extends GhidraScript {
             MessageDigest shape = MessageDigest.getInstance("SHA-256");
             long size = 0;
             int instructionCount = 0;
+            long rangeStart = -1;
+            long rangeEnd = -1;
+            List<long[]> functionRanges = new ArrayList<>();
             InstructionIterator instructions = listing.getInstructions(
                     function.getBody(), true);
             while (instructions.hasNext()) {
                 Instruction instruction = instructions.next();
-                byte[] bytes = new byte[instruction.getLength()];
+                int insLen = instruction.getLength();
+                long insOffset = instruction.getAddress().getOffset() & 0xffffffffL;
+                if (rangeStart < 0) {
+                    rangeStart = insOffset;
+                    rangeEnd = insOffset + insLen;
+                } else if (insOffset == rangeEnd) {
+                    rangeEnd += insLen;
+                } else {
+                    functionRanges.add(new long[] { rangeStart, rangeEnd - rangeStart });
+                    rangeStart = insOffset;
+                    rangeEnd = insOffset + insLen;
+                }
+                byte[] bytes = new byte[insLen];
                 memory.getBytes(instruction.getAddress(), bytes);
                 exact.update(bytes);
                 size += bytes.length;
                 instructionCount++;
                 String mnemonic = instruction.getMnemonicString()
                         .toLowerCase(Locale.ROOT);
-                int ordinal = instructionCount - 1;
-                if (mnemonic.equals("jsr") || mnemonic.equals("bsr")) {
-                    sites.printf(
-                            "%s,%s,%d,%s%n",
-                            function.getEntryPoint(),
-                            instruction.getAddress(),
-                            ordinal,
-                            mnemonic);
-                }
                 exportReferences(
                         references,
                         memory,
                         function,
                         instruction,
-                        ordinal,
                         mnemonic,
                         emittedReferences);
                 updateLine(mnemonics, mnemonic);
@@ -115,6 +123,16 @@ public class ExportFunctionSignatures extends GhidraScript {
             }
             if (instructionCount == 0) {
                 continue;
+            }
+            if (rangeStart >= 0) {
+                functionRanges.add(new long[] { rangeStart, rangeEnd - rangeStart });
+            }
+            for (long[] span : functionRanges) {
+                ranges.printf(
+                        "%s,%08x,%d%n",
+                        function.getEntryPoint(),
+                        span[0],
+                        span[1]);
             }
             out.printf(
                     "%s,%d,%d,%s,%s,%s%n",
@@ -127,10 +145,10 @@ public class ExportFunctionSignatures extends GhidraScript {
             emitted++;
         }
         out.close();
-        sites.close();
+        ranges.close();
         references.close();
         println("VQ_SIG functions=" + emitted + " output=" + output
-                + " sites=" + sitesOutput
+                + " ranges=" + rangesOutput
                 + " references=" + referencesOutput);
     }
 
@@ -139,7 +157,6 @@ public class ExportFunctionSignatures extends GhidraScript {
             Memory memory,
             Function function,
             Instruction instruction,
-            int ordinal,
             String mnemonic,
             Set<String> emitted) {
         int width = referenceWidth(mnemonic);
@@ -154,13 +171,11 @@ public class ExportFunctionSignatures extends GhidraScript {
             if (!romReference && !ramReference) {
                 continue;
             }
-            String value = "";
             int exportedWidth = romReference ? width : 0;
             if (exportedWidth > 0) {
                 try {
                     byte[] bytes = new byte[exportedWidth];
                     memory.getBytes(target, bytes);
-                    value = hex(bytes);
                 } catch (Exception error) {
                     continue;
                 }
@@ -171,14 +186,10 @@ public class ExportFunctionSignatures extends GhidraScript {
                     .replace(',', '_')
                     .replace(' ', '_');
             String row = String.format(
-                    "%s,%s,%d,%s,%s,%d,%s,%s%n",
+                    "%s,%s,%s,%s%n",
                     function.getEntryPoint(),
                     instruction.getAddress(),
-                    ordinal,
-                    mnemonic,
                     target,
-                    exportedWidth,
-                    value,
                     referenceType);
             if (emitted.add(row)) {
                 out.print(row);

@@ -79,15 +79,14 @@ def synthetic_root(base):
     write(root / repo.CONFIG, '[l0.census.t1]\ninterp = "defs/registries/T1.interp.csv"\n')
     write(root / "defs/registries/T1.interp.csv", "family,kernel,wrapper\n")
     base = root / repo.L0 / "t1"
-    write(base / "function_tokens.csv", table(
-        ("func_addr", "ins_addr", "ordinal", "mnemonic", "shape"),
-        *((f"{entry:08x}", f"{address:08x}", index, "nop", "nop")
-          for entry, body in BODIES.items() for index, address in enumerate(body))))
+    write(base / "function_ranges.csv", table(
+        ("func_addr", "start", "len"),
+        *((f"{entry:08x}", f"{body[0]:08x}", 2 * len(body))
+          for entry, body in sorted(BODIES.items()))))
     write(base / "function_references.csv", table(
-        ("func_addr", "ins_addr", "ordinal", "mnemonic", "ref_addr", "width", "value_hex",
-         "ref_type"),
-        ("0000000c", "0000000c", "0", "bsr", "00000014", "0", "", "unconditional_call"),
-        ("0000001a", "0000001a", "0", "bra", "00000020", "0", "", "unconditional_call"),
+        ("func_addr", "ins_addr", "ref_addr", "ref_type"),
+        ("0000001a", "0000001a", "00000020", "-unconditional_jump"),
+        ("0000001a", "0000001a", "00000020", "unconditional_call"),
     ))
     write(root / "defs/registries/T1.funcs.csv", table(
         ("addr", "role", "semantics", "contract", "contract_conf", "contract_evidence",

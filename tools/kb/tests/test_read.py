@@ -459,24 +459,64 @@ class LiteralReferenceTest(unittest.TestCase):
              "pool": 0x240, "width": 4, "value_hex": "0001e30c", "ref_type": "read"}
 
     def setUp(self):
+        import hashlib
         scratch = tempfile.TemporaryDirectory()
         self.addCleanup(scratch.cleanup)
         self.root = Path(scratch.name)
-        source = self.root / "l0" / "jk78c" / "function_references.csv"
-        source.parent.mkdir(parents=True)
-        source.write_text(
-            "func_addr,ins_addr,ordinal,mnemonic,ref_addr,width,value_hex,ref_type\n"
-            "00000300,00000306,3,mov.l,00000340,4,0001e30c,read\n"
-            "00000200,00000204,2,mov.l,00000240,4,0001e30c,read\n"
-            "00000200,00000204,2,mov.l,00000240,4,0001e30c,read\n"
-            "00000200,00000208,4,mov.w,00000244,2,e30c,read\n"
-            "00000200,0000020a,5,mov.b,00000246,1,0c,read\n"
-            "00000200,0000020c,6,mov.l,00000248,4,0001e30d,read\n"
-            "00000200,00000210,8,mov.l,0000024c,4,0001e30c,write\n"
-            "00000200,00000214,10,mov.l,00000250,4,0001e30c,data\n"
-            "00000200,00000218,12,mov.l,00000254,4,,read\n"
-            "00000200,0000021c,14,mov.l,0001e30c,4,12345678,read\n",
-            encoding="utf-8")
+        rom = bytearray(b"\x00\x09" * 0x10000)  # nop-filled 128 KiB synthetic ROM
+        for addr, word in (
+            (0x204, 0xD00E),  # ord 2: mov.l @(0x240),r0
+            (0x208, 0x901C),  # ord 4: mov.w @(0x244),r0
+            (0x20A, 0x6010),  # ord 5: mov.b @r1,r0
+            (0x20C, 0xD00E),  # ord 6: mov.l @(0x248),r0
+            (0x210, 0x2102),  # ord 8: mov.l r0,@r1
+            (0x214, 0x6012),  # ord 10: mov.l @r1,r0
+            (0x21C, 0x6012),  # ord 14: mov.l @r1,r0
+            (0x306, 0xD00E),  # ord 3: mov.l @(0x340),r0
+        ):
+            rom[addr : addr + 2] = word.to_bytes(2, "big")
+        rom[0x240:0x244] = bytes.fromhex("0001e30c")
+        rom[0x244:0x246] = bytes.fromhex("e30c")
+        rom[0x246:0x247] = bytes.fromhex("0c")
+        rom[0x248:0x24C] = bytes.fromhex("0001e30d")
+        rom[0x24C:0x250] = bytes.fromhex("0001e30c")
+        rom[0x250:0x254] = bytes.fromhex("0001e30c")
+        rom[0x340:0x344] = bytes.fromhex("0001e30c")
+        rom[0x1E30C:0x1E310] = bytes.fromhex("12345678")
+        rom_bytes = bytes(rom)
+        digest = hashlib.sha256(rom_bytes).hexdigest()
+        rom_path = self.root / "rom-images" / "JK78C" / "JK78C.bin"
+        rom_path.parent.mkdir(parents=True)
+        rom_path.write_bytes(rom_bytes)
+        (self.root / "rom-images" / "roms.csv").write_text(
+            f"path,rom,sha256,note\nJK78C/JK78C.bin,JK78C,{digest},synthetic\n",
+            encoding="utf-8",
+        )
+        (self.root / "rom-images" / "homology.toml").write_text(
+            '[family.jk78c]\nkind = "distinct-code"\nmembers = ["JK78C"]\ncanonical = "JK78C"\n'
+            'mcu = "SH7058"\nsame_address_inheritance = false\nlayouts = { jk78c = "JK78C" }\n',
+            encoding="utf-8",
+        )
+        l0_dir = self.root / "l0" / "jk78c"
+        l0_dir.mkdir(parents=True)
+        (l0_dir / "manifest.toml").write_text(
+            f'layout = "jk78c"\nimage = "JK78C"\nimage_sha256 = "{digest}"\n',
+            encoding="utf-8",
+        )
+        (l0_dir / "function_ranges.csv").write_text(
+            "func_addr,start,len\n"
+            "00000200,00000200,32\n"
+            "00000300,00000300,10\n",
+            encoding="utf-8",
+        )
+        (l0_dir / "function_references.csv").write_text(
+            "func_addr,ins_addr,ref_addr,ref_type\n"
+            "00000200,0000020a,00000246,read\n"
+            "00000200,00000210,0000024c,write\n"
+            "00000200,00000214,00000250,data\n"
+            "00000200,0000021c,0001e30c,read\n",
+            encoding="utf-8",
+        )
 
     def test_exact_loads_preserve_provenance_and_deduplicate_in_stable_order(self):
         matches = read.literal_references_to("jk78c", self.VALUE, self.root)

@@ -213,8 +213,11 @@ class FreshProcessTest(unittest.TestCase):
             self.assertEqual(first, self.cli(*line))
             self.assertEqual(first[0], 1)
             self.assertIn("site:00000022 lies in the body of 00000020", first[1])
-            tokens = self.root / repo.L0 / "t1/function_tokens.csv"
-            tokens.write_text(tokens.read_text().replace("00000020,00000022,", "0000001a,00000022,"))
+            ranges = self.root / repo.L0 / "t1/function_ranges.csv"
+            ranges.write_text(ranges.read_text().replace(
+                "00000020,00000020,6",
+                "0000001a,00000022,2\n00000020,00000020,2\n00000020,00000024,2",
+            ))
             second = mcp.call("check", arguments)
             self.assertEqual(second, self.cli(*line))
             self.assertNotIn("lies in the body of 00000020", second[1])

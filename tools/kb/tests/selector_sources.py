@@ -93,11 +93,11 @@ members = ["SELECTOR_FOREIGN"]
              repo.CATALOG: 'rom,path,sha256\n' + ''.join(
                  f'{label},fixture.bin,{sha(image)}\n' for label in ('FIXTURE', 'SELECTOR_FOREIGN')),
              interp_path: 'wrapper,kernel\n',
-             Path('l0/7mfk/function_tokens.csv'): 'func_addr,ins_addr,ordinal,mnemonic,shape\n',
+             Path('l0/7mfk/function_ranges.csv'): 'func_addr,start,len\n',
              Path('l0/7mfk/function_references.csv'): (
-                 'func_addr,ins_addr,ordinal,mnemonic,ref_addr,width,value_hex,ref_type\n'
-                 '000493e8,000493e8,0,fixture_ref,ffff1012,2,,CONTROLLED\n'
-                 '000493e8,000493ea,1,fixture_ref,ffff121a,2,,CONTROLLED\n')}
+                 'func_addr,ins_addr,ref_addr,ref_type\n'
+                 '000493e8,000493e8,ffff1012,CONTROLLED\n'
+                 '000493e8,000493ea,ffff121a,CONTROLLED\n')}
     config = repo.config(root)
     config['l0']['census']['1nd'] = {'interp': 'defs/registries/fixture-1nd.interp.csv'}
     texts[Path('defs/registries/fixture-1nd.interp.csv')] = 'wrapper,kernel\n'

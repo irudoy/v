@@ -504,37 +504,25 @@ def test_reference_matching_uses_function_and_instruction_ordinal(tmp_path):
     target_export = tmp_path / "target"
     source_export.mkdir()
     target_export.mkdir()
-    fields = rom_correspondence.REFERENCE_FIELDS
-    source_row = {
-        "func_addr": "00001000",
-        "ins_addr": "00001004",
-        "ordinal": "2",
-        "mnemonic": "mov.l",
-        "ref_addr": "00001020",
-        "width": "4",
-        "value_hex": "00002000",
-        "ref_type": "read",
-    }
-    target_row = {
-        "func_addr": "00003000",
-        "ins_addr": "00003008",
-        "ordinal": "2",
-        "mnemonic": "mov.l",
-        "ref_addr": "00003024",
-        "width": "4",
-        "value_hex": "00004000",
-        "ref_type": "read",
-    }
-    for directory, row in (
-        (source_export, source_row),
-        (target_export, target_row),
-    ):
-        with (directory / "function_references.csv").open(
-            "w", newline="", encoding="utf-8"
-        ) as output:
-            writer = csv.DictWriter(output, fieldnames=fields)
-            writer.writeheader()
-            writer.writerow(row)
+
+    src_rom = bytearray(b"\x00\x09" * 0x1000)
+    src_rom[0x1004:0x1006] = (0xD006).to_bytes(2, "big")  # mov.l @(0x1020),r0
+    src_rom[0x1020:0x1024] = bytes.fromhex("00002000")
+    tgt_rom = bytearray(b"\x00\x09" * 0x2000)
+    tgt_rom[0x3008:0x300A] = (0xD006).to_bytes(2, "big")  # mov.l @(0x3024),r0
+    tgt_rom[0x3024:0x3028] = bytes.fromhex("00004000")
+
+    (source_export / "function_ranges.csv").write_text(
+        "func_addr,start,len\n00001000,00001000,8\n", encoding="utf-8"
+    )
+    (target_export / "function_ranges.csv").write_text(
+        "func_addr,start,len\n00003000,00003000,2\n00003000,00003006,6\n",
+        encoding="utf-8",
+    )
+    for directory in (source_export, target_export):
+        (directory / "function_references.csv").write_text(
+            "func_addr,ins_addr,ref_addr,ref_type\n", encoding="utf-8"
+        )
     function_match = rom_correspondence.FunctionMatch(
         source="00001000",
         target="00003000",
@@ -545,8 +533,17 @@ def test_reference_matching_uses_function_and_instruction_ordinal(tmp_path):
         signature_sha256="a" * 64,
     )
 
+    src_rom_path = tmp_path / "source.bin"
+    tgt_rom_path = tmp_path / "target.bin"
+    src_rom_path.write_bytes(bytes(src_rom))
+    tgt_rom_path.write_bytes(bytes(tgt_rom))
+
     matches = rom_correspondence.match_references(
-        source_export, target_export, (function_match,)
+        source_export,
+        target_export,
+        (function_match,),
+        source_image=src_rom_path,
+        target_image=tgt_rom_path,
     )
     assert len(matches) == 1
     assert matches[0].source_ref == "00001020"
@@ -560,37 +557,27 @@ def test_reference_matching_accepts_direct_ram_targets(tmp_path):
     target_export = tmp_path / "target"
     source_export.mkdir()
     target_export.mkdir()
-    rows = (
-        {
-            "func_addr": "00001000",
-            "ins_addr": "00001004",
-            "ordinal": "2",
-            "mnemonic": "mov.b",
-            "ref_addr": "ffff1234",
-            "width": "0",
-            "value_hex": "",
-            "ref_type": "read",
-        },
-        {
-            "func_addr": "00003000",
-            "ins_addr": "00003008",
-            "ordinal": "2",
-            "mnemonic": "mov.b",
-            "ref_addr": "ffff5678",
-            "width": "0",
-            "value_hex": "",
-            "ref_type": "read",
-        },
+
+    src_rom = bytearray(b"\x00\x09" * 0x1000)
+    src_rom[0x1004:0x1006] = (0x6010).to_bytes(2, "big")  # mov.b @r1,r0
+    tgt_rom = bytearray(b"\x00\x09" * 0x2000)
+    tgt_rom[0x3008:0x300A] = (0x6010).to_bytes(2, "big")  # mov.b @r1,r0
+
+    (source_export / "function_ranges.csv").write_text(
+        "func_addr,start,len\n00001000,00001000,8\n", encoding="utf-8"
     )
-    for directory, row in zip((source_export, target_export), rows):
-        with (directory / "function_references.csv").open(
-            "w", newline="", encoding="utf-8"
-        ) as output:
-            writer = csv.DictWriter(
-                output, fieldnames=rom_correspondence.REFERENCE_FIELDS
-            )
-            writer.writeheader()
-            writer.writerow(row)
+    (target_export / "function_ranges.csv").write_text(
+        "func_addr,start,len\n00003000,00003000,2\n00003000,00003006,6\n",
+        encoding="utf-8",
+    )
+    (source_export / "function_references.csv").write_text(
+        "func_addr,ins_addr,ref_addr,ref_type\n00001000,00001004,ffff1234,read\n",
+        encoding="utf-8",
+    )
+    (target_export / "function_references.csv").write_text(
+        "func_addr,ins_addr,ref_addr,ref_type\n00003000,00003008,ffff5678,read\n",
+        encoding="utf-8",
+    )
     function_match = rom_correspondence.FunctionMatch(
         source="00001000",
         target="00003000",
@@ -601,8 +588,17 @@ def test_reference_matching_accepts_direct_ram_targets(tmp_path):
         signature_sha256="b" * 64,
     )
 
+    src_rom_path = tmp_path / "source.bin"
+    tgt_rom_path = tmp_path / "target.bin"
+    src_rom_path.write_bytes(bytes(src_rom))
+    tgt_rom_path.write_bytes(bytes(tgt_rom))
+
     matches = rom_correspondence.match_references(
-        source_export, target_export, (function_match,)
+        source_export,
+        target_export,
+        (function_match,),
+        source_image=src_rom_path,
+        target_image=tgt_rom_path,
     )
     assert len(matches) == 1
     assert matches[0].source_ref == "ffff1234"

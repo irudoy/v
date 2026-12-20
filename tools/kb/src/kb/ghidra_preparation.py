@@ -16,7 +16,7 @@ import tempfile
 import tomllib
 import uuid
 
-from kb import repo
+from kb import l0_store, repo
 from kb.repo import KbError
 
 SEEDS = Path("tools/ghidra/seeds")
@@ -24,13 +24,14 @@ MERGES = Path("tools/ghidra/merges")
 SCRIPTS = ("PrepareProgram.java", "RecoverFuncs.java", "AnalyzeFuncs.java", "MergeFuncs.java")
 OUTPUT_SCRIPTS = (
     "ProgramSha256.java", "ExportGraph.java", "ExportXrefs.java",
-    "ExportFunctionSignatures.java", "ExportFunctionTokens.java", "ResolveAccessors.java",
+    "ExportFunctionSignatures.java", "ResolveAccessors.java",
     "DecompileFuncs.java", "DumpFuncListing.java",
 )
 BUILDERS = ("tools/kb/src/kb/ghidra_preparation.py",
             "tools/ghidra/preparation.py", "tools/ghidra/decompile.py",
             "tools/ghidra/decompile.sh", "tools/ghidra/program_name.py",
-            "tools/ghidra/export-l0.sh", "tools/kb/src/kb/l0.py")
+            "tools/ghidra/export-l0.sh", "tools/kb/src/kb/l0.py",
+            "tools/kb/src/kb/l0_store.py", "tools/kb/src/kb/sh2.py")
 ADDRESS = re.compile(r"[0-9a-f]{8}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 CONFIG_INPUT = f"{repo.CONFIG.as_posix()}#l0"
@@ -617,11 +618,12 @@ def check_exports(prepared, directory, root=repo.ROOT):
     if set(prepared.forbidden_entries) & funcs:
         raise KbError("prepared export contains an unreviewed outside-function entry")
     signatures = {int(row["addr"], 16): row for row in records("function_signatures.csv")}
+    func_ranges = l0_store.read_ranges(directory)
     bodies, holders = {}, {}
-    for row in records("function_tokens.csv"):
-        owner, site = int(row["func_addr"], 16), int(row["ins_addr"], 16)
-        bodies.setdefault(owner, set()).add(site)
-        holders.setdefault(site, set()).add(owner)
+    for owner, addrs in l0_store.expand_ranges(func_ranges, data).items():
+        bodies[owner] = set(addrs)
+        for site in addrs:
+            holders.setdefault(site, set()).add(owner)
     for seed in prepared.seeds:
         row = signatures.get(seed.entry, {})
         if (seed.entry not in funcs or row.get("exact_sha256") != seed.instruction_sha256
@@ -655,9 +657,14 @@ def check_exports(prepared, directory, root=repo.ROOT):
         if (any(item.start <= entry < item.end for entry in funcs)
                 or any(item.start <= site < item.end for site in holders)):
             raise KbError(f"prepared export retains executable data table at {item.start:08x}")
-    references = {(int(row["func_addr"], 16), int(row["ins_addr"], 16),
-                   int(row["ref_addr"], 16), row["ref_type"])
-                  for row in records("function_references.csv")}
+    references = {
+        (int(ref.func_addr, 16), int(ref.ins_addr, 16),
+         int(ref.ref_addr, 16), ref.ref_type)
+        for ref in l0_store.iter_references_from_dir(
+            directory, data=data, ranges=func_ranges, need_ordinal=False,
+            include_pool_reads=True, include_flow_refs=True, root=root,
+        )
+    }
     for owner, site, target, type_ in prepared.references:
         if not any((owner, site, target) == row[:3] and type_ in row[3] for row in references):
             raise KbError(f"prepared export lacks {type_} at {site:08x}")

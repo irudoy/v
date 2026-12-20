@@ -1026,17 +1026,23 @@ Memgraph, and grounds relocated symbols directly against the stock `.bin` via
 | `calls.csv` | `src,dst` | Call edges |
 | `xrefs.csv` | `func_addr,periph_addr,kind` | Peripheral, RAM, and literal-pool references, deduplicated |
 | `function_signatures.csv` | `addr,size,instructions,exact_sha256,mnemonic_sha256,shape_sha256` | Instruction hashes per function |
-| `function_sites.csv` | `func_addr,ins_addr,ordinal,mnemonic` | Call sites by instruction ordinal |
-| `function_references.csv` | `func_addr,ins_addr,ordinal,mnemonic,ref_addr,width,value_hex,ref_type` | References with loaded bytes and pool locations |
-| `function_tokens.csv` | `func_addr,ins_addr,ordinal,mnemonic,shape` | The instruction stream of every function |
+| `function_ranges.csv` | `func_addr,start,len` | Maximal contiguous instruction byte ranges per function |
+| `function_references.csv` | `func_addr,ins_addr,ref_addr,ref_type` | Compact instruction references (trivial PC-relative ROM pool reads and branch/call flow references elided, with lossless `-<ref_type>` tombstones when absent) |
 | `accessors.<kernel>.csv` | the columns of `ResolveAccessors.java` | Lookup callsites with operands and verdicts, one file per kernel |
 
 - `funcs.csv` omits the Ghidra function name, because `RenameFuncs.java`
   writes project names into programs. Names come from
   `tools/ghidra/symbols/<layout>.csv` until their conversion into L1
   (the current owners in `tools/kb/contracts.toml`).
-- `function_tokens.csv` carries `ins_addr`, so the instruction stream and
-  function bodies need no listing.
+- `function_ranges.csv` records every function's maximal contiguous instruction
+  byte spans; `kb.l0_store` and `kb.sh2` derive instruction streams, call sites,
+  mnemonics, loaded values, and normalized shapes directly from the stock image.
+- `function_references.csv` stores four columns in compact form: deterministic
+  PC-relative ROM pool reads (`0x9xxx`/`0xDxxx`) and PC-relative branch/call
+  flow references (`bt`/`bf`/`bt/s`/`bf/s`/`bra`/`bsr`) are elided during
+  `kb.l0.build()` and reconstructed on read from the stock image, while any
+  expected PC-relative reference absent in Ghidra is preserved as a `-<ref_type>`
+  tombstone.
 - `accessors.<kernel>.csv` covers every kernel of the layout's interpolation
   registry, as the census plan of the manifest lists them.
 
@@ -1146,9 +1152,9 @@ rows = 0
 
 The compiler derives, as `derived` elements:
 
-- Function bodies: the instruction addresses of each function in
-  `function_tokens.csv`. A body can be non-contiguous; `size` in `funcs.csv`
-  is not an address range.
+- Function bodies: the instruction addresses expanded from each function's
+  ranges in `function_ranges.csv` against the stock image bytes. A body can be
+  non-contiguous; `size` in `funcs.csv` is not an address range.
 - Access width from the mnemonic suffix: `.b` is 8 bits, `.w` 16, and `.l`
   32.
 - Access mode, load or store, from the mnemonic and the operand order.

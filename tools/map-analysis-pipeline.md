@@ -68,8 +68,7 @@ export directories as review inputs:
 |---|---|---|
 | `funcs.csv`, `calls.csv` | `ExportGraph.java` | Function boundaries and resolved call edges |
 | `xrefs.csv` | `ExportXrefs.java` | RAM, peripheral, and literal-pool references |
-| `function_signatures.csv`, `function_sites.csv`, `function_references.csv` | `ExportFunctionSignatures.java` | Exact and relocation-tolerant function hashes plus ordinal callsites, ROM references, and direct SH7058/SH7059 RAM targets from `0xFFFE8000` upward |
-| `function_tokens.csv` | `ExportFunctionTokens.java` | Per-instruction mnemonic and normalized shape sequences for bounded structural-similarity review |
+| `function_signatures.csv`, `function_ranges.csv`, `function_references.csv` | `ExportFunctionSignatures.java` | Exact and relocation-tolerant function hashes, maximal contiguous instruction ranges, and compacted ROM and direct SH7058/SH7059 RAM references from `0xFFFE8000` upward |
 | `map_inventory.csv` | `MapInventory.java` | Kernel slot, wrapper, callsite, and baseline operand census |
 | `direct_lookup_inventory.csv` | `DirectLookupInventory.java` | Direct and implicit-axis table census |
 | `accessors.<kernel>.csv` | `ResolveAccessors.java` | Backtracking and decompiler-data-flow operands with branch sets and verdicts |

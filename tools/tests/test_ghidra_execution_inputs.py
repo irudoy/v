@@ -11,7 +11,7 @@ from tools.tests.test_ghidra_preparation import prepared_root
 
 OUTPUTS = (
     "ProgramSha256.java", "ExportGraph.java", "ExportXrefs.java",
-    "ExportFunctionSignatures.java", "ExportFunctionTokens.java", "ResolveAccessors.java",
+    "ExportFunctionSignatures.java", "ResolveAccessors.java",
     "DecompileFuncs.java", "DumpFuncListing.java",
 )
 CENSUS = "tools/ghidra/census-input.csv"

@@ -57,9 +57,9 @@ def test_model_changed_during_build_is_refused_and_never_cached(tmp_path, monkey
 
 @pytest.fixture
 def pair_inputs(tmp_path, monkeypatch, isolated_literal_pair_cache):
-    tokens = tmp_path / repo.L0 / 'fixture' / 'function_tokens.csv'
-    tokens.parent.mkdir(parents=True)
-    tokens.write_text('func_addr,ins_addr\n00000100,00000100\n00000100,00000102\n')
+    ranges = tmp_path / repo.L0 / 'fixture' / 'function_ranges.csv'
+    ranges.parent.mkdir(parents=True)
+    ranges.write_text('func_addr,start,len\n00000100,00000100,4\n')
     rom = tmp_path / 'stock.bin'
     rom.write_bytes(image({0x100: 0xD107, 0x102: 0x8413}, [(0x120, bytes.fromhex('ffff1234'))]))
     layout = SimpleNamespace(image='fixture')
@@ -67,16 +67,16 @@ def pair_inputs(tmp_path, monkeypatch, isolated_literal_pair_cache):
     monkeypatch.setattr(repo, 'layout', lambda name, root: layout)
     monkeypatch.setattr(repo, 'images', lambda root: catalog)
     derive.literal_pairs.cache_clear()
-    yield tokens, rom, catalog
+    yield ranges, rom, catalog
     derive.literal_pairs.cache_clear()
 
 
-def test_literal_pair_cache_follows_tokens_and_revalidates_changed_rom(tmp_path, pair_inputs):
-    tokens, rom, catalog = pair_inputs
+def test_literal_pair_cache_follows_ranges_and_revalidates_changed_rom(tmp_path, pair_inputs):
+    ranges, rom, catalog = pair_inputs
     first = derive.literal_pairs('fixture', tmp_path)
     assert len(first) == 1 and first[0].address == 0xFFFF1237
     assert derive.literal_pairs('fixture', tmp_path) is first
-    tokens.write_text('func_addr,ins_addr\n00000100,00000100\n')
+    ranges.write_text('func_addr,start,len\n00000100,00000100,2\n')
     assert derive.literal_pairs('fixture', tmp_path) == ()
     data = bytearray(rom.read_bytes())
     data[0x123] = 0x40
@@ -84,16 +84,16 @@ def test_literal_pair_cache_follows_tokens_and_revalidates_changed_rom(tmp_path,
     with pytest.raises(KbError, match='digest differs'):
         derive.literal_pairs('fixture', tmp_path)
     catalog['fixture'] = repo.Image('fixture', rom, hashlib.sha256(data).hexdigest())
-    tokens.write_text('func_addr,ins_addr\n00000100,00000100\n00000100,00000102\n')
+    ranges.write_text('func_addr,start,len\n00000100,00000100,4\n')
     assert derive.literal_pairs('fixture', tmp_path)[0].address == 0xFFFF1243
 
 
 def test_pair_inputs_changed_during_derivation_are_not_cached(tmp_path, monkeypatch, pair_inputs):
-    tokens, _, _ = pair_inputs
+    ranges, _, _ = pair_inputs
     original = derive.function_pairs
     def changed(*args):
         result = original(*args)
-        tokens.write_text('func_addr,ins_addr\n')
+        ranges.write_text('func_addr,start,len\n')
         return result
     monkeypatch.setattr(derive, 'function_pairs', changed)
     with pytest.raises(KbError, match='inputs change'):

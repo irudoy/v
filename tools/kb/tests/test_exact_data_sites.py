@@ -119,14 +119,17 @@ def bounded_code(tmp_path, monkeypatch):
     row = census_row(df_r4='00000280', k4='pool', df_r5='00000270', k5='unknown',
                      df_r6='00000260', k6='dyn', df_r7='00000290', k7='copy',
                      bt_r4='000002c0')
+    from kb import l0_store
+    ranges = {entry: ((body[0], 2 * len(body)),) for entry, body in sorted(bodies.items())}
+    empty_refs_csv = l0_store.render_references_v2_csv(
+        l0_store.compact_references([], ranges, bytes(data))
+    )
     for layout in ('t1', 't2'):
         directory = root / repo.L0 / layout
-        write_rows(directory / 'function_tokens.csv',
-                   ('func_addr', 'ins_addr', 'ordinal'),
-                   [dict(func_addr=f'{entry:08x}', ins_addr=f'{address:08x}', ordinal=i)
-                    for entry, body in bodies.items() for i, address in enumerate(body)])
-        write_rows(directory / 'function_references.csv',
-                   ('func_addr', 'ins_addr', 'ordinal', 'mnemonic', 'ref_addr', 'width', 'value_hex', 'ref_type'), [])
+        directory.mkdir(parents=True, exist_ok=True)
+        (directory / 'function_ranges.csv').write_text(
+            l0_store.render_ranges_csv(ranges), encoding='utf-8')
+        (directory / 'function_references.csv').write_text(empty_refs_csv, encoding='utf-8')
         write_rows(directory / 'function_signatures.csv',
                    ('addr', 'size', 'instructions', 'exact_sha256', 'mnemonic_sha256',
                     'shape_sha256'),
@@ -134,7 +137,7 @@ def bounded_code(tmp_path, monkeypatch):
                          exact_sha256=str(entry), mnemonic_sha256=str(entry),
                          shape_sha256=str(entry)) for entry, body in bodies.items()])
         write_rows(directory / l0.Census.file('90'), tuple(row), [row])
-        (directory / l0.MANIFEST).write_text('synthetic manifest\n')
+        (directory / l0.MANIFEST).write_text(f'layout = "{layout}"\nimage = "T"\n')
     (root / 'interp.csv').write_text('family,kernel,wrapper\n')
     monkeypatch.setattr(repo, 'layout', lambda layout, root=root:
                         SimpleNamespace(id=layout, image='T'))
@@ -275,9 +278,9 @@ def test_context_and_homology_use_the_same_filtered_arguments(
 
 def test_independent_ghidra_reference_survives_rejected_census_cell(bounded_code):
     path = bounded_code.root / repo.L0 / 't1' / 'function_references.csv'
-    write_rows(path, ('func_addr', 'ins_addr', 'ordinal', 'mnemonic', 'ref_addr', 'width', 'value_hex', 'ref_type'),
-               [dict(func_addr='00000010', ins_addr='00000010', ordinal='0', mnemonic='bsr',
-                     ref_addr='00000260', width='0', value_hex='', ref_type='data')])
+    write_rows(path, ('func_addr', 'ins_addr', 'ref_addr', 'ref_type'),
+               [dict(func_addr='00000010', ins_addr='00000010',
+                     ref_addr='00000260', ref_type='data')])
     assert 0x260 in sites.references('t1', bounded_code.root)[0x10]
     model, symbol = symbol_model(bounded_code, 0x260)
     assert verify(model, symbol, 0x10) is None
@@ -307,9 +310,9 @@ def test_forwarding_delay_slot_leaves_an_address_of_another_site_to_that_site(bo
     path = bounded_code.root / repo.L0 / 't1' / 'function_references.csv'
     # extu.b r15,r6 at 0x12 is the delay slot of bsr at 0x10, whose census
     # operand names 0x280. No other site of the body names 0x2E0.
-    write_rows(path, ('func_addr', 'ins_addr', 'ordinal', 'mnemonic', 'ref_addr', 'width', 'value_hex', 'ref_type'),
-               [dict(func_addr='00000010', ins_addr='00000012', ordinal='1', mnemonic='_extu.b',
-                     ref_addr=f'{address:08x}', width='0', value_hex='', ref_type='data') for address in (0x280, 0x2E0)])
+    write_rows(path, ('func_addr', 'ins_addr', 'ref_addr', 'ref_type'),
+               [dict(func_addr='00000010', ins_addr='00000012',
+                     ref_addr=f'{address:08x}', ref_type='data') for address in (0x280, 0x2E0)])
     assert {0x280, 0x2E0} <= sites.references('t1', bounded_code.root)[0x12]
     assert sites.references('t1', bounded_code.root, effective=True)[0x12] == {0x2E0}
     model, symbol = symbol_model(bounded_code, 0x280)
@@ -382,7 +385,7 @@ def test_apply_refuses_an_interior_site_before_writing_sources_or_graph(tmp_path
     (root / path).write_text(store.render('tbl', document))
     references = root / repo.L0 / '7mfk' / 'function_references.csv'
     with references.open('a') as target:
-        target.write('00010000,00010000,0,fixture_ref,00011ff7,0,,CONTROLLED\n')
+        target.write('00010000,00010000,00011ff7,CONTROLLED\n')
     before = (root / path).read_bytes()
     monkeypatch.setattr(adapters, 'ADAPTERS', (files,))
     base = compile.build(root)

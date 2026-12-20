@@ -47,7 +47,7 @@ class BlobTest(unittest.TestCase):
         paths = fingerprint.inputs()
         self.assertIn("kb/names.csv", paths)
         self.assertIn("tools/kb/src/kb/graph.py", paths)
-        self.assertIn("l0/jk78c/function_tokens.csv", paths)
+        self.assertIn("l0/jk78c/function_ranges.csv", paths)
         self.assertIn("rom-images/23710-JK08A/1JK08A-20260726-stock.bin", paths)
         self.assertEqual(paths, sorted(set(paths)))
 

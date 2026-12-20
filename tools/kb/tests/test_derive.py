@@ -195,9 +195,9 @@ class LiteralPairTest(unittest.TestCase):
 
 def references(layout, sites):
     """{(site, address, reference type)} of the L0 references at `sites`."""
-    path = repo.ROOT / repo.L0 / layout / "function_references.csv"
-    return {(int(row["ins_addr"], 16), int(row["ref_addr"], 16), row["ref_type"])
-            for row in derive.read_rows(path) if int(row["ins_addr"], 16) in sites}
+    from kb import l0_store
+    return {(int(ref.ins_addr, 16), int(ref.ref_addr, 16), ref.ref_type)
+            for ref in l0_store.iter_references(layout) if int(ref.ins_addr, 16) in sites}
 
 
 def pairs_at(layout, sites):

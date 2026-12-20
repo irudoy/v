@@ -112,6 +112,10 @@ def _build_synthetic_pair(tmp_path: Path):
     _put_u16(target, 0x2A02, 0x4F22)
     _put_u16(target, 0x2A04, _movl_word(0x2A04, 12, 0x2A60))
     _put_u32(target, 0x2A60, 0x00001300)
+    for addr in range(0x2806, 0x2810, 2):
+        _put_u16(donor, addr, 0x0009)
+    for addr in range(0x2A06, 0x2A10, 2):
+        _put_u16(target, addr, 0x0009)
     for i in range(12):
         w = 0x7000 | (i + 1)
         _put_u16(donor, 0x2810 + 2 * i, w)
@@ -173,14 +177,14 @@ def _build_synthetic_pair(tmp_path: Path):
         "00002800,40,false,false\n",
         encoding="utf-8",
     )
-    (l0_donor / "function_tokens.csv").write_text(
-        "func_addr,ins_addr,ordinal,mnemonic,shape\n"
-        + "".join(f"00002000,{0x2000 + 2*i:08x},{i},nop,nop\n" for i in range(13))
-        + "".join(f"00002400,{0x2400 + 2*i:08x},{i},nop,nop\n" for i in range(13))
-        + "".join(f"00002800,{0x2800 + 2*i:08x},{i},nop,nop\n" for i in range(20)),
+    (l0_donor / "function_ranges.csv").write_text(
+        "func_addr,start,len\n"
+        "00002000,00002000,26\n"
+        "00002400,00002400,26\n"
+        "00002800,00002800,40\n",
         encoding="utf-8",
     )
-    (l0_donor / "manifest.toml").write_text('layout = "donor"\n', encoding="utf-8")
+    (l0_donor / "manifest.toml").write_text('layout = "donor"\nimage = "DONOR"\n', encoding="utf-8")
 
     # Minimal kb config
     cfg_dir = tmp_path / "tools" / "kb"
@@ -402,6 +406,12 @@ def test_masked_match_non_l0_function_against_l0_donor(tmp_path):
     _put_u16(target_buf, 0x221A, 0xC804)  # tst #0x04, r0
     donor_bin.write_bytes(donor_buf)
     target_bin.write_bytes(target_buf)
+    (root / "rom-images" / "roms.csv").write_text(
+        "path,rom,stage,sha256,note\n"
+        f"DONOR/donor.bin,DONOR,active,{hashlib.sha256(donor_buf).hexdigest()},donor\n"
+        f"LITE/lite.bin,LITE,active,{hashlib.sha256(target_buf).hexdigest()},lite\n",
+        encoding="utf-8",
+    )
     fn_size = 28
     donor_digest = hashlib.sha256(donor_buf[0x2000 : 0x2000 + fn_size]).hexdigest()
     target_digest = hashlib.sha256(target_buf[0x2200 : 0x2200 + fn_size]).hexdigest()
@@ -481,6 +491,12 @@ def test_shape_masked_bin_reader_and_non_l0_function(tmp_path):
     _put_u16(target_buf, 0x221C, 0xC97F)
     donor_bin.write_bytes(donor_buf)
     target_bin.write_bytes(target_buf)
+    (root / "rom-images" / "roms.csv").write_text(
+        "path,rom,stage,sha256,note\n"
+        f"DONOR/donor.bin,DONOR,active,{hashlib.sha256(donor_buf).hexdigest()},donor\n"
+        f"LITE/lite.bin,LITE,active,{hashlib.sha256(target_buf).hexdigest()},lite\n",
+        encoding="utf-8",
+    )
     donor_digest = hashlib.sha256(donor_buf[0x2000:0x201C]).hexdigest()
     target_digest = hashlib.sha256(target_buf[0x2200:0x221E]).hexdigest()
     (root / "l0" / "donor" / "function_signatures.csv").write_text(

@@ -220,9 +220,25 @@ class L0CompactionTest(unittest.TestCase):
             root = Path(tmp)
             l0_dir = root / "l0" / "syn"
             l0_dir.mkdir(parents=True)
+            rom_path = root / "rom-images" / "SYN.bin"
+            rom_path.parent.mkdir(parents=True)
+            rom = bytearray(0x2000)
+            rom[0x1004:0x1006] = (0x6010).to_bytes(2, "big")  # mov.b @r1,r0
+            rom_path.write_bytes(bytes(rom))
+            digest = repo.sha256_file(rom_path)
+            (root / "rom-images" / "roms.csv").write_text(
+                f"path,rom,sha256\nSYN.bin,SYN,{digest}\n", encoding="utf-8",
+            )
+            (l0_dir / "manifest.toml").write_text(
+                f'layout = "syn"\nimage = "SYN"\nimage_sha256 = "{digest}"\n',
+                encoding="utf-8",
+            )
+            (l0_dir / "function_ranges.csv").write_text(
+                "func_addr,start,len\n00001000,00001000,8\n", encoding="utf-8",
+            )
             (l0_dir / "function_references.csv").write_text(
-                "func_addr,ins_addr,ordinal,mnemonic,ref_addr,width,value_hex,ref_type\n"
-                "00001000,00001004,1,mov.b,ffff1000,1,,read\n",
+                "func_addr,ins_addr,ref_addr,ref_type\n"
+                "00001000,00001004,ffff1000,read\n",
                 encoding="utf-8",
             )
             fake_layout = repo.Layout("syn", "fam", "hr", "SH7058", "SYN", ("SYN",), has_l0=True)
@@ -255,7 +271,7 @@ class L0CompactionTest(unittest.TestCase):
                 '[census]\nkernels = ["00001234"]\n', encoding="utf-8",
             )
             (l0_dir / "function_references.csv").write_text("h\n", encoding="utf-8")
-            (l0_dir / "function_tokens.csv").write_text("h\n", encoding="utf-8")
+            (l0_dir / "function_ranges.csv").write_text("h\n", encoding="utf-8")
             (l0_dir / "accessors.1234.csv").write_text("h\n", encoding="utf-8")
             fake_layout = repo.Layout("syn", "fam", "hr", "SH7058", "SYN", ("SYN",), has_l0=True)
             spaces = {"rom": (0, 0x100000), "ram": (0xFFFF0000, 0xFFFFC000), "io": (0xFFFFC000, 0x100000000)}

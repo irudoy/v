@@ -41,14 +41,6 @@ def _write_refs_v2(export_dir: Path, rows: list[tuple[str, str, str, str]]) -> N
     )
 
 
-def _write_refs_v1(export_dir: Path, refs: tuple[l0_store.Reference, ...]) -> None:
-    with (export_dir / "function_references.csv").open("w", newline="", encoding="utf-8") as out:
-        writer = csv.writer(out, lineterminator="\n")
-        writer.writerow(l0_store.REFERENCE_FIELDS_V1)
-        for ref in refs:
-            writer.writerow(ref.to_csv_row())
-
-
 # ---------------------------------------------------------------------------
 # sh2 mnemonic / reference_width / disasm / token_shape
 # ---------------------------------------------------------------------------
@@ -346,12 +338,52 @@ def test_compact_expand_pool_flow_tombstones_delay_slots_and_queries(tmp_path):
         )
 
     _write_refs_v2(tmp_path, compacted)
+    assert l0_store.check_compact_references(tmp_path, ranges, rom) == []
     rebuilt = l0_store.read_references(tmp_path, image_data=rom)
     assert [r.to_csv_row() for r in rebuilt] == raw
 
+    # check_compact_references catches unelided trivial pool/flow refs and invalid tombstones.
+    bad_dir = tmp_path / "bad"
+    bad_dir.mkdir()
+    _write_refs_v2(bad_dir, [*compacted, ("00001000", "00001000", "00001040", "read")])
+    errs = l0_store.check_compact_references(bad_dir, ranges, rom)
+    assert len(errs) == 1 and "unelided trivial read" in errs[0]
+
+    _write_refs_v2(bad_dir, [*compacted, ("00001000", "00001004", "00001044", "-read")])
+    errs = l0_store.check_compact_references(bad_dir, ranges, rom)
+    assert len(errs) == 1 and "invalid tombstone" in errs[0]
+
+    # Duplicate rows and duplicate tombstones are rejected even without l0.normalize().
+    _write_refs_v2(bad_dir, [*compacted, ("00001000", "00001004", "00001044", "read")])
+    errs = l0_store.check_compact_references(bad_dir, ranges, rom)
+    assert len(errs) == 1 and "duplicate reference row" in errs[0]
+
+    _write_refs_v2(bad_dir, [*compacted, ("00001000", "00001002", "0000103e", "-read")])
+    errs = l0_store.check_compact_references(bad_dir, ranges, rom)
+    assert len(errs) == 1 and "duplicate reference row" in errs[0]
+
+    # References outside ranges[func_addr] (foreign function or movi20 second halfword) fail.
+    rom_movi = _make_rom(
+        {
+            0x1000: 0x0120,  # movi20 #0x21234,r1 (4 bytes: 0x1000..0x1003)
+            0x1002: 0x1234,  # second halfword (NOT an instruction start)
+            0x1004: 0x0009,  # nop
+            0x1020: 0x0009,  # nop in a separate function 0x1020
+        }
+    )
+    movi_ranges = {0x1000: ((0x1000, 6),), 0x1020: ((0x1020, 2),)}
+    for bad_row in (
+        ("00001000", "00001002", "ffff1000", "read"),  # second halfword of movi20
+        ("00001000", "00001020", "ffff1000", "read"),  # inside another function's body
+        ("00001000", "00001030", "ffff1000", "read"),  # outside all function bodies
+    ):
+        _write_refs_v2(bad_dir, [bad_row])
+        errs = l0_store.check_compact_references(bad_dir, movi_ranges, rom_movi)
+        assert len(errs) == 1 and "outside body of function 00001000" in errs[0]
+
     # True streaming path (need_ordinal=False, sorted_output=False) yields the exact same multiset.
     streamed = list(
-        l0_store._iter_references_from_dir(
+        l0_store.iter_references_from_dir(
             tmp_path, data=rom, ranges=ranges, need_ordinal=False, sorted_output=False
         )
     )
@@ -359,19 +391,21 @@ def test_compact_expand_pool_flow_tombstones_delay_slots_and_queries(tmp_path):
     assert len(streamed) == len(raw)
     assert {r._replace(ordinal=None) for r in rebuilt} == set(streamed)
 
-    # Filter flags: include_pool_reads=False / include_flow_refs=False parity with v1.
-    v1_dir = tmp_path / "v1"
-    v1_dir.mkdir()
-    _write_refs_v1(v1_dir, rebuilt)
-    for inc_pool in (True, False):
-        for inc_flow in (True, False):
-            v2_sub = l0_store.read_references(
-                tmp_path, image_data=rom, include_pool_reads=inc_pool, include_flow_refs=inc_flow
-            )
-            v1_sub = l0_store.read_references(
-                v1_dir, image_data=rom, include_pool_reads=inc_pool, include_flow_refs=inc_flow
-            )
-            assert v2_sub == v1_sub
+    # Filter flags: include_pool_reads / include_flow_refs omit only trivial PC-relative rows.
+    no_pool = l0_store.read_references(tmp_path, image_data=rom, include_pool_reads=False)
+    assert ("00001000", "00001000", "00001040", "read") not in {
+        (r.func_addr, r.ins_addr, r.ref_addr, r.ref_type) for r in no_pool
+    }
+    assert ("00001000", "00001004", "00001044", "read") in {
+        (r.func_addr, r.ins_addr, r.ref_addr, r.ref_type) for r in no_pool
+    }
+    no_flow = l0_store.read_references(tmp_path, image_data=rom, include_flow_refs=False)
+    assert ("00001000", "00001008", "00001014", "conditional_jump") not in {
+        (r.func_addr, r.ins_addr, r.ref_addr, r.ref_type) for r in no_flow
+    }
+    assert ("00001000", "0000100e", "00001020", "unconditional_call") in {
+        (r.func_addr, r.ins_addr, r.ref_addr, r.ref_type) for r in no_flow
+    }
 
     # references_to: tombstoned pool absent; pool, branch, call, tail-call override, RAM present.
     assert l0_store.references_to_from_dir(tmp_path, 0x103E, image_data=rom) == []
@@ -386,11 +420,14 @@ def test_compact_expand_pool_flow_tombstones_delay_slots_and_queries(tmp_path):
         {"function": 0x1000, "site": 0x100E, "mnemonic": "bra", "width": "0", "value": "", "type": "unconditional_call"},
     ]
     refs_1040 = l0_store.references_to_from_dir(tmp_path, 0x1040, image_data=rom)
-    assert refs_1040 == l0_store.references_to_from_dir(v1_dir, 0x1040)
+    assert [(r["site"], r["mnemonic"], r["value"]) for r in refs_1040] == [
+        (0x1000, "mov.l", "ffff1234"),
+        (0x1016, "mov.l", "ffff1234"),
+        (0x101A, "_mov.l", "ffff1234"),
+    ]
 
     # literal_references_to: normalizes value &= MASK and excludes delay-slot `_mov.l`.
     lits = l0_store.literal_references_to_from_dir(tmp_path, 0xFFFF1234, image_data=rom)
-    assert lits == l0_store.literal_references_to_from_dir(v1_dir, 0xFFFF1234)
     assert lits == l0_store.literal_references_to_from_dir(tmp_path, 0x1_FFFF1234, image_data=rom)
     assert [item["site"] for item in lits] == [0x1000, 0x1016]
 
@@ -398,27 +435,16 @@ def test_compact_expand_pool_flow_tombstones_delay_slots_and_queries(tmp_path):
     assert len(lits_deadbeef) == 1 and lits_deadbeef[0]["site"] == 0x1004
 
 
-def test_read_shape_tokens_v1_and_v2_parity(tmp_path):
+def test_read_shape_tokens_v2(tmp_path):
     rom = _make_rom({0x1000: 0x2FD6, 0x1002: 0xD402, 0x1004: 0x000B, 0x1006: 0x0009})
     v2_dir = tmp_path / "v2"
     v2_dir.mkdir()
     _write_ranges(v2_dir, [("00001000", "00001000", 8)])
 
-    v1_dir = tmp_path / "v1"
-    v1_dir.mkdir()
-    with (v1_dir / "function_tokens.csv").open("w", newline="", encoding="utf-8") as out:
-        writer = csv.writer(out, lineterminator="\n")
-        writer.writerow(("func_addr", "ins_addr", "ordinal", "mnemonic", "shape"))
-        writer.writerow(("00001000", "00001000", "0", "mov.l", "mov.l r13,@-r15"))
-        writer.writerow(("00001000", "00001002", "1", "mov.l", "mov.l @(symbol),r4"))
-        writer.writerow(("00001000", "00001004", "2", "rts", "rts"))
-        writer.writerow(("00001000", "00001006", "3", "_nop", "_nop"))
-
     expected = {
         "00001000": ("mov.l r13,@-r15", "mov.l @(#,pc),r4", "rts", "nop"),
     }
     assert l0_store.read_shape_tokens(v2_dir, image_data=rom) == expected
-    assert l0_store.read_shape_tokens(v1_dir, image_data=rom) == expected
 
 
 def test_all_consumers_work_on_v2_l0_exports(tmp_path):
@@ -567,44 +593,25 @@ def test_all_consumers_work_on_v2_l0_exports(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Full 8-layout v1 -> v2 round-trip verification (slow)
+# Full 8-layout tracked v2 L0 invariant verification (slow)
 # ---------------------------------------------------------------------------
 
 
 @pytest.mark.slow
-def test_all_tracked_l0_round_trip(tmp_path):
+def test_all_tracked_l0_v2_invariants():
     layouts = [lay for lay in repo.layouts().values() if repo.has_l0(lay)]
     assert layouts
 
     for lay in layouts:
         base = repo.ROOT / repo.L0 / lay.id
         data = l0_store.resolve_image_bytes(base)
+        assert (base / "function_ranges.csv").is_file()
+        assert not (base / "function_tokens.csv").exists()
+        assert not (base / "function_sites.csv").exists()
 
-        # 1. Single pass over v1 function_tokens.csv: 0 sh2.mnemonic mismatches
-        #    and exact v1 body addresses.
-        v1_bodies: dict[int, list[int]] = {}
-        with (base / "function_tokens.csv").open(newline="", encoding="utf-8") as source:
-            for row in csv.DictReader(source):
-                fa = int(row["func_addr"], 16)
-                pc = int(row["ins_addr"], 16)
-                word = (data[pc] << 8) | data[pc + 1]
-                assert sh2.mnemonic(word) == row["mnemonic"].lstrip("_"), (
-                    f"{lay.id}:{row['ins_addr']} word={word:04x}"
-                )
-                v1_bodies.setdefault(fa, []).append(pc)
-        expected_bodies = {fa: tuple(sorted(addrs)) for fa, addrs in sorted(v1_bodies.items())}
-
-        # 2. Collapse v1 tokens -> function_ranges.csv -> bodies & exact_sha256 parity.
-        ranges = l0_store.ranges_from_tokens(base)
-        ranges_csv = l0_store.render_ranges_csv(ranges)
-        v2_dir = tmp_path / lay.id
-        v2_dir.mkdir()
-        (v2_dir / "function_ranges.csv").write_text(ranges_csv, encoding="utf-8")
-
-        assert l0_store.read_ranges(v2_dir) == ranges
-        v2_bodies = l0_store.bodies_from_dir(v2_dir, image_data=data)
-        assert v2_bodies == expected_bodies
-
+        # 1. Ranges expand to exact function_signatures.csv size, count, and exact_sha256.
+        ranges = l0_store.read_ranges(base)
+        v2_bodies = l0_store.bodies_from_dir(base, image_data=data)
         with (base / "function_signatures.csv").open(newline="", encoding="utf-8") as source:
             for row in csv.DictReader(source):
                 fa = int(row["addr"], 16)
@@ -620,54 +627,25 @@ def test_all_tracked_l0_round_trip(tmp_path):
                 assert len(addrs) == int(row["instructions"]), f"{lay.id}:{row['addr']} count"
                 assert digest.hexdigest() == row["exact_sha256"], f"{lay.id}:{row['addr']} sha"
 
-        # 3. 100% byte-identical derive_sites() vs v1 function_sites.csv.
-        v1_sites = {}
-        with (base / "function_sites.csv").open(newline="", encoding="utf-8") as source:
-            for row in csv.DictReader(source):
-                v1_sites[(row["func_addr"], row["ins_addr"])] = (int(row["ordinal"]), row["mnemonic"])
-        assert l0_store.derive_sites(v2_dir, image_data=data) == v1_sites
+        # 2. Compact 4-col references pass check_compact_references and expand<->compact idempotency.
+        assert l0_store.check_compact_references(base, ranges, data) == []
+        rebuilt = l0_store.read_references(base, image_data=data)
+        recompacted = l0_store.compact_references(rebuilt, ranges, data)
+        assert l0_store.render_references_v2_csv(recompacted).encode("utf-8") == (
+            base / "function_references.csv"
+        ).read_bytes()
 
-        # 4. 100% byte-identical round-trip compact_references -> read_references vs v1 8-col CSV.
-        v1_ref_bytes = (base / "function_references.csv").read_bytes()
-        with (base / "function_references.csv").open(newline="", encoding="utf-8") as source:
-            raw_rows = list(csv.DictReader(source))
-        for row in raw_rows:
-            pc = int(row["ins_addr"], 16)
-            word = (data[pc] << 8) | data[pc + 1]
-            assert sh2.mnemonic(word) == row["mnemonic"].lstrip("_"), (
-                f"{lay.id}:{row['ins_addr']} ref word={word:04x}"
-            )
-
-        compacted = l0_store.compact_references(raw_rows, ranges, data)
-        v2_ref_csv = l0_store.render_references_v2_csv(compacted)
-        (v2_dir / "function_references.csv").write_text(v2_ref_csv, encoding="utf-8")
-
-        rebuilt = l0_store.read_references(v2_dir, image_data=data)
-        buf = io.StringIO()
-        writer = csv.writer(buf, lineterminator="\n")
-        writer.writerow(l0_store.REFERENCE_FIELDS_V1)
-        for ref in rebuilt:
-            writer.writerow(ref.to_csv_row())
-        assert buf.getvalue().encode("utf-8") == v1_ref_bytes
-
-        # 5. Fast streaming path matches full reconstructed row count and multiset.
+        # 3. Fast streaming path matches full reconstructed row count.
         streamed_count = sum(
             1
-            for _ in l0_store._iter_references_from_dir(
-                v2_dir, data=data, ranges=ranges, need_ordinal=False
+            for _ in l0_store.iter_references_from_dir(
+                base, data=data, ranges=ranges, need_ordinal=False
             )
         )
         assert streamed_count == len(rebuilt)
 
-        # 6. Footprint reduction (ranges < 256 KiB; total v2 < 22% of v1).
-        v1_total = sum(p.stat().st_size for p in base.iterdir() if p.is_file())
-        other_kept = sum(
-            p.stat().st_size
-            for p in base.iterdir()
-            if p.is_file()
-            and p.name not in ("function_tokens.csv", "function_sites.csv", "function_references.csv")
-        )
-        ranges_size = len(ranges_csv.encode("utf-8"))
-        v2_total = other_kept + ranges_size + len(v2_ref_csv.encode("utf-8"))
+        # 4. Compact footprint bounds (ranges < 256 KiB; layout total < 6 MiB).
+        ranges_size = (base / "function_ranges.csv").stat().st_size
+        layout_total = sum(p.stat().st_size for p in base.iterdir() if p.is_file())
         assert ranges_size < 256 * 1024
-        assert v2_total < v1_total * 0.22
+        assert layout_total < 6 * 1024 * 1024

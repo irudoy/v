@@ -1,7 +1,6 @@
 [l0]
 scripts = [
     "ExportFunctionSignatures.java",
-    "ExportFunctionTokens.java",
     "ExportGraph.java",
     "ExportXrefs.java",
     "ProgramSha256.java",

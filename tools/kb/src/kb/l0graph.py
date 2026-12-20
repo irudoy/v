@@ -74,7 +74,7 @@ def _access_sites_key(layout, spaces, root):
     image = repo.images(root)[layout.image]
     paths = (
         base / "function_references.csv",
-        base / l0_store.body_filename(root / base),
+        base / "function_ranges.csv",
         base / l0.MANIFEST,
         image.path.relative_to(root),
         *(base / l0.Census.file(kernel) for kernel in kernels),

@@ -134,14 +134,14 @@ def write_sources(root):
             path = Path('l0') / layout / filename
             if path not in texts and not (root / path).exists():
                 texts[path] = ','.join(name for name, _ in columns) + '\n'
-        tokens = Path('l0') / layout / 'function_tokens.csv'
+        ranges = Path('l0') / layout / 'function_ranges.csv'
         references = Path('l0') / layout / 'function_references.csv'
         if layout != '7mfk':
-            texts[tokens] = 'func_addr,ins_addr,ordinal,mnemonic,shape\n'
-            texts[references] = 'func_addr,ins_addr,ordinal,mnemonic,ref_addr,width,value_hex,ref_type\n'
+            texts[ranges] = 'func_addr,start,len\n'
+            texts[references] = 'func_addr,ins_addr,ref_addr,ref_type\n'
     refs = Path('l0/7mfk/function_references.csv')
     texts[refs] = (root / refs).read_text() + (
-        '00010000,00010000,0,fixture_ref,ffff11bc,2,,CONTROLLED\n')
+        '00010000,00010000,ffff11bc,CONTROLLED\n')
     texts[repo.CONFIG] = ''.join(json.dumps(key) + ' = ' + architecture_sources._value(value)
                                 + '\n' for key, value in config.items())
     for path, text in texts.items():

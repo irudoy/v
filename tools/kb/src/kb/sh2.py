@@ -1,7 +1,8 @@
 """SH-2E instruction decoding for the L0 derivations.
 
-`function_tokens.csv` folds the numbers of its shapes, so the derivations
-decode the instruction word of the image at each instruction address.
+Compact L0 stores only function byte ranges (`function_ranges.csv`), so the
+derivations, mnemonics, reference widths, and normalized instruction shapes
+decode the instruction word of the stock image at each instruction address.
 """
 
 from dataclasses import dataclass

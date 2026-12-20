@@ -88,8 +88,7 @@ def test_export_refuses_any_function_or_instruction_in_the_data_table(data_table
     (output / "function_signatures.csv").write_text(
         "addr,size,instructions,exact_sha256\n"
         f"00000100,8,4,{seed.instruction_sha256}\n")
-    (output / "function_tokens.csv").write_text("func_addr,ins_addr\n" + "".join(
-        f"00000100,{site:08x}\n" for site in range(0x100, 0x108, 2)))
+    (output / "function_ranges.csv").write_text("func_addr,start,len\n00000100,00000100,8\n")
     (output / "function_references.csv").write_text(
         "func_addr,ins_addr,ref_addr,ref_type\n00000100,00000104,ffff1000,write\n")
     prep.check_exports(plan, output, root)
@@ -97,8 +96,8 @@ def test_export_refuses_any_function_or_instruction_in_the_data_table(data_table
         path = output / "funcs.csv"
         extra = "00000088\n" if mutation == "former-entry" else "00000082\n"
     else:
-        path = output / "function_tokens.csv"
-        extra = "00000200,00000081\n" if mutation == "odd-instruction" else "00000200,00000080\n"
+        path = output / "function_ranges.csv"
+        extra = "00000200,00000081,2\n" if mutation == "odd-instruction" else "00000200,00000080,2\n"
     path.write_text(path.read_text() + extra)
     with pytest.raises(KbError, match="retains executable data table"):
         prep.check_exports(plan, output, root)

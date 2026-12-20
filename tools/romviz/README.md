@@ -291,7 +291,7 @@ SUM/XOR domains.
 
 L0 provides exact function entry addresses and body byte counts. The atlas
 draws each function as a contiguous byte-count envelope anchored at its entry,
-although the instruction addresses of a body in `function_tokens.csv` can be
+although the instruction addresses of a body in `function_ranges.csv` can be
 non-contiguous.
 
 Patch status is explicit. `composed` marks ranges owned by the current unified
