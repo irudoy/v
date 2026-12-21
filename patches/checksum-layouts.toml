@@ -195,8 +195,8 @@ exclusions = [0x008200, 0x009610, 0x009618, 0x020000]
 [layout.sh7059_1me3b]
 roms = ["1ME3B"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Function 0x2c60, byte-identical to the 1ND verifier, incrementally verifies the 0x8200 and 0x20000 SUM16 fields. Functions 0x21a78 and 0x21b8e accumulate the application XOR and SUM over 0x8200:0x180000 while skipping the 0x8200 word, both fields, and the 0x20000 word; 0x21c74 compares the accumulators with the fields at 0x96f4 and 0x96fc. Function 0x13339c compares those two fields and the 0x5ffe and 0x6efe SUM16 fields with independently computed values. The stock image reproduces all six fields."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Function 0x2c60, byte-identical to the 1ND verifier, incrementally verifies the 0x8200 and 0x20000 SUM16 fields. Functions 0x21a78 and 0x21b8e accumulate the application XOR and SUM over 0x8200:0x180000 while skipping the 0x8200 word, both fields, and the 0x20000 word; 0x21c74 compares the accumulators with the fields at 0x96f4 and 0x96fc. Function 0x21e88 verifies the secondary Runtime B XOR and SUM over 0x2040c:0x229cc (bounds at 0x22a84=0x2040c and 0x22a88=0x229c8 inclusive last word, stored SUM at 0x20404 and XOR at 0x20408, verified against live 23710-1ME3B RAM 0xFFFE9BFC/0xFFFE9C00 where stale fields raise P0605). Function 0x13339c compares Runtime A and the 0x5ffe and 0x6efe SUM16 fields with independently computed values. The stock image reproduces all eight fields."
 
 [[layout.sh7059_1me3b.sum16]]
 key = "sum16_a"
@@ -233,6 +233,14 @@ sum_field = 0x0096FC
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x0096F4, 0x0096FC, 0x020000]
+
+[[layout.sh7059_1me3b.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0229CC
+exclusions = []
 
 [layout.sh7059_1ek7a]
 roms = ["1EK7A"]

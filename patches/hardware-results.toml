@@ -2940,3 +2940,34 @@ gui_e2e_passed = 17
 gui_e2e_total = 17
 result = "Full KOEO bench and desktop GUI E2E qualification of Live Tuning (Dynamic RamTune) passed on 23710-JK08A (SH7058, 1 MiB) running the 5-layer stack (MSCF + Launch + Rotational Idle v2 + CAN Telemetry v3 + Live Tuning, sha256=b628d6b28a200758950779212d57cbde4934c6d9e3a9749ac5fedb77d0cfdda1): full flash via CandleLightIsoTpTransport completed 7,932/7,932 blocks (1,015,296 B) in 179 s with 0 retries, clean application boot (in_bootloader=False, rom_id=JK08A, cal=7MFKAVN86, RPM=0.0 via SID 0x22 12 01), and 0 P0605/P0601/P0607 DTCs; live 0x6FF -> 0x6FE silicon verification returned LT_HELLO pages 0..2 (protocol_version=1, pool_size=3008, fp=0x374D464B, max_slots=16, scalar_count=7, cap_flags=7), 4.5..21.1 ms ECU reply latency, resp_overrun=0, and clean MB26 TX retirement; full 17/17 nulz Studio + nulz.vq GUI E2E over VirtualHere (GS_CAN_FEATURE_BATCH_RX, 478.6 Hz CAN frames / 349.1 Hz samples, 0 source drops) passed auto-discovery of bundled ROM defs, popover LT_HELLO + LT_UNLOCK, 3D map (256 B) and 2D curve (16 B) RAM allocation + sync + readback, Direct Scalar K-Value via LT_SCALAR_SET (0 pool slots), calm LOCAL ONLY on flash_only and 2-segment DTC P0306, Verify RAM Readback, popover per-slot Unmap, LOCK_KEEP_RAM (Live · RAM active), Reconnect Sync slot discovery, LT_REVERT_ALL clean reset to Flash, and FlashDialog checksum + diff integration"
 evidence_boundary = "KOEO bench qualification is complete on 23710-JK08A (SH7058); in-vehicle running-engine calibration response and ignition-cycle reset verification remain open under #271; 1ME3B (SH7059) bench verification and remaining layout ports remain open under #272"
+
+[live_tuning.1me3b_bench_2026_12_21]
+target_ecu = "23710-1ME3B"
+mcu = "SH7059"
+rom_size = 0x180000
+recorded_on = "2026-12-21"
+image_sha256 = "f27954178df94ba6956f0483675f66d0d7f99c2185a55b94acfa449a6799915d"
+stack = "MSCF v2 + Live Tuning (standalone HCAN1 MB22/MB26)"
+ltcf_addr = 0x00142300
+build_fingerprint = 0x314D4533
+protocol_version = 1
+pool_size = 16384
+max_slots = 16
+scalar_count = 7
+cap_flags = 7
+tool = "nulz Studio GUI + nulz.vq plugin (native pyusb GsUsb GS_CAN_FEATURE_BATCH_RX on canable F072 fw_15f8755 over VirtualHere)"
+software_status = "pass"
+hardware_status = "bench_pass"
+flash_duration_s = 265
+flash_blocks = 12028
+flash_retries = 0
+bench_battery_voltage_v = 11.44
+ecu_reply_latency_ms = [18.5, 28.0]
+bus_frame_hz = 480.1
+snapshot_hz = 352.1
+source_drops = 0
+p0605_observed = false
+gui_e2e_passed = 18
+gui_e2e_total = 18
+result = "Full KOEO bench and desktop GUI E2E qualification of Live Tuning (Dynamic RamTune) passed on 23710-1ME3B (SH7059, 1.5 MiB) running the standalone 2-layer MSCF -> Live Tuning stack (39 fused interpolation hooks, 16 KiB RAM pool, sha256=f27954178df94ba6956f0483675f66d0d7f99c2185a55b94acfa449a6799915d): bench silicon testing uncovered and resolved a previously unregistered SH7059 Runtime B checksum domain (0x020404 SUM / 0x020408 XOR over [0x02040C, 0x0229CC), verified at 0x021E88 into RAM 0xFFFE9BFC/0xFFFE9C00); after registering runtime_b in checksum-layouts.toml, full flash via CandleLightIsoTpTransport completed 12,028/12,028 blocks (1,539,584 B) in 265 s with 0 retries, clean application boot (in_bootloader=False, rom_id=1ME3B, cal=9FZ3V5DD1, RPM=0.0 via SID 0x22 12 01), and 0 P0605/P0601/P0607 DTCs both before and after the full E2E run; raw 0x6FF -> 0x6FE returned LT_HELLO pages 0..2 (protocol_version=1, pool_size=16384, fp=0x314D4533, max_slots=16, scalar_count=7, cap_flags=7) in 18.5..28.0 ms; full 18/18 nulz Studio + nulz.vq GUI E2E over VirtualHere (480.1 Hz CAN frames / 352.1 Hz samples, 0 source drops) passed bundled ROM def auto-discovery, popover LT_HELLO + LT_UNLOCK, 3D fused ignition map (256 B) + 2D VVEL curve (32 B) RAM allocation/write/readback, Direct Scalar K-Value (Region 1, 0 pool slots), VQ37 MSCF Fuel Cut Caps limiter (scalar_id=7, Region 2, 0 pool slots), calm LOCAL ONLY on flash_only ETCS and 2-segment DTC P0306, Verify RAM Readback across pool + Region 1 + Region 2, popover per-slot Unmap, LOCK_KEEP_RAM (Live · RAM active), Reconnect Sync, LT_REVERT_ALL clean reset to Flash, and FlashDialog SH7059 checksum + diff integration"
+evidence_boundary = "KOEO bench qualification is complete on both SH7058 (23710-JK08A) and SH7059 (23710-1ME3B); remaining SH7058/SH7059 relocated layout ports (8MFK, JK78C, 1ND, 1EK7A) remain open under #272"

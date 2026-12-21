@@ -49,16 +49,19 @@ record and its own attribute pointer rather than derived from an offset.
 ## Checksum verification
 
 `../../patches/checksum-layouts.toml` registers the image as layout
-`sh7059_1me3b` with the `1ND` domain geometry and the runtime fields at
-`0x0096F4` and `0x0096FC`. The verifiers are located in the image. `0x002C60`
+`sh7059_1me3b` with the four `1ND` SUM16 domains, Runtime A fields at
+`0x0096F4` (XOR) and `0x0096FC` (SUM), and Runtime B fields at `0x020404`
+(SUM) and `0x020408` (XOR). The verifiers are located in the image. `0x002C60`
 is byte-identical to the `1ND` function and incrementally verifies the
 `0x008200` and `0x020000` SUM16 fields. `0x021A78` and `0x021B8E` accumulate
 the application XOR and SUM over `0x008200:0x180000` in the runtime, skipping
 the `0x008200` word, both fields, and the `0x020000` word; `0x021C74` compares
-the accumulators with the two fields. `0x013339C` compares the same two fields
-and the `0x005FFE` and `0x006EFE` SUM16 fields with values it computes itself,
-as `0x12604C` does in `1ND0A`. The stock image reproduces all six fields under
-the registered layout.
+the accumulators with the two fields. `0x021E88` compares Runtime B over
+`0x02040C:0x0229CC` (bounds at `0x022A84` and `0x022A88` inclusive last word)
+against `0x020404` and `0x020408`, raising `P0605` on mismatch. `0x013339C`
+compares Runtime A and the `0x005FFE` and `0x006EFE` SUM16 fields with values
+it computes itself, as `0x12604C` does in `1ND0A`. The stock image reproduces
+all eight fields under the registered layout.
 
 ## Structure export and cross-ROM correspondence
 

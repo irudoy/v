@@ -129,21 +129,26 @@ after the application domains.
 
 ## SH7059 1ME3B layout
 
-1ME3B keeps the four SUM16 domains and the single Runtime A domain of the 1ND
-layout at the same regions and SUM16 fields. Its Runtime A references are
-`0x0096f4` (XOR) and `0x0096fc` (SUM), and the Runtime A exclusions are
-`0x008200`, `0x0096f4`, `0x0096fc`, and `0x020000`.
+1ME3B keeps the four SUM16 domains of the 1ND layout at the same regions and
+SUM16 fields, and verifies two Runtime XOR+SUM domains: Runtime A over
+`[0x008200, 0x180000)` (`0x0096f4` XOR, `0x0096fc` SUM, excluding `0x008200`,
+`0x0096f4`, `0x0096fc`, `0x020000`) and Runtime B over `[0x02040c, 0x0229cc)`
+(`0x020404` SUM, `0x020408` XOR, bounds at `0x022a84 = 0x02040c` and
+`0x022a88 = 0x0229c8` inclusive last word, verified by `0x00021e88` into
+`0xFFFE9BFC`/`0xFFFE9C00` where stale fields raise `P0605`).
 
 Function `0x00002c60`, byte-identical to the 1ND verifier, incrementally checks
 the calibration and application SUM16 fields. Functions `0x00021a78` and
-`0x00021b8e` accumulate the application XOR and SUM over
-`[0x008200, 0x180000)`, and `0x00021c74` compares the accumulators with both
-references. Function `0x0013339c` independently checks the runtime pair and
-both lower-code SUM16 fields. The recalculation order equals the 1ND order.
+`0x00021b8e` accumulate Runtime A over `[0x008200, 0x180000)`, and `0x00021c74`
+compares the accumulators with both references. Function `0x00021e88` compares
+Runtime B against `0x020404` (SUM) and `0x020408` (XOR). Function `0x0013339c`
+independently checks Runtime A and both lower-code SUM16 fields. Runtime B must
+be recalculated before Runtime A and `SUM16 B` because `0x020404`/`0x020408`
+lie inside both domains.
 
-| ROM | Calibration SUM16 | Application SUM16 | Boot SUM16 | Vector SUM16 | A XOR | A SUM |
-|---|---:|---:|---:|---:|---:|---:|
-| 1ME3B | `bed1` | `80ea` | `0b3c` | `27f4` | `53b4709e` | `c5f53006` |
+| ROM | Calibration SUM16 | Application SUM16 | Boot SUM16 | Vector SUM16 | A XOR | A SUM | B SUM | B XOR |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1ME3B | `bed1` | `80ea` | `0b3c` | `27f4` | `53b4709e` | `c5f53006` | `f8b67a36` | `771b6fe8` |
 
 ## SH7059 1EK7A layout
 
