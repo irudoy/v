@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build and query a unified local SQLite + FTS5 knowledge base from Nissan CONSULT-III Plus.
 
 This tool ingests machine-local extracted CONSULT-III Plus assets (never committed
@@ -25,12 +24,13 @@ import re
 import sqlite3
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools._consult_kb_parsers import (
+from tools._consult_kb_parsers import (  # noqa: E402
     _ATWS_RE,
     _C3P_ENC_INV,
     _CID_RE,
@@ -52,6 +52,17 @@ from tools._consult_kb_parsers import (
     parse_units,
     parse_vehicles,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
+    from tools._consult_kb_parsers import (
+        AtwsRow,
+        DtcRow,
+        MonitorRow,
+    )
+
+EvRow = tuple[int, int, str, str, int, int]
 
 __all__ = [
     "C3P_ENC_TABLE",
@@ -231,6 +242,35 @@ CREATE VIRTUAL TABLE repro_fts USING fts5(
 """
 
 
+def _collect_ext_rows(
+    ext_dir: Path,
+    bindata_dir: Path | None,
+    en: dict[int, str],
+    ru: dict[int, str],
+    unit_map: dict[str, str],
+) -> tuple[list[EvRow], list[MonitorRow], list[AtwsRow], list[DtcRow]]:
+    ev_rows: list[EvRow] = []
+    dm_rows: list[MonitorRow] = []
+    atws_rows: list[AtwsRow] = []
+    dtc_rows: list[DtcRow] = []
+    if not ext_dir.is_dir():
+        return ev_rows, dm_rows, atws_rows, dtc_rows
+    for obj_path in sorted(ext_dir.glob("*.Obj")):
+        raw = obj_path.read_bytes()
+        hdr, mons, atws = parse_ext_obj(raw, en, ru, unit_map)
+        if hdr is None:
+            continue
+        ev_id, fam_id, sub_id, proto = hdr
+        odx_path = bindata_dir / f"EV_{ev_id}.Obj" if bindata_dir else None
+        odx_sz = odx_path.stat().st_size if (odx_path and odx_path.is_file()) else 0
+        ev_rows.append((ev_id, fam_id, sub_id, proto, len(raw), odx_sz))
+        dm_rows.extend(mons)
+        atws_rows.extend(atws)
+        if odx_path and odx_path.is_file():
+            dtc_rows.extend(parse_odx_dtcs(odx_path, ev_id, fam_id, proto, en, ru))
+    return ev_rows, dm_rows, atws_rows, dtc_rows
+
+
 def build_kb(
     *,
     c3p_root: Path,
@@ -253,30 +293,11 @@ def build_kb(
     ext_dir = (
         c3p_root / "System" / "Middleware" / "Nissan" / "DTool" / "PDX_Package" / "ExternalFiles"
     )
-    ev_rows: list[tuple] = []
-    dm_rows: list[tuple] = []
-    atws_rows: list[tuple] = []
-    dtc_rows: list[tuple] = []
-
-    if ext_dir.is_dir():
-        for obj_path in sorted(ext_dir.glob("*.Obj")):
-            raw = obj_path.read_bytes()
-            hdr, mons, atws = parse_ext_obj(raw, en, ru, unit_map)
-            if hdr is None:
-                continue
-            ev_id, fam_id, sub_id, proto = hdr
-            odx_path = bindata_dir / f"EV_{ev_id}.Obj" if bindata_dir else None
-            odx_sz = odx_path.stat().st_size if (odx_path and odx_path.is_file()) else 0
-            ev_rows.append((ev_id, fam_id, sub_id, proto, len(raw), odx_sz))
-            dm_rows.extend(mons)
-            atws_rows.extend(atws)
-            if odx_path and odx_path.is_file():
-                dtc_rows.extend(parse_odx_dtcs(odx_path, ev_id, fam_id, proto, en, ru))
-
+    ev_rows, dm_rows, atws_rows, dtc_rows = _collect_ext_rows(
+        ext_dir, bindata_dir, en, ru, unit_map
+    )
     repro_rows = parse_repro_csvs(repro_dir) if repro_dir else []
-
-    all_tids = sorted(set(en) | set(ru))
-    str_rows = [(tid, en.get(tid, ""), ru.get(tid, "")) for tid in all_tids]
+    str_rows = [(tid, en.get(tid, ""), ru.get(tid, "")) for tid in sorted(set(en) | set(ru))]
 
     conn = sqlite3.connect(tmp_db)
     try:
@@ -285,20 +306,20 @@ def build_kb(
         conn.executemany("INSERT INTO units VALUES (?, ?, ?, ?, ?, ?, ?)", unit_rows)
         conn.executemany("INSERT INTO ecu_families VALUES (?, ?, ?, ?, ?)", fam_rows)
         conn.executemany(
-            "INSERT INTO vehicles (type_name, diag_code, release_year, release_month, market, country, prod_code) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO vehicles (type_name, diag_code, release_year, release_month, "
+            "market, country, prod_code) VALUES (?, ?, ?, ?, ?, ?, ?)",
             veh_rows,
         )
         conn.executemany("INSERT INTO ecu_variants VALUES (?, ?, ?, ?, ?, ?)", ev_rows)
         conn.executemany(
-            "INSERT INTO data_monitors (ev_id, family_id, protocol, param_id, did_hex, did_dec, "
-            "signal_name, name_id, name_en, name_ru, unit_code, unit_en, formula, inverse_formula, support_expr) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO data_monitors (ev_id, family_id, protocol, param_id, did_hex, "
+            "did_dec, signal_name, name_id, name_en, name_ru, unit_code, unit_en, formula, "
+            "inverse_formula, support_expr) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             dm_rows,
         )
         conn.executemany(
-            "INSERT INTO dtcs (ev_id, family_id, protocol, dtc_code, text_id, name_en, name_ru, short_tag) "
-            "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO dtcs (ev_id, family_id, protocol, dtc_code, text_id, name_en, "
+            "name_ru, short_tag) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             dtc_rows,
         )
         conn.executemany(
@@ -329,7 +350,7 @@ def build_kb(
             "atws": len(atws_rows),
             "repro_entries": len(repro_rows),
         }
-        meta_rows = [("schema_version", "1")] + [(f"count_{k}", str(v)) for k, v in counts.items()]
+        meta_rows = [("schema_version", "1"), *((f"count_{k}", str(v)) for k, v in counts.items())]
         conn.executemany("INSERT INTO meta VALUES (?, ?)", meta_rows)
         conn.commit()
     finally:
@@ -352,7 +373,7 @@ def _fts_quote(query: str) -> str:
     return " ".join('"' + t.replace('"', '""') + '"' for t in tokens)
 
 
-def _emit_rows(rows: list[sqlite3.Row], as_json: bool) -> None:
+def _emit_rows(rows: list[sqlite3.Row], *, as_json: bool) -> None:
     if as_json:
         print(json.dumps([dict(r) for r in rows], indent=2, ensure_ascii=False))
         return
@@ -370,10 +391,11 @@ def _emit_rows(rows: list[sqlite3.Row], as_json: bool) -> None:
         print(" | ".join(parts))
 
 
-def main(argv: list[str] | None = None) -> int:
-    default_db = Path(os.environ.get("CONSULT_KB_PATH", str(DEFAULT_DB_PATH)))
+def _build_parser(default_db: Path) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Build and query a unified local SQLite + FTS5 knowledge base from CONSULT-III Plus."
+        description=(
+            "Build and query a unified local SQLite + FTS5 knowledge base from CONSULT-III Plus."
+        )
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
@@ -395,8 +417,7 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--db", type=Path, default=default_db, help="SQLite KB path")
         p.add_argument("--json", action="store_true", help="Emit JSON output")
 
-    p_stats = sub.add_parser("stats", help="Show KB table counts")
-    add_db_flags(p_stats)
+    add_db_flags(sub.add_parser("stats", help="Show KB table counts"))
 
     p_did = sub.add_parser(
         "did", help="Look up SID 0x22 DID/CID definitions (hex like 0x1107 or decimal)"
@@ -444,8 +465,149 @@ def main(argv: list[str] | None = None) -> int:
     p_veh.add_argument("query", help="Chassis code or VI id (e.g. V36, Z34, VI_418)")
     p_veh.add_argument("--limit", type=int, default=30)
     add_db_flags(p_veh)
+    return parser
 
-    args = parser.parse_args(argv)
+
+def _fetchall_rows(
+    conn: sqlite3.Connection,
+    sql: str,
+    params: Sequence[object] = (),
+) -> list[sqlite3.Row]:
+    return [row for row in conn.execute(sql, params).fetchall() if isinstance(row, sqlite3.Row)]
+
+
+def _query_stats(conn: sqlite3.Connection, _args: argparse.Namespace) -> list[sqlite3.Row]:
+    return _fetchall_rows(conn, "SELECT key, value FROM meta ORDER BY key")
+
+
+def _query_did(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqlite3.Row]:
+    raw_did = args.did.strip()
+    is_hex = raw_did.lower().startswith("0x") or (
+        len(raw_did) == 4 and all(c in "0123456789abcdefABCDEF" for c in raw_did)
+    )
+    did_dec = int(raw_did, 16) if is_hex else int(raw_did, 10)
+    sql = (
+        "SELECT d.ev_id, d.family_id, d.protocol, d.did_hex, d.param_id, d.signal_name, "
+        "d.name_en, d.unit_code, COALESCE(NULLIF(u.en, ''), d.unit_en) AS unit_en, "
+        "d.formula, d.support_expr FROM data_monitors d "
+        "LEFT JOIN units u ON u.code = d.unit_code WHERE d.did_dec = ?"
+    )
+    params: list[object] = [did_dec]
+    if args.family is not None:
+        sql += " AND d.family_id = ?"
+        params.append(args.family)
+    if args.ev is not None:
+        sql += " AND d.ev_id = ?"
+        params.append(args.ev)
+    sql += " GROUP BY d.did_dec, d.signal_name, d.formula, d.name_en LIMIT ?"
+    params.append(args.limit)
+    return _fetchall_rows(conn, sql, params)
+
+
+def _query_monitor(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqlite3.Row]:
+    sql = (
+        "SELECT d.ev_id, d.family_id, d.protocol, d.did_hex, d.param_id, d.signal_name, "
+        "d.name_en, d.name_ru, d.unit_code, COALESCE(NULLIF(u.en, ''), d.unit_en) "
+        "AS unit_en, d.formula, d.support_expr "
+        "FROM data_monitors_fts f JOIN data_monitors d ON d.id = f.rowid "
+        "LEFT JOIN units u ON u.code = d.unit_code "
+        "WHERE data_monitors_fts MATCH ?"
+    )
+    params: list[object] = [_fts_quote(args.query)]
+    if args.family is not None:
+        sql += " AND d.family_id = ?"
+        params.append(args.family)
+    if args.ev is not None:
+        sql += " AND d.ev_id = ?"
+        params.append(args.ev)
+    sql += " GROUP BY d.did_dec, d.signal_name, d.formula, d.name_en LIMIT ?"
+    params.append(args.limit)
+    return _fetchall_rows(conn, sql, params)
+
+
+def _query_dtc(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqlite3.Row]:
+    q = args.query.strip().upper()
+    if re.fullmatch(r"[PBCU][0-9A-F]{4}", q):
+        sql = (
+            "SELECT dtc_code, family_id, protocol, name_en, name_ru, short_tag, "
+            "COUNT(DISTINCT ev_id) AS ev_count FROM dtcs WHERE dtc_code = ?"
+        )
+        params: list[object] = [q]
+        if args.family is not None:
+            sql += " AND family_id = ?"
+            params.append(args.family)
+        sql += " GROUP BY dtc_code, family_id, name_en, short_tag ORDER BY ev_count DESC LIMIT ?"
+    else:
+        sql = (
+            "SELECT d.dtc_code, d.family_id, d.name_en, d.name_ru, d.short_tag, "
+            "COUNT(DISTINCT d.ev_id) AS ev_count "
+            "FROM dtcs_fts f JOIN dtcs d ON d.id = f.rowid WHERE dtcs_fts MATCH ?"
+        )
+        params = [_fts_quote(args.query)]
+        if args.family is not None:
+            sql += " AND d.family_id = ?"
+            params.append(args.family)
+        sql += " GROUP BY d.dtc_code, d.family_id, d.name_en ORDER BY ev_count DESC LIMIT ?"
+    params.append(args.limit)
+    return _fetchall_rows(conn, sql, params)
+
+
+def _query_atws(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqlite3.Row]:
+    sql = (
+        "SELECT a.kind, a.family_id, a.protocol, a.template, a.dll_name, a.name_en, "
+        "a.name_ru, a.formula, a.unit_code, COUNT(DISTINCT a.ev_id) AS ev_count "
+        "FROM atws_fts f JOIN atws a ON a.id = f.rowid WHERE atws_fts MATCH ?"
+    )
+    params: list[object] = [_fts_quote(args.query)]
+    if args.family is not None:
+        sql += " AND a.family_id = ?"
+        params.append(args.family)
+    if args.kind is not None:
+        sql += " AND a.kind = ?"
+        params.append(args.kind)
+    sql += " GROUP BY a.kind, a.template, a.name_en, a.formula ORDER BY ev_count DESC LIMIT ?"
+    params.append(args.limit)
+    return _fetchall_rows(conn, sql, params)
+
+
+def _query_repro(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqlite3.Row]:
+    sql = (
+        "SELECT r.source_csv, r.source_pn, r.target_pn, r.dat_file, r.script_ini, "
+        "r.description, r.dat_exists, r.dat_size "
+        "FROM repro_fts f JOIN repro_entries r ON r.id = f.rowid "
+        "WHERE repro_fts MATCH ? "
+        "GROUP BY r.target_pn, r.dat_file, r.description LIMIT ?"
+    )
+    return _fetchall_rows(conn, sql, [_fts_quote(args.query), args.limit])
+
+
+def _query_vehicle(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqlite3.Row]:
+    q = args.query.strip().upper()
+    return _fetchall_rows(
+        conn,
+        "SELECT type_name, diag_code, release_year, market, country, prod_code "
+        "FROM vehicles WHERE UPPER(type_name) LIKE ? OR UPPER(diag_code) LIKE ? "
+        "ORDER BY type_name, release_year, diag_code LIMIT ?",
+        [f"%{q}%", f"%{q}%", args.limit],
+    )
+
+
+_QUERY_HANDLERS: dict[
+    str, Callable[[sqlite3.Connection, argparse.Namespace], list[sqlite3.Row]]
+] = {
+    "stats": _query_stats,
+    "did": _query_did,
+    "monitor": _query_monitor,
+    "dtc": _query_dtc,
+    "atws": _query_atws,
+    "repro": _query_repro,
+    "vehicle": _query_vehicle,
+}
+
+
+def main(argv: list[str] | None = None) -> int:
+    default_db = Path(os.environ.get("CONSULT_KB_PATH", str(DEFAULT_DB_PATH)))
+    args = _build_parser(default_db).parse_args(argv)
 
     if args.cmd == "build":
         counts = build_kb(
@@ -461,116 +623,8 @@ def main(argv: list[str] | None = None) -> int:
 
     conn = _open_ro(args.db)
     try:
-        if args.cmd == "stats":
-            rows = conn.execute("SELECT key, value FROM meta ORDER BY key").fetchall()
-            _emit_rows(rows, args.json)
-        elif args.cmd == "did":
-            raw_did = args.did.strip()
-            if raw_did.lower().startswith("0x") or (
-                len(raw_did) == 4 and all(c in "0123456789abcdefABCDEF" for c in raw_did)
-            ):
-                did_dec = int(raw_did, 16)
-            else:
-                did_dec = int(raw_did, 10)
-            sql = (
-                "SELECT d.ev_id, d.family_id, d.protocol, d.did_hex, d.param_id, d.signal_name, "
-                "d.name_en, d.unit_code, COALESCE(NULLIF(u.en, ''), d.unit_en) AS unit_en, "
-                "d.formula, d.support_expr FROM data_monitors d "
-                "LEFT JOIN units u ON u.code = d.unit_code WHERE d.did_dec = ?"
-            )
-            params: list[object] = [did_dec]
-            if args.family is not None:
-                sql += " AND d.family_id = ?"
-                params.append(args.family)
-            if args.ev is not None:
-                sql += " AND d.ev_id = ?"
-                params.append(args.ev)
-            sql += " GROUP BY d.did_dec, d.signal_name, d.formula, d.name_en LIMIT ?"
-            params.append(args.limit)
-            _emit_rows(conn.execute(sql, params).fetchall(), args.json)
-        elif args.cmd == "monitor":
-            sql = (
-                "SELECT d.ev_id, d.family_id, d.protocol, d.did_hex, d.param_id, d.signal_name, "
-                "d.name_en, d.name_ru, d.unit_code, COALESCE(NULLIF(u.en, ''), d.unit_en) AS unit_en, "
-                "d.formula, d.support_expr "
-                "FROM data_monitors_fts f JOIN data_monitors d ON d.id = f.rowid "
-                "LEFT JOIN units u ON u.code = d.unit_code "
-                "WHERE data_monitors_fts MATCH ?"
-            )
-            params = [_fts_quote(args.query)]
-            if args.family is not None:
-                sql += " AND d.family_id = ?"
-                params.append(args.family)
-            if args.ev is not None:
-                sql += " AND d.ev_id = ?"
-                params.append(args.ev)
-            sql += " GROUP BY d.did_dec, d.signal_name, d.formula, d.name_en LIMIT ?"
-            params.append(args.limit)
-            _emit_rows(conn.execute(sql, params).fetchall(), args.json)
-        elif args.cmd == "dtc":
-            q = args.query.strip().upper()
-            if re.fullmatch(r"[PBCU][0-9A-F]{4}", q):
-                sql = (
-                    "SELECT dtc_code, family_id, protocol, name_en, name_ru, short_tag, "
-                    "COUNT(DISTINCT ev_id) AS ev_count FROM dtcs WHERE dtc_code = ?"
-                )
-                params = [q]
-                if args.family is not None:
-                    sql += " AND family_id = ?"
-                    params.append(args.family)
-                sql += " GROUP BY dtc_code, family_id, name_en, short_tag ORDER BY ev_count DESC LIMIT ?"
-                params.append(args.limit)
-            else:
-                sql = (
-                    "SELECT d.dtc_code, d.family_id, d.name_en, d.name_ru, d.short_tag, "
-                    "COUNT(DISTINCT d.ev_id) AS ev_count "
-                    "FROM dtcs_fts f JOIN dtcs d ON d.id = f.rowid WHERE dtcs_fts MATCH ?"
-                )
-                params = [_fts_quote(args.query)]
-                if args.family is not None:
-                    sql += " AND d.family_id = ?"
-                    params.append(args.family)
-                sql += " GROUP BY d.dtc_code, d.family_id, d.name_en ORDER BY ev_count DESC LIMIT ?"
-                params.append(args.limit)
-            _emit_rows(conn.execute(sql, params).fetchall(), args.json)
-        elif args.cmd == "atws":
-            sql = (
-                "SELECT a.kind, a.family_id, a.protocol, a.template, a.dll_name, a.name_en, "
-                "a.name_ru, a.formula, a.unit_code, COUNT(DISTINCT a.ev_id) AS ev_count "
-                "FROM atws_fts f JOIN atws a ON a.id = f.rowid WHERE atws_fts MATCH ?"
-            )
-            params = [_fts_quote(args.query)]
-            if args.family is not None:
-                sql += " AND a.family_id = ?"
-                params.append(args.family)
-            if args.kind is not None:
-                sql += " AND a.kind = ?"
-                params.append(args.kind)
-            sql += (
-                " GROUP BY a.kind, a.template, a.name_en, a.formula ORDER BY ev_count DESC LIMIT ?"
-            )
-            params.append(args.limit)
-            _emit_rows(conn.execute(sql, params).fetchall(), args.json)
-        elif args.cmd == "repro":
-            sql = (
-                "SELECT r.source_csv, r.source_pn, r.target_pn, r.dat_file, r.script_ini, "
-                "r.description, r.dat_exists, r.dat_size "
-                "FROM repro_fts f JOIN repro_entries r ON r.id = f.rowid "
-                "WHERE repro_fts MATCH ? "
-                "GROUP BY r.target_pn, r.dat_file, r.description LIMIT ?"
-            )
-            _emit_rows(
-                conn.execute(sql, [_fts_quote(args.query), args.limit]).fetchall(), args.json
-            )
-        elif args.cmd == "vehicle":
-            q = args.query.strip().upper()
-            rows = conn.execute(
-                "SELECT type_name, diag_code, release_year, market, country, prod_code "
-                "FROM vehicles WHERE UPPER(type_name) LIKE ? OR UPPER(diag_code) LIKE ? "
-                "ORDER BY type_name, release_year, diag_code LIMIT ?",
-                [f"%{q}%", f"%{q}%", args.limit],
-            ).fetchall()
-            _emit_rows(rows, args.json)
+        rows = _QUERY_HANDLERS[args.cmd](conn, args)
+        _emit_rows(rows, as_json=args.json)
     finally:
         conn.close()
     return 0

@@ -8,7 +8,9 @@ import re
 import sys
 import types
 from contextlib import redirect_stdout
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 from _verify_map_switching_consumers import (
     RETURN_STUB,
@@ -20,6 +22,14 @@ from _verify_map_switching_consumers import (
 from execution_report import stage
 
 from patches import map_switching_assembly as assembly_model
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from patches import map_switching_layout as layout_model
+
+TraceRecord = tuple[int, int, int]
+_Frame = tuple[int, int, int, set[int], int | None]
 
 PC_COVERAGE_UNITS = (
     "startup_wrapper",
@@ -48,12 +58,51 @@ ADAPTER_COVERAGE_UNITS = (
 )
 
 
-def _map_coverage_units(layout, pc_coverage_units=None):
-    units = PC_COVERAGE_UNITS if pc_coverage_units is None else pc_coverage_units
+@dataclass(frozen=True)
+class PayloadCoverageOptions:
+    composed_image: bytes | bytearray
+    throttle_cluster: bool = False
+    adapter_layout: layout_model.Layout | None = None
+    pc_coverage_units: Sequence[str] | None = None
+
+
+@dataclass
+class _PayloadExpectations:
+    instructions: dict[int, int] = field(default_factory=dict)
+    entries: set[int] = field(default_factory=set)
+    outcomes: set[tuple[int, int]] = field(default_factory=set)
+    slots: set[int] = field(default_factory=set)
+    call_targets: dict[int, int] = field(default_factory=dict)
+    direct_targets: dict[int, int] = field(default_factory=dict)
+    jump_targets: dict[int, int | None] = field(default_factory=dict)
+    adapter_owners: dict[int, int] = field(default_factory=dict)
+    stock_targets: dict[int, int] = field(default_factory=dict)
+    fixture_boundary_pcs: set[int] = field(default_factory=set)
+    helper_entry: int | None = None
+
+
+@dataclass
+class _TraceState:
+    seen: set[int] = field(default_factory=set)
+    observed_outcomes: set[tuple[int, int]] = field(default_factory=set)
+    observed_slots: set[int] = field(default_factory=set)
+    returned: set[int] = field(default_factory=set)
+    call_returns: set[tuple[int, int, int]] = field(default_factory=set)
+    frames: list[_Frame] = field(default_factory=list)
+
+
+def map_coverage_units(
+    layout: layout_model.Layout | None,
+    pc_coverage_units: Sequence[str] | None = None,
+) -> tuple[str, ...]:
+    units = PC_COVERAGE_UNITS if pc_coverage_units is None else tuple(pc_coverage_units)
     return tuple(layout.assembly_unit_by_key) if layout is not None else units
 
 
-def _adapter_coverage_units(layout):
+_map_coverage_units = map_coverage_units
+
+
+def adapter_coverage_units(layout: layout_model.Layout | None) -> tuple[str, ...]:
     return ADAPTER_COVERAGE_UNITS + tuple(
         key
         for key in ("secondary_cvtc_adapter", "ignition_state_adapter")
@@ -61,7 +110,10 @@ def _adapter_coverage_units(layout):
     )
 
 
-def read_pc_trace(path):
+_adapter_coverage_units = adapter_coverage_units
+
+
+def read_pc_trace(path: Path | str) -> list[TraceRecord]:
     """Require the observer's ordered, complete host-side instruction stream."""
     try:
         lines = Path(path).read_text(encoding="ascii").splitlines()
@@ -72,7 +124,7 @@ def read_pc_trace(path):
     terminal = re.fullmatch(r"VQ_SH_PC_TRACE end=complete records=([0-9]+)", lines[-1])
     if terminal is None:
         raise VerificationError("GNU PC trace lacks its complete terminal")
-    records = []
+    records: list[TraceRecord] = []
     for line in lines[1:-1]:
         match = re.fullmatch(r"pc=([0-9a-f]{8}) opcode=([0-9a-f]{4}) delay=([01])", line)
         if match is None:
@@ -86,7 +138,11 @@ def read_pc_trace(path):
     return records
 
 
-def _trace_successor(records, index, delayed):
+def _trace_successor(
+    records: Sequence[TraceRecord],
+    index: int,
+    delayed: bool,  # noqa: FBT001
+) -> int:
     pc = records[index][0]
     following = index + 1
     if delayed:
@@ -98,211 +154,410 @@ def _trace_successor(records, index, delayed):
     return records[following][0]
 
 
+def _require_control_pool(
+    fixture: bytes | bytearray,
+    composed_image: bytes | bytearray,
+    parsed: assembly_model.ParsedSource,
+    statement: assembly_model.SourceStatement | None,
+    register: str,
+) -> None:
+    literal = assembly_model.PC_RELATIVE_RE.fullmatch(statement.text) if statement else None
+    if literal is None or literal.group("width") != "l" or literal.group("register") != register:
+        raise VerificationError("unbound map ROM control operand")
+    pool = parsed.labels[literal.group("label")]
+    expected = composed_image[pool : pool + 4]
+    if len(expected) != 4 or fixture[pool : pool + 4] != expected:
+        raise VerificationError(f"map ROM control pool differs at {pool:#010x}")
+
+
+def _require_adapter_entry_bindings(
+    fixture: bytes | bytearray,
+    composed_image: bytes | bytearray,
+    parsed: assembly_model.ParsedSource,
+    layout: layout_model.Layout,
+    key: str,
+) -> None:
+    unit = layout.assembly_unit_by_key[key]
+    for region_key in unit.code_regions:
+        if region_key == "adapter_select_helper":
+            continue
+        region = layout.code_region_by_key[region_key]
+        first = parsed.statement_by_address.get(region.entry)
+        literal = assembly_model.PC_RELATIVE_RE.fullmatch(first.text) if first else None
+        if literal is None or literal.group("width") != "l" or literal.group("register") != "r3":
+            raise VerificationError(f"adapter lacks its entry R3 binding at {region.entry:#010x}")
+        _require_control_pool(fixture, composed_image, parsed, first, "r3")
+
+
 def require_map_fixture_bindings(
-    fixture, composed_image, parsed_by_unit, layout, *, pc_coverage_units=None
-):
+    fixture: bytes | bytearray,
+    composed_image: bytes | bytearray,
+    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    layout: layout_model.Layout | None,
+    *,
+    pc_coverage_units: Sequence[str] | None = None,
+) -> None:
     """Bind map instructions and ROM control operands before any execution."""
     if len(fixture) != len(composed_image):
         raise VerificationError("map fixture and composed image extents differ")
-
-    def control_pool(parsed, statement, register):
-        literal = assembly_model.PC_RELATIVE_RE.fullmatch(statement.text) if statement else None
-        if (
-            literal is None
-            or literal.group("width") != "l"
-            or literal.group("register") != register
-        ):
-            raise VerificationError("unbound map ROM control operand")
-        pool = parsed.labels[literal.group("label")]
-        expected = composed_image[pool : pool + 4]
-        if len(expected) != 4 or fixture[pool : pool + 4] != expected:
-            raise VerificationError(f"map ROM control pool differs at {pool:#010x}")
-
-    for key in _map_coverage_units(layout, pc_coverage_units=pc_coverage_units):
+    adapter_units = adapter_coverage_units(layout)
+    for key in map_coverage_units(layout, pc_coverage_units=pc_coverage_units):
         if key not in parsed_by_unit:
             raise VerificationError(f"missing typed map unit: {key}")
         parsed = parsed_by_unit[key]
-        rows = [row for row in parsed.statements if row.kind == "instruction"]
-        for row in rows:
+        for row in parsed.statements:
+            if row.kind != "instruction":
+                continue
             pc = row.address
             if fixture[pc : pc + 2] != composed_image[pc : pc + 2]:
                 raise VerificationError(f"simulator changes payload instruction at {pc:#010x}")
-            mnemonic = assembly_model._mnemonic(row)
+            mnemonic = assembly_model._mnemonic(row)  # noqa: SLF001
             if mnemonic in {"jsr", "jmp"} and row.text in {"jsr @r0", "jmp @r0"}:
-                control_pool(parsed, parsed.statement_by_address.get(pc - 2), "r0")
-        if layout is not None and key in _adapter_coverage_units(layout):
-            unit = layout.assembly_unit_by_key[key]
-            for region_key in unit.code_regions:
-                if region_key == "adapter_select_helper":
-                    continue
-                region = layout.code_region_by_key[region_key]
-                first = parsed.statement_by_address.get(region.entry)
-                literal = assembly_model.PC_RELATIVE_RE.fullmatch(first.text) if first else None
-                if (
-                    literal is None
-                    or literal.group("width") != "l"
-                    or literal.group("register") != "r3"
-                ):
-                    raise VerificationError(
-                        f"adapter lacks its entry R3 binding at {region.entry:#010x}"
-                    )
-                control_pool(parsed, first, "r3")
+                _require_control_pool(
+                    fixture, composed_image, parsed, parsed.statement_by_address.get(pc - 2), "r0"
+                )
+        if layout is not None and key in adapter_units:
+            _require_adapter_entry_bindings(fixture, composed_image, parsed, layout, key)
 
 
-def require_payload_coverage(
-    records,
-    fixture,
-    parsed_by_unit,
-    invoke_words,
+@dataclass(frozen=True)
+class _CoverageImages:
+    fixture: bytes | bytearray
+    composed: bytes | bytearray
+
+
+def _collect_adapter_region_expectations(
+    expectations: _PayloadExpectations,
+    images: _CoverageImages,
+    parsed: assembly_model.ParsedSource,
+    regions: Sequence[layout_model.CodeRegion],
+    rows: Sequence[assembly_model.SourceStatement],
+) -> None:
+    for region in regions:
+        owned = [row for row in rows if region.span.start <= row.address < region.span.end]
+        expectations.adapter_owners.update((row.address, region.entry) for row in owned)
+        if region.entry == expectations.helper_entry:
+            checked = owned
+        else:
+            first = owned[0]
+            literal = assembly_model.PC_RELATIVE_RE.fullmatch(first.text)
+            if (
+                first.address != region.entry
+                or literal is None
+                or literal.group("width") != "l"
+                or literal.group("register") != "r3"
+            ):
+                raise VerificationError(
+                    f"adapter lacks its entry R3 binding at {region.entry:#010x}"
+                )
+            pool = parsed.labels[literal.group("label")]
+            stock_target = int.from_bytes(images.composed[pool : pool + 4], "big")
+            expectations.stock_targets[region.entry] = stock_target
+            if images.fixture[stock_target : stock_target + 4] != RETURN_STUB:
+                raise VerificationError("adapter stock boundary is not the declared RTS/NOP stub")
+            checked = owned[1:]
+        for row in checked:
+            if "r3" in assembly_model.REGISTER_RE.findall(row.text) and row.text != "jmp @r3":
+                raise VerificationError(f"unsupported adapter R3 use at {row.address:#010x}")
+
+
+def _collect_adapter_jump_expectation(
+    expectations: _PayloadExpectations,
+    composed_image: bytes | bytearray,
+    parsed: assembly_model.ParsedSource,
+    row: assembly_model.SourceStatement,
+    mnemonic: str,
+) -> None:
+    pc = row.address
+    if mnemonic in {"jsr", "bsr", "bsrf", "braf", "rts", "rte"}:
+        raise VerificationError(f"unsupported adapter transfer at {pc:#010x}")
+    if mnemonic != "jmp":
+        return
+    if row.text == "jmp @r3":
+        expectations.jump_targets[pc] = None
+        return
+    if row.text != "jmp @r0":
+        raise VerificationError(f"unsupported adapter JMP at {pc:#010x}")
+    previous = parsed.statement_by_address.get(pc - 2)
+    literal = assembly_model.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
+    if literal is None or literal.group("width") != "l" or literal.group("register") != "r0":
+        raise VerificationError(f"unbound adapter tail target at {pc:#010x}")
+    pool = parsed.labels[literal.group("label")]
+    target = int.from_bytes(composed_image[pool : pool + 4], "big")
+    if target != expectations.helper_entry:
+        raise VerificationError(f"adapter tail does not target its helper at {pc:#010x}")
+    expectations.jump_targets[pc] = target
+
+
+def _collect_instruction_expectations(
+    expectations: _PayloadExpectations,
+    images: _CoverageImages,
+    parsed: assembly_model.ParsedSource,
+    row: assembly_model.SourceStatement,
     *,
-    composed_image,
-    throttle_cluster=False,
-    adapter_layout=None,
-    pc_coverage_units=None,
-):
-    """Measure the declared JK08A payload entries and optional bounded prefix."""
-    require_map_fixture_bindings(
-        fixture,
-        composed_image,
-        parsed_by_unit,
-        adapter_layout,
-        pc_coverage_units=pc_coverage_units,
-    )
-    instructions, entries, outcomes, slots, call_targets = {}, set(), set(), set(), {}
-    direct_targets, jump_targets, adapter_owners, stock_targets = {}, {}, {}, {}
-    units = _map_coverage_units(adapter_layout, pc_coverage_units=pc_coverage_units)
-    adapter_units = _adapter_coverage_units(adapter_layout)
-    helper_entry = None
-    if adapter_layout is not None:
-        helper_entry = adapter_layout.code_region_by_key["adapter_select_helper"].entry
+    is_adapter: bool,
+) -> None:
+    pc = row.address
+    word = int.from_bytes(images.fixture[pc : pc + 2], "big")
+    expectations.instructions[pc] = word
+    mnemonic = assembly_model._mnemonic(row)  # noqa: SLF001
+    if mnemonic in assembly_model.DELAYED_CONTROL_MNEMONICS:
+        expectations.slots.add(pc + 2)
+    if mnemonic == "bra":
+        expectations.direct_targets[pc] = assembly_model._validate_direct_branch_encoding(  # noqa: SLF001
+            parsed, row, word
+        )
+    if is_adapter:
+        _collect_adapter_jump_expectation(expectations, images.composed, parsed, row, mnemonic)
+    if mnemonic in {"bt", "bf", "bt/s", "bf/s"}:
+        target = assembly_model._validate_direct_branch_encoding(parsed, row, word)  # noqa: SLF001
+        expectations.outcomes.update(
+            ((pc, target), (pc, pc + (4 if mnemonic.endswith("/s") else 2)))
+        )
+    if mnemonic == "bsr":
+        expectations.call_targets[pc] = assembly_model._validate_direct_branch_encoding(  # noqa: SLF001
+            parsed, row, word
+        )
+    elif mnemonic == "jsr":
+        previous = parsed.statement_by_address.get(pc - 2)
+        literal = assembly_model.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
+        if (
+            literal is None
+            or literal.group("width") != "l"
+            or literal.group("register") != "r0"
+            or row.text != "jsr @r0"
+        ):
+            raise VerificationError(f"unbound call target in bounded payload at {pc:#010x}")
+        pool = parsed.labels[literal.group("label")]
+        expectations.call_targets[pc] = int.from_bytes(images.composed[pool : pool + 4], "big")
+
+
+def _collect_payload_expectations(
+    fixture: bytes | bytearray,
+    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    options: PayloadCoverageOptions,
+) -> _PayloadExpectations:
+    expectations = _PayloadExpectations()
+    images = _CoverageImages(fixture=fixture, composed=options.composed_image)
+    layout = options.adapter_layout
+    units = map_coverage_units(layout, pc_coverage_units=options.pc_coverage_units)
+    adapter_units = adapter_coverage_units(layout)
+    if layout is not None:
+        expectations.helper_entry = layout.code_region_by_key["adapter_select_helper"].entry
     for key in units:
         parsed = parsed_by_unit[key]
         rows = [row for row in parsed.statements if row.kind == "instruction"]
-        if adapter_layout is None:
-            entries.add(min(row.address for row in rows))
+        is_adapter = layout is not None and key in adapter_units
+        if layout is None:
+            expectations.entries.add(min(row.address for row in rows))
         else:
-            unit = adapter_layout.assembly_unit_by_key[key]
-            regions = [adapter_layout.code_region_by_key[name] for name in unit.code_regions]
-            entries.update(region.entry for region in regions)
-            if key in adapter_units:
-                for region in regions:
-                    owned = [
-                        row for row in rows if region.span.start <= row.address < region.span.end
-                    ]
-                    adapter_owners.update((row.address, region.entry) for row in owned)
-                    if region.entry == helper_entry:
-                        checked = owned
-                    else:
-                        first = owned[0]
-                        literal = assembly_model.PC_RELATIVE_RE.fullmatch(first.text)
-                        if (
-                            first.address != region.entry
-                            or literal is None
-                            or literal.group("width") != "l"
-                            or literal.group("register") != "r3"
-                        ):
-                            raise VerificationError(
-                                f"adapter lacks its entry R3 binding at {region.entry:#010x}"
-                            )
-                        pool = parsed.labels[literal.group("label")]
-                        stock_targets[region.entry] = int.from_bytes(
-                            composed_image[pool : pool + 4], "big"
-                        )
-                        if (
-                            fixture[stock_targets[region.entry] : stock_targets[region.entry] + 4]
-                            != RETURN_STUB
-                        ):
-                            raise VerificationError(
-                                "adapter stock boundary is not the declared RTS/NOP stub"
-                            )
-                        checked = owned[1:]
-                    for row in checked:
-                        if (
-                            "r3" in assembly_model.REGISTER_RE.findall(row.text)
-                            and row.text != "jmp @r3"
-                        ):
-                            raise VerificationError(
-                                f"unsupported adapter R3 use at {row.address:#010x}"
-                            )
+            unit = layout.assembly_unit_by_key[key]
+            regions = [layout.code_region_by_key[name] for name in unit.code_regions]
+            expectations.entries.update(region.entry for region in regions)
+            if is_adapter:
+                _collect_adapter_region_expectations(expectations, images, parsed, regions, rows)
         for row in rows:
-            pc = row.address
-            instructions[pc] = int.from_bytes(fixture[pc : pc + 2], "big")
-            mnemonic = assembly_model._mnemonic(row)
-            if mnemonic in assembly_model.DELAYED_CONTROL_MNEMONICS:
-                slots.add(pc + 2)
-            if mnemonic == "bra":
-                direct_targets[pc] = assembly_model._validate_direct_branch_encoding(
-                    parsed, row, instructions[pc]
-                )
-            if key in adapter_units and adapter_layout is not None:
-                if mnemonic in {"jsr", "bsr", "bsrf", "braf", "rts", "rte"}:
-                    raise VerificationError(f"unsupported adapter transfer at {pc:#010x}")
-                if mnemonic == "jmp":
-                    if row.text == "jmp @r3":
-                        jump_targets[pc] = None  # Inherited from the exact original adapter entry.
-                    elif row.text == "jmp @r0":
-                        previous = parsed.statement_by_address.get(pc - 2)
-                        literal = (
-                            assembly_model.PC_RELATIVE_RE.fullmatch(previous.text)
-                            if previous
-                            else None
-                        )
-                        if (
-                            literal is None
-                            or literal.group("width") != "l"
-                            or literal.group("register") != "r0"
-                        ):
-                            raise VerificationError(f"unbound adapter tail target at {pc:#010x}")
-                        pool = parsed.labels[literal.group("label")]
-                        target = int.from_bytes(composed_image[pool : pool + 4], "big")
-                        if target != helper_entry:
-                            raise VerificationError(
-                                f"adapter tail does not target its helper at {pc:#010x}"
-                            )
-                        jump_targets[pc] = target
-                    else:
-                        raise VerificationError(f"unsupported adapter JMP at {pc:#010x}")
-            if mnemonic in {"bt", "bf", "bt/s", "bf/s"}:
-                target = assembly_model._validate_direct_branch_encoding(
-                    parsed, row, instructions[pc]
-                )
-                outcomes.update(((pc, target), (pc, pc + (4 if mnemonic.endswith("/s") else 2))))
-            if mnemonic == "bsr":
-                call_targets[pc] = assembly_model._validate_direct_branch_encoding(
-                    parsed, row, instructions[pc]
-                )
-            elif mnemonic == "jsr":
-                previous = parsed.statement_by_address.get(pc - 2)
-                literal = (
-                    assembly_model.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
-                )
-                if (
-                    literal is None
-                    or literal.group("width") != "l"
-                    or literal.group("register") != "r0"
-                    or row.text != "jsr @r0"
-                ):
-                    raise VerificationError(f"unbound call target in bounded payload at {pc:#010x}")
-                pool = parsed.labels[literal.group("label")]
-                call_targets[pc] = int.from_bytes(composed_image[pool : pool + 4], "big")
-    fixture_boundary_pcs = set()
-    if throttle_cluster:
-        entries.add(0x7584E)
+            _collect_instruction_expectations(
+                expectations,
+                images,
+                parsed,
+                row,
+                is_adapter=is_adapter,
+            )
+    if options.throttle_cluster:
+        expectations.entries.add(0x7584E)
         for start, end in (*THROTTLE_CLUSTER_WINDOWS, (0x7587A, 0x7587E)):
             for pc in range(start, end, 2):
-                instructions[pc] = int.from_bytes(fixture[pc : pc + 2], "big")
+                expectations.instructions[pc] = int.from_bytes(fixture[pc : pc + 2], "big")
                 if start == THROTTLE_CLUSTER_BOUNDARY:
-                    fixture_boundary_pcs.add(pc)
-        outcomes.update(((0x7586E, 0x75870), (0x7586E, 0x7587A)))
-        slots.update((0x75878, 0x7587C, 0x75C46))
-    seen, observed_outcomes, observed_slots, returned, call_returns = (
-        set(),
-        set(),
-        set(),
-        set(),
-        set(),
+                    expectations.fixture_boundary_pcs.add(pc)
+        expectations.outcomes.update(((0x7586E, 0x75870), (0x7586E, 0x7587A)))
+        expectations.slots.update((0x75878, 0x7587C, 0x75C46))
+    return expectations
+
+
+def _is_startup_trampoline_call(
+    layout: layout_model.Layout | None,
+    state: _TraceState,
+    pc: int,
+    target: int,
+) -> bool:
+    if layout is None or layout.eeprom_persistence is None or state.frames:
+        return False
+    ee = layout.eeprom_persistence
+    return (
+        target == STARTUP_TRAMPOLINE
+        or (ee.startup_cold_return_pc != 0 and pc + 4 == ee.startup_cold_return_pc)
+        or (
+            ee.startup_shared_pointer
+            and ee.startup_warm_return_pc != 0
+            and pc + 4 == ee.startup_warm_return_pc
+        )
     )
-    frames = []
+
+
+def _validate_adapter_owner(
+    pc: int,
+    expectations: _PayloadExpectations,
+    state: _TraceState,
+) -> None:
+    if pc not in expectations.adapter_owners:
+        return
+    owner = expectations.adapter_owners[pc]
+    if not state.frames or state.frames[-1][4] not in expectations.stock_targets:
+        raise VerificationError(f"adapter lacks its originating invoke frame at {pc:#010x}")
+    if owner != expectations.helper_entry and owner != state.frames[-1][4]:
+        raise VerificationError(f"adapter enters a different R3 owner at {pc:#010x}")
+    if pc in expectations.entries:
+        state.frames[-1][3].add(pc)
+
+
+def _validate_adapter_jump(
+    records: Sequence[TraceRecord],
+    index: int,
+    expectations: _PayloadExpectations,
+    state: _TraceState,
+) -> None:
+    pc = records[index][0]
+    if pc not in expectations.jump_targets:
+        return
+    target = _trace_successor(records, index, delayed=True)
+    expected = expectations.jump_targets[pc]
+    if expected is None:
+        origin = state.frames[-1][4]
+        if origin is None:
+            raise VerificationError(f"adapter JMP lacks originating R3 owner at {pc:#010x}")
+        expected = expectations.stock_targets[origin]
+    if target != expected:
+        raise VerificationError(
+            f"executed adapter JMP at {pc:#010x} reaches {target:#010x}, expected {expected:#010x}"
+        )
+
+
+def _validate_trace_transfers(
+    records: Sequence[TraceRecord],
+    index: int,
+    expectations: _PayloadExpectations,
+    state: _TraceState,
+    options: PayloadCoverageOptions,
+) -> None:
+    pc, word, _delay = records[index]
+    _validate_adapter_owner(pc, expectations, state)
+    if pc in expectations.instructions and (word & 0xFF00 in {0x8900, 0x8B00, 0x8D00, 0x8F00}):
+        state.observed_outcomes.add(
+            (pc, _trace_successor(records, index, delayed=word & 0xFF00 in {0x8D00, 0x8F00}))
+        )
+    if pc + 2 in expectations.slots:
+        successor = _trace_successor(records, index, delayed=True)
+        if options.throttle_cluster and pc in (0x75876, 0x7587A) and successor != 0x75C32:
+            raise VerificationError(f"throttle-cluster boundary successor differs at {pc:#x}")
+    if pc in expectations.direct_targets:
+        target = _trace_successor(records, index, delayed=True)
+        if target != expectations.direct_targets[pc]:
+            raise VerificationError(f"executed BRA successor differs at {pc:#010x}")
+    _validate_adapter_jump(records, index, expectations, state)
+
+
+def _validate_trace_call_or_return(
+    records: Sequence[TraceRecord],
+    index: int,
+    expectations: _PayloadExpectations,
+    state: _TraceState,
+    layout: layout_model.Layout | None,
+) -> None:
+    pc, word, _delay = records[index]
+    is_call = word & 0xF0FF == 0x400B or word & 0xF000 == 0xB000
+    if is_call:
+        target = _trace_successor(records, index, delayed=True)
+        if pc in expectations.call_targets and target != expectations.call_targets[pc]:
+            raise VerificationError(
+                f"executed call at {pc:#010x} reaches {target:#010x}, "
+                f"expected {expectations.call_targets[pc]:#010x}"
+            )
+        if _is_startup_trampoline_call(layout, state, pc, target) and layout is not None:
+            startup_entry = layout.code_region_by_key["startup_wrapper"].entry
+            state.frames.append((pc, startup_entry, pc + 4, {startup_entry}, None))
+        elif state.frames or pc in expectations.instructions or target in expectations.entries:
+            state.frames.append(
+                (
+                    pc,
+                    target,
+                    pc + 4,
+                    {target} & expectations.entries,
+                    target if target in expectations.stock_targets else None,
+                )
+            )
+        return
+    if word == 0x000B and (state.frames or pc in expectations.instructions):
+        target = _trace_successor(records, index, delayed=True)
+        if not state.frames:
+            raise VerificationError(f"payload return lacks its executed call at {pc:#010x}")
+        call, entry, continuation, visited, adapter_origin = state.frames.pop()
+        if adapter_origin is not None and pc != expectations.stock_targets[adapter_origin]:
+            raise VerificationError(
+                f"adapter tail returns outside its stock boundary at {pc:#010x}"
+            )
+        if target != continuation:
+            raise VerificationError(
+                f"executed return at {pc:#010x} reaches {target:#010x}, "
+                f"expected {continuation:#010x}"
+            )
+        state.returned.update(visited)
+        if entry in expectations.entries or call in expectations.instructions:
+            state.call_returns.add((call, entry, continuation))
+
+
+def _finalize_payload_coverage(
+    expectations: _PayloadExpectations,
+    state: _TraceState,
+) -> dict[str, int]:
+    for missing in sorted(expectations.entries - state.seen):
+        raise VerificationError(f"uncovered entry {missing:#010x}")
+    for pc, target in sorted(expectations.outcomes - state.observed_outcomes):
+        raise VerificationError(f"uncovered branch outcome {pc:#010x}->{target:#010x}")
+    for missing in sorted(expectations.instructions.keys() - state.seen):
+        raise VerificationError(f"uncovered instruction {missing:#010x}")
+    if (
+        state.frames
+        or expectations.entries - state.returned
+        or expectations.call_targets.keys() - {row[0] for row in state.call_returns}
+    ):
+        raise VerificationError("uncovered payload call/return path")
+    for missing in sorted(expectations.slots - state.observed_slots):
+        raise VerificationError(f"uncovered delay slot {missing:#010x}")
+    covered = {
+        "entries": len(expectations.entries & state.seen),
+        "instructions": len(
+            (expectations.instructions.keys() - expectations.fixture_boundary_pcs) & state.seen
+        ),
+        "outcomes": len(expectations.outcomes & state.observed_outcomes),
+        "delay_slots": len(expectations.slots & state.observed_slots),
+        "call_return_paths": len(state.call_returns),
+    }
+    if expectations.fixture_boundary_pcs:
+        covered["fixture_boundary_instructions"] = len(
+            expectations.fixture_boundary_pcs & state.seen
+        )
+    return covered
+
+
+def require_payload_coverage(
+    records: Sequence[TraceRecord],
+    fixture: bytes | bytearray,
+    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    invoke_words: Mapping[int, int],
+    options: PayloadCoverageOptions,
+) -> dict[str, int]:
+    """Measure the declared JK08A payload entries and optional bounded prefix."""
+    require_map_fixture_bindings(
+        fixture,
+        options.composed_image,
+        parsed_by_unit,
+        options.adapter_layout,
+        pc_coverage_units=options.pc_coverage_units,
+    )
+    expectations = _collect_payload_expectations(fixture, parsed_by_unit, options)
+    state = _TraceState()
     for index, (pc, word, delay) in enumerate(records):
         if pc < len(fixture) - 1:
             expected = int.from_bytes(fixture[pc : pc + 2], "big")
@@ -316,181 +571,96 @@ def require_payload_coverage(
             raise VerificationError(
                 f"executed opcode differs at {pc:#010x}: {word:04x} != {expected:04x}"
             )
-        seen.add(pc)
+        state.seen.add(pc)
         if delay:
             if not index or records[index - 1][0] != pc - 2 or records[index - 1][2]:
                 raise VerificationError(f"orphan executed delay slot at {pc:#010x}")
-            observed_slots.add(pc)
+            state.observed_slots.add(pc)
             continue
-        if pc in adapter_owners:
-            owner = adapter_owners[pc]
-            if not frames or frames[-1][4] not in stock_targets:
-                raise VerificationError(f"adapter lacks its originating invoke frame at {pc:#010x}")
-            if owner != helper_entry and owner != frames[-1][4]:
-                raise VerificationError(f"adapter enters a different R3 owner at {pc:#010x}")
-            if pc in entries:
-                frames[-1][3].add(pc)
-        conditional = word & 0xFF00 in {0x8900, 0x8B00, 0x8D00, 0x8F00}
-        if pc in instructions and conditional:
-            observed_outcomes.add(
-                (pc, _trace_successor(records, index, word & 0xFF00 in {0x8D00, 0x8F00}))
-            )
-        if pc + 2 in slots:
-            successor = _trace_successor(records, index, True)
-            if throttle_cluster and pc in (0x75876, 0x7587A) and successor != 0x75C32:
-                raise VerificationError(f"throttle-cluster boundary successor differs at {pc:#x}")
-        if pc in direct_targets:
-            target = _trace_successor(records, index, True)
-            if target != direct_targets[pc]:
-                raise VerificationError(f"executed BRA successor differs at {pc:#010x}")
-        if pc in jump_targets:
-            target = _trace_successor(records, index, True)
-            expected = jump_targets[pc]
-            if expected is None:
-                expected = stock_targets[frames[-1][4]]
-            if target != expected:
-                raise VerificationError(
-                    f"executed adapter JMP at {pc:#010x} reaches {target:#010x}, expected {expected:#010x}"
-                )
-        is_call = word & 0xF0FF == 0x400B or word & 0xF000 == 0xB000
-        if is_call:
-            target = _trace_successor(records, index, True)
-            if pc in call_targets and target != call_targets[pc]:
-                raise VerificationError(
-                    f"executed call at {pc:#010x} reaches {target:#010x}, expected {call_targets[pc]:#010x}"
-                )
-            if (
-                adapter_layout is not None
-                and adapter_layout.eeprom_persistence is not None
-                and not frames
-                and (
-                    target == STARTUP_TRAMPOLINE
-                    or (
-                        adapter_layout.eeprom_persistence.startup_cold_return_pc != 0
-                        and pc + 4 == adapter_layout.eeprom_persistence.startup_cold_return_pc
-                    )
-                    or (
-                        adapter_layout.eeprom_persistence.startup_shared_pointer
-                        and adapter_layout.eeprom_persistence.startup_warm_return_pc != 0
-                        and pc + 4 == adapter_layout.eeprom_persistence.startup_warm_return_pc
-                    )
-                )
-            ):
-                startup_entry = adapter_layout.code_region_by_key["startup_wrapper"].entry
-                frames.append((pc, startup_entry, pc + 4, {startup_entry}, None))
-            elif frames or pc in instructions or target in entries:
-                frames.append(
-                    (
-                        pc,
-                        target,
-                        pc + 4,
-                        {target} & entries,
-                        target if target in stock_targets else None,
-                    )
-                )
-        elif word == 0x000B and (frames or pc in instructions):
-            target = _trace_successor(records, index, True)
-            if not frames:
-                raise VerificationError(f"payload return lacks its executed call at {pc:#010x}")
-            call, entry, continuation, visited, adapter_origin = frames.pop()
-            if adapter_origin is not None and pc != stock_targets[adapter_origin]:
-                raise VerificationError(
-                    f"adapter tail returns outside its stock boundary at {pc:#010x}"
-                )
-            if target != continuation:
-                raise VerificationError(
-                    f"executed return at {pc:#010x} reaches {target:#010x}, expected {continuation:#010x}"
-                )
-            returned.update(visited)
-            if entry in entries or call in instructions:
-                call_returns.add((call, entry, continuation))
-    for missing in sorted(entries - seen):
-        raise VerificationError(f"uncovered entry {missing:#010x}")
-    for pc, target in sorted(outcomes - observed_outcomes):
-        raise VerificationError(f"uncovered branch outcome {pc:#010x}->{target:#010x}")
-    for missing in sorted(instructions.keys() - seen):
-        raise VerificationError(f"uncovered instruction {missing:#010x}")
-    if frames or entries - returned or call_targets.keys() - {row[0] for row in call_returns}:
-        raise VerificationError("uncovered payload call/return path")
-    for missing in sorted(slots - observed_slots):
-        raise VerificationError(f"uncovered delay slot {missing:#010x}")
-    covered = dict(
-        entries=len(entries & seen),
-        instructions=len((instructions.keys() - fixture_boundary_pcs) & seen),
-        outcomes=len(outcomes & observed_outcomes),
-        delay_slots=len(slots & observed_slots),
-        call_return_paths=len(call_returns),
-    )
-    if fixture_boundary_pcs:
-        covered["fixture_boundary_instructions"] = len(fixture_boundary_pcs & seen)
-    return covered
+        _validate_trace_transfers(records, index, expectations, state, options)
+        _validate_trace_call_or_return(records, index, expectations, state, options.adapter_layout)
+    return _finalize_payload_coverage(expectations, state)
 
 
-def _stage_launch_control(verbose):
+def require_int_field(value: object, label: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise VerificationError(f"expected integer for {label}, got {value!r}")
+    return value
+
+
+def require_audit_instructions(audit: object) -> int:
+    return require_int_field(getattr(audit, "instructions", None), "audit.instructions")
+
+
+def _stage_launch_control(*, verbose: bool) -> tuple[dict[str, int], str]:
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         try:
-            import verify_launch_control
+            import verify_launch_control  # noqa: PLC0415
 
             with stage("launch_control"):
                 result = verify_launch_control.verify(verbose=verbose, check_toolchain=False)
         except Exception as error:
             raise VerificationError(f"Launch Control executable gate failed: {error}") from error
     return {
-        "instructions": result["instruction_count"],
-        "covered": result["covered_instructions"],
+        "instructions": require_int_field(result["instruction_count"], "instruction_count"),
+        "covered": require_int_field(result["covered_instructions"], "covered_instructions"),
     }, buffer.getvalue()
 
 
-def _stage_can_telemetry(verbose):
+def _stage_can_telemetry(*, verbose: bool) -> tuple[dict[str, int], str]:
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         try:
-            import verify_can_telemetry
+            import verify_can_telemetry  # noqa: PLC0415
 
             with stage("can_telemetry"):
                 result = verify_can_telemetry.verify(verbose=verbose, check_toolchain=False)
         except Exception as error:
             raise VerificationError(f"CAN telemetry executable gate failed: {error}") from error
     return {
-        "instructions": result["audit"].instructions,
-        "dynamic_cases": result["dynamic_cases"],
+        "instructions": require_audit_instructions(result["audit"]),
+        "dynamic_cases": require_int_field(result["dynamic_cases"], "dynamic_cases"),
     }, buffer.getvalue()
 
 
-def _stage_rotational_idle(verbose):
+def _stage_rotational_idle(*, verbose: bool) -> tuple[dict[str, int], str]:
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         try:
-            import verify_rotational_idle
+            import verify_rotational_idle  # noqa: PLC0415
 
             with stage("rotational_idle"):
                 result = verify_rotational_idle.verify(verbose=verbose, check_toolchain=False)
         except Exception as error:
             raise VerificationError(f"Rotational Idle executable gate failed: {error}") from error
     return {
-        "instruction_count": result["instruction_count"],
-        "covered_instructions": result["covered_instructions"],
+        "instruction_count": require_int_field(result["instruction_count"], "instruction_count"),
+        "covered_instructions": require_int_field(
+            result["covered_instructions"], "covered_instructions"
+        ),
     }, buffer.getvalue()
 
 
-def _stage_live_tuning(verbose):
+def _stage_live_tuning(*, verbose: bool) -> tuple[dict[str, int], str]:
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         try:
-            import verify_live_tuning
+            import verify_live_tuning  # noqa: PLC0415
 
             with stage("live_tuning"):
                 result = verify_live_tuning.verify(verbose=verbose, check_toolchain=False)
         except Exception as error:
             raise VerificationError(f"Live Tuning executable gate failed: {error}") from error
     return {
-        "instruction_count": result["instruction_count"],
-        "covered_instructions": result["covered_instructions"],
+        "instruction_count": require_int_field(result["instruction_count"], "instruction_count"),
+        "covered_instructions": require_int_field(
+            result["covered_instructions"], "covered_instructions"
+        ),
     }, buffer.getvalue()
 
 
-def _can_parallelize_native_stages():
+def _can_parallelize_native_stages() -> bool:
     if (os.cpu_count() or 1) <= 1:
         return False
     for name in (
@@ -499,7 +669,7 @@ def _can_parallelize_native_stages():
         "verify_rotational_idle",
         "verify_live_tuning",
     ):
-        module = sys.modules.get(name)
+        module = cast("object", sys.modules.get(name))
         if module is not None and not isinstance(module, types.ModuleType):
             return False
     return True

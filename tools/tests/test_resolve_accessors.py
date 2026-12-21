@@ -13,11 +13,13 @@ from kb import repo
 
 @pytest.mark.slow
 def test_census_provenance_with_the_installed_ghidra(tmp_path):
-    if not os.environ.get("GHIDRA_HOME"):
+    if not os.environ.get("GHIDRA_HOME", ""):
         brew = shutil.which("brew")
         if brew is None:
             pytest.skip("Ghidra requires GHIDRA_HOME or its Homebrew installation")
-        installed = subprocess.run([brew, "--prefix", "ghidra"], capture_output=True, text=True)
+        installed = subprocess.run(
+            [brew, "--prefix", "ghidra"], capture_output=True, text=True, check=False
+        )
         if installed.returncode:
             pytest.skip("Ghidra is not installed in Homebrew")
     project = tmp_path / "project"
@@ -55,6 +57,7 @@ def test_census_provenance_with_the_installed_ghidra(tmp_path):
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         timeout=180,
+        check=False,
     )
     (tmp_path / "process.log").write_text(result.stdout)
     assert result.returncode == 0, result.stdout[-12000:]

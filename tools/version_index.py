@@ -1,10 +1,15 @@
-#!/usr/bin/env python3
 """Check execution image tags against the simulator version pin."""
+
+from __future__ import annotations
 
 import argparse
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -21,13 +26,13 @@ class VersionError(Exception):
     """Machine configuration and the executable consumer disagree."""
 
 
-def _text(path):
+def _text(path: str | Path) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def _single(path, pattern):
+def _single(path: str | Path, pattern: str) -> str:
     """Read the one capture a pinning file is required to carry."""
-    found = re.findall(pattern, _text(path), re.MULTILINE)
+    found = [str(match.group(1)) for match in re.finditer(pattern, _text(path), re.MULTILINE)]
     if len(found) != 1:
         raise VersionError(
             f"{path} carries {len(found)} pins matching {pattern!r}, exactly one is required"
@@ -35,7 +40,7 @@ def _single(path, pattern):
     return found[0]
 
 
-def simulator_version():
+def simulator_version() -> str:
     """Read the GDB SH simulator version the execution gate demands."""
     return _single(
         "tools/sh-elf-run/verify_map_switching.py",
@@ -43,11 +48,11 @@ def simulator_version():
     )
 
 
-def python_version():
+def python_version() -> str:
     return _single("pyproject.toml", r'^requires-python = ">=(\d+\.\d+),')
 
 
-def check_execution_image():
+def check_execution_image() -> None:
     """Require the execution image tag to name the simulator the gate demands."""
     expected = simulator_version()
     for path in IMAGE_SCRIPTS:
@@ -59,7 +64,7 @@ def check_execution_image():
             )
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--check",

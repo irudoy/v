@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Parse, verify, decrypt, and convert Nissan CONSULT-III Plus .dat files.
 
 Supported container formats:
@@ -32,14 +31,15 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import rom_checksums
-from tools import rom_triage
-from tools._consult_dat_codec import (
+from patches import rom_checksums  # noqa: E402
+from tools import rom_triage  # noqa: E402
+from tools._consult_dat_codec import (  # noqa: E402
     _CRC16_X25_TABLE,
     FLASH_2MB_SIZE,
     FORMAT_ECM_CAN,
@@ -146,25 +146,73 @@ def find_candidate_keys_for_erased_word(enc_ffff: int) -> list[int]:
     return [(k_hi << 16) | k_lo for k_hi in cands_hi for k_lo in cands_lo]
 
 
+class _ChecksumSummary(TypedDict):
+    mode: str
+    valid: bool
+    registered_rom: str | None
+    mismatches: list[str]
+    skipped: list[str]
+    runtime_a_variant: str | None
+    runtime_a_xor_field: str | None
+    runtime_a_sum_field: str | None
+    runtime_b_end: str | None
+
+
+class _DatSummary(TypedDict):
+    input: str
+    container_format: str
+    file_size: int
+    software_id: str
+    part_numbers: list[str]
+    calibration_id: str
+    part_suffix: str | None
+    key: str | None
+    start_address: str
+    image_size: str
+    frame_count: int
+    stub_frame_count: int
+    trailer_crc16: str | None
+    has_bootloader: bool
+    output_sha256: str
+    rom_checksums: _ChecksumSummary
+    output: NotRequired[str]
+
+
+def _score_m32r_header(first_frame: DatFrame, key: int) -> int:
+    dec0 = decrypt_bytes(first_frame.payload[:32], key)
+    ws = struct.unpack(">8I", dec0)
+    score = 0
+    if first_frame.address == 0x000000:
+        if (ws[0] >> 16) == 0xFF00 and (ws[4] >> 16) == 0xFF00:
+            score += 60
+        return score + sum(15 for w in ws if w == 0x00000000)
+    score += sum(10 for w in ws if 0x00010000 <= w <= 0x0002FFFF and (w & 3) == 0)
+    if ws[0] == ws[3] == ws[4] == ws[5] and ws[0] != 0:
+        score += 50
+    return score
+
+
+def _score_m32r_markers(container: DatContainer, sw_bytes: bytes, key: int) -> int:
+    hits = 0
+    for frame in container.frames:
+        dec = decrypt_bytes(frame.payload, key)
+        if b"M32186" in dec:
+            hits += 200
+        if sw_bytes and len(sw_bytes) >= 5 and sw_bytes in dec:
+            hits += 100
+        if b"0123456789" in dec or b"ABCDEFGH" in dec:
+            hits += 40
+        hits += dec.count(b"\x00\x00\x00\x00")
+    return hits
+
+
 def _recover_m32r_key(container: DatContainer, candidates: list[int]) -> int:
     """Disambiguate Feistel key candidates for Renesas M32R (M32186) 5AT/7AT TCM images."""
     first_frame = min(container.frames, key=lambda f: f.address)
-    first_payload = first_frame.payload
-    scored: list[tuple[int, int]] = []
-    for key in candidates:
-        dec0 = decrypt_bytes(first_payload[:32], key)
-        ws = struct.unpack(">8I", dec0)
-        score = 0
-        if first_frame.address == 0x000000:
-            if (ws[0] >> 16) == 0xFF00 and (ws[4] >> 16) == 0xFF00:
-                score += 60
-            score += sum(15 for w in ws if w == 0x00000000)
-        else:
-            score += sum(10 for w in ws if 0x00010000 <= w <= 0x0002FFFF and (w & 3) == 0)
-            if ws[0] == ws[3] == ws[4] == ws[5] and ws[0] != 0:
-                score += 50
-        scored.append((score, key))
-    scored.sort(reverse=True)
+    scored = sorted(
+        ((_score_m32r_header(first_frame, key), key) for key in candidates),
+        reverse=True,
+    )
     top_score = scored[0][0]
     top_keys = [k for s, k in scored if s == top_score]
     if len(top_keys) == 1 and top_score > 0:
@@ -172,25 +220,40 @@ def _recover_m32r_key(container: DatContainer, candidates: list[int]) -> int:
 
     # Tie-break (typically 2 keys sharing k_lo and differing in k_hi) using clean M32R markers.
     sw_bytes = container.software_id.encode("ascii", errors="ignore")
-    tie_scores: list[tuple[int, int]] = []
-    for key in top_keys:
-        hits = 0
-        for frame in container.frames:
-            dec = decrypt_bytes(frame.payload, key)
-            if b"M32186" in dec:
-                hits += 200
-            if sw_bytes and len(sw_bytes) >= 5 and sw_bytes in dec:
-                hits += 100
-            if b"0123456789" in dec or b"ABCDEFGH" in dec:
-                hits += 40
-            hits += dec.count(b"\x00\x00\x00\x00")
-        tie_scores.append((hits, key))
-    tie_scores.sort(reverse=True)
+    tie_scores = sorted(
+        ((_score_m32r_markers(container, sw_bytes, key), key) for key in top_keys),
+        reverse=True,
+    )
     if len(tie_scores) >= 2 and tie_scores[0][0] == tie_scores[1][0]:
         raise ConsultDatError(
             f"ambiguous M32R key recovery across {len(top_keys)} candidates; pass --key explicitly"
         )
     return tie_scores[0][1]
+
+
+def _score_ecm_header(first_payload: bytes, pn_bytes: list[bytes], key: int) -> int:
+    dec0 = decrypt_bytes(first_payload[:32], key)
+    score = sum(100 for pn in pn_bytes if len(pn) >= 6 and pn[:6] in dec0)
+    if dec0[2:4] == b"\xff\xff":
+        score += 20
+    return score + sum(1 for b in dec0[4:26] if 0x30 <= b <= 0x5A)
+
+
+def _disambiguate_ecm_key(
+    first_payload: bytes,
+    part_numbers: tuple[str, ...],
+    candidates: list[int],
+) -> int:
+    pn_bytes = [pn.encode("ascii", errors="ignore") for pn in part_numbers if pn]
+    scored = sorted(
+        ((_score_ecm_header(first_payload, pn_bytes, key), key) for key in candidates),
+        reverse=True,
+    )
+    if len(scored) >= 2 and scored[0][0] == scored[1][0]:
+        raise ConsultDatError(
+            f"ambiguous key recovery across {len(candidates)} candidates; pass --key explicitly"
+        )
+    return scored[0][1]
 
 
 def recover_key(container: DatContainer) -> int:
@@ -200,9 +263,8 @@ def recover_key(container: DatContainer) -> int:
             f"container format {container.container_format} is plaintext (not encrypted)"
         )
     ordered = sorted(container.frames, key=lambda f: f.address)
-    tail_frames = ordered[-32:]
     word_counts: Counter[int] = Counter()
-    for frame in tail_frames:
+    for frame in ordered[-32:]:
         nwords = len(frame.payload) // 4
         word_counts.update(struct.unpack(f">{nwords}I", frame.payload))
     enc_ffff, count = word_counts.most_common(1)[0]
@@ -219,38 +281,9 @@ def recover_key(container: DatContainer) -> int:
         )
     if len(candidates) == 1:
         return candidates[0]
-
     if container.container_format in (FORMAT_TCM_IK2_M32R, FORMAT_TCM_RNDS_M32R):
         return _recover_m32r_key(container, candidates)
-
-    first_frame = ordered[0]
-    first_payload = first_frame.payload
-    pn_bytes = [pn.encode("ascii", errors="ignore") for pn in container.part_numbers if pn]
-
-    best_key: int | None = None
-    best_score = -1
-    second_score = -1
-    for key in candidates:
-        dec0 = decrypt_bytes(first_payload[:32], key)
-        score = 0
-        for pn in pn_bytes:
-            if len(pn) >= 6 and pn[:6] in dec0:
-                score += 100
-        if dec0[2:4] == b"\xff\xff":
-            score += 20
-        score += sum(1 for b in dec0[4:26] if 0x30 <= b <= 0x5A)
-        if score > best_score:
-            second_score = best_score
-            best_score = score
-            best_key = key
-        elif score > second_score:
-            second_score = score
-
-    if best_key is None or best_score <= second_score:
-        raise ConsultDatError(
-            f"ambiguous key recovery across {len(candidates)} candidates; pass --key explicitly"
-        )
-    return best_key
+    return _disambiguate_ecm_key(ordered[0].payload, container.part_numbers, candidates)
 
 
 def _extract_cal_identity(
@@ -295,10 +328,10 @@ def verify_rom_checksums(
         ver = rom_checksums.verify(image, layout)
         boot_keys = {"boot_sum16", "vector_sum16"}
         if has_bootloader:
-            mismatches = ver.mismatches
-            skipped: tuple[str, ...] = ver.retained
+            mismatches = tuple(str(m) for m in ver.mismatches)
+            skipped: tuple[str, ...] = tuple(str(r) for r in ver.retained)
         else:
-            mismatches = tuple(m for m in ver.mismatches if m not in boot_keys)
+            mismatches = tuple(str(m) for m in ver.mismatches if m not in boot_keys)
             skipped = tuple(sorted(set(ver.retained) | (set(ver.mismatches) & boot_keys)))
         rt_a = next((d for d in layout.runtime32_domains if d.key == "runtime_a"), None)
         rt_b = next((d for d in layout.runtime32_domains if d.key == "runtime_b"), None)
@@ -466,7 +499,7 @@ def _parse_hex_int(value: str) -> int:
     return int(value, 0)
 
 
-def _format_summary(path: Path, container: DatContainer, dec: DecryptedImage) -> dict[str, object]:
+def _format_summary(path: Path, container: DatContainer, dec: DecryptedImage) -> _DatSummary:
     chk = dec.checksum_report
     return {
         "input": str(path),
@@ -504,9 +537,8 @@ def _format_summary(path: Path, container: DatContainer, dec: DecryptedImage) ->
     }
 
 
-def _print_summary(summary: dict[str, object]) -> None:
+def _print_summary(summary: _DatSummary) -> None:
     chk = summary["rom_checksums"]
-    assert isinstance(chk, dict)
     print(f"Input:          {summary['input']} ({summary['file_size']} bytes)")
     print(f"Format:         {summary['container_format']}")
     print(f"Software ID:    {summary['software_id']}")
@@ -525,18 +557,22 @@ def _print_summary(summary: dict[str, object]) -> None:
         f"ROM checksums:  valid={chk['valid']} (mode={chk['mode']}, "
         f"mismatches={chk['mismatches']}, skipped={chk['skipped']})"
     )
-    if chk["runtime_a_xor_field"]:
+    if chk["runtime_a_xor_field"] is not None:
+        rt_b = (
+            f" | Runtime B end={chk['runtime_b_end']}" if chk["runtime_b_end"] is not None else ""
+        )
         print(
             f"Runtime A:      {chk['runtime_a_variant']} "
-            f"xor={chk['runtime_a_xor_field']} sum={chk['runtime_a_sum_field']}"
-            + (f" | Runtime B end={chk['runtime_b_end']}" if chk["runtime_b_end"] else "")
+            f"xor={chk['runtime_a_xor_field']} sum={chk['runtime_a_sum_field']}{rt_b}"
         )
     print(f"Image SHA-256:  {summary['output_sha256']}")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Inspect and convert Nissan CONSULT-III Plus ECM and TCM .dat files to raw .bin images."
+        description=(
+            "Inspect and convert Nissan CONSULT-III Plus ECM and TCM .dat files to raw .bin images."
+        )
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 

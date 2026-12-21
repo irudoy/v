@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-import tomllib
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from patches import rom_checksums
 from tools import rom_homology, rom_supersessions
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,13 +23,13 @@ def _valid_entry(
     *,
     mcu: str,
     flash_size: int,
-    required_key32: list,
+    required_key32: list[int | str],
     allowed_bootloader_sha256: list[str],
     trim_scope: str = "Test vehicle trim parity",
     evidence: str = "Tracked stock pair fixture",
     tcm_pairing_note: str = "",
     **extra,
-) -> dict:
+) -> dict[str, Any]:
     row = {
         "target": target,
         "mcu": mcu,
@@ -136,11 +135,7 @@ def test_parse_registry_accepts_int_and_hex_string_key32_and_exports_json(stock_
         ),
         (
             lambda d: d["supersede"]["EY00C"].update(
-                {
-                    "allowed_bootloader_sha256": [
-                        sorted(rom_supersessions.SENTINEL_BOOTLOADER_SHA256)[0]
-                    ]
-                }
+                {"allowed_bootloader_sha256": [min(rom_supersessions.SENTINEL_BOOTLOADER_SHA256)]}
             ),
             "sentinel blank/erased bootloader",
         ),

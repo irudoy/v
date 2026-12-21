@@ -4,8 +4,6 @@ import re
 import unittest
 from pathlib import Path
 
-import pytest
-
 from tools import rom_homology
 
 
@@ -18,7 +16,7 @@ def build_image(label, calibration, first="", second=""):
         + rom_homology.IDENTITY_WIDTH
     ] = calibration.encode("ascii").ljust(rom_homology.IDENTITY_WIDTH, b"\x00")
     for value, (marker_offset, marker, offset) in zip(
-        (first, second), rom_homology.IDENTITY_BLOCKS
+        (first, second), rom_homology.IDENTITY_BLOCKS, strict=True
     ):
         if not value:
             continue
@@ -78,7 +76,7 @@ class RomImagesLayoutTest(unittest.TestCase):
         for binary in binaries:
             with self.subTest(binary=binary.relative_to(ROMDIR)):
                 self.assertRegex(binary.name, rf"^{BIN_RE.pattern}$")
-                digest = hashlib.md5(binary.read_bytes()).hexdigest()
+                digest = hashlib.md5(binary.read_bytes(), usedforsecurity=False).hexdigest()
                 sidecar = binary.with_name(binary.name + ".md5")
                 self.assertEqual(
                     sidecar.read_text(encoding="ascii"),
@@ -152,9 +150,11 @@ class IdentityStringTest(unittest.TestCase):
         data[0x006F00:0x006F09] = b"1UX0A\x01A\x06\x04"
         data[0x007000:0x007009] = b"1EK7A\x01A\x06\x04"
         data[0x007009:0x007014] = bytes(11)
-        self.assertEqual(rom_homology.read_identity(data), ("11EK7A00000", ("2FZ35YN21", "")))
+        self.assertEqual(
+            rom_homology.read_identity(bytes(data)), ("11EK7A00000", ("2FZ35YN21", ""))
+        )
         data[0x006F08] ^= 1
-        self.assertEqual(rom_homology.read_identity(data)[1], ("", ""))
+        self.assertEqual(rom_homology.read_identity(bytes(data))[1], ("", ""))
 
     def _families(self, members, software_ids):
         return {
@@ -185,13 +185,15 @@ class IdentityStringTest(unittest.TestCase):
             set(),
         )
         for layouts in ({"7mfk": "JK00A"}, {"7mfk": "JK08A", "jk00a": "JK00A"}):
-            with self.subTest(layouts=layouts):
-                with self.assertRaises(rom_homology.HomologyError):
-                    rom_homology.validate_layouts(
-                        self._layout_family(["JK08A", "JK00A"], True, layouts),
-                        "family",
-                        set(),
-                    )
+            with (
+                self.subTest(layouts=layouts),
+                self.assertRaises(rom_homology.HomologyError),
+            ):
+                rom_homology.validate_layouts(
+                    self._layout_family(["JK08A", "JK00A"], True, layouts),
+                    "family",
+                    set(),
+                )
 
     def test_family_without_inheritance_needs_a_layout_per_member(self):
         rom_homology.validate_layouts(
@@ -209,13 +211,15 @@ class IdentityStringTest(unittest.TestCase):
 
     def test_layout_ids_are_well_formed_and_unique_across_families(self):
         for layout in ("J", "JK00C", "jk_00c", "toolonglayout"):
-            with self.subTest(layout=layout):
-                with self.assertRaises(rom_homology.HomologyError):
-                    rom_homology.validate_layouts(
-                        self._layout_family(["JK78C"], False, {layout: "JK78C"}),
-                        "family",
-                        set(),
-                    )
+            with (
+                self.subTest(layout=layout),
+                self.assertRaises(rom_homology.HomologyError),
+            ):
+                rom_homology.validate_layouts(
+                    self._layout_family(["JK78C"], False, {layout: "JK78C"}),
+                    "family",
+                    set(),
+                )
         with self.assertRaises(rom_homology.HomologyError) as raised:
             rom_homology.validate_layouts(
                 self._layout_family(["JK78C"], False, {"jk78c": "JK78C"}),
@@ -332,7 +336,7 @@ class ParkedAndAnchorHomologyTest(unittest.TestCase):
             root = Path(tmp)
             rom_path = root / "1JK08A-20260726-stock.bin"
             rom_path.write_bytes(stock)
-            md5 = hashlib.md5(stock).hexdigest()
+            md5 = hashlib.md5(stock, usedforsecurity=False).hexdigest()
             sidecar = rom_path.with_name(rom_path.name + ".md5")
             sidecar.write_text(f"{md5} *{rom_path.name}\n", encoding="ascii")
 
@@ -364,8 +368,9 @@ class ParkedAndAnchorHomologyTest(unittest.TestCase):
             corrupt[0x8300] ^= 0x01
             corrupt_bytes = bytes(corrupt)
             rom_path.write_bytes(corrupt_bytes)
+            corrupt_md5 = hashlib.md5(corrupt_bytes, usedforsecurity=False).hexdigest()
             sidecar.write_text(
-                f"{hashlib.md5(corrupt_bytes).hexdigest()} *{rom_path.name}\n",
+                f"{corrupt_md5} *{rom_path.name}\n",
                 encoding="ascii",
             )
             corrupt_img = rom_homology.Image(
@@ -493,7 +498,8 @@ class ParkedAndAnchorHomologyTest(unittest.TestCase):
                 ("A58", "B58"),
                 # Anchor exact-code sibling collapses to canonical only
                 ("A58", "A58_SIB"),
-                # Non-anchor exact-code canonical compares against anchors; sibling collapses to canonical
+                # Non-anchor exact-code canonical compares against anchors;
+                # sibling collapses to canonical
                 ("A58", "C58"),
                 ("B58", "C58"),
                 ("C58", "C58_SIB"),

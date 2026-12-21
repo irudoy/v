@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections import Counter, defaultdict
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 
 from kb import l0_store
@@ -16,28 +17,39 @@ from tools._rom_correspondence_models import (
     ReferenceMatch,
     StorageAccessorMatch,
     _read_calls,
-    _read_census,
     pair_interp,
+    read_census,
     read_interp,
     read_interp_correspondence,
     read_signatures,
 )
 
+NeighborCounts = Mapping[str, Counter[str]]
+NeighborFingerprint = tuple[tuple[tuple[str, int], ...], tuple[tuple[str, int], ...]]
+ContractSignature = tuple[tuple[int, tuple[tuple[int, tuple[str, ...]], ...]], ...]
 
-def _accessor_contract_rows(export_dir, entries):
-    result = defaultdict(lambda: defaultdict(list))
-    cache = {}
+
+def _accessor_contract_rows(
+    export_dir: str | Path,
+    entries: Sequence[dict[str, str]],
+) -> defaultdict[str, defaultdict[int, list[dict[str, str]]]]:
+    result: defaultdict[str, defaultdict[int, list[dict[str, str]]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    cache: dict[Path, list[dict[str, str]]] = {}
     for contract, entry in enumerate(entries):
-        for row in _read_census(export_dir, entry["kernel"], cache):
+        for row in read_census(export_dir, entry["kernel"], cache):
             if row["wrapper"] == entry["wrapper"]:
                 result[row["accessor"]][contract].append(row)
     return result
 
 
-def _contract_call_signature(rows_by_contract):
-    signature = []
+def _contract_call_signature(
+    rows_by_contract: Mapping[int, Sequence[dict[str, str]]],
+) -> ContractSignature:
+    signature: list[tuple[int, tuple[tuple[int, tuple[str, ...]], ...]]] = []
     for contract, rows in sorted(rows_by_contract.items()):
-        by_callsite = defaultdict(list)
+        by_callsite: defaultdict[str, list[dict[str, str]]] = defaultdict(list)
         for row in rows:
             by_callsite[row["callsite"]].append(row)
         site_shape = tuple(
@@ -53,11 +65,19 @@ def _contract_call_signature(rows_by_contract):
     return tuple(signature)
 
 
-def _fingerprint_digest(value):
+def _fingerprint_digest(value: object) -> str:
     return hashlib.sha256(repr(value).encode("utf-8")).hexdigest()
 
 
-def _add_mapping(mapping, kinds, digests, source, target, kind, digest):
+def _add_mapping(  # noqa: PLR0913, PLR0917
+    mapping: dict[str, str],
+    kinds: dict[str, str],
+    digests: dict[str, str],
+    source: str,
+    target: str,
+    kind: str,
+    digest: str,
+) -> None:
     prior_target = mapping.get(source)
     if prior_target is not None and prior_target != target:
         raise CorrespondenceError(
@@ -75,9 +95,14 @@ def _add_mapping(mapping, kinds, digests, source, target, kind, digest):
     digests[source] = digest
 
 
-def _source_neighbor_fingerprint(function, outgoing, incoming, mapping):
-    mapped_out = Counter()
-    mapped_in = Counter()
+def _source_neighbor_fingerprint(
+    function: str,
+    outgoing: NeighborCounts,
+    incoming: NeighborCounts,
+    mapping: Mapping[str, str],
+) -> NeighborFingerprint:
+    mapped_out: Counter[str] = Counter()
+    mapped_in: Counter[str] = Counter()
     for neighbor, count in outgoing[function].items():
         if neighbor in mapping:
             mapped_out[mapping[neighbor]] += count
@@ -87,7 +112,12 @@ def _source_neighbor_fingerprint(function, outgoing, incoming, mapping):
     return tuple(sorted(mapped_out.items())), tuple(sorted(mapped_in.items()))
 
 
-def _target_neighbor_fingerprint(function, outgoing, incoming, mapped_targets):
+def _target_neighbor_fingerprint(
+    function: str,
+    outgoing: NeighborCounts,
+    incoming: NeighborCounts,
+    mapped_targets: set[str],
+) -> NeighborFingerprint:
     mapped_out = tuple(
         sorted(
             (neighbor, count)
@@ -105,34 +135,13 @@ def _target_neighbor_fingerprint(function, outgoing, incoming, mapped_targets):
     return mapped_out, mapped_in
 
 
-def match_structural_functions(
-    source_export,
-    target_export,
-    source_interp,
-    target_interp,
-    function_matches,
-    interp_correspondence=None,
-    *,
-    minimum_neighbor_anchors=2,
-):
-    """Extend hash matches with reviewed contracts and unique graph fingerprints."""
-    if minimum_neighbor_anchors < 2:
-        raise CorrespondenceError("structural matching needs at least two anchors")
-    source_signatures = read_signatures(Path(source_export) / "function_signatures.csv")
-    target_signatures = read_signatures(Path(target_export) / "function_signatures.csv")
-    correspondence_rows = (
-        read_interp_correspondence(interp_correspondence)
-        if interp_correspondence is not None
-        else None
-    )
-    pairs = pair_interp(
-        read_interp(source_interp),
-        read_interp(target_interp),
-        correspondence_rows,
-    )
-    mapping = {}
-    kinds = {}
-    digests = {}
+def _seed_contract_mappings(
+    pairs: Sequence[tuple[dict[str, str], dict[str, str]]],
+    function_matches: Iterable[FunctionMatch],
+) -> tuple[dict[str, str], dict[str, str], dict[str, str]]:
+    mapping: dict[str, str] = {}
+    kinds: dict[str, str] = {}
+    digests: dict[str, str] = {}
     for match in function_matches:
         _add_mapping(
             mapping,
@@ -156,18 +165,24 @@ def match_structural_functions(
                 "interpolation-contract",
                 _fingerprint_digest((field, source, target)),
             )
+    return mapping, kinds, digests
 
-    source_rows = _accessor_contract_rows(source_export, [source for source, _ in pairs])
-    target_rows = _accessor_contract_rows(target_export, [target for _, target in pairs])
-    source_by_signature = defaultdict(list)
-    target_by_signature = defaultdict(list)
+
+def _add_unique_contract_call_mappings(
+    source_rows: Mapping[str, Mapping[int, Sequence[dict[str, str]]]],
+    target_rows: Mapping[str, Mapping[int, Sequence[dict[str, str]]]],
+    state: tuple[dict[str, str], dict[str, str], dict[str, str]],
+) -> None:
+    mapping, kinds, digests = state
+    source_by_signature: defaultdict[ContractSignature, list[str]] = defaultdict(list)
+    target_by_signature: defaultdict[ContractSignature, list[str]] = defaultdict(list)
     for accessor, rows in source_rows.items():
         source_by_signature[_contract_call_signature(rows)].append(accessor)
     for accessor, rows in target_rows.items():
         target_by_signature[_contract_call_signature(rows)].append(accessor)
     for signature, sources in sorted(source_by_signature.items()):
-        targets = target_by_signature.get(signature, ())
-        if len(sources) == len(targets) == 1:
+        targets = target_by_signature.get(signature)
+        if targets is not None and len(sources) == len(targets) == 1:
             _add_mapping(
                 mapping,
                 kinds,
@@ -178,12 +193,22 @@ def match_structural_functions(
                 _fingerprint_digest(signature),
             )
 
+
+def _propagate_neighbor_fingerprints(
+    exports: tuple[str | Path, str | Path],
+    signatures: tuple[Mapping[str, object], Mapping[str, object]],
+    state: tuple[dict[str, str], dict[str, str], dict[str, str]],
+    minimum_neighbor_anchors: int,
+) -> None:
+    source_export, target_export = exports
+    source_signatures, target_signatures = signatures
+    mapping, kinds, digests = state
     source_out, source_in = _read_calls(source_export)
     target_out, target_in = _read_calls(target_export)
     while True:
         mapped_targets = set(mapping.values())
-        source_index = defaultdict(list)
-        target_index = defaultdict(list)
+        source_index: defaultdict[NeighborFingerprint, list[str]] = defaultdict(list)
+        target_index: defaultdict[NeighborFingerprint, list[str]] = defaultdict(list)
         for function in source_signatures:
             if function in mapping:
                 continue
@@ -216,7 +241,44 @@ def match_structural_functions(
                 _fingerprint_digest(fingerprint),
             )
 
-    result = []
+
+def match_structural_functions(  # noqa: PLR0913, PLR0917
+    source_export: str | Path,
+    target_export: str | Path,
+    source_interp: str | Path,
+    target_interp: str | Path,
+    function_matches: Iterable[FunctionMatch],
+    interp_correspondence: str | Path | None = None,
+    *,
+    minimum_neighbor_anchors: int = 2,
+) -> tuple[FunctionMatch, ...]:
+    """Extend hash matches with reviewed contracts and unique graph fingerprints."""
+    if minimum_neighbor_anchors < 2:
+        raise CorrespondenceError("structural matching needs at least two anchors")
+    source_signatures = read_signatures(Path(source_export) / "function_signatures.csv")
+    target_signatures = read_signatures(Path(target_export) / "function_signatures.csv")
+    correspondence_rows = (
+        read_interp_correspondence(interp_correspondence)
+        if interp_correspondence is not None
+        else None
+    )
+    pairs = pair_interp(
+        read_interp(source_interp),
+        read_interp(target_interp),
+        correspondence_rows,
+    )
+    state = _seed_contract_mappings(pairs, function_matches)
+    source_rows = _accessor_contract_rows(source_export, [source for source, _ in pairs])
+    target_rows = _accessor_contract_rows(target_export, [target for _, target in pairs])
+    _add_unique_contract_call_mappings(source_rows, target_rows, state)
+    _propagate_neighbor_fingerprints(
+        (source_export, target_export),
+        (source_signatures, target_signatures),
+        state,
+        minimum_neighbor_anchors,
+    )
+    mapping, kinds, digests = state
+    result: list[FunctionMatch] = []
     for source, target in sorted(mapping.items()):
         if source not in source_signatures or target not in target_signatures:
             continue
@@ -236,14 +298,14 @@ def match_structural_functions(
     return tuple(result)
 
 
-def structural_accessor_matches(
-    source_export,
-    target_export,
-    source_interp,
-    target_interp,
-    function_matches,
-    interp_correspondence=None,
-):
+def structural_accessor_matches(  # noqa: PLR0913, PLR0917
+    source_export: str | Path,
+    target_export: str | Path,
+    source_interp: str | Path,
+    target_interp: str | Path,
+    function_matches: Iterable[FunctionMatch],
+    interp_correspondence: str | Path | None = None,
+) -> tuple[StorageAccessorMatch, ...]:
     """Keep injective structural function pairs that share reviewed contracts."""
     correspondence_rows = (
         read_interp_correspondence(interp_correspondence)
@@ -257,7 +319,7 @@ def structural_accessor_matches(
     )
     source_rows = _accessor_contract_rows(source_export, [source for source, _ in pairs])
     target_rows = _accessor_contract_rows(target_export, [target for _, target in pairs])
-    result = []
+    result: list[StorageAccessorMatch] = []
     for match in function_matches:
         source_contracts = set(source_rows.get(match.source, ()))
         target_contracts = set(target_rows.get(match.target, ()))
@@ -277,7 +339,10 @@ def structural_accessor_matches(
     return tuple(result)
 
 
-def read_function_sites(export_dir, image_data=None):
+def read_function_sites(
+    export_dir: str | Path,
+    image_data: bytes | None = None,
+) -> dict[tuple[str, str], tuple[int, str]]:
     try:
         return l0_store.derive_sites(export_dir, image_data=image_data)
     except l0_store.L0StoreError as error:
@@ -286,7 +351,10 @@ def read_function_sites(export_dir, image_data=None):
         ) from error
 
 
-def read_function_references(export_dir, image_data=None):
+def read_function_references(
+    export_dir: str | Path,
+    image_data: bytes | None = None,
+) -> tuple[InstructionReference, ...]:
     try:
         raw_rows = l0_store.read_references(export_dir, image_data=image_data, need_ordinal=True)
     except l0_store.L0StoreError as error:
@@ -294,8 +362,8 @@ def read_function_references(export_dir, image_data=None):
             f"function-reference export cannot be read: {export_dir}: {error}"
         ) from error
 
-    rows = []
-    seen = {}
+    rows: list[InstructionReference] = []
+    seen: dict[tuple[str, str, str, str], tuple[int, str, int, str]] = {}
     for row in raw_rows:
         for field in (row.func_addr, row.ins_addr, row.ref_addr):
             if not ADDRESS_RE.fullmatch(field):
@@ -335,19 +403,21 @@ def read_function_references(export_dir, image_data=None):
 
 
 def match_references(
-    source_export,
-    target_export,
-    function_matches,
-    source_image=None,
-    target_image=None,
-):
+    source_export: str | Path,
+    target_export: str | Path,
+    function_matches: Iterable[FunctionMatch],
+    source_image: str | Path | None = None,
+    target_image: str | Path | None = None,
+) -> tuple[ReferenceMatch, ...]:
     """Pair ROM references at equal instruction ordinals in matched functions."""
     source_data = Path(source_image).read_bytes() if source_image is not None else None
     target_data = Path(target_image).read_bytes() if target_image is not None else None
     source_rows = read_function_references(source_export, image_data=source_data)
     target_rows = read_function_references(target_export, image_data=target_data)
     functions = {match.source: match for match in function_matches}
-    target_index = defaultdict(list)
+    target_index: defaultdict[tuple[str, int, str, int, str], list[InstructionReference]] = (
+        defaultdict(list)
+    )
     for row in target_rows:
         target_index[
             (
@@ -359,7 +429,7 @@ def match_references(
             )
         ].append(row)
 
-    result = []
+    result: list[ReferenceMatch] = []
     for source in source_rows:
         function = functions.get(source.func_addr)
         if function is None:

@@ -23,7 +23,9 @@ def projection(request, tmp_path, monkeypatch):
     content = "key,value\nfixture,1\n"
     if request.param == "rom-report":
         monkeypatch.setattr(homology, "build_report", lambda: content)
-        check = lambda: homology.main(["--check", "--output", str(path)])
+
+        def check():
+            return homology.main(["--check", "--output", str(path)])
     elif request.param == "census":
         content = census.render_ledger([])
         monkeypatch.setattr(census.rom_sources, "l0_dir", lambda rom: tmp_path)
@@ -38,7 +40,9 @@ def projection(request, tmp_path, monkeypatch):
         monkeypatch.setattr(census, "build_ledger", lambda *args: [])
         monkeypatch.setattr(census, "validate_ledger", lambda *args: {})
         monkeypatch.setattr(census, "render_summary", lambda summary: "fixture summary")
-        check = lambda: census.main(["--check", "--output", str(path)])
+
+        def check():
+            return census.main(["--check", "--output", str(path)])
     elif request.param == "profile":
         manifest = object()
         monkeypatch.setattr(profile, "load_manifest", lambda source=None: manifest)
@@ -91,18 +95,25 @@ def projection(request, tmp_path, monkeypatch):
                 return list(csv.DictReader(source))
 
         monkeypatch.setattr(dtc, "read_registry", read)
-        check = lambda: dtc.main(["TARGET"])
+
+        def check():
+            return dtc.main(["TARGET"])
     elif request.param == "native-file":
         entry = {"path": path.name, "generator": "kb.project:fixture"}
         monkeypatch.setattr(project, "renderings", lambda root, selected: {path.name: content})
-        check = lambda: int(bool(project._compare(tmp_path, entry, [path.name])))
+
+        def check():
+            return int(bool(project._compare(tmp_path, entry, [path.name])))
     else:
         path = tmp_path / "document.md"
         begin, end = project.markers("fixture")
         expected = "\nfixture body\n"
         content = "Manual prefix\n" + begin + expected + end + "\nManual suffix\n"
         entry = {"path": path.name + "#fixture"}
-        check = lambda: int(project.current(tmp_path, entry) != expected)
+
+        def check():
+            return int(project.current(tmp_path, entry) != expected)
+
     path.write_bytes(content.encode())
     return path, check
 

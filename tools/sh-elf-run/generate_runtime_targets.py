@@ -1,15 +1,16 @@
-#!/usr/bin/env python3
 """Independently assemble and lock Rolling Launch, telemetry, or relocated payloads."""
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 TOOL_DIR = Path(__file__).resolve().parent
 ROOT = TOOL_DIR.parents[1]
@@ -17,9 +18,9 @@ for item in (TOOL_DIR, ROOT):
     if str(item) not in sys.path:
         sys.path.insert(0, str(item))
 
-import verify_eep_kernel
-import verify_map_switching
-from _generate_runtime_targets_locks import (
+import verify_eep_kernel  # noqa: E402
+import verify_map_switching  # noqa: E402
+from _generate_runtime_targets_locks import (  # noqa: E402
     TELEMETRY_UPDATE_COMMAND,
     _assemble,
     _checked_telemetry,
@@ -33,7 +34,7 @@ from _generate_runtime_targets_locks import (
     update_telemetry,
 )
 
-from patches import (
+from patches import (  # noqa: E402
     can_telemetry_assembly,
     can_telemetry_compose,
     can_telemetry_layout,
@@ -53,13 +54,42 @@ from patches import (
     runtime_targets,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
-def build_eep_kernel():
+__all__ = [
+    "ROOT",
+    "TELEMETRY_UPDATE_COMMAND",
+    "TOOL_DIR",
+    "_assemble",
+    "_checked_telemetry",
+    "_derive_telemetry",
+    "_hex_block",
+    "_replace_files",
+    "build_eep_kernel",
+    "build_live_tuning",
+    "build_live_tuning_1me3b",
+    "build_live_tuning_for_rom",
+    "build_locks",
+    "build_rolling",
+    "build_rotational_idle",
+    "build_telemetry",
+    "main",
+    "render",
+    "update_live_tuning",
+    "update_rolling",
+    "update_rotational_idle",
+    "update_telemetry",
+    "verify_map_switching",
+]
+
+
+def build_eep_kernel() -> str:
     """Reconstruct, audit, simulate, and render the SH-2E EEPROM RAM-kernel payload module."""
     return verify_eep_kernel.build_payload_module()
 
 
-def build_rotational_idle():
+def build_rotational_idle() -> str:
     """Reconstruct the canonical Rotational Idle manifest with GNU sh-elf-as."""
     layout = rotational_idle_layout.load_layout()
     rotational_idle_layout.validate_structure(layout)
@@ -70,7 +100,7 @@ def build_rotational_idle():
     return rotational_idle_assembly.render_payloads(layout, blobs)
 
 
-def build_live_tuning_for_rom(rom: str = "JK08A"):
+def build_live_tuning_for_rom(rom: str = "JK08A") -> str:
     """Reconstruct a Live Tuning manifest for ``rom`` with GNU sh-elf-as."""
     layout = live_tuning_layout.load_layout(rom)
     live_tuning_layout.validate_structure(layout)
@@ -82,17 +112,17 @@ def build_live_tuning_for_rom(rom: str = "JK08A"):
     return live_tuning_assembly.render_payloads(layout, blobs)
 
 
-def build_live_tuning():
+def build_live_tuning() -> str:
     """Reconstruct the canonical JK08A Live Tuning manifest with GNU sh-elf-as."""
     return build_live_tuning_for_rom("JK08A")
 
 
-def build_live_tuning_1me3b():
+def build_live_tuning_1me3b() -> str:
     """Reconstruct the exact 1ME3B Live Tuning manifest with GNU sh-elf-as."""
     return build_live_tuning_for_rom("1ME3B")
 
 
-def build_rolling():
+def build_rolling() -> str:
     """Reconstruct the canonical Launch Control manifest with GNU sh-elf-as."""
     layout = launch_control_layout.load_layout()
     launch_control_layout.validate_structure(layout)
@@ -103,14 +133,14 @@ def build_rolling():
     return launch_control_assembly.render_payloads(layout, blobs)
 
 
-def build_telemetry():
+def build_telemetry() -> str:
     """Reconstruct the canonical manifest with the existing GNU unit assembler."""
     layout = can_telemetry_layout.load_layout()
     can_telemetry_layout.validate_structure(layout)
     return _checked_telemetry(layout, _assemble)
 
 
-def build_locks(rom):
+def build_locks(rom: str) -> runtime_targets.PayloadLocks:
     # A relocated target carries no Rolling Launch stage; telemetry composes on
     # the map stage only when capabilities.can_telemetry is enabled.
     projected = runtime_targets.project_relocated_target(rom)
@@ -129,13 +159,13 @@ def build_locks(rom):
         map_payloads = _assemble(projected.map_layout, map_parsed, build_dir)
         telemetry_payloads = (
             _assemble(projected.telemetry_layout, telemetry_parsed, build_dir)
-            if projected.telemetry_layout is not None
+            if projected.telemetry_layout is not None and telemetry_parsed is not None
             else {}
         )
 
     provisional = runtime_targets.PayloadLocks(
         rom=rom,
-        stock_sha256=runtime_targets._sha256(projected.stock_image.data),
+        stock_sha256=hashlib.sha256(projected.stock_image.data).hexdigest(),
         map_stage_sha256=runtime_targets.ZERO_SHA256,
         rolling_stage_sha256=runtime_targets.ZERO_SHA256,
         telemetry_stage_sha256=runtime_targets.ZERO_SHA256,
@@ -156,7 +186,7 @@ def build_locks(rom):
     map_switching_assembly.validate_instruction_semantics(
         target.map_layout, map_parsed, map_payloads
     )
-    if target.telemetry_layout is not None:
+    if target.telemetry_layout is not None and telemetry_parsed is not None:
         can_telemetry_assembly.validate_instruction_semantics(
             target.telemetry_layout, telemetry_parsed, telemetry_payloads
         )
@@ -187,30 +217,30 @@ def build_locks(rom):
     )
 
 
-def _is_native_fn(func):
-    return (
+def _is_native_fn(func: object) -> bool:
+    return bool(
         callable(func)
         and getattr(func, "__module__", None) == __name__
         and getattr(func, "__name__", "") != "<lambda>"
     )
 
 
-def _worker_count(task_count, jobs=None):
+def _worker_count(task_count: int, jobs: int | None = None) -> int:
     if jobs is not None:
         return max(1, min(task_count, jobs))
     return max(1, min(task_count, os.cpu_count() or 1))
 
 
 def _run_all_builders(
-    roms,
+    roms: Sequence[str],
     *,
-    jobs=None,
-    include_live_tuning=False,
-    include_live_tuning_1me3b=False,
-):
+    jobs: int | None = None,
+    include_live_tuning: bool = False,
+    include_live_tuning_1me3b: bool = False,
+) -> tuple[str, str, str, str | None, str | None, str]:
     task_count = len(roms) + 3 + int(include_live_tuning) + int(include_live_tuning_1me3b)
     workers = _worker_count(task_count, jobs)
-    builders = [build_rolling, build_telemetry, build_rotational_idle, build_locks]
+    builders: list[object] = [build_rolling, build_telemetry, build_rotational_idle, build_locks]
     if include_live_tuning:
         builders.append(build_live_tuning)
     if include_live_tuning_1me3b:
@@ -243,7 +273,7 @@ def _run_all_builders(
     )
 
 
-def main(argv=None):
+def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--output",
@@ -291,11 +321,14 @@ def main(argv=None):
         "--update",
         action="store_true",
         help=(
-            "with --telemetry, --rolling, --rotational-idle, or --live-tuning, derive the layout locks from the assembled units "
-            "and rewrite them with the manifest"
+            "with --telemetry, --rolling, --rotational-idle, or --live-tuning, derive the "
+            "layout locks from the assembled units and rewrite them with the manifest"
         ),
     )
-    args = parser.parse_args(argv)
+    return parser
+
+
+def _validate_args(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
     selected_families = sum(
         bool(flag)
         for flag in (
@@ -308,202 +341,230 @@ def main(argv=None):
     )
     if args.all and (selected_families > 0 or args.update or args.output):
         parser.error(
-            "--all excludes --rolling, --telemetry, --rotational-idle, --live-tuning, --eep-kernel, --update, and --output"
+            "--all excludes --rolling, --telemetry, --rotational-idle, "
+            "--live-tuning, --eep-kernel, --update, and --output"
         )
     if selected_families > 1:
         parser.error(
-            "--rolling, --telemetry, --rotational-idle, --live-tuning, and --eep-kernel are mutually exclusive"
+            "--rolling, --telemetry, --rotational-idle, --live-tuning, "
+            "and --eep-kernel are mutually exclusive"
         )
     if args.update and (selected_families == 0 or args.eep_kernel or args.check):
         parser.error(
-            "--update requires --telemetry, --rolling, --rotational-idle, or --live-tuning and excludes --check"
+            "--update requires --telemetry, --rolling, --rotational-idle, "
+            "or --live-tuning and excludes --check"
         )
-    if args.all:
-        roms = runtime_targets.RELOCATED_ROMS
-        include_live_tuning = live_tuning_layout.load_layout().payloads_ready
-        include_live_tuning_1me3b = live_tuning_layout.load_layout("1ME3B").payloads_ready
-        try:
-            (
-                rolling_content,
-                telemetry_content,
-                rotational_content,
-                live_tuning_content,
-                live_tuning_1me3b_content,
-                relocated_content,
-            ) = _run_all_builders(
-                roms,
-                jobs=args.jobs,
-                include_live_tuning=include_live_tuning,
-                include_live_tuning_1me3b=include_live_tuning_1me3b,
-            )
-        except can_telemetry_locks.LockError as error:
-            parser.error(str(error))
-        results = [
-            ("family=launch_control", launch_control_assembly.DEFAULT_PAYLOADS, rolling_content),
-            ("family=telemetry", can_telemetry_assembly.DEFAULT_PAYLOADS, telemetry_content),
-            (
-                "family=rotational_idle",
-                rotational_idle_assembly.DEFAULT_PAYLOADS,
-                rotational_content,
-            ),
-        ]
-        if include_live_tuning:
-            results.append(
-                ("family=live_tuning", live_tuning_assembly.DEFAULT_PAYLOADS, live_tuning_content)
-            )
-        if include_live_tuning_1me3b:
-            results.append(
-                (
-                    "family=live_tuning_1me3b",
-                    live_tuning_assembly.ME3B_PAYLOADS,
-                    live_tuning_1me3b_content,
-                )
-            )
-        results.append(
-            (f"targets={len(roms)}", runtime_targets.DEFAULT_PAYLOADS, relocated_content)
-        )
-        for scope, path, content in results:
-            encoded = content.encode("utf-8")
-            if args.check:
-                try:
-                    current = path.read_bytes()
-                except OSError as error:
-                    parser.error(str(error))
-                if current != encoded:
-                    parser.error(f"generated payloads differ: {path}")
-            else:
-                path.write_bytes(encoded)
-            print(f"status=PASS output={path} {scope}")
-        return 0
-    if args.live_tuning and args.output is None:
-        lt_targets = (
-            (
-                "JK08A",
-                live_tuning_layout.DEFAULT_MANIFEST,
-                live_tuning_assembly.DEFAULT_PAYLOADS,
-                build_live_tuning,
-                "family=live_tuning",
-            ),
-            (
-                "1ME3B",
-                live_tuning_layout.ME3B_MANIFEST,
-                live_tuning_assembly.ME3B_PAYLOADS,
-                build_live_tuning_1me3b,
-                "family=live_tuning_1me3b",
-            ),
-        )
-        if args.update:
-            for rom, layout_path, payload_path, _builder, scope in lt_targets:
-                try:
-                    layout_text, content, changed = update_live_tuning(
-                        live_tuning_layout.load_layout(layout_path),
-                        layout_path.read_text(encoding="utf-8"),
-                    )
-                except ValueError as error:
-                    parser.error(str(error))
-                _replace_files({layout_path: layout_text, payload_path: content})
-                for field, declared, derived in changed:
-                    print(f"lock {rom}.{field}: {declared} -> {derived}")
-                print(
-                    f"status=PASS output={payload_path} layout={layout_path} "
-                    f"{scope} changed_locks={len(changed)}"
-                )
-            return 0
-        for _rom, _layout_path, payload_path, builder, scope in lt_targets:
-            encoded = builder().encode("utf-8")
-            if args.check:
-                try:
-                    current = payload_path.read_bytes()
-                except OSError as error:
-                    parser.error(str(error))
-                if current != encoded:
-                    parser.error(f"generated payloads differ: {payload_path}")
-            else:
-                payload_path.write_bytes(encoded)
-            print(f"status=PASS output={payload_path} {scope}")
-        return 0
-    output = args.output or (
-        launch_control_assembly.DEFAULT_PAYLOADS
-        if args.rolling
-        else can_telemetry_assembly.DEFAULT_PAYLOADS
-        if args.telemetry
-        else rotational_idle_assembly.DEFAULT_PAYLOADS
-        if args.rotational_idle
-        else live_tuning_assembly.DEFAULT_PAYLOADS
-        if args.live_tuning
-        else verify_eep_kernel.PAYLOAD_PY
-        if args.eep_kernel
-        else runtime_targets.DEFAULT_PAYLOADS
-    )
-    if args.update:
-        if args.rolling:
-            layout_module, update, family = launch_control_layout, update_rolling, "launch_control"
-        elif args.telemetry:
-            layout_module, update, family = can_telemetry_layout, update_telemetry, "telemetry"
-        elif args.rotational_idle:
-            layout_module, update, family = (
-                rotational_idle_layout,
-                update_rotational_idle,
-                "rotational_idle",
-            )
-        else:
-            layout_module, update, family = live_tuning_layout, update_live_tuning, "live_tuning"
-        layout_path = layout_module.DEFAULT_MANIFEST
-        try:
-            layout_text, content, changed = update(
-                layout_module.load_layout(layout_path),
-                layout_path.read_text(encoding="utf-8"),
-            )
-        except ValueError as error:
-            parser.error(str(error))
-        _replace_files({layout_path: layout_text, output: content})
-        for field, declared, derived in changed:
-            print(f"lock {field}: {declared} -> {derived}")
-        print(
-            f"status=PASS output={output} layout={layout_path} "
-            f"family={family} changed_locks={len(changed)}"
-        )
-        return 0
-    if args.rolling:
-        content = build_rolling()
-        scope = "family=rolling"
-    elif args.rotational_idle:
-        content = build_rotational_idle()
-        scope = "family=rotational_idle"
-    elif args.live_tuning:
-        content = build_live_tuning()
-        scope = "family=live_tuning"
-    elif args.eep_kernel:
-        content = build_eep_kernel()
-        scope = "family=eep_kernel"
-    elif args.telemetry:
-        try:
-            content = build_telemetry()
-        except can_telemetry_locks.LockError as error:
-            parser.error(str(error))
-        scope = "family=telemetry"
-    else:
-        roms = runtime_targets.RELOCATED_ROMS
-        workers = _worker_count(len(roms), args.jobs)
-        if workers > 1 and _is_native_fn(build_locks):
-            with ProcessPoolExecutor(max_workers=workers) as pool:
-                locks = list(pool.map(build_locks, roms))
-        else:
-            locks = [build_locks(rom) for rom in roms]
-        content = render(locks)
-        scope = f"targets={len(roms)}"
+
+
+def _write_or_check(
+    parser: argparse.ArgumentParser,
+    path: Path,
+    content: str,
+    *,
+    check: bool,
+    scope: str,
+) -> None:
     encoded = content.encode("utf-8")
-    if args.check:
+    if check:
         try:
-            current = output.read_bytes()
+            current = path.read_bytes()
         except OSError as error:
             parser.error(str(error))
         if current != encoded:
-            parser.error(f"generated payloads differ: {output}")
-        print(f"status=PASS output={output} {scope}")
+            parser.error(f"generated payloads differ: {path}")
+    else:
+        path.write_bytes(encoded)
+    print(f"status=PASS output={path} {scope}")
+
+
+def _run_all_mode(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    roms = runtime_targets.RELOCATED_ROMS
+    include_live_tuning = live_tuning_layout.load_layout().payloads_ready
+    include_live_tuning_1me3b = live_tuning_layout.load_layout("1ME3B").payloads_ready
+    try:
+        (
+            rolling_content,
+            telemetry_content,
+            rotational_content,
+            live_tuning_content,
+            live_tuning_1me3b_content,
+            relocated_content,
+        ) = _run_all_builders(
+            roms,
+            jobs=args.jobs,
+            include_live_tuning=include_live_tuning,
+            include_live_tuning_1me3b=include_live_tuning_1me3b,
+        )
+    except can_telemetry_locks.LockError as error:
+        parser.error(str(error))
+    results: list[tuple[str, Path, str]] = [
+        ("family=launch_control", launch_control_assembly.DEFAULT_PAYLOADS, rolling_content),
+        ("family=telemetry", can_telemetry_assembly.DEFAULT_PAYLOADS, telemetry_content),
+        ("family=rotational_idle", rotational_idle_assembly.DEFAULT_PAYLOADS, rotational_content),
+    ]
+    if include_live_tuning and live_tuning_content is not None:
+        results.append(
+            ("family=live_tuning", live_tuning_assembly.DEFAULT_PAYLOADS, live_tuning_content)
+        )
+    if include_live_tuning_1me3b and live_tuning_1me3b_content is not None:
+        results.append(
+            (
+                "family=live_tuning_1me3b",
+                live_tuning_assembly.ME3B_PAYLOADS,
+                live_tuning_1me3b_content,
+            )
+        )
+    results.append((f"targets={len(roms)}", runtime_targets.DEFAULT_PAYLOADS, relocated_content))
+    for scope, path, content in results:
+        _write_or_check(parser, path, content, check=args.check, scope=scope)
+    return 0
+
+
+def _run_live_tuning_default_mode(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    lt_targets: tuple[tuple[str, Path, Path, Callable[[], str], str], ...] = (
+        (
+            "JK08A",
+            live_tuning_layout.DEFAULT_MANIFEST,
+            live_tuning_assembly.DEFAULT_PAYLOADS,
+            build_live_tuning,
+            "family=live_tuning",
+        ),
+        (
+            "1ME3B",
+            live_tuning_layout.ME3B_MANIFEST,
+            live_tuning_assembly.ME3B_PAYLOADS,
+            build_live_tuning_1me3b,
+            "family=live_tuning_1me3b",
+        ),
+    )
+    if args.update:
+        for rom, layout_path, payload_path, _builder, scope in lt_targets:
+            try:
+                layout_text, content, changed = update_live_tuning(
+                    live_tuning_layout.load_layout(layout_path),
+                    layout_path.read_text(encoding="utf-8"),
+                )
+            except ValueError as error:
+                parser.error(str(error))
+            _replace_files({layout_path: layout_text, payload_path: content})
+            for field, declared, derived in changed:
+                print(f"lock {rom}.{field}: {declared} -> {derived}")
+            print(
+                f"status=PASS output={payload_path} layout={layout_path} "
+                f"{scope} changed_locks={len(changed)}"
+            )
         return 0
-    output.write_bytes(encoded)
-    print(f"status=PASS output={output} {scope}")
+    for _rom, _layout_path, payload_path, builder, scope in lt_targets:
+        _write_or_check(parser, payload_path, builder(), check=args.check, scope=scope)
+    return 0
+
+
+def _default_output_path(args: argparse.Namespace) -> Path:
+    if args.output is not None:
+        return Path(args.output)
+    for flag, default_path in (
+        (args.rolling, launch_control_assembly.DEFAULT_PAYLOADS),
+        (args.telemetry, can_telemetry_assembly.DEFAULT_PAYLOADS),
+        (args.rotational_idle, rotational_idle_assembly.DEFAULT_PAYLOADS),
+        (args.live_tuning, live_tuning_assembly.DEFAULT_PAYLOADS),
+        (args.eep_kernel, verify_eep_kernel.PAYLOAD_PY),
+    ):
+        if flag:
+            return default_path
+    return runtime_targets.DEFAULT_PAYLOADS
+
+
+def _dispatch_update(
+    args: argparse.Namespace,
+) -> tuple[Path, str, str, str, Sequence[tuple[str, object, object]]]:
+    if args.rolling:
+        layout_path = launch_control_layout.DEFAULT_MANIFEST
+        layout_text, content, changed = update_rolling(
+            launch_control_layout.load_layout(layout_path),
+            layout_path.read_text(encoding="utf-8"),
+        )
+        return layout_path, "launch_control", layout_text, content, changed
+    if args.telemetry:
+        layout_path = can_telemetry_layout.DEFAULT_MANIFEST
+        layout_text, content, changed = update_telemetry(
+            can_telemetry_layout.load_layout(layout_path),
+            layout_path.read_text(encoding="utf-8"),
+        )
+        return layout_path, "telemetry", layout_text, content, changed
+    if args.rotational_idle:
+        layout_path = rotational_idle_layout.DEFAULT_MANIFEST
+        layout_text, content, changed = update_rotational_idle(
+            rotational_idle_layout.load_layout(layout_path),
+            layout_path.read_text(encoding="utf-8"),
+        )
+        return layout_path, "rotational_idle", layout_text, content, changed
+    layout_path = live_tuning_layout.DEFAULT_MANIFEST
+    layout_text, content, changed = update_live_tuning(
+        live_tuning_layout.load_layout(layout_path),
+        layout_path.read_text(encoding="utf-8"),
+    )
+    return layout_path, "live_tuning", layout_text, content, changed
+
+
+def _run_update_mode(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+    output: Path,
+) -> int:
+    try:
+        layout_path, family, layout_text, content, changed = _dispatch_update(args)
+    except ValueError as error:
+        parser.error(str(error))
+    _replace_files({layout_path: layout_text, output: content})
+    for field, declared, derived in changed:
+        print(f"lock {field}: {declared} -> {derived}")
+    print(
+        f"status=PASS output={output} layout={layout_path} "
+        f"family={family} changed_locks={len(changed)}"
+    )
+    return 0
+
+
+def _build_single_family(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+) -> tuple[str, str]:
+    if args.rolling:
+        return build_rolling(), "family=rolling"
+    if args.rotational_idle:
+        return build_rotational_idle(), "family=rotational_idle"
+    if args.live_tuning:
+        return build_live_tuning(), "family=live_tuning"
+    if args.eep_kernel:
+        return build_eep_kernel(), "family=eep_kernel"
+    if args.telemetry:
+        try:
+            return build_telemetry(), "family=telemetry"
+        except can_telemetry_locks.LockError as error:
+            parser.error(str(error))
+    roms = runtime_targets.RELOCATED_ROMS
+    workers = _worker_count(len(roms), args.jobs)
+    if workers > 1 and _is_native_fn(build_locks):
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            locks = list(pool.map(build_locks, roms))
+    else:
+        locks = [build_locks(rom) for rom in roms]
+    return render(locks), f"targets={len(roms)}"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = _build_arg_parser()
+    args = parser.parse_args(argv)
+    _validate_args(parser, args)
+    if args.all:
+        return _run_all_mode(parser, args)
+    if args.live_tuning and args.output is None:
+        return _run_live_tuning_default_mode(parser, args)
+    output = _default_output_path(args)
+    if args.update:
+        return _run_update_mode(parser, args, output)
+    content, scope = _build_single_family(parser, args)
+    _write_or_check(parser, output, content, check=args.check, scope=scope)
     return 0
 
 

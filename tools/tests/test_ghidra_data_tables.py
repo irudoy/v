@@ -8,7 +8,7 @@ from kb.repo import KbError
 
 from kb import ghidra_preparation as prep
 from kb import repo
-from tools.tests.test_ghidra_preparation import prepared_root
+from tools.tests.test_ghidra_preparation import make_prepared_root
 
 
 def register_table(root, row):
@@ -22,8 +22,8 @@ def register_table(root, row):
 
 
 @pytest.fixture
-def data_table_root(prepared_root):
-    root, original = prepared_root
+def data_table_root(tmp_path):
+    root, original = make_prepared_root(tmp_path)
     data = bytearray(original)
     data[0x80:0x90] = bytes.fromhex("ff0eff0cfff20000000a001600240034")
     image = bytes(data)
@@ -32,15 +32,15 @@ def data_table_root(prepared_root):
     (root / "rom-images/T1/T1.bin").write_bytes(image)
     for path in (root / repo.CATALOG, root / prep.SEEDS / "t1.toml"):
         path.write_text(path.read_text().replace(old, digest))
-    row = dict(
-        start="00000080",
-        end="00000090",
-        element="s16",
-        sha256=hashlib.sha256(image[0x80:0x90]).hexdigest(),
-        former_entry="00000088",
-        former_end="00000090",
-        former_instruction_sha256=hashlib.sha256(image[0x88:0x90]).hexdigest(),
-    )
+    row = {
+        "start": "00000080",
+        "end": "00000090",
+        "element": "s16",
+        "sha256": hashlib.sha256(image[0x80:0x90]).hexdigest(),
+        "former_entry": "00000088",
+        "former_end": "00000090",
+        "former_instruction_sha256": hashlib.sha256(image[0x88:0x90]).hexdigest(),
+    }
     register_table(root, row)
     return root, image, row
 
@@ -48,6 +48,7 @@ def data_table_root(prepared_root):
 def test_data_table_binds_exact_bytes_and_the_contained_former_body(data_table_root, tmp_path):
     root, image, row = data_table_root
     plan = prep.plan("t1", root)
+    assert plan is not None
     [table] = plan.data_tables
     assert (table.start, table.end, table.element) == (0x80, 0x90, "s16")
     assert table.sha256 == hashlib.sha256(image[0x80:0x90]).hexdigest()
@@ -116,6 +117,7 @@ def test_export_refuses_any_function_or_instruction_in_the_data_table(
 ):
     root, _, _ = data_table_root
     plan = prep.plan("t1", root)
+    assert plan is not None
     seed = plan.seeds[0]
     output = tmp_path / "export"
     output.mkdir()

@@ -1,4 +1,4 @@
-"""Offline tests for tools/nulz_vq_plugin/flashers.py (log bridge, write_blocks safety, CAN sniff)."""
+"""Offline tests for tools/nulz_vq_plugin/flashers.py (log bridge, write_blocks, CAN sniff)."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import sys
 import types
 from collections import deque
 from dataclasses import dataclass
+from typing import Any
 
 import pytest
 
@@ -21,10 +22,18 @@ from tools.hitachi_flasher.simulator import (
 )
 
 
+class _StubModule(types.ModuleType):
+    def __getattr__(self, name: str) -> Any:
+        raise AttributeError(name)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        super().__setattr__(name, value)
+
+
 def _install_nulz_stubs(monkeypatch: pytest.MonkeyPatch):
     """Register minimal nulz.sdk + nulz.transport.isotp stubs for flashers.py unit tests."""
-    nulz_pkg = types.ModuleType("nulz")
-    sdk_mod = types.ModuleType("nulz.sdk")
+    nulz_pkg = _StubModule("nulz")
+    sdk_mod = _StubModule("nulz.sdk")
 
     @dataclass
     class _FlashCapabilities:
@@ -75,8 +84,8 @@ def _install_nulz_stubs(monkeypatch: pytest.MonkeyPatch):
     sdk_mod.TransportConnection = type("TransportConnection", (object,), {})
     sdk_mod.TransportError = type("TransportError", (Exception,), {})
 
-    transport_pkg = types.ModuleType("nulz.transport")
-    isotp_mod = types.ModuleType("nulz.transport.isotp")
+    transport_pkg = _StubModule("nulz.transport")
+    isotp_mod = _StubModule("nulz.transport.isotp")
     isotp_mod.IsoTpError = type("IsoTpError", (Exception,), {})
     isotp_mod.IsoTpTimeoutError = type("IsoTpTimeoutError", (Exception,), {})
     nulz_pkg.sdk = sdk_mod

@@ -1,25 +1,35 @@
-"""Offline tests for VQ HR DTC protocols (Nissan NCS CAN + RE5R05A TCM K-Line) and diagnostics targets."""
+"""Offline tests for VQ HR DTC protocols (Nissan NCS CAN, RE5R05A TCM K-Line) and diagnostics."""
 
 from __future__ import annotations
 
 import importlib
 import sys
 import types
-from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+
+class _StubModule(types.ModuleType):
+    def __getattr__(self, name: str) -> Any:
+        raise AttributeError(name)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        super().__setattr__(name, value)
 
 
 def _install_nulz_diag_stubs(monkeypatch: pytest.MonkeyPatch):
     """Install lightweight nulz.sdk + nulz.protocols.uds stubs when nulz is not installed."""
-    nulz_pkg = types.ModuleType("nulz")
-    sdk_mod = types.ModuleType("nulz.sdk")
-    proto_pkg = types.ModuleType("nulz.protocols")
-    uds_mod = types.ModuleType("nulz.protocols.uds")
-    transport_pkg = types.ModuleType("nulz.transport")
-    isotp_mod = types.ModuleType("nulz.transport.isotp")
+    nulz_pkg = _StubModule("nulz")
+    sdk_mod = _StubModule("nulz.sdk")
+    proto_pkg = _StubModule("nulz.protocols")
+    uds_mod = _StubModule("nulz.protocols.uds")
+    transport_pkg = _StubModule("nulz.transport")
+    isotp_mod = _StubModule("nulz.transport.isotp")
 
     class ProtocolError(RuntimeError):
         pass
@@ -91,7 +101,8 @@ def _install_nulz_diag_stubs(monkeypatch: pytest.MonkeyPatch):
         display_name: str = ""
 
         def dtc_descriptions(self) -> Mapping[str, str]:
-            return {}
+            empty: dict[str, str] = {}
+            return empty
 
         def diagnostic_targets(self):
             return ()
@@ -208,7 +219,7 @@ def _install_nulz_diag_stubs(monkeypatch: pytest.MonkeyPatch):
             self.uds_calls.append((sid, bytes(data)))
             if self._uds_handler is None:
                 raise ProtocolError("no uds_handler attached")
-            return self._uds_handler(sid, bytes(data))
+            return bytes(self._uds_handler(sid, bytes(data)))
 
         def read_dtcs(self, *, status_mask: int = 0xFF, timeout_s: float = 1.0) -> list[DtcEntry]:
             body = self.uds_request(0x19, bytes((0x02, status_mask & 0xFF)), timeout_s=timeout_s)
@@ -217,7 +228,7 @@ def _install_nulz_diag_stubs(monkeypatch: pytest.MonkeyPatch):
             for i in range(0, len(recs) - 3, 4):
                 raw16 = (recs[i] << 8) | recs[i + 1]
                 code = decode_j2012_dtc(raw16)
-                if code:
+                if code is not None:
                     out.append(
                         DtcEntry(
                             code=code,
@@ -302,7 +313,7 @@ class _FakeKlineConnection:
 
     def __init__(self, handler, *, listen_only: bool = False) -> None:
         self._handler = handler
-        self.config = types.SimpleNamespace(listen_only=listen_only)
+        self.config: types.SimpleNamespace | None = types.SimpleNamespace(listen_only=listen_only)
         self.is_open = True
         self.has_hardware_checksum = False
         self._rx_queue: list[bytes] = []
@@ -338,9 +349,7 @@ class _FakeKlineConnection:
 def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    protocols_mod, _, _, NegativeResponseError, ProtocolError = _install_nulz_diag_stubs(
-        monkeypatch
-    )
+    protocols_mod, _, _, neg_resp_err, protocol_err = _install_nulz_diag_stubs(monkeypatch)
 
     # 1) Primary Nissan NCS path: 10 C0 -> 17 FF 00 -> P1089 (current) + U1000 (past)
     def _ncs_kwp17(sid: int, data: bytes) -> bytes:
@@ -351,7 +360,7 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
             return bytes((3, 0x10, 0x89, 0xE0, 0xD0, 0x00, 0x40, 0x03, 0x00, 0x20))
         if sid == 0x14 and data == b"\xff\x00":
             return b"\xff\x00"
-        raise NegativeResponseError(sid, 0x11)
+        raise neg_resp_err(sid, 0x11)
 
     sess = protocols_mod.NissanNcsProtocol().create_session(_FakeUdsConnection(_ncs_kwp17))
     with sess:
@@ -378,19 +387,20 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
     assert decode_st(0x01) == "active"
     assert decode_st(0x00) == "stored"
 
-    # 2) Fallback 0x17 NRC 0x13 (incorrectMessageLength) -> 0x18 00 FF 00; Clear 14 FF 00 NRC 0x13 -> 14 FF FF FF
+    # 2) Fallback 0x17 NRC 0x13 (incorrectMessageLength) -> 0x18 00 FF 00;
+    #    Clear 14 FF 00 NRC 0x13 -> 14 FF FF FF
     def _ncs_kwp18(sid: int, data: bytes) -> bytes:
         if sid == 0x10:
-            raise NegativeResponseError(sid, 0x12)
+            raise neg_resp_err(sid, 0x12)
         if sid == 0x17:
-            raise NegativeResponseError(sid, 0x13)
+            raise neg_resp_err(sid, 0x13)
         if sid == 0x18 and data == b"\x00\xff\x00":
             return bytes((1, 0x51, 0x30, 0xE0))  # C1130
         if sid == 0x14 and data == b"\xff\x00":
-            raise NegativeResponseError(sid, 0x13)
+            raise neg_resp_err(sid, 0x13)
         if sid == 0x14 and data == b"\xff\xff\xff":
             return b""
-        raise NegativeResponseError(sid, 0x11)
+        raise neg_resp_err(sid, 0x11)
 
     sess2 = protocols_mod.NissanNcsProtocol().create_session(_FakeUdsConnection(_ncs_kwp18))
     with sess2:
@@ -402,14 +412,14 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
     # 3) Fallback 0x17 (NRC 0x31) + 0x18 0x00 (NRC 0x12) -> 0x18 0x02 FF 00
     def _ncs_kwp18_mask02(sid: int, data: bytes) -> bytes:
         if sid == 0x10:
-            raise NegativeResponseError(sid, 0x12)
+            raise neg_resp_err(sid, 0x12)
         if sid == 0x17:
-            raise NegativeResponseError(sid, 0x31)
+            raise neg_resp_err(sid, 0x31)
         if sid == 0x18 and data == b"\x00\xff\x00":
-            raise NegativeResponseError(sid, 0x12)
+            raise neg_resp_err(sid, 0x12)
         if sid == 0x18 and data == b"\x02\xff\x00":
             return bytes((1, 0x10, 0x92, 0x60))  # P1092
-        raise NegativeResponseError(sid, 0x11)
+        raise neg_resp_err(sid, 0x11)
 
     sess_m2 = protocols_mod.NissanNcsProtocol().create_session(
         _FakeUdsConnection(_ncs_kwp18_mask02)
@@ -421,12 +431,12 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
     # 4) Fallback 0x17 (NRC 0x31) + 0x18 (NRC 0x11) -> UDS 0x19 0x02 0xFF (no redundant 0x18 0x02)
     def _ncs_uds19(sid: int, data: bytes) -> bytes:
         if sid == 0x17:
-            raise NegativeResponseError(sid, 0x31)
+            raise neg_resp_err(sid, 0x31)
         if sid in (0x10, 0x18):
-            raise NegativeResponseError(sid, 0x11)
+            raise neg_resp_err(sid, 0x11)
         if sid == 0x19 and data[:1] == b"\x02":
             return bytes((0x02, 0xFF, 0x90, 0x15, 0x00, 0x08))  # B1015
-        raise NegativeResponseError(sid, 0x11)
+        raise neg_resp_err(sid, 0x11)
 
     sess3 = protocols_mod.NissanNcsProtocol().create_session(_FakeUdsConnection(_ncs_uds19))
     with sess3:
@@ -439,32 +449,32 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
         _FakeUdsConnection(_ncs_kwp17, listen_only=True)
     )
     with lo_sess:
-        with pytest.raises(ProtocolError, match="listen-only"):
+        with pytest.raises(protocol_err, match="listen-only"):
             lo_sess.read_dtcs()
-        with pytest.raises(ProtocolError, match="listen-only"):
+        with pytest.raises(protocol_err, match="listen-only"):
             lo_sess.clear_dtcs()
 
 
 def test_nissan_tcm_kline_session_read_clear_and_ecu_info(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    protocols_mod, _, _, _, ProtocolError = _install_nulz_diag_stubs(monkeypatch)
+    protocols_mod, _, _, _, protocol_err = _install_nulz_diag_stubs(monkeypatch)
 
     def _tcm_handler(payload: bytes) -> bytes:
+        exact = {
+            # count=2: P1757 (0x1757, confirmed), P1715 (0x1715, pending)
+            b"\x18\x00\xff\x00": bytes((0x58, 2, 0x17, 0x57, 0xE0, 0x17, 0x15, 0x20)),
+            b"\x14\xff\x00": b"\x54\xff\x00",
+            b"\x1a\x80": b"\x5a\x8031036-JK00A",
+            b"\x1a\x84": b"\x5a\x84CAL-JK00A",
+        }
+        if payload in exact:
+            return exact[payload]
         sid = payload[0]
         if sid == 0x81:
             return bytes((0xC1, 0xEF, 0x8F))
         if sid == 0x10:
             return bytes((0x50, payload[1]))
-        if sid == 0x18 and payload == b"\x18\x00\xff\x00":
-            # count=2: P1757 (0x1757, confirmed), P1715 (0x1715, pending)
-            return bytes((0x58, 2, 0x17, 0x57, 0xE0, 0x17, 0x15, 0x20))
-        if sid == 0x14 and payload == b"\x14\xff\x00":
-            return b"\x54\xff\x00"
-        if sid == 0x1A and payload == b"\x1a\x80":
-            return b"\x5a\x8031036-JK00A"
-        if sid == 0x1A and payload == b"\x1a\x84":
-            return b"\x5a\x84CAL-JK00A"
         if sid == 0x82:
             return b"\xc2"
         return bytes((0x7F, sid, 0x11))
@@ -504,22 +514,21 @@ def test_nissan_tcm_kline_session_read_clear_and_ecu_info(
 
     # Fallback 0x18 NRC 0x11 -> 0x17 FF 00 and 14 FF 00 NRC 0x13 -> 14 FF FF FF
     def _tcm_fallback_handler(payload: bytes) -> bytes:
+        exact = {
+            b"\x17\xff\x00": bytes((0x57, 1, 0xD0, 0x00, 0xE0)),  # U1000
+            b"\x14\xff\x00": bytes((0x7F, 0x14, 0x13)),
+            b"\x14\xff\xff\xff": b"\x54",
+        }
+        if payload in exact:
+            return exact[payload]
         sid = payload[0]
-        if sid == 0x81:
-            return bytes((0xC1, 0xEF, 0x8F))
-        if sid == 0x10:
-            return bytes((0x7F, 0x10, 0x11))
-        if sid == 0x18:
-            return bytes((0x7F, 0x18, 0x11))
-        if sid == 0x17 and payload == b"\x17\xff\x00":
-            return bytes((0x57, 1, 0xD0, 0x00, 0xE0))  # U1000
-        if sid == 0x14 and payload == b"\x14\xff\x00":
-            return bytes((0x7F, 0x14, 0x13))
-        if sid == 0x14 and payload == b"\x14\xff\xff\xff":
-            return b"\x54"
-        if sid == 0x82:
-            return b"\xc2"
-        return bytes((0x7F, sid, 0x11))
+        by_sid = {
+            0x81: bytes((0xC1, 0xEF, 0x8F)),
+            0x10: bytes((0x7F, 0x10, 0x11)),
+            0x18: bytes((0x7F, 0x18, 0x11)),
+            0x82: b"\xc2",
+        }
+        return by_sid.get(sid, bytes((0x7F, sid, 0x11)))
 
     conn2 = _FakeKlineConnection(_tcm_fallback_handler)
     with protocols_mod.NissanTcmKlineProtocol().create_session(conn2) as sess2:
@@ -534,22 +543,24 @@ def test_nissan_tcm_kline_session_read_clear_and_ecu_info(
         silent_conn, timeout_s=0.05
     ) as silent_sess:
         silent_sess._idle_before_init_s = 0.0
-        with pytest.raises(ProtocolError):
+        with pytest.raises(protocol_err):
             silent_sess.read_ecu_info(timeout_s=0.05)
     assert silent_conn.fast_init_calls == 2  # 1 start_communication(attempts=2), not 8
 
     # Listen-only and missing config must fail closed on K-Line reads and clears.
     lo_conn = _FakeKlineConnection(_tcm_handler, listen_only=True)
     with protocols_mod.NissanTcmKlineProtocol().create_session(lo_conn) as lo_sess:
-        with pytest.raises(ProtocolError, match="listen-only"):
+        with pytest.raises(protocol_err, match="listen-only"):
             lo_sess.read_dtcs()
-        with pytest.raises(ProtocolError, match="listen-only"):
+        with pytest.raises(protocol_err, match="listen-only"):
             lo_sess.clear_dtcs()
     no_cfg_conn = _FakeKlineConnection(_tcm_handler)
     no_cfg_conn.config = None
-    with protocols_mod.NissanTcmKlineProtocol().create_session(no_cfg_conn) as no_cfg_sess:
-        with pytest.raises(ProtocolError, match="listen-only"):
-            no_cfg_sess.read_dtcs()
+    with (
+        protocols_mod.NissanTcmKlineProtocol().create_session(no_cfg_conn) as no_cfg_sess,
+        pytest.raises(protocol_err, match="listen-only"),
+    ):
+        no_cfg_sess.read_dtcs()
 
 
 def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions(
@@ -598,9 +609,7 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions(
 def test_nissan_ncs_clear_dtcs_falls_back_to_engineering_session_on_nrc22(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    protocols_mod, _, _, NegativeResponseError, ProtocolError = _install_nulz_diag_stubs(
-        monkeypatch
-    )
+    protocols_mod, _, _, neg_resp_err, protocol_err = _install_nulz_diag_stubs(monkeypatch)
 
     # Simulate bench ECM with NATS locked:
     # - 0x10 0xC0 -> 0x14 FF 00 rejects with NRC 0x22
@@ -615,12 +624,12 @@ def test_nissan_ncs_clear_dtcs_falls_back_to_engineering_session_on_nrc22(
         if sid == 0x14 and data == b"\xff\x00":
             if active_session[0] == 0xFB:
                 return b"\xff\x00"
-            raise NegativeResponseError(0x14, 0x22)
+            raise neg_resp_err(0x14, 0x22)
         if sid == 0x17 and data == b"\xff\x00":
             if active_session[0] != 0xC0:
-                raise NegativeResponseError(0x17, 0x7F)
+                raise neg_resp_err(0x17, 0x7F)
             return b"\x00"
-        raise NegativeResponseError(sid, 0x11)
+        raise neg_resp_err(sid, 0x11)
 
     sess = protocols_mod.NissanNcsProtocol().create_session(
         _FakeUdsConnection(_bench_nats_locked_ecm)
@@ -645,22 +654,22 @@ def test_nissan_ncs_clear_dtcs_falls_back_to_engineering_session_on_nrc22(
             return data
         if sid == 0x14 and data == b"\xff\x00":
             if active_session[0] == 0xFB:
-                raise NegativeResponseError(0x14, 0x21)
-            raise NegativeResponseError(0x14, 0x22)
-        raise NegativeResponseError(sid, 0x11)
+                raise neg_resp_err(0x14, 0x21)
+            raise neg_resp_err(0x14, 0x22)
+        raise neg_resp_err(sid, 0x11)
 
     sess_busy = protocols_mod.NissanNcsProtocol().create_session(
         _FakeUdsConnection(_bench_ecm_busy_in_fb)
     )
     with sess_busy:
-        with pytest.raises(NegativeResponseError) as exc_busy:
+        with pytest.raises(neg_resp_err) as exc_busy:
             sess_busy.clear_dtcs()
         assert exc_busy.value.sid == 0x14
         assert exc_busy.value.nrc == 0x21
         assert active_session[0] == 0xC0
 
     # If a non-ECM module rejects or silently times out on 0x10 0xFB, propagate original NRC 0x22.
-    for fb_err in (NegativeResponseError(0x10, 0x12), ProtocolError("ISO-TP timeout")):
+    for fb_err in (neg_resp_err(0x10, 0x12), protocol_err("ISO-TP timeout")):
 
         def _non_ecm_rejects_fb(sid: int, data: bytes, err=fb_err) -> bytes:
             if sid == 0x10 and data == b"\xc0":
@@ -668,14 +677,14 @@ def test_nissan_ncs_clear_dtcs_falls_back_to_engineering_session_on_nrc22(
             if sid == 0x10 and data == b"\xfb":
                 raise err
             if sid == 0x14:
-                raise NegativeResponseError(0x14, 0x22)
-            raise NegativeResponseError(sid, 0x11)
+                raise neg_resp_err(0x14, 0x22)
+            raise neg_resp_err(sid, 0x11)
 
         sess2 = protocols_mod.NissanNcsProtocol().create_session(
             _FakeUdsConnection(_non_ecm_rejects_fb)
         )
         with sess2:
-            with pytest.raises(NegativeResponseError) as exc_info:
+            with pytest.raises(neg_resp_err) as exc_info:
                 sess2.clear_dtcs()
             assert exc_info.value.sid == 0x14
             assert exc_info.value.nrc == 0x22

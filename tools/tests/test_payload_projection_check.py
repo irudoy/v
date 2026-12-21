@@ -3,6 +3,7 @@
 import sys
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -56,7 +57,7 @@ def test_exact_manifest_passes_without_writing(manifest, capsys):
     path, flags, calls = manifest
     path.write_bytes(CONTENT.encode())
     before = path.stat().st_mtime_ns
-    assert generator.main(flags + ["--check"]) == 0
+    assert generator.main([*flags, "--check"]) == 0
     assert path.read_bytes() == CONTENT.encode()
     assert path.stat().st_mtime_ns == before
     assert calls == (
@@ -85,7 +86,7 @@ def test_different_bytes_fail_without_replacement(manifest, content, capsys):
     path.write_bytes(content)
     before = path.stat().st_mtime_ns
     with pytest.raises(SystemExit) as error:
-        generator.main(flags + ["--check"])
+        generator.main([*flags, "--check"])
     assert error.value.code == 2
     assert path.read_bytes() == content
     assert path.stat().st_mtime_ns == before
@@ -97,7 +98,7 @@ def test_different_bytes_fail_without_replacement(manifest, content, capsys):
 def test_missing_manifest_is_refused_without_creation(manifest, capsys):
     path, flags, _ = manifest
     with pytest.raises(SystemExit) as error:
-        generator.main(flags + ["--check"])
+        generator.main([*flags, "--check"])
     assert error.value.code == 2
     assert not path.exists()
     assert "status=PASS" not in capsys.readouterr().out
@@ -108,7 +109,7 @@ def test_explicit_output_is_compared_instead_of_default(manifest, tmp_path):
     default.write_bytes(b"unrelated\n")
     output = tmp_path / "explicit.toml"
     output.write_bytes(CONTENT.encode())
-    assert generator.main(flags + ["--output", str(output), "--check"]) == 0
+    assert generator.main([*flags, "--output", str(output), "--check"]) == 0
     assert default.read_bytes() == b"unrelated\n"
 
 
@@ -116,7 +117,7 @@ def test_generation_writes_the_same_bytes(manifest):
     path, flags, _ = manifest
     assert generator.main(flags) == 0
     assert path.read_bytes() == CONTENT.encode()
-    assert generator.main(flags + ["--check"]) == 0
+    assert generator.main([*flags, "--check"]) == 0
 
 
 def test_reconstruction_failure_cannot_publish_or_replace_output(manifest, monkeypatch, capsys):
@@ -138,7 +139,7 @@ def test_reconstruction_failure_cannot_publish_or_replace_output(manifest, monke
     with pytest.raises(
         generator.verify_map_switching.VerificationError, match="GNU assembly failure"
     ):
-        generator.main(flags + ["--check"])
+        generator.main([*flags, "--check"])
     assert path.read_bytes() == b"previous\n"
     assert "status=PASS" not in capsys.readouterr().out
 
@@ -148,7 +149,7 @@ def test_each_unit_uses_the_primary_fill_aware_assembler(projected, tmp_path, mo
     units = (SimpleNamespace(key="first"), SimpleNamespace(key="second"))
     source_texts = {"first": "relocated first", "second": "relocated second"} if projected else {}
     layout = SimpleNamespace(assembly_units=units, source_text_by_unit=source_texts)
-    parsed = {"first": object(), "second": object()}
+    parsed: dict[str, Any] = {"first": object(), "second": object()}
     calls = []
 
     def assemble(unit, instructions, directory, *, source_text):
@@ -175,8 +176,9 @@ def test_relocated_unit_cannot_fall_back_to_canonical_source(tmp_path, monkeypat
         "assemble_unit",
         lambda *args, **kwargs: pytest.fail("missing projected source reaches GNU"),
     )
+    missing_parsed: dict[str, Any] = {"missing": object()}
     with pytest.raises(KeyError, match="missing"):
-        generator._assemble(layout, {"missing": object()}, tmp_path)
+        generator._assemble(layout, missing_parsed, tmp_path)
 
 
 @pytest.mark.parametrize(
@@ -211,12 +213,16 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
     monkeypatch.setattr(
         generator.can_telemetry_layout,
         "validate_structure",
-        lambda actual: step("structure", None) if actual is layout else pytest.fail(),
+        lambda actual: (
+            step("structure", None) if actual is layout else pytest.fail("unexpected layout")
+        ),
     )
     monkeypatch.setattr(
         generator.can_telemetry_assembly,
         "validate_assembly_sources",
-        lambda actual: step("source", parsed) if actual is layout else pytest.fail(),
+        lambda actual: (
+            step("source", parsed) if actual is layout else pytest.fail("unexpected layout")
+        ),
     )
 
     def assemble(actual, instructions, directory, *, canonical):
@@ -230,7 +236,7 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
     monkeypatch.setattr(
         generator.can_telemetry_locks,
         "counted",
-        lambda actual: actual if actual is layout else pytest.fail(),
+        lambda actual: actual if actual is layout else pytest.fail("unexpected layout"),
     )
     monkeypatch.setattr(
         generator.can_telemetry_locks,
@@ -238,7 +244,7 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
         lambda actual, instructions, data: (
             step("locks", locks)
             if (actual is layout and instructions is parsed and data is blobs)
-            else pytest.fail()
+            else pytest.fail("unexpected lock inputs")
         ),
     )
 
@@ -254,7 +260,7 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
         lambda actual, instructions, data: (
             step("instructions", None)
             if (actual is layout and instructions is parsed and data is blobs)
-            else pytest.fail()
+            else pytest.fail("unexpected semantic inputs")
         ),
     )
     monkeypatch.setattr(
@@ -262,15 +268,17 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
         "compose",
         lambda **values: (
             step("composition", None)
-            if values == dict(layout=layout, blobs=blobs)
-            else pytest.fail()
+            if values == {"layout": layout, "blobs": blobs}
+            else pytest.fail("unexpected compose kwargs")
         ),
     )
     monkeypatch.setattr(
         generator.can_telemetry_assembly,
         "render_payloads",
         lambda actual, data: (
-            step("render", CONTENT) if actual is layout and data is blobs else pytest.fail()
+            step("render", CONTENT)
+            if actual is layout and data is blobs
+            else pytest.fail("unexpected render inputs")
         ),
     )
     stages = [
@@ -313,12 +321,16 @@ def test_rolling_locks_precede_manifest_publication(refuse, monkeypatch):
     monkeypatch.setattr(
         generator.launch_control_layout,
         "validate_structure",
-        lambda actual: step("structure", None) if actual is layout else pytest.fail(),
+        lambda actual: (
+            step("structure", None) if actual is layout else pytest.fail("unexpected layout")
+        ),
     )
     monkeypatch.setattr(
         generator.launch_control_assembly,
         "validate_assembly_sources",
-        lambda actual: step("source", parsed) if actual is layout else pytest.fail(),
+        lambda actual: (
+            step("source", parsed) if actual is layout else pytest.fail("unexpected layout")
+        ),
     )
 
     def assemble(actual, instructions, directory, *, canonical):
@@ -334,15 +346,17 @@ def test_rolling_locks_precede_manifest_publication(refuse, monkeypatch):
         "compose",
         lambda **values: (
             step("composition", None)
-            if values == dict(layout=layout, blobs=blobs)
-            else pytest.fail()
+            if values == {"layout": layout, "blobs": blobs}
+            else pytest.fail("unexpected compose kwargs")
         ),
     )
     monkeypatch.setattr(
         generator.launch_control_assembly,
         "render_payloads",
         lambda actual, data: (
-            step("render", CONTENT) if actual is layout and data is blobs else pytest.fail()
+            step("render", CONTENT)
+            if actual is layout and data is blobs
+            else pytest.fail("unexpected render inputs")
         ),
     )
     stages = ["structure", "source", "assembly", "composition", "render"]

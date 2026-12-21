@@ -6,7 +6,7 @@ RESULTS = Path("tmp/local-results")
 LEGACY_RESULTS = Path("local-results")
 
 
-def results_root(root):
+def results_root(root: Path | str) -> Path:
     root = Path(root).resolve()
     alias = root / RESULTS
     try:
@@ -22,22 +22,7 @@ def results_root(root):
     return physical
 
 
-def owned(path, root):
-    """Validate local artifact paths, including a linked results directory."""
-    root, path = Path(root).resolve(), Path(path)
-    if ".." in path.parts:
-        raise ValueError("a local artifact cannot traverse parent directories")
-    if not path.is_absolute():
-        path = root / path
-    if path.is_relative_to(root / LEGACY_RESULTS):
-        raise ValueError("new artifacts must use tmp/local-results instead of local-results")
-    try:
-        physical = path.resolve()
-        results = results_root(root)
-    except (OSError, RuntimeError) as error:
-        raise ValueError("a local artifact link cannot be resolved") from error
-    if physical.is_relative_to(root / LEGACY_RESULTS):
-        raise ValueError("new artifacts must use tmp/local-results instead of local-results")
+def _resolve_results_alias(path: Path, physical: Path, root: Path, results: Path) -> Path | None:
     if path.is_relative_to(root / RESULTS):
         if not physical.is_relative_to(results):
             raise ValueError("a local artifact link escapes tmp/local-results")
@@ -46,19 +31,41 @@ def owned(path, root):
         if not physical.is_relative_to(results):
             raise ValueError("a local artifact link escapes tmp/local-results")
         return root / RESULTS / path.relative_to(results)
-    if physical.is_relative_to(root):
+    return None
+
+
+def owned(path: Path | str, root: Path | str) -> Path:
+    """Validate local artifact paths, including a linked results directory."""
+    root_path, target_path = Path(root).resolve(), Path(path)
+    if ".." in target_path.parts:
+        raise ValueError("a local artifact cannot traverse parent directories")
+    if not target_path.is_absolute():
+        target_path = root_path / target_path
+    if target_path.is_relative_to(root_path / LEGACY_RESULTS):
+        raise ValueError("new artifacts must use tmp/local-results instead of local-results")
+    try:
+        physical = target_path.resolve()
+        results = results_root(root_path)
+    except (OSError, RuntimeError) as error:
+        raise ValueError("a local artifact link cannot be resolved") from error
+    if physical.is_relative_to(root_path / LEGACY_RESULTS):
+        raise ValueError("new artifacts must use tmp/local-results instead of local-results")
+    aliased = _resolve_results_alias(target_path, physical, root_path, results)
+    if aliased is not None:
+        return aliased
+    if physical.is_relative_to(root_path):
         return physical
     if physical.is_relative_to(results):
-        return root / RESULTS / physical.relative_to(results)
+        return root_path / RESULTS / physical.relative_to(results)
     raise ValueError("an artifact must belong to the checkout or its tmp/local-results directory")
 
 
-def container_directories(root):
+def container_directories(root: Path | str) -> list[Path]:
     """Expose a configured external results directory at its physical path."""
-    root = Path(root).resolve()
-    physical = results_root(root)
-    return [physical] if physical != root / RESULTS else []
+    root_path = Path(root).resolve()
+    physical = results_root(root_path)
+    return [physical] if physical != root_path / RESULTS else []
 
 
-def relative(path, root):
+def relative(path: Path | str, root: Path | str) -> str:
     return owned(path, root).relative_to(Path(root).resolve()).as_posix()

@@ -3,8 +3,15 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Iterable
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
+
+
+class _QuerySession(Protocol):
+    def run(self, query: str, *, rom: str) -> Iterable[Mapping[str, Any]]: ...
+
 
 FIELDS = (
     "diagnostic_label",
@@ -84,7 +91,7 @@ RELATION_TEXT = {
 RELATION_RANK = {relation: rank for rank, relation in enumerate(RELATION_TEXT)}
 
 
-def map_bindings(session: Any, rom: str) -> dict[str, list[dict[str, Any]]]:
+def map_bindings(session: _QuerySession, rom: str) -> dict[str, list[dict[str, Any]]]:
     """Return direct and provenance-reachable bindings for each map."""
     result: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for relation, query in MAP_BINDING_QUERIES:

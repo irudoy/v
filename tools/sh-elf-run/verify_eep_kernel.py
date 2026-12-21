@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build, statically audit, byte-bind, and simulate the SH-2E Serial EEPROM RAM-kernel.
 
 Compiles tools/hitachi_flasher/eep_kernel/ with GNU SH-2E tools inside
@@ -21,6 +20,7 @@ import struct
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
@@ -32,10 +32,9 @@ HARNESS_C = TOOL_DIR / "eep_kernel_harness.c"
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from tools.hitachi_flasher.crypto import (
+from tools.hitachi_flasher.crypto import (  # noqa: E402
     RAM_KERNEL_BASE,
     RAM_KERNEL_END,
-    RAM_KERNEL_ENTRY_VECTOR_OFFSET,
     RAM_KERNEL_MAX_SIZE,
     build_ram_kernel_image,
     verify_ram_kernel_image,
@@ -96,7 +95,7 @@ class VerificationError(RuntimeError):
 def run_cmd(
     cmd: list[str], *, env: dict[str, str] | None = None
 ) -> subprocess.CompletedProcess[str]:
-    proc = subprocess.run(cmd, capture_output=True, text=True, env=env, check=False)
+    proc = subprocess.run(cmd, capture_output=True, text=True, env=env, check=False)  # noqa: S603
     if proc.returncode != 0:
         raise VerificationError(
             f"command failed ({proc.returncode}): {' '.join(cmd)}\n"
@@ -141,8 +140,10 @@ def read_dir32_reloc_offsets(obj: Path) -> dict[str, set[int]]:
     for line in out.splitlines():
         m = sec_re.match(line.strip())
         if m:
-            current_sec = m.group(1)
-            result.setdefault(current_sec, set())
+            sec_name = m.group(1)
+            if isinstance(sec_name, str):
+                current_sec = sec_name
+                result.setdefault(current_sec, set())
             continue
         if current_sec is None:
             continue
@@ -152,15 +153,23 @@ def read_dir32_reloc_offsets(obj: Path) -> dict[str, set[int]]:
     return result
 
 
+@dataclass(frozen=True)
+class ObjectSectionSpec:
+    obj: Path
+    section: str
+    anchor_symbol: str
+
+
 def bind_object_section(
-    obj: Path,
-    obj_section: str,
-    anchor_symbol: str,
+    spec: ObjectSectionSpec,
     prod_elf: Path,
     sim_elf: Path,
     work: Path,
 ) -> int:
-    """Assert every byte of an entire object code section matches between prod and sim ELFs except R_SH_DIR32 literals."""
+    """Assert every byte of an object code section matches prod vs sim except R_SH_DIR32."""
+    obj = spec.obj
+    obj_section = spec.section
+    anchor_symbol = spec.anchor_symbol
     prod_syms = read_symbols(prod_elf)
     sim_syms = read_symbols(sim_elf)
     obj_syms = read_symbols(obj)
@@ -257,6 +266,166 @@ def render_payload_module(framed_image: bytes, *, entry_vec: int) -> str:
     )
 
 
+def _verify_production_layout(
+    framed_image: bytes,
+    raw_body: bytes,
+    prod_elf: Path,
+    entry_vec: int,
+) -> None:
+    prod_syms = read_symbols(prod_elf)
+    expected_entry = prod_syms["_eep_kernel_entry"][0]
+    expected_atu2 = prod_syms["_eep_early_atu2_isr"][0]
+    expected_hcan1 = prod_syms["_eep_early_hcan1_isr"][0]
+    expected_safe_rte = prod_syms["_eep_safe_rte"][0]
+    if entry_vec != expected_entry:
+        raise VerificationError(
+            f"0xFFFF85FC entry vector 0x{entry_vec:08X} != _eep_kernel_entry 0x{expected_entry:08X}"
+        )
+    # Verify all 255 VBR entries at 0xFFFF8504..0xFFFF88FF.
+    expected_vectors = {
+        62: expected_entry,
+        96: expected_atu2,
+        228: expected_hcan1,
+        229: expected_hcan1,
+        230: expected_hcan1,
+        231: expected_hcan1,
+    }
+    for vec_idx in range(255):
+        got = struct.unpack_from(">I", framed_image, 4 + vec_idx * 4)[0]
+        want = expected_vectors.get(vec_idx, expected_safe_rte)
+        if got != want:
+            raise VerificationError(
+                f"VBR vector {vec_idx} at +0x{4 + vec_idx * 4:03X}: "
+                f"got 0x{got:08X}, expected 0x{want:08X}"
+            )
+
+    # Verify linker layout invariants (image_end, 20-byte RIPEMD-160 gap, .bss, stack, .data).
+    image_end = prod_syms["__eep_image_end"][0]
+    bss_start = prod_syms["__eep_bss_start"][0]
+    bss_end = prod_syms["__eep_bss_end"][0]
+    _, data_size = read_section_info(prod_elf, ".data")
+    if data_size != 0:
+        raise VerificationError(f"unexpected non-empty .data section ({data_size} bytes)")
+    if len(raw_body) != image_end - RAM_KERNEL_BASE:
+        raise VerificationError(
+            f"raw body length {len(raw_body)} != __eep_image_end - 0xFFFF8500 "
+            f"({image_end - RAM_KERNEL_BASE})"
+        )
+    if bss_start < image_end + 20:
+        raise VerificationError(
+            f"__eep_bss_start 0x{bss_start:08X} overlaps 20-byte RIPEMD-160 trailer "
+            f"after 0x{image_end:08X}"
+        )
+    if bss_end + 0x200 > RAM_KERNEL_END:
+        raise VerificationError(
+            f"__eep_bss_end 0x{bss_end:08X} leaves < 512 B stack headroom "
+            f"before 0x{RAM_KERNEL_END:08X}"
+        )
+    if RAM_KERNEL_BASE + len(framed_image) > RAM_KERNEL_END:
+        raise VerificationError(
+            f"framed kernel ({len(framed_image)} bytes) exceeds 14 KiB window "
+            f"(0x{RAM_KERNEL_MAX_SIZE:X})"
+        )
+
+
+def _run_simulator_harness(
+    work: Path,
+    entry_o: Path,
+    kernel_o: Path,
+    prod_elf: Path,
+) -> tuple[int, str]:
+    harness_o = work / "eep_kernel_harness.o"
+    sim_ld = work / "sim_bss.ld"
+    sim_ld.write_text(SIM_BSS_LINKER_FRAGMENT, encoding="ascii")
+    sim_elf = work / "eep_kernel_sim.elf"
+    run_cmd(
+        [
+            GCC,
+            "-m2e",
+            "-mb",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            f"-I{KERNEL_DIR}",
+            "-c",
+            "-o",
+            str(harness_o),
+            str(HARNESS_C),
+        ]
+    )
+    run_cmd(
+        [
+            GCC,
+            "-m2e",
+            "-mb",
+            "-Wl,-T",
+            str(sim_ld),
+            "-o",
+            str(sim_elf),
+            str(harness_o),
+            str(entry_o),
+            str(kernel_o),
+        ]
+    )
+
+    # Complete section-level byte binding between production 0xFFFF8500 ELF and simulator ELF
+    # (covers every global and static function in eep_kernel_entry.o and eep_kernel.o).
+    bound_entry_bytes = bind_object_section(
+        ObjectSectionSpec(entry_o, ".text.entry", "_eep_kernel_entry"), prod_elf, sim_elf, work
+    )
+    bound_kernel_bytes = bind_object_section(
+        ObjectSectionSpec(kernel_o, ".text", "_eep_kernel_init"), prod_elf, sim_elf, work
+    )
+
+    sim_env = dict(os.environ)
+    for key in (
+        "VQ_SH_HIGH_RAM_LAYOUT",
+        "VQ_SH_M95320_SCI2_BASE",
+        "VQ_SH_M95320_CS_ADDR",
+        "VQ_SH_M95320_CS_MASK",
+    ):
+        sim_env.pop(key, None)
+    sim_env["VQ_SH_HIGH_RAM_BASE"] = f"0x{HIGH_RAM_ALIAS_BASE:08x}"
+    sim_env["VQ_SH_M95320_BASE"] = f"0x{M95320_HOST_BASE:08x}"
+
+    sim_proc = run_cmd([RUN, str(sim_elf)], env=sim_env)
+    if sim_proc.stderr.strip():
+        raise VerificationError(f"unexpected simulator stderr:\n{sim_proc.stderr}")
+    sim_out = sim_proc.stdout.strip()
+    if "VQ_SH_ELF_EEP_KERNEL status=PASS" not in sim_out:
+        raise VerificationError(
+            f"simulator harness did not report PASS:\n{sim_out}\n{sim_proc.stderr}"
+        )
+    return bound_entry_bytes + bound_kernel_bytes, sim_out
+
+
+def _sync_payload_module(
+    framed_image: bytes,
+    entry_vec: int,
+    *,
+    write_payload: bool,
+    check_payload: bool,
+) -> str:
+    expected_payload_text = render_payload_module(framed_image, entry_vec=entry_vec)
+    if write_payload:
+        PAYLOAD_PY.parent.mkdir(parents=True, exist_ok=True)
+        PAYLOAD_PY.write_text(expected_payload_text, encoding="ascii")
+    elif check_payload:
+        if not PAYLOAD_PY.is_file():
+            raise VerificationError(
+                f"missing generated payload module {PAYLOAD_PY}; "
+                "regenerate with tools/sh-elf-run/generate-targets.sh --eep-kernel"
+            )
+        actual_payload_text = PAYLOAD_PY.read_text(encoding="ascii")
+        if actual_payload_text != expected_payload_text:
+            raise VerificationError(
+                f"tracked {PAYLOAD_PY.name} differs from freshly compiled SH-2E image; "
+                "regenerate with tools/sh-elf-run/generate-targets.sh --eep-kernel"
+            )
+    return expected_payload_text
+
+
 def build_and_verify(
     output_bin: Path | None = None,
     *,
@@ -269,7 +438,6 @@ def build_and_verify(
         entry_o = work / "eep_kernel_entry.o"
         kernel_o = work / "eep_kernel.o"
         loop_o = work / "eep_kernel_loop.o"
-        harness_o = work / "eep_kernel_harness.o"
 
         # 1. Compile kernel units once (shared identically between production and simulator).
         run_cmd(
@@ -305,145 +473,24 @@ def build_and_verify(
         if not ok:
             raise VerificationError("framed production RAM-kernel failed RIPEMD-160 verification")
 
-        prod_syms = read_symbols(prod_elf)
-        expected_entry = prod_syms["_eep_kernel_entry"][0]
-        expected_atu2 = prod_syms["_eep_early_atu2_isr"][0]
-        expected_hcan1 = prod_syms["_eep_early_hcan1_isr"][0]
-        expected_safe_rte = prod_syms["_eep_safe_rte"][0]
-        if entry_vec != expected_entry:
-            raise VerificationError(
-                f"0xFFFF85FC entry vector 0x{entry_vec:08X} != _eep_kernel_entry 0x{expected_entry:08X}"
-            )
-        # Verify all 255 VBR entries at 0xFFFF8504..0xFFFF88FF.
-        expected_vectors = {
-            62: expected_entry,
-            96: expected_atu2,
-            228: expected_hcan1,
-            229: expected_hcan1,
-            230: expected_hcan1,
-            231: expected_hcan1,
-        }
-        for vec_idx in range(255):
-            got = struct.unpack_from(">I", framed_image, 4 + vec_idx * 4)[0]
-            want = expected_vectors.get(vec_idx, expected_safe_rte)
-            if got != want:
-                raise VerificationError(
-                    f"VBR vector {vec_idx} at +0x{4 + vec_idx * 4:03X}: "
-                    f"got 0x{got:08X}, expected 0x{want:08X}"
-                )
-
-        # Verify linker layout invariants (image_end, 20-byte RIPEMD-160 gap, .bss, stack headroom, empty .data).
-        image_end = prod_syms["__eep_image_end"][0]
-        bss_start = prod_syms["__eep_bss_start"][0]
-        bss_end = prod_syms["__eep_bss_end"][0]
-        _, data_size = read_section_info(prod_elf, ".data")
-        if data_size != 0:
-            raise VerificationError(f"unexpected non-empty .data section ({data_size} bytes)")
-        if len(raw_body) != image_end - RAM_KERNEL_BASE:
-            raise VerificationError(
-                f"raw body length {len(raw_body)} != __eep_image_end - 0xFFFF8500 ({image_end - RAM_KERNEL_BASE})"
-            )
-        if bss_start < image_end + 20:
-            raise VerificationError(
-                f"__eep_bss_start 0x{bss_start:08X} overlaps 20-byte RIPEMD-160 trailer after 0x{image_end:08X}"
-            )
-        if bss_end + 0x200 > RAM_KERNEL_END:
-            raise VerificationError(
-                f"__eep_bss_end 0x{bss_end:08X} leaves < 512 B stack headroom before 0x{RAM_KERNEL_END:08X}"
-            )
-        if RAM_KERNEL_BASE + len(framed_image) > RAM_KERNEL_END:
-            raise VerificationError(
-                f"framed kernel ({len(framed_image)} bytes) exceeds 14 KiB window (0x{RAM_KERNEL_MAX_SIZE:X})"
-            )
+        _verify_production_layout(framed_image, raw_body, prod_elf, entry_vec)
 
         # 3. Static audit: zero internal flash controller code/constants.
         audit_no_flash_code(framed_image, prod_elf)
 
-        # 4. Link simulator harness against the EXACT same entry_o and kernel_o.
-        sim_ld = work / "sim_bss.ld"
-        sim_ld.write_text(SIM_BSS_LINKER_FRAGMENT, encoding="ascii")
-        sim_elf = work / "eep_kernel_sim.elf"
-        run_cmd(
-            [
-                GCC,
-                "-m2e",
-                "-mb",
-                "-O2",
-                "-Wall",
-                "-Wextra",
-                "-Werror",
-                f"-I{KERNEL_DIR}",
-                "-c",
-                "-o",
-                str(harness_o),
-                str(HARNESS_C),
-            ]
-        )
-        run_cmd(
-            [
-                GCC,
-                "-m2e",
-                "-mb",
-                "-Wl,-T",
-                str(sim_ld),
-                "-o",
-                str(sim_elf),
-                str(harness_o),
-                str(entry_o),
-                str(kernel_o),
-            ]
-        )
-
-        # 5. Complete section-level byte binding between production 0xFFFF8500 ELF and simulator ELF
-        #    (covers every global and static function in eep_kernel_entry.o and eep_kernel.o).
-        bound_entry_bytes = bind_object_section(
-            entry_o, ".text.entry", "_eep_kernel_entry", prod_elf, sim_elf, work
-        )
-        bound_kernel_bytes = bind_object_section(
-            kernel_o, ".text", "_eep_kernel_init", prod_elf, sim_elf, work
-        )
-
-        # 6. Execute simulator harness under sh-elf-run with high-RAM + ST M95320.
-        sim_env = dict(os.environ)
-        for key in (
-            "VQ_SH_HIGH_RAM_LAYOUT",
-            "VQ_SH_M95320_SCI2_BASE",
-            "VQ_SH_M95320_CS_ADDR",
-            "VQ_SH_M95320_CS_MASK",
-        ):
-            sim_env.pop(key, None)
-        sim_env["VQ_SH_HIGH_RAM_BASE"] = f"0x{HIGH_RAM_ALIAS_BASE:08x}"
-        sim_env["VQ_SH_M95320_BASE"] = f"0x{M95320_HOST_BASE:08x}"
-
-        sim_proc = run_cmd([RUN, str(sim_elf)], env=sim_env)
-        if sim_proc.stderr.strip():
-            raise VerificationError(f"unexpected simulator stderr:\n{sim_proc.stderr}")
-        sim_out = sim_proc.stdout.strip()
-        if "VQ_SH_ELF_EEP_KERNEL status=PASS" not in sim_out:
-            raise VerificationError(
-                f"simulator harness did not report PASS:\n{sim_out}\n{sim_proc.stderr}"
-            )
+        # 4-6. Link simulator harness, byte-bind, and execute under sh-elf-run.
+        bound_bytes, sim_out = _run_simulator_harness(work, entry_o, kernel_o, prod_elf)
 
         if output_bin is not None:
             output_bin.parent.mkdir(parents=True, exist_ok=True)
             output_bin.write_bytes(framed_image)
 
-        expected_payload_text = render_payload_module(framed_image, entry_vec=entry_vec)
-        if write_payload:
-            PAYLOAD_PY.parent.mkdir(parents=True, exist_ok=True)
-            PAYLOAD_PY.write_text(expected_payload_text, encoding="ascii")
-        elif check_payload:
-            if not PAYLOAD_PY.is_file():
-                raise VerificationError(
-                    f"missing generated payload module {PAYLOAD_PY}; "
-                    "regenerate with tools/sh-elf-run/generate-targets.sh --eep-kernel"
-                )
-            actual_payload_text = PAYLOAD_PY.read_text(encoding="ascii")
-            if actual_payload_text != expected_payload_text:
-                raise VerificationError(
-                    f"tracked {PAYLOAD_PY.name} differs from freshly compiled SH-2E image; "
-                    "regenerate with tools/sh-elf-run/generate-targets.sh --eep-kernel"
-                )
+        expected_payload_text = _sync_payload_module(
+            framed_image,
+            entry_vec,
+            write_payload=write_payload,
+            check_payload=check_payload,
+        )
 
         sha = hashlib.sha256(framed_image).hexdigest()
         if verbose:
@@ -451,14 +498,14 @@ def build_and_verify(
         print(
             f"VQ_SH_ELF_EEP_KERNEL_VERIFY status=PASS "
             f"body_bytes={len(raw_body)} framed_bytes={len(framed_image)} "
-            f"entry=0x{entry_vec:08x} bound_bytes={bound_entry_bytes + bound_kernel_bytes} "
+            f"entry=0x{entry_vec:08x} bound_bytes={bound_bytes} "
             f"sha256={sha[:16]}"
         )
         return {
             "body_bytes": len(raw_body),
             "framed_bytes": len(framed_image),
             "entry": entry_vec,
-            "bound_bytes": bound_entry_bytes + bound_kernel_bytes,
+            "bound_bytes": bound_bytes,
             "sha256": sha,
             "payload_text": expected_payload_text,
         }
@@ -472,7 +519,7 @@ def build_payload_module() -> str:
     return str(result["payload_text"])
 
 
-def verify(verbose: bool = False) -> dict[str, object]:
+def verify(*, verbose: bool = False) -> dict[str, object]:
     """Entry point invoked by verify_map_switching.py."""
     return build_and_verify(output_bin=None, verbose=verbose)
 
@@ -493,10 +540,11 @@ def main() -> int:
         build_and_verify(
             output_bin=args.output, write_payload=args.write_payload, verbose=args.verbose
         )
-        return 0
     except VerificationError as exc:
         print(f"VQ_SH_ELF_EEP_KERNEL_VERIFY status=FAIL error={exc}", file=sys.stderr)
         return 1
+    else:
+        return 0
 
 
 if __name__ == "__main__":

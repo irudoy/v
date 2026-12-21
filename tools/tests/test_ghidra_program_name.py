@@ -28,7 +28,7 @@ def test_root_programs_lists_only_the_root_folder():
 
 
 def test_registered_image_name_wins():
-    programs = program_name.root_programs(INDEX) + ["JK08A-scratch.bin"]
+    programs = [*program_name.root_programs(INDEX), "JK08A-scratch.bin"]
     assert (
         program_name.resolve(
             "JK08A",
@@ -83,7 +83,9 @@ def test_index_is_read_from_the_project_repository(tmp_path):
     idata = tmp_path / "vq-hr.rep" / "idata"
     idata.mkdir(parents=True)
     (idata / "~index.dat").write_text(INDEX)
-    assert "1ND0A_Stock.bin" in program_name.read_index(tmp_path, "vq-hr")
+    index = program_name.read_index(tmp_path, "vq-hr")
+    assert index is not None
+    assert "1ND0A_Stock.bin" in index
 
 
 def synthetic_root(base):

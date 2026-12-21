@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Pair the accessor census of two ROMs at table level.
 
 The entities are the ROM operands of registered interpolation entries: the map
@@ -35,6 +34,10 @@ import tomllib
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -75,16 +78,16 @@ class CensusHomologyError(ValueError):
     """The census inputs or the tracked ledger are inconsistent."""
 
 
-def ledger_path(source_rom, target_rom):
+def ledger_path(source_rom: str, target_rom: str) -> Path:
     return ROOT / "defs" / "registries" / f"{source_rom}-{target_rom}.census-correspondence.csv"
 
 
-def _shown(path):
+def _shown(path: str | Path) -> Path:
     path = Path(path).resolve()
     return path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
 
 
-def _map_geometry(entry):
+def _map_geometry(entry: Mapping[str, str]) -> str:
     width = int(entry["width"])
     height = int(entry["height"]) if entry["height"] else 1
     if entry["family"] == "implicit":
@@ -96,9 +99,9 @@ def _map_geometry(entry):
     return f"{width}x{height}:{entry['storagetype']}"
 
 
-def geometry_bytes(geometry):
+def geometry_bytes(geometry: str) -> int:
     """Return the stored size of the largest reading of an entity."""
-    sizes = []
+    sizes: list[int] = []
     for item in geometry.split("|"):
         parts = item.split(":")
         try:
@@ -111,39 +114,48 @@ def geometry_bytes(geometry):
     return max(sizes)
 
 
-def read_entities(registry_path, export_dir, image_size):
+def read_entities(
+    registry_path: str | Path,
+    export_dir: str | Path,
+    image_size: int,
+) -> dict[int, tuple[str, str]]:
     """Return {address: (kind, geometry)} for every registered ROM operand."""
     registry = rom_correspondence.read_interp(registry_path)
-    found = defaultdict(lambda: {"kinds": set(), "geometry": set()})
-    cache = {}
+    found_kinds: defaultdict[int, set[str]] = defaultdict(set)
+    found_geometry: defaultdict[int, set[tuple[str, str]]] = defaultdict(set)
+    cache: dict[Path, list[dict[str, str]]] = {}
     for entry in registry:
         specs = [("map", "df_r4", _map_geometry(entry))]
         if entry["family"] == "explicit":
             specs.append(("axis", "df_r5", f"{entry['width']}:{entry['axistype_x']}"))
             if entry["height"]:
                 specs.append(("axis", "df_r6", f"{entry['height']}:{entry['axistype_y']}"))
-        for row in rom_correspondence._read_census(export_dir, entry["kernel"], cache):
+        for row in rom_correspondence.read_census(export_dir, entry["kernel"], cache):
             if row["wrapper"] != entry["wrapper"]:
                 continue
             for kind, field, geometry in specs:
-                if not row.get(field):
+                raw_addr = row.get(field, "")
+                if not raw_addr:
                     continue
-                address = int(row[field], 16)
+                address = int(raw_addr, 16)
                 if not 0x8000 <= address < image_size:
                     continue
-                found[address]["kinds"].add(kind)
-                found[address]["geometry"].add((kind, geometry))
-    entities = {}
-    for address, record in found.items():
-        kind = "map" if "map" in record["kinds"] else "axis"
+                found_kinds[address].add(kind)
+                found_geometry[address].add((kind, geometry))
+    entities: dict[int, tuple[str, str]] = {}
+    for address, kinds in found_kinds.items():
+        kind = "map" if "map" in kinds else "axis"
         geometry = "|".join(
-            sorted(text for item_kind, text in record["geometry"] if item_kind == kind)
+            sorted(text for item_kind, text in found_geometry[address] if item_kind == kind)
         )
         entities[address] = (kind, geometry)
     return entities
 
 
-def read_tokens(export_dir, image_data=None):
+def read_tokens(
+    export_dir: str | Path,
+    image_data: bytes | None = None,
+) -> dict[str, tuple[str, ...]]:
     """Return {function: instruction shapes in ordinal order}."""
     try:
         return l0_store.read_shape_tokens(export_dir, image_data=image_data)
@@ -151,18 +163,25 @@ def read_tokens(export_dir, image_data=None):
         raise CensusHomologyError(str(error)) from error
 
 
-def best_function(source, source_tokens, target_tokens, exact, reserved, target_counts=None):
+def best_function(  # noqa: PLR0913, PLR0917
+    source: str,
+    source_tokens: Mapping[str, Sequence[str]],
+    target_tokens: Mapping[str, Sequence[str]],
+    exact: Mapping[str, str],
+    reserved: set[str],
+    target_counts: Mapping[str, Counter[str]] | None = None,
+) -> tuple[float, str] | None:
     """Return (ratio, target) of the best shape alignment, or None."""
     if source in exact:
         return 1.0, exact[source]
     shapes = source_tokens[source]
     counts = Counter(shapes)
-    candidates = []
+    candidates: list[tuple[float, str]] = []
     for target in sorted(target_tokens):
         other = target_tokens[target]
         if target in reserved or not 0.6 * len(shapes) <= len(other) <= 1.6 * len(shapes):
             continue
-        other_counts = target_counts[target] if target_counts else Counter(other)
+        other_counts = target_counts[target] if target_counts is not None else Counter(other)
         overlap = sum((counts & other_counts).values()) / max(len(shapes), len(other))
         if overlap > MIN_TOKEN_OVERLAP:
             candidates.append((-overlap, target))
@@ -176,7 +195,10 @@ def best_function(source, source_tokens, target_tokens, exact, reserved, target_
     return -ratio, target
 
 
-def aligned_ordinals(source_shapes, target_shapes):
+def aligned_ordinals(
+    source_shapes: Sequence[str],
+    target_shapes: Sequence[str],
+) -> dict[int, int]:
     matcher = SequenceMatcher(None, source_shapes, target_shapes, autojunk=False)
     return {
         left + offset: right + offset
@@ -185,14 +207,35 @@ def aligned_ordinals(source_shapes, target_shapes):
     }
 
 
-def reference_votes(source_export, target_export, source_entities, target_entities, images=None):
+def _entity_loads(
+    export: str | Path,
+    entities: Mapping[int, tuple[str, str]],
+    image_data: bytes | None,
+) -> defaultdict[str, defaultdict[int, list[int]]]:
+    loads: defaultdict[str, defaultdict[int, list[int]]] = defaultdict(lambda: defaultdict(list))
+    for row in rom_correspondence.read_function_references(export, image_data=image_data):
+        if row.width == 4 and int(row.value_hex, 16) in entities:
+            loads[row.func_addr][row.ordinal].append(int(row.value_hex, 16))
+    return loads
+
+
+def reference_votes(
+    source_export: str | Path,
+    target_export: str | Path,
+    source_entities: Mapping[int, tuple[str, str]],
+    target_entities: Mapping[int, tuple[str, str]],
+    images: tuple[bytes, bytes] | None = None,
+) -> defaultdict[int, Counter[int]]:
     """Vote target entities for source entities through aligned literal loads."""
-    signatures = [
-        rom_correspondence.read_signatures(Path(export) / "function_signatures.csv")
-        for export in (source_export, target_export)
-    ]
+    source_sigs = rom_correspondence.read_signatures(
+        Path(source_export) / "function_signatures.csv"
+    )
+    target_sigs = rom_correspondence.read_signatures(
+        Path(target_export) / "function_signatures.csv"
+    )
     exact = {
-        match.source: match.target for match in rom_correspondence.match_functions(*signatures)
+        match.source: match.target
+        for match in rom_correspondence.match_functions(source_sigs, target_sigs)
     }
     reserved = set(exact.values())
     source_image, target_image = images if images is not None else (None, None)
@@ -200,16 +243,9 @@ def reference_votes(source_export, target_export, source_entities, target_entiti
     target_tokens = read_tokens(target_export, image_data=target_image)
     target_counts = {function: Counter(shapes) for function, shapes in target_tokens.items()}
 
-    def entity_loads(export, entities, image_data):
-        loads = defaultdict(lambda: defaultdict(list))
-        for row in rom_correspondence.read_function_references(export, image_data=image_data):
-            if row.width == 4 and int(row.value_hex, 16) in entities:
-                loads[row.func_addr][row.ordinal].append(int(row.value_hex, 16))
-        return loads
-
-    source_loads = entity_loads(source_export, source_entities, source_image)
-    target_loads = entity_loads(target_export, target_entities, target_image)
-    votes = defaultdict(Counter)
+    source_loads = _entity_loads(source_export, source_entities, source_image)
+    target_loads = _entity_loads(target_export, target_entities, target_image)
+    votes: defaultdict[int, Counter[int]] = defaultdict(Counter)
     for function in sorted(source_loads):
         if function not in source_tokens:
             continue
@@ -228,24 +264,26 @@ def reference_votes(source_export, target_export, source_entities, target_entiti
     return votes
 
 
-def published_pairs(source_rom, target_rom):
+def _definition_targets(rom: str) -> dict[tuple[str, str, str], int]:
+    path = DEFINITION_ADDRESSES.get(rom)
+    if path is None or not path.exists():
+        return {}
+    with path.open(newline="", encoding="utf-8") as source:
+        return {
+            (str(row["entity"]), str(row["source"]), str(row["variant"])): int(
+                str(row["target"]), 16
+            )
+            for row in csv.DictReader(source)
+            if row["target"]
+        }
+
+
+def published_pairs(source_rom: str, target_rom: str) -> dict[int, int]:
     """Return {target address: source address} of roles published for both ROMs."""
-    pairs = {}
-
-    def definition_targets(rom):
-        path = DEFINITION_ADDRESSES.get(rom)
-        if path is None or not path.exists():
-            return {}
-        with path.open(newline="", encoding="utf-8") as source:
-            return {
-                (row["entity"], row["source"], row["variant"]): int(row["target"], 16)
-                for row in csv.DictReader(source)
-                if row["target"]
-            }
-
-    left, right = definition_targets(source_rom), definition_targets(target_rom)
-    for key in sorted(left.keys() & right.keys()):
-        pairs[right[key]] = left[key]
+    pairs: dict[int, int] = {}
+    left_defs, right_defs = _definition_targets(source_rom), _definition_targets(target_rom)
+    for key in sorted(left_defs.keys() & right_defs.keys()):
+        pairs[right_defs[key]] = left_defs[key]
     with NATIVE_REGISTRY.open("rb") as source:
         native = tomllib.load(source)["target"]
     if source_rom in native and target_rom in native:
@@ -260,20 +298,28 @@ def published_pairs(source_rom, target_rom):
             else native[target_rom]
         )
         for kind in ("table", "axis"):
-            left = {
-                row["id"]: row["address"] for row in src_target.get(kind, ()) if "address" in row
+            left_ids = {
+                str(row["id"]): int(row["address"])
+                for row in src_target.get(kind, ())
+                if "address" in row
             }
             for row in dst_target.get(kind, ()):
-                if "address" in row and row["id"] in left:
-                    pairs.setdefault(row["address"], left[row["id"]])
+                if "address" in row and str(row["id"]) in left_ids:
+                    pairs.setdefault(int(row["address"]), left_ids[str(row["id"])])
     return pairs
 
 
-def _stored(image, address, geometry):
+def _stored(image: bytes | bytearray, address: int, geometry: str) -> bytes:
     return bytes(image[address : address + geometry_bytes(geometry)])
 
 
-def entities_equal(images, source, source_geometry, target, target_geometry):
+def entities_equal(
+    images: tuple[bytes, bytes],
+    source: int,
+    source_geometry: str,
+    target: int,
+    target_geometry: str,
+) -> bool:
     """Whether two entities share one geometry and its stored bytes."""
     source_image, target_image = images
     return source_geometry == target_geometry and _stored(
@@ -281,32 +327,49 @@ def entities_equal(images, source, source_geometry, target, target_geometry):
     ) == _stored(target_image, target, target_geometry)
 
 
-def build_ledger(source_entities, target_entities, votes, published, images):
-    """Classify every target entity and return ledger rows."""
-    source_image, target_image = images
-    claims = defaultdict(list)
+def _content_index(
+    entities: Mapping[int, tuple[str, str]],
+    image: bytes,
+) -> defaultdict[tuple[str, str, bytes], list[int]]:
+    index: defaultdict[tuple[str, str, bytes], list[int]] = defaultdict(list)
+    for address, (kind, geometry) in entities.items():
+        index[(kind, geometry, _stored(image, address, geometry))].append(address)
+    return index
+
+
+def _pair_by_votes(
+    source_entities: Mapping[int, tuple[str, str]],
+    target_entities: Mapping[int, tuple[str, str]],
+    votes: Mapping[int, Mapping[int, int]],
+) -> tuple[dict[int, tuple[int, str]], dict[int, list[int]]]:
+    claims: defaultdict[int, list[tuple[int, bool]]] = defaultdict(list)
     for source, counter in votes.items():
         for target in counter:
             claims[target].append((source, len(counter) == 1))
 
-    paired = {}
-    ambiguous = {}
+    paired: dict[int, tuple[int, str]] = {}
+    ambiguous: dict[int, list[int]] = {}
     for target, items in claims.items():
         clean = sorted(source for source, single in items if single)
         if len(clean) == 1 and source_entities[clean[0]] == target_entities[target]:
             paired[target] = (clean[0], "aligned-reference")
         else:
             ambiguous[target] = sorted(source for source, _single in items)
+    return paired, ambiguous
 
-    def content_index(entities, image):
-        index = defaultdict(list)
-        for address, (kind, geometry) in entities.items():
-            index[(kind, geometry, _stored(image, address, geometry))].append(address)
-        return index
 
-    source_content = content_index(source_entities, source_image)
-    target_content = content_index(target_entities, target_image)
-    notes = {}
+def _pair_by_exact_content(
+    entities: tuple[Mapping[int, tuple[str, str]], Mapping[int, tuple[str, str]]],
+    images: tuple[bytes, bytes],
+    published: Mapping[int, int],
+    paired: dict[int, tuple[int, str]],
+    ambiguous: Mapping[int, list[int]],
+) -> dict[int, str]:
+    source_entities, target_entities = entities
+    source_image, target_image = images
+    source_content = _content_index(source_entities, source_image)
+    target_content = _content_index(target_entities, target_image)
+    notes: dict[int, str] = {}
     for target in sorted(target_entities):
         if target in paired or target in ambiguous:
             continue
@@ -324,7 +387,17 @@ def build_ledger(source_entities, target_entities, votes, published, images):
             notes[target] = "duplicate-content"
         else:
             notes[target] = "no-content-match"
+    return notes
 
+
+def _apply_published_pairs(
+    entities: tuple[Mapping[int, tuple[str, str]], Mapping[int, tuple[str, str]]],
+    published: Mapping[int, int],
+    paired: dict[int, tuple[int, str]],
+    ambiguous: dict[int, list[int]],
+    notes: dict[int, str],
+) -> None:
+    source_entities, target_entities = entities
     for target, source in sorted(published.items()):
         if target not in target_entities or source not in source_entities:
             continue
@@ -339,7 +412,22 @@ def build_ledger(source_entities, target_entities, votes, published, images):
         ambiguous.pop(target, None)
         notes.pop(target, None)
 
-    rows = []
+
+def build_ledger(
+    source_entities: Mapping[int, tuple[str, str]],
+    target_entities: Mapping[int, tuple[str, str]],
+    votes: Mapping[int, Mapping[int, int]],
+    published: Mapping[int, int],
+    images: tuple[bytes, bytes],
+) -> list[dict[str, str]]:
+    """Classify every target entity and return ledger rows."""
+    paired, ambiguous = _pair_by_votes(source_entities, target_entities, votes)
+    notes = _pair_by_exact_content(
+        (source_entities, target_entities), images, published, paired, ambiguous
+    )
+    _apply_published_pairs((source_entities, target_entities), published, paired, ambiguous, notes)
+
+    rows: list[dict[str, str]] = []
     for target in sorted(target_entities):
         kind, geometry = target_entities[target]
         row = dict.fromkeys(LEDGER_FIELDS, "")
@@ -366,7 +454,7 @@ def build_ledger(source_entities, target_entities, votes, published, images):
     return rows
 
 
-def read_ledger(path):
+def read_ledger(path: str | Path) -> list[dict[str, str]]:
     try:
         with Path(path).open(newline="", encoding="utf-8") as source:
             reader = csv.DictReader(source)
@@ -374,12 +462,12 @@ def read_ledger(path):
                 raise CensusHomologyError(
                     f"{path}: header {reader.fieldnames}; expected {list(LEDGER_FIELDS)}"
                 )
-            return list(reader)
+            return [{str(k): str(v) for k, v in row.items()} for row in reader]
     except OSError as error:
         raise CensusHomologyError(f"ledger cannot be read: {path}") from error
 
 
-def render_ledger(rows):
+def render_ledger(rows: Iterable[Mapping[str, str]]) -> str:
     output = io.StringIO()
     writer = csv.DictWriter(output, fieldnames=LEDGER_FIELDS, lineterminator="\n")
     writer.writeheader()
@@ -387,16 +475,65 @@ def render_ledger(rows):
     return output.getvalue()
 
 
-def write_ledger(path, rows):
+def write_ledger(path: str | Path, rows: Iterable[Mapping[str, str]]) -> None:
     Path(path).write_text(render_ledger(rows), encoding="utf-8")
 
 
-def validate_ledger(rows, source_rom, target_rom, images=None):
+def _validate_homolog_row(
+    row: Mapping[str, str],
+    context: str,
+    images: tuple[bytes, bytes],
+    target: int,
+    by_target: dict[int, int],
+) -> None:
+    source_image, _target_image = images
+    if row["method"] not in METHODS:
+        raise CensusHomologyError(f"{context}: invalid method")
+    source = int(row["source"], 16)
+    if source + geometry_bytes(row["source_geometry"]) > len(source_image):
+        raise CensusHomologyError(f"{context}: source entity lies outside the image")
+    if row["method"] != "published-registry" and row["source_geometry"] != row["geometry"]:
+        raise CensusHomologyError(f"{context}: census pair differs in geometry")
+    equal = entities_equal(images, source, row["source_geometry"], target, row["geometry"])
+    if row["bytes_equal"] != ("yes" if equal else "no"):
+        raise CensusHomologyError(f"{context}: bytes_equal differs from the images")
+    if row["method"] == "unique-exact-content" and not equal:
+        raise CensusHomologyError(f"{context}: content pair is not exact")
+    by_target[target] = source
+
+
+def _validate_ledger_row(
+    row: Mapping[str, str],
+    images: tuple[bytes, bytes],
+    by_target: dict[int, int],
+) -> None:
+    _source_image, target_image = images
+    context = f"target {row['target']}"
+    if row["kind"] not in {"map", "axis"} or row["status"] not in STATUSES:
+        raise CensusHomologyError(f"{context}: invalid kind or status")
+    target = int(row["target"], 16)
+    size = geometry_bytes(row["geometry"])
+    if target + size > len(target_image):
+        raise CensusHomologyError(f"{context}: entity lies outside the image")
+    if row["status"] != "homolog":
+        if row["source"] or row["source_geometry"] or row["method"] or row["bytes_equal"]:
+            raise CensusHomologyError(f"{context}: unpaired row names a pair")
+        if row["status"] == "unpaired" and row["note"] not in UNPAIRED_NOTES:
+            raise CensusHomologyError(f"{context}: invalid note")
+        return
+    _validate_homolog_row(row, context, images, target, by_target)
+
+
+def validate_ledger(
+    rows: Sequence[Mapping[str, str]],
+    source_rom: str,
+    target_rom: str,
+    images: tuple[bytes, bytes] | None = None,
+) -> dict[str, dict[str, int]]:
     """Validate a ledger against the stock images and the published registries."""
     if images is None:
         registered = rom_homology.load_images()
         images = (registered[source_rom].data, registered[target_rom].data)
-    source_image, target_image = images
     targets = [row["target"] for row in rows]
     if targets != sorted(set(targets)):
         raise CensusHomologyError("ledger targets must be unique and ascending")
@@ -410,35 +547,9 @@ def validate_ledger(rows, source_rom, target_rom, images=None):
         raise CensusHomologyError(
             f"census methods pair one source with two targets: {', '.join(repeated)}"
         )
-    by_target = {}
+    by_target: dict[int, int] = {}
     for row in rows:
-        context = f"target {row['target']}"
-        if row["kind"] not in {"map", "axis"} or row["status"] not in STATUSES:
-            raise CensusHomologyError(f"{context}: invalid kind or status")
-        target = int(row["target"], 16)
-        size = geometry_bytes(row["geometry"])
-        if target + size > len(target_image):
-            raise CensusHomologyError(f"{context}: entity lies outside the image")
-        if row["status"] == "homolog":
-            if row["method"] not in METHODS:
-                raise CensusHomologyError(f"{context}: invalid method")
-            source = int(row["source"], 16)
-            if source + geometry_bytes(row["source_geometry"]) > len(source_image):
-                raise CensusHomologyError(f"{context}: source entity lies outside the image")
-            if row["method"] != "published-registry" and (
-                row["source_geometry"] != row["geometry"]
-            ):
-                raise CensusHomologyError(f"{context}: census pair differs in geometry")
-            equal = entities_equal(images, source, row["source_geometry"], target, row["geometry"])
-            if row["bytes_equal"] != ("yes" if equal else "no"):
-                raise CensusHomologyError(f"{context}: bytes_equal differs from the images")
-            if row["method"] == "unique-exact-content" and not equal:
-                raise CensusHomologyError(f"{context}: content pair is not exact")
-            by_target[target] = source
-        elif row["source"] or row["source_geometry"] or row["method"] or row["bytes_equal"]:
-            raise CensusHomologyError(f"{context}: unpaired row names a pair")
-        elif row["status"] == "unpaired" and row["note"] not in UNPAIRED_NOTES:
-            raise CensusHomologyError(f"{context}: invalid note")
+        _validate_ledger_row(row, images, by_target)
     for target, source in published_pairs(source_rom, target_rom).items():
         if target in by_target and by_target[target] != source:
             raise CensusHomologyError(
@@ -448,8 +559,8 @@ def validate_ledger(rows, source_rom, target_rom, images=None):
     return summarize(rows)
 
 
-def summarize(rows):
-    summary = {}
+def summarize(rows: Sequence[Mapping[str, str]]) -> dict[str, dict[str, int]]:
+    summary: dict[str, dict[str, int]] = {}
     for kind in ("map", "axis"):
         subset = [row for row in rows if row["kind"] == kind]
         counts = Counter(row["status"] for row in subset)
@@ -463,15 +574,56 @@ def summarize(rows):
     return summary
 
 
-def render_summary(summary):
+def render_summary(summary: Mapping[str, Mapping[str, int]]) -> str:
     return "\n".join(
         f"{kind}: " + " ".join(f"{key}={value}" for key, value in values.items())
         for kind, values in summary.items()
     )
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def _run_cli(args: argparse.Namespace) -> int:
+    path = args.output or ledger_path(args.source, args.target)
+    source_export = args.source_export or rom_sources.l0_dir(args.source)
+    target_export = args.target_export or rom_sources.l0_dir(args.target)
+    registered = rom_homology.load_images()
+    images = (registered[args.source].data, registered[args.target].data)
+    source_entities = read_entities(
+        ROOT / "defs" / "registries" / f"{args.source}.interp.csv",
+        source_export,
+        len(images[0]),
+    )
+    target_interp = args.target_interp or ROOT / "defs" / "registries" / f"{args.target}.interp.csv"
+    target_entities = read_entities(target_interp, target_export, len(images[1]))
+    votes = reference_votes(
+        source_export, target_export, source_entities, target_entities, images=images
+    )
+    rows = build_ledger(
+        source_entities,
+        target_entities,
+        votes,
+        published_pairs(args.source, args.target),
+        images,
+    )
+    if args.check:
+        summary = validate_ledger(read_ledger(path), args.source, args.target, images)
+        if path.read_bytes() != render_ledger(rows).encode("utf-8"):
+            raise CensusHomologyError(
+                f"{_shown(path)} differs from the ledger that "
+                f"{_shown(source_export)} and {_shown(target_export)} produce; "
+                "regenerate it"
+            )
+        print(render_summary(summary))
+        print(f"status=PASS ledger={_shown(path)}")
+        return 0
+    write_ledger(path, rows)
+    print(render_summary(validate_ledger(rows, args.source, args.target, images)))
+    print(f"source_entities={len(source_entities)} output={path}")
+    return 0
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    description = (__doc__ or "").splitlines()[0]
+    parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--source", default="1ND0A")
     parser.add_argument("--target", default="1ME3B")
     parser.add_argument(
@@ -486,46 +638,8 @@ def main(argv=None):
     parser.add_argument("--output", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
-    path = args.output or ledger_path(args.source, args.target)
     try:
-        source_export = args.source_export or rom_sources.l0_dir(args.source)
-        target_export = args.target_export or rom_sources.l0_dir(args.target)
-        registered = rom_homology.load_images()
-        images = (registered[args.source].data, registered[args.target].data)
-        source_entities = read_entities(
-            ROOT / "defs" / "registries" / f"{args.source}.interp.csv",
-            source_export,
-            len(images[0]),
-        )
-        target_interp = (
-            args.target_interp or ROOT / "defs" / "registries" / f"{args.target}.interp.csv"
-        )
-        target_entities = read_entities(target_interp, target_export, len(images[1]))
-        votes = reference_votes(
-            source_export, target_export, source_entities, target_entities, images=images
-        )
-        rows = build_ledger(
-            source_entities,
-            target_entities,
-            votes,
-            published_pairs(args.source, args.target),
-            images,
-        )
-        if args.check:
-            summary = validate_ledger(read_ledger(path), args.source, args.target, images)
-            if path.read_bytes() != render_ledger(rows).encode("utf-8"):
-                raise CensusHomologyError(
-                    f"{_shown(path)} differs from the ledger that "
-                    f"{_shown(source_export)} and {_shown(target_export)} produce; "
-                    "regenerate it"
-                )
-            print(render_summary(summary))
-            print(f"status=PASS ledger={_shown(path)}")
-            return 0
-        write_ledger(path, rows)
-        print(render_summary(validate_ledger(rows, args.source, args.target, images)))
-        print(f"source_entities={len(source_entities)} output={path}")
-        return 0
+        return _run_cli(args)
     except (
         CensusHomologyError,
         rom_correspondence.CorrespondenceError,

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Verify exact JK08A Rotational Idle instructions with GNU SH-2E tools.
 
 Binds every Rotational Idle assembly unit to an independently GNU-assembled
@@ -17,6 +16,7 @@ import os
 import sys
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 TOOL_DIR = Path(__file__).resolve().parent
 if str(TOOL_DIR) not in sys.path:
@@ -26,11 +26,11 @@ ROOT = TOOL_DIR.parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import verify_can_telemetry as ct_verifier
-import verify_map_switching as base_verifier
-from elf_storage_layout import ELFStorageError, require_separate_storage
+import verify_can_telemetry as ct_verifier  # noqa: E402
+import verify_map_switching as base_verifier  # noqa: E402
+from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches import (
+from patches import (  # noqa: E402
     can_telemetry_assembly,
     can_telemetry_layout,
     launch_control_assembly,
@@ -41,6 +41,9 @@ from patches import (
     rotational_idle_compose,
     rotational_idle_layout,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 HARNESS_SOURCE = TOOL_DIR / "rotational_idle_harness.c"
 COMPOSED_STARTUP_HARNESS_SOURCE = TOOL_DIR / "composed_startup_harness.c"
@@ -285,9 +288,15 @@ def _install_stubs(fixture: bytearray, build_dir: Path) -> int:
     return len(stubs)
 
 
-def assemble_all_units(layout, parsed_by_unit, build_dir: Path, verbose=False):
+def assemble_all_units(
+    layout: rotational_idle_layout.Layout,
+    parsed_by_unit: dict[str, map_switching_assembly.ParsedSource],
+    build_dir: Path,
+    *,
+    verbose: bool = False,
+) -> dict[str, bytes]:
     tracked = rotational_idle_assembly.load_payloads(layout)
-    assembled = {}
+    assembled: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         blob = base_verifier.assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
         digest = hashlib.sha256(blob).hexdigest()
@@ -305,9 +314,10 @@ def assemble_all_units(layout, parsed_by_unit, build_dir: Path, verbose=False):
 
 def verify_composed_startup_chain(
     composition_data: bytes,
-    ms_parsed: dict,
-    ri_parsed: dict,
+    ms_parsed: dict[str, map_switching_assembly.ParsedSource],
+    ri_parsed: dict[str, map_switching_assembly.ParsedSource],
     build_dir: Path,
+    *,
     verbose: bool = False,
 ) -> None:
     """Execute the full 4-layer JK08A startup chain (RI -> CT -> LC -> MS ->
@@ -413,15 +423,7 @@ def verify_composed_startup_chain(
         raise VerificationError(f"composed startup ELF storage: {error}") from error
 
     trace_path = build_dir / "composed_startup.pc-trace"
-    trace_ranges = ",".join(
-        (
-            "d22a0:d2300",
-            "d38a0:d38fc",
-            "d42f0:d4340",
-            "d7330:d73c0",
-            "d8100:d8130",
-        )
-    )
+    trace_ranges = "d22a0:d2300,d38a0:d38fc,d42f0:d4340,d7330:d73c0,d8100:d8130"
     env = {
         **os.environ,
         "VQ_SH_PC_TRACE_FILE": str(trace_path),
@@ -465,7 +467,53 @@ def verify_composed_startup_chain(
         raise VerificationError(f"composed startup chain missed entries: {', '.join(missing)}")
 
 
-def verify(verbose=False, check_toolchain=True) -> dict:
+def _verify_rotational_idle_trace(
+    trace_path: Path,
+    layout: rotational_idle_layout.Layout,
+    parsed: dict[str, map_switching_assembly.ParsedSource],
+    composition_data: bytes,
+    *,
+    verbose: bool,
+) -> tuple[int, int]:
+    trace_records = base_verifier.read_pc_trace(trace_path)
+    executed_pcs: set[int] = set()
+    for pc, opcode, _delay in trace_records:
+        if layout.owned_rom.start <= pc < layout.owned_rom.end:
+            expected_op = int.from_bytes(composition_data[pc : pc + 2], "big")
+            if opcode != expected_op:
+                raise VerificationError(
+                    f"opcode mismatch at {pc:#010x}: sim={opcode:#06x} rom={expected_op:#06x}"
+                )
+            executed_pcs.add(pc)
+    missing_entries = [
+        f"{region.key}@{region.entry:#010x}"
+        for region in layout.code_regions
+        if region.entry not in executed_pcs
+    ]
+    if missing_entries:
+        raise VerificationError(f"unexecuted Rotational Idle entries: {', '.join(missing_entries)}")
+    total_insns = sum(
+        1
+        for parsed_unit in parsed.values()
+        for st in parsed_unit.statements
+        if st.kind == "instruction"
+    )
+    covered_insns = sum(
+        1
+        for parsed_unit in parsed.values()
+        for st in parsed_unit.statements
+        if st.kind == "instruction" and st.address in executed_pcs
+    )
+    if verbose:
+        print(
+            f"PC trace coverage: {covered_insns}/{total_insns} instructions "
+            f"({100.0 * covered_insns / total_insns:.1f}%), "
+            f"all {len(layout.code_regions)} entries executed"
+        )
+    return covered_insns, total_insns
+
+
+def verify(*, verbose: bool = False, check_toolchain: bool = True) -> dict[str, object]:
     if check_toolchain:
         base_verifier.require_toolchain_version()
     layout = rotational_idle_layout.load_layout()
@@ -567,44 +615,9 @@ def verify(verbose=False, check_toolchain=True) -> dict:
         if "VQ_SH_ELF_ROTATIONAL_IDLE status=PASS" not in run_out:
             raise VerificationError(f"simulator harness failed:\n{run_out}")
 
-        trace_records = base_verifier.read_pc_trace(trace_path)
-        executed_pcs = set()
-        for pc, opcode, _delay in trace_records:
-            if layout.owned_rom.start <= pc < layout.owned_rom.end:
-                expected_op = int.from_bytes(composition.data[pc : pc + 2], "big")
-                if opcode != expected_op:
-                    raise VerificationError(
-                        f"opcode mismatch at {pc:#010x}: sim={opcode:#06x} rom={expected_op:#06x}"
-                    )
-                executed_pcs.add(pc)
-        missing_entries = [
-            f"{region.key}@{region.entry:#010x}"
-            for region in layout.code_regions
-            if region.entry not in executed_pcs
-        ]
-        if missing_entries:
-            raise VerificationError(
-                f"unexecuted Rotational Idle entries: {', '.join(missing_entries)}"
-            )
-        total_insns = sum(
-            1
-            for parsed_unit in parsed.values()
-            for st in parsed_unit.statements
-            if st.kind == "instruction"
+        covered_insns, total_insns = _verify_rotational_idle_trace(
+            trace_path, layout, parsed, composition.data, verbose=verbose
         )
-        covered_insns = sum(
-            1
-            for parsed_unit in parsed.values()
-            for st in parsed_unit.statements
-            if st.kind == "instruction" and st.address in executed_pcs
-        )
-        if verbose:
-            print(
-                f"PC trace coverage: {covered_insns}/{total_insns} instructions "
-                f"({100.0 * covered_insns / total_insns:.1f}%), "
-                f"all {len(layout.code_regions)} entries executed"
-            )
-
         verify_composed_startup_chain(
             composition.data, ms_parsed, parsed, build_dir, verbose=verbose
         )
@@ -622,7 +635,7 @@ def verify(verbose=False, check_toolchain=True) -> dict:
         }
 
 
-def main(argv=None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)

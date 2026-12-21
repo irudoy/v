@@ -5,17 +5,18 @@ from __future__ import annotations
 import importlib
 import struct
 import sys
-import types
-
-import pytest
+from typing import TYPE_CHECKING, Any
 
 from tools.logs import telemetry_model
-from tools.tests.test_nulz_vq_dtc import _install_nulz_diag_stubs
+from tools.tests.test_nulz_vq_dtc import _install_nulz_diag_stubs, _StubModule
+
+if TYPE_CHECKING:
+    import pytest
 
 
 def _load_plugin_modules(monkeypatch: pytest.MonkeyPatch):
     _install_nulz_diag_stubs(monkeypatch)
-    sdk_mod = sys.modules["nulz.sdk"]
+    sdk_mod: Any = sys.modules["nulz.sdk"]
     for attr in (
         "AxisBindingRule",
         "PresetProvider",
@@ -31,7 +32,7 @@ def _load_plugin_modules(monkeypatch: pytest.MonkeyPatch):
             )
     if not hasattr(sdk_mod, "tire_diameter_mm_from_size"):
         sdk_mod.tire_diameter_mm_from_size = lambda *_a, **_kw: 675.0
-    ws_mod = types.ModuleType("nulz.workspace")
+    ws_mod = _StubModule("nulz.workspace")
     ws_mod.WORKSPACE_VERSION = 1
     for attr in ("TabSpec", "WidgetSpec", "Workspace"):
         setattr(ws_mod, attr, lambda *_a, **_kw: None)

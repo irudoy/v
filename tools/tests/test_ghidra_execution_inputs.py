@@ -8,7 +8,7 @@ from kb.repo import KbError
 
 from kb import ghidra_preparation as prep
 from kb import repo
-from tools.tests.test_ghidra_preparation import prepared_root
+from tools.tests.test_ghidra_preparation import make_prepared_root
 
 OUTPUTS = (
     "ProgramSha256.java",
@@ -24,8 +24,8 @@ OTHER_CENSUS = "tools/ghidra/other-census-input.csv"
 
 
 @pytest.fixture
-def execution_root(prepared_root):
-    root, _ = prepared_root
+def execution_root(tmp_path):
+    root, _ = make_prepared_root(tmp_path)
     (root / repo.CONFIG).parent.mkdir(parents=True, exist_ok=True)
     (root / repo.CONFIG).write_text(
         '[l0]\nscripts = ["ExportGraph.java"]\n'
@@ -39,8 +39,14 @@ def execution_root(prepared_root):
     return root
 
 
+def _require_plan(layout, root, proposed=None):
+    plan = prep.plan(layout, root) if proposed is None else prep.plan(layout, root, proposed)
+    assert plan is not None
+    return plan
+
+
 def test_actual_output_producers_are_bound_even_when_the_declared_list_omits_them(execution_root):
-    plan = prep.plan("t1", execution_root)
+    plan = _require_plan("t1", execution_root)
     wanted = {(repo.GHIDRA_SCRIPTS / name).as_posix() for name in OUTPUTS}
     assert wanted <= plan.inputs.keys()
     assert prep.CONFIG_INPUT in plan.inputs
@@ -52,10 +58,10 @@ def test_actual_output_producers_are_bound_even_when_the_declared_list_omits_the
 
 @pytest.mark.parametrize("name", OUTPUTS)
 def test_plan_digest_follows_each_executed_output_producer(execution_root, name):
-    before = prep.plan("t1", execution_root)
+    before = _require_plan("t1", execution_root)
     path = execution_root / repo.GHIDRA_SCRIPTS / name
     path.write_text(path.read_text() + "changed output producer\n")
-    after = prep.plan("t1", execution_root)
+    after = _require_plan("t1", execution_root)
     assert after.digest != before.digest
     assert (
         after.inputs[path.relative_to(execution_root).as_posix()]
@@ -64,10 +70,10 @@ def test_plan_digest_follows_each_executed_output_producer(execution_root, name)
 
 
 def test_plan_digest_follows_the_selected_census_registry(execution_root):
-    before = prep.plan("t1", execution_root)
+    before = _require_plan("t1", execution_root)
     target = execution_root / CENSUS
     target.write_text(target.read_text() + "# changed input\n")
-    assert prep.plan("t1", execution_root).digest != before.digest
+    assert _require_plan("t1", execution_root).digest != before.digest
 
 
 @pytest.mark.parametrize(
@@ -79,26 +85,26 @@ def test_plan_digest_follows_the_selected_census_registry(execution_root):
     ],
 )
 def test_nonexport_settings_preserve_the_plan_and_kept_session(execution_root, tmp_path, extra):
-    before = prep.plan("t1", execution_root)
+    before = _require_plan("t1", execution_root)
     wire = tmp_path / "plan.tsv"
     prep.write_plan(before, wire, execution_root)
     config = execution_root / repo.CONFIG
     config.write_text(config.read_text() + extra)
-    after = prep.plan("t1", execution_root)
+    after = _require_plan("t1", execution_root)
     assert after.inputs == before.inputs
     assert after.digest == before.digest
     prep.verify_wire(after, wire, execution_root)
 
 
 def test_l0_configuration_changes_the_plan_and_refuses_a_kept_session(execution_root, tmp_path):
-    before = prep.plan("t1", execution_root)
+    before = _require_plan("t1", execution_root)
     wire = tmp_path / "plan.tsv"
     prep.write_plan(before, wire, execution_root)
     config = execution_root / repo.CONFIG
     config.write_text(
         config.read_text().replace("[l0.census.t1]", '[l0.census.t1]\ncopy_helpers = ["00000104"]')
     )
-    after = prep.plan("t1", execution_root)
+    after = _require_plan("t1", execution_root)
     assert after.inputs[prep.CONFIG_INPUT] != before.inputs[prep.CONFIG_INPUT]
     assert after.digest != before.digest
     with pytest.raises(KbError):
@@ -116,7 +122,7 @@ def config_snapshot(wire):
 def test_session_binds_a_checked_snapshot_of_only_the_export_configuration(
     execution_root, tmp_path
 ):
-    plan = prep.plan("t1", execution_root)
+    plan = _require_plan("t1", execution_root)
     wire = tmp_path / "plan.tsv"
     prep.write_plan(plan, wire, execution_root)
     row, snapshot = config_snapshot(wire)
@@ -130,7 +136,7 @@ def test_session_binds_a_checked_snapshot_of_only_the_export_configuration(
 
 
 def test_another_layout_census_config_preserves_the_plan_and_kept_session(execution_root, tmp_path):
-    before = prep.plan("t1", execution_root)
+    before = _require_plan("t1", execution_root)
     wire = tmp_path / "plan.tsv"
     prep.write_plan(before, wire, execution_root)
     config = execution_root / repo.CONFIG
@@ -139,7 +145,7 @@ def test_another_layout_census_config_preserves_the_plan_and_kept_session(execut
         + '\n[l0.census.brand_new]\ninterp = "tools/ghidra/other-census-input.csv"\n'
         + 'copy_helpers = ["00000200"]\n'
     )
-    after = prep.plan("t1", execution_root)
+    after = _require_plan("t1", execution_root)
     assert after.inputs == before.inputs
     assert after.digest == before.digest
     prep.verify_wire(after, wire, execution_root)
@@ -149,7 +155,7 @@ def test_another_layout_census_config_preserves_the_plan_and_kept_session(execut
 def test_kept_session_refuses_a_missing_or_modified_configuration_snapshot(
     execution_root, tmp_path, changed
 ):
-    plan = prep.plan("t1", execution_root)
+    plan = _require_plan("t1", execution_root)
     wire = tmp_path / "plan.tsv"
     prep.write_plan(plan, wire, execution_root)
     _, snapshot = config_snapshot(wire)
@@ -162,9 +168,9 @@ def test_kept_session_refuses_a_missing_or_modified_configuration_snapshot(
 
 
 def test_a_different_layout_census_registry_is_not_a_preparation_input(execution_root):
-    before = prep.plan("t1", execution_root)
+    before = _require_plan("t1", execution_root)
     (execution_root / OTHER_CENSUS).write_text("changed unselected registry\n")
-    assert prep.plan("t1", execution_root).digest == before.digest
+    assert _require_plan("t1", execution_root).digest == before.digest
 
 
 def test_additional_declared_producer_is_bound(execution_root):
@@ -177,10 +183,10 @@ def test_additional_declared_producer_is_bound(execution_root):
             'scripts = ["ExportGraph.java", "AdditionalOutput.java"]',
         )
     )
-    plan = prep.plan("t1", execution_root)
+    plan = _require_plan("t1", execution_root)
     assert path.relative_to(execution_root).as_posix() in plan.inputs
     path.write_text("changed declared primary output\n")
-    assert prep.plan("t1", execution_root).digest != plan.digest
+    assert _require_plan("t1", execution_root).digest != plan.digest
 
 
 @pytest.mark.parametrize(
@@ -200,12 +206,12 @@ def test_plan_refuses_unbound_or_outside_execution_inputs(execution_root, before
 
 
 def test_a_proposed_registry_binds_the_bytes_that_the_change_writes(execution_root, tmp_path):
-    tracked = prep.plan("t1", execution_root)
+    tracked = _require_plan("t1", execution_root)
     proposed = tmp_path / "proposed.interp.csv"
     proposed.write_text(
         "family,kernel,wrapper\nexplicit,00000100,00000100\nimplicit,00000200,00000200\n"
     )
-    plan = prep.plan("t1", execution_root, proposed)
+    plan = _require_plan("t1", execution_root, proposed)
     assert plan.inputs[CENSUS] == repo.sha256_file(proposed) != tracked.inputs[CENSUS]
     assert {path: digest for path, digest in plan.inputs.items() if path != CENSUS} == {
         path: digest for path, digest in tracked.inputs.items() if path != CENSUS
@@ -223,4 +229,4 @@ def test_a_proposed_registry_binds_the_bytes_that_the_change_writes(execution_ro
         prep.verify_wire(tracked, wire, execution_root)
     # The registry that the change writes holds the sealed bytes.
     (execution_root / CENSUS).write_bytes(proposed.read_bytes())
-    assert prep.plan("t1", execution_root).manifest == plan.manifest
+    assert _require_plan("t1", execution_root).manifest == plan.manifest

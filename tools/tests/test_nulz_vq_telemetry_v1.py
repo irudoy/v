@@ -7,6 +7,7 @@ import json
 import struct
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 from nulz_telemetry import compute_wire_crc16, load_telemetry_def
@@ -94,7 +95,8 @@ def test_vq_can_frame_decoder_all_derived_channels_and_enums(
     assert out3["lambda_error_b1_pct"] == pytest.approx(0.0, abs=1e-6)
     assert out3["lambda_error_b2_pct"] == pytest.approx(((14.0 / 14.7) - 1.0) * 100.0, abs=1e-4)
 
-    # Frame 6 & 7: wire nominal 0x6400 (100% -> 0.0% centered) for STFT & LTFT -> total_fuel_trim == 0.0%
+    # Frame 6 & 7: wire nominal 0x6400 (100% -> 0.0% centered) for STFT & LTFT
+    # -> total_fuel_trim == 0.0%
     f6 = struct.pack(">HHhh", 1000, 1000, 0x6400, 0x6400)
     f7 = struct.pack(">BBBBhh", 70, 130, 175, 0, 0x6400, 0x6400)
     decoder.decode_frame(0x6F6, f6, timestamp=1.04)
@@ -382,7 +384,7 @@ def _install_presets_and_events_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
         y: int
         w: int
         h: int
-        options: dict = field(default_factory=dict)
+        options: dict[str, Any] = field(default_factory=dict)
 
     @dataclass(frozen=True)
     class TabSpec:
@@ -396,7 +398,7 @@ def _install_presets_and_events_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
         active_tab_id: str
         tabs: tuple[TabSpec, ...]
         color_mode: str = "significant"
-        colors: dict = field(default_factory=dict)
+        colors: dict[str, Any] = field(default_factory=dict)
         virtuals: tuple[VirtualParam, ...] = ()
 
     @dataclass(frozen=True)
@@ -429,10 +431,13 @@ def _install_presets_and_events_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
         setattr(sdk_mod, name, obj)
 
     ws_mod = types.ModuleType("nulz.workspace")
-    ws_mod.WORKSPACE_VERSION = 1
-    ws_mod.TabSpec = TabSpec
-    ws_mod.WidgetSpec = WidgetSpec
-    ws_mod.Workspace = Workspace
+    for attr_name, attr_val in (
+        ("WORKSPACE_VERSION", 1),
+        ("TabSpec", TabSpec),
+        ("WidgetSpec", WidgetSpec),
+        ("Workspace", Workspace),
+    ):
+        setattr(ws_mod, attr_name, attr_val)
     monkeypatch.setitem(sys.modules, "nulz.workspace", ws_mod)
 
 
@@ -497,7 +502,8 @@ def test_presets_and_event_rules_match_decoder_catalog_and_trigger(
     lc_rule = events._VqLaunchControlEventRule()
     knock_rule = events._VqKnockEventRule()
 
-    # Frame 3: active_map_index = 0 -> selected_map = 1, then active_map_index = 2 -> selected_map = 3.
+    # Frame 3: active_map_index = 0 -> selected_map = 1,
+    # then active_map_index = 2 -> selected_map = 3.
     dec.decode_frame(0x6F3, struct.pack(">HHHBB", 7350, 7350, 16384, 10, 0), timestamp=1.0)
     assert map_rule.observe(1.0, _ModelView(dec._latest_values)) == ()
     dec.decode_frame(0x6F3, struct.pack(">HHHBB", 7350, 7350, 16384, 10, 2), timestamp=1.5)
@@ -620,7 +626,8 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds(
         0xFFFE8001,
     )
 
-    # 7. Idle knock_margin_min_ch* == 0x7FFF (32767) is ignored; knock_surface_state 0 == HIGH_OCTANE.
+    # 7. Idle knock_margin_min_ch* == 0x7FFF (32767) is ignored;
+    #    knock_surface_state 0 == HIGH_OCTANE.
     dec = protocols.VqCanFrameDecoder()
     assert dec.decode_frame(0x6F4, struct.pack(">hhhh", 0x7FFF, 0x7FFF, 12, 0x7FFF)) == {
         "knock_margin_min_ch4": 12.0
@@ -655,6 +662,7 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds(
             isinstance(node, ast.AnnAssign)
             and isinstance(node.target, ast.Name)
             and node.target.id == "VQ_PLUGIN_CAPABILITIES"
+            and node.value is not None
         ):
             py_caps = set(ast.literal_eval(node.value))
         elif isinstance(node, ast.Assign):

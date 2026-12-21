@@ -1,10 +1,12 @@
-"""Fixture building, stage assembly, warm-reinit binding, and harness rendering for runtime targets."""
+"""Fixture building, stage assembly, and harness rendering for runtime targets."""
 
 from __future__ import annotations
 
 import hashlib
 import re
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Protocol, TypedDict
 
 import verify_can_telemetry as can_verifier
 import verify_map_switching as base_verifier
@@ -12,7 +14,77 @@ import verify_map_switching as base_verifier
 from patches import can_telemetry_compose, map_switching_compose, runtime_targets
 from tools.mapkit import vq37_native_fuel_cut
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from patches import map_switching_assembly, map_switching_layout
+
 TOOL_DIR = Path(__file__).resolve().parent
+
+
+class WarmBinding(TypedDict):
+    shared: bool
+    entry: int
+    call: int
+    return_pc: int
+    trampoline: int | None
+    cell: int
+    stock_callee: int
+    can_wrapper: int
+    map_wrapper: int
+
+
+class _StockHookLike(Protocol):
+    @property
+    def stock(self) -> int: ...
+
+
+class _SpanLike(Protocol):
+    @property
+    def start(self) -> int: ...
+
+    @property
+    def size(self) -> int: ...
+
+
+class _StageUnitLike(Protocol):
+    @property
+    def key(self) -> str: ...
+
+    @property
+    def source(self) -> str: ...
+
+    @property
+    def span(self) -> _SpanLike: ...
+
+    @property
+    def fill(self) -> int: ...
+
+    @property
+    def expected_sha256(self) -> str: ...
+
+
+class _StageLayoutLike(Protocol):
+    @property
+    def rom(self) -> str: ...
+
+    @property
+    def assembly_units(self) -> Sequence[_StageUnitLike]: ...
+
+    @property
+    def source_text_by_unit(self) -> Mapping[str, str]: ...
+
+
+@dataclass(frozen=True)
+class StageAssembleRequest:
+    label: str
+    layout: _StageLayoutLike
+    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource]
+    tracked: Mapping[str, bytes]
+    build_dir: Path
+    verbose: bool = False
+    lines: list[str] | None = None
+
 
 # The map harness names the four SH7059 state-code ignition bases by
 # placeholders that no canonical address uses.
@@ -45,15 +117,15 @@ class VerificationError(RuntimeError):
     """Raised when a relocated target violates its executable contract."""
 
 
-def _simulator_env(
-    base_env,
+def _simulator_env(  # noqa: PLR0913
+    base_env: Mapping[str, str],
     *,
-    trace_file=None,
-    trace_ranges=None,
-    dual_bank_mmio=False,
-    sim_layout=None,
-    eeprom_layout=None,
-):
+    trace_file: Path | str | None = None,
+    trace_ranges: str | None = None,
+    dual_bank_mmio: bool = False,
+    sim_layout: str | None = None,
+    eeprom_layout: map_switching_layout.EepromPersistenceLayout | None = None,
+) -> dict[str, str]:
     """Build a clean simulator environment with all host memory/EEPROM vars scrubbed or pinned."""
     env = dict(base_env)
     for key in SIMULATOR_MEMORY_ENV_KEYS:
@@ -61,12 +133,12 @@ def _simulator_env(
     if trace_file is not None:
         env["VQ_SH_PC_TRACE_FILE"] = str(trace_file)
         env["VQ_SH_PC_TRACE_FORMAT"] = "v1"
-        env["VQ_SH_PC_TRACE_RANGES"] = trace_ranges
+        env["VQ_SH_PC_TRACE_RANGES"] = "" if trace_ranges is None else trace_ranges
     if dual_bank_mmio:
         if eeprom_layout is None:
             raise VerificationError("dual-bank MMIO run requires typed eeprom_persistence layout")
         env["VQ_SH_HIGH_RAM_BASE"] = f"{base_verifier.TEST_RAM_BASE:#x}"
-        env["VQ_SH_HIGH_RAM_LAYOUT"] = sim_layout
+        env["VQ_SH_HIGH_RAM_LAYOUT"] = "" if sim_layout is None else sim_layout
         env["VQ_SH_M95320_BASE"] = f"{base_verifier.M95320_BASE:#x}"
         env["VQ_SH_M95320_SCI2_BASE"] = f"{eeprom_layout.sci2_base_address:#x}"
         env["VQ_SH_M95320_CS_ADDR"] = f"{eeprom_layout.pcdr_address:#x}"
@@ -74,14 +146,14 @@ def _simulator_env(
     return env
 
 
-def _first_difference(actual, expected):
-    for index, pair in enumerate(zip(actual, expected)):
+def _first_difference(actual: bytes | bytearray, expected: bytes | bytearray) -> int:
+    for index, pair in enumerate(zip(actual, expected, strict=False)):
         if pair[0] != pair[1]:
             return index
     return min(len(actual), len(expected))
 
 
-def _feedback_serializer_stub(address, status_alias):
+def _feedback_serializer_stub(address: int, status_alias: int) -> bytes:
     """Build an aligned simulator-only status-byte serializer stub."""
     literal_address = ((address + 4) & ~3) + 12
     padding_size = literal_address - (address + len(FEEDBACK_SERIALIZER_PREFIX))
@@ -94,57 +166,59 @@ def _feedback_serializer_stub(address, status_alias):
     )
 
 
-def _assemble_stage(
-    label,
-    layout,
-    parsed_by_unit,
-    tracked,
-    build_dir,
-    verbose,
-    lines=None,
-):
+def _assemble_stage(request: StageAssembleRequest) -> dict[str, bytes]:
     """Assemble rendered target sources and require tracked byte identity."""
+    layout = request.layout
     expected_keys = {unit.key for unit in layout.assembly_units}
-    if set(tracked) != expected_keys:
+    if set(request.tracked) != expected_keys:
         raise VerificationError(
-            f"{label}: tracked unit set differs; "
-            f"actual={sorted(tracked)} expected={sorted(expected_keys)}"
+            f"{request.label}: tracked unit set differs; "
+            f"actual={sorted(request.tracked)} expected={sorted(expected_keys)}"
         )
     source_texts = layout.source_text_by_unit
-    assembled = {}
+    assembled: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         blob = base_verifier.assemble_unit(
             unit,
-            parsed_by_unit[unit.key],
-            build_dir,
+            request.parsed_by_unit[unit.key],
+            request.build_dir,
             source_text=source_texts[unit.key],
         )
-        expected = tracked[unit.key]
+        expected = request.tracked[unit.key]
         if blob != expected:
             difference = _first_difference(blob, expected)
             raise VerificationError(
-                f"{label}.{unit.key}: GNU output differs from the tracked "
+                f"{request.label}.{unit.key}: GNU output differs from the tracked "
                 f"payload at ROM address {unit.span.start + difference:#x}"
             )
         digest = hashlib.sha256(blob).hexdigest()
         if digest != unit.expected_sha256:
             raise VerificationError(
-                f"{label}.{unit.key}: GNU SHA-256 is {digest}, expected {unit.expected_sha256}"
+                f"{request.label}.{unit.key}: GNU SHA-256 is {digest}, "
+                f"expected {unit.expected_sha256}"
             )
-        if verbose:
+        if request.verbose:
             line = (
-                f"GNU_ASSEMBLY runtime_target={layout.rom} stage={label} "
+                f"GNU_ASSEMBLY runtime_target={layout.rom} stage={request.label} "
                 f"unit={unit.key} bytes={len(blob)} sha256={digest}"
             )
-            if lines is None:
+            if request.lines is None:
                 print(line)
             else:
-                lines.append(line)
+                request.lines.append(line)
         assembled[unit.key] = blob
     return assembled
 
 
-def _compose_and_lock(target, locks, map_blobs, can_blobs):
+def _compose_and_lock(
+    target: runtime_targets.RuntimeTarget,
+    locks: runtime_targets.PayloadLocks,
+    map_blobs: Mapping[str, bytes],
+    can_blobs: Mapping[str, bytes],
+) -> tuple[
+    map_switching_compose.Composition,
+    map_switching_compose.Composition | can_telemetry_compose.Composition,
+]:
     """Compose the exact target stages from independently assembled bytes.
 
     A relocated target carries no Rolling Launch stage, so its lock repeats
@@ -155,6 +229,7 @@ def _compose_and_lock(target, locks, map_blobs, can_blobs):
         image=target.stock_image,
         blobs=map_blobs,
     )
+    can_result: map_switching_compose.Composition | can_telemetry_compose.Composition
     if target.telemetry_layout is not None:
         can_result = can_telemetry_compose.compose(
             layout=target.telemetry_layout,
@@ -179,11 +254,8 @@ def _compose_and_lock(target, locks, map_blobs, can_blobs):
     return map_result, can_result
 
 
-def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
-    """Install only target-specific unchanged stock-call simulator stubs."""
+def _map_stock_stub_keys(target: runtime_targets.RuntimeTarget) -> set[str]:
     profiles = runtime_targets.rom_address_profiles
-    map_hooks = {hook.key: hook for hook in target.map_layout.hooks}
-    can_hooks = target.telemetry_layout.hook_by_key if target.telemetry_layout is not None else None
     if target.map_layout.variant in runtime_targets.VQ37_MAP_VARIANTS:
         map_keys = {
             "selector_host_call",
@@ -218,38 +290,49 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
             "idle_ignition_lookup",
         }
     if target.map_layout.cruise_free is not None:
-        map_keys.update(
-            {
-                "stationary_rx_dispatch",
-                "tach_180_serializer",
-                "tach_1f9_serializer",
-            }
-        )
+        map_keys.update({"stationary_rx_dispatch", "tach_180_serializer", "tach_1f9_serializer"})
     if target.map_layout.eeprom_persistence is not None:
         map_keys.add("eeprom_periodic_task")
+    return map_keys
+
+
+def _add_can_stock_stubs(
+    stubs: dict[int, bytes],
+    can_hooks: Mapping[str, _StockHookLike],
+) -> None:
+    stubs[can_hooks["coherent_snapshot_call"].stock] = RETURN_STUB
+    stubs[can_hooks["knock_interval_latch"].stock] = RETURN_STUB
+    for key in ("hcan1_primary_init", "hcan1_recovery_init"):
+        stubs[can_hooks[key].stock] = RETURN_ONE_STUB
+    evaluator = can_hooks["knock_margin_latch"].stock
+    stubs[evaluator] = bytes(can_verifier.knock_evaluator_stub(evaluator))
+    stubs[can_hooks["hcan1_sle1_vector"].stock] = RTE_STUB
+
+
+def _install_stock_stubs(
+    fixture: bytearray,
+    target: runtime_targets.RuntimeTarget,
+    *,
+    dual_bank_mmio: bool = False,
+) -> int:
+    """Install only target-specific unchanged stock-call simulator stubs."""
+    map_hooks = {hook.key: hook for hook in target.map_layout.hooks}
+    can_hooks = target.telemetry_layout.hook_by_key if target.telemetry_layout is not None else None
+    map_keys = _map_stock_stub_keys(target)
     missing = map_keys - map_hooks.keys()
     if missing:
         raise VerificationError(f"{target.rom}: map layout lacks stock hooks {sorted(missing)}")
     stubs = {map_hooks[key].stock: RETURN_STUB for key in map_keys}
-    if target.map_layout.eeprom_persistence is not None:
-        ee = target.map_layout.eeprom_persistence
+    ee = target.map_layout.eeprom_persistence
+    if ee is not None:
         stubs[ee.stock_sci2_acquire] = RETURN_STUB
         stubs[ee.stock_sci2_release] = RETURN_STUB
-        if dual_bank_mmio and ee.startup_cold_return_pc:
+        if dual_bank_mmio and ee.startup_cold_return_pc is not None and ee.startup_cold_return_pc:
             stubs[ee.startup_cold_return_pc] = POP_PR_RETURN_STUB
-        if dual_bank_mmio and ee.startup_warm_return_pc:
+        if dual_bank_mmio and ee.startup_warm_return_pc is not None and ee.startup_warm_return_pc:
             stubs[ee.startup_warm_return_pc] = POP_PR_RETURN_STUB
     if can_hooks is not None:
-        stubs.update(
-            {
-                can_hooks["coherent_snapshot_call"].stock: RETURN_STUB,
-                can_hooks["knock_interval_latch"].stock: RETURN_STUB,
-            }
-        )
-        for key in ("hcan1_primary_init", "hcan1_recovery_init"):
-            stubs[can_hooks[key].stock] = RETURN_ONE_STUB
-        evaluator = can_hooks["knock_margin_latch"].stock
-        stubs[evaluator] = can_verifier.knock_evaluator_stub(evaluator)
+        _add_can_stock_stubs(stubs, can_hooks)
 
     serializer = map_hooks["cruise_feedback_serializer"].stock
     status_target = (
@@ -258,9 +341,6 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
         else base_verifier.alias_high_ram(target.map_layout.feedback.status_byte_address)
     )
     stubs[serializer] = _feedback_serializer_stub(serializer, status_target)
-    if can_hooks is not None:
-        stock_isr = can_hooks["hcan1_sle1_vector"].stock
-        stubs[stock_isr] = RTE_STUB
 
     for address, stub in stubs.items():
         end = address + len(stub)
@@ -270,7 +350,10 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
     return len(stubs)
 
 
-def _build_p3_map_fixture(target, composition):
+def _build_p3_map_fixture(
+    target: runtime_targets.RuntimeTarget,
+    composition: map_switching_compose.Composition | can_telemetry_compose.Composition,
+) -> tuple[bytes, int, int]:
     """Build a dual-bank MMIO map-switching fixture with zero RAM literal rewrites."""
     fixture = bytearray(composition.data)
     differentiated = base_verifier.differentiate_map_copies(fixture, target.map_layout)
@@ -278,7 +361,7 @@ def _build_p3_map_fixture(target, composition):
     return bytes(fixture), differentiated, stubs
 
 
-def _marker_cases(output):
+def _marker_cases(output: str) -> int:
     """Read the reported dynamic case count(s) from one harness stdout."""
     counts = [int(item) for item in re.findall(r"\bcases=(\d+)\b", output)]
     if "VQ_SH_ELF_MAP_SWITCHING_CRUISE_FREE " in output:
@@ -289,15 +372,15 @@ def _marker_cases(output):
                 f"(cruise-free, eeprom, warm, core), got {len(counts)}"
             )
         return sum(counts)
-    return can_verifier.marker_cases(output)
+    return int(can_verifier.marker_cases(output))
 
 
 def _build_dynamic_fixture(
-    target,
-    composition,
-    map_parsed,
-    can_parsed,
-):
+    target: runtime_targets.RuntimeTarget,
+    composition: map_switching_compose.Composition | can_telemetry_compose.Composition,
+    map_parsed: Mapping[str, map_switching_assembly.ParsedSource],
+    can_parsed: Mapping[str, map_switching_assembly.ParsedSource] | None,
+) -> tuple[bytes, int, int, int, int]:
     """Apply simulator-only transforms after exact target identity passes."""
     fixture = bytearray(composition.data)
     map_relocated = base_verifier.relocate_assembly_ram_literals(
@@ -318,7 +401,7 @@ def _build_dynamic_fixture(
             ).to_bytes(4, "big")
             map_relocated += 1
     can_relocated = (
-        can_verifier.relocate_telemetry_ram_literals(fixture, can_parsed)
+        int(can_verifier.relocate_telemetry_ram_literals(fixture, can_parsed))
         if can_parsed is not None
         else 0
     )
@@ -337,7 +420,7 @@ def _build_dynamic_fixture(
     )
 
 
-def _build_rom_object(rom, fixture, build_dir):
+def _build_rom_object(rom: str, fixture: bytes, build_dir: Path) -> Path:
     fixture_path = build_dir / f"{rom.lower()}.sim-fixture"
     object_path = build_dir / f"{rom.lower()}-rom.o"
     fixture_path.write_bytes(fixture)
@@ -359,9 +442,9 @@ def _build_rom_object(rom, fixture, build_dir):
     return object_path
 
 
-def _render_harness(target, name, build_dir):
+def _render_harness(target: runtime_targets.RuntimeTarget, name: str, build_dir: Path) -> Path:
     source = (TOOL_DIR / name).read_text(encoding="utf-8")
-    overrides = None
+    overrides: dict[int, int] | None = None
     if name == "map_switching_harness.c" and target.map_layout.variant == "dual-cvtc":
         odd = target.map_layout.family_by_key["exhaust_cvtc_target"].canonical_address
         overrides = {0x0000B43A: odd, 0x0000B43B: odd + 1}
@@ -409,7 +492,7 @@ def _render_harness(target, name, build_dir):
     return path
 
 
-def _build_invoke_objects(build_dir):
+def _build_invoke_objects(build_dir: Path) -> tuple[Path, Path]:
     invoke = build_dir / "invoke.o"
     exception = build_dir / "invoke-exception.o"
     base_verifier.run_command(
@@ -435,11 +518,17 @@ def _build_invoke_objects(build_dir):
     return invoke, exception
 
 
-def _write_p3_bindings_header(target, build_dir, warm_binding=None):
+def _write_p3_bindings_header(
+    target: runtime_targets.RuntimeTarget,
+    build_dir: Path,
+    warm_binding: WarmBinding | None = None,
+) -> str:
     """Emit typed Package 3 C defines straight from the projected layout."""
     layout = target.map_layout
     cf = layout.cruise_free
     ee = layout.eeprom_persistence
+    if cf is None or ee is None:
+        raise VerificationError(f"{target.rom}: Package 3 header requires cruise_free and eeprom")
     code = layout.code_region_by_key
     hook = next(item for item in layout.hooks if item.key == "startup_initializer")
     can_wrap = (
@@ -447,14 +536,19 @@ def _write_p3_bindings_header(target, build_dir, warm_binding=None):
         if target.telemetry_layout is not None
         else code["startup_wrapper"].entry
     )
+    if (
+        ee.startup_cold_return_pc is None
+        or ee.startup_warm_return_pc is None
+        or ee.startup_can_return_pc is None
+    ):
+        raise VerificationError(f"{target.rom}: Package 3 header requires startup return PCs")
+    cold_return = ee.startup_cold_return_pc
+    warm_return = ee.startup_warm_return_pc
+    can_return = ee.startup_can_return_pc
     warm_entry = (
         warm_binding["entry"]
         if warm_binding is not None
-        else (
-            ee.startup_warm_return_pc - 4
-            if ee.startup_shared_pointer
-            else ee.startup_warm_return_pc - 6
-        )
+        else (warm_return - 4 if ee.startup_shared_pointer else warm_return - 6)
     )
     lines = [
         f"#define STARTUP_WRAPPER 0x{code['startup_wrapper'].entry:08x}U",
@@ -506,13 +600,13 @@ def _write_p3_bindings_header(target, build_dir, warm_binding=None):
         f"#define EE_IG_ON_MASK 0x{ee.ig_on_mask:02x}U",
         f"#define EE_START_MASK 0x{ee.start_mask:02x}U",
         f"#define EE_SHUTDOWN_REQ_MASK 0x{ee.shutdown_req_mask:02x}U",
-        f"#define EE_STARTUP_COLD_CALL_PC 0x{ee.startup_cold_return_pc - 4:08x}U",
-        f"#define EE_STARTUP_COLD_RETURN_PC 0x{ee.startup_cold_return_pc:08x}U",
+        f"#define EE_STARTUP_COLD_CALL_PC 0x{cold_return - 4:08x}U",
+        f"#define EE_STARTUP_COLD_RETURN_PC 0x{cold_return:08x}U",
         f"#define EE_STARTUP_WARM_ENTRY_PC 0x{warm_entry:08x}U",
-        f"#define EE_STARTUP_WARM_CALL_PC 0x{ee.startup_warm_return_pc - 4:08x}U",
-        f"#define EE_STARTUP_WARM_RETURN_PC 0x{ee.startup_warm_return_pc:08x}U",
+        f"#define EE_STARTUP_WARM_CALL_PC 0x{warm_return - 4:08x}U",
+        f"#define EE_STARTUP_WARM_RETURN_PC 0x{warm_return:08x}U",
         f"#define EE_STARTUP_SHARED_POINTER {1 if ee.startup_shared_pointer else 0}",
-        f"#define EE_STARTUP_CAN_RETURN_PC 0x{ee.startup_can_return_pc:08x}U",
+        f"#define EE_STARTUP_CAN_RETURN_PC 0x{can_return:08x}U",
         f"#define EE_CAN_STARTUP_WRAPPER 0x{can_wrap:08x}U",
         f"#define EE_STARTUP_HOOK_SLOT 0x{hook.address:08x}U",
     ]

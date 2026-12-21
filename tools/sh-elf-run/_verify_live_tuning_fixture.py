@@ -5,11 +5,17 @@ from __future__ import annotations
 import os
 import re
 import subprocess
-from pathlib import Path
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 import verify_map_switching as base_verifier
 
 from patches import live_tuning_assembly, live_tuning_layout
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from patches import map_switching_assembly
 
 # Simulator-only stub telemetry block in test RAM (0x0100FE00..0x0100FE4F).
 STUB_LOG = 0x0100FE00
@@ -398,7 +404,7 @@ def _install_stubs(fixture: bytearray, build_dir: Path) -> int:
     for addr, text in stubs.items():
         code = _assemble_stub(addr, text, build_dir, f"stub_{addr:08x}")
         fixture[addr : addr + len(code)] = code
-    warm_stubs = base_verifier.install_warm_reinit_fixture(fixture)
+    warm_stubs = int(base_verifier.install_warm_reinit_fixture(fixture))
     return len(stubs) + warm_stubs
 
 
@@ -439,17 +445,24 @@ def _elf_symbol_address(elf_path: Path, symbol: str) -> int:
     raise VerificationError(f"{elf_path.name}: missing symbol {symbol!r}")
 
 
-def _find_statement_pc(parsed_unit, start_label: str, insn_text: str) -> int:
+def _find_statement_pc(
+    parsed_unit: map_switching_assembly.ParsedSource,
+    start_label: str,
+    insn_text: str,
+) -> int:
     start_pc = parsed_unit.labels[start_label]
     for st in parsed_unit.statements:
         if st.kind == "instruction" and st.address >= start_pc and st.text == insn_text:
-            return st.address
+            return int(st.address)
     raise VerificationError(
         f"could not locate instruction {insn_text!r} after label {start_label!r}"
     )
 
 
-def _expected_post_unmask_pc(parsed_unit, unmask_pc: int) -> int:
+def _expected_post_unmask_pc(
+    parsed_unit: map_switching_assembly.ParsedSource,
+    unmask_pc: int,
+) -> int:
     """Derive exact SH7058S Section 6.6 post-unmask IRQ acceptance PC.
 
     `ldc rN, sr` inhibits maskable interrupts for the immediately following
@@ -461,9 +474,9 @@ def _expected_post_unmask_pc(parsed_unit, unmask_pc: int) -> int:
     next_st = parsed_unit.statement_by_address.get(unmask_pc + 2)
     if next_st is None or next_st.kind != "instruction":
         raise VerificationError(f"missing instruction after SR unmask at {unmask_pc:#010x}")
-    mnemonic = common._mnemonic(next_st)
+    mnemonic = common._mnemonic(next_st)  # noqa: SLF001
     if mnemonic == "bra":
-        return common._source_target(parsed_unit, next_st)
+        return int(common._source_target(parsed_unit, next_st))  # noqa: SLF001
     if mnemonic in common.DELAYED_CONTROL_MNEMONICS:
         raise VerificationError(
             f"unsupported delayed transfer {next_st.text!r} after SR unmask at {unmask_pc:#010x}"
@@ -471,9 +484,106 @@ def _expected_post_unmask_pc(parsed_unit, unmask_pc: int) -> int:
     return unmask_pc + 4
 
 
+@dataclass(frozen=True)
+class _IrqPassSpec:
+    target: str
+    trigger_pc: int
+    unmask_pc: int
+    expected_accepted: int
+    expected_handler: int
+
+
+def _parse_irq_report(target: str, report_path: Path) -> tuple[int, int, int, int, int, int]:
+    if not report_path.exists():
+        raise VerificationError(f"IRQ atomicity pass {target} wrote no report")
+    report_text = report_path.read_text(encoding="utf-8")
+    if "status=PENDING" in report_text or "status=UNRETURNED" in report_text:
+        raise VerificationError(f"IRQ atomicity pass {target} incomplete delivery:\n{report_text}")
+    rows = report_text.splitlines()
+    if len(rows) != 2:
+        raise VerificationError(
+            f"IRQ atomicity pass {target} expected 2 report lines, got {len(rows)}:\n{report_text}"
+        )
+    entry_match = re.fullmatch(
+        r"triggered=([0-9a-fA-F]{8}) accepted=([0-9a-fA-F]{8}) "
+        r"handler=([0-9a-fA-F]{8}) sr=([0-9a-fA-F]{8})",
+        rows[0],
+    )
+    return_match = re.fullmatch(
+        r"returned=([0-9a-fA-F]{8}) sp=([0-9a-fA-F]{8})",
+        rows[1],
+    )
+    if not entry_match or not return_match:
+        raise VerificationError(f"IRQ atomicity pass {target} malformed report:\n{report_text}")
+    return (
+        int(entry_match.group(1), 16),
+        int(entry_match.group(2), 16),
+        int(entry_match.group(3), 16),
+        int(entry_match.group(4), 16),
+        int(return_match.group(1), 16),
+        int(return_match.group(2), 16),
+    )
+
+
+def _verify_irq_report(
+    spec: _IrqPassSpec,
+    report_path: Path,
+    *,
+    verbose: bool,
+) -> dict[str, object]:
+    rep_trig, rep_acc, rep_handler, rep_sr, rep_ret, rep_sp = _parse_irq_report(
+        spec.target, report_path
+    )
+    if rep_trig != spec.trigger_pc:
+        raise VerificationError(
+            f"IRQ atomicity {spec.target}: triggered={rep_trig:#010x} != {spec.trigger_pc:#010x}"
+        )
+    if spec.trigger_pc <= rep_acc <= spec.unmask_pc:
+        raise VerificationError(
+            f"IRQ atomicity {spec.target}: IRQ accepted at {rep_acc:#010x} inside "
+            f"masked critical section [{spec.trigger_pc:#010x}, {spec.unmask_pc:#010x}]"
+        )
+    if rep_acc != spec.expected_accepted:
+        raise VerificationError(
+            f"IRQ atomicity {spec.target}: accepted={rep_acc:#010x} != "
+            f"expected post-unmask {spec.expected_accepted:#010x}"
+        )
+    if rep_handler != spec.expected_handler:
+        raise VerificationError(
+            f"IRQ atomicity {spec.target}: handler={rep_handler:#010x} != "
+            f"_lt_irq_handler {spec.expected_handler:#010x}"
+        )
+    if (rep_sr & 0xF0) != 0:
+        raise VerificationError(
+            f"IRQ atomicity {spec.target}: accepted with masked SR={rep_sr:#010x}"
+        )
+    if rep_ret != rep_acc:
+        raise VerificationError(
+            f"IRQ atomicity {spec.target}: returned={rep_ret:#010x} != accepted={rep_acc:#010x}"
+        )
+    if rep_sp == 0 or (rep_sp & 3) != 0:
+        raise VerificationError(f"IRQ atomicity {spec.target}: invalid returned sp={rep_sp:#010x}")
+    if verbose:
+        print(
+            f"IRQ atomicity {spec.target}: triggered={rep_trig:#010x} "
+            f"unmask={spec.unmask_pc:#010x} accepted={rep_acc:#010x} "
+            f"handler={rep_handler:#010x} returned={rep_ret:#010x} "
+            f"sp={rep_sp:#010x} sr={rep_sr:#010x}"
+        )
+    return {
+        "target": spec.target,
+        "trigger_pc": spec.trigger_pc,
+        "unmask_pc": spec.unmask_pc,
+        "accepted_pc": rep_acc,
+        "handler_pc": rep_handler,
+        "returned_pc": rep_ret,
+        "sp": rep_sp,
+    }
+
+
 def _run_irq_atomicity_passes(
     irq_elf: Path,
-    protocol_parsed,
+    protocol_parsed: map_switching_assembly.ParsedSource,
     build_dir: Path,
     *,
     verbose: bool = False,
@@ -513,7 +623,7 @@ def _run_irq_atomicity_passes(
             VQ_SH_IRQ_VECTOR="80",
             VQ_SH_IRQ_REPORT=str(report_path),
         )
-        proc = subprocess.run(
+        proc = subprocess.run(  # noqa: S603
             [
                 base_verifier.RUN,
                 f"--memory-region={base_verifier.TEST_RAM_BASE:#x},64k",
@@ -535,80 +645,6 @@ def _run_irq_atomicity_passes(
             raise VerificationError(
                 f"IRQ atomicity pass {target} missing {expected_marker!r}:\n{out.strip()}"
             )
-        if not report_path.exists():
-            raise VerificationError(f"IRQ atomicity pass {target} wrote no report")
-        report_text = report_path.read_text(encoding="utf-8")
-        if "status=PENDING" in report_text or "status=UNRETURNED" in report_text:
-            raise VerificationError(
-                f"IRQ atomicity pass {target} incomplete delivery:\n{report_text}"
-            )
-        rows = report_text.splitlines()
-        if len(rows) != 2:
-            raise VerificationError(
-                f"IRQ atomicity pass {target} expected 2 report lines, got {len(rows)}:\n{report_text}"
-            )
-        entry_match = re.fullmatch(
-            r"triggered=([0-9a-fA-F]{8}) accepted=([0-9a-fA-F]{8}) "
-            r"handler=([0-9a-fA-F]{8}) sr=([0-9a-fA-F]{8})",
-            rows[0],
-        )
-        return_match = re.fullmatch(
-            r"returned=([0-9a-fA-F]{8}) sp=([0-9a-fA-F]{8})",
-            rows[1],
-        )
-        if not entry_match or not return_match:
-            raise VerificationError(f"IRQ atomicity pass {target} malformed report:\n{report_text}")
-        rep_trig = int(entry_match.group(1), 16)
-        rep_acc = int(entry_match.group(2), 16)
-        rep_handler = int(entry_match.group(3), 16)
-        rep_sr = int(entry_match.group(4), 16)
-        rep_ret = int(return_match.group(1), 16)
-        rep_sp = int(return_match.group(2), 16)
-        if rep_trig != trigger_pc:
-            raise VerificationError(
-                f"IRQ atomicity {target}: triggered={rep_trig:#010x} != {trigger_pc:#010x}"
-            )
-        if trigger_pc <= rep_acc <= unmask_pc:
-            raise VerificationError(
-                f"IRQ atomicity {target}: IRQ accepted at {rep_acc:#010x} inside "
-                f"masked critical section [{trigger_pc:#010x}, {unmask_pc:#010x}]"
-            )
-        if rep_acc != expected_accepted:
-            raise VerificationError(
-                f"IRQ atomicity {target}: accepted={rep_acc:#010x} != "
-                f"expected post-unmask {expected_accepted:#010x}"
-            )
-        if rep_handler != expected_handler:
-            raise VerificationError(
-                f"IRQ atomicity {target}: handler={rep_handler:#010x} != "
-                f"_lt_irq_handler {expected_handler:#010x}"
-            )
-        if (rep_sr & 0xF0) != 0:
-            raise VerificationError(
-                f"IRQ atomicity {target}: accepted with masked SR={rep_sr:#010x}"
-            )
-        if rep_ret != rep_acc:
-            raise VerificationError(
-                f"IRQ atomicity {target}: returned={rep_ret:#010x} != accepted={rep_acc:#010x}"
-            )
-        if rep_sp == 0 or (rep_sp & 3) != 0:
-            raise VerificationError(f"IRQ atomicity {target}: invalid returned sp={rep_sp:#010x}")
-        if verbose:
-            print(
-                f"IRQ atomicity {target}: triggered={rep_trig:#010x} "
-                f"unmask={unmask_pc:#010x} accepted={rep_acc:#010x} "
-                f"handler={rep_handler:#010x} returned={rep_ret:#010x} "
-                f"sp={rep_sp:#010x} sr={rep_sr:#010x}"
-            )
-        results.append(
-            {
-                "target": target,
-                "trigger_pc": trigger_pc,
-                "unmask_pc": unmask_pc,
-                "accepted_pc": rep_acc,
-                "handler_pc": rep_handler,
-                "returned_pc": rep_ret,
-                "sp": rep_sp,
-            }
-        )
+        spec = _IrqPassSpec(target, trigger_pc, unmask_pc, expected_accepted, expected_handler)
+        results.append(_verify_irq_report(spec, report_path, verbose=verbose))
     return results

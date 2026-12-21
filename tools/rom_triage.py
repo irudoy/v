@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Triage candidate Hitachi SH-2E stock ROM images for intake classification.
 
 Automates Step 2 of rom-images/new-rom-intake.md against the repository's
@@ -22,17 +21,16 @@ import sys
 import tomllib
 from array import array
 from collections import Counter
+from collections.abc import Mapping
 from dataclasses import asdict, dataclass
-from functools import reduce
-from operator import xor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools import rom_homology
-from tools.mapkit import dtc_projection
+from tools import rom_homology  # noqa: E402
+from tools.mapkit import dtc_projection  # noqa: E402
 
 KB_CONFIG = ROOT / "tools" / "kb" / "config.toml"
 
@@ -196,13 +194,15 @@ def _build_code_window_set(data: bytes, settings: rom_homology.Settings) -> froz
 def _load_interp_kernels(
     layout_id: str,
     rom_data: bytes,
-    kb_config: dict,
+    kb_config: Mapping[str, object],
     root: Path = ROOT,
 ) -> tuple[tuple[int, bool, tuple[bytes, ...], tuple[bytes, ...]], ...]:
-    census_cfg = kb_config.get("l0", {}).get("census", {}).get(layout_id)
-    if not census_cfg or "interp" not in census_cfg:
+    l0_cfg = kb_config.get("l0")
+    census_map = l0_cfg.get("census") if isinstance(l0_cfg, Mapping) else None
+    census_cfg = census_map.get(layout_id) if isinstance(census_map, Mapping) else None
+    if not isinstance(census_cfg, Mapping) or not isinstance(census_cfg.get("interp"), str):
         return ()
-    interp_path = root / census_cfg["interp"]
+    interp_path = root / str(census_cfg["interp"])
     if not interp_path.is_file():
         return ()
     kernels: dict[int, bool] = {}
@@ -236,27 +236,32 @@ def load_anchors(root: Path = ROOT) -> tuple[rom_homology.Settings, tuple[Anchor
     with (root / "tools" / "kb" / "config.toml").open("rb") as fh:
         kb_config = tomllib.load(fh)
 
-    anchors = []
-    seen_layouts = set()
+    anchors: list[AnchorEntry] = []
+    seen_layouts: set[str] = set()
     for family in families.values():
-        mcu = family["mcu"]
-        for layout_id, rom_label in family["layouts"].items():
-            if layout_id in seen_layouts:
+        mcu = str(family["mcu"])
+        layouts = family["layouts"]
+        if not isinstance(layouts, Mapping):
+            continue
+        for layout_id, rom_label in layouts.items():
+            layout_key = str(layout_id)
+            rom_key = str(rom_label)
+            if layout_key in seen_layouts:
                 continue
-            seen_layouts.add(layout_id)
-            img = images[rom_label]
+            seen_layouts.add(layout_key)
+            img = images[rom_key]
             data = img.data
             anchors.append(
                 AnchorEntry(
-                    rom=rom_label,
-                    layout=layout_id,
+                    rom=rom_key,
+                    layout=layout_key,
                     mcu=mcu,
                     size=len(data),
                     data=data,
                     code_sha256=hashlib.sha256(data[settings.code_start :]).hexdigest(),
                     code_windows=_extract_code_windows(data, settings),
                     code_window_set=_build_code_window_set(data, settings),
-                    kernels=_load_interp_kernels(layout_id, data, kb_config, root),
+                    kernels=_load_interp_kernels(layout_key, data, kb_config, root),
                 )
             )
     return settings, tuple(anchors)
@@ -312,7 +317,14 @@ def probe_dtc(
     try:
         tables = dtc_projection.locate_tables(data)
     except dtc_projection.DtcProjectionError as error:
-        return DtcProbe(False, None, None, None, None, str(error))
+        return DtcProbe(
+            ok=False,
+            descriptor_start=None,
+            record_count=None,
+            carried_count=None,
+            omitted_count=None,
+            error=str(error),
+        )
     try:
         rows, dropped = dtc_projection.project(
             "CANDIDATE",
@@ -321,8 +333,68 @@ def probe_dtc(
             target=data,
         )
     except dtc_projection.DtcProjectionError as error:
-        return DtcProbe(True, tables.start, tables.count, None, None, str(error))
-    return DtcProbe(True, tables.start, tables.count, len(rows), len(dropped), None)
+        return DtcProbe(
+            ok=True,
+            descriptor_start=tables.start,
+            record_count=tables.count,
+            carried_count=None,
+            omitted_count=None,
+            error=str(error),
+        )
+    return DtcProbe(
+        ok=True,
+        descriptor_start=tables.start,
+        record_count=tables.count,
+        carried_count=len(rows),
+        omitted_count=len(dropped),
+        error=None,
+    )
+
+
+def _classify_valid_branch(
+    best_homology: AnchorHomology | None,
+    best_interp: InterpRelocation | None,
+) -> tuple[str, str]:
+    if best_homology is not None and best_homology.exact_boot_and_code:
+        return "A", f"byte-identical boot and code ranges with {best_homology.anchor}"
+    if best_homology is not None and best_homology.exact_code:
+        return (
+            "B",
+            f"byte-identical code above 0x20000 with {best_homology.anchor} (boot prefix differs)",
+        )
+    relocates_all = (
+        best_interp is not None
+        and best_interp.total_kernels > 0
+        and best_interp.matched_kernels == best_interp.total_kernels
+    )
+    if (
+        best_homology is not None
+        and best_interp is not None
+        and best_homology.symmetric_ratio >= NEAR_CODE_SYMMETRIC_THRESHOLD
+        and relocates_all
+    ):
+        reason = (
+            f"near-code ({best_homology.symmetric_ratio * 100:.1f}% vs {best_homology.anchor}) "
+            f"with full interp relocation ({best_interp.matched_kernels}/"
+            f"{best_interp.total_kernels} from {best_interp.anchor})"
+        )
+        return "B", reason
+    if relocates_all:
+        reason = (
+            "distinct code with full interp relocation "
+            f"({best_interp.matched_kernels}/{best_interp.total_kernels}, "
+            f"{best_interp.min_windows}-{best_interp.max_windows}/128 windows "
+            f"from {best_interp.anchor})"
+        )
+        return "C", reason
+    if best_interp is not None and best_interp.matched_kernels > 0:
+        reason = (
+            f"partial interp relocation ({best_interp.matched_kernels}/"
+            f"{best_interp.total_kernels} from {best_interp.anchor}); "
+            "independent recovery required"
+        )
+        return "D", reason
+    return "D", "distinct code with no relocated modelled interpolation library"
 
 
 def classify_branch(
@@ -338,45 +410,10 @@ def classify_branch(
         return "E", f"checksum failure ({', '.join(checksum.failures)})"
     if not dtc.ok:
         return "E", f"DTC descriptor table not found ({dtc.error})"
-    if best_homology is not None and best_homology.exact_boot_and_code:
-        return "A", f"byte-identical boot and code ranges with {best_homology.anchor}"
-    if best_homology is not None and best_homology.exact_code:
-        return (
-            "B",
-            f"byte-identical code above 0x20000 with {best_homology.anchor} (boot prefix differs)",
-        )
-    relocates_all = (
-        best_interp is not None
-        and best_interp.total_kernels > 0
-        and best_interp.matched_kernels == best_interp.total_kernels
-    )
-    if (
-        best_homology is not None
-        and best_homology.symmetric_ratio >= NEAR_CODE_SYMMETRIC_THRESHOLD
-        and relocates_all
-    ):
-        return (
-            "B",
-            f"near-code ({best_homology.symmetric_ratio * 100:.1f}% vs {best_homology.anchor}) "
-            f"with full interp relocation ({best_interp.matched_kernels}/{best_interp.total_kernels} from {best_interp.anchor})",
-        )
-    if relocates_all:
-        return (
-            "C",
-            f"distinct code with full interp relocation "
-            f"({best_interp.matched_kernels}/{best_interp.total_kernels}, "
-            f"{best_interp.min_windows}-{best_interp.max_windows}/128 windows from {best_interp.anchor})",
-        )
-    if best_interp is not None and best_interp.matched_kernels > 0:
-        return (
-            "D",
-            f"partial interp relocation ({best_interp.matched_kernels}/{best_interp.total_kernels} "
-            f"from {best_interp.anchor}); independent recovery required",
-        )
-    return "D", "distinct code with no relocated modelled interpolation library"
+    return _classify_valid_branch(best_homology, best_interp)
 
 
-def triage_image(
+def triage_image(  # noqa: PLR0913
     path: Path,
     settings: rom_homology.Settings,
     anchors: tuple[AnchorEntry, ...],
@@ -417,7 +454,15 @@ def triage_image(
             if code_sha == anchor.code_sha256:
                 exact_boot = data[:0x8200] == anchor.data[:0x8200]
                 homologies.append(
-                    AnchorHomology(anchor.rom, anchor.layout, True, exact_boot, 1.0, 1.0, 1.0)
+                    AnchorHomology(
+                        anchor=anchor.rom,
+                        layout=anchor.layout,
+                        exact_code=True,
+                        exact_boot_and_code=exact_boot,
+                        symmetric_ratio=1.0,
+                        left_to_right_ratio=1.0,
+                        right_to_left_ratio=1.0,
+                    )
                 )
                 continue
             lr = (
@@ -431,7 +476,15 @@ def triage_image(
                 else 0.0
             )
             homologies.append(
-                AnchorHomology(anchor.rom, anchor.layout, False, False, min(lr, rl), lr, rl)
+                AnchorHomology(
+                    anchor=anchor.rom,
+                    layout=anchor.layout,
+                    exact_code=False,
+                    exact_boot_and_code=False,
+                    symmetric_ratio=min(lr, rl),
+                    left_to_right_ratio=lr,
+                    right_to_left_ratio=rl,
+                )
             )
         homologies.sort(
             key=lambda h: (h.exact_boot_and_code, h.exact_code, h.symmetric_ratio), reverse=True
@@ -483,7 +536,11 @@ def triage_image(
 
 
 def _collect_paths(
-    inputs: list[str], glob_pattern: str, registered: bool, root: Path
+    inputs: list[str],
+    glob_pattern: str,
+    root: Path,
+    *,
+    registered: bool,
 ) -> list[Path]:
     paths: list[Path] = []
     if registered:
@@ -501,10 +558,11 @@ def _collect_paths(
 
 
 def _format_table(results: list[TriageResult]) -> str:
-    lines = [
+    header = (
         f"{'ECUID':<7} {'SWID':<10} {'MCU':<6} {'CS':<4} {'rtA':<15} "
         f"{'Best anchor':<16} {'Interp':<18} {'DTC':<9} {'Br':<2} File"
-    ]
+    )
+    lines = [header]
     for r in results:
         swid = r.software_ids[-1] if r.software_ids else "-"
         cs = "OK" if r.checksum.valid else "FAIL"
@@ -519,7 +577,10 @@ def _format_table(results: list[TriageResult]) -> str:
             hom = "-"
         if r.best_interp:
             bi = r.best_interp
-            interp = f"{bi.anchor}:{bi.matched_kernels}/{bi.total_kernels}({bi.min_windows}-{bi.max_windows})"
+            interp = (
+                f"{bi.anchor}:{bi.matched_kernels}/{bi.total_kernels}"
+                f"({bi.min_windows}-{bi.max_windows})"
+            )
         else:
             interp = "-"
         dtc_s = (
@@ -568,7 +629,7 @@ def main(argv: list[str] | None = None) -> int:
     if not args.inputs and not args.registered:
         parser.error("provide at least one input path or pass --registered")
 
-    paths = _collect_paths(args.inputs, args.glob, args.registered, ROOT)
+    paths = _collect_paths(args.inputs, args.glob, ROOT, registered=args.registered)
     if not paths:
         print("rom_triage: no matching .bin files found", file=sys.stderr)
         return 1
@@ -603,7 +664,7 @@ def main(argv: list[str] | None = None) -> int:
             print()
             for r in results:
                 print(f"[{r.ecuid or Path(r.path).name}] Branch {r.branch}: {r.branch_reason}")
-                if r.hieolpg:
+                if r.hieolpg is not None:
                     print(f"  HIEOLPG: {r.hieolpg}  MCU string: {r.mcu_string or '-'}")
                 if r.checksum.runtime_b_end is not None:
                     print(f"  runtime_b: 0x2040c..{r.checksum.runtime_b_end:#x}")

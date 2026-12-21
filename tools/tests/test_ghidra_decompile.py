@@ -12,7 +12,12 @@ from kb.repo import KbError
 from kb import ghidra_preparation as preparation
 from kb import repo
 from tools.ghidra import decompile
-from tools.tests.test_ghidra_preparation import prepared_root, receipt_of
+from tools.tests.test_ghidra_preparation import make_prepared_root, receipt_of
+
+
+@pytest.fixture
+def prepared_root(tmp_path):
+    return make_prepared_root(tmp_path)
 
 
 def cached(target, key="accepted", text="// FUN_00000100 @ 00000100  size=8\naccepted\n"):
@@ -49,6 +54,7 @@ def runner(root, *, fail=None, change=None):
         sha_path = Path(arguments[sha_index])
         stage = sha_path.parent
         plan = preparation.plan("t1", root)
+        assert plan is not None
         sha_path.write_text(plan.image_sha256 + "\n")
         if fail == "image":
             sha_path.write_text("0" * 64 + "\n")
@@ -93,11 +99,11 @@ def test_failed_primary_run_keeps_previous_cache_and_key(prepared_root, tmp_path
     with (
         patch.object(decompile.program_name, "cache_key", return_value="prepared"),
         patch.object(decompile.subprocess, "run", side_effect=runner(root, fail=failure)),
+        pytest.raises(KbError),
     ):
-        with pytest.raises(KbError):
-            decompile.decompile(
-                "T1", ["100"], project_dir=tmp_path, program="T1.bin", outdir=target, root=root
-            )
+        decompile.decompile(
+            "T1", ["100"], project_dir=tmp_path, program="T1.bin", outdir=target, root=root
+        )
     assert disk_state(target) == accepted
 
 
@@ -161,16 +167,18 @@ def test_changed_preparation_input_refuses_inflight_outputs(prepared_root, tmp_p
         script.write_text("changed after primary preparation\n")
 
     def key(*args, **kwargs):
-        return preparation.plan("t1", root).digest
+        plan = preparation.plan("t1", root)
+        assert plan is not None
+        return plan.digest
 
     with (
         patch.object(decompile.program_name, "cache_key", side_effect=key),
         patch.object(decompile.subprocess, "run", side_effect=runner(root, change=change)),
+        pytest.raises(KbError, match="key changed"),
     ):
-        with pytest.raises(KbError, match="key changed"):
-            decompile.decompile(
-                "T1", ["100"], project_dir=tmp_path, program="T1.bin", outdir=target, root=root
-            )
+        decompile.decompile(
+            "T1", ["100"], project_dir=tmp_path, program="T1.bin", outdir=target, root=root
+        )
     assert disk_state(target) == accepted
 
 
@@ -237,11 +245,13 @@ def test_symlink_cache_refuses_before_primary_run(prepared_root, tmp_path):
     cached(actual)
     link.symlink_to(actual, target_is_directory=True)
     accepted = disk_state(actual)
-    with patch.object(decompile.subprocess, "run") as run:
-        with pytest.raises(KbError, match="nonsymlink"):
-            decompile.decompile(
-                "T1", ["100"], project_dir=tmp_path, program="T1.bin", outdir=link, root=root
-            )
+    with (
+        patch.object(decompile.subprocess, "run") as run,
+        pytest.raises(KbError, match="nonsymlink"),
+    ):
+        decompile.decompile(
+            "T1", ["100"], project_dir=tmp_path, program="T1.bin", outdir=link, root=root
+        )
     assert not run.called
     assert disk_state(actual) == accepted
 
@@ -268,6 +278,7 @@ def test_unprepared_layout_uses_the_same_primary_runner_and_output_validation(
     root, _ = prepared_root
     target = tmp_path / "cache"
     prepared = preparation.plan("t1", root)
+    assert prepared is not None
 
     def primary_run(command, **kwargs):
         assert "PrepareProgram.java" not in command
@@ -303,10 +314,10 @@ def test_failed_acceptance_keeps_the_original_primary_diagnostic(tmp_path, capsy
     with (
         patch.object(decompile.tempfile, "NamedTemporaryFile", side_effect=output),
         patch.object(decompile.subprocess, "run", return_value=result),
+        pytest.raises(KbError, match="receipt refused"),
+        decompile.primary_result(["primary"], tmp_path),
     ):
-        with pytest.raises(KbError, match="receipt refused"):
-            with decompile.primary_result(["primary"], tmp_path):
-                raise KbError("receipt refused")
+        raise KbError("receipt refused")
     logs = list(tmp_path.glob("ghidra-decompile-*.log"))
     assert len(logs) == 1
     assert logs[0].read_text() == "primary script refused\nexact reason\n"

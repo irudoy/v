@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build deterministic function-correspondence candidates from Ghidra exports."""
 
 from __future__ import annotations
@@ -8,12 +7,16 @@ import csv
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools._rom_correspondence_entities import (
+from tools._rom_correspondence_entities import (  # noqa: E402
     _operand_sites,
     _operand_specs,
     _ordered_site_groups,
@@ -24,7 +27,7 @@ from tools._rom_correspondence_entities import (
     match_exact_storage,
     match_storage_accessors,
 )
-from tools._rom_correspondence_models import (
+from tools._rom_correspondence_models import (  # noqa: E402
     ADDRESS_RE,
     CALL_FIELDS,
     ENTITY_FIELDS,
@@ -55,11 +58,12 @@ from tools._rom_correspondence_models import (
     explain_candidates,
     match_functions,
     pair_interp,
+    read_census,
     read_interp,
     read_interp_correspondence,
     read_signatures,
 )
-from tools._rom_correspondence_structural import (
+from tools._rom_correspondence_structural import (  # noqa: E402
     _accessor_contract_rows,
     _add_mapping,
     _contract_call_signature,
@@ -122,6 +126,7 @@ __all__ = [
     "match_storage_accessors",
     "match_structural_functions",
     "pair_interp",
+    "read_census",
     "read_function_references",
     "read_function_sites",
     "read_interp",
@@ -136,64 +141,39 @@ __all__ = [
 ]
 
 
-def write_matches(path, matches):
-    path = Path(path)
-    with path.open("w", newline="", encoding="utf-8") as output:
-        writer = csv.DictWriter(output, fieldnames=OUTPUT_FIELDS, lineterminator="\n")
+def _write_records(path: str | Path, fieldnames: Sequence[str], records: Iterable[object]) -> None:
+    target_path = Path(path)
+    with target_path.open("w", newline="", encoding="utf-8") as output:
+        writer = csv.DictWriter(output, fieldnames=fieldnames, lineterminator="\n")
         writer.writeheader()
-        for match in matches:
-            writer.writerow({field: getattr(match, field) for field in OUTPUT_FIELDS})
+        for record in records:
+            writer.writerow({field: getattr(record, field) for field in fieldnames})
 
 
-def write_entities(path, matches):
-    path = Path(path)
-    with path.open("w", newline="", encoding="utf-8") as output:
-        writer = csv.DictWriter(output, fieldnames=ENTITY_FIELDS, lineterminator="\n")
-        writer.writeheader()
-        for match in matches:
-            writer.writerow({field: getattr(match, field) for field in ENTITY_FIELDS})
+def write_matches(path: str | Path, matches: Iterable[FunctionMatch]) -> None:
+    _write_records(path, OUTPUT_FIELDS, matches)
 
 
-def write_reference_matches(path, matches):
-    path = Path(path)
-    with path.open("w", newline="", encoding="utf-8") as output:
-        writer = csv.DictWriter(
-            output,
-            fieldnames=REFERENCE_OUTPUT_FIELDS,
-            lineterminator="\n",
-        )
-        writer.writeheader()
-        for match in matches:
-            writer.writerow({field: getattr(match, field) for field in REFERENCE_OUTPUT_FIELDS})
+def write_entities(path: str | Path, matches: Iterable[EntityMatch]) -> None:
+    _write_records(path, ENTITY_FIELDS, matches)
 
 
-def write_exact_storage_matches(path, matches):
-    path = Path(path)
-    with path.open("w", newline="", encoding="utf-8") as output:
-        writer = csv.DictWriter(
-            output,
-            fieldnames=EXACT_STORAGE_FIELDS,
-            lineterminator="\n",
-        )
-        writer.writeheader()
-        for match in matches:
-            writer.writerow({field: getattr(match, field) for field in EXACT_STORAGE_FIELDS})
+def write_reference_matches(path: str | Path, matches: Iterable[ReferenceMatch]) -> None:
+    _write_records(path, REFERENCE_OUTPUT_FIELDS, matches)
 
 
-def write_storage_accessor_matches(path, matches):
-    path = Path(path)
-    with path.open("w", newline="", encoding="utf-8") as output:
-        writer = csv.DictWriter(
-            output,
-            fieldnames=STORAGE_ACCESSOR_FIELDS,
-            lineterminator="\n",
-        )
-        writer.writeheader()
-        for match in matches:
-            writer.writerow({field: getattr(match, field) for field in STORAGE_ACCESSOR_FIELDS})
+def write_exact_storage_matches(path: str | Path, matches: Iterable[ExactStorageMatch]) -> None:
+    _write_records(path, EXACT_STORAGE_FIELDS, matches)
 
 
-def main(argv=None):
+def write_storage_accessor_matches(
+    path: str | Path,
+    matches: Iterable[StorageAccessorMatch],
+) -> None:
+    _write_records(path, STORAGE_ACCESSOR_FIELDS, matches)
+
+
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Pair unique exact and normalized-shape Ghidra functions."
     )
@@ -218,12 +198,185 @@ def main(argv=None):
         default=[],
         help="show all exact, normalized-shape, and mnemonic candidates",
     )
-    args = parser.parse_args(argv)
+    return parser
 
-    source_path = args.source_export / "function_signatures.csv"
-    target_path = args.target_export / "function_signatures.csv"
-    source = read_signatures(source_path)
-    target = read_signatures(target_path)
+
+def _run_entity_output(args: argparse.Namespace, matches: tuple[FunctionMatch, ...]) -> None:
+    if args.entity_output is None:
+        return
+    if args.source_interp is None or args.target_interp is None:
+        raise CorrespondenceError(
+            "--source-interp, --target-interp, and --entity-output are required together"
+        )
+    entities = match_entities(
+        args.source_export,
+        args.target_export,
+        args.source_interp,
+        args.target_interp,
+        matches,
+        args.interp_correspondence,
+        source_image=args.source_image,
+        target_image=args.target_image,
+    )
+    write_entities(args.entity_output, entities)
+    unique = sum(match.status == "unique" for match in entities)
+    print(
+        f"entities={len(entities)} unique={unique} "
+        f"ambiguous={len(entities) - unique} output={args.entity_output}"
+    )
+
+
+def _run_structural_outputs(args: argparse.Namespace, matches: tuple[FunctionMatch, ...]) -> None:
+    if args.structural_function_output is None and args.structural_entity_output is None:
+        return
+    if args.source_interp is None or args.target_interp is None:
+        raise CorrespondenceError(
+            "--source-interp and --target-interp are required with structural outputs"
+        )
+    structural_matches = match_structural_functions(
+        args.source_export,
+        args.target_export,
+        args.source_interp,
+        args.target_interp,
+        matches,
+        args.interp_correspondence,
+    )
+    kinds = Counter(match.kind for match in structural_matches)
+    rendered_kinds = ",".join(f"{kind}={count}" for kind, count in sorted(kinds.items()))
+    print(
+        f"structural_functions={len(structural_matches)} "
+        f"added={len(structural_matches) - len(matches)} "
+        f"kinds={rendered_kinds}"
+    )
+    if args.structural_function_output is not None:
+        write_matches(args.structural_function_output, structural_matches)
+        print(f"output={args.structural_function_output}")
+    if args.structural_entity_output is not None:
+        structural_accessors = structural_accessor_matches(
+            args.source_export,
+            args.target_export,
+            args.source_interp,
+            args.target_interp,
+            structural_matches,
+            args.interp_correspondence,
+        )
+        structural_entities = match_entities_by_call_order(
+            args.source_export,
+            args.target_export,
+            args.source_interp,
+            args.target_interp,
+            structural_accessors,
+            args.interp_correspondence,
+        )
+        write_entities(args.structural_entity_output, structural_entities)
+        structural_unique = sum(match.status == "unique" for match in structural_entities)
+        print(
+            f"structural_accessors={len(structural_accessors)} "
+            f"structural_entities={len(structural_entities)} "
+            f"unique={structural_unique} "
+            f"ambiguous={len(structural_entities) - structural_unique} "
+            f"output={args.structural_entity_output}"
+        )
+
+
+def _run_storage_outputs(args: argparse.Namespace) -> None:
+    storage_outputs = (
+        args.exact_storage_output,
+        args.storage_accessor_output,
+        args.ordered_entity_output,
+    )
+    if not any(item is not None for item in storage_outputs):
+        return
+    exact_options = (
+        args.source_interp,
+        args.target_interp,
+        args.source_image,
+        args.target_image,
+    )
+    if any(item is None for item in exact_options):
+        raise CorrespondenceError(
+            "--source-interp, --target-interp, --source-image, "
+            "and --target-image are required with storage-derived outputs"
+        )
+    storage_matches = match_exact_storage(
+        args.source_export,
+        args.target_export,
+        args.source_interp,
+        args.target_interp,
+        args.source_image,
+        args.target_image,
+        args.interp_correspondence,
+    )
+    unique = sum(match.status == "unique" for match in storage_matches)
+    if args.exact_storage_output is not None:
+        write_exact_storage_matches(args.exact_storage_output, storage_matches)
+        print(
+            f"exact_storage={len(storage_matches)} unique={unique} "
+            f"ambiguous={len(storage_matches) - unique} "
+            f"output={args.exact_storage_output}"
+        )
+    accessor_matches = match_storage_accessors(
+        args.source_export,
+        args.target_export,
+        args.source_interp,
+        args.target_interp,
+        storage_matches,
+        args.interp_correspondence,
+    )
+    if args.storage_accessor_output is not None:
+        write_storage_accessor_matches(args.storage_accessor_output, accessor_matches)
+        accessor_unique = sum(match.status == "unique" for match in accessor_matches)
+        print(
+            f"storage_accessors={len(accessor_matches)} "
+            f"unique={accessor_unique} "
+            f"ambiguous={len(accessor_matches) - accessor_unique} "
+            f"output={args.storage_accessor_output}"
+        )
+    if args.ordered_entity_output is not None:
+        ordered_entities = match_entities_by_call_order(
+            args.source_export,
+            args.target_export,
+            args.source_interp,
+            args.target_interp,
+            accessor_matches,
+            args.interp_correspondence,
+        )
+        write_entities(args.ordered_entity_output, ordered_entities)
+        ordered_unique = sum(match.status == "unique" for match in ordered_entities)
+        print(
+            f"ordered_entities={len(ordered_entities)} "
+            f"unique={ordered_unique} "
+            f"ambiguous={len(ordered_entities) - ordered_unique} "
+            f"output={args.ordered_entity_output}"
+        )
+
+
+def _validate_unused_interp_options(args: argparse.Namespace) -> None:
+    has_interp_output = any(
+        item is not None
+        for item in (
+            args.entity_output,
+            args.exact_storage_output,
+            args.storage_accessor_output,
+            args.ordered_entity_output,
+            args.structural_function_output,
+            args.structural_entity_output,
+        )
+    )
+    if not has_interp_output and (args.source_interp is not None or args.target_interp is not None):
+        raise CorrespondenceError(
+            "interpolation options require --entity-output or --exact-storage-output"
+        )
+    if not has_interp_output and args.interp_correspondence is not None:
+        raise CorrespondenceError(
+            "--interp-correspondence requires interpolation entity output options"
+        )
+
+
+def main(argv: Sequence[str] | None = None) -> None:
+    args = _build_parser().parse_args(argv)
+    source = read_signatures(args.source_export / "function_signatures.csv")
+    target = read_signatures(args.target_export / "function_signatures.csv")
     matches = match_functions(source, target)
     exact = sum(match.kind == "exact-bytes" for match in matches)
     normalized = len(matches) - exact
@@ -251,167 +404,10 @@ def main(argv=None):
         )
         write_reference_matches(args.reference_output, references)
         print(f"references={len(references)} output={args.reference_output}")
-    interp_options = (args.source_interp, args.target_interp)
-    if args.entity_output is not None:
-        if any(item is None for item in interp_options):
-            raise CorrespondenceError(
-                "--source-interp, --target-interp, and --entity-output are required together"
-            )
-        entities = match_entities(
-            args.source_export,
-            args.target_export,
-            args.source_interp,
-            args.target_interp,
-            matches,
-            args.interp_correspondence,
-            source_image=args.source_image,
-            target_image=args.target_image,
-        )
-        write_entities(args.entity_output, entities)
-        unique = sum(match.status == "unique" for match in entities)
-        print(
-            f"entities={len(entities)} unique={unique} "
-            f"ambiguous={len(entities) - unique} output={args.entity_output}"
-        )
-    structural_outputs = (
-        args.structural_function_output,
-        args.structural_entity_output,
-    )
-    if any(item is not None for item in structural_outputs):
-        if any(item is None for item in interp_options):
-            raise CorrespondenceError(
-                "--source-interp and --target-interp are required with structural outputs"
-            )
-        structural_matches = match_structural_functions(
-            args.source_export,
-            args.target_export,
-            args.source_interp,
-            args.target_interp,
-            matches,
-            args.interp_correspondence,
-        )
-        kinds = Counter(match.kind for match in structural_matches)
-        rendered_kinds = ",".join(f"{kind}={count}" for kind, count in sorted(kinds.items()))
-        print(
-            f"structural_functions={len(structural_matches)} "
-            f"added={len(structural_matches) - len(matches)} "
-            f"kinds={rendered_kinds}"
-        )
-        if args.structural_function_output is not None:
-            write_matches(args.structural_function_output, structural_matches)
-            print(f"output={args.structural_function_output}")
-        if args.structural_entity_output is not None:
-            structural_accessors = structural_accessor_matches(
-                args.source_export,
-                args.target_export,
-                args.source_interp,
-                args.target_interp,
-                structural_matches,
-                args.interp_correspondence,
-            )
-            structural_entities = match_entities_by_call_order(
-                args.source_export,
-                args.target_export,
-                args.source_interp,
-                args.target_interp,
-                structural_accessors,
-                args.interp_correspondence,
-            )
-            write_entities(args.structural_entity_output, structural_entities)
-            structural_unique = sum(match.status == "unique" for match in structural_entities)
-            print(
-                f"structural_accessors={len(structural_accessors)} "
-                f"structural_entities={len(structural_entities)} "
-                f"unique={structural_unique} "
-                f"ambiguous={len(structural_entities) - structural_unique} "
-                f"output={args.structural_entity_output}"
-            )
-    storage_outputs = (
-        args.exact_storage_output,
-        args.storage_accessor_output,
-        args.ordered_entity_output,
-    )
-    if any(item is not None for item in storage_outputs):
-        exact_options = (
-            args.source_interp,
-            args.target_interp,
-            args.source_image,
-            args.target_image,
-        )
-        if any(item is None for item in exact_options):
-            raise CorrespondenceError(
-                "--source-interp, --target-interp, --source-image, "
-                "and --target-image are required with storage-derived outputs"
-            )
-        storage_matches = match_exact_storage(
-            args.source_export,
-            args.target_export,
-            args.source_interp,
-            args.target_interp,
-            args.source_image,
-            args.target_image,
-            args.interp_correspondence,
-        )
-        unique = sum(match.status == "unique" for match in storage_matches)
-        if args.exact_storage_output is not None:
-            write_exact_storage_matches(args.exact_storage_output, storage_matches)
-            print(
-                f"exact_storage={len(storage_matches)} unique={unique} "
-                f"ambiguous={len(storage_matches) - unique} "
-                f"output={args.exact_storage_output}"
-            )
-        accessor_matches = match_storage_accessors(
-            args.source_export,
-            args.target_export,
-            args.source_interp,
-            args.target_interp,
-            storage_matches,
-            args.interp_correspondence,
-        )
-        if args.storage_accessor_output is not None:
-            write_storage_accessor_matches(args.storage_accessor_output, accessor_matches)
-            accessor_unique = sum(match.status == "unique" for match in accessor_matches)
-            print(
-                f"storage_accessors={len(accessor_matches)} "
-                f"unique={accessor_unique} "
-                f"ambiguous={len(accessor_matches) - accessor_unique} "
-                f"output={args.storage_accessor_output}"
-            )
-        if args.ordered_entity_output is not None:
-            ordered_entities = match_entities_by_call_order(
-                args.source_export,
-                args.target_export,
-                args.source_interp,
-                args.target_interp,
-                accessor_matches,
-                args.interp_correspondence,
-            )
-            write_entities(args.ordered_entity_output, ordered_entities)
-            ordered_unique = sum(match.status == "unique" for match in ordered_entities)
-            print(
-                f"ordered_entities={len(ordered_entities)} "
-                f"unique={ordered_unique} "
-                f"ambiguous={len(ordered_entities) - ordered_unique} "
-                f"output={args.ordered_entity_output}"
-            )
-    if (
-        any(item is not None for item in interp_options)
-        and args.entity_output is None
-        and not any(item is not None for item in storage_outputs)
-        and not any(item is not None for item in structural_outputs)
-    ):
-        raise CorrespondenceError(
-            "interpolation options require --entity-output or --exact-storage-output"
-        )
-    if (
-        args.interp_correspondence is not None
-        and args.entity_output is None
-        and not any(item is not None for item in storage_outputs)
-        and not any(item is not None for item in structural_outputs)
-    ):
-        raise CorrespondenceError(
-            "--interp-correspondence requires interpolation entity output options"
-        )
+    _run_entity_output(args, matches)
+    _run_structural_outputs(args, matches)
+    _run_storage_outputs(args)
+    _validate_unused_interp_options(args)
 
 
 if __name__ == "__main__":

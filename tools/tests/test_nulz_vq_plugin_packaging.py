@@ -1,11 +1,13 @@
-"""Packaging and data-pack tests for split ``data/rom-defs/*.romdef.json`` inside ``nulz-plugin-vq``."""
+"""Packaging and data-pack tests for split data/rom-defs/*.romdef.json in nulz-plugin-vq."""
 
 from __future__ import annotations
 
 import json
 import tomllib
+import types
 import zipfile
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -16,8 +18,16 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFS = ROOT / "defs"
 
 
-def _minimal_rom_entry(xmlid: str, tables=None, *, inherits: str | None = None) -> dict:
-    entry: dict = {
+class _StubModule(types.ModuleType):
+    def __getattr__(self, name: str) -> Any:
+        raise AttributeError(name)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        super().__setattr__(name, value)
+
+
+def _minimal_rom_entry(xmlid: str, tables=None, *, inherits: str | None = None) -> dict[str, Any]:
+    entry: dict[str, Any] = {
         "rom_id": {
             "xmlid": xmlid,
             "internal_id_address": 0x8205,
@@ -74,7 +84,9 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert dir_pack.has_rom_defs is True
     merged_from_dir = dir_pack.load_rom_defs()
     assert merged_from_dir == merged_from_zip
-    assert json.loads(dir_pack.load_rom_defs_bytes().decode("utf-8")) == merged_from_zip
+    raw_dir_bytes = dir_pack.load_rom_defs_bytes()
+    assert raw_dir_bytes is not None
+    assert json.loads(raw_dir_bytes.decode("utf-8")) == merged_from_zip
 
     # 3. Compare resolved ROMs & supersessions against tracked defs/rom-defs.
     assert build_rom_defs.resolve_pack_roms(merged_from_zip) == build_rom_defs.resolve_pack_roms(
@@ -122,7 +134,9 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert legacy_pack.has_rom_defs is True
     assert legacy_pack.zip_rom_defs_member == "data/vq-rom-defs.json"
     assert legacy_pack.zip_rom_defs_members == ()
-    assert legacy_pack.load_rom_defs()["roms"][0]["rom_id"]["xmlid"] == "TEST"
+    legacy_loaded = legacy_pack.load_rom_defs()
+    assert legacy_loaded is not None
+    assert legacy_loaded["roms"][0]["rom_id"]["xmlid"] == "TEST"
 
 
 def test_data_pack_zip_handles_directory_entries_appledouble_and_path_traversal(tmp_path):
@@ -140,7 +154,9 @@ def test_data_pack_zip_handles_directory_entries_appledouble_and_path_traversal(
     pack = data_pack.load_data_pack_from_zip(zpath)
     assert pack.zip_rom_defs_member == ""
     assert pack.zip_rom_defs_members == ("data/rom-defs/a.romdef.json",)
-    assert pack.load_rom_defs()["roms"][0]["rom_id"]["xmlid"] == "A1"
+    pack_loaded = pack.load_rom_defs()
+    assert pack_loaded is not None
+    assert pack_loaded["roms"][0]["rom_id"]["xmlid"] == "A1"
 
     # Path traversal in pack.toml rom_defs fails closed.
     bad_zip = tmp_path / "traversal.zip"
@@ -168,6 +184,7 @@ def test_data_pack_directory_skips_symlinks_and_appledouble_and_fails_closed_on_
 
     pack = data_pack.load_data_pack(tmp_path)
     loaded = pack.load_rom_defs()
+    assert loaded is not None
     assert [r["rom_id"]["xmlid"] for r in loaded["roms"]] == ["A1"]
 
     # Non-dict root fails closed.
@@ -213,6 +230,7 @@ def test_data_pack_directory_skips_symlinks_and_appledouble_and_fails_closed_on_
         encoding="utf-8",
     )
     loaded_u = data_pack.load_data_pack(non_sharded_dir).load_rom_defs()
+    assert loaded_u is not None
     assert [r["rom_id"]["xmlid"] for r in loaded_u["roms"]] == ["U1"]
 
     non_sharded_zip = tmp_path / "unrelated-index.zip"
@@ -223,6 +241,7 @@ def test_data_pack_directory_skips_symlinks_and_appledouble_and_fails_closed_on_
             json.dumps({"schema_version": 1, "roms": [_minimal_rom_entry("U2", tables=[])]}),
         )
     loaded_zu = data_pack.load_data_pack_from_zip(non_sharded_zip).load_rom_defs()
+    assert loaded_zu is not None
     assert [r["rom_id"]["xmlid"] for r in loaded_zu["roms"]] == ["U2"]
 
 
@@ -232,18 +251,17 @@ def test_vq_can_frame_decoder_total_fuel_trim_zero_centered(
     """Nominal 0x6400 STFT/LTFT wire words must decode to 0.0% total_fuel_trim."""
     import struct
     import sys
-    import types
 
     if "nulz" not in sys.modules:
-        nulz_pkg = types.ModuleType("nulz")
-        nulz_pkg.__path__ = []  # type: ignore[attr-defined]
-        proto_pkg = types.ModuleType("nulz.protocols")
-        proto_pkg.__path__ = []  # type: ignore[attr-defined]
-        uds_mod = types.ModuleType("nulz.protocols.uds")
-        sdk_mod = types.ModuleType("nulz.sdk")
-        tr_pkg = types.ModuleType("nulz.transport")
-        tr_pkg.__path__ = []  # type: ignore[attr-defined]
-        isotp_mod = types.ModuleType("nulz.transport.isotp")
+        nulz_pkg = _StubModule("nulz")
+        nulz_pkg.__path__ = []
+        proto_pkg = _StubModule("nulz.protocols")
+        proto_pkg.__path__ = []
+        uds_mod = _StubModule("nulz.protocols.uds")
+        sdk_mod = _StubModule("nulz.sdk")
+        tr_pkg = _StubModule("nulz.transport")
+        tr_pkg.__path__ = []
+        isotp_mod = _StubModule("nulz.transport.isotp")
         isotp_mod.IsoTpTimeoutError = type("IsoTpTimeoutError", (Exception,), {})
         for attr in ("UDS_DDDI_DEFAULT_ID", "UDS_DEFAULT_RX_ID", "UDS_DEFAULT_TX_ID"):
             setattr(uds_mod, attr, 0)
@@ -263,14 +281,15 @@ def test_vq_can_frame_decoder_total_fuel_trim_zero_centered(
             "ProtocolSample",
             "ProtocolSession",
             "TransportConnection",
+            "TransportError",
         ):
             setattr(sdk_mod, cls_name, type(cls_name, (_stub_base,), {}))
         sdk_mod.decode_j2012_dtc = lambda *a, **kw: ""
-        nulz_pkg.protocols = proto_pkg  # type: ignore[attr-defined]
-        nulz_pkg.sdk = sdk_mod  # type: ignore[attr-defined]
-        nulz_pkg.transport = tr_pkg  # type: ignore[attr-defined]
-        proto_pkg.uds = uds_mod  # type: ignore[attr-defined]
-        tr_pkg.isotp = isotp_mod  # type: ignore[attr-defined]
+        nulz_pkg.protocols = proto_pkg
+        nulz_pkg.sdk = sdk_mod
+        nulz_pkg.transport = tr_pkg
+        proto_pkg.uds = uds_mod
+        tr_pkg.isotp = isotp_mod
         for mod_name, mod in (
             ("nulz", nulz_pkg),
             ("nulz.protocols", proto_pkg),
