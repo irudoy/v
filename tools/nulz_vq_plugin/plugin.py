@@ -39,6 +39,7 @@ from .presets import (
 from .protocols import (
     VQ_DEFAULT_CAN_ID,
     NissanNcsProtocol,
+    NissanTcmKlineProtocol,
     VqCanFrameDecoder,
     VqTelemetryV3Protocol,
 )
@@ -109,6 +110,7 @@ class VqPlatformPlugin:
         )
         self.telemetry_protocol = VqTelemetryV3Protocol(data_pack=self.data_pack)
         self.ncs_protocol = NissanNcsProtocol()
+        self.tcm_kline_protocol = NissanTcmKlineProtocol()
         self.hitachi_flasher = HitachiCanFlashProvider()
         self.tcm_flasher = NissanTcmFlashProvider()
         self.live_tuning_provider = VqLiveTuningProvider(
@@ -142,6 +144,7 @@ class VqPlatformPlugin:
 
         ctx.register_protocol(self.telemetry_protocol)
         ctx.register_protocol(self.ncs_protocol)
+        ctx.register_protocol(self.tcm_kline_protocol)
         ctx.register_can_decoder(self.can_decoder)
 
         ctx.register_checksum(HitachiSh705xChecksumProvider())

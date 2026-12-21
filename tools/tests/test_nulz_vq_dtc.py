@@ -1,0 +1,483 @@
+"""Offline tests for VQ HR DTC protocols (Nissan NCS CAN + RE5R05A TCM K-Line) and diagnostics targets."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+import importlib
+import sys
+import types
+from typing import Any, Mapping
+
+import pytest
+
+
+def _install_nulz_diag_stubs(monkeypatch: pytest.MonkeyPatch):
+    """Install lightweight nulz.sdk + nulz.protocols.uds stubs when nulz is not installed."""
+    nulz_pkg = types.ModuleType("nulz")
+    sdk_mod = types.ModuleType("nulz.sdk")
+    proto_pkg = types.ModuleType("nulz.protocols")
+    uds_mod = types.ModuleType("nulz.protocols.uds")
+    transport_pkg = types.ModuleType("nulz.transport")
+    isotp_mod = types.ModuleType("nulz.transport.isotp")
+
+    class ProtocolError(RuntimeError):
+        pass
+
+    class NegativeResponseError(ProtocolError):
+        def __init__(self, sid: int, nrc: int) -> None:
+            super().__init__(f"NRC 0x{nrc:02X} for SID 0x{sid:02X}")
+            self.sid = sid
+            self.nrc = nrc
+
+    class IsoTpTimeoutError(TimeoutError):
+        pass
+
+    @dataclass(frozen=True)
+    class DtcEntry:
+        code: str
+        raw_code: int
+        status: str = "confirmed"
+        status_byte: int = 0
+        description: str = ""
+
+    @dataclass(frozen=True)
+    class EcuInfo:
+        protocol_id: str
+        vin: str = ""
+        cal_id: str = ""
+        ecu_id: str = ""
+        part_number: str = ""
+        extra: dict[str, str] = field(default_factory=dict)
+
+    @dataclass(frozen=True)
+    class ProtocolCapabilities:
+        live_polling: bool = False
+        fast_poll: bool = False
+        read_dtc: bool = False
+        clear_dtc: bool = False
+        read_ecu_info: bool = False
+        read_memory: bool = False
+        active_tests: bool = False
+        work_support: bool = False
+        supported_transports: tuple[str, ...] = ()
+
+    @dataclass(frozen=True)
+    class ProtocolParameter:
+        key: str
+        label: str = ""
+
+    @dataclass(frozen=True)
+    class ProtocolSample:
+        key: str
+        value: float
+
+    @dataclass(frozen=True)
+    class DiagnosticTargetSpec:
+        target_id: str
+        name: str
+        protocol_id: str
+        transport_hint: str = "can"
+        protocol_options: Mapping[str, Any] = field(default_factory=dict)
+        supports_clear: bool = True
+        supports_freeze_frame: bool = False
+        description: str = ""
+        order: int = 100
+
+    class DiagnosticsExtensionProvider:
+        provider_id: str = ""
+        display_name: str = ""
+
+        def dtc_descriptions(self) -> Mapping[str, str]:
+            return {}
+
+        def diagnostic_targets(self):
+            return ()
+
+    class ProtocolSession:
+        protocol_id: str = ""
+
+        def __init__(self, connection: Any) -> None:
+            self.connection = connection
+            self._open = False
+
+        @property
+        def is_open(self) -> bool:
+            return self._open
+
+        def open(self) -> None:
+            self._open = True
+
+        def close(self) -> None:
+            self._open = False
+
+        def __enter__(self):
+            self.open()
+            return self
+
+        def __exit__(self, *_exc) -> None:
+            self.close()
+
+    class ProtocolProvider:
+        protocol_id: str = ""
+        display_name: str = ""
+        capabilities = ProtocolCapabilities()
+
+    class CanFrameDecoderProvider:
+        pass
+
+    @dataclass(frozen=True)
+    class FlashCapabilities:
+        supports_read: bool = True
+        supports_verify: bool = True
+        supports_write: bool = True
+        supports_block_write: bool = True
+        supports_recovery: bool = True
+        write_hardware_qualified: bool = True
+        read_only_default: bool = False
+        supported_transports: tuple[str, ...] = ()
+        expected_rom_sizes: tuple[int, ...] = ()
+        block_size: int = 0x1000
+        erase_blocks: tuple[tuple[int, int], ...] = ()
+        protected_prefix_bytes: int = 0
+        protected_region_label: str = ""
+        cal_region_range: tuple[int, int] | None = None
+        ecu_part_prefixes: tuple[str, ...] = ()
+        self_verifying_write: bool = False
+        supports_eeprom: bool = False
+        eeprom_size: int = 0
+        eeprom_description: str = ""
+        supports_reboot: bool = False
+        notes: str = ""
+
+    @dataclass(frozen=True)
+    class FlashResult:
+        ok: bool
+        bytes_transferred: int = 0
+        sha256: str = ""
+        detail: str = ""
+        ecu_modified: bool = False
+
+    @dataclass(frozen=True)
+    class FlashEcuIdentity:
+        ecu_id: str = ""
+        rom_id: str = ""
+
+    class FlashProvider:
+        pass
+
+    def decode_j2012_dtc(raw_u16: int) -> str | None:
+        raw = int(raw_u16) & 0xFFFF
+        if raw == 0:
+            return None
+        prefix = ("P", "C", "B", "U")[(raw >> 14) & 0x3]
+        return f"{prefix}{(raw >> 12) & 0x3:X}{(raw >> 8) & 0xF:X}{(raw >> 4) & 0xF:X}{raw & 0xF:X}"
+
+    class UdsDidSpec:
+        def __init__(self, key: str, label: str = "", *args: Any, **kwargs: Any) -> None:
+            del args, kwargs
+            self.key = key
+            self.label = label
+
+        def to_parameter(self, prefix: str = "uds") -> ProtocolParameter:
+            return ProtocolParameter(key=f"{prefix}:{self.key}", label=self.label)
+
+    class UdsSession(ProtocolSession):
+        def __init__(self, connection: Any, **kwargs: Any) -> None:
+            super().__init__(connection)
+            import threading
+
+            self._lock = threading.RLock()
+            self._active_session = 0x01
+            self._clock = kwargs.get("clock")
+            self._sleep = kwargs.get("sleep")
+            self.tester_present_interval_s = float(kwargs.get("tester_present_interval_s", 2.0))
+            self._last_tester_present_at = None
+            self.uds_calls: list[tuple[int, bytes]] = []
+            self._uds_handler = getattr(connection, "uds_handler", None)
+
+        def start_diagnostic_session(self, session_type: int, *, timeout_s: float = 1.0) -> bytes:
+            body = self.uds_request(0x10, bytes((int(session_type) & 0xFF,)), timeout_s=timeout_s)
+            self._active_session = int(session_type) & 0xFF
+            return body
+
+        def uds_request(self, sid: int, data: bytes = b"", *, timeout_s: float = 1.0) -> bytes:
+            del timeout_s
+            self.uds_calls.append((sid, bytes(data)))
+            if self._uds_handler is None:
+                raise ProtocolError("no uds_handler attached")
+            return self._uds_handler(sid, bytes(data))
+
+        def read_dtcs(self, *, status_mask: int = 0xFF, timeout_s: float = 1.0) -> list[DtcEntry]:
+            body = self.uds_request(0x19, bytes((0x02, status_mask & 0xFF)), timeout_s=timeout_s)
+            out: list[DtcEntry] = []
+            recs = body[2:] if len(body) >= 2 else b""
+            for i in range(0, len(recs) - 3, 4):
+                raw16 = (recs[i] << 8) | recs[i + 1]
+                code = decode_j2012_dtc(raw16)
+                if code:
+                    out.append(DtcEntry(code=code, raw_code=(raw16 << 8) | recs[i + 2], status="confirmed", status_byte=recs[i + 3]))
+            return out
+
+    class UdsProtocol(ProtocolProvider):
+        pass
+
+    sdk_mod.CanFrameDecoderProvider = CanFrameDecoderProvider
+    sdk_mod.ChecksumDomainStatus = object
+    sdk_mod.ChecksumReport = object
+    sdk_mod.DiagnosticTargetSpec = DiagnosticTargetSpec
+    sdk_mod.DiagnosticsExtensionProvider = DiagnosticsExtensionProvider
+    sdk_mod.DtcEntry = DtcEntry
+    sdk_mod.EcuInfo = EcuInfo
+    sdk_mod.FlashCapabilities = FlashCapabilities
+    sdk_mod.FlashEcuIdentity = FlashEcuIdentity
+    sdk_mod.FlashProvider = FlashProvider
+    sdk_mod.FlashResult = FlashResult
+    sdk_mod.IsoTpRequestClient = object
+    sdk_mod.NegativeResponseError = NegativeResponseError
+    sdk_mod.ProtocolCapabilities = ProtocolCapabilities
+    sdk_mod.ProtocolError = ProtocolError
+    sdk_mod.ProtocolParameter = ProtocolParameter
+    sdk_mod.ProtocolProvider = ProtocolProvider
+    sdk_mod.ProtocolSample = ProtocolSample
+    sdk_mod.ProtocolSession = ProtocolSession
+    sdk_mod.TransportConfig = object
+    sdk_mod.TransportConnection = object
+    sdk_mod.TransportError = RuntimeError
+    sdk_mod.decode_j2012_dtc = decode_j2012_dtc
+    sdk_mod.finite_or_none = lambda v: float(v) if v is not None else None
+
+    uds_mod.UDS_DDDI_DEFAULT_ID = 0xF200
+    uds_mod.UDS_DEFAULT_RX_ID = 0x7E8
+    uds_mod.UDS_DEFAULT_TX_ID = 0x7E0
+    uds_mod.UDS_STANDARD_INFO_DIDS = {}
+    uds_mod.UdsDidSpec = UdsDidSpec
+    uds_mod.UdsProtocol = UdsProtocol
+    uds_mod.UdsSession = UdsSession
+
+    isotp_mod.IsoTpError = RuntimeError
+    isotp_mod.IsoTpTimeoutError = IsoTpTimeoutError
+
+    for name, mod in (
+        ("nulz", nulz_pkg),
+        ("nulz.sdk", sdk_mod),
+        ("nulz.protocols", proto_pkg),
+        ("nulz.protocols.uds", uds_mod),
+        ("nulz.transport", transport_pkg),
+        ("nulz.transport.isotp", isotp_mod),
+    ):
+        monkeypatch.setitem(sys.modules, name, mod)
+
+    for mod_name in (
+        "tools.nulz_vq_plugin.flashers",
+        "tools.nulz_vq_plugin.protocols",
+        "tools.nulz_vq_plugin.diagnostics",
+    ):
+        monkeypatch.delitem(sys.modules, mod_name, raising=False)
+
+    protocols_mod = importlib.import_module("tools.nulz_vq_plugin.protocols")
+    diagnostics_mod = importlib.import_module("tools.nulz_vq_plugin.diagnostics")
+    flashers_mod = importlib.import_module("tools.nulz_vq_plugin.flashers")
+    return protocols_mod, diagnostics_mod, flashers_mod, NegativeResponseError, ProtocolError
+
+
+class _FakeUdsConnection:
+    def __init__(self, handler, *, listen_only: bool = False) -> None:
+        self.uds_handler = handler
+        self.config = types.SimpleNamespace(listen_only=listen_only)
+        self.is_open = True
+
+
+class _FakeKlineConnection:
+    """In-memory ISO 14230 K-Line responder for RE5R05A TCM tests."""
+
+    def __init__(self, handler, *, listen_only: bool = False) -> None:
+        self._handler = handler
+        self.config = types.SimpleNamespace(listen_only=listen_only)
+        self.is_open = True
+        self.has_hardware_checksum = False
+        self._rx_queue: list[bytes] = []
+        self.sent_payloads: list[bytes] = []
+        self.fast_init_calls = 0
+
+    def fast_init(self, start_frame: bytes, *, timeout_s: float = 1.5) -> bytes:
+        del timeout_s
+        self.fast_init_calls += 1
+        # Parse payload from KWP2000 frame: [fmt, tgt, src, payload..., csum]
+        payload = start_frame[3:-1]
+        self.sent_payloads.append(payload)
+        resp_payload = self._handler(payload)
+        return self._wrap_response(resp_payload)
+
+    def write_bytes(self, frame: bytes) -> None:
+        payload = frame[3:-1]
+        self.sent_payloads.append(payload)
+        resp_payload = self._handler(payload)
+        if resp_payload is not None:
+            self._rx_queue.append(self._wrap_response(resp_payload))
+
+    def read_kline_message(self, *, timeout_s: float = 1.0) -> bytes:
+        del timeout_s
+        return self._rx_queue.pop(0) if self._rx_queue else b""
+
+    @staticmethod
+    def _wrap_response(payload: bytes) -> bytes:
+        hdr = bytes((0x80 | len(payload), 0xF1, 0x18)) + payload
+        return hdr + bytes((sum(hdr) & 0xFF,))
+
+
+def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    protocols_mod, _, _, NegativeResponseError, ProtocolError = _install_nulz_diag_stubs(monkeypatch)
+
+    # 1) Primary Nissan NCS path: 10 C0 -> 17 FF 00 -> P1089 (current) + U1000 (past)
+    def _ncs_kwp17(sid: int, data: bytes) -> bytes:
+        if sid == 0x10 and data == b"\xC0":
+            return b"\xC0"
+        if sid == 0x17 and data == b"\xFF\x00":
+            # count=2, P1089 (0x1089, st=0xE0 confirmed), U1000 (0xD000, st=0x20 pending)
+            return bytes((2, 0x10, 0x89, 0xE0, 0xD0, 0x00, 0x20))
+        if sid == 0x14 and data == b"\xFF\x00":
+            return b"\xFF\x00"
+        raise NegativeResponseError(sid, 0x11)
+
+    sess = protocols_mod.NissanNcsProtocol().create_session(_FakeUdsConnection(_ncs_kwp17))
+    with sess:
+        dtcs = sess.read_dtcs()
+        assert [(d.code, d.status) for d in dtcs] == [("P1089", "confirmed"), ("U1000", "pending")]
+        assert (0x10, b"\xC0") in sess.uds_calls
+        assert sess.clear_dtcs() is True
+
+    # 2) Fallback 0x17 NRC 0x11 -> 0x18 00 FF 00; Clear 14 FF 00 NRC 0x13 -> 14 FF FF FF
+    def _ncs_kwp18(sid: int, data: bytes) -> bytes:
+        if sid == 0x10:
+            raise NegativeResponseError(sid, 0x12)
+        if sid == 0x17:
+            raise NegativeResponseError(sid, 0x11)
+        if sid == 0x18 and data == b"\x00\xFF\x00":
+            return bytes((1, 0x51, 0x30, 0xE0))  # C1130
+        if sid == 0x14 and data == b"\xFF\x00":
+            raise NegativeResponseError(sid, 0x13)
+        if sid == 0x14 and data == b"\xFF\xFF\xFF":
+            return b""
+        raise NegativeResponseError(sid, 0x11)
+
+    sess2 = protocols_mod.NissanNcsProtocol().create_session(_FakeUdsConnection(_ncs_kwp18))
+    with sess2:
+        dtcs2 = sess2.read_dtcs()
+        assert [d.code for d in dtcs2] == ["C1130"]
+        assert sess2.clear_dtcs() is True
+        assert (0x14, b"\xFF\xFF\xFF") in sess2.uds_calls
+
+    # 3) Fallback 0x17 + 0x18 NRC 0x11 -> UDS 0x19 0x02 0xFF
+    def _ncs_uds19(sid: int, data: bytes) -> bytes:
+        if sid in (0x10, 0x17, 0x18):
+            raise NegativeResponseError(sid, 0x11)
+        if sid == 0x19 and data[:1] == b"\x02":
+            return bytes((0x02, 0xFF, 0x90, 0x15, 0x00, 0x08))  # B1015
+        raise NegativeResponseError(sid, 0x11)
+
+    sess3 = protocols_mod.NissanNcsProtocol().create_session(_FakeUdsConnection(_ncs_uds19))
+    with sess3:
+        dtcs3 = sess3.read_dtcs()
+        assert [d.code for d in dtcs3] == ["B1015"]
+
+    # 4) Listen-only must block clear_dtcs
+    lo_sess = protocols_mod.NissanNcsProtocol().create_session(
+        _FakeUdsConnection(_ncs_kwp17, listen_only=True)
+    )
+    with lo_sess:
+        with pytest.raises(ProtocolError, match="listen-only"):
+            lo_sess.clear_dtcs()
+
+
+def test_nissan_tcm_kline_session_read_clear_and_ecu_info(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    protocols_mod, _, _, _, ProtocolError = _install_nulz_diag_stubs(monkeypatch)
+
+    def _tcm_handler(payload: bytes) -> bytes:
+        sid = payload[0]
+        if sid == 0x81:
+            return bytes((0xC1, 0xEF, 0x8F))
+        if sid == 0x10:
+            return bytes((0x50, payload[1]))
+        if sid == 0x18 and payload == b"\x18\x00\xFF\x00":
+            # count=2: P1757 (0x1757, confirmed), P1715 (0x1715, pending)
+            return bytes((0x58, 2, 0x17, 0x57, 0xE0, 0x17, 0x15, 0x20))
+        if sid == 0x14 and payload == b"\x14\xFF\x00":
+            return b"\x54\xFF\x00"
+        if sid == 0x1A and payload == b"\x1A\x80":
+            return b"\x5A\x8031036-JK00A"
+        if sid == 0x82:
+            return b"\xC2"
+        return bytes((0x7F, sid, 0x11))
+
+    conn = _FakeKlineConnection(_tcm_handler)
+    sess = protocols_mod.NissanTcmKlineProtocol().create_session(conn)
+    with sess:
+        dtcs = sess.read_dtcs()
+        assert [(d.code, d.status) for d in dtcs] == [("P1757", "confirmed"), ("P1715", "pending")]
+        info = sess.read_ecu_info()
+        assert info.part_number == "31036-JK00A"
+        assert sess.clear_dtcs() is True
+    assert conn.fast_init_calls == 1
+    assert b"\x82" in conn.sent_payloads
+
+    # Fallback 0x18 NRC 0x11 -> 0x17 FF 00 and 14 FF 00 NRC 0x13 -> 14 FF FF FF
+    def _tcm_fallback_handler(payload: bytes) -> bytes:
+        sid = payload[0]
+        if sid == 0x81:
+            return bytes((0xC1, 0xEF, 0x8F))
+        if sid == 0x10:
+            return bytes((0x7F, 0x10, 0x11))
+        if sid == 0x18:
+            return bytes((0x7F, 0x18, 0x11))
+        if sid == 0x17 and payload == b"\x17\xFF\x00":
+            return bytes((0x57, 1, 0xD0, 0x00, 0xE0))  # U1000
+        if sid == 0x14 and payload == b"\x14\xFF\x00":
+            return bytes((0x7F, 0x14, 0x13))
+        if sid == 0x14 and payload == b"\x14\xFF\xFF\xFF":
+            return b"\x54"
+        if sid == 0x82:
+            return b"\xC2"
+        return bytes((0x7F, sid, 0x11))
+
+    conn2 = _FakeKlineConnection(_tcm_fallback_handler)
+    with protocols_mod.NissanTcmKlineProtocol().create_session(conn2) as sess2:
+        assert [d.code for d in sess2.read_dtcs()] == ["U1000"]
+        assert sess2.clear_dtcs() is True
+
+    # Listen-only blocks K-Line reads and clears
+    lo_conn = _FakeKlineConnection(_tcm_handler, listen_only=True)
+    with protocols_mod.NissanTcmKlineProtocol().create_session(lo_conn) as lo_sess:
+        with pytest.raises(ProtocolError, match="listen-only"):
+            lo_sess.read_dtcs()
+        with pytest.raises(ProtocolError, match="listen-only"):
+            lo_sess.clear_dtcs()
+
+
+def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    protocols_mod, diagnostics_mod, _, _, _ = _install_nulz_diag_stubs(monkeypatch)
+    prov = diagnostics_mod.VqDiagnosticsProvider()
+
+    targets = tuple(prov.diagnostic_targets())
+    by_id = {t.target_id: t for t in targets}
+    assert len(by_id) == len(targets) == 8
+    assert by_id["nissan.vq.ecm"].protocol_id == protocols_mod.NISSAN_NCS_PROTOCOL_ID
+    assert by_id["nissan.vq.ecm"].protocol_options == {"tx_id": 0x7E0, "rx_id": 0x7E8}
+    assert by_id["nissan.vq.tcm_can"].protocol_options == {"tx_id": 0x7E1, "rx_id": 0x7E9}
+    assert by_id["nissan.vq.abs"].protocol_options == {"tx_id": 0x740, "rx_id": 0x760}
+    assert by_id["nissan.vq.meter"].protocol_options == {"tx_id": 0x743, "rx_id": 0x763}
+    assert by_id["nissan.vq.bcm"].protocol_options == {"tx_id": 0x745, "rx_id": 0x765}
+    assert by_id["nissan.vq.ipdm"].protocol_options == {"tx_id": 0x74D, "rx_id": 0x76D}
+    assert by_id["nissan.vq.srs"].protocol_options == {"tx_id": 0x752, "rx_id": 0x772}
+    assert by_id["nissan.vq.tcm_kline"].protocol_id == protocols_mod.NISSAN_TCM_KLINE_PROTOCOL_ID
+    assert by_id["nissan.vq.tcm_kline"].transport_hint == "kline"
+    assert by_id["nissan.vq.tcm_kline"].protocol_options["target_addr"] == 0x18
+
+    descs = prov.dtc_descriptions()
+    for code in ("P1089", "P1148", "P1610", "P1757", "C1130", "B1015", "B260F", "U1000"):
+        assert code in descs and descs[code]

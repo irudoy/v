@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import math
 import struct
+import threading
 import time
 from typing import Any, Callable, Mapping, Sequence
 
@@ -1019,6 +1020,39 @@ class NissanNcsSession(UdsSession):
                 raise ProtocolError(f"unexpected 0x3B response for LID 0x{lid_byte:02X}")
             return bytes(body[1:])
 
+    def _enter_after_sales_session_best_effort(self, *, timeout_s: float = 1.0) -> None:
+        if self._active_session not in (0x01, NISSAN_NCS_SESSION_DEFAULT):
+            return
+        try:
+            self.start_diagnostic_session(NISSAN_NCS_SESSION_EXTENDED, timeout_s=timeout_s)
+        except NegativeResponseError:
+            # Module stays in default session when 0x10 0xC0 is not supported/needed.
+            pass
+
+    @staticmethod
+    def _decode_kwp_dtc_records(body: bytes) -> list[DtcEntry]:
+        if not body:
+            return []
+        count = min(body[0], len(body[1:]) // 3)
+        records = body[1:]
+        out: list[DtcEntry] = []
+        for idx in range(count):
+            off = idx * 3
+            raw16 = (records[off] << 8) | records[off + 1]
+            code = decode_j2012_dtc(raw16)
+            if code is None:
+                continue
+            st = records[off + 2]
+            out.append(
+                DtcEntry(
+                    code=code,
+                    raw_code=raw16,
+                    status=_decode_kwp_dtc_status_label(st),
+                    status_byte=st,
+                )
+            )
+        return out
+
     def read_dtcs(
         self,
         *,
@@ -1027,33 +1061,19 @@ class NissanNcsSession(UdsSession):
         timeout_s: float = 1.0,
     ) -> list[DtcEntry]:
         with self._lock:
+            self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
+            group_bytes = (int(group_of_dtc) & 0xFFFF).to_bytes(2, "big")
             try:
-                body = self.uds_request(
-                    0x17, (int(group_of_dtc) & 0xFFFF).to_bytes(2, "big"), timeout_s=timeout_s
-                )
-                if not body:
-                    return []
-                count = min(body[0], len(body[1:]) // 3)
-                records = body[1:]
-                out: list[DtcEntry] = []
-                for idx in range(count):
-                    off = idx * 3
-                    raw16 = (records[off] << 8) | records[off + 1]
-                    code = decode_j2012_dtc(raw16)
-                    if code is None:
-                        continue
-                    st = records[off + 2]
-                    out.append(
-                        DtcEntry(
-                            code=code,
-                            raw_code=raw16,
-                            status=_decode_kwp_dtc_status_label(st),
-                            status_byte=st,
-                        )
-                    )
-                return out
+                body = self.uds_request(0x17, group_bytes, timeout_s=timeout_s)
+                return self._decode_kwp_dtc_records(body)
             except NegativeResponseError as exc:
-                if exc.nrc not in (0x11, 0x12):
+                if exc.nrc not in (0x11, 0x12, 0x7E, 0x7F):
+                    raise
+            try:
+                body = self.uds_request(0x18, b"\x00" + group_bytes, timeout_s=timeout_s)
+                return self._decode_kwp_dtc_records(body)
+            except NegativeResponseError as exc:
+                if exc.nrc not in (0x11, 0x12, 0x7E, 0x7F):
                     raise
             return super().read_dtcs(status_mask=status_mask, timeout_s=timeout_s)
 
@@ -1066,10 +1086,17 @@ class NissanNcsSession(UdsSession):
         with self._lock:
             if getattr(self.connection.config, "listen_only", False):
                 raise ProtocolError("cannot clear DTCs in listen-only mode")
+            self._enter_after_sales_session_best_effort(timeout_s=min(timeout_s, 1.0))
             grp = int(group_of_dtc)
             req = grp.to_bytes(2 if grp <= 0xFFFF else 3, "big")
-            self.uds_request(0x14, req, timeout_s=timeout_s)
-            return True
+            try:
+                self.uds_request(0x14, req, timeout_s=timeout_s)
+                return True
+            except NegativeResponseError as exc:
+                if grp <= 0xFFFF and exc.nrc in (0x13, 0x31):
+                    self.uds_request(0x14, b"\xFF\xFF\xFF", timeout_s=timeout_s)
+                    return True
+                raise
 
     def read_ecu_info(self, *, timeout_s: float = 1.0) -> EcuInfo:
         with self._lock:
@@ -1153,11 +1180,231 @@ class NissanNcsProtocol(UdsProtocol):
         )
 
 
+NISSAN_TCM_KLINE_PROTOCOL_ID = "nissan-tcm-kline"
+
+
+class NissanTcmKlineSession(ProtocolSession):
+    """ISO 14230-2/3 KWP2000 K-Line diagnostic session for Nissan RE5R05A Bosch MPC555 TCM."""
+
+    protocol_id = NISSAN_TCM_KLINE_PROTOCOL_ID
+
+    def __init__(
+        self,
+        connection: TransportConnection,
+        *,
+        target_addr: int = 0x18,
+        source_addr: int = 0xF1,
+        init_baudrate: int = 10_400,
+        session_type: int = 0x81,
+        timeout_s: float = 1.5,
+        idle_before_init_s: float = 0.35,
+        post_baud_delay_s: float = 0.05,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        super().__init__(connection)
+        self.target_addr = int(target_addr) & 0xFF
+        self.source_addr = int(source_addr) & 0xFF
+        self.init_baudrate = int(init_baudrate)
+        self.session_type = int(session_type) & 0xFF
+        self.timeout_s = float(timeout_s)
+        self._idle_before_init_s = float(idle_before_init_s)
+        self._post_baud_delay_s = float(post_baud_delay_s)
+        self._clock = clock
+        self._sleep = sleep
+        self._lock = threading.RLock()
+        self._client: Any = None
+        self._comm_started = False
+
+    def open(self) -> None:
+        with self._lock:
+            from .flashers import Kwp2000KlineClient
+
+            self._client = Kwp2000KlineClient(
+                self.connection,
+                target_addr=self.target_addr,
+                source_addr=self.source_addr,
+                init_baudrate=self.init_baudrate,
+                timeout_s=self.timeout_s,
+                idle_before_init_s=self._idle_before_init_s,
+                post_baud_delay_s=self._post_baud_delay_s,
+                clock=self._clock,
+                sleep=self._sleep,
+            )
+            self._comm_started = False
+            self._open = True
+
+    def close(self) -> None:
+        with self._lock:
+            client = self._client
+            was_started = self._comm_started
+            self._comm_started = False
+            self._client = None
+            self._open = False
+            if client is not None and was_started:
+                try:
+                    client.request(b"\x82", timeout_s=0.3)
+                except Exception:
+                    pass
+
+    def _require_open_tx(self, action: str) -> Any:
+        if not self._open or self._client is None:
+            raise ProtocolError(f"Nissan TCM K-Line session is closed ({action})")
+        if getattr(self.connection.config, "listen_only", False):
+            raise ProtocolError(f"cannot {action} in listen-only mode")
+        if not getattr(self.connection, "is_open", True):
+            raise ProtocolError(f"K-Line transport connection is not open ({action})")
+        return self._client
+
+    def _ensure_started(self, *, timeout_s: float) -> Any:
+        client = self._require_open_tx("communicate with TCM")
+        if not self._comm_started:
+            client.start_communication()
+            self._comm_started = True
+            try:
+                resp = client.request(
+                    bytes((0x10, self.session_type)),
+                    timeout_s=min(float(timeout_s), 1.0),
+                )
+                if resp and resp[0] == 0x7F and len(resp) >= 3:
+                    # Stay in default KWP2000 session if explicit 0x10 is rejected.
+                    pass
+            except Exception:
+                pass
+        return client
+
+    def _kwp_request(self, sid: int, data: bytes = b"", *, timeout_s: float) -> bytes:
+        client = self._ensure_started(timeout_s=timeout_s)
+        req = bytes((sid & 0xFF,)) + bytes(data)
+        resp = client.request(req, timeout_s=timeout_s)
+        if not resp:
+            raise ProtocolError(f"empty KWP2000 response for SID 0x{sid:02X}")
+        if resp[0] == 0x7F:
+            nrc = resp[2] if len(resp) >= 3 else 0x00
+            raise NegativeResponseError(sid, nrc)
+        expected = (sid + 0x40) & 0xFF
+        if resp[0] != expected:
+            raise ProtocolError(
+                f"unexpected KWP2000 response SID 0x{resp[0]:02X} for request 0x{sid:02X}"
+            )
+        return bytes(resp[1:])
+
+    def available_parameters(self) -> tuple[ProtocolParameter, ...]:
+        return ()
+
+    def poll_once(
+        self,
+        *,
+        timeout_s: float = 1.0,
+    ) -> ProtocolSample:
+        del timeout_s
+        return ProtocolSample(timestamp=self._clock(), values={})
+
+    def read_dtcs(
+        self,
+        *,
+        status_mask: int = 0x00,
+        group_of_dtc: int = 0xFF00,
+        timeout_s: float = 1.5,
+    ) -> list[DtcEntry]:
+        with self._lock:
+            self._require_open_tx("read TCM DTCs")
+            group_bytes = (int(group_of_dtc) & 0xFFFF).to_bytes(2, "big")
+            try:
+                body = self._kwp_request(
+                    0x18, bytes((int(status_mask) & 0xFF,)) + group_bytes, timeout_s=timeout_s
+                )
+                return NissanNcsSession._decode_kwp_dtc_records(body)
+            except NegativeResponseError as exc:
+                if exc.nrc not in (0x11, 0x12, 0x13, 0x7E, 0x7F):
+                    raise
+            body = self._kwp_request(0x17, group_bytes, timeout_s=timeout_s)
+            return NissanNcsSession._decode_kwp_dtc_records(body)
+
+    def clear_dtcs(
+        self,
+        *,
+        group_of_dtc: int = 0xFF00,
+        timeout_s: float = 2.0,
+    ) -> bool:
+        with self._lock:
+            self._require_open_tx("clear TCM DTCs")
+            grp = int(group_of_dtc)
+            req = grp.to_bytes(2 if grp <= 0xFFFF else 3, "big")
+            try:
+                self._kwp_request(0x14, req, timeout_s=timeout_s)
+                return True
+            except NegativeResponseError as exc:
+                if grp <= 0xFFFF and exc.nrc in (0x13, 0x31):
+                    self._kwp_request(0x14, b"\xFF\xFF\xFF", timeout_s=timeout_s)
+                    return True
+                raise
+
+    def read_ecu_info(self, *, timeout_s: float = 1.5) -> EcuInfo:
+        with self._lock:
+            self._require_open_tx("read TCM ECU info")
+            part_number = ""
+            extra: dict[str, str] = {}
+            for label, sid, sub in (
+                ("part_number", 0x1A, 0x80),
+                ("ecu_id_81", 0x1A, 0x81),
+                ("nissan_id", 0x21, 0x83),
+            ):
+                try:
+                    body = self._kwp_request(sid, bytes((sub,)), timeout_s=timeout_s)
+                    payload = body[1:] if (body and body[0] == sub) else body
+                    text = _clean_ascii(payload)
+                    if not text:
+                        continue
+                    if not part_number:
+                        part_number = text
+                    else:
+                        extra[label] = text
+                except (NegativeResponseError, ProtocolError):
+                    continue
+            return EcuInfo(
+                protocol_id=self.protocol_id,
+                ecu_id=part_number,
+                part_number=part_number,
+                extra=extra,
+            )
+
+
+class NissanTcmKlineProtocol(ProtocolProvider):
+    """ProtocolProvider for Nissan RE5R05A 5AT TCM K-Line KWP2000 diagnostics (target 0x18)."""
+
+    protocol_id = NISSAN_TCM_KLINE_PROTOCOL_ID
+    display_name = "Nissan RE5R05A TCM K-Line KWP2000 (0x18)"
+    capabilities = ProtocolCapabilities(
+        read_dtc=True,
+        clear_dtc=True,
+        read_ecu_info=True,
+        supported_transports=("kline", "iso14230"),
+    )
+
+    def create_session(
+        self,
+        connection: TransportConnection,
+        **options: Any,
+    ) -> NissanTcmKlineSession:
+        return NissanTcmKlineSession(
+            connection,
+            target_addr=int(options.get("target_addr", 0x18)),
+            source_addr=int(options.get("source_addr", 0xF1)),
+            init_baudrate=int(options.get("init_baudrate", 10_400)),
+            session_type=int(options.get("session_type", 0x81)),
+            timeout_s=float(options.get("timeout_s", 1.5)),
+        )
+
+
 __all__ = [
     "NISSAN_NCS_PROTOCOL_ID",
     "NISSAN_NCS_STANDARD_DIDS",
+    "NISSAN_TCM_KLINE_PROTOCOL_ID",
     "NissanNcsProtocol",
     "NissanNcsSession",
+    "NissanTcmKlineProtocol",
+    "NissanTcmKlineSession",
     "VQ_CAN_DECODER_ID",
     "VQ_CONTROL_OFFSET",
     "VQ_DEFAULT_CAN_ID",

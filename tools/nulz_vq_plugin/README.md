@@ -12,7 +12,10 @@ TCMs).
     Nissan powertrain/chassis CAN frames.
   - `nissan_ncs` - Nissan NCS / KWP2000 over ISO-TP CAN (`0x10 0xC0`, `0x22`
     DIDs, `0x21` LIDs, `0xAC` Dynamic LID fast-poll, `0x30` Active Tests,
-    `0x3B` Work Support, `0x17`/`0x14` DTCs).
+    `0x3B` Work Support, `0x17`/`0x18`/`0x19`/`0x14` DTCs).
+  - `nissan-tcm-kline` - Nissan RE5R05A Bosch MPC555 5AT TCM K-Line KWP2000
+    diagnostics (`target 0x18`, `0x18`/`0x17` Read DTC, `0x14` Clear DTC,
+    `0x1A` ECU ID).
 - **CAN Frame Decoder (`can_decoder`)**:
   - `nulz.vq.can_v3` - Schema-driven `0x6F0..0x6F8` telemetry, `0x6F9` Dynamic
     Watch, and stock Nissan CAN frame decoding (`0x002`, `0x160`, `0x174`,
@@ -48,9 +51,14 @@ TCMs).
 - **Axis Bindings (`axis_binding`) & LogParam Aliases (`logparam_alias`)**:
   - Declarative QH0 Flow Quantity / Flow Potential live map-tracker rules.
   - `X_VQ_*` RomRaider logger parameter aliases.
-- **Diagnostics (`diagnostics`)**: Nissan VQ HR / Hitachi manufacturer DTC
-  descriptions (`P1078`, `P1084`, `P1148`, `P1168`, `P1212`, `P1610`, `P1614`,
-  `U1000`, `U1001`, and related VTC/VVEL/NATS/TCM codes).
+- **Diagnostics (`diagnostics`)**:
+  - VQ HR / VHR diagnostic module targets (`diagnostic_targets()`) for the
+    generic `nulz` DTC Manager: ECM (`0x7E0/0x7E8`), 7AT/CAN TCM
+    (`0x7E1/0x7E9`), ABS/VDC/TCS (`0x740/0x760`), Combination Meter
+    (`0x743/0x763`), BCM (`0x745/0x765`), IPDM E/R (`0x74D/0x76D`), SRS/Airbag
+    (`0x752/0x772`), and RE5R05A 5AT TCM K-Line (`0x18`).
+  - Nissan VQ HR / Hitachi / RE5R05A / chassis / body / CAN manufacturer DTC
+    description catalog (`P1xxx`/`P2xxx`, `C11xx`, `B1xxx`/`B2xxx`, `U1000`+).
 - **MCP Extension (`mcp_extension`)**: VQ HR platform prompt context plus
   optional read-only `vq_kb` and `vq_consult` proxy servers (activated only
   when a local `vq` repository checkout is configured or discovered).
