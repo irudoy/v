@@ -29,128 +29,55 @@ the L0 files it indexes, the image, the census plan, and the sources of this
 module and of the derivations.
 """
 
-import ast
+from __future__ import annotations
+
 import bisect
 import collections.abc
 import gc
-import hashlib
-import json
-import tomllib
-import weakref
 from array import array
 from collections import Counter, defaultdict
-from contextlib import contextmanager
-from contextvars import ContextVar
-from dataclasses import dataclass, field
-from functools import lru_cache
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, TypeVar, overload
 
-from kb import derive, evidence_ref, l0, l0_store, repo, sh2, sites, store, vocab
-from kb.model import SymbolKey
-
-DEFAULT_WORDS = 12
-DEFAULT_BASE = 1024
-# `ldc Rm,VBR` with the register field clear, and the 256 exception vectors
-# of four bytes from VBR (SH7059/SH7058S hardware manual, section 7.2.6).
-LDC_VBR = 0x402E
-VECTOR_TABLE = 0x400
-GBR_DISPLACEMENT = frozenset({0xC0, 0xC1, 0xC2, 0xC4, 0xC5, 0xC6})
-CONDITIONAL = frozenset({0x89, 0x8B, 0x8D, 0x8F})
-MOVA = 0xC7
-CALL_REFERENCES = ("unconditional_call", "computed_call")
-HASHES = ("exact", "mnemonic", "shape")
-STORES = frozenset({"store", "update"})
-STORAGE_BYTES = {**sites.STORAGE_BYTES, "float32": 4}
-HOMOLOGY_KINDS = frozenset(
-    {
-        "masked-match",
-        "literal-pool",
-        "bin-reader",
-        "function-match",
-        "call-ordinal",
-        "interp-contract",
-        "did-table",
-        "byte-identical",
-        "l0",
-        "manual",
-    }
+from kb import derive, l0, l0_store, repo, sh2, sites
+from kb._match_cache import (  # noqa: F401
+    _READ_OBSERVER,
+    CACHE,
+    CALL_REFERENCES,
+    CANDIDATE,
+    CONDITIONAL,
+    CONTRACT_KEYS,
+    COUNTED,
+    DEFAULT_BASE,
+    DEFAULT_WORDS,
+    GBR_DISPLACEMENT,
+    HASHES,
+    HOMOLOGY_KINDS,
+    LDC_VBR,
+    MOVA,
+    PACKAGE,
+    READ,
+    SOURCES,
+    STORAGE_BYTES,
+    STORES,
+    VECTOR_TABLE,
+    _attach_runtime,
+    _cache_key,
+    _code,
+    code,
+    masked,
+    observe_inputs,
+    record_input,
+    reset_indexes,
+    shape,
+    words_setting,
 )
-# The repository files that the verifiers have read beyond the inputs of the
-# compiler, such as the Python files of `test` items.
-READ = set()
-_READ_OBSERVER = ContextVar("plan_read_observer", default=None)
-COUNTED = frozenset({"masked-match", "function-match", "call-ordinal"})
-# Interpolation keys that two layouts share under one contract; `kernel` names
-# a function of each layout.
-CONTRACT_KEYS = ("access", "offset", "cols", "rows", "step", "storage", "x_storage", "y_storage")
-CANDIDATE = vocab.LEVEL_RANK["candidate"]
-CACHE = repo.STATE / "cache" / "match"
-PACKAGE = Path(__file__).resolve().parent
-SOURCES = ("match.py", "derive.py", "sh2.py", "sites.py", "l0.py", "l0_store.py", "repo.py")
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator, Mapping, Sequence
 
-@contextmanager
-def observe_inputs(observer):
-    """Report evidence input paths before they are read by a plan."""
-    token = _READ_OBSERVER.set(observer)
-    try:
-        yield
-    finally:
-        _READ_OBSERVER.reset(token)
-
-
-def record_input(root, path):
-    READ.add(path)
-    observer = _READ_OBSERVER.get()
-    if observer is not None:
-        observer(root, path)
-
-
-def reset_indexes():
-    """Start a write plan with indexes of the current source files."""
-    for index in (
-        _code,
-        _image,
-        _named,
-        sites.references,
-        sites.referenced,
-        sites.bodies,
-        sites.owners,
-        sites.linkers,
-    ):
-        index.cache_clear()
-
-
-def masked(word):
-    """The instruction word with its address-encoding displacement cleared."""
-    top, high = word >> 12, word >> 8
-    if top in (0x9, 0xD) or high in CONDITIONAL or high == MOVA or high in GBR_DISPLACEMENT:
-        return word & 0xFF00
-    if top in (0xA, 0xB):
-        return word & 0xF000
-    return word
-
-
-def shape(word):
-    """Register- and displacement-invariant SH-2E opcode shape of one word."""
-    top = word >> 12
-    if top in (0x9, 0xD, 0xA, 0xB, 0xE, 0x7, 0x1, 0x5):
-        return word & 0xF000
-    if top in (0x2, 0x3, 0x6):
-        return word & 0xF00F
-    if top == 0x0:
-        return (
-            word & 0xF00F if (word & 0x000F) in (0x4, 0x5, 0x6, 0x7, 0xC, 0xD, 0xE, 0xF) else word
-        )
-    if top == 0x4:
-        return word & 0xF0FF
-    if top in (0x8, 0xC):
-        return word & 0xFF00
-    return word
-
-
-def words_setting(config):
-    return int(config.get("match", {}).get("words", DEFAULT_WORDS))
+_T = TypeVar("_T")
 
 
 @dataclass(frozen=True)
@@ -158,7 +85,7 @@ class Function:
     entry: int
     size: int
     instructions: int
-    hashes: tuple
+    hashes: tuple[str, str, str]
 
 
 @dataclass(frozen=True)
@@ -176,15 +103,15 @@ class Region:
     matches: int
 
     @property
-    def unique(self):
+    def unique(self) -> bool:
         return self.count == 1 and self.matches == 1
 
     @property
-    def site(self):
+    def site(self) -> int:
         return self.match + 2 * self.offset
 
 
-class _OwnerMap(collections.abc.Mapping):
+class _OwnerMap(collections.abc.Mapping[int, int]):
     """Compact interval map from instruction address to owning function entry.
 
     Instruction addresses lie on 2-byte steps; consecutive addresses owned by
@@ -193,10 +120,10 @@ class _OwnerMap(collections.abc.Mapping):
 
     __slots__ = ("_ends", "_funcs", "_len", "_starts")
 
-    def __init__(self, pairs):
-        starts = array("I")
-        ends = array("I")
-        funcs = array("I")
+    def __init__(self, pairs: Iterable[tuple[int, int]]) -> None:
+        starts: array[int] = array("I")
+        ends: array[int] = array("I")
+        funcs: array[int] = array("I")
         total = 0
         for address, func in pairs:
             if starts and address == ends[-1] and func == funcs[-1]:
@@ -211,7 +138,7 @@ class _OwnerMap(collections.abc.Mapping):
         self._funcs = funcs
         self._len = total
 
-    def __getitem__(self, address):
+    def __getitem__(self, address: int) -> int:
         if not isinstance(address, int):
             raise KeyError(address)
         index = bisect.bisect_right(self._starts, address) - 1
@@ -223,19 +150,21 @@ class _OwnerMap(collections.abc.Mapping):
             return self._funcs[index]
         raise KeyError(address)
 
-    def get(self, address, default=None):
-        if not isinstance(address, int):
+    @overload
+    def get(self, key: object, /) -> int | None: ...
+
+    @overload
+    def get(self, key: object, default: _T, /) -> int | _T: ...
+
+    def get(self, key: object, default: Any = None, /) -> Any:
+        if not isinstance(key, int):
             return default
-        index = bisect.bisect_right(self._starts, address) - 1
-        if (
-            index >= 0
-            and address < self._ends[index]
-            and ((address - self._starts[index]) & 1) == 0
-        ):
+        index = bisect.bisect_right(self._starts, key) - 1
+        if index >= 0 and key < self._ends[index] and ((key - self._starts[index]) & 1) == 0:
             return self._funcs[index]
         return default
 
-    def __contains__(self, address):
+    def __contains__(self, address: object) -> bool:
         if not isinstance(address, int):
             return False
         index = bisect.bisect_right(self._starts, address) - 1
@@ -245,11 +174,11 @@ class _OwnerMap(collections.abc.Mapping):
             and ((address - self._starts[index]) & 1) == 0
         )
 
-    def __len__(self):
+    def __len__(self) -> int:
         return self._len
 
-    def __iter__(self):
-        for start, end in zip(self._starts, self._ends):
+    def __iter__(self) -> Iterator[int]:
+        for start, end in zip(self._starts, self._ends, strict=True):
             yield from range(start, end, 2)
 
 
@@ -257,94 +186,125 @@ class Code:
     """The L0 code of one layout for matching: `touch` maps an instruction to
     the (address, relation) pairs it touches, and `touched` the reverse."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913, PLR0917
         self,
-        layout,
-        data,
-        bodies,
-        functions,
-        calls,
-        pairs,
-        operands,
-        gram,
+        layout: str,
+        data: bytes,
+        bodies: Mapping[int, Sequence[int]],
+        functions: dict[int, Function],
+        calls: Iterable[tuple[int, int]],
+        pairs: Iterable[Any],
+        operands: Iterable[tuple[int, str, int]],
+        gram: int,
         *,
-        root=None,
-        image_path=None,
-    ):
+        root: Path | None = None,
+        image_path: Path | None = None,
+    ) -> None:
         self.layout = layout
         self.gram = gram
         self._root = root
         self._image_path = image_path
-        self._data = data if image_path is None else None
-        self._bodies = (
+        self._data: bytes | None = data if image_path is None else None
+        self._bodies: dict[int, tuple[int, ...]] | None = (
             {func: tuple(addresses) for func, addresses in bodies.items()} if root is None else None
         )
         self.functions = functions
-        owner_raw = {}
+        owner_raw: dict[int, int] = {}
         for func, addresses in sorted(bodies.items()):
             for address in addresses:
                 owner_raw.setdefault(address, func)
         sorted_owner = sorted(owner_raw.items())
         self.owner = _OwnerMap(sorted_owner)
-        starts = array("I")
-        offsets = array("I", [0])
-        flat_words = array("H")
-        self.literals, self.call_sites = {}, set()
-        targets = defaultdict(set)
+        targets: dict[int, set[int]] = defaultdict(set)
         for site, target in calls:
             targets[site].add(target)
-        previous = None
+        starts, offsets, flat_words, literals, call_sites = self._scan_instructions(
+            data, sorted_owner, targets
+        )
+        self.starts = starts
+        self._words = flat_words
+        self._offsets = offsets
+        self._words_bytes: bytes | None = None
+        self._index: dict[bytes, int | array[int]] | None = None
+        self.literals = literals
+        self.call_sites = frozenset(call_sites)
+        self.touch, self.touched, self.pooled = self._build_relations(
+            pairs, literals, targets, operands
+        )
+        self.hashed = {
+            name: Counter(function.hashes[index] for function in functions.values())
+            for index, name in enumerate(HASHES)
+        }
+        self._found: dict[bytes, list[int]] = {}
+
+    @classmethod
+    def _scan_instructions(
+        cls,
+        data: bytes,
+        sorted_owner: list[tuple[int, int]],
+        targets: dict[int, set[int]],
+    ) -> tuple[array[int], array[int], array[int], dict[int, tuple[int, int]], set[int]]:
+        starts: array[int] = array("I")
+        offsets: array[int] = array("I", [0])
+        flat_words: array[int] = array("H")
+        literals: dict[int, tuple[int, int]] = {}
+        call_sites: set[int] = set()
+        previous: int | None = None
         for address, _ in sorted_owner:
             if previous is None or address != previous + 2:
                 if previous is not None:
                     offsets.append(len(flat_words))
                 starts.append(address)
-            word = derive._word(data, address)
+            word = derive._word(data, address)  # noqa: SLF001
             flat_words.append(masked(word))
             previous = address
             insn = sh2.decode(word, address)
             if insn.flow == "call":
-                self.call_sites.add(address)
+                call_sites.add(address)
                 if insn.target is not None:
                     targets[address].add(insn.target)
-            if insn.value and insn.value[0] == "pool":
-                literal = self._pool(data, insn.value[1], insn.value[2])
+            if insn.value is not None and insn.value[0] == "pool":
+                literal = cls._pool(data, insn.value[1], insn.value[2])
                 if literal is not None:
-                    self.literals[address] = literal
+                    literals[address] = literal
         if previous is not None:
             offsets.append(len(flat_words))
-        self.starts = starts
-        self._words = flat_words
-        self._offsets = offsets
-        self._words_bytes = None
-        self._index = None
-        self.call_sites = frozenset(self.call_sites)
-        touch = defaultdict(set)
+        return starts, offsets, flat_words, literals, call_sites
+
+    @staticmethod
+    def _build_relations(
+        pairs: Iterable[Any],
+        literals: Mapping[int, tuple[int, int]],
+        targets: Mapping[int, set[int]],
+        operands: Iterable[tuple[int, str, int]],
+    ) -> tuple[
+        dict[int, tuple[tuple[int, str], ...]],
+        dict[int, tuple[tuple[int, str], ...]],
+        dict[int, tuple[int, ...]],
+    ]:
+        touch: dict[int, set[tuple[int, str]]] = defaultdict(set)
         for pair in pairs:
             touch[pair.ins].add((pair.address, pair.mode))
-        for site, (_, value) in self.literals.items():
+        for site, (_, value) in literals.items():
             touch[site].add((value, "literal"))
         for site, found in targets.items():
             touch[site].update((target, "call") for target in found)
         for site, column, address in operands:
             touch[site].add((address, f"operand:{column}"))
-        touched = defaultdict(set)
-        for site, found in touch.items():
-            for address, relation in found:
+        touched: dict[int, set[tuple[int, str]]] = defaultdict(set)
+        for site, found_pairs in touch.items():
+            for address, relation in found_pairs:
                 touched[address].add((site, relation))
-        pooled = defaultdict(set)
-        for site, (pool, _) in self.literals.items():
+        pooled: dict[int, set[int]] = defaultdict(set)
+        for site, (pool, _) in literals.items():
             pooled[pool].add(site)
-        self.touch = {k: tuple(sorted(v)) for k, v in touch.items()}
-        self.touched = {k: tuple(sorted(v)) for k, v in touched.items()}
-        self.pooled = {k: tuple(sorted(v)) for k, v in pooled.items()}
-        self.hashed = {
-            name: Counter(function.hashes[index] for function in functions.values())
-            for index, name in enumerate(HASHES)
-        }
-        self._found = {}
+        return (
+            {k: tuple(sorted(v)) for k, v in touch.items()},
+            {k: tuple(sorted(v)) for k, v in touched.items()},
+            {k: tuple(sorted(v)) for k, v in pooled.items()},
+        )
 
-    def __getstate__(self):
+    def __getstate__(self) -> dict[str, Any]:
         omit = {"_index", "_found", "_words_bytes", "_root", "_image_path"}
         if self._image_path is not None:
             omit.add("_data")
@@ -352,7 +312,7 @@ class Code:
             omit.add("_bodies")
         return {k: v for k, v in self.__dict__.items() if k not in omit}
 
-    def __setstate__(self, state):
+    def __setstate__(self, state: dict[str, Any]) -> None:
         self.__dict__.update(state)
         self._index = None
         self._found = {}
@@ -363,7 +323,7 @@ class Code:
         self._image_path = None
 
     @property
-    def data(self):
+    def data(self) -> bytes:
         if self._data is not None:
             return self._data
         if self._image_path is None:
@@ -371,7 +331,7 @@ class Code:
         return _image(self._image_path)
 
     @property
-    def bodies(self):
+    def bodies(self) -> dict[int, tuple[int, ...]]:
         if self._bodies is not None:
             return self._bodies
         if self._root is None:
@@ -379,7 +339,7 @@ class Code:
         return sites.bodies(self.layout, self._root)
 
     @property
-    def _wbytes(self):
+    def _wbytes(self) -> bytes:
         wb = self._words_bytes
         if wb is None:
             wb = self._words.tobytes()
@@ -387,7 +347,7 @@ class Code:
         return wb
 
     @property
-    def index(self):
+    def index(self) -> dict[bytes, int | array[int]]:
         found = self._index
         if found is not None:
             return found
@@ -398,7 +358,7 @@ class Code:
             gram = self.gram
             span = 2 * gram
             offsets = self._offsets
-            index = {}
+            index: dict[bytes, int | array[int]] = {}
             for number in range(len(self.starts)):
                 run_start = offsets[number]
                 run_end = offsets[number + 1]
@@ -408,7 +368,7 @@ class Code:
                     existing = index.get(key)
                     if existing is None:
                         index[key] = flat_pos
-                    elif type(existing) is int:
+                    elif isinstance(existing, int):
                         index[key] = array("I", (existing, flat_pos))
                     else:
                         existing.append(flat_pos)
@@ -421,20 +381,26 @@ class Code:
                 gc.disable()
 
     @staticmethod
-    def _pool(data, pool, size):
+    def _pool(data: bytes, pool: int, size: int) -> tuple[int, int] | None:
         if pool + size > len(data):
             return None
         if size == 4:
-            return pool, derive._long(data, pool)
-        return pool, sh2.sext(derive._word(data, pool), 16) & sh2.MASK
+            return pool, derive._long(data, pool)  # noqa: SLF001
+        return pool, sh2.sext(derive._word(data, pool), 16) & sh2.MASK  # noqa: SLF001
 
     @classmethod
-    def load(cls, layout_id, root=repo.ROOT, gram=DEFAULT_WORDS):
-        layout = repo.layout(layout_id, root)
-        image_path = repo.images(root)[layout.image].path
+    def load(
+        cls,
+        layout_id: str,
+        root: Path | str = repo.ROOT,
+        gram: int = DEFAULT_WORDS,
+    ) -> Code:
+        root_path = Path(root)
+        layout = repo.layout(layout_id, root_path)
+        image_path = repo.images(root_path)[layout.image].path
         data = _image(image_path)
-        base = root / repo.L0 / layout_id
-        functions = {}
+        base = root_path / repo.L0 / layout_id
+        functions: dict[int, Function] = {}
         for row in derive.read_rows(base / "function_signatures.csv"):
             entry = int(row["addr"], 16)
             functions[entry] = Function(
@@ -447,7 +413,7 @@ class Code:
             (int(ref.ins_addr, 16), int(ref.ref_addr, 16))
             for ref in l0_store.iter_references(
                 layout_id,
-                root,
+                root_path,
                 data=data,
                 need_ordinal=False,
                 include_pool_reads=False,
@@ -455,8 +421,8 @@ class Code:
             )
             if ref.ref_type in CALL_REFERENCES
         ]
-        operands = []
-        for kernel in l0.census(layout_id, root).kernels:
+        operands: list[tuple[int, str, int]] = []
+        for kernel in l0.census(layout_id, root_path).kernels:
             for row in derive.read_rows(base / l0.Census.file(kernel)):
                 site = int(row["callsite"], 16)
                 operands.extend(
@@ -465,20 +431,20 @@ class Code:
         return cls(
             layout_id,
             data,
-            sites.bodies(layout_id, root),
+            sites.bodies(layout_id, root_path),
             functions,
             calls,
-            derive.literal_pairs(layout_id, root),
+            derive.literal_pairs(layout_id, root_path),
             operands,
             gram,
-            root=root,
+            root=root_path,
             image_path=image_path,
         )
 
-    def raw(self, address):
-        return derive._word(self.data, address)
+    def raw(self, address: int) -> int:
+        return derive._word(self.data, address)  # noqa: SLF001
 
-    def place(self, address):
+    def place(self, address: int) -> tuple[int, int] | None:
         """(run, position) of an instruction address, or None."""
         number = bisect.bisect_right(self.starts, address) - 1
         if number < 0:
@@ -489,7 +455,7 @@ class Code:
             return None
         return number, position
 
-    def pattern(self, start, words):
+    def pattern(self, start: int, words: int) -> bytes | None:
         """The masked words from `start`, or None past the end of its run."""
         place = self.place(start)
         if place is None:
@@ -502,9 +468,9 @@ class Code:
         off = run_start + position
         return self._wbytes[2 * off : 2 * (off + words)]
 
-    def find(self, pattern):
+    def find(self, pattern: bytes | Sequence[int]) -> list[int]:
         """Start addresses of every occurrence of a pattern of at least `gram` words."""
-        key_bytes = pattern if type(pattern) is bytes else array("H", pattern).tobytes()
+        key_bytes = pattern if isinstance(pattern, bytes) else array("H", pattern).tobytes()
         found = self._found.get(key_bytes)
         if found is None:
             n_words = len(key_bytes) // 2
@@ -514,14 +480,13 @@ class Code:
             if hits is None:
                 found = []
             else:
-                if type(hits) is int:
-                    hits = (hits,)
+                hit_list: Iterable[int] = (hits,) if isinstance(hits, int) else hits
                 offsets = self._offsets
                 starts = self.starts
                 wb = self._wbytes
                 span = 2 * n_words
                 found = []
-                for flat_pos in hits:
+                for flat_pos in hit_list:
                     number = bisect.bisect_right(offsets, flat_pos) - 1
                     run_start = offsets[number]
                     run_end = offsets[number + 1]
@@ -531,19 +496,19 @@ class Code:
                     ):
                         found.append(starts[number] + 2 * (flat_pos - run_start))
             self._found[key_bytes] = found
-        return found
+        return list(found)
 
-    def touches(self, site):
+    def touches(self, site: int) -> set[tuple[int, str]]:
         return set(self.touch.get(site, ()))
 
-    def sites_of(self, address):
+    def sites_of(self, address: int) -> set[tuple[int, str]]:
         """{(site, relation)} of every instruction that touches `address`."""
         return set(self.touched.get(address, ()))
 
-    def stores(self, address):
+    def stores(self, address: int) -> list[int]:
         return sorted(site for site, relation in self.sites_of(address) if relation in STORES)
 
-    def ordinal(self, site):
+    def ordinal(self, site: int) -> tuple[int, int] | None:
         """(function, position) of an instruction in the body of its function."""
         func = self.owner.get(site)
         if func is None:
@@ -551,7 +516,7 @@ class Code:
         body = self.bodies[func]
         return func, bisect.bisect_left(body, site)
 
-    def call_ordinal(self, site):
+    def call_ordinal(self, site: int) -> tuple[int, int] | None:
         """(function, position) of a call among the calls of its function."""
         func = self.owner.get(site)
         if func is None or site not in self.call_sites:
@@ -559,7 +524,48 @@ class Code:
         calls = [address for address in self.bodies[func] if address in self.call_sites]
         return func, calls.index(site)
 
-    def align(self, site, other):
+    def _expand_region(
+        self,
+        number: int,
+        position: int,
+        other: Code,
+        other_flat: int,
+    ) -> Region:
+        run_start = self._offsets[number]
+        run_len = self._offsets[number + 1] - run_start
+        other_number = bisect.bisect_right(other._offsets, other_flat) - 1
+        o_start = other._offsets[other_number]
+        o_len = other._offsets[other_number + 1] - o_start
+        o_pos = other_flat - o_start
+        words = self._words
+        other_words = other._words
+        left = 0
+        while (
+            position - left > 0
+            and o_pos - left > 0
+            and words[run_start + position - left - 1] == other_words[o_start + o_pos - left - 1]
+        ):
+            left += 1
+        right = 0
+        while (
+            position + right + 1 < run_len
+            and o_pos + right + 1 < o_len
+            and words[run_start + position + right + 1] == other_words[o_start + o_pos + right + 1]
+        ):
+            right += 1
+        size = left + right + 1
+        p_start = run_start + position - left
+        pattern = self._wbytes[2 * p_start : 2 * (p_start + size)]
+        return Region(
+            self.starts[number] + 2 * (position - left),
+            other.starts[other_number] + 2 * (o_pos - left),
+            size,
+            left,
+            len(self.find(pattern)),
+            len(other.find(pattern)),
+        )
+
+    def align(self, site: int, other: Code) -> list[Region]:
         """Regions of at least `gram` words that align `site` with an
         instruction of `other`, longest first."""
         place = self.place(site)
@@ -567,66 +573,27 @@ class Code:
             return []
         number, position = place
         run_start = self._offsets[number]
-        run_end = self._offsets[number + 1]
-        run_len = run_end - run_start
+        run_len = self._offsets[number + 1] - run_start
         gram = self.gram
         wb = self._wbytes
         other_index = other.index
-        aligned = set()
+        aligned: set[int] = set()
         for start in range(max(0, position - gram + 1), min(position, run_len - gram) + 1):
             off = run_start + start
             hits = other_index.get(wb[2 * off : 2 * (off + gram)])
             if hits is None:
                 continue
             delta = position - start
-            if type(hits) is int:
+            if isinstance(hits, int):
                 aligned.add(hits + delta)
             else:
-                for other_flat in hits:
-                    aligned.add(other_flat + delta)
-        regions = []
-        words = self._words
-        other_words = other._words
-        other_offsets = other._offsets
-        other_starts = other.starts
-        for other_flat in aligned:
-            other_number = bisect.bisect_right(other_offsets, other_flat) - 1
-            o_start = other_offsets[other_number]
-            o_end = other_offsets[other_number + 1]
-            o_pos = other_flat - o_start
-            o_len = o_end - o_start
-            left = 0
-            while (
-                position - left > 0
-                and o_pos - left > 0
-                and words[run_start + position - left - 1]
-                == other_words[o_start + o_pos - left - 1]
-            ):
-                left += 1
-            right = 0
-            while (
-                position + right + 1 < run_len
-                and o_pos + right + 1 < o_len
-                and words[run_start + position + right + 1]
-                == other_words[o_start + o_pos + right + 1]
-            ):
-                right += 1
-            size = left + right + 1
-            p_start = run_start + position - left
-            pattern = wb[2 * p_start : 2 * (p_start + size)]
-            regions.append(
-                Region(
-                    self.starts[number] + 2 * (position - left),
-                    other_starts[other_number] + 2 * (o_pos - left),
-                    size,
-                    left,
-                    len(self.find(pattern)),
-                    len(other.find(pattern)),
-                )
-            )
+                aligned.update(other_flat + delta for other_flat in hits)
+        regions = [
+            self._expand_region(number, position, other, other_flat) for other_flat in aligned
+        ]
         return sorted(regions, key=lambda region: (-region.words, region.match))
 
-    def aligned(self, site, other):
+    def aligned(self, site: int, other: Code) -> Region | None:
         """The region that aligns `site` with one instruction of `other`, or None
         when no region matches or another region of the site is as long."""
         regions = self.align(site, other)
@@ -635,74 +602,6 @@ class Code:
         if len(regions) > 1 and regions[1].words == regions[0].words:
             return None
         return regions[0]
-
-
-def _cache_key(layout, root, gram):
-    from kb import fingerprint
-
-    plan = l0.census(layout.id, root)
-    base = repo.L0 / layout.id
-    image = repo.images(root)[layout.image]
-    names = (
-        "function_signatures.csv",
-        "function_references.csv",
-        "function_ranges.csv",
-        *(l0.Census.file(kernel) for kernel in plan.kernels),
-    )
-    paths = (image.path.relative_to(root), Path(plan.interp), *(base / name for name in names))
-    hashes = fingerprint.Hashes(root)
-    pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
-    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
-    hashes.save()
-    return fingerprint.digest(
-        [*pairs, ("words", str(gram)), ("image", image.sha256), ("code_format", "v2")]
-    )
-
-
-def _attach_runtime(found, layout, root):
-    if isinstance(found, Code):
-        if found._bodies is None and found._root is None:
-            found._root = root
-        if found._data is None and found._image_path is None:
-            found._image_path = repo.images(root)[layout.image].path
-    return found
-
-
-def code(layout_id, root=repo.ROOT):
-    """The `Code` of a layout, from the cache when its key holds."""
-    return _code(layout_id, root)
-
-
-@lru_cache(maxsize=16)
-def _code(layout_id, root):
-    layout = repo.layout(layout_id, root)
-    if not repo.has_l0(layout):
-        raise repo.KbError(f"layout {layout_id!r} has no L0 export", code=5)
-    gram = words_setting(repo.config(root))
-    key = _cache_key(layout, root, gram)
-    path = root / CACHE / f"{layout_id}.pickle"
-    # Pause automatic collection while the index allocates. Restore the
-    # caller's mode after successful and failed loads.
-    from kb import lock
-
-    collecting = gc.isenabled()
-    gc.disable()
-    try:
-        cached = repo.load_cache(path, key)
-        if cached is not None:
-            return _attach_runtime(cached, layout, root)
-        with lock.cache_lock(path):
-            cached = repo.load_cache(path, key)
-            if cached is not None:
-                return _attach_runtime(cached, layout, root)
-            found = Code.load(layout_id, root, gram)
-            repo.save_cache(path, key, found)
-            return _attach_runtime(found, layout, root)
-    finally:
-        if collecting:
-            gc.enable()
-        else:
-            gc.disable()
 
 
 from kb._match_search import (  # noqa: E402, F401

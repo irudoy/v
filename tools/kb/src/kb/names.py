@@ -8,14 +8,26 @@ file holds takes its generated name and its former names from the file, and
 its row leaves `kb/names.csv` in the conversion of its registry.
 """
 
+from __future__ import annotations
+
 import csv
 import io
 import random
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-from kb import repo, vocab
+import coolname
+from rapidfuzz import process
+from rapidfuzz.distance import DamerauLevenshtein
+
+from kb import repo, retirement, store, vocab
+from kb.adapters import dids
+from kb.model import Issue, Model, SymbolKey
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
 
 PATH = Path("kb/names.csv")
 DOMAIN = Path("tools/kb/domain-words.txt")
@@ -30,29 +42,33 @@ class Row:
     kind: str
     address: int
     name: str
-    former: tuple = ()
+    former: tuple[str, ...] = ()
 
     @property
-    def key(self):
+    def key(self) -> tuple[str, str, int]:
         return (self.layout, self.kind, self.address)
 
 
-def inputs():
+def inputs() -> list[str]:
     return [PATH.as_posix(), DOMAIN.as_posix()]
 
 
-def read(root=repo.ROOT, overlay=None):
+def read(
+    root: Path = repo.ROOT,
+    overlay: Mapping[Path, str | None] | None = None,
+) -> list[Row]:
     """The rows of `kb/names.csv`, or of its text in `overlay` ({repository
     path: text}) when a change rewrites it."""
-    if overlay and PATH in overlay:
-        return parse(overlay[PATH])
+    if overlay is not None and PATH in overlay:
+        text = overlay[PATH]
+        return parse(text) if text is not None else []
     path = root / PATH
     if not path.exists():
         return []
     return parse(path.read_text(encoding="utf-8"))
 
 
-def parse(text):
+def parse(text: str) -> list[Row]:
     reader = csv.DictReader(io.StringIO(text, newline=""))
     if tuple(reader.fieldnames or ()) != HEADER:
         raise repo.KbError(f"{PATH}: header must be {','.join(HEADER)}")
@@ -68,7 +84,7 @@ def parse(text):
     ]
 
 
-def render(rows):
+def render(rows: Iterable[Row]) -> str:
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(HEADER)
@@ -79,15 +95,11 @@ def render(rows):
     return out.getvalue()
 
 
-def owner_check(model):
-    """Remaining names belong to the decoder or an exact permanent reservation."""
-    from kb.adapters import dids
-    from kb.model import Issue, SymbolKey
-
-    configured = model.config.get("names", {})
-    if not configured.get("owners_checked"):
-        return []
-    reservations, issues = {}, []
+def _parse_reservations(
+    configured: Mapping[str, Any],
+) -> tuple[dict[tuple[str, str, str], dict[str, Any]], list[Issue]]:
+    reservations: dict[tuple[str, str, str], dict[str, Any]] = {}
+    issues: list[Issue] = []
     for entry in configured.get("reserved", ()):
         if (
             not isinstance(entry, dict)
@@ -104,18 +116,27 @@ def owner_check(model):
                 )
             )
             continue
-        key = entry["layout"], entry["kind"], entry["address"]
+        key = (str(entry["layout"]), str(entry["kind"]), str(entry["address"]))
         if key in reservations:
             issues.append(
                 Issue(
                     "names",
                     repo.OWNER_CONFIG.as_posix(),
-                    entry["name"],
+                    str(entry["name"]),
                     "duplicate permanent reservation owner",
                 )
             )
         reservations[key] = entry
-    consumed = set()
+    return reservations, issues
+
+
+def owner_check(model: Model) -> list[Issue]:
+    """Remaining names belong to the decoder or an exact permanent reservation."""
+    configured = model.config.get("names", {})
+    if not configured.get("owners_checked"):
+        return []
+    reservations, issues = _parse_reservations(configured)
+    consumed: set[tuple[str, str, str]] = set()
     for row in model.names:
         symbol = model.symbols.get(SymbolKey(*row.key))
         if symbol is not None:
@@ -130,15 +151,15 @@ def owner_check(model):
                 )
             )
             continue
-        key = row.layout, row.kind, f"{row.address:08x}"
+        key = (row.layout, row.kind, f"{row.address:08x}")
         entry = reservations.get(key)
-        expected = dict(
-            layout=row.layout,
-            kind=row.kind,
-            address=f"{row.address:08x}",
-            name=row.name,
-            former=list(row.former),
-        )
+        expected = {
+            "layout": row.layout,
+            "kind": row.kind,
+            "address": f"{row.address:08x}",
+            "name": row.name,
+            "former": list(row.former),
+        }
         if (
             entry is None
             or {name: value for name, value in entry.items() if name != "reason"} != expected
@@ -157,44 +178,42 @@ def owner_check(model):
             Issue(
                 "names",
                 repo.OWNER_CONFIG.as_posix(),
-                reservations[key]["name"],
+                str(reservations[key]["name"]),
                 "the inactive reservation is absent or has an active owner",
             )
         )
     return issues
 
 
-def write(rows, root=repo.ROOT):
-    from kb import store
-
+def write(rows: Iterable[Row], root: Path = repo.ROOT) -> None:
     store.write(root, {PATH: render(rows)})
 
 
-def words(text):
+def words(text: str) -> set[str]:
     return set(WORD.findall(text.lower()))
 
 
-def domain_dictionary(model, root=repo.ROOT):
+def domain_dictionary(model: Model, root: Path = repo.ROOT) -> set[str]:
     """Words that a generated name must not contain: the domain word list and
     the words of semantic names, entity slugs, signal titles, and editor
     table names."""
-    found = set()
-    for line in (root / DOMAIN).read_text(encoding="utf-8").splitlines():
-        line = line.split("#", 1)[0].strip()
+    found: set[str] = set()
+    for raw_line in (root / DOMAIN).read_text(encoding="utf-8").splitlines():
+        line = raw_line.split("#", 1)[0].strip()
         if line:
             found |= words(line)
     for meaning in model.meanings:
-        if meaning.semantic:
+        if meaning.semantic and meaning.name is not None:
             found |= words(meaning.name)
     for entity in model.entities.values():
         found |= words(entity.slug)
         if entity.kind == "signal":
-            found |= words(entity.props.get("title", ""))
+            found |= words(str(entity.props.get("title", "")))
     for meaning in model.meanings:
         for props in (meaning.props, *(symbol.props for symbol in meaning.symbols.values())):
             editor = props.get("editor")
             if isinstance(editor, dict):
-                found |= words(editor.get("name", ""))
+                found |= words(str(editor.get("name", "")))
     return found
 
 
@@ -202,28 +221,25 @@ class Taken:
     """Current and former names with a nearest-neighbour query under the
     Damerau-Levenshtein distance."""
 
-    def __init__(self, names):
+    def __init__(self, names: Iterable[str]) -> None:
         self.names = set(names)
         self._list = sorted(self.names)
 
-    def add(self, name):
+    def add(self, name: str) -> None:
         if name not in self.names:
             self.names.add(name)
             self._list.append(name)
 
-    def near(self, name, distance=2):
+    def near(self, name: str, distance: int = 2) -> str | None:
         if name in self.names:
             return name
-        from rapidfuzz import process
-        from rapidfuzz.distance import DamerauLevenshtein
-
         found = process.extractOne(
             name, self._list, scorer=DamerauLevenshtein.distance, score_cutoff=distance
         )
-        return found[0] if found else None
+        return str(found[0]) if found is not None else None
 
 
-def rejection(candidate, taken, domain):
+def rejection(candidate: str, taken: Taken, domain: set[str]) -> str | None:
     """Why a candidate fails the rules of section 5.4, or None."""
     if not vocab.GENERATED_NAME.fullmatch(candidate):
         return "grammar"
@@ -238,21 +254,24 @@ def rejection(candidate, taken, domain):
     return None
 
 
-def draw(taken, domain, attempts, rand=None):
+def draw(
+    taken: Taken,
+    domain: set[str],
+    attempts: int,
+    rand: random.Random | None = None,
+) -> str:
     """A generated name that passes every rule; it joins `taken`."""
-    import coolname
-
-    rand = rand or random.SystemRandom()
-    coolname.replace_random(rand)
+    generator = rand if rand is not None else random.SystemRandom()
+    coolname.replace_random(generator)
     for _ in range(attempts):
-        candidate = coolname.generate_slug(2)
+        candidate = str(coolname.generate_slug(2))
         if rejection(candidate, taken, domain) is None:
             taken.add(candidate)
             return candidate
     raise repo.KbError(f"no generated name passed the rules in {attempts} attempts")
 
 
-def assign(model, rows):
+def assign(model: Model, rows: Iterable[Row]) -> None:
     """Give every symbol and meaning its name: the semantic name of the meaning,
     or the generated name of the symbol from its file or else from `rows`."""
     by_key = {row.key: row for row in rows}
@@ -262,23 +281,23 @@ def assign(model, rows):
             symbol.generated, symbol.former = named[0], named[1]
             continue
         row = by_key.get((symbol.layout, symbol.kind, symbol.address))
-        symbol.generated = row.name if row else None
-        symbol.former = row.former if row else ()
+        symbol.generated = row.name if row is not None else None
+        symbol.former = row.former if row is not None else ()
     for meaning in model.meanings:
         if not meaning.semantic:
             home = meaning.home_symbol
-            meaning.name = home.generated if home else None
+            meaning.name = home.generated if home is not None else None
         for symbol in meaning.symbols.values():
             symbol.name = meaning.name if meaning.semantic else symbol.generated
 
 
-def missing(model, rows):
+def missing(model: Model, rows: Iterable[Row]) -> list[SymbolKey]:
     """Symbols of unnamed meanings that have no generated name."""
     known = {row.key for row in rows}
     known.update(
         (key.layout, key.kind, key.address)
         for key, (name, _, _) in model.file_names.items()
-        if name
+        if name is not None and name
     )
     return sorted(
         symbol.key
@@ -289,12 +308,17 @@ def missing(model, rows):
     )
 
 
-def enroll(model, rows, root=repo.ROOT, rand=None):
+def enroll(
+    model: Model,
+    rows: list[Row],
+    root: Path = repo.ROOT,
+    rand: random.Random | None = None,
+) -> list[Row]:
     """Draw generated names for the symbols that lack one; returns the new rows."""
     needed = missing(model, rows)
     if not needed:
         return []
-    attempts = repo.config(root).get("names", {}).get("attempts", 1000)
+    attempts = int(repo.config(root).get("names", {}).get("attempts", 1000))
     domain = domain_dictionary(model, root)
     taken = Taken(reserved(model, rows))
     added = [
@@ -305,23 +329,21 @@ def enroll(model, rows, root=repo.ROOT, rand=None):
     return added
 
 
-def reserved(model, rows):
+def reserved(model: Model, rows: Iterable[Row]) -> set[str]:
     """Every current and former name of any kind."""
     found = {row.name for row in rows}
     for row in rows:
         found.update(row.former)
     for name, former, _ in model.file_names.values():
-        if name:
+        if name is not None and name:
             found.add(name)
         found.update(former)
     for meaning in model.meanings:
-        if meaning.semantic:
+        if meaning.semantic and meaning.name is not None:
             found.add(meaning.name)
             found.update(name for name, _, _ in meaning.other_names)
     for entity in model.entities.values():
         found.add(entity.slug)
-    from kb import retirement
-
     for kind, name, document, _ in retirement.records(model):
         found.update(retirement.aliases(kind, name, document))
     return found

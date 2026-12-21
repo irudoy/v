@@ -10,11 +10,17 @@ optional offset and the property of the target the claim rests on,
 process role records review history and maps to nothing.
 """
 
+from __future__ import annotations
+
 import keyword
 import re
 from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 from kb import evidence_ref
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 DEPENDENCY = (
     "consumer",
@@ -29,7 +35,7 @@ DEPENDENCY = (
     "match",
 )
 TYPED_TERMINAL = ("indirect_base", "test")
-TERMINAL = ("rom_const", "spec", "registry", "site") + TYPED_TERMINAL
+TERMINAL = ("rom_const", "spec", "registry", "site", *TYPED_TERMINAL)
 PROCESS = ("wave", "arg")
 ROLES = DEPENDENCY + TERMINAL + PROCESS
 
@@ -88,13 +94,14 @@ class Token:
     text: str = ""
 
 
-def _typed_value(role, value, text):
+def _typed_value(role: str, value: str, text: str) -> tuple[str, int | str]:
     """Validate the explicit terminal grammar without dependency addressing."""
     if role == "indirect_base":
         found = INDIRECT_BASE.fullmatch(value)
         if found is None:
             raise TokenError(f"token {text!r}: expected indirect_base:<address>+<offset>")
-        return found.group(1), int(found.group(2), 16 if found.group(2).startswith("0x") else 10)
+        raw_offset = str(found.group(2))
+        return str(found.group(1)), int(raw_offset, 16 if raw_offset.startswith("0x") else 10)
     error = f"token {text!r}: expected test:<safe-relative-python-path>#<function>"
     try:
         archive = evidence_ref.parse(value)
@@ -104,57 +111,60 @@ def _typed_value(role, value, text):
     found = TEST.fullmatch(locator)
     if (
         found is None
-        or any(part in (".", "..") for part in found.group(1).split("/"))
-        or keyword.iskeyword(found.group(2))
+        or any(part in (".", "..") for part in str(found.group(1)).split("/"))
+        or keyword.iskeyword(str(found.group(2)))
     ):
         raise TokenError(error)
-    return value.rpartition("#")[0], found.group(2)
+    return value.rpartition("#")[0], str(found.group(2))
 
 
-def parse(text):
+def _parse_token(item: str) -> Token:
+    role, sep, raw_value = item.partition(":")
+    value = raw_value.strip()
+    if not sep or role not in ROLES:
+        raise TokenError(f"token {item!r}: role outside {', '.join(ROLES)}")
+    if not value:
+        raise TokenError(f"token {item!r}: empty value")
+    if role in DEPENDENCY:
+        reference, at, prop = value.rpartition("@")
+        match = REFERENCE.fullmatch(reference) if at else None
+        if match is None or prop not in RELIES:
+            raise TokenError(f"token {item!r}: expected {role}:<address>[+<offset>]@<property>")
+        if role == "from_map" and prop != "structural":
+            raise TokenError(f"token {item!r}: from_map rests on structure")
+        offset = match.group(2)
+        return Token(
+            role,
+            reference,
+            int(match.group(1), 16),
+            int(offset, 0) if offset else None,
+            RELIES[prop],
+            f"{role}:{value}",
+        )
+    if "@" in value:
+        raise TokenError(f"token {item!r}: a {role} token has no target property")
+    if role in TYPED_TERMINAL:
+        _typed_value(role, value, item)
+    return Token(role, value, text=f"{role}:{value}")
+
+
+def parse(text: str) -> list[Token]:
     """The tokens of one evidence cell, in cell order."""
-    tokens = []
-    seen = set()
+    tokens: list[Token] = []
+    seen: set[Token] = set()
     for raw in text.split(";"):
-        raw = raw.strip()
-        if not raw:
+        item = raw.strip()
+        if not item:
             continue
-        role, sep, value = raw.partition(":")
-        value = value.strip()
-        if not sep or role not in ROLES:
-            raise TokenError(f"token {raw!r}: role outside {', '.join(ROLES)}")
-        if not value:
-            raise TokenError(f"token {raw!r}: empty value")
-        if role in DEPENDENCY:
-            reference, at, prop = value.rpartition("@")
-            match = REFERENCE.fullmatch(reference) if at else None
-            if match is None or prop not in RELIES:
-                raise TokenError(f"token {raw!r}: expected {role}:<address>[+<offset>]@<property>")
-            if role == "from_map" and prop != "structural":
-                raise TokenError(f"token {raw!r}: from_map rests on structure")
-            offset = match.group(2)
-            token = Token(
-                role,
-                reference,
-                int(match.group(1), 16),
-                int(offset, 0) if offset else None,
-                RELIES[prop],
-                f"{role}:{value}",
-            )
-        else:
-            if "@" in value:
-                raise TokenError(f"token {raw!r}: a {role} token has no target property")
-            if role in TYPED_TERMINAL:
-                _typed_value(role, value, raw)
-            token = Token(role, value, text=f"{role}:{value}")
+        token = _parse_token(item)
         if token in seen:
-            raise TokenError(f"token {raw!r}: duplicate")
+            raise TokenError(f"token {item!r}: duplicate")
         seen.add(token)
         tokens.append(token)
     return tokens
 
 
-def canonical(text):
+def canonical(text: str) -> str:
     """One evidence cell, ordered lexically by complete token text.
 
     The order does not group or discard claims. Values, offsets, target
@@ -163,46 +173,62 @@ def canonical(text):
     return "; ".join(sorted(token.text for token in parse(text)))
 
 
-def evidence(token, layout, manual_prefixes):
+def _rom_const_evidence(value: str, layout: str) -> dict[str, Any]:
+    match = ROM_BINDING.fullmatch(value)
+    if match:
+        return {
+            "kind": "rom-bytes",
+            "at": f"{layout}:{match.group(1)}",
+            "value": match.group(2),
+        }
+    if ADDRESS.fullmatch(value):
+        return {"kind": "rom-bytes", "at": f"{layout}:{value}"}
+    return {"kind": "rom-bytes", "value": value}
+
+
+def _spec_evidence(value: str, manual_prefixes: Iterable[str]) -> dict[str, Any]:
+    if value.startswith("hardware-results:"):
+        return {"kind": "hardware", "key": value.removeprefix("hardware-results:")}
+    if EQUATION.fullmatch(value):
+        return {"kind": "arithmetic", "value": value}
+    if value.startswith(tuple(manual_prefixes)):
+        return {"kind": "manual", "key": value}
+    return {"kind": "spec", "key": value}
+
+
+def evidence(
+    token: Token,
+    layout: str,
+    manual_prefixes: Iterable[str],
+) -> dict[str, Any] | None:
     """The evidence item of a terminal token, or None for a process token.
 
     Dependency tokens become links or `trace` evidence in the adapters, which
     know the kinds of both ends.
     """
     role, value = token.role, token.value
+    item: dict[str, Any] | None
     if role in PROCESS:
-        return None
-    if role == "indirect_base":
+        item = None
+    elif role == "indirect_base":
         site, offset = _typed_value(role, value, token.text)
-        return {"kind": "indirect", "at": f"{layout}:{site}", "mode": "base", "value": offset}
-    if role == "test":
+        item = {"kind": "indirect", "at": f"{layout}:{site}", "mode": "base", "value": offset}
+    elif role == "test":
         path, key = _typed_value(role, value, token.text)
-        return {"kind": "test", "path": path, "key": key}
-    if role == "site":
+        item = {"kind": "test", "path": path, "key": key}
+    elif role == "site":
         if not ADDRESS.fullmatch(value):
             raise TokenError(f"token {token.text!r}: a site is an address")
-        return {"kind": "l0", "at": f"{layout}:{value}"}
-    if role == "rom_const":
-        match = ROM_BINDING.fullmatch(value)
-        if match:
-            return {
-                "kind": "rom-bytes",
-                "at": f"{layout}:{match.group(1)}",
-                "value": match.group(2),
-            }
-        if ADDRESS.fullmatch(value):
-            return {"kind": "rom-bytes", "at": f"{layout}:{value}"}
-        return {"kind": "rom-bytes", "value": value}
-    if role == "spec":
-        if value.startswith("hardware-results:"):
-            return {"kind": "hardware", "key": value.removeprefix("hardware-results:")}
-        if EQUATION.fullmatch(value):
-            return {"kind": "arithmetic", "value": value}
-        if value.startswith(tuple(manual_prefixes)):
-            return {"kind": "manual", "key": value}
-        return {"kind": "spec", "key": value}
-    if role == "registry":
+        item = {"kind": "l0", "at": f"{layout}:{value}"}
+    elif role == "rom_const":
+        item = _rom_const_evidence(value, layout)
+    elif role == "spec":
+        item = _spec_evidence(value, manual_prefixes)
+    elif role == "registry":
         if "/" in value and " " not in value and "|" not in value:
-            return {"kind": "registry", "path": value}
-        return {"kind": "registry", "value": value}
-    raise TokenError(f"token {token.text!r}: not a terminal token")
+            item = {"kind": "registry", "path": value}
+        else:
+            item = {"kind": "registry", "value": value}
+    else:
+        raise TokenError(f"token {token.text!r}: not a terminal token")
+    return item

@@ -17,11 +17,17 @@ the plans of writes over unchanged sources compute the issues of their base
 model once (`kb.write.refusals`).
 """
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-from kb import checks, fingerprint, l0, levels, match, project, repo, sites
-from kb.model import Issue
+from kb import checks, fingerprint, l0, levels, lock, match, project, repo, sites
+from kb.model import Issue, Model
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
 
 RECORD = repo.STATE / "cache" / "checks.json"
 ISSUES = repo.STATE / "cache" / "issues.json"
@@ -32,26 +38,26 @@ UNREAD = {"tests", "__pycache__", ".pytest_cache"}
 DIRECTORY = "directory"
 
 
-def model(root=repo.ROOT):
+def model(root: Path = repo.ROOT) -> set[str]:
     """The files that a model check reads before its evidence names others:
     the inputs of the fingerprint and the census registries of L0."""
     config = repo.config(root)
     return set(fingerprint.inputs(root)) | {
-        settings["interp"] for settings in config["l0"].get("census", {}).values()
+        str(settings["interp"]) for settings in config["l0"].get("census", {}).values()
     }
 
 
-def _projections(root):
+def _projections(root: Path) -> set[str]:
     return set(project.tracked(root)) | model(root)
 
 
-def _levels(root):
+def _levels(root: Path) -> set[str]:
     return model(root) | {levels.HARDWARE.as_posix()}
 
 
 # The files that a check reads, other than those of `kb` itself; a check
 # that is not listed reads the model.
-INPUTS = {
+INPUTS: dict[str, Callable[[Path], Iterable[str]]] = {
     "l0": l0.inputs,
     "sites": sites.inputs,
     "levels": _levels,
@@ -60,7 +66,7 @@ INPUTS = {
 }
 
 
-def common(root=repo.ROOT):
+def common(root: Path = repo.ROOT) -> set[str]:
     """The source and configuration of `kb`, which every check reads."""
     base = root / KB
     return {
@@ -73,19 +79,19 @@ def common(root=repo.ROOT):
 class Passes:
     """The digests of the inputs of the checks at their last passes."""
 
-    def __init__(self, root=repo.ROOT):
+    def __init__(self, root: Path = repo.ROOT) -> None:
         self.root = root
         self.path = root / RECORD
         try:
             loaded = json.loads(self.path.read_text(encoding="utf-8"))
-            self.passed = loaded if isinstance(loaded, dict) else {}
+            self.passed: dict[str, Any] = loaded if isinstance(loaded, dict) else {}
         except (OSError, ValueError):
             self.passed = {}
         self.hashes = fingerprint.Hashes(root)
-        self.lists = {}
-        self._dirty = {}
+        self.lists: dict[Callable[[Path], Iterable[str]], set[str]] = {}
+        self._dirty: dict[str, dict[str, Any] | None] = {}
 
-    def inputs(self, name):
+    def inputs(self, name: str) -> set[str]:
         """The input paths that a check states in advance."""
         function = INPUTS.get(name, model)
         if function not in self.lists:
@@ -94,32 +100,37 @@ class Passes:
             self.lists[common] = common(self.root)
         return self.lists[function] | self.lists[common]
 
-    def read(self, name):
+    def read(self, name: str) -> list[str]:
         """The files that a check read at its last pass beyond its stated
         inputs."""
         entry = self.passed.get(name)
-        return entry["read"] if isinstance(entry, dict) else []
+        return [str(item) for item in entry["read"]] if isinstance(entry, dict) else []
 
-    def value(self, path):
+    def value(self, path: str) -> str:
         """The blob hash of an input file, or the value of a directory."""
         if path == repo.CATALOG.as_posix():
-            return fingerprint.catalog_blob(self.root)
+            return str(fingerprint.catalog_blob(self.root))
         if (self.root / path).is_dir():
             return DIRECTORY
-        return self.hashes.of(path)
+        return str(self.hashes.of(path))
 
-    def digest(self, name, read=None):
+    def digest(self, name: str, read: Iterable[str] | None = None) -> str:
         """The digest of the current inputs of a check, with the files it
         read beyond them, by default those of its last pass."""
         paths = self.inputs(name) | set(self.read(name) if read is None else read)
-        return fingerprint.digest((path, self.value(path)) for path in paths)
+        return str(fingerprint.digest((path, self.value(path)) for path in paths))
 
-    def unchanged(self, name, value):
+    def unchanged(self, name: str, value: str) -> bool:
         """Whether the check passed with the inputs of this digest."""
         entry = self.passed.get(name)
-        return isinstance(entry, dict) and entry["digest"] == value
+        return isinstance(entry, dict) and bool(entry["digest"] == value)
 
-    def run(self, name, check, changed=False):
+    def run(
+        self,
+        name: str,
+        check: Callable[[Path], list[Any]],
+        changed: bool = False,  # noqa: FBT001, FBT002
+    ) -> list[Any] | None:
         """The failures of a check, or None when `changed` and its inputs are
         those of its last pass; record the digest of a pass and forget the
         check after a failure."""
@@ -140,9 +151,7 @@ class Passes:
             self._dirty[name] = entry
         return failures
 
-    def save(self):
-        from kb import lock
-
+    def save(self) -> None:
         self.hashes.save()
         if not self._dirty and self.path.is_file():
             return
@@ -164,25 +173,26 @@ class Passes:
             self._dirty.clear()
 
 
-def _model_inputs(record):
+def _model_inputs(record: Passes) -> set[str]:
     """The stated inputs of every model check of `kb.checks.CHECKS`, such as
     the hardware results that `levels` reads, with the source and
     configuration of `kb`."""
-    return set().union(*(record.inputs(name) for name in checks.CHECKS))
+    found: set[str] = set()
+    return found.union(*(record.inputs(name) for name in checks.CHECKS))
 
 
-def sources(root=repo.ROOT, read=()):
+def sources(root: Path = repo.ROOT, read: Iterable[str] = ()) -> str:
     """The digest of the stated inputs of the model checks and the files
     `read` beyond them."""
     record = Passes(root)
-    found = fingerprint.digest(
-        (path, record.value(path)) for path in _model_inputs(record) | set(read)
+    found = str(
+        fingerprint.digest((path, record.value(path)) for path in _model_inputs(record) | set(read))
     )
     record.hashes.save()
     return found
 
 
-def registry_sources(record):
+def registry_sources(record: Passes) -> dict[str, str]:
     """Stated plan inputs before the plan discovers evidence dependencies.
 
     Matching and site checks use the accessor files of the tracked census
@@ -210,7 +220,7 @@ def registry_sources(record):
     return {path: record.value(path) for path in paths}
 
 
-def _issue_record(root):
+def _issue_record(root: Path) -> dict[str, Any]:
     try:
         found = json.loads((root / ISSUES).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -223,19 +233,23 @@ def _issue_record(root):
     return found if valid else {}
 
 
-def checked(root=repo.ROOT):
+def checked(root: Path = repo.ROOT) -> str:
     """The digest of the inputs of the model checks of the working tree, with
     the files that the recorded checks read beyond their stated inputs."""
     return sources(root, _issue_record(root).get("read", ()))
 
 
-def issues(model, digest, compute):
+def issues(
+    model_obj: Model,
+    digest: str,
+    compute: Callable[[Model], dict[tuple[Any, ...], Issue]],
+) -> dict[tuple[Any, ...], Issue]:
     """`compute(model)`, the {key: issue} of the model checks of `model`, the
     model of the working tree whose inputs had `digest` (`checked`) when it
     compiled. The record of `.kb/cache/issues.json` serves while its digest
     is `digest`; a computed result replaces it unless an input changes while
     the checks run."""
-    root = model.root
+    root = model_obj.root
     record = _issue_record(root)
     if record.get("digest") == digest:
         for path in record["read"]:
@@ -244,7 +258,7 @@ def issues(model, digest, compute):
     held = set(match.READ)
     match.READ.clear()
     try:
-        found = compute(model)
+        found = compute(model_obj)
         read = sorted(match.READ - _model_inputs(Passes(root)))
     finally:
         match.READ.update(held)

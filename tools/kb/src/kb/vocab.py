@@ -1,5 +1,7 @@
 """Vocabularies of the knowledge model (tools/kb/SPEC.md, sections 5 to 7)."""
 
+from __future__ import annotations
+
 import re
 
 LEVELS = ("pattern", "candidate", "code", "silicon")
@@ -27,8 +29,8 @@ LINK_TYPES = {
     "index": (("tbl", "axis"), ("ram", "reg")),
     "axis": (("tbl",), ("axis",)),
     "lookup": (("ram", "reg"), ("tbl",)),
-    "selector": (DATUM + ("fn",), DATUM + ("fn",)),
-    "threshold": (DATUM + ("fn",), ("tbl", "ram")),
+    "selector": ((*DATUM, "fn"), (*DATUM, "fn")),
+    "threshold": ((*DATUM, "fn"), ("tbl", "ram")),
     "base": (("ram",), ("ram",)),
     "target": (("hook",), ("fn", "tbl", "const")),
     "source": (("did",), ("ram", "reg", "tbl", "const")),
@@ -182,13 +184,13 @@ CHANNEL_KEYS = ("key", "unit", "scale", "static_axis_name")
 STORAGE_ALIASES = {"float": "float32"}
 
 
-def storage(value):
+def storage(value: str | None) -> str | None:
     """The kb element type of a registry storage type, or None when empty."""
-    if not value:
+    if value is None or not value:
         return None
     return STORAGE_ALIASES.get(value, value)
 
 
-def level_min(*levels):
-    present = [level for level in levels if level]
+def level_min(*levels: str | None) -> str | None:
+    present = [level for level in levels if level is not None and level]
     return min(present, key=LEVEL_RANK.__getitem__) if present else None

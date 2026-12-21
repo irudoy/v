@@ -1,17 +1,25 @@
 """Generate and check declared repository projections and knowledge access rules."""
 
+from __future__ import annotations
+
 import importlib.util
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import tempfile
 import tomllib
 from importlib import import_module
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from kb import repo
 from kb.repo import KbError
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Mapping
+    from types import ModuleType
 
 PATH = Path("tools/kb/projections.toml")
 HOOK = Path("tools/kb/hook.py")
@@ -23,15 +31,18 @@ GENERATED = re.compile(r"(?i)generated (?:by|from)|do not edit|not survive the n
 HEAD_LINES = 6
 
 
-def load(root=repo.ROOT):
-    return tomllib.loads((root / PATH).read_text(encoding="utf-8")).get("projection", [])
+def load(root: Path = repo.ROOT) -> list[dict[str, Any]]:
+    raw = tomllib.loads((root / PATH).read_text(encoding="utf-8")).get("projection", [])
+    return list(raw)
 
 
-def _hook():
+def _hook() -> ModuleType:
     """The access guard of this working tree."""
     found = importlib.util.spec_from_file_location(
         "kb_hook", Path(__file__).resolve().parents[2] / HOOK.name
     )
+    assert found is not None  # noqa: S101
+    assert found.loader is not None  # noqa: S101
     module = importlib.util.module_from_spec(found)
     found.loader.exec_module(module)
     return module
@@ -41,12 +52,15 @@ hook = _hook()
 split, matches, markers = hook.split, hook.matches, hook.markers
 
 
-def tracked(root=repo.ROOT):
-    result = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True)
+def tracked(root: Path = repo.ROOT) -> list[str]:
+    git = shutil.which("git") or "git"
+    result = subprocess.run(  # noqa: S603
+        [git, "ls-files", "-z"], cwd=root, capture_output=True, check=True
+    )
     return sorted(name for name in result.stdout.decode().split("\0") if name)
 
 
-def section_span(text, name):
+def section_span(text: str, name: str) -> tuple[int, int] | None:
     """(start, stop) of the text between the markers of a section, or None."""
     begin, end = markers(name)
     start, stop = text.find(begin), text.find(end)
@@ -55,45 +69,51 @@ def section_span(text, name):
     return start + len(begin), stop
 
 
-def rendered(entry):
+def rendered(entry: Mapping[str, Any]) -> bool:
     """Whether `kb` renders the projection."""
-    return entry.get("generator", "").startswith("kb.")
+    return str(entry.get("generator", "")).startswith("kb.")
 
 
-def generator(entry):
-    module, _, function = entry["generator"].partition(":")
-    return getattr(import_module(module), function)
+def generator(entry: Mapping[str, Any]) -> Callable[[Path], Any]:
+    module, _, function = str(entry["generator"]).partition(":")
+    fn: Callable[[Path], Any] = getattr(import_module(module), function)
+    return fn
 
 
-def renderings(root, entry):
+def renderings(root: Path, entry: Mapping[str, Any]) -> dict[str, str]:
     """{file: text} of a projection that `kb` renders as whole files."""
     result = generator(entry)(root)
     if isinstance(result, dict):
-        return {Path(name).as_posix(): text for name, text in result.items()}
-    return {split(entry["path"])[0]: result}
+        return {Path(name).as_posix(): str(text) for name, text in result.items()}
+    return {str(split(entry["path"])[0]): str(result)}
 
 
-def current(root, entry):
+def current(root: Path, entry: Mapping[str, Any]) -> str | None:
     """The current content of a projection that `kb` renders."""
     file, section = split(entry["path"])
-    text = (root / file).read_bytes().decode("utf-8")
+    text = (root / str(file)).read_bytes().decode("utf-8")
     if section is None:
         return text
     span = section_span(text, section)
     return None if span is None else text[span[0] : span[1]]
 
 
-def write(root=repo.ROOT, paths=(), check=False):
+def write(
+    root: Path = repo.ROOT,
+    paths: Iterable[str] = (),
+    check: bool = False,  # noqa: FBT001, FBT002
+) -> list[tuple[str, bool]]:
     """Render the projections of `kb`, or those of
     `paths`; return [(path, changed)]. With `check`, write nothing and
     return whether each file differs from its rendering."""
     entries = [entry for entry in load(root) if rendered(entry)]
-    unknown = sorted(set(paths) - {entry["path"] for entry in entries})
+    selected = set(paths)
+    unknown = sorted(selected - {entry["path"] for entry in entries})
     if unknown:
         raise KbError(f"no projection that kb renders: {', '.join(unknown)}", code=2)
-    done = []
+    done: list[tuple[str, bool]] = []
     for entry in entries:
-        if paths and entry["path"] not in paths:
+        if selected and entry["path"] not in selected:
             continue
         file, section = split(entry["path"])
         if section is None:
@@ -117,20 +137,21 @@ def write(root=repo.ROOT, paths=(), check=False):
     return done
 
 
-def _replace(path, text):
+def _replace(path: Path, text: str) -> None:
     mode = path.stat().st_mode & 0o777 if path.exists() else 0o644
     path.parent.mkdir(parents=True, exist_ok=True)
     handle, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
+    temp_path = Path(temporary)
     with os.fdopen(handle, "w", encoding="utf-8", newline="") as target:
         target.write(text)
-    os.chmod(temporary, mode)
-    os.replace(temporary, path)
+    temp_path.chmod(mode)
+    temp_path.replace(path)
 
 
-def _paths(root, items, files):
+def _paths(root: Path, items: Iterable[str], files: list[str]) -> list[str]:
     """Repository paths among `items` (entries with a slash) that match no
     tracked file or directory."""
-    missing = []
+    missing: list[str] = []
     for item in items:
         if "/" not in item:
             continue
@@ -144,7 +165,7 @@ def _paths(root, items, files):
     return missing
 
 
-def _compare(root, entry, found):
+def _compare(root: Path, entry: Mapping[str, Any], found: list[str]) -> list[str]:
     """Failure lines of the files of a projection that `kb` renders whole,
     whose tracked files are `found`."""
     fix = f"(fix: uv run kb project {shlex.quote(entry['path'])})"
@@ -169,71 +190,93 @@ def _compare(root, entry, found):
     return failures
 
 
-def check(root=repo.ROOT):
-    """Failure lines of the `projections` check."""
-    failures = []
-    fix = f"(fix: edit {PATH.as_posix()})"
-    files = tracked(root)
-    owners = {}
+def _check_rendered_entry(  # noqa: PLR0913, PLR0917
+    root: Path,
+    entry: Mapping[str, Any],
+    where: str,
+    fix: str,
+    file: str,
+    section: str | None,
+    found: list[str],
+) -> list[str]:
     try:
-        entries = load(root)
-    except (OSError, tomllib.TOMLDecodeError) as error:
-        return [f"{PATH.as_posix()}: {error}"]
-    for index, entry in enumerate(entries):
-        where = f"{PATH.as_posix()}: projection {entry.get('path', index)}"
-        if set(entry) - KEYS or REQUIRED - set(entry):
-            failures.append(
+        render = generator(entry)
+    except (ImportError, AttributeError, ValueError):
+        return [f"{where}: generator {entry['generator']} is no function of kb {fix}"]
+    if not found:
+        return []
+    if section is None:
+        return _compare(root, entry, found)
+    text = current(root, entry)
+    if text is None:
+        return [
+            (
+                f"{file}: {section}: no markers {' '.join(markers(section))} "
+                f"(fix: add them and run uv run kb project {shlex.quote(entry['path'])})"
+            )
+        ]
+    if text != render(root):
+        return [
+            (
+                f"{file}: {section or 'file'}: differs from its rendering "
+                f"(fix: uv run kb project {shlex.quote(entry['path'])})"
+            )
+        ]
+    return []
+
+
+def _check_entry(  # noqa: PLR0913, PLR0917
+    root: Path,
+    index: int,
+    entry: Mapping[str, Any],
+    files: list[str],
+    owners: dict[str, str],
+    fix: str,
+) -> list[str]:
+    failures: list[str] = []
+    where = f"{PATH.as_posix()}: projection {entry.get('path', index)}"
+    if set(entry) - KEYS or REQUIRED - set(entry):
+        return [
+            (
                 f"{where}: keys {sorted(set(entry) - KEYS)} unknown, "
                 f"{sorted(REQUIRED - set(entry))} missing {fix}"
             )
-            continue
-        if entry["read"] not in READ:
-            failures.append(f"{where}: read {entry['read']!r} is none of {', '.join(READ)} {fix}")
-        file, section = split(entry["path"])
-        found = [name for name in files if matches(file, name)]
-        if not found:
-            failures.append(f"{where}: path matches no tracked file {fix}")
-        for name in found:
-            if name in owners:
-                failures.append(
-                    f"{where}: {name} is also a file of projection {owners[name]} {fix}"
-                )
-            owners[name] = entry["path"]
-        for key in ("inputs", "consumers"):
-            for item in _paths(root, entry[key], files):
-                failures.append(f"{where}: {key} {item} does not exist {fix}")
-        if rendered(entry):
-            try:
-                render = generator(entry)
-            except (ImportError, AttributeError, ValueError):
-                failures.append(
-                    f"{where}: generator {entry['generator']} is no function of kb {fix}"
-                )
-                continue
-            if not found:
-                continue
-            if section is None:
-                failures.extend(_compare(root, entry, found))
-                continue
-            text = current(root, entry)
-            if text is None:
-                failures.append(
-                    f"{file}: {section}: no markers {' '.join(markers(section))} "
-                    f"(fix: add them and run uv run kb project {shlex.quote(entry['path'])})"
-                )
-            elif text != render(root):
-                failures.append(
-                    f"{file}: {section or 'file'}: differs from its rendering "
-                    f"(fix: uv run kb project {shlex.quote(entry['path'])})"
-                )
-        else:
-            words = [
-                word
-                for word in entry["generator"].split()
-                if "/" in word and not word.startswith("-")
-            ]
-            for item in _paths(root, words, files):
-                failures.append(f"{where}: generator names {item}, which does not exist {fix}")
+        ]
+    if entry["read"] not in READ:
+        failures.append(f"{where}: read {entry['read']!r} is none of {', '.join(READ)} {fix}")
+    file, section = split(entry["path"])
+    found = [name for name in files if matches(file, name)]
+    if not found:
+        failures.append(f"{where}: path matches no tracked file {fix}")
+    for name in found:
+        if name in owners:
+            failures.append(f"{where}: {name} is also a file of projection {owners[name]} {fix}")
+        owners[name] = entry["path"]
+    for key in ("inputs", "consumers"):
+        failures.extend(
+            f"{where}: {key} {item} does not exist {fix}"
+            for item in _paths(root, entry[key], files)
+        )
+    if rendered(entry):
+        failures.extend(_check_rendered_entry(root, entry, where, fix, file, section, found))
+    else:
+        words = [
+            word for word in entry["generator"].split() if "/" in word and not word.startswith("-")
+        ]
+        failures.extend(
+            f"{where}: generator names {item}, which does not exist {fix}"
+            for item in _paths(root, words, files)
+        )
+    return failures
+
+
+def _check_unregistered_generated(
+    root: Path,
+    files: list[str],
+    owners: dict[str, str],
+    fix: str,
+) -> list[str]:
+    failures: list[str] = []
     trees = tuple(repo.config(root).get("guard", {}).get("trees", ()))
     for name in files:
         if (
@@ -255,11 +298,28 @@ def check(root=repo.ROOT):
     return failures
 
 
+def check(root: Path = repo.ROOT) -> list[str]:
+    """Failure lines of the `projections` check."""
+    failures: list[str] = []
+    fix = f"(fix: edit {PATH.as_posix()})"
+    files = tracked(root)
+    owners: dict[str, str] = {}
+    try:
+        entries = load(root)
+    except (OSError, tomllib.TOMLDecodeError) as error:
+        return [f"{PATH.as_posix()}: {error}"]
+    for index, entry in enumerate(entries):
+        failures.extend(_check_entry(root, index, entry, files, owners, fix))
+    failures.extend(_check_unregistered_generated(root, files, owners, fix))
+    return failures
+
+
 # Generators ------------------------------------------------------------------
 
 
-def agents(root=repo.ROOT):
+def agents(root: Path = repo.ROOT) -> str:
     """The `kb` section of AGENTS.md: concise knowledge access rules and core commands."""
+    _ = root
     lines = [
         "",
         "",
@@ -283,15 +343,24 @@ def agents(root=repo.ROOT):
         "|---|---|",
         "| Graph state, layouts, owners, and open gaps | `uv run kb brief` |",
         "| Search entities by keywords | `uv run kb find <words>` |",
-        "| Inspect an entity, symbol, or layout address | `uv run kb show <ref>` / `uv run kb at <layout>:<addr>` |",
-        "| Trace a meaning across layouts, impact, or paths | `uv run kb where <ref>` / `uv run kb impact <ref>` / `uv run kb path <a> <b>` |",
-        "| Check feature gaps, candidates, or function code | `uv run kb gaps` / `uv run kb suggest <ref> --layout <l>` / `uv run kb code <ref>` |",
+        (
+            "| Inspect an entity, symbol, or layout address | "
+            "`uv run kb show <ref>` / `uv run kb at <layout>:<addr>` |"
+        ),
+        (
+            "| Trace a meaning across layouts, impact, or paths | "
+            "`uv run kb where <ref>` / `uv run kb impact <ref>` / `uv run kb path <a> <b>` |"
+        ),
+        (
+            "| Check feature gaps, candidates, or function code | "
+            "`uv run kb gaps` / `uv run kb suggest <ref> --layout <l>` / `uv run kb code <ref>` |"
+        ),
         "",
     ]
     return "\n".join(lines) + "\n"
 
 
-def ignore(root=repo.ROOT):
+def ignore(root: Path = repo.ROOT) -> str:
     """The ripgrep `.ignore` file: guarded trees and guarded projections."""
     guard = hook.Guard(root)
     lines = [

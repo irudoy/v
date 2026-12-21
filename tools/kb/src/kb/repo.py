@@ -1,5 +1,7 @@
 """Repository paths, the image catalog, the layouts, and the kb configuration."""
 
+from __future__ import annotations
+
 import csv
 import gc
 import hashlib
@@ -16,8 +18,12 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from threading import Lock
+from typing import TYPE_CHECKING, Any
 
 from kb import source_documents
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Generator, Mapping
 
 ROOT = Path(__file__).resolve().parents[4]
 CATALOG = Path("rom-images/roms.csv")
@@ -38,14 +44,18 @@ class _ConfigurationDocuments:
     counts UTF-8 source bytes and serialized documents, not object overhead.
     """
 
-    def __init__(self, parser=tomllib.loads, capacity=64 << 20):
+    def __init__(
+        self,
+        parser: Callable[[str], dict[str, Any]] = tomllib.loads,
+        capacity: int = 64 << 20,
+    ) -> None:
         self.parser = parser
         self.capacity = capacity
-        self.entries = OrderedDict()
+        self.entries: OrderedDict[str, tuple[bytes, int]] = OrderedDict()
         self.bytes = 0
         self.lock = Lock()
 
-    def loads(self, text):
+    def loads(self, text: str) -> dict[str, Any]:
         if type(text) is not str:
             return self.parser(text)
         with self.lock:
@@ -80,7 +90,7 @@ class _ConfigurationDocuments:
 _CONFIG_DOCUMENTS = _ConfigurationDocuments()
 
 
-def _configuration_document(text):
+def _configuration_document(text: str) -> dict[str, Any]:
     # A supplied parser owns its preparation and must execute on every call.
     if tomllib.loads is not _CONFIG_DOCUMENTS.parser:
         return tomllib.loads(text)
@@ -90,7 +100,7 @@ def _configuration_document(text):
 class KbError(Exception):
     """A usage or data error that a command reports with its exit code."""
 
-    def __init__(self, message, code=1):
+    def __init__(self, message: str, code: int = 1) -> None:
         super().__init__(message)
         self.code = code
 
@@ -115,22 +125,23 @@ class Layout:
     kind: str
     mcu: str
     image: str
-    images: tuple
+    images: tuple[str, ...]
     has_l0: bool = True
 
 
-def has_l0(layout):
+def has_l0(layout: object) -> bool:
     """Whether a layout carries a tracked L0 export (defaults True for test mocks)."""
     return True if layout is None else bool(getattr(layout, "has_l0", True))
 
 
-def _row_stage(row):
-    if not row.get("rom"):
+def _row_stage(row: Mapping[str, str | None]) -> str:
+    rom = row.get("rom")
+    if rom is None or not rom:
         return ""
     return (row.get("stage") or "").strip() or STAGE_ACTIVE
 
 
-def active_catalog_bytes(data):
+def active_catalog_bytes(data: bytes) -> bytes:
     """Canonical catalog bytes excluding parked ROM rows.
 
     Arbitrary non-catalog fixture bytes are returned unchanged so boundary
@@ -155,8 +166,8 @@ def active_catalog_bytes(data):
 
 
 @lru_cache(maxsize=32)
-def _images_from_bytes(root, data, include_parked):
-    found = {}
+def _images_from_bytes(root: Path, data: bytes, *, include_parked: bool) -> dict[str, Image]:
+    found: dict[str, Image] = {}
     for row in csv.DictReader(io.StringIO(data.decode("utf-8"))):
         stage = _row_stage(row)
         if not include_parked and stage == STAGE_PARKED:
@@ -167,48 +178,59 @@ def _images_from_bytes(root, data, include_parked):
     return found
 
 
-def images(root=ROOT, *, include_parked=False):
+def images(root: Path | str = ROOT, *, include_parked: bool = False) -> dict[str, Image]:
     """Return {ROM key: Image} of the image catalog."""
-    root = Path(root)
-    data = (root / CATALOG).read_bytes()
-    return dict(_images_from_bytes(root, data, include_parked))
+    root_path = Path(root)
+    data = (root_path / CATALOG).read_bytes()
+    return dict(_images_from_bytes(root_path, data, include_parked=include_parked))
 
 
-def layouts(root=ROOT, overlay=None):
+def layouts(
+    root: Path | str = ROOT,
+    overlay: Mapping[Path, str | None] | None = None,
+) -> dict[str, Layout]:
     """Return {layout id: Layout} in canonical order, from the family registry."""
     text = (overlay or {}).get(HOMOLOGY)
     if text is None:
-        text = (root / HOMOLOGY).read_text(encoding="utf-8")
+        text = (Path(root) / HOMOLOGY).read_text(encoding="utf-8")
     document = tomllib.loads(text)
-    found = {}
+    found: dict[str, Layout] = {}
     for family, row in document["family"].items():
-        has_l0 = bool(row.get("l0", True))
-        for layout, image in row["layouts"].items():
+        layout_has_l0 = bool(row.get("l0", True))
+        for layout_id, image in row["layouts"].items():
             members = tuple(row["members"]) if row["same_address_inheritance"] else (image,)
-            found[layout] = Layout(
-                layout, family, row["kind"], row["mcu"], image, members, has_l0=has_l0
+            found[layout_id] = Layout(
+                layout_id, family, row["kind"], row["mcu"], image, members, has_l0=layout_has_l0
             )
     return dict(sorted(found.items()))
 
 
-def layout(layout_id, root=ROOT, overlay=None):
+def layout(
+    layout_id: str,
+    root: Path | str = ROOT,
+    overlay: Mapping[Path, str | None] | None = None,
+) -> Layout:
     known = layouts(root, overlay)
     if layout_id not in known:
         raise KbError(f"unknown layout {layout_id!r}; layouts: {', '.join(known)}", code=5)
     return known[layout_id]
 
 
-def config(root=ROOT, overlay=None):
+def config(
+    root: Path | str = ROOT,
+    overlay: Mapping[Path, str | None] | None = None,
+) -> dict[str, Any]:
     """Execution settings plus narrowly scoped knowledge-owner declarations."""
-    overlay = overlay or {}
-    text = overlay.get(CONFIG)
+    root_path = Path(root)
+    overlay_map = overlay or {}
+    text = overlay_map.get(CONFIG)
     if text is None:
-        text = (root / CONFIG).read_text(encoding="utf-8")
+        text = (root_path / CONFIG).read_text(encoding="utf-8")
     document = _configuration_document(text)
-    if OWNER_CONFIG in overlay:
-        owner_text = overlay[OWNER_CONFIG]
-    elif (root / OWNER_CONFIG).is_file():
-        owner_text = (root / OWNER_CONFIG).read_text(encoding="utf-8")
+    if OWNER_CONFIG in overlay_map:
+        owner_text = overlay_map[OWNER_CONFIG]
+    elif (root_path / OWNER_CONFIG).is_file():
+        owner_text = (root_path / OWNER_CONFIG).read_text(encoding="utf-8")
     else:
         owner_text = None
     if owner_text is not None:
@@ -238,30 +260,32 @@ def config(root=ROOT, overlay=None):
 
 
 @lru_cache(maxsize=64)
-def _signatures_from_bytes(data):
+def _signatures_from_bytes(data: bytes) -> dict[int, tuple[int, str]]:
     return {
         int(row["addr"], 16): (int(row["size"]), row["exact_sha256"])
         for row in csv.DictReader(io.StringIO(data.decode("utf-8")))
     }
 
 
-def signatures(layout_id, root=ROOT):
+def signatures(layout_id: str, root: Path | str = ROOT) -> dict[int, tuple[int, str]]:
     """{function entry: (size, SHA-256 of its exact bytes)} from the L0 of a layout."""
     path = Path(root) / L0 / layout_id / "function_signatures.csv"
     return _signatures_from_bytes(path.read_bytes())
 
 
-def ghidra_version(root=ROOT):
+def ghidra_version(root: Path | str = ROOT) -> str:
     """The Ghidra release that the headless wrapper pins."""
     found = re.findall(
-        r"^GHIDRA_VERSION=(\S+)$", (root / GHIDRA_PIN).read_text(encoding="utf-8"), re.MULTILINE
+        r"^GHIDRA_VERSION=(\S+)$",
+        (Path(root) / GHIDRA_PIN).read_text(encoding="utf-8"),
+        re.MULTILINE,
     )
     if len(found) != 1:
         raise KbError(f"{GHIDRA_PIN}: expected one GHIDRA_VERSION pin")
-    return found[0]
+    return str(found[0])
 
 
-def sha256_file(path):
+def sha256_file(path: Path | str) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as source:
         for block in iter(lambda: source.read(1 << 20), b""):
@@ -273,27 +297,31 @@ CACHE_MAGIC = b"KBZ2"
 
 
 @contextmanager
-def cache_output(path, mode="w"):
+def cache_output(path: Path, mode: str = "w") -> Generator[Any, None, None]:
     """Atomically replace a cache file, using a temporary file per writer."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    temporary = tempfile.NamedTemporaryFile(
+    with tempfile.NamedTemporaryFile(
         mode=mode,
         encoding=None if "b" in mode else "utf-8",
         dir=path.parent,
         prefix=f"{path.stem}.",
         suffix=".tmp",
         delete=False,
-    )
-    staged = Path(temporary.name)
-    try:
-        with temporary:
+    ) as temporary:
+        staged = Path(temporary.name)
+        try:
             yield temporary
+        except BaseException:
+            temporary.close()
+            staged.unlink(missing_ok=True)
+            raise
+    try:
         staged.replace(path)
     finally:
         staged.unlink(missing_ok=True)
 
 
-def load_cache(path, key):
+def load_cache(path: Path | str, key: object) -> Any:  # noqa: ANN401
     """Read a zlib-compressed pickle cache entry when its key matches."""
     collecting = gc.isenabled()
     gc.disable()
@@ -307,9 +335,9 @@ def load_cache(path, key):
                 key_bytes = source.read(key_len)
                 if len(key_bytes) != key_len:
                     return None
-                if pickle.loads(key_bytes) != key:
+                if pickle.loads(key_bytes) != key:  # noqa: S301
                     return None
-                return pickle.loads(zlib.decompress(source.read()))
+                return pickle.loads(zlib.decompress(source.read()))  # noqa: S301
         except (
             OSError,
             EOFError,
@@ -332,7 +360,7 @@ def load_cache(path, key):
     return None
 
 
-def save_cache(path, key, payload, level=1):
+def save_cache(path: Path | str, key: object, payload: object, level: int = 1) -> None:
     """Atomically write a zlib-compressed pickle cache entry."""
     collecting = gc.isenabled()
     gc.disable()

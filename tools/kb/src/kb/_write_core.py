@@ -1,31 +1,38 @@
-"""Core `Change` state, resolution, and entity/status/retirement operations for `kb.write`."""
+"""Core `Change` state, resolution, and entity/status operations for `kb.write`."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 from kb import match, refs, repo, store, vocab
 from kb._write_helpers import (
     COMMANDS,
     ENTRY,
-    FEATURE_TARGET_KEYS,
-    MEANING_OWNED,
     REQUIRED,
     SEARCH,
-    SYMBOL_KEYS,
-    TARGET_KEYS,
-    _bare,
     _candidate,
-    _merged,
-    _paths,
-    _unset,
-    checked,
     evidence_item,
     summary,
 )
+from kb._write_ops import _ChangeOpsMixin
 from kb.adapters import files as file_adapter
-from kb.model import MEANING_REF, Meaning, Symbol, SymbolKey
+from kb.model import Meaning, Symbol, SymbolKey
 from kb.repo import KbError
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
+    from pathlib import Path
 
-class _ChangeCoreMixin:
-    def __init__(self, model, resolve, root=repo.ROOT):
+    from kb.model import Model
+
+
+class _ChangeCoreMixin(_ChangeOpsMixin):
+    def __init__(
+        self,
+        model: Model,
+        resolve: Callable[[str], tuple[Meaning, Symbol | None]],
+        root: Path = repo.ROOT,
+    ) -> None:
         self.model, self._resolve, self.root = model, resolve, root
         self.documents = {}
         self.removed = set()
@@ -63,7 +70,7 @@ class _ChangeCoreMixin:
         self._store_paths = None
         self._store_ref_index = None
 
-    def resolve(self, text):
+    def resolve(self, text: str) -> tuple[Meaning, Symbol | None]:
         """Resolve pending bindings and new meanings against their documents,
         retaining source object identities and refusing ambiguous references."""
         text = str(text).strip()
@@ -103,7 +110,7 @@ class _ChangeCoreMixin:
             raise KbError(f"{text!r} names {len(pending)} entities", code=4)
         return pending[0]
 
-    def _symbols(self, meaning):
+    def _symbols(self, meaning: Meaning) -> dict[str, Symbol]:
         """Original symbols and pending bindings of a meaning. New symbols are
         reconstructed from their entries so later assignments remain visible;
         the source meaning and its original symbols stay unchanged."""
@@ -118,7 +125,7 @@ class _ChangeCoreMixin:
             }
         )
         path = self._path(meaning)
-        document = self.documents.get(path, {})
+        document = self.documents.get(path, {}) if path is not None else {}
         for entry in document.get("symbol", ()):
             layout = entry["layout"]
             if not new and layout in symbols:
@@ -128,7 +135,7 @@ class _ChangeCoreMixin:
                 key,
                 props={name: value for name, value in entry.items() if name not in ENTRY},
                 evidence=entry.get("evidence", []),
-                sources={path.as_posix()},
+                sources={path.as_posix()} if path is not None else set(),
                 implicit=False,
                 name=entry.get("name") or meaning.name,
                 generated=entry.get("name"),
@@ -137,7 +144,7 @@ class _ChangeCoreMixin:
             )
         return symbols
 
-    def _pending_symbol(self, key):
+    def _pending_symbol(self, key: SymbolKey) -> Symbol | None:
         """The held symbol at a location, including earlier batch bindings."""
         for meaning in (*self.new_meanings.values(), *self.bound_meanings.values()):
             symbol = self._symbols(meaning).get(key.layout)
@@ -145,16 +152,17 @@ class _ChangeCoreMixin:
                 return symbol
         return self.model.symbols.get(key)
 
-    def _pending_references(self, text):
+    def _pending_references(self, text: str) -> list[tuple[Meaning, Symbol | None]]:  # noqa: C901
         """Meaning and symbol references among the pending documents."""
         full = refs.FULL.fullmatch(text)
         location = refs.LOCATION.fullmatch(text)
         named = refs.NAMED.fullmatch(text)
         address = refs.ADDRESS.fullmatch(text)
-        found, addressed = [], []
+        found: list[tuple[Meaning, Symbol | None]] = []
+        addressed: list[tuple[Meaning, Symbol | None]] = []
         for meaning in (*self.new_meanings.values(), *self.bound_meanings.values()):
             path = self._path(meaning)
-            if path not in self.documents:
+            if path is None or path not in self.documents:
                 continue
             document = self.documents[path]
             symbols = self._symbols(meaning)
@@ -175,8 +183,8 @@ class _ChangeCoreMixin:
                     in {symbol.name, *(former.partition("/")[0] for former in symbol.former)}
                 )
                 continue
-            if location or address:
-                matched = location or address
+            matched = location or address
+            if matched is not None:
                 addressed.extend(
                     (meaning, symbol)
                     for symbol in symbols.values()
@@ -205,89 +213,45 @@ class _ChangeCoreMixin:
         return found or addressed
 
     @staticmethod
-    def _reference_names(meaning, symbols=None):
-        from kb import write
+    def _reference_names(
+        meaning: Meaning,
+        symbols: Mapping[str, Symbol] | None = None,
+    ) -> set[str]:
+        from kb import write  # noqa: PLC0415
 
         symbols = meaning.symbols if symbols is None else symbols
-        return write.Change._names(meaning, symbols) | {
+        return write.Change._names(meaning, symbols) | {  # noqa: SLF001
             former.partition("/")[0] for symbol in symbols.values() for former in symbol.former
         }
 
     # Operations ------------------------------------------------------------
 
-    def rebase_reviews(self, op):
-        from kb import reconciliation, write
+    def _dispatch_op(self, op: object) -> None:
+        if not isinstance(op, dict) or op.get("cmd") not in COMMANDS:
+            cmd = op.get("cmd") if isinstance(op, dict) else None
+            raise KbError(f"cmd {cmd!r}; the commands are {', '.join(COMMANDS)}", code=2)
+        cmd = str(op["cmd"])
+        unknown = sorted(set(op) - set(COMMANDS[cmd]) - {"cmd"})
+        if unknown:
+            raise KbError(
+                f"{cmd} takes no {', '.join(unknown)}; its keys are {', '.join(COMMANDS[cmd])}",
+                code=2,
+            )
+        lacking = [key for key in REQUIRED[cmd] if op.get(key) in (None, "", [])]
+        if lacking:
+            raise KbError(f"{cmd} needs {', '.join(lacking)}", code=2)
+        getattr(self, cmd.replace("-", "_"))(op)
 
-        current = (
-            write.compile.build(self.root, {**self.model.overlay, **self.texts()})
-            if self.review_text is not None
-            else self.model
-        )
-        text, lines = reconciliation.rebase_export(
-            current, op["layout"], op["from_l0"], reasons_reviewed=op.get("reasons_reviewed", False)
-        )
-        if text is not None:
-            self.review_text = text
-        self.lines.extend(lines)
-
-    def resolve_step(self, op):
-        from kb import arithmetic
-
-        ref = str(op["chain"]).strip()
-        found = MEANING_REF.fullmatch(ref)
-        if not found or found.group("kind") != "chain":
-            raise KbError(f"resolve-step takes a chain ref <slug>/chain, not {ref!r}", code=2)
-        slug = found.group("name")
-        if ("chain", slug) not in self.model.entities:
-            raise KbError(f"no chain {slug}/chain", code=5)
-        order = op["order"]
-        if type(order) is not int or order < 1:
-            raise KbError(f"order {order!r} must be a positive integer", code=2)
-        note = op["note"]
-        if not isinstance(note, str) or not note.strip():
-            raise KbError("resolve-step needs a non-empty arithmetic note", code=2)
-        failure = arithmetic.Grammar(self.model.config).validate(note)
-        if failure:
-            raise KbError(f"{slug}/chain step {order}: invalid arithmetic note: {failure}", code=2)
-        _, document = self.designed("chain", slug)
-        steps = document.get("step") or []
-        if order > len(steps):
-            raise KbError(f"{slug}/chain has {len(steps)} steps, not {order}", code=2)
-        step = steps[order - 1]
-        held = step.get("research")
-        if not isinstance(held, dict):
-            raise KbError(f"{slug}/chain step {order} has no unresolved research record", code=3)
-        expected_sha = op.get("step_sha256")
-        if expected_sha is not None and held.get("step_sha256") != expected_sha:
-            raise KbError(f"{slug}/chain step {order}: step_sha256 mismatch", code=3)
-        step.pop("research")
-        step["note"] = note
-        self.resolved_steps.add((f"{slug}/chain", order))
-        self.lines.append(f"resolve-step {slug}/chain step {order}")
-
-    def run(self, op, number=None):
+    def run(self, op: object, number: int | None = None) -> None:
         """Apply one operation; errors name its position in a batch."""
         try:
-            if not isinstance(op, dict) or op.get("cmd") not in COMMANDS:
-                cmd = op.get("cmd") if isinstance(op, dict) else None
-                raise KbError(f"cmd {cmd!r}; the commands are {', '.join(COMMANDS)}", code=2)
-            cmd = op["cmd"]
-            unknown = sorted(set(op) - set(COMMANDS[cmd]) - {"cmd"})
-            if unknown:
-                raise KbError(
-                    f"{cmd} takes no {', '.join(unknown)}; its keys are {', '.join(COMMANDS[cmd])}",
-                    code=2,
-                )
-            lacking = [key for key in REQUIRED[cmd] if op.get(key) in (None, "", [])]
-            if lacking:
-                raise KbError(f"{cmd} needs {', '.join(lacking)}", code=2)
-            getattr(self, cmd.replace("-", "_"))(op)
+            self._dispatch_op(op)
         except KbError as error:
             if number is None:
                 raise
             raise KbError(f"op {number}: {error}", code=error.code) from None
 
-    def new(self, op):
+    def new(self, op: Mapping[str, Any]) -> None:
         kind = op["kind"]
         if kind not in vocab.KINDS:
             raise KbError(f"kind {kind!r}; the kinds are {', '.join(vocab.KINDS)}", code=2)
@@ -298,7 +262,7 @@ class _ChangeCoreMixin:
         else:
             self._new_meaning(kind, op)
 
-    def _new_meaning(self, kind, op):
+    def _new_meaning(self, kind: str, op: Mapping[str, Any]) -> None:
         """A meaning file with the symbol at a location that holds none, with
         the evidence of its identity on its layout: named by `name`, or else
         by the generated name of the symbol, which its row of `kb/names.csv`
@@ -329,14 +293,14 @@ class _ChangeCoreMixin:
             raise KbError(f"level {level!r}; the levels are {', '.join(vocab.LEVELS)}", code=2)
         row = self.rows.get((layout, kind, address))
         former = [row.name, *row.former] if row is not None else []
-        entry = {"layout": layout, "address": f"{address:08x}"}
+        entry: dict[str, Any] = {"layout": layout, "address": f"{address:08x}"}
         name = op.get("name")
         if name is not None:
             self._semantic(name, kind)
         else:
             name = former.pop(0) if former else self._draw(key)
             entry["name"] = name
-        path = store.path_of(kind, name)
+        path = store.path_of(kind, str(name))
         self._fresh(path)
         if row is not None:
             del self.rows[(layout, kind, address)]
@@ -348,7 +312,7 @@ class _ChangeCoreMixin:
         self.created.add(key)
         meaning = Meaning(
             kind,
-            name,
+            str(name),
             semantic=op.get("name") is not None,
             sources={path.as_posix()},
             name_sources=(path.as_posix(),) if op.get("name") is not None else (),
@@ -359,7 +323,7 @@ class _ChangeCoreMixin:
             f"{'; '.join(summary(item) for item in evidence)}"
         )
 
-    def _new_entity(self, kind, op):
+    def _new_entity(self, kind: str, op: Mapping[str, Any]) -> None:
         """An empty file of a designed entity of a kind that the store holds."""
         slug = op["slug"]
         if kind not in vocab.DESIGNED_KINDS:
@@ -387,189 +351,7 @@ class _ChangeCoreMixin:
         self.started.add((kind, slug))
         self.lines.append(f"new {slug}/{kind}")
 
-    def set(self, op):
-        keys, unset = op.get("keys") or {}, op.get("unset") or []
-        if (
-            not isinstance(keys, dict)
-            or not isinstance(unset, list)
-            or not all(isinstance(path, str) and path for path in unset)
-        ):
-            raise KbError("set takes keys as a table and unset as an array of dotted keys", code=2)
-        if not keys and not unset:
-            raise KbError("set needs keys or unset", code=2)
-        written = _paths(keys)
-        both = sorted(set(written) & set(unset))
-        if both:
-            raise KbError(f"set writes and unsets {', '.join(both)}", code=2)
-        table, specs, subject, hint = self._settable(op["ref"], op.get("layout"), target_keys=keys)
-        _bare(keys, subject)
-        whole = isinstance(specs, str)
-        for name in [path.split(".", 1)[0] for path in unset] + list(keys):
-            refused = name == "retired" or (name == specs if whole else name not in specs)
-            if refused:
-                allowed = f"every key besides {specs}" if whole else ", ".join(specs)
-                raise KbError(
-                    f"set writes no {name} of {subject}; it writes {allowed}{hint}", code=2
-                )
-        for path in unset:
-            _unset(table, path, subject)
-        for name, value in keys.items():
-            spec = None if whole else specs.get(name)
-            table[name] = _merged(table.get(name), checked(spec, name, value))
-        if op.get("layout") is not None:
-            found_ref = MEANING_REF.fullmatch(str(op["ref"]).strip())
-            if found_ref and found_ref.group("kind") == "feature":
-                _, doc = self.designed("feature", found_ref.group("name"))
-                target_layout = table.get("layout")
-                if (
-                    doc.get("catalog")
-                    and target_layout is not None
-                    and repo.has_l0(self.model.layouts.get(target_layout))
-                ):
-                    from kb import catalog
-
-                    if catalog.is_default_planned(table):
-                        kept = [entry for entry in doc.get("target", ()) if entry is not table]
-                        if kept:
-                            doc["target"] = kept
-                        else:
-                            doc.pop("target", None)
-        if op.get("layout") is None and isinstance(table, dict) and table.get("ledger"):
-            scale_cols = (
-                ("unit", "units"),
-                ("scale", "scale_expr"),
-                ("to_raw", "to_byte"),
-                ("scale_level", "scale_conf"),
-            )
-            for key_name, col_name in scale_cols:
-                if key_name in keys and table.get(key_name):
-                    for marker in table["ledger"]:
-                        if marker.get("registry") in (
-                            "findings",
-                            "axes",
-                        ) and col_name not in marker.get("fields", ()):
-                            marker["fields"] = [*marker.get("fields", ()), col_name]
-                elif key_name in unset:
-                    for marker in table["ledger"]:
-                        if col_name in marker.get("fields", ()):
-                            marker["fields"] = [
-                                field for field in marker["fields"] if field != col_name
-                            ]
-                        if key_name == "scale_level":
-                            marker.pop("scale", None)
-        if op.get("layout") == "7mfk" and "evidence" in keys and isinstance(table, dict):
-            meaning, _ = self.resolve(op["ref"])
-            _, doc = self.document(meaning)
-            if doc.get("ledger"):
-                ev_list = table.get("evidence") or ()
-                for marker in doc["ledger"]:
-                    for supports in ("identity", "scale"):
-                        if supports in marker or (
-                            supports == "scale" and marker.get("registry") in ("findings", "axes")
-                        ):
-                            matched = [
-                                idx
-                                for idx, item in enumerate(ev_list)
-                                if item.get("supports", "identity") == supports
-                            ]
-                            if matched:
-                                marker[supports] = matched
-                            else:
-                                marker.pop(supports, None)
-        parts = [", ".join(sorted(written))] if written else []
-        parts += [f"unset {', '.join(sorted(unset))}"] if unset else []
-        self.lines.append(f"set {subject}: {'; '.join(parts)}")
-        found = MEANING_REF.fullmatch(str(op["ref"]).strip())
-        if (
-            ("home" in keys or "home" in unset)
-            and op.get("layout") is None
-            and not (found and found.group("kind") in store.DESIGNED)
-        ):
-            meaning, named = self.resolve(op["ref"])
-            if named is None and not meaning.semantic:
-                self._follow_home(meaning)
-
-    def _settable(self, text, layout, *, target_keys):
-        """(table, specs, subject, hint) of a reference of `set`: a designed
-        entity, the target of a feature on `layout`, a meaning, or the entry
-        of the symbol that the reference or `layout` names."""
-        found = MEANING_REF.fullmatch(str(text).strip())
-        if found and found.group("kind") in store.DESIGNED:
-            kind, slug = found.group("kind"), found.group("name")
-            if (kind, slug) not in self.model.entities and (kind, slug) not in self.started:
-                raise KbError(f"no designed entity {slug}/{kind}", code=5)
-            _, document = self.designed(kind, slug)
-            if layout is None and kind == "feature":
-                return document, "target", f"{slug}/{kind}", ""
-            if layout is None:
-                return document, dict(store.DESIGNED[kind].keys), f"{slug}/{kind}", ""
-            if kind != "feature":
-                raise KbError(
-                    f"a layout names a target of a feature; {slug}/{kind} is a {kind}", code=2
-                )
-            layout = self._layout(layout)
-            targets = [
-                entry for entry in document.get("target", ()) if entry.get("layout") == layout
-            ]
-            if not targets:
-                if "status" in target_keys:
-                    status = target_keys["status"]
-                    if status not in vocab.TARGET_STATUSES:
-                        raise KbError(
-                            f"target status {status!r}; the statuses are "
-                            f"{', '.join(vocab.TARGET_STATUSES)}",
-                            code=2,
-                        )
-                    entry = {"layout": layout}
-                elif (
-                    document.get("catalog")
-                    and target_keys
-                    and repo.has_l0(self.model.layouts.get(layout))
-                ):
-                    entry = {"layout": layout, "status": "planned"}
-                else:
-                    raise KbError(f"{slug}/feature has no target on {layout}", code=5)
-                document.setdefault("target", []).append(entry)
-                targets = [entry]
-            known = [
-                *TARGET_KEYS[1:],
-                *sorted(
-                    (
-                        {name for entry in document["target"] for name in entry}
-                        | set(FEATURE_TARGET_KEYS.get(slug, ()))
-                    )
-                    - set(TARGET_KEYS)
-                ),
-            ]
-            return (
-                targets[0],
-                {name: store.TARGET.spec(name) for name in known},
-                f"{slug}/feature on {layout}",
-                "; a new target key needs a declared key schema of the feature",
-            )
-        meaning, named = self.resolve(text)
-        if layout is not None:
-            layout = self._layout(layout)
-            if named is not None and named.layout != layout:
-                raise KbError(f"{self._ref(named)} lies on {named.layout}, not on {layout}", code=2)
-            named = self._symbols(meaning).get(layout)
-            if named is None:
-                raise KbError(f"{meaning.key} has no symbol on {layout}", code=5)
-        _, document = self.document(meaning)
-        if named is None:
-            return (
-                document,
-                {
-                    name: spec
-                    for name, spec in store.schema(meaning.kind).keys
-                    if name not in MEANING_OWNED
-                },
-                meaning.key,
-                "",
-            )
-        return self._entry(meaning, document, named), SYMBOL_KEYS, self._ref(named), ""
-
-    def bind(self, op):
+    def bind(self, op: Mapping[str, Any]) -> None:
         meaning, named = self.resolve(op["meaning"])
         layout, address = self._location(op["symbol"])
         self._free(meaning, layout)
@@ -586,9 +368,9 @@ class _ChangeCoreMixin:
             evidence = [evidence_item(item) for item in op["evidence"]]
         else:
             evidence = self._found(self._source(meaning, named, op.get("from")), key)
-        path, document = self.document(meaning)
+        _, document = self.document(meaning)
         name = meaning.name if meaning.semantic else self._draw(key)
-        entry = {"layout": layout, "address": f"{address:08x}"}
+        entry: dict[str, Any] = {"layout": layout, "address": f"{address:08x}"}
         if not meaning.semantic:
             entry["name"] = name
         self._keep_home(meaning, [layout], document)
@@ -604,7 +386,7 @@ class _ChangeCoreMixin:
             f"{'; '.join(summary(item) for item in evidence)}"
         )
 
-    def absent(self, op):
+    def absent(self, op: Mapping[str, Any]) -> None:
         meaning, _ = self.resolve(op["meaning"])
         layout = self._layout(op["layout"])
         evidence = [evidence_item(item) for item in op["evidence"]]
@@ -617,18 +399,21 @@ class _ChangeCoreMixin:
             f"absent {meaning.key} on {layout}: {'; '.join(summary(item) for item in evidence)}"
         )
 
-    def unresolved(self, op):
-        from kb import write
+    def _resolve_unresolved_search(
+        self,
+        op: Mapping[str, Any],
+        meaning: Meaning,
+        named: Symbol | None,
+        layout: str,
+        candidate: str | None,
+    ) -> tuple[str, str, int]:
+        from kb import write  # noqa: PLC0415
 
-        meaning, named = self.resolve(op["meaning"])
-        layout = self._layout(op["layout"])
-        self._free(meaning, layout, replace=True)
-        candidate = _candidate(op.get("candidate"), layout, op.get("note"))
         stated = [op.get(key) for key in SEARCH]
         if any(value is not None for value in stated):
             if any(value is None for value in stated):
                 raise KbError("method, target, and count state a search together", code=2)
-            method, target, count = stated
+            method, target, raw_count = stated
             if not write.checks.search_target(str(target)):
                 raise KbError(
                     f"target {target!r} is neither a location nor a reference; a stated "
@@ -636,35 +421,45 @@ class _ChangeCoreMixin:
                     "reference that it looked for",
                     code=2,
                 )
+            assert raw_count is not None  # noqa: S101
             try:
-                count = int(count)
+                count = int(raw_count)
             except ValueError:
-                raise KbError(f"count {count!r} is no integer", code=2) from None
+                raise KbError(f"count {raw_count!r} is no integer", code=2) from None
             if count == 1 and candidate is None:
                 raise KbError(
                     "a search with one match states its candidate and, in the "
                     "note, why it cannot be bound",
                     code=2,
                 )
-        else:
-            source = self._source(meaning, named, op.get("from"))
-            found = match.search(self.model, source, layout)
-            if found.count == 1:
-                [address] = found.candidates
-                if candidate is None:
-                    raise KbError(
-                        f"the {found.method} search from {source.key.location} finds one "
-                        f"candidate, {layout}:{address:08x}; `kb bind {meaning.key} "
-                        f"{layout}:{address:08x}` records it",
-                        code=3,
-                    )
-                if candidate != f"{layout}:{address:08x}":
-                    raise KbError(
-                        f"the {found.method} search from {source.key.location} finds "
-                        f"{layout}:{address:08x}, not the candidate {candidate}",
-                        code=3,
-                    )
-            method, target, count = found.method, found.target, found.count
+            return str(method), str(target), count
+        source = self._source(meaning, named, op.get("from"))
+        found = match.search(self.model, source, layout)
+        if found.count == 1:
+            [address] = found.candidates
+            if candidate is None:
+                raise KbError(
+                    f"the {found.method} search from {source.key.location} finds one "
+                    f"candidate, {layout}:{address:08x}; `kb bind {meaning.key} "
+                    f"{layout}:{address:08x}` records it",
+                    code=3,
+                )
+            if candidate != f"{layout}:{address:08x}":
+                raise KbError(
+                    f"the {found.method} search from {source.key.location} finds "
+                    f"{layout}:{address:08x}, not the candidate {candidate}",
+                    code=3,
+                )
+        return found.method, found.target, found.count
+
+    def unresolved(self, op: Mapping[str, Any]) -> None:
+        meaning, named = self.resolve(op["meaning"])
+        layout = self._layout(op["layout"])
+        self._free(meaning, layout, replace=True)
+        candidate = _candidate(op.get("candidate"), layout, op.get("note"))
+        method, target, count = self._resolve_unresolved_search(
+            op, meaning, named, layout, candidate
+        )
         if candidate is not None and count != 1:
             raise KbError(f"a candidate is the one match of a search, which finds {count}", code=2)
         note = op.get("note")
@@ -693,72 +488,9 @@ class _ChangeCoreMixin:
                 "note": note,
             },
         )
-        found = f"candidate {candidate}" if candidate else f"{count} matches"
+        found_str = (
+            f"candidate {candidate}" if candidate is not None and candidate else f"{count} matches"
+        )
         self.lines.append(
-            f"unresolved {meaning.key} on {layout}: {method} search of {target}, {found}"
+            f"unresolved {meaning.key} on {layout}: {method} search of {target}, {found_str}"
         )
-
-    def retire(self, op):
-        """Mark an unused owned entity inactive while preserving its document."""
-        from kb import retirement
-
-        text = str(op["ref"]).strip()
-        held = next(
-            (
-                record
-                for record in retirement.records(self.model)
-                if text == f"{record[1]}/{record[0]}"
-            ),
-            None,
-        )
-        if held is not None:
-            self.lines.append(f"retire {text}: inactive; names remain reserved")
-            return
-        reference = MEANING_REF.fullmatch(text)
-        entity_key = (reference["kind"], reference["name"]) if reference else None
-        if entity_key in self.model.entities:
-            subject = self.model.entities[entity_key]
-            path, document = self.designed(*entity_key)
-        else:
-            subject, symbol = self.resolve(text)
-            if symbol is not None:
-                raise KbError("retire takes a whole meaning, not one layout symbol", code=2)
-            path, document = self.document(subject)
-        withdrawn = (
-            retirement.ledger_withdrawal(self.model, subject, document, op["withdraw_ledger"])
-            if op.get("withdraw_ledger")
-            else ()
-        )
-        consumers = retirement.consumers(self.model, subject)
-        if withdrawn:
-            consumers = [
-                item for item in consumers if item != "a ledger projection selects this meaning"
-            ]
-        if consumers:
-            raise KbError(
-                f"{subject.key}: retirement has consumers: " + "; ".join(consumers), code=3
-            )
-        if (document.get("ledger") and not withdrawn) or any(
-            entry.get("curated") for entry in document.get("symbol", ())
-        ):
-            raise KbError(f"{subject.key}: generated selectors prevent retirement", code=3)
-        document["retired"] = True
-        key = subject.key
-
-        def inactive(result):
-            records = retirement.records(result)
-            if not any(f"{name}/{kind}" == key for kind, name, _, _ in records):
-                return f"{key}: retirement must retain the inactive owner"
-            if any(meaning.key == key for meaning in result.meanings) or any(
-                entity.key == key for entity in result.entities.values()
-            ):
-                return f"{key}: a retained source reconstructs the retired entity"
-
-        self.expected.append(inactive)
-        self.lines.append(f"retire {subject.key}: inactive; names remain reserved")
-        if withdrawn:
-            self.lines.append(
-                "withdraw active ledger selectors: "
-                + ", ".join(withdrawn)
-                + "; their records remain in the inactive owner"
-            )

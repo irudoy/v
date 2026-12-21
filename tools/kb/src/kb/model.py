@@ -19,7 +19,10 @@ to the meaning, and a value to the symbol of the meaning on the layout of its
 context, or else to the home symbol, as the adapters state references.
 """
 
+from __future__ import annotations
+
 from collections import defaultdict
+from typing import TYPE_CHECKING, Any
 
 from kb import repo, vocab
 from kb._model_types import (  # noqa: F401
@@ -38,6 +41,7 @@ from kb._model_types import (  # noqa: F401
     LinkFact,
     Meaning,
     Model,
+    NodeKey,
     Ref,
     Resolver,
     Status,
@@ -52,49 +56,62 @@ from kb._model_types import (  # noqa: F401
     _subject,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Mapping
+    from pathlib import Path
+
 
 class Builder:
-    def __init__(self, layouts, spaces, functions, calibration, config=None):
+    def __init__(
+        self,
+        layouts: dict[str, repo.Layout],
+        spaces: dict[str, dict[str, tuple[int, int]]],
+        functions: dict[str, frozenset[int]],
+        calibration: dict[str, tuple[int, int]],
+        config: dict[str, Any] | None = None,
+    ) -> None:
         self.layouts = layouts
         self.spaces = spaces
         self.functions = functions
         self.calibration = calibration
-        self.config = config or {}
-        self.stash = {}
-        self.symbols = {}
-        self.nodes = {}
-        self.edges = []
-        self.group_kind = {}
-        self.names = []
-        self.meaning_props = []
-        self.symbol_keys = []
-        self.meaning_tables = []
-        self.link_facts = []
-        self.status_facts = []
-        self.entities = {}
-        self.targets = {}
-        self.issues = []
-        self.row_tokens = defaultdict(set)
-        self._at = defaultdict(set)
+        self.config: dict[str, Any] = config or {}
+        self.stash: dict[str, Any] = {}
+        self.symbols: dict[SymbolKey, Symbol] = {}
+        self.nodes: dict[NodeKey, None] = {}
+        self.edges: list[tuple[int, int, NodeKey, NodeKey, str]] = []
+        self.group_kind: dict[tuple[Any, ...], str] = {}
+        self.names: list[tuple[NodeKey, str, str, str, int]] = []
+        self.meaning_props: list[tuple[NodeKey, dict[str, Any], str]] = []
+        self.symbol_keys: list[tuple[SymbolKey, dict[str, Any], str]] = []
+        self.meaning_tables: list[tuple[NodeKey, str, Any, str]] = []
+        self.link_facts: list[LinkFact] = []
+        self.status_facts: list[
+            tuple[NodeKey, str, str, dict[str, Any], list[dict[str, Any]], str, bool]
+        ] = []
+        self.entities: dict[tuple[str, str], Entity] = {}
+        self.targets: dict[tuple[str, str], Target] = {}
+        self.issues: list[Issue] = []
+        self.row_tokens: dict[Any, set[Any]] = defaultdict(set)
+        self._at: dict[tuple[str, int], set[SymbolKey]] = defaultdict(set)
         # Generated names by symbol key, of `kb/names.csv` and of the files,
         # which references resolve through.
-        self.generated = {}
+        self.generated: dict[SymbolKey, str] = {}
         # The names that files give symbols: {symbol key: (generated name or
         # None, former names, file)}, and the meaning files by kind and name.
-        self.file_names = {}
-        self.files = {}
+        self.file_names: dict[SymbolKey, tuple[str | None, tuple[str, ...], str]] = {}
+        self.files: dict[tuple[str, str], tuple[NodeKey, str]] = {}
         # The symbols whose file entries state evidence.
-        self.file_evidence = set()
+        self.file_evidence: set[SymbolKey] = set()
         # {repository path: text, or None} of the entity files that a change
         # replaces or removes before it writes them (`kb.write`).
-        self.overlay = {}
+        self.overlay: dict[Path, str | None] = {}
 
     # Addresses -------------------------------------------------------------
 
-    def issue(self, check, path, subject, message):
+    def issue(self, check: str, path: object, subject: object, message: str) -> None:
         self.issues.append(Issue(check, str(path), str(subject), message))
 
-    def space(self, layout, address):
+    def space(self, layout: str, address: int) -> str | None:
         """The address space of a location on the MCU of its layout: rom, ram,
         io, or None."""
         mcu = self.spaces[self.layouts[layout].mcu]
@@ -104,14 +121,15 @@ class Builder:
                 return name
         return None
 
-    def data_kind(self, layout, address):
+    def data_kind(self, layout: str, address: int) -> str | None:
         """ram or reg for a RAM or peripheral address, None elsewhere."""
-        return {"ram": "ram", "io": "reg"}.get(self.space(layout, address))
+        space = self.space(layout, address)
+        return {"ram": "ram", "io": "reg"}.get(space) if space is not None else None
 
-    def is_function(self, layout, address):
+    def is_function(self, layout: str, address: int) -> bool:
         return address in self.functions.get(layout, ())
 
-    def rom_data_kind(self, layout, address):
+    def rom_data_kind(self, layout: str, address: int) -> str:
         """tbl for an unregistered ROM datum inside the calibration region of the
         layout's family, const outside it."""
         start, end = self.calibration.get(layout, (0, 0))
@@ -119,23 +137,23 @@ class Builder:
 
     # Facts -----------------------------------------------------------------
 
-    def symbol(
+    def symbol(  # noqa: PLR0913, PLR0917
         self,
-        layout,
-        kind,
-        address,
-        src,
-        group=None,
-        props=None,
-        evidence=None,
-        implicit=False,
-        strength="key",
-    ):
+        layout: str,
+        kind: str,
+        address: int,
+        src: object,
+        group: tuple[Any, ...] | None = None,
+        props: Mapping[str, Any] | None = None,
+        evidence: Iterable[dict[str, Any]] | None = None,
+        implicit: bool = False,  # noqa: FBT001, FBT002
+        strength: str = "key",
+    ) -> SymbolKey:
         key = SymbolKey(layout, kind, address)
         symbol = self.symbols.get(key)
         if symbol is None:
             symbol = self.symbols[key] = Symbol(key)
-            self.nodes.setdefault(key)
+            self.nodes.setdefault(key, None)
             self._at[(layout, address)].add(key)
         if not implicit:
             symbol.implicit = False
@@ -150,12 +168,12 @@ class Builder:
             self.group(group, key, src, strength)
         return key
 
-    def _untyped(self, key, item, src):
+    def _untyped(self, key: SymbolKey, item: Mapping[str, Any], src: object) -> None:
         """An evidence item mapped from a legacy token without the keys of its
         kind goes to the `untyped` section of the audit under its registry."""
         if "legacy" not in item:
             return
-        required, _ = vocab.EVIDENCE_KINDS.get(item.get("kind"), ((), None))
+        required, _ = vocab.EVIDENCE_KINDS.get(str(item.get("kind", "")), ((), None))
         absent = [name for name in required if name not in item]
         if absent:
             self.issue(
@@ -165,29 +183,41 @@ class Builder:
                 f"token {item['legacy']} gives {item['kind']} evidence without {', '.join(absent)}",
             )
 
-    def at(self, layout, address):
+    def at(self, layout: str, address: int) -> set[SymbolKey]:
         return self._at.get((layout, address), set())
 
-    def index(self, keys):
+    def index(self, keys: Iterable[SymbolKey]) -> None:
         """Let `at` and `resolve` answer symbols that another model declares,
         as a conversion relates a registry to the model before it."""
         for key in keys:
             self._at[(key.layout, key.address)].add(key)
 
-    def group(self, group, key, src=None, strength="key"):
-        src = str(src) if src is not None else ";".join(sorted(self.symbols[key].sources))
+    def group(
+        self,
+        group: tuple[Any, ...],
+        key: SymbolKey,
+        src: object | None = None,
+        strength: str = "key",
+    ) -> None:
+        source = str(src) if src is not None else ";".join(sorted(self.symbols[key].sources))
         if group[0] != key.kind:
             self.issue(
                 "schema",
-                src,
+                source,
                 key.key,
                 f"a {key.kind} symbol cannot join the {group[0]} group {group[1:]}",
             )
             return
         self._anchor(group)
-        self._edge(group, key, src, strength)
+        self._edge(group, key, source, strength)
 
-    def join(self, left, right, src, strength="homology"):
+    def join(
+        self,
+        left: SymbolKey,
+        right: SymbolKey,
+        src: object,
+        strength: str = "homology",
+    ) -> None:
         """Join two symbols of one meaning, as a correspondence row does."""
         if left.kind != right.kind:
             self.issue(
@@ -199,32 +229,49 @@ class Builder:
             return
         self._edge(left, right, str(src), strength)
 
-    def _edge(self, left, right, src, strength):
+    def _edge(self, left: NodeKey, right: NodeKey, src: str, strength: str) -> None:
         self.edges.append((STRENGTH_RANK[strength], len(self.edges), left, right, src))
 
-    def name(self, anchor, name, tier, src, rank=0):
+    def name(
+        self,
+        anchor: NodeKey,
+        name: str,
+        tier: str,
+        src: object,
+        rank: int = 0,
+    ) -> None:
         """A semantic name of the meaning of an anchor. Names of a better tier
         win, within a tier a lower `rank`, and then the name that sorts first."""
         self._anchor(anchor)
         self.names.append((anchor, name, tier, str(src), rank))
 
-    def props(self, anchor, props, src):
+    def props(self, anchor: NodeKey, props: Mapping[str, Any], src: object) -> None:
         """Keys of the meaning of an anchor, a symbol key or a group key."""
         self._anchor(anchor)
         self.meaning_props.append((anchor, dict(props), str(src)))
 
-    def keys(self, key, props, src):
+    def keys(self, key: SymbolKey, props: Mapping[str, Any], src: object) -> None:
         """Keys that a registry states for one symbol. The meaning takes each
         key from its home symbol, or else from the first symbol that states it,
         and a symbol whose value differs keeps it as an override."""
         self.symbol_keys.append((key, dict(props), str(src)))
 
-    def table(self, anchor, name, value, src):
+    def table(self, anchor: NodeKey, name: str, value: object, src: object) -> None:
         """A feature table of a meaning: editor, channel, or diagnostic."""
         self._anchor(anchor)
         self.meaning_tables.append((anchor, name, value, str(src)))
 
-    def link(self, owner, type_, to, src, props=None, evidence=None, stated="owner", layouts=None):
+    def link(  # noqa: PLR0913, PLR0917
+        self,
+        owner: SymbolKey | tuple[Any, ...],
+        type_: str,
+        to: SymbolKey | Ref,
+        src: object,
+        props: Mapping[str, Any] | None = None,
+        evidence: Iterable[dict[str, Any]] | None = None,
+        stated: str = "owner",
+        layouts: Iterable[str] | None = None,
+    ) -> None:
         """A link from the meaning of `owner`, a symbol key or a group key, to
         the meaning of `to`. `layouts` are the layouts that state it, by
         default the layout of an owning symbol or else the home layout."""
@@ -243,7 +290,16 @@ class Builder:
             )
         )
 
-    def status(self, anchor, layout, state, src, props=None, evidence=None, yields=False):
+    def status(  # noqa: PLR0913, PLR0917
+        self,
+        anchor: NodeKey,
+        layout: str,
+        state: str,
+        src: object,
+        props: Mapping[str, Any] | None = None,
+        evidence: Iterable[dict[str, Any]] | None = None,
+        yields: bool = False,  # noqa: FBT001, FBT002
+    ) -> None:
         """A status of the meaning of an anchor on a layout. A status that
         `yields` gives way to a symbol of the meaning on that layout."""
         self._anchor(anchor)
@@ -251,7 +307,14 @@ class Builder:
             (anchor, layout, state, dict(props or {}), list(evidence or ()), str(src), yields)
         )
 
-    def entity(self, kind, slug, src, props=None, refs=None):
+    def entity(
+        self,
+        kind: str,
+        slug: str,
+        src: object,
+        props: Mapping[str, Any] | None = None,
+        refs: Mapping[str, list[Any]] | None = None,
+    ) -> Entity:
         key = (kind, slug)
         entity = self.entities.get(key)
         if entity is None:
@@ -262,7 +325,14 @@ class Builder:
         entity.refs.update(refs or {})
         return entity
 
-    def target(self, feature, layout, src, status=None, props=None):
+    def target(
+        self,
+        feature: str,
+        layout: str,
+        src: object,
+        status: str | None = None,
+        props: Mapping[str, Any] | None = None,
+    ) -> Target:
         key = (feature, layout)
         target = self.targets.get(key)
         if target is None:
@@ -283,44 +353,64 @@ class Builder:
                 # A table of named entries, as `allocations`, takes the entries
                 # of every source; an entry that two sources state must agree.
                 held = target.props.setdefault(name, {})
-                for key, item in value.items():
-                    self._merge(held, key, item, src, f"{feature}@{layout} {name}")
+                for entry_key, item in value.items():
+                    self._merge(held, entry_key, item, src, f"{feature}@{layout} {name}")
                 continue
             self._merge(target.props, name, value, src, f"{feature}@{layout}")
         return target
 
-    def _anchor(self, anchor):
-        self.nodes.setdefault(anchor)
+    def _anchor(self, anchor: NodeKey) -> None:
+        self.nodes.setdefault(anchor, None)
         if not isinstance(anchor, SymbolKey):
-            self.group_kind.setdefault(anchor, anchor[0])
+            self.group_kind.setdefault(anchor, str(anchor[0]))
 
-    def _merge(self, props, name, value, src, subject, same=None):
-        """Merge one key; `same` compares a value that differs from the
-        current one, as references to the symbols of one meaning compare."""
-        if value is None or value == "" or value == [] or value == ():
+    @staticmethod
+    def _merge_prose(props: dict[str, Any], name: str, value: Any) -> None:  # noqa: ANN401
+        if name == "note":
+            items = props.setdefault("note", [])
+            for item in value if isinstance(value, list) else [value]:
+                if item not in items:
+                    items.append(item)
             return
         current = props.get(name)
-        if name in PROSE:
-            if name == "note":
-                items = props.setdefault("note", [])
-                for item in value if isinstance(value, list) else [value]:
-                    if item not in items:
-                        items.append(item)
-            elif current is None:
-                props[name] = value
-            elif current != value:
-                items = props.setdefault("note", [])
-                if value not in items:
-                    items.append(value)
-            return
         if current is None:
             props[name] = value
-        elif current != value and not (same and same(current, value)):
+        elif current != value:
+            items = props.setdefault("note", [])
+            if value not in items:
+                items.append(value)
+
+    def _merge(  # noqa: PLR0913, PLR0917
+        self,
+        props: dict[str, Any],
+        name: str,
+        value: Any,  # noqa: ANN401
+        src: object,
+        subject: str,
+        same: Callable[[Any, Any], bool] | None = None,
+    ) -> None:
+        """Merge one key; `same` compares a value that differs from the
+        current one, as references to the symbols of one meaning compare."""
+        if value is None or value in ("", [], ()):
+            return
+        if name in PROSE:
+            self._merge_prose(props, name, value)
+            return
+        current = props.get(name)
+        if current is None:
+            props[name] = value
+        elif current != value and not (same is not None and same(current, value)):
             self.issue("audit", src, subject, f"{name} = {value!r} disagrees with {current!r}")
 
     # Resolution ------------------------------------------------------------
 
-    def resolve(self, layout, address, kinds, src):
+    def resolve(
+        self,
+        layout: str,
+        address: int,
+        kinds: Iterable[str],
+        src: object,
+    ) -> SymbolKey | None:
         """The symbol that a dependency on a location names: the registered
         symbol of the first kind in `kinds`, or else an implicit symbol of the
         first kind that the address admits."""
@@ -329,28 +419,28 @@ class Builder:
             if kind in present:
                 return SymbolKey(layout, kind, address)
         if self.is_function(layout, address):
-            actual = "fn"
+            actual: str | None = "fn"
         elif self.space(layout, address) == "rom":
             actual = self.rom_data_kind(layout, address)
             if actual not in kinds:
                 actual = next((kind for kind in kinds if kind in ("tbl", "axis", "const")), actual)
         else:
             actual = self.data_kind(layout, address)
-        if actual not in kinds:
+        if actual is None or actual not in kinds:
             return None
         return self.symbol(layout, actual, address, src, implicit=True)
 
     # Meanings --------------------------------------------------------------
 
-    def _components(self):
+    def _components(self) -> dict[NodeKey, set[NodeKey]]:
         """Apply the joins by strength; refuse a join that would give one
         meaning two symbols of one layout."""
         union = Union()
-        held = {}
+        held: dict[NodeKey, dict[str, SymbolKey]] = {}
         for node in self.nodes:
             union.add(node)
             held[node] = {node.layout: node} if isinstance(node, SymbolKey) else {}
-        seen = set()
+        seen: set[tuple[NodeKey, NodeKey]] = set()
         for _, _, left, right, src in sorted(self.edges, key=lambda edge: edge[:2]):
             if (left, right) in seen:
                 continue
@@ -376,14 +466,16 @@ class Builder:
             merged = held.pop(a) | held.pop(b)
             union.join(a, b)
             held[union.find(a)] = merged
-        components = defaultdict(set)
+        components: dict[NodeKey, set[NodeKey]] = defaultdict(set)
         for node in self.nodes:
             components[union.find(node)].add(node)
         return components
 
-    def finish(self):
-        components = self._components()
-        meanings = {}
+    def _build_meanings(
+        self,
+        components: dict[NodeKey, set[NodeKey]],
+    ) -> tuple[dict[NodeKey, Meaning], dict[NodeKey, Meaning]]:
+        meanings: dict[NodeKey, Meaning] = {}
         for root, nodes in components.items():
             symbols = sorted(node for node in nodes if isinstance(node, SymbolKey))
             groups = sorted((node for node in nodes if not isinstance(node, SymbolKey)), key=repr)
@@ -409,34 +501,13 @@ class Builder:
                 symbol.meaning = meaning
                 meaning.symbols[key.layout] = symbol
                 meaning.sources |= symbol.sources
-        by_node = {}
+        by_node: dict[NodeKey, Meaning] = {}
         for root, meaning in meanings.items():
             for node in components[root]:
                 by_node[node] = meaning
-        model = Model(self.layouts, self.symbols, self.entities, self.targets, self.issues)
-        model.config = self.config
-        model.stash = self.stash
-        model.meanings = list(meanings.values())
-        model.files = {name: (by_node.get(group), src) for name, (group, src) in self.files.items()}
-        model.file_names = self.file_names
-        model.file_evidence = self.file_evidence
-        self._semantic_names(by_node, model)
-        resolver = Resolver(self, by_node, model)
-        self._resolve(resolver)
-        same = lambda left, right: _meant(left, by_node) == _meant(right, by_node)
-        for anchor, props, src in self.meaning_props:
-            meaning = by_node.get(anchor)
-            if meaning is None:
-                continue
-            meaning.sources.add(src)
-            for name, value in props.items():
-                self._merge(meaning.props, name, value, src, _subject(meaning), same)
-        self._lift(model, same)
-        for anchor, name, value, src in self.meaning_tables:
-            meaning = by_node.get(anchor)
-            if meaning is not None:
-                meaning.tables.setdefault(name, []).append(value)
-                meaning.sources.add(src)
+        return meanings, by_node
+
+    def _apply_statuses(self, by_node: dict[NodeKey, Meaning]) -> None:
         for anchor, layout, state, props, evidence, src, yields in self.status_facts:
             meaning = by_node.get(anchor)
             if meaning is None:
@@ -465,11 +536,43 @@ class Builder:
             else:
                 status.sources.add(src)
                 status.evidence.extend(item for item in evidence if item not in status.evidence)
+
+    def finish(self) -> Model:
+        components = self._components()
+        meanings, by_node = self._build_meanings(components)
+        model = Model(self.layouts, self.symbols, self.entities, self.targets, self.issues)
+        model.config = self.config
+        model.stash = self.stash
+        model.meanings = list(meanings.values())
+        model.files = {name: (by_node.get(group), src) for name, (group, src) in self.files.items()}
+        model.file_names = self.file_names
+        model.file_evidence = self.file_evidence
+        self._semantic_names(by_node, model)
+        resolver = Resolver(self, by_node, model)
+        self._resolve(resolver)
+
+        def same(left: object, right: object) -> bool:
+            return bool(_meant(left, by_node) == _meant(right, by_node))
+
+        for anchor, props, src in self.meaning_props:
+            meaning = by_node.get(anchor)
+            if meaning is None:
+                continue
+            meaning.sources.add(src)
+            for name, value in props.items():
+                self._merge(meaning.props, name, value, src, _subject(meaning), same)
+        self._lift(model, same)
+        for anchor, name, value, src in self.meaning_tables:
+            meaning = by_node.get(anchor)
+            if meaning is not None:
+                meaning.tables.setdefault(name, []).append(value)
+                meaning.sources.add(src)
+        self._apply_statuses(by_node)
         self._links(by_node, model, resolver)
         model.by_node = by_node
         return model
 
-    def _resolve(self, resolver):
+    def _resolve(self, resolver: Resolver) -> None:
         """Replace the references that files state in every fact by the symbol
         keys they name."""
         value = resolver.value
@@ -500,8 +603,8 @@ class Builder:
             }
             entity.steps = value(entity.steps)
 
-    def _lift(self, model, same):
-        stated = defaultdict(dict)
+    def _lift(self, model: Model, same: Callable[[Any, Any], bool]) -> None:
+        stated: dict[SymbolKey, dict[str, Any]] = defaultdict(dict)
         for key, props, src in self.symbol_keys:
             symbol = self.symbols[key]
             if symbol.meaning is None:
@@ -524,8 +627,8 @@ class Builder:
                     if not same(current, value):
                         meaning.symbols[layout].props[name] = value
 
-    def _semantic_names(self, by_node, model):
-        candidates = defaultdict(set)
+    def _semantic_names(self, by_node: dict[NodeKey, Meaning], model: Model) -> None:
+        candidates: dict[int, set[tuple[int, int, str, str, str]]] = defaultdict(set)
         for anchor, name, tier, src, rank in self.names:
             meaning = by_node.get(anchor)
             if meaning is not None:
@@ -549,8 +652,41 @@ class Builder:
                 }
             )
 
-    def _links(self, by_node, model, resolver):
-        lifted, forms = {}, {}
+    @staticmethod
+    def _merge_link_props(link: Link, fact: LinkFact) -> None:
+        for raw_name, value in fact.props.items():
+            if raw_name in ("slot", "offset"):
+                continue
+            if raw_name == "role":
+                link.roles.add(str(value))
+                continue
+            name = (
+                f"reverse_{raw_name}"
+                if fact.stated == "to" and raw_name in ("relies", "supports")
+                else raw_name
+            )
+            if name == "via":
+                merged = link.props.setdefault("via", [])
+                merged.extend(item for item in value if item not in merged)
+                continue
+            current = link.props.get(name)
+            if current is None:
+                link.props[name] = value
+            elif current == value:
+                continue
+            elif name in ("relies", "reverse_relies"):
+                # A level dependency includes the structural one, and a
+                # contract or scale dependency names its own property.
+                link.props[name] = max(current, value, key=vocab.RELIES.index)
+            elif name in ("supports", "reverse_supports"):
+                link.props[name] = sorted({*_listed(current), *_listed(value)})
+            elif name == "layouts":
+                # Each entry of the link states its own layouts.
+                link.props[name] = [*current, *(item for item in value if item not in current)]
+
+    def _links(self, by_node: dict[NodeKey, Meaning], model: Model, resolver: Resolver) -> None:
+        lifted: dict[tuple[int, str, int, str | None, int | None], Link] = {}
+        forms: dict[tuple[int, str, int, str | None, int | None], set[bool]] = {}
         for fact in self.link_facts:
             owner = by_node.get(fact.owner)
             to = resolver.meaning(fact.to) if isinstance(fact.to, Ref) else by_node.get(fact.to)
@@ -576,34 +712,9 @@ class Builder:
                 link.stated |= fact.layouts
             elif isinstance(fact.owner, SymbolKey):
                 link.stated.add(fact.owner.layout)
-            elif owner.home:
+            elif owner.home is not None and owner.home:
                 link.stated.add(owner.home)
-            for name, value in fact.props.items():
-                if name in ("slot", "offset"):
-                    continue
-                if name == "role":
-                    link.roles.add(value)
-                    continue
-                if fact.stated == "to" and name in ("relies", "supports"):
-                    name = "reverse_" + name
-                if name == "via":
-                    merged = link.props.setdefault("via", [])
-                    merged.extend(item for item in value if item not in merged)
-                    continue
-                current = link.props.get(name)
-                if current is None:
-                    link.props[name] = value
-                elif current == value:
-                    continue
-                elif name in ("relies", "reverse_relies"):
-                    # A level dependency includes the structural one, and a
-                    # contract or scale dependency names its own property.
-                    link.props[name] = max(current, value, key=vocab.RELIES.index)
-                elif name in ("supports", "reverse_supports"):
-                    link.props[name] = sorted({*_listed(current), *_listed(value)})
-                elif name == "layouts":
-                    # Each entry of the link states its own layouts.
-                    link.props[name] = [*current, *(item for item in value if item not in current)]
+            self._merge_link_props(link, fact)
         model.links = [link for meaning in model.meanings for link in meaning.links]
         # An entry without `layouts` joins a restricted entry of its link into
         # the restricted union; the `links` check notes such a link.
