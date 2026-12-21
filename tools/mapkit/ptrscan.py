@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Find values that may point to an address by scanning the image without Ghidra.
 #
 # This complements rather than replaces FindTableRefs.java. The latter lists
@@ -18,14 +17,16 @@
 # disassembly at each site decides (tools/ghidra/DumpListing.java).
 #
 # Usage: uv run python tools/mapkit/ptrscan.py [<rom>] <addr> [<addr_hi>]
-import os
-import sys
+from __future__ import annotations
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from mapkit import rom as romkit
 
 
-def main():
+def main() -> None:
     args = sys.argv[1:]
     try:
         known = {r["rom"] for r in romkit.registry() if r["rom"]}
@@ -48,8 +49,8 @@ def main():
 
     hits = img.scan(lo, hi)
     span = "" if lo == hi else f"..{hi:#07x}"
-    print(f"{rom} ({os.path.basename(img.path)}): {lo:#07x}{span} - {len(hits)} candidates")
-    by_kind = {}
+    print(f"{rom} ({Path(img.path).name}): {lo:#07x}{span} - {len(hits)} candidates")
+    by_kind: dict[str, int] = {}
     for h in hits:
         by_kind[h["kind"]] = by_kind.get(h["kind"], 0) + 1
     for kind in ("mov.l", "mov.w"):
@@ -57,7 +58,7 @@ def main():
             print(f"  {kind}: {by_kind[kind]}")
     for h in hits:
         print(f"  {h['at']:#08x}  {h['kind']:<5} -> {h['value']:#07x}")
-    if by_kind.get("mov.w"):
+    if by_kind.get("mov.w", 0) > 0:
         print(
             "16-bit hits are candidates, not references: many image words share "
             "the value. Inspect each site with ghidra/DumpListing.java."

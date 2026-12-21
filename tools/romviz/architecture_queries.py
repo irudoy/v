@@ -4,11 +4,23 @@ from __future__ import annotations
 
 import re
 from collections import Counter, defaultdict, deque
+from typing import TYPE_CHECKING
 
 from tools.romviz.architecture_schema import (
     EDGE_KINDS,
     FLOW_KINDS,
     KIND_ORDER,
+    Block,
+    Chain,
+    ChainImpact,
+    DownstreamResult,
+    Edge,
+    Endpoint,
+    Flow,
+    Ledgers,
+    Node,
+    Stage,
+    Step,
     _display_path,
     _normalize,
     chain_domain,
@@ -16,19 +28,40 @@ from tools.romviz.architecture_schema import (
     merge_signs,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from pathlib import Path
+
 
 class _ArchitectureQueryMixin:
     """Mixin implementing derived flows, chain impact, graph queries, and export."""
 
-    def _derive_flows(self):
+    if TYPE_CHECKING:
+        rom: str
+        source: Path
+        summary: str
+        ledgers: Ledgers
+        nodes: dict[str, Node]
+        edges: dict[tuple[str, str, str], Edge]
+        outgoing: defaultdict[str, list[Edge]]
+        adjacent: defaultdict[str, set[str]]
+        stages: list[Stage]
+        blocks: list[Block]
+        endpoints: list[Endpoint]
+        chains: list[Chain]
+        flows: dict[tuple[str, str], Flow]
+
+        def _spec_index(self, spec: str) -> set[str]: ...
+
+    def _derive_flows(self) -> dict[tuple[str, str], Flow]:
         generic = {block.id for block in self.blocks if block.generic}
-        flows = {}
+        flows: dict[tuple[str, str], Flow] = {}
         for edge in self.edges.values():
             if edge.kind not in FLOW_KINDS:
                 continue
             source = self.nodes[edge.source]
             target = self.nodes[edge.target]
-            if not source.block or not target.block or source.block == target.block:
+            if source.block is None or target.block is None or source.block == target.block:
                 continue
             if source.block in generic or target.block in generic:
                 continue
@@ -39,41 +72,54 @@ class _ArchitectureQueryMixin:
             flow["carriers"][carrier] += 1
         return flows
 
-    def _chain_impact(self, chain):
-        following = defaultdict(list)
+    @staticmethod
+    def _resolve_chain_signs(
+        chain: Chain,
+        following: defaultdict[str, list[tuple[int, Step]]],
+        memo: dict[str, dict[str, set[int]]],
+        node: str,
+        stack: tuple[str, ...] = (),
+    ) -> dict[str, set[int]]:
+        if node == chain.output:
+            return {"positive": set()}
+        if node in memo:
+            return memo[node]
+        if node in stack:
+            return {}
+        result: defaultdict[str, set[int]] = defaultdict(set)
+        for index, step in following[node]:
+            downstream = _ArchitectureQueryMixin._resolve_chain_signs(
+                chain, following, memo, step.target, (*stack, node)
+            )
+            for sign, used in downstream.items():
+                composed = combine_sign(step.sign, sign)
+                result[composed] |= used | {index}
+        memo[node] = dict(result)
+        return memo[node]
+
+    def _chain_impact(self, chain: Chain) -> dict[str, ChainImpact]:
+        following: defaultdict[str, list[tuple[int, Step]]] = defaultdict(list)
         for index, step in enumerate(chain.steps):
             following[step.source].append((index, step))
-        memo = {}
-
-        def signs(node, stack=()):
-            if node == chain.output:
-                return {"positive": set()}
-            if node in memo:
-                return memo[node]
-            if node in stack:
-                return {}
-            result = defaultdict(set)
-            for index, step in following[node]:
-                for sign, used in signs(step.target, stack + (node,)).items():
-                    composed = combine_sign(step.sign, sign)
-                    result[composed] |= used | {index}
-            memo[node] = dict(result)
-            return memo[node]
-
-        collected = defaultdict(lambda: defaultdict(set))
-        for step in chain.steps:
+        memo: dict[str, dict[str, set[int]]] = {}
+        collected: defaultdict[str, defaultdict[str, set[int]]] = defaultdict(
+            lambda: defaultdict(set)
+        )
+        for index, step in enumerate(chain.steps):
             for node in (step.source, step.target):
                 if node != chain.output:
-                    for sign, used in signs(node).items():
+                    for sign, used in self._resolve_chain_signs(
+                        chain, following, memo, node
+                    ).items():
                         collected[node][sign] |= used
-        # A function named in `via` performs its step: its calibration acts
-        # with the step sign composed with the downstream sign of the target.
-        for index, step in enumerate(chain.steps):
-            for sign, used in signs(step.target).items():
+            # A function named in `via` performs its step: its calibration acts
+            # with the step sign composed with the downstream sign of the target.
+            target_signs = self._resolve_chain_signs(chain, following, memo, step.target)
+            for sign, used in target_signs.items():
                 composed = combine_sign(step.sign, sign)
-                for node in step.via:
-                    if node != chain.output:
-                        collected[node][composed] |= used | {index}
+                for via_node in step.via:
+                    if via_node != chain.output:
+                        collected[via_node][composed] |= used | {index}
         return {
             node: {
                 "sign": merge_signs(paths),
@@ -85,19 +131,19 @@ class _ArchitectureQueryMixin:
 
     # Queries.
 
-    def block(self, identifier):
+    def block(self, identifier: str) -> Block:
         for block in self.blocks:
             if block.id == identifier:
                 return block
         raise KeyError(identifier)
 
-    def members(self, block_id):
+    def members(self, block_id: str) -> list[Node]:
         return sorted(
             (node for node in self.nodes.values() if node.block == block_id),
             key=lambda node: (KIND_ORDER[node.kind], node.addr),
         )
 
-    def lookup(self, text):
+    def lookup(self, text: str) -> list[str]:
         """Resolve a query token to node ids, accepting 0x and FUN_ forms."""
         text = text.strip()
         match = re.fullmatch(
@@ -116,24 +162,24 @@ class _ArchitectureQueryMixin:
             key=lambda node_id: KIND_ORDER[self.nodes[node_id].kind],
         )
 
-    def _relay(self, node_id):
+    def _relay(self, node_id: str) -> bool:
         """Shared kernels and the scheduler serve every block, so a derived
         path through them does not describe a data flow of the callers."""
         node = self.nodes[node_id]
-        if node.kind != "function" or not node.block:
+        if node.kind != "function" or node.block is None:
             return True
         return not any(block.generic for block in self.blocks if block.id == node.block)
 
-    def downstream(self, node_id, limit=40):
+    def downstream(self, node_id: str, limit: int = 40) -> DownstreamResult:
         """Breadth-first data and control reach toward the actuator endpoints."""
-        endpoints = defaultdict(set)
+        endpoints: defaultdict[str, set[str]] = defaultdict(set)
         for endpoint in self.endpoints:
             if endpoint.direction in {"output", "bidirectional"}:
                 for register in endpoint.registers:
                     endpoints[register].add(endpoint.id)
         distance = {node_id: 0}
         queue = deque([node_id])
-        reached = []
+        reached: list[str] = []
         while queue:
             current = queue.popleft()
             if distance[current] >= limit or (current != node_id and not self._relay(current)):
@@ -144,8 +190,8 @@ class _ArchitectureQueryMixin:
                 distance[edge.target] = distance[current] + 1
                 queue.append(edge.target)
                 reached.append(edge.target)
-        blocks = Counter(self.nodes[node].block for node in reached if self.nodes[node].block)
-        hits = {}
+        blocks = Counter(block for node in reached if (block := self.nodes[node].block) is not None)
+        hits: dict[str, int] = {}
         for node in reached:
             for endpoint in endpoints.get(node, ()):
                 hits.setdefault(endpoint, distance[node])
@@ -157,8 +203,8 @@ class _ArchitectureQueryMixin:
             "endpointDistance": hits,
         }
 
-    def path(self, source, target):
-        previous = {source: None}
+    def path(self, source: str, target: str) -> list[Edge] | None:
+        previous: dict[str, tuple[str, Edge] | None] = {source: None}
         queue = deque([source])
         while queue:
             current = queue.popleft()
@@ -172,31 +218,37 @@ class _ArchitectureQueryMixin:
                     queue.append(edge.target)
         if target not in previous:
             return None
-        steps = []
+        steps: list[Edge] = []
         current = target
-        while previous[current] is not None:
-            parent, edge = previous[current]
+        while (prev := previous[current]) is not None:
+            parent, edge = prev
             steps.append(edge)
             current = parent
         return list(reversed(steps))
 
-    def suggestions(self, node_ids=None):
+    def suggestions(
+        self,
+        node_ids: Iterable[str] | None = None,
+    ) -> dict[str, list[tuple[str, int, list[str]]]]:
         """Rank candidate blocks for functions by ledger coupling and spec mentions."""
         placed = {node for block in self.blocks for node in block.functions}
-        if node_ids is None:
-            node_ids = sorted(
+        targets: Iterable[str] = (
+            sorted(
                 node_id
                 for node_id, node in self.nodes.items()
                 if node.kind == "function" and node_id not in placed
             )
+            if node_ids is None
+            else node_ids
+        )
         generic = {block.id for block in self.blocks if block.generic}
-        result = {}
-        for node_id in node_ids:
-            votes = Counter()
-            reasons = defaultdict(list)
+        result: dict[str, list[tuple[str, int, list[str]]]] = {}
+        for node_id in targets:
+            votes: Counter[str] = Counter()
+            reasons: defaultdict[str, list[str]] = defaultdict(list)
             for neighbor in self.adjacent.get(node_id, ()):
                 other = self.nodes[neighbor]
-                if not other.block:
+                if other.block is None:
                     continue
                 weight = 2 if other.kind == "function" else 1
                 votes[other.block] += weight
@@ -217,7 +269,7 @@ class _ArchitectureQueryMixin:
 
     # Export.
 
-    def export(self):
+    def export(self) -> dict[str, object]:
         """Return the JSON model that the atlas and agents consume."""
         ordered = sorted(self.nodes.values(), key=lambda node: (KIND_ORDER[node.kind], node.addr))
         index = {node.id: position for position, node in enumerate(ordered)}
@@ -234,24 +286,27 @@ class _ArchitectureQueryMixin:
         role_index = {role: position for position, role in enumerate(roles)}
         stage_order = {stage.id: position for position, stage in enumerate(self.stages)}
 
-        def node_row(node):
-            row = {
+        def node_row(node: Node) -> dict[str, object]:
+            optional = {
+                key: value
+                for key, value in (
+                    ("text", node.text),
+                    ("note", node.note),
+                    ("confidence", node.confidence),
+                    ("role", node.role),
+                    ("units", node.units),
+                    ("source", node.source),
+                    ("block", node.block),
+                )
+                if value is not None and value
+            }
+            row: dict[str, object] = {
                 "id": node.id,
                 "kind": node.kind,
                 "addr": node.addr,
                 "label": node.label,
+                **optional,
             }
-            for key, value in (
-                ("text", node.text),
-                ("note", node.note),
-                ("confidence", node.confidence),
-                ("role", node.role),
-                ("units", node.units),
-                ("source", node.source),
-                ("block", node.block),
-            ):
-                if value:
-                    row[key] = value
             meta = {key: value for key, value in node.meta.items() if value}
             if meta:
                 row["meta"] = meta
@@ -259,9 +314,9 @@ class _ArchitectureQueryMixin:
                 row["pinned"] = True
             return row
 
-        def block_row(block):
+        def block_row(block: Block) -> dict[str, object]:
             members = self.members(block.id)
-            row = {
+            row: dict[str, object] = {
                 "id": block.id,
                 "name": block.name,
                 "stage": block.stage,
@@ -345,7 +400,11 @@ class _ArchitectureQueryMixin:
                             "note": step.note,
                             "support": step.support,
                             "specs": list(step.specs),
-                            **({"research": step.research} if step.research else {}),
+                            **(
+                                {"research": step.research}
+                                if step.research is not None and step.research
+                                else {}
+                            ),
                         }
                         for step in chain.steps
                     ],

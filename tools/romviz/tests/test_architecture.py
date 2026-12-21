@@ -10,7 +10,8 @@ import pytest
 from kb.model import SymbolKey
 from kb.repo import KbError
 
-from kb import compile, repo
+from kb import compile as kb_compile
+from kb import repo
 from tools.romviz import architecture, build, graph_atlas, model
 
 SOURCE = architecture.DEFAULT_SOURCE
@@ -110,7 +111,7 @@ def _node_id(tracked, addr, kinds=("map", "axis")):
 
 @pytest.mark.slow
 def test_native_placed_maf_states_without_legacy_rows_are_reviewed(tracked):
-    native = compile.cached(repo.ROOT)
+    native = kb_compile.cached(repo.ROOT)
     addresses = (
         "ffff1e00",
         "ffff1e02",
@@ -344,7 +345,7 @@ def test_catalog_scope_and_map_only_blocks_on_registered_roms(atlas):
 @pytest.mark.parametrize("script", build.SCRIPTS)
 def test_browser_script_syntax(script):
     result = subprocess.run(
-        ["node", "--check", build.HERE / script], capture_output=True, text=True
+        ["node", "--check", build.HERE / script], capture_output=True, text=True, check=False
     )
     assert result.returncode == 0, result.stderr
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Resolve one ROM-specific editor definition from canonical shared sources."""
 
 from __future__ import annotations
@@ -7,10 +6,14 @@ import copy
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from tools import rom_sources
 from tools.mapkit import definition_projections
 from tools.mapkit import rom as romkit
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_IDENTITIES = ROOT / "defs" / "rom-identities.toml"
@@ -47,7 +50,7 @@ ROMID_FIELDS = (
     "endian",
     "filesize",
 )
-TARGET_ROM_TOKEN = "{target_rom}"
+TARGET_ROM_TOKEN = "{target_rom}"  # noqa: S105
 
 
 class DefinitionTargetError(ValueError):
@@ -64,7 +67,30 @@ class DefinitionTarget:
     image: romkit.Image
 
 
-def _load_identities(path=DEFAULT_IDENTITIES):
+def _validate_identity_row(path: Path, rom: str, row: object) -> dict[str, str | int]:
+    expected = set(ROMID_FIELDS)
+    if not isinstance(row, dict) or set(row) != expected:
+        actual = set(row) if isinstance(row, dict) else set()
+        raise DefinitionTargetError(
+            f"{path} [rom.{rom}]: fields differ; "
+            f"missing={sorted(expected - actual)}; "
+            f"extra={sorted(actual - expected)}"
+        )
+    validated: dict[str, str | int] = {}
+    for field in ROMID_STR_FIELDS:
+        value = row[field]
+        if not isinstance(value, str) or not value:
+            raise DefinitionTargetError(f"{path} [rom.{rom}]: {field} must be non-empty text")
+        validated[field] = value
+    for field in ROMID_INT_FIELDS:
+        value = row[field]
+        if type(value) is not int or value <= 0:
+            raise DefinitionTargetError(f"{path} [rom.{rom}]: {field} must be a positive integer")
+        validated[field] = value
+    return validated
+
+
+def _load_identities(path: Path | str = DEFAULT_IDENTITIES) -> dict[str, dict[str, str | int]]:
     path = Path(path)
     try:
         with path.open("rb") as source:
@@ -82,37 +108,22 @@ def _load_identities(path=DEFAULT_IDENTITIES):
     identities = document["rom"]
     if not isinstance(identities, dict) or not identities:
         raise DefinitionTargetError(f"{path}: no [rom.*] identities")
-    expected = set(ROMID_FIELDS)
-    for rom, row in identities.items():
-        if not isinstance(row, dict) or set(row) != expected:
-            actual = set(row) if isinstance(row, dict) else set()
-            raise DefinitionTargetError(
-                f"{path} [rom.{rom}]: fields differ; "
-                f"missing={sorted(expected - actual)}; "
-                f"extra={sorted(actual - expected)}"
-            )
-        for field in ROMID_STR_FIELDS:
-            if not isinstance(row[field], str) or not row[field]:
-                raise DefinitionTargetError(f"{path} [rom.{rom}]: {field} must be non-empty text")
-        for field in ROMID_INT_FIELDS:
-            if type(row[field]) is not int or row[field] <= 0:
-                raise DefinitionTargetError(
-                    f"{path} [rom.{rom}]: {field} must be a positive integer"
-                )
-    return identities
+    return {
+        str(rom): _validate_identity_row(path, str(rom), row) for rom, row in identities.items()
+    }
 
 
-def registered_targets(identity_path=DEFAULT_IDENTITIES):
+def registered_targets(identity_path: Path | str = DEFAULT_IDENTITIES) -> tuple[str, ...]:
     """Return definition targets in their declared generation order."""
     return tuple(_load_identities(identity_path))
 
 
 def registered_sources(
-    identity_path=DEFAULT_IDENTITIES,
-    inheritance_path=rom_sources.DEFAULT_REGISTRY,
-):
+    identity_path: Path | str = DEFAULT_IDENTITIES,
+    inheritance_path: Path | str = rom_sources.DEFAULT_REGISTRY,
+) -> tuple[str, ...]:
     """Return unique canonical sources for all registered definition targets."""
-    sources = []
+    sources: list[str] = []
     for rom in registered_targets(identity_path):
         projection = definition_projections.projection_for_rom(rom)
         source = (
@@ -125,7 +136,7 @@ def registered_sources(
     return tuple(sources)
 
 
-def load_target(rom, identity_path=DEFAULT_IDENTITIES):
+def load_target(rom: str, identity_path: Path | str = DEFAULT_IDENTITIES) -> DefinitionTarget:
     """Load and bind one target to its stock image and canonical source."""
     identities = _load_identities(identity_path)
     if rom not in identities:
@@ -157,15 +168,23 @@ def load_target(rom, identity_path=DEFAULT_IDENTITIES):
             f"{identity_path} [rom.{rom}]: XML or ECU identity differs from label"
         )
     address = romid["internalidaddress"]
-    expected = romid["internalidstring"].encode("ascii")
+    internal_id = romid["internalidstring"]
+    filesize = romid["filesize"]
+    if (
+        not isinstance(address, int)
+        or not isinstance(internal_id, str)
+        or not isinstance(filesize, int)
+    ):
+        raise DefinitionTargetError(f"{identity_path} [rom.{rom}]: malformed identity field types")
+    expected = internal_id.encode("ascii")
     actual = image.data[address : address + len(expected)]
     if actual != expected:
         raise DefinitionTargetError(
             f"{rom}: stock bytes at {address:#x} are {actual!r}, expected {expected!r}"
         )
-    if romid["filesize"] != len(image.data):
+    if filesize != len(image.data):
         raise DefinitionTargetError(
-            f"{rom}: declared filesize {romid['filesize']:#x} differs from "
+            f"{rom}: declared filesize {filesize:#x} differs from "
             f"stock image size {len(image.data):#x}"
         )
     return DefinitionTarget(
@@ -178,7 +197,7 @@ def load_target(rom, identity_path=DEFAULT_IDENTITIES):
     )
 
 
-def _materialize_target_token(value, target):
+def _materialize_target_token(value: object, target: str) -> object:
     if isinstance(value, str):
         return value.replace(TARGET_ROM_TOKEN, target)
     if isinstance(value, list):
@@ -188,13 +207,20 @@ def _materialize_target_token(value, target):
     return value
 
 
-def materialize_overrides(target, overrides):
+def materialize_overrides(
+    target: DefinitionTarget,
+    overrides: Mapping[str, Any],
+) -> dict[str, Any]:
     """Apply explicit target tokens and identity without rewriting provenance."""
-    result = _materialize_target_token(copy.deepcopy(overrides), target.rom)
+    result: dict[str, Any] = {
+        key: _materialize_target_token(copy.deepcopy(item), target.rom)
+        for key, item in overrides.items()
+    }
     source_comment = overrides.get("rom", {}).get("comment")
-    result["rom"] = dict(target.romid)
+    rom_section: dict[str, Any] = dict(target.romid)
     if source_comment is not None:
-        result["rom"]["comment"] = _materialize_target_token(
+        rom_section["comment"] = _materialize_target_token(
             copy.deepcopy(source_comment), target.rom
         )
+    result["rom"] = rom_section
     return result

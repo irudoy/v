@@ -86,6 +86,7 @@ CVTC_TARGET_CORRESPONDENCE = {
 def test_cvtc_targets_bind_one_intake_and_one_exhaust_path():
     for rom, expected in CVTC_TARGET_CORRESPONDENCE.items():
         projection = definition_projections.projection_for_rom(rom)
+        assert projection is not None
         rows = [
             binding
             for binding in projection.bindings
@@ -140,6 +141,7 @@ def test_projection_note_ends_its_evidence_with_one_period(evidence):
 def test_limiter_and_pedal_thresholds_bind_target_literals():
     for rom, expected in LIMITER_CORRESPONDENCE.items():
         projection = definition_projections.projection_for_rom(rom)
+        assert projection is not None
         rows = [
             binding
             for binding in projection.bindings
@@ -154,6 +156,7 @@ def test_limiter_and_pedal_thresholds_bind_target_literals():
 def test_runtime_definition_layouts_use_target_allocation():
     for rom in ("JK00C", "JK00D"):
         projection = definition_projections.projection_for_rom(rom)
+        assert projection is not None
         maps = definition_projections.map_switching_definition_layout(projection)
 
         assert maps.rom == rom
@@ -174,6 +177,7 @@ def test_runtime_definition_layouts_use_target_allocation():
     }
     for rom, variant in variants.items():
         projection = definition_projections.projection_for_rom(rom)
+        assert projection is not None
         maps = definition_projections.map_switching_definition_layout(projection)
 
         assert maps.rom == rom
@@ -193,6 +197,7 @@ def test_runtime_definition_layouts_use_target_allocation():
 
     for rom in TARGETS:
         projection = definition_projections.projection_for_rom(rom)
+        assert projection is not None
         assert projection.rolling_launch is False
         expected = (
             "Rolling Launch runtime is unavailable"
@@ -301,6 +306,7 @@ def _compensation_axis_models():
 )
 def test_projection_applies_target_maps_and_switches(rom, target_address, switch_count):
     projection = definition_projections.projection_for_rom(rom)
+    assert projection is not None
     result = definition_projections.apply_projection(
         projection,
         {"00008a27": _direct_scalar_model()},
@@ -336,6 +342,7 @@ def test_projection_applies_target_maps_and_switches(rom, target_address, switch
 )
 def test_projection_uses_the_target_map_scale(target_scale, expected_scale, expected_format):
     projection = definition_projections.projection_for_rom("JK00C")
+    assert projection is not None
     source_address, target_address = "00008a27", "00008a4c"
     source = _direct_scalar_model()
     held = source.copy()
@@ -387,6 +394,7 @@ def test_vq37_projection_exposes_only_declared_editor_runtime_capabilities(
     cruise_address,
 ):
     projection = definition_projections.projection_for_rom(rom)
+    assert projection is not None
     result = definition_projections.apply_projection(
         projection,
         {
@@ -441,6 +449,7 @@ def test_vq37_projection_exposes_only_declared_editor_runtime_capabilities(
 
 def test_visible_map_without_binding_stops_projection():
     projection = definition_projections.projection_for_rom("JK00D")
+    assert projection is not None
     with pytest.raises(
         definition_projections.DefinitionProjectionError,
         match="visible source maps lack correspondence",

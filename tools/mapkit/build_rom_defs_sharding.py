@@ -7,13 +7,16 @@ import os
 import re
 import tempfile
 import tomllib
-from collections.abc import Mapping
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from tools.mapkit import (
     definition_model,
     rom_defs_pack,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA_VERSION = rom_defs_pack.SCHEMA_VERSION
@@ -21,11 +24,38 @@ SHARDED_PACK_FORMAT = rom_defs_pack.SHARDED_PACK_FORMAT
 GENERATOR_ID = "tools/mapkit/build_rom_defs.py"
 
 
+def _resolve_family_inheritance(
+    active: list[str],
+    canonical: str,
+    by_xmlid: Mapping[str, dict[str, Any]],
+    inherited_from: dict[str, str],
+) -> None:
+    bases: list[str] = []
+    for member in active:
+        member_entry = by_xmlid[member]
+        if member == canonical:
+            bases.append(member)
+            continue
+        matched_base = next(
+            (
+                base_id
+                for base_id in bases
+                if base_id not in inherited_from
+                and member_entry["tables"] == by_xmlid[base_id]["tables"]
+            ),
+            None,
+        )
+        if matched_base is not None:
+            inherited_from[member] = matched_base
+        else:
+            bases.append(member)
+
+
 def _deduplicate_exact_code_siblings(
-    roms: list[dict],
+    roms: list[dict[str, Any]],
     *,
     homology_path: Path | None = None,
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Deduplicate 100%-identical ``tables`` across exact-code siblings (single-hop)."""
     families = definition_model.load_exact_code_families(homology_path)
     by_xmlid = {entry["rom_id"]["xmlid"]: entry for entry in roms}
@@ -43,25 +73,9 @@ def _deduplicate_exact_code_siblings(
         seen_families.add(family_name)
 
         active = [m for m in ordered if m in by_xmlid]
-        bases: list[str] = []
-        for member in active:
-            member_entry = by_xmlid[member]
-            if member == canonical:
-                bases.append(member)
-                continue
-            matched_base: str | None = None
-            for base_id in bases:
-                if base_id in inherited_from:
-                    continue
-                if member_entry["tables"] == by_xmlid[base_id]["tables"]:
-                    matched_base = base_id
-                    break
-            if matched_base is not None:
-                inherited_from[member] = matched_base
-            else:
-                bases.append(member)
+        _resolve_family_inheritance(active, canonical, by_xmlid, inherited_from)
 
-    deduped: list[dict] = []
+    deduped: list[dict[str, Any]] = []
     for entry in roms:
         xmlid = entry["rom_id"]["xmlid"]
         base_id = inherited_from.get(xmlid)
@@ -99,11 +113,15 @@ def _load_rom_layout_map(homology_path: Path | None = None) -> dict[str, str]:
     return mapping
 
 
-def _dump_compact_json(payload: Mapping) -> str:
+def _dump_compact_json(payload: Mapping[str, Any]) -> str:
     return json.dumps(payload, separators=(",", ":"), ensure_ascii=True) + "\n"
 
 
-def build_sharded_pack(pack: Mapping, *, homology_path: Path | None = None) -> dict[str, str]:
+def build_sharded_pack(
+    pack: Mapping[str, Any],
+    *,
+    homology_path: Path | None = None,
+) -> dict[str, str]:
     """Split a built ROM definition pack into deterministic ``sharded-v1`` files.
 
     Returns ``{filename: json_text}`` containing ``index.json``, one
@@ -118,11 +136,11 @@ def build_sharded_pack(pack: Mapping, *, homology_path: Path | None = None) -> d
     supersessions = pack.get("supersessions") or {}
 
     layout_map = _load_rom_layout_map(homology_path)
-    grouped: dict[str, list[dict]] = {}
+    grouped: dict[str, list[dict[str, Any]]] = {}
     for entry in roms:
         xmlid = str(entry["rom_id"]["xmlid"]).strip()
         raw_key = layout_map.get(xmlid)
-        if not raw_key:
+        if raw_key is None or not raw_key:
             raw_key = str(entry.get("inherits_tables_from") or xmlid)
         key = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_key.strip()).lower()
         if not key or key in ("supersessions", "index"):
@@ -130,7 +148,7 @@ def build_sharded_pack(pack: Mapping, *, homology_path: Path | None = None) -> d
         grouped.setdefault(key, []).append(entry)
 
     files: dict[str, str] = {}
-    shards_manifest: list[dict] = []
+    shards_manifest: list[dict[str, Any]] = []
     for key in sorted(grouped):
         shard_file = f"{key}{rom_defs_pack.ROMDEF_SUFFIX}"
         shard_roms = grouped[key]
@@ -157,7 +175,7 @@ def build_sharded_pack(pack: Mapping, *, homology_path: Path | None = None) -> d
         }
         files[sup_file] = _dump_compact_json(sup_payload)
 
-    index_payload: dict = {
+    index_payload: dict[str, Any] = {
         "schema_version": schema_version,
         "pack_format": SHARDED_PACK_FORMAT,
         "generated_by": generated_by,
@@ -185,8 +203,7 @@ def check_sharded_pack(output_dir: Path, expected_files: Mapping[str, str]) -> l
             failures.append(f"unexpected non-file entry {entry.name}")
             continue
         existing_names.add(entry.name)
-    for stale in sorted(existing_names - set(expected_files)):
-        failures.append(f"stale file {stale}")
+    failures.extend(f"stale file {stale}" for stale in sorted(existing_names - set(expected_files)))
     for name, expected_text in sorted(expected_files.items()):
         target = output_dir / name
         if not target.is_file() or target.is_symlink():
@@ -213,14 +230,15 @@ def write_sharded_pack(output_dir: Path, expected_files: Mapping[str, str]) -> t
         if target.is_file() and not target.is_symlink() and target.read_bytes() == data:
             continue
         fd, tmp_name = tempfile.mkstemp(dir=output_dir, prefix=f".{name}.")
+        tmp_path = Path(tmp_name)
         try:
             with os.fdopen(fd, "wb") as fh:
                 fh.write(data)
-            os.chmod(tmp_name, 0o644)
-            os.replace(tmp_name, target)
+            tmp_path.chmod(0o644)
+            tmp_path.replace(target)
         except Exception:
-            if os.path.exists(tmp_name):
-                os.unlink(tmp_name)
+            if tmp_path.exists():
+                tmp_path.unlink()
             raise
         written += 1
 

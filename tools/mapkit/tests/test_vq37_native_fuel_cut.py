@@ -93,12 +93,8 @@ def test_stock_image_tamper_stops_native_map_projection():
     changed[0] ^= 1
     damaged = romkit.Image(image.rom, image.path, bytes(changed))
 
-    try:
+    with pytest.raises(vq37_native_fuel_cut.NativeFuelCutError, match="stock SHA-256"):
         vq37_native_fuel_cut.apply_target("JK78C", {}, {"table": {}}, damaged)
-    except vq37_native_fuel_cut.NativeFuelCutError as error:
-        assert "stock SHA-256" in str(error)
-    else:
-        raise AssertionError("tampered stock image was accepted")
 
 
 def editor_model(rom):

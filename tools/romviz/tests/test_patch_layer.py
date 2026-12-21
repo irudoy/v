@@ -222,7 +222,8 @@ def test_address_profile_rom_builds_full_projected_patch_layer(
 
     copy_nodes = [node for node in layer["nodes"] if node["kind"] == "patch-map-copy"]
     assert len(copy_nodes) == expected_families * 4
-    # Relocated bank copies link bidirectionally to both patch-map-copy and JSON definition-map objects.
+    # Relocated bank copies link bidirectionally to both patch-map-copy and
+    # JSON definition-map objects.
     for copy in copy_nodes:
         assert copy["addressObjectId"] == copy["id"]
         assert any(obj_id.startswith("definition-map:") for obj_id in copy["addressObjectIds"])

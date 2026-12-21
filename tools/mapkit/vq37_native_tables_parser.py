@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, replace
+from typing import TYPE_CHECKING, Any, TypedDict
 
 from tools.mapkit import rom as romkit
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 SCHEMA_VERSION = 4
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -156,33 +160,57 @@ class Target:
     absent: dict[str, str]
 
 
-def _address(value, context):
+class _ScaleFields(TypedDict):
+    units: str | None
+    scale_expr: str | None
+    to_byte: str | None
+    scale_conf: str | None
+
+
+@dataclass(frozen=True)
+class _TableAxes:
+    axis_x: tuple[int, ...]
+    axis_y: tuple[int, ...]
+    static_axis_name: str
+    static_axis: tuple[int | str, ...]
+    static_axis_x_name: str
+    static_axis_x: tuple[int | str, ...]
+    static_axis_y_name: str
+    static_axis_y: tuple[int | str, ...]
+
+
+def _address(value: object, context: str) -> int:
     if type(value) is not int or not 0 <= value < 0x180000:
         raise NativeTableError(f"{context}: invalid address")
     return value
 
 
-def _text(value, context):
+def _text(value: object, context: str) -> str:
     if not isinstance(value, str) or not value.strip():
         raise NativeTableError(f"{context} is empty")
     return value.strip()
 
 
-def _evidence(value, context):
-    if value not in EVIDENCE_LEVELS:
+def _evidence(value: object, context: str) -> str:
+    if not isinstance(value, str) or value not in EVIDENCE_LEVELS:
         raise NativeTableError(f"{context} must be one of {sorted(EVIDENCE_LEVELS)}")
     return value
 
 
-def _scale(row, context):
+def _scale(row: dict[str, Any], context: str) -> _ScaleFields:
     """Keep an absent conversion distinct from a complete scale claim."""
     present = SCALE_FIELDS & row.keys()
     if not present:
-        return dict.fromkeys(SCALE_FIELDS)
+        return {
+            "units": None,
+            "scale_expr": None,
+            "to_byte": None,
+            "scale_conf": None,
+        }
     if present != SCALE_FIELDS:
         raise NativeTableError(f"{context}: engineering conversion is incomplete")
     level = row["scale_conf"]
-    if level not in EVIDENCE_LEVELS | {"unknown", "pattern"}:
+    if not isinstance(level, str) or level not in EVIDENCE_LEVELS | {"unknown", "pattern"}:
         raise NativeTableError(f"{context}.scale_conf is unsupported")
     return {
         "units": _text(row["units"], f"{context}.units"),
@@ -192,31 +220,31 @@ def _scale(row, context):
     }
 
 
-def _stored_count(entity):
+def _stored_count(entity: NativeTable | NativeAxis) -> bool:
     return entity.scale_conf not in EVIDENCE_LEVELS
 
 
-def _editor_scale(entity):
+def _editor_scale(entity: NativeTable | NativeAxis) -> dict[str, Any]:
     """Render storage without asserting an engineering unit or evidence level."""
     if _stored_count(entity):
         return dict(STORED_COUNT_SCALE)
     return {key: getattr(entity, key) for key in SCALE_FIELDS}
 
 
-def _editor_presentation(entity):
+def _editor_presentation(entity: NativeTable | NativeAxis) -> dict[str, Any]:
     if _stored_count(entity):
         name = re.sub(r"\s*\[[^\]]*\]", "", entity.name)
         return {"name": f"{name} [stored count]", **STORED_COUNT_PRESENTATION}
     return {key: getattr(entity, key) for key in ("name", "format", "fine", "coarse")}
 
 
-def _editor_note(entity, note):
+def _editor_note(entity: NativeTable | NativeAxis, note: str) -> str:
     if _stored_count(entity):
         return note + " Editor values are stored counts; no engineering conversion is established."
     return note
 
 
-def _number(value, context):
+def _number(value: object, context: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise NativeTableError(f"{context} is not a number")
     if value <= 0:
@@ -224,18 +252,23 @@ def _number(value, context):
     return value
 
 
-def _address_key(address):
+def _address_key(address: int) -> str:
     return f"{address:08x}"
 
 
-def _identifier(row, context):
+def _identifier(row: dict[str, Any], context: str) -> str:
     identifier = _text(row["id"], f"{context}.id")
     if not IDENTIFIER_RE.fullmatch(identifier):
         raise NativeTableError(f"{context}.id is not a lowercase identifier")
     return identifier
 
 
-def _fields(row, context, required, optional):
+def _fields(
+    row: object,
+    context: str,
+    required: frozenset[str],
+    optional: frozenset[str],
+) -> None:
     if not isinstance(row, dict):
         raise NativeTableError(f"{context}: entry is not a mapping")
     actual = set(row)
@@ -247,23 +280,23 @@ def _fields(row, context, required, optional):
         )
 
 
-def _sha256(value, context):
-    if not SHA256_RE.fullmatch(str(value)):
+def _sha256(value: object, context: str) -> str:
+    if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
         raise NativeTableError(f"{context}: invalid SHA-256")
     return value
 
 
-def _storagetype(value, context):
+def _storagetype(value: object, context: str) -> str:
     storagetype = _text(value, context)
     if storagetype not in romkit.ELEM:
         raise NativeTableError(f"{context} is unsupported")
     return storagetype
 
 
-def _pointers(raw_pointers, context):
+def _pointers(raw_pointers: object, context: str) -> tuple[PointerBinding, ...]:
     if not isinstance(raw_pointers, list) or not raw_pointers:
         raise NativeTableError(f"{context}.pointer_bindings is empty")
-    pointers = []
+    pointers: list[PointerBinding] = []
     for index, pointer in enumerate(raw_pointers):
         pointer_context = f"{context}.pointer_bindings[{index}]"
         if not isinstance(pointer, dict):
@@ -288,7 +321,7 @@ def _pointers(raw_pointers, context):
     return tuple(pointers)
 
 
-def _mask(value, storagetype, context):
+def _mask(value: object, storagetype: str, context: str) -> str:
     """Return the uppercase contiguous bit-field mask of a table, or ""."""
     if value is None:
         return ""
@@ -302,7 +335,12 @@ def _mask(value, storagetype, context):
     return value.upper()
 
 
-def _static_axis(row, key, length, context):
+def _static_axis(
+    row: dict[str, Any],
+    key: str,
+    length: int,
+    context: str,
+) -> tuple[tuple[int | str, ...], str]:
     """The labels and the name of the static axis `key` of `length` cells, or
     ((), "") when the row declares none. The labels are increasing integers or
     non-empty texts."""
@@ -312,32 +350,26 @@ def _static_axis(row, key, length, context):
         raise NativeTableError(f"{context}: {key} declaration is incomplete")
     if labels is None:
         return (), ""
-    name = _text(name, f"{context}.{key}_name")
-    numbers = isinstance(labels, list) and all(type(item) is int for item in labels)
-    texts = isinstance(labels, list) and all(
-        isinstance(item, str) and item.strip() for item in labels
-    )
-    if not (numbers or texts) or len(labels) != length:
+    resolved_name = _text(name, f"{context}.{key}_name")
+    if not isinstance(labels, list) or len(labels) != length:
         raise NativeTableError(f"{context}.{key}: expected {length} integers or {length} labels")
-    labels = tuple(labels)
-    if numbers and not romkit.monotone(labels):
-        raise NativeTableError(f"{context}.{key} is not monotone")
-    return labels, name
+    if all(type(item) is int for item in labels):
+        int_labels = tuple(int(item) for item in labels)
+        if not romkit.monotone(int_labels):
+            raise NativeTableError(f"{context}.{key} is not monotone")
+        return int_labels, resolved_name
+    if all(isinstance(item, str) and item.strip() for item in labels):
+        return tuple(str(item) for item in labels), resolved_name
+    raise NativeTableError(f"{context}.{key}: expected {length} integers or {length} labels")
 
 
-def _parse_table(row, context):
-    _fields(row, context, REQUIRED_TABLE_FIELDS, OPTIONAL_TABLE_FIELDS)
-    identifier = _identifier(row, context)
-    context = f"{context} {identifier}"
-    width = row["width"]
-    height = row["height"]
-    for key, value in (("width", width), ("height", height)):
-        if type(value) is not int or value <= 0:
-            raise NativeTableError(f"{context}.{key} is invalid")
-    order = row["order"]
-    if type(order) is not int or order < 0:
-        raise NativeTableError(f"{context}.order is invalid")
-    axes = {}
+def _parse_table_axes(
+    row: dict[str, Any],
+    width: int,
+    height: int,
+    context: str,
+) -> _TableAxes:
+    axes: dict[str, tuple[int, ...]] = {}
     for key in ("axis_x", "axis_y"):
         value = row.get(key)
         axes[key] = () if value is None else (_address(value, f"{context}.{key}"),)
@@ -364,6 +396,32 @@ def _parse_table(row, context):
         raise NativeTableError(f"{context}: static axis overlaps a graph axis")
     if not axes["axis_x"] and not static:
         raise NativeTableError(f"{context}: no axis is declared")
+    return _TableAxes(
+        axis_x=axes["axis_x"],
+        axis_y=axes["axis_y"],
+        static_axis_name=static_axis_name,
+        static_axis=static_axis,
+        static_axis_x_name=static_x_name,
+        static_axis_x=static_x,
+        static_axis_y_name=static_y_name,
+        static_axis_y=static_y,
+    )
+
+
+def _parse_table(row: dict[str, Any], context: str) -> NativeTable:
+    _fields(row, context, REQUIRED_TABLE_FIELDS, OPTIONAL_TABLE_FIELDS)
+    identifier = _identifier(row, context)
+    context = f"{context} {identifier}"
+    width = row["width"]
+    height = row["height"]
+    if type(width) is not int or width <= 0:
+        raise NativeTableError(f"{context}.width is invalid")
+    if type(height) is not int or height <= 0:
+        raise NativeTableError(f"{context}.height is invalid")
+    order = row["order"]
+    if type(order) is not int or order < 0:
+        raise NativeTableError(f"{context}.order is invalid")
+    table_axes = _parse_table_axes(row, width, height, context)
     storagetype = _storagetype(row["storagetype"], f"{context}.storagetype")
     mask = _mask(row.get("mask"), storagetype, f"{context}.mask")
     constant_content = row.get("constant_content", False)
@@ -377,8 +435,8 @@ def _parse_table(row, context):
         storagetype=storagetype,
         values_sha256=_sha256(row["values_sha256"], f"{context}.values_sha256"),
         pointer_bindings=_pointers(row["pointer_bindings"], context),
-        axis_x=axes["axis_x"],
-        axis_y=axes["axis_y"],
+        axis_x=table_axes.axis_x,
+        axis_y=table_axes.axis_y,
         name=_text(row["name"], f"{context}.name"),
         category=_text(row["category"], f"{context}.category"),
         order=order,
@@ -387,12 +445,12 @@ def _parse_table(row, context):
         coarse=_number(row["coarse"], f"{context}.coarse"),
         confidence=_evidence(row["confidence"], f"{context}.confidence"),
         **_scale(row, context),
-        static_axis_name=static_axis_name,
-        static_axis=static_axis,
-        static_axis_x_name=static_x_name,
-        static_axis_x=static_x,
-        static_axis_y_name=static_y_name,
-        static_axis_y=static_y,
+        static_axis_name=table_axes.static_axis_name,
+        static_axis=table_axes.static_axis,
+        static_axis_x_name=table_axes.static_axis_x_name,
+        static_axis_x=table_axes.static_axis_x,
+        static_axis_y_name=table_axes.static_axis_y_name,
+        static_axis_y=table_axes.static_axis_y,
         mask=mask,
         constant_content=constant_content,
         semantics=_text(row["semantics"], f"{context}.semantics"),
@@ -400,7 +458,7 @@ def _parse_table(row, context):
     )
 
 
-def _parse_axis(row, context):
+def _parse_axis(row: dict[str, Any], context: str) -> NativeAxis:
     _fields(row, context, REQUIRED_AXIS_FIELDS, SCALE_FIELDS)
     identifier = _identifier(row, context)
     context = f"{context} {identifier}"
@@ -428,12 +486,12 @@ def _parse_axis(row, context):
     )
 
 
-def _parse_absent(raw, context):
+def _parse_absent(raw: object, context: str) -> dict[str, str]:
     if raw is None:
         return {}
     if not isinstance(raw, dict) or not raw:
         raise NativeTableError(f"{context}.absent is not a mapping of roles")
-    absent = {}
+    absent: dict[str, str] = {}
     for identifier, reason in raw.items():
         if not IDENTIFIER_RE.fullmatch(str(identifier)):
             raise NativeTableError(f"{context}.absent.{identifier} is not a lowercase identifier")
@@ -441,7 +499,7 @@ def _parse_absent(raw, context):
     return absent
 
 
-def _parse_target(rom, row, context):
+def _parse_target(rom: str, row: object, context: str) -> Target:
     if not isinstance(row, dict):
         raise NativeTableError(f"{context}: target is not a mapping")
     actual = set(row)
@@ -484,11 +542,16 @@ def _parse_target(rom, row, context):
     )
 
 
-def _parse_inherited_target(rom, row, base, context):
+def _parse_inherited_target(
+    rom: str,
+    row: dict[str, Any],
+    base: Target,
+    context: str,
+) -> Target:
     _fields(row, context, INHERITED_TARGET_FIELDS, INHERITED_OPTIONAL_FIELDS)
     stock_sha256 = _sha256(row["stock_sha256"], f"{context}.stock_sha256")
     raw_overrides = row.get("values_sha256")
-    overrides = {}
+    overrides: dict[str, str] = {}
     if raw_overrides is not None:
         if not isinstance(raw_overrides, dict) or not raw_overrides:
             raise NativeTableError(f"{context}.values_sha256 must be a non-empty mapping")
@@ -531,9 +594,9 @@ def _parse_inherited_target(rom, row, base, context):
     )
 
 
-def _resolve_targets(rows, path):
-    bases = {}
-    inherited = []
+def _resolve_targets(rows: dict[str, Any], path: Path) -> dict[str, Target]:
+    bases: dict[str, Target] = {}
+    inherited: list[tuple[str, dict[str, Any], str]] = []
     for rom, row in rows.items():
         context = f"{path} [target.{rom}]"
         if not isinstance(row, dict):

@@ -1,4 +1,3 @@
-import json
 import tomllib
 import unittest
 from pathlib import Path
@@ -54,7 +53,9 @@ COMMON_TABLES.update(
 )
 
 DEFAULT_VISIBLE_TABLES = {
-    "Accelerator Pedal High-State Hysteresis": "Electronic Throttle Control / Accelerator Pedal / Thresholds",
+    "Accelerator Pedal High-State Hysteresis": (
+        "Electronic Throttle Control / Accelerator Pedal / Thresholds"
+    ),
     "Stationary Limiter Readiness Threshold": "Limiters / Engine Speed / Stationary",
     "Intake CVTC Target Correction - High-Detonation State": "Variable Valve Timing / Intake Cam",
     "Intake CVTC Target - Main": "Variable Valve Timing / Intake Cam",
@@ -188,6 +189,7 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         self.assertIsNone(definition_model.emittable(direct_map, {}, pres))
         overrides = {"table": {direct_map["addr"]: pres}}
         x_axis, y_axis = build_rom_defs._build_table_axes(direct_map, pres, overrides, {})
+        assert x_axis is not None
         self.assertEqual(x_axis["kind"], "static")
         self.assertEqual(x_axis["name"], "Channel")
         self.assertEqual(x_axis["static_values"], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
@@ -213,6 +215,7 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         self.assertIsNone(definition_model.emittable(implicit_map, {}, pres))
         overrides = {"table": {implicit_map["addr"]: pres}}
         x_axis, y_axis = build_rom_defs._build_table_axes(implicit_map, pres, overrides, {})
+        assert x_axis is not None
         self.assertEqual(x_axis["name"], "Coolant Temperature [deg C]")
         self.assertEqual(x_axis["static_values"][0], -40.0)
         self.assertNotIn("Raw input", x_axis["name"])
@@ -248,6 +251,8 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         x_axis, y_axis = build_rom_defs._build_table_axes(
             self.map, self.presentation, overrides, {}
         )
+        assert x_axis is not None
+        assert y_axis is not None
         self.assertEqual(x_axis["kind"], "static")
         self.assertEqual(x_axis["name"], "Engine Speed [RPM]")
         self.assertEqual(x_axis["length"], 16)
@@ -262,13 +267,14 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         )
 
     def test_masked_view_reuses_source_geometry_and_has_independent_scaling(self):
+        addr = str(self.map["addr"])
         pres = dict(self.presentation)
         pres["mask"] = "7F"
         overrides = {
-            "table": {self.map["addr"]: pres},
+            "table": {addr: pres},
             "masked_view": [
                 {
-                    "source": self.map["addr"],
+                    "source": addr,
                     "name": "Knock Window",
                     "category": "Ignition Timing / Knock Control",
                     "mask": "8000",
@@ -278,9 +284,9 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
                 }
             ],
         }
-        entries, grouped = definition_model.masked_views(overrides, {self.map["addr"]: self.map})
+        entries, grouped = definition_model.masked_views(overrides, {addr: self.map})
         self.assertEqual(len(entries), 1)
-        view = grouped[self.map["addr"]][0]
+        view = grouped[addr][0]
         self.assertEqual(view["mask"], "8000")
         self.assertEqual(view["expression"], "x")
 
@@ -312,7 +318,7 @@ class DefinitionPresentationPolicyTest(unittest.TestCase):
             definition_model.table_emit_enabled({"emit": 1}, False, "0000991a")
 
     def test_jk08a_defaults_visible_and_explicitly_hides_internal_maps(self):
-        with open(ROOT / "defs" / "JK08A.overrides.toml", "rb") as source:
+        with (ROOT / "defs" / "JK08A.overrides.toml").open("rb") as source:
             overrides = tomllib.load(source)
         self.assertTrue(definition_model.map_switching_enabled(overrides))
         default = definition_model.presentation_default_emit(overrides)

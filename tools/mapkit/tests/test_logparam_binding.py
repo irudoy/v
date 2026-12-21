@@ -1,7 +1,9 @@
+import ast
 import csv
-import json
+import operator
 import tomllib
 import unittest
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
@@ -9,6 +11,35 @@ from unittest.mock import patch
 from patches import rom_address_profiles
 from tools.logs import can_telemetry
 from tools.mapkit import build_rom_defs, definition_model, definition_projections
+
+_BIN_OPS: dict[type[ast.operator], Callable[[float, float], float]] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
+_UNARY_OPS: dict[type[ast.unaryop], Callable[[float], float]] = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+
+
+def _eval_scale_expr(expr: str, x: float) -> float:
+    def _eval(node: ast.AST) -> float:
+        if isinstance(node, ast.Expression):
+            return _eval(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+            return float(node.value)
+        if isinstance(node, ast.Name) and node.id == "x":
+            return float(x)
+        if isinstance(node, ast.UnaryOp) and type(node.op) in _UNARY_OPS:
+            return float(_UNARY_OPS[type(node.op)](_eval(node.operand)))
+        if isinstance(node, ast.BinOp) and type(node.op) in _BIN_OPS:
+            return float(_BIN_OPS[type(node.op)](_eval(node.left), _eval(node.right)))
+        raise ValueError(f"Unsupported scaling expression node: {ast.dump(node)}")
+
+    return _eval(ast.parse(expr, mode="eval"))
+
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE_ROM = "JK08A"
@@ -239,7 +270,7 @@ class ChannelDeclarationTest(unittest.TestCase):
         checked = {}
         for row in tracked_axes().values():
             channel_key = definition_model.axis_channel(row, overrides)
-            if not channel_key:
+            if channel_key is None or not channel_key:
                 continue
             (operand,) = [
                 token.target_addr
@@ -248,6 +279,7 @@ class ChannelDeclarationTest(unittest.TestCase):
                 )
                 if token.role == "indexed_by"
             ]
+            assert operand is not None
             field = fields.get(int(operand, 16))
             if field is None:
                 continue
@@ -256,27 +288,27 @@ class ChannelDeclarationTest(unittest.TestCase):
                 self.assertEqual(source, field)
                 calibration = calibrations[source]
                 self.assertEqual(calibration.offset, 0)
-                point = eval(  # the scaling vocabulary the ledger validates
-                    row["scale_expr"], {"__builtins__": {}}, {"x": 1}
-                )
+                point = _eval_scale_expr(row["scale_expr"], 1)
                 multiplier = point / calibration.factor
                 declared = declarations[operand].scale
                 self.assertIn(
                     round(multiplier),
-                    (1,) if declared else tuple(1 << shift for shift in range(8)),
+                    (1,) if declared is not None else tuple(1 << shift for shift in range(8)),
                 )
                 self.assertAlmostEqual(multiplier, round(multiplier))
-                if declared:
+                if declared is not None:
                     for raw in (0, 1, 1000, 3172):
                         self.assertAlmostEqual(
                             calibration.apply(raw),
-                            eval(declared, {"__builtins__": {}}, {"x": raw}),
+                            _eval_scale_expr(declared, raw),
                         )
             checked[row["addr"]] = (operand, round(multiplier))
         count_sources = {"ffff1170", "ffff1980"}
         for operand in count_sources:
             self.assertEqual(declarations[operand].scale, "x")
-            self.assertTrue(declarations[operand].units.endswith("[count]"))
+            units = declarations[operand].units
+            assert units is not None
+            self.assertTrue(units.endswith("[count]"))
         self.assertEqual(
             {operand for operand, _ in checked.values()},
             {operand for operand in declarations if int(operand, 16) in fields} - count_sources,
@@ -288,7 +320,7 @@ class ChannelDeclarationTest(unittest.TestCase):
         overrides = tracked_overrides()
         used = set()
         for row in tracked_axes().values():
-            if definition_model.axis_channel(row, overrides):
+            if definition_model.axis_channel(row, overrides) is not None:
                 used.update(
                     token.target_addr
                     for token in definition_model.provenance.parse_evidence(

@@ -22,7 +22,7 @@ def _rows_by_addr(path: Path, key: str) -> dict[str, dict[str, str]]:
 
 
 def _bank(rom: bytes, address: int) -> tuple[tuple[int, ...], ...]:
-    values = struct.unpack_from(">96H", rom, address)
+    values = tuple(int(value) for value in struct.unpack_from(">96H", rom, address))
     return tuple(values[row * ROW_WORDS : (row + 1) * ROW_WORDS] for row in range(ROW_COUNT))
 
 

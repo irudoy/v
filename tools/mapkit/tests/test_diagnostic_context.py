@@ -81,7 +81,7 @@ class DiagnosticContextTest(unittest.TestCase):
                 self.responses = iter(responses)
                 self.calls = 0
 
-            def run(self, _query, **_parameters):
+            def run(self, query, **parameters):
                 self.calls += 1
                 return next(self.responses)
 

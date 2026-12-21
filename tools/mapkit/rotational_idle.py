@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import dataclass
+from typing import Any
 
 from patches import rotational_idle as contract
 from patches import rotational_idle_layout
@@ -112,10 +113,12 @@ SLOT_FIELDS = (
         "0",
         12.5,
         50,
-        "Target idle engine speed held by rotating cylinder fuel cuts on this "
-        "map slot. Valid range: 400..3000 RPM (32..240 native counts). Lower "
-        "targets give a slower chop; higher targets (e.g. 1050..1200 RPM) give "
-        "higher coolant/oil flow for stationary cooldown.",
+        (
+            "Target idle engine speed held by rotating cylinder fuel cuts on this "
+            "map slot. Valid range: 400..3000 RPM (32..240 native counts). Lower "
+            "targets give a slower chop; higher targets (e.g. 1050..1200 RPM) give "
+            "higher coolant/oil flow for stationary cooldown."
+        ),
     ),
     (
         "air_add_native",
@@ -128,10 +131,12 @@ SLOT_FIELDS = (
         "0",
         1,
         20,
-        "Extra idle throttle airflow added to 0xFFFF122A on this map slot. "
-        "Directly controls how hard the PI controller cuts cylinders to hold "
-        "Target RPM (higher air_add = deeper chop and stronger fresh-air "
-        "scavenging). Valid range: 0..500 raw counts.",
+        (
+            "Extra idle throttle airflow added to 0xFFFF122A on this map slot. "
+            "Directly controls how hard the PI controller cuts cylinders to hold "
+            "Target RPM (higher air_add = deeper chop and stronger fresh-air "
+            "scavenging). Valid range: 0..500 raw counts."
+        ),
     ),
     (
         "fixed_ign_cmd",
@@ -144,16 +149,18 @@ SLOT_FIELDS = (
         "0",
         1,
         5,
-        "Absolute fixed ignition timing applied while Rotational Idle is active "
-        "on this map slot, disabling stock idle-ignition closed-loop fighting. "
-        "Higher timing (+12..+15 deg) yields crisper torque per fired stroke; "
-        "lower timing (+6..+10 deg) softens torque and deepens exhaust tone. "
-        "Valid range: +35..-10 deg BTDC (raw 75..120, 110 - raw).",
+        (
+            "Absolute fixed ignition timing applied while Rotational Idle is active "
+            "on this map slot, disabling stock idle-ignition closed-loop fighting. "
+            "Higher timing (+12..+15 deg) yields crisper torque per fired stroke; "
+            "lower timing (+6..+10 deg) softens torque and deepens exhaust tone. "
+            "Valid range: +35..-10 deg BTDC (raw 75..120, 110 - raw)."
+        ),
     ),
 )
 
 
-def _slot_controls():
+def _slot_controls() -> tuple[Control, ...]:
     controls = []
     for index in range(contract.SLOT_COUNT):
         slot = index + 1
@@ -199,8 +206,8 @@ ALL_CONTROLS = CONTROLS + SLOT_CONTROLS
 
 @dataclass(frozen=True)
 class DefinitionProjection:
-    maps: dict
-    overrides: dict
+    maps: dict[str, dict[str, Any]]
+    overrides: dict[str, Any]
     configuration_address: str
     enable_mask_address: str
     control_addresses: tuple[tuple[str, str], ...]
@@ -209,31 +216,31 @@ class DefinitionProjection:
     enable_bit_count: int
 
     @property
-    def editor_view_count(self):
+    def editor_view_count(self) -> int:
         return self.table_count + self.bitwise_switch_count
 
-    def address(self, key):
+    def address(self, key: str) -> str:
         return dict(self.control_addresses)[key]
 
 
-def address_key(address):
+def address_key(address: int) -> str:
     return f"{address:08x}"
 
 
-def load_layout():
+def load_layout() -> rotational_idle_layout.Layout:
     return rotational_idle_layout.load_layout()
 
 
-def _override_entries(overrides, key):
+def _override_entries(overrides: dict[str, Any], key: str) -> list[dict[str, Any]]:
     entries = overrides.get(key, [])
     if isinstance(entries, dict):
         entries = [entries]
     if not isinstance(entries, list):
-        raise ValueError(f"{key} must be a table or an array of tables")
+        raise TypeError(f"{key} must be a table or an array of tables")
     return entries
 
 
-def _enable_switch(address, rom="JK08A"):
+def _enable_switch(address: int, rom: str = "JK08A") -> dict[str, Any]:
     return {
         "name": "Rotational Idle Enable by Map",
         "category": "Rotational Idle / Map Enable",
@@ -257,7 +264,7 @@ def _enable_switch(address, rom="JK08A"):
     }
 
 
-def _scalar_model(address, control):
+def _scalar_model(address: int, control: Control) -> dict[str, Any]:
     return {
         "addr": address_key(address),
         "family": "direct-scalar",
@@ -285,7 +292,7 @@ def _scalar_model(address, control):
     }
 
 
-def _scalar_presentation(control):
+def _scalar_presentation(control: Control) -> dict[str, Any]:
     return {
         "name": control.name,
         "category": control.category,
@@ -297,7 +304,9 @@ def _scalar_presentation(control):
     }
 
 
-def _configuration_tables(configuration_address):
+def _configuration_tables(
+    configuration_address: int,
+) -> tuple[tuple[int, dict[str, Any], dict[str, Any]], ...]:
     return tuple(
         (
             configuration_address + control.offset,
@@ -308,17 +317,22 @@ def _configuration_tables(configuration_address):
     )
 
 
-def project_definition_model(maps, overrides, layout=None, target_rom=None):
+def project_definition_model(
+    maps: dict[str, dict[str, Any]],
+    overrides: dict[str, Any],
+    layout: rotational_idle_layout.Layout | None = None,
+    target_rom: str | None = None,
+) -> DefinitionProjection:
     """Add validated Rotational Idle controls to a definition model."""
-    layout = layout or load_layout()
-    target_rom = target_rom or layout.rom
+    resolved_layout = layout or load_layout()
+    resolved_rom = target_rom or resolved_layout.rom
     projected_maps = deepcopy(maps)
     projected_overrides = deepcopy(overrides)
     table_overrides = projected_overrides.get("table")
     if not isinstance(table_overrides, dict):
-        raise ValueError("definition overrides must contain a table mapping")
+        raise TypeError("definition overrides must contain a table mapping")
 
-    configuration_address = layout.configuration.start
+    configuration_address = resolved_layout.configuration.start
     enable_mask_address = configuration_address + ENABLE_MASK_OFFSET
     tables = _configuration_tables(configuration_address)
 
@@ -340,8 +354,9 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
             f"Rotational Idle bitwise-switch address {address_key(enable_mask_address)} collides"
         )
 
-    projected_overrides["bitwise_switch"] = deepcopy(bitwise_switches) + [
-        _enable_switch(enable_mask_address, target_rom)
+    projected_overrides["bitwise_switch"] = [
+        *deepcopy(bitwise_switches),
+        _enable_switch(enable_mask_address, resolved_rom),
     ]
 
     projection = DefinitionProjection(
@@ -357,24 +372,24 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
         bitwise_switch_count=1,
         enable_bit_count=contract.SLOT_COUNT,
     )
-    validate_projection(projection, maps, overrides, layout, target_rom=target_rom)
+    validate_projection(projection, maps, overrides, resolved_layout, target_rom=resolved_rom)
     return projection
 
 
-def validate_projection(projection, source_maps, source_overrides, layout=None, target_rom=None):
-    """Validate controls, bitwise switch, and source preservation."""
-    layout = layout or load_layout()
-    target_rom = target_rom or layout.rom
-    configuration_address = layout.configuration.start
-    enable_mask_address = configuration_address + ENABLE_MASK_OFFSET
+def _validate_projection_metadata(
+    projection: DefinitionProjection,
+    configuration_address: int,
+    enable_mask_address: int,
+) -> None:
     if projection.configuration_address != address_key(configuration_address):
         raise ValueError("Rotational Idle configuration_address differs")
     if projection.enable_mask_address != address_key(enable_mask_address):
         raise ValueError("Rotational Idle enable_mask_address differs")
-    if projection.control_addresses != tuple(
+    expected_controls = tuple(
         (control.key, address_key(configuration_address + control.offset))
         for control in ALL_CONTROLS
-    ):
+    )
+    if projection.control_addresses != expected_controls:
         raise ValueError("Rotational Idle control addresses differ")
     if projection.table_count != len(ALL_CONTROLS):
         raise ValueError("Rotational Idle projection must contain one table per control")
@@ -382,13 +397,43 @@ def validate_projection(projection, source_maps, source_overrides, layout=None, 
         raise ValueError("Rotational Idle projection must contain one bitwise switch")
     if projection.enable_bit_count != contract.SLOT_COUNT:
         raise ValueError("Rotational Idle enable switch must contain five bits")
+
+
+def _validate_source_preservation(
+    projection: DefinitionProjection,
+    source_maps: dict[str, dict[str, Any]],
+    source_overrides: dict[str, Any],
+) -> None:
+    for address, model in source_maps.items():
+        if projection.maps.get(address) != model:
+            raise ValueError(f"source map {address} changed during Rotational Idle projection")
+    for address, presentation in source_overrides.get("table", {}).items():
+        if projection.overrides["table"].get(address) != presentation:
+            raise ValueError(
+                f"source presentation {address} changed during Rotational Idle projection"
+            )
+
+
+def validate_projection(
+    projection: DefinitionProjection,
+    source_maps: dict[str, dict[str, Any]],
+    source_overrides: dict[str, Any],
+    layout: rotational_idle_layout.Layout | None = None,
+    target_rom: str | None = None,
+) -> DefinitionProjection:
+    """Validate controls, bitwise switch, and source preservation."""
+    resolved_layout = layout or load_layout()
+    resolved_rom = target_rom or resolved_layout.rom
+    configuration_address = resolved_layout.configuration.start
+    enable_mask_address = configuration_address + ENABLE_MASK_OFFSET
+    _validate_projection_metadata(projection, configuration_address, enable_mask_address)
     for address, model, presentation in _configuration_tables(configuration_address):
         key = address_key(address)
         if projection.maps.get(key) != model:
             raise ValueError(f"Rotational Idle calibration model {key} differs")
         if projection.overrides["table"].get(key) != presentation:
             raise ValueError(f"Rotational Idle calibration presentation {key} differs")
-    expected = _enable_switch(enable_mask_address, target_rom)
+    expected = _enable_switch(enable_mask_address, resolved_rom)
     actual = [
         entry
         for entry in _override_entries(projection.overrides, "bitwise_switch")
@@ -398,12 +443,5 @@ def validate_projection(projection, source_maps, source_overrides, layout=None, 
         raise ValueError(
             f"Rotational Idle bitwise switch at {address_key(enable_mask_address)} differs"
         )
-    for address, model in source_maps.items():
-        if projection.maps.get(address) != model:
-            raise ValueError(f"source map {address} changed during Rotational Idle projection")
-    for address, presentation in source_overrides.get("table", {}).items():
-        if projection.overrides["table"].get(address) != presentation:
-            raise ValueError(
-                f"source presentation {address} changed during Rotational Idle projection"
-            )
+    _validate_source_preservation(projection, source_maps, source_overrides)
     return projection

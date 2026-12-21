@@ -7,6 +7,7 @@ import json
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from tools.romviz.architecture_schema import (
     DEFAULT_SOURCE,
@@ -15,18 +16,26 @@ from tools.romviz.architecture_schema import (
     _display_path,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
-def _describe(architecture, node_id):
+    from tools.romviz.architecture import Architecture
+    from tools.romviz.architecture_schema import Edge
+
+
+def _describe(architecture: Architecture, node_id: str) -> str:
     node = architecture.nodes[node_id]
-    block = f" [{node.block}]" if node.block else ""
+    block = f" [{node.block}]" if node.block is not None and node.block else ""
     return f"{node.kind} {node.addr}{block}: {node.label}"
 
 
-def _print_check(architecture):
+def _print_check(architecture: Architecture) -> None:
     steps = [step for chain in architecture.chains for step in chain.steps]
     support = Counter(step.support for step in steps)
     kinds = Counter(node.kind for node in architecture.nodes.values())
-    owned = Counter(node.kind for node in architecture.nodes.values() if node.block)
+    owned = Counter(
+        node.kind for node in architecture.nodes.values() if node.block is not None and node.block
+    )
     print(
         f"architecture {architecture.rom}: {len(architecture.stages)} stages, "
         f"{len(architecture.blocks)} blocks, {len(architecture.endpoints)} endpoints, "
@@ -54,7 +63,7 @@ def _print_check(architecture):
     )
 
 
-def _command_check(architecture, _args):
+def _command_check(architecture: Architecture, _args: argparse.Namespace) -> int:
     if architecture.errors:
         for error in architecture.errors:
             print(error, file=sys.stderr)
@@ -64,7 +73,7 @@ def _command_check(architecture, _args):
     return 0
 
 
-def _command_blocks(architecture, _args):
+def _command_blocks(architecture: Architecture, _args: argparse.Namespace) -> int:
     for stage in architecture.stages:
         print(f"{stage.id} ({stage.lane}): {stage.name}")
         for block in architecture.blocks:
@@ -78,7 +87,7 @@ def _command_blocks(architecture, _args):
     return 0
 
 
-def _command_block(architecture, args):
+def _command_block(architecture: Architecture, args: argparse.Namespace) -> int:
     try:
         block = architecture.block(args.block)
     except KeyError:
@@ -117,7 +126,7 @@ def _command_block(architecture, args):
     return 0
 
 
-def _resolve_query(architecture, text):
+def _resolve_query(architecture: Architecture, text: str) -> str | None:
     matches = architecture.lookup(text)
     if not matches:
         print(f"{text} names no node", file=sys.stderr)
@@ -125,7 +134,7 @@ def _resolve_query(architecture, text):
     return matches[0]
 
 
-def _command_node(architecture, args):
+def _command_node(architecture: Architecture, args: argparse.Namespace) -> int:
     node_id = _resolve_query(architecture, args.address)
     if node_id is None:
         return 1
@@ -140,20 +149,21 @@ def _command_node(architecture, args):
             print(f"  {label}: {value}")
     if node.text:
         print(f"  {node.text}")
-    for title, edges, pick in (
+    sections: tuple[tuple[str, Sequence[Edge], Callable[[Edge], str]], ...] = (
         ("inputs", architecture.incoming.get(node_id, ()), lambda edge: edge.source),
         ("outputs", architecture.outgoing.get(node_id, ()), lambda edge: edge.target),
-    ):
+    )
+    for title, edges, pick in sections:
         if edges:
             print(f"  {title}:")
             for edge in sorted(edges, key=lambda edge: (edge.kind, pick(edge))):
-                print(
-                    f"    {edge.kind:7} {'+'.join(sorted(edge.roles)):18} {_describe(architecture, pick(edge))}"
-                )
+                roles = "+".join(sorted(edge.roles))
+                peer = _describe(architecture, pick(edge))
+                print(f"    {edge.kind:7} {roles:18} {peer}")
     return 0
 
 
-def _command_impact(architecture, args):
+def _command_impact(architecture: Architecture, args: argparse.Namespace) -> int:
     node_id = _resolve_query(architecture, args.address)
     if node_id is None:
         return 1
@@ -204,7 +214,7 @@ def _command_impact(architecture, args):
     return 0
 
 
-def _command_path(architecture, args):
+def _command_path(architecture: Architecture, args: argparse.Namespace) -> int:
     source = _resolve_query(architecture, args.start)
     target = _resolve_query(architecture, args.end)
     if source is None or target is None:
@@ -215,19 +225,17 @@ def _command_path(architecture, args):
         return 1
     print(_describe(architecture, source))
     for edge in steps:
-        print(
-            f"  -{edge.kind}/{'+'.join(sorted(edge.roles))}-> {_describe(architecture, edge.target)}"
-        )
+        roles = "+".join(sorted(edge.roles))
+        print(f"  -{edge.kind}/{roles}-> {_describe(architecture, edge.target)}")
     return 0
 
 
-def _command_chains(architecture, args):
+def _command_chains(architecture: Architecture, args: argparse.Namespace) -> int:
     for chain in architecture.chains:
         if args.chain and chain.id != args.chain:
             continue
-        print(
-            f"{chain.id}: {chain.name} -> {chain.quantity} at {architecture.nodes[chain.output].addr}"
-        )
+        output_addr = architecture.nodes[chain.output].addr
+        print(f"{chain.id}: {chain.name} -> {chain.quantity} at {output_addr}")
         if args.chain:
             print(f"  {chain.summary}")
             for number, step in enumerate(chain.steps, 1):
@@ -246,8 +254,8 @@ def _command_chains(architecture, args):
     return 0
 
 
-def _command_suggest(architecture, args):
-    node_ids = None
+def _command_suggest(architecture: Architecture, args: argparse.Namespace) -> int:
+    node_ids: list[str] | None = None
     if args.address:
         node_ids = []
         for text in args.address:
@@ -267,7 +275,7 @@ def _command_suggest(architecture, args):
     return 0
 
 
-def _command_json(architecture, args):
+def _command_json(architecture: Architecture, args: argparse.Namespace) -> int:
     text = json.dumps(architecture.export(), indent=1, ensure_ascii=False) + "\n"
     if args.output:
         Path(args.output).write_text(text, encoding="utf-8")
@@ -276,7 +284,11 @@ def _command_json(architecture, args):
     return 0
 
 
-def run_cli(architecture_cls, argv=None, default_source=DEFAULT_SOURCE):
+def run_cli(
+    architecture_cls: type[Architecture],
+    argv: Sequence[str] | None = None,
+    default_source: Path = DEFAULT_SOURCE,
+) -> int:
     parser = argparse.ArgumentParser(
         description="Validate and query the firmware architecture model."
     )
@@ -313,7 +325,7 @@ def run_cli(architecture_cls, argv=None, default_source=DEFAULT_SOURCE):
         for message in error.errors:
             print(message, file=sys.stderr)
         return 1
-    handler = {
+    handlers: dict[str, Callable[[Architecture, argparse.Namespace], int]] = {
         "check": _command_check,
         "blocks": _command_blocks,
         "block": _command_block,
@@ -323,7 +335,8 @@ def run_cli(architecture_cls, argv=None, default_source=DEFAULT_SOURCE):
         "chains": _command_chains,
         "suggest": _command_suggest,
         "json": _command_json,
-    }[args.command]
+    }
+    handler = handlers[args.command]
     if args.command not in {"check", "suggest"} and architecture.errors:
         print(
             f"warning: the architecture gate reports {len(architecture.errors)} errors; "

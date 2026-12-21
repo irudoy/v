@@ -1,7 +1,5 @@
 """GBR-relative word stores in the stock-code interpreter."""
 
-from itertools import product
-
 import pytest
 
 from tools.mapkit.sh2_interpreter import MASK, Sh2

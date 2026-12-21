@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -19,8 +20,8 @@ def _minimal_rom_entry(
     *,
     inherits: str | None = None,
     live_tuning=None,
-) -> dict:
-    entry: dict = {
+) -> dict[str, Any]:
+    entry: dict[str, Any] = {
         "rom_id": {
             "xmlid": xmlid,
             "internal_id_address": 0x8205,
@@ -102,7 +103,7 @@ def test_load_resolved_pack_returns_frozen_read_only_cache(tmp_path):
     loaded = rom_defs_pack.load_resolved_pack(pack_path)
     assert isinstance(loaded["SIB1"]["tables"], tuple)
     with pytest.raises(TypeError):
-        loaded["NEW"] = {}
+        cast("Any", loaded)["NEW"] = {}
     with pytest.raises(TypeError):
         loaded["SIB1"]["tables"][0]["name"] = "Mutated"
 
@@ -223,7 +224,7 @@ def test_sharded_pack_lazy_loading_check_stale_and_single_layout_isolation(tmp_p
     with pytest.raises(FileNotFoundError, match="baseb.romdef.json"):
         _ = lazy_pack["BASEB"]
 
-    # Restore and verify stale shard detection in check_sharded_pack and pruning in write_sharded_pack.
+    # Restore and verify stale-shard detection and pruning.
     build_rom_defs.write_sharded_pack(out_dir, files)
     (out_dir / "obsolete.romdef.json").write_text("{}", encoding="utf-8")
     failures = build_rom_defs.check_sharded_pack(out_dir, files)

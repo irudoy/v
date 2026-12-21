@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Audit JK08A tuning-editor names, categories, and visibility decisions."""
 
 from __future__ import annotations
@@ -11,12 +10,16 @@ import tomllib
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import map_switching_layout
+from patches import map_switching_layout  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 DEFAULT_SOURCE = ROOT / "defs" / "JK08A.overrides.toml"
 ADDRESS_IN_NAME = re.compile(r"\(0x[0-9A-Fa-f]+\)")
@@ -61,7 +64,7 @@ class AuditReport:
     categories: dict[str, int]
     hidden_non_tuning: dict[str, str]
 
-    def as_dict(self):
+    def as_dict(self) -> dict[str, Any]:
         return {
             "canonical_table_count": self.canonical_table_count,
             "visible_table_count": self.visible_table_count,
@@ -73,7 +76,7 @@ class AuditReport:
         }
 
 
-def _category_parts(category, context):
+def _category_parts(category: object, context: str) -> list[str]:
     if not isinstance(category, str) or not category:
         raise ValueError(f"{context}: missing category")
     parts = category.split(" / ")
@@ -86,7 +89,7 @@ def _category_parts(category, context):
     return parts
 
 
-def _validate_visible_name(name, context):
+def _validate_visible_name(name: object, context: str) -> None:
     if not isinstance(name, str) or not name or name.strip() != name:
         raise ValueError(f"{context}: invalid visible name")
     if ADDRESS_IN_NAME.search(name):
@@ -96,30 +99,30 @@ def _validate_visible_name(name, context):
             raise ValueError(f"{context}: visible name contains presentation detail {fragment!r}")
 
 
-def audit(path=DEFAULT_SOURCE):
-    path = Path(path)
-    with path.open("rb") as source:
-        raw = tomllib.load(source)
-    default_emit = raw.get("presentation", {}).get("default_emit")
-    if default_emit is not True:
-        raise ValueError("presentation.default_emit must remain true")
-    tables = raw.get("table")
-    if not isinstance(tables, dict):
-        raise ValueError("table presentation mapping is absent")
-
-    visible = {}
+def _collect_visible_tables(
+    tables: Mapping[str, Any],
+    *,
+    default_emit: bool,
+) -> dict[str, Mapping[str, Any]]:
+    visible: dict[str, Mapping[str, Any]] = {}
     for address, presentation in tables.items():
         context = f"table.{address}"
         emitted = presentation.get("emit", default_emit)
         if not isinstance(emitted, bool):
-            raise ValueError(f"{context}: emit must be Boolean")
+            raise TypeError(f"{context}: emit must be Boolean")
         if not emitted:
             continue
         _validate_visible_name(presentation.get("name"), context)
         _category_parts(presentation.get("category"), context)
         visible[address] = presentation
+    return visible
 
-    for index, view in enumerate(raw.get("masked_view", [])):
+
+def _audit_masked_views(
+    views: Sequence[Mapping[str, Any]],
+    visible: Mapping[str, Any],
+) -> None:
+    for index, view in enumerate(views):
         context = f"masked_view[{index}]"
         source = str(view.get("source", "")).lower()
         if source not in visible:
@@ -127,6 +130,12 @@ def audit(path=DEFAULT_SOURCE):
         _validate_visible_name(view.get("name"), context)
         _category_parts(view.get("category"), context)
 
+
+def _audit_non_tuning_and_pairs(
+    tables: Mapping[str, Any],
+    *,
+    default_emit: bool,
+) -> None:
     for address, reason in NON_TUNING_TABLES.items():
         presentation = tables.get(address)
         if presentation is None:
@@ -142,6 +151,8 @@ def audit(path=DEFAULT_SOURCE):
         if tables[primary]["category"] != tables[validation]["category"]:
             raise ValueError(f"table.{validation}: validation-copy category differs")
 
+
+def _audit_switchable_families(tables: Mapping[str, Any]) -> int:
     layout = map_switching_layout.load_layout()
     for family in layout.families:
         address = f"{family.canonical_address:08x}"
@@ -150,20 +161,39 @@ def audit(path=DEFAULT_SOURCE):
             raise ValueError(f"{family.key}: canonical presentation is absent")
         if family.name != presentation["name"]:
             raise ValueError(f"{family.key}: manifest and editor names differ")
+    return len(layout.families)
 
-    categories = Counter(presentation["category"] for presentation in visible.values())
+
+def audit(path: Path | str = DEFAULT_SOURCE) -> AuditReport:
+    path = Path(path)
+    with path.open("rb") as source:
+        raw = tomllib.load(source)
+    default_emit = raw.get("presentation", {}).get("default_emit")
+    if default_emit is not True:
+        raise ValueError("presentation.default_emit must remain true")
+    tables = raw.get("table")
+    if not isinstance(tables, dict):
+        raise TypeError("table presentation mapping is absent")
+
+    visible = _collect_visible_tables(tables, default_emit=default_emit)
+    views = raw.get("masked_view", [])
+    _audit_masked_views(views, visible)
+    _audit_non_tuning_and_pairs(tables, default_emit=default_emit)
+    switchable_family_count = _audit_switchable_families(tables)
+
+    categories = Counter(str(presentation["category"]) for presentation in visible.values())
     return AuditReport(
         canonical_table_count=len(tables),
         visible_table_count=len(visible),
         hidden_table_count=len(tables) - len(visible),
-        masked_view_count=len(raw.get("masked_view", [])),
-        switchable_family_count=len(layout.families),
+        masked_view_count=len(views),
+        switchable_family_count=switchable_family_count,
         categories=dict(sorted(categories.items())),
         hidden_non_tuning=NON_TUNING_TABLES,
     )
 
 
-def render_text(report):
+def render_text(report: AuditReport) -> str:
     lines = [
         "JK08A tuning-editor presentation audit",
         f"Canonical tables: {report.canonical_table_count}",
@@ -174,15 +204,16 @@ def render_text(report):
         "",
         "Visible categories:",
     ]
-    for category, count in report.categories.items():
-        lines.append(f"  {count:2}  {category}")
+    lines.extend(f"  {count:2}  {category}" for category, count in report.categories.items())
     lines.extend(("", "Explicit non-tuning exclusions:"))
-    for address, reason in report.hidden_non_tuning.items():
-        lines.append(f"  0x{int(address, 16):05X}  {reason}")
+    lines.extend(
+        f"  0x{int(address, 16):05X}  {reason}"
+        for address, reason in report.hidden_non_tuning.items()
+    )
     return "\n".join(lines) + "\n"
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Audit JK08A editor presentation and visibility")
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--format", choices=("text", "json"), default="text")
@@ -194,7 +225,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         report = audit(args.source)
-    except (OSError, ValueError) as error:
+    except (OSError, TypeError, ValueError) as error:
         parser.error(str(error))
     if args.check:
         print(

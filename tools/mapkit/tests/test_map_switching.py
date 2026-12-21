@@ -3,6 +3,7 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
+from typing import cast
 from unittest import mock
 
 from patches import map_switching_layout
@@ -87,7 +88,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.layout = map_switching_layout.load_layout()
-        with open(ROOT / "defs" / "JK08A.overrides.toml", "rb") as source:
+        with (ROOT / "defs" / "JK08A.overrides.toml").open("rb") as source:
             cls.overrides = tomllib.load(source)
         cls.maps = {
             map_switching.address_key(family.canonical_address): calibration(family)
@@ -303,7 +304,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         )
         with mock.patch.object(build_rom_defs.editor_ranges, "require_json_coverage"):
             rom_entry = build_rom_defs.build_rom_entry(
-                model,
+                cast("definition_model.TargetDefinitionModel", model),
                 checksum_layout=None,
             )
         tables = rom_entry["tables"]
@@ -329,6 +330,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
             "JK08A", self.maps, self.overrides
         )
         self.assertIsNotNone(projection)
+        assert projection is not None
         self.assertIsNotNone(projection.map_switching)
         self.assertIsNotNone(projection.rolling_launch)
         self.assertEqual(projection.slot_editor_view_count, 70)

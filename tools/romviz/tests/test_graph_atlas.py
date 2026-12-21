@@ -120,9 +120,11 @@ def fixture_rows():
 def test_foreign_layout_uses_only_its_actual_symbol_addresses():
     knowledge = graph_atlas.Knowledge(fixture_rows())
     home, foreign = knowledge.model("7mfk"), knowledge.model("jk00d")
-    assert set(node.addr for node in home.nodes.values()) == {"00003000", "ffff1000", "ffff1002"}
-    assert set(node.addr for node in foreign.nodes.values()) == {"00004000", "ffff2000", "ffff2002"}
-    assert foreign.nodes["signal:ffff2000"].meta["shape"]["width"] == 32
+    assert {node.addr for node in home.nodes.values()} == {"00003000", "ffff1000", "ffff1002"}
+    assert {node.addr for node in foreign.nodes.values()} == {"00004000", "ffff2000", "ffff2002"}
+    shape = foreign.nodes["signal:ffff2000"].meta["shape"]
+    assert isinstance(shape, dict)
+    assert shape["width"] == 32
     assert foreign.nodes["signal:ffff2000"].meta["summaryLayout"] == "7mfk"
     assert foreign.nodes["function:00004000"].block == "engine-speed"
     assert len(home.chains) == 1
@@ -861,7 +863,7 @@ def test_semantic_object_binding_respects_image_scope_and_preserves_geometry(ima
     if images is not None:
         rows["symbols"][0]["props"]["images"] = images
     knowledge = graph_atlas.Knowledge(rows)
-    original = {
+    original: dict[str, object] = {
         "id": "function:00003000",
         "kind": "reviewed-function",
         "start": 0x3000,
@@ -870,16 +872,18 @@ def test_semantic_object_binding_respects_image_scope_and_preserves_geometry(ima
         "label": "Producer",
     }
     for image in ("JK08A", "JK00A"):
-        item = deepcopy(original)
+        item: dict[str, object] = deepcopy(original)
         architecture = {"layout": "7mfk", "image": image}
         model._bind_objects([item], architecture, knowledge)
         expected = not images or image in images
         assert ("binding" in item) == expected
         assert {key: value for key, value in item.items() if key != "binding"} == original
         if expected:
-            assert item["binding"]["availability"] == "bound"
-            assert item["binding"]["image"] == image
-            assert item["binding"]["reference"] == "producer/fn/7mfk-00003000"
+            binding = item["binding"]
+            assert isinstance(binding, dict)
+            assert binding["availability"] == "bound"
+            assert binding["image"] == image
+            assert binding["reference"] == "producer/fn/7mfk-00003000"
 
 
 def test_sibling_image_inherits_layout_census_while_preserving_own_entries():

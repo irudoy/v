@@ -17,7 +17,7 @@ class RomvizClusterExportTest(unittest.TestCase):
         for elem_id in ("arch-clusters", "arch-flags", "arch-bus"):
             self.assertIn(f'id="{elem_id}"', html)
             self.assertIn(f'"{elem_id}"', js)
-        if shutil.which("node"):
+        if shutil.which("node") is not None:
             result = subprocess.run(
                 ["node", "--check", str(ROOT / "tools/romviz/architecture.js")],
                 capture_output=True,
@@ -219,7 +219,8 @@ class LiveRomvizClusterTest(unittest.TestCase):
             self.assertEqual(len(blk_cl), len(set(blk_cl)))
             self.assertEqual(set(blk_cl), blk_fns)
 
-        # Cross-ROM curated blocks (VQ37/8MFK/SH7059) export complete curated partitions with zero standalone.
+        # Cross-ROM curated blocks (VQ37/8MFK/SH7059) export complete curated
+        # partitions with zero standalone functions.
         for layout, image, block_ids in (
             (
                 "jk78c",

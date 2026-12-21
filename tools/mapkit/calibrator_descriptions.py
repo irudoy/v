@@ -80,7 +80,7 @@ def normalize_table_key(name: str) -> tuple[str, int | None, str | None]:
     m_map = _MAP_SLOT_RE.match(clean)
     if m_map:
         slot = int(m_map.group(1))
-        clean = m_map.group(2)
+        clean = str(m_map.group(2))
 
     m_lc = _LC_SLOT_RE.match(clean)
     if m_lc:
@@ -109,8 +109,7 @@ def normalize_table_key(name: str) -> tuple[str, int | None, str | None]:
 
 def normalize_axis_key(name: str) -> str:
     clean = " ".join((name or "").split())
-    clean = clean.removesuffix(" [stored count]")
-    return clean
+    return clean.removesuffix(" [stored count]")
 
 
 def table_description(

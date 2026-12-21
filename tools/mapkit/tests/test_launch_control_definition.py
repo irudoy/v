@@ -3,6 +3,7 @@
 import struct
 import unittest
 from types import SimpleNamespace
+from typing import cast
 
 from patches import launch_control as contract
 from patches import launch_control_layout
@@ -125,7 +126,7 @@ class LaunchControlDefinitionTest(unittest.TestCase):
             native_bitwise_switches=bitwise,
         )
         rom_entry = build_rom_defs.build_rom_entry(
-            model,
+            cast("definition_model.TargetDefinitionModel", model),
             checksum_layout=None,
         )
         json_tables = rom_entry["tables"]
