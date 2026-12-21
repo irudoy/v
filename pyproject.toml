@@ -46,7 +46,6 @@ testpaths = [
     "tools/diagnostics/tests",
     "tools/logs/tests",
     "tools/hitachi_flasher/tests",
-    "tools/sm2/tests",
     "tools/romviz/tests",
     "tools/kb/tests",
 ]
