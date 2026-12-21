@@ -1,0 +1,497 @@
+"""Definition pack, diagnostic, DTC, switch, and checksum object builders for romviz."""
+
+from __future__ import annotations
+
+from collections import defaultdict
+from collections.abc import Mapping
+import json
+from pathlib import Path
+
+from patches import rom_checksums
+from tools.mapkit import rom_defs_pack
+from tools.romviz.model_manifests import (
+    ModelError,
+    _display_path,
+    _hex,
+    _humanize,
+    _meta,
+    _object,
+    _parse_address,
+    _read_csv,
+    _repo_path,
+    _storage_width,
+)
+
+
+def _definition_rom(path, target_rom):
+    """Resolve one ROM entry from a JSON ROM definition pack."""
+    path = Path(path)
+    try:
+        by_id = rom_defs_pack.load_resolved_pack(path)
+    except (OSError, json.JSONDecodeError, ValueError) as error:
+        raise ModelError(f"definition pack cannot be loaded: {path}: {error}") from error
+    rom = by_id.get(target_rom)
+    if rom is None:
+        found = ", ".join(repr(k) for k in sorted(by_id))
+        raise ModelError(
+            f"{path}: definition identity {target_rom!r} not found (have {found})"
+        )
+    return rom
+
+
+def _published_tables(manifest):
+    """The names under which the published definition of an image shows each start.
+
+    A table carries its name and category. An axis carries its name and the
+    tables that use it, because one axis serves several tables.
+    """
+    source = manifest.get("definition_pack") or manifest.get("published_definition")
+    if not source:
+        return None
+    path = _repo_path(source)
+    rom = _definition_rom(path, manifest["rom"])
+    tables = defaultdict(list)
+    axes = {}
+    for table in rom.get("tables") or ():
+        address = table.get("address")
+        if address is None or table.get("type") in {"Switch", "BitwiseSwitch"}:
+            continue
+        name = table.get("name", "")
+        category = table.get("category", "")
+        start = _parse_address(address, f"{path}: {name}")
+        tables[f"{start:08x}"].append({"name": name, "category": category})
+        for mirror_addr in table.get("mirrors") or ():
+            mirror_start = _parse_address(mirror_addr, f"{path}: {name} mirror")
+            tables[f"{mirror_start:08x}"].append({"name": name, "category": category})
+        for axis_key in ("x_axis", "y_axis"):
+            axis = table.get(axis_key)
+            if not axis or axis.get("kind") != "rom" or axis.get("address") is None:
+                continue
+            axis_name = axis.get("name", "")
+            for raw_axis_addr in (axis["address"], *(axis.get("mirrors") or ())):
+                axis_start = _parse_address(raw_axis_addr, f"{path}: {name} / {axis_name}")
+                record = axes.setdefault((f"{axis_start:08x}", axis_name), [])
+                if name not in record:
+                    record.append(name)
+    for (start, name), users in axes.items():
+        tables[start].append({"name": name, "axisOf": users})
+    return {"source": _display_path(path), "tables": dict(sorted(tables.items()))}
+
+
+def _switch_hex_len(data_hex, context):
+    if not isinstance(data_hex, str) or not data_hex.strip():
+        raise ModelError(f"{context}: missing or empty data_hex")
+    try:
+        raw = bytes.fromhex(data_hex)
+    except ValueError as error:
+        raise ModelError(f"{context}: invalid data_hex {data_hex!r}") from error
+    if not raw:
+        raise ModelError(f"{context}: empty switch state data")
+    return len(raw)
+
+
+def _definition_pack_objects(manifest, rom_size):
+    """Load emitted target addresses from the JSON definition pack."""
+    path = _repo_path(manifest["definition_pack"])
+    rom = _definition_rom(path, manifest["rom"])
+
+    source_name = _display_path(path)
+    map_objects = []
+    switch_objects = []
+    axes = {}
+    map_index = 0
+    switch_index = 0
+
+    for table in rom.get("tables") or ():
+        table_type = table.get("type", "")
+        name = table.get("name") or ""
+        category = table.get("category") or ""
+        description = " ".join((table.get("description") or "").split())
+
+        if table_type == "Switch":
+            states = table.get("states")
+            if not isinstance(states, (list, tuple)) or not states:
+                raise ModelError(f"{path}: switch {name!r} has no states")
+            if any(not isinstance(st, Mapping) for st in states):
+                raise ModelError(f"{path}: switch {name!r} has non-object state entry")
+            state_names = [str(st.get("name") or "") for st in states if st.get("name")]
+            if any(st.get("segments") is not None for st in states):
+                seg_lists = []
+                for st_idx, st in enumerate(states):
+                    segs = st.get("segments")
+                    if not isinstance(segs, (list, tuple)) or not segs:
+                        raise ModelError(
+                            f"{path}: switch {name!r} state #{st_idx} is missing non-empty segments"
+                        )
+                    seg_lists.append(segs)
+                seg_count = len(seg_lists[0])
+                if any(len(segs) != seg_count for segs in seg_lists):
+                    raise ModelError(
+                        f"{path}: switch {name!r} has mismatched segment counts across states"
+                    )
+                for seg_idx in range(seg_count):
+                    seg_starts = set()
+                    seg_sizes = []
+                    for st_idx, segs in enumerate(seg_lists):
+                        seg = segs[seg_idx]
+                        if not isinstance(seg, Mapping) or "address" not in seg:
+                            raise ModelError(
+                                f"{path}: switch {name!r} state #{st_idx} segment #{seg_idx} is missing address"
+                            )
+                        ctx = f"{path}: switch {name!r} state #{st_idx} segment #{seg_idx}"
+                        seg_starts.add(_parse_address(seg["address"], ctx))
+                        seg_sizes.append(_switch_hex_len(seg.get("data_hex"), ctx))
+                    if len(seg_starts) != 1:
+                        raise ModelError(
+                            f"{path}: switch {name!r} segment #{seg_idx} addresses differ across states"
+                        )
+                    seg_start = next(iter(seg_starts))
+                    seg_size = max(seg_sizes)
+                    if seg_start + seg_size > rom_size:
+                        raise ModelError(f"{path}: switch {name!r} segment #{seg_idx} exceeds ROM")
+                    switch_objects.append(_object(
+                        object_id=f"definition-switch:{switch_index}:{seg_start:08x}",
+                        layer="patches",
+                        kind="definition-switch",
+                        start=seg_start,
+                        end=seg_start + seg_size,
+                        label=name or f"Definition switch {_hex(seg_start)}",
+                        source=source_name,
+                        description=description,
+                        role=category,
+                        patch="definition-controls",
+                        patch_status="available",
+                        tags=("patch", "definition-control", category, table_type),
+                        meta=_meta(
+                            storage=table.get("storage_type"),
+                            states=", ".join(state_names),
+                        ),
+                    ))
+                    switch_index += 1
+            else:
+                address = table.get("address")
+                if address is None:
+                    raise ModelError(f"{path}: switch {name!r} is missing address")
+                start = _parse_address(address, f"{path}: {name or table_type}")
+                size = max(
+                    _switch_hex_len(st.get("data_hex"), f"{path}: switch {name!r} state #{st_idx}")
+                    for st_idx, st in enumerate(states)
+                )
+                if start + size > rom_size:
+                    raise ModelError(f"{path}: switch {name!r} exceeds ROM")
+                switch_objects.append(_object(
+                    object_id=f"definition-switch:{switch_index}:{start:08x}",
+                    layer="patches",
+                    kind="definition-switch",
+                    start=start,
+                    end=start + size,
+                    label=name or f"Definition switch {_hex(start)}",
+                    source=source_name,
+                    description=description,
+                    role=category,
+                    patch="definition-controls",
+                    patch_status="available",
+                    tags=("patch", "definition-control", category, table_type),
+                    meta=_meta(
+                        storage=table.get("storage_type"),
+                        states=", ".join(state_names),
+                    ),
+                ))
+                switch_index += 1
+            continue
+
+        address = table.get("address")
+        if address is None:
+            continue
+        start = _parse_address(address, f"{path}: {name or table_type}")
+        try:
+            width = int(table.get("size_x", 1))
+            height = int(table.get("size_y", 1))
+        except (TypeError, ValueError) as error:
+            raise ModelError(f"{path}: {name or table_type} has invalid geometry") from error
+        if width <= 0 or height <= 0:
+            raise ModelError(f"{path}: {name or table_type} has nonpositive geometry")
+        element_bytes = _storage_width(table.get("storage_type"))
+        if element_bytes is None:
+            raise ModelError(
+                f"{path}: unsupported storage {table.get('storage_type')!r}"
+            )
+        size = width * height * element_bytes
+        if start + size > rom_size:
+            raise ModelError(f"{path}: table {name!r} exceeds ROM")
+
+        if table_type == "BitwiseSwitch":
+            bit_names = [
+                str(bit.get("name") or "")
+                for bit in (table.get("bits") or ())
+                if bit.get("name")
+            ]
+            switch_objects.append(_object(
+                object_id=f"definition-switch:{switch_index}:{start:08x}",
+                layer="patches",
+                kind="definition-switch",
+                start=start,
+                end=start + size,
+                label=name or f"Definition switch {_hex(start)}",
+                source=source_name,
+                description=description,
+                role=category,
+                patch="definition-controls",
+                patch_status="available",
+                tags=("patch", "definition-control", category, table_type),
+                meta=_meta(
+                    storage=table.get("storage_type"),
+                    states=", ".join(bit_names),
+                ),
+            ))
+            switch_index += 1
+            continue
+
+        scaling = table.get("scaling") or {}
+        table_addrs = [start] + [
+            _parse_address(m_addr, f"{path}: {name} mirror")
+            for m_addr in (table.get("mirrors") or ())
+        ]
+        for addr_idx, tbl_start in enumerate(table_addrs):
+            if tbl_start + size > rom_size:
+                raise ModelError(f"{path}: table {name!r} exceeds ROM")
+            related = []
+            for axis_key, axis_type in (("x_axis", "X Axis"), ("y_axis", "Y Axis")):
+                axis = table.get(axis_key)
+                if not axis or axis.get("kind") != "rom" or axis.get("address") is None:
+                    continue
+                axis_storage = axis.get("storage_type")
+                axis_bytes = _storage_width(axis_storage)
+                if axis_bytes is None:
+                    raise ModelError(
+                        f"{path}: unsupported axis storage {axis_storage!r}"
+                    )
+                try:
+                    count = int(axis.get("length", 0))
+                except (TypeError, ValueError) as error:
+                    raise ModelError(f"{path}: invalid axis geometry") from error
+                axis_mirrors = list(axis.get("mirrors") or ())
+                if addr_idx == 0:
+                    raw_axis_addr = axis["address"]
+                elif addr_idx - 1 < len(axis_mirrors):
+                    raw_axis_addr = axis_mirrors[addr_idx - 1]
+                else:
+                    raw_axis_addr = axis["address"]
+                axis_start = _parse_address(
+                    raw_axis_addr,
+                    f"{path}: {name} / {axis.get('name')}",
+                )
+                axis_end = axis_start + count * axis_bytes
+                if count <= 0 or axis_end > rom_size:
+                    raise ModelError(f"{path}: axis {axis.get('name')!r} exceeds ROM")
+                record = axes.setdefault(axis_start, {
+                    "end": axis_end,
+                    "labels": set(),
+                    "types": set(),
+                    "storage": set(),
+                    "maps": [],
+                })
+                record["end"] = max(record["end"], axis_end)
+                record["labels"].add(axis.get("name") or f"Axis {_hex(axis_start)}")
+                record["types"].add(axis_type)
+                record["storage"].add(axis_storage)
+                record["maps"].append((tbl_start, name or "Map"))
+                related.append({
+                    "label": axis.get("name") or "Axis",
+                    "address": axis_start,
+                })
+
+            map_objects.append(_object(
+                object_id=f"definition-map:{map_index}:{tbl_start:08x}",
+                layer="maps",
+                kind="definition-map",
+                start=tbl_start,
+                end=tbl_start + size,
+                label=name or f"Map {_hex(tbl_start)}",
+                source=source_name,
+                description=description,
+                role=category,
+                tags=("map", "definition", table_type, category),
+                meta=_meta(
+                    dimensions=f"{width}x{height}",
+                    storage=table.get("storage_type"),
+                    units=scaling.get("units", ""),
+                    scaling=scaling.get("expression", ""),
+                    category=category,
+                ),
+                related=related,
+            ))
+            map_index += 1
+
+    axis_objects = []
+    for start, record in sorted(axes.items()):
+        labels = sorted(record["labels"])
+        uses = record["maps"]
+        axis_objects.append(_object(
+            object_id=f"definition-axis:{start:08x}",
+            layer="axes",
+            kind="definition-axis",
+            start=start,
+            end=record["end"],
+            label=labels[0] if len(labels) == 1 else f"Shared axis {_hex(start)}",
+            source=source_name,
+            description="; ".join(labels),
+            role=", ".join(sorted(record["types"])),
+            tags=("axis", "definition", *record["types"]),
+            meta=_meta(
+                storage=", ".join(sorted(record["storage"])),
+                map_uses=len(uses),
+            ),
+            related=[
+                {"label": label, "address": address}
+                for address, label in uses[:16]
+            ],
+        ))
+    return map_objects, axis_objects, switch_objects
+
+
+def _diagnostic_objects(manifest, rom_size):
+    path = _repo_path(manifest["diagnostic_bindings"])
+    by_address = defaultdict(list)
+    for row in _read_csv(path):
+        try:
+            address = _parse_address(row["firmware_addr"])
+        except ModelError:
+            continue
+        if address < rom_size:
+            by_address[address].append(row)
+    objects = []
+    for address, rows in sorted(by_address.items()):
+        labels = sorted({row["diagnostic_label"] for row in rows if row["diagnostic_label"]})
+        ids = sorted({row["id"] for row in rows})
+        objects.append(_object(
+            object_id=f"diagnostic-binding:{address:08x}",
+            layer="diagnostics",
+            kind="diagnostic-binding",
+            start=address,
+            end=address + 1,
+            label=labels[0] if len(labels) == 1 else f"{len(rows)} diagnostic bindings",
+            source="; ".join(
+                f"{_display_path(path)}:{row['_line']}" for row in rows
+            ),
+            description="; ".join(labels),
+            note="\n\n".join(row["note"] for row in rows if row["note"]),
+            confidence=", ".join(sorted({row["confidence"] for row in rows})),
+            role=", ".join(sorted({row["kind"] for row in rows})),
+            exact_extent=False,
+            tags=("diagnostic", *(row["kind"] for row in rows)),
+            meta=_meta(bindings=len(rows), ids=", ".join(ids[:8])),
+        ))
+    return objects
+
+
+def _dtc_objects(manifest, rom_size):
+    path = _repo_path(manifest["dtc"])
+    objects = []
+    for row in _read_csv(path):
+        record = _parse_address(row["record_addr"], f"{path}:{row['_line']}")
+        attribute = _parse_address(row["attribute_addr"], f"{path}:{row['_line']}")
+        attribute_size = max(1, len(row["stock_attribute"]) // 2)
+        for kind, address, size, label in (
+            ("dtc-record", record, 12, f"{row['dtc']} descriptor"),
+            ("dtc-attribute", attribute, attribute_size, f"{row['dtc']} attribute"),
+        ):
+            if address + size > rom_size:
+                raise ModelError(f"{path}:{row['_line']}: DTC range exceeds ROM")
+            objects.append(_object(
+                object_id=f"{kind}:{row['index']}:{address:08x}",
+                layer="diagnostics",
+                kind=kind,
+                start=address,
+                end=address + size,
+                label=label,
+                source=f"{_display_path(path)}:{row['_line']}",
+                description=row["note"],
+                confidence=row["confidence"],
+                role=row["group"],
+                tags=("dtc", kind, row["group"], row["dtc"]),
+                meta=_meta(
+                    index=row["index"],
+                    stock_attribute=row["stock_attribute"] if kind == "dtc-attribute" else "",
+                    disabled_attribute=row["disabled_attribute"] if kind == "dtc-attribute" else "",
+                ),
+            ))
+    return objects
+
+
+def _switch_objects(overrides_path, overrides, rom_size):
+    objects = []
+    for index, row in enumerate(overrides.get("switch", [])):
+        start = _parse_address(row["address"])
+        width = _storage_width(row.get("storage")) or 1
+        count = int(row.get("size", 1))
+        size = width * count
+        if start + size > rom_size:
+            raise ModelError(f"{overrides_path}: switch {row.get('name')} exceeds ROM")
+        states = ", ".join(item["name"] for item in row.get("state", []))
+        objects.append(_object(
+            object_id=f"definition-switch:{index}:{start:08x}",
+            layer="patches",
+            kind="definition-switch",
+            start=start,
+            end=start + size,
+            label=row.get("name", f"Definition switch {_hex(start)}"),
+            source=_display_path(overrides_path),
+            description=row.get("description", ""),
+            role=row.get("category", ""),
+            patch="definition-controls",
+            patch_status="available",
+            tags=("patch", "definition-control", row.get("category", "")),
+            meta=_meta(storage=row.get("storage"), states=states),
+        ))
+    return objects
+
+
+def _checksum_objects(rom, registry_value, rom_size):
+    registry = _repo_path(registry_value)
+    try:
+        layout = rom_checksums.layout_for_rom(rom, registry)
+    except rom_checksums.ChecksumError as error:
+        raise ModelError(str(error)) from error
+    if layout.rom_size != rom_size:
+        raise ModelError(
+            f"{registry}: checksum layout for {rom} has size {layout.rom_size:#x}, "
+            f"expected {rom_size:#x}"
+        )
+    source_name = f"{_display_path(registry)} [layout.{layout.key}]"
+    objects = []
+    for name, start, width in layout.checksum_fields:
+        objects.append(_object(
+            object_id=f"checksum-field:{name}",
+            layer="integrity",
+            kind="checksum-field",
+            start=start,
+            end=start + width,
+            label=f"{_humanize(name)} field",
+            source=source_name,
+            description="Stored checksum reference from the registered target layout.",
+            role="checksum field",
+            tags=("checksum", "field"),
+            meta=_meta(width_bytes=width),
+        ))
+    for domain in layout.domains:
+        name = domain.key
+        start = domain.start
+        end = domain.end
+        exclusions = domain.exclusions
+        if not (0 <= start < end <= rom_size):
+            raise ModelError(f"{registry}: invalid checksum domain {name}")
+        objects.append(_object(
+            object_id=f"checksum-domain:{name}",
+            layer="integrity",
+            kind="checksum-domain",
+            start=start,
+            end=end,
+            label=f"{_humanize(name)} domain",
+            source=source_name,
+            description="Half-open checksum coverage domain.",
+            role="checksum domain",
+            tags=("checksum", "domain"),
+            meta=_meta(excluded_words=len(exclusions)),
+        ))
+    return objects
