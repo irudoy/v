@@ -1,23 +1,19 @@
-// Ignition state-code surface adapter template for the SH7059 1ND layout.
+// Shared SH7059 VQ37 ignition state-code surface adapter template (1ND, 1ME3B,
+// 1EK7A; target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
-// The mode-selected half of the 1ND ignition coordinator 0x00074D98 reads
-// four 8x8 state-code surfaces through one literal that holds the 8x8 lookup
-// 0x000285B4. The adapter identifies the requested table base in r4 and
-// substitutes the active slot of the matching family; every other base
-// reaches the stock lookup unchanged. The lookup takes r4 to r7 and one stack
-// argument and returns through PR, so the adapter leaves r4 to r7, r15, and
-// PR untouched apart from the substituted r4; r0 to r3 carry no lookup input.
-//
-// The source uses the canonical coordinates of the injected block and the
-// 1ND0A stock addresses. The target projection relocates the block behind the
-// VQ37 fuel-cut coordinator wrapper and binds the stock lookup, the four
-// table bases, and the four pointer tables from the exact ROM address
-// profile. The slot-selection logic is local because the shared adapter
-// helper lies outside SH BRA displacement range.
+// The mode-selected half of the ignition coordinator reads four 8x8 state-code
+// surfaces through one literal holding the 8x8 lookup routine. The adapter
+// identifies the requested table base in r4 and substitutes the active slot of
+// the matching family; every other base reaches the stock lookup unchanged.
+// The lookup takes r4..r7 and one stack argument and returns through PR, so
+// the adapter preserves r4..r7 (apart from substituted r4), r15, and PR.
+// The slot-selection logic is local because the shared adapter helper lies
+// outside SH BRA displacement range.
 //
 // Every JMP delay slot must remain NOP.
 
-.org 0x000D5080
+.org MS_IGNITION_STATE_ADAPTER_ORG
 ignition_state_adapter:
 mov.l @(ignition_state_stock_lookup,pc),r3
 mov.l @(ignition_state_3_base,pc),r0
@@ -54,22 +50,22 @@ nop
 
 .align 4
 ignition_state_stock_lookup:
-.long 0x000285B4
+.long MS_IGNITION_STATE_STOCK_LOOKUP
 ignition_state_3_base:
-.long 0x0000A610
+.long MS_IGNITION_STATE_3_BASE
 ignition_state_3_pointers:
-.long 0x000D5100
+.long MS_IGNITION_STATE_3_PTRS
 ignition_state_4_base:
-.long 0x0000A710
+.long MS_IGNITION_STATE_4_BASE
 ignition_state_4_pointers:
-.long 0x000D5114
+.long MS_IGNITION_STATE_4_PTRS
 ignition_state_5_base:
-.long 0x0000A690
+.long MS_IGNITION_STATE_5_BASE
 ignition_state_5_pointers:
-.long 0x000D5128
+.long MS_IGNITION_STATE_5_PTRS
 ignition_state_6_7_base:
-.long 0x0000A6D0
+.long MS_IGNITION_STATE_6_7_BASE
 ignition_state_6_7_pointers:
-.long 0x000D513C
+.long MS_IGNITION_STATE_6_7_PTRS
 ignition_state_selector:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE

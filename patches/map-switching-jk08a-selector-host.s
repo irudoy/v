@@ -1,5 +1,7 @@
-// Selector host for JK08A five-slot map switching with stationary menu,
-// moving cruise direct gesture, and cruise-free brake+APP arbitration.
+// Shared SH-2E five-slot map-switching selector host template with stationary
+// menu, moving cruise direct gesture, and cruise-free brake+APP arbitration
+// (canonical 7MFK/JK08A coordinates; target bindings supplied via per-target
+// .equ header from patches/target_symbols.py).
 //
 // Calls the displaced stock ASCD host first, validates active index and
 // feedback state, samples ASCD MAIN, and delegates stationary menu + arbitration
@@ -9,7 +11,7 @@
 //
 // Uses caller-saved r0..r7 and preserves PR and stack layout.
 
-.org 0x000D2108
+.org MS_SELECTOR_HOST_ORG
 selector_host:
 sts.l pr,@-r15
 mov.l @(host_stock_function,pc),r0
@@ -60,7 +62,7 @@ mov #0x0,r4
 host_read_main:
 mov.l @(host_ascd_status,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst MS_ASCD_MAIN_MASK,r0
 bt host_call_menu
 add 0x2,r4
 host_call_menu:
@@ -211,18 +213,18 @@ lds.l @r15+,pr
 rts
 nop
 
-.org 0x000D2254
+.org MS_SELECTOR_HOST_POOL_ORG
 host_stock_function:
-.long 0x000D09D8
+.long MS_SELECTOR_HOST_STOCK
 host_selector_state:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE
 host_current_code:
-.long 0xFFFF2A85
+.long MS_BUTTON_STATE
 host_ascd_status:
-.long 0xFFFF41AE
+.long MS_ASCD_STATUS
 host_limiter_commit:
-.long 0x000D3660
+.long MS_LIMITER_COMMIT_ORG
 host_cf_menu:
-.long 0x000D6E20
+.long CF_ROM_BASE + 0x620
 host_cf_finalize:
-.long 0x000D6900
+.long CF_ROM_BASE + 0x100

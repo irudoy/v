@@ -99,20 +99,45 @@ def test_runtime_binding_reads_keep_the_cached_machine_input_unchanged():
     assert runtime_bindings.canonical_symbols("can_telemetry")
 
 
-def test_the_ignition_state_template_names_the_adapter_source_numbers():
+def test_the_ignition_state_template_uses_symbolic_equ_bindings():
+    from patches import target_symbols
+
     source = (
         runtime_targets.ROOT
         / "patches"
         / runtime_targets.IGNITION_STATE_ADAPTER_SOURCE
     ).read_text(encoding="utf-8")
-    numbers = {
-        int(item, 16) for item in runtime_targets.NUMBER_RE.findall(source)
-    }
+    for token in (
+        "MS_IGNITION_STATE_ADAPTER_ORG",
+        "MS_IGNITION_STATE_STOCK_LOOKUP",
+        "MS_IGNITION_STATE_3_BASE",
+        "MS_IGNITION_STATE_3_PTRS",
+        "MS_IGNITION_STATE_4_BASE",
+        "MS_IGNITION_STATE_4_PTRS",
+        "MS_IGNITION_STATE_5_BASE",
+        "MS_IGNITION_STATE_5_PTRS",
+        "MS_IGNITION_STATE_6_7_BASE",
+        "MS_IGNITION_STATE_6_7_PTRS",
+        "MS_SELECTOR_STATE",
+    ):
+        assert token in source
+    syms = target_symbols.symbols_for_rom("1ND0A")
+    profile = runtime_targets.rom_address_profiles.profile_for_rom("1ND0A")
     template = runtime_targets.ignition_state_template()
     assert set(template) == set(runtime_targets.IGNITION_STATE_FAMILY_NAMES)
-    for table, pointers in template.values():
-        assert {table, pointers} <= numbers
-    assert runtime_targets.IGNITION_STATE_TEMPLATE_LOOKUP in numbers
+    assert syms["MS_IGNITION_STATE_STOCK_LOOKUP"] == runtime_targets.IGNITION_STATE_TEMPLATE_LOOKUP
+    for idx, (family_key, (table, pointers)) in enumerate(
+        (
+            ("ignition_surface_state_3", template["ignition_surface_state_3"]),
+            ("ignition_surface_state_4", template["ignition_surface_state_4"]),
+            ("ignition_surface_state_5", template["ignition_surface_state_5"]),
+            ("ignition_surface_state_6_7", template["ignition_surface_state_6_7"]),
+        ),
+        start=3,
+    ):
+        suffix = "6_7" if idx == 6 else str(idx)
+        assert syms[f"MS_IGNITION_STATE_{suffix}_BASE"] == table
+        assert syms[f"MS_IGNITION_STATE_{suffix}_PTRS"] == pointers + profile.rom_delta
 
 
 def test_runtime_registry_covers_all_supported_families():
@@ -182,9 +207,11 @@ def test_relocated_8mfk_sources_cover_alignment_variants(rom):
         + 8
     )
 
-    assert "mov #0xE,r1\nthrottle_copy_loop:\nmov.w @r5+,r2" in limiter
-    assert "throttle_copy_loop:\nmov.l @r5+,r2" not in limiter
-    assert f".long 0x{fuel_tail:08X}" in limiter
+    assert ".equ MS_LIMITER_THROTTLE_UNALIGNED, 0x1" in limiter
+    expanded = map_switching_assembly.expand_includes(limiter)
+    assert "mov #0xE,r1\nthrottle_copy_loop:\nmov.w @r5+,r2" in expanded
+    assert "throttle_copy_loop:\nmov.l @r5+,r2" not in expanded
+    assert f".long 0x{fuel_tail:08X}" in expanded
 
     map_parsed = map_switching_assembly.validate_assembly_sources(
         target.map_layout
@@ -254,12 +281,13 @@ def test_vq37_sources_encode_target_variants(rom):
     limiter = target.map_layout.source_text_by_unit["limiter_commit"]
     adapters = target.map_layout.source_text_by_unit["lookup_adapters"]
 
-    assert "fuel_cap_copy_loop" in limiter
-    assert "fuel_curve_copy_loop" in limiter
-    assert limiter.count("mov.w @r2+,r6") == 2
-    assert limiter.count("mov.w @r2,r0") == 1
+    expanded_limiter = map_switching_assembly.expand_includes(limiter)
+    assert "fuel_cap_copy_loop" in expanded_limiter
+    assert "fuel_curve_copy_loop" in expanded_limiter
+    assert expanded_limiter.count("mov.w @r2+,r6") == 2
+    assert expanded_limiter.count("mov.w @r2,r0") == 1
     for offset in (0x10, 0x14, 0x38):
-        assert f".long 0x{profile.injected_ram.start + offset:08X}" in limiter
+        assert f".long 0x{profile.injected_ram.start + offset:08X}" in expanded_limiter
     assert "fuel_compensation_alternate_base" in adapters
     assert "idle_ignition_pool_2_adapter" in adapters
 
@@ -653,8 +681,11 @@ def test_the_sources_test_the_ascd_main_bit_of_the_target(rom, mask):
         runtime_targets.runtime_bindings.layout_of(rom)
     ) == mask
     assert runtime_targets.ascd_main_mask("7mfk") == 0x80
-    assert host.count(
-        f"mov.b @r1,r0\ntst 0x{mask:02X},r0\nbt host_call_menu\n"
+    assert f".equ MS_ASCD_MAIN_MASK, 0x{mask:X}\n" in host
+    assert "tst MS_ASCD_MAIN_MASK,r0\n" in host
+    expanded = map_switching_assembly.expand_includes(host)
+    assert expanded.count(
+        f"mov.b @r1,r0\ntst 0x{mask:X},r0\nbt host_call_menu\n"
     ) == 1
 
 

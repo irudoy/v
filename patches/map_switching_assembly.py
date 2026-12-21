@@ -11,6 +11,7 @@ code or writes a ROM.
 from __future__ import annotations
 
 import argparse
+import ast
 from dataclasses import dataclass
 from pathlib import Path
 import re
@@ -34,8 +35,14 @@ LABEL_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):$")
 # later statements write in place of the number; a define of another value
 # serves C alone.
 INCLUDE_RE = re.compile(r'^\.include\s+"(?P<name>[A-Za-z0-9_.-]+\.h)"$')
+EQU_RE = re.compile(r"^\.equ\s+(?P<name>[A-Z][A-Z0-9_]*)\s*,\s*(?P<expr>.+)$")
+IF_RE = re.compile(r"^\.if\s+(?P<expr>.+)$")
 DEFINE_RE = re.compile(r"^#define\s+(?P<name>[A-Z][A-Z0-9_]*)\s+(?P<value>.+)$")
 SYMBOL_RE = re.compile(r"(?<![A-Za-z0-9_])[A-Z][A-Z0-9_]*(?![A-Za-z0-9_])")
+DIRECTIVE_EXPR_RE = re.compile(
+    r"^(?P<prefix>\.(?:org|long|word|byte)\s+|(?:bra|bsr)\s+)(?P<body>.+)$",
+    re.IGNORECASE,
+)
 INCLUDE_DIR = Path(__file__).resolve().parent
 REGISTER_RE = re.compile(r"\b(?:r(?:1[0-5]|[0-9])|pr|gbr|sr|mach|macl)\b")
 CONTROL_RE = re.compile(r"^(bra|bsr|bt|bf|jmp|jsr|rts)\b", re.IGNORECASE)
@@ -485,13 +492,109 @@ def _header_symbols(name, path, line_number):
     return symbols
 
 
-def expand_includes(source, path="<source>"):
-    """Return `source` with each `.include` line blanked and the integer
-    symbols of its header written as hexadecimal numbers after it.
+def _eval_expr(expr, symbols, path="<source>", line_number=0):
+    """Safely evaluate a constant integer expression over ``symbols``."""
+    try:
+        tree = ast.parse(expr.strip(), mode="eval")
+    except SyntaxError as error:
+        raise ValueError(
+            f"{path}:{line_number}: invalid constant expression {expr!r}"
+        ) from error
 
-    The statements, the GNU input, and the assembled bytes are those of the
-    numbers themselves, and every line keeps its number.
-    """
+    def _visit(node):
+        if isinstance(node, ast.Expression):
+            return _visit(node.body)
+        if isinstance(node, ast.Constant) and isinstance(node.value, int) and not isinstance(node.value, bool):
+            return int(node.value)
+        if isinstance(node, ast.Name):
+            if node.id not in symbols:
+                raise ValueError(
+                    f"{path}:{line_number}: undefined assembly symbol {node.id!r}"
+                )
+            return int(symbols[node.id])
+        if isinstance(node, ast.UnaryOp):
+            val = _visit(node.operand)
+            if isinstance(node.op, ast.UAdd):
+                return +val
+            if isinstance(node.op, ast.USub):
+                return -val
+            if isinstance(node.op, ast.Invert):
+                return ~val
+        if isinstance(node, ast.BinOp):
+            left = _visit(node.left)
+            right = _visit(node.right)
+            if isinstance(node.op, ast.Add):
+                return left + right
+            if isinstance(node.op, ast.Sub):
+                return left - right
+            if isinstance(node.op, ast.BitAnd):
+                return left & right
+            if isinstance(node.op, ast.BitOr):
+                return left | right
+            if isinstance(node.op, ast.BitXor):
+                return left ^ right
+            if isinstance(node.op, ast.LShift):
+                return left << right
+            if isinstance(node.op, ast.RShift):
+                return left >> right
+        raise ValueError(
+            f"{path}:{line_number}: unsupported expression node in {expr!r}"
+        )
+
+    return _visit(tree)
+
+
+def _format_hex(value, *, width=None):
+    if value < 0:
+        return f"-0x{-value:X}"
+    if width is not None:
+        return f"0x{value:0{width}X}"
+    if value > 0xFFFF:
+        return f"0x{value:08X}"
+    return f"0x{value:X}"
+
+
+def _substitute_symbols_in_line(raw_line, symbols, path, line_number):
+    """Expand symbolic expressions in one active assembly statement."""
+    code = _strip_comment(raw_line)
+    comment = raw_line[len(code):]
+    stripped = code.strip()
+    if not stripped or not symbols:
+        return raw_line
+    expr_match = DIRECTIVE_EXPR_RE.fullmatch(stripped)
+    if expr_match is not None:
+        prefix = expr_match.group("prefix")
+        body = expr_match.group("body")
+        lower_prefix = prefix.strip().lower()
+        width = 8 if lower_prefix in (".org", ".long", "bra", "bsr") else None
+        parts = [part.strip() for part in body.split(",")]
+        rendered_parts = []
+        changed = False
+        for part in parts:
+            if any(tok in symbols for tok in SYMBOL_RE.findall(part)):
+                rendered_parts.append(
+                    _format_hex(
+                        _eval_expr(part, symbols, path, line_number),
+                        width=width,
+                    )
+                )
+                changed = True
+            else:
+                rendered_parts.append(part)
+        if changed:
+            leading = code[: len(code) - len(code.lstrip())]
+            return leading + prefix + ", ".join(rendered_parts) + comment
+    replaced = SYMBOL_RE.sub(
+        lambda item: (
+            _format_hex(symbols[item[0]]) if item[0] in symbols else item[0]
+        ),
+        code,
+    )
+    return replaced + comment
+
+
+def expand_c_includes(source, path="<source>"):
+    """Expand only C ``.include "*.h"`` ``#define`` headers, keeping ``.equ``/``.if`` intact."""
     symbols = {}
     lines = []
     for line_number, raw_line in enumerate(source.splitlines(), 1):
@@ -503,15 +606,80 @@ def expand_includes(source, path="<source>"):
             lines.append("")
             continue
         if symbols:
-            raw_line = SYMBOL_RE.sub(
+            code = _strip_comment(raw_line)
+            comment = raw_line[len(code):]
+            code = SYMBOL_RE.sub(
                 lambda item: (
-                    f"0x{symbols[item[0]]:X}"
+                    _format_hex(symbols[item[0]])
                     if item[0] in symbols
                     else item[0]
                 ),
-                raw_line,
+                code,
             )
+            raw_line = code + comment
         lines.append(raw_line)
+    return "\n".join(lines) + "\n"
+
+
+def expand_includes(source, path="<source>", *, symbols=None):
+    """Expand ``.include "*.h"``, ``.equ``, ``.if``/``.else``/``.endif``, and symbols.
+
+    Directives and inactive conditional lines become empty lines so every
+    statement preserves its original line number.
+    """
+    active_symbols = {} if symbols is None else dict(symbols)
+    cond_stack = []
+    lines = []
+    for line_number, raw_line in enumerate(source.splitlines(), 1):
+        stripped = _strip_comment(raw_line).strip()
+        if_match = IF_RE.fullmatch(stripped)
+        if if_match:
+            parent_active = all(item[1] for item in cond_stack)
+            branch_val = (
+                bool(_eval_expr(if_match["expr"], active_symbols, path, line_number))
+                if parent_active
+                else False
+            )
+            cond_stack.append([parent_active, branch_val, False])
+            lines.append("")
+            continue
+        if stripped == ".else":
+            if not cond_stack:
+                raise ValueError(f"{path}:{line_number}: .else without .if")
+            parent_active, branch_val, seen_else = cond_stack[-1]
+            if seen_else:
+                raise ValueError(f"{path}:{line_number}: duplicate .else in .if block")
+            cond_stack[-1] = [parent_active, parent_active and (not branch_val), True]
+            lines.append("")
+            continue
+        if stripped == ".endif":
+            if not cond_stack:
+                raise ValueError(f"{path}:{line_number}: .endif without .if")
+            cond_stack.pop()
+            lines.append("")
+            continue
+        if cond_stack and not all(item[1] for item in cond_stack):
+            lines.append("")
+            continue
+        inc_match = INCLUDE_RE.fullmatch(stripped)
+        if inc_match:
+            active_symbols.update(
+                _header_symbols(inc_match["name"], path, line_number)
+            )
+            lines.append("")
+            continue
+        equ_match = EQU_RE.fullmatch(stripped)
+        if equ_match:
+            active_symbols[equ_match["name"]] = _eval_expr(
+                equ_match["expr"], active_symbols, path, line_number
+            )
+            lines.append("")
+            continue
+        lines.append(
+            _substitute_symbols_in_line(raw_line, active_symbols, path, line_number)
+        )
+    if cond_stack:
+        raise ValueError(f"{path}: unclosed .if block")
     return "\n".join(lines) + "\n"
 
 
@@ -522,14 +690,14 @@ def _values(text, path, line_number):
     return values
 
 
-def parse_source_text(source, path, start, end):
+def parse_source_text(source, path, start, end, *, symbols=None):
     """Parse the deliberately small SH-2E source subset this module accepts."""
     path = Path(path)
     labels = {}
     statements = []
     cursor = start
     for line_number, raw_line in enumerate(
-        expand_includes(source, path).splitlines(), 1
+        expand_includes(source, path, symbols=symbols).splitlines(), 1
     ):
         line = _strip_comment(raw_line).strip()
         if not line:
@@ -605,11 +773,14 @@ def parse_source_text(source, path, start, end):
     return ParsedSource(path, labels, tuple(statements))
 
 
-def parse_source(path, start, end):
+def parse_source(path, start, end, *, symbols=None, rom="JK08A"):
     """Parse one tracked assembly source file."""
     path = Path(path)
+    if symbols is None:
+        from patches import target_symbols
+        symbols = target_symbols.symbols_for_rom(rom)
     return parse_source_text(
-        path.read_text(encoding="utf-8"), path, start, end
+        path.read_text(encoding="utf-8"), path, start, end, symbols=symbols
     )
 
 
@@ -1471,6 +1642,9 @@ def validate_assembly_sources(layout=None):
     parsed_by_unit = {}
     source_texts = layout.source_text_by_unit
 
+    from patches import target_symbols
+    rom_symbols = target_symbols.symbols_for_rom(layout.rom)
+
     for unit in layout.assembly_units:
         source_path = source_dir / unit.source
         if unit.key in source_texts:
@@ -1479,10 +1653,11 @@ def validate_assembly_sources(layout=None):
                 source_path,
                 unit.span.start,
                 unit.span.end,
+                symbols=rom_symbols,
             )
         else:
             parsed = parse_source(
-                source_path, unit.span.start, unit.span.end
+                source_path, unit.span.start, unit.span.end, symbols=rom_symbols
             )
         parsed_by_unit[unit.key] = parsed
         _validate_sh7058s_instruction_subset(parsed)

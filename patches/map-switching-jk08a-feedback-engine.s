@@ -1,4 +1,6 @@
-// Fail-closed MIL indicator pulse engine for JK08A CAN 0x551.
+// Shared SH-2E fail-closed MIL indicator pulse engine template for CAN 0x551
+// (canonical 7MFK/JK08A coordinates; target bindings supplied via per-target
+// .equ header from patches/target_symbols.py).
 //
 // Runs after the stock 0x551 serializer. Calls cruise_free_feedback_ext first
 // to enforce the 10.24 ms tachometer/menu interlock and check MSCF v2
@@ -11,7 +13,7 @@
 // are never modified by Map Switching.
 // Preserves PR and uses caller-saved r0..r7.
 
-.org 0x000D3760
+.org MS_FEEDBACK_ENGINE_ORG
 cruise_feedback_engine:
 sts.l pr,@-r15
 mov.l @(feedback_cf_ext,pc),r0
@@ -54,7 +56,17 @@ bt feedback_clear
 mov.b @(0x6,r5),r0
 extu.b r0,r1
 
-// MIL request (0x551 byte 3, bit 5, active-high 0x20).
+// MIL request (0x551 byte 3, active-high MS_FEEDBACK_MIL_MASK).
+.if MS_FEEDBACK_PRESERVE_STOCK_MIL
+// Preserve any independently asserted stock MIL during the OFF phase.
+mov r6,r0
+cmp/eq 0x1,r0
+bf feedback_advance
+mov.l @(feedback_mil_byte,pc),r4
+mov.b @r4,r0
+or MS_FEEDBACK_MIL_MASK,r0
+mov.b r0,@r4
+.else
 mov.l @(feedback_mil_byte,pc),r4
 mov.b @r4,r0
 and 0xDF,r0
@@ -67,6 +79,7 @@ or r0,r7
 feedback_mil_store:
 mov r7,r0
 mov.b r0,@r4
+.endif
 
 feedback_advance:
 add 0x1,r1
@@ -121,13 +134,13 @@ lds.l @r15+,pr
 rts
 nop
 
-.org 0x000D3840
+.org MS_FEEDBACK_ENGINE_POOL_ORG
 feedback_selector_state:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE
 feedback_mil_byte:
-.long 0xFFFF3AD8
+.long MS_FEEDBACK_MIL_BYTE
 feedback_phase_counts:
 .word 0x0A0A
 .word 0xFFFF
 feedback_cf_ext:
-.long 0x000D6BE0
+.long CF_ROM_BASE + 0x3E0

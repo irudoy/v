@@ -1,16 +1,16 @@
-// Ghidra SuperH source for the exact JK08A idle-ignition map-switching
-// adapter.
+// Shared SH-2E template for the idle-ignition map-switching adapter
+// (canonical 7MFK/JK08A coordinates; target bindings supplied via per-target
+// .equ header from patches/target_symbols.py).
 //
-// The stock function at 0x0004AFDC loads the shared implicit-axis wrapper
-// through literal 0x0004B224. This adapter replaces that one wrapper literal,
-// selects slot storage only for the two hardware-confirmed idle-ignition
-// bases, and passes every other base to the stock wrapper unchanged.
+// Replaces one shared implicit-axis wrapper literal, selects slot storage
+// only for the two hardware-confirmed idle-ignition bases, and passes every
+// other base to the stock wrapper unchanged.
 //
 // Every BRA delay slot must remain NOP. On SH-2E, a PC-relative MOV in that
 // slot uses the branch destination plus two as its PC basis, not the static
 // address of the delay-slot instruction.
 
-.org 0x000D4000
+.org MS_IDLE_IGNITION_ADAPTER_ORG
 idle_ignition_adapter:
 mov.l @(idle_ignition_stock_wrapper,pc),r3
 mov.l @(cold_idle_ignition_base,pc),r0
@@ -32,16 +32,16 @@ mov.l @(map_switching_selector,pc),r0
 jmp @r0
 nop
 
-.org 0x000D4024
+.org MS_IDLE_IGNITION_ADAPTER_POOL_ORG
 cold_idle_ignition_base:
-.long 0x00012196
+.long MS_COLD_IDLE_IGNITION_BASE
 idle_ignition_base:
-.long 0x0001219E
+.long MS_IDLE_IGNITION_BASE
 idle_ignition_stock_wrapper:
-.long 0x00026370
+.long MS_IDLE_IGNITION_STOCK_WRAPPER
 map_switching_selector:
-.long 0x000D2270
+.long MS_ADAPTER_HELPER_ORG
 cold_idle_ignition_pointers:
-.long 0x000D4040
+.long MS_COLD_IDLE_IGNITION_PTRS
 idle_ignition_pointers:
-.long 0x000D4054
+.long MS_IDLE_IGNITION_PTRS

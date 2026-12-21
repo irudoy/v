@@ -17,6 +17,7 @@ from patches import can_telemetry
 from patches import can_telemetry_layout as layout_model
 from patches import can_telemetry_profile
 from patches import map_switching_assembly as common
+from patches import target_symbols
 
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("can-telemetry-payloads.toml")
@@ -412,13 +413,14 @@ def validate_assembly_sources(layout=None):
     parsed_by_unit = {}
     expected_literals = layout.source_literal_by_unit or _expected_long_literals()
     source_texts = layout.source_text_by_unit
+    rom_symbols = target_symbols.symbols_for_rom(layout.rom)
     for unit in layout.assembly_units:
         source_path = source_dir / unit.source
         source = source_texts.get(unit.key)
         if source is None:
             source = source_path.read_text(encoding="utf-8")
         parsed = common.parse_source_text(
-            source, source_path, unit.span.start, unit.span.end
+            source, source_path, unit.span.start, unit.span.end, symbols=rom_symbols
         )
         parsed_by_unit[unit.key] = parsed
         _validate_instruction_forms(parsed)

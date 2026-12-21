@@ -1,5 +1,7 @@
-// JK08A cruise-free Map Switching selector, stationary 0x284 latch, and
-// startup/arbitration helpers.
+// Shared SH-2E cruise-free Map Switching selector, stationary 0x284 latch,
+// and startup/arbitration helpers template (canonical 7MFK/JK08A coordinates;
+// target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
 // Dedicated expansion RAM: 0xFFFF6000..0xFFFF601F (32 bytes):
 //   +0x00  stationary_flags (bit0=observed, bit1=stationary_valid)
@@ -22,7 +24,7 @@
 // ---------------------------------------------------------------------------
 // 1. cruise_free_startup_init @ 0x000D6820 (32 bytes)
 // ---------------------------------------------------------------------------
-.org 0x000D6820
+.org CF_ROM_BASE + 0x020
 cruise_free_startup_init:
 mov.l @(cf_init_ram,pc),r1
 mov #0x0,r0
@@ -41,13 +43,13 @@ nop
 
 .align 4
 cf_init_ram:
-.long 0xFFFF6000
+.long CF_RAM_BASE
 
 // ---------------------------------------------------------------------------
 // 2. stationary_rx_wrapper @ 0x000D6840 (192 bytes)
 // Hooked at 0x00021850 (stock 0x000C3B14 hcan1_receive_payload_dispatch).
 // ---------------------------------------------------------------------------
-.org 0x000D6840
+.org CF_ROM_BASE + 0x040
 stationary_rx_wrapper:
 sts.l pr,@-r15
 mov.l @(stat_stock_rx_dispatch,pc),r0
@@ -63,16 +65,16 @@ bt stat_return
 
 mov.l @(stat_port_state,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst CF_PORT_READY_MASK,r0
 bt stat_reset_unobserved
 mov.l @(stat_hcan1_state,pc),r1
 mov.b @r1,r0
-tst 0x1,r0
+tst CF_HCAN1_INIT_MASK,r0
 bt stat_reset_unobserved
 
 mov.l @(stat_rx_state,pc),r1
 mov.b @r1,r0
-tst 0x8,r0
+tst CF_RX_NEW_FRAME_MASK,r0
 bt stat_no_new_frame
 
 mov.l @(stat_rx_raw_hi,pc),r1
@@ -145,19 +147,19 @@ nop
 
 .align 4
 stat_stock_rx_dispatch:
-.long 0x000C3B14
+.long CF_STOCK_RX_DISPATCH
 stat_cf_ram:
-.long 0xFFFF6000
+.long CF_RAM_BASE
 stat_config_addr:
-.long 0x000D6800
+.long CF_ROM_BASE
 stat_port_state:
-.long 0xFFFF4185
+.long CF_PORT_STATE
 stat_hcan1_state:
-.long 0xFFFF4195
+.long CF_HCAN1_STATE
 stat_rx_state:
-.long 0xFFFF3B37
+.long CF_RX_STATE
 stat_rx_raw_hi:
-.long 0xFFFF3B3D
+.long CF_RX_RAW_SPEED
 
 // ---------------------------------------------------------------------------
 // 3. cruise_free_step @ 0x000D6900 (through cf_commit_with_mil & validator)
@@ -168,7 +170,7 @@ stat_rx_raw_hi:
 //   3 = menu owned tick -> clear brake+APP only (keep menu + tach), reason=6, mirror
 //   4 = feedback active -> if cf_phase in (2,3) continue Mode 3, else clear brake+APP, reason=6
 // ---------------------------------------------------------------------------
-.org 0x000D6900
+.org CF_ROM_BASE + 0x100
 cruise_free_step:
 sts.l pr,@-r15
 mov.l @(cf_ram_base,pc),r5
@@ -203,20 +205,25 @@ extu.w r0,r0
 tst r0,r0
 bf cf_fail_rpm
 mov.l @(cf_rpm_coarse,pc),r1
+.if CF_RPM_COARSE_16BIT
+mov.w @r1,r0
+extu.w r0,r0
+.else
 mov.b @r1,r0
 extu.b r0,r0
+.endif
 tst r0,r0
 bf cf_fail_rpm
 
 // Precondition 2: live stationary contract.
-bsr 0x000D6D1C
+bsr CF_ROM_BASE + 0x51C
 nop
 bf cf_fail_stationary
 
-// Precondition 3: brake switch (FFFF2451.7). Release while active (phase 2/3) commits.
+// Precondition 3: brake switch (CF_BRAKE_MASK). Release while active (phase 2/3) commits.
 mov.l @(cf_brake_byte,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst CF_BRAKE_MASK,r0
 bt cf_brake_released_check
 
 // Precondition 4: dual APP1 / APP2 valid range and |APP1 - APP2| <= diff_max.
@@ -329,7 +336,7 @@ mov #0x5,r0
 cmp/hs r0,r4
 bt cf_fail_brake
 mov #0x2,r7
-bsr 0x000D6FC8
+bsr CF_ROM_BASE + 0x7C8
 nop
 mov #0x0,r0
 mov.b r0,@(0x8,r5)
@@ -475,7 +482,7 @@ nop
 // Fixed-anchor shared helper: validate MSCF v2 record at r6; r5 = CF RAM.
 // On failure clears CF[0..7] and CF[0xA..0xF] fail-closed and returns r0 = 0.
 // On success returns r0 = 1. Clobbers r0, r1, r2. Preserves r4, r5, r6, r7.
-.org 0x000D6AE8
+.org CF_ROM_BASE + 0x2E8
 cf_validate_cfg_local:
 mov.l @r6,r1
 mov.l @(cf_magic_word,pc),r2
@@ -548,23 +555,23 @@ nop
 
 .align 4
 cf_ram_base:
-.long 0xFFFF6000
+.long CF_RAM_BASE
 cf_config_base:
-.long 0x000D6800
+.long CF_ROM_BASE
 cf_selector_state:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE
 cf_diag_status:
-.long 0xFFFF2A84
+.long CF_DIAG_STATUS
 cf_rpm_fine:
-.long 0xFFFF11EE
+.long CF_RPM_FINE
 cf_rpm_coarse:
-.long 0xFFFF11BC
+.long CF_RPM_COARSE
 cf_brake_byte:
-.long 0xFFFF2451
+.long CF_BRAKE_BYTE
 cf_app1_addr:
-.long 0xFFFF269E
+.long CF_APP1_ADDR
 cf_app2_addr:
-.long 0xFFFF26A2
+.long CF_APP2_ADDR
 cf_magic_word:
 .long 0x4D534346
 cf_sentinel_word:
@@ -579,7 +586,7 @@ cf_unobserved:
 // (sel[1..3]), menu state (cf[0xA..0xD]), and menu tach (if tach_mode==1)
 // and returns r0 = 0.
 // ---------------------------------------------------------------------------
-.org 0x000D6BA0
+.org CF_ROM_BASE + 0x3A0
 cruise_free_ascd_enabled:
 sts.l pr,@-r15
 mov.l @(ascd_en_cf_ram,pc),r5
@@ -612,8 +619,8 @@ nop
 
 .align 4
 ascd_en_cf_ram:
-.long 0xFFFF6000
+.long CF_RAM_BASE
 ascd_en_cfg:
-.long 0x000D6800
+.long CF_ROM_BASE
 ascd_en_sel:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE

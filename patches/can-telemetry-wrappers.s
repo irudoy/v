@@ -1,14 +1,15 @@
-// Entry wrappers for exact JK08A CAN Telemetry v3.
+// Shared SH-2E CAN Telemetry v3 entry wrapper template (canonical 7MFK/JK08A
+// coordinates; target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
-// The main wrapper preserves the displaced FUN_00020DFE call, polls the
-// unified 0x6FF control mailbox, and captures one coherent Multi-ID telemetry
-// snapshot before interrupts are re-enabled. The knock wrapper latches the
-// completed interval before FUN_000493E8 clears its event count. Startup
-// clears the active 416-byte (0x1A0) telemetry allocation (0xFFFF5E00..0xFFFF5FA0),
-// arms the six knock margin latches with 0x7FFF, and continues the existing
-// Rolling Launch and map-switching startup chain.
+// The main wrapper preserves the displaced scheduler call, polls the unified
+// 0x6FF control mailbox, and captures one coherent Multi-ID telemetry snapshot
+// before interrupts are re-enabled. The knock wrapper latches the completed
+// interval before the stock coordinator clears its event count. Startup clears
+// the active 416-byte (0x1A0) telemetry allocation, arms the six knock margin
+// latches with 0x7FFF, and continues the startup chain.
 
-.org 0x000D4280
+.org CAN_MAIN_WRAPPER_ORG
 telemetry_main_wrapper:
 sts.l pr,@-r15
 mov.l @(telemetry_main_stock,pc),r0
@@ -26,13 +27,13 @@ nop
 
 .align 4
 telemetry_main_stock:
-.long 0x00020DFE
+.long CAN_MAIN_STOCK
 telemetry_control_poll_entry:
-.long 0x000D4E80
+.long CAN_CONTROL_POLL_ORG
 telemetry_capture_entry:
-.long 0x000D4340
+.long CAN_CAPTURE_ORG
 
-.org 0x000D42B0
+.org CAN_KNOCK_WRAPPER_ORG
 telemetry_knock_wrapper:
 sts.l pr,@-r15
 mov.l @(telemetry_knock_state,pc),r1
@@ -51,15 +52,15 @@ nop
 
 .align 4
 telemetry_knock_state:
-.long 0xFFFF5E00
+.long CAN_STATE_RAM
 telemetry_knock_count:
-.long 0xFFFF2142
+.long CAN_KNOCK_COUNT
 telemetry_knock_mask:
-.long 0xFFFF2150
+.long CAN_KNOCK_MASK
 telemetry_knock_stock:
-.long 0x000493E8
+.long CAN_KNOCK_STOCK
 
-.org 0x000D42F0
+.org CAN_STARTUP_WRAPPER_ORG
 telemetry_startup_wrapper:
 mov.l @(telemetry_startup_state,pc),r1
 mov #0x68,r2
@@ -83,10 +84,10 @@ nop
 
 .align 4
 telemetry_startup_state:
-.long 0xFFFF5E00
+.long CAN_STATE_RAM
 telemetry_startup_stock:
-.long 0x000D38A0
+.long CAN_STARTUP_STOCK
 telemetry_startup_margin_latch:
-.long 0xFFFF5E10
+.long CAN_MARGIN_LATCH_RAM
 telemetry_startup_margin_idle:
 .word 0x7FFF

@@ -1,4 +1,6 @@
-// JK08A MIL feedback extension and stationary tachometer wrappers.
+// Shared SH-2E MIL feedback extension and stationary tachometer wrapper
+// template (canonical 7MFK/JK08A coordinates; target bindings supplied via
+// per-target .equ header from patches/target_symbols.py).
 //
 // Provides:
 //   - cruise_free_feedback_ext @ 0x000D6BE0: validates MSCF v2 via shared
@@ -19,12 +21,12 @@
 // ---------------------------------------------------------------------------
 // 1. cruise_free_feedback_ext @ 0x000D6BE0
 // ---------------------------------------------------------------------------
-.org 0x000D6BE0
+.org CF_ROM_BASE + 0x3E0
 cruise_free_feedback_ext:
 sts.l pr,@-r15
 mov.l @(fbext_config,pc),r6
 mov.l @(fbext_cf_ram,pc),r5
-bsr 0x000D6AE8
+bsr CF_ROM_BASE + 0x2E8
 nop
 tst r0,r0
 bt fbext_exit
@@ -78,8 +80,13 @@ extu.w r0,r0
 tst r0,r0
 bf tach_gate_clear
 mov.l @(tach_rpm_coarse,pc),r1
+.if CF_RPM_COARSE_16BIT
+mov.w @r1,r0
+extu.w r0,r0
+.else
 mov.b @r1,r0
 extu.b r0,r0
+.endif
 tst r0,r0
 bf tach_gate_clear
 bsr cf_stationary_live
@@ -119,19 +126,19 @@ nop
 
 .align 4
 fbext_config:
-.long 0x000D6800
+.long CF_ROM_BASE
 fbext_cf_ram:
-.long 0xFFFF6000
+.long CF_RAM_BASE
 tach_rpm_fine:
-.long 0xFFFF11EE
+.long CF_RPM_FINE
 tach_rpm_coarse:
-.long 0xFFFF11BC
+.long CF_RPM_COARSE
 
 // ---------------------------------------------------------------------------
 // 3. tach_180_wrapper @ 0x000D6CA0 (32 bytes)
 // Hooked at 0x000C3F98 (stock 0x000C577A).
 // ---------------------------------------------------------------------------
-.org 0x000D6CA0
+.org CF_ROM_BASE + 0x4A0
 tach_180_wrapper:
 sts.l pr,@-r15
 mov.l @(tach_stock_180,pc),r0
@@ -146,15 +153,15 @@ nop
 
 .align 4
 tach_stock_180:
-.long 0x000C577A
+.long CF_STOCK_TACH_180
 tach_180_payload:
-.long 0xFFFF3AFD
+.long CF_TACH_180_PAYLOAD
 
 // ---------------------------------------------------------------------------
 // 4. tach_1f9_wrapper @ 0x000D6CC0 (32 bytes)
 // Hooked at 0x000C3FA8 (stock 0x000C5236).
 // ---------------------------------------------------------------------------
-.org 0x000D6CC0
+.org CF_ROM_BASE + 0x4C0
 tach_1f9_wrapper:
 sts.l pr,@-r15
 mov.l @(tach_stock_1f9,pc),r0
@@ -169,20 +176,20 @@ nop
 
 .align 4
 tach_stock_1f9:
-.long 0x000C5236
+.long CF_STOCK_TACH_1F9
 tach_1f9_payload:
-.long 0xFFFF3AE1
+.long CF_TACH_1F9_PAYLOAD
 
 // ---------------------------------------------------------------------------
 // 5. tach_override_apply @ 0x000D6CE0 (60 bytes)
 // Input: r4 = address of big-endian RPM high byte in CAN TX payload buffer.
 // ---------------------------------------------------------------------------
-.org 0x000D6CE0
+.org CF_ROM_BASE + 0x4E0
 tach_override_apply:
 sts.l pr,@-r15
 mov.l @(tach_config,pc),r6
 mov.l @(tach_cf_ram,pc),r5
-bsr 0x000D6AE8
+bsr CF_ROM_BASE + 0x2E8
 nop
 tst r0,r0
 bt tach_return
@@ -209,9 +216,9 @@ nop
 
 .align 4
 tach_config:
-.long 0x000D6800
+.long CF_ROM_BASE
 tach_cf_ram:
-.long 0xFFFF6000
+.long CF_RAM_BASE
 tach_wire_step:
 .word 0x1F40
 
@@ -221,15 +228,15 @@ tach_wire_step:
 // Output: T = 1 iff both live RX gates, observed|valid, raw==0, and age<=limit.
 // Preserves r2, r4, r5, r6, r7. Clobbers r0, r1, r3.
 // ---------------------------------------------------------------------------
-.org 0x000D6D1C
+.org CF_ROM_BASE + 0x51C
 cf_stationary_live:
 mov.l @(cf_live_port,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst CF_PORT_READY_MASK,r0
 bt cf_live_bad
 mov.l @(cf_live_hcan,pc),r1
 mov.b @r1,r0
-tst 0x1,r0
+tst CF_HCAN1_INIT_MASK,r0
 bt cf_live_bad
 mov.b @r5,r0
 and 0x3,r0
@@ -254,9 +261,9 @@ nop
 
 .align 4
 cf_live_port:
-.long 0xFFFF4185
+.long CF_PORT_STATE
 cf_live_hcan:
-.long 0xFFFF4195
+.long CF_HCAN1_STATE
 
 // ---------------------------------------------------------------------------
 // 7. cf_accel_pressed @ 0x000D6D5C (36 bytes)
@@ -264,7 +271,7 @@ cf_live_hcan:
 // Output: T = 1 iff APP1 > app_release_max or APP2 > app_release_max.
 // Preserves r2, r4, r5, r6, r7. Clobbers r0, r1, r3.
 // ---------------------------------------------------------------------------
-.org 0x000D6D5C
+.org CF_ROM_BASE + 0x55C
 cf_accel_pressed:
 mov.w @(0x10,r6),r0
 extu.w r0,r3
@@ -283,6 +290,6 @@ nop
 
 .align 4
 tach_app1:
-.long 0xFFFF269E
+.long CF_APP1_ADDR
 tach_app2:
-.long 0xFFFF26A2
+.long CF_APP2_ADDR

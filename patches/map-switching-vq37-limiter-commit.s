@@ -1,4 +1,6 @@
-// Atomic native limiter commit for VQ37 dual-bank targets.
+// Shared VQ37 atomic native limiter commit template (1ND, 1ME3B, 1EK7A, JK78C;
+// target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
 // Input:
 //   r4 - requested zero-based slot index
@@ -8,7 +10,7 @@
 // those values through RAM redirects. This transaction copies both native
 // fuel-cut containers and the throttle scalar before publishing the selector.
 
-.org 0x000D3660
+.org MS_LIMITER_COMMIT_ORG
 limiter_commit:
 stc sr,r7
 extu.b r4,r4
@@ -67,16 +69,16 @@ nop
 
 .align 4
 fuel_cap_pointer_table:
-.long 0x000D22EC
+.long MS_VQ37_FUEL_CAP_PTRS
 fuel_curve_pointer_table:
-.long 0x000D4068
+.long MS_VQ37_FUEL_CURVE_PTRS
 fuel_cap_shadow:
-.long 0xFFFF5D10
+.long MS_VQ37_FUEL_CAP_SHADOW
 fuel_curve_shadow:
-.long 0xFFFF5D14
+.long MS_VQ37_FUEL_CURVE_SHADOW
 throttle_pointer_table:
-.long 0x000D35CC
+.long MS_THROTTLE_PTRS
 throttle_selected_shadow:
-.long 0xFFFF5D38
+.long MS_VQ37_THROTTLE_SELECTED_SHADOW
 selector_state:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE

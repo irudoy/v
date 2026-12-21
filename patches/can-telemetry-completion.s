@@ -1,7 +1,9 @@
-// Combined HCAN1 SLE1 handler, Multi-ID completion queue, and Dynamic Watch
-// control command handler for exact JK08A CAN Telemetry v3.
+// Shared SH-2E HCAN1 SLE1 handler, Multi-ID completion queue, and Dynamic
+// Watch control command handler template for CAN Telemetry v3 (canonical
+// 7MFK/JK08A coordinates; target bindings supplied via per-target .equ header
+// from patches/target_symbols.py).
 
-.org 0x000D4800
+.org CAN_SLE1_ISR_ORG
 telemetry_sle1_isr:
 mov.l r0,@-r15
 mov.l r1,@-r15
@@ -14,6 +16,23 @@ mov.l r7,@-r15
 sts.l pr,@-r15
 bsr telemetry_handle_completion
 nop
+.if CAN_COMPLETION_TAIL_CHAIN
+lds.l @r15+,pr
+mov.l @r15+,r7
+mov.l @r15+,r6
+mov.l @r15+,r5
+mov.l @r15+,r4
+mov.l @r15+,r3
+mov.l @r15+,r2
+mov.l @r15+,r1
+mov.l @(telemetry_stock_sle1_isr,pc),r0
+jmp @r0
+mov.l @r15+,r0
+
+.align 4
+telemetry_stock_sle1_isr:
+.long CAN_STOCK_SLE1_ISR
+.else
 
 mov.l @(telemetry_isr_txack1,pc),r6
 mov.w @(telemetry_mailbox28_mask,pc),r5
@@ -63,21 +82,22 @@ nop
 
 .align 4
 telemetry_isr_txack1:
-.long 0xFFFFD830
+.long CAN_TXACK
 telemetry_isr_aback1:
-.long 0xFFFFD838
+.long CAN_ABACK
 telemetry_isr_irr1:
-.long 0xFFFFD808
+.long CAN_IRR1
 telemetry_stock_activity_state:
-.long 0xFFFFA56F
+.long CAN_STOCK_ACTIVITY_STATE
 telemetry_stock_mailbox28_complete:
-.long 0x000C6B68
+.long CAN_STOCK_MB28_COMPLETE
 telemetry_mailbox28_mask:
 .word 0x1000
 telemetry_mailbox_empty_mask:
 .word 0x0100
+.endif
 
-.org 0x000D4880
+.org CAN_COMPLETION_ORG
 telemetry_handle_completion:
 sts.l pr,@-r15
 mov.l @(telemetry_completion_txack1,pc),r4
@@ -281,21 +301,21 @@ nop
 
 .align 4
 telemetry_completion_state:
-.long 0xFFFF5E00
+.long CAN_STATE_RAM
 telemetry_completion_txack1:
-.long 0xFFFFD830
+.long CAN_TXACK
 telemetry_completion_aback1:
-.long 0xFFFFD838
+.long CAN_ABACK
 telemetry_completion_irr1:
-.long 0xFFFFD808
+.long CAN_IRR1
 telemetry_completion_request_frame:
-.long 0x000D46D0
+.long CAN_REQUEST_FRAME_ORG
 telemetry_completion_mailbox26_mask:
-.word 0x0400
+.word CAN_MAILBOX_MASK
 telemetry_completion_mailbox_empty_mask:
 .word 0x0100
 
-.org 0x000D49F0
+.org CAN_CONTROL_DISPATCH_ORG
 // Dynamic Watch command handler (0x10 WATCH_CLEAR, 0x11 WATCH_SLOT, 0x12 WATCH_COMMIT).
 // Entered from telemetry_control_poll after CRC-16 has already been verified.
 // In: r4 = bytes 0..3, r5 = bytes 4..7.
@@ -595,6 +615,6 @@ nop
 
 .align 4
 telemetry_cmd_watch_ram:
-.long 0xFFFF5EB0
+.long CAN_WATCH_RAM
 telemetry_cmd_slot_check:
-.long 0x000D4470
+.long CAN_WATCH_SLOT_ORG

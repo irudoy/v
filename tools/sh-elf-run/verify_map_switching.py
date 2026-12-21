@@ -41,6 +41,7 @@ from patches import map_switching_assembly as assembly_model
 from patches import map_switching_compose as composer
 from patches import map_switching_layout as layout_model
 from patches import runtime_targets
+from patches import target_symbols
 from execution_report import stage
 from elf_storage_layout import ELFStorageError, require_separate_storage
 
@@ -167,18 +168,23 @@ def run_command(
 
 
 def preprocess_gnu_source(source):
-    """Translate the small Ghidra source dialect to GNU assembler syntax."""
+    """Translate the small Ghidra source dialect to GNU assembler syntax.
+
+    Expands C ``.include "*.h"`` headers while leaving GNU ``.equ`` symbol
+    definitions, ``.if``/``.else``/``.endif`` blocks, and symbolic operands
+    intact for ``sh-elf-as`` to evaluate natively.
+    """
     result = []
-    for raw_line in assembly_model.expand_includes(source).splitlines():
+    for raw_line in assembly_model.expand_c_includes(source).splitlines():
         line = raw_line.split("//", 1)[0]
         match = re.match(r"^(\s*)\.align\s+(.+?)\s*$", line)
         if match:
             line = f"{match.group(1)}.balign {match.group(2)}"
         immediate = re.match(
-            r"^(\s*)(add|and|cmp/eq|or|tst|xor)\s+"
-            r"(?P<value>-?(?:0x[0-9a-f]+|[0-9]+)),",
+            r"^(\s*)(?i:add|and|cmp/eq|or|tst|xor)\s+"
+            r"(?P<value>-?(?:(?i:0x[0-9a-f]+)|[0-9]+)"
+            r"|-?(?!R(?:1[0-5]|[0-9])\b)[A-Z][A-Z0-9_]*),",
             line,
-            re.IGNORECASE,
         )
         if immediate:
             start, end = immediate.span("value")
@@ -197,14 +203,19 @@ def _source_value(statement):
     return int(values[0].replace("_", ""), 0)
 
 
-def assemble_unit(unit, parsed, build_dir, source_text=None):
-    """Assemble one absolute source and reconstruct its fill-aware blob."""
+def assemble_unit(unit, parsed, build_dir, source_text=None, *, rom="JK08A"):
+    """Assemble one source with GNU ``sh-elf-as`` and its ``.equ`` symbol header."""
     source_path = ROOT / "patches" / unit.source
     object_path = build_dir / f"{unit.key}.o"
     elf_path = build_dir / f"{unit.key}.elf"
     binary_path = build_dir / f"{unit.key}.raw"
     if source_text is None:
-        source_text = source_path.read_text(encoding="utf-8")
+        raw_source = source_path.read_text(encoding="utf-8")
+        # Canonical sources omit an inline .equ header; prepend target symbols.
+        if "\n.equ " not in raw_source and not raw_source.startswith(".equ "):
+            source_text = target_symbols.render_equ_header(rom) + "\n" + raw_source
+        else:
+            source_text = raw_source
     source = preprocess_gnu_source(source_text)
 
     run_command(

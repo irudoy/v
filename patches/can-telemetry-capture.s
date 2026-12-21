@@ -1,5 +1,7 @@
-// Coherent Multi-ID snapshot builder, Dynamic Watch emitter, knock margin
-// wrapper, and single-TX-mailbox STDID-reconfiguring submitter for JK08A v3.
+// Shared SH-2E coherent Multi-ID snapshot builder, Dynamic Watch emitter,
+// knock margin wrapper, and single-TX-mailbox STDID-reconfiguring submitter
+// template for CAN Telemetry v3 (canonical 7MFK/JK08A coordinates; target
+// bindings supplied via per-target .equ header from patches/target_symbols.py).
 //
 // Each bank holds up to 7 frames x 10 bytes: [u16 control0 (can_id << 4), u8 data[8]].
 // Bank A sits at 0xFFFF5E20..0xFFFF5E67 (72 B), Bank B at 0xFFFF5E68..0xFFFF5EAF (72 B).
@@ -7,7 +9,7 @@
 
 .include "can-telemetry-identity.h"
 
-.org 0x000D4340
+.org CAN_CAPTURE_ORG
 telemetry_capture:
 sts.l pr,@-r15
 bsr telemetry_config_valid
@@ -120,15 +122,15 @@ nop
 
 .align 4
 telemetry_capture_state:
-.long 0xFFFF5E00
+.long CAN_STATE_RAM
 telemetry_capture_bank_a:
-.long 0xFFFF5E20
+.long CAN_BANK_A_RAM
 telemetry_capture_bank_b:
-.long 0xFFFF5E68
+.long CAN_BANK_B_RAM
 
 // Shared v3 ROM configuration validator (called by capture, hcan1_init, and control_poll).
 // Out: r0 = 1 if valid (r4 = config base 0x000D4E00, r2 = tick_divisor), else 0.
-.org 0x000D4400
+.org CAN_CONFIG_VALID_ORG
 telemetry_config_valid:
 mov.l @(telemetry_capture_config,pc),r4
 mov.w @r4,r0
@@ -181,7 +183,7 @@ nop
 
 .align 4
 telemetry_capture_config:
-.long 0x000D4E00
+.long CAN_CONFIG_ADDR
 telemetry_config_integrity:
 .long 0x54454C33
 telemetry_config_magic:
@@ -191,7 +193,7 @@ telemetry_config_can_id_max:
 telemetry_config_crc:
 .word TELEMETRY_SCHEMA_CRC
 
-.org 0x000D4470
+.org CAN_WATCH_SLOT_ORG
 // Dynamic Watch slot address/width validator shared by capture and control.
 // In: r1 = (width << 24) | addr24.
 // Out: r0 = source pointer (0 if invalid), r2 = width. Clobbers r1.
@@ -241,7 +243,7 @@ nop
 
 // CRC-16/CCITT-FALSE of bytes 0..5. In: r4 = bytes 0..3, r5 = bytes 4..7.
 // Out: r0 = CRC-16. Clobbers r1, r2, r3, r6, r7.
-.org 0x000D44C0
+.org CAN_CRC16_ORG
 telemetry_crc16:
 mov #-0x1,r2
 shll16 r2
@@ -278,7 +280,7 @@ nop
 
 .align 4
 telemetry_watch_window_start:
-.long 0x00FF0000
+.long CAN_DYN_WINDOW_START
 telemetry_watch_window_end:
 .long 0x00FFC000
 telemetry_watch_page_low:
@@ -290,7 +292,7 @@ telemetry_crc_poly:
 telemetry_watch_page_low_bias:
 .word 0x8000
 
-.org 0x000D4514
+.org CAN_BUILD_BANK_ORG
 // Build one staggered Multi-ID tick bank into r4 (bank index r5 = 0 or 1).
 // r3 = state base (0xFFFF5E00).
 // Order ensures 0x6F0 starts the tick, optional 0x6F9 Watch precedes the
@@ -439,11 +441,11 @@ nop
 
 .align 4
 telemetry_build_config:
-.long 0x000D4E00
+.long CAN_CONFIG_ADDR
 telemetry_build_margin_idle:
 .word 0x7FFF
 
-.org 0x000D4600
+.org CAN_KNOCK_MARGIN_ORG
 // Knock margin latch behind the only literal of the knock slice evaluator.
 // Identical silicon-proven behavior: latches per-channel min(threshold - metric)
 // for channels 1..6 at 0xFFFF5E10..0xFFFF5E1B.
@@ -512,21 +514,21 @@ nop
 
 .align 4
 telemetry_margin_stock:
-.long 0x0004A238
+.long CAN_KNOCK_MARGIN_STOCK
 telemetry_margin_selector:
-.long 0x00008B3D
+.long CAN_MARGIN_SELECTOR
 telemetry_margin_channel_alternate:
-.long 0xFFFF2143
+.long CAN_MARGIN_CH_ALT
 telemetry_margin_channel_primary:
-.long 0xFFFF11DE
+.long CAN_MARGIN_CH_PRI
 telemetry_margin_metric:
-.long 0xFFFF21D8
+.long CAN_MARGIN_METRIC
 telemetry_margin_threshold:
-.long 0xFFFF2144
+.long CAN_MARGIN_THRESHOLD
 telemetry_margin_bias:
 .long 0x80000000
 telemetry_margin_latch:
-.long 0xFFFF5E10
+.long CAN_MARGIN_LATCH_RAM
 telemetry_margin_idle:
 .word 0x7FFF
 
@@ -558,9 +560,9 @@ nop
 
 .align 4
 telemetry_frame_table:
-.long 0x000D4C00
+.long CAN_FRAME_TABLE_ORG
 
-.org 0x000D46D0
+.org CAN_REQUEST_FRAME_ORG
 // Transmit bank slot tx_index (10 bytes: u16 control0, u8 data[8]) via mailbox 26.
 // Per SH7058S/SH7059 manual 17.7.6, STDID reconfiguration is valid whenever TXPR==0.
 telemetry_request_frame:
@@ -601,17 +603,17 @@ nop
 
 .align 4
 telemetry_request_state:
-.long 0xFFFF5E00
+.long CAN_STATE_RAM
 telemetry_request_bank_a_literal:
-.long 0xFFFF5E20
+.long CAN_BANK_A_RAM
 telemetry_request_bank_b:
-.long 0xFFFF5E68
+.long CAN_BANK_B_RAM
 telemetry_mailbox_ctrl:
-.long 0xFFFFDC40
+.long CAN_MAILBOX_CTRL
 telemetry_txpr1:
-.long 0xFFFFD820
+.long CAN_TXPR
 telemetry_mailbox26_mask:
-.word 0x0400
+.word CAN_MAILBOX_MASK
 
 // Emit optional Dynamic Watch frame (base+9, 0x6F9) if watch_gen != 0 and
 // (seq8 & active_div_mask) == 0. Preserves r7, r8, r11, r12; updates r9, r10.
@@ -731,4 +733,4 @@ nop
 
 .align 4
 telemetry_watch_ram:
-.long 0xFFFF5EB0
+.long CAN_WATCH_RAM

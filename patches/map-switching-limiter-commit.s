@@ -1,4 +1,6 @@
-// Atomic limiter-shadow commit for the exact JK08A five-slot selector.
+// Shared SH-2E atomic limiter-shadow commit template for five-slot selector
+// targets (canonical 7MFK/JK08A and 8MFK dual-CVTC; target bindings supplied
+// via per-target .equ header from patches/target_symbols.py).
 //
 // Input:
 //   r4 - requested zero-based slot index
@@ -6,11 +8,13 @@
 // Output:
 //   r4 - normalized slot index, with every invalid value resolved to zero
 //
-// The function uses caller-saved r0..r7. It preserves the entry SR exactly,
-// masks interrupts before the first runtime write, and publishes active_index
-// as the final write before restoring SR.
+// Uses caller-saved r0..r7. Preserves entry SR exactly, masks interrupts
+// before the first runtime write, and publishes active_index as the final
+// write before restoring SR. When MS_LIMITER_THROTTLE_UNALIGNED is non-zero,
+// copies the 28-byte throttle cluster as 14 x 16-bit words for 2-byte-aligned
+// stock containers.
 
-.org 0x000D3660
+.org MS_LIMITER_COMMIT_ORG
 limiter_commit:
 stc sr,r7
 extu.b r4,r4
@@ -46,11 +50,19 @@ bf fuel_tail_copy_loop
 
 mov.l @(throttle_stock_cluster,pc),r5
 mov.l @(throttle_shadow,pc),r6
+.if MS_LIMITER_THROTTLE_UNALIGNED
+mov #0xE,r1
+throttle_copy_loop:
+mov.w @r5+,r2
+mov.w r2,@r6
+add 0x2,r6
+.else
 mov #0x7,r1
 throttle_copy_loop:
 mov.l @r5+,r2
 mov.l r2,@r6
 add 0x4,r6
+.endif
 dt r1
 bf throttle_copy_loop
 
@@ -77,22 +89,22 @@ ldc r7,sr
 rts
 nop
 
-.org 0x000D3720
+.org MS_LIMITER_COMMIT_POOL_ORG
 fuel_cut_pointer_table:
-.long 0x000D35B8
+.long MS_FUEL_CUT_PTRS
 fuel_cut_shadow:
-.long 0xFFFF5D10
+.long MS_FUEL_CUT_SHADOW
 fuel_cut_stock_tail:
-.long 0x00009356
+.long MS_FUEL_CUT_STOCK_TAIL
 throttle_stock_cluster:
-.long 0x00009424
+.long MS_THROTTLE_STOCK_CLUSTER
 throttle_shadow:
-.long 0xFFFF5D20
+.long MS_THROTTLE_SHADOW
 throttle_pointer_table:
-.long 0x000D35CC
+.long MS_THROTTLE_PTRS
 throttle_selected_shadow:
-.long 0xFFFF5D28
+.long MS_THROTTLE_SELECTED_SHADOW
 throttle_runtime_scalar:
-.long 0xFFFF1796
+.long MS_THROTTLE_RUNTIME_SCALAR
 selector_state:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE

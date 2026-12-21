@@ -411,7 +411,8 @@ Live Tuning hooks two stock 4-byte vectors above `CAN Telemetry v3`:
      `resp_pending = 0`, and sets `TXPR1[26] = 1`.
    - Restores `r1..r7, pr` and **tail-chains directly to the stock `SLE1` ISR**
      (`0x000C7914` on `JK08A`, restoring `r0` in the `jmp @r0` delay slot,
-     identical to `patches/can-telemetry-tail-chain-wrapper.s`), avoiding any
+     identical to the `CAN_COMPLETION_TAIL_CHAIN` branch of
+     `patches/can-telemetry-completion.s`), avoiding any
      duplicate Mailbox 28 logic.
 
 - **Build-time CAN ID check:** Live Tuning composition MUST validate

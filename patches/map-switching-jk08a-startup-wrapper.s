@@ -1,19 +1,31 @@
-// Startup wrapper for the JK08A five-slot selector with cold/warm separation,
-// cruise-free state init, and two-copy ping-pong EEPROM boot restore.
+// Shared SH-2E five-slot selector startup wrapper template with cold/warm
+// separation, cruise-free state init, and two-copy ping-pong EEPROM boot
+// restore (canonical 7MFK/JK08A and relocated targets; target bindings
+// supplied via per-target .equ header from patches/target_symbols.py).
 //
-// Cold vs warm classification uses the immutable stock return address 0x00027C4C
-// from the warm operational reinit caller (0x00027C48: bsr 0x00027CE4). It checks
-// both direct incoming PR (standalone Map Switching) and the caller-saved PR at
-// @(4,r15) (when Rolling Launch's startup wrapper sits between 0x00027CE4 and
-// this entry). Cold boot publishes map 1 before 0x0002C648, then runs
-// eeprom_boot_restore (which initializes cruise-free RAM and restores the newest
-// valid EEPROM slot) and commits limiter shadows. Warm operational reinit runs
-// 0x0002C648 while preserving the live selector, cruise-free RAM, and active
-// EEPROM persistence state, then recommits limiter shadows for the preserved slot.
+// When MS_STARTUP_USE_COLD_PR is 0 (exact 7MFK/JK08A), cold vs warm
+// classification compares incoming PR (or @(4,r15) when chained through
+// Rolling Launch) against MS_STARTUP_WARM_PR. When MS_STARTUP_USE_COLD_PR is 1
+// (relocated targets), classification compares incoming PR against
+// MS_STARTUP_COLD_PR (unwrapping @(4,r15) when chained through CAN Telemetry
+// if MS_STARTUP_HAS_CAN_RETURN_PC is non-zero).
 
-.org 0x000D22A0
+.org MS_STARTUP_WRAPPER_ORG
 startup_wrapper:
 sts.l pr,@-r15
+.if MS_STARTUP_USE_COLD_PR
+mov.l @r15,r0
+.if MS_STARTUP_HAS_CAN_RETURN_PC
+mov.l @(startup_can_pr,pc),r1
+cmp/eq r1,r0
+bf startup_check_cold
+mov.l @(0x4,r15),r0
+startup_check_cold:
+.endif
+mov.l @(startup_cold_pr,pc),r1
+cmp/eq r1,r0
+bf startup_warm_reinit
+.else
 mov.l @(startup_warm_pr,pc),r1
 mov.l @r15,r0
 cmp/eq r1,r0
@@ -21,6 +33,7 @@ bt startup_warm_reinit
 mov.l @(0x4,r15),r0
 cmp/eq r1,r0
 bt startup_warm_reinit
+.endif
 
 // Cold boot path: safe map 1 before stock init, then cruise-free + EEPROM restore.
 mov.l @(startup_selector_state,pc),r1
@@ -36,7 +49,7 @@ mov r0,r4
 bra startup_do_commit
 nop
 
-// Warm reinit path: keep selector, cruise-free, and EEPROM state intact,
+// Warm reinit / non-cold path: keep selector, cruise-free, and EEPROM state intact,
 // re-mirroring telemetry autostart bits cleared by telemetry_startup_wrapper.
 startup_warm_reinit:
 mov.l @(startup_stock_initializer,pc),r0
@@ -56,15 +69,34 @@ rts
 nop
 
 .align 4
+.if MS_STARTUP_USE_COLD_PR
+.if MS_STARTUP_HAS_CAN_RETURN_PC
+startup_can_pr:
+.long MS_STARTUP_CAN_PR
+.endif
+startup_cold_pr:
+.long MS_STARTUP_COLD_PR
 startup_stock_initializer:
-.long 0x0002C648
+.long MS_STARTUP_STOCK_INIT
 startup_selector_state:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE
 startup_commit_entry:
-.long 0x000D3660
+.long MS_LIMITER_COMMIT_ORG
 startup_eeprom_boot_restore:
-.long 0x000D7210
+.long EE_ROM_BASE + 0x10
 startup_eeprom_warm_sync:
-.long 0x000D7330
+.long EE_ROM_BASE + 0x130
+.else
+startup_stock_initializer:
+.long MS_STARTUP_STOCK_INIT
+startup_selector_state:
+.long MS_SELECTOR_STATE
+startup_commit_entry:
+.long MS_LIMITER_COMMIT_ORG
+startup_eeprom_boot_restore:
+.long EE_ROM_BASE + 0x10
+startup_eeprom_warm_sync:
+.long EE_ROM_BASE + 0x130
 startup_warm_pr:
-.long 0x00027C4C
+.long MS_STARTUP_WARM_PR
+.endif

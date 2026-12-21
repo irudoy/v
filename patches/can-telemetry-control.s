@@ -1,4 +1,7 @@
-// HCAN1 mailbox-31 initialization and polled unified control receiver for JK08A v3.
+// Shared SH-2E HCAN1 control-mailbox initialization and polled unified control
+// receiver template for CAN Telemetry v3 (canonical 7MFK/JK08A coordinates;
+// target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
 // Receives all v3 control commands on base_can_id + 0x0F (default 0x6FF).
 // Verifies CRC-16/CCITT-FALSE, handles START (0x01), STOP (0x02), and
@@ -8,7 +11,7 @@
 
 .include "can-telemetry-identity.h"
 
-.org 0x000D4E10
+.org CAN_HCAN1_INIT_ORG
 telemetry_hcan1_init_wrapper:
 sts.l pr,@-r15
 mov.l @(telemetry_control_stock_hcan1_init,pc),r0
@@ -56,25 +59,25 @@ nop
 
 .align 4
 telemetry_control_stock_hcan1_init:
-.long 0x000C338A
+.long CAN_HCAN1_INIT_STOCK
 telemetry_control_config_valid_init:
-.long 0x000D4400
+.long CAN_CONFIG_VALID_ORG
 telemetry_control_mailbox31:
-.long 0xFFFFDCE0
+.long CAN_CTRL_MAILBOX
 telemetry_control_rxpr1:
-.long 0xFFFFD840
+.long CAN_CTRL_RXPR
 telemetry_control_rfpr1:
-.long 0xFFFFD848
+.long CAN_CTRL_RFPR
 telemetry_control_mbimr1:
-.long 0xFFFFD850
+.long CAN_CTRL_MBIMR
 telemetry_control_umsr1:
-.long 0xFFFFD858
+.long CAN_CTRL_UMSR
 telemetry_control_mailbox31_mask:
-.word 0x8000
+.word CAN_CTRL_MAILBOX_MASK
 telemetry_control_receive_dlc8:
 .word 0x0208
 
-.org 0x000D4E80
+.org CAN_CONTROL_POLL_ORG
 telemetry_control_poll:
 sts.l pr,@-r15
 mov.l @(telemetry_control_config_valid_poll,pc),r0
@@ -297,26 +300,26 @@ nop
 
 .align 4
 telemetry_control_rxpr1_poll:
-.long 0xFFFFD840
+.long CAN_CTRL_RXPR
 telemetry_control_rfpr1_poll:
-.long 0xFFFFD848
+.long CAN_CTRL_RFPR
 telemetry_control_umsr1_poll:
-.long 0xFFFFD858
+.long CAN_CTRL_UMSR
 telemetry_control_mailbox31_poll:
-.long 0xFFFFDCE0
+.long CAN_CTRL_MAILBOX
 telemetry_control_state:
-.long 0xFFFF5E00
+.long CAN_STATE_RAM
 telemetry_control_watch_ram:
-.long 0xFFFF5EB0
+.long CAN_WATCH_RAM
 telemetry_control_config_poll:
-.long 0x000D4E00
+.long CAN_CONFIG_ADDR
 telemetry_control_config_valid_poll:
-.long 0x000D4400
+.long CAN_CONFIG_VALID_ORG
 telemetry_control_crc_entry:
-.long 0x000D44C0
+.long CAN_CRC16_ORG
 telemetry_control_dispatch_entry:
-.long 0x000D49F0
+.long CAN_CONTROL_DISPATCH_ORG
 telemetry_control_ecu_entry:
-.long 0x000D5040
+.long CAN_ECU_CONTROL_ORG
 telemetry_control_mailbox31_mask_poll:
-.word 0x8000
+.word CAN_CTRL_MAILBOX_MASK

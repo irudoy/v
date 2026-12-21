@@ -1,5 +1,6 @@
-// JK08A stationary cruise map-switching menu (Mode 1) and shared
-// commit+MIL helper.
+// Shared SH-2E stationary cruise map-switching menu (Mode 1) and shared
+// commit+MIL helper template (canonical 7MFK/JK08A coordinates; target
+// bindings supplied via per-target .equ header from patches/target_symbols.py).
 //
 // Placed at c_start + 0x620..0x800 (0x000D6E20..0x000D7000 on JK08A, 480 bytes).
 // Called from selector_host with r4 = (main_pressed << 1) | feedback_active.
@@ -13,11 +14,11 @@
 //
 // Uses caller-saved r0..r7 and preserves PR.
 
-.org 0x000D6E20
+.org CF_ROM_BASE + 0x620
 cruise_free_menu:
 sts.l pr,@-r15
 mov.l r4,@-r15
-bsr 0x000D6BA0
+bsr CF_ROM_BASE + 0x3A0
 nop
 mov.l @r15+,r7
 tst r0,r0
@@ -51,13 +52,13 @@ bf menu_abort_sel
 // Precompute r2 = accel_pressed (0/1) first (cf_accel_pressed clobbers r3),
 // then r3 = stationary_live (0/1) (cf_stationary_live preserves r2).
 mov #0x0,r2
-bsr 0x000D6D5C
+bsr CF_ROM_BASE + 0x55C
 nop
 bf menu_accel_done
 mov #0x1,r2
 menu_accel_done:
 mov #0x0,r3
-bsr 0x000D6D1C
+bsr CF_ROM_BASE + 0x51C
 nop
 bf menu_stat_done
 mov #0x1,r3
@@ -286,7 +287,7 @@ nop
 // Fixed-anchor shared helper @ c_start + 0x7C8 (56 bytes):
 // Commit slot index r4 (0..4), queue 1 MIL flash, set cf[9] = r7 (active_source),
 // and reload r5 = cf_ram. Clobbers r0, r1, r4.
-.org 0x000D6FC8
+.org CF_ROM_BASE + 0x7C8
 cf_commit_with_mil:
 sts.l pr,@-r15
 mov.l r7,@-r15
@@ -308,10 +309,10 @@ nop
 
 .align 4
 menu_cf_ram:
-.long 0xFFFF6000
+.long CF_RAM_BASE
 menu_sel_ram:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE
 menu_current_code:
-.long 0xFFFF2A85
+.long MS_BUTTON_STATE
 menu_limiter_commit:
-.long 0x000D3660
+.long MS_LIMITER_COMMIT_ORG

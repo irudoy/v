@@ -89,8 +89,10 @@ def test_8mfk_feedback_uses_fixed_0x2a_payload_offset_and_preserving_mil(
     assert target.map_layout.cruise_free.mil_byte_address == expected_mil
 
     engine_src = target.map_layout.source_text_by_unit["cruise_feedback_engine"]
-    assert "or 0x20,r0" in engine_src
-    assert "and 0xDF,r0" not in engine_src
+    assert ".equ MS_FEEDBACK_PRESERVE_STOCK_MIL, 0x1" in engine_src
+    expanded = map_switching_assembly.expand_includes(engine_src)
+    assert "or 0x20,r0" in expanded
+    assert "and 0xDF,r0" not in expanded
 
 
 def test_relocated_feedback_validator_rejects_stock_clearing_mil_block():
@@ -98,7 +100,7 @@ def test_relocated_feedback_validator_rejects_stock_clearing_mil_block():
     layout = target.map_layout
     engine_src = layout.source_text_by_unit["cruise_feedback_engine"]
     bad_src = engine_src.replace(
-        "or 0x20,r0\n",
+        "or MS_FEEDBACK_MIL_MASK,r0\n",
         "and 0xDF,r0\nmov #0x20,r0\n",
         1,
     )

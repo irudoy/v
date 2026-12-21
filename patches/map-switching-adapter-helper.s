@@ -1,8 +1,10 @@
-// Shared fail-closed slot-selection helper for the exact JK08A lookup
-// adapters. This is an independently assembled implementation slice, not a
-// complete firmware patch.
+// Shared SH-2E fail-closed slot-selection helper template for map-switching
+// lookup adapters (canonical 7MFK/JK08A coordinates; target bindings supplied
+// via per-target .equ header from patches/target_symbols.py).
+//
+// Independently assembled implementation slice; not a standalone firmware patch.
 
-.org 0x000D2270
+.org MS_ADAPTER_HELPER_ORG
 adapter_select_helper:
 mov.l @(selector_state_address,pc),r1
 mov.b @r1,r0
@@ -17,6 +19,6 @@ mov.l @(r0,r2),r4
 jmp @r3
 nop
 
-.org 0x000D229C
+.org MS_ADAPTER_HELPER_POOL_ORG
 selector_state_address:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE

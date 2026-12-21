@@ -1,14 +1,16 @@
-// Ghidra SuperH source for the exact JK08A four-family DFCO adapter.
+// Shared SH-2E template for the four-family DFCO map-switching adapter
+// (canonical 7MFK/JK08A coordinates; target bindings supplied via per-target
+// .equ header from patches/target_symbols.py).
 //
 // Both stock hook literals are shared by two callers. The adapter therefore
 // identifies the requested table base in r4 and selects the corresponding
 // five-slot pointer table. Unknown bases pass through to the stock wrapper.
-// The helper at 0x000D2270 validates the active slot and preserves r4 when it
-// falls back to Map 1.
+// The helper at MS_ADAPTER_HELPER_ORG validates the active slot and preserves
+// r4 when it falls back to Map 1.
 //
 // Every branch delay slot must remain NOP.
 
-.org 0x000D2480
+.org MS_FULL_DFCO_ADAPTER_ORG
 full_dfco_adapter:
 mov.l @(full_dfco_stock_wrapper,pc),r3
 mov.l @(full_dfco_hold_base,pc),r0
@@ -27,37 +29,37 @@ jmp @r3
 nop
 full_dfco_select_hold:
 mov.l @(full_dfco_hold_pointers,pc),r2
-bra 0x000D2270
+bra MS_ADAPTER_HELPER_ORG
 nop
 full_dfco_select_entry:
 mov.l @(full_dfco_entry_pointers,pc),r2
-bra 0x000D2270
+bra MS_ADAPTER_HELPER_ORG
 nop
 full_dfco_select_full_restore:
 mov.l @(full_dfco_full_restore_pointers,pc),r2
-bra 0x000D2270
+bra MS_ADAPTER_HELPER_ORG
 nop
 full_dfco_select_intermediate_restore:
 mov.l @(full_dfco_intermediate_restore_pointers,pc),r2
-bra 0x000D2270
+bra MS_ADAPTER_HELPER_ORG
 nop
 
-.org 0x000D24B8
+.org MS_FULL_DFCO_ADAPTER_POOL_ORG
 full_dfco_hold_base:
-.long 0x000126E4
+.long MS_OVERRUN_HOLD_BASE
 full_dfco_entry_base:
-.long 0x00012718
+.long MS_OVERRUN_CUT_BASE
 full_dfco_full_restore_base:
-.long 0x00012818
+.long MS_OVERRUN_RESTORE_BASE
 full_dfco_intermediate_restore_base:
-.long 0x0001298C
+.long MS_OVERRUN_INTERMEDIATE_RESTORE_BASE
 full_dfco_stock_wrapper:
-.long 0x00026388
+.long MS_OVERRUN_STOCK_WRAPPER
 full_dfco_hold_pointers:
-.long 0x000D24E0
+.long MS_OVERRUN_HOLD_PTRS
 full_dfco_entry_pointers:
-.long 0x000D3540
+.long MS_OVERRUN_CUT_PTRS
 full_dfco_full_restore_pointers:
-.long 0x000D3554
+.long MS_OVERRUN_RESTORE_PTRS
 full_dfco_intermediate_restore_pointers:
-.long 0x000D3528
+.long MS_OVERRUN_INTERMEDIATE_RESTORE_PTRS

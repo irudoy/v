@@ -46,6 +46,7 @@ from patches import rom_checksums
 from patches import rotational_idle_assembly
 from patches import rotational_idle_layout
 from patches import runtime_bindings
+from patches import target_symbols
 from patches import can_telemetry_compose
 from tools import rom_homology
 from tools.mapkit import rom as romkit
@@ -74,11 +75,8 @@ ZERO_SHA256 = "0" * 64
 
 NUMBER_RE = re.compile(r"(?<![A-Za-z0-9_])0x[0-9A-Fa-f]+")
 
-# The dynamic telemetry page reads only on-chip RAM. The canonical source
-# starts its window at the SH7058S RAM, and an SH7059 layout starts it at the
-# larger RAM of its MCU; both windows end at 0x00FFC000.
-CAN_DYNAMIC_WINDOW_START = 0x00FF0000
-SH7059_CAN_DYNAMIC_WINDOW_START = 0x00FE8000
+CAN_DYNAMIC_WINDOW_START = target_symbols.CAN_DYNAMIC_WINDOW_START
+SH7059_CAN_DYNAMIC_WINDOW_START = target_symbols.SH7059_CAN_DYNAMIC_WINDOW_START
 
 # The dual-CVTC layout reuses the canonical exhaust-target family
 # allocation for the target intake-cam family and allocates separate
@@ -439,7 +437,12 @@ def _project_value(value, profile, mapping):
     return value
 
 
-def _render_source(source, profile, mapping, overrides=None):
+def _render_harness_text(source, profile, mapping, overrides=None):
+    """Rewrite canonical hex constants inside C test harness templates only.
+
+    Shared SH-2E ``.s`` assembly sources use per-target ``.equ`` symbol headers
+    from ``patches/target_symbols.py`` and are never regex-rewritten here.
+    """
     overrides = overrides or {}
 
     def replace_number(match):
@@ -466,9 +469,9 @@ def can_dynamic_window_overrides(profile):
 
 
 def render_target_text(rom, source, overrides=None):
-    """Render numeric target bindings in arbitrary canonical source text."""
+    """Render numeric target bindings in C test harness source text."""
     profile = rom_address_profiles.profile_for_rom(str(rom).upper())
-    return _render_source(
+    return _render_harness_text(
         source, profile, _address_mapping(profile), overrides
     )
 
@@ -477,28 +480,14 @@ def _read_source(name):
     return (Path(__file__).parent / name).read_text(encoding="utf-8")
 
 
-def _render_unaligned_throttle_limiter(profile, mapping):
-    """Render the 8MFK limiter with a two-byte-aligned stock container."""
-    source = _read_source("map-switching-limiter-commit.s")
-    canonical = """mov #0x7,r1
-throttle_copy_loop:
-mov.l @r5+,r2
-mov.l r2,@r6
-add 0x4,r6
-"""
-    target = """mov #0xE,r1
-throttle_copy_loop:
-mov.w @r5+,r2
-mov.w r2,@r6
-add 0x2,r6
-"""
-    if source.count(canonical) != 1:
-        raise RuntimeTargetError(
-            "canonical limiter throttle-copy sequence differs"
-        )
-    return _render_source(
-        source.replace(canonical, target), profile, mapping
+def _bind_target_source(rom, source_name, *, equ_header=None):
+    """Combine a target's ``.equ`` symbol header with a symbolic ``.s`` template."""
+    header = (
+        target_symbols.render_equ_header(rom)
+        if equ_header is None
+        else equ_header
     )
+    return header + "\n" + _read_source(source_name)
 
 
 def _replace_source_once(source, old, new, context):
@@ -645,442 +634,43 @@ def _move_field_bits(source, profile):
     )
 
 
-def _mask_source(
-    source, profile, mask_of, canonical_mask, canonical, template, context
-):
-    """Bind a bit test, which the canonical source makes at the bit of the
-    canonical layout, to the bit of the target layout."""
-    home = mask_of(runtime_bindings.CANONICAL)
-    if home != canonical_mask:
-        raise RuntimeTargetError(
-            f"{context}: the canonical source tests 0x{canonical_mask:02X}, "
-            f"and the bit of {runtime_bindings.CANONICAL} is 0x{home:02X}"
+def _render_relocated_telemetry_tables(profile):
+    """Generate the relocated 9x8 CAN telemetry source-pointer table directly."""
+    manifest = can_telemetry_profile.load_manifest()
+    delta = profile.rom_delta
+    ram_delta = profile.ram_delta
+    target_sources = profile.telemetry_source_by_name
+    slot_addrs = {}
+    for field in manifest.fields:
+        if field.kind == "ecu_ram":
+            base_addr = target_sources.get(
+                field.name, profile.telemetry_zero_source
+            )
+            if base_addr is None:
+                raise RuntimeTargetError(
+                    f"{profile.rom}: telemetry field {field.name} has no source"
+                )
+        elif field.kind == "rom_configuration":
+            base_addr = field.source + delta
+        else:
+            base_addr = field.source + ram_delta
+        for index in range(field.width):
+            slot_addrs[(field.frame, field.offset + index)] = base_addr + index
+    lines = [
+        f"// Relocated CAN Telemetry v3 source-pointer table for {profile.rom}.",
+        f".org 0x{manifest.table_address + delta:08X}",
+        "telemetry_frame_source_table:",
+    ]
+    for frame in manifest.frames:
+        addrs = ", ".join(
+            f"0x{slot_addrs[(frame.frame, off)]:08X}" for off in range(8)
         )
-    mask = mask_of(_binding(runtime_bindings.layout_of, profile.rom))
-    if mask == home:
-        return _replace_source_once(source, canonical, canonical, context)
-    return _replace_source_once(
-        source, canonical, template.format(mask=mask), context
-    )
-
-
-def _replace_label_directive(source, label, directive, value_text, context):
-    pattern = re.compile(
-        rf"^({re.escape(label)}:\n{re.escape(directive)} )0x[0-9A-Fa-f]+$",
-        re.MULTILINE,
-    )
-    matches = list(pattern.finditer(source))
-    if len(matches) != 1:
-        raise RuntimeTargetError(
-            f"{context}: expected 1 {directive} after {label}, found {len(matches)}"
+        lines.append(
+            f"// Frame {frame.frame} (base+0x{frame.frame:X}, {frame.name}, "
+            f"div={frame.rate_div}, phase={frame.phase})"
         )
-    return pattern.sub(rf"\g<1>{value_text}", source, count=1)
-
-
-def _replace_label_long(source, label, value, context):
-    return _replace_label_directive(
-        source, label, ".long", f"0x{value:08X}", context
-    )
-
-
-def _replace_label_word(source, label, value, context):
-    return _replace_label_directive(
-        source, label, ".word", f"0x{value:04X}", context
-    )
-
-
-def _render_selector_host(profile, mapping):
-    cf = profile.cruise_free
-    layout_id = _binding(runtime_bindings.layout_of, profile.rom)
-    mask = ascd_main_mask(layout_id)
-    source = _replace_source_once(
-        _read_source("map-switching-jk08a-selector-host.s"),
-        "tst 0x80,r0\nbt host_call_menu\n",
-        f"tst 0x{mask:02X},r0\nbt host_call_menu\n",
-        f"{profile.rom} selector host ASCD MAIN bit",
-    )
-    overrides = {
-        0x000D6E20: cf.rom.start + 0x620,
-        0x000D6900: cf.rom.start + 0x100,
-    }
-    return _render_source(source, profile, mapping, overrides)
-
-
-def _render_feedback_engine(profile, mapping):
-    cf = profile.cruise_free
-    map_symbols = profile.map_symbol_by_key
-    source = _read_source("map-switching-jk08a-feedback-engine.s")
-    old_mil = """// MIL request (0x551 byte 3, bit 5, active-high 0x20).
-mov.l @(feedback_mil_byte,pc),r4
-mov.b @r4,r0
-and 0xDF,r0
-mov r0,r7
-mov r6,r0
-cmp/eq 0x1,r0
-bf feedback_mil_store
-mov #0x20,r0
-or r0,r7
-feedback_mil_store:
-mov r7,r0
-mov.b r0,@r4
-"""
-    new_mil = f"""// MIL request (0x551 byte 3, bit 5, active-high 0x{cf.mil_mask:02X}).
-// Preserve any independently asserted stock MIL during the OFF phase.
-mov r6,r0
-cmp/eq 0x1,r0
-bf feedback_advance
-mov.l @(feedback_mil_byte,pc),r4
-mov.b @r4,r0
-or 0x{cf.mil_mask:02X},r0
-mov.b r0,@r4
-"""
-    source = _replace_source_once(
-        source, old_mil, new_mil, f"{profile.rom} feedback MIL preservation"
-    )
-    overrides = {
-        0x000D6BE0: cf.rom.start + 0x3E0,
-        0xFFFF3AD8: map_symbols["mil_byte_address"],
-    }
-    return _render_source(source, profile, mapping, overrides)
-
-
-def _render_startup_wrapper(
-    profile,
-    sw_start,
-    ee_rom_start,
-    sel_ram,
-    limiter_commit,
-    can_return_pc,
-):
-    ee = profile.eeprom_persistence
-    stock_init = profile.map_hook_by_key["startup_initializer"].stock
-    can_check = (
-        "mov.l @(startup_can_pr,pc),r1\n"
-        "cmp/eq r1,r0\n"
-        "bf startup_check_cold\n"
-        "mov.l @(0x4,r15),r0\n"
-        "startup_check_cold:\n"
-        if can_return_pc
-        else ""
-    )
-    can_literal = (
-        "startup_can_pr:\n"
-        f".long 0x{can_return_pc:08X}\n"
-        if can_return_pc
-        else ""
-    )
-    return (
-        f"// Relocated startup wrapper for {profile.rom} (direct at 0x{sw_start:08X}, no thunk).\n"
-        f".org 0x{sw_start:08X}\n"
-        "startup_wrapper:\n"
-        "sts.l pr,@-r15\n"
-        "mov.l @r15,r0\n"
-        f"{can_check}"
-        "mov.l @(startup_cold_pr,pc),r1\n"
-        "cmp/eq r1,r0\n"
-        "bf startup_warm_reinit\n"
-        "\n"
-        "// Cold boot path: safe map 1 before stock init, then cruise-free + EEPROM restore.\n"
-        "mov.l @(startup_selector_state,pc),r1\n"
-        "mov #0x0,r0\n"
-        "mov.b r0,@r1\n"
-        "mov.l @(startup_stock_initializer,pc),r0\n"
-        "jsr @r0\n"
-        "nop\n"
-        "mov.l @(startup_eeprom_boot_restore,pc),r0\n"
-        "jsr @r0\n"
-        "nop\n"
-        "mov r0,r4\n"
-        "bra startup_do_commit\n"
-        "nop\n"
-        "\n"
-        "// Warm reinit / non-cold path: keep selector, cruise-free, and EEPROM state intact,\n"
-        "// re-mirroring telemetry autostart bits cleared by telemetry_startup_wrapper.\n"
-        "startup_warm_reinit:\n"
-        "mov.l @(startup_stock_initializer,pc),r0\n"
-        "jsr @r0\n"
-        "nop\n"
-        "mov.l @(startup_eeprom_warm_sync,pc),r0\n"
-        "jsr @r0\n"
-        "nop\n"
-        "mov r0,r4\n"
-        "\n"
-        "startup_do_commit:\n"
-        "mov.l @(startup_commit_entry,pc),r0\n"
-        "jsr @r0\n"
-        "nop\n"
-        "lds.l @r15+,pr\n"
-        "rts\n"
-        "nop\n"
-        "\n"
-        ".align 4\n"
-        f"{can_literal}"
-        "startup_cold_pr:\n"
-        f".long 0x{ee.startup_cold_return_pc:08X}\n"
-        "startup_stock_initializer:\n"
-        f".long 0x{stock_init:08X}\n"
-        "startup_selector_state:\n"
-        f".long 0x{sel_ram:08X}\n"
-        "startup_commit_entry:\n"
-        f".long 0x{limiter_commit:08X}\n"
-        "startup_eeprom_boot_restore:\n"
-        f".long 0x{ee_rom_start + 0x10:08X}\n"
-        "startup_eeprom_warm_sync:\n"
-        f".long 0x{ee_rom_start + 0x130:08X}\n"
-    )
-
-
-def _render_cruise_free_selector(profile, sel_ram, limiter_commit):
-    cf = profile.cruise_free
-    sym = profile.map_symbol_by_key
-    hooks = profile.map_hook_by_key
-    c = cf.rom.start
-    cr = cf.ram.start
-    ctx = f"{profile.rom}.cruise_free_selector"
-    source = _read_source("map-switching-cruise-free.s")
-    for old_org, new_org in (
-        (0x000D6820, c + 0x020),
-        (0x000D6840, c + 0x040),
-        (0x000D6900, c + 0x100),
-        (0x000D6AE8, c + 0x2E8),
-        (0x000D6BA0, c + 0x3A0),
-    ):
-        source = _replace_source_once(
-            source, f".org 0x{old_org:08X}\n", f".org 0x{new_org:08X}\n", ctx
-        )
-    old_live_bsr = "bsr 0x000D6D1C\n"
-    new_live_bsr = f"bsr 0x{c + 0x51C:08X}\n"
-    if source.count(old_live_bsr) != 1:
-        raise RuntimeTargetError(f"{ctx}: expected 1 cf_stationary_live call")
-    source = source.replace(old_live_bsr, new_live_bsr)
-    source = _replace_source_once(
-        source, "bsr 0x000D6FC8\n", f"bsr 0x{c + 0x7C8:08X}\n", ctx
-    )
-    # 16-bit unsigned coarse RPM check on all relocated layouts.
-    old_rpm = "mov.l @(cf_rpm_coarse,pc),r1\nmov.b @r1,r0\nextu.b r0,r0\n"
-    new_rpm = "mov.l @(cf_rpm_coarse,pc),r1\nmov.w @r1,r0\nextu.w r0,r0\n"
-    if source.count(old_rpm) != 1:
-        raise RuntimeTargetError(f"{ctx}: expected 1 coarse RPM site")
-    source = source.replace(old_rpm, new_rpm)
-    # Target-specific RX gate and brake masks.
-    for old, new in (
-        (
-            "mov.l @(stat_port_state,pc),r1\nmov.b @r1,r0\ntst 0x80,r0\n",
-            f"mov.l @(stat_port_state,pc),r1\nmov.b @r1,r0\ntst 0x{cf.port_ready_mask:02X},r0\n",
-        ),
-        (
-            "mov.l @(stat_hcan1_state,pc),r1\nmov.b @r1,r0\ntst 0x1,r0\n",
-            f"mov.l @(stat_hcan1_state,pc),r1\nmov.b @r1,r0\ntst 0x{cf.hcan1_init_mask:02X},r0\n",
-        ),
-        (
-            "mov.l @(cf_brake_byte,pc),r1\nmov.b @r1,r0\ntst 0x80,r0\n",
-            f"mov.l @(cf_brake_byte,pc),r1\nmov.b @r1,r0\ntst 0x{cf.brake_mask:02X},r0\n",
-        ),
-    ):
-        source = _replace_source_once(source, old, new, ctx)
-    pool = {
-        "cf_init_ram": cr,
-        "stat_stock_rx_dispatch": hooks["stationary_rx_dispatch"].stock,
-        "stat_cf_ram": cr,
-        "stat_config_addr": c,
-        "stat_port_state": sym["port_state_address"],
-        "stat_hcan1_state": sym["hcan1_state_address"],
-        "stat_rx_state": sym["rx_state_address"],
-        "stat_rx_raw_hi": sym["rx_raw_speed_address"],
-        "cf_ram_base": cr,
-        "cf_config_base": c,
-        "cf_selector_state": sel_ram,
-        "cf_diag_status": sym["diagnostic_state"],
-        "cf_rpm_fine": sym["rpm_fine_address"],
-        "cf_rpm_coarse": sym["rpm_coarse_address"],
-        "cf_brake_byte": sym["brake_address"],
-        "cf_app1_addr": sym["app1_address"],
-        "cf_app2_addr": sym["app2_address"],
-        "ascd_en_cf_ram": cr,
-        "ascd_en_cfg": c,
-        "ascd_en_sel": sel_ram,
-    }
-    for label, value in pool.items():
-        source = _replace_label_long(source, label, value, ctx)
-    return source
-
-
-def _render_cruise_free_feedback(profile):
-    cf = profile.cruise_free
-    sym = profile.map_symbol_by_key
-    hooks = profile.map_hook_by_key
-    c = cf.rom.start
-    cr = cf.ram.start
-    ctx = f"{profile.rom}.cruise_free_feedback"
-    source = _read_source("map-switching-cruise-free-feedback.s")
-    for old_org, new_org in (
-        (0x000D6BE0, c + 0x3E0),
-        (0x000D6CA0, c + 0x4A0),
-        (0x000D6CC0, c + 0x4C0),
-        (0x000D6CE0, c + 0x4E0),
-        (0x000D6D1C, c + 0x51C),
-        (0x000D6D5C, c + 0x55C),
-    ):
-        source = _replace_source_once(
-            source, f".org 0x{old_org:08X}\n", f".org 0x{new_org:08X}\n", ctx
-        )
-    old_val_bsr = "bsr 0x000D6AE8\n"
-    new_val_bsr = f"bsr 0x{c + 0x2E8:08X}\n"
-    if source.count(old_val_bsr) != 2:
-        raise RuntimeTargetError(f"{ctx}: expected 2 cf_validate_cfg_local calls")
-    source = source.replace(old_val_bsr, new_val_bsr)
-    for old, new in (
-        (
-            "mov.l @(cf_live_port,pc),r1\nmov.b @r1,r0\ntst 0x80,r0\n",
-            f"mov.l @(cf_live_port,pc),r1\nmov.b @r1,r0\ntst 0x{cf.port_ready_mask:02X},r0\n",
-        ),
-        (
-            "mov.l @(cf_live_hcan,pc),r1\nmov.b @r1,r0\ntst 0x1,r0\n",
-            f"mov.l @(cf_live_hcan,pc),r1\nmov.b @r1,r0\ntst 0x{cf.hcan1_init_mask:02X},r0\n",
-        ),
-    ):
-        source = _replace_source_once(source, old, new, ctx)
-    source = _replace_source_once(
-        source,
-        "mov.l @(tach_rpm_coarse,pc),r1\nmov.b @r1,r0\nextu.b r0,r0\n",
-        "mov.l @(tach_rpm_coarse,pc),r1\nmov.w @r1,r0\nextu.w r0,r0\n",
-        ctx,
-    )
-    pool = {
-        "fbext_config": c,
-        "fbext_cf_ram": cr,
-        "tach_rpm_fine": sym["rpm_fine_address"],
-        "tach_rpm_coarse": sym["rpm_coarse_address"],
-        "tach_app1": sym["app1_address"],
-        "tach_app2": sym["app2_address"],
-        "cf_live_port": sym["port_state_address"],
-        "cf_live_hcan": sym["hcan1_state_address"],
-        "tach_stock_180": hooks["tach_180_serializer"].stock,
-        "tach_180_payload": sym["tach_180_payload_address"],
-        "tach_stock_1f9": hooks["tach_1f9_serializer"].stock,
-        "tach_1f9_payload": sym["tach_1f9_payload_address"],
-        "tach_config": c,
-        "tach_cf_ram": cr,
-    }
-    for label, value in pool.items():
-        source = _replace_label_long(source, label, value, ctx)
-    return source
-
-
-def _render_cruise_free_menu(profile, sel_ram, limiter_commit):
-    cf = profile.cruise_free
-    sym = profile.map_symbol_by_key
-    c = cf.rom.start
-    cr = cf.ram.start
-    ctx = f"{profile.rom}.cruise_free_menu"
-    source = _read_source("map-switching-cruise-free-menu.s")
-    for old_org, new_org in (
-        (0x000D6E20, c + 0x620),
-        (0x000D6FC8, c + 0x7C8),
-    ):
-        source = _replace_source_once(
-            source, f".org 0x{old_org:08X}\n", f".org 0x{new_org:08X}\n", ctx
-        )
-    source = _replace_source_once(
-        source, "bsr 0x000D6BA0\n", f"bsr 0x{c + 0x3A0:08X}\n", ctx
-    )
-    source = _replace_source_once(
-        source, "bsr 0x000D6D1C\n", f"bsr 0x{c + 0x51C:08X}\n", ctx
-    )
-    source = _replace_source_once(
-        source, "bsr 0x000D6D5C\n", f"bsr 0x{c + 0x55C:08X}\n", ctx
-    )
-    pool = {
-        "menu_cf_ram": cr,
-        "menu_sel_ram": sel_ram,
-        "menu_current_code": sym["button_state"],
-        "menu_limiter_commit": limiter_commit,
-    }
-    for label, value in pool.items():
-        source = _replace_label_long(source, label, value, ctx)
-    return source
-
-
-def _render_eeprom_persistence(profile, sel_ram):
-    cf = profile.cruise_free
-    ee = profile.eeprom_persistence
-    sym = profile.map_symbol_by_key
-    hooks = profile.map_hook_by_key
-    c = cf.rom.start
-    e = ee.rom.start
-    er = ee.ram.start
-    ctx = f"{profile.rom}.eeprom_persistence"
-    source = _read_source("map-switching-eeprom.s")
-    for old_org, new_org in (
-        (0x000D7210, e + 0x010),
-        (0x000D7330, e + 0x130),
-        (0x000D73A0, e + 0x1A0),
-    ):
-        source = _replace_source_once(
-            source, f".org 0x{old_org:08X}\n", f".org 0x{new_org:08X}\n", ctx
-        )
-    vbat_imm = (
-        f"mov #-0x{(0x100 - ee.vbat_min_raw) & 0xFF:X},r3"
-        if ee.vbat_min_raw >= 0x80
-        else f"mov #0x{ee.vbat_min_raw:X},r3"
-    )
-    for old, new in (
-        (
-            "mov.l @(ee_pldr_addr,pc),r1\nmov.w @r1,r0\ntst 0x10,r0\n",
-            f"mov.l @(ee_pldr_addr,pc),r1\nmov.w @r1,r0\ntst 0x{ee.pldr_ig_mask:02X},r0\n",
-        ),
-        (
-            "mov.l @(ee_port_state_addr,pc),r1\nmov.b @r1,r0\ntst 0x80,r0\nbt ee_admit_no\ntst 0x40,r0\n",
-            f"mov.l @(ee_port_state_addr,pc),r1\nmov.b @r1,r0\ntst 0x{ee.ig_on_mask:02X},r0\nbt ee_admit_no\ntst 0x{ee.start_mask:02X},r0\n",
-        ),
-        (
-            "mov.l @(ee_shutdown_req_addr,pc),r1\nmov.b @r1,r0\ntst 0x80,r0\n",
-            f"mov.l @(ee_shutdown_req_addr,pc),r1\nmov.b @r1,r0\ntst 0x{ee.shutdown_req_mask:02X},r0\n",
-        ),
-        (
-            "mov.l @(ee_vbat_addr,pc),r1\nmov.b @r1,r0\nextu.b r0,r2\nmov #-0x76,r3\n",
-            f"mov.l @(ee_vbat_addr,pc),r1\nmov.b @r1,r0\nextu.b r0,r2\n{vbat_imm}\n",
-        ),
-    ):
-        source = _replace_source_once(source, old, new, ctx)
-    telem_status = 0xFFFF5E07 + profile.ram_delta
-    pool_longs = {
-        "ee_cruise_free_init_1": c + 0x020,
-        "ee_ram_base_1": er,
-        "ee_selector_state_1": sel_ram,
-        "ee_telemetry_status_1": telem_status,
-        "ee_sci2_acquire_1": sym["stock_sci2_acquire"],
-        "ee_sci2_release_1": sym["stock_sci2_release"],
-        "ee_ram_base_2": er,
-        "ee_cfg_base_2": e,
-        "ee_selector_state_2": sel_ram,
-        "ee_telemetry_status_2": telem_status,
-        "ee_stock_sched_2": hooks["eeprom_periodic_task"].stock,
-        "ee_stock_busy_2": sym["stock_busy_address"],
-        "ee_sci2_acquire_2": sym["stock_sci2_acquire"],
-        "ee_sci2_release_2": sym["stock_sci2_release"],
-        "ee_cfg_addr_3": e,
-        "ee_pldr_addr": sym["pldr_address"],
-        "ee_port_state_addr": sym["port_state_address"],
-        "ee_shutdown_req_addr": sym["eeprom_shutdown_req_address"],
-        "ee_shutdown_state_addr": sym["eeprom_shutdown_state_address"],
-        "ee_reinit_mode_addr": sym["eeprom_reinit_mode_address"],
-        "ee_vbat_addr": sym["vbat_address"],
-        "ee_pcdr_addr": sym["pcdr_address"],
-        "ee_sci2_base": sym["sci2_base_address"],
-    }
-    for label, value in pool_longs.items():
-        source = _replace_label_long(source, label, value, ctx)
-    pool_words = {
-        "ee_page_a_const": ee.page_a_address,
-        "ee_page_b_const": ee.page_b_address,
-        "ee_page_a_2": ee.page_a_address,
-        "ee_page_b_2": ee.page_b_address,
-        "ee_cs_clear_mask": (~ee.pcdr_cs_mask) & 0xFFFF,
-    }
-    for label, value in pool_words.items():
-        source = _replace_label_word(source, label, value, ctx)
-    return source
+        lines.append(f".long {addrs}")
+    return "\n".join(lines) + "\n"
 
 
 def _source_literals(source_texts, units):
@@ -1177,80 +767,23 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
             )
         unit_prototypes.append(prototype)
 
-    explicit_units = {
-        "selector_host",
-        "startup_wrapper",
-        "cruise_feedback_engine",
-        "cruise_free_selector",
-        "cruise_free_feedback",
-        "cruise_free_menu",
-        "eeprom_persistence",
-    }
+    equ_header = target_symbols.render_equ_header(profile.rom)
     source_texts = {
-        unit.key: _render_source(
-            _read_source(unit.source), profile, mapping
+        unit.key: _bind_target_source(
+            profile.rom, unit.source, equ_header=equ_header
         )
         for unit in unit_prototypes
-        if unit.key not in explicit_units
     }
-    source_texts["selector_host"] = _render_selector_host(profile, mapping)
-    source_texts["cruise_feedback_engine"] = _render_feedback_engine(
-        profile, mapping
-    )
-    source_texts["startup_wrapper"] = _render_startup_wrapper(
-        profile,
-        cf_prof.startup_wrapper.start,
-        e_start,
-        sel_ram,
-        limiter_commit,
-        can_return_pc,
-    )
-    source_texts["cruise_free_selector"] = _render_cruise_free_selector(
-        profile, sel_ram, limiter_commit
-    )
-    source_texts["cruise_free_feedback"] = _render_cruise_free_feedback(
-        profile
-    )
-    source_texts["cruise_free_menu"] = _render_cruise_free_menu(
-        profile, sel_ram, limiter_commit
-    )
-    source_texts["eeprom_persistence"] = _render_eeprom_persistence(
-        profile, sel_ram
-    )
     if profile.map_variant == "dual-cvtc":
-        source_texts["limiter_commit"] = _render_unaligned_throttle_limiter(
-            profile, mapping
-        )
-        secondary_template = _read_source(
-            "map-switching-secondary-cvtc-adapter.s"
-        )
-        secondary_overrides = {
-            0x0000B33A: profile.map_family_by_key[
-                "exhaust_cvtc_target"
-            ],
-            0x000261B8: profile.map_symbol_by_key["exhaust_lookup"],
-            0x000D5050: profile.extra_cvtc_storage.pointer_table,
-        }
-        source_texts["secondary_cvtc_adapter"] = _render_source(
-            secondary_template, profile, mapping, secondary_overrides
+        source_texts["secondary_cvtc_adapter"] = _bind_target_source(
+            profile.rom,
+            "map-switching-secondary-cvtc-adapter.s",
+            equ_header=equ_header,
         )
     state_storage = profile.ignition_state_storage
     if state_storage is not None:
-        state_overrides = {
-            IGNITION_STATE_TEMPLATE_LOOKUP: profile.map_hook_by_key[
-                "ignition_state_lookup"
-            ].stock,
-        }
-        for key, (table, pointers) in ignition_state_template().items():
-            state_overrides[table] = profile.map_family_by_key[key]
-            state_overrides[pointers] = state_storage.family_by_key[
-                key
-            ].pointer_table
-        source_texts["ignition_state_adapter"] = _render_source(
-            _read_source(IGNITION_STATE_ADAPTER_SOURCE),
-            profile,
-            mapping,
-            state_overrides,
+        source_texts["ignition_state_adapter"] = _bind_target_source(
+            profile.rom, IGNITION_STATE_ADAPTER_SOURCE, equ_header=equ_header
         )
 
     extension_region_bounds = {
@@ -1836,50 +1369,16 @@ def _project_can(
     control_layout = replace(base, control_mailbox=control_mailbox)
     delta = profile.rom_delta
     ram_delta = profile.ram_delta
+    equ_header = target_symbols.render_equ_header(profile.rom)
     source_texts = {}
     for unit in base.assembly_units:
-        if unit.key == "completion":
-            wrapper = _render_source(
-                _read_source("can-telemetry-tail-chain-wrapper.s"),
-                profile, mapping,
-            )
-            canonical = _read_source(unit.source)
-            marker = ".org 0x000D4900"
-            _prefix, separator, core = canonical.partition(marker)
-            if not separator:
-                raise RuntimeTargetError(
-                    "canonical completion source lacks the shared core"
-                )
-            source_texts[unit.key] = wrapper + _render_source(
-                marker + core, profile, mapping,
-                overrides={base.mailbox_mask: mailbox_mask},
+        if unit.key == "tables":
+            source_texts[unit.key] = _render_relocated_telemetry_tables(
+                profile
             )
         else:
-            if unit.key == "control":
-                unit_overrides = {
-                    base.control_mailbox_address:
-                        control_layout.control_mailbox_address,
-                    base.control_mailbox_mask:
-                        control_layout.control_mailbox_mask,
-                    base.control_rxpr_address:
-                        control_layout.control_rxpr_address,
-                    base.control_rfpr_address:
-                        control_layout.control_rfpr_address,
-                    base.control_mbimr_address:
-                        control_layout.control_mbimr_address,
-                    base.control_umsr_address:
-                        control_layout.control_umsr_address,
-                }
-            elif unit.key == "capture":
-                unit_overrides = {
-                    **can_dynamic_window_overrides(profile),
-                    base.mailbox_mask: mailbox_mask,
-                }
-            else:
-                unit_overrides = None
-            source_texts[unit.key] = _render_source(
-                _read_source(unit.source), profile, mapping,
-                overrides=unit_overrides,
+            source_texts[unit.key] = _bind_target_source(
+                profile.rom, unit.source, equ_header=equ_header
             )
             if unit.key == "capture":
                 source_texts[unit.key] = _move_field_bits(

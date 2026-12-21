@@ -1,9 +1,11 @@
-// CAN 0x551 feedback wrapper for the exact JK08A serializer hook.
+// Shared SH-2E CAN 0x551 feedback wrapper template (canonical 7MFK/JK08A
+// coordinates; target bindings supplied via per-target .equ header from
+// patches/target_symbols.py).
 //
-// The wrapper always runs the stock serializer first, then calls the separate
-// fail-closed pulse engine. It preserves the dispatcher's PR and stack layout.
+// Runs the stock serializer first, then calls the separate fail-closed pulse
+// engine. Preserves the dispatcher's PR and stack layout.
 
-.org 0x000D35E0
+.org MS_FEEDBACK_WRAPPER_ORG
 cruise_feedback_wrapper:
 sts.l pr,@-r15
 mov.l @(feedback_stock_serializer,pc),r0
@@ -16,8 +18,8 @@ lds.l @r15+,pr
 rts
 nop
 
-.org 0x000D3640
+.org MS_FEEDBACK_WRAPPER_POOL_ORG
 feedback_stock_serializer:
-.long 0x000C5372
+.long MS_FEEDBACK_STOCK_SERIALIZER
 feedback_engine_entry:
-.long 0x000D3760
+.long MS_FEEDBACK_ENGINE_ORG

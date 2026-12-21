@@ -1,4 +1,6 @@
-// JK08A two-copy ping-pong EEPROM persistence runtime for Map Switching (#194).
+// Shared SH-2E two-copy ping-pong EEPROM persistence runtime template for
+// Map Switching (canonical 7MFK/JK08A coordinates; target bindings supplied
+// via per-target .equ header from patches/target_symbols.py).
 //
 // Reserved EEPROM pages (4 KiB ST M95320 on SCI2 0xFFFFF010, CS PCDR.4 0xFFFFF73E):
 //   Page A (0x34): 0x0680..0x069F (16-byte record in bytes 0..15; 16..31 preserved)
@@ -47,7 +49,7 @@
 // telemetry_status autostart bits, restores the newest valid slot 0..4 into
 // 0xFFFF5D00 and autostart bits into telemetry_status, and returns slot in r0.
 // ---------------------------------------------------------------------------
-.org 0x000D7210
+.org EE_ROM_BASE + 0x010
 eeprom_boot_restore:
 mov.l r8,@-r15
 mov.l r9,@-r15
@@ -239,7 +241,7 @@ nop
 // from preserved persistence RAM into telemetry_status without touching ee_ram
 // or SPI, then returns validated active selector slot index (0..4, else 0) in r0.
 // ---------------------------------------------------------------------------
-.org 0x000D7330
+.org EE_ROM_BASE + 0x130
 eeprom_warm_sync:
 mov.l @(ee_ram_base_1,pc),r1
 mov.b @(0x3,r1),r0
@@ -289,33 +291,32 @@ nop
 
 .align 2
 ee_page_a_const:
-.word 0x0680
+.word EE_PAGE_A
 ee_page_b_const:
-.word 0x0700
+.word EE_PAGE_B
 
 .align 4
 ee_cruise_free_init_1:
-.long 0x000D6820
+.long CF_ROM_BASE + 0x020
 ee_ram_base_1:
-.long 0xFFFF6020
+.long EE_RAM_BASE
 ee_selector_state_1:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE
 ee_telemetry_status_1:
-.long 0xFFFF5E07
+.long EE_TELEMETRY_STATUS
 ee_sci2_acquire_1:
-.long 0x000670C2
+.long EE_SCI2_ACQUIRE
 ee_sci2_release_1:
-.long 0x0006714C
+.long EE_SCI2_RELEASE
 ee_half_range_const:
 .long 0x80000000
 
 // ---------------------------------------------------------------------------
-// 2. eeprom_task_wrapper @ 0x000D73A0
-// Hooks periodic scheduler slot 0x00021B38 (10.24 ms, SR.I=15) over 0x00068254.
+// 2. eeprom_task_wrapper @ EE_ROM_BASE + 0x1A0
 // Arbitrates exclusive EEPROM ownership with the stock queue and advances the
 // three-phase ping-pong writer one non-blocking step per tick.
 // ---------------------------------------------------------------------------
-.org 0x000D73A0
+.org EE_ROM_BASE + 0x1A0
 eeprom_task_wrapper:
 mov.l r8,@-r15
 mov.l r9,@-r15
@@ -531,9 +532,9 @@ nop
 
 .align 2
 ee_page_a_2:
-.word 0x0680
+.word EE_PAGE_A
 ee_page_b_2:
-.word 0x0700
+.word EE_PAGE_B
 
 ee_active_acquire:
 mov.l @(ee_sci2_acquire_2,pc),r0
@@ -849,21 +850,21 @@ nop
 
 .align 4
 ee_ram_base_2:
-.long 0xFFFF6020
+.long EE_RAM_BASE
 ee_cfg_base_2:
-.long 0x000D7200
+.long EE_ROM_BASE
 ee_selector_state_2:
-.long 0xFFFF5D00
+.long MS_SELECTOR_STATE
 ee_telemetry_status_2:
-.long 0xFFFF5E07
+.long EE_TELEMETRY_STATUS
 ee_stock_sched_2:
-.long 0x00068254
+.long EE_STOCK_SCHED
 ee_stock_busy_2:
-.long 0xFFFF2CD4
+.long EE_STOCK_BUSY
 ee_sci2_acquire_2:
-.long 0x000670C2
+.long EE_SCI2_ACQUIRE
 ee_sci2_release_2:
-.long 0x0006714C
+.long EE_SCI2_RELEASE
 ee_valid_marker_2:
 .long 0xA65DC39E
 
@@ -951,22 +952,22 @@ nop
 // Check all JK08A write-admission safety gates (ignition, shutdown, cranking, Vbat).
 // Returns r0=1 admitted, 0 inhibited.
 ee_write_admitted:
-// 1. Live PLDR.4 (0xFFFFF75E bit 4 == 1).
+// 1. Live PLDR ignition bit.
 mov.l @(ee_pldr_addr,pc),r1
 mov.w @r1,r0
-tst 0x10,r0
+tst EE_PLDR_IG_MASK,r0
 bt ee_admit_no
-// 2. Debounced IG ON (FFFF4185.7 == 1) and NOT cranking (FFFF4185.6 == 0).
+// 2. Debounced IG ON and NOT cranking.
 mov.l @(ee_port_state_addr,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst EE_IG_ON_MASK,r0
 bt ee_admit_no
-tst 0x40,r0
+tst EE_START_MASK,r0
 bf ee_admit_no
-// 3. Not shutting down or reinitializing: FFFF4213.7==0, FFFF39DC==0, FFFF84A8==0.
+// 3. Not shutting down or reinitializing.
 mov.l @(ee_shutdown_req_addr,pc),r1
 mov.b @r1,r0
-tst 0x80,r0
+tst EE_SHUTDOWN_REQ_MASK,r0
 bf ee_admit_no
 mov.l @(ee_shutdown_state_addr,pc),r1
 mov.l @r1,r0
@@ -976,11 +977,11 @@ mov.l @(ee_reinit_mode_addr,pc),r1
 mov.l @r1,r0
 tst r0,r0
 bf ee_admit_no
-// 4. Battery voltage >= 0x8A (138 counts = 11.04 V at FFFF1188).
+// 4. Battery voltage >= target minimum raw count.
 mov.l @(ee_vbat_addr,pc),r1
 mov.b @r1,r0
 extu.b r0,r2
-mov #-0x76,r3
+mov #EE_VBAT_MIN_IMM,r3
 extu.b r3,r3
 cmp/hs r3,r2
 bf ee_admit_no
@@ -1078,23 +1079,23 @@ nop
 
 .align 4
 ee_cfg_addr_3:
-.long 0x000D7200
+.long EE_ROM_BASE
 ee_cfg_magic_3:
 .long 0x4D535045
 ee_cfg_sentinel_3:
 .long 0x5AA5A55A
 ee_pldr_addr:
-.long 0xFFFFF75E
+.long EE_PLDR_ADDR
 ee_port_state_addr:
-.long 0xFFFF4185
+.long EE_PORT_STATE_ADDR
 ee_shutdown_req_addr:
-.long 0xFFFF4213
+.long EE_SHUTDOWN_REQ_ADDR
 ee_shutdown_state_addr:
-.long 0xFFFF39DC
+.long EE_SHUTDOWN_STATE_ADDR
 ee_reinit_mode_addr:
-.long 0xFFFF84A8
+.long EE_REINIT_MODE_ADDR
 ee_vbat_addr:
-.long 0xFFFF1188
+.long EE_VBAT_ADDR
 ee_crc_poly:
 .long 0xEDB88320
 ee_valid_marker_3:
@@ -1143,7 +1144,7 @@ mov #-0x1,r7
 ee_cs_high_raise:
 mov.l @(ee_pcdr_addr,pc),r1
 mov.w @r1,r0
-or 0x10,r0
+or EE_PCDR_CS_MASK,r0
 mov.w r0,@r1
 mov #0x6,r2
 ee_cs_settle:
@@ -1324,10 +1325,10 @@ nop
 
 .align 2
 ee_cs_clear_mask:
-.word 0xFFEF
+.word EE_CS_CLEAR_MASK
 
 .align 4
 ee_pcdr_addr:
-.long 0xFFFFF73E
+.long EE_PCDR_ADDR
 ee_sci2_base:
-.long 0xFFFFF010
+.long EE_SCI2_BASE
