@@ -251,18 +251,50 @@ class VqDynamicWatchProvider:
 
     def encode_apply_frames(self, plan: DynamicWatchPlan) -> tuple[int, tuple[bytes, ...]]:
         """Encode ``WATCH_SLOT`` + ``WATCH_COMMIT`` CAN payloads for ``plan``."""
+        caps = self.capabilities()
         if plan.divider not in _WATCH_DIVIDER_TO_POW2:
             raise ValueError(f"unsupported watch divider {plan.divider}")
         if not (1 <= plan.generation <= 63):
             raise ValueError(f"watch generation must be in 1..63, got {plan.generation}")
-        if not (1 <= len(plan.groups) <= 4):
-            raise ValueError(f"watch group count must be in 1..4, got {len(plan.groups)}")
+        if not (1 <= len(plan.groups) <= caps.max_groups):
+            raise ValueError(
+                f"watch group count must be in 1..{caps.max_groups}, got {len(plan.groups)}"
+            )
+        addr_lo, addr_hi = caps.address_range or (0xFFFF0000, 0xFFFFBFFF)
         frames: list[bytes] = []
         counts = [0, 0, 0, 0]
         for grp_idx, group in enumerate(plan.groups):
+            if not (1 <= len(group) <= caps.max_slots_per_group):
+                raise ValueError(
+                    f"watch group {grp_idx} slot count must be in 1..{caps.max_slots_per_group}, "
+                    f"got {len(group)}"
+                )
+            grp_bytes = 0
             for slot_idx, sig in enumerate(group):
-                desc = (grp_idx << 6) | (slot_idx << 3) | sig.binding.width
-                addr24 = sig.binding.address & 0xFFFFFF
+                if sig.binding.kind != "ram":
+                    raise ValueError(
+                        f"watch signal {sig.channel.key!r} requires RAM binding, "
+                        f"got {sig.binding.kind!r}"
+                    )
+                width = sig.binding.width
+                if width not in caps.allowed_widths:
+                    raise ValueError(
+                        f"watch signal {sig.channel.key!r} width {width} not in {caps.allowed_widths}"
+                    )
+                addr = sig.binding.address
+                if addr < addr_lo or (addr + width - 1) > addr_hi:
+                    raise ValueError(
+                        f"watch signal {sig.channel.key!r} address 0x{addr:08X} ({width} B) "
+                        f"outside RAM window 0x{addr_lo:08X}..0x{addr_hi:08X}"
+                    )
+                if caps.address_alignment_required and (addr % width) != 0:
+                    raise ValueError(
+                        f"watch signal {sig.channel.key!r} address 0x{addr:08X} is not "
+                        f"{width}-byte aligned"
+                    )
+                grp_bytes += width
+                desc = (grp_idx << 6) | (slot_idx << 3) | width
+                addr24 = addr & 0xFFFFFF
                 frames.append(
                     _build_control_frame(
                         _OPCODE_WATCH_SLOT,
@@ -272,6 +304,10 @@ class VqDynamicWatchProvider:
                         (addr24 >> 8) & 0xFF,
                         addr24 & 0xFF,
                     )
+                )
+            if grp_bytes > caps.max_bytes_per_group:
+                raise ValueError(
+                    f"watch group {grp_idx} uses {grp_bytes} B > max {caps.max_bytes_per_group} B"
                 )
             counts[grp_idx] = len(group)
         rate_grp = (_WATCH_DIVIDER_TO_POW2[plan.divider] << 4) | len(plan.groups)
@@ -290,9 +326,21 @@ class VqDynamicWatchProvider:
         return self.base_can_id + _CONTROL_OFFSET, tuple(frames)
 
     def apply(self, connection: Any, plan: DynamicWatchPlan) -> DynamicWatchStatus:
-        ctrl_id, frames = self.encode_apply_frames(plan)
-        for payload in frames:
-            connection.send_frame(ctrl_id, payload)
+        if connection is None or not hasattr(connection, "send_frame"):
+            self._last_error = "Dynamic Watch apply requires a CAN connection with send_frame()"
+            raise TypeError(self._last_error)
+        if getattr(getattr(connection, "config", None), "listen_only", False):
+            self._last_error = "Cannot apply Dynamic Watch in listen-only mode"
+            raise RuntimeError(self._last_error)
+        try:
+            ctrl_id, frames = self.encode_apply_frames(plan)
+            for payload in frames:
+                res = connection.send_frame(ctrl_id, payload)
+                if res is False:
+                    raise RuntimeError("CAN connection rejected Dynamic Watch control frame")
+        except Exception as exc:
+            self._last_error = str(exc)
+            raise
         self._active_plan = plan
         self._confirmed = False
         self._unknown_frames = 0
@@ -423,20 +471,47 @@ class NissanNcsDynamicWatchProvider:
 
     @staticmethod
     def expand_byte_addresses(plan: DynamicWatchPlan) -> tuple[int, ...]:
+        if len(plan.groups) != 1:
+            raise ValueError(
+                f"Nissan 0xAC Dynamic LID requires exactly 1 group, got {len(plan.groups)}"
+            )
         addrs: list[int] = []
-        for grp in plan.groups:
-            for sig in grp:
-                for off in range(sig.binding.width):
-                    addrs.append(sig.binding.address + off)
+        for sig in plan.groups[0]:
+            if sig.binding.kind != "ram":
+                raise ValueError(
+                    f"Nissan 0xAC signal {sig.channel.key!r} requires RAM binding, "
+                    f"got {sig.binding.kind!r}"
+                )
+            if sig.binding.width not in (1, 2, 4):
+                raise ValueError(
+                    f"Nissan 0xAC signal {sig.channel.key!r} width {sig.binding.width} not in (1, 2, 4)"
+                )
+            addr = sig.binding.address
+            if addr < 0xFFFF0000 or (addr + sig.binding.width - 1) > 0xFFFFFFFF:
+                raise ValueError(
+                    f"Nissan 0xAC signal {sig.channel.key!r} address 0x{addr:08X} ({sig.binding.width} B) "
+                    "outside 0xFFFF0000..0xFFFFFFFF"
+                )
+            for off in range(sig.binding.width):
+                addrs.append(addr + off)
+        if not (1 <= len(addrs) <= 62):
+            raise ValueError(
+                f"Nissan 0xAC Dynamic LID byte count must be in 1..62, got {len(addrs)}"
+            )
         return tuple(addrs)
 
     def apply(self, connection: Any, plan: DynamicWatchPlan) -> DynamicWatchStatus:
         if not hasattr(connection, "nissan_define_dynamic_lid"):
-            raise TypeError(
+            self._last_error = (
                 "NissanNcsDynamicWatchProvider.apply expects a NissanNcsSession"
             )
-        byte_addrs = self.expand_byte_addresses(plan)
-        connection.nissan_define_dynamic_lid(byte_addrs, lid=self.lid)
+            raise TypeError(self._last_error)
+        try:
+            byte_addrs = self.expand_byte_addresses(plan)
+            connection.nissan_define_dynamic_lid(byte_addrs, lid=self.lid)
+        except Exception as exc:
+            self._last_error = str(exc)
+            raise
         self._active_plan = plan
         self._confirmed = True
         self._last_error = ""

@@ -20,7 +20,7 @@ from nulz.workspace import (
 )
 from nulz_telemetry import load_telemetry_def
 
-from .data_pack import discover_default_data_pack
+from .data_pack import VqDataPack, discover_default_data_pack
 
 VQ_PRESET_ID = "vq-hr-standard"
 VQ_PRESET_NAME = "VQ HR Standard"
@@ -36,19 +36,13 @@ KNOCK_MARGIN_KEYS: tuple[str, ...] = (
     "knock_margin_min_ch6",
 )
 
-_WATCH_META_DESCRIPTIONS: Mapping[str, str] = {
-    "watch_status": "Active Dynamic Watch generation and group count echoed on 0x6F8.",
-    "watch_echo": "Whether the ECU watch_state echo matches the requested Dynamic Watch generation.",
-    "watch_slots": "Number of active Dynamic Watch RAM slots streaming on 0x6F9.",
-    "watch_rate": "Effective Dynamic Watch tick divider (1/2/4/8).",
-    "watch_unknown": "Count of 0x6F9 frames whose generation did not match the host Watch session.",
-}
-
-
-def _load_telemetry_channel_metadata() -> tuple[dict[str, str], dict[str, str]]:
-    descriptions: dict[str, str] = dict(_WATCH_META_DESCRIPTIONS)
+def _load_telemetry_channel_metadata(
+    data_pack: VqDataPack | None = None,
+) -> tuple[dict[str, str], dict[str, str]]:
+    descriptions: dict[str, str] = {}
     aliases: dict[str, str] = {}
-    raw_doc = discover_default_data_pack().load_telemetry_def()
+    pack = data_pack or discover_default_data_pack()
+    raw_doc = pack.load_telemetry_def()
     if raw_doc is not None:
         tdef = load_telemetry_def(raw_doc)
         for ch in tdef.all_channel_defs():
@@ -321,7 +315,7 @@ def _primary_tab() -> TabSpec:
             {
                 "alerts": [
                     {"channel": "knock_timing_state", "op": "<", "value": "0"},
-                    {"channel": "knock_surface_state", "op": "==", "value": "HIGH DETONATION"},
+                    {"channel": "knock_surface_state", "op": "==", "value": "HIGH_DETONATION"},
                 ]
             },
         ),
@@ -525,13 +519,13 @@ def _dynamics_tab() -> TabSpec:
         _w(
             "dyn-watch-table",
             "table",
-            "Dynamic Watch",
+            "Stream and Watch status",
             (
-                "watch_status",
-                "watch_echo",
-                "watch_slots",
-                "watch_rate",
-                "watch_unknown",
+                "watch_state",
+                "cmd_status",
+                "telemetry_status",
+                "snapshot_overrun_count",
+                "tx_abort_count",
             ),
             14,
             12,
@@ -567,6 +561,21 @@ class VqPresetProvider(PresetProvider):
     display_name = "VQ HR Workspace Presets"
     default_preset_id = VQ_PRESET_ID
 
+    def __init__(self, *, data_pack: VqDataPack | None = None) -> None:
+        self._data_pack = data_pack
+        self._cached_meta: tuple[dict[str, str], dict[str, str]] | None = None
+
+    def set_data_pack(self, data_pack: VqDataPack | None) -> None:
+        self._data_pack = data_pack
+        self._cached_meta = None
+
+    def _metadata(self) -> tuple[Mapping[str, str], Mapping[str, str]]:
+        if self._data_pack is None:
+            return VQ_CHANNEL_DESCRIPTIONS, VQ_CHANNEL_ALIASES
+        if self._cached_meta is None:
+            self._cached_meta = _load_telemetry_channel_metadata(self._data_pack)
+        return self._cached_meta
+
     def presets(self) -> tuple[SessionPreset, ...]:
         return (
             SessionPreset(
@@ -582,10 +591,10 @@ class VqPresetProvider(PresetProvider):
         return default_virtuals()
 
     def channel_descriptions(self) -> Mapping[str, str]:
-        return VQ_CHANNEL_DESCRIPTIONS
+        return self._metadata()[0]
 
     def channel_aliases(self) -> Mapping[str, str]:
-        return VQ_CHANNEL_ALIASES
+        return self._metadata()[1]
 
 
 __all__ = [

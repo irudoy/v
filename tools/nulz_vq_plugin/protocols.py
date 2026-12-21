@@ -165,6 +165,7 @@ class VqCanFrameDecoder:
         self._watch_offset: int = VQ_DYNAMIC_WATCH_OFFSET
         self._watch_generation: int | None = None
         self._watch_groups: tuple[tuple[Mapping[str, Any], ...], ...] = ()
+        self._last_watch_gen: int | None = None
         self._latest_values: dict[str, Any] = {}
         self._load_definition()
 
@@ -208,6 +209,19 @@ class VqCanFrameDecoder:
         self._variant_context = dict(context or {})
         self._rebuild_engine()
 
+    def _clear_watch_values(self) -> None:
+        for key in [k for k in self._latest_values if k.startswith("watch:")]:
+            self._latest_values.pop(key, None)
+
+    def _sync_watch_provider_state(self) -> None:
+        if self._watch_provider is None:
+            return
+        st = self._watch_provider.status()
+        cur_gen = st.generation if st.active else None
+        if cur_gen != self._last_watch_gen:
+            self._clear_watch_values()
+            self._last_watch_gen = cur_gen
+
     def set_watch_session(
         self,
         generation: int | None,
@@ -215,10 +229,40 @@ class VqCanFrameDecoder:
     ) -> None:
         self._watch_generation = None if generation is None else (int(generation) & 0x3F)
         self._watch_groups = tuple(tuple(dict(slot) for slot in grp) for grp in groups)
+        self._clear_watch_values()
 
     @property
     def telemetry_def(self) -> TelemetryDef | None:
         return self._tdef
+
+    def supported_parameters(self) -> tuple[ProtocolParameter, ...]:
+        """Return channel descriptors decoded by this CAN frame decoder."""
+        if self._tdef is None:
+            return ()
+        params: list[ProtocolParameter] = []
+        seen: set[str] = set()
+        for ch in self._tdef.all_channel_defs():
+            if ch.key in seen:
+                continue
+            seen.add(ch.key)
+            params.append(
+                ProtocolParameter(
+                    key=ch.key,
+                    param_id=ch.key,
+                    label=ch.label,
+                    group=ch.group,
+                    unit=ch.unit,
+                    digits=ch.digits,
+                    numeric=ch.is_numeric,
+                    description=ch.description,
+                    logparam=ch.key,
+                )
+            )
+        return tuple(params)
+
+    def channel_defs(self) -> tuple[ProtocolParameter, ...]:
+        """Alias of ``supported_parameters()`` for workbench CAN decoder discovery."""
+        return self.supported_parameters()
 
     @property
     def expected_identity(self) -> tuple[int, int]:
@@ -248,6 +292,7 @@ class VqCanFrameDecoder:
         if self._engine is not None:
             self._engine.reset()
         self._latest_values.clear()
+        self._last_watch_gen = None
 
     def _decode_legacy_watch_frame(self, payload: bytes) -> dict[str, Any]:
         if len(payload) != 8 or self._watch_generation is None:
@@ -284,6 +329,7 @@ class VqCanFrameDecoder:
         if is_extended_id:
             return None
         payload = bytes(data)
+        self._sync_watch_provider_state()
 
         if can_id == self._base_can_id + self._watch_offset:
             decoded: dict[str, Any] = {}

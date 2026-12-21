@@ -123,6 +123,7 @@ class VqPlatformPlugin:
         self.live_tuning_provider = VqLiveTuningProvider(
             default_base_can_id_getter=lambda: self._base_can_id,
         )
+        self.preset_provider = VqPresetProvider(data_pack=self.data_pack)
         self.mcp_extension = VqMcpExtensionProvider(
             settings_getter=self._get_cached_settings,
         )
@@ -146,6 +147,7 @@ class VqPlatformPlugin:
             self.ncs_watch_provider.set_data_pack(resolved)
             self.can_decoder.set_data_pack(resolved)
             self.telemetry_protocol.set_data_pack(resolved)
+            self.preset_provider.set_data_pack(resolved)
 
     def register_core(self, ctx: PluginContext) -> None:
         """Register all toolkit-free VQ / Nissan capabilities on ``PluginContext``."""
@@ -166,7 +168,7 @@ class VqPlatformPlugin:
         ctx.register_flash(self.tcm_flasher)
         ctx.register_live_tuning(self.live_tuning_provider)
 
-        ctx.register_preset(VqPresetProvider())
+        ctx.register_preset(self.preset_provider)
         for preset_id, dyno_profile in VQ_DYNO_PRESETS.items():
             ctx.register_dyno_preset(preset_id, dyno_profile)
 
