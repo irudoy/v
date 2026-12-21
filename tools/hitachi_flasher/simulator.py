@@ -47,12 +47,17 @@ from tools.hitachi_flasher.crypto import (
 from tools.hitachi_flasher.eep_kernel_client import (
     EEP_CMD_ARM_WRITE,
     EEP_CMD_COMMIT_PAGE,
+    EEP_CMD_CRC16_MEM,
     EEP_CMD_CRC16_RANGE,
     EEP_CMD_PING,
     EEP_CMD_READ_CHUNK,
+    EEP_CMD_READ_MEM,
     EEP_CMD_READ_SR,
     EEP_CMD_REBOOT,
     EEP_CMD_STAGE_PAGE,
+    EEP_FLAG_MEM_READ_MF,
+    EEP_MEM_MAX_END,
+    EEP_MEM_READ_MAX,
     EEP_PAGE_SIZE,
     EEP_READ_CHUNK_MAX,
     EEP_RESP_NRC,
@@ -60,6 +65,7 @@ from tools.hitachi_flasher.eep_kernel_client import (
     EEP_TOTAL_SIZE,
     compute_commit_crc16,
 )
+from tools.hitachi_flasher.eep_kernel_payload import EEP_KERNEL_10FA_BYTES
 from tools.hitachi_flasher.isotp import (
     CanFrame,
     DEFAULT_RX_ID,
@@ -130,6 +136,7 @@ class FaultScript:
     """Programmable fault-injection rules for ``HitachiEcuSimulator``."""
 
     reject_27_preconditions: bool = False
+    reject_10_fa: bool = False
     drop_read_addresses: dict[int, int] = field(default_factory=dict)  # addr -> remaining drops
     eeprom_nrc23_polls: int = 0  # return 7F 23 23 (routineNotComplete) N times per EEPROM chunk
     erase_polls_needed: int = 2
@@ -220,6 +227,7 @@ class HitachiEcuSimulator:
         self.reset_count: int = 0
         self.blocks_programmed_count: int = 0
         self._wdt_silence_remaining: int = 0
+        self._active_kernel: EepKernelSimulator | None = None
 
         # Run initial power-on reset check (0x0000261C)
         self.power_on_reset()
@@ -249,6 +257,7 @@ class HitachiEcuSimulator:
         self.verify_poll_count = 0
         self.ram_kernel_status = 0x00
         self._wdt_silence_remaining = 0
+        self._active_kernel = None
 
         r6 = self.flash[0x8000] & (self.flash[0x8080] | 0xF0)
         boot_header_ok = (r6 != 0xFF) and (r6 >= 0xF0)
@@ -295,6 +304,9 @@ class HitachiEcuSimulator:
     def send(self, frame: CanFrame) -> None:
         if not self._bus_connected:
             raise TransportDisconnectedError("simulated CAN bus is disconnected")
+        if self._active_kernel is not None:
+            self._active_kernel.send(frame)
+            return
         if frame.arbitration_id != self.tx_id:
             return
         data = frame.data
@@ -363,11 +375,16 @@ class HitachiEcuSimulator:
                 self._rx_queue.append(CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_CTS, block_size=1, st_min=0)))
 
     def recv(self, timeout_s: float) -> CanFrame | None:
-        del timeout_s
         if not self._bus_connected:
             raise TransportDisconnectedError("simulated CAN bus is disconnected")
         if self._rx_queue:
             return self._rx_queue.popleft()
+        if self._active_kernel is not None:
+            reply = self._active_kernel.recv(timeout_s)
+            if self._active_kernel.rebooted and not self._active_kernel._rx:
+                self.power_on_reset()
+                self.launched_ram_kernel_entry = None
+            return reply
         return None
 
     def _enqueue_response(self, pdu: bytes) -> None:
@@ -413,6 +430,9 @@ class HitachiEcuSimulator:
         sid = pdu[0]
         if sid == 0x10 and len(pdu) == 2:
             sub = pdu[1]
+            if sub == 0xFA and self.faults.reject_10_fa:
+                self._nrc(sid, 0x12)
+                return
             if sub in (0x81, 0x85, 0xC0, 0xFA, 0xFB):
                 self.session = sub
                 self._enqueue_response(bytes((0x50, sub)))
@@ -596,6 +616,20 @@ class HitachiEcuSimulator:
                     return
                 if pdu[2] == 0x01:
                     self._enqueue_response(bytes((0x71, 0x82, self.ram_kernel_status or 0x08)))
+                    if (
+                        self.ram_kernel_status == 0x02
+                        and self.launched_ram_kernel_entry is not None
+                        and bytes(self.ram_kernel[: len(EEP_KERNEL_10FA_BYTES)]) == EEP_KERNEL_10FA_BYTES
+                    ):
+                        kbus = EepKernelSimulator(
+                            self.eeprom,
+                            flash=self.flash,
+                            tx_id=self.tx_id,
+                            rx_id=self.rx_id,
+                        )
+                        kbus.eeprom = self.eeprom
+                        kbus.flash = self.flash
+                        self._active_kernel = kbus
                     return
 
             # 10 85 NERS erase (31 81 81/82 F0 5A + poll 31 81 01)
@@ -776,47 +810,101 @@ class HitachiEcuSimulator:
 
 
 class EepKernelSimulator:
-    """In-memory mock of the running SH-2E ISO-TP SF EEPROM RAM-kernel on 0x7E0 <-> 0x7E8."""
+    """In-memory mock of the running SH-2E ISO-TP SF/MF RAM-kernel on 0x7E0 <-> 0x7E8."""
 
-    def __init__(self, initial: bytes | None = None) -> None:
+    def __init__(
+        self,
+        initial: bytes | None = None,
+        *,
+        flash: bytearray | bytes | None = None,
+        tx_id: int = DEFAULT_TX_ID,
+        rx_id: int = DEFAULT_RX_ID,
+    ) -> None:
         self.eeprom = bytearray(
             initial if initial is not None else bytes((i * 19 + 7) & 0xFF for i in range(EEP_TOTAL_SIZE))
         )
         assert len(self.eeprom) == EEP_TOTAL_SIZE
+        self.flash = (
+            flash
+            if isinstance(flash, bytearray)
+            else (bytearray(flash) if flash is not None else bytearray())
+        )
+        self.tx_id = int(tx_id)
+        self.rx_id = int(rx_id)
         self.write_armed = False
         self.staged = [False] * EEP_PAGE_SIZE
         self.page_buf = bytearray(EEP_PAGE_SIZE)
         self.rebooted = False
         self.bp = 0
+        self.advertise_mem_read_mf = True
         self.drop_next_read = 0
+        self.drop_next_mem_read = 0
         self.drop_next_stage = 0
         self.corrupt_next_crc = False
+        self.corrupt_next_mem_crc = False
         self.corrupt_next_commit_addr = False
         self.fail_commit_at: int | None = None
         self.commits: list[int] = []
         self._rx: deque[CanFrame] = deque()
+        self._mf_pending_cfs: deque[bytes] = deque()
 
     def _reply_sf(self, pdu: bytes) -> None:
         assert 1 <= len(pdu) <= 7
         frame = pad_frame(bytes((len(pdu),)) + pdu)
-        self._rx.append(CanFrame(arbitration_id=DEFAULT_RX_ID, data=frame))
+        self._rx.append(CanFrame(arbitration_id=self.rx_id, data=frame))
+
+    def _reply_pdu(self, pdu: bytes) -> None:
+        n = len(pdu)
+        if n <= 7:
+            self._reply_sf(pdu)
+            return
+        ff = bytes(((PCI_FF << 4) | ((n >> 8) & 0x0F), n & 0xFF)) + pdu[:6]
+        self._rx.append(CanFrame(arbitration_id=self.rx_id, data=pad_frame(ff)))
+        self._mf_pending_cfs.clear()
+        off = 6
+        sn = 1
+        while off < n:
+            chunk = pdu[off : off + 7]
+            self._mf_pending_cfs.append(bytes(((PCI_CF << 4) | (sn & 0x0F),)) + chunk)
+            off += len(chunk)
+            sn = (sn + 1) & 0x0F
 
     def _nrc(self, cmd: int, err: int) -> None:
         self._reply_sf(bytes((EEP_RESP_NRC, cmd, err)))
 
     def send(self, frame: CanFrame) -> None:
-        if frame.arbitration_id != DEFAULT_TX_ID or len(frame.data) != 8:
+        if frame.arbitration_id != self.tx_id or len(frame.data) != 8:
             return
         pci = frame.data[0]
+        if (pci & 0xF0) == 0x30:
+            fs = pci & 0x0F
+            if fs == FS_CTS:
+                bs = frame.data[1]
+                sent = 0
+                while self._mf_pending_cfs:
+                    cf = self._mf_pending_cfs.popleft()
+                    self._rx.append(CanFrame(arbitration_id=self.rx_id, data=pad_frame(cf)))
+                    sent += 1
+                    if bs > 0 and sent >= bs:
+                        break
+            elif fs == FS_OVERFLOW:
+                self._mf_pending_cfs.clear()
+            return
         if (pci & 0xF0) != 0 or pci == 0 or pci > 7:
+            self._mf_pending_cfs.clear()
             self._nrc(0x00, 0x02)
             return
+        # Fresh SF preempts any in-flight Multi-Frame TX (mirrors eep_kernel.c).
+        self._mf_pending_cfs.clear()
         d = frame.data[1 : 1 + pci]
         cmd = d[0]
 
         if cmd == EEP_CMD_PING:
             flags = 0x02 | (0x01 if self.write_armed else 0x00)
-            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, ord("E"), ord("E"), ord("P"), 0x10, flags)))
+            if self.advertise_mem_read_mf:
+                flags |= EEP_FLAG_MEM_READ_MF
+            ver = 0x11 if self.advertise_mem_read_mf else 0x10
+            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, ord("E"), ord("E"), ord("P"), ver, flags)))
             return
         if cmd == EEP_CMD_READ_SR:
             sr = (self.bp & 3) << 2
@@ -927,8 +1015,42 @@ class EepKernelSimulator:
                 self._nrc(cmd, 0x04)
                 return
             self.write_armed = False
+            self._mf_pending_cfs.clear()
             self.rebooted = True
             self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0)))
+            return
+        if cmd == EEP_CMD_READ_MEM:
+            if self.drop_next_mem_read > 0:
+                self.drop_next_mem_read -= 1
+                return
+            if len(d) < 6:
+                self._nrc(cmd, 0x02)
+                return
+            addr = (d[1] << 16) | (d[2] << 8) | d[3]
+            length = (d[4] << 8) | d[5]
+            if (
+                not (1 <= length <= EEP_MEM_READ_MAX)
+                or addr + length > EEP_MEM_MAX_END
+                or addr + length > len(self.flash)
+            ):
+                self._nrc(cmd, 0x02)
+                return
+            self._reply_pdu(bytes((cmd | EEP_RESP_OFFSET, 0)) + bytes(self.flash[addr : addr + length]))
+            return
+        if cmd == EEP_CMD_CRC16_MEM:
+            if len(d) < 7:
+                self._nrc(cmd, 0x02)
+                return
+            addr = (d[1] << 16) | (d[2] << 8) | d[3]
+            length = (d[4] << 16) | (d[5] << 8) | d[6]
+            if length == 0 or addr + length > EEP_MEM_MAX_END or addr + length > len(self.flash):
+                self._nrc(cmd, 0x02)
+                return
+            crc = crc16_ccitt_reflected(self.flash[addr : addr + length])
+            if self.corrupt_next_mem_crc:
+                self.corrupt_next_mem_crc = False
+                crc ^= 0xFFFF
+            self._reply_sf(struct.pack(">BBH", cmd | EEP_RESP_OFFSET, 0, crc))
             return
         self._nrc(cmd, 0x01)
 
@@ -958,10 +1080,16 @@ class HitachiEepHandoffBus:
             and self.ecu.launched_ram_kernel_entry is not None
             and self.kernel_bus is None
         ):
-            kbus = EepKernelSimulator(self.ecu.eeprom)
-            # Share the backing bytearray directly, mirroring real SPI M95320 writes
-            # that persist immediately on COMMIT_PAGE without waiting for WDT reboot.
+            kbus = EepKernelSimulator(
+                self.ecu.eeprom,
+                flash=self.ecu.flash,
+                tx_id=self.ecu.tx_id,
+                rx_id=self.ecu.rx_id,
+            )
+            # Share the backing bytearrays directly, mirroring real SPI M95320 writes
+            # and internal ROM reads without waiting for WDT reboot.
             kbus.eeprom = self.ecu.eeprom
+            kbus.flash = self.ecu.flash
             self.kernel_bus = kbus
 
     def recv(self, timeout_s: float) -> CanFrame | None:

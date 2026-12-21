@@ -38,6 +38,7 @@ from tools.hitachi_flasher.eep_kernel_payload import (
 )
 from tools.hitachi_flasher.isotp import (
     PduTransport,
+    TransportDisconnectedError,
     TransportError,
     TransportTimeoutError,
     open_python_can_transport,
@@ -45,6 +46,9 @@ from tools.hitachi_flasher.isotp import (
 from tools.hitachi_flasher.protocol import (
     EcuIdentity,
     FlashCancelledError,
+    FlashNegativeResponseError,
+    FlashProtocolError,
+    FlashSafetyViolationError,
     HitachiCanFlasher,
     HitachiFlasherConfig,
     save_atomic_backup,
@@ -55,6 +59,9 @@ EEP_PAGE_SIZE = 32
 EEP_ISOTP_SF_MAX_LEN = 7
 EEP_READ_CHUNK_MAX = 5
 EEP_STAGE_CHUNK_MAX = 4
+EEP_MEM_READ_MAX = 496
+EEP_MEM_SW_CHUNK_DEFAULT = 256
+EEP_MEM_MAX_END = 0x00180000
 
 EEP_CMD_PING = 0xA0
 EEP_CMD_READ_SR = 0xA1
@@ -64,12 +71,15 @@ EEP_CMD_ARM_WRITE = 0xA4
 EEP_CMD_STAGE_PAGE = 0xA5
 EEP_CMD_COMMIT_PAGE = 0xA6
 EEP_CMD_REBOOT = 0xA7
+EEP_CMD_READ_MEM = 0xA8
+EEP_CMD_CRC16_MEM = 0xA9
 
 EEP_RESP_OFFSET = 0x40
 EEP_RESP_NRC = 0x7F
 
 EEP_FLAG_WRITE_ARMED = 0x01
 EEP_FLAG_SCI2_READY = 0x02
+EEP_FLAG_MEM_READ_MF = 0x04
 
 EEP_ERR_NAMES: dict[int, str] = {
     0x00: "OK",
@@ -97,6 +107,14 @@ class EepKernelError(RuntimeError):
     """Base error raised by ``EepKernelClient``."""
 
 
+class RamKernelUnavailableError(EepKernelError):
+    """Raised when ``10 FA`` RAM-kernel entry is rejected before launch (safe to fall back to ``0x23``)."""
+
+    def __init__(self, message: str, *, needs_reset_delay: bool = False) -> None:
+        super().__init__(message)
+        self.needs_reset_delay = bool(needs_reset_delay)
+
+
 class EepKernelNrcError(EepKernelError):
     """Raised when the RAM-kernel replies with ``0x7F <cmd> <err>``."""
 
@@ -117,6 +135,7 @@ class EepKernelInfo:
     write_armed: bool
     sci2_ready: bool
     flags: int
+    mem_read_mf: bool = False
 
 
 @dataclass(frozen=True)
@@ -136,6 +155,16 @@ class EepReadReport:
     crc16_host: int
     crc16_ecu: int
     elapsed_s: float
+
+
+@dataclass(frozen=True)
+class FlashReadReport:
+    data: bytes
+    sha256: str
+    crc16_host: int
+    crc16_ecu: int
+    elapsed_s: float
+    chunk_size: int
 
 
 @dataclass(frozen=True)
@@ -211,6 +240,7 @@ class EepKernelClient:
             write_armed=bool(flags & EEP_FLAG_WRITE_ARMED),
             sci2_ready=bool(flags & EEP_FLAG_SCI2_READY),
             flags=flags,
+            mem_read_mf=bool(flags & EEP_FLAG_MEM_READ_MF),
         )
 
     def read_status_register(self) -> EepStatusReg:
@@ -257,6 +287,151 @@ class EepKernelClient:
         if len(resp) < 4 or resp[1] != 0:
             raise EepKernelError(f"malformed CRC16_RANGE response: {resp.hex()}")
         return (resp[2] << 8) | resp[3]
+
+    def default_mem_chunk_size(self) -> int:
+        """Select the optimal ``0xA8 READ_MEM`` chunk size for the active transport."""
+        info = getattr(self.transport, "info", None)
+        max_pdu = getattr(info, "max_pdu_size", None)
+        if isinstance(max_pdu, int) and max_pdu >= 8:
+            return max(1, min(EEP_MEM_READ_MAX, max_pdu - 2))
+        return EEP_MEM_SW_CHUNK_DEFAULT
+
+    def read_mem_chunk(self, addr: int, length: int) -> bytes:
+        """Read ``1..496`` bytes of internal ROM via ``0xA8 READ_MEM`` (SF or ISO-TP MF)."""
+        if not (1 <= length <= EEP_MEM_READ_MAX):
+            raise ValueError(f"READ_MEM chunk length must be 1..{EEP_MEM_READ_MAX}, got {length}")
+        if addr < 0 or addr + length > EEP_MEM_MAX_END:
+            raise ValueError(
+                f"READ_MEM range [0x{addr:06X}, 0x{addr + length:06X}) exceeds 0x{EEP_MEM_MAX_END:06X}"
+            )
+        req = bytes(
+            (
+                EEP_CMD_READ_MEM,
+                (addr >> 16) & 0xFF,
+                (addr >> 8) & 0xFF,
+                addr & 0xFF,
+                (length >> 8) & 0xFF,
+                length & 0xFF,
+            )
+        )
+        last_err: Exception | None = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                resp = self.request(req)
+                if len(resp) != 2 + length or resp[1] != 0:
+                    raise EepKernelError(
+                        f"malformed READ_MEM response at 0x{addr:06X} (got {len(resp)} B, expected {2 + length} B)"
+                    )
+                return resp[2:]
+            except TransportDisconnectedError:
+                raise
+            except (TransportTimeoutError, TransportError) as exc:
+                last_err = exc
+                if attempt >= self.max_retries:
+                    break
+                log.warning(
+                    "ROM READ_MEM retry %d/%d at 0x%06X (%d B): %s",
+                    attempt + 1,
+                    self.max_retries,
+                    addr,
+                    length,
+                    exc,
+                )
+                self.flush()
+        raise EepKernelError(f"READ_MEM failed at 0x{addr:06X}: {last_err}") from last_err
+
+    def crc16_mem(self, addr: int, length: int) -> int:
+        """Compute reflected CRC-16-CCITT over internal ROM ``[addr, addr + length)`` via ``0xA9``."""
+        if length < 1 or addr < 0 or addr + length > EEP_MEM_MAX_END:
+            raise ValueError(f"invalid CRC16_MEM range [0x{addr:06X}, 0x{addr + length:06X})")
+        req = bytes(
+            (
+                EEP_CMD_CRC16_MEM,
+                (addr >> 16) & 0xFF,
+                (addr >> 8) & 0xFF,
+                addr & 0xFF,
+                (length >> 16) & 0xFF,
+                (length >> 8) & 0xFF,
+                length & 0xFF,
+            )
+        )
+        # 1.5 MiB CRC-16 at 80 MHz takes ~1.5-2.0 s on SH7059; give ample timeout slack.
+        resp = self.request(req, timeout_s=max(self.timeout_s, 10.0))
+        if len(resp) < 4 or resp[1] != 0:
+            raise EepKernelError(f"malformed CRC16_MEM response: {resp.hex()}")
+        return (resp[2] << 8) | resp[3]
+
+    def read_flash(
+        self,
+        rom_size: int,
+        *,
+        start_addr: int = 0,
+        chunk_size: int | None = None,
+        on_progress: ProgressCallback | None = None,
+        cancel_check: Callable[[], bool] | None = None,
+    ) -> FlashReadReport:
+        """Read ``rom_size`` bytes of internal ROM via ISO-TP MF ``0xA8`` and verify full CRC-16 via ``0xA9``."""
+        if rom_size < 1 or start_addr < 0 or start_addr + rom_size > EEP_MEM_MAX_END:
+            raise ValueError(
+                f"invalid ROM read range [0x{start_addr:06X}, 0x{start_addr + rom_size:06X})"
+            )
+        eff_chunk = self.default_mem_chunk_size() if chunk_size is None else int(chunk_size)
+        if not (1 <= eff_chunk <= EEP_MEM_READ_MAX):
+            raise ValueError(f"chunk_size must be 1..{EEP_MEM_READ_MAX}, got {eff_chunk}")
+        info = getattr(self.transport, "info", None)
+        max_pdu = getattr(info, "max_pdu_size", None)
+        if isinstance(max_pdu, int) and max_pdu >= 8:
+            eff_chunk = min(eff_chunk, max_pdu - 2)
+
+        t0 = self._clock()
+        log.info(
+            "Starting fast RAM-kernel ROM read: 0x%06X..0x%06X (%d B, chunk=%d B)",
+            start_addr,
+            start_addr + rom_size,
+            rom_size,
+            eff_chunk,
+        )
+        out = bytearray(rom_size)
+        done = 0
+        while done < rom_size:
+            if cancel_check is not None and cancel_check():
+                raise FlashCancelledError(f"ROM read cancelled at 0x{start_addr + done:06X}")
+            step = min(eff_chunk, rom_size - done)
+            addr = start_addr + done
+            out[done : done + step] = self.read_mem_chunk(addr, step)
+            done += step
+            if on_progress is not None:
+                on_progress(done, rom_size, f"Reading ROM 0x{addr:06X}")
+
+        data = bytes(out)
+        if on_progress is not None:
+            on_progress(rom_size, rom_size, "Verifying ROM CRC-16...")
+        crc_host = crc16_ccitt_reflected(data)
+        crc_ecu = self.crc16_mem(start_addr, rom_size)
+        if crc_host != crc_ecu:
+            log.error("RAM-kernel ROM read CRC-16 mismatch: host=0x%04X ecu=0x%04X", crc_host, crc_ecu)
+            raise EepKernelError(
+                f"RAM-kernel ROM read CRC-16 mismatch: host=0x{crc_host:04X} != ecu=0x{crc_ecu:04X}"
+            )
+        elapsed_s = max(0.0, self._clock() - t0)
+        sha = hashlib.sha256(data).hexdigest()
+        rate_kib = (rom_size / 1024.0) / max(elapsed_s, 1e-6)
+        log.info(
+            "RAM-kernel ROM read complete: %d B, CRC16=0x%04X, sha256=%s (%.2fs, %.1f KiB/s)",
+            len(data),
+            crc_ecu,
+            sha[:12],
+            elapsed_s,
+            rate_kib,
+        )
+        return FlashReadReport(
+            data=data,
+            sha256=sha,
+            crc16_host=crc_host,
+            crc16_ecu=crc_ecu,
+            elapsed_s=elapsed_s,
+            chunk_size=eff_chunk,
+        )
 
     def read_all(
         self,
@@ -476,17 +651,22 @@ def _open_eep_kernel_session(
     kernel_image: bytes | bytearray | None = None,
     a_val: int | None = None,
     c_val: int | None = None,
+    ident: EcuIdentity | None = None,
+    _engine_checked: bool = False,
     check_write_voltage: bool = False,
+    progress_total: int = EEP_TOTAL_SIZE,
+    read_sr_on_open: bool = True,
     on_progress: ProgressCallback | None = None,
     on_reboot_stage: Callable[[], None] | None = None,
     cancel_check: Callable[[], bool] | None = None,
     auto_reboot: bool = True,
     reboot_on_cancel: bool = False,
+    reboot_on_error: bool = False,
     verify_reboot: bool = True,
     clock: Callable[[], float] | None = None,
     sleep: Callable[[float], None] | None = None,
-) -> Iterator[tuple[EepKernelClient, EepKernelInfo, EepStatusReg, EcuIdentity | None]]:
-    """Attach to or upload the 10 FA EEPROM RAM-kernel, yield an active client, and optionally reboot.
+) -> Iterator[tuple[EepKernelClient, EepKernelInfo, EepStatusReg | None, EcuIdentity | None]]:
+    """Attach to or upload the 10 FA RAM-kernel, yield an active client, and optionally reboot.
 
     WDT reboot (``0xA7``) is never issued on errors so the RAM-kernel remains active
     for inspection, retry, or rollback.
@@ -496,96 +676,140 @@ def _open_eep_kernel_session(
     if not ok:
         raise EepKernelError("EEPROM RAM-kernel image failed length/RIPEMD-160 verification")
     if cancel_check is not None and cancel_check():
-        raise FlashCancelledError("EEPROM operation cancelled before ECU identification")
+        raise FlashCancelledError("RAM-kernel operation cancelled before ECU identification")
 
     eff_clock = clock if clock is not None else flasher._clock
     eff_sleep = sleep if sleep is not None else flasher._sleep
-    pre_ident: EcuIdentity | None = None
+    pre_ident: EcuIdentity | None = ident
 
     # Check passive CAN 0x180 ONCE before PING/identify so flush/10 FB -> 0x23 are
     # never entered on a running engine.
-    flasher._check_engine_off(check_passive=True, query_sid22=False)
+    if not _engine_checked:
+        flasher._check_engine_off(check_passive=True, query_sid22=False)
 
-    # Reuse an already-running EEPROM RAM-kernel (e.g. after auto_reboot=False or a write error).
-    probe_client = EepKernelClient(
-        flasher.transport, timeout_s=0.15, max_retries=1, clock=eff_clock
-    )
-    probe_client.flush()
+    # Reuse an already-running RAM-kernel only when the caller did not already
+    # identify an active CAN Application / bootloader session.
     active_info: EepKernelInfo | None = None
-    try:
-        cand = probe_client.ping(timeout_s=0.15)
-        if cand.sci2_ready:
-            active_info = cand
-    except (EepKernelError, TransportError):
-        active_info = None
+    if pre_ident is None:
+        probe_client = EepKernelClient(
+            flasher.transport, timeout_s=0.15, max_retries=1, clock=eff_clock
+        )
+        probe_client.flush()
+        try:
+            cand = probe_client.ping(timeout_s=0.15)
+            if cand.sci2_ready:
+                active_info = cand
+        except (EepKernelError, TransportError):
+            active_info = None
 
     if active_info is not None:
-        log.info("Reusing active EEPROM RAM-kernel v%d.%d", active_info.ver_major, active_info.ver_minor)
+        log.info("Reusing active RAM-kernel v%d.%d", active_info.ver_major, active_info.ver_minor)
         if on_progress is not None:
             on_progress(
                 0,
-                EEP_TOTAL_SIZE,
-                f"Reusing active EEPROM RAM-kernel v{active_info.ver_major}.{active_info.ver_minor}...",
+                progress_total,
+                f"Reusing active RAM-kernel v{active_info.ver_major}.{active_info.ver_minor}...",
             )
         client = EepKernelClient(flasher.transport, clock=eff_clock)
         info = active_info
     else:
         if a_val is None or c_val is None:
-            if on_progress is not None:
-                on_progress(0, EEP_TOTAL_SIZE, "Identifying ECU for 10 FA RAM-kernel...")
-            pre_ident = flasher.identify(
-                abort_if_engine_running=flasher.config.check_engine_off,
-            )
+            if pre_ident is None:
+                if on_progress is not None:
+                    on_progress(0, progress_total, "Identifying ECU for 10 FA RAM-kernel...")
+                pre_ident = flasher.identify(
+                    abort_if_engine_running=flasher.config.check_engine_off,
+                )
             if check_write_voltage:
                 flasher._check_battery_voltage_for_write(pre_ident.battery_voltage_v)
             eff_a = pre_ident.sec27_a_6f2e if pre_ident.sec27_a_6f2e is not None else 0xFFFF
             eff_c = pre_ident.sec27_c_fa if pre_ident.sec27_c_fa is not None else 0xFFFF
         else:
-            flasher._check_engine_off(check_passive=False, query_sid22=True)
+            if not _engine_checked:
+                flasher._check_engine_off(check_passive=False, query_sid22=True)
             eff_a = int(a_val) & 0xFFFF
             eff_c = int(c_val) & 0xFFFF
 
         if cancel_check is not None and cancel_check():
-            raise FlashCancelledError("EEPROM operation cancelled before RAM-kernel upload")
+            raise FlashCancelledError("RAM-kernel operation cancelled before upload")
         if on_progress is not None:
-            on_progress(0, EEP_TOTAL_SIZE, "Uploading EEPROM RAM-kernel (10 FA)...")
-        flasher.upload_ram_kernel(
-            kernel,
-            a_val=eff_a,
-            c_val=eff_c,
-            on_progress=(
-                (lambda d, t, msg: on_progress(0, EEP_TOTAL_SIZE, f"{msg} ({d}/{t} B)"))
-                if on_progress is not None
-                else None
-            ),
-            cancel_check=cancel_check,
-            ident=pre_ident,
-            _engine_checked=True,
-        )
+            on_progress(0, progress_total, "Uploading RAM-kernel (10 FA)...")
+        try:
+            flasher.upload_ram_kernel(
+                kernel,
+                a_val=eff_a,
+                c_val=eff_c,
+                on_progress=(
+                    (lambda d, t, msg: on_progress(0, progress_total, f"{msg} ({d}/{t} B)"))
+                    if on_progress is not None
+                    else None
+                ),
+                cancel_check=cancel_check,
+                ident=pre_ident,
+                _engine_checked=True,
+            )
+        except (FlashCancelledError, FlashSafetyViolationError, TransportDisconnectedError):
+            raise
+        except (FlashProtocolError, TransportError) as exc:
+            # Guard against an ambiguous failure after 31 82 actually launched the
+            # RAM-kernel (e.g. dropped 71 82 02 frame): probe PING briefly and reboot
+            # cleanly if the kernel is running so the ECU is never stranded.
+            if not (isinstance(exc, FlashNegativeResponseError) and exc.sid in (0x10, 0x27, 0x34)):
+                probe = EepKernelClient(flasher.transport, timeout_s=0.15, max_retries=0, clock=eff_clock)
+                probe.flush()
+                try:
+                    probe.ping(timeout_s=0.15)
+                except (EepKernelError, TransportError):
+                    pass
+                else:
+                    try:
+                        probe.reboot()
+                    except Exception:
+                        pass
+                    raise EepKernelError(
+                        f"10 FA RAM-kernel launched despite upload error ({exc}); rebooted ECU via WDT"
+                    ) from exc
+            raise RamKernelUnavailableError(
+                f"10 FA RAM-kernel upload/entry unavailable: {exc}",
+                needs_reset_delay=True,
+            ) from exc
 
         eff_sleep(0.05)
         client = EepKernelClient(flasher.transport, clock=eff_clock)
         client.flush()
         info = client.ping()
         if not info.sci2_ready:
-            raise EepKernelError("EEPROM RAM-kernel reported sci2_ready=False")
+            raise EepKernelError("RAM-kernel reported sci2_ready=False")
 
     completed_ok = False
     cancelled_cleanly = False
+    reboot_on_unavailable = False
+    disconnected = False
     try:
-        sr = client.read_status_register()
+        sr = client.read_status_register() if read_sr_on_open else None
         yield client, info, sr, pre_ident
         completed_ok = True
     except FlashCancelledError:
         cancelled_cleanly = True
         raise
+    except RamKernelUnavailableError:
+        reboot_on_unavailable = True
+        raise
+    except TransportDisconnectedError:
+        disconnected = True
+        raise
     finally:
-        should_reboot = auto_reboot and (completed_ok or (cancelled_cleanly and reboot_on_cancel))
+        should_reboot = auto_reboot and not disconnected and (
+            completed_ok
+            or (cancelled_cleanly and reboot_on_cancel)
+            or reboot_on_unavailable
+            or (reboot_on_error and not completed_ok and not cancelled_cleanly)
+        )
         if should_reboot:
             if on_reboot_stage is not None:
                 on_reboot_stage()
             if on_progress is not None:
-                on_progress(EEP_TOTAL_SIZE, EEP_TOTAL_SIZE, "Rebooting ECU via WDT (0xA7)...")
+                on_progress(progress_total, progress_total, "Rebooting ECU via WDT (0xA7)...")
             try:
                 client.reboot()
             except Exception:
@@ -597,7 +821,7 @@ def _open_eep_kernel_session(
         post = flasher.identify()
         was_in_bootloader = bool(pre_ident is not None and pre_ident.in_bootloader)
         if post.in_bootloader and not was_in_bootloader:
-            raise EepKernelError("ECU reported in_bootloader=True after EEPROM RAM-kernel reboot")
+            raise EepKernelError("ECU reported in_bootloader=True after RAM-kernel reboot")
 
 
 def reboot_eeprom_kernel(
@@ -669,11 +893,72 @@ def run_eeprom_kernel_read(
         cancel_check=cancel_check,
         auto_reboot=auto_reboot,
         reboot_on_cancel=True,
+        reboot_on_error=True,
         verify_reboot=verify_reboot,
         clock=clock,
         sleep=sleep,
     ) as (client, _info, _sr, _ident):
         return client.read_all(on_progress=on_progress, cancel_check=cancel_check)
+
+
+def run_flash_kernel_read(
+    flasher: HitachiCanFlasher,
+    *,
+    rom_size: int | None = None,
+    kernel_image: bytes | bytearray | None = None,
+    a_val: int | None = None,
+    c_val: int | None = None,
+    ident: EcuIdentity | None = None,
+    _engine_checked: bool = False,
+    chunk_size: int | None = None,
+    on_progress: ProgressCallback | None = None,
+    cancel_check: Callable[[], bool] | None = None,
+    auto_reboot: bool = True,
+    verify_reboot: bool = True,
+    clock: Callable[[], float] | None = None,
+    sleep: Callable[[float], None] | None = None,
+) -> FlashReadReport:
+    """Attach/upload the 10 FA RAM-kernel v1.1, fast-read & CRC-verify internal ROM, and reboot."""
+    eff_total = rom_size if (rom_size is not None and rom_size > 0) else (
+        ident.rom_size if (ident is not None and ident.rom_size > 0) else 0x100000
+    )
+    with _open_eep_kernel_session(
+        flasher,
+        kernel_image=kernel_image,
+        a_val=a_val,
+        c_val=c_val,
+        ident=ident,
+        _engine_checked=_engine_checked,
+        progress_total=eff_total,
+        read_sr_on_open=False,
+        on_progress=on_progress,
+        cancel_check=cancel_check,
+        auto_reboot=auto_reboot,
+        reboot_on_cancel=True,
+        reboot_on_error=True,
+        verify_reboot=verify_reboot,
+        clock=clock,
+        sleep=sleep,
+    ) as (client, info, _sr, pre_ident):
+        if not info.mem_read_mf:
+            raise RamKernelUnavailableError(
+                f"RAM-kernel v{info.ver_major}.{info.ver_minor} does not advertise fast ROM read (flags=0x{info.flags:02X})",
+                needs_reset_delay=True,
+            )
+        target_size = rom_size
+        if target_size is None or target_size <= 0:
+            if pre_ident is not None and pre_ident.rom_size > 0:
+                target_size = pre_ident.rom_size
+            else:
+                raise EepKernelError(
+                    "rom_size could not be determined for RAM-kernel flash read"
+                )
+        return client.read_flash(
+            target_size,
+            chunk_size=chunk_size,
+            on_progress=on_progress,
+            cancel_check=cancel_check,
+        )
 
 
 def run_eeprom_kernel_write(
@@ -718,11 +1003,12 @@ def run_eeprom_kernel_write(
         cancel_check=cancel_check,
         auto_reboot=auto_reboot,
         reboot_on_cancel=True,
+        reboot_on_error=False,
         verify_reboot=verify_reboot,
         clock=clock,
         sleep=sleep,
     ) as (client, _info, sr, _ident):
-        if sr.wip:
+        if sr is not None and sr.wip:
             raise EepKernelError(f"M95320 EEPROM busy before write (SR=0x{sr.sr:02X})")
 
         if on_stage is not None:

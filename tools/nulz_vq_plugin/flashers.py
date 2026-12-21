@@ -272,6 +272,18 @@ class HitachiCanFlashProvider:
         self._clock = clock
         self._sleep = sleep
         self._last_read: tuple[weakref.ReferenceType[Any], bytes] | None = None
+        self._active_flasher: Any = None
+        self._last_battery_voltage: float | None = None
+
+    @property
+    def last_battery_voltage(self) -> float | None:
+        """Return the most recent ECU/adapter battery voltage observed by this provider."""
+        active = self._active_flasher
+        if active is not None:
+            v = getattr(active, "last_battery_voltage_v", None)
+            if isinstance(v, (int, float)):
+                self._last_battery_voltage = float(v)
+        return self._last_battery_voltage
 
     def _mcu_mode(self) -> str:
         val = self.config.mcu.strip().upper()
@@ -315,8 +327,8 @@ class HitachiCanFlashProvider:
             eeprom_description="4 KB ST M95320 Serial EEPROM (10 FA RAM-kernel)",
             supports_reboot=True,
             notes=(
-                "Native Hitachi CAN protocol (10 FB / 0x23 read, 10 85 / 34 81-82 write & low-ROM recovery, "
-                "10 FA ST M95320 EEPROM RAM-kernel)."
+                "Native Hitachi CAN protocol (10 FA fast RAM-kernel ROM/EEPROM read + 10 FB / 0x23 fallback, "
+                "10 85 / 34 81-82 write & low-ROM recovery)."
                 if self.config.hardware_qualified
                 else "Native Hitachi CAN protocol (read-only by default; hardware qualification required for live write)."
             ),
@@ -407,21 +419,32 @@ class HitachiCanFlashProvider:
         borrowed = self._try_borrow_candlelight_isotp(connection, hf)
         if borrowed is not None:
             hw_transport, voltage_reader = borrowed
+            flasher = hf.HitachiCanFlasher(
+                hw_transport,
+                config=self._flasher_config(hf),
+                clock=self._clock,
+                sleep=self._sleep,
+                voltage_reader=voltage_reader,
+            )
+            self._active_flasher = flasher
             try:
-                yield (
-                    hf.HitachiCanFlasher(
-                        hw_transport,
-                        config=self._flasher_config(hf),
-                        clock=self._clock,
-                        sleep=self._sleep,
-                        voltage_reader=voltage_reader,
-                    ),
-                    hf,
-                )
+                yield flasher, hf
             finally:
+                v = getattr(flasher, "last_battery_voltage_v", None)
+                if isinstance(v, (int, float)):
+                    self._last_battery_voltage = float(v)
+                self._active_flasher = None
                 hw_transport.close()
             return
-        yield self._build_flasher(connection, hf), hf
+        flasher = self._build_flasher(connection, hf)
+        self._active_flasher = flasher
+        try:
+            yield flasher, hf
+        finally:
+            v = getattr(flasher, "last_battery_voltage_v", None)
+            if isinstance(v, (int, float)):
+                self._last_battery_voltage = float(v)
+            self._active_flasher = None
 
     @staticmethod
     def _wrap_progress(

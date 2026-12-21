@@ -10,6 +10,9 @@ OUTPUT_FORMAT("elf32-sh")
 OUTPUT_ARCH(sh2e)
 ENTRY(_eep_kernel_entry)
 
+/* Production internal ROM base (0x00000000); simulator links its own buffer. */
+PROVIDE(__eep_mem_base = 0x00000000);
+
 MEMORY
 {
     KRAM (rwx) : ORIGIN = 0xFFFF8500, LENGTH = 0x3800

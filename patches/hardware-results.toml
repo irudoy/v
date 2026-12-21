@@ -2833,3 +2833,78 @@ ssr2_observed = 0x84
 bench_battery_voltage_v = 11.44
 result = "Full read-only and write-gated bench qualification of the SH-2E ST M95320 Serial EEPROM RAM-kernel passed on 23710-1ME3B (SH7059): 4,452-byte framed image (RIPEMD-160 verified, 0 internal flash controller references) uploaded and launched via 10 FA -> 27 FA/FB -> 34 80 -> 31 82 01 in 0.94 s; PING v1.0 reported sci2_ready=True, write_armed=False, M95320 SR=0x00 (wip=0, wel=0, bp=0), PCDR=0x0017, SSR2=0x84; full 4 KiB read completed in 8.51 s (5.4x faster than 46 s native 0x23) with byte-for-byte parity against native 10 FB -> 0x23 (sha256=aeb4284fee42216ab7c26684ef0923cac4af8286e1fa710f180f4fe5be4e7672, crc16=0x984C); write-gated single-page test on blank page 127 (0x0FE0..0x0FE3='VQEP', 1 page written / 127 skipped) completed in 0.15 s and persisted across WDT reboot as verified by native 0x23 read at 0xFFF50FE0; exact backup restore (1 page written in 0.15 s) returned byte-for-byte parity on both RAM-kernel full readback and native 0x23 with clean application boot (in_bootloader=False)"
 evidence_boundary = "Bench qualification completed on SH7059 (23710-1ME3B); SH7058 (23710-JK08A/JK00D) bench parity and vehicle BCM-ECM NATS cloning verification without residual B2193 remain open under issue #279"
+
+[rotational_idle.ricf_v2_vehicle_2026_12_20]
+target_ecu = "23710-JK08A"
+recorded_on = "2026-12-20"
+image_label = "1JK08A-tune-v3-8b"
+software_status = "pass"
+hardware_status = "pass"
+capture_mlg = "2026-12-20_23-38-23_vq-can-telemetry-v14.23.0.mlg"
+snapshot_count = 31780
+dynamic_watch_generations = [17, 19]
+maps_verified = [2, 3, 4, 5]
+map2_rpm_range = [681, 719]
+map3_rpm_range = [688, 697]
+map4_rpm_median = 656
+map5_rpm_median = 1106
+map5_target_rpm = 1100
+five_at_not_pn_exit_verified = true
+isc_freeze_verified = true
+telemetry_status_bit6_verified = true
+result = "Full Rotational Idle v2 vehicle qualification passed on 23710-JK08A (5AT) across Maps 2..5 using live Dynamic Watch 0x6F9 (gen 17/19, 31,780 snapshots): 5AT NOT_PN guard blocked activation in D/R and exited instantaneously on N->D transition (t=487.5 s), all safety gates (BRAKE_PRESSED, PEDAL_PRESSED, USER_TOGGLE_OFF, SLOT_DISABLED) operated cleanly, ISC freeze (sup=1) eliminated post-exit idle droop, and telemetry_status bit 6 (0x60) mirrored active rotational idle"
+evidence_boundary = "Post-drive CONSULT-III Plus DTC readout remains to be logged on the next diagnostic check"
+
+[can_telemetry.v3_vehicle_2026_12_20]
+target_ecu = "23710-JK08A"
+recorded_on = "2026-12-20"
+image_label = "1JK08A-tune-v3-8b"
+software_status = "pass"
+hardware_status = "functional_pass_with_open_boundaries"
+tool = "VQ CAN Telemetry v14.23.0 (canable F072 gs_usb on macOS)"
+protocol_version = 3
+schema_crc16 = 0x94E7
+capture_count = 5
+total_snapshots = 244400
+ecu_overrun_increments = 0
+ecu_tx_abort_increments = 0
+bus_error_warning_count = 0
+schema_mismatch_count = 0
+ltft_b1_exact_ratio = 0.9997
+ltft_b2_exact_ratio = 0.9906
+launch_control_runs_observed = 10
+vehicle_eeprom_dump_sha256 = "304c4d154834f5d13eb624a34b3b5366a596645d533eaf011472cd6877924d6c"
+vehicle_eeprom_complement_pairs_verified = 10
+result = "Live vehicle drive across 5 logs (~43 min, ~244,400 snapshots) confirmed CAN Telemetry v3 (protocol_version=3, schema_crc16=0x94E7, 0 schema mismatches, 0 ECU overruns, 0 tx_aborts, 0 CAN errors, 30+ Dynamic Watch 0x6F9 transitions, 0x2A0 G-sensor and oil_temperature active), Launch Control LCCF v1 across 10 runs (Brake Override thr=89.5% with brake=1, Stationary Launch 3680..3950 RPM, live Stationary RPM adjust 4100->4000->3900 RPM, Rolling Launch Map 2 43.5..43.9 km/h and Map 3 46.5..47.1 km/h with clean BUTTON_RELEASED), two-bank LTFT publication parity (99.97% B1 / 99.06% B2 with adj=0x6400 and permit_a/b=0), and first live in-vehicle SH7058 ST M95320 4 KiB EEPROM dump via 10 FA RAM-kernel (10/10 bitwise-complement pairs verified)"
+evidence_boundary = "Formal telemetry_acceptance.py transport gate failed solely due to macOS synchronous pyusb read() burst drops on canable F072 gs_usb (29 bus-wide 15..78.5 ms gaps observed even in telemetry-off baseline TRC); Launch Control Run #4 revealed a COOLDOWN UX edge case when brake is released for < rearm_ticks=98 (~1 s) before re-applying throttle; WOT AFR leaning/bank asymmetry (B1 18.0..19.0, B2 15.7..16.3) indicates an external vehicle fuel-delivery fault"
+
+[eep_kernel.hitachi_jk08a_sh7058_bench_2026_12_21]
+target_ecu = "23710-JK08A"
+mcu = "SH7058"
+rom_size = 0x100000
+recorded_on = "2026-12-21"
+tool = "nulz Studio FlashDialog GUI + nulz.vq plugin (CandleLightIsoTpTransport v1, CANable F072 direct USB on macOS)"
+software_status = "pass"
+hardware_status = "pass"
+kernel_version = "1.1"
+kernel_framed_bytes = 5692
+kernel_entry = 0xFFFF8900
+kernel_sha256_prefix = "0533d37859e450d4"
+stock_rom_sha256 = "ab60f18793fb121ec9cb0c1d1a3d8d59a4a6e393215cc0631ff12a7e5c6b0b34"
+bench_battery_voltage_v = 11.44
+identify_duration_s = 0.66
+fast_rom_read_duration_s = 59.02
+fast_rom_read_rate_kib_s = 17.35
+native_0x23_rom_read_rate_kib_s = 0.60
+compare_rom_duration_s = 59.92
+verify_rom_duration_s = 61.58
+eeprom_kernel_read_duration_s = 10.65
+eeprom_native_0x23_read_duration_s = 52.5
+eeprom_write_1page_duration_s = 9.55
+eeprom_reboot_duration_s = 1.16
+eeprom_restore_1page_duration_s = 11.32
+cal_only_write_duration_s = 18.97
+cal_only_write_blocks = 764
+cal_only_write_retries = 0
+result = "Full end-to-end GUI FlashDialog bench qualification passed on 23710-JK08A (SH7058, 1 MiB) over direct USB CANable F072 HW ISO-TP v1: Identify (0.66 s, VBAT 11.44 V), RAM-kernel v1.1 ISO-TP MF fast Read ROM via 0xA8/0xA9 (59.02 s, 17.35 KiB/s, ~29x speedup vs 0.60 KiB/s / ~28 min stock 0x23, 0 diffs vs stock ROM, full ECU CRC-16 verified), Compare ECU (59.92 s, byte-identical), Verify ECU (61.58 s, PASS), Serial EEPROM 4 KiB read parity (10.65 s RAM-kernel vs 52.5 s native 0x23, 0 diffs), write-gated single-page EEPROM mutation on blank page 127 (0x0FE0='VQEP', 9.55 s + 1.16 s WDT 0xA7 reboot) verified persisted in silicon via independent native 10 FB -> 0x23 read, exact baseline EEPROM restore (11.32 s, 1 page written / 127 skipped, auto_reboot=True) verified 0 diffs on both native 0x23 and full RAM-kernel readback, Cal-Only Write ROM (34 81, 764 blocks, 0 retries, 18.97 s, VBAT 11.44->11.36 V), and clean final application boot (0.60 s, in_bootloader=False)"
+evidence_boundary = "SH7058 and SH7059 bench flasher + EEPROM + fast RAM-kernel read qualifications are complete; vehicle BCM-ECM NATS cloning without residual B2193 remains open under issue #279"

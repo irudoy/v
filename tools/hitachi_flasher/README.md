@@ -13,10 +13,13 @@ Protocol specification: `defs/analysis/runtime/JK08A.bootloader.md`.
   reads low-ROM security words (`key32@0x5FE0`, `a@0x6F2E`, `0x6080`/`0x6280`),
   and automatically detects when an ECU is stuck in low-ROM bootloader
   (`in_bootloader=True`, where `SID 0x23` returns NRC `0x11`).
-- **Read (`read`, `read-eeprom`):** native CAN Application `10 FB -> SID 0x23`
-  (63 bytes max per request, no `0x27` unlock, no RAM kernel) for full flash
-  and the 4 KiB Serial EEPROM virtual mirror (`0xFFFE0000..0xFFFE0FFF`), with
-  automatic chunk retry and atomic SHA-256-verified output files.
+- **Read (`read`, `read-eeprom`):** fast `10 FA` RAM-kernel v1.1 ISO-TP
+  Multi-Frame ROM read (`0xA8 READ_MEM` up to 496 B/PDU + `0xA9 CRC16_MEM`
+  verification + clean `0xA7` WDT reboot), with automatic fallback to native CAN
+  Application `10 FB -> SID 0x23` (63 bytes max per request, also selectable via
+  `--legacy-read`) if `10 FA` entry is rejected, plus the 4 KiB Serial EEPROM
+  virtual mirror (`0xFFFE0000..0xFFFE0FFF`), automatic chunk retry, and atomic
+  SHA-256-verified output files.
 - **Write (`write`):** native low-ROM NERS protocol (`10 85 -> 27 81/82 ->
   31 81 82/81 F0 5A -> 34 82/81 -> 31 82 -> 34 83 -> 10 81`) with 2-round
   Feistel encryption (`key32@0x5FE0`), CRC-16-CCITT (`0xF0B8`), idempotent

@@ -206,6 +206,7 @@ class HitachiFlasherConfig:
     voltage_poll_interval_s: float = 10.0  # periodic VBAT poll during long read/write (0 disables)
     check_engine_off: bool = True  # fail-closed KOEO (RPM == 0) check before read/write/kernel
     engine_off_sniff_s: float = 0.10  # passive CAN 0x180 sniff window (0 disables passive sniff)
+    fast_read_ram_kernel: bool = True  # use 10 FA RAM-kernel ISO-TP MF read (fallback to 10 FB -> 0x23 if rejected)
 
 
 @dataclass(frozen=True)
@@ -1100,11 +1101,26 @@ class HitachiCanFlasher:
         on_progress: ProgressCallback | None = None,
         cancel_check: CancelCheck | None = None,
         allow_engine_running: bool = False,
+        use_ram_kernel: bool | None = None,
     ) -> bytes:
-        """Read full internal flash ``[0x00000000 .. rom_size)`` via ``10 FB -> 0x23``."""
+        """Read full internal flash ``[0x00000000 .. rom_size)``.
+
+        When ``use_ram_kernel`` (default: ``config.fast_read_ram_kernel``) is
+        enabled and ``allow_engine_running=False``, uploads the verified ``10 FA``
+        RAM-kernel v1.1 to stream internal ROM over ISO-TP Multi-Frame ``0xA8``
+        with full ``0xA9`` CRC-16 verification (~40x faster than stock ``0x23``
+        on SH7058). Falls back cleanly to native ``10 FB -> 0x23`` only if
+        ``10 FA`` upload/entry is rejected before kernel launch (or if an older
+        v1.0 kernel without ``0xA8`` is rebooted).
+        """
+        want_kernel = (
+            self.config.fast_read_ram_kernel if use_ram_kernel is None else bool(use_ram_kernel)
+        ) and not allow_engine_running
         target_size = rom_size
         enforce_koeo = (not allow_engine_running) and self.config.check_engine_off
-        if target_size is None or target_size <= 0:
+        ident: EcuIdentity | None = None
+
+        if target_size is None or target_size <= 0 or want_kernel:
             self._check_engine_off(
                 allow_engine_running=allow_engine_running,
                 check_passive=True,
@@ -1116,15 +1132,44 @@ class HitachiCanFlasher:
                     "ECU is currently in low-ROM bootloader mode where SID 0x23 read is unavailable; "
                     "run recover_ecu() with a known-good backup image"
                 )
-            if ident.rom_size <= 0:
-                raise FlashProtocolError("unable to auto-detect ECU ROM size via NHU\\xF9 tail signature")
-            target_size = ident.rom_size
+            if target_size is None or target_size <= 0:
+                if ident.rom_size <= 0:
+                    raise FlashProtocolError("unable to auto-detect ECU ROM size via NHU\\xF9 tail signature")
+                target_size = ident.rom_size
         else:
             self._check_engine_off(
                 allow_engine_running=allow_engine_running,
                 check_passive=True,
                 query_sid22=True,
             )
+
+        if want_kernel:
+            from tools.hitachi_flasher.eep_kernel_client import (
+                RamKernelUnavailableError,
+                run_flash_kernel_read,
+            )
+
+            try:
+                report = run_flash_kernel_read(
+                    self,
+                    rom_size=target_size,
+                    ident=ident,
+                    _engine_checked=True,
+                    on_progress=on_progress,
+                    cancel_check=cancel_check,
+                    auto_reboot=True,
+                    verify_reboot=self.config.verify_boot_after_reset,
+                )
+                return report.data
+            except RamKernelUnavailableError as exc:
+                log.warning(
+                    "Fast 10 FA RAM-kernel ROM read unavailable (%s); falling back to native 10 FB -> 0x23",
+                    exc,
+                )
+                if exc.needs_reset_delay and self.config.post_reset_delay_s > 0:
+                    self._sleep(self.config.post_reset_delay_s)
+                self.transport.flush()
+
         return self.read_memory(0x00000000, target_size, on_progress=on_progress, cancel_check=cancel_check)
 
     def read_eeprom(

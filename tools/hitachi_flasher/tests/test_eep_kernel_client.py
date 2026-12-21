@@ -42,9 +42,10 @@ def test_ping_read_sr_and_full_read_with_retry() -> None:
     transport = IsoTpTransport(bus, clock=clock, sleep=lambda _s: None)
     client = EepKernelClient(transport, timeout_s=0.05, max_retries=3, clock=clock)
     info = client.ping()
-    assert (info.ver_major, info.ver_minor) == (1, 0)
+    assert (info.ver_major, info.ver_minor) == (1, 1)
     assert info.sci2_ready is True
     assert info.write_armed is False
+    assert info.mem_read_mf is True
 
     sr = client.read_status_register()
     assert sr.sr == 0
@@ -442,3 +443,122 @@ def test_eeprom_kernel_no_wdt_on_error_session_reuse_and_explicit_reboot(tmp_pat
     )
     assert method2 == "session_1081"
     assert post_ident2 is not None and post_ident2.in_bootloader is False
+
+
+def test_fast_ram_kernel_read_mem_sf_mf_retry_and_max_pdu_clamp() -> None:
+    from types import SimpleNamespace
+    from tools.hitachi_flasher.eep_kernel_client import EEP_MEM_READ_MAX
+
+    fake_rom = bytes(((i * 73) ^ (i >> 3) ^ 0x5A) & 0xFF for i in range(4096))
+    bus = _FakeEepKernelBus(flash=fake_rom)
+    bus.drop_next_mem_read = 2
+    now = [0.0]
+
+    def clock() -> float:
+        now[0] += 0.01
+        return now[0]
+
+    transport = IsoTpTransport(bus, clock=clock, sleep=lambda _s: None)
+    client = EepKernelClient(transport, timeout_s=0.05, max_retries=3, clock=clock)
+
+    # SF boundary (1 B and 5 B) and MF boundary (6 B and 496 B)
+    assert client.read_mem_chunk(0x0000, 1) == fake_rom[0:1]
+    assert client.read_mem_chunk(0x0007, 5) == fake_rom[7:12]
+    assert client.read_mem_chunk(0x0010, 6) == fake_rom[16:22]
+    assert client.read_mem_chunk(0x0200, EEP_MEM_READ_MAX) == fake_rom[0x200 : 0x200 + EEP_MEM_READ_MAX]
+
+    # Transport advertising max_pdu_size=128 clamps chunk_size to 126
+    transport.info = SimpleNamespace(max_pdu_size=128)  # type: ignore[attr-defined]
+    rep = client.read_flash(len(fake_rom))
+    assert rep.chunk_size == 126
+    assert rep.data == fake_rom
+    assert rep.crc16_host == rep.crc16_ecu == crc16_ccitt_reflected(fake_rom)
+
+
+def test_fast_ram_kernel_read_rom_fallback_cancel_and_reboot_on_crc_error() -> None:
+    from tools.hitachi_flasher.eep_kernel_client import run_flash_kernel_read
+    from tools.hitachi_flasher.protocol import FlashCancelledError
+    from tools.hitachi_flasher.simulator import FaultScript
+
+    stock_rom = build_synthetic_rom(rom_size=0x100000, part_tag=b"1JK08A00000")
+
+    # 1. Normal fast read_rom() via 10 FA RAM-kernel v1.1 with monotonic progress and clean reboot.
+    ecu = HitachiEcuSimulator(stock_rom, part_number=b"1JK08A00000")
+    tr = IsoTpTransport(ecu, clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher = HitachiCanFlasher(
+        tr,
+        config=HitachiFlasherConfig(verify_poll_interval_s=0.0, post_reset_delay_s=0.0),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    progress_seen: list[tuple[int, int]] = []
+    dumped = flasher.read_rom(on_progress=lambda d, t, _m: progress_seen.append((d, t)))
+    assert dumped == stock_rom
+    assert ecu._active_kernel is None
+    assert ecu.in_bootloader is False
+    assert progress_seen and all(t == len(stock_rom) for _d, t in progress_seen)
+    assert [d for d, _t in progress_seen] == sorted(d for d, _t in progress_seen)
+
+    # 2. Cancel mid-read cleanly reboots ECU back to CAN Application via 0xA7.
+    cancel_flag = {"stop": False}
+
+    def _cancel_cb(done: int, _total: int, _msg: str) -> None:
+        if done >= 4096:
+            cancel_flag["stop"] = True
+
+    with pytest.raises(FlashCancelledError):
+        flasher.read_rom(on_progress=_cancel_cb, cancel_check=lambda: cancel_flag["stop"])
+    assert ecu._active_kernel is None
+    assert flasher.identify().in_bootloader is False
+
+    # 3. CRC-16 mismatch in read-only run_flash_kernel_read raises AND still reboots ECU via 0xA7.
+    bridge = _HandoffCanBus(ecu)
+    tr_b = IsoTpTransport(bridge, clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher_b = HitachiCanFlasher(
+        tr_b,
+        config=HitachiFlasherConfig(verify_poll_interval_s=0.0, post_reset_delay_s=0.0),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+
+    def _corrupt_crc_at_end(done: int, total: int, _msg: str) -> None:
+        if done == total and bridge.kernel_bus is not None:
+            bridge.kernel_bus.corrupt_next_mem_crc = True
+
+    with pytest.raises(EepKernelError, match="CRC-16 mismatch"):
+        run_flash_kernel_read(
+            flasher_b,
+            rom_size=4096,
+            on_progress=_corrupt_crc_at_end,
+            clock=lambda: 0.0,
+            sleep=lambda _s: None,
+        )
+    assert bridge.kernel_bus is None  # read-only error must not strand ECU in RAM-kernel
+
+    # 4. Pre-launch 10 FA rejection cleanly falls back to native 10 FB -> 0x23.
+    ecu_nofa = HitachiEcuSimulator(
+        stock_rom,
+        part_number=b"1JK08A00000",
+        faults=FaultScript(reject_10_fa=True),
+    )
+    tr_nofa = IsoTpTransport(ecu_nofa, clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher_nofa = HitachiCanFlasher(
+        tr_nofa,
+        config=HitachiFlasherConfig(verify_poll_interval_s=0.0, post_reset_delay_s=0.0),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    assert flasher_nofa.read_rom(rom_size=4096) == stock_rom[:4096]
+    assert ecu_nofa.launched_ram_kernel_entry is None
+
+    # 5. Explicit use_ram_kernel=False skips 10 FA entirely.
+    ecu_legacy = HitachiEcuSimulator(stock_rom, part_number=b"1JK08A00000")
+    tr_legacy = IsoTpTransport(ecu_legacy, clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher_legacy = HitachiCanFlasher(
+        tr_legacy,
+        config=HitachiFlasherConfig(verify_poll_interval_s=0.0, post_reset_delay_s=0.0),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    assert flasher_legacy.read_rom(rom_size=4096, use_ram_kernel=False) == stock_rom[:4096]
+    assert ecu_legacy.launched_ram_kernel_entry is None

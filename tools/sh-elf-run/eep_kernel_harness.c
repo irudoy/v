@@ -13,6 +13,8 @@
  *      vector fetches hit the exact linked entry/early-IRQ addresses.
  *   3. Flat high-RAM MMIO does not auto-clear HCAN1 TXPR0 bit 12 after TX, so
  *      send_frame() checks TXPR0==0x1000 after each reply and clears it.
+ *   4. __eep_mem_base points to a 4 KiB simulator-only ROM buffer instead of
+ *      production 0x00000000 (bound via a single R_SH_DIR32 literal relocation).
  *
  * None of the tested bytes of eep_kernel_entry.o or eep_kernel.o are altered.
  */
@@ -54,6 +56,9 @@
 extern const uint32_t eep_kernel_header[];
 extern uint8_t eep_bss_start[] __asm__("__eep_bss_start");
 extern uint8_t eep_bss_end[] __asm__("__eep_bss_end");
+
+#define SIM_MEM_SIZE 4096U
+uint8_t sim_mem_buf[SIM_MEM_SIZE] __asm__("__eep_mem_base");
 
 static uint32_t g_saved_ctx[11] __attribute__((used)); /* r8..r14, r15, pr, vbr, sr */
 static volatile uint32_t g_captured_sr;
@@ -236,6 +241,150 @@ static int send_pdu(const uint8_t *req_pdu, uint8_t req_len, uint8_t resp_pdu[7]
         *resp_len = raw_resp[0];
     }
     return ret;
+}
+
+static int send_frame_no_reply(const uint8_t raw_req[8])
+{
+    uint8_t i;
+    int ret;
+
+    MMIO_HCAN1_TXPR0 = 0x0000U;
+    for (i = 0U; i < 8U; ++i) {
+        MMIO_HCAN1_MB29_DATA[i] = raw_req[i];
+        MMIO_HCAN1_MB28_DATA[i] = 0xEEU;
+    }
+    MMIO_HCAN1_RXPR0 = HCAN1_MB29_MASK;
+
+    ret = eep_kernel_poll_once();
+    if ((MMIO_HCAN1_TXPR0 & HCAN1_MB28_MASK) != 0U) {
+        return -1;
+    }
+    MMIO_HCAN1_RXPR0 = 0x0000U;
+    return ret;
+}
+
+static int poll_expect_tx_frame(uint8_t raw_resp[8])
+{
+    uint8_t i;
+    int ret;
+
+    MMIO_HCAN1_TXPR0 = 0x0000U;
+    MMIO_HCAN1_RXPR0 = 0x0000U;
+    for (i = 0U; i < 8U; ++i) {
+        MMIO_HCAN1_MB28_DATA[i] = 0xEEU;
+    }
+    ret = eep_kernel_poll_once();
+    if ((MMIO_HCAN1_TXPR0 & HCAN1_MB28_MASK) == 0U) {
+        return -1;
+    }
+    if (MMIO_HCAN1_MB28_ID != 0x7E80U || MMIO_HCAN1_MB28_DLC != 0x08U) {
+        return -2;
+    }
+    for (i = 0U; i < 8U; ++i) {
+        raw_resp[i] = MMIO_HCAN1_MB28_DATA[i];
+    }
+    MMIO_HCAN1_TXPR0 = 0x0000U;
+    return ret;
+}
+
+static int send_mf_read(
+    uint32_t addr,
+    uint16_t len,
+    uint8_t fc_bs,
+    uint8_t fc_stmin,
+    uint8_t fc_wait_count,
+    uint8_t *out_pdu,
+    uint16_t *out_len)
+{
+    uint8_t raw_req[8];
+    uint8_t raw_resp[8];
+    uint8_t fc[8];
+    uint16_t total_len;
+    uint16_t got;
+    uint8_t expect_sn = 1U;
+    uint8_t blk_cnt = 0U;
+    uint8_t w;
+    uint8_t i;
+
+    memset(raw_req, 0, sizeof(raw_req));
+    raw_req[0] = 6U;
+    raw_req[1] = EEP_CMD_READ_MEM;
+    raw_req[2] = (uint8_t)((addr >> 16U) & 0xFFU);
+    raw_req[3] = (uint8_t)((addr >> 8U) & 0xFFU);
+    raw_req[4] = (uint8_t)(addr & 0xFFU);
+    raw_req[5] = (uint8_t)((len >> 8U) & 0xFFU);
+    raw_req[6] = (uint8_t)(len & 0xFFU);
+
+    if (send_raw_frame(raw_req, raw_resp) != 0) {
+        return -10;
+    }
+    if ((raw_resp[0] & 0xF0U) != 0x10U) {
+        return -11;
+    }
+    total_len = (uint16_t)(((uint16_t)(raw_resp[0] & 0x0FU) << 8U) | (uint16_t)raw_resp[1]);
+    if (total_len != (uint16_t)(2U + len)) {
+        return -12;
+    }
+    for (i = 0U; i < 6U; ++i) {
+        out_pdu[i] = raw_resp[2U + i];
+    }
+    got = 6U;
+
+    /* Optional FC WAIT frames before first CTS */
+    memset(fc, 0, sizeof(fc));
+    fc[0] = 0x31U;
+    for (w = 0U; w < fc_wait_count; ++w) {
+        if (send_frame_no_reply(fc) != 0) {
+            return -13;
+        }
+    }
+
+    /* Send initial FC CTS */
+    memset(fc, 0, sizeof(fc));
+    fc[0] = 0x30U;
+    fc[1] = fc_bs;
+    fc[2] = fc_stmin;
+    if (send_frame_no_reply(fc) != 0) {
+        return -14;
+    }
+
+    while (got < total_len) {
+        uint16_t rem = (uint16_t)(total_len - got);
+        uint8_t take = (rem > 7U) ? 7U : (uint8_t)rem;
+        if (poll_expect_tx_frame(raw_resp) != 0) {
+            return -15;
+        }
+        if (raw_resp[0] != (uint8_t)(0x20U | (expect_sn & 0x0FU))) {
+            return -16;
+        }
+        for (i = 0U; i < take; ++i) {
+            out_pdu[got + i] = raw_resp[1U + i];
+        }
+        for (i = (uint8_t)(1U + take); i < 8U; ++i) {
+            if (raw_resp[i] != 0U) {
+                return -17;
+            }
+        }
+        got = (uint16_t)(got + take);
+        expect_sn = (uint8_t)((expect_sn + 1U) & 0x0FU);
+        if (got < total_len && fc_bs > 0U) {
+            ++blk_cnt;
+            if (blk_cnt == fc_bs) {
+                blk_cnt = 0U;
+                /* Must be back in WAIT_FC: idle poll sends nothing */
+                MMIO_HCAN1_TXPR0 = 0x0000U;
+                MMIO_HCAN1_RXPR0 = 0x0000U;
+                if (eep_kernel_poll_once() != 0 || (MMIO_HCAN1_TXPR0 & HCAN1_MB28_MASK) != 0U) {
+                    return -18;
+                }
+                if (send_frame_no_reply(fc) != 0) {
+                    return -19;
+                }
+            }
+        }
+    }
+    *out_len = got;
+    return 0;
 }
 
 static int arm_write(void)
@@ -441,7 +590,7 @@ int main(void)
     CHECK(rlen == 7U && resp[0] == 0xE0U && resp[1] == 0x00U);
     CHECK(resp[2] == 'E' && resp[3] == 'E' && resp[4] == 'P');
     CHECK(resp[5] == ((EEP_KERNEL_VER_MAJOR << 4U) | EEP_KERNEL_VER_MINOR));
-    CHECK(resp[6] == EEP_FLAG_SCI2_READY); /* write_armed == 0 by default! */
+    CHECK(resp[6] == (EEP_FLAG_SCI2_READY | EEP_FLAG_MEM_READ_MF)); /* write_armed == 0 by default! */
     cases++;
 
     req[0] = EEP_CMD_READ_SR;
@@ -518,7 +667,7 @@ int main(void)
     {
         const uint8_t ping[1] = {EEP_CMD_PING};
         CHECK(send_pdu(ping, 1U, resp, &rlen) == 0);
-        CHECK(rlen == 7U && resp[6] == (EEP_FLAG_WRITE_ARMED | EEP_FLAG_SCI2_READY));
+        CHECK(rlen == 7U && resp[6] == (EEP_FLAG_WRITE_ARMED | EEP_FLAG_SCI2_READY | EEP_FLAG_MEM_READ_MF));
     }
     /* Reject unstaged, cross-page, and bad-CRC commits without touching EEPROM */
     {
@@ -677,6 +826,168 @@ int main(void)
         CHECK(send_pdu(req, 1U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_SPI_TIMEOUT);
     }
     reset_m95320_faults();
+    cases++;
+
+    /* ------------------------------------------------------------------ */
+    /* 7b. ISO-TP Multi-Frame memory read (0xA8) & CRC16_MEM (0xA9)       */
+    /* ------------------------------------------------------------------ */
+    for (i = 0U; i < SIM_MEM_SIZE; ++i) {
+        sim_mem_buf[i] = (uint8_t)(((i * 73U) ^ (i >> 3U) ^ 0xA5U) & 0xFFU);
+    }
+
+    /* 7b-1: Single-Frame short reads (len=1 and len=5) */
+    {
+        const uint8_t r1[6] = {EEP_CMD_READ_MEM, 0x00U, 0x00U, 0x07U, 0x00U, 0x01U};
+        const uint8_t r5[6] = {EEP_CMD_READ_MEM, 0x00U, 0x01U, 0x20U, 0x00U, 0x05U};
+        CHECK(send_pdu(r1, 6U, resp, &rlen) == 0 && rlen == 3U && resp[0] == 0xE8U && resp[1] == 0x00U);
+        CHECK(resp[2] == sim_mem_buf[7]);
+        CHECK(send_pdu(r5, 6U, resp, &rlen) == 0 && rlen == 7U && resp[0] == 0xE8U && resp[1] == 0x00U);
+        for (i = 0U; i < 5U; ++i) {
+            CHECK(resp[2U + i] == sim_mem_buf[0x120U + i]);
+        }
+    }
+    cases++;
+
+    /* 7b-2: Multi-Frame boundary len=6 (FF + 1 CF) and max len=496 (FF + 71 CFs, 4 SN wraps) */
+    {
+        uint8_t mf_buf[2U + EEP_MEM_READ_MAX];
+        uint16_t mf_len = 0U;
+        CHECK(send_mf_read(0x000010U, 6U, 0U, 0U, 0U, mf_buf, &mf_len) == 0);
+        CHECK(mf_len == 8U && mf_buf[0] == 0xE8U && mf_buf[1] == 0x00U);
+        for (i = 0U; i < 6U; ++i) {
+            CHECK(mf_buf[2U + i] == sim_mem_buf[0x10U + i]);
+        }
+
+        CHECK(send_mf_read(0x000200U, EEP_MEM_READ_MAX, 0U, 0U, 0U, mf_buf, &mf_len) == 0);
+        CHECK(mf_len == (uint16_t)(2U + EEP_MEM_READ_MAX) && mf_buf[0] == 0xE8U && mf_buf[1] == 0x00U);
+        for (i = 0U; i < EEP_MEM_READ_MAX; ++i) {
+            CHECK(mf_buf[2U + i] == sim_mem_buf[0x200U + i]);
+        }
+
+        /* BlockSize=3 + 2x FC WAIT + STmin=0xF2 (200 us) */
+        CHECK(send_mf_read(0x000400U, 64U, 3U, 0xF2U, 2U, mf_buf, &mf_len) == 0);
+        CHECK(mf_len == 66U && mf_buf[0] == 0xE8U && mf_buf[1] == 0x00U);
+        for (i = 0U; i < 64U; ++i) {
+            CHECK(mf_buf[2U + i] == sim_mem_buf[0x400U + i]);
+        }
+
+        /* STmin=2 ms (bounded spin fallback when TSR1B does not tick) */
+        CHECK(send_mf_read(0x000500U, 14U, 0U, 2U, 0U, mf_buf, &mf_len) == 0);
+        CHECK(mf_len == 16U && mf_buf[0] == 0xE8U && mf_buf[1] == 0x00U);
+        for (i = 0U; i < 14U; ++i) {
+            CHECK(mf_buf[2U + i] == sim_mem_buf[0x500U + i]);
+        }
+    }
+    cases++;
+
+    /* 7b-3: MF abort paths: FC OVFLW, FC WAIT exhaustion, N_Bs 1000 ms timeout + WDT,
+       new SF preempting WAIT_FC, and stray FC ignored when IDLE */
+    {
+        uint8_t raw_req[8] = {6U, EEP_CMD_READ_MEM, 0x00U, 0x00U, 0x00U, 0x00U, 0x20U, 0x00U};
+        uint8_t raw_out[8];
+        uint8_t fc_ovflw[8] = {0x32U, 0, 0, 0, 0, 0, 0, 0};
+        uint8_t fc_wait[8]  = {0x31U, 0, 0, 0, 0, 0, 0, 0};
+        uint8_t fc_cts[8]   = {0x30U, 0, 0, 0, 0, 0, 0, 0};
+        uint16_t t;
+
+        /* Stray FC in IDLE produces no TX */
+        CHECK(send_frame_no_reply(fc_cts) == 0);
+
+        /* FC OVFLW cancels MF cleanly; next PING works immediately */
+        CHECK(send_raw_frame(raw_req, raw_out) == 0 && (raw_out[0] & 0xF0U) == 0x10U);
+        CHECK(send_frame_no_reply(fc_ovflw) == 0);
+        req[0] = EEP_CMD_PING;
+        CHECK(send_pdu(req, 1U, resp, &rlen) == 0 && resp[0] == 0xE0U);
+
+        /* FC WAIT exhaustion (> 8 WAITs) aborts MF cleanly */
+        CHECK(send_raw_frame(raw_req, raw_out) == 0 && (raw_out[0] & 0xF0U) == 0x10U);
+        for (i = 0U; i < 9U; ++i) {
+            CHECK(send_frame_no_reply(fc_wait) == 0);
+        }
+        /* Subsequent CTS is ignored as stray because MF already reset to IDLE */
+        CHECK(send_frame_no_reply(fc_cts) == 0);
+        req[0] = EEP_CMD_PING;
+        CHECK(send_pdu(req, 1U, resp, &rlen) == 0 && resp[0] == 0xE0U);
+
+        /* N_Bs 1000 ms timeout driven by TSR1B ticks services WDT and resets MF to IDLE */
+        CHECK(send_raw_frame(raw_req, raw_out) == 0 && (raw_out[0] & 0xF0U) == 0x10U);
+        MMIO_PLDR = 0x0400U;
+        for (t = 0U; t < 1000U; ++t) {
+            MMIO_ATU_TSR1B = 0x0001U;
+            MMIO_HCAN1_RXPR0 = 0x0000U;
+            MMIO_HCAN1_TXPR0 = 0x0000U;
+            CHECK(eep_kernel_poll_once() == 0);
+            CHECK((MMIO_HCAN1_TXPR0 & HCAN1_MB28_MASK) == 0U);
+        }
+        /* After 1000 ticks, MF timed out so CTS is ignored */
+        CHECK(send_frame_no_reply(fc_cts) == 0);
+
+        /* Fresh Single Frame during WAIT_FC preempts stalled MF and replies immediately */
+        CHECK(send_raw_frame(raw_req, raw_out) == 0 && (raw_out[0] & 0xF0U) == 0x10U);
+        req[0] = EEP_CMD_PING;
+        CHECK(send_pdu(req, 1U, resp, &rlen) == 0 && resp[0] == 0xE0U);
+
+        /* Mid-CF stream preemption by FC OVFLW aborts immediately (no extra CF sent) */
+        CHECK(send_raw_frame(raw_req, raw_out) == 0 && (raw_out[0] & 0xF0U) == 0x10U);
+        CHECK(send_frame_no_reply(fc_cts) == 0);
+        CHECK(send_frame_no_reply(fc_ovflw) == 0);
+        MMIO_HCAN1_RXPR0 = 0x0000U;
+        MMIO_HCAN1_TXPR0 = 0x0000U;
+        CHECK(eep_kernel_poll_once() == 0);
+        CHECK((MMIO_HCAN1_TXPR0 & HCAN1_MB28_MASK) == 0U);
+
+        /* Mid-CF stream preemption by fresh SF aborts remaining CFs and replies immediately */
+        CHECK(send_raw_frame(raw_req, raw_out) == 0 && (raw_out[0] & 0xF0U) == 0x10U);
+        CHECK(send_frame_no_reply(fc_cts) == 0);
+        req[0] = EEP_CMD_PING;
+        CHECK(send_pdu(req, 1U, resp, &rlen) == 0 && resp[0] == 0xE0U);
+        MMIO_HCAN1_RXPR0 = 0x0000U;
+        MMIO_HCAN1_TXPR0 = 0x0000U;
+        CHECK(eep_kernel_poll_once() == 0);
+        CHECK((MMIO_HCAN1_TXPR0 & HCAN1_MB28_MASK) == 0U);
+
+        /* Mid-CF CAN TX mailbox stall (TXPR0 stuck set) aborts MF cleanly */
+        CHECK(send_raw_frame(raw_req, raw_out) == 0 && (raw_out[0] & 0xF0U) == 0x10U);
+        CHECK(send_frame_no_reply(fc_cts) == 0);
+        MMIO_HCAN1_RXPR0 = 0x0000U;
+        MMIO_HCAN1_TXPR0 = HCAN1_MB28_MASK;
+        MMIO_HCAN1_TXACK0 = 0x0000U;
+        CHECK(eep_kernel_poll_once() == 0);
+        MMIO_HCAN1_TXPR0 = 0x0000U;
+        /* Next poll must NOT send another CF because MF was reset on TX timeout */
+        CHECK(eep_kernel_poll_once() == 0);
+        CHECK((MMIO_HCAN1_TXPR0 & HCAN1_MB28_MASK) == 0U);
+    }
+    cases++;
+
+    /* 7b-4: 0xA8 / 0xA9 range validation & CRC16_MEM parity + WDT service */
+    {
+        const uint8_t bad_short[5] = {EEP_CMD_READ_MEM, 0, 0, 0, 0};
+        const uint8_t bad_zero[6]  = {EEP_CMD_READ_MEM, 0, 0, 0, 0, 0};
+        const uint8_t bad_big[6]   = {EEP_CMD_READ_MEM, 0, 0, 0, 0x01U, 0xF1U}; /* 497 > 496 */
+        const uint8_t bad_oob[6]   = {EEP_CMD_READ_MEM, 0x17U, 0xFFU, 0xF0U, 0x00U, 0x20U};
+        const uint8_t bad_mmio[6]  = {EEP_CMD_READ_MEM, 0xFFU, 0xE8U, 0x00U, 0x00U, 0x01U};
+        const uint8_t c_short[6]   = {EEP_CMD_CRC16_MEM, 0, 0, 0, 0, 1};
+        const uint8_t c_zero[7]    = {EEP_CMD_CRC16_MEM, 0, 0, 0, 0, 0, 0};
+        const uint8_t c_oob[7]     = {EEP_CMD_CRC16_MEM, 0x18U, 0x00U, 0x00U, 0, 0, 1};
+        const uint8_t c_ok[7]      = {EEP_CMD_CRC16_MEM, 0x00U, 0x00U, 0x00U, 0x00U, 0x10U, 0x00U};
+        uint16_t want = host_crc16(sim_mem_buf, SIM_MEM_SIZE);
+
+        CHECK(send_pdu(bad_short, 5U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_RANGE);
+        CHECK(send_pdu(bad_zero, 6U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_RANGE);
+        CHECK(send_pdu(bad_big, 6U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_RANGE);
+        CHECK(send_pdu(bad_oob, 6U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_RANGE);
+        CHECK(send_pdu(bad_mmio, 6U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_RANGE);
+        CHECK(send_pdu(c_short, 6U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_RANGE);
+        CHECK(send_pdu(c_zero, 7U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_RANGE);
+        CHECK(send_pdu(c_oob, 7U, resp, &rlen) == 0 && resp[0] == 0x7FU && resp[2] == EEP_ERR_RANGE);
+
+        MMIO_PLDR = 0x0400U;
+        MMIO_ATU_TSR1B = 0x0001U;
+        CHECK(send_pdu(c_ok, 7U, resp, &rlen) == 0 && rlen == 4U && resp[0] == 0xE9U && resp[1] == 0x00U);
+        CHECK(resp[2] == (uint8_t)(want >> 8U) && resp[3] == (uint8_t)(want & 0xFFU));
+        CHECK(MMIO_PLDR == 0x0420U); /* WDT serviced during CRC16_MEM */
+    }
     cases++;
 
     /* ------------------------------------------------------------------ */

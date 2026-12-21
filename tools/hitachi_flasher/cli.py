@@ -201,9 +201,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("ident", help="Identify ECU, ROM size, low-ROM key32, and bootloader state")
 
-    p_read = sub.add_parser("read", help="Read full ROM via native 10 FB -> 0x23")
+    p_read = sub.add_parser("read", help="Read full ROM (fast 10 FA RAM-kernel by default; --legacy-read for 10 FB -> 0x23)")
     p_read.add_argument("-o", "--output", required=True, help="Output ROM .bin path")
     p_read.add_argument("--rom-size", type=lambda v: int(v, 0), default=None, help="Explicit ROM size in bytes")
+    p_read.add_argument(
+        "--legacy-read",
+        action="store_true",
+        help="Force legacy 10 FB -> SID 0x23 ROM read instead of fast 10 FA RAM-kernel",
+    )
 
     p_eep = sub.add_parser("read-eeprom", help="Read 4 KiB Serial EEPROM mirror (0xFFFE0000..0xFFFE0FFF)")
     p_eep.add_argument("-o", "--output", required=True, help="Output EEPROM .bin path")
@@ -337,7 +342,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.command == "read":
-            data = flasher.read_rom(rom_size=args.rom_size, on_progress=_make_progress_printer("READ", get_voltage=get_v))
+            data = flasher.read_rom(
+                rom_size=args.rom_size,
+                on_progress=_make_progress_printer("READ", get_voltage=get_v),
+                use_ram_kernel=not bool(args.legacy_read),
+            )
             out_path, sha = save_atomic_backup(data, Path(args.output))
             print(f"Saved {len(data)} bytes to {out_path} (sha256={sha})")
             return 0

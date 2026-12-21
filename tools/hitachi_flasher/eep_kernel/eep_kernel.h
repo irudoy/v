@@ -3,14 +3,16 @@
 
 #include <stdint.h>
 
-/* Kernel protocol version (v1.0 = ISO-TP Single-Frame 1..7 byte PDUs) */
+/* Kernel protocol version (v1.1 = SF 0xA0..0xA7 + ISO-TP MF read 0xA8/0xA9) */
 #define EEP_KERNEL_VER_MAJOR 1U
-#define EEP_KERNEL_VER_MINOR 0U
+#define EEP_KERNEL_VER_MINOR 1U
 
-/* ISO-TP Single Frame bounds */
+/* ISO-TP Single Frame and Multi-Frame bounds */
 #define EEP_ISOTP_SF_MAX_LEN 7U
 #define EEP_READ_CHUNK_MAX   5U
 #define EEP_STAGE_CHUNK_MAX  4U
+#define EEP_MEM_READ_MAX     496U        /* 2-byte header + 496 B = 498 <= 512 B HW ISO-TP */
+#define EEP_MEM_MAX_END      0x00180000UL /* Upper bound of SH7059 1.5 MiB internal ROM */
 
 /* ST M95320 geometry (4 KiB, 32-byte page) */
 #define EEP_TOTAL_SIZE 4096U
@@ -26,6 +28,8 @@
 #define EEP_CMD_STAGE_PAGE  0xA5U
 #define EEP_CMD_COMMIT_PAGE 0xA6U
 #define EEP_CMD_REBOOT      0xA7U
+#define EEP_CMD_READ_MEM    0xA8U
+#define EEP_CMD_CRC16_MEM   0xA9U
 
 #define EEP_RESP_OFFSET     0x40U
 #define EEP_RESP_NRC        0x7FU
@@ -51,10 +55,12 @@
 /* PING flags byte */
 #define EEP_FLAG_WRITE_ARMED 0x01U
 #define EEP_FLAG_SCI2_READY  0x02U
+#define EEP_FLAG_MEM_READ_MF 0x04U
 
 /* Dispatch return actions */
-#define EEP_ACTION_REPLY  0
-#define EEP_ACTION_REBOOT 1
+#define EEP_ACTION_REPLY    0
+#define EEP_ACTION_REBOOT   1
+#define EEP_ACTION_MF_START 2
 
 /* SH7058 / SH7059 identical MMIO addresses */
 #define MMIO_SCI2_SMR   (*(volatile uint8_t  *)0xFFFFF010UL)
