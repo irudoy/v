@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
 # Load the vendor vocabularies described in tools/map-analysis-pipeline.md into
 # Memgraph. :VendorEntry (name catalog) and :VendorFact (anchor facts) nodes form a
-# ROM-independent HR-family layer alongside :A2LEntry.
+# ROM-independent HR-family layer.
 #
 # Sources are refs/vendor/catalog.csv and refs/vendor/facts.csv, consolidated ProECU
 # (EcuTek) and UpRev vocabularies. refs/vendor/README.md defines the method and annotation
-# rules. Like A2L, they contain no addresses: the vocabularies define classes rather than
-# placement.
+# rules. They contain no addresses: the vocabularies define classes rather than placement.
 #
-# Why a second catalog exists alongside A2L. A2L knows table form (geometry, storagetype,
-# scaling) but not meaning: it provides names without their mechanics. Vendor documentation
-# supplies exactly what is missing: calibration meaning, axes in ROM terms, and documented
+# Vendor documentation supplies calibration meaning, axes in ROM terms, and documented
 # defaults. K-Factor demonstrates the value: prose names its default as 26806, a value search
 # locates it in a dump, and a homolog join finds it across six ROMs before any trace.
 #
@@ -25,7 +22,7 @@
 # property join takes one Cypher line, while a relationship would duplicate the property and
 # create the kind of second source of truth that P5 prevents.
 #
-# As in load_a2l.py, this loader creates no :MATCHES relationships. Section 7 match keys are
+# This loader creates no :MATCHES relationships. Section 7 match keys are
 # (dims, scale family, axis semantics). ProECU has none of the three because tree screenshots
 # contain only names. UpRev has prose axis semantics (`Base Fuel Schedule`, `coolant temp`);
 # reconciling them with :Axis semantics belongs to Stage 5 after Stage 4, not to the loader.
@@ -58,7 +55,7 @@ def read(path):
 
 
 def num(s):
-    """Parse dims as an axis count, matching :A2LEntry and :Map; empty means unspecified."""
+    """Parse dims as an axis count, matching :Map; empty means unspecified."""
     return int(s) if s and s.isdigit() else None
 
 

@@ -205,8 +205,9 @@ uv run kb project patches/runtime-bindings.toml --check
 ```
 
 Runtime bindings are a numeric projection consumed by the patch builder without
-importing KB. `AGENTS.md#kb` is generated from the machine contracts and benchmark
-owner. Each generated section has one generator and one consistency check.
+importing KB. `AGENTS.md#kb` and `.ignore` are projected directly by `kb project`
+(`kb.project:agents` and `kb.project:ignore`). Each generated section has one
+generator and one consistency check.
 
 The access guard directs protected data and projection operations to KB.
 A refusal names the supported command. Diagnose the prescribed path; a failed

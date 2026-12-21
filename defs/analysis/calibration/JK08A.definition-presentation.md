@@ -125,6 +125,5 @@ uv run python tools/mapkit/presentation_audit.py
 uv run pytest -q tools/mapkit/tests
 ```
 
-The generated `defs/vq-rom-defs.json` and compatibility XML must then be
-reproduced through `make defs-generate`; neither generated file is an editable
-authority.
+The generated `defs/vq-rom-defs.json` pack must then be reproduced through
+`make defs-generate`; it is not an editable authority.

@@ -142,7 +142,16 @@ monitor-completion-gated healing).
 
 `defs/vq-rom-defs.json` exposes atomic multi-segment switches covering both
 descriptor and attribute storage for each record (distinct paths with duplicate
-public codes stay separate; there is no implicit all-DTC switch).
+public codes stay separate; there is no implicit all-DTC switch). A descriptor
+and its attribute reach different readers of the same record index, so neither
+switch covers the readers of the other: in canonical `7mfk` code (`JK08A`),
+`FUN_0003614C` and `FUN_00036E2C` publish a record's code only while its
+attribute has bit 7 (`0x80`) set together with bit 2 or bit 3 of byte 2 of its
+runtime state at `0xFFFF5718 + 3*index`, whereas `FUN_00032C7C`,
+`FUN_0007FD10`, and `FUN_00098A18` select records by runtime state and read the
+descriptor without the attribute (`FUN_0008C366` walks the attribute pointer
+table at `0x1A14C` and clears stored-fault byte 1 bit 7 via `FUN_0008C348`
+where attribute bit 5 `0x20` is set).
 
 Definition-controlled data switches (rather than instruction patches) are
 documented beside the patch specs:

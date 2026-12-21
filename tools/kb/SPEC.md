@@ -2010,8 +2010,9 @@ read = "guarded"
   `kb/` are `guarded`.
 - A projection without consumers is removed.
 - `AGENTS.md` carries one generated section, the projection `AGENTS.md#kb`
-  between `<!-- kb:begin -->` and `<!-- kb:end -->`: the access rules, the
-  table of questions and commands, and the current fact owners.
+  between `<!-- kb:begin -->` and `<!-- kb:end -->`: the concise access rules
+  and core `kb` commands; `.ignore` is projected from `tools/kb/config.toml`
+  and `tools/kb/projections.toml` by `kb.project:ignore`.
 - `rom-images/support-matrix.md` carries the generated section `features`,
   the projection `rom-images/support-matrix.md#features`: a table with a row
   for each layout and the images that share its addresses and a column for

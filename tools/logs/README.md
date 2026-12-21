@@ -327,9 +327,10 @@ python3 tools/logs/csv_to_mlg.py \
   tmp/logs/*.csv
 ```
 
-Existing outputs are rejected unless `--force` is provided. Each generated
-file is validated for header layout, record size, rolling counters, and record
-CRC before it replaces the temporary output.
+Existing outputs are rejected unless `--force` is provided. The source date is
+read from the `YYYY-MM-DD` filename prefix (Unix timestamps default to
+`Asia/Vladivostok`). Each generated file is validated for header layout, record
+size, rolling counters, and record CRC before it replaces the temporary output.
 
 ## Tests
 
