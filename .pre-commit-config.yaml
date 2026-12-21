@@ -26,3 +26,9 @@ repos:
         entry: uv run actionlint
         language: system
         files: ^\.github/(workflows|actions)/.*\.ya?ml$
+      - id: tombi-lint
+        name: tombi lint
+        entry: uv run tombi lint --offline --error-on-warnings
+        language: system
+        types: [toml]
+        exclude: ^(kb|defs/analysis)/

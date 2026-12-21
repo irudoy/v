@@ -30,6 +30,7 @@ def test_lanes_partition_graph_docker_and_offline_checks():
         "file-limits",
         "shellcheck",
         "actionlint",
+        "tombi",
         "projection-contract",
         "single-source",
         "rom-supersessions",

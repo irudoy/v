@@ -33,7 +33,7 @@ CORRESPONDENCE_ARGS ?=
 PROFILE_OPTION = $(if $(strip $(PROFILE)),--profile "$(PROFILE)",)
 CALIBRATION_OPTION = $(if $(strip $(CALIBRATION)),--calibration "$(CALIBRATION)",)
 
-.PHONY: help setup check static-check lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows hooks-install
+.PHONY: help setup check static-check lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows check-toml hooks-install
 .PHONY: test-python test-js test verify-firmware verify-npkern verify vendor-catalog
 .PHONY: test-python-fast test-full test-changed test-hardware-records
 .PHONY: romviz defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash flash-kit
@@ -49,7 +49,7 @@ help:
 		'                    projections, the kb benchmark answers, and the firmware architecture' \
 		'                    model, and rebuild the ROM atlas from them.' \
 		'  static-check      Run ruff, ruff format, ty, deptry, vulture, file limits, shellcheck,' \
-		'                    and actionlint.' \
+		'                    actionlint, and tombi.' \
 		'  lint              Run ruff check across the repository.' \
 		'  format-check      Run ruff format --check across the repository.' \
 		'  typecheck         Run strict ty type checking across tools/ and patches/.' \
@@ -58,6 +58,7 @@ help:
 		'  check-file-limits Enforce [tool.file_limits] physical line-count limits.' \
 		'  check-shell       Run shellcheck on tracked shell scripts.' \
 		'  check-workflows   Run actionlint (with shellcheck) on GitHub Actions workflows.' \
+		'  check-toml        Run tombi lint across tracked TOML files.' \
 		'  hooks-install     Install the local pre-commit hooks from .pre-commit-config.yaml.' \
 		'  test-python       Run the complete Python test contract.' \
 		'  test-python-fast  Run Python tests without the slow marker.' \
@@ -141,7 +142,10 @@ check-shell:
 check-workflows:
 	$(UV) run actionlint
 
-static-check: lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows
+check-toml:
+	$(UV) run tombi lint --offline --error-on-warnings
+
+static-check: lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows check-toml
 
 hooks-install:
 	$(UV) run pre-commit install
