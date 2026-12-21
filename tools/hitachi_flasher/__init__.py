@@ -1,15 +1,5 @@
 """Standalone Hitachi SH7058/SH7059 Native CAN Flashing Suite."""
 
-from tools.hitachi_flasher.candlelight_isotp import (
-    CandleLightIsoTpInfo,
-    CandleLightIsoTpTransport,
-    NativeGsUsbBus,
-    extract_gs_usb_device_from_python_can,
-    open_candlelight_isotp_transport,
-    open_native_gs_usb_bus,
-    probe_candlelight_isotp,
-    try_open_candlelight_isotp_transport,
-)
 from tools.hitachi_flasher.crypto import (
     CAL_END,
     CAL_START,
@@ -241,3 +231,33 @@ __all__ = [
     "verify_dual_sum16",
     "verify_ram_kernel_image",
 ]
+
+# Deferred re-exports backed by ``nulz_gsusb`` so stdlib-only environments
+# (such as the GNU SH-2E firmware verification container) can import
+# ``tools.hitachi_flasher.crypto`` and other pure-stdlib submodules cleanly.
+_CANDLELIGHT_EXPORTS = frozenset(
+    {
+        "CandleLightIsoTpInfo",
+        "CandleLightIsoTpTransport",
+        "NativeGsUsbBus",
+        "extract_gs_usb_device_from_python_can",
+        "open_candlelight_isotp_transport",
+        "open_native_gs_usb_bus",
+        "probe_candlelight_isotp",
+        "try_open_candlelight_isotp_transport",
+    }
+)
+
+
+def __getattr__(name: str):
+    if name in _CANDLELIGHT_EXPORTS:
+        from tools.hitachi_flasher import candlelight_isotp as _candlelight_isotp
+
+        value = getattr(_candlelight_isotp, name)
+        globals()[name] = value
+        return value
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    return sorted(set(globals()) | _CANDLELIGHT_EXPORTS)

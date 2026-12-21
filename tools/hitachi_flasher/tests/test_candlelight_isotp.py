@@ -779,3 +779,45 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
         assert hung_start_released == []
     finally:
         unblock.set()
+
+
+def test_package_import_defers_nulz_gsusb_for_stdlib_only_submodules() -> None:
+    """Pure-stdlib submodules stay importable when optional ``nulz_gsusb`` is absent."""
+    import subprocess
+    import sys
+
+    import tools.hitachi_flasher as hf
+    from tools.hitachi_flasher import candlelight_isotp as cl
+
+    for name in hf._CANDLELIGHT_EXPORTS:
+        assert getattr(hf, name) is getattr(cl, name)
+        assert name in dir(hf)
+    with pytest.raises(AttributeError):
+        getattr(hf, "nonexistent_symbol_name")
+
+    script = (
+        "import sys\n"
+        "class _BlockNulzGsUsb:\n"
+        "    def find_spec(self, fullname, path, target=None):\n"
+        "        if fullname == 'nulz_gsusb' or fullname.startswith('nulz_gsusb.'):\n"
+        "            raise ModuleNotFoundError(\"No module named 'nulz_gsusb'\")\n"
+        "        return None\n"
+        "sys.meta_path.insert(0, _BlockNulzGsUsb())\n"
+        "from tools.hitachi_flasher import crypto\n"
+        "assert hasattr(crypto, 'verify_dual_sum16')\n"
+        "import tools.hitachi_flasher as hf\n"
+        "assert 'nulz_gsusb' not in sys.modules\n"
+        "try:\n"
+        "    _ = hf.CandleLightIsoTpTransport\n"
+        "except ModuleNotFoundError as exc:\n"
+        "    assert 'nulz_gsusb' in str(exc)\n"
+        "else:\n"
+        "    raise AssertionError('expected ModuleNotFoundError on lazy candlelight access')\n"
+    )
+    proc = subprocess.run(
+        [sys.executable, "-c", script],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"stdout={proc.stdout!r}\nstderr={proc.stderr!r}"
