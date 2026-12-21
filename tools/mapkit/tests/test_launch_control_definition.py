@@ -95,7 +95,7 @@ class LaunchControlDefinitionTest(unittest.TestCase):
                 "table": {},
                 "rom": {
                     "xmlid": "JK08A",
-                    "internalidaddress": "0x2000",
+                    "internalidaddress": 0x2000,
                     "internalidstring": "JK08A",
                     "ecuid": "1JK08A",
                     "caseid": "7MFK",
@@ -106,7 +106,7 @@ class LaunchControlDefinitionTest(unittest.TestCase):
                     "transmission": "AT",
                     "memmodel": "SH7058",
                     "endian": "big",
-                    "filesize": "1024kb",
+                    "filesize": 0x100000,
                 },
             },
             self.layout,
@@ -126,7 +126,7 @@ class LaunchControlDefinitionTest(unittest.TestCase):
             native_bitwise_switches=bitwise,
         )
         rom_entry = build_rom_defs.build_rom_entry(
-            model, checksum_layout=None, logparam_map={},
+            model, checksum_layout=None,
         )
         json_tables = rom_entry["tables"]
         self.assertEqual(len(json_tables), 55)

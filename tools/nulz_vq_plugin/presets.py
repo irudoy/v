@@ -1,4 +1,4 @@
-"""VQ HR workspace presets, virtuals, channel metadata, logparam aliases, QH0 rules, and dyno profiles."""
+"""VQ HR workspace presets, virtuals, channel metadata, QH0 rules, and dyno profiles."""
 
 from __future__ import annotations
 
@@ -158,28 +158,6 @@ VQ_CHANNEL_ALIASES: Mapping[str, str] = {
     "wheel_speed_fr_kmh": "ws_fr",
     "wheel_speed_rl_kmh": "ws_rl",
     "wheel_speed_rr_kmh": "ws_rr",
-}
-
-VQ_LOGPARAM_ALIASES: Mapping[str, str] = {
-    "X_VQ_Engine_Speed": "stock_rpm",
-    "X_VQ_Coolant_Temperature": "coolant_551_c",
-    "X_VQ_Accelerator_Pedal": "app_180_pct",
-    "X_VQ_Base_Fuel_Schedule": "bfs",
-    "X_VQ_Engine_Load": "normalized_load",
-    "X_VQ_Timing_Command": "final_timing",
-    "X_VQ_Total_Airflow": "maf_total",
-    "X_VQ_Throttle_Target": "throttle_target_channel_0",
-    "X_VQ_Absolute_Throttle": "absolute_throttle",
-    "X_VQ_QH0_Flow_Potential": "request_flow",
-    "X_VQ_QH0_Flow_Quantity": "alpha_n_flow",
-    "X_VQ_Intake_Cam_B1": "intake_cvtc_actual_b1",
-    "X_VQ_Intake_Cam_B2": "intake_cvtc_actual_b2",
-    "X_VQ_STFT_B1": "stft_b1",
-    "X_VQ_STFT_B2": "stft_b2",
-    "X_VQ_Intake_Air_Temperature": "iat",
-    "X_VQ_Battery_Voltage": "battery_voltage",
-    "X_VQ_LTFT_B1": "ltft_b1",
-    "X_VQ_LTFT_B2": "ltft_b2",
 }
 
 VQ_QH0_AXIS_RULES: tuple[AxisBindingRule, ...] = (
@@ -714,7 +692,6 @@ __all__ = [
     "VQ_CHANNEL_ALIASES",
     "VQ_CHANNEL_DESCRIPTIONS",
     "VQ_DYNO_PRESETS",
-    "VQ_LOGPARAM_ALIASES",
     "VQ_PRESET_DESCRIPTION",
     "VQ_PRESET_ID",
     "VQ_PRESET_NAME",

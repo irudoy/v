@@ -98,7 +98,7 @@ rows = [
   ["`tools/diagnostics/sid22_inventory.py`", "The decoder of the JK08A service 0x22 tables", "itself; the `did` symbols of `7mfk` and their `source` links derive from it and the image bytes"],
   ["`defs/registries/JK08A.tuning-signals.toml`", "Observation needs", "`kb/signal/`"],
   ["`patches/can-telemetry-profile.toml`", "Fields, contexts, and wire constants", "`kb/field/`; `can_telemetry`"],
-  ["`defs/JK08A.overrides.toml`", "Editor presentation, logger parameters, checksums, and switches", "`[editor]` and `[logparam]` tables; `definitions`"],
+  ["`defs/JK08A.overrides.toml`", "Editor presentation, telemetry axis channels, and switches", "`[editor]` and `[channel]` tables; `definitions`"],
   ["Generated telemetry copies: the schema, payload bindings, the host decoder, and dashboard metadata", "Placement, conversions, units, names of values and bits, and host presentation of the fields", "Generated from fields and meanings"],
   ["`defs/registries/JK08A.funcs.csv`, `defs/registries/JK08A.vars.csv`, `defs/registries/JK08A.findings.csv`, `defs/registries/JK08A.axes.csv`", "Code knowledge of `7mfk`", "`kb/fn/`, `kb/ram/`, `kb/reg/`, `kb/tbl/`, `kb/axis/`"],
   ["`defs/registries/JK08A.dtc.csv`", "DTC descriptors of `7mfk`", "`kb/dtc/`"],

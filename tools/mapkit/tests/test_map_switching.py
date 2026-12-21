@@ -320,12 +320,12 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
             {model["addr"]: model for model in calibrations},
         )
         ovr = deepcopy(projection.overrides)
-        ovr["logparam"] = {}
+        ovr["channel"] = {}
         for tbl_ovr in ovr.get("table", {}).values():
             tbl_ovr.pop("static_axis_operand", None)
         ovr["rom"] = {
             "xmlid": "JK08A",
-            "internalidaddress": "0x2000",
+            "internalidaddress": 0x2000,
             "internalidstring": "JK08A",
             "ecuid": "1JK08A",
             "caseid": "7MFK",
@@ -336,7 +336,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
             "transmission": "AT",
             "memmodel": "SH7058",
             "endian": "big",
-            "filesize": "1024kb",
+            "filesize": 0x100000,
         }
         model = SimpleNamespace(
             rom="JK08A",
@@ -349,7 +349,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         )
         with mock.patch.object(build_rom_defs.editor_ranges, "require_json_coverage"):
             rom_entry = build_rom_defs.build_rom_entry(
-                model, checksum_layout=None, logparam_map={},
+                model, checksum_layout=None,
             )
         tables = rom_entry["tables"]
         self.assertEqual(len(tables), 61 + 11)
@@ -393,14 +393,14 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         launch_switches = [
             entry
             for entry in overrides["bitwise_switch"]
-            if entry["storageaddress"] in ("0xD6325", "0xD6326")
+            if entry["address"] in ("0xD6325", "0xD6326")
         ]
         self.assertEqual(len(launch_switches), 2)
         self.assertEqual([len(entry["bit"]) for entry in launch_switches], [5, 5])
         pedal_switches = [
             entry
             for entry in overrides.get("switch", ())
-            if entry["storageaddress"] == "0xD6334"
+            if entry["address"] == "0xD6334"
         ]
         self.assertEqual(len(pedal_switches), 0)
         self.assertEqual(maps["000d6334"]["storagetype"], "uint16")

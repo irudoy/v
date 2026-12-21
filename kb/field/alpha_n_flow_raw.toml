@@ -20,11 +20,3 @@ expression equals 100*x/256 numerically, but the physical quantity and \
 reference are not established. The candidate percentage describes the \
 retained catalog coordinate presentation, not a physical measurement or a \
 universal target-layout consumer identity."""
-
-[dashboard.feed]
-key = "alpha_n_flow_count"
-name = "VQ QH0 Flow Quantity"
-format = "0"
-minimum = 0
-maximum = 255
-step = 16

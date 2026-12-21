@@ -12,8 +12,8 @@ and RPM/12.5 representations at ffff11b3 and ffff11f4.""",
 level = "code"
 unit = "rpm/50"
 
-[logparam]
-id = "X_VQ_Engine_Speed"
+[channel]
+key = "stock_rpm"
 unit = "RPM"
 
 [[diagnostic]]

@@ -273,8 +273,7 @@ HEADER = """\
 TOP = ("schema_version", "rom", "mailbox", *WIRE_KEYS, *ADDRESS_KEYS)
 FRAME_ORDER = ("frame", "name", "rate_div", "phase")
 FIELD_ORDER = ("name", "frame", "offset", "width", "source", "kind", "signed", "scale")
-DASHBOARD_ORDER = tuple(name for name, _ in store.DASHBOARD.keys if name != "feed")
-FEED_ORDER = tuple(name for name, _ in store.FEED.keys)
+DASHBOARD_ORDER = tuple(name for name, _ in store.DASHBOARD.keys)
 HEXADECIMAL = {
     "candidate_can_id": "0x{:X}",
     "control_can_id_offset": "0x{:X}",
@@ -391,7 +390,7 @@ def _assignment(key, value):
 
 
 def _block(header, item, order, subject, optional=False):
-    unknown = sorted(set(item) - set(order) - {"dashboard", "feed"})
+    unknown = sorted(set(item) - set(order) - {"dashboard"})
     missing = [] if optional else [key for key in order if item.get(key) is None]
     if unknown or missing:
         raise KbError(f"{subject}: unknown keys {unknown}, no value of {missing}", code=3)
@@ -405,11 +404,6 @@ def _block(header, item, order, subject, optional=False):
         blocks.append(_block(
             f"[{table}.dashboard]", item["dashboard"], DASHBOARD_ORDER,
             f"{subject}.dashboard", optional=True,
-        ))
-    if item.get("feed"):
-        blocks.append(_block(
-            f"[{table}.feed]", item["feed"], FEED_ORDER,
-            f"{subject}.feed", optional=True,
         ))
     return "\n\n".join(blocks)
 

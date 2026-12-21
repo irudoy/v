@@ -409,7 +409,7 @@ def _json_switches(pack_by_rom: dict, image: str) -> list[dict]:
 def test_definitions_list_the_stock_state_first() -> None:
     overrides = tomllib.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
     (entry,) = [switch for switch in overrides["switch"] if switch["name"] == NAME]
-    assert int(entry["storageaddress"], 16) == _site("JK08A")[2]
+    assert int(entry["address"], 16) == _site("JK08A")[2]
     assert {state["name"]: int(state["data"], 16) for state in entry["state"]} == STATES
     pack_raw = json.loads((ROOT / "defs/vq-rom-defs.json").read_text(encoding="utf-8"))
     pack_by_rom = _resolve_json_roms(pack_raw)

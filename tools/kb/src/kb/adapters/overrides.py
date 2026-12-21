@@ -10,7 +10,7 @@ section 7.8).
 - Each `[[masked_view]]` gives an entry of `[[editor.view]]` of the table at
   its `source`, with `units`, `expression`, and `to_byte` as `unit`, `scale`,
   and `to_raw`.
-- `[logparam.<address>]` gives `[logparam]` of the `ram` or `reg` symbol at
+- `[channel.<address>]` gives `[channel]` of the `ram` or `reg` symbol at
   the address, with `units` as `unit`.
 - An address without a symbol of its kind fails the `references` check, and a
   key outside the table of section 7.8 fails the `schema` check.
@@ -20,22 +20,21 @@ section 7.8).
   gives its name, with its position among the switches as `order`. The
   module is read with `ast`, not imported.
 - The JK08A entry in `images` of the `definitions` target of `7mfk` takes the
-  keys of a projection entry: `[rom]` as `rom` with its comment as `note`,
-  `[[checksum]]` as `checksums` with each `comment` as `note`, the storage
+  keys of a projection entry: `[rom.comment]` text as `note`, the storage
   address of each switch under `switch`, and `enabled` of `[map_switching]`
   and `[rolling_launch]` as `map_switching` and `rolling_launch`. A note is
   one paragraph. These keys replace those of the entity files, and the entry
   keeps the other keys of the files, as `basis`.
 
-From stage 4 the file is a projection of the `[editor]` and `[logparam]`
+From stage 4 the file is a projection of the `[editor]` and `[channel]`
 tables of the `7mfk` symbols and of `definitions` (`presentation`): the
-sections of the feature and of the image, `[logparam.<address>]` by address,
+sections of the feature and of the image, `[channel.<address>]` by address,
 the switches by `order`, `[table.<address>]` by `order` of the editor and by
 address with the masked views of each table after it, and `[axis.<address>]`
 by address. `static_axis_operand` names the address of the `7mfk` symbol of
 its meaning; a note, wrapped as the definition projections wrap theirs,
-becomes the `comment` of its checksum and the `text` of the ROM comment; and
-the file has no other comments than its header.
+becomes the `text` of the ROM comment; and the file has no other comments
+than its header.
 """
 
 import ast
@@ -56,21 +55,18 @@ CANONICAL = "7mfk"
 FEATURE = "definitions"
 KINDS = {"table": "tbl", "axis": "axis"}
 FEATURES = ("map_switching", "rolling_launch")
-DOCUMENT_KEYS = frozenset({*KINDS, *FEATURES, "presentation", "masked_view", "logparam", "rom",
-                           "checksum", "switch"})
+DOCUMENT_KEYS = frozenset({*KINDS, *FEATURES, "presentation", "masked_view", "channel", "rom",
+                           "switch"})
 PRESENTATION_KEYS = frozenset({"default_emit"})
 FEATURE_KEYS = frozenset({"enabled"})
 # Registry spellings of keys of section 7.8.
 VIEW_NAMES = {"units": "unit", "expression": "scale", "to_byte": "to_raw"}
-LOGPARAM_NAMES = {"units": "unit"}
+CHANNEL_NAMES = {"units": "unit"}
 OPERAND = "static_axis_operand"
 DATA_KINDS = ("ram", "reg")
-CHECKSUM_KEYS = frozenset({"type", "path", "expectedsize", "start", "end", "skiploc", "sumloc",
-                           "xorloc", "comment"})
-CHECKSUM_ADDRESSES = ("start", "end", "skiploc", "sumloc", "xorloc")
-SWITCH_KEYS = frozenset({"name", "category", "storageaddress", "storagetype", "sizex", "sizey",
-                         "endian", "userlevel", "description", "state"})
-SWITCH_ADDRESS = "storageaddress"
+SWITCH_KEYS = frozenset({"name", "category", "address", "storage", "size",
+                         "endian", "description", "state"})
+SWITCH_ADDRESS = "address"
 
 
 def inputs(root):
@@ -116,11 +112,13 @@ def declare_overrides(b, document, names, src):
         addresses[slug] = hexed(_number(item.get(SWITCH_ADDRESS)))
     b.entity("feature", FEATURE, src, props={"default_emit": presentation.get("default_emit"),
                                             "switches": switches})
-    entry = {"rom": {name: value for name, value in document.get("rom", {}).items()
-                     if name != "comment"},
-             "note": _paragraph(document.get("rom", {}).get("comment", {}).get("text", "")),
-             "checksums": [_checksum(b, src, index, item)
-                           for index, item in enumerate(document.get("checksum", ()))],
+    rom = document.get("rom", {})
+    for name in sorted(set(rom) - {"comment"}):
+        b.issue("schema", src, f"rom.{name}", "unknown key")
+    comment = rom.get("comment", {})
+    for name in sorted(set(comment) - {"text"}):
+        b.issue("schema", src, f"rom.comment.{name}", "unknown key")
+    entry = {"note": _paragraph(comment.get("text", "")),
              "switch": addresses}
     for feature in FEATURES:
         table = document.get(feature, {})
@@ -136,16 +134,6 @@ def declare_overrides(b, document, names, src):
 
 def _number(value):
     return int(value, 16) if isinstance(value, str) else value
-
-
-def _checksum(b, src, index, item):
-    for name in sorted(set(item) - CHECKSUM_KEYS):
-        b.issue("schema", src, f"checksum.{index}", f"unknown key {name}")
-    found = {name: hexed(_number(value)) if name in CHECKSUM_ADDRESSES else value
-             for name, value in item.items() if name in CHECKSUM_KEYS - {"comment"}}
-    if item.get("comment", "").strip():
-        found["note"] = _paragraph(item["comment"])
-    return found
 
 
 def _paragraph(text):
@@ -187,19 +175,19 @@ def relate(b, root):
         editors.setdefault(key, {}).setdefault("view", []).append(view)
     for key, editor in editors.items():
         b.keys(key, {"editor": editor}, src)
-    for text, item in document.get("logparam", {}).items():
-        subject = f"logparam.{text}"
+    for text, item in document.get("channel", {}).items():
+        subject = f"channel.{text}"
         key = _symbol(b, src, subject, text, DATA_KINDS)
         if key is None:
             continue
-        logparam = {}
+        channel = {}
         for name, value in item.items():
-            name = LOGPARAM_NAMES.get(name, name)
-            if name not in vocab.LOGPARAM_KEYS:
+            name = CHANNEL_NAMES.get(name, name)
+            if name not in vocab.CHANNEL_KEYS:
                 b.issue("schema", src, subject, f"unknown key {name}")
                 continue
-            logparam[name] = value
-        b.keys(key, {"logparam": logparam}, src)
+            channel[name] = value
+        b.keys(key, {"channel": channel}, src)
 
 
 def _symbol(b, src, subject, text, kinds):
@@ -230,7 +218,7 @@ def _operand(b, src, subject, text):
 
 HEADER = """\
 # JK08A definition presentation layer: names, categories, ordering, editor steps,
-# and the ROM identification block. Facts such as address, shape, element, axes,
+# and the ROM comment block. Facts such as address, shape, element, axes,
 # scaling, and confidence do not belong here. The graph carries them, and sources
 # diverge precisely when one fact is declared twice.
 #
@@ -239,19 +227,14 @@ HEADER = """\
 """
 # The file spellings of the keys of section 7.8.
 VIEW_SPELLINGS = {name: spelling for spelling, name in VIEW_NAMES.items()}
-LOGPARAM_SPELLINGS = {name: spelling for spelling, name in LOGPARAM_NAMES.items()}
+CHANNEL_SPELLINGS = {name: spelling for spelling, name in CHANNEL_NAMES.items()}
 # The keys of each table of the file: those of section 7.8 in its order, and
 # the others in the order of the editor definitions.
 TABLE_ORDER = vocab.EDITOR_KEYS
 VIEW_ORDER = ("source", *(VIEW_SPELLINGS.get(name, name) for name in vocab.VIEW_KEYS))
-LOGPARAM_ORDER = tuple(LOGPARAM_SPELLINGS.get(name, name) for name in vocab.LOGPARAM_KEYS)
-ROM_ORDER = ("xmlid", "internalidaddress", "internalidstring", "ecuid", "caseid", "make",
-             "model", "submodel", "market", "transmission", "memmodel", "endian", "filesize",
-             "author", "version")
-CHECKSUM_ORDER = ("type", "path", "expectedsize", "start", "end", "skiploc", "sumloc", "xorloc",
-                  "comment")
-SWITCH_ORDER = ("name", "category", "storageaddress", "storagetype", "sizex", "sizey", "endian",
-                "userlevel", "description", "state")
+CHANNEL_ORDER = tuple(CHANNEL_SPELLINGS.get(name, name) for name in vocab.CHANNEL_KEYS)
+SWITCH_ORDER = ("name", "category", "address", "storage", "size", "endian",
+                "description", "state")
 STATE_ORDER = ("name", "data")
 # An array whose line would be wider holds eight items on each line.
 WIDTH = 80
@@ -264,7 +247,7 @@ LAST = 1 << 20
 
 def presentation_document(model):
     """The document of the file from the `definitions` feature, its `7mfk`
-    target, and the `[editor]` and `[logparam]` tables of the `7mfk`
+    target, and the `[editor]` and `[channel]` tables of the `7mfk`
     symbols."""
     feature = model.entities.get(("feature", FEATURE))
     target = model.targets.get((FEATURE, CANONICAL))
@@ -276,14 +259,14 @@ def presentation_document(model):
     for name in FEATURES:
         if name in image:
             document[name] = {"enabled": image[name]}
-    logparams, tables, axes = {}, [], {}
+    channels, tables, axes = {}, [], {}
     for key, symbol in sorted(model.symbols.items()):
         if key.layout != CANONICAL:
             continue
-        logparam = symbol.value("logparam") if key.kind in DATA_KINDS else None
-        if logparam:
-            logparams[f"{key.address:08x}"] = {LOGPARAM_SPELLINGS.get(name, name): value
-                                               for name, value in logparam.items()}
+        channel = symbol.value("channel") if key.kind in DATA_KINDS else None
+        if channel:
+            channels[f"{key.address:08x}"] = {CHANNEL_SPELLINGS.get(name, name): value
+                                              for name, value in channel.items()}
         editor = symbol.value("editor")
         if not editor:
             continue
@@ -295,12 +278,9 @@ def presentation_document(model):
             axes[f"{key.address:08x}"] = entry
         else:
             tables.append((entry.get("order", LAST), key.address, entry, editor.get("view", ())))
-    document["logparam"] = logparams
-    rom = dict(image.get("rom") or {})
+    document["channel"] = channels
     if image.get("note"):
-        rom["comment"] = {"text": _wrapped(image["note"])}
-    document["rom"] = rom
-    document["checksum"] = [_checksum_entry(item) for item in image.get("checksums", ())]
+        document["rom"] = {"comment": {"text": _wrapped(image["note"])}}
     document["switch"] = _switches(feature, image)
     document["table"], document["masked_view"] = {}, []
     for _, address, entry, views in sorted(tables, key=lambda item: item[:2]):
@@ -320,18 +300,6 @@ def _address(model, key, operand):
         raise KbError(f"{key.key}: {OPERAND} {operand} names no meaning with a {CANONICAL} "
                       "symbol", code=3)
     return f"{symbol.address:08x}"
-
-
-def _checksum_entry(item):
-    found = {}
-    for name, value in item.items():
-        if name == "note":
-            found["comment"] = _wrapped(value)
-        elif name in CHECKSUM_ADDRESSES:
-            found[name] = f"0x{int(value, 16):X}"
-        else:
-            found[name] = value
-    return found
 
 
 def _wrapped(note):
@@ -407,15 +375,12 @@ def render_presentation(document):
                                      tuple(PRESENTATION_KEYS), "presentation")]
     blocks += [_block(f"[{name}]", document[name], tuple(FEATURE_KEYS), name)
                for name in FEATURES if name in document]
-    blocks += [_block(f"[logparam.{address}]", item, LOGPARAM_ORDER, f"logparam.{address}")
-               for address, item in document.get("logparam", {}).items()]
+    blocks += [_block(f"[channel.{address}]", item, CHANNEL_ORDER, f"channel.{address}")
+               for address, item in document.get("channel", {}).items()]
     rom = dict(document.get("rom", {}))
     comment = rom.pop("comment", None)
-    blocks.append(_block("[rom]", rom, ROM_ORDER, "rom"))
     if comment is not None:
         blocks.append(_block("[rom.comment]", comment, ("text",), "rom.comment"))
-    blocks += [_block("[[checksum]]", item, CHECKSUM_ORDER, f"checksum.{index}")
-               for index, item in enumerate(document.get("checksum", ()))]
     blocks += [_block("[[switch]]", item, SWITCH_ORDER, f"switch.{item.get('name')}")
                for item in document.get("switch", ())]
     views = {}
@@ -458,12 +423,8 @@ def dropped(text, rendered):
 
 def _notes(held, found):
     """[(key, text of `held`, text of `found`)] of the notes of two documents."""
-    pairs = [("rom.comment.text", held.get("rom", {}).get("comment", {}).get("text"),
-              found.get("rom", {}).get("comment", {}).get("text"))]
-    for index, (left, right) in enumerate(zip(held.get("checksum", ()),
-                                              found.get("checksum", ()))):
-        pairs.append((f"checksum.{index}.comment", left.get("comment"), right.get("comment")))
-    return pairs
+    return [("rom.comment.text", held.get("rom", {}).get("comment", {}).get("text"),
+             found.get("rom", {}).get("comment", {}).get("text"))]
 
 
 def _plain(document):
@@ -473,9 +434,6 @@ def _plain(document):
     if isinstance(comment.get("text"), str):
         found["rom"] = {**found["rom"], "comment": {**comment,
                                                     "text": _paragraph(comment["text"])}}
-    found["checksum"] = [{**item, "comment": _paragraph(item["comment"])}
-                         if isinstance(item.get("comment"), str) else item
-                         for item in found.get("checksum", ())]
     return found
 
 

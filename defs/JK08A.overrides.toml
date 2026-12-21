@@ -1,5 +1,5 @@
 # JK08A definition presentation layer: names, categories, ordering, editor steps,
-# and the ROM identification block. Facts such as address, shape, element, axes,
+# and the ROM comment block. Facts such as address, shape, element, axes,
 # scaling, and confidence do not belong here. The graph carries them, and sources
 # diverge precisely when one fact is declared twice.
 #
@@ -15,80 +15,63 @@ enabled = true
 [rolling_launch]
 enabled = true
 
-[logparam.ffff102c]
-id = "X_VQ_Engine_Load"
+[channel.ffff102c]
+key = "normalized_load"
 units = "Normalized BFS [%]"
 
-[logparam.ffff106f]
-id = "X_VQ_Coolant_Temperature"
+[channel.ffff106f]
+key = "coolant_551_c"
 static_axis_name = "Coolant Temperature [deg C]"
 
-[logparam.ffff1170]
-id = "X_VQ_QH0_Flow_Quantity"
+[channel.ffff1170]
+key = "alpha_n_flow"
 units = "QH0 Flow Quantity [count]"
 scale = "x"
 
-[logparam.ffff11ae]
-id = "X_VQ_Engine_Speed"
+[channel.ffff11ae]
+key = "stock_rpm"
 units = "RPM"
 
-[logparam.ffff11b2]
-id = "X_VQ_Engine_Speed"
+[channel.ffff11b2]
+key = "stock_rpm"
 static_axis_name = "Engine Speed [RPM]"
 
-[logparam.ffff11b3]
-id = "X_VQ_Engine_Speed"
+[channel.ffff11b3]
+key = "stock_rpm"
 static_axis_name = "Engine Speed [RPM]"
 
-[logparam.ffff11b6]
-id = "X_VQ_Engine_Speed"
+[channel.ffff11b6]
+key = "stock_rpm"
 units = "RPM"
 
-[logparam.ffff11bc]
-id = "X_VQ_Engine_Speed"
+[channel.ffff11bc]
+key = "stock_rpm"
 units = "RPM"
 
-[logparam.ffff11f4]
-id = "X_VQ_Engine_Speed"
+[channel.ffff11f4]
+key = "stock_rpm"
 units = "RPM"
 
-[logparam.ffff15c4]
-id = "X_VQ_Engine_Load"
+[channel.ffff15c4]
+key = "normalized_load"
 units = "Normalized BFS [%]"
 
-[logparam.ffff1702]
-id = "X_VQ_Engine_Speed"
+[channel.ffff1702]
+key = "stock_rpm"
 units = "RPM"
 
-[logparam.ffff1980]
-id = "X_VQ_QH0_Flow_Potential"
+[channel.ffff1980]
+key = "request_flow"
 units = "QH0 Flow Potential [count]"
 scale = "x"
 
-[logparam.ffff1cca]
-id = "X_VQ_Engine_Speed"
+[channel.ffff1cca]
+key = "stock_rpm"
 units = "RPM"
 
-[logparam.ffff28bc]
-id = "X_VQ_Throttle_Target"
+[channel.ffff28bc]
+key = "throttle_target_channel_0"
 units = "Throttle Valve Opening [%]"
-
-[rom]
-xmlid = "JK08A"
-internalidaddress = "8205"
-internalidstring = "JK08A"
-ecuid = "1JK08A"
-caseid = "7MFKAVN86"
-make = "Nissan"
-model = "Skyline V36 250GT"
-submodel = "VQ25HR"
-market = "JDM"
-transmission = "AT"
-memmodel = "SH7058"
-endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
 
 [rom.comment]
 text = """
@@ -105,36 +88,13 @@ inactive in stock firmware; they require the project map-switching patch before
 runtime use.
 """
 
-[[checksum]]
-type = "alt"
-start = "0x2040C"
-end = "0x2259C"
-sumloc = "0x20404"
-xorloc = "0x20408"
-comment = """
-Checksum B. Native RomRaider alt handler. Must run before checksum A.
-"""
-
-[[checksum]]
-type = "alt2"
-start = "0x8200"
-end = "0x100000"
-skiploc = "0x20000"
-sumloc = "0x96DC"
-xorloc = "0x96D4"
-comment = """
-Checksum A. Native RomRaider alt2 handler excluding 0x20000. B -> A ordering is
-mandatory because the checksum B fields are inside domain A.
-"""
-
 [[switch]]
 name = "Developer Immobilizer"
 category = "NATS / Immobilizer"
-storageaddress = "0x08725"
-storagetype = "uint8"
-sizex = "1"
+address = "0x08725"
+storage = "uint8"
+size = 1
 endian = "big"
-userlevel = "5"
 description = "Exact {target_rom} only. Bit 0 enables ECM immobilizer enforcement; clearing it bypasses the Developer Immobilizer transitions and releases the engine inhibit. NATS DTC suppression is independent. Hardware evidence covers a JK08A-derived image on a 23710-JK00D ECU; no other image carries a hardware result."
 state = [
   { name = "Enabled (Stock)", data = "01" },
@@ -144,11 +104,10 @@ state = [
 [[switch]]
 name = "Cruise Control Switch"
 category = "Cruise Control / Steering Switch"
-storageaddress = "0x08B28"
-storagetype = "uint8"
-sizex = "1"
+address = "0x08B28"
+storage = "uint8"
+size = 1
 endian = "big"
-userlevel = "5"
 description = "Exact {target_rom} only. Selects the cruise control steering switch that the ECM decodes. Not Installed: the ECM ignores the steering switch buttons, so the runtime steering-switch gestures, such as the Map Switching selection, have no input. ICC Switch (5 Buttons): the ECM decodes the five-button ICC steering switch with DISTANCE, as stock JK08A does. The switch changes only this byte: cruise control itself also needs an ICC unit and the ICC CAN mailboxes of JK08A, which this byte does not configure. Hardware evidence covers stock JK08A only."
 state = [
   { name = "Not Installed", data = "00" },

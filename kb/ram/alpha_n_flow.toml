@@ -32,8 +32,8 @@ ratio grows. MAF monitors 0008152a and 00081d74 evaluate the same curves.""",
 level = "code"
 width = 8
 
-[logparam]
-id = "X_VQ_QH0_Flow_Quantity"
+[channel]
+key = "alpha_n_flow"
 unit = "QH0 Flow Quantity [count]"
 scale = "x"
 

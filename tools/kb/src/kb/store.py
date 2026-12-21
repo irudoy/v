@@ -154,7 +154,7 @@ INTERP = Table(_plain("access", "kernel") + (("offset", HEX),)
                + _plain("cols", "rows", "step", "storage", "x_storage", "y_storage"))
 VIEW = Table(_plain(*vocab.VIEW_KEYS), sort=("name",))
 EDITOR = Table(_plain(*vocab.EDITOR_KEYS) + (("view", Array(VIEW)),))
-LOGPARAM = Table(_plain(*vocab.LOGPARAM_KEYS))
+CHANNEL = Table(_plain(*vocab.CHANNEL_KEYS))
 CLAIM = Table(_plain("label", "id"), inline=True)
 DIAGNOSTIC = Table(_plain("id", "kind", "label", "key") + (("claim", CLAIM),)
                    + _plain("applicability", "scope", "priority", "level", "note")
@@ -200,7 +200,7 @@ KIND_KEYS = {
     "did": (("number", DID),) + _plain("width"),
     "dtc": _plain("code", "group", "disabled"),
 }
-FEATURE_TABLES = (("editor", EDITOR), ("logparam", LOGPARAM),
+FEATURE_TABLES = (("editor", EDITOR), ("channel", CHANNEL),
                   ("diagnostic", Array(DIAGNOSTIC)), ("ledger", Array(LEDGER)),
                   ("source", Array(SOURCE)))
 ARRAYS = (("symbol", Array(SYMBOL)), ("status", Array(STATUS)), ("link", Array(LINK)),
@@ -213,9 +213,8 @@ RESEARCH = Table(_text("state", "source_commit", "source_path", "source_sha256")
 STEP = Table(_text("from", "to", "effect", "sign")
              + (("via", STRINGS), ("note", TEXT), ("specs", STRINGS),
                 ("research", RESEARCH)))
-FEED = Table(_plain("key", "name", "format", "minimum", "maximum", "step"))
 DASHBOARD = Table(_plain("label", "digits", "unit", "hexadecimal", "group", "panel",
-                         "panel_label", "order", "description") + (("feed", FEED),))
+                         "panel_label", "order", "description"))
 SUBBLOCK = Table(_text("id", "title", "summary") + (("members", STRINGS),))
 DESIGNED = {
     "stage": Table(_text("title", "lane") + (("order", INTEGER),) + _text("summary")),

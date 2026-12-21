@@ -399,7 +399,7 @@ class Builder:
         self.symbol_keys.append((key, dict(props), str(src)))
 
     def table(self, anchor, name, value, src):
-        """A feature table of a meaning: editor, logparam, or diagnostic."""
+        """A feature table of a meaning: editor, channel, or diagnostic."""
         self._anchor(anchor)
         self.meaning_tables.append((anchor, name, value, str(src)))
 

@@ -8,18 +8,20 @@ from unittest.mock import patch
 
 from tools.logs import can_telemetry
 from patches import rom_address_profiles
-from tools.mapkit import build_rom_defs, definition_model, definition_projections, logparams
+from tools.mapkit import build_rom_defs, definition_model, definition_projections
 
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE_ROM = "JK08A"
 
+STOCK_CAN_CHANNELS = frozenset({"stock_rpm", "coolant_551_c", "app_180_pct"})
+
 BINDINGS = {
-    "logparam": {
-        "ffff11ae": {"id": "X_VQ_Engine_Speed", "units": "RPM"},
-        "ffff102c": {"id": "X_VQ_Engine_Load", "units": "Normalized BFS [%]"},
+    "channel": {
+        "ffff11ae": {"key": "stock_rpm", "units": "RPM"},
+        "ffff102c": {"key": "normalized_load", "units": "Normalized BFS [%]"},
         "ffff106f": {
-            "id": "X_VQ_Coolant_Temperature",
+            "key": "coolant_551_c",
             "static_axis_name": "Coolant Temperature [deg C]",
         },
     }
@@ -90,40 +92,40 @@ def load_resolved_pack():
     return build_rom_defs.resolve_pack_roms(raw)
 
 
-class AxisLogparamRuleTest(unittest.TestCase):
-    def test_code_scaled_axis_names_the_parameter_of_its_single_operand(self):
+class AxisChannelRuleTest(unittest.TestCase):
+    def test_code_scaled_axis_names_the_channel_of_its_single_operand(self):
         self.assertEqual(
-            definition_model.axis_logparam(axis(), BINDINGS), "X_VQ_Engine_Speed"
+            definition_model.axis_channel(axis(), BINDINGS), "stock_rpm"
         )
 
     def test_axis_without_a_declaration_section_stays_without_live_data(self):
-        self.assertIsNone(definition_model.axis_logparam(axis(), {}))
+        self.assertIsNone(definition_model.axis_channel(axis(), {}))
 
     def test_scaling_below_code_stays_without_live_data(self):
         self.assertIsNone(
-            definition_model.axis_logparam(axis(scale_conf="candidate"), BINDINGS)
+            definition_model.axis_channel(axis(scale_conf="candidate"), BINDINGS)
         )
 
     def test_axis_without_an_operand_stays_without_live_data(self):
         self.assertIsNone(
-            definition_model.axis_logparam(
+            definition_model.axis_channel(
                 axis(scale_evidence="site:0004e250;spec:4*12.5=50"), BINDINGS
             )
         )
         self.assertIsNone(
-            definition_model.axis_logparam(axis(scale_evidence=None), BINDINGS)
+            definition_model.axis_channel(axis(scale_evidence=None), BINDINGS)
         )
 
     def test_undeclared_operand_stays_without_live_data(self):
         self.assertIsNone(
-            definition_model.axis_logparam(
+            definition_model.axis_channel(
                 axis(scale_evidence="indexed_by:ffff11b6@structural"), BINDINGS
             )
         )
 
     def test_two_operands_stay_without_live_data(self):
         self.assertIsNone(
-            definition_model.axis_logparam(
+            definition_model.axis_channel(
                 axis(
                     scale_evidence=(
                         "indexed_by:ffff11ae@structural;"
@@ -136,7 +138,7 @@ class AxisLogparamRuleTest(unittest.TestCase):
 
     def test_operand_with_an_offset_stays_without_live_data(self):
         self.assertIsNone(
-            definition_model.axis_logparam(
+            definition_model.axis_channel(
                 axis(scale_evidence="indexed_by:ffff11ae+2@structural"),
                 BINDINGS,
             )
@@ -144,7 +146,7 @@ class AxisLogparamRuleTest(unittest.TestCase):
 
     def test_units_other_than_the_declared_units_stay_without_live_data(self):
         self.assertIsNone(
-            definition_model.axis_logparam(
+            definition_model.axis_channel(
                 axis(
                     units="Base Fuel Schedule (ms)",
                     scale_evidence="indexed_by:ffff102c@structural",
@@ -155,27 +157,27 @@ class AxisLogparamRuleTest(unittest.TestCase):
 
     def test_a_declared_scale_binds_an_axis_of_any_confidence(self):
         declared = {
-            "logparam": {
+            "channel": {
                 "ffff11ae": {
-                    "id": "X_VQ_Engine_Speed",
+                    "key": "stock_rpm",
                     "units": "RPM",
                     "scale": "x*50",
                 }
             }
         }
         self.assertEqual(
-            definition_model.axis_logparam(axis(scale_conf="candidate"), declared),
-            "X_VQ_Engine_Speed",
+            definition_model.axis_channel(axis(scale_conf="candidate"), declared),
+            "stock_rpm",
         )
         self.assertEqual(
-            definition_model.axis_logparam(axis(), declared), "X_VQ_Engine_Speed"
+            definition_model.axis_channel(axis(), declared), "stock_rpm"
         )
 
     def test_a_scale_other_than_the_axis_expression_stays_without_live_data(self):
         declared = {
-            "logparam": {
+            "channel": {
                 "ffff11ae": {
-                    "id": "X_VQ_Engine_Speed",
+                    "key": "stock_rpm",
                     "units": "RPM",
                     "scale": "x*12.5",
                 }
@@ -184,42 +186,44 @@ class AxisLogparamRuleTest(unittest.TestCase):
         for conf in ("candidate", "code"):
             with self.subTest(scale_conf=conf):
                 self.assertIsNone(
-                    definition_model.axis_logparam(axis(scale_conf=conf), declared)
+                    definition_model.axis_channel(axis(scale_conf=conf), declared)
                 )
 
     def test_malformed_scale_evidence_stops_generation(self):
         with self.assertRaises(SystemExit):
-            definition_model.axis_logparam(
+            definition_model.axis_channel(
                 axis(scale_evidence="indexed_by:ffff11ae"), BINDINGS
             )
 
-    def test_rom_axis_carries_logparam_only_for_a_bound_axis(self):
-        bound = build_rom_defs._build_rom_axis(axis(), BINDINGS, logparam_map={})
-        self.assertEqual(bound["logparam"], "X_VQ_Engine_Speed")
+    def test_rom_axis_carries_channel_key_only_for_a_bound_axis(self):
+        bound = build_rom_defs._build_rom_axis(axis(), BINDINGS)
+        self.assertIsNone(bound["logparam"])
+        self.assertEqual(bound["channel_key"], "stock_rpm")
         unbound = build_rom_defs._build_rom_axis(
-            axis(scale_conf="candidate"), BINDINGS, logparam_map={}
+            axis(scale_conf="candidate"), BINDINGS
         )
         self.assertIsNone(unbound["logparam"])
+        self.assertIsNone(unbound["channel_key"])
 
 
-class LogparamDeclarationTest(unittest.TestCase):
+class ChannelDeclarationTest(unittest.TestCase):
     def test_declaration_is_validated(self):
         rejected = (
-            {"logparam": []},
-            {"logparam": {"FFFF11AE": {"id": "X_A", "units": "RPM"}}},
-            {"logparam": {"ffff11ae": "X_A"}},
-            {"logparam": {"ffff11ae": {"id": "X_A"}}},
-            {"logparam": {"ffff11ae": {"units": "RPM"}}},
-            {"logparam": {"ffff11ae": {"id": "X_A", "static_axis_name": ""}}},
-            {"logparam": {"ffff11ae": {"id": "", "units": "RPM"}}},
-            {"logparam": {"ffff11ae": {"id": "X A", "units": "RPM"}}},
-            {"logparam": {"ffff11ae": {"id": "X_A", "units": 1}}},
-            {"logparam": {"ffff11ae": {"id": "X_A", "units": "RPM", "x": 1}}},
-            {"logparam": {"ffff11ae": {"id": "X_A", "units": "RPM", "scale": ""}}},
+            {"channel": []},
+            {"channel": {"FFFF11AE": {"key": "a", "units": "RPM"}}},
+            {"channel": {"ffff11ae": "a"}},
+            {"channel": {"ffff11ae": {"key": "a"}}},
+            {"channel": {"ffff11ae": {"units": "RPM"}}},
+            {"channel": {"ffff11ae": {"key": "a", "static_axis_name": ""}}},
+            {"channel": {"ffff11ae": {"key": "", "units": "RPM"}}},
+            {"channel": {"ffff11ae": {"key": "a b", "units": "RPM"}}},
+            {"channel": {"ffff11ae": {"key": "a", "units": 1}}},
+            {"channel": {"ffff11ae": {"key": "a", "units": "RPM", "x": 1}}},
+            {"channel": {"ffff11ae": {"key": "a", "units": "RPM", "scale": ""}}},
             {
-                "logparam": {
+                "channel": {
                     "ffff11ae": {
-                        "id": "X_A",
+                        "key": "a",
                         "static_axis_name": "Engine Speed [RPM]",
                         "scale": "x*50",
                     }
@@ -229,42 +233,37 @@ class LogparamDeclarationTest(unittest.TestCase):
         for overrides in rejected:
             with self.subTest(overrides=overrides):
                 with self.assertRaises(SystemExit):
-                    definition_model.logparam_bindings(overrides)
-        self.assertEqual(definition_model.logparam_bindings({}), {})
-        binding = definition_model.logparam_bindings(BINDINGS)["ffff102c"]
-        self.assertEqual(binding.id, "X_VQ_Engine_Load")
+                    definition_model.channel_bindings(overrides)
+        self.assertEqual(definition_model.channel_bindings({}), {})
+        binding = definition_model.channel_bindings(BINDINGS)["ffff102c"]
+        self.assertEqual(binding.key, "normalized_load")
         self.assertEqual(binding.units, "Normalized BFS [%]")
         self.assertIsNone(binding.scale)
         self.assertIsNone(binding.static_axis_name)
 
-    def test_tracked_declaration_names_published_feed_parameters(self):
-        published = {
-            channel.logger_id for channel in logparams.default_logparam_channels()
-        }
-        bindings = definition_model.logparam_bindings(tracked_overrides())
+    def test_tracked_declaration_names_known_channels(self):
+        known = STOCK_CAN_CHANNELS | set(definition_projections.published_channel_fields())
+        bindings = definition_model.channel_bindings(tracked_overrides())
         self.assertTrue(bindings)
         for operand, binding in bindings.items():
             with self.subTest(operand=operand):
-                self.assertIn(binding.id, published)
+                self.assertIn(binding.key, known)
 
     def test_tracked_declarations_publish_the_domain_of_their_axes(self):
         overrides = tracked_overrides()
-        declarations = definition_model.logparam_bindings(overrides)
+        declarations = definition_model.channel_bindings(overrides)
         fields = {
             field["source"]: field["name"]
             for field in stream_fields()
             if "source" in field
         }
-        channels = {
-            channel.logger_id: channel
-            for channel in logparams.default_logparam_channels()
-        }
+        published = definition_projections.published_channel_fields()
         schema = can_telemetry.load_schema(can_telemetry.DEFAULT_SCHEMA)
         calibrations = can_telemetry.calibrations(schema)
         checked = {}
         for row in tracked_axes().values():
-            parameter = definition_model.axis_logparam(row, overrides)
-            if not parameter:
+            channel_key = definition_model.axis_channel(row, overrides)
+            if not channel_key:
                 continue
             (operand,) = [
                 token.target_addr
@@ -277,7 +276,7 @@ class LogparamDeclarationTest(unittest.TestCase):
             if field is None:
                 continue
             with self.subTest(axis=row["addr"], operand=operand):
-                source = channels[parameter].field
+                source = published[channel_key]
                 self.assertEqual(source, field)
                 calibration = calibrations[source]
                 self.assertEqual(calibration.offset, 0)
@@ -313,7 +312,7 @@ class LogparamDeclarationTest(unittest.TestCase):
         overrides = tracked_overrides()
         used = set()
         for row in tracked_axes().values():
-            if definition_model.axis_logparam(row, overrides):
+            if definition_model.axis_channel(row, overrides):
                 used.update(
                     token.target_addr
                     for token in definition_model.provenance.parse_evidence(
@@ -325,25 +324,25 @@ class LogparamDeclarationTest(unittest.TestCase):
             operand = table.get("static_axis_operand")
             if operand:
                 used.add(operand)
-        declarations = definition_model.logparam_bindings(overrides)
+        declarations = definition_model.channel_bindings(overrides)
         self.assertEqual(set(declarations) - used, {"ffff1170", "ffff1980"})
         for row in tracked_axes().values():
             if row["addr"] in {"00011d4c", "00014114"}:
-                self.assertIsNone(definition_model.axis_logparam(row, overrides))
+                self.assertIsNone(definition_model.axis_channel(row, overrides))
 
 
-class StaticAxisLogparamRuleTest(unittest.TestCase):
-    def test_labels_of_a_declared_operand_name_the_parameter(self):
+class StaticAxisChannelRuleTest(unittest.TestCase):
+    def test_labels_of_a_declared_operand_name_the_channel(self):
         self.assertEqual(
-            definition_model.static_axis_logparam(
+            definition_model.static_axis_channel(
                 implicit_map(), labelled_table(), BINDINGS
             ),
-            "X_VQ_Coolant_Temperature",
+            "coolant_551_c",
         )
 
     def test_a_table_without_the_declaration_stays_without_live_data(self):
         self.assertIsNone(
-            definition_model.static_axis_logparam(
+            definition_model.static_axis_channel(
                 implicit_map(),
                 labelled_table(static_axis_operand=None),
                 BINDINGS,
@@ -352,7 +351,7 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
 
     def test_an_operand_outside_the_map_evidence_stops_generation(self):
         with self.assertRaises(SystemExit):
-            definition_model.static_axis_logparam(
+            definition_model.static_axis_channel(
                 implicit_map(evidence="consumer:0004fbe2@structural"),
                 labelled_table(),
                 BINDINGS,
@@ -360,13 +359,13 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
 
     def test_an_undeclared_operand_stops_generation(self):
         with self.assertRaises(SystemExit):
-            definition_model.static_axis_logparam(
-                implicit_map(), labelled_table(), {"logparam": {}}
+            definition_model.static_axis_channel(
+                implicit_map(), labelled_table(), {"channel": {}}
             )
 
     def test_an_axis_name_other_than_the_declared_name_stops_generation(self):
         with self.assertRaises(SystemExit):
-            definition_model.static_axis_logparam(
+            definition_model.static_axis_channel(
                 implicit_map(),
                 labelled_table(static_axis_name="Coolant Temperature"),
                 BINDINGS,
@@ -374,7 +373,7 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
 
     def test_a_rom_axis_declaration_does_not_reach_static_labels(self):
         with self.assertRaises(SystemExit):
-            definition_model.static_axis_logparam(
+            definition_model.static_axis_channel(
                 implicit_map(evidence="indexed_by:ffff11ae@structural"),
                 labelled_table(
                     static_axis_operand="ffff11ae",
@@ -385,7 +384,7 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
 
     def test_a_relocated_map_keeps_its_labels_without_live_data(self):
         self.assertIsNone(
-            definition_model.static_axis_logparam(
+            definition_model.static_axis_channel(
                 implicit_map(confidence="candidate"), labelled_table(),
                 BINDINGS,
             )
@@ -395,23 +394,22 @@ class StaticAxisLogparamRuleTest(unittest.TestCase):
         table = labelled_table()
         del table["static_axis"]
         with self.assertRaises(SystemExit):
-            definition_model.static_axis_logparam(implicit_map(), table, BINDINGS)
+            definition_model.static_axis_channel(implicit_map(), table, BINDINGS)
 
-    def test_static_axis_carries_logparam_only_when_bound(self):
+    def test_static_axis_carries_channel_key_only_when_bound(self):
         bound = build_rom_defs._build_static_axis(
             [-40, -30],
             "Coolant Temperature [deg C]",
-            logparam="X_VQ_Coolant_Temperature",
-            logparam_map={},
+            channel_key="coolant_551_c",
         )
-        self.assertEqual(bound["logparam"], "X_VQ_Coolant_Temperature")
-        unbound = build_rom_defs._build_static_axis(
-            [-40, -30], "Index", logparam_map={}
-        )
+        self.assertIsNone(bound["logparam"])
+        self.assertEqual(bound["channel_key"], "coolant_551_c")
+        unbound = build_rom_defs._build_static_axis([-40, -30], "Index")
         self.assertIsNone(unbound["logparam"])
+        self.assertIsNone(unbound["channel_key"])
 
 
-class TrackedDefinitionLogparamTest(unittest.TestCase):
+class TrackedDefinitionChannelTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.overrides = tracked_overrides()
@@ -431,9 +429,10 @@ class TrackedDefinitionLogparamTest(unittest.TestCase):
         for table, ax in self.axis_entries():
             address = f'{ax["address"]:08x}'
             with self.subTest(table=table["name"], axis=address):
+                self.assertIsNone(ax["logparam"])
                 self.assertEqual(
-                    ax["logparam"],
-                    definition_model.axis_logparam(self.axes[address], self.overrides),
+                    ax["channel_key"],
+                    definition_model.axis_channel(self.axes[address], self.overrides),
                 )
             checked += 1
         self.assertGreater(checked, 0)
@@ -445,41 +444,41 @@ class TrackedDefinitionLogparamTest(unittest.TestCase):
                 ax = table.get(axis_key)
                 if not ax or ax["kind"] != "static":
                     continue
-                if ax.get("logparam"):
-                    bound.add((table["name"], ax["logparam"]))
+                self.assertIsNone(ax.get("logparam"))
+                if ax.get("channel_key"):
+                    bound.add((table["name"], ax["channel_key"]))
                     self.assertTrue(ax.get("name"))
-        parameters = {parameter for _name, parameter in bound}
+        channels = {ch for _name, ch in bound}
         self.assertEqual(
-            parameters,
-            {"X_VQ_Coolant_Temperature", "X_VQ_Engine_Speed", "X_VQ_Engine_Load"},
+            channels,
+            {"coolant_551_c", "stock_rpm", "normalized_load"},
         )
 
     def test_coolant_and_speed_curves_support_the_overlay(self):
         expected = {
-            "Map 1 - DFCO Entry RPM Threshold": "X_VQ_Coolant_Temperature",
-            "Map 5 - DFCO Hold RPM Threshold": "X_VQ_Coolant_Temperature",
-            "Map 1 - Timing-State Addend - Default/Post-Transition":
-                "X_VQ_Engine_Speed",
-            "End of Injection Angle - Base": "X_VQ_Engine_Speed",
-            "End of Injection Angle - Conditional": "X_VQ_Engine_Speed",
+            "Map 1 - DFCO Entry RPM Threshold": "coolant_551_c",
+            "Map 5 - DFCO Hold RPM Threshold": "coolant_551_c",
+            "Map 1 - Timing-State Addend - Default/Post-Transition": "stock_rpm",
+            "End of Injection Angle - Base": "stock_rpm",
+            "End of Injection Angle - Conditional": "stock_rpm",
         }
         found = {}
         for table in self.rom["tables"]:
             for axis_key in ("x_axis", "y_axis"):
                 ax = table.get(axis_key)
-                if ax and ax["kind"] == "static" and ax.get("logparam"):
-                    found[table["name"]] = ax["logparam"]
-        for name, parameter in expected.items():
+                if ax and ax["kind"] == "static" and ax.get("channel_key"):
+                    found[table["name"]] = ax["channel_key"]
+        for name, channel_key in expected.items():
             with self.subTest(table=name):
-                self.assertEqual(found.get(name), parameter)
+                self.assertEqual(found.get(name), channel_key)
 
-    def surface_parameters(self):
+    def surface_channels(self):
         params = {}
         for table in self.rom["tables"]:
             if table["type"] == "3D":
                 params[table["name"]] = (
-                    table["x_axis"]["logparam"] if table.get("x_axis") else None,
-                    table["y_axis"]["logparam"] if table.get("y_axis") else None,
+                    table["x_axis"]["channel_key"] if table.get("x_axis") else None,
+                    table["y_axis"]["channel_key"] if table.get("y_axis") else None,
                 )
         return params
 
@@ -492,45 +491,45 @@ class TrackedDefinitionLogparamTest(unittest.TestCase):
             "Intake CVTC Target - Main",
             "Engine Torque Surface",
         }
-        params = self.surface_parameters()
+        params = self.surface_channels()
         for name in sorted(expected):
             with self.subTest(table=name):
                 self.assertEqual(
-                    params[name], ("X_VQ_Engine_Load", "X_VQ_Engine_Speed")
+                    params[name], ("normalized_load", "stock_rpm")
                 )
 
     def test_fuel_compensation_count_columns_do_not_bind_percentage_axes(self):
-        params = self.surface_parameters()
+        params = self.surface_channels()
         for index in range(1, 6):
             name = f"Map {index} - Fuel Compensation - Main"
             with self.subTest(table=name):
                 self.assertEqual(
-                    params[name], (None, "X_VQ_Engine_Speed")
+                    params[name], (None, "stock_rpm")
                 )
 
     def test_requested_torque_count_columns_do_not_bind_percentage_axes(self):
-        params = self.surface_parameters()
+        params = self.surface_channels()
         self.assertEqual(
             params["Requested Torque Conversion by QH0"],
-            (None, "X_VQ_Engine_Speed"),
+            (None, "stock_rpm"),
         )
 
 
-class ProjectedDefinitionLogparamTest(unittest.TestCase):
+class ProjectedDefinitionChannelTest(unittest.TestCase):
     """A relocated target streams zero for a field it cannot bind."""
 
     @classmethod
     def setUpClass(cls):
         cls.overrides = tracked_overrides()
         cls.profiles = rom_address_profiles.load_registry()
-        cls.published = logparams.published_fields()
+        cls.published = definition_projections.published_channel_fields()
         cls.pack = load_resolved_pack()
 
-    def test_a_parameter_from_an_unavailable_field_loses_its_operands(self):
+    def test_a_channel_from_an_unavailable_field_loses_its_operands(self):
         expected_telemetry_operands = {
             operand
-            for operand, entry in self.overrides["logparam"].items()
-            if entry["id"] in self.published
+            for operand, entry in self.overrides["channel"].items()
+            if entry["key"] in self.published
         }
         for rom in ("JK00C", "JK78C", "1ND0A"):
             with self.subTest(rom=rom):
@@ -567,8 +566,8 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
                 {"ffff102c", "ffff15c4", "ffff1170", "ffff1980"},
             )
 
-    def test_a_stock_bus_parameter_stays_published(self):
-        self.assertNotIn("X_VQ_Engine_Speed", self.published)
+    def test_a_stock_bus_channel_stays_published(self):
+        self.assertNotIn("stock_rpm", self.published)
         for rom in self.profiles:
             with self.subTest(rom=rom):
                 unpublished = definition_projections.unpublished_operands(
@@ -577,7 +576,7 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
                 self.assertNotIn("ffff11ae", unpublished)
                 self.assertNotIn("ffff1702", unpublished)
 
-    def test_1ek7a_and_1me3b_offer_the_same_logger_operands(self):
+    def test_1ek7a_and_1me3b_offer_the_same_channel_operands(self):
         self.assertEqual(
             definition_projections.unpublished_operands("1EK7A", self.overrides),
             definition_projections.unpublished_operands("1ME3B", self.overrides),
@@ -589,26 +588,28 @@ class ProjectedDefinitionLogparamTest(unittest.TestCase):
             if table["name"] == "Target Mixture - Main"
         )
         self.assertIsNone(mixture["x_axis"]["logparam"])
-        self.assertEqual(mixture["y_axis"]["logparam"], "X_VQ_Engine_Speed")
+        self.assertIsNone(mixture["x_axis"]["channel_key"])
+        self.assertIsNone(mixture["y_axis"]["logparam"])
+        self.assertEqual(mixture["y_axis"]["channel_key"], "stock_rpm")
 
-    def test_no_projected_axis_names_an_unpublished_parameter(self):
+    def test_no_projected_axis_names_an_unpublished_channel(self):
         checked = 0
         for rom, profile in sorted(self.profiles.items()):
             if profile.capabilities.can_telemetry:
                 unavailable = set(profile.telemetry_unavailable)
                 missing = {
-                    parameter
-                    for parameter, field in self.published.items()
+                    channel_key
+                    for channel_key, field in self.published.items()
                     if field in unavailable
                 }
             else:
                 missing = set(self.published)
             bound = {
-                ax["logparam"]
+                ax["channel_key"]
                 for table in self.pack[rom]["tables"]
                 for axis_key in ("x_axis", "y_axis")
                 for ax in (table.get(axis_key),)
-                if ax and ax.get("logparam")
+                if ax and ax.get("channel_key")
             }
             with self.subTest(rom=rom):
                 self.assertFalse(bound & missing)

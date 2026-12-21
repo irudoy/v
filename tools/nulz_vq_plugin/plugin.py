@@ -31,7 +31,6 @@ from .live_tuning import VqLiveTuningProvider
 from .mcp_ext import VqMcpExtensionProvider
 from .presets import (
     VQ_DYNO_PRESETS,
-    VQ_LOGPARAM_ALIASES,
     VQ_QH0_AXIS_RULES,
     VqPresetProvider,
 )
@@ -58,7 +57,6 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "diagnostics",
     "mcp_extension",
     "can_decoder",
-    "logparam_alias",
 )
 
 
@@ -161,7 +159,6 @@ class VqPlatformPlugin:
         for rule in VQ_QH0_AXIS_RULES:
             ctx.register_axis_binding(rule)
 
-        ctx.register_logparam_aliases(VQ_LOGPARAM_ALIASES)
         ctx.register_diagnostics(VqDiagnosticsProvider())
         ctx.register_mcp_extension(self.mcp_extension)
 

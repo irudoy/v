@@ -97,7 +97,7 @@ def consumers(model, subject):
             found.add('a curated-name projection selects the symbol')
     props = subject.props
     tables = getattr(subject, 'tables', {})
-    if any(props.get(name) for name in ('editor', 'logparam', 'interp', 'catalog')) or tables.get('diagnostic'):
+    if any(props.get(name) for name in ('editor', 'channel', 'interp', 'catalog')) or tables.get('diagnostic'):
         found.add('a generated consumer selects this entity')
     if any(owner is subject for owner, _ in model.files.values()):
         from kb import store

@@ -16,8 +16,8 @@ which engage at 5000 and 7466..7488 RPM, confirms that conversion.""",
 level = "code"
 unit = "rpm/3.125"
 
-[logparam]
-id = "X_VQ_Engine_Speed"
+[channel]
+key = "stock_rpm"
 unit = "RPM"
 
 [[ledger]]

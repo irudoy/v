@@ -6,7 +6,6 @@ from __future__ import annotations
 import copy
 from dataclasses import dataclass
 from pathlib import Path
-import re
 import tomllib
 
 from tools.mapkit import rom as romkit
@@ -16,6 +15,24 @@ from tools import rom_sources
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_IDENTITIES = ROOT / "defs" / "rom-identities.toml"
+SCHEMA_VERSION = 2
+ROMID_STR_FIELDS = (
+    "xmlid",
+    "internalidstring",
+    "ecuid",
+    "caseid",
+    "make",
+    "model",
+    "submodel",
+    "market",
+    "transmission",
+    "memmodel",
+    "endian",
+)
+ROMID_INT_FIELDS = (
+    "internalidaddress",
+    "filesize",
+)
 ROMID_FIELDS = (
     "xmlid",
     "internalidaddress",
@@ -30,14 +47,8 @@ ROMID_FIELDS = (
     "memmodel",
     "endian",
     "filesize",
-    "author",
-    "version",
 )
 TARGET_ROM_TOKEN = "{target_rom}"
-
-# RomRaider accepts flashmethod as optional metadata for a compatible flashing
-# implementation. Do not emit one until the project validates that path on the
-# exact ECU family; dump-tool provenance is not evidence of compatibility.
 
 
 class DefinitionTargetError(ValueError):
@@ -50,7 +61,7 @@ class DefinitionTarget:
     source: str
     source_model: rom_sources.SourceModel
     definition_projection: definition_projections.DefinitionProjection | None
-    romid: dict[str, str]
+    romid: dict[str, str | int]
     image: romkit.Image
 
 
@@ -67,7 +78,7 @@ def _load_identities(path=DEFAULT_IDENTITIES):
         raise DefinitionTargetError(
             f"{path}: expected only schema_version and rom"
         )
-    if document["schema_version"] != 1:
+    if document["schema_version"] != SCHEMA_VERSION:
         raise DefinitionTargetError(
             f"{path}: unsupported schema_version {document['schema_version']!r}"
         )
@@ -83,10 +94,16 @@ def _load_identities(path=DEFAULT_IDENTITIES):
                 f"missing={sorted(expected - actual)}; "
                 f"extra={sorted(actual - expected)}"
             )
-        if any(not isinstance(value, str) or not value for value in row.values()):
-            raise DefinitionTargetError(
-                f"{path} [rom.{rom}]: every identity field must be text"
-            )
+        for field in ROMID_STR_FIELDS:
+            if not isinstance(row[field], str) or not row[field]:
+                raise DefinitionTargetError(
+                    f"{path} [rom.{rom}]: {field} must be non-empty text"
+                )
+        for field in ROMID_INT_FIELDS:
+            if type(row[field]) is not int or row[field] <= 0:
+                raise DefinitionTargetError(
+                    f"{path} [rom.{rom}]: {field} must be a positive integer"
+                )
     return identities
 
 
@@ -146,18 +163,18 @@ def load_target(rom, identity_path=DEFAULT_IDENTITIES):
         raise DefinitionTargetError(
             f"{identity_path} [rom.{rom}]: XML or ECU identity differs from label"
         )
-    address_text = romid["internalidaddress"]
-    if not re.fullmatch(r"[0-9a-fA-F]+", address_text):
-        raise DefinitionTargetError(
-            f"{identity_path} [rom.{rom}]: internalidaddress is not hexadecimal"
-        )
-    address = int(address_text, 16)
+    address = romid["internalidaddress"]
     expected = romid["internalidstring"].encode("ascii")
     actual = image.data[address : address + len(expected)]
     if actual != expected:
         raise DefinitionTargetError(
             f"{rom}: stock bytes at {address:#x} are {actual!r}, "
             f"expected {expected!r}"
+        )
+    if romid["filesize"] != len(image.data):
+        raise DefinitionTargetError(
+            f"{rom}: declared filesize {romid['filesize']:#x} differs from "
+            f"stock image size {len(image.data):#x}"
         )
     return DefinitionTarget(
         rom=rom,

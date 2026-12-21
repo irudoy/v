@@ -46,7 +46,7 @@ class DefinitionTargetsTest(unittest.TestCase):
                     target.definition_projection is not None,
                     rom in RELOCATED_ROMS,
                 )
-                address = int(target.romid["internalidaddress"], 16)
+                address = target.romid["internalidaddress"]
                 identity = target.romid["internalidstring"].encode("ascii")
                 self.assertEqual(
                     target.image.data[address : address + len(identity)],
@@ -61,7 +61,7 @@ class DefinitionTargetsTest(unittest.TestCase):
             target, canonical
         )
 
-        self.assertEqual(canonical["rom"]["xmlid"], "JK08A")
+        self.assertNotIn("xmlid", canonical["rom"])
         self.assertEqual(materialized["rom"]["xmlid"], "JK00A")
         self.assertEqual(materialized["rom"]["submodel"], "VQ35HR")
         self.assertIn(
@@ -85,10 +85,12 @@ class DefinitionTargetsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "identities.toml"
             path.write_text(
-                "schema_version = 1\n\n"
+                f"schema_version = {definition_targets.SCHEMA_VERSION}\n\n"
                 "[rom.UNKNOWN]\n"
                 + "\n".join(
-                    f'{field} = "value"'
+                    f"{field} = 1"
+                    if field in definition_targets.ROMID_INT_FIELDS
+                    else f'{field} = "value"'
                     for field in definition_targets.ROMID_FIELDS
                 )
                 + "\n",

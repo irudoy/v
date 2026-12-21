@@ -135,7 +135,7 @@ def editor_model(rom):
 
 def json_axes(maps, axes, overrides, key):
     return build_rom_defs._build_table_axes(
-        maps[key], overrides["table"][key], overrides, axes, logparam_map={},
+        maps[key], overrides["table"][key], overrides, axes,
     )
 
 

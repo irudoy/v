@@ -1347,9 +1347,9 @@ def _dtc_objects(manifest, rom_size):
 def _switch_objects(overrides_path, overrides, rom_size):
     objects = []
     for index, row in enumerate(overrides.get("switch", [])):
-        start = _parse_address(row["storageaddress"])
-        width = _storage_width(row.get("storagetype")) or 1
-        count = int(row.get("sizex", 1))
+        start = _parse_address(row["address"])
+        width = _storage_width(row.get("storage")) or 1
+        count = int(row.get("size", 1))
         size = width * count
         if start + size > rom_size:
             raise ModelError(f"{overrides_path}: switch {row.get('name')} exceeds ROM")
@@ -1367,7 +1367,7 @@ def _switch_objects(overrides_path, overrides, rom_size):
             patch="definition-controls",
             patch_status="available",
             tags=("patch", "definition-control", row.get("category", "")),
-            meta=_meta(storage=row.get("storagetype"), states=states),
+            meta=_meta(storage=row.get("storage"), states=states),
         ))
     return objects
 

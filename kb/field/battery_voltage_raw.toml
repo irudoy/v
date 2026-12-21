@@ -13,11 +13,3 @@ group = "Context"
 panel = "Temperatures and context"
 order = 35
 description = "Battery voltage at the ECU supply."
-
-[dashboard.feed]
-key = "battery_v"
-name = "VQ Battery Voltage"
-format = "0.00"
-minimum = 8
-maximum = 16
-step = 1

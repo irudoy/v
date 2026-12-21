@@ -73,7 +73,7 @@ HOMOLOGY_KINDS = (*match.TYPED, "l0")
 STATES = ("absent", "unresolved")
 INERT = "stock-inert-path"
 SURFACE = re.compile(r"\bhomologous surface ([0-9a-f]{8})\b")
-IMAGE_KEYS = ("source", "source_sha256", "target_sha256", "checksum", "romraider_checksum",
+IMAGE_KEYS = ("source", "source_sha256", "target_sha256", "checksum",
               "map_switching", "rolling_launch")
 PROJECTION_KEYS = frozenset({*IMAGE_KEYS, "addresses", "comment", "evidence", "switch"})
 FIELDS = ("entity", "source", "target", "variant", "status", "sites", "function_kinds",

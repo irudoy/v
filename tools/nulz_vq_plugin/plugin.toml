@@ -20,6 +20,5 @@ capabilities = [
     "diagnostics",
     "mcp_extension",
     "can_decoder",
-    "logparam_alias",
 ]
 tags = ["nissan", "infiniti", "vq", "hitachi", "sh7058", "sh7059"]

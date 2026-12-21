@@ -15,11 +15,3 @@ Final ignition timing coordinate in degrees before TDC. A software command, \
 not a measured spark angle. During the late override of a historical Rolling \
 Launch endpoint it is the upstream stock coordinate, and APC command carries \
 the effective value."""
-
-[dashboard.feed]
-key = "timing_deg"
-name = "VQ Timing Command"
-format = "0"
-minimum = -20
-maximum = 60
-step = 10

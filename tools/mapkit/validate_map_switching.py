@@ -37,7 +37,6 @@ def validate():
     rom_json = build_rom_defs.build_rom_entry(
         model,
         checksum_layout=rom_checksums.layout_for_rom(layout.rom, for_build=False),
-        logparam_map=build_rom_defs._logparam_to_channel_map(),
     )
 
     materialized = map_switching_layout.materialize_calibration_copies(

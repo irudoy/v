@@ -32,8 +32,8 @@ width = 8
 unit = "percent"
 scale = "x*100/128"
 
-[logparam]
-id = "X_VQ_Engine_Load"
+[channel]
+key = "normalized_load"
 unit = "Normalized BFS [%]"
 
 [[ledger]]

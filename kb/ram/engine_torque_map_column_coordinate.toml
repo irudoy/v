@@ -15,8 +15,8 @@ Filling Up Efficiency; that physical name remains a candidate.""",
 level = "code"
 unit = "normalized BFS coordinate"
 
-[logparam]
-id = "X_VQ_Engine_Load"
+[channel]
+key = "normalized_load"
 unit = "Normalized BFS [%]"
 
 [[ledger]]

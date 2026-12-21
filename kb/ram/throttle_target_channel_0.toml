@@ -16,8 +16,8 @@ width = 16
 unit = "percent"
 scale = "x*34285/1114112"
 
-[logparam]
-id = "X_VQ_Throttle_Target"
+[channel]
+key = "throttle_target_channel_0"
 unit = "Throttle Valve Opening [%]"
 
 [[ledger]]

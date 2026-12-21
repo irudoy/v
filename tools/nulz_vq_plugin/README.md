@@ -48,9 +48,8 @@ TCMs).
     `vq37vhr_370z_6mt` (Nissan 370Z 6MT).
 - **Event Rules (`event_rule`)**: Knock retard, MAP switch, and Rolling Launch
   phase transition detectors.
-- **Axis Bindings (`axis_binding`) & LogParam Aliases (`logparam_alias`)**:
+- **Axis Bindings (`axis_binding`)**:
   - Declarative QH0 Flow Quantity / Flow Potential live map-tracker rules.
-  - `X_VQ_*` RomRaider logger parameter aliases.
 - **Diagnostics (`diagnostics`)**:
   - VQ HR / VHR diagnostic module targets (`diagnostic_targets()`) for the
     generic `nulz` DTC Manager: ECM (`0x7E0/0x7E8`), 7AT/CAN TCM

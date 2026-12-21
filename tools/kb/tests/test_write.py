@@ -1194,9 +1194,9 @@ class SetTest(unittest.TestCase):
             (assign(self.PROBE, {"basis": {"maps.x": "native"}}, layout="jk00c"),
              f'set writes no "maps.x" of {self.PROBE} on jk00c; a key is bare, and the nested '
              "key basis.maps.x names a key of a table"),
-            (assign(INHIBIT, {"logparam.id": "x"}),
-             f'set writes no "logparam.id" of {INHIBIT}; a key is bare, and the nested key '
-             "logparam.id names a key of a table"),
+            (assign(INHIBIT, {"channel.key": "x"}),
+             f'set writes no "channel.key" of {INHIBIT}; a key is bare, and the nested key '
+             "channel.key names a key of a table"),
             (assign(self.PROBE, {"basis": {"two words": "x"}}, layout="jk00c"),
              f'set writes no "two words" of {self.PROBE} on jk00c; a key is bare'),
         ]

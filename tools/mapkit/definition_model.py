@@ -58,17 +58,14 @@ ESTABLISHED_SCALE = frozenset({"code", "silicon"})  # multiplier fixed by code o
 
 ROMID_FIELDS = definition_targets.ROMID_FIELDS
 SWITCH_FIELDS = (
-    "name", "category", "storageaddress", "storagetype", "sizex", "sizey",
-    "endian", "userlevel",
+    "name", "category", "address", "storage", "size", "endian",
 )
 SWITCH_REQUIRED_FIELDS = (
-    "name", "category", "storageaddress", "storagetype", "endian", "userlevel",
+    "name", "category", "address", "storage", "size", "endian",
 )
-SWITCH_SIZE_FIELDS = ("sizex", "sizey")
 SWITCH_STORAGE_BYTES = {"uint8": 1, "uint16": 2, "uint32": 4}
 BITWISE_SWITCH_FIELDS = (
-    "name", "category", "storageaddress", "storagetype", "endian",
-    "userlevel",
+    "name", "category", "address", "storage", "endian",
 )
 BITWISE_SWITCH_REQUIRED_FIELDS = BITWISE_SWITCH_FIELDS
 BITWISE_SWITCH_STORAGE_BITS = {"uint8": 8, "uint16": 16, "uint32": 32}
@@ -84,9 +81,9 @@ MASKED_VIEW_FIELDS = (
     "format", "fine", "coarse",
 )
 PRESENTATION_FIELDS = ("default_emit",)
-LOGPARAM_FIELDS = ("id", "units", "scale", "static_axis_name")
-LOGPARAM_OPERAND_RE = re.compile(r"^[0-9a-f]{8}$")
-LOGPARAM_ID_RE = re.compile(r"^\S+$")
+CHANNEL_FIELDS = ("key", "units", "scale", "static_axis_name")
+CHANNEL_OPERAND_RE = re.compile(r"^[0-9a-f]{8}$")
+CHANNEL_KEY_RE = re.compile(r"^\S+$")
 MAP_SWITCHING_FIELDS = ("enabled",)
 ROLLING_LAUNCH_FIELDS = ("enabled",)
 ROTATIONAL_IDLE_FIELDS = ("enabled",)
@@ -179,47 +176,47 @@ def _fetch_target_calibrations(graph, layout):
 
 
 @dataclass(frozen=True)
-class LogparamBinding:
-    """A logger parameter declared for one runtime lookup operand."""
-    id: str
+class ChannelBinding:
+    """A telemetry channel declared for one runtime lookup operand."""
+    key: str
     units: str | None
     scale: str | None
     static_axis_name: str | None
 
 
-def logparam_bindings(ovr):
-    """Return the declared lookup operands: operand address -> LogparamBinding."""
-    section = ovr.get("logparam", {})
+def channel_bindings(ovr):
+    """Return the declared lookup operands: operand address -> ChannelBinding."""
+    section = ovr.get("channel", {})
     if not isinstance(section, dict):
-        sys.exit("logparam must be a TOML table")
+        sys.exit("channel must be a TOML table")
     bindings = {}
     for operand, entry in section.items():
-        where = f"[logparam.{operand}]"
-        if not LOGPARAM_OPERAND_RE.match(operand):
+        where = f"[channel.{operand}]"
+        if not CHANNEL_OPERAND_RE.match(operand):
             sys.exit(f"{where}: the operand is not eight lowercase hexadecimal digits")
         if not isinstance(entry, dict):
             sys.exit(f"{where} must be a TOML table")
-        unknown = sorted(set(entry) - set(LOGPARAM_FIELDS))
+        unknown = sorted(set(entry) - set(CHANNEL_FIELDS))
         if unknown:
             sys.exit(f"{where} contains unknown fields " + ", ".join(unknown))
-        for field in LOGPARAM_FIELDS:
+        for field in CHANNEL_FIELDS:
             if field in entry and (
                 not isinstance(entry[field], str) or not entry[field]
             ):
                 sys.exit(f"{where}: {field} must be a non-empty string")
-        if not isinstance(entry.get("id"), str) or not entry["id"]:
-            sys.exit(f"{where}: id must be a non-empty string")
-        if not LOGPARAM_ID_RE.match(entry["id"]):
-            sys.exit(f"{where}: id must not contain whitespace")
-        # A parameter is comparable with stored axis points through their units
+        if not isinstance(entry.get("key"), str) or not entry["key"]:
+            sys.exit(f"{where}: key must be a non-empty string")
+        if not CHANNEL_KEY_RE.match(entry["key"]):
+            sys.exit(f"{where}: key must not contain whitespace")
+        # A channel is comparable with stored axis points through their units
         # and with reviewed static labels through the axis name.
         if "units" not in entry and "static_axis_name" not in entry:
             sys.exit(f"{where}: units or static_axis_name is required")
         # The scale repeats the expression of the stored points it is compared with.
         if "scale" in entry and "units" not in entry:
             sys.exit(f"{where}: scale belongs to stored axis points and requires units")
-        bindings[operand] = LogparamBinding(
-            entry["id"], entry.get("units"), entry.get("scale"),
+        bindings[operand] = ChannelBinding(
+            entry["key"], entry.get("units"), entry.get("scale"),
             entry.get("static_axis_name"),
         )
     return bindings
@@ -239,11 +236,11 @@ def map_lookup_operands(m):
     }
 
 
-def static_axis_logparam(m, o, ovr):
-    """Return the logger parameter ID that follows a static axis, or None.
+def static_axis_channel(m, o, ovr):
+    """Return the canonical telemetry channel key that follows a static axis, or None.
 
     Reviewed labels replace stored points, so the map names the lookup operand
-    its evidence records, and the parameter is the one declared for it under the
+    its evidence records, and the channel is the one declared for it under the
     axis name those labels are written in. A relocated definition carries the
     operand of its source ROM, and its confidence is below code, so it keeps the
     labels and stays without live data.
@@ -252,17 +249,17 @@ def static_axis_logparam(m, o, ovr):
     if operand is None:
         return None
     where = f'[table.{m["addr"]}] static_axis_operand'
-    if not isinstance(operand, str) or not LOGPARAM_OPERAND_RE.match(operand):
+    if not isinstance(operand, str) or not CHANNEL_OPERAND_RE.match(operand):
         sys.exit(f"{where} is not eight lowercase hexadecimal digits")
     if "static_axis" not in o:
         sys.exit(f"{where} requires static_axis labels")
     if operand not in map_lookup_operands(m):
         sys.exit(f"{where}: map evidence does not record indexed_by:{operand}")
-    binding = logparam_bindings(ovr).get(operand)
+    binding = channel_bindings(ovr).get(operand)
     if binding is None:
-        sys.exit(f"{where}: [logparam.{operand}] is not declared")
+        sys.exit(f"{where}: [channel.{operand}] is not declared")
     if not binding.static_axis_name:
-        sys.exit(f"{where}: [logparam.{operand}] declares no static_axis_name")
+        sys.exit(f"{where}: [channel.{operand}] declares no static_axis_name")
     name = o.get("static_axis_name")
     if name != binding.static_axis_name:
         sys.exit(
@@ -271,19 +268,20 @@ def static_axis_logparam(m, o, ovr):
         )
     if LEVELS.index(m["confidence"]) < LEVELS.index("code"):
         return None
-    return binding.id
+    return binding.key
 
 
-def axis_logparam(x, ovr):
-    """Return the logger parameter ID that follows an axis, or None.
+def axis_channel(x, ovr):
+    """Return the canonical telemetry channel key that follows an axis, or None.
 
-    The overlay compares a live value with the displayed axis points, so the axis names a
-    parameter only when its evidence names exactly one lookup operand without an offset, the
-    presentation layer declares that operand, the declared units equal the axis units, and the
-    two sides share a multiplier: the declaration repeats the axis expression in scale, or,
+    Live tracking compares a telemetry value with the displayed axis points, so
+    the axis names a channel only when its evidence names exactly one lookup
+    operand without an offset, the presentation layer declares that operand,
+    the declared units equal the axis units, and the two sides share a
+    multiplier: the declaration repeats the axis expression in scale, or,
     without that field, code or hardware establishes the axis scaling.
     """
-    bindings = logparam_bindings(ovr)
+    bindings = channel_bindings(ovr)
     if not bindings:
         return None
     try:
@@ -299,8 +297,8 @@ def axis_logparam(x, ovr):
     if binding is None or binding.units != x["units"]:
         return None
     if binding.scale is not None:
-        return binding.id if binding.scale == x["scale_expr"] else None
-    return binding.id if x.get("scale_conf") in ESTABLISHED_SCALE else None
+        return binding.key if binding.scale == x["scale_expr"] else None
+    return binding.key if x.get("scale_conf") in ESTABLISHED_SCALE else None
 
 
 def hex_bytes(data):
@@ -375,86 +373,6 @@ def dtc_records(rom, image=None, manifest_path=None):
     return records
 
 
-def dtc_switches(rom, image=None, manifest_path=None, records=None):
-    """Build explicit descriptor and attribute switch entries for each DTC record.
-
-    The descriptor and attribute occupy independent ROM ranges; ``build_rom_defs``
-    folds paired descriptor/attribute entries into atomic multi-segment switches.
-    """
-    records = records if records is not None else dtc_records(
-        rom, image=image, manifest_path=manifest_path
-    )
-    entries = []
-    for record_info in records:
-        record_index = record_info["index"]
-        record = record_info["record"]
-        stock_attribute = record_info["stock_attribute"]
-        disabled_attribute = record_info["disabled_attribute"]
-        base_name = f"DTC {record_info['dtc']} [index {record_index}]"
-        common_description = (
-            f"Internal DTC record {record_index} "
-            f"({record_info['group']}): {record_info['note']}. "
-        )
-        paired_description = (
-            "Set both the Descriptor and Attribute controls to the same state "
-            "before saving. "
-        )
-        has_attribute_switch = stock_attribute != disabled_attribute
-        entries.append({
-            "name": (
-                f"{base_name} - 1/2 Descriptor"
-                if has_attribute_switch
-                else f"{base_name} - Descriptor"
-            ),
-            "category": DTC_CATEGORY,
-            "storageaddress": hexa(record_info["record_addr"]),
-            "storagetype": "uint8",
-            "sizey": str(DTC_RECORD_SIZE),
-            "endian": "big",
-            "userlevel": "5",
-            "description": (
-                common_description
-                + (paired_description
-                   if has_attribute_switch
-                   else "The associated attribute is already disabled in stock. ")
-                + "DTC suppression does not disable the physical monitor."
-            ),
-            "state": [
-                {"name": "Enabled (Stock)", "data": hex_bytes(record)},
-                {
-                    "name": "Disabled",
-                    "data": hex_bytes(bytes(DTC_RECORD_SIZE)),
-                },
-            ],
-        })
-        if has_attribute_switch:
-            entries.append({
-                "name": f"{base_name} - 2/2 Attribute",
-                "category": DTC_CATEGORY,
-                "storageaddress": hexa(record_info["attribute_addr"]),
-                "storagetype": "uint8",
-                "sizey": str(DTC_ATTRIBUTE_SIZE),
-                "endian": "big",
-                "userlevel": "5",
-                "description": (
-                    common_description
-                    + paired_description
-                    + "DTC suppression does not disable the physical monitor."
-                ),
-                "state": [
-                    {
-                        "name": "Enabled (Stock)",
-                        "data": hex_bytes(stock_attribute),
-                    },
-                    {
-                        "name": "Disabled",
-                        "data": hex_bytes(disabled_attribute),
-                    },
-                ],
-            })
-    return entries
-
-
 def stock_state_first(switches, image):
     """Put first in each switch the state that holds the stock bytes of the image.
 
@@ -466,7 +384,7 @@ def stock_state_first(switches, image):
     for entry in switches:
         try:
             states = entry["state"]
-            address = int(str(entry["storageaddress"]), 16)
+            address = int(str(entry["address"]), 16)
             data = [bytes.fromhex(" ".join(str(state["data"]).split()))
                     for state in states]
         except (KeyError, TypeError, ValueError):
@@ -484,7 +402,7 @@ def stock_state_first(switches, image):
 
 
 def validate_switch(entry, index):
-    """Validate one switch entry from overrides or the DTC registry."""
+    """Validate one switch entry from overrides."""
     if not isinstance(entry, dict):
         sys.exit(f"switch #{index} must be a TOML table")
     unknown = sorted(set(entry) - set(SWITCH_FIELDS) - {"description", "state"})
@@ -493,18 +411,15 @@ def validate_switch(entry, index):
     missing = [k for k in SWITCH_REQUIRED_FIELDS if k not in entry]
     if missing:
         sys.exit(f"switch #{index} is missing fields {', '.join(missing)}")
-    size_fields = [key for key in SWITCH_SIZE_FIELDS if key in entry]
-    if len(size_fields) != 1:
-        sys.exit(f"switch #{index}: exactly one of these fields is required: "
-                 + ", ".join(SWITCH_SIZE_FIELDS))
-    size_field = size_fields[0]
+    if isinstance(entry["size"], bool):
+        sys.exit(f"switch #{index}: size must be an integer")
     try:
-        element_count = int(entry[size_field])
+        element_count = int(entry["size"])
     except (TypeError, ValueError):
-        sys.exit(f"switch #{index}: {size_field} must be an integer")
-    element_size = SWITCH_STORAGE_BYTES.get(entry["storagetype"])
+        sys.exit(f"switch #{index}: size must be an integer")
+    element_size = SWITCH_STORAGE_BYTES.get(entry["storage"])
     if element_count <= 0 or element_size is None:
-        sys.exit(f"switch #{index}: invalid size or storagetype")
+        sys.exit(f"switch #{index}: invalid size or storage")
     expected_bytes = element_count * element_size
     states = entry.get("state", [])
     if not isinstance(states, list) or len(states) < 2:
@@ -559,20 +474,20 @@ def bitwise_switches(overrides):
                 f"bitwise_switch #{index} is missing fields "
                 + ", ".join(missing)
             )
-        storage_bits = BITWISE_SWITCH_STORAGE_BITS.get(entry["storagetype"])
+        storage_bits = BITWISE_SWITCH_STORAGE_BITS.get(entry["storage"])
         if storage_bits is None:
             sys.exit(
-                f"bitwise_switch #{index}: unsupported storagetype "
-                f"{entry['storagetype']}"
+                f"bitwise_switch #{index}: unsupported storage "
+                f"{entry['storage']}"
             )
         try:
-            address = int(str(entry["storageaddress"]), 0)
+            address = int(str(entry["address"]), 0)
         except ValueError:
             sys.exit(
-                f"bitwise_switch #{index}: storageaddress must be hexadecimal"
+                f"bitwise_switch #{index}: address must be hexadecimal"
             )
         if address < 0:
-            sys.exit(f"bitwise_switch #{index}: storageaddress is negative")
+            sys.exit(f"bitwise_switch #{index}: address is negative")
 
         bits = entry.get("bit", [])
         if isinstance(bits, dict):
@@ -626,14 +541,14 @@ def bitwise_switches(overrides):
             if position < 0 or position >= storage_bits:
                 sys.exit(
                     f"bitwise_switch #{index}, bit #{bit_index}: position "
-                    f"{position} is outside {entry['storagetype']}"
+                    f"{position} is outside {entry['storage']}"
                 )
             names.add(name)
             positions.add(position)
             normalized_bits.append({"name": name, "position": position})
 
         normalized_entry = dict(entry)
-        normalized_entry["storageaddress"] = f"0x{address:X}"
+        normalized_entry["address"] = f"0x{address:X}"
         normalized_entry["bit"] = normalized_bits
         normalized.append(normalized_entry)
     return normalized
@@ -996,7 +911,6 @@ class TargetDefinitionModel:
     native_switches: list
     native_bitwise_switches: list
     records: list
-    dtc_entries: list
     switches: list
     address_projection: object | None
     definition_projection: AppliedDefinitionProjections | None
@@ -1018,7 +932,7 @@ def build_target_model(rom, *, facts_cache=None, graph=None):
         ovr = definition_targets.materialize_overrides(
             target, tomllib.load(f)
         )
-    logparam_bindings(ovr)
+    channel_bindings(ovr)
 
     target_calibrations = None
     with reader.session() if graph is None else nullcontext(graph) as session:
@@ -1153,9 +1067,7 @@ def build_target_model(rom, *, facts_cache=None, graph=None):
     records = dtc_records(
         rom, image=image, manifest_path=dtc_manifest
     )
-    dtc_entries = dtc_switches(rom, records=records)
     switches = list(native_switches)
-    switches += dtc_entries
     for index, entry in enumerate(switches, 1):
         validate_switch(entry, index)
 
@@ -1181,7 +1093,6 @@ def build_target_model(rom, *, facts_cache=None, graph=None):
         native_switches=native_switches,
         native_bitwise_switches=native_bitwise_switches,
         records=records,
-        dtc_entries=dtc_entries,
         switches=switches,
         address_projection=address_projection,
         definition_projection=definition_projection,

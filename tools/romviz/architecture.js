@@ -1177,7 +1177,7 @@
     }
 
     function categoryText(category) {
-      return String(category || "").split("//").map((part) => part.trim()).join(" / ");
+      return String(category || "").split(" / ").map((part) => part.trim()).filter(Boolean).join(" / ");
     }
 
     function editorStatus(index) {

@@ -15,7 +15,7 @@ not be edited by hand.
 | `defs/registries/JK08A.interp.csv` | Registered interpolation families and resolver census contract |
 | `defs/registries/JK08A.dtc.csv` | Generated addressed DTC descriptor and attribute controls from `kb/dtc/` |
 | `defs/registries/<target>.dtc.csv` | Relocated DTC controls projected by `dtc_projection.py` |
-| `defs/JK08A.overrides.toml` | Editor names, categories, visibility, layout, scaling presentation, native switches, and the Logger parameters of lookup operands: the `kb` projection of `[editor]` and `[logparam]` of the `7mfk` meanings and of `kb/feature/definitions.toml` |
+| `defs/JK08A.overrides.toml` | Editor names, categories, visibility, layout, scaling presentation, native switches, and telemetry axis channel bindings of lookup operands: the `kb` projection of `[editor]` and `[channel]` of the `7mfk` meanings and of `kb/feature/definitions.toml` |
 | `defs/calibrator-descriptions.toml` | Calibrator-oriented table, parameter, switch, and axis descriptions separated from KB reverse-engineering proof notes |
 | `defs/registries/JK08A.diagnostic-bindings.csv` | Generated diagnostic context from the `[[diagnostic]]` tables of meanings |
 | `rom-images/homology.toml` | Exact-code family membership, canonical source binding, and code-equality ranges |
@@ -229,20 +229,20 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
   `TargetDefinitionModel`.
 - Single-cell (`1x1`) calibration scalars emit as native `1D` parameters with
   no synthetic axis (`x_axis = null, y_axis = null`).
-- `[logparam]` of the meaning of a runtime lookup operand, which the
-  presentation layer renders as `[logparam.<operand>]`, declares the logger
-  ID, the axis units, and optionally the axis expression for the operand. An axis names a logger parameter in `logparam` only when
+- `[channel]` of the meaning of a runtime lookup operand, which the
+  presentation layer renders as `[channel.<operand>]`, declares the canonical
+  telemetry channel key, the axis units, and optionally the axis expression for
+  the operand. An axis names a channel in `channel_key` only when
   its scale evidence names exactly that one `indexed_by` operand without an
   offset, its units equal the declared units, and both sides convert through
   the same multiplier: the declaration repeats the axis expression in `scale`,
   or, without that field, code establishes the axis scaling. A repeated
-  expression puts the stored points and the live parameter in one domain, which
+  expression puts the stored points and the live channel in one domain, which
   is what the overlay compares, and leaves the confidence of the physical
-  quantity with the axis. The declared IDs are the schema-derived logger
-  parameter bindings (`tools/mapkit/logparams.py`). A relocated target
-  definition leaves out every declaration whose parameter maps to a field in the
+  quantity with the axis. A relocated target
+  definition leaves out every declaration whose channel maps to a field in the
   `telemetry_unavailable` list of the target address profile: the target
-  encodes such a field from a cleared zero source, so the parameter reads zero
+  encodes such a field from a cleared zero source, so the channel reads zero
   there.
 - Canonical category paths use ` / ` internally and in `defs/vq-rom-defs.json`.
 - Map slots remain in their canonical functional categories and use the slot
@@ -257,11 +257,11 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
   Exact-code inheritors share the canonical claims unchanged.
 - Hidden or unresolved maps remain in the graph and ledger unless their source
   facts are removed. Visibility is a presentation decision, not deletion.
-- Live telemetry overlays follow a Logger parameter along an axis that names it
-  in `logparam`. An axis whose scaling confidence falls below `code` without a
+- Live telemetry overlays follow a canonical channel along an axis that names it
+  in `channel_key`. An axis whose scaling confidence falls below `code` without a
   declared expression, an axis with several operands, and an axis without a
   recorded operand stay without live data. A three-dimensional table supports
-  the overlay only when both of its axes name a parameter.
+  the overlay only when both of its axes name a channel.
 - DTC records are checked against the exact stock descriptor and attribute
   bytes and exposed as coordinated native switches for descriptor and attribute
   ranges; there is no implicit all-DTC switch.

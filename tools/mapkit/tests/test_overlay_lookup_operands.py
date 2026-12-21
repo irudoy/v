@@ -1096,20 +1096,20 @@ class OverlayLookupOperandTest(unittest.TestCase):
         self.assertEqual(self.vars["ffff11f4"]["units"], "rpm/12.5")
         self.assertEqual(self.vars["ffff11b6"]["units"], "rpm/3.125")
         self.assertEqual(self.vars["ffff11b3"]["units"], "rpm/25")
-        logparam = self.overrides["logparam"]
+        channel = self.overrides["channel"]
         self.assertEqual(
-            logparam["ffff11f4"], {"id": "X_VQ_Engine_Speed", "units": "RPM"}
+            channel["ffff11f4"], {"key": "stock_rpm", "units": "RPM"}
         )
         self.assertEqual(
-            logparam["ffff11b6"], {"id": "X_VQ_Engine_Speed", "units": "RPM"}
+            channel["ffff11b6"], {"key": "stock_rpm", "units": "RPM"}
         )
         self.assertEqual(
-            logparam["ffff15c4"],
-            {"id": "X_VQ_Engine_Load", "units": "Normalized BFS [%]"},
+            channel["ffff15c4"],
+            {"key": "normalized_load", "units": "Normalized BFS [%]"},
         )
         self.assertEqual(
-            logparam["ffff11b3"],
-            {"id": "X_VQ_Engine_Speed", "static_axis_name": "Engine Speed [RPM]"},
+            channel["ffff11b3"],
+            {"key": "stock_rpm", "static_axis_name": "Engine Speed [RPM]"},
         )
         for axis, row in (("00011d0c", "ffff1702"), ("00018716", "ffff1cca")):
             with self.subTest(axis=axis):
@@ -1123,7 +1123,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
                     evidence(record, "scale_evidence"),
                 )
                 self.assertEqual(
-                    logparam[row], {"id": "X_VQ_Engine_Speed", "units": "RPM"}
+                    channel[row], {"key": "stock_rpm", "units": "RPM"}
                 )
         for axis, column in (("00014114", "ffff1980"), ("00018ac6", "ffff1d0e")):
             with self.subTest(axis=axis):
@@ -1139,15 +1139,15 @@ class OverlayLookupOperandTest(unittest.TestCase):
         # The streamed coordinates use counts. Candidate percentage axes
         # retain their separate hypotheses and do not bind these channels.
         for axis, column, parameter, units in (
-            ("00011d4c", "ffff1170", "X_VQ_QH0_Flow_Quantity", "QH0 Flow Quantity [count]"),
-            ("00014114", "ffff1980", "X_VQ_QH0_Flow_Potential", "QH0 Flow Potential [count]"),
+            ("00011d4c", "ffff1170", "alpha_n_flow", "QH0 Flow Quantity [count]"),
+            ("00014114", "ffff1980", "request_flow", "QH0 Flow Potential [count]"),
         ):
             with self.subTest(column=column):
                 self.assertEqual(self.axes[axis]["scale_conf"], "candidate")
                 self.assertEqual(
-                    logparam[column],
+                    channel[column],
                     {
-                        "id": parameter,
+                        "key": parameter,
                         "units": units,
                         "scale": "x",
                     },
@@ -1161,7 +1161,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
             "ffff1e48",
             "ffff1e4a",
         ):
-            self.assertNotIn(register, logparam)
+            self.assertNotIn(register, channel)
 
 
 class ThrottleOpeningScaleTest(unittest.TestCase):
@@ -1343,8 +1343,8 @@ class ThrottleOpeningScaleTest(unittest.TestCase):
         self.assertIn("rom_const:0006f2ae=0x505b", evidence(self.vars["ffff3f7c"]))
         self.assertIn("rom_const:00054f2e=0x505b", evidence(self.vars["ffff3528"]))
         self.assertEqual(
-            self.overrides["logparam"]["ffff28bc"],
-            {"id": "X_VQ_Throttle_Target", "units": "Throttle Valve Opening [%]"},
+            self.overrides["channel"]["ffff28bc"],
+            {"key": "throttle_target_channel_0", "units": "Throttle Valve Opening [%]"},
         )
 
 

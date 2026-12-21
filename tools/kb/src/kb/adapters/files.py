@@ -41,7 +41,7 @@ from kb.model import MEANING_REF, Ref
 
 ADDRESS_KEYS = ("layout", "address", "name", "former", "evidence")
 MEANING_ARRAYS = ("symbol", "status", "link", "analog")
-TABLE_KEYS = ("editor", "logparam", "diagnostic", "ledger", "source")
+TABLE_KEYS = ("editor", "channel", "diagnostic", "ledger", "source")
 # Keys of a feature target whose entries hold a symbol reference: tables of
 # named entries, arrays of entries, tables of references, and lists of meaning
 # references, which name the home symbol of their meaning.
@@ -197,7 +197,7 @@ def _meaning(b, kind, name, document, src):
         b.name(group, former, "former", src)
     props = {key: value for key, value in document.items()
              if key not in MEANING_ARRAYS + TABLE_KEYS + ("former",)}
-    for key in ("editor", "logparam"):
+    for key in ("editor", "channel"):
         if key in document:
             props[key] = document[key]
     b.props(group, _keys(props, src), src)

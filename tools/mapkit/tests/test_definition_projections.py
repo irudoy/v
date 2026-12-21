@@ -287,14 +287,14 @@ def _compensation_axis_models():
 
 
 @pytest.mark.parametrize(
-    ("rom", "target_address", "runtime_a_sum", "switch_count"),
+    ("rom", "target_address", "switch_count"),
     (
-        ("JK00C", "00008a4c", "0x97A0", 2),
-        ("JK00D", "00008a4d", "0x97B0", 2),
+        ("JK00C", "00008a4c", 2),
+        ("JK00D", "00008a4d", 2),
     ),
 )
-def test_projection_applies_target_map_checksums_and_switches(
-    rom, target_address, runtime_a_sum, switch_count
+def test_projection_applies_target_maps_and_switches(
+    rom, target_address, switch_count
 ):
     projection = definition_projections.projection_for_rom(rom)
     result = definition_projections.apply_projection(
@@ -311,9 +311,8 @@ def test_projection_applies_target_map_checksums_and_switches(
         f"{table.address:08x}" for table in registered.tables
     }
     assert result.maps[target_address]["addr"] == target_address
-    assert result.overrides["checksum"][1]["sumloc"] == runtime_a_sum
+    assert "checksum" not in result.overrides
     assert len(result.overrides["switch"]) == switch_count
-    assert "flashmethod" not in result.overrides["rom"]
 
 
 @pytest.mark.parametrize(
@@ -360,16 +359,15 @@ def test_projection_uses_the_target_map_scale(target_scale, expected_scale, expe
         "target_address",
         "compensation_address",
         "checksum_verified",
-        "romraider_checksum",
         "map_switching",
         "immobilizer_address",
         "cruise_address",
     ),
     (
-        ("JK78C", "00008896", "00009eba", True, True, True, "0x861C", None),
-        ("1ND0A", "00008939", "0000a1c0", True, True, True, "0x8668", "0x8A11"),
-        ("1ND3B", "00008939", "0000a1c0", True, True, True, "0x8668", "0x8A11"),
-        ("JU66B", "00008939", "0000a1c0", True, True, True, "0x8668", None),
+        ("JK78C", "00008896", "00009eba", True, True, "0x861C", None),
+        ("1ND0A", "00008939", "0000a1c0", True, True, "0x8668", "0x8A11"),
+        ("1ND3B", "00008939", "0000a1c0", True, True, "0x8668", "0x8A11"),
+        ("JU66B", "00008939", "0000a1c0", True, True, "0x8668", None),
     ),
 )
 def test_vq37_projection_exposes_only_declared_editor_runtime_capabilities(
@@ -377,7 +375,6 @@ def test_vq37_projection_exposes_only_declared_editor_runtime_capabilities(
     target_address,
     compensation_address,
     checksum_verified,
-    romraider_checksum,
     map_switching,
     immobilizer_address,
     cruise_address,
@@ -396,7 +393,6 @@ def test_vq37_projection_exposes_only_declared_editor_runtime_capabilities(
     )
 
     assert projection.checksum is checksum_verified
-    assert projection.romraider_checksum is romraider_checksum
     native = vq37_native_fuel_cut.load_registry()[rom]
     caps_address = f"{native.caps_address:08x}"
     curves_address = f"{native.curves_address:08x}"
@@ -422,7 +418,7 @@ def test_vq37_projection_exposes_only_declared_editor_runtime_capabilities(
     assert result.overrides["table"][curves_address]["name"] == (
         "Engine Speed Limit - Fuel Cut Curves"
     )
-    assert ("checksum" in result.overrides) is romraider_checksum
+    assert "checksum" not in result.overrides
     expected = {
         "Developer Immobilizer": immobilizer_address,
     }
@@ -431,7 +427,7 @@ def test_vq37_projection_exposes_only_declared_editor_runtime_capabilities(
     switches = result.overrides["switch"]
     assert [entry["name"] for entry in switches] == sorted(expected)
     for entry in switches:
-        assert entry["storageaddress"] == expected[entry["name"]]
+        assert entry["address"] == expected[entry["name"]]
     assert result.overrides["map_switching"] == {"enabled": map_switching}
     assert result.overrides["rolling_launch"] == {"enabled": False}
 

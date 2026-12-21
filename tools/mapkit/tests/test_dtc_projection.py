@@ -357,19 +357,20 @@ def test_duplicate_source_match_keys_raise_value_error(source):
 
 def test_definition_model_preserves_target_byte8_stock_bytes_on_1ek7a():
     image = romkit.load("1EK7A")
-    switches = {entry["name"]: entry for entry in definition_model.dtc_switches("1EK7A", image=image)}
+    records = {
+        (rec["dtc"], rec["index"]): rec
+        for rec in definition_model.dtc_records("1EK7A", image=image)
+    }
     expected_byte8 = {
         ("P0420", 17): 0x14,
         ("P0443", 48): 0x10,
         ("P0441", 203): 0x04,
     }
-    for (dtc, index), byte8 in expected_byte8.items():
-        entry = switches[f"DTC {dtc} [index {index}] - 1/2 Descriptor"]
-        enabled = next(s for s in entry["state"] if s["name"] == "Enabled (Stock)")
-        stock_bytes = bytes.fromhex(enabled["data"])
-        addr = int(entry["storageaddress"], 16)
-        assert stock_bytes == image.data[addr:addr + dtc_projection.RECORD_SIZE]
-        assert stock_bytes[8] == byte8
+    for key, byte8 in expected_byte8.items():
+        rec = records[key]
+        addr = rec["record_addr"]
+        assert rec["record"] == image.data[addr:addr + dtc_projection.RECORD_SIZE]
+        assert rec["record"][8] == byte8
 
 
 SH705828N_PARKED = (

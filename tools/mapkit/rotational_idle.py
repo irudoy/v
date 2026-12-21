@@ -172,10 +172,9 @@ def _enable_switch(address, rom="JK08A"):
     return {
         "name": "Rotational Idle Enable by Map",
         "category": "Rotational Idle / Map Enable",
-        "storageaddress": f"0x{address:X}",
-        "storagetype": "uint8",
+        "address": f"0x{address:X}",
+        "storage": "uint8",
         "endian": "big",
-        "userlevel": "5",
         "description": (
             f"Exact {rom}. Each checkbox independently enables Rotational Idle "
             "for one map slot (Maps 1..5). Clear all checkboxes to disable "
@@ -273,7 +272,7 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
 
     bitwise_switches = _override_entries(projected_overrides, "bitwise_switch")
     existing_addrs = {
-        int(str(entry.get("storageaddress", "-1")), 0)
+        int(str(entry.get("address", "-1")), 0)
         for entry in bitwise_switches
     }
     if enable_mask_address in existing_addrs:
@@ -351,7 +350,7 @@ def validate_projection(
         for entry in _override_entries(
             projection.overrides, "bitwise_switch"
         )
-        if int(str(entry.get("storageaddress", "-1")), 0) == enable_mask_address
+        if int(str(entry.get("address", "-1")), 0) == enable_mask_address
     ]
     if actual != [expected]:
         raise ValueError(

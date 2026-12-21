@@ -18,11 +18,3 @@ opening-area-domain counts divided by engine speed. Displayed in stored \
 counts. Catalog QH0 Flow Potential at x*0.00152588 percent. The percentage \
 remains candidate coordinate presentation and does not claim a measured \
 physical flow or a bound source on an unresolved layout."""
-
-[dashboard.feed]
-key = "request_flow_count"
-name = "VQ QH0 Flow Potential"
-format = "0"
-minimum = 0
-maximum = 65535
-step = 4096

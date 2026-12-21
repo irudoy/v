@@ -15,11 +15,3 @@ order = 50
 description = """
 Absolute throttle position as J1979 PID 0x11 reports it, in percent of the \
 byte range."""
-
-[dashboard.feed]
-key = "throttle_pct"
-name = "VQ Absolute Throttle"
-format = "0.0"
-minimum = 0
-maximum = 100
-step = 10

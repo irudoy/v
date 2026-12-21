@@ -16,13 +16,5 @@ order = 40
 description = """
 Bank 1 throttle target as throttle opening above the learned closed \
 position, on the percent scale the ECU publishes as J1979 absolute throttle. \
-It is the coordinate of the throttle opening tables, and the live value feed \
-publishes it for RomRaider Overlay Log."""
-
-[dashboard.feed]
-key = "throttle_target_pct"
-name = "VQ Throttle Target"
-format = "0.00"
-minimum = 0
-maximum = 100
-step = 10
+It is the coordinate of the throttle opening tables, published as a live \
+telemetry axis channel."""

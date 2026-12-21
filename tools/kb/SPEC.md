@@ -753,7 +753,7 @@ describe, so a rename or a move carries them:
 |---|---|---|
 | `[editor]` | `tbl`, `axis`, `const` | `name`, `category`, `order`, `emit`, `format`, `fine`, `coarse`, `mask`, `constant_content`, `static_axis`, `static_axis_name`, `static_axis_operand`, `static_axis_x`, `static_axis_x_name`, `static_axis_y`, `static_axis_y_name` |
 | `[[editor.view]]` | `tbl`, `const` | A masked view: `name`, `category`, `mask`, `unit`, `scale`, `to_raw`, `format`, `fine`, `coarse` |
-| `[logparam]` | `ram`, `reg` | Logger parameter binding: `id`, `unit`, `scale`, `static_axis_name` |
+| `[channel]` | `ram`, `reg` | Telemetry axis channel binding: `key`, `unit`, `scale`, `static_axis_name` |
 | `[[diagnostic]]` | any meaning | Diagnostic binding: `id`, `kind`, `label`, `key`, `claim` (an inline table of `label` and `id`), `applicability`, `scope` (image or layout ids), `priority`, `level`, `note`, and `[[diagnostic.evidence]]` |
 | `[[ledger]]` | a meaning with a legacy row | View selectors: `registry`, `order`, selected `fields`, `notes` indices, evidence indices for `identity`, `contract`, and `scale`; optional diagnostic `binding`, curated `title` or former `name`, and `storage_description` |
 | `[[ledger.dependency]]` | a ledger view | A selected canonical link: token `role`, meaning `to`, link `type`, claiming `end`, optional `link_role`, `relies`, `supports`, and optional numeric `offset` with its `offset_text` spelling |
@@ -915,9 +915,7 @@ Fields:
   name; `unit`, for a value whose scale states no unit; `hexadecimal`;
   `panel` with `order`, the panel of the dashboard that shows the field and
   its position there, and `panel_label`, the name of the row where it
-  differs from `label`; and `[dashboard.feed]` with `key`, `name`, `format`,
-  `minimum`, `maximum`, and `step`, the schema metadata used to derive ROM
-  definition `logparam` channel bindings. The unit, the conversion, and the
+  differs from `label`. The unit, the conversion, and the
   names of the values and bits come from the scale.
   A field without `[dashboard]` is recorded under its name and stays off
   the panels.

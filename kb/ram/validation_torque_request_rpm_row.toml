@@ -11,8 +11,8 @@ level = "code"
 block = "engine_speed/block"
 unit = "rpm/3.125"
 
-[logparam]
-id = "X_VQ_Engine_Speed"
+[channel]
+key = "stock_rpm"
 unit = "RPM"
 
 [[ledger]]

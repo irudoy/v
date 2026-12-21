@@ -354,10 +354,9 @@ def _enable_switch(address, branch_label, rom="JK08A"):
     return {
         "name": f"Launch Control {branch_label} Enable by Map",
         "category": "Launch Control / Map Enable",
-        "storageaddress": f"0x{address:X}",
-        "storagetype": "uint8",
+        "address": f"0x{address:X}",
+        "storage": "uint8",
         "endian": "big",
-        "userlevel": "5",
         "description": (
             f"Exact {rom}. Each checkbox independently enables {branch_label} Launch "
             "for one map. Bits 5 through 7 must remain clear."
@@ -466,7 +465,7 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
 
     bitwise_switches = _override_entries(projected_overrides, "bitwise_switch")
     for addr in (stat_mask_addr, roll_mask_addr):
-        if any(int(str(e.get("storageaddress", "-1")), 0) == addr for e in bitwise_switches):
+        if any(int(str(e.get("address", "-1")), 0) == addr for e in bitwise_switches):
             raise ValueError(f"Launch Control enable-switch address {address_key(addr)} collides")
     projected_overrides["bitwise_switch"] = deepcopy(bitwise_switches) + [
         _enable_switch(stat_mask_addr, "Stationary", target_rom),

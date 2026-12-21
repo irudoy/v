@@ -779,7 +779,7 @@ def test_registry_labels_a_2d_table_without_graph_axes_by_static_axes():
     model = vq37_native_tables._model(table, "Probe note.")
     assert definition_model.definition_failure(model, {}, presentation) is None
     x_axis, y_axis = build_rom_defs._build_table_axes(
-        model, presentation, {}, {}, logparam_map={}
+        model, presentation, {}, {}
     )
     assert (x_axis["kind"], x_axis["name"], x_axis["length"]) == ("static", "Column", 2)
     assert (y_axis["kind"], y_axis["name"], y_axis["length"]) == ("static", "Row", 3)

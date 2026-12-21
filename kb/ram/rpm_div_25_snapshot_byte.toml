@@ -11,8 +11,8 @@ ffff1196, with shifts of 7 and 8 respectively.""",
 level = "code"
 unit = "rpm/25"
 
-[logparam]
-id = "X_VQ_Engine_Speed"
+[channel]
+key = "stock_rpm"
 static_axis_name = "Engine Speed [RPM]"
 
 [[ledger]]

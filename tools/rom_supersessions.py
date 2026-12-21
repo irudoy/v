@@ -57,7 +57,6 @@ SENTINEL_BOOTLOADER_SHA256 = frozenset(
 
 _ROM_ID_RE = re.compile(r"^[A-Z0-9]{4,8}$")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-_FILESIZE_RE = re.compile(r"^\s*(\d+)\s*(kb|mb|b)?\s*$", re.IGNORECASE)
 _EMBEDDED_ROM_ID_RE = re.compile(r"^1([A-Z0-9]{5})0{5}$")
 
 REQUIRED_ENTRY_KEYS = frozenset(
@@ -174,17 +173,12 @@ def extract_embedded_rom_id(data: bytes | bytearray) -> str:
     return match.group(1)
 
 
-def _parse_filesize(text: str) -> int:
-    match = _FILESIZE_RE.match(str(text))
-    if match is None:
-        raise SupersessionError(f"invalid filesize in identity registry: {text!r}")
-    amount = int(match.group(1))
-    unit = (match.group(2) or "b").lower()
-    if unit == "kb":
-        return amount * 1024
-    if unit == "mb":
-        return amount * 1024 * 1024
-    return amount
+def _parse_filesize(value: object) -> int:
+    if type(value) is not int or value <= 0:
+        raise SupersessionError(
+            f"invalid filesize in identity registry: {value!r}"
+        )
+    return value
 
 
 def _parse_rom_id(value: object, context: str) -> str:

@@ -464,7 +464,6 @@ consumers = [
     "tools/sh-elf-run/can_telemetry_harness.c",
     "tools/logs/",
     "tools/nulz_vq_plugin/",
-    "tools/mapkit/logparams.py",
     "tools/mapkit/build_rom_defs.py",
     "tools/mapkit/definition_projections.py",
 ]

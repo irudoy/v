@@ -117,14 +117,6 @@ charge, before the fuel trims, the target-mixture factor, and the injector \
 opening time. Normalized to its reference constant, it is the load axis of \
 the ignition and CVTC maps, which Engine load shows."""
 
-[field.dashboard.feed]
-key = "bfs_ms"
-name = "VQ Base Fuel Schedule"
-format = "0.000"
-minimum = 0
-maximum = 20
-step = 2
-
 [[field]]
 name = "normalized_load_raw"
 frame = 0
@@ -147,14 +139,6 @@ Schedule as a ratio to the reference constant of the ROM in steps of 1/128, \
 as the ECU computes it for the snapshot. 100 percent is the reference \
 schedule, and the value saturates at 199.2 percent. The live value feed \
 sends it as VQ Engine Load."""
-
-[field.dashboard.feed]
-key = "load"
-name = "VQ Engine Load"
-format = "0.00"
-minimum = 0
-maximum = 200
-step = 20
 
 [[field]]
 name = "apc_command_raw"
@@ -199,14 +183,6 @@ not a measured spark angle. During the late override of a historical Rolling \
 Launch endpoint it is the upstream stock coordinate, and APC command carries \
 the effective value."""
 
-[field.dashboard.feed]
-key = "timing_deg"
-name = "VQ Timing Command"
-format = "0"
-minimum = -20
-maximum = 60
-step = 10
-
 [[field]]
 name = "knock_timing_state_raw"
 frame = 0
@@ -245,14 +221,6 @@ description = """
 Total intake airflow of both banks in g/s from the ECU airflow model, the \
 value J1979 PID 0x10 reports. A model output, not a direct sensor reading."""
 
-[field.dashboard.feed]
-key = "maf_g_s"
-name = "VQ Total Airflow"
-format = "0.00"
-minimum = 0
-maximum = 400
-step = 50
-
 [[field]]
 name = "throttle_target_channel_0_raw"
 frame = 1
@@ -273,16 +241,8 @@ order = 40
 description = """
 Bank 1 throttle target as throttle opening above the learned closed \
 position, on the percent scale the ECU publishes as J1979 absolute throttle. \
-It is the coordinate of the throttle opening tables, and the live value feed \
-publishes it for RomRaider Overlay Log."""
-
-[field.dashboard.feed]
-key = "throttle_target_pct"
-name = "VQ Throttle Target"
-format = "0.00"
-minimum = 0
-maximum = 100
-step = 10
+It is the coordinate of the throttle opening tables, published as a live \
+telemetry axis channel."""
 
 [[field]]
 name = "absolute_throttle_raw"
@@ -303,14 +263,6 @@ order = 50
 description = """
 Absolute throttle position as J1979 PID 0x11 reports it, in percent of the \
 byte range."""
-
-[field.dashboard.feed]
-key = "throttle_pct"
-name = "VQ Absolute Throttle"
-format = "0.0"
-minimum = 0
-maximum = 100
-step = 10
 
 [[field]]
 name = "fuel_inhibit_mask"
@@ -438,14 +390,6 @@ opening-area-domain counts divided by engine speed. Displayed in stored \
 counts. Catalog QH0 Flow Potential at x*0.00152588 percent. The percentage \
 remains candidate coordinate presentation and does not claim a measured \
 physical flow or a bound source on an unresolved layout."""
-
-[field.dashboard.feed]
-key = "request_flow_count"
-name = "VQ QH0 Flow Potential"
-format = "0"
-minimum = 0
-maximum = 65535
-step = 4096
 
 [[field]]
 name = "knock_surface_state"
@@ -580,14 +524,6 @@ expression equals 100*x/256 numerically, but the physical quantity and \
 reference are not established. The candidate percentage describes the \
 retained catalog coordinate presentation, not a physical measurement or a \
 universal target-layout consumer identity."""
-
-[field.dashboard.feed]
-key = "alpha_n_flow_count"
-name = "VQ QH0 Flow Quantity"
-format = "0"
-minimum = 0
-maximum = 255
-step = 16
 
 [[field]]
 name = "active_map_index"
@@ -758,14 +694,6 @@ description = """
 Measured intake camshaft advance of bank 1 in crank degrees, from the phase \
 of the cam sensor edges; a larger value is more advance."""
 
-[field.dashboard.feed]
-key = "intake_cam_b1_deg"
-name = "VQ Intake Cam B1"
-format = "0.0"
-minimum = -64
-maximum = 64
-step = 16
-
 [[field]]
 name = "intake_cvtc_actual_b2_raw"
 frame = 5
@@ -785,14 +713,6 @@ order = 80
 description = """
 Measured intake camshaft advance of bank 2 in crank degrees, from the phase \
 of the cam sensor edges; a larger value is more advance."""
-
-[field.dashboard.feed]
-key = "intake_cam_b2_deg"
-name = "VQ Intake Cam B2"
-format = "0.0"
-minimum = -64
-maximum = 64
-step = 16
 
 [[field]]
 name = "intake_cvtc_duty_b1_raw"
@@ -954,14 +874,6 @@ description = """
 Short-term fuel trim of bank 1: the fast closed-loop correction from the A/F \
 sensor, in percent. A positive value adds fuel."""
 
-[field.dashboard.feed]
-key = "stft_b1_pct"
-name = "VQ STFT B1"
-format = "0.00"
-minimum = -25
-maximum = 25
-step = 5
-
 [[field]]
 name = "stft_b2_raw"
 frame = 6
@@ -982,14 +894,6 @@ description = """
 Short-term fuel trim of bank 2: the fast closed-loop correction from the A/F \
 sensor, in percent. A positive value adds fuel."""
 
-[field.dashboard.feed]
-key = "stft_b2_pct"
-name = "VQ STFT B2"
-format = "0.00"
-minimum = -25
-maximum = 25
-step = 5
-
 [[field]]
 name = "iat_raw"
 frame = 7
@@ -1007,14 +911,6 @@ group = "Temperature"
 panel = "Temperatures and context"
 order = 10
 description = "Intake air temperature."
-
-[field.dashboard.feed]
-key = "iat_c"
-name = "VQ Intake Air Temperature"
-format = "0"
-minimum = -40
-maximum = 140
-step = 20
 
 [[field]]
 name = "oil_temperature_did_source_raw"
@@ -1051,14 +947,6 @@ group = "Context"
 panel = "Temperatures and context"
 order = 35
 description = "Battery voltage at the ECU supply."
-
-[field.dashboard.feed]
-key = "battery_v"
-name = "VQ Battery Voltage"
-format = "0.00"
-minimum = 8
-maximum = 16
-step = 1
 
 [[field]]
 name = "rolling_launch_abort_reason"
@@ -1110,14 +998,6 @@ Long-term fuel trim of bank 1 as diagnostics report it: the learned cell of \
 the operating region plus the running adjustment, in percent. A positive \
 value adds fuel."""
 
-[field.dashboard.feed]
-key = "ltft_b1_pct"
-name = "VQ LTFT B1"
-format = "0.00"
-minimum = -25
-maximum = 25
-step = 5
-
 [[field]]
 name = "ltft_b2_raw"
 frame = 7
@@ -1138,14 +1018,6 @@ description = """
 Long-term fuel trim of bank 2 as diagnostics report it: the learned cell of \
 the operating region plus the running adjustment, in percent. A positive \
 value adds fuel."""
-
-[field.dashboard.feed]
-key = "ltft_b2_pct"
-name = "VQ LTFT B2"
-format = "0.00"
-minimum = -25
-maximum = 25
-step = 5
 
 [[field]]
 name = "protocol_version"

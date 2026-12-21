@@ -32,7 +32,7 @@ def definition_switches(rom):
         with (ROOT / "defs/JK08A.overrides.toml").open("rb") as source:
             raw = tomllib.load(source)
         return {
-            item["name"]: int(item["storageaddress"], 16)
+            item["name"]: int(item["address"], 16)
             for item in raw["switch"]
         }
     with (ROOT / "defs/definition-projections.toml").open("rb") as source:

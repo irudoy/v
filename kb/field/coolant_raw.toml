@@ -12,11 +12,3 @@ label = "Coolant"
 digits = 0
 group = "Temperature"
 description = "Engine coolant temperature."
-
-[dashboard.feed]
-key = "coolant_c"
-name = "VQ Coolant Temperature"
-format = "0"
-minimum = -40
-maximum = 140
-step = 20

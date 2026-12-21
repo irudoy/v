@@ -1,11 +1,11 @@
-schema_version = 1
+schema_version = 2
 
 # Target-specific editor identity. Structural and semantic definition sources
 # are selected independently through rom-images/homology.toml.
 
 [rom.JK00A]
 xmlid = "JK00A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK00A"
 ecuid = "1JK00A"
 caseid = "7MFKAVN86"
@@ -16,13 +16,11 @@ market = "JDM"
 transmission = "AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.JK03A]
 xmlid = "JK03A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK03A"
 ecuid = "1JK03A"
 caseid = "7MFKAVN86"
@@ -33,13 +31,11 @@ market = "JDM"
 transmission = "AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.JK03B]
 xmlid = "JK03B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK03B"
 ecuid = "1JK03B"
 caseid = "7MFKAVN86"
@@ -50,13 +46,11 @@ market = "JDM"
 transmission = "AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.JK08A]
 xmlid = "JK08A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK08A"
 ecuid = "1JK08A"
 caseid = "7MFKAVN86"
@@ -67,13 +61,11 @@ market = "JDM"
 transmission = "AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.JK00C]
 xmlid = "JK00C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK00C"
 ecuid = "1JK00C"
 caseid = "8MFKPCN14"
@@ -84,13 +76,11 @@ market = "JDM"
 transmission = "AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.JK00D]
 xmlid = "JK00D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK00D"
 ecuid = "1JK00D"
 caseid = "8MFK36N15"
@@ -101,13 +91,11 @@ market = "Unknown"
 transmission = "Unknown"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.JK78C]
 xmlid = "JK78C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK78C"
 ecuid = "1JK78C"
 caseid = "Unknown"
@@ -120,13 +108,11 @@ transmission = "Unknown"
 # SH70582xN silicon suffix is not established from chip markings.
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1ND0A]
 xmlid = "1ND0A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1ND0A"
 ecuid = "11ND0A"
 caseid = "8FZ35NEE6"
@@ -137,13 +123,11 @@ market = "JDM"
 transmission = "Unknown"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1ND3B]
 xmlid = "1ND3B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1ND3B"
 ecuid = "11ND3B"
 caseid = "8FZ35NEE6"
@@ -154,13 +138,11 @@ market = "JDM"
 transmission = "Unknown"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JU66B]
 xmlid = "JU66B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JU66B"
 ecuid = "1JU66B"
 caseid = "8FZ35NEE6"
@@ -171,13 +153,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1ME3B]
 xmlid = "1ME3B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1ME3B"
 ecuid = "11ME3B"
 caseid = "9FZ3V5DD1"
@@ -188,13 +168,11 @@ market = "JDM"
 transmission = "Unknown"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1EK7A]
 xmlid = "1EK7A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1EK7A"
 ecuid = "11EK7A"
 caseid = "2FZ35YN21"
@@ -205,13 +183,11 @@ market = "JDM"
 transmission = "MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL20A]
 xmlid = "JL20A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL20A"
 ecuid = "1JL20A"
 caseid = "7MFKATN841"
@@ -222,13 +198,11 @@ market = "Export"
 transmission = "5AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1PN5A]
 xmlid = "1PN5A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1PN5A"
 ecuid = "11PN5A"
 caseid = "2FZ35YN21"
@@ -239,13 +213,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1PN5B]
 xmlid = "1PN5B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1PN5B"
 ecuid = "11PN5B"
 caseid = "2FZ35YN21"
@@ -256,13 +228,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1PP9A]
 xmlid = "1PP9A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1PP9A"
 ecuid = "11PP9A"
 caseid = "2FZ35YN21"
@@ -273,13 +243,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1BU4A]
 xmlid = "1BU4A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1BU4A"
 ecuid = "11BU4A"
 caseid = "9FZ3TJDA3"
@@ -290,13 +258,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1BU5A]
 xmlid = "1BU5A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1BU5A"
 ecuid = "11BU5A"
 caseid = "9FZ3TJDA3"
@@ -307,13 +273,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1WW2A]
 xmlid = "1WW2A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1WW2A"
 ecuid = "11WW2A"
 caseid = "9FZ3TJDA3"
@@ -324,13 +288,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1WW3A]
 xmlid = "1WW3A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1WW3A"
 ecuid = "11WW3A"
 caseid = "9FZ3TJDA3"
@@ -341,13 +303,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1WW3B]
 xmlid = "1WW3B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1WW3B"
 ecuid = "11WW3B"
 caseid = "2FZ35YN21"
@@ -358,13 +318,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3EV2A]
 xmlid = "3EV2A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3EV2A"
 ecuid = "13EV2A"
 caseid = "2FZ35YN21"
@@ -375,13 +333,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3EV3A]
 xmlid = "3EV3A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3EV3A"
 ecuid = "13EV3A"
 caseid = "2FZ35YN21"
@@ -392,13 +348,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1MY2A]
 xmlid = "1MY2A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1MY2A"
 ecuid = "11MY2A"
 caseid = "2FZ35YN21"
@@ -409,13 +363,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1MY3A]
 xmlid = "1MY3A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1MY3A"
 ecuid = "11MY3A"
 caseid = "2FZ35YN21"
@@ -426,13 +378,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1CA4A]
 xmlid = "1CA4A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1CA4A"
 ecuid = "11CA4A"
 caseid = "9MFKLLN4"
@@ -443,13 +393,11 @@ market = "USA/RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1CA5A]
 xmlid = "1CA5A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1CA5A"
 ecuid = "11CA5A"
 caseid = "9MFKLLN4"
@@ -460,13 +408,11 @@ market = "USA/RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1CJ0A]
 xmlid = "1CJ0A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1CJ0A"
 ecuid = "11CJ0A"
 caseid = "9MFKLLN4"
@@ -477,13 +423,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1CJ1A]
 xmlid = "1CJ1A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1CJ1A"
 ecuid = "11CJ1A"
 caseid = "9MFKLLN4"
@@ -494,13 +438,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1CL0A]
 xmlid = "1CL0A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1CL0A"
 ecuid = "11CL0A"
 caseid = "9MFKLLN4"
@@ -511,13 +453,11 @@ market = "GCC"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1NB0A]
 xmlid = "1NB0A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1NB0A"
 ecuid = "11NB0A"
 caseid = "8MFKFMN12"
@@ -528,13 +468,11 @@ market = "RUS/EUR"
 transmission = "5AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1NB0B]
 xmlid = "1NB0B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1NB0B"
 ecuid = "11NB0B"
 caseid = "8MFKFMN12"
@@ -545,13 +483,11 @@ market = "RUS/EUR"
 transmission = "5AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1BF0A]
 xmlid = "1BF0A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1BF0A"
 ecuid = "11BF0A"
 caseid = "8MFKGGN4"
@@ -562,13 +498,11 @@ market = "EUR/RUS"
 transmission = "5AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1BF2A]
 xmlid = "1BF2A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1BF2A"
 ecuid = "11BF2A"
 caseid = "8MFKGGN4"
@@ -579,13 +513,11 @@ market = "EUR/RUS"
 transmission = "5AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1BA0A]
 xmlid = "1BA0A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1BA0A"
 ecuid = "11BA0A"
 caseid = "8MFKFGN3"
@@ -596,13 +528,11 @@ market = "USA"
 transmission = "5AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1CJ0C]
 xmlid = "1CJ0C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1CJ0C"
 ecuid = "11CJ0C"
 caseid = "9MFKXSN42"
@@ -613,13 +543,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1CJ1B]
 xmlid = "1CJ1B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1CJ1B"
 ecuid = "11CJ1B"
 caseid = "9MFKNUN41"
@@ -630,13 +558,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1MH2A]
 xmlid = "1MH2A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1MH2A"
 ecuid = "11MH2A"
 caseid = "1FZ3W9N11"
@@ -647,13 +573,11 @@ market = "RUS/General"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1NK6A]
 xmlid = "1NK6A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1NK6A"
 ecuid = "11NK6A"
 caseid = "2FZ35YN21"
@@ -664,13 +588,11 @@ market = "RUS/EUR"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JK71B]
 xmlid = "JK71B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK71B"
 ecuid = "1JK71B"
 caseid = "7MFVH3NM1"
@@ -681,13 +603,11 @@ market = "USDM"
 transmission = "5AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.JK75C]
 xmlid = "JK75C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK75C"
 ecuid = "1JK75C"
 caseid = "7MFVHJNQ"
@@ -698,13 +618,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1NH0C]
 xmlid = "1NH0C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1NH0C"
 ecuid = "11NH0C"
 caseid = "11MF67N3"
@@ -715,13 +633,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1NH1C]
 xmlid = "1NH1C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1NH1C"
 ecuid = "11NH1C"
 caseid = "11MF67N3"
@@ -732,13 +648,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1UV1B]
 xmlid = "1UV1B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1UV1B"
 ecuid = "11UV1B"
 caseid = "11MF67N3"
@@ -749,13 +663,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1NH0D]
 xmlid = "1NH0D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1NH0D"
 ecuid = "11NH0D"
 caseid = "11MF67N3"
@@ -766,13 +678,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1NF2D]
 xmlid = "1NF2D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1NF2D"
 ecuid = "11NF2D"
 caseid = "11MF67N3"
@@ -783,13 +693,11 @@ market = "JDM"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1MB6A]
 xmlid = "1MB6A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1MB6A"
 ecuid = "11MB6A"
 caseid = "11MFYQN2"
@@ -800,13 +708,11 @@ market = "RUS"
 transmission = "7AT"
 memmodel = "SH7058"
 endian = "big"
-filesize = "1024kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x100000
 
 [rom.1A45B]
 xmlid = "1A45B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A45B"
 ecuid = "11A45B"
 caseid = "2FZ35YN21"
@@ -817,13 +723,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A46C]
 xmlid = "1A46C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A46C"
 ecuid = "11A46C"
 caseid = "2FZ35YN21"
@@ -834,13 +738,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A46D]
 xmlid = "1A46D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A46D"
 ecuid = "11A46D"
 caseid = "2FZ35YN21"
@@ -851,13 +753,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A47B]
 xmlid = "1A47B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A47B"
 ecuid = "11A47B"
 caseid = "2FZ35YN21"
@@ -868,13 +768,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3GY0D]
 xmlid = "3GY0D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3GY0D"
 ecuid = "13GY0D"
 caseid = "2FZ35YN21"
@@ -885,13 +783,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3GY1D]
 xmlid = "3GY1D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3GY1D"
 ecuid = "13GY1D"
 caseid = "2FZ35YN21"
@@ -902,13 +798,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3GY2D]
 xmlid = "3GY2D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3GY2D"
 ecuid = "13GY2D"
 caseid = "2FZ35YN21"
@@ -919,13 +813,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3GY3D]
 xmlid = "3GY3D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3GY3D"
 ecuid = "13GY3D"
 caseid = "2FZ35YN21"
@@ -936,13 +828,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3LW0C]
 xmlid = "3LW0C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3LW0C"
 ecuid = "13LW0C"
 caseid = "2FZ35YN21"
@@ -953,13 +843,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3LW1C]
 xmlid = "3LW1C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3LW1C"
 ecuid = "13LW1C"
 caseid = "2FZ35YN21"
@@ -970,13 +858,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3LW2C]
 xmlid = "3LW2C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3LW2C"
 ecuid = "13LW2C"
 caseid = "2FZ35YN21"
@@ -987,13 +873,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3LW3C]
 xmlid = "3LW3C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3LW3C"
 ecuid = "13LW3C"
 caseid = "2FZ35YN21"
@@ -1004,13 +888,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3LW4C]
 xmlid = "3LW4C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3LW4C"
 ecuid = "13LW4C"
 caseid = "2FZ35YN21"
@@ -1021,13 +903,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3LW5C]
 xmlid = "3LW5C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3LW5C"
 ecuid = "13LW5C"
 caseid = "2FZ35YN21"
@@ -1038,13 +918,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3LW6C]
 xmlid = "3LW6C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3LW6C"
 ecuid = "13LW6C"
 caseid = "2FZ35YN21"
@@ -1055,13 +933,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.CT60C]
 xmlid = "CT60C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "CT60C"
 ecuid = "1CT60C"
 caseid = "2FZ35YN21"
@@ -1072,13 +948,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.CT61C]
 xmlid = "CT61C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "CT61C"
 ecuid = "1CT61C"
 caseid = "2FZ35YN21"
@@ -1089,13 +963,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.CT62C]
 xmlid = "CT62C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "CT62C"
 ecuid = "1CT62C"
 caseid = "2FZ35YN21"
@@ -1106,13 +978,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.CT63C]
 xmlid = "CT63C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "CT63C"
 ecuid = "1CT63C"
 caseid = "2FZ35YN21"
@@ -1123,13 +993,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.CT64C]
 xmlid = "CT64C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "CT64C"
 ecuid = "1CT64C"
 caseid = "2FZ35YN21"
@@ -1140,13 +1008,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JK35C]
 xmlid = "JK35C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK35C"
 ecuid = "1JK35C"
 caseid = "2FZ35YN21"
@@ -1157,13 +1023,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JK36C]
 xmlid = "JK36C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK36C"
 ecuid = "1JK36C"
 caseid = "2FZ35YN21"
@@ -1174,13 +1038,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JK37C]
 xmlid = "JK37C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK37C"
 ecuid = "1JK37C"
 caseid = "2FZ35YN21"
@@ -1191,13 +1053,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JK38C]
 xmlid = "JK38C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK38C"
 ecuid = "1JK38C"
 caseid = "2FZ35YN21"
@@ -1208,13 +1068,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JK39C]
 xmlid = "JK39C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK39C"
 ecuid = "1JK39C"
 caseid = "2FZ35YN21"
@@ -1225,13 +1083,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JK50C]
 xmlid = "JK50C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK50C"
 ecuid = "1JK50C"
 caseid = "2FZ35YN21"
@@ -1242,13 +1098,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JK51C]
 xmlid = "JK51C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JK51C"
 ecuid = "1JK51C"
 caseid = "2FZ35YN21"
@@ -1259,13 +1113,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A45A]
 xmlid = "1A45A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A45A"
 ecuid = "11A45A"
 caseid = "2FZ35YN21"
@@ -1276,13 +1128,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A46A]
 xmlid = "1A46A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A46A"
 ecuid = "11A46A"
 caseid = "2FZ35YN21"
@@ -1293,13 +1143,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A46B]
 xmlid = "1A46B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A46B"
 ecuid = "11A46B"
 caseid = "2FZ35YN21"
@@ -1310,13 +1158,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1EH0D]
 xmlid = "1EH0D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1EH0D"
 ecuid = "11EH0D"
 caseid = "2FZ35YN21"
@@ -1327,13 +1173,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1EH1D]
 xmlid = "1EH1D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1EH1D"
 ecuid = "11EH1D"
 caseid = "2FZ35YN21"
@@ -1344,13 +1188,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1JT0E]
 xmlid = "1JT0E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1JT0E"
 ecuid = "11JT0E"
 caseid = "2FZ35YN21"
@@ -1361,13 +1203,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1JT1E]
 xmlid = "1JT1E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1JT1E"
 ecuid = "11JT1E"
 caseid = "2FZ35YN21"
@@ -1378,13 +1218,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1JT2E]
 xmlid = "1JT2E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1JT2E"
 ecuid = "11JT2E"
 caseid = "2FZ35YN21"
@@ -1395,13 +1233,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1JT3E]
 xmlid = "1JT3E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1JT3E"
 ecuid = "11JT3E"
 caseid = "2FZ35YN21"
@@ -1412,13 +1248,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1JT4E]
 xmlid = "1JT4E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1JT4E"
 ecuid = "11JT4E"
 caseid = "2FZ35YN21"
@@ -1429,13 +1263,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1JT5E]
 xmlid = "1JT5E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1JT5E"
 ecuid = "11JT5E"
 caseid = "2FZ35YN21"
@@ -1446,13 +1278,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1JT6E]
 xmlid = "1JT6E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1JT6E"
 ecuid = "11JT6E"
 caseid = "2FZ35YN21"
@@ -1463,13 +1293,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1TH0D]
 xmlid = "1TH0D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1TH0D"
 ecuid = "11TH0D"
 caseid = "2FZ35YN21"
@@ -1480,13 +1308,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1TH1D]
 xmlid = "1TH1D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1TH1D"
 ecuid = "11TH1D"
 caseid = "2FZ35YN21"
@@ -1497,13 +1323,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1VZ4E]
 xmlid = "1VZ4E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1VZ4E"
 ecuid = "11VZ4E"
 caseid = "2FZ35YN21"
@@ -1514,13 +1338,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.EY00E]
 xmlid = "EY00E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "EY00E"
 ecuid = "1EY00E"
 caseid = "2FZ35YN21"
@@ -1531,13 +1353,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.EY01E]
 xmlid = "EY01E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "EY01E"
 ecuid = "1EY01E"
 caseid = "2FZ35YN21"
@@ -1548,13 +1368,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.EY02E]
 xmlid = "EY02E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "EY02E"
 ecuid = "1EY02E"
 caseid = "2FZ35YN21"
@@ -1565,13 +1383,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.EY03E]
 xmlid = "EY03E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "EY03E"
 ecuid = "1EY03E"
 caseid = "2FZ35YN21"
@@ -1582,13 +1398,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.EY04E]
 xmlid = "EY04E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "EY04E"
 ecuid = "1EY04E"
 caseid = "2FZ35YN21"
@@ -1599,13 +1413,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.EY05E]
 xmlid = "EY05E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "EY05E"
 ecuid = "1EY05E"
 caseid = "2FZ35YN21"
@@ -1616,13 +1428,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.EY06E]
 xmlid = "EY06E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "EY06E"
 ecuid = "1EY06E"
 caseid = "2FZ35YN21"
@@ -1633,13 +1443,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JJ78A]
 xmlid = "JJ78A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JJ78A"
 ecuid = "1JJ78A"
 caseid = "2FZ35YN21"
@@ -1650,13 +1458,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JJ78B]
 xmlid = "JJ78B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JJ78B"
 ecuid = "1JJ78B"
 caseid = "2FZ35YN21"
@@ -1667,13 +1473,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JJ79A]
 xmlid = "JJ79A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JJ79A"
 ecuid = "1JJ79A"
 caseid = "2FZ35YN21"
@@ -1684,13 +1488,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JJ79B]
 xmlid = "JJ79B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JJ79B"
 ecuid = "1JJ79B"
 caseid = "2FZ35YN21"
@@ -1701,13 +1503,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A44H]
 xmlid = "1A44H"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A44H"
 ecuid = "11A44H"
 caseid = "2FZ35YN21"
@@ -1718,13 +1518,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A45D]
 xmlid = "1A45D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A45D"
 ecuid = "11A45D"
 caseid = "2FZ35YN21"
@@ -1735,13 +1533,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A45E]
 xmlid = "1A45E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A45E"
 ecuid = "11A45E"
 caseid = "2FZ35YN21"
@@ -1752,13 +1548,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1EW0E]
 xmlid = "1EW0E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1EW0E"
 ecuid = "11EW0E"
 caseid = "2FZ35YN21"
@@ -1769,13 +1563,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1NY4E]
 xmlid = "1NY4E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1NY4E"
 ecuid = "11NY4E"
 caseid = "2FZ35YN21"
@@ -1786,13 +1578,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1NY5E]
 xmlid = "1NY5E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1NY5E"
 ecuid = "11NY5E"
 caseid = "2FZ35YN21"
@@ -1803,13 +1593,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1TG0E]
 xmlid = "1TG0E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1TG0E"
 ecuid = "11TG0E"
 caseid = "2FZ35YN21"
@@ -1820,13 +1608,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1TG1E]
 xmlid = "1TG1E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1TG1E"
 ecuid = "11TG1E"
 caseid = "2FZ35YN21"
@@ -1837,13 +1623,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1TG2E]
 xmlid = "1TG2E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1TG2E"
 ecuid = "11TG2E"
 caseid = "2FZ35YN21"
@@ -1854,13 +1638,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1VU4E]
 xmlid = "1VU4E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1VU4E"
 ecuid = "11VU4E"
 caseid = "2FZ35YN21"
@@ -1871,13 +1653,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1VU5E]
 xmlid = "1VU5E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1VU5E"
 ecuid = "11VU5E"
 caseid = "2FZ35YN21"
@@ -1888,13 +1668,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WN6C]
 xmlid = "3WN6C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WN6C"
 ecuid = "13WN6C"
 caseid = "2FZ35YN21"
@@ -1905,13 +1683,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WN7C]
 xmlid = "3WN7C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WN7C"
 ecuid = "13WN7C"
 caseid = "2FZ35YN21"
@@ -1922,13 +1698,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WN8C]
 xmlid = "3WN8C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WN8C"
 ecuid = "13WN8C"
 caseid = "2FZ35YN21"
@@ -1939,13 +1713,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WP4C]
 xmlid = "3WP4C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WP4C"
 ecuid = "13WP4C"
 caseid = "2FZ35YN21"
@@ -1956,13 +1728,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WP5C]
 xmlid = "3WP5C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WP5C"
 ecuid = "13WP5C"
 caseid = "2FZ35YN21"
@@ -1973,13 +1743,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WP6C]
 xmlid = "3WP6C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WP6C"
 ecuid = "13WP6C"
 caseid = "2FZ35YN21"
@@ -1990,13 +1758,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WP7E]
 xmlid = "3WP7E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WP7E"
 ecuid = "13WP7E"
 caseid = "2FZ35YN21"
@@ -2007,13 +1773,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL26B]
 xmlid = "JL26B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL26B"
 ecuid = "1JL26B"
 caseid = "2FZ35YN21"
@@ -2024,13 +1788,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL27B]
 xmlid = "JL27B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL27B"
 ecuid = "1JL27B"
 caseid = "2FZ35YN21"
@@ -2041,13 +1803,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL28B]
 xmlid = "JL28B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL28B"
 ecuid = "1JL28B"
 caseid = "2FZ35YN21"
@@ -2058,13 +1818,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL29B]
 xmlid = "JL29B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL29B"
 ecuid = "1JL29B"
 caseid = "2FZ35YN21"
@@ -2075,13 +1833,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL36B]
 xmlid = "JL36B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL36B"
 ecuid = "1JL36B"
 caseid = "2FZ35YN21"
@@ -2092,13 +1848,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL37B]
 xmlid = "JL37B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL37B"
 ecuid = "1JL37B"
 caseid = "2FZ35YN21"
@@ -2109,13 +1863,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL38B]
 xmlid = "JL38B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL38B"
 ecuid = "1JL38B"
 caseid = "2FZ35YN21"
@@ -2126,13 +1878,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL39B]
 xmlid = "JL39B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL39B"
 ecuid = "1JL39B"
 caseid = "2FZ35YN21"
@@ -2143,13 +1893,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL48B]
 xmlid = "JL48B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL48B"
 ecuid = "1JL48B"
 caseid = "2FZ35YN21"
@@ -2160,13 +1908,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.JL49B]
 xmlid = "JL49B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "JL49B"
 ecuid = "1JL49B"
 caseid = "2FZ35YN21"
@@ -2177,13 +1923,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A45C]
 xmlid = "1A45C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A45C"
 ecuid = "11A45C"
 caseid = "2FZ35YN21"
@@ -2194,13 +1938,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A46E]
 xmlid = "1A46E"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A46E"
 ecuid = "11A46E"
 caseid = "2FZ35YN21"
@@ -2211,13 +1953,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A47A]
 xmlid = "1A47A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A47A"
 ecuid = "11A47A"
 caseid = "2FZ35YN21"
@@ -2228,13 +1968,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A47C]
 xmlid = "1A47C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A47C"
 ecuid = "11A47C"
 caseid = "2FZ35YN21"
@@ -2245,13 +1983,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.1A47D]
 xmlid = "1A47D"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "1A47D"
 ecuid = "11A47D"
 caseid = "2FZ35YN21"
@@ -2262,13 +1998,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3GM0C]
 xmlid = "3GM0C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3GM0C"
 ecuid = "13GM0C"
 caseid = "2FZ35YN21"
@@ -2279,13 +2013,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3GM1C]
 xmlid = "3GM1C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3GM1C"
 ecuid = "13GM1C"
 caseid = "2FZ35YN21"
@@ -2296,13 +2028,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3GM2C]
 xmlid = "3GM2C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3GM2C"
 ecuid = "13GM2C"
 caseid = "2FZ35YN21"
@@ -2313,13 +2043,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3GM3C]
 xmlid = "3GM3C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3GM3C"
 ecuid = "13GM3C"
 caseid = "2FZ35YN21"
@@ -2330,13 +2058,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WJ0C]
 xmlid = "3WJ0C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WJ0C"
 ecuid = "13WJ0C"
 caseid = "2FZ35YN21"
@@ -2347,13 +2073,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WJ1C]
 xmlid = "3WJ1C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WJ1C"
 ecuid = "13WJ1C"
 caseid = "2FZ35YN21"
@@ -2364,13 +2088,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WJ2C]
 xmlid = "3WJ2C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WJ2C"
 ecuid = "13WJ2C"
 caseid = "2FZ35YN21"
@@ -2381,13 +2103,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WJ3C]
 xmlid = "3WJ3C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WJ3C"
 ecuid = "13WJ3C"
 caseid = "2FZ35YN21"
@@ -2398,13 +2118,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WJ4C]
 xmlid = "3WJ4C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WJ4C"
 ecuid = "13WJ4C"
 caseid = "2FZ35YN21"
@@ -2415,13 +2133,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WJ5C]
 xmlid = "3WJ5C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WJ5C"
 ecuid = "13WJ5C"
 caseid = "2FZ35YN21"
@@ -2432,13 +2148,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WJ6C]
 xmlid = "3WJ6C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WJ6C"
 ecuid = "13WJ6C"
 caseid = "2FZ35YN21"
@@ -2449,13 +2163,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WK0C]
 xmlid = "3WK0C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WK0C"
 ecuid = "13WK0C"
 caseid = "2FZ35YN21"
@@ -2466,13 +2178,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WK1C]
 xmlid = "3WK1C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WK1C"
 ecuid = "13WK1C"
 caseid = "2FZ35YN21"
@@ -2483,13 +2193,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WK2C]
 xmlid = "3WK2C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WK2C"
 ecuid = "13WK2C"
 caseid = "2FZ35YN21"
@@ -2500,13 +2208,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WK3C]
 xmlid = "3WK3C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WK3C"
 ecuid = "13WK3C"
 caseid = "2FZ35YN21"
@@ -2517,13 +2223,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.3WK4C]
 xmlid = "3WK4C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "3WK4C"
 ecuid = "13WK4C"
 caseid = "2FZ35YN21"
@@ -2534,13 +2238,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GA0B]
 xmlid = "6GA0B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GA0B"
 ecuid = "16GA0B"
 caseid = "2FZ35YN21"
@@ -2551,13 +2253,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GA1B]
 xmlid = "6GA1B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GA1B"
 ecuid = "16GA1B"
 caseid = "2FZ35YN21"
@@ -2568,13 +2268,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GA2B]
 xmlid = "6GA2B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GA2B"
 ecuid = "16GA2B"
 caseid = "2FZ35YN21"
@@ -2585,13 +2283,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GA3B]
 xmlid = "6GA3B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GA3B"
 ecuid = "16GA3B"
 caseid = "2FZ35YN21"
@@ -2602,13 +2298,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GA4B]
 xmlid = "6GA4B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GA4B"
 ecuid = "16GA4B"
 caseid = "2FZ35YN21"
@@ -2619,13 +2313,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GA5B]
 xmlid = "6GA5B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GA5B"
 ecuid = "16GA5B"
 caseid = "2FZ35YN21"
@@ -2636,13 +2328,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GC0B]
 xmlid = "6GC0B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GC0B"
 ecuid = "16GC0B"
 caseid = "2FZ35YN21"
@@ -2653,13 +2343,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GC1B]
 xmlid = "6GC1B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GC1B"
 ecuid = "16GC1B"
 caseid = "2FZ35YN21"
@@ -2670,13 +2358,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GC2A]
 xmlid = "6GC2A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GC2A"
 ecuid = "16GC2A"
 caseid = "2FZ35YN21"
@@ -2687,13 +2373,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GC3A]
 xmlid = "6GC3A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GC3A"
 ecuid = "16GC3A"
 caseid = "2FZ35YN21"
@@ -2704,13 +2388,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GC4A]
 xmlid = "6GC4A"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GC4A"
 ecuid = "16GC4A"
 caseid = "2FZ35YN21"
@@ -2721,13 +2403,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GC5B]
 xmlid = "6GC5B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GC5B"
 ecuid = "16GC5B"
 caseid = "2FZ35YN21"
@@ -2738,13 +2418,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GE0C]
 xmlid = "6GE0C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GE0C"
 ecuid = "16GE0C"
 caseid = "2FZ35YN21"
@@ -2755,13 +2433,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GE1C]
 xmlid = "6GE1C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GE1C"
 ecuid = "16GE1C"
 caseid = "2FZ35YN21"
@@ -2772,13 +2448,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GE2C]
 xmlid = "6GE2C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GE2C"
 ecuid = "16GE2C"
 caseid = "2FZ35YN21"
@@ -2789,13 +2463,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GE3C]
 xmlid = "6GE3C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GE3C"
 ecuid = "16GE3C"
 caseid = "2FZ35YN21"
@@ -2806,13 +2478,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GE4C]
 xmlid = "6GE4C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GE4C"
 ecuid = "16GE4C"
 caseid = "2FZ35YN21"
@@ -2823,13 +2493,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GE5C]
 xmlid = "6GE5C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GE5C"
 ecuid = "16GE5C"
 caseid = "2FZ35YN21"
@@ -2840,13 +2508,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GG0C]
 xmlid = "6GG0C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GG0C"
 ecuid = "16GG0C"
 caseid = "2FZ35YN21"
@@ -2857,13 +2523,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GG1C]
 xmlid = "6GG1C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GG1C"
 ecuid = "16GG1C"
 caseid = "2FZ35YN21"
@@ -2874,13 +2538,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GG2C]
 xmlid = "6GG2C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GG2C"
 ecuid = "16GG2C"
 caseid = "2FZ35YN21"
@@ -2891,13 +2553,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GG3C]
 xmlid = "6GG3C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GG3C"
 ecuid = "16GG3C"
 caseid = "2FZ35YN21"
@@ -2908,13 +2568,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GG4C]
 xmlid = "6GG4C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GG4C"
 ecuid = "16GG4C"
 caseid = "2FZ35YN21"
@@ -2925,13 +2583,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6GG5C]
 xmlid = "6GG5C"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6GG5C"
 ecuid = "16GG5C"
 caseid = "2FZ35YN21"
@@ -2942,13 +2598,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6WA0B]
 xmlid = "6WA0B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6WA0B"
 ecuid = "16WA0B"
 caseid = "2FZ35YN21"
@@ -2959,13 +2613,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6WA1B]
 xmlid = "6WA1B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6WA1B"
 ecuid = "16WA1B"
 caseid = "2FZ35YN21"
@@ -2976,13 +2628,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6WA2B]
 xmlid = "6WA2B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6WA2B"
 ecuid = "16WA2B"
 caseid = "2FZ35YN21"
@@ -2993,13 +2643,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6WA3B]
 xmlid = "6WA3B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6WA3B"
 ecuid = "16WA3B"
 caseid = "2FZ35YN21"
@@ -3010,13 +2658,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6WA4B]
 xmlid = "6WA4B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6WA4B"
 ecuid = "16WA4B"
 caseid = "2FZ35YN21"
@@ -3027,13 +2673,11 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6WA5B]
 xmlid = "6WA5B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6WA5B"
 ecuid = "16WA5B"
 caseid = "2FZ35YN21"
@@ -3044,13 +2688,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6WA6B]
 xmlid = "6WA6B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6WA6B"
 ecuid = "16WA6B"
 caseid = "2FZ35YN21"
@@ -3061,13 +2703,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6WJ0B]
 xmlid = "6WJ0B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6WJ0B"
 ecuid = "16WJ0B"
 caseid = "2FZ35YN21"
@@ -3078,13 +2718,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.6WJ1B]
 xmlid = "6WJ1B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "6WJ1B"
 ecuid = "16WJ1B"
 caseid = "2FZ35YN21"
@@ -3095,13 +2733,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.KK00B]
 xmlid = "KK00B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "KK00B"
 ecuid = "1KK00B"
 caseid = "2FZ35YN21"
@@ -3112,13 +2748,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.KK01B]
 xmlid = "KK01B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "KK01B"
 ecuid = "1KK01B"
 caseid = "2FZ35YN21"
@@ -3129,13 +2763,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.KK02B]
 xmlid = "KK02B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "KK02B"
 ecuid = "1KK02B"
 caseid = "2FZ35YN21"
@@ -3146,13 +2778,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.KK03B]
 xmlid = "KK03B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "KK03B"
 ecuid = "1KK03B"
 caseid = "2FZ35YN21"
@@ -3163,13 +2793,11 @@ market = "USDM"
 transmission = "7AT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000
 
 [rom.KK04B]
 xmlid = "KK04B"
-internalidaddress = "8205"
+internalidaddress = 0x8205
 internalidstring = "KK04B"
 ecuid = "1KK04B"
 caseid = "2FZ35YN21"
@@ -3180,6 +2808,4 @@ market = "USDM"
 transmission = "6MT"
 memmodel = "SH7059"
 endian = "big"
-filesize = "1536kb"
-author = "VQ HR ECU project"
-version = "WIP"
+filesize = 0x180000

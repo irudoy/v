@@ -42,7 +42,7 @@ def test_unasserted_conversion_renders_counts_without_scale_evidence(kind, level
     if kind == "axis":
         assert model["scale_evidence"] == ""
         json_axis = build_rom_defs._build_rom_axis(
-            model, {"axis": {model["addr"]: view}}, logparam_map={},
+            model, {"axis": {model["addr"]: view}},
         )
         scale = json_axis["scaling"]
     else:

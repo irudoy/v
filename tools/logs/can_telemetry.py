@@ -32,10 +32,8 @@ STREAM_GAP_SECONDS = 0.1
 STREAM_FLOOR_SECONDS = 1.0
 DASHBOARD_KEYS = frozenset({
     "label", "digits", "unit", "hexadecimal", "group", "panel", "panel_label",
-    "order", "description", "feed",
+    "order", "description",
 })
-FEED_KEYS = frozenset({"key", "name", "format", "minimum", "maximum", "step"})
-FEED_KEY = re.compile(r"[a-z][a-z0-9_]*")
 DISPLAY_UNITS = {"percent": "%", "ratio": "", "count": "cnt"}
 
 
@@ -491,39 +489,18 @@ def _validate_dashboard(dashboard, terms, context):
         raise DecodeError(f"{context} has an invalid presentation")
     if ("unit" in terms or "unit" in terms.get("field", {})) and "unit" in dashboard:
         raise DecodeError(f"{context} states a unit that the scale states")
-    feed = dashboard.get("feed")
-    if feed is None:
-        return
-    if "conversion" not in terms:
-        raise DecodeError(f"{context}.feed publishes a field without a conversion")
-    if (
-        not isinstance(feed, dict)
-        or set(feed) != FEED_KEYS
-        or not isinstance(feed["key"], str)
-        or not FEED_KEY.fullmatch(feed["key"])
-        or not _text(feed["name"])
-        or not _text(feed["format"])
-        or not all(_number(feed[key]) for key in ("minimum", "maximum", "step"))
-        or not feed["minimum"] < feed["maximum"]
-        or not feed["step"] > 0
-    ):
-        raise DecodeError(f"{context}.feed has an invalid feed channel")
 
 
 def _validate_presentation(fields, context):
-    seen = {"label": set(), "key": set(), "name": set()}
+    seen = set()
     for field in fields:
         dashboard = field.get("dashboard")
         if dashboard is None:
             continue
-        feed = dashboard.get("feed")
-        values = {"label": dashboard["label"]}
-        if feed is not None:
-            values.update(key=feed["key"], name=feed["name"])
-        for key, value in values.items():
-            if value in seen[key]:
-                raise DecodeError(f"{context} repeats the presentation {key} {value!r}")
-            seen[key].add(value)
+        label = dashboard["label"]
+        if label in seen:
+            raise DecodeError(f"{context} repeats the presentation label {label!r}")
+        seen.add(label)
 
 
 def _decode_value(payload, field):

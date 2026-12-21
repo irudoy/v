@@ -212,7 +212,7 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         )
         overrides = {"table": {direct_map["addr"]: pres}}
         x_axis, y_axis = build_rom_defs._build_table_axes(
-            direct_map, pres, overrides, {}, logparam_map={}
+            direct_map, pres, overrides, {}
         )
         self.assertEqual(x_axis["kind"], "static")
         self.assertEqual(x_axis["name"], "Channel")
@@ -241,7 +241,7 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         )
         overrides = {"table": {implicit_map["addr"]: pres}}
         x_axis, y_axis = build_rom_defs._build_table_axes(
-            implicit_map, pres, overrides, {}, logparam_map={}
+            implicit_map, pres, overrides, {}
         )
         self.assertEqual(x_axis["name"], "Coolant Temperature [deg C]")
         self.assertEqual(x_axis["static_values"][0], -40.0)
@@ -269,7 +269,7 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         self.assertTrue(definition_model.is_scalar_1d(scalar))
         self.assertEqual(build_rom_defs._table_shape(scalar), ("1D", 1, 1))
         x_axis, y_axis = build_rom_defs._build_table_axes(
-            scalar, pres, {"table": {scalar["addr"]: pres}}, {}, logparam_map={}
+            scalar, pres, {"table": {scalar["addr"]: pres}}, {}
         )
         self.assertIsNone(x_axis)
         self.assertIsNone(y_axis)
@@ -278,7 +278,7 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         overrides = {"table": {self.map["addr"]: self.presentation}}
         self.assertEqual(build_rom_defs._table_shape(self.map), ("3D", 16, 6))
         x_axis, y_axis = build_rom_defs._build_table_axes(
-            self.map, self.presentation, overrides, {}, logparam_map={}
+            self.map, self.presentation, overrides, {}
         )
         self.assertEqual(x_axis["kind"], "static")
         self.assertEqual(x_axis["name"], "Engine Speed [RPM]")
@@ -403,11 +403,10 @@ class DefinitionSwitchValidationTest(unittest.TestCase):
         switch = {
             "name": "Test switch",
             "category": "Test",
-            "storageaddress": "0x10000",
-            "storagetype": "uint8",
-            "sizex": "1",
+            "address": "0x10000",
+            "storage": "uint8",
+            "size": 1,
             "endian": "big",
-            "userlevel": "5",
             "state": [
                 {"name": "Enabled", "data": "01"},
                 {"name": "Disabled", "data": "00"},
@@ -425,62 +424,77 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         cls.tables = cls.rom["tables"]
         cls.by_name = {table["name"]: table for table in cls.tables}
 
-    def test_dtc_manifest_emits_paired_descriptor_attribute_switches(self):
-        switches = definition_model.dtc_switches("JK08A")
-        self.assertGreater(len(switches), 0)
+    def test_dtc_manifest_emits_atomic_multi_segment_switches(self):
+        records = definition_model.dtc_records("JK08A")
+        seen: set[str] = set()
+
+        def next_id(address, name):
+            base = f"0x{address:05X}:{name}"
+            key = base
+            suffix = 2
+            while key in seen:
+                key = f"{base}#{suffix}"
+                suffix += 1
+            seen.add(key)
+            return key
+
+        switches = build_rom_defs._build_json_dtc_switches(
+            records, lt_ctx=None, next_id=next_id
+        )
+        self.assertEqual(len(switches), len(records))
         self.assertEqual(len({switch["name"] for switch in switches}), len(switches))
         self.assertEqual({switch["category"] for switch in switches},
                          {"Diagnostics / DTC"})
 
-        p0420_descriptor = next(
+        p0420 = next(
             switch for switch in switches
-            if switch["name"] == "DTC P0420 [index 17] - 1/2 Descriptor"
+            if switch["name"].startswith("DTC P0420 - ")
         )
-        p0420_attribute = next(
-            switch for switch in switches
-            if switch["name"] == "DTC P0420 [index 17] - 2/2 Attribute"
-        )
-        self.assertEqual(p0420_descriptor["storageaddress"], "0x1942C")
-        self.assertEqual(p0420_descriptor["storagetype"], "uint8")
-        self.assertEqual(p0420_descriptor["sizey"], "12")
+        self.assertEqual(p0420["address"], 0x1942C)
+        self.assertEqual(p0420["storage_type"], "uint8")
+        self.assertEqual(p0420["size_x"], 14)
         self.assertEqual(
-            p0420_descriptor["state"],
+            p0420["states"],
             [
                 {
                     "name": "Enabled (Stock)",
-                    "data": "06 06 0C 00 00 00 04 20 10 00 00 00",
+                    "segments": [
+                        {
+                            "address": 0x1942C,
+                            "data_hex": "06 06 0C 00 00 00 04 20 10 00 00 00",
+                        },
+                        {"address": 0x1603A, "data_hex": "00 A0"},
+                    ],
                 },
                 {
                     "name": "Disabled",
-                    "data": "00 00 00 00 00 00 00 00 00 00 00 00",
+                    "segments": [
+                        {
+                            "address": 0x1942C,
+                            "data_hex": "00 00 00 00 00 00 00 00 00 00 00 00",
+                        },
+                        {"address": 0x1603A, "data_hex": "00 00"},
+                    ],
                 },
-            ],
-        )
-        self.assertEqual(p0420_attribute["storageaddress"], "0x1603A")
-        self.assertEqual(p0420_attribute["storagetype"], "uint8")
-        self.assertEqual(p0420_attribute["sizey"], "2")
-        self.assertEqual(
-            p0420_attribute["state"],
-            [
-                {"name": "Enabled (Stock)", "data": "00 A0"},
-                {"name": "Disabled", "data": "00 00"},
             ],
         )
 
     def test_p1610_emits_only_descriptor_switch(self):
-        switches = definition_model.dtc_switches("JK08A")
+        records = definition_model.dtc_records("JK08A")
         p1610 = [
-            switch for switch in switches
-            if switch["name"].startswith("DTC P1610 [index 40]")
+            record for record in records
+            if record["dtc"] == "P1610" and record["index"] == 40
         ]
         self.assertEqual(len(p1610), 1)
-        self.assertEqual(
-            p1610[0]["name"],
-            "DTC P1610 [index 40] - Descriptor",
+        switches = build_rom_defs._build_json_dtc_switches(
+            p1610, lt_ctx=None, next_id=lambda addr, name: f"0x{addr:05X}:{name}"
         )
-        self.assertEqual(p1610[0]["storageaddress"], "0x19540")
+        self.assertEqual(len(switches), 1)
+        self.assertEqual(switches[0]["address"], 0x19540)
+        self.assertEqual(switches[0]["size_x"], 12)
+        self.assertNotIn("segments", switches[0]["states"][0])
         self.assertEqual(
-            p1610[0]["state"][0]["data"],
+            switches[0]["states"][0]["data_hex"],
             "0D 05 00 00 00 00 16 10 00 00 00 00",
         )
 

@@ -1488,9 +1488,7 @@ class TelemetryAdapterTest(unittest.TestCase):
         self.assertEqual(b.entities[("field", "count_raw")].props["scale"], "raw count")
 
     def test_a_field_carries_its_presentation_and_another_key_fails_the_schema(self):
-        presentation = {"label": "Probe", "digits": 2, "group": "Probe",
-                        "feed": {"key": "probe", "name": "VQ Probe", "format": "0.00",
-                                 "minimum": 0, "maximum": 5, "step": 1}}
+        presentation = {"label": "Probe", "digits": 2, "group": "Probe"}
         b = _declare_telemetry(_telemetry([
             _field(name="shown_raw", dashboard=presentation),
             _field(name="plain_raw", offset=3),
@@ -1666,32 +1664,28 @@ class OverridesAdapterTest(unittest.TestCase):
         axis = m.meaning_of(SymbolKey("7mfk", "axis", 0x00011BFB)).props["editor"]
         self.assertEqual(axis, _overrides()["axis"]["00011bfb"])
 
-    def test_a_logger_parameter_takes_units_as_unit(self):
+    def test_a_telemetry_channel_takes_units_as_unit(self):
         meaning = model().meaning_of(SymbolKey("7mfk", "ram", 0xFFFF1980))
-        self.assertEqual(meaning.props["logparam"],
-                         {"id": "X_VQ_QH0_Flow_Potential", "unit": "QH0 Flow Potential [count]",
+        self.assertEqual(meaning.props["channel"],
+                         {"key": "request_flow", "unit": "QH0 Flow Potential [count]",
                           "scale": "x"})
 
     def test_the_jk08a_entry_carries_the_keys_of_a_projection_entry(self):
         m = model()
         entry = m.targets[("definitions", "7mfk")].props["images"]["JK08A"]
-        self.assertEqual((entry["rom"]["xmlid"], entry["map_switching"], entry["rolling_launch"]),
-                         ("JK08A", True, True))
+        self.assertEqual((entry["map_switching"], entry["rolling_launch"]),
+                         (True, True))
         self.assertEqual(entry["switch"], {"developer_immobilizer": "00008725",
                                            "cruise_control_switch": "00008b28"})
-        self.assertEqual([(item["type"], item["start"], item["end"], item.get("skiploc"))
-                          for item in entry["checksums"]],
-                         [("alt", "0002040c", "0002259c", None),
-                          ("alt2", "00008200", "00100000", "00020000")])
         self.assertTrue(entry["note"].startswith("Analysis and method"))
         self.assertIn("rom-images/roms.csv", entry["basis"])
-        self.assertLessEqual(set(entry) - {"rom", "checksums", "note", "basis"},
+        self.assertLessEqual(set(entry) - {"note", "basis"},
                              set(definitions.IMAGE_KEYS) | {"switch"})
         feature = m.entities[("feature", "definitions")].props
         self.assertEqual(feature["default_emit"], True)
         self.assertEqual(sorted(feature["switches"]),
                          sorted(overrides.switch_names(repo.ROOT).values()))
-        self.assertNotIn("storageaddress", feature["switches"]["developer_immobilizer"])
+        self.assertNotIn("address", feature["switches"]["developer_immobilizer"])
 
     def test_an_address_without_a_symbol_and_an_unknown_key_fail_their_checks(self):
         b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {}, repo.config())
@@ -1700,13 +1694,13 @@ class OverridesAdapterTest(unittest.TestCase):
             "table": {"00009000": {"name": "Probe", "shade": 1}, "00009100": {"name": "Gap"}},
             "masked_view": [{"source": "00009000", "name": "View", "units": "flag",
                              "colour": 1}],
-            "logparam": {"ffff0000": {"id": "X_Probe", "units": "u"}},
-            "switch": [{"name": "Unknown Switch", "storageaddress": "0x9000"}],
+            "channel": {"ffff0000": {"key": "probe_channel", "units": "u"}},
+            "switch": [{"name": "Unknown Switch", "address": "0x9000"}],
             "palette": {}}
         overrides.declare_overrides(b, document, overrides.switch_names(repo.ROOT), "probe.toml")
         overrides.relate(b, repo.ROOT)
         self.assertEqual(sorted((issue.check, issue.subject, issue.message) for issue in b.issues),
-                         [("references", "logparam.ffff0000",
+                         [("references", "channel.ffff0000",
                            "no ram or reg symbol of 7mfk at ffff0000"),
                           ("references", "table.00009100", "no tbl symbol of 7mfk at 00009100"),
                           ("schema", "masked_view.View", "unknown key colour"),
@@ -1720,10 +1714,10 @@ class OverridesAdapterTest(unittest.TestCase):
         target = b.target("definitions", "7mfk", "kb/feature/definitions.toml",
                           status="supported")
         target.props["images"] = {"JK08A": {"basis": "Measured.", "map_switching": False}}
-        document = {"map_switching": {"enabled": True}, "rom": {"xmlid": "JK08A"}}
+        document = {"map_switching": {"enabled": True}, "rom": {"comment": {"text": "Note."}}}
         overrides.declare_overrides(b, document, {}, "probe.toml")
         self.assertEqual(target.props["images"]["JK08A"],
-                         {"basis": "Measured.", "map_switching": True, "rom": {"xmlid": "JK08A"}})
+                         {"basis": "Measured.", "map_switching": True, "note": "Note."})
 
 
 class PresentationProjectionTest(unittest.TestCase):

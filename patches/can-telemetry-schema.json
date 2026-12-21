@@ -44,14 +44,6 @@
       "dashboard": {
         "description": "Base Fuel Schedule: the base injection time in ms for the measured air charge, before the fuel trims, the target-mixture factor, and the injector opening time. Normalized to its reference constant, it is the load axis of the ignition and CVTC maps, which Engine load shows.",
         "digits": 3,
-        "feed": {
-          "format": "0.000",
-          "key": "bfs_ms",
-          "maximum": 20,
-          "minimum": 0,
-          "name": "VQ Base Fuel Schedule",
-          "step": 2
-        },
         "group": "Fuel",
         "label": "Base fuel schedule",
         "order": 30,
@@ -75,14 +67,6 @@
       "dashboard": {
         "description": "Engine load that indexes the ignition and CVTC target maps: the Base Fuel Schedule as a ratio to the reference constant of the ROM in steps of 1/128, as the ECU computes it for the snapshot. 100 percent is the reference schedule, and the value saturates at 199.2 percent. The live value feed sends it as VQ Engine Load.",
         "digits": 1,
-        "feed": {
-          "format": "0.00",
-          "key": "load",
-          "maximum": 200,
-          "minimum": 0,
-          "name": "VQ Engine Load",
-          "step": 20
-        },
         "group": "Engine",
         "label": "Engine load",
         "order": 40,
@@ -127,14 +111,6 @@
       "dashboard": {
         "description": "Final ignition timing coordinate in degrees before TDC. A software command, not a measured spark angle. During the late override of a historical Rolling Launch endpoint it is the upstream stock coordinate, and APC command carries the effective value.",
         "digits": 0,
-        "feed": {
-          "format": "0",
-          "key": "timing_deg",
-          "maximum": 60,
-          "minimum": -20,
-          "name": "VQ Timing Command",
-          "step": 10
-        },
         "group": "Ignition",
         "label": "Timing command"
       },
@@ -177,14 +153,6 @@
       "dashboard": {
         "description": "Total intake airflow of both banks in g/s from the ECU airflow model, the value J1979 PID 0x10 reports. A model output, not a direct sensor reading.",
         "digits": 2,
-        "feed": {
-          "format": "0.00",
-          "key": "maf_g_s",
-          "maximum": 400,
-          "minimum": 0,
-          "name": "VQ Total Airflow",
-          "step": 50
-        },
         "group": "Air",
         "label": "Total airflow"
       },
@@ -203,16 +171,8 @@
         "offset": 0.0
       },
       "dashboard": {
-        "description": "Bank 1 throttle target as throttle opening above the learned closed position, on the percent scale the ECU publishes as J1979 absolute throttle. It is the coordinate of the throttle opening tables, and the live value feed publishes it for RomRaider Overlay Log.",
+        "description": "Bank 1 throttle target as throttle opening above the learned closed position, on the percent scale the ECU publishes as J1979 absolute throttle. It is the coordinate of the throttle opening tables, published as a live telemetry axis channel.",
         "digits": 2,
-        "feed": {
-          "format": "0.00",
-          "key": "throttle_target_pct",
-          "maximum": 100,
-          "minimum": 0,
-          "name": "VQ Throttle Target",
-          "step": 10
-        },
         "group": "Throttle",
         "label": "Throttle target channel 0",
         "order": 40,
@@ -236,14 +196,6 @@
       "dashboard": {
         "description": "Absolute throttle position as J1979 PID 0x11 reports it, in percent of the byte range.",
         "digits": 1,
-        "feed": {
-          "format": "0.0",
-          "key": "throttle_pct",
-          "maximum": 100,
-          "minimum": 0,
-          "name": "VQ Absolute Throttle",
-          "step": 10
-        },
         "group": "Throttle",
         "label": "Absolute throttle",
         "order": 50,
@@ -386,14 +338,6 @@
       "dashboard": {
         "description": "A uint16 forward-conversion column coordinate formed from raw opening-area-domain counts divided by engine speed. Displayed in stored counts. Catalog QH0 Flow Potential at x*0.00152588 percent. The percentage remains candidate coordinate presentation and does not claim a measured physical flow or a bound source on an unresolved layout.",
         "digits": 0,
-        "feed": {
-          "format": "0",
-          "key": "request_flow_count",
-          "maximum": 65535,
-          "minimum": 0,
-          "name": "VQ QH0 Flow Potential",
-          "step": 4096
-        },
         "group": "Throttle",
         "label": "Requested-torque column count",
         "order": 45,
@@ -536,14 +480,6 @@
       "dashboard": {
         "description": "A byte curve-result coordinate derived from opening-area-domain counts divided by engine speed, used by the identified map consumer. Displayed in stored counts. Catalog QH0 Flow Quantity at x*0.390625 percent. The expression equals 100*x/256 numerically, but the physical quantity and reference are not established. The candidate percentage describes the retained catalog coordinate presentation, not a physical measurement or a universal target-layout consumer identity.",
         "digits": 0,
-        "feed": {
-          "format": "0",
-          "key": "alpha_n_flow_count",
-          "maximum": 255,
-          "minimum": 0,
-          "name": "VQ QH0 Flow Quantity",
-          "step": 16
-        },
         "group": "Fuel",
         "label": "Fuel-compensation column count",
         "order": 50,
@@ -674,14 +610,6 @@
       "dashboard": {
         "description": "Measured intake camshaft advance of bank 1 in crank degrees, from the phase of the cam sensor edges; a larger value is more advance.",
         "digits": 1,
-        "feed": {
-          "format": "0.0",
-          "key": "intake_cam_b1_deg",
-          "maximum": 64,
-          "minimum": -64,
-          "name": "VQ Intake Cam B1",
-          "step": 16
-        },
         "group": "CVTC",
         "label": "Intake CVTC actual B1",
         "order": 70,
@@ -704,14 +632,6 @@
       "dashboard": {
         "description": "Measured intake camshaft advance of bank 2 in crank degrees, from the phase of the cam sensor edges; a larger value is more advance.",
         "digits": 1,
-        "feed": {
-          "format": "0.0",
-          "key": "intake_cam_b2_deg",
-          "maximum": 64,
-          "minimum": -64,
-          "name": "VQ Intake Cam B2",
-          "step": 16
-        },
         "group": "CVTC",
         "label": "Intake CVTC actual B2",
         "order": 80,
@@ -888,14 +808,6 @@
       "dashboard": {
         "description": "Short-term fuel trim of bank 1: the fast closed-loop correction from the A/F sensor, in percent. A positive value adds fuel.",
         "digits": 2,
-        "feed": {
-          "format": "0.00",
-          "key": "stft_b1_pct",
-          "maximum": 25,
-          "minimum": -25,
-          "name": "VQ STFT B1",
-          "step": 5
-        },
         "group": "Fuel",
         "label": "STFT bank 1",
         "order": 90,
@@ -918,14 +830,6 @@
       "dashboard": {
         "description": "Short-term fuel trim of bank 2: the fast closed-loop correction from the A/F sensor, in percent. A positive value adds fuel.",
         "digits": 2,
-        "feed": {
-          "format": "0.00",
-          "key": "stft_b2_pct",
-          "maximum": 25,
-          "minimum": -25,
-          "name": "VQ STFT B2",
-          "step": 5
-        },
         "group": "Fuel",
         "label": "STFT bank 2",
         "order": 100,
@@ -948,14 +852,6 @@
       "dashboard": {
         "description": "Intake air temperature.",
         "digits": 0,
-        "feed": {
-          "format": "0",
-          "key": "iat_c",
-          "maximum": 140,
-          "minimum": -40,
-          "name": "VQ Intake Air Temperature",
-          "step": 20
-        },
         "group": "Temperature",
         "label": "Intake air",
         "order": 10,
@@ -1000,14 +896,6 @@
       "dashboard": {
         "description": "Battery voltage at the ECU supply.",
         "digits": 2,
-        "feed": {
-          "format": "0.00",
-          "key": "battery_v",
-          "maximum": 16,
-          "minimum": 8,
-          "name": "VQ Battery Voltage",
-          "step": 1
-        },
         "group": "Context",
         "label": "Battery voltage",
         "order": 35,
@@ -1156,14 +1044,6 @@
       "dashboard": {
         "description": "Long-term fuel trim of bank 1 as diagnostics report it: the learned cell of the operating region plus the running adjustment, in percent. A positive value adds fuel.",
         "digits": 2,
-        "feed": {
-          "format": "0.00",
-          "key": "ltft_b1_pct",
-          "maximum": 25,
-          "minimum": -25,
-          "name": "VQ LTFT B1",
-          "step": 5
-        },
         "group": "Fuel",
         "label": "LTFT bank 1",
         "order": 110,
@@ -1186,14 +1066,6 @@
       "dashboard": {
         "description": "Long-term fuel trim of bank 2 as diagnostics report it: the learned cell of the operating region plus the running adjustment, in percent. A positive value adds fuel.",
         "digits": 2,
-        "feed": {
-          "format": "0.00",
-          "key": "ltft_b2_pct",
-          "maximum": 25,
-          "minimum": -25,
-          "name": "VQ LTFT B2",
-          "step": 5
-        },
         "group": "Fuel",
         "label": "LTFT bank 2",
         "order": 120,

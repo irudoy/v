@@ -12,8 +12,8 @@ the exact normalization and saturation.""",
 level = "code"
 unit = "normalized coolant index"
 
-[logparam]
-id = "X_VQ_Coolant_Temperature"
+[channel]
+key = "coolant_551_c"
 static_axis_name = "Coolant Temperature [deg C]"
 
 [[diagnostic]]

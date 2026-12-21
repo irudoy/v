@@ -16,8 +16,8 @@ level = "code"
 width = 16
 unit = "rpm/12.5"
 
-[logparam]
-id = "X_VQ_Engine_Speed"
+[channel]
+key = "stock_rpm"
 unit = "RPM"
 
 [[diagnostic]]

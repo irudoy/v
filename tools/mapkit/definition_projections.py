@@ -28,7 +28,7 @@ from patches import map_switching_layout
 from patches import rom_address_profiles
 from patches import rom_checksums
 from patches import runtime_targets
-from tools.mapkit import logparams
+from tools.logs import can_telemetry
 from tools.mapkit import rom as romkit
 from tools.mapkit import vq37_native_fuel_cut
 from tools.mapkit import vq37_native_tables
@@ -52,7 +52,6 @@ PROJECTION_FIELDS = frozenset(
         "target_sha256",
         "addresses",
         "checksum",
-        "romraider_checksum",
         "map_switching",
         "rolling_launch",
         "comment",
@@ -103,7 +102,6 @@ class DefinitionProjection:
     target_sha256: str
     address_path: Path
     checksum: bool
-    romraider_checksum: bool
     map_switching: bool
     rolling_launch: bool
     switch_addresses: tuple[tuple[str, int], ...]
@@ -263,16 +261,11 @@ def _parse_projection(target, row, path):
             raise DefinitionProjectionError(f"{context}.{key} is not a SHA-256")
     for key in (
         "checksum",
-        "romraider_checksum",
         "map_switching",
         "rolling_launch",
     ):
         if type(row[key]) is not bool:
             raise DefinitionProjectionError(f"{context}.{key} must be a boolean")
-    if row["romraider_checksum"] and not row["checksum"]:
-        raise DefinitionProjectionError(
-            f"{context}.romraider_checksum requires checksum support"
-        )
     address_name = row["addresses"]
     if (
         not isinstance(address_name, str)
@@ -308,7 +301,6 @@ def _parse_projection(target, row, path):
         target_sha256=row["target_sha256"],
         address_path=address_path,
         checksum=row["checksum"],
-        romraider_checksum=row["romraider_checksum"],
         map_switching=row["map_switching"],
         rolling_launch=row["rolling_launch"],
         switch_addresses=tuple(sorted(switch_addresses)),
@@ -431,74 +423,6 @@ def _select_axis_binding(rows, variant, map_source):
     return matches[0]
 
 
-def _target_checksums(rom, source_checksums):
-    """Project a verified checksum layout onto native RomRaider handlers.
-
-    The `alt2` handler maintains the runtime XOR and SUM pair together with both
-    primary SUM16 fields; `alt` maintains a second runtime pair when the layout
-    declares one. A layout domain outside that set is acceptable only when its
-    whole region lies below the editable floor, because no definition entity can
-    then invalidate its field.
-    """
-    try:
-        layout = rom_checksums.layout_for_rom(rom)
-    except rom_checksums.ChecksumError as error:
-        raise DefinitionProjectionError(str(error)) from error
-    comments = {
-        entry.get("type"): entry.get("comment")
-        for entry in source_checksums
-        if isinstance(entry, dict)
-    }
-    runtime = {domain.key: domain for domain in layout.runtime32_domains}
-    if "runtime_a" not in runtime:
-        raise DefinitionProjectionError(
-            f"{rom}: checksum layout {layout.key} has no runtime_a domain"
-        )
-    entries = []
-    if "runtime_b" in runtime:
-        entries.append({
-            "type": "alt",
-            "start": f"0x{runtime['runtime_b'].start:X}",
-            "end": f"0x{runtime['runtime_b'].end:X}",
-            "sumloc": f"0x{runtime['runtime_b'].sum_field:X}",
-            "xorloc": f"0x{runtime['runtime_b'].xor_field:X}",
-        })
-    entries.append({
-        "type": "alt2",
-        "start": f"0x{layout.sum16_a_field:X}",
-        "end": f"0x{layout.rom_size:X}",
-        "skiploc": f"0x{layout.sum16_b_field:X}",
-        "sumloc": f"0x{runtime['runtime_a'].sum_field:X}",
-        "xorloc": f"0x{runtime['runtime_a'].xor_field:X}",
-    })
-    for entry in entries:
-        comment = comments.get(entry["type"])
-        if comment:
-            entry["comment"] = comment
-    floor = layout.sum16_a_field
-    maintained = {"sum16_a", "sum16_b", "runtime_a"}
-    if "runtime_b" in runtime:
-        maintained.add("runtime_b")
-    for domain in layout.domains:
-        if domain.key in maintained:
-            continue
-        if domain.end > floor:
-            raise DefinitionProjectionError(
-                f"{rom}: checksum domain {domain.key} reaches "
-                f"0x{domain.end:X} above the editable floor 0x{floor:X} and "
-                "has no native RomRaider handler"
-            )
-    return entries
-
-
-def romraider_checksum_regions(rom):
-    """Return the ROM regions that native RomRaider checksum metadata covers."""
-    entries = _target_checksums(rom, [])
-    return tuple(
-        (int(entry["start"], 16), int(entry["end"], 16)) for entry in entries
-    )
-
-
 def _target_switches(projection, source_switches, image):
     entries = source_switches
     if isinstance(entries, dict):
@@ -515,7 +439,7 @@ def _target_switches(projection, source_switches, image):
                 f"{projection.target}: source switch {name!r} is absent"
             )
         entry = copy.deepcopy(source)
-        entry["storageaddress"] = f"0x{address:X}"
+        entry["address"] = f"0x{address:X}"
         if key in STOCK_FIRST_STATE_SWITCHES:
             expected = bytes.fromhex(entry["state"][0]["data"])
             actual = image.data[address : address + len(expected)]
@@ -761,15 +685,6 @@ def apply_projection(
     else:
         projected_overrides.pop("masked_view", None)
 
-    if projection.romraider_checksum:
-        source_checksums = overrides.get("checksum", [])
-        if isinstance(source_checksums, dict):
-            source_checksums = [source_checksums]
-        projected_overrides["checksum"] = _target_checksums(
-            projection.target, source_checksums
-        )
-    else:
-        projected_overrides.pop("checksum", None)
     projected_overrides["switch"] = _target_switches(
         projection, overrides.get("switch", []), image
     )
@@ -782,9 +697,9 @@ def apply_projection(
     projected_overrides["rom"]["comment"] = {"text": projection.comment}
     unpublished = unpublished_operands(projection.target, overrides)
     if unpublished:
-        projected_overrides["logparam"] = {
+        projected_overrides["channel"] = {
             operand: entry
-            for operand, entry in projected_overrides["logparam"].items()
+            for operand, entry in projected_overrides["channel"].items()
             if operand not in unpublished
         }
         for table in projected_tables.values():
@@ -826,13 +741,23 @@ def apply_projection(
     )
 
 
-def unpublished_operands(rom, overrides):
-    """Return the declared lookup operands whose Logger parameter a target lacks.
+@lru_cache(maxsize=None)
+def published_channel_fields() -> dict[str, str]:
+    """Return custom telemetry field names keyed by canonical channel key."""
+    schema = can_telemetry.load_schema(can_telemetry.DEFAULT_SCHEMA)
+    return {
+        can_telemetry.engineering_key(field["name"]): field["name"]
+        for field in can_telemetry.schema_fields(schema)
+    }
 
-    A stock editor target has no custom telemetry parameters. A runtime
-    target also omits parameters whose fields use a cleared zero source.
+
+def unpublished_operands(rom, overrides):
+    """Return the declared lookup operands whose telemetry channel a target lacks.
+
+    A stock editor target has no custom telemetry channels. A runtime
+    target also omits channels whose fields use a cleared zero source.
     """
-    published = logparams.published_fields()
+    published = published_channel_fields()
     missing = set(published)
     if rom in runtime_targets.SUPPORTED_ROMS:
         try:
@@ -841,17 +766,17 @@ def unpublished_operands(rom, overrides):
             raise DefinitionProjectionError(str(error)) from error
         if profile.capabilities.can_telemetry:
             missing = {
-                parameter
-                for parameter, field in published.items()
+                channel_key
+                for channel_key, field in published.items()
                 if field in profile.telemetry_unavailable
             }
-    declarations = overrides.get("logparam", {})
+    declarations = overrides.get("channel", {})
     if not isinstance(declarations, dict):
-        raise DefinitionProjectionError("logparam must be a TOML table")
+        raise DefinitionProjectionError("channel must be a TOML table")
     return frozenset(
         operand
         for operand, entry in declarations.items()
-        if isinstance(entry, dict) and entry.get("id") in missing
+        if isinstance(entry, dict) and entry.get("key") in missing
     )
 
 
@@ -951,7 +876,6 @@ def validate_registry(path=DEFAULT_REGISTRY):
             "mapped": sum(binding.mapped for binding in projection.bindings),
             "unsupported": len(projection.unsupported_maps),
             "checksum": projection.checksum,
-            "romraider_checksum": projection.romraider_checksum,
             "map_families": len(map_layout.families) if map_layout else 0,
             "native_maps": len(native_maps) + len(registered_maps),
             "rolling_configuration": (
@@ -982,8 +906,6 @@ def main(argv=None):
             f"mapped={values['mapped']}, "
             f"unsupported={values['unsupported']}, "
             f"checksum={'verified' if values['checksum'] else 'unknown'}, "
-            "romraider_checksum="
-            f"{'enabled' if values['romraider_checksum'] else 'disabled'}, "
             f"map_families={values['map_families']}, "
             f"native_maps={values['native_maps']}, "
             f"rolling_configuration={rolling_text}"

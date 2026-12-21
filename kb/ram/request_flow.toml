@@ -22,8 +22,8 @@ patches/can-telemetry.md:331-366."""
 level = "code"
 width = 16
 
-[logparam]
-id = "X_VQ_QH0_Flow_Potential"
+[channel]
+key = "request_flow"
 unit = "QH0 Flow Potential [count]"
 scale = "x"
 

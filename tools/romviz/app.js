@@ -126,8 +126,6 @@
     memmodel: "Memory model",
     endian: "Byte order",
     filesize: "File size",
-    author: "Author",
-    version: "Version",
     path: "Registry path",
     rom: "ROM",
     sha256: "SHA-256",
@@ -149,8 +147,11 @@
   const proseInfoFields = new Set(["evidence", "note"]);
 
   function formatInfoValue(key, value) {
-    if (key === "flash_size" && Number.isInteger(value)) {
+    if ((key === "flash_size" || key === "filesize") && Number.isInteger(value)) {
       return `${formatAddress(value, value)} (${formatBytes(value)})`;
+    }
+    if (key === "internalidaddress" && Number.isInteger(value)) {
+      return formatAddress(value);
     }
     if (Array.isArray(value)) {
       return value.map((item) => formatInfoValue("", item)).join(", ");

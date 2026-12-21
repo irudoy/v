@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 
 from patches import rom_address_profiles
-from tools.mapkit import build_rom_defs, definition_model, logparams
+from tools.mapkit import build_rom_defs, definition_model, definition_projections
 
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -191,15 +191,16 @@ def _scale_confidence_and_logger_bindings(table):
         if axis.get("kind") == "rom":
             if axis.get("scaling") is not None:
                 candidate[axis_key] = axis["scaling"]["units"].endswith(" [cand]")
-            if axis.get("logparam"):
-                bindings.add((axis_key, axis["logparam"]))
+            assert axis.get("logparam") is None
+            if axis.get("channel_key"):
+                bindings.add((axis_key, axis["channel_key"]))
     return candidate, bindings
 
 
 def test_8mfk_artifacts_keep_jk08a_scale_confidence_and_logger_bindings():
     pack = _json_pack()
     _, source = _json_tables(pack, "JK08A")
-    published = set(logparams.published_fields())
+    published = set(definition_projections.published_channel_fields())
     for rom in TARGETS:
         telemetry_enabled = rom_address_profiles.profile_for_rom(
             rom
