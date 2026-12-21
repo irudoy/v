@@ -2908,3 +2908,35 @@ cal_only_write_blocks = 764
 cal_only_write_retries = 0
 result = "Full end-to-end GUI FlashDialog bench qualification passed on 23710-JK08A (SH7058, 1 MiB) over direct USB CANable F072 HW ISO-TP v1: Identify (0.66 s, VBAT 11.44 V), RAM-kernel v1.1 ISO-TP MF fast Read ROM via 0xA8/0xA9 (59.02 s, 17.35 KiB/s, ~29x speedup vs 0.60 KiB/s / ~28 min stock 0x23, 0 diffs vs stock ROM, full ECU CRC-16 verified), Compare ECU (59.92 s, byte-identical), Verify ECU (61.58 s, PASS), Serial EEPROM 4 KiB read parity (10.65 s RAM-kernel vs 52.5 s native 0x23, 0 diffs), write-gated single-page EEPROM mutation on blank page 127 (0x0FE0='VQEP', 9.55 s + 1.16 s WDT 0xA7 reboot) verified persisted in silicon via independent native 10 FB -> 0x23 read, exact baseline EEPROM restore (11.32 s, 1 page written / 127 skipped, auto_reboot=True) verified 0 diffs on both native 0x23 and full RAM-kernel readback, Cal-Only Write ROM (34 81, 764 blocks, 0 retries, 18.97 s, VBAT 11.44->11.36 V), and clean final application boot (0.60 s, in_bootloader=False)"
 evidence_boundary = "SH7058 and SH7059 bench flasher + EEPROM + fast RAM-kernel read qualifications are complete; vehicle BCM-ECM NATS cloning without residual B2193 remains open under issue #279"
+
+[live_tuning.jk08a_bench_2026_12_21]
+target_ecu = "23710-JK08A"
+mcu = "SH7058"
+rom_size = 0x100000
+recorded_on = "2026-12-21"
+image_sha256 = "b628d6b28a200758950779212d57cbde4934c6d9e3a9749ac5fedb77d0cfdda1"
+stack = "MSCF + Launch Control + Rotational Idle v2 + CAN Telemetry v3 + Live Tuning"
+ltcf_addr = 0x000DBF00
+build_fingerprint = 0x374D464B
+protocol_version = 1
+pool_size = 3008
+max_slots = 16
+scalar_count = 7
+cap_flags = 7
+tool = "nulz Studio GUI + nulz.vq plugin (canable F072 gs_usb fw_15f8755 GS_CAN_FEATURE_BATCH_RX over VirtualHere)"
+software_status = "pass"
+hardware_status = "bench_pass"
+flash_duration_s = 179
+flash_blocks = 7932
+flash_retries = 0
+bench_battery_voltage_v = 11.36
+ecu_reply_latency_ms = [4.5, 21.1]
+resp_overrun = 0
+bus_frame_hz = 478.6
+snapshot_hz = 349.1
+source_drops = 0
+p0605_observed = false
+gui_e2e_passed = 17
+gui_e2e_total = 17
+result = "Full KOEO bench and desktop GUI E2E qualification of Live Tuning (Dynamic RamTune) passed on 23710-JK08A (SH7058, 1 MiB) running the 5-layer stack (MSCF + Launch + Rotational Idle v2 + CAN Telemetry v3 + Live Tuning, sha256=b628d6b28a200758950779212d57cbde4934c6d9e3a9749ac5fedb77d0cfdda1): full flash via CandleLightIsoTpTransport completed 7,932/7,932 blocks (1,015,296 B) in 179 s with 0 retries, clean application boot (in_bootloader=False, rom_id=JK08A, cal=7MFKAVN86, RPM=0.0 via SID 0x22 12 01), and 0 P0605/P0601/P0607 DTCs; live 0x6FF -> 0x6FE silicon verification returned LT_HELLO pages 0..2 (protocol_version=1, pool_size=3008, fp=0x374D464B, max_slots=16, scalar_count=7, cap_flags=7), 4.5..21.1 ms ECU reply latency, resp_overrun=0, and clean MB26 TX retirement; full 17/17 nulz Studio + nulz.vq GUI E2E over VirtualHere (GS_CAN_FEATURE_BATCH_RX, 478.6 Hz CAN frames / 349.1 Hz samples, 0 source drops) passed auto-discovery of bundled ROM defs, popover LT_HELLO + LT_UNLOCK, 3D map (256 B) and 2D curve (16 B) RAM allocation + sync + readback, Direct Scalar K-Value via LT_SCALAR_SET (0 pool slots), calm LOCAL ONLY on flash_only and 2-segment DTC P0306, Verify RAM Readback, popover per-slot Unmap, LOCK_KEEP_RAM (Live · RAM active), Reconnect Sync slot discovery, LT_REVERT_ALL clean reset to Flash, and FlashDialog checksum + diff integration"
+evidence_boundary = "KOEO bench qualification is complete on 23710-JK08A (SH7058); in-vehicle running-engine calibration response and ignition-cycle reset verification remain open under #271; 1ME3B (SH7059) bench verification and remaining layout ports remain open under #272"
