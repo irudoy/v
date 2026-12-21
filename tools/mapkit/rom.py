@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # ROM image support: dump registry, calibration-array reads, and measurement.
 # The contract is in tools/map-analysis-pipeline.md. This is a library rather
 # than a script. load_maps.py uses it to characterize the layer in the same run
@@ -15,14 +14,21 @@
 # semantic guess. The kernel scans backward from the highest point to the first
 # value <= the current input. An array that violates this rule cannot act as its
 # axis regardless of its assigned name.
+from __future__ import annotations
+
 import csv
 import hashlib
-import os
-from functools import cache, lru_cache
+from functools import cache
+from itertools import pairwise
+from pathlib import Path
+from typing import TYPE_CHECKING, TypedDict
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-IMAGES = os.path.join(HERE, "..", "..", "rom-images")
-REGISTRY = os.path.join(IMAGES, "roms.csv")
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+
+HERE = str(Path(__file__).resolve().parent)
+IMAGES = str(Path(__file__).resolve().parents[2] / "rom-images")
+REGISTRY = str(Path(IMAGES) / "roms.csv")
 
 # Calibration element size in bytes. Both types are unsigned: all five 2D
 # finishers read EXTU.B or EXTU.W for both interpolation operands, and there is
@@ -35,7 +41,19 @@ ELEM = {"uint8": 1, "uint16": 2}
 ERASED = {"uint8": 0xFF, "uint16": 0xFFFF}
 
 
-def addr_int(a):
+class ScanHit(TypedDict):
+    at: int
+    value: int
+    kind: str
+
+
+class ArrayMeasure(TypedDict):
+    vmin: int
+    vmax: int
+    values_hash: str
+
+
+def addr_int(a: int | str) -> int:
     """Graph address as a hexadecimal string without 0x, or an integer."""
     return a if isinstance(a, int) else int(str(a), 16)
 
@@ -43,13 +61,13 @@ def addr_int(a):
 class Image:
     """Bytes of one dump. File offsets equal addresses because the base is 0x0."""
 
-    def __init__(self, rom, path, data):
+    def __init__(self, rom: str, path: str | Path, data: bytes) -> None:
         self.rom, self.path, self.data = rom, path, data
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.data)
 
-    def values(self, addr, n, storagetype):
+    def values(self, addr: int | str, n: int, storagetype: str) -> list[int]:
         """Read n contiguous unsigned big-endian elements."""
         if storagetype not in ELEM:
             raise ValueError(f"undeclared element {storagetype!r}; expected one of {tuple(ELEM)}")
@@ -61,7 +79,13 @@ class Image:
             )
         return [int.from_bytes(self.data[i : i + size], "big") for i in range(addr, end, size)]
 
-    def table(self, addr, width, height, storagetype):
+    def table(
+        self,
+        addr: int | str,
+        width: int,
+        height: int | None,
+        storagetype: str,
+    ) -> list[list[int]]:
         """Read a map by rows: r5 axis (:AXIS_X) rows and r6 axis columns.
 
         Finisher geometry is cell = table + idxY + width*idxX. idxX indexes the
@@ -72,12 +96,12 @@ class Image:
         row count. A nonsquare wrapper is still read from the formula rather than
         from that coincidence.
         """
-        if not height:
+        if height is None or height == 0:
             return [self.values(addr, width, storagetype)]
         flat = self.values(addr, width * height, storagetype)
         return [flat[i * height : (i + 1) * height] for i in range(width)]
 
-    def scan(self, lo, hi):
+    def scan(self, lo: int, hi: int) -> list[ScanHit]:
         """Find image words whose values fall in [lo, hi].
 
         Both constant forms are searched. mov.l reads a 32-bit word on a
@@ -90,7 +114,8 @@ class Image:
         the same value and is not counted as a separate hit. It is one constant,
         not two.
         """
-        out, halves = [], set()
+        out: list[ScanHit] = []
+        halves: set[int] = set()
         for off in range(0, len(self.data) - 3, 4):
             v = int.from_bytes(self.data[off : off + 4], "big")
             if lo <= v <= hi:
@@ -105,7 +130,7 @@ class Image:
         return sorted(out, key=lambda r: r["at"])
 
 
-def measure(values):
+def measure(values: Sequence[int]) -> ArrayMeasure:
     """Measure the range and contents directly represented by an image array.
 
     A hash is required where values are absent from the graph. A map can contain
@@ -120,7 +145,7 @@ def measure(values):
     }
 
 
-def erased(values, storagetype):
+def erased(values: Iterable[int], storagetype: str) -> bool:
     """Return whether every array bit is one, indicating erased flash.
 
     This is a storage-medium property rather than a semantic inference. NOR flash
@@ -129,25 +154,31 @@ def erased(values, storagetype):
     return all(v == ERASED[storagetype] for v in values)
 
 
-def monotone(values):
+def monotone(values: Iterable[int | float]) -> bool:
     """Return whether an array is non-strictly ascending.
 
     The kernel scans linearly from the highest point down to the first breakpoint
     <= the current value. This works only for an ascending array. An array that
     violates the rule cannot be the axis regardless of the resolver label.
     """
-    return all(a <= b for a, b in zip(values, values[1:]))
+    return all(a <= b for a, b in pairwise(values))
 
 
 @cache
-def _load_registry_cached(resolved, mtime_ns, size):
-    with open(resolved, newline="") as f:
+def _load_registry_cached(
+    resolved: str,
+    _mtime_ns: int,
+    _size: int,
+) -> tuple[tuple[tuple[str, str], ...], ...]:
+    resolved_path = Path(resolved)
+    with resolved_path.open(newline="") as f:
         rows = list(csv.DictReader(f))
-    seen = {}
-    base = os.path.dirname(resolved)
-    result = []
-    for r in rows:
-        r["path"] = os.path.join(base, r["path"])
+    seen: dict[str, dict[str, str]] = {}
+    base = resolved_path.parent
+    result: list[tuple[tuple[str, str], ...]] = []
+    for raw_row in rows:
+        r = {k: v for k, v in raw_row.items() if k is not None and v is not None}
+        r["path"] = str(base / r["path"])
         if not r["sha256"]:
             raise ValueError(f"{resolved}: {r['path']} has no sha256; dumps are identified by it")
         if r["rom"]:
@@ -158,7 +189,7 @@ def _load_registry_cached(resolved, mtime_ns, size):
     return tuple(result)
 
 
-def registry(path=REGISTRY):
+def registry(path: str | Path = REGISTRY) -> list[dict[str, str]]:
     """Read the image registry: one dump per row and its optional graph ROM label.
 
     The registry is machine-readable. Human identification, provenance, part
@@ -166,17 +197,19 @@ def registry(path=REGISTRY):
     because dump identification is a run precondition rather than human-only
     reference data.
     """
-    if not os.path.exists(path):
+    registry_path = Path(path)
+    if not registry_path.exists():
         raise ValueError(f"image registry not found: {path}")
-    resolved = os.path.abspath(path)
-    st = os.stat(resolved)
-    return [dict(items) for items in _load_registry_cached(resolved, st.st_mtime_ns, st.st_size)]
+    resolved = registry_path.resolve()
+    st = resolved.stat()
+    return [
+        dict(items) for items in _load_registry_cached(str(resolved), st.st_mtime_ns, st.st_size)
+    ]
 
 
 @cache
-def _read_verified_image(resolved, mtime_ns, size, expected_sha256):
-    with open(resolved, "rb") as f:
-        data = f.read()
+def _read_verified_image(resolved: str, _mtime_ns: int, _size: int, expected_sha256: str) -> bytes:
+    data = Path(resolved).read_bytes()
     got = hashlib.sha256(data).hexdigest()
     if got != expected_sha256:
         raise ValueError(
@@ -186,7 +219,7 @@ def _read_verified_image(resolved, mtime_ns, size, expected_sha256):
     return data
 
 
-def load(rom, path=REGISTRY):
+def load(rom: str, path: str | Path = REGISTRY) -> Image:
     """Load an image by graph label and verify it by SHA-256.
 
     Verification is substantive: the census comes from a Ghidra project built
@@ -197,9 +230,10 @@ def load(rom, path=REGISTRY):
     row = next((r for r in registry(path) if r["rom"] == rom), None)
     if row is None:
         raise ValueError(f"{path}: no image with label {rom} in registry")
-    if not os.path.exists(row["path"]):
+    image_path = Path(row["path"])
+    if not image_path.exists():
         raise ValueError(f"{row['path']}: file not found although registry declares image {rom}")
-    resolved = os.path.abspath(row["path"])
-    st = os.stat(resolved)
-    data = _read_verified_image(resolved, st.st_mtime_ns, st.st_size, row["sha256"])
+    resolved = image_path.resolve()
+    st = resolved.stat()
+    data = _read_verified_image(str(resolved), st.st_mtime_ns, st.st_size, row["sha256"])
     return Image(rom, row["path"], data)

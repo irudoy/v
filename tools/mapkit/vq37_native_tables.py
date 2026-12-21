@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Load exact target-native calibration tables and axes for editor definitions.
 
 The registry covers the VQ37VHR images and, for the target-native tables that
@@ -11,8 +10,10 @@ from __future__ import annotations
 import copy
 import hashlib
 import tomllib
-from functools import cache, lru_cache
+from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from tools.mapkit import native_targets
 from tools.mapkit import rom as romkit
@@ -64,6 +65,65 @@ from tools.mapkit.vq37_native_tables_parser import (
     _text,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+
+__all__ = [
+    "AXIS_KINDS",
+    "DEFAULT_REGISTRY",
+    "EVIDENCE_LEVELS",
+    "IDENTIFIER_RE",
+    "INHERITED_OPTIONAL_FIELDS",
+    "INHERITED_TARGET_FIELDS",
+    "OPTIONAL_POINTER_FIELDS",
+    "OPTIONAL_TABLE_FIELDS",
+    "OPTIONAL_TARGET_FIELDS",
+    "POINTER_FIELDS",
+    "REQUIRED_AXIS_FIELDS",
+    "REQUIRED_TABLE_FIELDS",
+    "ROOT",
+    "SCALE_FIELDS",
+    "SCHEMA_VERSION",
+    "SHA256_RE",
+    "STORED_COUNT_PRESENTATION",
+    "STORED_COUNT_SCALE",
+    "SUPPORTED_TARGETS",
+    "TARGET_FAMILIES",
+    "TARGET_FIELDS",
+    "BlockSpec",
+    "NativeAxis",
+    "NativeTable",
+    "NativeTableError",
+    "PointerBinding",
+    "Target",
+    "_address",
+    "_address_key",
+    "_editor_note",
+    "_editor_presentation",
+    "_editor_scale",
+    "_evidence",
+    "_fields",
+    "_identifier",
+    "_mask",
+    "_number",
+    "_parse_absent",
+    "_parse_axis",
+    "_parse_inherited_target",
+    "_parse_table",
+    "_parse_target",
+    "_pointers",
+    "_resolve_targets",
+    "_scale",
+    "_sha256",
+    "_static_axis",
+    "_storagetype",
+    "_stored_count",
+    "_text",
+    "apply_target",
+    "load_registry",
+    "table_axis_keys",
+]
+
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "defs" / "registries" / "vq37-native-tables.toml"
 # The target images by family, dynamically expanded from layout declarations in
@@ -72,7 +132,16 @@ TARGET_FAMILIES = native_targets.table_target_families()
 SUPPORTED_TARGETS = frozenset().union(*TARGET_FAMILIES)
 
 
-def load_registry(path=DEFAULT_REGISTRY):
+@dataclass(frozen=True)
+class BlockSpec:
+    address: int
+    length: int
+    storagetype: str
+    expected_sha256: str
+    constant_content: bool = False
+
+
+def load_registry(path: Path | str = DEFAULT_REGISTRY) -> dict[str, Target]:
     """Return the validated target-native registry keyed by ROM."""
     path = Path(path)
     try:
@@ -83,7 +152,7 @@ def load_registry(path=DEFAULT_REGISTRY):
 
 
 @cache
-def _load_registry_cached(path, _mtime_ns, _size):
+def _load_registry_cached(path: Path, _mtime_ns: int, _size: int) -> dict[str, Target]:
     try:
         with path.open("rb") as source:
             document = tomllib.load(source)
@@ -122,7 +191,7 @@ def _load_registry_cached(path, _mtime_ns, _size):
     return result
 
 
-def _model(table, note):
+def _model(table: NativeTable, note: str) -> dict[str, Any]:
     return {
         "addr": _address_key(table.address),
         "family": "direct-row-major" if table.height > 1 else "direct-indexed",
@@ -146,7 +215,7 @@ def _model(table, note):
     }
 
 
-def _axis_model(axis, values, note):
+def _axis_model(axis: NativeAxis, values: Iterable[int], note: str) -> dict[str, Any]:
     return {
         "addr": _address_key(axis.address),
         "kind": axis.kind,
@@ -161,8 +230,8 @@ def _axis_model(axis, values, note):
     }
 
 
-def _presentation(table):
-    override = {
+def _presentation(table: NativeTable) -> dict[str, Any]:
+    override: dict[str, Any] = {
         **_editor_presentation(table),
         "category": table.category,
         "order": table.order,
@@ -181,15 +250,21 @@ def _presentation(table):
     return override
 
 
-def _axis_presentation(axis):
+def _axis_presentation(axis: NativeAxis) -> dict[str, Any]:
     return _editor_presentation(axis)
 
 
-def _sorted_bindings(bindings):
+def _sorted_bindings(bindings: Sequence[PointerBinding]) -> list[PointerBinding]:
     return sorted(bindings, key=lambda pointer: (pointer.site, pointer.offset))
 
 
-def _describe_bindings(rom, entity, address, bindings, note):
+def _describe_bindings(
+    rom: str,
+    entity: str,
+    address: int,
+    bindings: Sequence[PointerBinding],
+    note: str,
+) -> str:
     return (
         f"Exact {rom} target-native {entity} at {address:#x} bound to "
         + ", ".join(
@@ -201,25 +276,29 @@ def _describe_bindings(rom, entity, address, bindings, note):
     )
 
 
-def _verify_block(
-    rom, image, key, address, length, storagetype, expected_sha256, constant_content=False
-):
+def _verify_block(rom: str, image: romkit.Image, spec: BlockSpec) -> list[int]:
     """Return the stock values of an entity. An all-ones block is erased flash
     unless the entry states constant_content as a reviewed calibration value."""
-    element = romkit.ELEM[storagetype]
-    end = address + length * element
+    key = _address_key(spec.address)
+    element = romkit.ELEM[spec.storagetype]
+    end = spec.address + spec.length * element
     if end > len(image.data):
         raise NativeTableError(f"{rom}: native entity {key} is outside the stock image")
-    block = image.data[address:end]
-    if hashlib.sha256(block).hexdigest() != expected_sha256:
+    block = image.data[spec.address : end]
+    if hashlib.sha256(block).hexdigest() != spec.expected_sha256:
         raise NativeTableError(f"{rom}: native entity {key} values differ")
-    values = image.values(key, length, storagetype)
-    if romkit.erased(values, storagetype) and not constant_content:
+    values = image.values(key, spec.length, spec.storagetype)
+    if romkit.erased(values, spec.storagetype) and not spec.constant_content:
         raise NativeTableError(f"{rom}: native entity {key} is erased")
-    return values
+    return list(values)
 
 
-def _verify_bindings(rom, image, address, bindings):
+def _verify_bindings(
+    rom: str,
+    image: romkit.Image,
+    address: int,
+    bindings: Sequence[PointerBinding],
+) -> None:
     for pointer in bindings:
         actual = int.from_bytes(image.data[pointer.site : pointer.site + 4], "big")
         if actual + pointer.offset != address:
@@ -237,7 +316,7 @@ def _verify_bindings(rom, image, address, bindings):
             )
 
 
-def table_axis_keys(rom, path=DEFAULT_REGISTRY):
+def table_axis_keys(rom: str, path: Path | str = DEFAULT_REGISTRY) -> frozenset[str]:
     """Return the address keys of every axis that a native table of the ROM indexes."""
     target = load_registry(path).get(rom)
     if target is None:
@@ -247,7 +326,93 @@ def table_axis_keys(rom, path=DEFAULT_REGISTRY):
     )
 
 
-def apply_target(rom, maps, axes, overrides, image, path=DEFAULT_REGISTRY):
+@dataclass
+class _ProjectedModel:
+    maps: dict[str, dict[str, Any]]
+    axes: dict[str, Any]
+    tables: dict[str, Any]
+    axis_overrides: dict[str, Any]
+
+
+def _apply_native_axes(
+    rom: str,
+    target: Target,
+    image: romkit.Image,
+    projected: _ProjectedModel,
+) -> None:
+    for axis in target.axes:
+        key = _address_key(axis.address)
+        values = _verify_block(
+            rom,
+            image,
+            BlockSpec(axis.address, axis.length, axis.storagetype, axis.values_sha256),
+        )
+        if not romkit.monotone(values):
+            raise NativeTableError(f"{rom}: native axis {key} is not monotone")
+        _verify_bindings(rom, image, axis.address, axis.pointer_bindings)
+        if key in projected.axes or key in projected.axis_overrides:
+            raise NativeTableError(f"{rom}: native axis {key} collides with the projection")
+        projected.axes[key] = _axis_model(
+            axis,
+            values,
+            _describe_bindings(rom, "axis", axis.address, axis.pointer_bindings, axis.note),
+        )
+        projected.axis_overrides[key] = _axis_presentation(axis)
+
+
+def _apply_native_tables(
+    rom: str,
+    target: Target,
+    image: romkit.Image,
+    projected: _ProjectedModel,
+) -> None:
+    names = {
+        override.get("name") for override in projected.tables.values() if isinstance(override, dict)
+    }
+    for table in target.tables:
+        key = _address_key(table.address)
+        presentation = _presentation(table)
+        if presentation["name"] in names:
+            raise NativeTableError(
+                f"{rom}: native table {key} repeats the table name {table.name!r}"
+            )
+        names.add(presentation["name"])
+        _verify_block(
+            rom,
+            image,
+            BlockSpec(
+                table.address,
+                table.width * table.height,
+                table.storagetype,
+                table.values_sha256,
+                constant_content=table.constant_content,
+            ),
+        )
+        _verify_bindings(rom, image, table.address, table.pointer_bindings)
+        for axis in table.axis_x + table.axis_y:
+            axis_key = _address_key(axis)
+            if axis_key not in projected.axes:
+                raise NativeTableError(
+                    f"{rom}: native table {key} uses unprojected axis {axis_key}"
+                )
+        if key in projected.maps or key in projected.tables:
+            raise NativeTableError(f"{rom}: native table {key} collides with the projection")
+        projected.maps[key] = _model(
+            table,
+            _describe_bindings(rom, "table", table.address, table.pointer_bindings, table.note),
+        )
+        projected.tables[key] = presentation
+
+
+def apply_target(  # noqa: PLR0913
+    rom: str,
+    maps: dict[str, dict[str, Any]],
+    axes: dict[str, Any],
+    overrides: dict[str, Any],
+    image: romkit.Image,
+    *,
+    path: Path | str = DEFAULT_REGISTRY,
+) -> tuple[dict[str, dict[str, Any]], dict[str, Any], dict[str, Any]]:
     """Append exact target-native tables and axes to a projected editor model."""
     target = load_registry(path).get(rom)
     if target is None:
@@ -270,62 +435,9 @@ def apply_target(rom, maps, axes, overrides, image, path=DEFAULT_REGISTRY):
     if not isinstance(axis_overrides, dict):
         raise NativeTableError("definition axis overrides must be a table")
 
-    for axis in target.axes:
-        key = _address_key(axis.address)
-        values = _verify_block(
-            rom,
-            image,
-            key,
-            axis.address,
-            axis.length,
-            axis.storagetype,
-            axis.values_sha256,
-        )
-        if not romkit.monotone(values):
-            raise NativeTableError(f"{rom}: native axis {key} is not monotone")
-        _verify_bindings(rom, image, axis.address, axis.pointer_bindings)
-        if key in result_axes or key in axis_overrides:
-            raise NativeTableError(f"{rom}: native axis {key} collides with the projection")
-        result_axes[key] = _axis_model(
-            axis,
-            values,
-            _describe_bindings(rom, "axis", axis.address, axis.pointer_bindings, axis.note),
-        )
-        axis_overrides[key] = _axis_presentation(axis)
-
-    names = {override.get("name") for override in tables.values() if isinstance(override, dict)}
-    for table in target.tables:
-        key = _address_key(table.address)
-        presentation = _presentation(table)
-        if presentation["name"] in names:
-            raise NativeTableError(
-                f"{rom}: native table {key} repeats the table name {table.name!r}"
-            )
-        names.add(presentation["name"])
-        _verify_block(
-            rom,
-            image,
-            key,
-            table.address,
-            table.width * table.height,
-            table.storagetype,
-            table.values_sha256,
-            table.constant_content,
-        )
-        _verify_bindings(rom, image, table.address, table.pointer_bindings)
-        for axis in table.axis_x + table.axis_y:
-            axis_key = _address_key(axis)
-            if axis_key not in result_axes:
-                raise NativeTableError(
-                    f"{rom}: native table {key} uses unprojected axis {axis_key}"
-                )
-        if key in result_maps or key in tables:
-            raise NativeTableError(f"{rom}: native table {key} collides with the projection")
-        result_maps[key] = _model(
-            table,
-            _describe_bindings(rom, "table", table.address, table.pointer_bindings, table.note),
-        )
-        tables[key] = presentation
+    projected = _ProjectedModel(result_maps, result_axes, tables, axis_overrides)
+    _apply_native_axes(rom, target, image, projected)
+    _apply_native_tables(rom, target, image, projected)
     if not axis_overrides:
         result_overrides.pop("axis")
     return result_maps, result_axes, result_overrides

@@ -159,28 +159,15 @@ def transmission_request_candidate_enabled(
     return force_neutral or (retained_transition & 0xFF) != 0
 
 
-def step_throttle_limiter(
+def _update_threshold(
     calibration: ThrottleLimiterCalibration,
     state: ThrottleLimiterState,
     inputs: ThrottleLimiterInput,
-) -> ThrottleLimiterState:
-    """Execute one stock-equivalent limiter update.
-
-    Right shifts intentionally use Python's arithmetic floor behavior, matching
-    SH-2E ``SHAR``. The blend uses the filter value from function entry while
-    both ramp terms use the newly stored filter value. This one-sample split is
-    observable during acceleration and must not be collapsed into one value.
-    """
-    if calibration.base_threshold == 0xFFFF:
-        return replace(state, output=0x7FFF)
-
+) -> tuple[int, bool, int, int]:
     speed_raw = inputs.speed_raw & 0xFFFF
     if state.speed_filter_initialized:
         blend_speed = state.speed_filtered & 0xFFFF
-        speed_filtered = min(
-            0xFFFF,
-            speed_raw + (3 * blend_speed >> 2),
-        )
+        speed_filtered = min(0xFFFF, speed_raw + (3 * blend_speed >> 2))
     else:
         speed_filtered = min(0xFFFF, 4 * speed_raw)
         blend_speed = speed_filtered
@@ -199,12 +186,11 @@ def step_throttle_limiter(
         if inputs.dynamic_threshold_enabled:
             candidate = dynamic_threshold - calibration.threshold_down_rate
             dynamic_threshold = max(candidate, calibration.alternate_threshold)
-    elif desired_threshold > dynamic_threshold:
-        if inputs.dynamic_threshold_enabled:
-            dynamic_threshold = min(
-                desired_threshold,
-                dynamic_threshold + calibration.threshold_up_rate,
-            )
+    elif desired_threshold > dynamic_threshold and inputs.dynamic_threshold_enabled:
+        dynamic_threshold = min(
+            desired_threshold,
+            dynamic_threshold + calibration.threshold_up_rate,
+        )
 
     if inputs.mode_cap_enabled:
         dynamic_threshold = min(dynamic_threshold, calibration.mode_cap)
@@ -212,8 +198,15 @@ def step_throttle_limiter(
     blended_threshold = _clamp_u16(
         blend_speed + (calibration.blend_gain * (dynamic_threshold - blend_speed) >> 10)
     )
-    request_delta = blended_threshold - speed_filtered
+    return speed_filtered, coolant_latched, dynamic_threshold, blended_threshold
 
+
+def _update_ramp(
+    calibration: ThrottleLimiterCalibration,
+    state: ThrottleLimiterState,
+    inputs: ThrottleLimiterInput,
+    request_delta: int,
+) -> tuple[int, bool, int, int]:
     entry_ramp = _s16(state.ramp)
     app_request = _s16(inputs.app_request)
     previous_output = _s16(state.output)
@@ -232,16 +225,23 @@ def step_throttle_limiter(
             ramp += calibration.normal_ramp_rate * request_delta >> 7
 
         ramp = min(0x7FFF, max(_s16(inputs.baseline_request), ramp))
-        request_base = ramp
     else:
         if previous_output < 0x7FFF:
             ramp = app_request
-        request_base = ramp
         ramp_mode = calibration.ramp_mode_load
         ramp_latched = False
 
-    request = _clamp_s16(request_base + (calibration.final_rate * request_delta >> 7))
+    request = _clamp_s16(ramp + (calibration.final_rate * request_delta >> 7))
+    return ramp, ramp_latched, ramp_mode, request
 
+
+def _update_recovery(
+    calibration: ThrottleLimiterCalibration,
+    state: ThrottleLimiterState,
+    inputs: ThrottleLimiterInput,
+    request: int,
+) -> tuple[int, int, int, int]:
+    app_request = _s16(inputs.app_request)
     recovery = _s16(state.recovery)
     current_gear = inputs.current_gear_index & 0xFF
     target_gear = inputs.target_gear_index & 0xFF
@@ -256,15 +256,7 @@ def step_throttle_limiter(
         )
         recovery = min(0x7FFF, recovery + recovery_rate)
 
-    if recovery < request:
-        output = recovery
-        ramp = entry_ramp
-    else:
-        output = request
-
-    if inputs.force_neutral:
-        output = 0x7FFF
-        ramp = _s16(inputs.shared_request)
+    output = 0x7FFF if inputs.force_neutral else min(recovery, request)
 
     if output < app_request and target_gear > current_gear:
         auxiliary_request = calibration.auxiliary_requests[min(target_gear, 4)]
@@ -272,6 +264,37 @@ def step_throttle_limiter(
     else:
         auxiliary_request = -0x8000
         auxiliary_duration = 0
+
+    return output, recovery, auxiliary_request, auxiliary_duration
+
+
+def step_throttle_limiter(
+    calibration: ThrottleLimiterCalibration,
+    state: ThrottleLimiterState,
+    inputs: ThrottleLimiterInput,
+) -> ThrottleLimiterState:
+    """Execute one stock-equivalent limiter update.
+
+    Right shifts intentionally use Python's arithmetic floor behavior, matching
+    SH-2E ``SHAR``. The blend uses the filter value from function entry while
+    both ramp terms use the newly stored filter value. This one-sample split is
+    observable during acceleration and must not be collapsed into one value.
+    """
+    if calibration.base_threshold == 0xFFFF:
+        return replace(state, output=0x7FFF)
+
+    speed_filtered, coolant_latched, dynamic_threshold, blended_threshold = _update_threshold(
+        calibration, state, inputs
+    )
+    request_delta = blended_threshold - speed_filtered
+    ramp, ramp_latched, ramp_mode, request = _update_ramp(calibration, state, inputs, request_delta)
+    output, recovery, auxiliary_request, auxiliary_duration = _update_recovery(
+        calibration, state, inputs, request
+    )
+    if inputs.force_neutral:
+        ramp = _s16(inputs.shared_request)
+    elif recovery < request:
+        ramp = _s16(state.ramp)
 
     return ThrottleLimiterState(
         speed_filtered=speed_filtered,

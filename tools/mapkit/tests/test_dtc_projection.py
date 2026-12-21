@@ -28,15 +28,15 @@ EXHAUST_VTC_CODES = ["P0014", "P0024", "P0078", "P0084", "P1078", "P1078", "P108
 EXPECTED_OMITTED = {
     "JK00C": [],
     "JK00D": [],
-    "JK78C": EXHAUST_VTC_CODES + ["P1422"],
-    "1ND0A": EXHAUST_VTC_CODES + ["P1422"],
-    "1ND3B": EXHAUST_VTC_CODES + ["P1422"],
-    "JU66B": EXHAUST_VTC_CODES + ["P1422"],
-    "1ME3B": EXHAUST_VTC_CODES + ["P1422"],
-    "1EK7A": EXHAUST_VTC_CODES + ["P1422"],
-    "1PN5A": EXHAUST_VTC_CODES + ["P1422"],
-    "1PN5B": EXHAUST_VTC_CODES + ["P1422"],
-    "1PP9A": EXHAUST_VTC_CODES + ["P1422"],
+    "JK78C": [*EXHAUST_VTC_CODES, "P1422"],
+    "1ND0A": [*EXHAUST_VTC_CODES, "P1422"],
+    "1ND3B": [*EXHAUST_VTC_CODES, "P1422"],
+    "JU66B": [*EXHAUST_VTC_CODES, "P1422"],
+    "1ME3B": [*EXHAUST_VTC_CODES, "P1422"],
+    "1EK7A": [*EXHAUST_VTC_CODES, "P1422"],
+    "1PN5A": [*EXHAUST_VTC_CODES, "P1422"],
+    "1PN5B": [*EXHAUST_VTC_CODES, "P1422"],
+    "1PP9A": [*EXHAUST_VTC_CODES, "P1422"],
 }
 EXPECTED_1EK7A_POLICY_RESTORED = {
     17: "P0420",
@@ -269,7 +269,7 @@ def test_1ek7a_restores_byte8_policy_variants_without_secondary_collisions(sourc
     rows, data = source
     projected, dropped = dtc_projection.project("1EK7A", source_rows=rows, source=data)
     absent = sorted(record.code for record in dropped if not record.target_indices)
-    assert absent == EXHAUST_VTC_CODES + ["P1422"]
+    assert absent == [*EXHAUST_VTC_CODES, "P1422"]
     unresolved = [record for record in dropped if record.target_indices]
     assert unresolved == []
 

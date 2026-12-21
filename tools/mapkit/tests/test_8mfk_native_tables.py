@@ -6,33 +6,44 @@ an implicit axis. The relocated JK08A byte curves stay unsupported on both
 targets, and the native table registry publishes the word curves.
 """
 
-import json
 from pathlib import Path
+from typing import TypedDict
 
 import pytest
 
-from tools.mapkit import build_rom_defs, vq37_native_tables
 from tools.mapkit import rom as romkit
+from tools.mapkit import vq37_native_tables
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
 BASE = "injection_end_angle_base"
 CONDITIONAL = "injection_end_angle_conditional"
 AXIS = "injection_end_angle_axis"
+
+
+class _EndOfInjectionSpec(TypedDict):
+    writer: int
+    curves: dict[str, tuple[int, set[int]]]
+
+
 # The address of each curve and of their axis, with the literal words through
 # which the end-of-injection writer loads it.
-END_OF_INJECTION = {
+END_OF_INJECTION: dict[str, _EndOfInjectionSpec] = {
     "JK00C": {
         "writer": 0x58AE4,
-        BASE: (0x1715C, {0x58E94}),
-        CONDITIONAL: (0x1717C, {0x58D10}),
-        AXIS: (0x1716C, {0x58D14, 0x58E98}),
+        "curves": {
+            BASE: (0x1715C, {0x58E94}),
+            CONDITIONAL: (0x1717C, {0x58D10}),
+            AXIS: (0x1716C, {0x58D14, 0x58E98}),
+        },
     },
     "JK00D": {
         "writer": 0x58AE0,
-        BASE: (0x1717C, {0x58E90}),
-        CONDITIONAL: (0x1719C, {0x58D0C}),
-        AXIS: (0x1718C, {0x58D10, 0x58E94}),
+        "curves": {
+            BASE: (0x1717C, {0x58E90}),
+            CONDITIONAL: (0x1719C, {0x58D0C}),
+            AXIS: (0x1718C, {0x58D10, 0x58E94}),
+        },
     },
 }
 ROMS = sorted(END_OF_INJECTION)
@@ -61,6 +72,7 @@ def _bindings(entity):
 def test_registry_binds_the_word_curves_to_the_writer_literals(rom):
     expected = END_OF_INJECTION[rom]
     writer = expected["writer"]
+    curves = expected["curves"]
     target = vq37_native_tables.load_registry()[rom]
     tables = {table.identifier: table for table in target.tables}
     axes = {axis.identifier: axis for axis in target.axes}
@@ -68,7 +80,7 @@ def test_registry_binds_the_word_curves_to_the_writer_literals(rom):
     assert set(tables) == {BASE, CONDITIONAL}
     assert set(axes) == {AXIS}
     assert target.absent == {}
-    axis_address, axis_sites = expected[AXIS]
+    axis_address, axis_sites = curves[AXIS]
     axis = axes[AXIS]
     assert (axis.address, axis.length, axis.storagetype, axis.kind) == (
         axis_address,
@@ -79,7 +91,7 @@ def test_registry_binds_the_word_curves_to_the_writer_literals(rom):
     assert (axis.scale_expr, axis.scale_conf) == ("x*12.5", "code")
     assert _bindings(axis) == {(site, writer, 0) for site in axis_sites}
     for role in (BASE, CONDITIONAL):
-        address, sites = expected[role]
+        address, sites = curves[role]
         table = tables[role]
 
         assert (table.address, table.width, table.height, table.storagetype) == (
@@ -101,14 +113,15 @@ def test_registry_binds_the_word_curves_to_the_writer_literals(rom):
 @pytest.mark.parametrize("rom", ROMS)
 def test_apply_target_publishes_the_stock_word_curves(rom):
     expected = END_OF_INJECTION[rom]
+    curves = expected["curves"]
     image = romkit.load(rom)
     maps, axes, overrides = vq37_native_tables.apply_target(rom, {}, {}, {"table": {}}, image)
-    axis_key = f"{expected[AXIS][0]:08x}"
+    axis_key = f"{curves[AXIS][0]:08x}"
 
     assert axes[axis_key]["values"] == AXIS_WORDS
-    assert _words(image, expected[AXIS][0]) == AXIS_WORDS
+    assert _words(image, curves[AXIS][0]) == AXIS_WORDS
     for role in (BASE, CONDITIONAL):
-        address = expected[role][0]
+        address = curves[role][0]
         key = f"{address:08x}"
         model = maps[key]
 
@@ -133,25 +146,26 @@ def test_registry_refuses_a_byte_reading_of_a_word_curve(rom):
         vq37_native_tables._verify_block(
             rom,
             romkit.load(rom),
-            f"{table.address:08x}",
-            table.address,
-            table.width,
-            "uint8",
-            table.values_sha256,
+            vq37_native_tables.BlockSpec(
+                table.address,
+                table.width,
+                "uint8",
+                table.values_sha256,
+            ),
         )
 
 
 @pytest.mark.parametrize("rom", ROMS)
 def test_definitions_publish_the_word_curves_on_the_explicit_axis(rom):
-    expected = END_OF_INJECTION[rom]
-    axis_address = expected[AXIS][0]
+    curves = END_OF_INJECTION[rom]["curves"]
+    axis_address = curves[AXIS][0]
     from tools.mapkit import rom_defs_pack
 
     roms_by_id = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
     json_tables = {table["name"]: table for table in roms_by_id[rom]["tables"]}
 
     for role in (BASE, CONDITIONAL):
-        address = expected[role][0]
+        address = curves[role][0]
         jt = json_tables[NAMES[role]]
         assert (jt["type"], jt["storage_type"], jt["address"], jt["size_x"]) == (
             "2D",
@@ -262,7 +276,9 @@ def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
             main_a, cold_a, hd_main_a, hd_cold_a, bfs_a, rpm_a = sh705828n_cvtc[rom]
             assert reg_axes[cvtc_axes[0]].address == bfs_a
             assert reg_axes[cvtc_axes[1]].address == rpm_a
-            for (role, label), addr in zip(cvtc_roles, (main_a, cold_a, hd_main_a, hd_cold_a)):
+            for (role, label), addr in zip(
+                cvtc_roles, (main_a, cold_a, hd_main_a, hd_cold_a), strict=True
+            ):
                 assert reg_tables[role].address == addr
                 assert reg_tables[role].pointer_bindings
                 assert f"{addr:08x}" in maps

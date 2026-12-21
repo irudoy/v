@@ -26,25 +26,30 @@ def rows():
         ("bridge_b", "ram", 0xFFFF1003, None),
         ("contested", "ram", 0xFFFF1004, None),
     ):
-        meaning = dict(key=f"{name}/{kind}", name=name, kind=kind, home="sample")
+        meaning: dict[str, object] = {
+            "key": f"{name}/{kind}",
+            "name": name,
+            "kind": kind,
+            "home": "sample",
+        }
         if block:
             meaning["block"] = f"{block}/block"
         meanings.append(meaning)
         symbols.append(
-            dict(
-                meaning=meaning["key"],
-                props=dict(
-                    key=f"sample-{address:08x}/{kind}",
-                    name=name,
-                    kind=kind,
-                    layout="sample",
-                    address=address,
-                ),
-            )
+            {
+                "meaning": meaning["key"],
+                "props": {
+                    "key": f"sample-{address:08x}/{kind}",
+                    "name": name,
+                    "kind": kind,
+                    "layout": "sample",
+                    "address": address,
+                },
+            }
         )
     keys = {row["meaning"].split("/")[0]: row["props"]["key"] for row in symbols}
     links = [
-        dict(**{"from": keys[target], "to": keys[source]}, kind=kind, props={})
+        {"from": keys[target], "to": keys[source], "kind": kind, "props": {}}
         for source, target, kind in (
             ("a_fn", "source_a", "WRITER"),
             ("b_fn", "source_b", "WRITER"),
@@ -54,23 +59,22 @@ def rows():
             ("bridge_b", "contested", "COPY"),
         )
     ]
-    return dict(
-        fingerprint="fixture",
-        layouts=[dict(key="sample", l0="")],
-        images=[dict(image="Sample", layout="sample")],
-        meanings=meanings,
-        symbols=symbols,
-        entities=[
-            dict(key="main/stage", kind="stage", title="Main", lane="flow"),
-            dict(key="a/block", kind="block", title="A", order=0),
-            dict(key="b/block", kind="block", title="B", order=1),
+    return {
+        "fingerprint": "fixture",
+        "layouts": [{"key": "sample", "l0": ""}],
+        "images": [{"image": "Sample", "layout": "sample"}],
+        "meanings": meanings,
+        "symbols": symbols,
+        "entities": [
+            {"key": "main/stage", "kind": "stage", "title": "Main", "lane": "flow"},
+            {"key": "a/block", "kind": "block", "title": "A", "order": 0},
+            {"key": "b/block", "kind": "block", "title": "B", "order": 1},
         ],
-        entity_refs=[
-            dict(**{"from": f"{name}/block", "to": "main/stage"}, kind="STAGE")
-            for name in ("a", "b")
+        "entity_refs": [
+            {"from": f"{name}/block", "to": "main/stage", "kind": "STAGE"} for name in ("a", "b")
         ],
-        links=links,
-    )
+        "links": links,
+    }
 
 
 def test_copy_ownership_and_edge_inventory_agree_for_equivalent_row_orders():
@@ -87,12 +91,25 @@ def test_copy_ownership_and_edge_inventory_agree_for_equivalent_row_orders():
     expected = canonical(initial)
     for seed in range(20):
         shuffled = copy.deepcopy(source)
-        randomizer = random.Random(seed)
+        randomizer = random.Random(seed)  # noqa: S311
         for value in shuffled.values():
             if isinstance(value, list):
                 randomizer.shuffle(value)
         actual = graph_atlas.Knowledge(shuffled).model("sample", "Sample").export()
         assert canonical(actual) == expected
+
+
+def _make_reordered(original, mode, queries, randomizer):
+    def reordered(session, query, **params):
+        result = list(original(session, query, **params))
+        queries.append(query)
+        if mode == "reversed":
+            result.reverse()
+        elif mode == "shuffled":
+            randomizer.shuffle(result)
+        return result
+
+    return reordered
 
 
 @pytest.mark.slow
@@ -102,16 +119,8 @@ def test_fresh_complete_atlases_agree_for_reversed_and_shuffled_graph_rows(monke
     fingerprints, digests, query_counts = [], [], []
     for mode in ("original", "reversed", "shuffled"):
         queries = []
-        randomizer = random.Random(521)
-
-        def reordered(session, query, **params):
-            result = list(original(session, query, **params))
-            queries.append(query)
-            if mode == "reversed":
-                result.reverse()
-            elif mode == "shuffled":
-                randomizer.shuffle(result)
-            return result
+        randomizer = random.Random(521)  # noqa: S311
+        reordered = _make_reordered(original, mode, queries, randomizer)
 
         with monkeypatch.context() as patch:
             patch.setattr(reader.ReadGraph, "run", reordered)

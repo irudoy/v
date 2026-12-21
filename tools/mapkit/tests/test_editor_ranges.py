@@ -1,13 +1,12 @@
 """Editor writes fit builder storage; protected axis labels retain stock data."""
 
-import json
 from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 
 from patches import rom_checksums
-from tools.mapkit import build_rom_defs, definition_targets, editor_ranges
+from tools.mapkit import definition_targets, editor_ranges
 from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -147,8 +146,8 @@ def test_json_mirror_addresses_must_fit_builder_ranges():
 
 
 def test_protected_axis_labels_use_exact_image_points_without_mutating_facts():
-    image = romkit.Image("probe", None, bytes.fromhex("00001000"))
-    axis = dict(addr="00000000", len=2, storagetype="uint16", scale_expr="x*100/40960")
+    image = romkit.Image("probe", "", bytes.fromhex("00001000"))
+    axis = {"addr": "00000000", "len": 2, "storagetype": "uint16", "scale_expr": "x*100/40960"}
     with patch.object(editor_ranges, "writable_ranges", return_value=((10, 20),)):
         result = editor_ranges.bind_axes("probe", image, {axis["addr"]: axis}, {axis["addr"]})
     assert result[axis["addr"]]["read_only_values"] == ["0", "10"]

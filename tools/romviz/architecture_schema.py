@@ -7,6 +7,11 @@ import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING, TypedDict
+
+if TYPE_CHECKING:
+    from collections import Counter
+    from collections.abc import Iterable, Mapping
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SOURCE = ROOT / "defs" / "registries" / "JK08A.architecture.toml"
@@ -51,7 +56,7 @@ EFFECTS = (
 EDGE_KINDS = ("data", "control", "call", "access", "pair")
 FLOW_KINDS = frozenset({"data", "control"})
 REVIEWED_KINDS = ("function", "map", "axis", "signal", "register")
-NODE_KINDS = REVIEWED_KINDS + ("ram", "io", "rom", "other")
+NODE_KINDS = (*REVIEWED_KINDS, "ram", "io", "rom", "other")
 KIND_ORDER = {kind: index for index, kind in enumerate(NODE_KINDS)}
 IO_BASE = 0xFFFFC000
 RAM_BASE = 0xFFFE0000
@@ -88,20 +93,37 @@ LABEL_KINDS = {
 UNATTRIBUTED_STAGE = "unattributed"
 
 
+class ChainImpact(TypedDict):
+    sign: str | None
+    steps: list[int]
+
+
+class Flow(TypedDict):
+    weight: int
+    carriers: Counter[str]
+
+
+class DownstreamResult(TypedDict):
+    distance: dict[str, int]
+    blocks: Counter[str]
+    endpoints: list[str]
+    endpointDistance: dict[str, int]
+
+
 class ArchitectureError(ValueError):
     """Raised when the architecture source disagrees with the tracked ledgers."""
 
-    def __init__(self, errors):
-        self.errors = list(errors)
+    def __init__(self, errors: Iterable[str]) -> None:
+        self.errors: list[str] = list(errors)
         super().__init__("\n".join(self.errors))
 
 
-def _repo_path(value):
+def _repo_path(value: str | Path) -> Path:
     path = Path(value).expanduser()
     return path if path.is_absolute() else ROOT / path
 
 
-def _display_path(path):
+def _display_path(path: str | Path) -> str:
     path = Path(path)
     try:
         return path.resolve().relative_to(ROOT).as_posix()
@@ -109,28 +131,29 @@ def _display_path(path):
         return str(path)
 
 
-def _read_csv(path):
+def _read_csv(path: str | Path) -> list[dict[str, str]]:
     with Path(path).open(newline="", encoding="utf-8") as source:
         reader = csv.DictReader(source)
-        rows = []
+        rows: list[dict[str, str]] = []
         for row in reader:
-            row["_line"] = reader.line_num
+            row["_line"] = str(reader.line_num)
             rows.append(row)
     return rows
 
 
-def first_sentence(value, fallback="", limit=96):
+def first_sentence(value: str | None, fallback: str = "", limit: int = 96) -> str:
     """Return the first sentence of a ledger statement, shortened to a label."""
     text = " ".join((value or "").strip().split())
     if not text:
         return fallback
-    sentence = re.split(r"(?<=[.!?])\s", text, maxsplit=1)[0]
+    match = re.search(r"(?<=[.!?])\s", text)
+    sentence = text[: match.start()] if match is not None else text
     if len(sentence) <= limit:
         return sentence
     return sentence[: limit - 3].rstrip() + "..."
 
 
-def _contract_statement(row):
+def _contract_statement(row: Mapping[str, str]) -> str:
     """Return a function contract without its classification prefix."""
     text = row.get("contract", "").strip()
     if text.startswith(CONTRACT_PREFIX):
@@ -139,7 +162,7 @@ def _contract_statement(row):
     return text
 
 
-def address_kind(value):
+def address_kind(value: str) -> str:
     """Classify an address that no ledger row names."""
     number = int(value, 16)
     if number >= IO_BASE:
@@ -151,13 +174,13 @@ def address_kind(value):
     return "other"
 
 
-def _normalize(address):
+def _normalize(address: str) -> str:
     return f"{int(address, 16):08x}"
 
 
-def spec_addresses(text):
+def spec_addresses(text: str) -> set[str]:
     """Return every address a specification names in a normalized form."""
-    found = set()
+    found: set[str] = set()
     for match in SPEC_ADDRESS_RE.finditer(text):
         value = next(group for group in match.groups() if group)
         if match.group(3) and not any(character.isdigit() for character in value):
@@ -166,20 +189,20 @@ def spec_addresses(text):
     return found
 
 
-def combine_sign(first, second):
+def combine_sign(first: str, second: str) -> str:
     """Compose the signs of two consecutive chain steps."""
     if "none" in (first, second):
         return "none"
     return "positive" if first == second else "negative"
 
 
-def merge_signs(signs):
+def merge_signs(signs: Iterable[str]) -> str | None:
     """Collapse the composed signs of every path into one impact statement."""
-    signs = set(signs)
-    if not signs:
+    unique = set(signs)
+    if not unique:
         return None
-    if len(signs) == 1:
-        return next(iter(signs))
+    if len(unique) == 1:
+        return next(iter(unique))
     return "mixed"
 
 
@@ -195,12 +218,12 @@ class Node:
     role: str = ""
     units: str = ""
     source: str = ""
-    meta: dict = field(default_factory=dict)
+    meta: dict[str, object] = field(default_factory=dict)
     block: str | None = None
     pinned: bool = False
 
     @property
-    def reviewed(self):
+    def reviewed(self) -> bool:
         return self.kind in REVIEWED_KINDS
 
 
@@ -209,8 +232,8 @@ class Edge:
     source: str
     target: str
     kind: str
-    roles: set = field(default_factory=set)
-    origins: set = field(default_factory=set)
+    roles: set[str] = field(default_factory=set)
+    origins: set[str] = field(default_factory=set)
 
 
 @dataclass
@@ -227,10 +250,10 @@ class Block:
     name: str
     stage: str
     summary: str
-    specs: tuple
-    functions: tuple
-    maps: tuple
-    signals: tuple
+    specs: tuple[str, ...]
+    functions: tuple[str, ...]
+    maps: tuple[str, ...]
+    signals: tuple[str, ...]
     generic: bool
 
 
@@ -242,9 +265,9 @@ class Endpoint:
     block: str
     peripheral: str
     summary: str
-    registers: tuple
-    functions: tuple
-    specs: tuple
+    registers: tuple[str, ...]
+    functions: tuple[str, ...]
+    specs: tuple[str, ...]
 
 
 @dataclass
@@ -253,11 +276,11 @@ class Step:
     target: str
     effect: str
     sign: str
-    via: tuple
+    via: tuple[str, ...]
     note: str
-    specs: tuple
+    specs: tuple[str, ...]
     support: str = ""
-    research: dict | None = None
+    research: dict[str, object] | None = None
 
 
 @dataclass
@@ -267,12 +290,12 @@ class Chain:
     summary: str
     quantity: str
     output: str
-    specs: tuple
-    steps: list
-    impact: dict = field(default_factory=dict)
+    specs: tuple[str, ...]
+    steps: list[Step]
+    impact: dict[str, ChainImpact] = field(default_factory=dict)
 
 
-def chain_domain(identifier):
+def chain_domain(identifier: str) -> str:
     """Classify a chain by the subsystem named in its stable identifier."""
     words = set(identifier.split("-"))
     for domain, keywords in (
@@ -292,16 +315,18 @@ def chain_domain(identifier):
 class Ledgers:
     """Tracked ledger rows keyed by normalized address."""
 
-    def __init__(self, sources, rom):
-        self.paths = {key: _repo_path(sources[key]) for key in SOURCE_KEYS}
-        self.rows = {
+    def __init__(self, sources: Mapping[str, str], rom: str) -> None:
+        self.paths: dict[str, Path] = {key: _repo_path(sources[key]) for key in SOURCE_KEYS}
+        self.rows: dict[str, dict[str, dict[str, str]]] = {
             key: {row["addr"].strip().lower(): row for row in _read_csv(self.paths[key])}
             for key in ("functions", "variables", "findings", "axes")
         }
-        self.map_rows = {row["table"].strip().lower(): row for row in _read_csv(self.paths["maps"])}
+        self.map_rows: dict[str, dict[str, str]] = {
+            row["table"].strip().lower(): row for row in _read_csv(self.paths["maps"])
+        }
         with self.paths["presentation"].open("rb") as source:
             document = tomllib.load(source)
-        self.presentation = {
+        self.presentation: dict[str, dict[str, str]] = {
             _normalize(key): {
                 name: str(value).replace("{target_rom}", rom)
                 for name, value in table.items()
@@ -311,17 +336,17 @@ class Ledgers:
         }
 
     @property
-    def functions(self):
+    def functions(self) -> dict[str, dict[str, str]]:
         return self.rows["functions"]
 
     @property
-    def variables(self):
+    def variables(self) -> dict[str, dict[str, str]]:
         return self.rows["variables"]
 
     @property
-    def findings(self):
+    def findings(self) -> dict[str, dict[str, str]]:
         return self.rows["findings"]
 
     @property
-    def axes(self):
+    def axes(self) -> dict[str, dict[str, str]]:
         return self.rows["axes"]

@@ -74,6 +74,7 @@ def test_manifest_completeness_fails_when_address_profile_or_status_drifts(tmp_p
 
 def test_family_carries_its_fields_and_both_sides_of_its_relationships():
     family = model._family("JK78C")
+    assert family is not None
 
     assert family["key"] == "sh7058_jk78c"
     assert family["fields"]["members"] == ["JK78C"]
@@ -94,7 +95,10 @@ def test_family_carries_its_fields_and_both_sides_of_its_relationships():
         and "right_family" not in relationship
         for relationship in family["relationships"]
     )
-    assert model._family("JK00C")["key"] == model._family("JK00D")["key"] == "sh7058_8mfk"
+    jk00c = model._family("JK00C")
+    jk00d = model._family("JK00D")
+    assert jk00c is not None and jk00d is not None
+    assert jk00c["key"] == jk00d["key"] == "sh7058_8mfk"
     assert model._family("XXXXX") is None
 
 
@@ -170,6 +174,7 @@ def test_published_definition_names_tables_and_the_tables_of_each_axis(tmp_path,
     path.write_text(PUBLISHED_DEFINITION)
     monkeypatch.setattr(model, "ROOT", root)
     published = model._published_tables({"rom": "JK08A", "published_definition": str(path)})
+    assert published is not None
 
     assert published["source"] == "defs/vq-rom-defs.json"
     assert published["tables"] == {
@@ -192,6 +197,7 @@ def test_published_definition_outside_the_repository_keeps_its_absolute_source(
     path.write_text(PUBLISHED_DEFINITION)
     monkeypatch.setattr(model, "ROOT", root)
     published = model._published_tables({"rom": "JK08A", "published_definition": str(path)})
+    assert published is not None
 
     assert published["source"] == str(path)
 

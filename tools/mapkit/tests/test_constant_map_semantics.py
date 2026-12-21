@@ -34,7 +34,7 @@ def _rows_by_addr(path: Path, key: str) -> dict[str, dict[str, str]]:
 
 def _rom_u16_values(rom: bytes, address: str, count: int) -> tuple[int, ...]:
     offset = int(address, 16)
-    return struct.unpack_from(f">{count}H", rom, offset)
+    return tuple(int(value) for value in struct.unpack_from(f">{count}H", rom, offset))
 
 
 def _normalize_endpoint(lower: int, upper: int, signed_input: int) -> int:

@@ -13,6 +13,7 @@ from __future__ import annotations
 import struct
 from copy import deepcopy
 from dataclasses import dataclass
+from typing import Any
 
 from patches import launch_control as contract
 from patches import launch_control_layout
@@ -78,7 +79,10 @@ CONTROLS = (
         "deg C",
         "x*0.625-40",
         "(x+40)/0.625",
-        "Compared against normalized coolant index 0xFFFF1077 (must be >= Minimum Coolant Temperature; 255 disables upper bound).",
+        (
+            "Compared against normalized coolant index 0xFFFF1077 "
+            "(must be >= Minimum Coolant Temperature; 255 disables upper bound)."
+        ),
         "Launch Control Maximum Coolant Temperature",
         "Launch Control / Activation",
         900011,
@@ -130,7 +134,10 @@ CONTROLS = (
         "ms",
         "x*10.24",
         "x/10.24",
-        "Counts consecutive released ticks (brake released for Stationary, button released for Rolling).",
+        (
+            "Counts consecutive released ticks "
+            "(brake released for Stationary, button released for Rolling)."
+        ),
         "Launch Control Rearm Cooldown Time",
         "Launch Control / Activation",
         900040,
@@ -216,7 +223,10 @@ CONTROLS = (
         "RPM",
         "x*12.5",
         "x/12.5",
-        "Applied to the volatile RAM offset while stationary with brake held and accelerator released.",
+        (
+            "Applied to the volatile RAM offset while stationary with brake held "
+            "and accelerator released."
+        ),
         "Stationary Launch Live RPM Step",
         "Launch Control / Stationary",
         900140,
@@ -250,7 +260,10 @@ CONTROLS = (
         "RPM",
         "x*12.5",
         "x/12.5",
-        "Capped at 655 counts (8187.5 RPM) so CAN 0x180/0x1F9 tachometer wire = native * 100 fits u16.",
+        (
+            "Capped at 655 counts (8187.5 RPM) so CAN 0x180/0x1F9 "
+            "tachometer wire = native * 100 fits u16."
+        ),
         "Stationary Launch Live RPM Maximum",
         "Launch Control / Stationary",
         900160,
@@ -297,11 +310,17 @@ CONTROLS = (
         "rolling_min_pedal",
         0x14,
         "uint16",
-        "Minimum accelerator-pedal word required for Rolling Launch activation (0 disables pedal gate)",
+        (
+            "Minimum accelerator-pedal word required for Rolling Launch activation "
+            "(0 disables pedal gate)"
+        ),
         "raw",
         "x",
         "x",
-        "Compared against 0xFFFF2672 (approx 45 idle .. 170 WOT). 0 disables the pedal gate for Rolling Launch.",
+        (
+            "Compared against 0xFFFF2672 (approx 45 idle .. 170 WOT). "
+            "0 disables the pedal gate for Rolling Launch."
+        ),
         "Rolling Launch Minimum Pedal",
         "Launch Control / Rolling",
         900215,
@@ -318,7 +337,10 @@ CONTROLS = (
         "km/h",
         "x/10",
         "x*10",
-        "Signed 0.1 km/h offset added to the CANCEL capture word. Must lie strictly inside (-abort_above, +abort_below).",
+        (
+            "Signed 0.1 km/h offset added to the CANCEL capture word. "
+            "Must lie strictly inside (-abort_above, +abort_below)."
+        ),
         "Rolling Launch Target Speed Offset",
         "Launch Control / Rolling",
         900216,
@@ -331,11 +353,17 @@ CONTROLS = (
         "window_width",
         0x20,
         "uint8",
-        "Speed-error width over which the Rolling proportional torque fraction falls from 100% to 0%",
+        (
+            "Speed-error width over which the Rolling proportional torque fraction "
+            "falls from 100% to 0%"
+        ),
         "km/h",
         "x/10",
         "x*10",
-        "With e = speed - target, u_p = clamp((window_top - e) * 1000 / width, 0, 1000). Must be >= 1.",
+        (
+            "With e = speed - target, "
+            "u_p = clamp((window_top - e) * 1000 / width, 0, 1000). Must be >= 1."
+        ),
         "Rolling Launch Speed Window Width",
         "Launch Control / Rolling",
         900220,
@@ -460,8 +488,11 @@ SLOT_FIELDS = (
         "0",
         12.5,
         100,
-        "Base Stationary Launch target RPM for this map (adjustable live in RAM via brake + RES/SET). "
-        "Must lie within [Live RPM Minimum, Live RPM Maximum].",
+        (
+            "Base Stationary Launch target RPM for this map "
+            "(adjustable live in RAM via brake + RES/SET). "
+            "Must lie within [Live RPM Minimum, Live RPM Maximum]."
+        ),
     ),
     (
         "stationary_soft_width_native",
@@ -532,7 +563,7 @@ SLOT_FIELDS = (
 )
 
 
-def _slot_controls():
+def _slot_controls() -> tuple[Control, ...]:
     stride = struct.calcsize(contract.SLOT_FORMAT)
     controls = []
     for index in range(contract.SLOT_COUNT):
@@ -579,8 +610,8 @@ ALL_CONTROLS = CONTROLS + SLOT_CONTROLS
 
 @dataclass(frozen=True)
 class DefinitionProjection:
-    maps: dict
-    overrides: dict
+    maps: dict[str, dict[str, Any]]
+    overrides: dict[str, Any]
     configuration_address: str
     stationary_enable_mask_address: str
     rolling_enable_mask_address: str
@@ -593,31 +624,31 @@ class DefinitionProjection:
     enable_bit_count: int
 
     @property
-    def editor_view_count(self):
+    def editor_view_count(self) -> int:
         return self.table_count + self.switch_count + self.bitwise_switch_count
 
-    def address(self, key):
+    def address(self, key: str) -> str:
         return dict(self.control_addresses)[key]
 
 
-def address_key(address):
+def address_key(address: int) -> str:
     return f"{address:08x}"
 
 
-def load_layout():
+def load_layout() -> launch_control_layout.Layout:
     return launch_control_layout.load_layout()
 
 
-def _override_entries(overrides, key):
+def _override_entries(overrides: dict[str, Any], key: str) -> list[dict[str, Any]]:
     entries = overrides.get(key, [])
     if isinstance(entries, dict):
         entries = [entries]
     if not isinstance(entries, list):
-        raise ValueError(f"{key} must be a table or an array of tables")
+        raise TypeError(f"{key} must be a table or an array of tables")
     return entries
 
 
-def _enable_switch(address, branch_label, rom="JK08A"):
+def _enable_switch(address: int, branch_label: str, rom: str = "JK08A") -> dict[str, Any]:
     return {
         "name": f"Launch Control {branch_label} Enable by Map",
         "category": "Launch Control / Map Enable",
@@ -635,22 +666,22 @@ def _enable_switch(address, branch_label, rom="JK08A"):
     }
 
 
-def _scalar_model(address, *, storagetype, semantics, units, scale_expr, to_byte, scale_conf, note):
+def _scalar_model(address: int, control: Control) -> dict[str, Any]:
     return {
         "addr": address_key(address),
         "family": "direct-scalar",
         "dims": 1,
         "width": 1,
         "height": None,
-        "storagetype": storagetype,
+        "storagetype": control.storagetype,
         "confidence": "code",
         "role": "table",
-        "semantics": semantics,
-        "units": units,
-        "scale_expr": scale_expr,
-        "to_byte": to_byte,
-        "scale_conf": scale_conf,
-        "note": note,
+        "semantics": control.semantics,
+        "units": control.units,
+        "scale_expr": control.scale_expr,
+        "to_byte": control.to_byte,
+        "scale_conf": "code",
+        "note": control.note,
         "wrappers": [],
         "kernels": [],
         "steps": [],
@@ -663,56 +694,47 @@ def _scalar_model(address, *, storagetype, semantics, units, scale_expr, to_byte
     }
 
 
-def _scalar_presentation(name, category, order, *, fmt="0.0", fine=None, coarse=None):
+def _scalar_presentation(control: Control) -> dict[str, Any]:
     return {
-        "name": name,
-        "category": category,
-        "order": order,
+        "name": control.name,
+        "category": control.category,
+        "order": control.order,
         "emit": True,
-        "format": fmt,
-        "fine": fine,
-        "coarse": coarse,
+        "format": control.fmt,
+        "fine": control.fine,
+        "coarse": control.coarse,
     }
 
 
-def _configuration_tables(configuration_address):
+def _configuration_tables(
+    configuration_address: int,
+) -> tuple[tuple[int, dict[str, Any], dict[str, Any]], ...]:
     return tuple(
         (
             configuration_address + control.offset,
-            _scalar_model(
-                configuration_address + control.offset,
-                storagetype=control.storagetype,
-                semantics=control.semantics,
-                units=control.units,
-                scale_expr=control.scale_expr,
-                to_byte=control.to_byte,
-                scale_conf="code",
-                note=control.note,
-            ),
-            _scalar_presentation(
-                control.name,
-                control.category,
-                control.order,
-                fmt=control.fmt,
-                fine=control.fine,
-                coarse=control.coarse,
-            ),
+            _scalar_model(configuration_address + control.offset, control),
+            _scalar_presentation(control),
         )
         for control in ALL_CONTROLS
     )
 
 
-def project_definition_model(maps, overrides, layout=None, target_rom=None):
+def project_definition_model(
+    maps: dict[str, dict[str, Any]],
+    overrides: dict[str, Any],
+    layout: launch_control_layout.Layout | None = None,
+    target_rom: str | None = None,
+) -> DefinitionProjection:
     """Add validated Launch Control LCCF v1 controls to a definition model."""
-    layout = layout or load_layout()
-    target_rom = target_rom or layout.rom
+    resolved_layout = layout or load_layout()
+    resolved_rom = target_rom or resolved_layout.rom
     projected_maps = deepcopy(maps)
     projected_overrides = deepcopy(overrides)
     table_overrides = projected_overrides.get("table")
     if not isinstance(table_overrides, dict):
-        raise ValueError("definition overrides must contain a table mapping")
+        raise TypeError("definition overrides must contain a table mapping")
 
-    cfg_addr = layout.configuration.start
+    cfg_addr = resolved_layout.configuration.start
     stat_mask_addr = cfg_addr + STATIONARY_ENABLE_MASK_OFFSET
     roll_mask_addr = cfg_addr + ROLLING_ENABLE_MASK_OFFSET
     pedal_addr = cfg_addr + ROLLING_PEDAL_REQUIREMENT_OFFSET
@@ -734,9 +756,10 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
     for addr in (stat_mask_addr, roll_mask_addr):
         if any(int(str(e.get("address", "-1")), 0) == addr for e in bitwise_switches):
             raise ValueError(f"Launch Control enable-switch address {address_key(addr)} collides")
-    projected_overrides["bitwise_switch"] = deepcopy(bitwise_switches) + [
-        _enable_switch(stat_mask_addr, "Stationary", target_rom),
-        _enable_switch(roll_mask_addr, "Rolling", target_rom),
+    projected_overrides["bitwise_switch"] = [
+        *deepcopy(bitwise_switches),
+        _enable_switch(stat_mask_addr, "Stationary", resolved_rom),
+        _enable_switch(roll_mask_addr, "Rolling", resolved_rom),
     ]
 
     return DefinitionProjection(

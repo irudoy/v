@@ -1,42 +1,26 @@
-#!/usr/bin/env python3
 """Validate map-switching models against the tracked JSON ROM definition pack."""
 
-import json
+from __future__ import annotations
+
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import launch_control_layout, map_switching_layout, rom_checksums
-from tools.mapkit import (
-    build_rom_defs,
-    definition_model,
-    rom_defs_pack,
-)
-from tools.mapkit import launch_control as launch_projection
+from patches import launch_control_layout, map_switching_layout, rom_checksums  # noqa: E402
+from tools.mapkit import build_rom_defs, definition_model, rom_defs_pack  # noqa: E402
+from tools.mapkit import launch_control as launch_projection  # noqa: E402
+from tools.mapkit import rom as romkit  # noqa: E402
+from tools.mapkit import rotational_idle as ri_projection  # noqa: E402
 
 
-def validate():
-    layout = map_switching_layout.load_layout()
-    image = map_switching_layout.validate_image(layout)
-    model = definition_model.build_target_model(layout.rom)
-    projection = model.definition_projection
-    if projection is None:
-        raise ValueError("common JK08A definition disables map switching")
-    if projection.map_switching is None:
-        raise ValueError("common JK08A definition disables map switching")
-    if projection.rolling_launch is None:
-        raise ValueError("common JK08A definition disables Rolling Launch controls")
-    if projection.rotational_idle is None:
-        raise ValueError("common JK08A definition disables Rotational Idle controls")
-
-    rom_json = build_rom_defs.build_rom_entry(
-        model,
-        checksum_layout=rom_checksums.layout_for_rom(layout.rom, for_build=False),
-    )
-
+def _validate_materialized_slots(
+    layout: map_switching_layout.Layout,
+    image: romkit.Image,
+) -> None:
     materialized = map_switching_layout.materialize_calibration_copies(layout, image)
     for family in layout.families:
         source = materialized[
@@ -46,9 +30,13 @@ def validate():
             if materialized[address : address + family.byte_length] != source:
                 raise ValueError(f"{family.key}: slot at {address:#x} differs from map 1")
 
-    json_tables = {(t["name"], t["address"], t["category"]): t for t in rom_json["tables"]}
-    json_by_name = {t["name"]: t for t in rom_json["tables"]}
 
+def _validate_map_switching_tables(
+    layout: map_switching_layout.Layout,
+    projection: definition_model.AppliedDefinitionProjections,
+    rom_json: dict[str, Any],
+    json_by_name: dict[str, dict[str, Any]],
+) -> None:
     if "Map 5 - Exhaust CVTC Target - Main" not in json_by_name:
         raise ValueError("JSON projection lacks Map 5 exhaust CVTC target")
     if (
@@ -60,8 +48,21 @@ def validate():
         raise ValueError("JSON projection creates a separate map-switching group")
     if projection.slot_editor_view_count != 70:
         raise ValueError("runtime does not expose 70 slot-specific editor views")
-    launch = projection.rolling_launch
-    configuration = launch_control_layout.load_layout().configuration.start
+
+    json_tables = {(t["name"], t["address"], t["category"]) for t in rom_json["tables"]}
+    for family in layout.families:
+        for address in family.all_slot_addresses:
+            key = f"{address:08x}"
+            name = projection.overrides["table"][key]["name"]
+            category = projection.overrides["table"][key]["category"]
+            if (name, address, category) not in json_tables:
+                raise ValueError(f"JSON definition lacks {name} at {address:#x}")
+
+
+def _validate_launch_addresses(
+    launch: launch_projection.DefinitionProjection,
+    configuration: int,
+) -> dict[str, tuple[str, int]]:
     if (
         launch.stationary_enable_mask_address
         != f"{configuration + launch_projection.STATIONARY_ENABLE_MASK_OFFSET:08x}"
@@ -85,6 +86,15 @@ def validate():
         key: f"{address:08x}" for key, (_name, address) in expected_controls.items()
     }:
         raise ValueError("Launch Control control addresses differ")
+    return expected_controls
+
+
+def _validate_launch_control(
+    launch: launch_projection.DefinitionProjection,
+    json_by_name: dict[str, dict[str, Any]],
+) -> None:
+    configuration = launch_control_layout.load_layout().configuration.start
+    expected_controls = _validate_launch_addresses(launch, configuration)
     if launch.masked_view_count != 0:
         raise ValueError("Launch Control still exposes masked table views")
     if launch.table_count != len(expected_controls) or launch.switch_count != 0:
@@ -100,6 +110,13 @@ def validate():
             raise ValueError(f"JSON projection lacks {name} at {address:#x}")
         if entry["type"] != "1D" or entry["x_axis"] is not None or entry["y_axis"] is not None:
             raise ValueError(f"JSON projection does not emit {name} as a native 1D scalar")
+
+
+def _validate_bitwise_and_rotational_idle(
+    ri: ri_projection.DefinitionProjection,
+    rom_json: dict[str, Any],
+    json_by_name: dict[str, dict[str, Any]],
+) -> None:
     bitwise_json = [t for t in rom_json["tables"] if t["type"] == "BitwiseSwitch"]
     if len(bitwise_json) != 3:
         raise ValueError("JSON projection lacks the expected three bitwise switches")
@@ -114,7 +131,6 @@ def validate():
         ri_bit = f"Map {slot} - Rotational Idle Enable"
         if ri_bit not in all_bit_names:
             raise ValueError(f"JSON bitwise switch lacks {ri_bit}")
-    ri = projection.rotational_idle
     if ri.table_count != 18 or ri.bitwise_switch_count != 1 or ri.enable_bit_count != 5:
         raise ValueError("Rotational Idle projection counts differ")
     for name in (
@@ -126,21 +142,44 @@ def validate():
         if entry is None or entry["type"] != "1D" or entry["x_axis"] is not None:
             raise ValueError(f"JSON projection lacks native 1D scalar {name}")
 
-    for family in layout.families:
-        for slot, address in enumerate(family.all_slot_addresses, 1):
-            key = f"{address:08x}"
-            name = projection.overrides["table"][key]["name"]
-            category = projection.overrides["table"][key]["category"]
-            if (name, address, category) not in json_tables:
-                raise ValueError(f"JSON definition lacks {name} at {address:#x}")
 
+def _validate_tracked_pack(rom: str, rom_json: dict[str, Any]) -> None:
     pack_path = ROOT / "defs" / "rom-defs"
     pack = rom_defs_pack.load_resolved_pack(pack_path)
     if "JK08A-MS5" in pack:
         raise ValueError("JSON definition pack contains a separate MS5 identity")
-    tracked_rom = pack.get(layout.rom)
+    tracked_rom = pack.get(rom)
     if tracked_rom is None or rom_defs_pack.unfreeze(tracked_rom) != rom_json:
         raise ValueError("tracked defs/rom-defs JK08A entry differs from the projection")
+
+
+def validate() -> dict[str, int]:
+    layout = map_switching_layout.load_layout()
+    image = map_switching_layout.validate_image(layout)
+    model = definition_model.build_target_model(layout.rom)
+    projection = model.definition_projection
+    if projection is None or projection.map_switching is None:
+        raise ValueError("common JK08A definition disables map switching")
+    if projection.rolling_launch is None:
+        raise ValueError("common JK08A definition disables Rolling Launch controls")
+    if not isinstance(projection.rolling_launch, launch_projection.DefinitionProjection):
+        raise TypeError("unexpected Rolling Launch projection type")
+    if projection.rotational_idle is None:
+        raise ValueError("common JK08A definition disables Rotational Idle controls")
+    if not isinstance(projection.rotational_idle, ri_projection.DefinitionProjection):
+        raise TypeError("unexpected Rotational Idle projection type")
+
+    rom_json = build_rom_defs.build_rom_entry(
+        model,
+        checksum_layout=rom_checksums.layout_for_rom(layout.rom, for_build=False),
+    )
+    json_by_name = {t["name"]: t for t in rom_json["tables"]}
+
+    _validate_materialized_slots(layout, image)
+    _validate_map_switching_tables(layout, projection, rom_json, json_by_name)
+    _validate_launch_control(projection.rolling_launch, json_by_name)
+    _validate_bitwise_and_rotational_idle(projection.rotational_idle, rom_json, json_by_name)
+    _validate_tracked_pack(layout.rom, rom_json)
 
     return {
         "canonical_graph_maps": model.catalog_map_count,
@@ -152,15 +191,15 @@ def validate():
         "slot_editor_views": projection.slot_editor_view_count,
         "rolling_launch_tables": projection.rolling_launch.table_count,
         "rolling_launch_switches": projection.rolling_launch.switch_count,
-        "rolling_launch_bitwise_switches": (projection.rolling_launch.bitwise_switch_count),
+        "rolling_launch_bitwise_switches": projection.rolling_launch.bitwise_switch_count,
         "rolling_launch_enable_bits": projection.rolling_launch.enable_bit_count,
         "rotational_idle_tables": projection.rotational_idle.table_count,
-        "rotational_idle_bitwise_switches": (projection.rotational_idle.bitwise_switch_count),
+        "rotational_idle_bitwise_switches": projection.rotational_idle.bitwise_switch_count,
         "json_tables": len(rom_json["tables"]),
     }
 
 
-def main():
+def main() -> None:
     stats = validate()
     print(
         "map-switching definition model: "

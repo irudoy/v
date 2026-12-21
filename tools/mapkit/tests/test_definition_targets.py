@@ -46,7 +46,10 @@ class DefinitionTargetsTest(unittest.TestCase):
                     rom in RELOCATED_ROMS,
                 )
                 address = target.romid["internalidaddress"]
-                identity = target.romid["internalidstring"].encode("ascii")
+                internal_id = target.romid["internalidstring"]
+                assert isinstance(address, int)
+                assert isinstance(internal_id, str)
+                identity = internal_id.encode("ascii")
                 self.assertEqual(
                     target.image.data[address : address + len(identity)],
                     identity,

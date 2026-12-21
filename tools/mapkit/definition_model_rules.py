@@ -1,77 +1,93 @@
 """Validation rules, override parsers, and emission gates for ROM definitions."""
 
-import csv
-import os
+from __future__ import annotations
+
 import re
 import sys
 from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-DEFS = os.path.join(ROOT, "defs")
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
-if __package__:
-    from . import (
-        calibrator_descriptions,
-        definition_targets,
-        presentation,
-    )
-    from . import rom as romkit
-else:
-    sys.path.insert(0, os.path.dirname(HERE))
-    from mapkit import (
-        calibrator_descriptions,
-        definition_targets,
-        presentation,
-    )
-    from mapkit import rom as romkit
+from tools.mapkit import calibrator_descriptions, definition_targets, presentation
+from tools.mapkit.definition_model_switches import (
+    BITWISE_SWITCH_FIELDS,
+    BITWISE_SWITCH_REQUIRED_FIELDS,
+    BITWISE_SWITCH_STORAGE_BITS,
+    DTC_ATTRIBUTE_SIZE,
+    DTC_CATEGORY,
+    DTC_FIELDS,
+    DTC_RECORD_SIZE,
+    SWITCH_FIELDS,
+    SWITCH_REQUIRED_FIELDS,
+    SWITCH_STORAGE_BYTES,
+    bitwise_switches,
+    dtc_records,
+    hex_bytes,
+    stock_state_first,
+    validate_switch,
+)
 from tools.memgraph import provenance
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+__all__ = [
+    "AXIS_NAMES",
+    "BITWISE_SWITCH_FIELDS",
+    "BITWISE_SWITCH_REQUIRED_FIELDS",
+    "BITWISE_SWITCH_STORAGE_BITS",
+    "CHANNEL_FIELDS",
+    "CHANNEL_KEY_RE",
+    "CHANNEL_OPERAND_RE",
+    "DEFS",
+    "DTC_ATTRIBUTE_SIZE",
+    "DTC_CATEGORY",
+    "DTC_FIELDS",
+    "DTC_RECORD_SIZE",
+    "ESTABLISHED_SCALE",
+    "HERE",
+    "LEVELS",
+    "MAP_SWITCHING_FIELDS",
+    "MASKED_VIEW_FIELDS",
+    "PRESENTATION_FIELDS",
+    "ROLLING_LAUNCH_FIELDS",
+    "ROMID_FIELDS",
+    "ROOT",
+    "ROTATIONAL_IDLE_FIELDS",
+    "SWITCH_FIELDS",
+    "SWITCH_REQUIRED_FIELDS",
+    "SWITCH_STORAGE_BYTES",
+    "ChannelBinding",
+    "axis_channel",
+    "bitwise_switches",
+    "channel_bindings",
+    "definition_failure",
+    "dtc_records",
+    "emittable",
+    "hex_bytes",
+    "hexa",
+    "is_scalar_1d",
+    "map_lookup_operands",
+    "map_switching_enabled",
+    "masked_views",
+    "presentation_default_emit",
+    "rolling_launch_enabled",
+    "rotational_idle_enabled",
+    "static_axis_channel",
+    "stock_state_first",
+    "table_description",
+    "table_emit_enabled",
+    "validate_switch",
+]
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent.parent
+DEFS = ROOT / "defs"
 
 LEVELS = ("pattern", "candidate", "code", "silicon")  # confidence ladder from section 5
 ESTABLISHED_SCALE = frozenset({"code", "silicon"})  # multiplier fixed by code or hardware
 
 ROMID_FIELDS = definition_targets.ROMID_FIELDS
-SWITCH_FIELDS = (
-    "name",
-    "category",
-    "address",
-    "storage",
-    "size",
-    "endian",
-)
-SWITCH_REQUIRED_FIELDS = (
-    "name",
-    "category",
-    "address",
-    "storage",
-    "size",
-    "endian",
-)
-SWITCH_STORAGE_BYTES = {"uint8": 1, "uint16": 2, "uint32": 4}
-BITWISE_SWITCH_FIELDS = (
-    "name",
-    "category",
-    "address",
-    "storage",
-    "endian",
-)
-BITWISE_SWITCH_REQUIRED_FIELDS = BITWISE_SWITCH_FIELDS
-BITWISE_SWITCH_STORAGE_BITS = {"uint8": 8, "uint16": 16, "uint32": 32}
-DTC_FIELDS = (
-    "index",
-    "dtc",
-    "record_addr",
-    "attribute_addr",
-    "stock_attribute",
-    "disabled_attribute",
-    "group",
-    "confidence",
-    "note",
-)
-DTC_RECORD_SIZE = 12
-DTC_ATTRIBUTE_SIZE = 2
-DTC_CATEGORY = "Diagnostics / DTC"
 MASKED_VIEW_FIELDS = (
     "source",
     "name",
@@ -101,7 +117,7 @@ AXIS_NAMES = {
 }
 
 
-def hexa(a):
+def hexa(a: int | str) -> str:
     """Format a graph address (eight hexadecimal digits or int) as ``0xXXXXX``."""
     text = f"{a:X}" if isinstance(a, int) else str(a).upper()
     return "0x" + text.lstrip("0").rjust(5, "0")
@@ -117,45 +133,50 @@ class ChannelBinding:
     static_axis_name: str | None
 
 
-def channel_bindings(ovr):
+def _parse_channel_entry(operand: str, entry: object) -> ChannelBinding:
+    where = f"[channel.{operand}]"
+    if not CHANNEL_OPERAND_RE.match(operand):
+        sys.exit(f"{where}: the operand is not eight lowercase hexadecimal digits")
+    if not isinstance(entry, dict):
+        sys.exit(f"{where} must be a TOML table")
+    unknown = sorted(set(entry) - set(CHANNEL_FIELDS))
+    if unknown:
+        sys.exit(f"{where} contains unknown fields " + ", ".join(unknown))
+    for field in CHANNEL_FIELDS:
+        if field in entry and (not isinstance(entry[field], str) or not entry[field]):
+            sys.exit(f"{where}: {field} must be a non-empty string")
+    key = entry.get("key")
+    if not isinstance(key, str) or not key:
+        sys.exit(f"{where}: key must be a non-empty string")
+    if not CHANNEL_KEY_RE.match(key):
+        sys.exit(f"{where}: key must not contain whitespace")
+    # A channel is comparable with stored axis points through their units
+    # and with reviewed static labels through the axis name.
+    if "units" not in entry and "static_axis_name" not in entry:
+        sys.exit(f"{where}: units or static_axis_name is required")
+    # The scale repeats the expression of the stored points it is compared with.
+    if "scale" in entry and "units" not in entry:
+        sys.exit(f"{where}: scale belongs to stored axis points and requires units")
+    return ChannelBinding(
+        key,
+        entry.get("units"),
+        entry.get("scale"),
+        entry.get("static_axis_name"),
+    )
+
+
+def channel_bindings(ovr: Mapping[str, Any]) -> dict[str, ChannelBinding]:
     """Return the declared lookup operands: operand address -> ChannelBinding."""
     section = ovr.get("channel", {})
     if not isinstance(section, dict):
         sys.exit("channel must be a TOML table")
-    bindings = {}
-    for operand, entry in section.items():
-        where = f"[channel.{operand}]"
-        if not CHANNEL_OPERAND_RE.match(operand):
-            sys.exit(f"{where}: the operand is not eight lowercase hexadecimal digits")
-        if not isinstance(entry, dict):
-            sys.exit(f"{where} must be a TOML table")
-        unknown = sorted(set(entry) - set(CHANNEL_FIELDS))
-        if unknown:
-            sys.exit(f"{where} contains unknown fields " + ", ".join(unknown))
-        for field in CHANNEL_FIELDS:
-            if field in entry and (not isinstance(entry[field], str) or not entry[field]):
-                sys.exit(f"{where}: {field} must be a non-empty string")
-        if not isinstance(entry.get("key"), str) or not entry["key"]:
-            sys.exit(f"{where}: key must be a non-empty string")
-        if not CHANNEL_KEY_RE.match(entry["key"]):
-            sys.exit(f"{where}: key must not contain whitespace")
-        # A channel is comparable with stored axis points through their units
-        # and with reviewed static labels through the axis name.
-        if "units" not in entry and "static_axis_name" not in entry:
-            sys.exit(f"{where}: units or static_axis_name is required")
-        # The scale repeats the expression of the stored points it is compared with.
-        if "scale" in entry and "units" not in entry:
-            sys.exit(f"{where}: scale belongs to stored axis points and requires units")
-        bindings[operand] = ChannelBinding(
-            entry["key"],
-            entry.get("units"),
-            entry.get("scale"),
-            entry.get("static_axis_name"),
-        )
-    return bindings
+    return {
+        str(operand): _parse_channel_entry(str(operand), entry)
+        for operand, entry in section.items()
+    }
 
 
-def map_lookup_operands(m):
+def map_lookup_operands(m: Mapping[str, Any]) -> set[str]:
     """Return the runtime operands the map evidence records as lookup inputs."""
     try:
         tokens = provenance.parse_evidence(
@@ -164,13 +185,17 @@ def map_lookup_operands(m):
     except provenance.ProvenanceError as error:
         sys.exit(str(error))
     return {
-        token.target_addr
+        str(token.target_addr)
         for token in tokens
         if token.role == "indexed_by" and token.value == token.target_addr
     }
 
 
-def static_axis_channel(m, o, ovr):
+def static_axis_channel(
+    m: Mapping[str, Any],
+    o: Mapping[str, Any],
+    ovr: Mapping[str, Any],
+) -> str | None:
     """Return the canonical telemetry channel key that follows a static axis, or None.
 
     Reviewed labels replace stored points, so the map names the lookup operand
@@ -192,7 +217,7 @@ def static_axis_channel(m, o, ovr):
     binding = channel_bindings(ovr).get(operand)
     if binding is None:
         sys.exit(f"{where}: [channel.{operand}] is not declared")
-    if not binding.static_axis_name:
+    if binding.static_axis_name is None:
         sys.exit(f"{where}: [channel.{operand}] declares no static_axis_name")
     name = o.get("static_axis_name")
     if name != binding.static_axis_name:
@@ -204,7 +229,7 @@ def static_axis_channel(m, o, ovr):
     return binding.key
 
 
-def axis_channel(x, ovr):
+def axis_channel(x: Mapping[str, Any], ovr: Mapping[str, Any]) -> str | None:
     """Return the canonical telemetry channel key that follows an axis, or None.
 
     Live tracking compares a telemetry value with the displayed axis points, so
@@ -234,255 +259,21 @@ def axis_channel(x, ovr):
     return binding.key if x.get("scale_conf") in ESTABLISHED_SCALE else None
 
 
-def hex_bytes(data):
-    """Format bytes for descriptions and switch state data."""
-    return " ".join(f"{byte:02X}" for byte in data)
-
-
-def dtc_records(rom, image=None, manifest_path=None):
-    """Load and validate code-level DTC records against the exact stock ROM."""
-    manifest_path = manifest_path or os.path.join(DEFS, "registries", f"{rom}.dtc.csv")
-    if not os.path.exists(manifest_path):
-        return []
-    image = image or romkit.load(rom)
-    with open(manifest_path, newline="", encoding="utf-8") as source:
-        csv_reader = csv.DictReader(source)
-        missing = [field for field in DTC_FIELDS if field not in (csv_reader.fieldnames or [])]
-        if missing:
-            sys.exit(f"{os.path.basename(manifest_path)}: missing fields " + ", ".join(missing))
-        rows = list(csv_reader)
-
-    records = []
-    for row_index, row in enumerate(rows, 2):
-        if row["confidence"] != "code":
-            continue
-        try:
-            record_index = int(row["index"], 10)
-            record_addr = int(row["record_addr"], 16)
-            attribute_addr = int(row["attribute_addr"], 16)
-            dtc_code = int(row["dtc"][1:], 16)
-            stock_attribute = bytes.fromhex(row["stock_attribute"])
-            disabled_attribute = bytes.fromhex(row["disabled_attribute"])
-        except (TypeError, ValueError):
-            sys.exit(
-                f"{os.path.basename(manifest_path)}:{row_index}: invalid DTC, address, or attribute"
-            )
-        if record_index < 0:
-            sys.exit(
-                f"{os.path.basename(manifest_path)}:{row_index}: DTC index must be non-negative"
-            )
-        if len(stock_attribute) != DTC_ATTRIBUTE_SIZE:
-            sys.exit(
-                f"{os.path.basename(manifest_path)}:{row_index}: attribute must occupy two bytes"
-            )
-        if len(disabled_attribute) != DTC_ATTRIBUTE_SIZE:
-            sys.exit(
-                f"{os.path.basename(manifest_path)}:{row_index}: "
-                "disabled attribute must occupy two bytes"
-            )
-        record = image.data[record_addr : record_addr + DTC_RECORD_SIZE]
-        if len(record) != DTC_RECORD_SIZE:
-            sys.exit(
-                f"{os.path.basename(manifest_path)}:{row_index}: descriptor extends beyond ROM"
-            )
-        if int.from_bytes(record[6:8], "big") != dtc_code:
-            sys.exit(
-                f"{os.path.basename(manifest_path)}:{row_index}: "
-                f"descriptor at {record_addr:#x} does not contain {row['dtc']}"
-            )
-        actual_attribute = image.data[attribute_addr : attribute_addr + len(stock_attribute)]
-        if actual_attribute != stock_attribute:
-            sys.exit(
-                f"{os.path.basename(manifest_path)}:{row_index}: "
-                f"attribute at {attribute_addr:#x} does not match stock"
-            )
-
-        note = row["note"].split(";", 1)[0].rstrip(".")
-        records.append(
-            {
-                "index": record_index,
-                "dtc": row["dtc"],
-                "record_addr": record_addr,
-                "attribute_addr": attribute_addr,
-                "record": record,
-                "stock_attribute": stock_attribute,
-                "disabled_attribute": disabled_attribute,
-                "group": row["group"],
-                "note": note,
-            }
-        )
-    return records
-
-
-def stock_state_first(switches, image):
-    """Put first in each switch the state that holds the stock bytes of the image.
-
-    The first state represents the stock baseline of the image. A switch whose
-    stock bytes match no state, such as a control in erased runtime space, keeps
-    its order.
-    """
-    ordered = []
-    for entry in switches:
-        try:
-            states = entry["state"]
-            address = int(str(entry["address"]), 16)
-            data = [bytes.fromhex(" ".join(str(state["data"]).split())) for state in states]
-        except (KeyError, TypeError, ValueError):
-            ordered.append(entry)
-            continue
-        stock = [
-            index
-            for index, raw in enumerate(data)
-            if raw and image.data[address : address + len(raw)] == raw
-        ]
-        if len(stock) == 1 and stock[0] != 0:
-            entry = dict(entry)
-            entry["state"] = [states[stock[0]]] + [
-                state for index, state in enumerate(states) if index != stock[0]
-            ]
-        ordered.append(entry)
-    return ordered
-
-
-def validate_switch(entry, index):
-    """Validate one switch entry from overrides."""
-    if not isinstance(entry, dict):
-        sys.exit(f"switch #{index} must be a TOML table")
-    unknown = sorted(set(entry) - set(SWITCH_FIELDS) - {"description", "state"})
-    if unknown:
-        sys.exit(f"switch #{index} contains unknown fields {', '.join(unknown)}")
-    missing = [k for k in SWITCH_REQUIRED_FIELDS if k not in entry]
-    if missing:
-        sys.exit(f"switch #{index} is missing fields {', '.join(missing)}")
-    if isinstance(entry["size"], bool):
-        sys.exit(f"switch #{index}: size must be an integer")
-    try:
-        element_count = int(entry["size"])
-    except (TypeError, ValueError):
-        sys.exit(f"switch #{index}: size must be an integer")
-    element_size = SWITCH_STORAGE_BYTES.get(entry["storage"])
-    if element_count <= 0 or element_size is None:
-        sys.exit(f"switch #{index}: invalid size or storage")
-    expected_bytes = element_count * element_size
-    states = entry.get("state", [])
-    if not isinstance(states, list) or len(states) < 2:
-        sys.exit(f"switch #{index}: state must be an array with at least two states")
-    for state_index, state in enumerate(states, 1):
-        if not isinstance(state, dict):
-            sys.exit(f"switch #{index}, state #{state_index} must be a TOML table")
-        unknown_state = sorted(set(state) - {"name", "data"})
-        if unknown_state:
-            sys.exit(
-                f"switch #{index}, state #{state_index} contains unknown fields "
-                + ", ".join(unknown_state)
-            )
-        missing_state = [k for k in ("name", "data") if k not in state]
-        if missing_state:
-            sys.exit(
-                f"switch #{index}, state #{state_index} is missing fields "
-                + ", ".join(missing_state)
-            )
-        tokens = str(state["data"]).split()
-        try:
-            raw = (
-                bytes.fromhex(" ".join(tokens)) if all(len(token) == 2 for token in tokens) else b""
-            )
-        except ValueError:
-            raw = b""
-        if len(tokens) != expected_bytes or len(raw) != expected_bytes:
-            sys.exit(
-                f"switch #{index}, state #{state_index}: data must contain "
-                f"{expected_bytes} hexadecimal bytes"
-            )
-
-
-def bitwise_switches(overrides):
-    """Validate and normalize bitwise switches."""
-    entries = overrides.get("bitwise_switch", [])
-    if isinstance(entries, dict):
-        entries = [entries]
-    if not isinstance(entries, list):
-        sys.exit("bitwise_switch must be a table or an array of tables")
-
-    normalized = []
-    for index, entry in enumerate(entries, 1):
-        if not isinstance(entry, dict):
-            sys.exit(f"bitwise_switch #{index} must be a TOML table")
-        unknown = sorted(set(entry) - set(BITWISE_SWITCH_FIELDS) - {"description", "bit"})
-        if unknown:
-            sys.exit(f"bitwise_switch #{index} contains unknown fields " + ", ".join(unknown))
-        missing = [key for key in BITWISE_SWITCH_REQUIRED_FIELDS if key not in entry]
-        if missing:
-            sys.exit(f"bitwise_switch #{index} is missing fields " + ", ".join(missing))
-        storage_bits = BITWISE_SWITCH_STORAGE_BITS.get(entry["storage"])
-        if storage_bits is None:
-            sys.exit(f"bitwise_switch #{index}: unsupported storage {entry['storage']}")
-        try:
-            address = int(str(entry["address"]), 0)
-        except ValueError:
-            sys.exit(f"bitwise_switch #{index}: address must be hexadecimal")
-        if address < 0:
-            sys.exit(f"bitwise_switch #{index}: address is negative")
-
-        bits = entry.get("bit", [])
-        if isinstance(bits, dict):
-            bits = [bits]
-        if not isinstance(bits, list) or not bits:
-            sys.exit(f"bitwise_switch #{index}: bit must be a non-empty array")
-        normalized_bits = []
-        names = set()
-        positions = set()
-        for bit_index, bit in enumerate(bits, 1):
-            if not isinstance(bit, dict):
-                sys.exit(f"bitwise_switch #{index}, bit #{bit_index} must be a table")
-            unknown_bit = sorted(set(bit) - {"name", "position"})
-            if unknown_bit:
-                sys.exit(
-                    f"bitwise_switch #{index}, bit #{bit_index} contains unknown "
-                    "fields " + ", ".join(unknown_bit)
-                )
-            missing_bit = [key for key in ("name", "position") if key not in bit]
-            if missing_bit:
-                sys.exit(
-                    f"bitwise_switch #{index}, bit #{bit_index} is missing fields "
-                    + ", ".join(missing_bit)
-                )
-            name = str(bit["name"]).strip()
-            try:
-                position = int(bit["position"])
-            except (TypeError, ValueError):
-                sys.exit(f"bitwise_switch #{index}, bit #{bit_index}: position must be an integer")
-            if not name:
-                sys.exit(f"bitwise_switch #{index}, bit #{bit_index}: name is empty")
-            if name in names:
-                sys.exit(f"bitwise_switch #{index}: duplicate bit name {name}")
-            if position in positions:
-                sys.exit(f"bitwise_switch #{index}: duplicate bit position {position}")
-            if position < 0 or position >= storage_bits:
-                sys.exit(
-                    f"bitwise_switch #{index}, bit #{bit_index}: position "
-                    f"{position} is outside {entry['storage']}"
-                )
-            names.add(name)
-            positions.add(position)
-            normalized_bits.append({"name": name, "position": position})
-
-        normalized_entry = dict(entry)
-        normalized_entry["address"] = f"0x{address:X}"
-        normalized_entry["bit"] = normalized_bits
-        normalized.append(normalized_entry)
-    return normalized
-
-
-def _table_description(m, *, name=None, mask=None, strict=False):
+def table_description(
+    m: Mapping[str, Any],
+    *,
+    name: str | None = None,
+    mask: int | str | None = None,
+    strict: bool = False,
+) -> str:
     """Return the calibrator-oriented description for a table, view, or scalar.
 
     Resolves curated calibrator prose from ``defs/calibrator-descriptions.toml``
     when ``name`` is supplied so reverse-engineering proof notes stay in KB
     rather than polluting editor tooltips.
     """
-    if name:
-        fallback_parts = []
+    if bool(name):
+        fallback_parts: list[str] = []
         semantics = " ".join((m.get("semantics") or "").split())
         if semantics:
             fallback_parts.append(semantics if semantics[-1] in ".!?" else f"{semantics}.")
@@ -491,7 +282,7 @@ def _table_description(m, *, name=None, mask=None, strict=False):
             fallback=" ".join(fallback_parts),
             strict=strict,
         )
-    parts = []
+    parts: list[str] = []
     semantics = " ".join((m.get("semantics") or "").split())
     if semantics:
         parts.append(semantics if semantics[-1] in ".!?" else f"{semantics}.")
@@ -503,53 +294,67 @@ def _table_description(m, *, name=None, mask=None, strict=False):
     return " ".join(parts)
 
 
-def is_scalar_1d(m):
+_table_description = table_description
+
+
+def is_scalar_1d(m: Mapping[str, Any]) -> bool:
     """Return True when a calibration is a native 1x1 scalar with no axis."""
-    return m["dims"] == 1 and m["width"] == 1 and not m["axis_x"] and not m["steps"]
+    return bool(m["dims"] == 1 and m["width"] == 1 and not m["axis_x"] and not m["steps"])
 
 
-def masked_views(ovr, emitted):
+def _parse_masked_view(
+    entry: object,
+    index: int,
+    emitted: Mapping[str, Any],
+    ovr: Mapping[str, Any],
+) -> dict[str, Any]:
+    if not isinstance(entry, dict):
+        sys.exit(f"masked_view #{index} must be a TOML table")
+    unknown = sorted(set(entry) - set(MASKED_VIEW_FIELDS))
+    if unknown:
+        sys.exit(f"masked_view #{index} contains unknown fields " + ", ".join(unknown))
+    required = ("source", "name", "category", "mask", "units", "expression", "to_byte")
+    missing = [key for key in required if key not in entry]
+    if missing:
+        sys.exit(f"masked_view #{index} is missing fields " + ", ".join(missing))
+    view = dict(entry)
+    view["source"] = str(view["source"]).lower()
+    view["mask"] = str(view["mask"]).upper()
+    if view["source"] not in emitted:
+        sys.exit(
+            f"masked_view #{index}: source map {view['source']} does not pass the emission gate"
+        )
+    try:
+        mask = int(view["mask"], 16)
+    except ValueError:
+        sys.exit(f"masked_view #{index}: mask is not a hexadecimal number")
+    bits = {"uint8": 8, "uint16": 16, "uint32": 32}.get(emitted[view["source"]]["storagetype"])
+    if bits is None or mask <= 0 or mask >= (1 << bits):
+        sys.exit(f"masked_view #{index}: mask is outside {emitted[view['source']]['storagetype']}")
+    primary_mask = ovr["table"][view["source"]].get("mask")
+    if primary_mask and int(str(primary_mask), 16) & mask:
+        sys.exit(f"masked_view #{index}: mask overlaps the primary table")
+    return view
+
+
+def masked_views(
+    ovr: Mapping[str, Any],
+    emitted: Mapping[str, Any],
+) -> tuple[list[dict[str, Any]], dict[str, list[dict[str, Any]]]]:
     """Validate presentation-only masked views and group them by source map."""
     entries = ovr.get("masked_view", [])
     if isinstance(entries, dict):
         entries = [entries]
     if not isinstance(entries, list):
         sys.exit("masked_view must be a table or an array of tables")
-    by_source = {}
+    by_source: dict[str, list[dict[str, Any]]] = {}
     for index, entry in enumerate(entries, 1):
-        if not isinstance(entry, dict):
-            sys.exit(f"masked_view #{index} must be a TOML table")
-        unknown = sorted(set(entry) - set(MASKED_VIEW_FIELDS))
-        if unknown:
-            sys.exit(f"masked_view #{index} contains unknown fields " + ", ".join(unknown))
-        required = ("source", "name", "category", "mask", "units", "expression", "to_byte")
-        missing = [key for key in required if key not in entry]
-        if missing:
-            sys.exit(f"masked_view #{index} is missing fields " + ", ".join(missing))
-        view = dict(entry)
-        view["source"] = str(view["source"]).lower()
-        view["mask"] = str(view["mask"]).upper()
-        if view["source"] not in emitted:
-            sys.exit(
-                f"masked_view #{index}: source map {view['source']} does not pass the emission gate"
-            )
-        try:
-            mask = int(view["mask"], 16)
-        except ValueError:
-            sys.exit(f"masked_view #{index}: mask is not a hexadecimal number")
-        bits = {"uint8": 8, "uint16": 16, "uint32": 32}.get(emitted[view["source"]]["storagetype"])
-        if not bits or mask <= 0 or mask >= (1 << bits):
-            sys.exit(
-                f"masked_view #{index}: mask is outside {emitted[view['source']]['storagetype']}"
-            )
-        primary_mask = ovr["table"][view["source"]].get("mask")
-        if primary_mask and int(str(primary_mask), 16) & mask:
-            sys.exit(f"masked_view #{index}: mask overlaps the primary table")
+        view = _parse_masked_view(entry, index, emitted, ovr)
         by_source.setdefault(view["source"], []).append(view)
     return entries, by_source
 
 
-def presentation_default_emit(ovr):
+def presentation_default_emit(ovr: Mapping[str, Any]) -> bool:
     """Return the default tuner-definition visibility selected by the presentation layer."""
     entry = ovr.get("presentation", {})
     if not isinstance(entry, dict):
@@ -563,16 +368,20 @@ def presentation_default_emit(ovr):
     return value
 
 
-def table_emit_enabled(entry, default, address=None):
+def table_emit_enabled(
+    entry: Mapping[str, Any],
+    default: bool,  # noqa: FBT001
+    address: str | None = None,
+) -> bool:
     """Apply an optional per-table visibility override to the presentation default."""
     value = entry.get("emit", default)
     if not isinstance(value, bool):
-        prefix = f"[table.{address}]: " if address else ""
+        prefix = f"[table.{address}]: " if bool(address) else ""
         sys.exit(prefix + "emit must be a boolean")
     return value
 
 
-def map_switching_enabled(overrides):
+def map_switching_enabled(overrides: Mapping[str, Any]) -> bool:
     """Return whether the common definition includes map-switching slots."""
     config = overrides.get("map_switching")
     if config is None:
@@ -588,7 +397,7 @@ def map_switching_enabled(overrides):
     return enabled
 
 
-def rolling_launch_enabled(overrides):
+def rolling_launch_enabled(overrides: Mapping[str, Any]) -> bool:
     """Return whether the common definition includes Rolling Launch controls."""
     config = overrides.get("rolling_launch")
     if config is None:
@@ -604,7 +413,7 @@ def rolling_launch_enabled(overrides):
     return enabled
 
 
-def rotational_idle_enabled(overrides, layout_rom):
+def rotational_idle_enabled(overrides: Mapping[str, Any], layout_rom: str) -> bool:
     """Return whether the common definition includes Rotational Idle controls."""
     config = overrides.get("rotational_idle")
     if config is None:
@@ -620,9 +429,7 @@ def rotational_idle_enabled(overrides, layout_rom):
     return enabled
 
 
-def emittable(m, axes, ovr=None):
-    """Return the section 9 emission-gate failure reason, or None when a map can be emitted."""
-    ovr = ovr or {}
+def _check_map_metadata(m: Mapping[str, Any]) -> str | None:
     if m["role"] != "table":
         return f"role {m['role']}"
     if not m["semantics"]:
@@ -631,6 +438,10 @@ def emittable(m, axes, ovr=None):
         return "missing scaling"
     if LEVELS.index(m["confidence"]) < LEVELS.index("candidate"):
         return f"confidence {m['confidence']}"
+    return None
+
+
+def _check_axes_emittable(m: Mapping[str, Any], axes: Mapping[str, Any]) -> str | None:
     for key in ("axis_x", "axis_y"):
         if len(m[key]) > 1:
             return (
@@ -643,22 +454,46 @@ def emittable(m, axes, ovr=None):
                 return f"axis {hexa(a)} exists only as fallback evidence"
             if not axes[a]["kind"]:
                 return f"axis {hexa(a)} is not annotated"
+    return None
+
+
+def _check_2d_emittable(
+    m: Mapping[str, Any],
+    axes: Mapping[str, Any],
+    ovr: Mapping[str, Any],
+) -> str | None:
+    if presentation.row_labelled(m, ovr):
+        if axes[m["axis_y"][0]]["len"] != m["width"]:
+            return (
+                f"graph axis {hexa(m['axis_y'][0])} has "
+                f"{axes[m['axis_y'][0]]['len']} points for {m['width']} columns"
+            )
+        return None
+    if m["axis_x"] or m["axis_y"]:
+        return "only one axis was recovered for a 2D map"
+    if m["family"] != "direct-row-major":
+        return "not every axis was recovered for a 2D map"
+    if len(ovr.get("static_axis_x", [])) != m["width"]:
+        return f"a Static X Axis with {m['width']} points is required"
+    return (
+        f"a Static Y Axis with {m['height']} points is required"
+        if len(ovr.get("static_axis_y", [])) != m["height"]
+        else None
+    )
+
+
+def emittable(
+    m: Mapping[str, Any],
+    axes: Mapping[str, Any],
+    ovr: Mapping[str, Any] | None = None,
+) -> str | None:
+    """Return the section 9 emission-gate failure reason, or None when a map can be emitted."""
+    override = {} if ovr is None else ovr
+    failure = _check_map_metadata(m) or _check_axes_emittable(m, axes)
+    if failure is not None:
+        return failure
     if m["dims"] == 2 and not (m["axis_x"] and m["axis_y"]):
-        if presentation.row_labelled(m, ovr):
-            if axes[m["axis_y"][0]]["len"] != m["width"]:
-                return (
-                    f"graph axis {hexa(m['axis_y'][0])} has "
-                    f"{axes[m['axis_y'][0]]['len']} points for {m['width']} columns"
-                )
-            return None
-        if m["axis_x"] or m["axis_y"]:
-            return "only one axis was recovered for a 2D map"
-        if m["family"] != "direct-row-major":
-            return "not every axis was recovered for a 2D map"
-        if len(ovr.get("static_axis_x", [])) != m["width"]:
-            return f"a Static X Axis with {m['width']} points is required"
-        if len(ovr.get("static_axis_y", [])) != m["height"]:
-            return f"a Static Y Axis with {m['height']} points is required"
+        return _check_2d_emittable(m, axes, override)
     # A one-dimensional map axis is defined by an array (explicit), an input
     # step (implicit), or static labels for a manually traced direct family.
     static_families = {"compare", "direct-indexed", "direct-scalar"}
@@ -667,29 +502,40 @@ def emittable(m, axes, ovr=None):
     return None
 
 
-def definition_failure(m, axes, ovr=None):
-    """Return why a presentation-visible map cannot be rendered, or None."""
-    ovr = ovr or {}
-    why = emittable(m, axes, ovr)
-    if why:
-        return why
-    if not ovr.get("name") or not ovr.get("category"):
-        return "missing presentation name/category"
+def _check_1d_static_axis(m: Mapping[str, Any], override: Mapping[str, Any]) -> str | None:
     # Multi-cell direct maps without a ROM axis or step need static cell labels;
     # 1x1 scalars are emitted natively without a synthetic static axis wrapper.
-    if m["dims"] == 1 and not (m["axis_x"] or m["steps"]):
+    if not (m["axis_x"] or m["steps"]):
         if m["width"] > 1:
-            if len(ovr.get("static_axis", [])) != m["width"]:
+            if len(override.get("static_axis", [])) != m["width"]:
                 return f"a static_axis with {m['width']} labels is required"
-        elif "static_axis" in ovr and len(ovr["static_axis"]) != 1:
+        elif "static_axis" in override and len(override["static_axis"]) != 1:
             return "static_axis must contain 1 labels"
-    elif m["dims"] == 1 and "static_axis" in ovr:
+        return None
+    if "static_axis" in override:
         if m["axis_x"]:
             return f"static_axis overlaps graph axis {hexa(m['axis_x'][0])}"
-        if len(ovr["static_axis"]) != m["width"]:
+        if len(override["static_axis"]) != m["width"]:
             return f"static_axis must contain {m['width']} labels"
+    return None
+
+
+def definition_failure(
+    m: Mapping[str, Any],
+    axes: Mapping[str, Any],
+    ovr: Mapping[str, Any] | None = None,
+) -> str | None:
+    """Return why a presentation-visible map cannot be rendered, or None."""
+    override = {} if ovr is None else ovr
+    why = emittable(m, axes, override)
+    if why is not None:
+        return why
+    if not override.get("name") or not override.get("category"):
+        return "missing presentation name/category"
+    if m["dims"] == 1:
+        return _check_1d_static_axis(m, override)
     if m["dims"] == 2 and m["axis_x"] and m["axis_y"]:
-        static_keys = {"static_axis_x", "static_axis_y"} & set(ovr)
+        static_keys = {"static_axis_x", "static_axis_y"} & set(override)
         if static_keys:
             return "static axis overlaps graph axes: " + ", ".join(sorted(static_keys))
     return None

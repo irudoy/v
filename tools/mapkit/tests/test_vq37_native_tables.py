@@ -486,7 +486,7 @@ def _vq37_registry():
 
 
 def _registry_text():
-    with open(vq37_native_tables.DEFAULT_REGISTRY, encoding="utf-8") as handle:
+    with vq37_native_tables.DEFAULT_REGISTRY.open(encoding="utf-8") as handle:
         return handle.read()
 
 
@@ -707,9 +707,9 @@ def test_registry_publishes_the_float_model_through_its_pools():
         displaced = {}
         for name, entity in {**tables, **axes}.items():
             assert {p.accessor for p in entity.pointer_bindings} <= FLOAT_MODEL_READERS[rom]
-            displaced.update(
-                {name: (p.site, p.offset) for p in entity.pointer_bindings if p.offset}
-            )
+            for pointer in entity.pointer_bindings:
+                if pointer.offset:
+                    displaced[name] = (pointer.site, pointer.offset)
         assert displaced == (FLOAT_MODEL_BASE_LITERALS if rom == "JK78C" else {}), rom
         assert sorted(t.order for t in tables.values()) == list(range(3100, 3129))
         assert {t.category for t in tables.values()} == {"Ignition / Timing Model Corrections"}
@@ -854,6 +854,8 @@ def test_registry_labels_a_2d_table_without_graph_axes_by_static_axes():
     model = vq37_native_tables._model(table, "Probe note.")
     assert definition_model.definition_failure(model, {}, presentation) is None
     x_axis, y_axis = build_rom_defs._build_table_axes(model, presentation, {}, {})
+    assert x_axis is not None
+    assert y_axis is not None
     assert (x_axis["kind"], x_axis["name"], x_axis["length"]) == ("static", "Column", 2)
     assert (y_axis["kind"], y_axis["name"], y_axis["length"]) == ("static", "Row", 3)
 
@@ -952,11 +954,12 @@ def test_registry_accepts_an_all_ones_block_only_as_reviewed_constant_content():
     # The stock JK78C input byte gate threshold holds 0xFF.
     image = romkit.load("JK78C")
     digest = hashlib.sha256(image.data[0x8935:0x8936]).hexdigest()
-    arguments = ("JK78C", image, "00008935", 0x8935, 1, "uint8", digest)
+    spec = vq37_native_tables.BlockSpec(0x8935, 1, "uint8", digest)
 
     with pytest.raises(vq37_native_tables.NativeTableError, match="00008935 is erased"):
-        vq37_native_tables._verify_block(*arguments)
-    assert list(vq37_native_tables._verify_block(*arguments, True)) == [0xFF]
+        vq37_native_tables._verify_block("JK78C", image, spec)
+    constant_spec = vq37_native_tables.BlockSpec(0x8935, 1, "uint8", digest, constant_content=True)
+    assert list(vq37_native_tables._verify_block("JK78C", image, constant_spec)) == [0xFF]
 
 
 def test_registry_reads_constant_content_as_a_true_flag():
@@ -1091,7 +1094,7 @@ def test_apply_target_publishes_the_end_of_injection_word_curves(rom):
             for address in range(start, start + 16, 2)
         ]
 
-    for address, cells in zip((base, conditional), END_OF_INJECTION_CELLS):
+    for address, cells in zip((base, conditional), END_OF_INJECTION_CELLS, strict=True):
         key = f"{address:08x}"
         model = maps[key]
 
@@ -1236,7 +1239,7 @@ def test_native_table_registry_resolves_single_hop_inherits_and_fails_closed(tmp
     assert len(sib.axes) == len(base.axes)
     assert sib.absent == base.absent
     overrides = sib_row.get("values_sha256", {})
-    for b_tbl, s_tbl in zip(base.tables, sib.tables):
+    for b_tbl, s_tbl in zip(base.tables, sib.tables, strict=True):
         expected_sha = overrides.get(b_tbl.identifier, b_tbl.values_sha256)
         assert s_tbl.values_sha256 == expected_sha
 
@@ -1271,7 +1274,10 @@ def test_native_table_registry_resolves_single_hop_inherits_and_fails_closed(tmp
             "unknown entity in base",
         ),
         (
-            f'inherits = "1PN5A"\n[target.1PN5B.values_sha256]\n{first_tbl["id"]} = "{first_tbl["values_sha256"]}"\n',
+            (
+                'inherits = "1PN5A"\n[target.1PN5B.values_sha256]\n'
+                f'{first_tbl["id"]} = "{first_tbl["values_sha256"]}"\n'
+            ),
             "redundant digest equals base",
         ),
     )

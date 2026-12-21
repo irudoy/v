@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from typing import Any
+
 from patches import live_tuning as live_tuning_patch
 from patches import (
     map_switching_layout,
@@ -79,11 +82,22 @@ _VQ_LIVE_SAFETY_SEMANTICS: tuple[str, ...] = (
 )
 
 
-def _axis_byte_len(axis: dict) -> int:
+@dataclass(frozen=True)
+class LiveTableCandidate:
+    address: int
+    byte_len: int
+    model: dict[str, Any] | None
+    x_axis: dict[str, Any] | None
+    is_axisview: bool
+    storage_type: str
+    length: int
+
+
+def _axis_byte_len(axis: dict[str, Any]) -> int:
     return editor_ranges.STORAGE_BYTES[axis["storage_type"]] * int(axis["length"])
 
 
-def _table_byte_len(table: dict) -> int:
+def _table_byte_len(table: dict[str, Any]) -> int:
     if table["type"] == "Switch":
         lengths: list[int] = []
         for st in table.get("states") or ():
@@ -110,24 +124,21 @@ def _live_table_meta(
     capability: str,
     *,
     axis_mono: str | None = None,
-    scalar_id: int | None = None,
-    sub_off: int | None = None,
+    scalar: tuple[int, int] | None = None,
     linked_addresses: list[int] | None = None,
     map_slot: int | None = None,
-) -> dict:
+) -> dict[str, Any]:
     if capability == "flash_only":
         return {"live_tunable": False, "mode": "flash_only"}
     mode = (
         "direct_scalar" if capability in ("direct_scalar", "ms_limiter_shadow") else "ram_overlay"
     )
-    proto: dict = {"capability": capability}
-    if scalar_id is not None:
-        proto["scalar_id"] = scalar_id
-    if sub_off is not None:
-        proto["sub_off"] = sub_off
-    if linked_addresses:
+    proto: dict[str, Any] = {"capability": capability}
+    if scalar is not None:
+        proto["scalar_id"], proto["sub_off"] = scalar
+    if linked_addresses is not None and linked_addresses:
         proto["linked_addresses"] = list(linked_addresses)
-    out: dict = {
+    out: dict[str, Any] = {
         "live_tunable": True,
         "mode": mode,
         "protocol_meta": proto,
@@ -141,7 +152,7 @@ def _live_table_meta(
 
 def _serialize_direct_scalars(
     specs: tuple[live_tuning_patch.DirectScalarSpec, ...],
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     return [
         {
             "scalar_id": spec.scalar_id,
@@ -158,7 +169,7 @@ def _serialize_direct_scalars(
     ]
 
 
-def _load_7mfk_live_tuning_context() -> dict:
+def _load_7mfk_live_tuning_context() -> dict[str, Any]:
     """Build exact 7MFK live-tuning classification tables from patch owners."""
     cfg = live_tuning_patch.default_jk08a_config()
     ms_layout = map_switching_layout.load_layout()
@@ -175,11 +186,7 @@ def _load_7mfk_live_tuning_context() -> dict:
     for family in ms_layout.families:
         if family.key in ("rev_limit_fuel_cut", "rev_limit_throttle_cut"):
             spec = scalar_by_name[family.key]
-            sub_off = (
-                int(family.selected_offset)
-                if family.selected_offset is not None
-                else int(spec.allowed_sub_offs[0])
-            )
+            sub_off = int(family.selected_offset)
             for slot_idx, addr in enumerate(family.all_slot_addresses):
                 ms_limiters[addr] = (spec.scalar_id, sub_off, slot_idx)
         elif family.adapter in ("full_dfco_adapter", "idle_ignition_adapter"):
@@ -217,7 +224,7 @@ def _load_7mfk_live_tuning_context() -> dict:
     }
 
 
-def _load_1me3b_live_tuning_context() -> dict:
+def _load_1me3b_live_tuning_context() -> dict[str, Any]:
     """Build exact 1ME3B live-tuning classification tables from patch owners."""
     cfg = live_tuning_patch.default_1me3b_config()
     target = runtime_targets.load_runtime_target("1ME3B")
@@ -240,11 +247,7 @@ def _load_1me3b_live_tuning_context() -> dict:
             "rev_limit_throttle_cut",
         ):
             spec = scalar_by_name[family.key]
-            sub_off = (
-                int(family.selected_offset)
-                if family.selected_offset is not None
-                else int(spec.allowed_sub_offs[0])
-            )
+            sub_off = int(family.selected_offset)
             for slot_idx, addr in enumerate(family.all_slot_addresses):
                 ms_limiters[addr] = (spec.scalar_id, sub_off, slot_idx)
 
@@ -304,7 +307,7 @@ def _load_1me3b_live_tuning_context() -> dict:
     }
 
 
-def _load_live_tuning_context(rom: str) -> dict | None:
+def _load_live_tuning_context(rom: str) -> dict[str, Any] | None:
     if rom in runtime_targets.EXACT_ROMS:
         return _load_7mfk_live_tuning_context()
     if rom == "1ME3B":
@@ -312,7 +315,7 @@ def _load_live_tuning_context(rom: str) -> dict | None:
     return None
 
 
-def _classify_live_tuning_axis(axis: dict, ctx: dict) -> dict:
+def _classify_live_tuning_axis(axis: dict[str, Any], ctx: dict[str, Any]) -> dict[str, Any]:
     """Classify a ROM axis entry on a live-tuning-enabled ROM."""
     if axis.get("kind") != "rom" or axis.get("address") is None:
         return _live_table_meta("flash_only")
@@ -333,101 +336,104 @@ def _classify_live_tuning_axis(axis: dict, ctx: dict) -> dict:
     return _live_table_meta("explicit_axis", axis_mono=mono)
 
 
-def _classify_live_tuning_table(
-    *,
-    address: int,
-    byte_len: int,
-    m: dict | None,
-    x_axis: dict | None,
-    is_axisview: bool,
-    storage_type: str,
-    length: int,
-    ctx: dict,
-) -> dict:
-    """Classify one table/parameter entry on a live-tuning-enabled ROM."""
-    windows = ctx["allowed_windows"]
-    max_slot_length = ctx["max_slot_length"]
-
-    if address in ctx["direct_read_flash_only_addrs"]:
-        return _live_table_meta("flash_only")
-
-    if is_axisview:
-        mono = _AXIS_MONO_BY_STORAGE.get(storage_type)
-        if (
-            mono is not None
-            and length >= 2
-            and byte_len <= max_slot_length
-            and _in_allowed_windows(windows, address, byte_len)
-        ):
-            return _live_table_meta("explicit_axis", axis_mono=mono)
-        return _live_table_meta("flash_only")
-
-    if m is None:
-        return _live_table_meta("flash_only")
-
+def _classify_scalar_or_limiter(
+    candidate: LiveTableCandidate,
+    ctx: dict[str, Any],
+) -> dict[str, Any] | None:
+    address = candidate.address
+    byte_len = candidate.byte_len
     if address in ctx["ms_limiters"]:
         scalar_id, sub_off, map_slot = ctx["ms_limiters"][address]
         return _live_table_meta(
             "ms_limiter_shadow",
-            scalar_id=scalar_id,
-            sub_off=sub_off,
+            scalar=(scalar_id, sub_off),
             map_slot=map_slot,
         )
-
     for spec in ctx["direct_scalars"]:
         total = spec.total_bytes if spec.total_bytes is not None else spec.width
         if spec.rom_addr <= address and address + byte_len <= spec.rom_addr + total:
             sub_off = address - spec.rom_addr
             if sub_off in spec.allowed_sub_offs and (byte_len % spec.width) == 0:
-                return _live_table_meta(
-                    "direct_scalar",
-                    scalar_id=spec.scalar_id,
-                    sub_off=sub_off,
-                )
+                return _live_table_meta("direct_scalar", scalar=(spec.scalar_id, sub_off))
+    return None
 
-    family = m.get("family")
+
+def _classify_ram_overlay_table(
+    candidate: LiveTableCandidate,
+    model: dict[str, Any],
+    ctx: dict[str, Any],
+) -> dict[str, Any]:
+    address = candidate.address
+    byte_len = candidate.byte_len
+    windows = ctx["allowed_windows"]
+    max_slot_length = ctx["max_slot_length"]
+    if byte_len > max_slot_length or not _in_allowed_windows(windows, address, byte_len):
+        return _live_table_meta("flash_only")
+
+    family = model.get("family")
     is_hooked_implicit_1d = address in ctx["hooked_implicit_1d"] or (
         ctx["all_implicit_1d_hooked"]
-        and not definition_model.is_scalar_1d(m)
-        and m["dims"] == 1
+        and not definition_model.is_scalar_1d(model)
+        and model["dims"] == 1
         and family == "implicit"
     )
-    if (
-        is_hooked_implicit_1d
-        and byte_len <= max_slot_length
-        and _in_allowed_windows(windows, address, byte_len)
-    ):
+    if is_hooked_implicit_1d:
         linked = ctx["dual_maf_linked"]
         return _live_table_meta(
             "hooked_implicit_1d",
             linked_addresses=list(linked[address]) if address in linked else None,
         )
 
-    if (
-        m["dims"] == 2
-        and (family in ("explicit", "implicit-2d") or address in ctx["native_hooked_2d"])
-        and byte_len <= max_slot_length
-        and _in_allowed_windows(windows, address, byte_len)
+    if model["dims"] == 2 and (
+        family in ("explicit", "implicit-2d") or address in ctx["native_hooked_2d"]
     ):
         return _live_table_meta("2d_finisher")
 
+    x_axis = candidate.x_axis
     if (
-        not definition_model.is_scalar_1d(m)
-        and m["dims"] == 1
+        not definition_model.is_scalar_1d(model)
+        and model["dims"] == 1
         and (family == "explicit" or address in ctx["native_hooked_1d_explicit"])
         and x_axis is not None
         and x_axis.get("kind") == "rom"
         and x_axis.get("address") is not None
         and _in_allowed_windows(windows, x_axis["address"], _axis_byte_len(x_axis))
-        and byte_len <= max_slot_length
-        and _in_allowed_windows(windows, address, byte_len)
     ):
         return _live_table_meta("explicit_1d")
 
     return _live_table_meta("flash_only")
 
 
-def _annotate_live_tuning(tables: list[dict], ctx: dict) -> None:
+def _classify_live_tuning_table(
+    candidate: LiveTableCandidate,
+    ctx: dict[str, Any],
+) -> dict[str, Any]:
+    """Classify one table/parameter entry on a live-tuning-enabled ROM."""
+    if candidate.address in ctx["direct_read_flash_only_addrs"]:
+        return _live_table_meta("flash_only")
+
+    if candidate.is_axisview:
+        mono = _AXIS_MONO_BY_STORAGE.get(candidate.storage_type)
+        if (
+            mono is not None
+            and candidate.length >= 2
+            and candidate.byte_len <= ctx["max_slot_length"]
+            and _in_allowed_windows(ctx["allowed_windows"], candidate.address, candidate.byte_len)
+        ):
+            return _live_table_meta("explicit_axis", axis_mono=mono)
+        return _live_table_meta("flash_only")
+
+    if candidate.model is None:
+        return _live_table_meta("flash_only")
+
+    scalar_meta = _classify_scalar_or_limiter(candidate, ctx)
+    if scalar_meta is not None:
+        return scalar_meta
+
+    return _classify_ram_overlay_table(candidate, candidate.model, ctx)
+
+
+def _annotate_live_tuning(tables: list[dict[str, Any]], ctx: dict[str, Any]) -> None:
     """Finalize axis and mirrored-table live_tuning metadata after mirror folding."""
     windows = ctx["allowed_windows"]
     excluded = ctx["direct_read_flash_only_addrs"]

@@ -1,5 +1,7 @@
 """The architecture snapshot retains every source call its symbols can render."""
 
+from typing import cast
+
 import pytest
 
 from kb import graph, reader, repo
@@ -12,7 +14,9 @@ def test_current_snapshot_retains_every_renderable_source_call():
     knowledge = graph_atlas.snapshot()
     keys = knowledge.symbol_keys
     with reader.graph_session(repo.ROOT) as session:
-        assert graph.meta(session)["fingerprint"] == knowledge.fingerprint
+        meta = graph.meta(cast("graph.Graph", session))
+        assert meta is not None
+        assert meta["fingerprint"] == knowledge.fingerprint
         original = session.run(
             "MATCH (a:Kb:Function)-[:CALL]->(b:Kb:Function) "
             "RETURN a.layout AS layout, a.address AS source, b.address AS target"

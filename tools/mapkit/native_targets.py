@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Single source of truth for layout-level native table and fuel-cut target sets.
 
 Targets are declared by layout slug rather than per-ROM sibling lists and
@@ -113,14 +112,11 @@ def _active_roms(roms_csv: Path) -> frozenset[str]:
 
 @lru_cache(maxsize=8)
 def _layout_members_cached(
-    homology_path: Path,
-    homology_mtime_ns: int,
-    homology_size: int,
-    roms_csv_path: Path,
-    roms_mtime_ns: int,
-    roms_size: int,
+    homology_key: tuple[Path, int, int],
+    roms_csv_key: tuple[Path, int, int],
 ) -> dict[str, tuple[str, ...]]:
-    del homology_mtime_ns, homology_size, roms_mtime_ns, roms_size
+    homology_path, _, _ = homology_key
+    roms_csv_path, _, _ = roms_csv_key
     active = _active_roms(roms_csv_path)
     doc = tomllib.loads(homology_path.read_text(encoding="utf-8"))
     members_by_layout: dict[str, tuple[str, ...]] = {}
@@ -149,12 +145,8 @@ def layout_members(root: Path = ROOT) -> dict[str, tuple[str, ...]]:
     rst = roms_csv.stat()
     return dict(
         _layout_members_cached(
-            homology.resolve(),
-            hst.st_mtime_ns,
-            hst.st_size,
-            roms_csv.resolve(),
-            rst.st_mtime_ns,
-            rst.st_size,
+            (homology.resolve(), hst.st_mtime_ns, hst.st_size),
+            (roms_csv.resolve(), rst.st_mtime_ns, rst.st_size),
         )
     )
 

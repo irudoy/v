@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
 
 from tools.mapkit import (
     calibrator_descriptions,
@@ -14,6 +16,9 @@ from tools.mapkit.build_rom_defs_live import (
     _live_table_meta,
     _table_byte_len,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Sequence
 
 _DTC_SMALL_WORDS: frozenset[str] = frozenset(
     {"or", "and", "of", "to", "in", "on", "by", "for", "the", "at", "with", "from"}
@@ -46,14 +51,23 @@ _DTC_ACRONYMS: frozenset[str] = frozenset(
 )
 
 
+@dataclass(frozen=True)
+class NativeSwitchContext:
+    rom_name: str
+    default_endian: str
+    strict_descriptions: bool
+    lt_ctx: dict[str, Any] | None
+    next_id: Callable[[int, str], str]
+
+
 def _normalize_category(raw: str | None) -> str:
-    if not raw:
+    if raw is None or not raw:
         return "General"
     parts = [part.strip() for part in str(raw).split(" / ") if part.strip()]
     return " / ".join(parts) if parts else "General"
 
 
-def _default_scaling() -> dict:
+def _default_scaling() -> dict[str, Any]:
     return {
         "units": "raw",
         "expression": "x",
@@ -64,17 +78,17 @@ def _default_scaling() -> dict:
     }
 
 
-def _build_scaling(
+def _build_scaling(  # noqa: PLR0913, PLR0917
     units: str,
     expr: str,
     to_byte: str,
     conf: str | None,
     fmt: str = "0",
-    fine=None,
-    coarse=None,
-) -> dict:
+    fine: float | None = None,
+    coarse: float | None = None,
+) -> dict[str, Any]:
     shown_units = str(units)
-    if conf and conf not in definition_model.ESTABLISHED_SCALE:
+    if conf is not None and conf and conf not in definition_model.ESTABLISHED_SCALE:
         shown_units += " [cand]"
     return {
         "units": shown_units,
@@ -86,7 +100,7 @@ def _build_scaling(
     }
 
 
-def _parse_static_values(values) -> list[float | str]:
+def _parse_static_values(values: Iterable[object]) -> list[float | str]:
     parsed: list[float | str] = []
     for item in values:
         if isinstance(item, (int, float)) and not isinstance(item, bool):
@@ -101,12 +115,12 @@ def _parse_static_values(values) -> list[float | str]:
 
 
 def _build_static_axis(
-    values,
+    values: Iterable[object],
     name: str,
     *,
     channel_key: str | None = None,
     strict_descriptions: bool = False,
-) -> dict:
+) -> dict[str, Any]:
     parsed_values = _parse_static_values(values)
     return {
         "kind": "static",
@@ -126,11 +140,11 @@ def _build_static_axis(
 
 
 def _build_rom_axis(
-    axis: dict,
-    ovr: dict,
+    axis: dict[str, Any],
+    ovr: dict[str, Any],
     *,
     strict_descriptions: bool = False,
-) -> dict:
+) -> dict[str, Any]:
     axis_ovr = ovr.get("axis", {}).get(axis["addr"], {})
     name = axis_ovr.get("name") or definition_model.AXIS_NAMES[axis["kind"]]
     channel_key = definition_model.axis_channel(axis, ovr)
@@ -166,59 +180,53 @@ def _build_rom_axis(
     }
 
 
-def _build_table_axes(
-    m: dict,
-    o: dict,
-    ovr: dict,
-    axes: dict,
+def _build_2d_table_axes(
+    m: dict[str, Any],
+    o: dict[str, Any],
+    ovr: dict[str, Any],
+    axes: dict[str, Any],
     *,
-    strict_descriptions: bool = False,
-) -> tuple[dict | None, dict | None]:
-    if definition_model.is_scalar_1d(m):
-        return None, None
-    if m["dims"] == 2:
-        if m["axis_x"] and m["axis_y"]:
-            x_axis = _build_rom_axis(
-                axes[m["axis_y"][0]],
-                ovr,
-                strict_descriptions=strict_descriptions,
-            )
-            y_axis = _build_rom_axis(
-                axes[m["axis_x"][0]],
-                ovr,
-                strict_descriptions=strict_descriptions,
-            )
-            return x_axis, y_axis
-        if presentation_policy.row_labelled(m, o):
-            x_axis = _build_rom_axis(
-                axes[m["axis_y"][0]],
-                ovr,
-                strict_descriptions=strict_descriptions,
-            )
-            y_axis = _build_static_axis(
+    strict_descriptions: bool,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    if m["axis_x"] and m["axis_y"]:
+        return (
+            _build_rom_axis(axes[m["axis_y"][0]], ovr, strict_descriptions=strict_descriptions),
+            _build_rom_axis(axes[m["axis_x"][0]], ovr, strict_descriptions=strict_descriptions),
+        )
+    if presentation_policy.row_labelled(m, o):
+        return (
+            _build_rom_axis(axes[m["axis_y"][0]], ovr, strict_descriptions=strict_descriptions),
+            _build_static_axis(
                 o["static_axis_y"],
                 o.get("static_axis_y_name", "Y Axis"),
                 strict_descriptions=strict_descriptions,
-            )
-            return x_axis, y_axis
-        x_axis = _build_static_axis(
+            ),
+        )
+    return (
+        _build_static_axis(
             o["static_axis_x"],
             o.get("static_axis_x_name", "X Axis"),
             strict_descriptions=strict_descriptions,
-        )
-        y_axis = _build_static_axis(
+        ),
+        _build_static_axis(
             o["static_axis_y"],
             o.get("static_axis_y_name", "Y Axis"),
             strict_descriptions=strict_descriptions,
-        )
-        return x_axis, y_axis
+        ),
+    )
+
+
+def _build_1d_table_axes(
+    m: dict[str, Any],
+    o: dict[str, Any],
+    ovr: dict[str, Any],
+    axes: dict[str, Any],
+    *,
+    strict_descriptions: bool,
+) -> tuple[dict[str, Any], None]:
     if m["axis_x"]:
         return (
-            _build_rom_axis(
-                axes[m["axis_x"][0]],
-                ovr,
-                strict_descriptions=strict_descriptions,
-            ),
+            _build_rom_axis(axes[m["axis_x"][0]], ovr, strict_descriptions=strict_descriptions),
             None,
         )
     if m["steps"]:
@@ -251,7 +259,22 @@ def _build_table_axes(
     )
 
 
-def _table_shape(m: dict) -> tuple[str, int, int]:
+def _build_table_axes(
+    m: dict[str, Any],
+    o: dict[str, Any],
+    ovr: dict[str, Any],
+    axes: dict[str, Any],
+    *,
+    strict_descriptions: bool = False,
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    if definition_model.is_scalar_1d(m):
+        return None, None
+    if m["dims"] == 2:
+        return _build_2d_table_axes(m, o, ovr, axes, strict_descriptions=strict_descriptions)
+    return _build_1d_table_axes(m, o, ovr, axes, strict_descriptions=strict_descriptions)
+
+
+def _table_shape(m: dict[str, Any]) -> tuple[str, int, int]:
     if definition_model.is_scalar_1d(m):
         return "1D", 1, 1
     if m["dims"] == 2:
@@ -261,17 +284,17 @@ def _table_shape(m: dict) -> tuple[str, int, int]:
     return "2D", int(m["width"]), 1
 
 
-def _normalize_mirror_addrs(primary: int, mirrors) -> list[int]:
+def _normalize_mirror_addrs(primary: int, mirrors: Iterable[int] | None) -> list[int]:
     if not mirrors:
         return []
     return sorted({int(addr) for addr in mirrors if int(addr) != primary})
 
 
 def _title_word(word: str, *, is_edge: bool) -> str:
-    if not word:
+    if not word or word.isdigit():
         return word
     upper = word.upper()
-    if upper in _DTC_ACRONYMS:
+    if upper in _DTC_ACRONYMS or (len(word) == 1 and word.isalpha()):
         return upper
     if "/" in word:
         return "/".join(_title_word(part, is_edge=True) for part in word.split("/"))
@@ -280,10 +303,6 @@ def _title_word(word: str, *, is_edge: bool) -> str:
     low = word.lower()
     if not is_edge and low in _DTC_SMALL_WORDS:
         return low
-    if word.isdigit():
-        return word
-    if len(word) == 1 and word.isalpha():
-        return upper
     return word[0].upper() + word[1:].lower()
 
 
@@ -300,21 +319,17 @@ def _format_dtc_short_title(note: str, dtc_code: str) -> str:
     tokens = cleaned.split()
     last_idx = len(tokens) - 1
     return " ".join(
-        _title_word(tok, is_edge=(idx == 0 or idx == last_idx)) for idx, tok in enumerate(tokens)
+        _title_word(tok, is_edge=(idx in {0, last_idx})) for idx, tok in enumerate(tokens)
     )
 
 
 def _build_json_native_switches(
-    raw_switches: list[dict],
+    raw_switches: Sequence[dict[str, Any]],
     *,
-    rom_name: str,
-    default_endian: str,
-    strict_descriptions: bool,
-    lt_ctx: dict | None,
-    next_id,
-) -> list[dict]:
+    ctx: NativeSwitchContext,
+) -> list[dict[str, Any]]:
     """Serialize native non-DTC switches into JSON table entries."""
-    entries: list[dict] = []
+    entries: list[dict[str, Any]] = []
     for entry in raw_switches:
         name = str(entry["name"]).strip()
         address = int(str(entry["address"]), 0)
@@ -328,19 +343,19 @@ def _build_json_native_switches(
         ]
         desc = calibrator_descriptions.switch_description(
             name,
-            target_rom=rom_name,
+            target_rom=ctx.rom_name,
             fallback=str(entry.get("description") or ""),
-            strict=strict_descriptions,
+            strict=ctx.strict_descriptions,
         )
-        switch_entry = {
-            "id": next_id(address, name),
+        switch_entry: dict[str, Any] = {
+            "id": ctx.next_id(address, name),
             "type": "Switch",
             "name": name,
             "category": _normalize_category(entry.get("category")),
             "description": desc,
             "address": address,
             "storage_type": str(entry["storage"]),
-            "endian": str(entry.get("endian") or default_endian or "big"),
+            "endian": str(entry.get("endian") or ctx.default_endian or "big"),
             "size_x": elem_count,
             "size_y": 1,
             "bit_mask": None,
@@ -350,20 +365,20 @@ def _build_json_native_switches(
             "states": states,
             "bits": None,
         }
-        if lt_ctx is not None:
+        if ctx.lt_ctx is not None:
             switch_entry["live_tuning"] = _live_table_meta("flash_only")
         entries.append(switch_entry)
     return entries
 
 
 def _build_json_dtc_switches(
-    records: list[dict],
+    records: Sequence[dict[str, Any]],
     *,
-    lt_ctx: dict | None,
-    next_id,
-) -> list[dict]:
+    lt_ctx: dict[str, Any] | None,
+    next_id: Callable[[int, str], str],
+) -> list[dict[str, Any]]:
     """Serialize code-level DTC records directly into atomic multi-segment switches."""
-    entries: list[dict] = []
+    entries: list[dict[str, Any]] = []
     used_dtc_titles: set[str] = set()
     for record_info in records:
         dtc_code = str(record_info["dtc"]).upper()
@@ -392,7 +407,7 @@ def _build_json_dtc_switches(
                     + "DTC suppression does not disable the physical monitor."
                 ).split()
             )
-            states = [
+            states: list[dict[str, Any]] = [
                 {
                     "name": "Enabled (Stock)",
                     "segments": [
@@ -443,7 +458,7 @@ def _build_json_dtc_switches(
             ]
             total_bytes = definition_model.DTC_RECORD_SIZE
 
-        switch_entry = {
+        switch_entry: dict[str, Any] = {
             "id": next_id(desc_addr, title),
             "type": "Switch",
             "name": title,
@@ -484,13 +499,12 @@ def _mirror_match_key(name: str) -> tuple[str, str] | None:
 def _verify_mirror_bytes(
     rom_name: str,
     label: str,
-    primary_addr: int,
-    mirror_addr: int,
-    byte_len: int,
+    span: tuple[int, int, int],
     image_bytes: bytes | None,
 ) -> None:
     if image_bytes is None:
         return
+    primary_addr, mirror_addr, byte_len = span
     p_slice = image_bytes[primary_addr : primary_addr + byte_len]
     m_slice = image_bytes[mirror_addr : mirror_addr + byte_len]
     if p_slice != m_slice:
@@ -500,14 +514,95 @@ def _verify_mirror_bytes(
         )
 
 
+@dataclass(frozen=True)
+class _MirrorContext:
+    rom_name: str
+    merged_name: str
+    image_bytes: bytes | None
+
+
+def _merge_mirror_axis(
+    primary: dict[str, Any],
+    mirror: dict[str, Any],
+    axis_key: str,
+    ctx: _MirrorContext,
+) -> None:
+    p_ax = primary.get(axis_key)
+    m_ax = mirror.get(axis_key)
+    if (
+        p_ax is None
+        or m_ax is None
+        or p_ax.get("kind") != "rom"
+        or m_ax.get("kind") != "rom"
+        or p_ax.get("address") is None
+        or m_ax.get("address") is None
+        or p_ax["address"] == m_ax["address"]
+    ):
+        return
+    if (
+        p_ax["length"] != m_ax["length"]
+        or p_ax["storage_type"] != m_ax["storage_type"]
+        or p_ax["endian"] != m_ax["endian"]
+    ):
+        raise ValueError(
+            f"{ctx.rom_name}: mirror {mirror['name']!r} {axis_key} differs from primary"
+        )
+    _verify_mirror_bytes(
+        ctx.rom_name,
+        f"{ctx.merged_name} {axis_key}",
+        (p_ax["address"], m_ax["address"], _axis_byte_len(p_ax)),
+        ctx.image_bytes,
+    )
+    ax_mirrors = _normalize_mirror_addrs(
+        p_ax["address"],
+        [*(p_ax.get("mirrors") or ()), m_ax["address"], *(m_ax.get("mirrors") or ())],
+    )
+    if ax_mirrors:
+        p_ax["mirrors"] = ax_mirrors
+
+
+def _merge_mirror_pair(
+    primary: dict[str, Any],
+    mirror: dict[str, Any],
+    ctx: _MirrorContext,
+) -> None:
+    if (
+        primary["type"] != mirror["type"]
+        or primary["storage_type"] != mirror["storage_type"]
+        or primary["endian"] != mirror["endian"]
+        or primary["size_x"] != mirror["size_x"]
+        or primary["size_y"] != mirror["size_y"]
+        or primary["bit_mask"] != mirror["bit_mask"]
+    ):
+        raise ValueError(
+            f"{ctx.rom_name}: mirror {mirror['name']!r} geometry/storage differs from "
+            f"primary {primary['name']!r}"
+        )
+    _verify_mirror_bytes(
+        ctx.rom_name,
+        ctx.merged_name,
+        (primary["address"], mirror["address"], _table_byte_len(primary)),
+        ctx.image_bytes,
+    )
+    t_mirrors = _normalize_mirror_addrs(
+        primary["address"],
+        [*(primary.get("mirrors") or ()), mirror["address"], *(mirror.get("mirrors") or ())],
+    )
+    if t_mirrors:
+        primary["mirrors"] = t_mirrors
+
+    for axis_key in ("x_axis", "y_axis"):
+        _merge_mirror_axis(primary, mirror, axis_key, ctx)
+
+
 def _fold_mirrored_tables(
-    tables: list[dict],
+    tables: list[dict[str, Any]],
     *,
     rom_name: str,
     image_bytes: bytes | None = None,
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Fold paired validation/second-copy entries into synchronized mirror lists."""
-    by_name: dict[str, dict] = {t["name"]: t for t in tables}
+    by_name: dict[str, dict[str, Any]] = {t["name"]: t for t in tables}
     folded_mirror_ids: set[str] = set()
     renames: dict[int, str] = {}
 
@@ -519,72 +614,15 @@ def _fold_mirrored_tables(
         primary = by_name.get(primary_lookup)
         if primary is None or primary is mirror:
             continue
-        if (
-            primary["type"] != mirror["type"]
-            or primary["storage_type"] != mirror["storage_type"]
-            or primary["endian"] != mirror["endian"]
-            or primary["size_x"] != mirror["size_x"]
-            or primary["size_y"] != mirror["size_y"]
-            or primary["bit_mask"] != mirror["bit_mask"]
-        ):
-            raise ValueError(
-                f"{rom_name}: mirror {mirror['name']!r} geometry/storage differs from "
-                f"primary {primary['name']!r}"
-            )
-        _verify_mirror_bytes(
-            rom_name,
-            merged_name,
-            primary["address"],
-            mirror["address"],
-            _table_byte_len(primary),
-            image_bytes,
+        _merge_mirror_pair(
+            primary,
+            mirror,
+            _MirrorContext(rom_name=rom_name, merged_name=merged_name, image_bytes=image_bytes),
         )
-        t_mirrors = _normalize_mirror_addrs(
-            primary["address"],
-            [*(primary.get("mirrors") or ()), mirror["address"], *(mirror.get("mirrors") or ())],
-        )
-        if t_mirrors:
-            primary["mirrors"] = t_mirrors
-
-        for axis_key in ("x_axis", "y_axis"):
-            p_ax = primary.get(axis_key)
-            m_ax = mirror.get(axis_key)
-            if (
-                p_ax is not None
-                and m_ax is not None
-                and p_ax.get("kind") == "rom"
-                and m_ax.get("kind") == "rom"
-                and p_ax.get("address") is not None
-                and m_ax.get("address") is not None
-                and p_ax["address"] != m_ax["address"]
-            ):
-                if (
-                    p_ax["length"] != m_ax["length"]
-                    or p_ax["storage_type"] != m_ax["storage_type"]
-                    or p_ax["endian"] != m_ax["endian"]
-                ):
-                    raise ValueError(
-                        f"{rom_name}: mirror {mirror['name']!r} {axis_key} differs from primary"
-                    )
-                _verify_mirror_bytes(
-                    rom_name,
-                    f"{merged_name} {axis_key}",
-                    p_ax["address"],
-                    m_ax["address"],
-                    _axis_byte_len(p_ax),
-                    image_bytes,
-                )
-                ax_mirrors = _normalize_mirror_addrs(
-                    p_ax["address"],
-                    [*(p_ax.get("mirrors") or ()), m_ax["address"], *(m_ax.get("mirrors") or ())],
-                )
-                if ax_mirrors:
-                    p_ax["mirrors"] = ax_mirrors
-
         renames[id(primary)] = merged_name
         folded_mirror_ids.add(mirror["id"])
 
-    result: list[dict] = []
+    result: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
     for table in tables:
         if table["id"] in folded_mirror_ids:

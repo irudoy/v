@@ -1,12 +1,25 @@
-import json
 from pathlib import Path
+from typing import TypedDict
 
 from patches import rom_address_profiles
-from tools.mapkit import build_rom_defs, definition_model, definition_projections
+from tools.mapkit import definition_model, definition_projections
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
-TARGETS = {
+
+
+class _TargetExpectation(TypedDict):
+    checksum_sum: int
+    checksum_xor: int
+    runtime_b_end: int
+    intake_cvtc_target: int
+    exhaust_cvtc_target: int
+    exhaust_cvtc_cold: int
+    exhaust_cvtc_correction: int
+    switches: dict[str, int]
+
+
+TARGETS: dict[str, _TargetExpectation] = {
     "JK00C": {
         "checksum_sum": 0x97A0,
         "checksum_xor": 0x9798,
@@ -100,7 +113,7 @@ def test_native_fuel_artifacts_preserve_stored_counts_and_mixed_axis_storage():
     pack = _json_pack()
     for rom, rows in bindings.items():
         _, jtables = _json_tables(pack, rom)
-        for name, (address, row, column, column_bits) in zip(names, rows):
+        for name, (address, row, column, column_bits) in zip(names, rows, strict=True):
             jt = jtables[name]
             assert jt["address"] == address
             assert (jt["storage_type"], jt["size_x"], jt["size_y"]) == ("uint8", 8, 8)

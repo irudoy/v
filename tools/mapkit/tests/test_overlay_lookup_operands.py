@@ -205,7 +205,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
         self.assertEqual(u16(rom, 0x38516), 0x6D2D)  # extu.w r2,r13
         self.assertEqual(u16(rom, 0x3851A), 0x60D3)  # mov r13,r0
         self.assertEqual(u16(rom, 0x3851C), 0xC10A)  # mov.w r0,@(0x14,gbr)
-        # ffff11ee = r13 >> 1.
+        # ffff11ee receives r13 >> 1.
         self.assertEqual(u16(rom, 0x38546), 0x60D3)
         self.assertEqual(u16(rom, 0x38548), 0x4001)  # shlr r0
         self.assertEqual(u16(rom, 0x3854C), 0xC10D)  # mov.w r0,@(0x1a,gbr)
@@ -836,14 +836,14 @@ class OverlayLookupOperandTest(unittest.TestCase):
                     self.assertEqual(u16(rom, call), 0x420B)  # jsr @r2
                     # r4, r5, r6, and r2 are each loaded once before the call.
                     start = min(load, row_load - 4)
-                    for register, value in zip((4, 5, 6, 2), family):
+                    for register, value in zip((4, 5, 6, 2), family, strict=True):
                         named = names_register(rom, start, call, register)
                         self.assertEqual(len(named), 1)
                         self.assertEqual(mov_l_literal(rom, named[0]), value)
         # FUN_0007584E passes snapshot ffff11b6 through r7.
         self.assertEqual(mov_l_literal(rom, 0x75A08), SNAPSHOT)  # r3
         self.assertEqual(u16(rom, 0x75A0E), 0x853D)  # mov.w @(0x1a,r3),r0
-        for load, value in zip((0x75A10, 0x75A12, 0x75A16, 0x75A18), PRIMARY):
+        for load, value in zip((0x75A10, 0x75A12, 0x75A16, 0x75A18), PRIMARY, strict=True):
             self.assertEqual(mov_l_literal(rom, load), value)
         self.assertEqual(u16(rom, 0x75A14), 0x670D)  # extu.w r0,r7
         self.assertEqual(u16(rom, 0x75A1A), 0x420B)  # jsr @r2
@@ -1235,7 +1235,7 @@ class ThrottleOpeningScaleTest(unittest.TestCase):
             [u16(rom, address) for address in range(0x6F292, 0x6F2A4, 2)],
             [0x056D, 0x6421, 0x655D, 0x644D, 0x3543, 0x8901, 0xA001, 0xE500, 0x3548],
         )  # mov.w @(r0,r6),r5; mov.w @r2,r4 ... cmp/ge r4,r5 ... sub r4,r5
-        # r6 = r5 * 0x505b >> 16.
+        # r6 receives r5 * 0x505b >> 16.
         self.assertEqual(mov_w_literal(rom, 0x6F2A4), 0x505B)  # r2
         self.assertEqual(u16(rom, 0x6F2A6), 0x0257)  # mul.l r5,r2
         self.assertEqual(u16(rom, 0x6F2A8), 0x061A)  # sts macl,r6

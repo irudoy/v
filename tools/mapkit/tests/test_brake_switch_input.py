@@ -8,14 +8,37 @@ that carries it.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import TypedDict
 
 ROOT = Path(__file__).resolve().parents[3]
 JK78C_ROM = ROOT / "rom-images/23710-JK78C/1JK78C-20260715-stock.bin"
 JK08A_ROM = ROOT / "rom-images/23710-JK08A/1JK08A-20260726-stock.bin"
 
+
+class _BrakeInputImage(TypedDict):
+    rom: Path
+    gbr_load: int
+    gbr: int
+    base_load: int
+    base: int
+    store: int
+    to_store: str
+    read: int
+    read_ops: str
+    bit: int
+    frame_ops: dict[int, int]
+    indexed: dict[int, int]
+    calls: tuple[int, ...]
+    publisher_load: int
+    family_13: int
+    status_byte: int
+    mask_pointer: int
+    mask: int
+
+
 # Per image: GBR literal load, port-base load, base store, reload of the PH1 read, and
 # the expected r15-referencing instructions between the store and the reload.
-IMAGES = {
+IMAGES: dict[str, _BrakeInputImage] = {
     "JK78C": {
         "rom": JK78C_ROM,
         "gbr_load": 0x3BD8A,
@@ -136,8 +159,8 @@ def test_ph1_input_is_copied_directly_in_both_images() -> None:
         # None of the instructions between the base load and the store writes r6.
         between = (image["store"] - image["base_load"] - 2) // 2
         assert _ops(data, image["base_load"] + 2, between) == image["to_store"], name
-        # The PH1 read: r2 = @(4,r15); r0 = mov.w @(disp,r2) = PHDR; tst #2; the bt/s skips
-        # the or that sets the target bit, so the bit is set while PH1 reads high; mov.b r0,@(1,gbr).
+        # The PH1 read: r2 = @(4,r15); r0 = mov.w @(disp,r2) = PHDR; tst #2; bt/s skips
+        # the OR that sets the bit, so the bit is set when PH1 is high; mov.b r0,@(1,gbr).
         ops = [int(op, 16) for op in image["read_ops"].split()]
         assert _ops(data, image["read"], 11) == image["read_ops"], name
         assert (
@@ -174,7 +197,7 @@ def test_ph1_input_is_copied_directly_in_both_images() -> None:
                     name,
                     hex(address),
                 )
-        # Calls in the window follow the save-and-restore convention of this function's own prologue.
+        # Calls in the window follow the save/restore convention of this function's prologue.
         calls = tuple(a for a in body if _writes_gbr_or_calls(_u16(data, a)))
         assert calls == image["calls"], name
 
