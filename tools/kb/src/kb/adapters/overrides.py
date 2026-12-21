@@ -75,13 +75,22 @@ def inputs(root):
 
 def switch_names(root):
     """{name: slug} of the switches that a projection may relocate."""
-    tree = ast.parse((root / PROJECTIONS).read_text(encoding="utf-8"))
-    for node in tree.body:
-        if (isinstance(node, ast.Assign) and len(node.targets) == 1
-                and isinstance(node.targets[0], ast.Name)
-                and node.targets[0].id == "SWITCH_NAMES"):
-            return {name: slug for slug, name in ast.literal_eval(node.value).items()}
-    return {}
+    def extract(path):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in tree.body:
+            if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                    and isinstance(node.targets[0], ast.Name)
+                    and node.targets[0].id == "SWITCH_NAMES"):
+                return {name: slug for slug, name in ast.literal_eval(node.value).items()}
+        for node in tree.body:
+            if isinstance(node, ast.ImportFrom) and node.module and any(
+                    alias.name == "SWITCH_NAMES" for alias in node.names):
+                target = root / (node.module.replace(".", "/") + ".py")
+                if target.is_file() and target != path:
+                    return extract(target)
+        return {}
+
+    return extract(root / PROJECTIONS)
 
 
 def declare(b, root):

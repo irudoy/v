@@ -340,6 +340,8 @@ def test_process_termination_recovers_family_through_the_guarded_cli(sources, ph
     package = sources.root / 'tools/kb/src/kb'
     shutil.copytree(Path(publication.__file__).parent, package, ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copyfile(repo.ROOT / 'tools/kb/hook.py', sources.root / 'tools/kb/hook.py')
+    for helper in (repo.ROOT / 'tools/kb').glob('_hook_*.py'):
+        shutil.copyfile(helper, sources.root / 'tools/kb' / helper.name)
     environment = {**os.environ, 'PYTHONPATH': os.pathsep.join((str(package.parent), str(repo.ROOT)))}
     environment.pop('KB_GUARD', None)
     program = '''
