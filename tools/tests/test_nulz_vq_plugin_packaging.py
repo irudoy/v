@@ -198,6 +198,29 @@ def test_data_pack_directory_skips_symlinks_and_appledouble_and_fails_closed_on_
     with pytest.raises(ValueError, match="duplicate ROM definition"):
         data_pack.load_data_pack(dup_dir).load_rom_defs()
 
+    # Non-sharded unrelated index.json must not hijack directory or ZIP loading.
+    non_sharded_dir = tmp_path / "unrelated-index"
+    (non_sharded_dir / "rom-defs").mkdir(parents=True)
+    (non_sharded_dir / "rom-defs" / "index.json").write_text(
+        json.dumps({"unrelated": True}), encoding="utf-8"
+    )
+    (non_sharded_dir / "rom-defs" / "a.romdef.json").write_text(
+        json.dumps({"schema_version": 1, "roms": [_minimal_rom_entry("U1", tables=[])]}),
+        encoding="utf-8",
+    )
+    loaded_u = data_pack.load_data_pack(non_sharded_dir).load_rom_defs()
+    assert [r["rom_id"]["xmlid"] for r in loaded_u["roms"]] == ["U1"]
+
+    non_sharded_zip = tmp_path / "unrelated-index.zip"
+    with zipfile.ZipFile(non_sharded_zip, "w") as zf:
+        zf.writestr("data/rom-defs/index.json", json.dumps({"unrelated": True}))
+        zf.writestr(
+            "data/rom-defs/a.romdef.json",
+            json.dumps({"schema_version": 1, "roms": [_minimal_rom_entry("U2", tables=[])]}),
+        )
+    loaded_zu = data_pack.load_data_pack_from_zip(non_sharded_zip).load_rom_defs()
+    assert [r["rom_id"]["xmlid"] for r in loaded_zu["roms"]] == ["U2"]
+
 
 def test_vq_can_frame_decoder_total_fuel_trim_zero_centered(monkeypatch: pytest.MonkeyPatch) -> None:
     """Nominal 0x6400 STFT/LTFT wire words must decode to 0.0% total_fuel_trim."""

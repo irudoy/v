@@ -117,7 +117,13 @@ def _dir_has_sharded_index(path: Path | None) -> bool:
     if path is None or not path.is_dir():
         return False
     idx = path / _DEFAULT_ROM_DEFS_INDEX
-    return idx.is_file() and not idx.is_symlink()
+    if idx.is_symlink() or not idx.is_file():
+        return False
+    try:
+        doc = json.loads(idx.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError):
+        return False
+    return isinstance(doc, dict) and doc.get("pack_format") == _SHARDED_PACK_FORMAT
 
 
 def _dir_romdef_files(path: Path | None) -> tuple[Path, ...]:
@@ -277,69 +283,70 @@ class VqDataPack:
             json.dumps(merged, separators=(",", ":"), ensure_ascii=True) + "\n"
         ).encode("utf-8")
 
-    def _load_sharded_from_dir(self, base_dir: Path, index_doc: dict[str, Any]) -> dict[str, Any]:
-        shards, sup_file = _parse_sharded_index_doc(index_doc, source_label=_DEFAULT_ROM_DEFS_INDEX)
+    def _load_sharded_docs(
+        self,
+        index_doc: dict[str, Any],
+        *,
+        source_label: str,
+        read_json,
+    ) -> dict[str, Any]:
+        shards, sup_file = _parse_sharded_index_doc(index_doc, source_label=source_label)
         docs: list[Any] = []
         for fname, expected_roms in shards:
-            shard_path = base_dir / fname
-            if shard_path.is_symlink() or not shard_path.is_file():
-                raise FileNotFoundError(
-                    f"sharded ROM definitions missing shard {fname!r} in {base_dir}"
+            shard_doc = read_json(fname, "shard")
+            if not isinstance(shard_doc, dict) or not isinstance(shard_doc.get("roms"), list):
+                raise ValueError(
+                    f"shard {fname!r} must be a JSON object with a 'roms' list"
                 )
-            shard_doc = json.loads(shard_path.read_text(encoding="utf-8"))
-            if isinstance(shard_doc, dict) and isinstance(shard_doc.get("roms"), list):
-                actual = {
-                    str(e["rom_id"]["xmlid"]).strip().upper()
-                    for e in shard_doc["roms"]
-                    if isinstance(e, dict) and isinstance(e.get("rom_id"), dict)
-                }
-                if actual != {r.upper() for r in expected_roms}:
-                    raise ValueError(
-                        f"shard {fname!r} ROM set differs from index declaration"
-                    )
+            actual = {
+                str(e["rom_id"]["xmlid"]).strip().upper()
+                for e in shard_doc["roms"]
+                if isinstance(e, dict) and isinstance(e.get("rom_id"), dict)
+            }
+            if actual != {r.upper() for r in expected_roms}:
+                raise ValueError(
+                    f"shard {fname!r} ROM set differs from index declaration"
+                )
             docs.append(shard_doc)
         if sup_file is not None:
-            sup_path = base_dir / sup_file
-            if sup_path.is_symlink() or not sup_path.is_file():
-                raise FileNotFoundError(
-                    f"sharded ROM definitions missing supersessions file {sup_file!r} in {base_dir}"
+            sup_doc = read_json(sup_file, "supersessions file")
+            if isinstance(sup_doc, dict) and sup_doc.get("roms"):
+                raise ValueError(
+                    f"supersessions file {sup_file!r} must not declare 'roms' entries"
                 )
-            docs.append(json.loads(sup_path.read_text(encoding="utf-8")))
+            docs.append(sup_doc)
         return _merge_rom_defs_documents(docs)
+
+    def _load_sharded_from_dir(self, base_dir: Path, index_doc: dict[str, Any]) -> dict[str, Any]:
+        def _read_dir(fname: str, kind: str) -> Any:
+            target = base_dir / fname
+            if target.is_symlink() or not target.is_file():
+                raise FileNotFoundError(
+                    f"sharded ROM definitions missing {kind} {fname!r} in {base_dir}"
+                )
+            return json.loads(target.read_text(encoding="utf-8"))
+
+        return self._load_sharded_docs(
+            index_doc, source_label=_DEFAULT_ROM_DEFS_INDEX, read_json=_read_dir
+        )
 
     def _load_sharded_from_zip(
         self, archive: zipfile.ZipFile, index_member: str, index_doc: dict[str, Any]
     ) -> dict[str, Any]:
-        shards, sup_file = _parse_sharded_index_doc(index_doc, source_label=index_member)
         base_prefix = index_member.rsplit("/", 1)[0] + "/" if "/" in index_member else ""
         available = set(archive.namelist())
-        docs: list[Any] = []
-        for fname, expected_roms in shards:
+
+        def _read_zip(fname: str, kind: str) -> Any:
             member = f"{base_prefix}{fname}"
             if member not in available or _is_ignored_zip_member(member):
                 raise FileNotFoundError(
-                    f"sharded ROM definitions ZIP missing shard member {member!r}"
+                    f"sharded ROM definitions ZIP missing {kind} member {member!r}"
                 )
-            shard_doc = json.loads(archive.read(member).decode("utf-8"))
-            if isinstance(shard_doc, dict) and isinstance(shard_doc.get("roms"), list):
-                actual = {
-                    str(e["rom_id"]["xmlid"]).strip().upper()
-                    for e in shard_doc["roms"]
-                    if isinstance(e, dict) and isinstance(e.get("rom_id"), dict)
-                }
-                if actual != {r.upper() for r in expected_roms}:
-                    raise ValueError(
-                        f"shard {fname!r} ROM set differs from index declaration"
-                    )
-            docs.append(shard_doc)
-        if sup_file is not None:
-            sup_member = f"{base_prefix}{sup_file}"
-            if sup_member not in available or _is_ignored_zip_member(sup_member):
-                raise FileNotFoundError(
-                    f"sharded ROM definitions ZIP missing supersessions member {sup_member!r}"
-                )
-            docs.append(json.loads(archive.read(sup_member).decode("utf-8")))
-        return _merge_rom_defs_documents(docs)
+            return json.loads(archive.read(member).decode("utf-8"))
+
+        return self._load_sharded_docs(
+            index_doc, source_label=index_member, read_json=_read_zip
+        )
 
     def load_rom_defs(self) -> dict[str, Any] | None:
         """Load and decode ROM definitions from a sharded pack, split set, or single file."""
@@ -459,11 +466,18 @@ def _resolve_zip_romdef_dir_prefix(prefix: str, raw: Any) -> list[str]:
     return candidates
 
 
-def _resolve_zip_romdef_index_member(prefix: str, raw: Any, names: set[str]) -> str:
+def _resolve_zip_romdef_index_member(
+    archive: zipfile.ZipFile, prefix: str, raw: Any, names: set[str]
+) -> str:
     for dir_prefix in _resolve_zip_romdef_dir_prefix(prefix, raw):
         cand = f"{dir_prefix}{_DEFAULT_ROM_DEFS_INDEX}"
         if cand in names and not _is_ignored_zip_member(cand):
-            return cand
+            try:
+                doc = json.loads(archive.read(cand).decode("utf-8"))
+            except (OSError, KeyError, UnicodeError, json.JSONDecodeError):
+                continue
+            if isinstance(doc, dict) and doc.get("pack_format") == _SHARDED_PACK_FORMAT:
+                return cand
     return ""
 
 
@@ -510,7 +524,7 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
         rom_defs_index_member = (
             ""
             if rom_defs_member
-            else _resolve_zip_romdef_index_member(prefix, pack_tbl.get("rom_defs"), names)
+            else _resolve_zip_romdef_index_member(archive, prefix, pack_tbl.get("rom_defs"), names)
         )
         rom_defs_members: tuple[str, ...] = (
             ()

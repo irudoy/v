@@ -224,3 +224,18 @@ def test_sharded_pack_lazy_loading_check_stale_and_single_layout_isolation(tmp_p
     assert rom_defs_pack.load_supersessions(out_dir) == {
         "OLDA": {"source": "OLDA", "target": "BASEA"}
     }
+
+    # Supersessions file with wrong schema_version or forbidden 'roms' fails closed.
+    (out_dir / "supersessions.romdef.json").write_text(
+        json.dumps({"schema_version": True, "supersessions": {}}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="unsupported definition pack schema_version"):
+        rom_defs_pack.load_supersessions(out_dir)
+
+    (out_dir / "supersessions.romdef.json").write_text(
+        json.dumps({"schema_version": 1, "roms": [_minimal_rom_entry("BAD", tables=[])]}),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="must not declare 'roms'"):
+        rom_defs_pack.load_pack_document(out_dir)

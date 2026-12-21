@@ -21,6 +21,12 @@ import sys
 import tomllib
 import zipfile
 
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.mapkit import rom_defs_pack
+
 MAX_ZIP_MEMBERS = 512
 MAX_ZIP_UNCOMPRESSED_BYTES = 32 * 1024 * 1024
 DETERMINISTIC_ZIP_DATE = (2025, 1, 1, 0, 0, 0)
@@ -151,24 +157,6 @@ def _load_rom_layout_map(repo_root: Path) -> dict[str, str]:
     return mapping
 
 
-def _validate_shard_filename(raw: object, *, field_name: str) -> str:
-    if not isinstance(raw, str) or not raw.strip():
-        raise ValueError(f"sharded index {field_name} must be a non-empty filename string")
-    name = raw.strip()
-    if (
-        "/" in name
-        or "\\" in name
-        or name in (".", "..")
-        or ".." in name
-        or name.startswith("._")
-        or not name.endswith(".json")
-    ):
-        raise ValueError(
-            f"sharded index {field_name} must be a plain .json filename, got {raw!r}"
-        )
-    return name
-
-
 def _collect_sharded_rom_defs(rom_defs_dir: Path) -> list[tuple[str, bytes]]:
     """Collect ``defs/rom-defs/index.json`` and its referenced shards into ``data/rom-defs/``."""
     index_path = rom_defs_dir / ROM_DEFS_INDEX_NAME
@@ -178,32 +166,12 @@ def _collect_sharded_rom_defs(rom_defs_dir: Path) -> list[tuple[str, bytes]]:
         )
     index_bytes = index_path.read_bytes()
     doc = json.loads(index_bytes.decode("utf-8"))
-    if not isinstance(doc, dict) or doc.get("pack_format") != "sharded-v1":
-        raise ValueError(
-            f"invalid sharded ROM definitions index in {index_path} (expected pack_format='sharded-v1')"
-        )
-    raw_shards = doc.get("shards")
-    if not isinstance(raw_shards, list) or not raw_shards:
-        raise ValueError(f"sharded index {index_path} contains no 'shards' entries")
-
-    referenced: list[str] = []
-    seen: set[str] = set()
-    for idx, entry in enumerate(raw_shards):
-        if not isinstance(entry, dict):
-            raise ValueError(f"{index_path}: shards[{idx}] must be an object")
-        fname = _validate_shard_filename(entry.get("file"), field_name=f"shards[{idx}].file")
-        if fname in seen:
-            raise ValueError(f"{index_path}: duplicate shard file {fname!r}")
-        seen.add(fname)
-        referenced.append(fname)
-
-    sup_raw = doc.get("supersessions_file")
-    if sup_raw is not None:
-        sup_name = _validate_shard_filename(sup_raw, field_name="supersessions_file")
-        if sup_name in seen:
-            raise ValueError(f"{index_path}: supersessions_file {sup_name!r} collides with shard")
-        seen.add(sup_name)
-        referenced.append(sup_name)
+    shards, sup_file, _exact, _upper = rom_defs_pack.parse_sharded_index(
+        doc, source_label=str(index_path)
+    )
+    referenced = [fname for fname, _roms in shards]
+    if sup_file is not None:
+        referenced.append(sup_file)
 
     out: list[tuple[str, bytes]] = [(f"{ROM_DEFS_ZIP_DIR}/{ROM_DEFS_INDEX_NAME}", index_bytes)]
     for fname in sorted(referenced):

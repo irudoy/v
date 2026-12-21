@@ -1522,7 +1522,6 @@ def build_sharded_pack(
 
     files: dict[str, str] = {}
     shards_manifest: list[dict] = []
-    roms_index: dict[str, dict] = {}
     for key in sorted(grouped):
         shard_file = f"{key}{rom_defs_pack.ROMDEF_SUFFIX}"
         shard_roms = grouped[key]
@@ -1538,13 +1537,6 @@ def build_sharded_pack(
                 "roms": [entry["rom_id"]["xmlid"] for entry in shard_roms],
             }
         )
-        for entry in shard_roms:
-            xmlid = entry["rom_id"]["xmlid"]
-            rom_meta: dict[str, str] = {"shard": shard_file}
-            inherits_from = entry.get("inherits_tables_from")
-            if inherits_from:
-                rom_meta["inherits_tables_from"] = str(inherits_from)
-            roms_index[xmlid] = rom_meta
 
     sup_file: str | None = None
     if supersessions:
@@ -1564,7 +1556,6 @@ def build_sharded_pack(
     }
     if sup_file is not None:
         index_payload["supersessions_file"] = sup_file
-    index_payload["roms"] = roms_index
 
     # Validate the generated index before returning.
     rom_defs_pack.parse_sharded_index(index_payload)

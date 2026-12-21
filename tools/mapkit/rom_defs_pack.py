@@ -40,6 +40,15 @@ def unfreeze(value: Any) -> Any:
     return copy.deepcopy(value)
 
 
+def _check_schema_version(document: Mapping[str, Any], *, source_label: str) -> None:
+    version = document.get("schema_version")
+    if not isinstance(version, int) or isinstance(version, bool) or version != SCHEMA_VERSION:
+        raise ValueError(
+            f"{source_label}: unsupported definition pack schema_version {version!r}, "
+            f"expected {SCHEMA_VERSION}"
+        )
+
+
 def _validate_shard_filename(raw: Any, *, field_name: str) -> str:
     if not isinstance(raw, str) or not raw.strip():
         raise ValueError(
@@ -78,12 +87,7 @@ def parse_sharded_index(
     """
     if not isinstance(document, Mapping):
         raise ValueError(f"{source_label}: sharded index root must be a JSON object")
-    version = document.get("schema_version")
-    if not isinstance(version, int) or isinstance(version, bool) or version != SCHEMA_VERSION:
-        raise ValueError(
-            f"{source_label}: unsupported definition pack schema_version {version!r}, "
-            f"expected {SCHEMA_VERSION}"
-        )
+    _check_schema_version(document, source_label=source_label)
     if document.get("pack_format") != SHARDED_PACK_FORMAT:
         raise ValueError(
             f"{source_label}: unsupported pack_format {document.get('pack_format')!r}, "
@@ -140,33 +144,62 @@ def parse_sharded_index(
                 f"{source_label}: supersessions_file {sup_file!r} collides with a ROM shard"
             )
 
-    raw_rom_map = document.get("roms")
-    if raw_rom_map is not None:
-        if not isinstance(raw_rom_map, Mapping):
-            raise ValueError(
-                f"{source_label}: optional 'roms' index map must be an object"
-            )
-        index_keys = {str(k).strip().upper() for k in raw_rom_map}
-        if index_keys != set(rom_to_shard_upper):
-            raise ValueError(
-                f"{source_label}: 'roms' index keys disagree with 'shards' ROM declarations"
-            )
-        for xmlid_key, meta in raw_rom_map.items():
-            if not isinstance(meta, Mapping):
-                raise ValueError(
-                    f"{source_label}: roms[{xmlid_key!r}] must be an object"
-                )
-            declared_shard = _validate_shard_filename(
-                meta.get("shard"), field_name=f"roms[{xmlid_key!r}].shard"
-            )
-            norm = str(xmlid_key).strip().upper()
-            if rom_to_shard_upper.get(norm) != declared_shard:
-                raise ValueError(
-                    f"{source_label}: roms[{xmlid_key!r}].shard ({declared_shard!r}) "
-                    f"disagrees with shards entry ({rom_to_shard_upper.get(norm)!r})"
-                )
-
     return tuple(shards), sup_file, rom_to_shard_exact, rom_to_shard_upper
+
+
+def _resolve_single_entry(
+    xmlid: str,
+    entry: Mapping[str, Any],
+    lookup_base,
+    *,
+    tables_type: type,
+    clone,
+) -> dict[str, Any] | Mapping[str, Any]:
+    inherits_raw = entry.get("inherits_tables_from")
+    if inherits_raw is None:
+        if not isinstance(entry.get("tables"), tables_type):
+            raise ValueError(
+                f"ROM {xmlid!r} without 'inherits_tables_from' must provide 'tables' list"
+            )
+        return clone(entry)
+
+    if not isinstance(inherits_raw, str) or not inherits_raw.strip():
+        raise ValueError(
+            f"ROM {xmlid!r} 'inherits_tables_from' must be a non-empty string"
+        )
+    base_id = inherits_raw.strip()
+    raw_tables = entry.get("tables")
+    if raw_tables is not None and not isinstance(raw_tables, tables_type):
+        raise ValueError(
+            f"ROM {xmlid!r} 'tables' must be a list, got {type(raw_tables).__name__}"
+        )
+    if raw_tables:
+        raise ValueError(
+            f"ROM {xmlid!r} cannot specify both 'inherits_tables_from' "
+            f"({base_id!r}) and non-empty 'tables'"
+        )
+    base_key = base_id.upper()
+    if base_key == xmlid.upper():
+        raise ValueError(f"ROM {xmlid!r} cannot inherit tables from itself")
+    base_entry = lookup_base(base_key)
+    if base_entry is None:
+        raise ValueError(
+            f"ROM {xmlid!r} inherits tables from unknown base {base_id!r}"
+        )
+    if base_entry.get("inherits_tables_from") is not None:
+        raise ValueError(
+            f"ROM {xmlid!r} cannot inherit tables from {base_id!r}, "
+            f"which itself declares 'inherits_tables_from'"
+        )
+    if not isinstance(base_entry.get("tables"), tables_type):
+        raise ValueError(
+            f"base ROM {base_id!r} for {xmlid!r} has no 'tables' list"
+        )
+    merged = {
+        k: clone(v) for k, v in entry.items() if k != "inherits_tables_from"
+    }
+    merged["tables"] = clone(base_entry["tables"])
+    return merged
 
 
 def resolve_pack_roms(document: Mapping) -> dict[str, dict]:
@@ -198,54 +231,13 @@ def resolve_pack_roms(document: Mapping) -> dict[str, dict]:
     resolved: dict[str, dict] = {}
     for entry in raw_roms:
         xmlid = str(entry["rom_id"]["xmlid"]).strip()
-        inherits_raw = entry.get("inherits_tables_from")
-        if inherits_raw is None:
-            if not isinstance(entry.get("tables"), list):
-                raise ValueError(
-                    f"ROM {xmlid!r} without 'inherits_tables_from' must provide 'tables' list"
-                )
-            resolved[xmlid] = copy.deepcopy(dict(entry))
-            continue
-
-        if not isinstance(inherits_raw, str) or not inherits_raw.strip():
-            raise ValueError(
-                f"ROM {xmlid!r} 'inherits_tables_from' must be a non-empty string"
-            )
-        base_id = inherits_raw.strip()
-        raw_tables = entry.get("tables")
-        if raw_tables is not None and not isinstance(raw_tables, list):
-            raise ValueError(
-                f"ROM {xmlid!r} 'tables' must be a list, got {type(raw_tables).__name__}"
-            )
-        if raw_tables:
-            raise ValueError(
-                f"ROM {xmlid!r} cannot specify both 'inherits_tables_from' "
-                f"({base_id!r}) and non-empty 'tables'"
-            )
-        base_key = base_id.upper()
-        if base_key == xmlid.upper():
-            raise ValueError(f"ROM {xmlid!r} cannot inherit tables from itself")
-        base_entry = by_key.get(base_key)
-        if base_entry is None:
-            raise ValueError(
-                f"ROM {xmlid!r} inherits tables from unknown base {base_id!r}"
-            )
-        if base_entry.get("inherits_tables_from") is not None:
-            raise ValueError(
-                f"ROM {xmlid!r} cannot inherit tables from {base_id!r}, "
-                f"which itself declares 'inherits_tables_from'"
-            )
-        if not isinstance(base_entry.get("tables"), list):
-            raise ValueError(
-                f"base ROM {base_id!r} for {xmlid!r} has no 'tables' list"
-            )
-        merged = {
-            k: copy.deepcopy(v)
-            for k, v in entry.items()
-            if k != "inherits_tables_from"
-        }
-        merged["tables"] = copy.deepcopy(base_entry["tables"])
-        resolved[xmlid] = merged
+        resolved[xmlid] = _resolve_single_entry(
+            xmlid,
+            entry,
+            by_key.get,
+            tables_type=list,
+            clone=lambda v: copy.deepcopy(dict(v)) if isinstance(v, Mapping) else copy.deepcopy(v),
+        )
     return resolved
 
 
@@ -256,16 +248,17 @@ def _is_sharded_index_doc(document: Any) -> bool:
     )
 
 
-def _resolve_index_path(path: Path) -> Path | None:
-    """Return the ``index.json`` path when ``path`` refers to a sharded pack."""
-    if path.is_dir():
-        index_path = path / INDEX_FILENAME
+def _resolve_target_file(path: Path) -> Path:
+    """Resolve a pack directory to its ``index.json``, or return the file path."""
+    resolved = path.resolve()
+    if resolved.is_dir():
+        index_path = resolved / INDEX_FILENAME
         if index_path.is_symlink() or not index_path.is_file():
             raise FileNotFoundError(
-                f"sharded definition pack directory {path} is missing {INDEX_FILENAME}"
+                f"sharded definition pack directory {resolved} is missing {INDEX_FILENAME}"
             )
         return index_path
-    return None
+    return resolved
 
 
 def _parse_shard_raw(
@@ -278,12 +271,7 @@ def _parse_shard_raw(
     doc = json.loads(shard_path.read_text(encoding="utf-8"))
     if not isinstance(doc, dict):
         raise ValueError(f"shard {shard_path.name!r} root must be a JSON object")
-    ver = doc.get("schema_version")
-    if not isinstance(ver, int) or isinstance(ver, bool) or ver != SCHEMA_VERSION:
-        raise ValueError(
-            f"shard {shard_path.name!r}: unsupported schema_version {ver!r}, "
-            f"expected {SCHEMA_VERSION}"
-        )
+    _check_schema_version(doc, source_label=f"shard {shard_path.name!r}")
     raw_roms = doc.get("roms")
     if not isinstance(raw_roms, list) or not raw_roms:
         raise ValueError(f"shard {shard_path.name!r} must contain a non-empty 'roms' list")
@@ -316,6 +304,29 @@ def _parse_shard_raw(
     return by_upper
 
 
+def _load_supersessions_file(sup_path: Path) -> dict[str, Any]:
+    if sup_path.is_symlink() or not sup_path.is_file():
+        raise FileNotFoundError(
+            f"sharded definition pack missing supersessions file {sup_path.name!r}"
+        )
+    sup_doc = json.loads(sup_path.read_text(encoding="utf-8"))
+    if not isinstance(sup_doc, dict):
+        raise ValueError(
+            f"supersessions file {sup_path.name!r} root must be a JSON object"
+        )
+    _check_schema_version(sup_doc, source_label=sup_path.name)
+    if sup_doc.get("roms"):
+        raise ValueError(
+            f"supersessions file {sup_path.name!r} must not declare 'roms' entries"
+        )
+    sup = sup_doc.get("supersessions")
+    if sup is not None and not isinstance(sup, dict):
+        raise ValueError(
+            f"supersessions file {sup_path.name!r} 'supersessions' must be a JSON object"
+        )
+    return copy.deepcopy(sup) if isinstance(sup, dict) else {}
+
+
 @lru_cache(maxsize=64)
 def _load_shard_raw_cached(
     shard_path_str: str,
@@ -345,6 +356,7 @@ class _ShardedRomDefsPack(Mapping[str, Mapping]):
         self._shard_expected = dict(shards)
         self._rom_to_shard_exact = rom_to_shard_exact
         self._rom_to_shard_upper = rom_to_shard_upper
+        self._resolved_cache: dict[str, tuple[tuple[int, int], Mapping]] = {}
 
     def __len__(self) -> int:
         return len(self._rom_to_shard_exact)
@@ -355,14 +367,15 @@ class _ShardedRomDefsPack(Mapping[str, Mapping]):
     def __contains__(self, key: object) -> bool:
         return isinstance(key, str) and key in self._rom_to_shard_exact
 
-    def _raw_shard(self, filename: str) -> Mapping[str, Mapping]:
+    def _raw_shard(self, filename: str) -> tuple[tuple[int, int], Mapping[str, Mapping]]:
         shard_path = self._base_dir / filename
         if shard_path.is_symlink() or not shard_path.is_file():
             raise FileNotFoundError(
                 f"sharded definition pack missing shard {filename!r} in {self._base_dir}"
             )
         st = shard_path.stat()
-        return _load_shard_raw_cached(
+        sig = (st.st_mtime_ns, st.st_size)
+        return sig, _load_shard_raw_cached(
             str(shard_path),
             st.st_mtime_ns,
             st.st_size,
@@ -373,71 +386,42 @@ class _ShardedRomDefsPack(Mapping[str, Mapping]):
         filename = self._rom_to_shard_exact.get(xmlid)
         if filename is None:
             raise KeyError(xmlid)
-        raw_shard = self._raw_shard(filename)
+        sig, raw_shard = self._raw_shard(filename)
+        cached = self._resolved_cache.get(xmlid)
+        if cached is not None and cached[0] == sig:
+            return cached[1]
         entry = raw_shard[xmlid.upper()]
-        inherits_raw = entry.get("inherits_tables_from")
-        if inherits_raw is None:
+        if entry.get("inherits_tables_from") is None:
             if not isinstance(entry.get("tables"), tuple):
                 raise ValueError(
                     f"ROM {xmlid!r} without 'inherits_tables_from' must provide 'tables' list"
                 )
+            self._resolved_cache[xmlid] = (sig, entry)
             return entry
 
-        if not isinstance(inherits_raw, str) or not inherits_raw.strip():
-            raise ValueError(
-                f"ROM {xmlid!r} 'inherits_tables_from' must be a non-empty string"
-            )
-        base_id = inherits_raw.strip()
-        raw_tables = entry.get("tables")
-        if raw_tables is not None and not isinstance(raw_tables, tuple):
-            raise ValueError(
-                f"ROM {xmlid!r} 'tables' must be a list, got {type(raw_tables).__name__}"
-            )
-        if raw_tables:
-            raise ValueError(
-                f"ROM {xmlid!r} cannot specify both 'inherits_tables_from' "
-                f"({base_id!r}) and non-empty 'tables'"
-            )
-        base_key = base_id.upper()
-        if base_key == xmlid.upper():
-            raise ValueError(f"ROM {xmlid!r} cannot inherit tables from itself")
-        base_filename = self._rom_to_shard_upper.get(base_key)
-        if base_filename is None:
-            raise ValueError(
-                f"ROM {xmlid!r} inherits tables from unknown base {base_id!r}"
-            )
-        base_shard = raw_shard if base_filename == filename else self._raw_shard(base_filename)
-        base_entry = base_shard[base_key]
-        if base_entry.get("inherits_tables_from") is not None:
-            raise ValueError(
-                f"ROM {xmlid!r} cannot inherit tables from {base_id!r}, "
-                f"which itself declares 'inherits_tables_from'"
-            )
-        if not isinstance(base_entry.get("tables"), tuple):
-            raise ValueError(
-                f"base ROM {base_id!r} for {xmlid!r} has no 'tables' list"
-            )
-        merged = {k: v for k, v in entry.items() if k != "inherits_tables_from"}
-        merged["tables"] = base_entry["tables"]
-        return MappingProxyType(merged)
+        base_sig = [sig]
+
+        def _lookup_base(base_key: str) -> Mapping | None:
+            base_filename = self._rom_to_shard_upper.get(base_key)
+            if base_filename is None:
+                return None
+            if base_filename == filename:
+                return raw_shard[base_key]
+            other_sig, other_shard = self._raw_shard(base_filename)
+            base_sig.append(other_sig)
+            return other_shard[base_key]
+
+        resolved_dict = _resolve_single_entry(
+            xmlid, entry, _lookup_base, tables_type=tuple, clone=lambda v: v
+        )
+        frozen = MappingProxyType(resolved_dict)
+        if len(base_sig) == 1:
+            self._resolved_cache[xmlid] = (sig, frozen)
+        return frozen
 
 
 @lru_cache(maxsize=8)
-def _load_sharded_cached(
-    index_path_str: str, mtime_ns: int, size: int
-) -> _ShardedRomDefsPack:
-    index_path = Path(index_path_str)
-    doc = json.loads(index_path.read_text(encoding="utf-8"))
-    shards, _sup_file, rom_to_shard_exact, rom_to_shard_upper = parse_sharded_index(
-        doc, source_label=index_path.name
-    )
-    return _ShardedRomDefsPack(
-        index_path.parent, shards, rom_to_shard_exact, rom_to_shard_upper
-    )
-
-
-@lru_cache(maxsize=8)
-def _load_single_cached(path_str: str, mtime_ns: int, size: int) -> Mapping[str, Mapping]:
+def _load_pack_cached(path_str: str, mtime_ns: int, size: int) -> Mapping[str, Mapping]:
     path = Path(path_str)
     document = json.loads(path.read_text(encoding="utf-8"))
     if _is_sharded_index_doc(document):
@@ -458,89 +442,46 @@ def load_resolved_pack(path: Path | str) -> Mapping[str, Mapping]:
     Sharded packs load only ``index.json`` eagerly and read individual layout
     shards lazily on ROM access.
     """
-    resolved_path = Path(path).resolve()
-    index_path = _resolve_index_path(resolved_path)
-    if index_path is not None:
-        stat = index_path.stat()
-        return _load_sharded_cached(str(index_path), stat.st_mtime_ns, stat.st_size)
-    stat = resolved_path.stat()
-    return _load_single_cached(str(resolved_path), stat.st_mtime_ns, stat.st_size)
+    target = _resolve_target_file(Path(path))
+    stat = target.stat()
+    return _load_pack_cached(str(target), stat.st_mtime_ns, stat.st_size)
 
 
 def load_supersessions(path: Path | str) -> dict[str, Any]:
     """Load only the ``supersessions`` map from a sharded or single-file pack."""
-    resolved_path = Path(path).resolve()
-    index_path = _resolve_index_path(resolved_path)
-    if index_path is not None:
-        doc = json.loads(index_path.read_text(encoding="utf-8"))
-        _shards, sup_file, _exact, _upper = parse_sharded_index(
-            doc, source_label=index_path.name
-        )
-        if sup_file is None:
-            return {}
-        sup_path = index_path.parent / sup_file
-        if sup_path.is_symlink() or not sup_path.is_file():
-            raise FileNotFoundError(
-                f"sharded definition pack missing supersessions file {sup_file!r}"
-            )
-        sup_doc = json.loads(sup_path.read_text(encoding="utf-8"))
-        sup = sup_doc.get("supersessions")
-        return copy.deepcopy(sup) if isinstance(sup, dict) else {}
-
-    doc = json.loads(resolved_path.read_text(encoding="utf-8"))
+    target = _resolve_target_file(Path(path))
+    doc = json.loads(target.read_text(encoding="utf-8"))
     if _is_sharded_index_doc(doc):
         _shards, sup_file, _exact, _upper = parse_sharded_index(
-            doc, source_label=resolved_path.name
+            doc, source_label=target.name
         )
         if sup_file is None:
             return {}
-        sup_path = resolved_path.parent / sup_file
-        if sup_path.is_symlink() or not sup_path.is_file():
-            raise FileNotFoundError(
-                f"sharded definition pack missing supersessions file {sup_file!r}"
-            )
-        sup_doc = json.loads(sup_path.read_text(encoding="utf-8"))
-        sup = sup_doc.get("supersessions")
-        return copy.deepcopy(sup) if isinstance(sup, dict) else {}
+        return _load_supersessions_file(target.parent / sup_file)
     sup = doc.get("supersessions")
     return copy.deepcopy(sup) if isinstance(sup, dict) else {}
 
 
 def load_pack_document(path: Path | str) -> dict[str, Any]:
     """Load a full raw (unresolved) pack document from a sharded or single-file pack."""
-    resolved_path = Path(path).resolve()
-    index_path = _resolve_index_path(resolved_path)
-    if index_path is None:
-        doc = json.loads(resolved_path.read_text(encoding="utf-8"))
-        if not _is_sharded_index_doc(doc):
-            return doc
-        index_path = resolved_path
-    else:
-        doc = json.loads(index_path.read_text(encoding="utf-8"))
+    target = _resolve_target_file(Path(path))
+    doc = json.loads(target.read_text(encoding="utf-8"))
+    if not _is_sharded_index_doc(doc):
+        return doc
 
     shards, sup_file, _exact, _upper = parse_sharded_index(
-        doc, source_label=index_path.name
+        doc, source_label=target.name
     )
-    base_dir = index_path.parent
+    base_dir = target.parent
     merged_roms: list[dict[str, Any]] = []
     for filename, expected_roms in shards:
-        shard_path = base_dir / filename
-        raw_by_upper = _parse_shard_raw(shard_path, expected_roms)
+        raw_by_upper = _parse_shard_raw(base_dir / filename, expected_roms)
         for xmlid in expected_roms:
             merged_roms.append(raw_by_upper[xmlid.upper()])
 
-    supersessions: dict[str, Any] = {}
-    if sup_file is not None:
-        sup_path = base_dir / sup_file
-        if sup_path.is_symlink() or not sup_path.is_file():
-            raise FileNotFoundError(
-                f"sharded definition pack missing supersessions file {sup_file!r}"
-            )
-        sup_doc = json.loads(sup_path.read_text(encoding="utf-8"))
-        sup = sup_doc.get("supersessions")
-        if isinstance(sup, dict):
-            supersessions = sup
-
+    supersessions = (
+        _load_supersessions_file(base_dir / sup_file) if sup_file is not None else {}
+    )
     result: dict[str, Any] = {"schema_version": SCHEMA_VERSION}
     if isinstance(doc.get("generated_by"), str):
         result["generated_by"] = doc["generated_by"]

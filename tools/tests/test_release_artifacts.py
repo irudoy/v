@@ -33,8 +33,7 @@ def test_definitions_package_contains_exact_committed_files(repository):
     definitions = {
         "defs/rom-defs/index.json": (
             b'{"schema_version": 1, "pack_format": "sharded-v1", '
-            b'"shards": [{"file": "7mfk.romdef.json", "roms": ["JK08A"]}], '
-            b'"roms": {"JK08A": {"shard": "7mfk.romdef.json"}}}\n'
+            b'"shards": [{"file": "7mfk.romdef.json", "roms": ["JK08A"]}]}\n'
         ),
         "defs/rom-defs/7mfk.romdef.json": b'{"schema_version": 1, "roms": []}\n',
         "defs/README.md": b"Definition documentation\n",
