@@ -96,6 +96,8 @@ def _opcode_tables() -> tuple[
       4 = `bra` -> `unconditional_jump`
       5 = `bsr` -> `unconditional_call`
       6 = 4-byte `movi20`/`movi20s` (skip next halfword)
+      7 = 4-byte `0x3xx1` `disp12` load/store candidate (skip if next top <= 9)
+      8 = 4-byte `0x3x{0..7}9` `disp12` bit-op candidate (skip if next top in SH2A_BIT_SUBOPS)
     `synth_disp`: signed byte offset to add to `pc` (or `pc & ~3` for kind 2).
     """
     mn = tuple(sh2.mnemonic(w) for w in range(0x10000))
@@ -108,6 +110,10 @@ def _opcode_tables() -> tuple[
         top = w >> 12
         if (w & 0xF00E) == 0x0000:
             synth_kind[w] = 6
+        elif (w & 0xF00F) == 0x3001:
+            synth_kind[w] = 7
+        elif (w & 0xF08F) == 0x3009:
+            synth_kind[w] = 8
         elif top == 0x9:
             synth_kind[w] = 1
             synth_disp[w] = 4 + (w & 0xFF) * 2
@@ -186,6 +192,18 @@ def _synthesized_ref(word: int, pc: int, data_len: int) -> tuple[int, str] | Non
     return _flow_ref_target(word, pc, data_len)
 
 
+def _step_at(image_data: bytes, pc: int, end: int) -> int:
+    """Byte length of the SuperH instruction at `pc` inside `[start, end)`."""
+    word = (image_data[pc] << 8) | image_data[pc + 1]
+    next_word = (
+        (image_data[pc + 2] << 8) | image_data[pc + 3]
+        if pc + 4 <= end
+        else None
+    )
+    step = sh2.insn_length(word, next_word)
+    return end - pc if pc + step > end else step
+
+
 def _iter_range_insns(start: int, length: int, image_data: bytes) -> Iterator[int]:
     """Yield instruction start addresses inside one byte range `[start, start + length)`."""
     end = start + length
@@ -196,11 +214,7 @@ def _iter_range_insns(start: int, length: int, image_data: bytes) -> Iterator[in
     pc = start
     while pc < end:
         yield pc
-        word = (image_data[pc] << 8) | image_data[pc + 1]
-        step = 4 if (word & 0xF00E) == 0x0000 else 2
-        if pc + step > end:
-            step = end - pc
-        pc += step
+        pc += _step_at(image_data, pc, end)
 
 
 def validate_ranges_bounds(
@@ -227,12 +241,15 @@ def _addr_in_span(addr: int, start: int, end: int, data: bytes) -> bool:
     if addr == start:
         return True
     prev_word = (data[addr - 2] << 8) | data[addr - 1]
-    if (prev_word & 0xF00E) != 0x0000:
+    if (
+        (prev_word & 0xF00E) != 0x0000
+        and (prev_word & 0xF00F) != 0x3001
+        and (prev_word & 0xF08F) != 0x3009
+    ):
         return True
     pc = start
     while pc < addr:
-        word = (data[pc] << 8) | data[pc + 1]
-        pc += 4 if (word & 0xF00E) == 0x0000 else 2
+        pc += _step_at(data, pc, end)
     return pc == addr
 
 
@@ -570,9 +587,13 @@ def instructions_at_from_dir(
             for pc in _iter_range_insns(start, length, data):
                 if pc == address:
                     word = (data[pc] << 8) | data[pc + 1]
-                    next_word = None
-                    if sh2.insn_length(word) == 4 and pc + 4 <= data_len:
-                        next_word = (data[pc + 2] << 8) | data[pc + 3]
+                    next_word = (
+                        (data[pc + 2] << 8) | data[pc + 3]
+                        if pc + 4 <= start + length
+                        else None
+                    )
+                    if sh2.insn_length(word, next_word) != 4:
+                        next_word = None
                     results.append((fa, ordinal, sh2.disasm(word, pc, next_word=next_word)))
                 ordinal += 1
     results.sort()
@@ -623,10 +644,8 @@ def derive_sites(
                         sites[(fa_hex, f"{pc:08x}")] = (ordinal, "jsr")
                     elif (word & 0xF000) == 0xB000:
                         sites[(fa_hex, f"{pc:08x}")] = (ordinal, "bsr")
-                step = 4 if (word & 0xF00E) == 0x0000 else 2
+                step = _step_at(data, pc, end)
                 prev_delayed = bool(delayed_table[word]) and step == 2
-                if pc + step > end:
-                    step = end - pc
                 pc += step
                 ordinal += 1
     return sites
@@ -702,9 +721,7 @@ def compact_references(
                 synth = _synthesized_ref(word, pc, data_len)
                 if synth is not None:
                     expected[(fa, pc)] = synth
-                step = 4 if (word & 0xF00E) == 0x0000 else 2
-                if pc + step > end:
-                    step = end - pc
+                step = _step_at(image_data, pc, end)
                 pc += step
 
     seen: set[tuple[int, int]] = set()
@@ -806,15 +823,17 @@ def _iter_synthesized_refs(
     mask = sh2.MASK
     rom_hi = ROM_HI
     has_suppressed = bool(suppressed)
+    sh2a_bit_subops = sh2.SH2A_BIT_SUBOPS
     for fa, spans in ranges.items():
         fa_s = f"{fa:08x}"
         ordinal = 0
         for start, length in spans:
             words = unpack_from(f">{length >> 1}H", image_data, start)
+            n_words = len(words)
             prev_delayed = range_index.is_delay_slot(start, image_data, delayed_table, fa)
             skip_next = False
             pc = start
-            for word in words:
+            for idx, word in enumerate(words):
                 if skip_next:
                     skip_next = False
                     pc += 2
@@ -823,6 +842,21 @@ def _iter_synthesized_refs(
                 if kind:
                     if kind == 6:
                         skip_next = True
+                        prev_delayed = False
+                        pc += 2
+                        ordinal += 1
+                        continue
+                    if kind >= 7:
+                        if idx + 1 < n_words:
+                            nxt_top = words[idx + 1] >> 12
+                            if (kind == 7 and nxt_top <= 0x9) or (
+                                kind == 8 and nxt_top in sh2a_bit_subops
+                            ):
+                                skip_next = True
+                                prev_delayed = False
+                                pc += 2
+                                ordinal += 1
+                                continue
                         prev_delayed = False
                         pc += 2
                         ordinal += 1
@@ -909,11 +943,7 @@ def expand_references_4col(
                 pc = start
                 while pc < end:
                     ord_map[pc] = ordinal
-                    word = (image_data[pc] << 8) | image_data[pc + 1]
-                    step = 4 if (word & 0xF00E) == 0x0000 else 2
-                    if pc + step > end:
-                        step = end - pc
-                    pc += step
+                    pc += _step_at(image_data, pc, end)
                     ordinal += 1
             func_ord[fa] = ord_map
 

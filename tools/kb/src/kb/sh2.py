@@ -352,13 +352,30 @@ _GF_UNARY_M = {
 }
 
 
-def insn_length(word: int) -> int:
-    """Byte length of a SuperH instruction from its leading 16-bit word.
+SH2A_BIT_SUBOPS = frozenset((0x0, 0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0xB, 0xC, 0xD))
+
+
+def insn_length(word: int, next_word: int | None = None) -> int:
+    """Byte length of a SuperH instruction from its leading 16-bit word
+    and optional following 16-bit word (for SH-2A 32-bit encodings).
 
     SH-2E instructions are 2 bytes; Ghidra's SuperH SH-2A SLEIGH also decodes
-    the 4-byte `movi20` (`0x0xx0`) and `movi20s` (`0x0xx1`) opcodes.
+    three 4-byte families:
+    - `movi20` (`0x0xx0`) and `movi20s` (`0x0xx1`)
+    - `0x3xx1` (`mov.{b,w,l}`, `movu.{b,w}`, `fmov.s` with 12-bit disp) when
+      `(next_word >> 12) <= 0x9`
+    - `0x3x{0..7}9` (`b*.b` with 12-bit disp) when
+      `(next_word >> 12) in SH2A_BIT_SUBOPS`
     """
-    return 4 if (word & 0xF00E) == 0x0000 else 2
+    if (word & 0xF00E) == 0x0000:
+        return 4
+    if next_word is not None:
+        low = word & 0xF00F
+        if low == 0x3001 and (next_word >> 12) <= 0x9:
+            return 4
+        if low == 0x3009 and (word & 0x0080) == 0 and (next_word >> 12) in SH2A_BIT_SUBOPS:
+            return 4
+    return 2
 
 
 def reference_width(mn: str) -> int:

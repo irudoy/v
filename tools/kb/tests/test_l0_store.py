@@ -592,8 +592,50 @@ def test_all_consumers_work_on_v2_l0_exports(tmp_path):
     assert tokens["00001010"] == ("rts", "nop")
 
 
+def test_sh2a_32bit_disp12_and_bitop_instruction_stepping():
+    # Valid 4-byte SH-2A disp12 encodings from Ghidra's SuperH SH-2A SLEIGH:
+    # - 0x3a81 0x3ae3: fmov.s @(disp12), ... (next_word top nibble 3 <= 9)
+    # - 0x3079 0x3548: bld.b #7, @(disp12, r0) (bit7=0, next_word top nibble 3 in SH2A_BIT_SUBOPS)
+    # Invalid 2-byte fallbacks:
+    # - 0x3a81 0xa000: next_word top nibble 0xA > 9 (not 4-byte)
+    # - 0x3089 0x3548: bit7=1 (not 4-byte)
+    # - 0x3079 0x7000: next_word top nibble 0x7 not in SH2A_BIT_SUBOPS (not 4-byte)
+    assert sh2.insn_length(0x3A81, 0x3AE3) == 4
+    assert sh2.insn_length(0x3079, 0x3548) == 4
+    assert sh2.insn_length(0x3A81, 0xA000) == 2
+    assert sh2.insn_length(0x3089, 0x3548) == 2
+    assert sh2.insn_length(0x3079, 0x7000) == 2
+
+    # Build a 20-byte synthetic function where 0x3079 0x9002 would otherwise
+    # synthesize a spurious PC-relative read on the trailing halfword 0x9002 if
+    # mis-stepped as two 2-byte words.
+    code = bytes.fromhex(
+        "30793548"  # +0: 4B bld.b
+        "3a819002"  # +4: 4B movu.w (trailing 0x9002 must NOT synthesize a pool read!)
+        "3a81a000"  # +8: 2B + +10: 2B bra
+        "0009"      # +12: 2B nop (delay slot)
+        "000b"      # +14: 2B rts
+        "0009"      # +16: 2B nop
+    )
+    rom = bytearray(0x2000)
+    rom[0x1000 : 0x1000 + len(code)] = code
+    data = bytes(rom)
+    ranges = {0x1000: ((0x1000, len(code)),)}
+    addrs = list(l0_store._iter_range_insns(0x1000, len(code), data))
+    assert addrs == [0x1000, 0x1004, 0x1008, 0x100A, 0x100C, 0x100E, 0x1010]
+    assert not l0_store._addr_in_span(0x1002, 0x1000, 0x1000 + len(code), data)
+    assert not l0_store._addr_in_span(0x1006, 0x1000, 0x1000 + len(code), data)
+    assert l0_store._addr_in_span(0x100A, 0x1000, 0x1000 + len(code), data)
+
+    # Round-trip reference compaction/expansion must not synthesize a pool read at 0x1006.
+    compacted = l0_store.compact_references([], ranges, data)
+    assert all(ia != "00001006" for _, ia, _, _ in compacted)
+    expanded = l0_store.expand_references_4col(compacted, ranges, data)
+    assert all(ref.ins_addr != "00001006" for ref in expanded)
+
+
 # ---------------------------------------------------------------------------
-# Full 8-layout tracked v2 L0 invariant verification (slow)
+# Full tracked v2 L0 invariant verification (slow)
 # ---------------------------------------------------------------------------
 
 
@@ -618,11 +660,18 @@ def test_all_tracked_l0_v2_invariants():
                 addrs = v2_bodies[fa]
                 digest = hashlib.sha256()
                 total_size = 0
-                for pc in addrs:
-                    word = (data[pc] << 8) | data[pc + 1]
-                    step = sh2.insn_length(word)
-                    digest.update(data[pc : pc + step])
-                    total_size += step
+                for start, length in ranges[fa]:
+                    end = start + length
+                    for pc in l0_store._iter_range_insns(start, length, data):
+                        word = (data[pc] << 8) | data[pc + 1]
+                        next_word = (
+                            (data[pc + 2] << 8) | data[pc + 3]
+                            if pc + 4 <= end
+                            else None
+                        )
+                        step = min(sh2.insn_length(word, next_word), end - pc)
+                        digest.update(data[pc : pc + step])
+                        total_size += step
                 assert total_size == int(row["size"]), f"{lay.id}:{row['addr']} size"
                 assert len(addrs) == int(row["instructions"]), f"{lay.id}:{row['addr']} count"
                 assert digest.hexdigest() == row["exact_sha256"], f"{lay.id}:{row['addr']} sha"
