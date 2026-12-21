@@ -70,6 +70,7 @@ VQ_STOCK_CAN_IDS: tuple[int, ...] = (
 
 NISSAN_NCS_SESSION_DEFAULT = 0x81
 NISSAN_NCS_SESSION_EXTENDED = 0xC0
+NISSAN_NCS_SESSION_ENGINEERING = 0xFB
 NISSAN_DYNAMIC_LID = 0x81
 NISSAN_DYNAMIC_LID_MAX_BYTES = 62
 NISSAN_DYNAMIC_TXM_SINGLE = 0x04
@@ -1129,6 +1130,22 @@ class NissanNcsSession(UdsSession):
             except NegativeResponseError as exc:
                 if grp <= 0xFFFF and exc.nrc in (0x13, 0x31):
                     self.uds_request(0x14, b"\xFF\xFF\xFF", timeout_s=timeout_s)
+                    return True
+                # Hitachi SH7058/SH7059 ECM gates SID 0x14 in session 0xC0 behind NATS
+                # authorization (returning NRC 0x22 on a bench without BCM/key), while
+                # allowing the exact same 0x14 FF 00 clear in engineering session 0x10 0xFB.
+                if (
+                    exc.nrc == 0x22
+                    and self._active_session != NISSAN_NCS_SESSION_ENGINEERING
+                ):
+                    try:
+                        self.start_diagnostic_session(
+                            NISSAN_NCS_SESSION_ENGINEERING,
+                            timeout_s=min(timeout_s, 1.0),
+                        )
+                    except NegativeResponseError:
+                        raise exc
+                    self.uds_request(0x14, req, timeout_s=timeout_s)
                     return True
                 raise
 
