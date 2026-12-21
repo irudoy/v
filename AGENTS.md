@@ -123,7 +123,7 @@ Permitted without separate confirmation:
 
 - Read `README.md` and the narrow README beside the subsystem being changed.
 - Preserve user changes and unrelated dirty worktree content.
-- Generated JSON/XML definitions, ledgers, and projections are outputs; edit
+- Generated JSON definitions, ledgers, and projections are outputs; edit
   their declared sources and regenerate. Keep text declarative and current.
 - For SID `0x22` DIDs, scaling, units, bitfields, DTC texts, Active Tests /
   Work Supports, and `.dat` repro chains: query CONSULT-III Plus KB with

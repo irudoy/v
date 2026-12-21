@@ -172,7 +172,7 @@ separately (for example `"VQ25HR V36"` or `"JK03D"`).
 - `tools/memgraph/data/` is ignored persistent database state. Tracked loaders
   are the reproducibility boundary; do not edit the bind mount manually.
 - Ghidra projects and exports remain outside Git under local project paths.
-- `defs/vq-rom-defs.json`, compatibility XML, the map ledger, and diagnostic tables are generated projections.
+- `defs/vq-rom-defs.json`, the map ledger, and diagnostic tables are generated projections.
 - Hardware-result identities belong in `../patches/hardware-results.toml`, not
   in command documentation.
 - Concrete tuned images and local profiles remain outside the repository.

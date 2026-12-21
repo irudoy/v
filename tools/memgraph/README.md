@@ -36,7 +36,7 @@ bind mount. Do not edit or replace this directory during normal ingestion.
 
 | Layer | Tracked inputs | Loader owner |
 |---|---|---|
-| Firmware structure | `funcs.csv`, `calls.csv`, and `xrefs.csv` of the L0 of the ROM's layout in `l0/<layout>/`, and the function names of `tools/ghidra/symbols/<layout>.csv` | `load_graph.py`, `load_xrefs.py` |
+| Firmware structure | `funcs.csv`, `calls.csv`, and `xrefs.csv` of `l0/<layout>/`, and curated function names in `tools/ghidra/symbols/<layout>.csv` | `kb` compiler (`kb sync`) |
 | Map structure and measured values | Resolver censuses of the L0, ROM registry, interpolation registry, findings, and axis facts | `load_maps.py` |
 | Reviewed firmware claims | `defs/registries/<source>.funcs.csv`, `vars.csv`, `findings.csv`, `axes.csv`, and inheritance model | `load_code.py` |
 | Diagnostic bindings | `defs/registries/<source>.diagnostic-bindings.csv` | `load_diagnostic_bindings.py` |
@@ -72,8 +72,7 @@ uv run python tools/memgraph/ingest.py JK08A --strict --dry-run
 owner order, followed by the vendor vocabulary:
 
 ```text
-load_graph.py
-  -> load_xrefs.py
+kb L0 & native compiler
   -> load_maps.py
   -> load_code.py
   -> load_diagnostic_bindings.py
