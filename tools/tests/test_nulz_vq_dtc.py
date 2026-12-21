@@ -389,7 +389,24 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
         assert sess2.clear_dtcs() is True
         assert (0x14, b"\xFF\xFF\xFF") in sess2.uds_calls
 
-    # 3) Fallback 0x17 (NRC 0x31) + 0x18 (NRC 0x11) -> UDS 0x19 0x02 0xFF
+    # 3) Fallback 0x17 (NRC 0x31) + 0x18 0x00 (NRC 0x12) -> 0x18 0x02 FF 00
+    def _ncs_kwp18_mask02(sid: int, data: bytes) -> bytes:
+        if sid == 0x10:
+            raise NegativeResponseError(sid, 0x12)
+        if sid == 0x17:
+            raise NegativeResponseError(sid, 0x31)
+        if sid == 0x18 and data == b"\x00\xFF\x00":
+            raise NegativeResponseError(sid, 0x12)
+        if sid == 0x18 and data == b"\x02\xFF\x00":
+            return bytes((1, 0x10, 0x92, 0x60))  # P1092
+        raise NegativeResponseError(sid, 0x11)
+
+    sess_m2 = protocols_mod.NissanNcsProtocol().create_session(_FakeUdsConnection(_ncs_kwp18_mask02))
+    with sess_m2:
+        dtcs_m2 = sess_m2.read_dtcs()
+        assert [(d.code, d.status) for d in dtcs_m2] == [("P1092", "active")]
+
+    # 4) Fallback 0x17 (NRC 0x31) + 0x18 (NRC 0x11) -> UDS 0x19 0x02 0xFF (no redundant 0x18 0x02)
     def _ncs_uds19(sid: int, data: bytes) -> bytes:
         if sid == 0x17:
             raise NegativeResponseError(sid, 0x31)
@@ -403,12 +420,15 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
     with sess3:
         dtcs3 = sess3.read_dtcs()
         assert [d.code for d in dtcs3] == ["B1015"]
+        assert (0x18, b"\x02\xFF\x00") not in sess3.uds_calls
 
-    # 4) Listen-only must block clear_dtcs
+    # 5) Listen-only must block both read_dtcs and clear_dtcs
     lo_sess = protocols_mod.NissanNcsProtocol().create_session(
         _FakeUdsConnection(_ncs_kwp17, listen_only=True)
     )
     with lo_sess:
+        with pytest.raises(ProtocolError, match="listen-only"):
+            lo_sess.read_dtcs()
         with pytest.raises(ProtocolError, match="listen-only"):
             lo_sess.clear_dtcs()
 
@@ -496,19 +516,38 @@ def test_nissan_tcm_kline_session_read_clear_and_ecu_info(
     # NRC 0x11 on SID 0x18 must fall back straight to 0x17 without retrying 0x18 0x02.
     assert b"\x18\x02\xFF\x00" not in conn2.sent_payloads
 
-    # Listen-only blocks K-Line reads and clears
+    # Unreachable TCM must fail fast in read_ecu_info() (single start_communication, not 4x loop).
+    silent_conn = _FakeKlineConnection(lambda _p: b"")
+    with protocols_mod.NissanTcmKlineProtocol().create_session(
+        silent_conn, timeout_s=0.05
+    ) as silent_sess:
+        silent_sess._idle_before_init_s = 0.0
+        with pytest.raises(ProtocolError):
+            silent_sess.read_ecu_info(timeout_s=0.05)
+    assert silent_conn.fast_init_calls == 2  # 1 start_communication(attempts=2), not 8
+
+    # Listen-only and missing config must fail closed on K-Line reads and clears.
     lo_conn = _FakeKlineConnection(_tcm_handler, listen_only=True)
     with protocols_mod.NissanTcmKlineProtocol().create_session(lo_conn) as lo_sess:
         with pytest.raises(ProtocolError, match="listen-only"):
             lo_sess.read_dtcs()
         with pytest.raises(ProtocolError, match="listen-only"):
             lo_sess.clear_dtcs()
+    no_cfg_conn = _FakeKlineConnection(_tcm_handler)
+    no_cfg_conn.config = None
+    with protocols_mod.NissanTcmKlineProtocol().create_session(no_cfg_conn) as no_cfg_sess:
+        with pytest.raises(ProtocolError, match="listen-only"):
+            no_cfg_sess.read_dtcs()
 
 
 def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    import typing
+
     protocols_mod, diagnostics_mod, _, _, _ = _install_nulz_diag_stubs(monkeypatch)
+    # Type annotations in diagnostics.py must resolve cleanly (no missing typing.Any).
+    assert typing.get_type_hints(diagnostics_mod._build_vq_diagnostic_targets)
     prov = diagnostics_mod.VqDiagnosticsProvider()
 
     targets = tuple(prov.diagnostic_targets())

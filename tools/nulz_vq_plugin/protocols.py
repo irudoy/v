@@ -1075,6 +1075,10 @@ class NissanNcsSession(UdsSession):
             )
         return out
 
+    def _is_listen_only(self) -> bool:
+        cfg = getattr(self.connection, "config", None)
+        return True if cfg is None else bool(getattr(cfg, "listen_only", True))
+
     def read_dtcs(
         self,
         *,
@@ -1083,6 +1087,8 @@ class NissanNcsSession(UdsSession):
         timeout_s: float = 1.0,
     ) -> list[DtcEntry]:
         with self._lock:
+            if self._is_listen_only():
+                raise ProtocolError("cannot read DTCs in listen-only mode")
             self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
             group_bytes = (int(group_of_dtc) & 0xFFFF).to_bytes(2, "big")
             fallback_nrcs = (0x11, 0x12, 0x13, 0x31, 0x7E, 0x7F)
@@ -1092,12 +1098,17 @@ class NissanNcsSession(UdsSession):
             except NegativeResponseError as exc:
                 if exc.nrc not in fallback_nrcs:
                     raise
-            try:
-                body = self.uds_request(0x18, b"\x00" + group_bytes, timeout_s=timeout_s)
-                return self._decode_kwp_dtc_records(body)
-            except NegativeResponseError as exc:
-                if exc.nrc not in fallback_nrcs:
-                    raise
+            for mask in (0x00, 0x02):
+                try:
+                    body = self.uds_request(0x18, bytes((mask,)) + group_bytes, timeout_s=timeout_s)
+                    return self._decode_kwp_dtc_records(body)
+                except NegativeResponseError as exc:
+                    if exc.nrc in (0x11, 0x7F):
+                        break
+                    if exc.nrc not in fallback_nrcs:
+                        raise
+                    if exc.nrc != 0x12:
+                        break
             return super().read_dtcs(status_mask=status_mask, timeout_s=timeout_s)
 
     def clear_dtcs(
@@ -1107,7 +1118,7 @@ class NissanNcsSession(UdsSession):
         timeout_s: float = 2.0,
     ) -> bool:
         with self._lock:
-            if getattr(self.connection.config, "listen_only", False):
+            if self._is_listen_only():
                 raise ProtocolError("cannot clear DTCs in listen-only mode")
             self._enter_after_sales_session_best_effort(timeout_s=min(timeout_s, 1.0))
             grp = int(group_of_dtc)
@@ -1257,6 +1268,10 @@ class NissanTcmKlineSession(ProtocolSession):
             self._comm_started = False
             self._open = True
 
+    def _is_listen_only(self) -> bool:
+        cfg = getattr(self.connection, "config", None)
+        return True if cfg is None else bool(getattr(cfg, "listen_only", True))
+
     def close(self) -> None:
         with self._lock:
             client = self._client
@@ -1267,8 +1282,8 @@ class NissanTcmKlineSession(ProtocolSession):
             if (
                 client is not None
                 and was_started
-                and getattr(self.connection, "is_open", True)
-                and not getattr(self.connection.config, "listen_only", False)
+                and getattr(self.connection, "is_open", False)
+                and not self._is_listen_only()
             ):
                 try:
                     client.stop_communication()
@@ -1278,9 +1293,9 @@ class NissanTcmKlineSession(ProtocolSession):
     def _require_open_tx(self, action: str) -> Any:
         if not self._open or self._client is None:
             raise ProtocolError(f"Nissan TCM K-Line session is closed ({action})")
-        if getattr(self.connection.config, "listen_only", False):
+        if self._is_listen_only():
             raise ProtocolError(f"cannot {action} in listen-only mode")
-        if not getattr(self.connection, "is_open", True):
+        if not getattr(self.connection, "is_open", False):
             raise ProtocolError(f"K-Line transport connection is not open ({action})")
         return self._client
 
@@ -1383,6 +1398,7 @@ class NissanTcmKlineSession(ProtocolSession):
     def read_ecu_info(self, *, timeout_s: float = 1.5) -> EcuInfo:
         with self._lock:
             self._require_open_tx("read TCM ECU info")
+            self._ensure_started(timeout_s=timeout_s)
             part_number = ""
             extra: dict[str, str] = {}
             for label, sid, sub in (
@@ -1401,7 +1417,9 @@ class NissanTcmKlineSession(ProtocolSession):
                         part_number = text
                     else:
                         extra[label] = text
-                except (NegativeResponseError, ProtocolError):
+                except NegativeResponseError:
+                    continue
+                except ProtocolError:
                     continue
             return EcuInfo(
                 protocol_id=self.protocol_id,
