@@ -124,7 +124,12 @@ def decode_stock_frame(can_id: int, data: bytes) -> dict[str, Any]:
     with _STOCK_DECODER_LOCK:
         _STOCK_DECODER_TEMPLATE.reset()
         decoded = _STOCK_DECODER_TEMPLATE.decode_frame(can_id, data)
-        return dict(decoded) if decoded else {}
+        out = dict(decoded) if decoded else {}
+        if can_id == 0x176 and len(data) >= 4:
+            out.setdefault("tcm_speed_ratio", None)
+        elif can_id == 0x174 and len(data) >= 4:
+            out.setdefault("tcm_status", None)
+        return out
 
 
 __all__ = [

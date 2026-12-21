@@ -67,8 +67,8 @@ def _parse_can_id(text: str, *, default: int = VQ_DEFAULT_CAN_ID) -> int:
     if not cleaned:
         return default
     val = int(cleaned, 0)
-    if not (0 <= val <= 0x6F0):
-        raise ValueError(f"VQ base CAN ID must be within 0x000..0x6F0, got {cleaned!r}")
+    if not (0x001 <= val <= 0x6F0):
+        raise ValueError(f"VQ base CAN ID must be within 0x001..0x6F0, got {cleaned!r}")
     return val
 
 
@@ -115,7 +115,10 @@ class VqPlatformPlugin:
             data_pack=self.data_pack,
             watch_provider=self.watch_provider,
         )
-        self.telemetry_protocol = VqTelemetryV3Protocol(data_pack=self.data_pack)
+        self.telemetry_protocol = VqTelemetryV3Protocol(
+            data_pack=self.data_pack,
+            watch_provider=self.watch_provider,
+        )
         self.ncs_protocol = NissanNcsProtocol()
         self.tcm_kline_protocol = NissanTcmKlineProtocol()
         self.hitachi_flasher = HitachiCanFlashProvider()
@@ -134,12 +137,15 @@ class VqPlatformPlugin:
     def _apply_settings(self, settings: Mapping[str, Any]) -> None:
         self._settings_snapshot = dict(settings or {})
         raw_can = self._settings_snapshot.get("base_can_id")
-        if raw_can is not None:
+        if raw_can is not None and str(raw_can).strip():
             try:
                 self._base_can_id = _parse_can_id(str(raw_can))
                 self.can_decoder.base_can_id = self._base_can_id
             except ValueError:
                 pass
+        else:
+            self._base_can_id = VQ_DEFAULT_CAN_ID
+            self.can_decoder.base_can_id = self._base_can_id
         if self._explicit_data_pack is None:
             resolved = discover_default_data_pack(plugin_settings=self._settings_snapshot)
             self.data_pack = resolved

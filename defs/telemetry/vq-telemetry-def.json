@@ -572,7 +572,7 @@
             },
             "kind": "bitmask",
             "separator": " | ",
-            "zero_label": "NONE"
+            "zero_label": "HIGH_OCTANE"
           },
           "key": "knock_surface_state",
           "offset": 6,
@@ -750,6 +750,9 @@
           },
           "codec": {
             "factor": 1.0,
+            "invalid_raw": [
+              32767
+            ],
             "kind": "linear",
             "offset": 0.0
           },
@@ -770,6 +773,9 @@
           },
           "codec": {
             "factor": 1.0,
+            "invalid_raw": [
+              32767
+            ],
             "kind": "linear",
             "offset": 0.0
           },
@@ -790,6 +796,9 @@
           },
           "codec": {
             "factor": 1.0,
+            "invalid_raw": [
+              32767
+            ],
             "kind": "linear",
             "offset": 0.0
           },
@@ -810,6 +819,9 @@
           },
           "codec": {
             "factor": 1.0,
+            "invalid_raw": [
+              32767
+            ],
             "kind": "linear",
             "offset": 0.0
           },

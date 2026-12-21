@@ -53,7 +53,10 @@ def _load_telemetry_channel_metadata(
     return descriptions, aliases
 
 
-VQ_CHANNEL_DESCRIPTIONS, VQ_CHANNEL_ALIASES = _load_telemetry_channel_metadata()
+try:
+    VQ_CHANNEL_DESCRIPTIONS, VQ_CHANNEL_ALIASES = _load_telemetry_channel_metadata()
+except Exception:
+    VQ_CHANNEL_DESCRIPTIONS, VQ_CHANNEL_ALIASES = {}, {}
 
 VQ_QH0_AXIS_RULES: tuple[AxisBindingRule, ...] = (
     AxisBindingRule(

@@ -20,5 +20,6 @@ capabilities = [
     "diagnostics",
     "mcp_extension",
     "can_decoder",
+    "dynamic_watch",
 ]
 tags = ["nissan", "infiniti", "vq", "hitachi", "sh7058", "sh7059"]
