@@ -13,12 +13,20 @@
   of its byte in the response as `offset`.
 """
 
+from __future__ import annotations
+
 import importlib.util
 import sys
 from collections import defaultdict
 from pathlib import Path
+from typing import TYPE_CHECKING, Protocol, cast
 
 from kb import repo
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from kb.model import Builder, SymbolKey
 
 DECODER = Path("tools/diagnostics/sid22_inventory.py")
 CANONICAL = "7mfk"
@@ -30,13 +38,29 @@ DYNAMIC = (
 )
 
 
-def inputs(root):
+class _DidEntry(Protocol):
+    did: int
+    record_address: int
+    width: int
+    source_layout: str
+    sources: Sequence[int]
+
+
+class _Sid22Decoder(Protocol):
+    def read_inventory(self, path: Path) -> Sequence[_DidEntry]: ...
+    def build_inventory(self, data: bytes) -> Sequence[_DidEntry]: ...
+
+
+def inputs(root: Path) -> list[str]:
+    _ = root
     return [DECODER.as_posix()]
 
 
-def _decoder(root):
+def _decoder(root: Path) -> _Sid22Decoder:
     name = "kb_sid22_inventory"
     spec = importlib.util.spec_from_file_location(name, root / DECODER)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load {DECODER.as_posix()}")
     module = importlib.util.module_from_spec(spec)
     # The dataclasses of the module resolve their annotations through sys.modules.
     sys.modules[name] = module
@@ -44,10 +68,10 @@ def _decoder(root):
         spec.loader.exec_module(module)
     finally:
         sys.modules.pop(name, None)
-    return module
+    return cast("_Sid22Decoder", module)
 
 
-def declare(b, root):
+def declare(b: Builder, root: Path) -> None:
     src = DECODER.as_posix()
     catalog = repo.images(root)
     layout = b.layouts[CANONICAL]
@@ -70,7 +94,7 @@ def declare(b, root):
                 f"the service 0x22 table differs from {layout.image} "
                 f"at DID {', '.join(f'{did:04x}' for did in differ)}",
             )
-    pending = []
+    pending: list[tuple[SymbolKey, int, int, int | None]] = []
     for entry in entries:
         group = ("did", "number", entry.did)
         words = " ".join(f"{source:08x}" for source in entry.sources) or SENTINEL
@@ -100,9 +124,10 @@ def declare(b, root):
     b.stash["dids"] = pending
 
 
-def relate(b, root):
+def relate(b: Builder, root: Path) -> None:
     """Link each DID to its sources; `did_sources` of the stash gives the DIDs
     that return each source symbol."""
+    _ = root
     src = DECODER.as_posix()
     returned = b.stash.setdefault("did_sources", defaultdict(set))
     for key, number, address, offset in b.stash.get("dids", ()):

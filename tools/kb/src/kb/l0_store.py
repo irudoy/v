@@ -12,10 +12,13 @@ from __future__ import annotations
 
 import bisect
 import csv
-from collections.abc import Iterable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kb import repo, sh2
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
 from kb._l0_store_ranges import (  # noqa: F401
     _ADDR_LIMIT,
     _ADDR_RE,
@@ -121,8 +124,8 @@ def owners_of_addresses_from_dir(
             for addr in wanted[lo:hi]:
                 if _addr_in_span(addr, start, end, data):
                     found.setdefault(addr, []).append(fa)
-    for addr in found:
-        found[addr].sort()
+    for owners in found.values():
+        owners.sort()
     return found
 
 
@@ -150,7 +153,6 @@ def instructions_at_from_dir(
     ranges = read_ranges(export_dir)
     data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
     _validate_ranges_bounds(ranges, len(data), str(export_dir))
-    data_len = len(data)
     results: list[tuple[int, int, str]] = []
     for fa, spans in ranges.items():
         if not any(start <= address < start + length for start, length in spans):
@@ -222,27 +224,20 @@ def derive_sites(
     return sites
 
 
-def references_to_from_dir(
-    export_dir: str | Path,
-    address: int,
-    image_data: bytes | None = None,
-    root: str | Path = repo.ROOT,
-) -> list[dict]:
-    """Return all L0 references whose `ref_addr == address` in `kb.read` dict format."""
-    export_dir = Path(export_dir)
-    ref_path = export_dir / "function_references.csv"
-    address &= sh2.MASK
-    expected = f"{address:08x}"
+RefRow = dict[str, int | str]
 
+
+def _read_refs_for_target(
+    ref_path: Path, expected: str
+) -> tuple[list[tuple[int, int, str]], set[tuple[int, int, str]]]:
+    explicit: list[tuple[int, int, str]] = []
+    suppressed: set[tuple[int, int, str]] = set()
     try:
         with ref_path.open(newline="", encoding="utf-8") as source:
             reader = csv.reader(source)
             header = tuple(next(reader, ()))
             if header != REFERENCE_FIELDS_V2:
                 raise L0StoreError(f"{ref_path}: unexpected header {header!r}")
-
-            explicit: list[tuple[int, int, str]] = []
-            suppressed: set[tuple[int, int, str]] = set()
             for row_num, raw in enumerate(reader, 2):
                 context = f"{ref_path}:{row_num}"
                 if len(raw) != 4:
@@ -262,6 +257,50 @@ def references_to_from_dir(
                     explicit.append((fa, ia, rt))
     except (OSError, UnicodeDecodeError, csv.Error) as error:
         raise L0StoreError(f"{ref_path}: cannot read function_references.csv") from error
+    return explicit, suppressed
+
+
+def _collect_synth_refs_to(
+    ranges: dict[int, tuple[tuple[int, int], ...]],
+    data: bytes,
+    address: int,
+    suppressed: set[tuple[int, int, str]],
+    add_entry: Callable[[int, int, str], None],
+) -> None:
+    data_len = len(data)
+    if address >= ROM_HI or address >= data_len:
+        return
+    win_lo = max(0, address - 4098)
+    win_hi = min(data_len, address + 4094)
+    for fa, spans in ranges.items():
+        for start, length in spans:
+            if start + length <= win_lo or start >= win_hi:
+                continue
+            for pc in _iter_range_insns(start, length, data):
+                if pc < win_lo or pc >= win_hi:
+                    continue
+                word = (data[pc] << 8) | data[pc + 1]
+                synth = _synthesized_ref(word, pc, data_len)
+                if (
+                    synth is not None
+                    and synth[0] == address
+                    and (fa, pc, synth[1]) not in suppressed
+                ):
+                    add_entry(fa, pc, synth[1])
+
+
+def references_to_from_dir(
+    export_dir: str | Path,
+    address: int,
+    image_data: bytes | None = None,
+    root: str | Path = repo.ROOT,
+) -> list[RefRow]:
+    """Return all L0 references whose `ref_addr == address` in `kb.read` dict format."""
+    export_dir = Path(export_dir)
+    address &= sh2.MASK
+    explicit, suppressed = _read_refs_for_target(
+        export_dir / "function_references.csv", f"{address:08x}"
+    )
 
     data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
     data_len = len(data)
@@ -269,7 +308,7 @@ def references_to_from_dir(
     _validate_ranges_bounds(ranges, data_len, str(export_dir))
     mn_table, mn_delay_table, width_table, delayed_table, _, _ = _opcode_tables()
     range_index = _RangeIndex(ranges)
-    entries: dict[tuple[int, int, str, str], dict] = {}
+    entries: dict[tuple[int, int, str, str], RefRow] = {}
 
     def add_entry(fa: int, ia: int, rt: str) -> None:
         if ia < 0 or ia + 2 > data_len:
@@ -277,18 +316,13 @@ def references_to_from_dir(
         word = (data[ia] << 8) | data[ia + 1]
         is_delay = range_index.is_delay_slot(ia, data, delayed_table, fa)
         mn = mn_delay_table[word] if is_delay else mn_table[word]
-        if address < ROM_HI:
-            width = width_table[word]
-            if width and address + width <= data_len:
-                value = data[address : address + width].hex()
-            else:
-                width = 0
-                value = ""
+        width = width_table[word] if address < ROM_HI else 0
+        if width and address + width <= data_len:
+            value = data[address : address + width].hex()
         else:
             width = 0
             value = ""
-        key = (fa, ia, mn, rt)
-        entries[key] = {
+        entries[(fa, ia, mn, rt)] = {
             "function": fa,
             "site": ia,
             "mnemonic": mn,
@@ -299,29 +333,7 @@ def references_to_from_dir(
 
     for fa, ia, rt in explicit:
         add_entry(fa, ia, rt)
-
-    # Synthesize PC-relative pool reads and flow refs that can target `address`:
-    # - `0x9xxx` / `0xDxxx`: pc in [address - 1024, address)
-    # - `bt`/`bf`/`bt/s`/`bf/s`: pc in [address - 258, address + 252]
-    # - `bra`/`bsr`: pc in [address - 4098, address + 4092]
-    if address < ROM_HI and address < data_len:
-        win_lo = max(0, address - 4098)
-        win_hi = min(data_len, address + 4094)
-        for fa, spans in ranges.items():
-            for start, length in spans:
-                end = start + length
-                if end <= win_lo or start >= win_hi:
-                    continue
-                for pc in _iter_range_insns(start, length, data):
-                    if pc < win_lo or pc >= win_hi:
-                        continue
-                    word = (data[pc] << 8) | data[pc + 1]
-                    synth = _synthesized_ref(word, pc, data_len)
-                    if synth is not None and synth[0] == address:
-                        rt = synth[1]
-                        if (fa, pc, rt) not in suppressed:
-                            add_entry(fa, pc, rt)
-
+    _collect_synth_refs_to(ranges, data, address, suppressed, add_entry)
     return [entries[key] for key in sorted(entries)]
 
 
@@ -329,7 +341,7 @@ def references_to(
     layout_id: str,
     address: int,
     root: str | Path = repo.ROOT,
-) -> list[dict]:
+) -> list[RefRow]:
     """Instructions of L0 that reference `address` (pool reads, data/param refs, calls, jumps)."""
     root = Path(root)
     layout = repo.layout(layout_id, root)
@@ -338,27 +350,17 @@ def references_to(
     return references_to_from_dir(root / repo.L0 / layout_id, address, root=root)
 
 
-def literal_references_to_from_dir(
-    export_dir: str | Path,
-    value: int,
-    image_data: bytes | None = None,
-    root: str | Path = repo.ROOT,
-) -> list[dict]:
-    """Exact exported 32-bit ROM `mov.l` `read` values matching `value`."""
-    export_dir = Path(export_dir)
-    ref_path = export_dir / "function_references.csv"
-    value &= sh2.MASK
-    expected = f"{value:08x}"
-
+def _read_explicit_read_refs(
+    ref_path: Path,
+) -> tuple[list[tuple[int, int, int]], set[tuple[int, int, int]]]:
+    explicit_reads: list[tuple[int, int, int]] = []
+    suppressed: set[tuple[int, int, int]] = set()
     try:
         with ref_path.open(newline="", encoding="utf-8") as source:
             reader = csv.reader(source)
             header = tuple(next(reader, ()))
             if header != REFERENCE_FIELDS_V2:
                 raise L0StoreError(f"{ref_path}: unexpected header {header!r}")
-
-            explicit_reads: list[tuple[int, int, int]] = []
-            suppressed: set[tuple[int, int, int]] = set()
             for row_num, raw in enumerate(reader, 2):
                 context = f"{ref_path}:{row_num}"
                 if len(raw) != 4:
@@ -382,28 +384,10 @@ def literal_references_to_from_dir(
                     )
     except (OSError, UnicodeDecodeError, csv.Error) as error:
         raise L0StoreError(f"{ref_path}: cannot read function_references.csv") from error
+    return explicit_reads, suppressed
 
-    data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
-    data_len = len(data)
-    ranges = read_ranges(export_dir)
-    _validate_ranges_bounds(ranges, data_len, str(export_dir))
-    mn_table, _, _, delayed_table, _, _ = _opcode_tables()
-    range_index = _RangeIndex(ranges)
-    needle = value.to_bytes(4, "big")
-    rom_limit = min(data_len, ROM_HI)
 
-    hits: list[tuple[int, int, int]] = []
-    for fa, ia, ra in explicit_reads:
-        if ra < ROM_HI and ra + 4 <= data_len and data[ra : ra + 4] == needle:
-            if ia < 0 or ia + 2 > data_len:
-                raise L0StoreError(f"reference ins_addr {ia:08x} exceeds image size 0x{data_len:x}")
-            word = (data[ia] << 8) | data[ia + 1]
-            if mn_table[word] == "mov.l" and not range_index.is_delay_slot(
-                ia, data, delayed_table, fa
-            ):
-                hits.append((fa, ia, ra))
-
-    # Locate every 4-byte-aligned occurrence of `needle` in ROM and check nearby 0xDxxx loads.
+def _find_matching_pools(data: bytes, needle: bytes, rom_limit: int) -> list[int]:
     matching_pools: list[int] = []
     pos = 0
     while True:
@@ -413,30 +397,49 @@ def literal_references_to_from_dir(
         if (idx & 3) == 0:
             matching_pools.append(idx)
         pos = idx + 1
+    return matching_pools
 
-    if matching_pools:
-        pool_set = set(matching_pools)
-        lo_bound = max(0, matching_pools[0] - 1024)
-        hi_bound = matching_pools[-1]
-        for fa, spans in ranges.items():
-            for start, length in spans:
-                end = start + length
-                if end <= lo_bound or start >= hi_bound:
-                    continue
-                for pc in _iter_range_insns(start, length, data):
-                    if pc < lo_bound or pc >= hi_bound:
-                        continue
-                    word = (data[pc] << 8) | data[pc + 1]
-                    if (word >> 12) != 0xD:
-                        continue
-                    pool = ((pc & ~3) + 4 + (word & 0xFF) * 4) & sh2.MASK
-                    if pool in pool_set and (fa, pc, pool) not in suppressed:
-                        if not range_index.is_delay_slot(pc, data, delayed_table, fa):
-                            hits.append((fa, pc, pool))
 
-    if not hits:
+def _scan_pool_load_hits(
+    ranges: dict[int, tuple[tuple[int, int], ...]],
+    data: bytes,
+    matching_pools: list[int],
+    suppressed: set[tuple[int, int, int]],
+    range_index: _RangeIndex,
+) -> list[tuple[int, int, int]]:
+    if not matching_pools:
         return []
+    _, _, _, delayed_table, _, _ = _opcode_tables()
+    pool_set = set(matching_pools)
+    lo_bound = max(0, matching_pools[0] - 1024)
+    hi_bound = matching_pools[-1]
+    hits: list[tuple[int, int, int]] = []
+    for fa, spans in ranges.items():
+        for start, length in spans:
+            if start + length <= lo_bound or start >= hi_bound:
+                continue
+            for pc in _iter_range_insns(start, length, data):
+                if pc < lo_bound or pc >= hi_bound:
+                    continue
+                word = (data[pc] << 8) | data[pc + 1]
+                if (word >> 12) != 0xD:
+                    continue
+                pool = ((pc & ~3) + 4 + (word & 0xFF) * 4) & sh2.MASK
+                if (
+                    pool in pool_set
+                    and (fa, pc, pool) not in suppressed
+                    and not range_index.is_delay_slot(pc, data, delayed_table, fa)
+                ):
+                    hits.append((fa, pc, pool))
+    return hits
 
+
+def _build_literal_ref_rows(
+    hits: list[tuple[int, int, int]],
+    ranges: dict[int, tuple[tuple[int, int], ...]],
+    data: bytes,
+    expected: str,
+) -> list[RefRow]:
     ord_cache: dict[int, dict[int, int]] = {}
     for fa, _ia, _pool in hits:
         if fa in ord_cache:
@@ -452,14 +455,13 @@ def literal_references_to_from_dir(
                 ordinal += 1
         ord_cache[fa] = ord_map
 
-    found_v2: dict[tuple[int, int, int, str, int], dict] = {}
+    found_v2: dict[tuple[int, int, int, str, int], RefRow] = {}
     for fa, ia, pool in hits:
         ord_map = ord_cache[fa]
         if ia not in ord_map:
             raise L0StoreError(f"reference ins_addr {ia:08x} is outside body of {fa:08x}")
         ordinal = ord_map[ia]
-        key = (fa, ia, ordinal, "mov.l", pool)
-        found_v2[key] = {
+        found_v2[(fa, ia, ordinal, "mov.l", pool)] = {
             "function": fa,
             "site": ia,
             "ordinal": ordinal,
@@ -472,11 +474,49 @@ def literal_references_to_from_dir(
     return [found_v2[key] for key in sorted(found_v2)]
 
 
+def literal_references_to_from_dir(
+    export_dir: str | Path,
+    value: int,
+    image_data: bytes | None = None,
+    root: str | Path = repo.ROOT,
+) -> list[RefRow]:
+    """Exact exported 32-bit ROM `mov.l` `read` values matching `value`."""
+    export_dir = Path(export_dir)
+    value &= sh2.MASK
+    expected = f"{value:08x}"
+    explicit_reads, suppressed = _read_explicit_read_refs(export_dir / "function_references.csv")
+
+    data = image_data if image_data is not None else resolve_image_bytes(export_dir, root)
+    data_len = len(data)
+    ranges = read_ranges(export_dir)
+    _validate_ranges_bounds(ranges, data_len, str(export_dir))
+    mn_table, _, _, delayed_table, _, _ = _opcode_tables()
+    range_index = _RangeIndex(ranges)
+    needle = value.to_bytes(4, "big")
+
+    hits: list[tuple[int, int, int]] = []
+    for fa, ia, ra in explicit_reads:
+        if ra < ROM_HI and ra + 4 <= data_len and data[ra : ra + 4] == needle:
+            if ia < 0 or ia + 2 > data_len:
+                raise L0StoreError(f"reference ins_addr {ia:08x} exceeds image size 0x{data_len:x}")
+            word = (data[ia] << 8) | data[ia + 1]
+            if mn_table[word] == "mov.l" and not range_index.is_delay_slot(
+                ia, data, delayed_table, fa
+            ):
+                hits.append((fa, ia, ra))
+
+    matching_pools = _find_matching_pools(data, needle, min(data_len, ROM_HI))
+    hits.extend(_scan_pool_load_hits(ranges, data, matching_pools, suppressed, range_index))
+    if not hits:
+        return []
+    return _build_literal_ref_rows(hits, ranges, data, expected)
+
+
 def literal_references_to(
     layout_id: str,
     value: int,
     root: str | Path = repo.ROOT,
-) -> list[dict]:
+) -> list[RefRow]:
     """Exact exported 32-bit ROM `mov.l` `read` values matching `value`."""
     root = Path(root)
     layout = repo.layout(layout_id, root)

@@ -5,21 +5,39 @@ profile keys; current feature targets associate those keys with a meaning.
 History entries describe declarations and retain their source commit.
 """
 
+from __future__ import annotations
+
 import re
+import shutil
 import subprocess
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING, Protocol
 
 from kb import repo, store
+from kb.adapters import profiles as profiles_adapter
 from kb.repo import KbError
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
 
-def former_references(symbol, sources, root=repo.ROOT):
+
+class _GraphRunner(Protocol):
+    def run(self, query: str, **params: object) -> list[dict[str, object]]: ...
+
+
+def former_references(
+    symbol: Mapping[str, object],
+    sources: Iterable[str],
+    root: Path = repo.ROOT,
+) -> list[str]:
     """Full former references of the exact symbol entry, with graph names as
     the representation of an entry that no owned file states."""
-    found = []
+    found: list[str] = []
     owned = False
-    for source in sorted(set(sources) | set(symbol.get("src") or ())):
+    raw_src = symbol.get("src")
+    extra_src = [str(item) for item in raw_src] if isinstance(raw_src, (list, tuple, set)) else []
+    for source in sorted(set(sources) | set(extra_src)):
         path = Path(source)
         if path.parts[:1] != (store.TREE.name,) or path.suffix != ".toml":
             continue
@@ -31,43 +49,68 @@ def former_references(symbol, sources, root=repo.ROOT):
             if entry.get("layout") == symbol["layout"] and address == symbol["address"]:
                 owned = True
                 found.extend(entry.get("former", ()))
-    return list(dict.fromkeys(found if owned else symbol.get("former") or ()))
+    fallback = symbol.get("former")
+    fallback_items = [str(item) for item in fallback] if isinstance(fallback, (list, tuple)) else []
+    return list(dict.fromkeys(found if owned else fallback_items))
 
 
-def _keys(graph, meaning, layout, root):
-    """The profile keys of the meaning on the images of each layout. A key of a
-    canonical table names one role on every layout, so the canonical target
-    gives its meaning also where the target of a layout states no such key, as
-    a planned target does; a key that the target of a layout states takes its
-    meaning from that target."""
-    from kb.adapters import profiles
-
-    layouts = repo.layouts(root)
-    stated = {}
+def _stated_profile_keys(graph: _GraphRunner) -> dict[tuple[str, str], dict[str, object]]:
+    stated: dict[tuple[str, str], dict[str, object]] = {}
     rows = graph.run(
         "MATCH (f:Kb:Entity {kind: 'feature'})-[t:TARGETS]->(l:Kb:Layout) "
         "RETURN f.slug AS feature, l.key AS layout, properties(t) AS target"
     )
     for row in rows:
-        if row["feature"] not in profiles.CANONICAL_TABLES:
+        feature = row["feature"]
+        if not isinstance(feature, str) or feature not in profiles_adapter.CANONICAL_TABLES:
             continue
-        target = row["target"] or {}
-        table = profiles.CANONICAL_TABLES[row["feature"]]
-        tables = [table] + (["map_families"] if row["feature"] == "map_switching" else [])
+        layout_key = str(row["layout"])
+        raw_target = row["target"]
+        target: dict[str, object] = (
+            {str(key): value for key, value in raw_target.items()}
+            if isinstance(raw_target, dict)
+            else {}
+        )
+        primary = profiles_adapter.CANONICAL_TABLES[feature]
+        tables = [primary, *(["map_families"] if feature == "map_switching" else [])]
         for table in tables:
-            keys = dict(target.get(profiles.KEY_TABLE[table]) or {})
-            if profiles.KEY_TABLE[table] == "symbols":
-                keys.update(
-                    (key, role.get("symbol")) for key, role in (target.get("roles") or {}).items()
-                )
-            stated[(row["layout"], table)] = keys
-    found = {}
+            key_table = profiles_adapter.KEY_TABLE[table]
+            raw_keys = target.get(key_table)
+            keys: dict[str, object] = dict(raw_keys) if isinstance(raw_keys, dict) else {}
+            if key_table == "symbols":
+                raw_roles = target.get("roles")
+                if isinstance(raw_roles, dict):
+                    keys.update(
+                        (str(key), role.get("symbol"))
+                        for key, role in raw_roles.items()
+                        if isinstance(role, dict)
+                    )
+            stated[(layout_key, table)] = keys
+    return stated
+
+
+def _keys(
+    graph: _GraphRunner,
+    meaning: str,
+    layout: str | None,
+    root: Path,
+) -> dict[tuple[str, str, str], str]:
+    """The profile keys of the meaning on the images of each layout. A key of a
+    canonical table names one role on every layout, so the canonical target
+    gives its meaning also where the target of a layout states no such key, as
+    a planned target does; a key that the target of a layout states takes its
+    meaning from that target."""
+    layouts = repo.layouts(root)
+    stated = _stated_profile_keys(graph)
+    found: dict[tuple[str, str, str], str] = {}
     for on, entry in layouts.items():
         if layout is not None and on != layout:
             continue
-        tables = sorted({table for owner, table in stated if owner in (profiles.CANONICAL, on)})
+        tables = sorted(
+            {table for owner, table in stated if owner in (profiles_adapter.CANONICAL, on)}
+        )
         for table in tables:
-            keys = dict(stated.get((profiles.CANONICAL, table), {}))
+            keys: dict[str, object] = dict(stated.get((profiles_adapter.CANONICAL, table), {}))
             keys.update(
                 (key, ref)
                 for key, ref in stated.get((on, table), {}).items()
@@ -80,26 +123,36 @@ def _keys(graph, meaning, layout, root):
     return found
 
 
-def _address(profiles, image, table, key, seen=()):
+def _address(
+    profiles: Mapping[str, object],
+    image: str,
+    table: str,
+    key: str,
+    seen: tuple[str, ...] = (),
+) -> int | None:
     if image in seen:
         raise KbError(f"historical profile inheritance cycle at {image}", code=3)
-    profile = profiles.get(image, {})
-    value = profile.get(table, {}).get(key)
-    if value is None and profile.get("inherits"):
-        return _address(profiles, profile["inherits"], table, key, (*seen, image))
+    raw_profile = profiles.get(image)
+    profile = raw_profile if isinstance(raw_profile, dict) else {}
+    raw_table = profile.get(table)
+    value = raw_table.get(key) if isinstance(raw_table, dict) else None
+    inherits = profile.get("inherits")
+    if value is None and isinstance(inherits, str) and inherits:
+        return _address(profiles, inherits, table, key, (*seen, image))
     if value is None:
         return None
-    value = int(value, 16) if isinstance(value, str) else value
-    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 0xFFFFFFFF:
+    parsed: object = int(value, 16) if isinstance(value, str) else value
+    if isinstance(parsed, bool) or not isinstance(parsed, int) or not 0 <= parsed <= 0xFFFFFFFF:
         raise KbError(
-            f"historical profile {image}.{table}.{key}: invalid address {value!r}", code=3
+            f"historical profile {image}.{table}.{key}: invalid address {parsed!r}", code=3
         )
-    return value
+    return parsed
 
 
-def _snapshots(patch, commit):
+def _snapshots(patch: str, commit: str) -> tuple[dict[str, object], dict[str, object]]:
     """Both complete file versions in a diff with whole-file context."""
-    before, after = [], []
+    before: list[str] = []
+    after: list[str] = []
     hunk = False
     for line in patch.splitlines():
         if line.startswith("@@ "):
@@ -112,25 +165,29 @@ def _snapshots(patch, commit):
         if line[0] in " +":
             after.append(line[1:])
     try:
-        return [tomllib.loads("\n".join(lines)).get("profile", {}) for lines in (before, after)]
+        before_doc = tomllib.loads("\n".join(before)).get("profile", {})
+        after_doc = tomllib.loads("\n".join(after)).get("profile", {})
     except tomllib.TOMLDecodeError as error:
         raise KbError(
             f"profile history at {commit}: unreadable snapshot: {error}", code=3
         ) from error
+    return (
+        {str(key): value for key, value in before_doc.items()}
+        if isinstance(before_doc, dict)
+        else {},
+        {str(key): value for key, value in after_doc.items()}
+        if isinstance(after_doc, dict)
+        else {},
+    )
 
 
-def profile_changes(graph, meaning, layout=None, root=repo.ROOT):
-    """Address corrections of keys that current feature targets give a meaning.
-    Numeric and canonical hexadecimal representations denote one address."""
-    from kb.adapters.profiles import PROFILES
-
-    keys = _keys(graph, meaning, layout, root)
-    if not keys:
-        return []
-    names = sorted({key for _, _, key in keys})
+def _git_profile_log(root: Path, names: list[str], source_path: str) -> str:
+    git_bin = shutil.which("git")
+    if git_bin is None:
+        raise KbError("cannot read profile Git history: git executable not found", code=2)
     pattern = "^[[:space:]]*(" + "|".join(re.escape(name) for name in names) + ")[[:space:]]*="
     command = [
-        "git",
+        git_bin,
         "--no-pager",
         "log",
         "--first-parent",
@@ -146,30 +203,52 @@ def profile_changes(graph, meaning, layout=None, root=repo.ROOT):
         "-G",
         pattern,
         "--",
-        PROFILES.as_posix(),
+        source_path,
     ]
     try:
-        result = subprocess.run(command, cwd=root, capture_output=True, text=True, encoding="utf-8")
+        result = subprocess.run(  # noqa: S603
+            command, cwd=root, capture_output=True, text=True, encoding="utf-8", check=False
+        )
     except OSError as error:
         raise KbError(f"cannot read profile Git history: {error}", code=2) from error
     if result.returncode:
         raise KbError(f"cannot read profile Git history: {result.stderr.strip()}", code=2)
-    found, seen = [], set()
-    for chunk in result.stdout.split("\x1e")[1:]:
+    return result.stdout
+
+
+def profile_changes(
+    graph: _GraphRunner,
+    meaning: str,
+    layout: str | None = None,
+    root: Path = repo.ROOT,
+) -> list[dict[str, str]]:
+    """Address corrections of keys that current feature targets give a meaning.
+    Numeric and canonical hexadecimal representations denote one address."""
+    keys = _keys(graph, meaning, layout, root)
+    if not keys:
+        return []
+    source_path = profiles_adapter.PROFILES.as_posix()
+    stdout = _git_profile_log(root, sorted({key for _, _, key in keys}), source_path)
+    found: list[dict[str, str]] = []
+    seen: set[tuple[str, str, str, str, int, int]] = set()
+    for chunk in stdout.split("\x1e")[1:]:
         commit, _, patch = chunk.partition("\n")
         commit = commit.strip()
         if not re.fullmatch(r"[0-9a-f]{40}", commit):
             raise KbError(f"profile history: invalid commit {commit!r}", code=3)
         before, after = _snapshots(patch, commit)
         for (image, table, key), on in sorted(keys.items()):
-            old, new = (_address(profiles, image, table, key) for profiles in (before, after))
-            identity = commit, on, table, key, old, new
-            if old is not None and new is not None and old != new and identity not in seen:
+            old = _address(before, image, table, key)
+            new = _address(after, image, table, key)
+            if old is None or new is None or old == new:
+                continue
+            identity = (commit, on, table, key, old, new)
+            if identity not in seen:
                 seen.add(identity)
                 found.append(
                     {
                         "commit": commit,
-                        "source": PROFILES.as_posix(),
+                        "source": source_path,
                         "profile": image,
                         "layout": on,
                         "table": table,

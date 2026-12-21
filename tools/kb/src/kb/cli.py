@@ -1,31 +1,30 @@
 """The `kb` command line: `uv run kb <command>`."""
 
-import argparse
+from __future__ import annotations
+
 import csv
 import io
 import json
 import os
 import re
-import shlex
 import subprocess
 import sys
-import tomllib
 from contextlib import ExitStack, redirect_stdout
 from functools import wraps
 from pathlib import Path
+from typing import TYPE_CHECKING, Protocol
 
 from kb import (
     answer,
     catalog,
     checks,
     cluster,
-    compile,
+    compile,  # noqa: A004
     family,
     fingerprint,
     graph,
     guard,
     instance,
-    l0,
     lock,
     match,
     passes,
@@ -39,15 +38,27 @@ from kb import (
     spec,
     store,
     suggest,
-    vocab,
     write,
 )
-from kb.answer import fit
-from kb.repo import KbError
+from kb.answer import Answer, fit
+from kb.repo import KbError, Layout
+
+if TYPE_CHECKING:
+    import argparse
+    from collections.abc import Callable, Mapping, Sequence
+
+    from kb.model import Issue, Model
 
 
-def _model_check(name, table=checks.CHECKS):
-    def run(root):
+class _CommandHandler(Protocol):
+    def __call__(self, args: argparse.Namespace, root: Path = ...) -> int: ...
+
+
+def _model_check(
+    name: str,
+    table: Mapping[str, Callable[[Model], Sequence[Issue]]] = checks.CHECKS,
+) -> Callable[[Path], list[str]]:
+    def run(root: Path) -> list[str]:
         return [
             f"{issue.path}: {issue.subject}: {issue.message}"
             for issue in table[name](compile.cached(root))
@@ -56,32 +67,40 @@ def _model_check(name, table=checks.CHECKS):
     return run
 
 
+def _l0_check(root: Path) -> list[str]:
+    return [str(item) for item in checks.check_l0(root)]
+
+
 # Supported checks, in execution order.
-CHECKS = {
-    "l0": checks.check_l0,
+CHECKS: dict[str, Callable[[Path], list[str]]] = {
+    "l0": _l0_check,
     "sites": sites.check,
     **{name: _model_check(name) for name in checks.CHECKS},
     "projections": project.check,
     "guard": guard.check,
 }
 # Reports of a check that do not fail it.
-NOTES = {name: _model_check(name, checks.NOTES) for name in checks.NOTES}
+NOTES: dict[str, Callable[[Path], list[str]]] = {
+    name: _model_check(name, checks.NOTES) for name in checks.NOTES
+}
 LOCATION_RE = re.compile(r"(?:(?P<layout>[0-9a-z]{2,8}):)?(?:0x)?(?P<address>[0-9a-fA-F]{1,8})")
 
 
-def budget_of(args, command, root=repo.ROOT):
+def budget_of(args: argparse.Namespace, command: str, root: Path = repo.ROOT) -> int | None:
     if getattr(args, "full", False):
         return None
-    if getattr(args, "budget", None):
-        return args.budget
-    return repo.config(root).get("budget", {}).get(command)
+    budget = getattr(args, "budget", None)
+    if isinstance(budget, int) and not isinstance(budget, bool) and budget:
+        return budget
+    configured = repo.config(root).get("budget", {}).get(command)
+    return configured if isinstance(configured, int) and not isinstance(configured, bool) else None
 
 
-def _source_read(command):
+def _source_read(command: _CommandHandler) -> _CommandHandler:
     """Keep source-only answers coherent and publish only a checked result."""
 
     @wraps(command)
-    def run(args, root=repo.ROOT):
+    def run(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
         with lock.held(root, shared=True):
             before = fingerprint.compute(root)
             output = io.StringIO()
@@ -96,19 +115,24 @@ def _source_read(command):
     return run
 
 
-def parse_location(text, layout_option=None, root=repo.ROOT):
-    match = LOCATION_RE.fullmatch(text.strip())
-    if not match:
+def parse_location(
+    text: str,
+    layout_option: str | None = None,
+    root: Path = repo.ROOT,
+) -> tuple[Layout, int]:
+    found = LOCATION_RE.fullmatch(text.strip())
+    if not found:
         raise KbError(f"{text!r} is not <layout>:<address>", code=2)
-    layout_id = match.group("layout") or layout_option
-    if not layout_id:
+    matched_layout = found.group("layout")
+    layout_id = matched_layout or layout_option
+    if layout_id is None or not layout_id:
         raise KbError(f"{text!r} names no layout; use <layout>:<address> or --layout", code=2)
-    if match.group("layout") and layout_option and layout_option != layout_id:
+    if matched_layout and layout_option is not None and layout_option != layout_id:
         raise KbError(f"{text!r} and --layout {layout_option} disagree", code=2)
-    return repo.layout(layout_id, root), int(match.group("address"), 16)
+    return repo.layout(layout_id, root), int(found.group("address"), 16)
 
 
-def containing_function(layout, address, root=repo.ROOT):
+def containing_function(layout: Layout, address: int, root: Path = repo.ROOT) -> str:
     """The L0 function entry at or containing an instruction address."""
     if not repo.has_l0(layout):
         raise KbError(f"layout {layout.id!r} has no L0 export", code=5)
@@ -122,7 +146,12 @@ def containing_function(layout, address, root=repo.ROOT):
     return f"{owners[0]:08x}"
 
 
-def _resolve_code_target(args, root=repo.ROOT, held=False):
+def _resolve_code_target(
+    args: argparse.Namespace,
+    root: Path = repo.ROOT,
+    *,
+    held: bool = False,
+) -> tuple[str, int, str | None, str | None]:
     """Resolve `kb code` target into `(layout_id, address, symbol, meta_fp)`."""
     if refs.LOCATION.fullmatch(args.ref.strip()):
         layout, address = parse_location(args.ref, args.layout, root)
@@ -131,9 +160,11 @@ def _resolve_code_target(args, root=repo.ROOT, held=False):
         ref = refs.resolve(session, args.ref, args.layout, root)
         if ref.kind == "meaning" and args.layout is None and ref.node.get("home"):
             ref = refs.resolve(session, args.ref, ref.node["home"], root)
-        meta_fp = (graph.meta(session) or {}).get("fingerprint") if session is not None else None
+        raw_meta = graph.meta(session) or {}
+        raw_fp = raw_meta.get("fingerprint")
+        meta_fp = raw_fp if isinstance(raw_fp, str) else None
     if ref.kind == "location":
-        return ref.layout, ref.address, None, meta_fp
+        return str(ref.layout), int(ref.address), None, meta_fp
     if ref.kind == "meaning" and ref.node["kind"] == "fn":
         raise KbError(f"{ref.text} has no symbol on {ref.layout or 'its home layout'}", code=5)
     if ref.kind != "symbol" or ref.node["kind"] != "fn":
@@ -141,19 +172,27 @@ def _resolve_code_target(args, root=repo.ROOT, held=False):
             f"{ref.text} is no function; kb code shows the code of a function (kb show {ref.text})",
             code=2,
         )
-    return ref.node["layout"], ref.node["address"], ref.text, meta_fp
+    return str(ref.node["layout"]), int(ref.node["address"]), str(ref.text), meta_fp
 
 
-def code_target(args, root=repo.ROOT, held=False):
+def code_target(
+    args: argparse.Namespace,
+    root: Path = repo.ROOT,
+    *,
+    held: bool = False,
+) -> tuple[Layout, int, str | None]:
     """The layout and the address that `kb code` shows, with the reference of
     their symbol."""
     layout_id, address, symbol, _ = _resolve_code_target(args, root, held=held)
     return repo.layout(layout_id, root), address, symbol
 
 
-def command_code(args, root=repo.ROOT):
+def command_code(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     is_location = bool(refs.LOCATION.fullmatch(args.ref.strip()))
-    layout_id = address = symbol = meta_fp = None
+    layout_id: str | None = None
+    address = 0
+    symbol: str | None = None
+    meta_fp: str | None = None
     if not is_location:
         # Resolve symbolic refs before entering LOCK_SH so stale-graph sync runs
         # through reader.graph_session's safe LOCK_SH -> LOCK_EX DCL upgrade.
@@ -165,6 +204,7 @@ def command_code(args, root=repo.ROOT):
         if is_location:
             layout, address = parse_location(args.ref, args.layout, root)
         else:
+            assert layout_id is not None  # noqa: S101
             layout = repo.layout(layout_id, root)
         entry = containing_function(layout, address, root)
         command = [str(root / "tools/ghidra/decompile.sh"), "-r", layout.image]
@@ -176,11 +216,13 @@ def command_code(args, root=repo.ROOT):
         # Serialize per-ROM decompile + file read so promote_directory in a
         # concurrent cache-miss decompile cannot race with path.read_text().
         with lock.cache_lock(root / repo.STATE / "cache" / f"decompile-{layout.image}"):
-            result = subprocess.run(command, cwd=root, capture_output=True, text=True)
+            result = subprocess.run(  # noqa: S603
+                command, cwd=root, capture_output=True, text=True, check=False
+            )
             if result.returncode != 0:
                 raise KbError(result.stderr.strip() or "decompile.sh failed", code=6)
             paths = [Path(line) for line in result.stdout.splitlines() if line.strip()]
-            parts = [symbol] if symbol else []
+            parts = [symbol] if symbol is not None and symbol else []
             parts.append(
                 f"{layout.id}:{entry}  fn  [l0] Ghidra {repo.ghidra_version(root)}, "
                 f"program of {layout.image}"
@@ -200,7 +242,7 @@ def command_code(args, root=repo.ROOT):
     return 0
 
 
-def command_check(args, root=repo.ROOT):
+def command_check(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     selected = args.only or list(CHECKS)
     unknown = sorted(set(selected) - set(CHECKS))
     if unknown:
@@ -209,7 +251,7 @@ def command_check(args, root=repo.ROOT):
 
 
 @_source_read
-def _checked_sources(args, root=repo.ROOT):
+def _checked_sources(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     selected = args.only or list(CHECKS)
     record = passes.Passes(root)
     failed = 0
@@ -231,7 +273,7 @@ def _checked_sources(args, root=repo.ROOT):
     return 1 if failed else 0
 
 
-def command_sync(args, root=repo.ROOT):
+def command_sync(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     model, _ = graph.sync(root, full=args.full)
     print(
         f"model: {len(model.meanings)} meanings, {len(model.symbols)} symbols, "
@@ -240,7 +282,7 @@ def command_sync(args, root=repo.ROOT):
     return 0
 
 
-def command_instance(args, root=repo.ROOT):
+def command_instance(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     if args.action == "status":
         print("\n".join(instance.status(root)))
     else:
@@ -248,120 +290,53 @@ def command_instance(args, root=repo.ROOT):
     return 0
 
 
-def command_guard(args, root=None):
+def command_guard(args: argparse.Namespace, root: Path | None = None) -> int:
     """Manage only the saved guard override of one project and root session."""
-    root = Path(root or repo.ROOT).resolve()
+    resolved = Path(root or repo.ROOT).resolve()
     try:
-        path = project.hook.session_state_path(root, args.session)
+        path = project.hook.session_state_path(resolved, args.session)
         if args.action == "status":
-            mode = project.hook.session_mode(root, args.session)
+            mode = project.hook.session_mode(resolved, args.session)
         else:
-            path = project.hook.set_session_mode(root, args.session, args.action)
+            path = project.hook.set_session_mode(resolved, args.session, args.action)
             mode = args.action
     except ValueError as error:
         raise KbError(str(error), code=2) from error
     except OSError as error:
         raise KbError(f"cannot update KB guard session state: {error}", code=6) from error
-    state = {"project": str(root), "session_id": path.stem, "mode": mode, "state_path": str(path)}
+    state = {
+        "project": str(resolved),
+        "session_id": path.stem,
+        "mode": mode,
+        "state_path": str(path),
+    }
     if args.json:
         print(json.dumps(state, sort_keys=True))
     else:
         saved = mode if mode is not None else "unset (hook environment fallback)"
-        print(f"KB guard {saved}: session {path.stem} in {root}")
+        print(f"KB guard {saved}: session {path.stem} in {resolved}")
     return 0
 
 
-def _stderr(text):
+def stderr(text: str) -> None:
     print(text, file=sys.stderr)
 
 
-def render(item):
-    """A value of a query result in one line: nodes and relationships by key."""
-    from neo4j.graph import Node, Relationship
-    from neo4j.graph import Path as GraphPath
-
-    if isinstance(item, Node):
-        labels = ":".join(sorted(item.labels - {"Kb"}))
-        return f"({labels} {item.get('key', item.element_id)})"
-    if isinstance(item, Relationship):
-        return f"[{item.type} {render(item.start_node)} -> {render(item.end_node)}]"
-    if isinstance(item, GraphPath):
-        return " ".join(
-            [render(item.start_node)]
-            + [f"-[{rel.type}]- {render(rel.end_node)}" for rel in item.relationships]
-        )
-    if isinstance(item, (list, dict)):
-        return json.dumps(item, default=str, separators=(",", ":"), sort_keys=True)
-    return str(item)
+_stderr = stderr
 
 
-def _plain(item):
-    from neo4j.graph import Node, Relationship
-    from neo4j.graph import Path as GraphPath
-
-    if isinstance(item, Node):
-        return {"labels": sorted(item.labels - {"Kb"}), **dict(item)}
-    if isinstance(item, Relationship):
-        return {
-            "type": item.type,
-            "from": item.start_node.get("key"),
-            "to": item.end_node.get("key"),
-            **dict(item),
-        }
-    if isinstance(item, GraphPath):
-        return [_plain(node) for node in item.nodes]
-    if isinstance(item, list):
-        return [_plain(entry) for entry in item]
-    if isinstance(item, dict):
-        return {key: _plain(entry) for key, entry in item.items()}
-    return item
-
-
-def command_cypher(args, root=repo.ROOT):
-    params = {}
-    for pair in args.param or ():
-        name, sep, text = pair.partition("=")
-        if not sep or not name:
-            raise KbError(f"--param {pair!r} is not <name>=<json value>", code=2)
-        try:
-            params[name] = json.loads(text)
-        except ValueError:
-            params[name] = text
-    reason = graph.refusal(args.query)
-    if reason:
-        raise KbError(reason, code=2)
-    with reader.session(root, args.no_sync) as session:
-        result = session.run(args.query, params)
-        keys, records = result.keys(), list(result)
-        if args.json:
-            text = (
-                json.dumps(
-                    [{key: _plain(record[key]) for key in keys} for record in records],
-                    default=str,
-                    indent=1,
-                )
-                + "\n"
-            )
-        else:
-            lines = ["\t".join(keys)]
-            lines.extend("\t".join(render(record[key]) for key in keys) for record in records)
-            lines.append(f"{len(records)} rows")
-            text = fit(
-                "\n".join(lines) + "\n",
-                budget_of(args, "cypher", root),
-                "a narrower query, LIMIT, --budget <tokens>,",
-            )
-    sys.stdout.write(text)
-    return 0
-
-
-def _json_default(item):
+def _json_default(item: object) -> object:
     if isinstance(item, (set, frozenset, tuple)):
         return sorted(item)
     return str(item)
 
 
-def _answer(args, command, build, root=repo.ROOT):
+def _answer(
+    args: argparse.Namespace,
+    command: str,
+    build: Callable[[reader.ReadGraph], Answer],
+    root: Path = repo.ROOT,
+) -> int:
     """Print the answer of a read command within its budget, or its data."""
     with reader.graph_session(root, args.no_sync) as session:
         found = build(session)
@@ -373,21 +348,21 @@ def _answer(args, command, build, root=repo.ROOT):
     return 0
 
 
-def command_at(args, root=repo.ROOT):
+def command_at(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     return _answer(
         args, "at", lambda g: read.at(g, args.ref, args.layout, root, literal=args.literal), root
     )
 
 
-def command_show(args, root=repo.ROOT):
+def command_show(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     return _answer(args, "show", lambda g: read.show(g, args.ref, args.layout, root), root)
 
 
-def command_where(args, root=repo.ROOT):
+def command_where(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     return _answer(args, "where", lambda g: read.where(g, args.ref, root), root)
 
 
-def command_impact(args, root=repo.ROOT):
+def command_impact(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     return _answer(
         args,
         "impact",
@@ -398,7 +373,7 @@ def command_impact(args, root=repo.ROOT):
     )
 
 
-def command_path(args, root=repo.ROOT):
+def command_path(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     return _answer(
         args,
         "path",
@@ -416,7 +391,7 @@ def command_path(args, root=repo.ROOT):
     )
 
 
-def command_cluster(args, root=repo.ROOT):
+def command_cluster(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     return _answer(
         args,
         "cluster",
@@ -435,15 +410,15 @@ def command_cluster(args, root=repo.ROOT):
     )
 
 
-def command_find(args, root=repo.ROOT):
+def command_find(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     return _answer(args, "find", lambda g: read.find(g, args.words, args.limit, root), root)
 
 
-def command_brief(args, root=repo.ROOT):
+def command_brief(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     return _answer(args, "brief", lambda g: read.brief(g, root), root)
 
 
-def command_gaps(args, root=repo.ROOT):
+def command_gaps(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     if args.census_axes:
         if args.feature or args.catalog:
             raise KbError("gaps --census-axes takes neither --feature nor --catalog", code=2)
@@ -452,20 +427,20 @@ def command_gaps(args, root=repo.ROOT):
         if args.feature:
             raise KbError("gaps --catalog does not take --feature", code=2)
         return _answer(
-            args, "gaps", lambda g: catalog.report(compile.cached(root), args.layout), root
+            args, "gaps", lambda _g: catalog.report(compile.cached(root), args.layout), root
         )
     return _answer(args, "gaps", lambda g: read.gaps(g, args.feature, args.layout, root), root)
 
 
-def command_log(args, root=repo.ROOT):
+def command_log(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     return _answer(args, "log", lambda g: read.log(g, args.ref, root), root)
 
 
-def command_raw(args, root=repo.ROOT):
+def command_raw(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     return _answer(args, "raw", lambda g: read.raw(g, args.ref, root), root)
 
 
-def command_suggest(args, root=repo.ROOT):
+def command_suggest(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     if bool(args.blocks) == bool(args.ref):
         raise KbError("suggest takes a reference or --blocks", code=2)
     return _answer(
@@ -480,86 +455,8 @@ def command_suggest(args, root=repo.ROOT):
     )
 
 
-def baseline_tokens(steps, root=repo.ROOT):
-    """Tokens of the output of a question's baseline steps."""
-    total = 0
-    for step in steps:
-        result = subprocess.run(step["run"], cwd=root, capture_output=True)
-        if result.returncode not in (0, 1):
-            raise KbError(
-                f"baseline {shlex.join(step['run'])} failed: "
-                f"{result.stderr.decode(errors='replace').strip()}"
-            )
-        if step.get("read"):
-            for line in result.stdout.decode().splitlines():
-                if line.strip():
-                    total += answer.tokens((root / line.strip()).read_text(encoding="utf-8"))
-        else:
-            total += answer.tokens(result.stdout.decode(errors="replace"))
-    return total
-
-
-def command_bench(args, root=repo.ROOT):
-    config = read.bench(root)
-    questions = [
-        (question, spec.expectations(question), spec.needs(question))
-        for question in config["question"]
-    ]
-    known = {question["id"] for question, _, _ in questions}
-    if args.only and (unknown := sorted(set(args.only) - known)):
-        raise KbError(f"no benchmark questions {unknown}; known ids: {sorted(known)}", code=2)
-    selected = [
-        (question, expected, needs)
-        for question, expected, needs in questions
-        if not args.only or question["id"] in args.only
-    ]
-    # The check answers from the graph alone; a question that needs more is
-    # answered by the complete benchmark and never counts as checked.
-    unrun = [(question, needs) for question, _, needs in selected if args.check and needs]
-    selected = [
-        (question, expected) for question, expected, needs in selected if not (args.check and needs)
-    ]
-    for question, needs in unrun:
-        print(
-            f"{question['id']:>2}  NOT RUN  needs {', '.join(needs)}; `kb bench` answers it  "
-            f"{question['command']}"
-        )
-    if not selected:
-        raise KbError(
-            "no benchmark questions selected"
-            + ("; the selected questions need capabilities that `--check` omits" if unrun else ""),
-            code=2,
-        )
-    failed = 0
-    for question, expected in selected:
-        out = io.StringIO()
-        with redirect_stdout(out):
-            code = main(shlex.split(question["command"])[1:] + ["--full"])
-        rendered = out.getvalue()
-        used = answer.tokens(rendered)
-        # The baselines measure the alternative search with external tools;
-        # `--check` keeps the outcome a function of the graph alone.
-        base = None if args.check else baseline_tokens(question["baseline"], root)
-        missing = [pattern.pattern for pattern in expected if pattern.search(rendered) is None]
-        passed = (
-            code == 0
-            and not missing
-            and used <= question["budget"]
-            and (base is None or used < base)
-        )
-        failed += not passed
-        print(
-            f"{question['id']:>2}  {'PASS' if passed else 'FAIL'}  {used:>5} tokens, budget "
-            f"{question['budget']:>5}, baseline {'-' if base is None else base:>6}  "
-            f"{question['command']}"
-            + ("" if code == 0 else f"  exit {code}")
-            + (f"  missing expected content: {missing!r}" if missing else "")
-        )
-    return 1 if failed else 0
-
-
 @_source_read
-def command_audit(args, root=repo.ROOT):
+def command_audit(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     found = checks.audit(compile.cached(root), args.section or checks.AUDIT_SECTIONS)
     for section, issues in found.items():
         for issue in issues:
@@ -569,14 +466,15 @@ def command_audit(args, root=repo.ROOT):
 
 
 @_source_read
-def command_coverage(args, root=repo.ROOT):
-    from kb import research_coverage
+def command_coverage(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    del args
+    from kb import research_coverage  # noqa: PLC0415
 
     sys.stdout.write(research_coverage.report(root))
     return 0
 
 
-def command_project(args, root=repo.ROOT):
+def command_project(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     if args.check:
         with lock.held(root, shared=True):
             found = project.write(root, args.paths, check=True)
@@ -589,14 +487,14 @@ def command_project(args, root=repo.ROOT):
     return 0
 
 
-def command_fmt(args, root=repo.ROOT):
+def command_fmt(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     with lock.held(root):
         for path in store.fmt(root, args.paths):
             print(f"{path.as_posix()}: rewritten")
     return 0
 
 
-def command_recover(args, root=repo.ROOT):
+def command_recover(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     result = publication.recover(root, dry_run=args.dry_run, status=args.status)
     if args.json:
         print(json.dumps(result))
@@ -612,14 +510,22 @@ def command_recover(args, root=repo.ROOT):
     return 3 if result["conflicts"] else 0
 
 
-def command_mcp(args, root=repo.ROOT):
-    from kb import mcp
+def command_mcp(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    del args, root
+    from kb import mcp  # noqa: PLC0415
 
-    return mcp.serve_stdio()
+    return int(mcp.serve_stdio())
 
 
 from kb._cli_parser import build_parser  # noqa: E402
-from kb._cli_write import (  # noqa: E402, F401
+from kb._cli_query import (  # noqa: E402
+    _plain,
+    baseline_tokens,
+    command_bench,
+    command_cypher,
+    render,
+)
+from kb._cli_write import (  # noqa: E402
     _link_keys,
     _write,
     command_absent,
@@ -640,9 +546,73 @@ from kb._cli_write import (  # noqa: E402, F401
     command_unresolved,
 )
 
+__all__ = [
+    "CHECKS",
+    "LOCATION_RE",
+    "NOTES",
+    "_link_keys",
+    "_plain",
+    "_stderr",
+    "_write",
+    "answer",
+    "baseline_tokens",
+    "budget_of",
+    "build_parser",
+    "code_target",
+    "command_absent",
+    "command_apply",
+    "command_at",
+    "command_audit",
+    "command_bench",
+    "command_bind",
+    "command_brief",
+    "command_check",
+    "command_cluster",
+    "command_code",
+    "command_coverage",
+    "command_cypher",
+    "command_family",
+    "command_find",
+    "command_fmt",
+    "command_gaps",
+    "command_guard",
+    "command_impact",
+    "command_instance",
+    "command_link",
+    "command_log",
+    "command_mcp",
+    "command_merge",
+    "command_move",
+    "command_new",
+    "command_path",
+    "command_project",
+    "command_raw",
+    "command_rebase_reviews",
+    "command_recover",
+    "command_rename",
+    "command_retire",
+    "command_select",
+    "command_set",
+    "command_set_link",
+    "command_show",
+    "command_suggest",
+    "command_sync",
+    "command_unlink",
+    "command_unresolved",
+    "command_where",
+    "containing_function",
+    "family",
+    "main",
+    "parse_location",
+    "render",
+    "spec",
+    "stderr",
+    "write",
+]
 
-def main(argv=None):
-    from neo4j.exceptions import DriverError
+
+def main(argv: Sequence[str] | None = None) -> int:
+    from neo4j.exceptions import DriverError  # noqa: PLC0415
 
     # The console script lives in the virtual environment. Repository tools
     # used by commands such as `family` live alongside the workspace package.
@@ -660,13 +630,14 @@ def main(argv=None):
             # outstanding journal means the publication needs recovery.
             with lock.held(repo.ROOT, shared=True):
                 pass
-        return args.handler(args)
+        return int(args.handler(args))
     except KbError as error:
         print(f"error: {error}", file=sys.stderr)
         return error.code
     except DriverError as error:
         print(
-            f"error: graph connection or configuration failed ({error}); check KB_BOLT and the working-tree instance",
+            f"error: graph connection or configuration failed ({error}); "
+            "check KB_BOLT and the working-tree instance",
             file=sys.stderr,
         )
         return 6

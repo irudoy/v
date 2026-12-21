@@ -28,11 +28,23 @@ The address profiles state the same facts of the other layouts with the
 helpers of this module.
 """
 
+from __future__ import annotations
+
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kb.values import hexed
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+    from typing import TypeAlias
+
+    from kb.model import Builder, SymbolKey
+
+    _TargetProps: TypeAlias = dict[str, dict[str, object]]
+    _DidEntry: TypeAlias = tuple[str, str, int, int, int, int, str]
 
 LAYOUTS = {
     "map_switching": Path("patches/map-switching-layout.toml"),
@@ -66,75 +78,111 @@ class Hook:
     src: str
 
 
-def inputs(root):
+def _as_int(value: object) -> int:
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise TypeError(f"expected int, got {value!r}")
+    return value
+
+
+def _as_str(value: object) -> str:
+    if not isinstance(value, str):
+        raise TypeError(f"expected str, got {value!r}")
+    return value
+
+
+def _as_mapping(value: object) -> dict[str, object]:
+    if not isinstance(value, dict):
+        raise TypeError(f"expected mapping, got {value!r}")
+    return {str(k): v for k, v in value.items()}
+
+
+def _as_entries(value: object) -> Sequence[dict[str, object]]:
+    if value is None:
+        return ()
+    if not isinstance(value, list):
+        raise TypeError(f"expected list of tables, got {value!r}")
+    return [_as_mapping(item) for item in value]
+
+
+def inputs(root: Path) -> list[str]:
+    _ = root
     return [path.as_posix() for path in (*LAYOUTS.values(), RESERVATIONS)]
 
 
-def documents(root):
+def documents(root: Path) -> dict[str, dict[str, object]]:
     """{feature: document} of the canonical feature layouts."""
     return {
-        feature: tomllib.loads((root / path).read_text(encoding="utf-8"))
+        feature: dict(tomllib.loads((root / path).read_text(encoding="utf-8")))
         for feature, path in LAYOUTS.items()
     }
 
 
-def origin_regions(telemetry, active):
+def origin_regions(
+    telemetry: Mapping[str, object],
+    active: Sequence[tuple[int, int, str]],
+) -> dict[str, list[tuple[int, int, str]]]:
     """{origin: [(start, end, feature)]}: the addresses where the source of a
     telemetry field of each origin other than `ecu_ram` lies, and the feature
     that owns them, from the telemetry layout document and the active RAM
     [(start, end, owner)] of the reservation ledger."""
-    ram = telemetry["ram"]
-    configuration = telemetry["configuration_address"]
+    ram = _as_mapping(telemetry["ram"])
+    configuration = _as_int(telemetry["configuration_address"])
     # The state record and the Dynamic Watch header hold the telemetry state
     # that the wire carries.
-    state = [(ram["state_start"], ram["state_start"] + ram["state_size"], "can_telemetry")]
+    state_start = _as_int(ram["state_start"])
+    state_size = _as_int(ram["state_size"])
+    state = [(state_start, state_start + state_size, "can_telemetry")]
     if "watch_start" in ram:
-        state.append((ram["watch_start"], ram["watch_start"] + ram["watch_size"], "can_telemetry"))
+        watch_start = _as_int(ram["watch_start"])
+        state.append((watch_start, watch_start + _as_int(ram["watch_size"]), "can_telemetry"))
     elif "dynamic_start" in ram:
-        state.append(
-            (ram["dynamic_start"], ram["dynamic_start"] + ram["dynamic_size"], "can_telemetry")
-        )
+        dynamic_start = _as_int(ram["dynamic_start"])
+        state.append((dynamic_start, dynamic_start + _as_int(ram["dynamic_size"]), "can_telemetry"))
     return {
         "telemetry_state": state,
         "rom_configuration": [
-            (configuration, configuration + telemetry["configuration_size"], "can_telemetry")
+            (
+                configuration,
+                configuration + _as_int(telemetry["configuration_size"]),
+                "can_telemetry",
+            )
         ],
         "runtime_state": [span for span in active if span[2] in RUNTIME_OWNERS],
     }
 
 
-def canonical_hooks(found):
+def canonical_hooks(found: Mapping[str, Mapping[str, object]]) -> list[Hook]:
     """The `7mfk` hooks of the layout documents `found`: the first feature
     states the stock word, and its key is the canonical key of the word."""
-    hooks = []
+    hooks: list[Hook] = []
     for feature, document in found.items():
         src = LAYOUTS[feature].as_posix()
         first = feature == FEATURES[0]
-        for entry in document.get("hook", ()):
-            hooks.append(
-                Hook(
-                    CANONICAL,
-                    entry["address"],
-                    feature,
-                    entry["key"],
-                    entry["key"] if first else None,
-                    entry["stock"] if first else None,
-                    entry["stock"],
-                    entry["replacement"],
-                    src,
-                )
+        hooks.extend(
+            Hook(
+                CANONICAL,
+                _as_int(entry["address"]),
+                feature,
+                _as_str(entry["key"]),
+                _as_str(entry["key"]) if first else None,
+                _as_int(entry["stock"]) if first else None,
+                _as_int(entry["stock"]),
+                _as_int(entry["replacement"]),
+                src,
             )
+            for entry in _as_entries(document.get("hook"))
+        )
     return hooks
 
 
-def canonical_keys(found):
+def canonical_keys(found: Mapping[str, Mapping[str, object]]) -> set[str]:
     """The canonical keys of the map hooks."""
-    return {entry["key"] for entry in found["map_switching"].get("hook", ())}
+    return {_as_str(entry["key"]) for entry in _as_entries(found["map_switching"].get("hook"))}
 
 
-def words(hooks):
+def words(hooks: Sequence[Hook]) -> dict[tuple[str, int], list[Hook]]:
     """{(layout, address): hooks} in build order."""
-    found = {}
+    found: dict[tuple[str, int], list[Hook]] = {}
     for hook in hooks:
         found.setdefault((hook.layout, hook.address), []).append(hook)
     for chain in found.values():
@@ -142,14 +190,22 @@ def words(hooks):
     return found
 
 
-def declare_words(b, found, targets, canonical):
+def declare_words(
+    b: Builder,
+    found: Mapping[tuple[str, int], Sequence[Hook]],
+    targets: dict[tuple[str, str], _TargetProps],
+    canonical: set[str] | frozenset[str],
+) -> None:
     """The `hook` symbols of the words `found` in the groups of their keys,
     and their keys and replacements in `targets[(feature, layout)]["hooks"]`.
     `canonical` holds the canonical keys of the map hooks: a per-layout key
     that equals the canonical key of another word gives no name."""
     for (layout, address), hooks in sorted(found.items()):
+        if not hooks:
+            continue
         before = hooks[0].base
         first = hooks[0]
+        key: SymbolKey | None = None
         for hook in hooks:
             if hook.stock is not None and hook.stock != first.base:
                 b.issue(
@@ -169,9 +225,9 @@ def declare_words(b, found, targets, canonical):
                 )
             before = hook.replacement
             if hook.feature == FEATURES[0]:
-                group = (
+                group: tuple[str, ...] = (
                     ("hook", hook.feature, hook.canonical)
-                    if hook.canonical
+                    if hook.canonical is not None and hook.canonical != ""
                     else ("hook", hook.feature, "own", hook.key)
                 )
             else:
@@ -184,12 +240,19 @@ def declare_words(b, found, targets, canonical):
             }
         # The canonical key of the first feature names the word, or else its
         # own key unless that is the canonical key of another word.
-        name = first.canonical or first.key
-        if first.canonical or first.key not in canonical:
-            b.name(key, name, "hook", first.src, rank=FEATURES.index(first.feature))
+        if key is None:
+            continue
+        if first.canonical is not None and first.canonical != "":
+            b.name(key, first.canonical, "hook", first.src, rank=FEATURES.index(first.feature))
+        elif first.key not in canonical:
+            b.name(key, first.key, "hook", first.src, rank=FEATURES.index(first.feature))
 
 
-def declare_dids(b, entries, targets):
+def declare_dids(
+    b: Builder,
+    entries: Sequence[_DidEntry],
+    targets: dict[tuple[str, str], _TargetProps],
+) -> None:
     """The `did` symbols of `entries` [(layout, name, did, pointer, target,
     width, src)] in the groups of their numbers, and their allocations in the
     `rolling_launch` targets."""
@@ -203,7 +266,7 @@ def declare_dids(b, entries, targets):
         allocations[name] = {"address": hexed(target), "width": width, "did": key}
 
 
-def link_words(b, found):
+def link_words(b: Builder, found: Mapping[tuple[str, int], Sequence[Hook]]) -> None:
     """A `target` link from each word to the meaning at its stock value."""
     for (layout, address), hooks in sorted(found.items()):
         first = hooks[0]
@@ -220,16 +283,18 @@ def link_words(b, found):
         b.link(key, "target", to, first.src)
 
 
-def declare(b, root):
+def declare(b: Builder, root: Path) -> None:
     found = documents(root)
     ledger = tomllib.loads((root / RESERVATIONS).read_text(encoding="utf-8"))
-    b.stash["feature_ram"] = [
-        (row["start"], row["end"], row["owner"]) for row in ledger.get("active_ram", ())
+    feature_ram = [
+        (_as_int(row["start"]), _as_int(row["end"]), _as_str(row["owner"]))
+        for row in _as_entries(ledger.get("active_ram"))
     ]
-    b.stash["origin_regions"] = origin_regions(found["can_telemetry"], b.stash["feature_ram"])
+    b.stash["feature_ram"] = feature_ram
+    b.stash["origin_regions"] = origin_regions(found["can_telemetry"], feature_ram)
     chains = words(canonical_hooks(found))
     b.stash[__name__] = chains
-    targets = {}
+    targets: dict[tuple[str, str], _TargetProps] = {}
     declare_words(b, chains, targets, canonical_keys(found))
     src = LAYOUTS["rolling_launch"].as_posix()
     declare_dids(
@@ -237,30 +302,32 @@ def declare(b, root):
         [
             (
                 CANONICAL,
-                entry["name"],
-                entry["did"],
-                entry["pointer_address"],
-                entry["target"],
-                entry["width"],
+                _as_str(entry["name"]),
+                _as_int(entry["did"]),
+                _as_int(entry["pointer_address"]),
+                _as_int(entry["target"]),
+                _as_int(entry["width"]),
                 src,
             )
-            for entry in found["rolling_launch"].get("diagnostic", ())
+            for entry in _as_entries(found["rolling_launch"].get("diagnostic"))
         ],
         targets,
     )
     src = LAYOUTS["map_switching"].as_posix()
     families = targets.setdefault(("map_switching", CANONICAL), {}).setdefault("families", {})
-    for family in found["map_switching"].get("family", ()):
-        group = ("tbl", "key", family["key"])
-        families[family["key"]] = b.symbol(
-            CANONICAL, "tbl", family["canonical_address"], src, group=group
+    for family in _as_entries(found["map_switching"].get("family")):
+        family_key = _as_str(family["key"])
+        group = ("tbl", "key", family_key)
+        families[family_key] = b.symbol(
+            CANONICAL, "tbl", _as_int(family["canonical_address"]), src, group=group
         )
-        b.name(group, family["key"], "symbol_key", src)
+        b.name(group, family_key, "symbol_key", src)
     for feature in FEATURES:
         b.entity("feature", feature, LAYOUTS[feature].as_posix())
         props = targets.get((feature, CANONICAL), {})
         b.target(feature, CANONICAL, LAYOUTS[feature].as_posix(), status="supported", props=props)
-    feedback = found["map_switching"].get("feedback", {})
+    raw_feedback = found["map_switching"].get("feedback")
+    feedback = _as_mapping(raw_feedback) if raw_feedback is not None else {}
     if "payload_offset" in feedback:
         b.target(
             "can_telemetry",
@@ -270,7 +337,8 @@ def declare(b, root):
         )
 
 
-def relate(b, root):
+def relate(b: Builder, root: Path) -> None:
+    _ = root
     chains = b.stash.get(__name__)
     if chains is not None:
         link_words(b, chains)

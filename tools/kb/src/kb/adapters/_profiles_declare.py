@@ -1,147 +1,218 @@
 """Declaration and relation passes for `kb.adapters.profiles`."""
 
+from __future__ import annotations
+
 from collections import defaultdict
+from typing import TYPE_CHECKING
 
 from kb.adapters import layouts
+from kb.adapters._profiles_core import (
+    CAN_KEYS,
+    CANONICAL,
+    EVIDENCE,
+    KEY_TABLE,
+    KIND_ORDER,
+    MAP_KEYS,
+    PROFILES,
+    RECORD_STORAGE,
+    RECORDS,
+    ROM_BYTES,
+    RUNTIME,
+    RUNTIME_KEYS,
+    STASH_KEY,
+    TABLE_FEATURE,
+    KeyFacts,
+    Profiles,
+    as_object,
+    profile_value,
+    unsupported_state,
+)
+from kb.adapters._profiles_declare_rows import (
+    _allocation,
+    _can_key,
+    _declare_rows,
+    _entry,
+    _hook_row,
+    _row_kind,
+    nested_dict,
+)
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+    from pathlib import Path
+    from typing import TypeAlias
+
+    from kb.adapters._profiles_declare_rows import TargetsMap
+    from kb.model import Builder, SymbolKey
+
+    _LayoutTargetsMap: TypeAlias = dict[tuple[str, str], dict[str, dict[str, object]]]
+
+__all__ = [
+    "_allocation",
+    "_can_key",
+    "_declare_dids",
+    "_declare_keys",
+    "_declare_profiles",
+    "_declare_rows",
+    "_declare_telemetry",
+    "_declare_unavailable",
+    "_entry",
+    "_hook_row",
+    "_row_kind",
+    "declare",
+    "key_kind",
+    "relate",
+]
 
 
-def key_kind(b, entries, words=frozenset()):
+def key_kind(
+    b: Builder,
+    entries: Sequence[tuple[str, int, str, str]],
+    words: frozenset[tuple[str, int]] = frozenset(),
+) -> str | None:
     """The kind of a symbol-table key: `tbl` for a map family, `hook` when a
     feature redirects the word at every address of the key, as the hook
     symbols or the (layout, address) `words` state, else the kind of the
     symbols registered at its addresses, else the kind its addresses admit."""
-    from kb.adapters import profiles
-
     if any(table == "map_families" for _, _, table, _ in entries):
         return "tbl"
-    kinds = [
-        {key.kind for key in b.at(layout, address)}
+    kinds: list[set[str]] = [
+        {str(key.kind) for key in b.at(layout, address)}
         | ({"hook"} if (layout, address) in words else set())
         for layout, address, _, _ in entries
     ]
     if all("hook" in found for found in kinds):
         return "hook"
-    registered = set().union(*kinds) - {"hook"}
-    for kind in profiles.KIND_ORDER:
+    registered: set[str] = {kind for found in kinds for kind in found if kind != "hook"}
+    for kind in KIND_ORDER:
         if kind in registered:
             return kind
     if any(b.is_function(layout, address) for layout, address, _, _ in entries):
         return "fn"
     spaces = {b.space(layout, address) for layout, address, _, _ in entries}
-    if spaces == {"ram"}:
-        return "ram"
-    if spaces == {"io"}:
-        return "reg"
-    if spaces == {"rom"}:
-        inside = any(b.rom_data_kind(layout, address) == "tbl" for layout, address, _, _ in entries)
-        return "tbl" if inside else "const"
-    return None
+    result: str | None = None
+    if len(spaces) == 1:
+        space = next(iter(spaces))
+        if space == "rom":
+            inside = any(
+                b.rom_data_kind(layout, address) == "tbl" for layout, address, _, _ in entries
+            )
+            result = "tbl" if inside else "const"
+        else:
+            result = {"ram": "ram", "io": "reg"}.get(space)
+    return result
 
 
-def declare(b, root):
-    from kb.adapters import profiles
-
-    facts = profiles.Profiles(b, root)
-    b.stash[profiles.__name__] = facts
-    targets = defaultdict(dict)
-    layouts.declare_words(b, facts.words, targets, facts.canonical_map_keys)
-    _declare_dids(b, facts, targets)
+def declare(b: Builder, root: Path) -> None:
+    facts = Profiles(b, root)
+    b.stash[STASH_KEY] = facts
+    targets: TargetsMap = defaultdict(dict)
+    layout_targets: _LayoutTargetsMap = {}
+    layouts.declare_words(b, facts.words, layout_targets, facts.canonical_map_keys)
+    _declare_dids(b, facts, layout_targets)
+    for target_key, subtables in layout_targets.items():
+        for table_name, table_entries in subtables.items():
+            targets[target_key][table_name] = dict(table_entries)
     keys = _declare_keys(b, facts, targets)
     _declare_telemetry(b, facts, targets)
     unavailable = _declare_profiles(b, facts, targets)
     _declare_rows(b, facts, keys, targets)
     _declare_unavailable(b, unavailable)
     for (feature, layout), props in sorted(targets.items()):
-        b.entity("feature", feature, profiles.PROFILES.as_posix())
-        status = props.pop("status", "supported")
-        srcs = props.pop("src", None) or {profiles.PROFILES.as_posix()}
-        target = b.target(feature, layout, sorted(srcs)[0], status=status, props=props)
+        b.entity("feature", feature, PROFILES.as_posix())
+        raw_status = props.pop("status", "supported")
+        status = raw_status if isinstance(raw_status, str) else "supported"
+        raw_srcs = props.pop("src", None)
+        srcs: set[str] = (
+            {str(item) for item in raw_srcs}
+            if isinstance(raw_srcs, set) and raw_srcs
+            else {PROFILES.as_posix()}
+        )
+        target = b.target(feature, layout, min(srcs), status=status, props=props)
         target.sources.update(srcs)
 
 
-def _declare_dids(b, facts, targets):
-    from kb.adapters import profiles
-
-    src = profiles.PROFILES.as_posix()
-    layouts.declare_dids(
-        b,
-        [
-            (layout, name, did, pointer, target, width, src)
-            for layout, (rom, profile) in facts.profiles.items()
-            for name, (did, pointer, target, width) in profile.get(
-                "rolling_diagnostics", {}
-            ).items()
-        ],
-        targets,
-    )
-
-
-def _entry(targets, feature, layout, src):
-    """The keys of the target of a feature on a layout, which `src` states."""
-    entry = targets[(feature, layout)]
-    entry.setdefault("src", set()).add(src)
-    return entry
-
-
-def _declare_keys(b, facts, targets):
-    """Symbols of the symbol-table keys, and the keys of the symbol tables of
-    the targets; returns {(layout, key): symbol key}."""
-    from kb.adapters import profiles
-
-    entries, values = facts.key_entries()
-    found = {}
-    for name, rows in sorted(entries.items()):
-        kind = key_kind(b, rows, facts.all_words)
-        if kind is None:
-            b.issue("symbols", rows[0][3], name, "the addresses of the key lie in different spaces")
+def _declare_dids(b: Builder, facts: Profiles, targets: _LayoutTargetsMap) -> None:
+    src = PROFILES.as_posix()
+    entries: list[tuple[str, str, int, int, int, int, str]] = []
+    for layout, (_rom, profile) in facts.profiles.items():
+        diagnostics = profile.get("rolling_diagnostics")
+        if not isinstance(diagnostics, dict):
             continue
-        group = (kind, "key", name)
-        if name in profiles.RECORDS:
-            b.props(group, {"storage": profiles.RECORD_STORAGE}, rows[0][3])
-        home = {address for layout, address, _, _ in rows if layout == profiles.CANONICAL}
-        for layout, address, table, src in rows:
-            role = facts.roles.get((layout, name))
-            if role is None and kind == "reg" and home and address not in home:
-                found[(layout, name)] = key = b.symbol(
-                    layout, kind, address, src, group=(kind, "register", address)
-                )
-                targets[(profiles.TABLE_FEATURE[table], layout)].setdefault("roles", {}).setdefault(
-                    name, {}
-                )["symbol"] = key
-                continue
-            if role is None:
-                found[(layout, name)] = key = b.symbol(layout, kind, address, src, group=group)
-                if table in profiles.KEY_TABLE:
-                    _entry(targets, profiles.TABLE_FEATURE[table], layout, src).setdefault(
-                        profiles.KEY_TABLE[table], {}
-                    )[name] = key
-                continue
-            if address != role[0]:
-                b.issue(
-                    "audit",
-                    src,
-                    f"{name}@{layout}",
-                    f"address {address:08x} disagrees with the role row {role[0]:08x}",
-                )
-            found[(layout, name)] = key = b.symbol(layout, kind, address, src)
-            targets[(profiles.TABLE_FEATURE[table], layout)].setdefault("roles", {}).setdefault(
-                name, {}
-            )["symbol"] = key
-        # A key of the canonical layout names a meaning that several keys join.
-        canonical = any(layout == profiles.CANONICAL for layout, _, _, _ in rows)
-        b.name(group, name, "symbol_key", rows[0][3], rank=0 if canonical else 1)
+        for name, values in diagnostics.items():
+            if isinstance(name, str) and isinstance(values, list):
+                did, pointer, target, width = values
+                entries.append((layout, name, did, pointer, target, width, src))
+    layouts.declare_dids(b, entries, targets)
+
+
+def _declare_key_group(
+    b: Builder,
+    facts: KeyFacts,
+    targets: TargetsMap,
+    name: str,
+    rows: list[tuple[str, int, str, str]],
+) -> dict[tuple[str, str], SymbolKey]:
+    kind = key_kind(b, rows, facts.all_words)
+    if kind is None:
+        b.issue("symbols", rows[0][3], name, "the addresses of the key lie in different spaces")
+        return {}
+    group = (kind, "key", name)
+    if name in RECORDS:
+        b.props(group, {"storage": RECORD_STORAGE}, rows[0][3])
+    home = {address for layout, address, _, _ in rows if layout == CANONICAL}
+    found: dict[tuple[str, str], SymbolKey] = {}
+    for layout, address, table, src in rows:
+        role = facts.roles.get((layout, name))
+        if role is None and kind == "reg" and home and address not in home:
+            key = b.symbol(layout, kind, address, src, group=(kind, "register", address))
+            found[(layout, name)] = key
+            roles = nested_dict(targets[(TABLE_FEATURE[table], layout)], "roles")
+            nested_dict(roles, name)["symbol"] = key
+            continue
+        if role is None:
+            key = b.symbol(layout, kind, address, src, group=group)
+            found[(layout, name)] = key
+            if table in KEY_TABLE:
+                target_entry = _entry(targets, TABLE_FEATURE[table], layout, src)
+                nested_dict(target_entry, KEY_TABLE[table])[name] = key
+            continue
+        if address != role[0]:
+            role_addr = f"{role[0]:08x}" if role[0] is not None else ""
+            b.issue(
+                "audit",
+                src,
+                f"{name}@{layout}",
+                f"address {address:08x} disagrees with the role row {role_addr}",
+            )
+        key = b.symbol(layout, kind, address, src)
+        found[(layout, name)] = key
+        roles = nested_dict(targets[(TABLE_FEATURE[table], layout)], "roles")
+        nested_dict(roles, name)["symbol"] = key
+    # A key of the canonical layout names a meaning that several keys join.
+    canonical = any(layout == CANONICAL for layout, _, _, _ in rows)
+    b.name(group, name, "symbol_key", rows[0][3], rank=0 if canonical else 1)
+    return found
+
+
+def _declare_key_values(
+    b: Builder,
+    values: Mapping[str, Mapping[str, tuple[int, str]]],
+    found: Mapping[tuple[str, str], SymbolKey],
+    targets: TargetsMap,
+) -> None:
     for layout, items in values.items():
         for name, (value, src) in items.items():
-            if name in profiles.CAN_KEYS:
+            if name in CAN_KEYS:
                 _entry(targets, "can_telemetry", layout, src)[name] = value
                 continue
-            key = found.get((layout, profiles.ROM_BYTES[name]))
+            key = found.get((layout, ROM_BYTES[name]))
             if key is None:
                 b.issue(
                     "references",
                     src,
                     f"{name}@{layout}",
-                    f"no {profiles.ROM_BYTES[name]} symbol for its image bytes",
+                    f"no {ROM_BYTES[name]} symbol for its image bytes",
                 )
                 continue
             b.symbol(
@@ -159,17 +230,34 @@ def _declare_keys(b, facts, targets):
                     }
                 ],
             )
+
+
+def _declare_keys(
+    b: Builder,
+    facts: KeyFacts,
+    targets: TargetsMap,
+) -> dict[tuple[str, str], SymbolKey]:
+    """Symbols of the symbol-table keys, and the keys of the symbol tables of
+    the targets; returns {(layout, key): symbol key}."""
+    entries, values = facts.key_entries()
+    found: dict[tuple[str, str], SymbolKey] = {}
+    for name, rows in sorted(entries.items()):
+        found.update(_declare_key_group(b, facts, targets, name, rows))
+    _declare_key_values(b, values, found, targets)
     return found
 
 
-def _declare_telemetry(b, facts, targets):
+def _declare_telemetry(b: Builder, facts: Profiles, targets: TargetsMap) -> None:
     """Symbols of the telemetry sources: the source meaning of the field, or
     the symbol that fills the role of the field on the layout."""
-    from kb.adapters import profiles
-
-    src = profiles.PROFILES.as_posix()
-    for layout, (rom, profile) in sorted(facts.profiles.items()):
-        for field, address in profile.get("telemetry_sources", {}).items():
+    src = PROFILES.as_posix()
+    for layout, (_rom, profile) in sorted(facts.profiles.items()):
+        sources = profile.get("telemetry_sources")
+        if not isinstance(sources, dict):
+            continue
+        for field, address in sources.items():
+            if not isinstance(field, str) or not isinstance(address, int):
+                continue
             kind = b.data_kind(layout, address)
             if kind is None:
                 b.issue(
@@ -182,32 +270,33 @@ def _declare_telemetry(b, facts, targets):
             role = facts.roles.get((layout, field))
             if role is not None:
                 if address != role[0]:
+                    role_addr = f"{role[0]:08x}" if role[0] is not None else ""
                     b.issue(
                         "audit",
                         src,
                         f"{field}@{layout}",
-                        f"address {address:08x} disagrees with the role row {role[0]:08x}",
+                        f"address {address:08x} disagrees with the role row {role_addr}",
                     )
-                targets[("can_telemetry", layout)].setdefault("roles", {}).setdefault(field, {})[
-                    "symbol"
-                ] = b.symbol(layout, kind, address, src)
+                roles = nested_dict(targets[("can_telemetry", layout)], "roles")
+                nested_dict(roles, field)["symbol"] = b.symbol(layout, kind, address, src)
                 continue
             group = (kind, "field", field)
             b.symbol(layout, kind, address, src, group=group, strength="field")
             b.name(group, field.removesuffix("_raw"), "field", src)
 
 
-def _declare_unavailable(b, pending):
+def _declare_unavailable(
+    b: Builder,
+    pending: Sequence[tuple[str, str, str, str, str]],
+) -> None:
     """Statuses of the source meanings of the fields that a profile lists as
     unavailable and no correspondence row states."""
-    from kb.adapters import profiles
-
     for layout, field, text, path, key in pending:
         kind = "reg" if ("reg", "field", field) in b.group_kind else "ram"
         b.status(
             (kind, "field", field),
             layout,
-            profiles._state(text),
+            unsupported_state(text),
             path,
             props={"note": text},
             evidence=[
@@ -216,296 +305,88 @@ def _declare_unavailable(b, pending):
         )
 
 
-def _declare_profiles(b, facts, targets):
-    """Keys of the feature targets; returns the unavailable fields that no
-    correspondence row states."""
-    from kb.adapters import profiles
+def _declare_profile_evidence(
+    b: Builder,
+    targets: TargetsMap,
+    layout: str,
+    rom: str,
+    evidence: Mapping[str, object],
+) -> None:
+    src = PROFILES.as_posix()
+    for topic, text in evidence.items():
+        feature = EVIDENCE.get(topic)
+        if feature is None:
+            b.issue("schema", src, f"profile.{rom}.evidence", f"unknown topic {topic}")
+            continue
+        nested_dict(_entry(targets, feature, layout, src), "basis")[topic] = text
 
-    src = profiles.PROFILES.as_posix()
-    pending = []
-    for layout, (rom, profile) in sorted(facts.profiles.items()):
-        runtime = _entry(targets, profiles.RUNTIME, layout, src)
-        runtime.update(
-            {
-                key: profiles._value(key, profile[key])
-                for key in profiles.RUNTIME_KEYS
-                if key in profile
-            }
-        )
-        for key in profiles.MAP_KEYS:
-            if key in profile:
-                _entry(targets, "map_switching", layout, src)[key] = profiles._value(
-                    key, profile[key]
+
+def _declare_profile_one(
+    b: Builder,
+    facts: Profiles,
+    targets: TargetsMap,
+    layout: str,
+    rom_profile: tuple[str, Mapping[str, object]],
+) -> list[tuple[str, str, str, str, str]]:
+    src = PROFILES.as_posix()
+    rom, profile = rom_profile
+    runtime = _entry(targets, RUNTIME, layout, src)
+    runtime.update(
+        {key: profile_value(key, profile[key]) for key in RUNTIME_KEYS if key in profile}
+    )
+    for key in MAP_KEYS:
+        if key in profile:
+            _entry(targets, "map_switching", layout, src)[key] = profile_value(key, profile[key])
+    capabilities = profile.get("capabilities")
+    if isinstance(capabilities, dict):
+        for feature, supported in capabilities.items():
+            if isinstance(feature, str):
+                _entry(targets, feature, layout, src)["status"] = (
+                    "supported" if supported else "unsupported"
                 )
-        for feature, supported in profile.get("capabilities", {}).items():
-            _entry(targets, feature, layout, src)["status"] = (
-                "supported" if supported else "unsupported"
-            )
-        unavailable = profile.get("telemetry_unavailable", [])
-        evidence = profile.get("evidence", {})
-        for topic, text in evidence.items():
-            feature = profiles.EVIDENCE.get(topic)
-            if feature is None:
-                b.issue("schema", src, f"profile.{rom}.evidence", f"unknown topic {topic}")
-                continue
-            _entry(targets, feature, layout, src).setdefault("basis", {})[topic] = text
-        rows = {
-            row["key"]: row
-            for row in facts.rows.get(layout, ("", []))[1]
-            if row["domain"] == "telemetry"
-        }
-        for field in unavailable:
-            row = rows.get(field)
-            if row is not None and row["status"] == "unsupported":
-                continue
-            pending.append(
-                (
-                    layout,
-                    field,
-                    evidence.get("telemetry", ""),
-                    src,
-                    f"profile.{rom}.telemetry_unavailable",
-                )
-            )
+    raw_evidence = profile.get("evidence")
+    evidence: dict[str, object] = (
+        {str(k): as_object(v) for k, v in raw_evidence.items()}
+        if isinstance(raw_evidence, dict)
+        else {}
+    )
+    _declare_profile_evidence(b, targets, layout, rom, evidence)
+    raw_unavailable = profile.get("telemetry_unavailable", [])
+    unavailable = (
+        [item for item in raw_unavailable if isinstance(item, str)]
+        if isinstance(raw_unavailable, list)
+        else []
+    )
+    rows = {
+        row["key"]: row
+        for row in facts.rows.get(layout, ("", []))[1]
+        if row["domain"] == "telemetry"
+    }
+    telemetry_note = evidence.get("telemetry", "")
+    note_text = telemetry_note if isinstance(telemetry_note, str) else ""
+    pending: list[tuple[str, str, str, str, str]] = []
+    for field in unavailable:
+        row = rows.get(field)
+        if row is not None and row["status"] == "unsupported":
+            continue
+        pending.append((layout, field, note_text, src, f"profile.{rom}.telemetry_unavailable"))
     return pending
 
 
-def _declare_rows(b, facts, keys, targets):
-    from kb.adapters import profiles
-
-    for layout, (path, rows) in sorted(facts.rows.items()):
-        if layout not in b.layouts:
-            b.issue("schema", path, layout, "a correspondence file of an unknown layout")
-            continue
-        rom, profile = facts.profiles.get(layout, (None, {}))
-        for number, row in enumerate(rows, start=2):
-            subject = f"{row['domain']}:{row['key']}"
-            where = f"{path}:{number}"
-            domain, status, text = row["domain"], row["status"], row["evidence"]
-            source, target = profiles._hex(row["source"]), profiles._hex(row["target"])
-            feature = profiles.DOMAIN_FEATURE.get(domain)
-            if domain == "capability":
-                _entry(targets, row["key"], layout, path)["note"] = text
-                continue
-            if feature is None:
-                b.issue("schema", where, subject, f"unknown domain {domain}")
-                continue
-            entry = _entry(targets, feature, layout, path)
-            if domain == "allocation":
-                _allocation(b, targets, layout, profile, row, path, where, subject, source, target)
-                continue
-            if domain in profiles.HOOK_DOMAINS:
-                _hook_row(b, facts, targets, layout, row, path, where, subject, source, target)
-                continue
-            if row["key"] in profiles.CAN_KEYS:
-                _can_key(b, facts, targets, layout, row, path, where, subject, source, target)
-                continue
-            known = keys.get((layout, row["key"])) or keys.get((profiles.CANONICAL, row["key"]))
-            kind = known.kind if known else _row_kind(b, domain, layout, source, target)
-            if kind is None:
-                b.issue("symbols", where, subject, "no kind for the row's addresses")
-                continue
-            if facts.roles.get((layout, row["key"]), (None, None))[1] is row:
-                role = entry.setdefault("roles", {}).setdefault(row["key"], {})
-                right = b.symbol(layout, kind, target, path)
-                role.update({"symbol": right, "note": text})
-                left = None
-                if source is not None and domain == "telemetry":
-                    left = b.symbol(
-                        profiles.CANONICAL,
-                        kind,
-                        source,
-                        path,
-                        group=(kind, "field", row["key"]),
-                        strength="field",
-                    )
-                elif source is not None:
-                    left = b.symbol(
-                        profiles.CANONICAL, kind, source, path, group=(kind, "key", row["key"])
-                    )
-                facts.resolved.append(profiles.Row(layout, path, row, left, right, role=True))
-                continue
-            if domain == "telemetry":
-                group, strength = (kind, "field", row["key"]), "field"
-                b.name(group, row["key"].removesuffix("_raw"), "field", path)
-            else:
-                group, strength = (kind, "key", row["key"]), "key"
-                b.name(group, row["key"], "symbol_key", path, rank=1)
-            left = right = None
-            if source is not None:
-                left = b.symbol(
-                    profiles.CANONICAL, kind, source, path, group=group, strength=strength
-                )
-            if target is not None:
-                right = b.symbol(
-                    layout, kind, target, path, group=group, strength=strength, props={"note": text}
-                )
-                if row["stock"]:
-                    b.symbol(
-                        layout,
-                        kind,
-                        target,
-                        path,
-                        evidence=[
-                            {
-                                "kind": "rom-bytes",
-                                "supports": "identity",
-                                "at": right.location,
-                                "value": row["stock"],
-                                "note": row["key"],
-                            }
-                        ],
-                    )
-            facts.resolved.append(profiles.Row(layout, path, row, left, right))
-            if row["variant"]:
-                if right is None:
-                    b.issue("schema", where, subject, "a variant without a target")
-                else:
-                    entry.setdefault("variants", []).append(
-                        {"symbol": right, "variant": row["variant"]}
-                    )
-            if status == "unsupported":
-                if domain in profiles.MAP_DOMAINS and left is None:
-                    b.issue("schema", where, subject, "an unsupported map row without a source")
-                elif domain in profiles.MAP_DOMAINS:
-                    entry.setdefault("unsupported", []).append({"symbol": left, "note": text})
-                b.status(
-                    group,
-                    layout,
-                    profiles._state(text),
-                    path,
-                    props={"note": text},
-                    evidence=[
-                        {
-                            "kind": "registry",
-                            "supports": "identity",
-                            "path": path,
-                            "key": subject,
-                            "note": text,
-                        }
-                    ],
-                    yields=domain in profiles.MAP_DOMAINS,
-                )
-                continue
-            if (
-                domain in profiles.REQUIRING
-                and right is not None
-                and (layout, row["key"]) not in keys
-            ):
-                entry.setdefault("requires", []).append(right)
-            if left is not None and right is not None:
-                b.join(left, right, where, "homology" if status == "mapped" else "role")
+def _declare_profiles(
+    b: Builder,
+    facts: Profiles,
+    targets: TargetsMap,
+) -> list[tuple[str, str, str, str, str]]:
+    """Keys of the feature targets; returns the unavailable fields that no
+    correspondence row states."""
+    pending: list[tuple[str, str, str, str, str]] = []
+    for layout, rom_profile in sorted(facts.profiles.items()):
+        pending.extend(_declare_profile_one(b, facts, targets, layout, rom_profile))
+    return pending
 
 
-def _row_kind(b, domain, layout, source, target):
-    from kb.adapters import profiles
-
-    if source is None and target is None:
-        return None
-    if domain == "telemetry":
-        return (
-            b.data_kind(layout, target)
-            if target is not None
-            else b.data_kind(profiles.CANONICAL, source)
-        )
-    if domain in profiles.MAP_DOMAINS:
-        return "tbl"
-    found = {key.kind for key in b.at(layout, target)} if target is not None else set()
-    if source is not None:
-        found |= {key.kind for key in b.at(profiles.CANONICAL, source)}
-    for kind in profiles.KIND_ORDER:
-        if kind in found:
-            return kind
-    address, where = (target, layout) if target is not None else (source, profiles.CANONICAL)
-    if b.is_function(where, address):
-        return "fn"
-    return b.data_kind(where, address) or b.rom_data_kind(where, address)
-
-
-def _allocation(b, targets, layout, profile, row, path, where, subject, source, target):
-    """The text of an allocation row in `notes` of the `runtime` target, and
-    its source as the `7mfk` bound of its key."""
-    from kb.adapters import profiles
-
-    name = row["key"]
-    stated = profile.get(name)
-    if stated is not None and stated != target:
-        b.issue(
-            "audit", where, subject, f"target {target:08x} disagrees with the profile {stated:08x}"
-        )
-    _entry(targets, profiles.RUNTIME, layout, path).setdefault("notes", {})[name] = row["evidence"]
-    if source is None:
-        return
-    canonical = _entry(targets, profiles.RUNTIME, profiles.CANONICAL, path)
-    if canonical.setdefault(name, profiles._value(name, source)) != profiles._value(name, source):
-        b.issue(
-            "audit",
-            where,
-            subject,
-            f"source {source:08x} disagrees with {canonical[name]} of {profiles.CANONICAL}",
-        )
-
-
-def _can_key(b, facts, targets, layout, row, path, where, subject, source, target):
-    """The text of a row of a `can_telemetry` number in `notes` of its target;
-    the target and the source of the row agree with the numbers of the
-    layout and of `7mfk`."""
-    from kb.adapters import profiles
-
-    name = row["key"]
-    stated = targets[("can_telemetry", layout)].get(name)
-    if stated is not None and stated != target:
-        b.issue("audit", where, subject, f"target {target:x} disagrees with the profile {stated:x}")
-    canonical = facts.canonical_numbers().get(name)
-    if canonical is not None and source is not None and canonical != source:
-        b.issue(
-            "audit",
-            where,
-            subject,
-            f"source {source:x} disagrees with {canonical:x} of {profiles.CANONICAL}",
-        )
-    _entry(targets, "can_telemetry", layout, path).setdefault("notes", {})[name] = row["evidence"]
-
-
-def _hook_row(b, facts, targets, layout, row, path, where, subject, source, target):
-    """The text of the row of the first feature that redirects a word is the
-    note of its symbol, and the text of a later feature the `note` of the hook
-    key in the target of that feature."""
-    from kb.adapters import profiles
-
-    hooks = facts.words.get((layout, target))
-    if not hooks:
-        b.issue("references", where, subject, f"no hook of the profile at {target:08x}")
-        return
-    stock = profiles._hex(row["stock"])
-    if stock is not None and stock != facts.stock((layout, target)):
-        b.issue(
-            "audit",
-            where,
-            subject,
-            f"stock {stock:08x} disagrees with the profile {facts.stock((layout, target)):08x}",
-        )
-    feature = profiles.DOMAIN_FEATURE[row["domain"]]
-    hook = next((hook for hook in hooks if hook.feature == feature), None)
-    if hook is None or hook.key != row["key"]:
-        b.issue("references", where, subject, f"no {feature} hook {row['key']} at {target:08x}")
-        return
-    if hook is hooks[0]:
-        key = b.symbol(layout, "hook", target, path, props={"note": row["evidence"]})
-    else:
-        key = b.symbol(layout, "hook", target, path)
-        entry = _entry(targets, feature, layout, path)
-        entry["hooks"][hook.key]["note"] = row["evidence"]
-    other = None
-    if source is not None and source in facts.canonical_words:
-        other = b.symbol(profiles.CANONICAL, "hook", source, path)
-        b.join(other, key, where, "homology" if row["status"] == "mapped" else "role")
-    facts.resolved.append(profiles.Row(layout, path, row, other, key, hook=hook))
-
-
-def relate(b, root):
-    from kb.adapters import profiles
-
-    facts = b.stash.get(profiles.__name__)
-    if facts is not None:
+def relate(b: Builder, _root: Path) -> None:
+    facts = b.stash.get(STASH_KEY)
+    if isinstance(facts, Profiles):
         layouts.link_words(b, facts.words)

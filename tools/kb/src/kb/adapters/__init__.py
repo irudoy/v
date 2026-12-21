@@ -13,6 +13,10 @@ their conversion; `kb.convert` runs `ORDER` to compile the model before a
 conversion.
 """
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
 from kb.adapters import (
     architecture,
     curated,
@@ -28,6 +32,9 @@ from kb.adapters import (
     signals,
     telemetry,
 )
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 ORDER = (
     files,
@@ -59,8 +66,8 @@ CONVERTED = (
 ADAPTERS = tuple(adapter for adapter in ORDER if adapter not in CONVERTED)
 
 
-def inputs(root):
-    found = set()
+def inputs(root: Path) -> list[str]:
+    found: set[str] = set()
     for adapter in ADAPTERS:
         found.update(adapter.inputs(root))
     return sorted(found)

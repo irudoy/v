@@ -5,14 +5,33 @@ symbols into meanings, and assigns names from `kb/names.csv`. The graph loader
 and the checks read the model it returns.
 """
 
+from __future__ import annotations
+
 import csv
 import tomllib
-from functools import lru_cache
+from functools import _CacheInfo, lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING, Protocol
 
-from kb import adapters, names, publication, repo
+from kb import adapters, compatibility, names, publication, repo
 from kb.allocation import allocation_phase
-from kb.model import Builder, SymbolKey
+from kb.model import Builder, Model, SymbolKey
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from kb.repo import Layout
+
+    _Overlay = (
+        Mapping[Path, str | None] | Mapping[str, str | None] | Mapping[Path | str, str | None]
+    )
+
+
+class _Adapter(Protocol):
+    def declare(self, builder: Builder, root: Path, /) -> None: ...
+
+    def relate(self, builder: Builder, root: Path, /) -> None: ...
+
 
 SCHEMA = 1
 PACKAGE = "tools/kb/src/kb"
@@ -26,13 +45,17 @@ NOT_COMPILER = frozenset(
         "answer.py",
         "checks.py",
         "_checks_arch.py",
+        "_checks_arch_fields.py",
+        "_checks_schema.py",
         "cli.py",
         "_cli_parser.py",
+        "_cli_query.py",
         "_cli_write.py",
         "convert.py",
         "guard.py",
         "instance.py",
         "levels.py",
+        "_levels_eval.py",
         "lock.py",
         "mcp.py",
         "passes.py",
@@ -59,25 +82,39 @@ NOT_COMPILER = frozenset(
         "reader.py",
         "family.py",
         "publication.py",
+        "adapters/_native_core.py",
+        "adapters/_native_declare.py",
+        "adapters/_native_declare_fuel_cut.py",
         "adapters/_native_project.py",
+        "adapters/_native_project_fuel_cut.py",
+        "adapters/_native_render.py",
+        "adapters/_profiles_core.py",
         "adapters/_profiles_declare.py",
+        "adapters/_profiles_declare_rows.py",
         "adapters/_profiles_render.py",
+        "adapters/_profiles_render_profile.py",
+        "adapters/_profiles_render_rows.py",
         *(f"adapters/{adapter.__name__.rsplit('.', 1)[1]}.py" for adapter in adapters.CONVERTED),
     }
 )
 
 
-def spaces(config):
+def spaces(config: Mapping[str, object]) -> dict[str, dict[str, tuple[int, int]]]:
     """{MCU: {space: (start, end)}} from `[mcu.<name>]` of the configuration."""
+    mcu_table = config["mcu"]
+    if not isinstance(mcu_table, dict):
+        return {}
     return {
-        mcu: {space: (int(bounds[0], 16), int(bounds[1], 16)) for space, bounds in row.items()}
-        for mcu, row in config["mcu"].items()
+        str(mcu): {
+            str(space): (int(bounds[0], 16), int(bounds[1], 16)) for space, bounds in row.items()
+        }
+        for mcu, row in mcu_table.items()
     }
 
 
-def functions(layouts, root=repo.ROOT):
+def functions(layouts: Mapping[str, Layout], root: Path = repo.ROOT) -> dict[str, frozenset[int]]:
     """{layout: function entries} from the L0 of every L0-backed layout."""
-    found = {}
+    found: dict[str, frozenset[int]] = {}
     for layout_id, layout in layouts.items():
         if not repo.has_l0(layout):
             found[layout_id] = frozenset()
@@ -89,13 +126,17 @@ def functions(layouts, root=repo.ROOT):
     return found
 
 
-def calibration(layouts, root=repo.ROOT, overlay=None):
+def calibration(
+    layouts: Mapping[str, Layout],
+    root: Path = repo.ROOT,
+    overlay: Mapping[Path, str | None] | None = None,
+) -> dict[str, tuple[int, int]]:
     """{layout: (start, end)} of the calibration region its family declares."""
     text = (overlay or {}).get(repo.HOMOLOGY)
     if text is None:
         text = (root / repo.HOMOLOGY).read_text(encoding="utf-8")
     document = tomllib.loads(text)
-    found = {}
+    found: dict[str, tuple[int, int]] = {}
     for layout in layouts.values():
         region = document["family"][layout.family].get("calibration_region")
         if region:
@@ -104,11 +145,9 @@ def calibration(layouts, root=repo.ROOT, overlay=None):
     return found
 
 
-def inputs(root=repo.ROOT):
+def inputs(root: Path = repo.ROOT) -> list[str]:
     """Repository paths whose content the model depends on, excluding L0."""
     found = set(adapters.inputs(root))
-    from kb import compatibility
-
     found.update(compatibility.inputs(root))
     found.update(names.inputs())
     found.update((repo.HOMOLOGY.as_posix(), repo.CATALOG.as_posix(), repo.CONFIG.as_posix()))
@@ -124,43 +163,52 @@ def inputs(root=repo.ROOT):
     return sorted(found)
 
 
-def builder_of(root=repo.ROOT, overlay=None):
+def builder_of(
+    root: Path = repo.ROOT,
+    overlay: _Overlay | None = None,
+) -> Builder:
     """A builder over the layouts, functions, and regions of the working tree,
     whose adapters read the files of `overlay` in place of those on disk."""
     publication.require_clean(root)
-    overlay = {Path(path): text for path, text in (overlay or {}).items()}
-    config = repo.config(root, overlay)
-    layouts = repo.layouts(root, overlay)
+    normalized_overlay: dict[Path, str | None] = {
+        Path(path): text for path, text in (overlay or {}).items()
+    }
+    config = repo.config(root, normalized_overlay)
+    layouts = repo.layouts(root, normalized_overlay)
     builder = Builder(
         layouts,
         spaces(config),
         functions(layouts, root),
-        calibration(layouts, root, overlay),
+        calibration(layouts, root, normalized_overlay),
         config,
     )
-    builder.overlay = overlay
+    builder.overlay = normalized_overlay
     return builder
 
 
 @allocation_phase
-def build(root=repo.ROOT, overlay=None, order=None):
+def build(
+    root: Path = repo.ROOT,
+    overlay: _Overlay | None = None,
+    order: Sequence[_Adapter] | None = None,
+) -> Model:
     """The model of the working tree, with the entity files and `kb/names.csv`
     of `overlay` ({repository path: text, or None}) in place of those on
     disk, compiled by the adapters of `order`, by default the compiler's."""
     builder = builder_of(root, overlay)
-    config, overlay = builder.config, builder.overlay
-    rows = names.read(root, overlay)
+    config, normalized_overlay = builder.config, builder.overlay
+    rows = names.read(root, normalized_overlay)
     builder.generated.update(
         {SymbolKey(row.layout, row.kind, row.address): row.name for row in rows}
     )
-    order = adapters.ADAPTERS if order is None else order
-    for adapter in order:
+    selected_order: Sequence[_Adapter] = adapters.ADAPTERS if order is None else order
+    for adapter in selected_order:
         adapter.declare(builder, root)
-    for adapter in order:
+    for adapter in selected_order:
         adapter.relate(builder, root)
     model = builder.finish()
     model.root = root
-    model.overlay = overlay
+    model.overlay = normalized_overlay
     model.config = config
     model.functions = builder.functions
     model.spaces = builder.spaces
@@ -170,8 +218,8 @@ def build(root=repo.ROOT, overlay=None, order=None):
 
 
 @lru_cache(maxsize=1)
-def _cached(root, digest):
-    from kb import fingerprint
+def _cached(root: Path, digest: str) -> Model:
+    from kb import fingerprint  # noqa: PLC0415
 
     model = build(root)
     if fingerprint.compute(root).value != digest:
@@ -179,13 +227,20 @@ def _cached(root, digest):
     return model
 
 
-def cached(root=repo.ROOT):
+class _CachedModel:
     """Reuse a model only while the exact compiler fingerprint is current."""
-    from kb import fingerprint
 
-    root = Path(root).resolve()
-    return _cached(root, fingerprint.compute(root).value)
+    def __call__(self, root: Path | str = repo.ROOT) -> Model:
+        from kb import fingerprint  # noqa: PLC0415
+
+        resolved = Path(root).resolve()
+        return _cached(resolved, fingerprint.compute(resolved).value)
+
+    def cache_clear(self) -> None:
+        _cached.cache_clear()
+
+    def cache_info(self) -> _CacheInfo:
+        return _cached.cache_info()
 
 
-cached.cache_clear = _cached.cache_clear
-cached.cache_info = _cached.cache_info
+cached = _CachedModel()

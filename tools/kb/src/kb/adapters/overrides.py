@@ -37,16 +37,24 @@ becomes the `text` of the ROM comment; and the file has no other comments
 than its header.
 """
 
+from __future__ import annotations
+
 import ast
 import textwrap
 import tomllib
 from decimal import Decimal
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kb import repo, store, vocab
 from kb.model import SymbolKey
 from kb.repo import KbError
 from kb.values import hexed
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from kb.model import Builder, Entity, Model
 
 OVERRIDES = Path("defs/JK08A.overrides.toml")
 PROJECTIONS = Path("tools/mapkit/definition_projections.py")
@@ -71,14 +79,27 @@ SWITCH_KEYS = frozenset(
 SWITCH_ADDRESS = "address"
 
 
-def inputs(root):
+def _as_dict(value: object) -> dict[str, object]:
+    if not isinstance(value, dict):
+        return {}
+    return {str(k): v for k, v in value.items()}
+
+
+def _as_dict_list(value: object) -> list[dict[str, object]]:
+    if not isinstance(value, list):
+        return []
+    return [{str(k): v for k, v in item.items()} for item in value if isinstance(item, dict)]
+
+
+def inputs(root: Path) -> list[str]:
+    _ = root
     return [OVERRIDES.as_posix(), PROJECTIONS.as_posix()]
 
 
-def switch_names(root):
+def switch_names(root: Path) -> dict[str, str]:
     """{name: slug} of the switches that a projection may relocate."""
 
-    def extract(path):
+    def extract(path: Path) -> dict[str, str]:
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in tree.body:
             if (
@@ -87,11 +108,15 @@ def switch_names(root):
                 and isinstance(node.targets[0], ast.Name)
                 and node.targets[0].id == "SWITCH_NAMES"
             ):
-                return {name: slug for slug, name in ast.literal_eval(node.value).items()}
+                evaluated = ast.literal_eval(node.value)
+                if isinstance(evaluated, dict):
+                    return {str(name): str(slug) for slug, name in evaluated.items()}
+                return {}
         for node in tree.body:
             if (
                 isinstance(node, ast.ImportFrom)
-                and node.module
+                and node.module is not None
+                and node.module != ""
                 and any(alias.name == "SWITCH_NAMES" for alias in node.names)
             ):
                 target = root / (node.module.replace(".", "/") + ".py")
@@ -102,7 +127,7 @@ def switch_names(root):
     return extract(root / PROJECTIONS)
 
 
-def declare(b, root):
+def declare(b: Builder, root: Path) -> None:
     declare_overrides(
         b,
         tomllib.loads((root / OVERRIDES).read_text(encoding="utf-8")),
@@ -111,18 +136,25 @@ def declare(b, root):
     )
 
 
-def declare_overrides(b, document, names, src):
+def declare_overrides(
+    b: Builder,
+    document: Mapping[str, object],
+    names: Mapping[str, str],
+    src: str,
+) -> None:
     """The keys of `definitions`; the tables of meanings wait in the stash
     for `relate`, when every symbol is declared."""
     for name in sorted(set(document) - DOCUMENT_KEYS):
         b.issue("schema", src, name, "unknown key")
-    presentation = document.get("presentation", {})
+    presentation = _as_dict(document.get("presentation"))
     for name in sorted(set(presentation) - PRESENTATION_KEYS):
         b.issue("schema", src, f"presentation.{name}", "unknown key")
-    switches, addresses = {}, {}
-    for index, item in enumerate(document.get("switch", ())):
+    switches: dict[str, dict[str, object]] = {}
+    addresses: dict[str, object] = {}
+    for index, item in enumerate(_as_dict_list(document.get("switch"))):
         subject = f"switch.{item.get('name', index)}"
-        slug = names.get(item.get("name"))
+        raw_name = item.get("name")
+        slug = names.get(raw_name) if isinstance(raw_name, str) else None
         if slug is None:
             b.issue("schema", src, subject, f"no slug of SWITCH_NAMES in {PROJECTIONS}")
             continue
@@ -143,15 +175,19 @@ def declare_overrides(b, document, names, src):
         src,
         props={"default_emit": presentation.get("default_emit"), "switches": switches},
     )
-    rom = document.get("rom", {})
+    rom = _as_dict(document.get("rom"))
     for name in sorted(set(rom) - {"comment"}):
         b.issue("schema", src, f"rom.{name}", "unknown key")
-    comment = rom.get("comment", {})
+    comment = _as_dict(rom.get("comment"))
     for name in sorted(set(comment) - {"text"}):
         b.issue("schema", src, f"rom.comment.{name}", "unknown key")
-    entry = {"note": _paragraph(comment.get("text", "")), "switch": addresses}
+    comment_text = comment.get("text", "")
+    entry: dict[str, object] = {
+        "note": _paragraph(comment_text if isinstance(comment_text, str) else str(comment_text)),
+        "switch": addresses,
+    }
     for feature in FEATURES:
-        table = document.get(feature, {})
+        table = _as_dict(document.get(feature))
         for name in sorted(set(table) - FEATURE_KEYS):
             b.issue("schema", src, f"{feature}.{name}", "unknown key")
         entry[feature] = table.get("enabled")
@@ -164,57 +200,77 @@ def declare_overrides(b, document, names, src):
     b.stash[__name__] = (src, document)
 
 
-def _number(value):
+def _number(value: object) -> object:
     return int(value, 16) if isinstance(value, str) else value
 
 
-def _paragraph(text):
+def _paragraph(text: str) -> str:
     return " ".join(text.split())
 
 
-def relate(b, root):
-    src, document = b.stash.get(__name__, (OVERRIDES.as_posix(), {}))
-    editors = {}
+def _relate_editors(
+    b: Builder,
+    src: str,
+    document: Mapping[str, object],
+) -> dict[SymbolKey, dict[str, object]]:
+    editors: dict[SymbolKey, dict[str, object]] = {}
     for section, kind in KINDS.items():
-        for text, item in document.get(section, {}).items():
+        for text, raw_item in _as_dict(document.get(section)).items():
+            item = _as_dict(raw_item)
             subject = f"{section}.{text}"
             key = _symbol(b, src, subject, text, (kind,))
             if key is None:
                 continue
-            editor = {}
+            editor: dict[str, object] = {}
             for name, value in item.items():
                 if name not in vocab.EDITOR_KEYS:
                     b.issue("schema", src, subject, f"unknown key {name}")
                     continue
                 editor[name] = value
             if OPERAND in editor:
-                editor[OPERAND] = _operand(b, src, subject, editor[OPERAND])
+                editor[OPERAND] = _operand(b, src, subject, str(editor[OPERAND]))
             editors[key] = {name: value for name, value in editor.items() if value is not None}
-    for index, item in enumerate(document.get("masked_view", ())):
+    return editors
+
+
+def _relate_masked_views(
+    b: Builder,
+    src: str,
+    document: Mapping[str, object],
+    editors: dict[SymbolKey, dict[str, object]],
+) -> None:
+    for index, item in enumerate(_as_dict_list(document.get("masked_view"))):
         subject = f"masked_view.{item.get('name', index)}"
-        key = _symbol(b, src, subject, item.get("source", ""), ("tbl", "const"))
+        source_text = item.get("source", "")
+        key = _symbol(
+            b, src, subject, source_text if isinstance(source_text, str) else "", ("tbl", "const")
+        )
         if key is None:
             continue
-        view = {}
-        for name, value in item.items():
-            name = VIEW_NAMES.get(name, name)
+        view: dict[str, object] = {}
+        for raw_name, value in item.items():
+            name = VIEW_NAMES.get(raw_name, raw_name)
             if name == "source":
                 continue
             if name not in vocab.VIEW_KEYS:
                 b.issue("schema", src, subject, f"unknown key {name}")
                 continue
             view[name] = value
-        editors.setdefault(key, {}).setdefault("view", []).append(view)
-    for key, editor in editors.items():
-        b.keys(key, {"editor": editor}, src)
-    for text, item in document.get("channel", {}).items():
+        existing = editors.setdefault(key, {}).setdefault("view", [])
+        if isinstance(existing, list):
+            existing.append(view)
+
+
+def _relate_channels(b: Builder, src: str, document: Mapping[str, object]) -> None:
+    for text, raw_item in _as_dict(document.get("channel")).items():
+        item = _as_dict(raw_item)
         subject = f"channel.{text}"
         key = _symbol(b, src, subject, text, DATA_KINDS)
         if key is None:
             continue
-        channel = {}
-        for name, value in item.items():
-            name = CHANNEL_NAMES.get(name, name)
+        channel: dict[str, object] = {}
+        for raw_name, value in item.items():
+            name = CHANNEL_NAMES.get(raw_name, raw_name)
             if name not in vocab.CHANNEL_KEYS:
                 b.issue("schema", src, subject, f"unknown key {name}")
                 continue
@@ -222,7 +278,23 @@ def relate(b, root):
         b.keys(key, {"channel": channel}, src)
 
 
-def _symbol(b, src, subject, text, kinds):
+def relate(b: Builder, root: Path) -> None:
+    _ = root
+    src, document = b.stash.get(__name__, (OVERRIDES.as_posix(), {}))
+    editors = _relate_editors(b, src, document)
+    _relate_masked_views(b, src, document, editors)
+    for key, editor in editors.items():
+        b.keys(key, {"editor": editor}, src)
+    _relate_channels(b, src, document)
+
+
+def _symbol(
+    b: Builder,
+    src: str,
+    subject: str,
+    text: str,
+    kinds: Sequence[str],
+) -> SymbolKey | None:
     """The declared `7mfk` symbol of one of `kinds` at an address."""
     try:
         address = int(text, 16)
@@ -242,7 +314,7 @@ def _symbol(b, src, subject, text, kinds):
     return b.symbol(CANONICAL, kind, address, src)
 
 
-def _operand(b, src, subject, text):
+def _operand(b: Builder, src: str, subject: str, text: str) -> SymbolKey | None:
     key = b.resolve(CANONICAL, int(text, 16), DATA_KINDS, src)
     if key is None:
         b.issue(
@@ -251,6 +323,7 @@ def _operand(b, src, subject, text):
             subject,
             f"{OPERAND} {text} is no RAM or register address of {CANONICAL}",
         )
+        return None
     return key
 
 
@@ -284,64 +357,88 @@ NOTE_WIDTH = 79
 LAST = 1 << 20
 
 
-def presentation_document(model):
-    """The document of the file from the `definitions` feature, its `7mfk`
-    target, and the `[editor]` and `[channel]` tables of the `7mfk`
-    symbols."""
-    feature = model.entities.get(("feature", FEATURE))
-    target = model.targets.get((FEATURE, CANONICAL))
-    image = (target.props.get("images") or {}).get(ROM) if target is not None else None
-    if feature is None or image is None:
-        raise KbError(
-            f"the model holds no {FEATURE} feature with the {ROM} image of its {CANONICAL} target",
-            code=3,
-        )
-    document = {"presentation": {"default_emit": feature.props.get("default_emit")}}
-    for name in FEATURES:
-        if name in image:
-            document[name] = {"enabled": image[name]}
-    channels, tables, axes = {}, [], {}
+def _collect_symbol_tables(
+    model: Model,
+) -> tuple[
+    dict[str, dict[str, object]],
+    list[tuple[int, int, dict[str, object], list[dict[str, object]]]],
+    dict[str, dict[str, object]],
+]:
+    channels: dict[str, dict[str, object]] = {}
+    tables: list[tuple[int, int, dict[str, object], list[dict[str, object]]]] = []
+    axes: dict[str, dict[str, object]] = {}
     for key, symbol in sorted(model.symbols.items()):
         if key.layout != CANONICAL:
             continue
         channel = symbol.value("channel") if key.kind in DATA_KINDS else None
-        if channel:
+        if isinstance(channel, dict) and channel:
             channels[f"{key.address:08x}"] = {
-                CHANNEL_SPELLINGS.get(name, name): value for name, value in channel.items()
+                CHANNEL_SPELLINGS.get(str(name), str(name)): value
+                for name, value in channel.items()
             }
         editor = symbol.value("editor")
-        if not editor:
+        if not isinstance(editor, dict) or not editor:
             continue
         if key.kind not in KINDS.values():
             raise KbError(f"{key.key}: the file holds no editor of a {key.kind}", code=3)
-        entry = {
-            name: _address(model, key, value) if name == OPERAND else value
+        entry: dict[str, object] = {
+            str(name): _address(model, key, value) if name == OPERAND else value
             for name, value in editor.items()
             if name != "view"
         }
         if key.kind == "axis":
             axes[f"{key.address:08x}"] = entry
         else:
-            tables.append((entry.get("order", LAST), key.address, entry, editor.get("view", ())))
+            raw_order = entry.get("order", LAST)
+            order_val = raw_order if isinstance(raw_order, int) else LAST
+            views = _as_dict_list(editor.get("view"))
+            tables.append((order_val, key.address, entry, views))
+    return channels, tables, axes
+
+
+def presentation_document(model: Model) -> dict[str, object]:
+    """The document of the file from the `definitions` feature, its `7mfk`
+    target, and the `[editor]` and `[channel]` tables of the `7mfk`
+    symbols."""
+    feature = model.entities.get(("feature", FEATURE))
+    target = model.targets.get((FEATURE, CANONICAL))
+    image = (target.props.get("images") or {}).get(ROM) if target is not None else None
+    if feature is None or not isinstance(image, dict):
+        raise KbError(
+            f"the model holds no {FEATURE} feature with the {ROM} image of its {CANONICAL} target",
+            code=3,
+        )
+    image_map: dict[str, object] = {str(k): v for k, v in image.items()}
+    document: dict[str, object] = {
+        "presentation": {"default_emit": feature.props.get("default_emit")}
+    }
+    for name in FEATURES:
+        if name in image_map:
+            document[name] = {"enabled": image_map[name]}
+    channels, tables, axes = _collect_symbol_tables(model)
     document["channel"] = channels
-    if image.get("note"):
-        document["rom"] = {"comment": {"text": _wrapped(image["note"])}}
-    document["switch"] = _switches(feature, image)
-    document["table"], document["masked_view"] = {}, []
+    note = image_map.get("note")
+    if isinstance(note, str) and note:
+        document["rom"] = {"comment": {"text": _wrapped(note)}}
+    document["switch"] = _switches(feature, image_map)
+    table_map: dict[str, dict[str, object]] = {}
+    masked_views: list[dict[str, object]] = []
     for _, address, entry, views in sorted(tables, key=lambda item: item[:2]):
-        document["table"][f"{address:08x}"] = entry
-        document["masked_view"] += [
+        table_map[f"{address:08x}"] = entry
+        masked_views += [
             {
                 "source": f"{address:08x}",
                 **{VIEW_SPELLINGS.get(name, name): value for name, value in view.items()},
             }
             for view in views
         ]
+    document["table"] = table_map
+    document["masked_view"] = masked_views
     document["axis"] = axes
     return document
 
 
-def _address(model, key, operand):
+def _address(model: Model, key: SymbolKey, operand: object) -> str:
     """The address of the `7mfk` symbol of the meaning of an operand."""
     meaning = model.meaning_of(operand) if isinstance(operand, SymbolKey) else None
     symbol = meaning.symbols.get(CANONICAL) if meaning is not None else None
@@ -352,25 +449,37 @@ def _address(model, key, operand):
     return f"{symbol.address:08x}"
 
 
-def _wrapped(note):
+def _wrapped(note: str) -> str:
     return textwrap.fill(note, NOTE_WIDTH, break_long_words=False, break_on_hyphens=False) + "\n"
 
 
-def _switches(feature, image):
+def _switches(feature: Entity, image: Mapping[str, object]) -> list[dict[str, object]]:
     """The switches by `order`, each with the storage address of the image."""
-    switches = feature.props.get("switches") or {}
-    addresses = image.get("switch") or {}
-    found = []
-    for slug in sorted(switches, key=lambda slug: (switches[slug].get("order", LAST), slug)):
+    switches = _as_dict(feature.props.get("switches"))
+    addresses = _as_dict(image.get("switch"))
+    found: list[dict[str, object]] = []
+    ordered_slugs = sorted(
+        switches,
+        key=lambda slug: (
+            int(order_val)
+            if isinstance((order_val := _as_dict(switches[slug]).get("order", LAST)), int)
+            else LAST,
+            slug,
+        ),
+    )
+    for slug in ordered_slugs:
         if slug not in addresses:
             raise KbError(f"the {ROM} image names no address of the switch {slug}", code=3)
-        entry = {name: value for name, value in switches[slug].items() if name != "order"}
-        entry[SWITCH_ADDRESS] = f"0x{int(addresses[slug], 16):05X}"
+        switch_map = _as_dict(switches[slug])
+        entry: dict[str, object] = {
+            name: value for name, value in switch_map.items() if name != "order"
+        }
+        entry[SWITCH_ADDRESS] = f"0x{int(str(addresses[slug]), 16):05X}"
         found.append(entry)
     return found
 
 
-def _scalar(value, subject):
+def _scalar(value: object, subject: str) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
@@ -382,7 +491,7 @@ def _scalar(value, subject):
     raise KbError(f"{subject}: no presentation form of {value!r}", code=3)
 
 
-def _inline(item, subject):
+def _inline(item: Mapping[str, object], subject: str) -> str:
     unknown = sorted(set(item) - set(STATE_ORDER))
     if unknown:
         raise KbError(f"{subject}: no presentation form of {unknown}", code=3)
@@ -393,7 +502,7 @@ def _inline(item, subject):
     )
 
 
-def _lines(key, value, subject):
+def _lines(key: str, value: object, subject: str) -> list[str]:
     """The lines of one key: a string with newlines as a multiline string, an
     array of tables with one inline table on each line, and an array of
     values on one line or with eight values on each line."""
@@ -402,7 +511,15 @@ def _lines(key, value, subject):
         return [f'{key} = """\n{body}"""']
     if isinstance(value, list):
         if value and all(isinstance(item, dict) for item in value):
-            return [f"{key} = ["] + [f"  {_inline(item, subject)}," for item in value] + ["]"]
+            return (
+                [f"{key} = ["]
+                + [
+                    f"  {_inline({str(k): v for k, v in item.items()}, subject)},"
+                    for item in value
+                    if isinstance(item, dict)
+                ]
+                + ["]"]
+            )
         items = [_scalar(item, subject) for item in value]
         line = f"{key} = [{', '.join(items)}]"
         if len(line) <= WIDTH:
@@ -418,7 +535,7 @@ def _lines(key, value, subject):
     return [f"{key} = {_scalar(value, subject)}"]
 
 
-def _block(header, item, order, subject):
+def _block(header: str, item: Mapping[str, object], order: Sequence[str], subject: str) -> str:
     """The lines of one table of the file with the keys of `order`."""
     unknown = sorted(set(item) - set(order))
     if unknown:
@@ -429,40 +546,40 @@ def _block(header, item, order, subject):
     )
 
 
-def render_presentation(document):
+def render_presentation(document: Mapping[str, object]) -> str:
     """The text of `defs/JK08A.overrides.toml` from its document."""
     blocks = [
         HEADER
         + "\n"
         + _block(
             "[presentation]",
-            document.get("presentation", {}),
+            _as_dict(document.get("presentation")),
             tuple(PRESENTATION_KEYS),
             "presentation",
         )
     ]
     blocks += [
-        _block(f"[{name}]", document[name], tuple(FEATURE_KEYS), name)
+        _block(f"[{name}]", _as_dict(document[name]), tuple(FEATURE_KEYS), name)
         for name in FEATURES
         if name in document
     ]
     blocks += [
-        _block(f"[channel.{address}]", item, CHANNEL_ORDER, f"channel.{address}")
-        for address, item in document.get("channel", {}).items()
+        _block(f"[channel.{address}]", _as_dict(item), CHANNEL_ORDER, f"channel.{address}")
+        for address, item in _as_dict(document.get("channel")).items()
     ]
-    rom = dict(document.get("rom", {}))
+    rom = _as_dict(document.get("rom"))
     comment = rom.pop("comment", None)
     if comment is not None:
-        blocks.append(_block("[rom.comment]", comment, ("text",), "rom.comment"))
+        blocks.append(_block("[rom.comment]", _as_dict(comment), ("text",), "rom.comment"))
     blocks += [
         _block("[[switch]]", item, SWITCH_ORDER, f"switch.{item.get('name')}")
-        for item in document.get("switch", ())
+        for item in _as_dict_list(document.get("switch"))
     ]
-    views = {}
-    for item in document.get("masked_view", ()):
-        views.setdefault(item.get("source"), []).append(item)
-    for address, item in document.get("table", {}).items():
-        blocks.append(_block(f"[table.{address}]", item, TABLE_ORDER, f"table.{address}"))
+    views: dict[str, list[dict[str, object]]] = {}
+    for item in _as_dict_list(document.get("masked_view")):
+        views.setdefault(str(item.get("source", "")), []).append(item)
+    for address, item in _as_dict(document.get("table")).items():
+        blocks.append(_block(f"[table.{address}]", _as_dict(item), TABLE_ORDER, f"table.{address}"))
         blocks += [
             _block("[[masked_view]]", view, VIEW_ORDER, f"masked_view.{view.get('name')}")
             for view in views.pop(address, ())
@@ -470,13 +587,16 @@ def render_presentation(document):
     if views:
         raise KbError(f"masked views of no table: {', '.join(sorted(views))}", code=3)
     blocks += [
-        _block(f"[axis.{address}]", item, TABLE_ORDER, f"axis.{address}")
-        for address, item in document.get("axis", {}).items()
+        _block(f"[axis.{address}]", _as_dict(item), TABLE_ORDER, f"axis.{address}")
+        for address, item in _as_dict(document.get("axis")).items()
     ]
     return "\n\n".join(blocks) + "\n"
 
 
-def dropped(text, rendered):
+def dropped(
+    text: str,
+    rendered: str,
+) -> tuple[list[tuple[int, str]], list[tuple[str, object, object]]]:
     """([(line, comment)] of the comments of `text` that `rendered` lacks,
     [(key, text before, text after)] of the notes that `rendered` wraps
     anew); a rendering that parses to another document than `text` beyond
@@ -493,7 +613,7 @@ def dropped(text, rendered):
             code=3,
         )
     kept = [line for line in rendered.splitlines() if line.startswith("#")]
-    comments = []
+    comments: list[tuple[int, str]] = []
     for number, line in enumerate(text.splitlines(), 1):
         if not line.startswith("#"):
             continue
@@ -504,27 +624,36 @@ def dropped(text, rendered):
     return comments, wrapped
 
 
-def _notes(held, found):
+def _notes(
+    held: Mapping[str, object],
+    found: Mapping[str, object],
+) -> list[tuple[str, object, object]]:
     """[(key, text of `held`, text of `found`)] of the notes of two documents."""
     return [
         (
             "rom.comment.text",
-            held.get("rom", {}).get("comment", {}).get("text"),
-            found.get("rom", {}).get("comment", {}).get("text"),
+            _as_dict(_as_dict(held.get("rom")).get("comment")).get("text"),
+            _as_dict(_as_dict(found.get("rom")).get("comment")).get("text"),
         )
     ]
 
 
-def _plain(document):
+def _plain(document: Mapping[str, object]) -> dict[str, object]:
     """A document with each note as one paragraph."""
-    found = dict(document)
-    comment = found.get("rom", {}).get("comment", {})
-    if isinstance(comment.get("text"), str):
-        found["rom"] = {**found["rom"], "comment": {**comment, "text": _paragraph(comment["text"])}}
+    found: dict[str, object] = dict(document)
+    rom = _as_dict(found.get("rom"))
+    comment = _as_dict(rom.get("comment"))
+    text = comment.get("text")
+    if isinstance(text, str):
+        found["rom"] = {**rom, "comment": {**comment, "text": _paragraph(text)}}
     return found
 
 
-def _differs(held, found, path):
+def _differs(
+    held: object,
+    found: object,
+    path: tuple[object, ...],
+) -> tuple[object, ...] | None:
     """The key path of the first value that differs, or None."""
     if isinstance(held, dict) and isinstance(found, dict):
         for key in [*held, *(key for key in found if key not in held)]:
@@ -535,7 +664,7 @@ def _differs(held, found, path):
                 return inner
         return None
     if isinstance(held, list) and isinstance(found, list) and len(held) == len(found):
-        for index, (left, right) in enumerate(zip(held, found)):
+        for index, (left, right) in enumerate(zip(held, found, strict=True)):
             inner = _differs(left, right, (*path, index))
             if inner is not None:
                 return inner
@@ -543,8 +672,8 @@ def _differs(held, found, path):
     return None if held == found and type(held) is type(found) else path
 
 
-def presentation(root=repo.ROOT):
+def presentation(root: Path = repo.ROOT) -> str:
     """The text of `defs/JK08A.overrides.toml` from the model."""
-    from kb import compile
+    from kb import compile as kb_compile  # noqa: PLC0415
 
-    return render_presentation(presentation_document(compile.cached(root)))
+    return render_presentation(presentation_document(kb_compile.cached(root)))

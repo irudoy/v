@@ -1,63 +1,121 @@
 """Primary family onboarding with comment-preserving TOML and stock gates."""
 
+from __future__ import annotations
+
+import difflib
 import hashlib
 import re
 import tempfile
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import tomlkit
 
-from kb import compile, graph, l0, lock, publication, repo, store, vocab, write
-from kb.repo import KbError
+from kb import compile as kb_compile
+from kb import graph, l0, lock, publication, repo, store, vocab, write
+from kb.adapters import interp
+from kb.repo import KbError, Layout
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
+
+    from kb.model import Model
 
 REPORT = re.compile(r"(?P<source>[A-Z0-9]+)-(?P<target>[A-Z0-9]+)\.census-correspondence\.csv")
 IDENTIFIER = re.compile(r"[a-z][a-z0-9_]{2,63}")
 LAYOUT = re.compile(r"[0-9a-z]{2,8}")
 
 
-def prepared(text, operation, *, image, layout, family_id, evidence, metadata=None):
+@dataclass(frozen=True)
+class _ApplyRequest:
+    operation: str
+    family_id: str
+    image: str
+    layout: str | None
+    report: Path | str
+    metadata: Mapping[str, object] | None
+    root: Path
+    dry_run: bool
+    batch: Path | None
+    log: Callable[..., object]
+
+
+@dataclass(frozen=True)
+class _FamilyMutation:
+    operation: str
+    family_id: str
+    image: str
+    layout: str | None
+    evidence: str
+    metadata: Mapping[str, object] | None
+
+
+def _add_new_family(families: dict[str, object], mutation: _FamilyMutation) -> None:
+    if mutation.layout is None:
+        raise KbError("a new family needs a layout id", code=2)
+    if mutation.family_id in families:
+        raise KbError(f"family {mutation.family_id} exists", code=3)
+    if mutation.metadata is None:
+        raise KbError("new family needs explicit MCU and identity metadata", code=2)
+    row = tomlkit.table()
+    row.update(
+        {
+            **mutation.metadata,
+            "members": [mutation.image],
+            "canonical": mutation.image,
+            "same_address_inheritance": mutation.metadata["kind"] == "exact-code",
+            "layouts": {mutation.layout: mutation.image},
+            "evidence": mutation.evidence,
+        }
+    )
+    families[mutation.family_id] = row
+
+
+def _append_family_member(families: dict[str, object], mutation: _FamilyMutation) -> None:
+    if mutation.family_id not in families:
+        raise KbError(f"no family {mutation.family_id}", code=5)
+    row = families[mutation.family_id]
+    if not isinstance(row, dict):
+        raise KbError(f"family {mutation.family_id} must be a table", code=3)
+    row["members"].append(mutation.image)
+    if row["same_address_inheritance"]:
+        if mutation.layout is not None:
+            raise KbError("exact-code inheritance keeps the existing layout", code=2)
+    else:
+        if mutation.layout is None:
+            raise KbError("a non-inheriting family needs a new layout", code=2)
+        row["layouts"][mutation.layout] = mutation.image
+    row["evidence"] = str(row["evidence"]) + " " + mutation.evidence
+
+
+def prepared(  # noqa: PLR0913
+    text: str,
+    operation: str,
+    *,
+    image: str,
+    layout: str | None,
+    family_id: str,
+    evidence: str,
+    metadata: Mapping[str, object] | None = None,
+) -> str:
     """Change only the selected family, preserving every unrelated TOML byte."""
     document = tomlkit.parse(text)
     before = tomllib.loads(text)
     if not IDENTIFIER.fullmatch(family_id):
         raise KbError("family id must be a stable lowercase identifier", code=2)
     families = document["family"]
+    if not isinstance(families, dict):
+        raise KbError("family section must be a table", code=3)
     occupied = {member for row in families.values() for member in row["members"]}
     if image in occupied:
         raise KbError(f"{image} already belongs to a family", code=3)
+    mutation = _FamilyMutation(operation, family_id, image, layout, evidence, metadata)
     if operation == "new":
-        if layout is None:
-            raise KbError("a new family needs a layout id", code=2)
-        if family_id in families:
-            raise KbError(f"family {family_id} exists", code=3)
-        if metadata is None:
-            raise KbError("new family needs explicit MCU and identity metadata", code=2)
-        row = tomlkit.table()
-        row.update(
-            {
-                **metadata,
-                "members": [image],
-                "canonical": image,
-                "same_address_inheritance": metadata["kind"] == "exact-code",
-                "layouts": {layout: image},
-                "evidence": evidence,
-            }
-        )
-        families.add(family_id, row)
+        _add_new_family(families, mutation)
     elif operation == "add":
-        if family_id not in families:
-            raise KbError(f"no family {family_id}", code=5)
-        row = families[family_id]
-        row["members"].append(image)
-        if row["same_address_inheritance"]:
-            if layout is not None:
-                raise KbError("exact-code inheritance keeps the existing layout", code=2)
-        else:
-            if layout is None:
-                raise KbError("a non-inheriting family needs a new layout", code=2)
-            row["layouts"][layout] = image
-        row["evidence"] = str(row["evidence"]) + " " + evidence
+        _append_family_member(families, mutation)
     else:
         raise KbError("family operation must be new or add", code=2)
     layouts = [key for row in families.values() for key in row["layouts"]]
@@ -73,14 +131,14 @@ def prepared(text, operation, *, image, layout, family_id, evidence, metadata=No
     return result
 
 
-def census(path, image, root=repo.ROOT):
+def census(path: Path | str, image: str, root: Path = repo.ROOT) -> str:
     """Validate the declared stock-bound census through its tracked implementation."""
-    from tools import census_homology
+    from tools import census_homology  # noqa: PLC0415
 
-    path = Path(path).resolve()
-    if not path.is_relative_to(root / "defs") or not path.is_file():
+    resolved = Path(path).resolve()
+    if not resolved.is_relative_to(root / "defs") or not resolved.is_file():
         raise KbError("family census must be a declared report under defs/", code=2)
-    identity = REPORT.fullmatch(path.name)
+    identity = REPORT.fullmatch(resolved.name)
     if identity is None or identity["target"] != image:
         raise KbError("census filename does not bind the requested target image", code=3)
     registered = repo.images(root)
@@ -88,16 +146,16 @@ def census(path, image, root=repo.ROOT):
     if source == image or source not in registered or image not in registered:
         raise KbError("census needs distinct registered source and target images", code=3)
     images = (registered[source].path.read_bytes(), registered[image].path.read_bytes())
-    for name, data in zip((source, image), images):
+    for name, data in zip((source, image), images, strict=True):
         if hashlib.sha256(data).hexdigest() != registered[name].sha256:
             raise KbError(f"{name}: stock bytes differ from the image catalog", code=3)
-    rows = census_homology.read_ledger(path)
+    rows = census_homology.read_ledger(resolved)
     census_homology.validate_ledger(rows, source, image, images)
-    return f"Census {path.relative_to(root).as_posix()} SHA-256 {repo.sha256_file(path)}."
+    return f"Census {resolved.relative_to(root).as_posix()} SHA-256 {repo.sha256_file(resolved)}."
 
 
-def _validate(text, root):
-    from tools import rom_homology
+def _validate(text: str, root: Path) -> None:
+    from tools import rom_homology  # noqa: PLC0415
 
     path = root / repo.HOMOLOGY
     document = tomllib.loads(text)
@@ -112,7 +170,13 @@ def _validate(text, root):
         raise KbError(str(error), code=3) from error
 
 
-def draft(family_id, image, layout, metadata, root=repo.ROOT):
+def draft(
+    family_id: str,
+    image: str,
+    layout: str,
+    metadata: Mapping[str, object],
+    root: Path = repo.ROOT,
+) -> str:
     """Render a new family for L0 preparation before a census exists."""
     original = (root / repo.HOMOLOGY).read_text(encoding="utf-8")
     text = prepared(
@@ -128,7 +192,7 @@ def draft(family_id, image, layout, metadata, root=repo.ROOT):
     return text
 
 
-def draft_layout(layout_id, path, root=repo.ROOT):
+def draft_layout(layout_id: str, path: Path, root: Path = repo.ROOT) -> Layout:
     """Resolve one new layout without replacing the published family registry."""
     original = tomllib.loads((root / repo.HOMOLOGY).read_text(encoding="utf-8"))
     text = path.read_text(encoding="utf-8")
@@ -154,14 +218,21 @@ def draft_layout(layout_id, path, root=repo.ROOT):
     return layout
 
 
-def _initial_bindings(ops, layout, model, root, report):
+def _initial_bindings(
+    ops: Sequence[object],
+    layout: Layout,
+    model: Model,
+    root: Path,
+    report: Path | str,
+) -> tuple[dict[Path, str | None], Model]:
     """Plan the first interpolation owners and check their generated census against L0."""
-    from kb.adapters import interp
-    from tools import census_homology
+    from tools import census_homology  # noqa: PLC0415
 
+    checked_ops: list[dict[str, object]] = []
     for op in ops:
         if isinstance(op, dict):
             if op.get("cmd") == "bind" and str(op.get("symbol")).startswith(f"{layout.id}:"):
+                checked_ops.append(op)
                 continue
             if (
                 op.get("cmd") == "set"
@@ -170,13 +241,20 @@ def _initial_bindings(ops, layout, model, root, report):
                 and set(op["keys"]) == {"interp"}
                 and not op.get("unset")
             ):
+                checked_ops.append(op)
                 continue
         raise KbError(
             f"initial batch can bind symbols and set interpolation on {layout.id}", code=2
         )
-    _, texts, model = write.plan(ops, model, write.model_resolver(model), root, strict=True)
-    registries = interp.render_registries(model)
-    names = [name for name, owner in interp.owners(model).items() if owner == layout.id]
+    _, raw_texts, planned_model = write.plan(
+        checked_ops, model, write.model_resolver(model), root, strict=True
+    )
+    planned_texts: dict[Path, str | None] = {
+        Path(path): (content if isinstance(content, str) else None)
+        for path, content in raw_texts.items()
+    }
+    registries = interp.render_registries(planned_model)
+    names = [name for name, owner in interp.owners(planned_model).items() if owner == layout.id]
     if len(names) != 1:
         raise KbError(
             f"{layout.id}: the initial batch needs an owned interpolation registry", code=3
@@ -197,11 +275,20 @@ def _initial_bindings(ops, layout, model, root, report):
     }
     if entities != reported:
         raise KbError(f"{report}: target operands differ from the checked L0 census", code=3)
-    return {**texts, Path(name): text}, model
+    return {**planned_texts, Path(name): text}, planned_model
 
 
-def _check_layout(layout, root, **kwargs):
-    failures = l0.check_layout(layout, root, **kwargs)
+def _check_layout(
+    layout: Layout,
+    root: Path,
+    *,
+    census_plan: l0.Census | None = None,
+) -> None:
+    failures = (
+        l0.check_layout(layout, root)
+        if census_plan is None
+        else l0.check_layout(layout, root, census_plan=census_plan)
+    )
     if failures:
         raise KbError(
             "family L0 gate fails: "
@@ -210,116 +297,138 @@ def _check_layout(layout, root, **kwargs):
         )
 
 
-def apply(
-    operation,
-    family_id,
-    image,
-    layout,
-    report,
-    metadata=None,
-    *,
-    root=repo.ROOT,
-    dry_run=False,
-    batch=None,
-    log=print,
-):
-    """Prepare registry and report, publish both through synchronization."""
-    from tools import rom_homology
-
-    try:
-        return _apply(
-            operation,
-            family_id,
-            image,
-            layout,
-            report,
-            metadata,
-            root=root,
-            dry_run=dry_run,
-            batch=batch,
-            log=log,
+def _format_dry_run_diff(root: Path, texts: Mapping[Path, str | None]) -> str:
+    differences: list[str] = []
+    for relative, after in texts.items():
+        target = root / relative
+        before = target.read_bytes().decode("utf-8") if target.exists() else ""
+        differences.extend(
+            difflib.unified_diff(
+                before.splitlines(keepends=True),
+                (after or "").splitlines(keepends=True),
+                "a/" + relative.as_posix(),
+                "b/" + relative.as_posix(),
+            )
         )
+    return "".join(differences)
+
+
+def apply(  # noqa: PLR0913, PLR0917
+    operation: str,
+    family_id: str,
+    image: str,
+    layout: str | None,
+    report: Path | str,
+    metadata: Mapping[str, object] | None = None,
+    *,
+    root: Path = repo.ROOT,
+    dry_run: bool = False,
+    batch: Path | None = None,
+    log: Callable[..., object] = print,
+) -> str:
+    """Prepare registry and report, publish both through synchronization."""
+    from tools import rom_homology  # noqa: PLC0415
+
+    request = _ApplyRequest(
+        operation=operation,
+        family_id=family_id,
+        image=image,
+        layout=layout,
+        report=report,
+        metadata=metadata,
+        root=root,
+        dry_run=dry_run,
+        batch=batch,
+        log=log,
+    )
+    try:
+        return _apply(request)
     except rom_homology.HomologyError as error:
         raise KbError(str(error), code=3) from error
 
 
-def _apply(operation, family_id, image, layout, report, metadata, *, root, dry_run, batch, log):
-    from tools import rom_homology
+def _prepare_model_and_texts(
+    request: _ApplyRequest,
+    text: str,
+) -> tuple[Model, dict[Path, str | None]]:
+    overlay: dict[Path, str | None] = {repo.HOMOLOGY: text}
+    layouts = repo.layouts(request.root, overlay)
+    if request.batch is None:
+        for changed in layouts.values():
+            if changed.family == request.family_id:
+                _check_layout(changed, request.root)
+    elif request.operation != "new":
+        raise KbError("initial bindings require a new family", code=2)
+    elif (
+        request.layout is None
+        or not (request.root / repo.L0 / request.layout / l0.MANIFEST).is_file()
+    ):
+        raise KbError(f"family L0 gate fails: {request.layout} has no L0 export", code=3)
+    model = kb_compile.build(request.root, overlay)
+    texts = dict(overlay)
+    if request.batch is None:
+        failures = write._issues(model)  # noqa: SLF001
+        if failures:
+            raise KbError(
+                "family model adds unresolved gate failures: "
+                + "; ".join(
+                    f"{item.check}: {item.subject}: {item.message}" for item in failures.values()
+                ),
+                code=3,
+            )
+    else:
+        assert request.layout is not None  # noqa: S101
+        initial, model = _initial_bindings(
+            write.read_batch(request.batch),
+            layouts[request.layout],
+            model,
+            request.root,
+            request.report,
+        )
+        texts.update(initial)
+    return model, texts
 
+
+def _apply(request: _ApplyRequest) -> str:
+    from tools import rom_homology  # noqa: PLC0415
+
+    root = request.root
     with lock.held(root):
         path = root / repo.HOMOLOGY
         original = path.read_text(encoding="utf-8")
-        evidence = census(root / report, image, root)
+        evidence = census(root / request.report, request.image, root)
         text = prepared(
             original,
-            operation,
-            image=image,
-            layout=layout,
-            family_id=family_id,
+            request.operation,
+            image=request.image,
+            layout=request.layout,
+            family_id=request.family_id,
             evidence=evidence,
-            metadata=metadata,
+            metadata=request.metadata,
         )
         _validate(text, root)
-        overlay = {repo.HOMOLOGY: text}
-        layouts = repo.layouts(root, overlay)
-        if batch is None:
-            for changed in layouts.values():
-                if changed.family == family_id:
-                    _check_layout(changed, root)
-        elif operation != "new":
-            raise KbError("initial bindings require a new family", code=2)
-        elif not (root / repo.L0 / layout / l0.MANIFEST).is_file():
-            raise KbError(f"family L0 gate fails: {layout} has no L0 export", code=3)
-
-        model = compile.build(root, overlay)
-        texts = dict(overlay)
-        if batch is None:
-            failures = write._issues(model)
-            if failures:
-                raise KbError(
-                    "family model adds unresolved gate failures: "
-                    + "; ".join(
-                        f"{item.check}: {item.subject}: {item.message}"
-                        for item in failures.values()
-                    ),
-                    code=3,
-                )
-        else:
-            initial, model = _initial_bindings(
-                write.read_batch(batch), layouts[layout], model, root, report
-            )
-            texts.update(initial)
+        model, texts = _prepare_model_and_texts(request, text)
         projection = Path("rom-images/homology.csv")
         rendered = rom_homology.build_report(root / repo.CATALOG, path, homology_text=text)
         texts[projection] = rendered
-        if dry_run:
-            import difflib
-
-            differences = []
-            for relative, after in texts.items():
-                target = root / relative
-                before = target.read_bytes().decode("utf-8") if target.exists() else ""
-                differences.extend(
-                    difflib.unified_diff(
-                        before.splitlines(True),
-                        (after or "").splitlines(True),
-                        "a/" + relative.as_posix(),
-                        "b/" + relative.as_posix(),
-                    )
-                )
-            return "".join(differences)
-        with publication.transaction(root, texts):
+        if request.dry_run:
+            return _format_dry_run_diff(root, texts)
+        tx_texts: dict[Path | str, str | None] = dict(texts)
+        with publication.transaction(root, tx_texts):
             store.write(root, texts)
             try:
                 # Rebuild from the published registry and images, independently of
                 # the proposed text used to prepare the publication.
                 checked = rom_homology.build_report(root / repo.CATALOG, path)
                 rom_homology.check_report(root / projection, checked)
-                compile.cached.cache_clear()
-                graph.sync_held(root, False, log, model)
+                kb_compile.cached.cache_clear()
+                graph.sync_held(root, False, request.log, model)  # noqa: FBT003
             except rom_homology.HomologyError as error:
                 raise KbError(
                     f"{error}; publication journal retained; run `uv run kb recover --status`",
                     code=3,
                 ) from error
-        return f"family {operation} {family_id}: {image}; source and stock gates pass"
+        return (
+            f"family {request.operation} {request.family_id}: "
+            f"{request.image}; source and stock gates pass"
+        )

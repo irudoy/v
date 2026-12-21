@@ -9,6 +9,7 @@ do not collapse through byte-wide W x R Cartesian products.
 from __future__ import annotations
 
 import re
+from typing import Protocol
 
 from kb import l0graph
 
@@ -46,9 +47,55 @@ BASE_SUMMARY_RE = re.compile(
     re.IGNORECASE,
 )
 BIT_INDEX_RE = re.compile(r"\bbit\s*([0-7])\b|\bbit([0-7])\b", re.IGNORECASE)
+_BASE_TOKENS = (
+    "field_base",
+    "block_base",
+    "workspace_base",
+    "buf_base",
+    "group_base",
+    "source_base",
+    "odo_base",
+)
 
 
-def classify_carrier(
+class _GraphRunner(Protocol):
+    def run(self, query: str, **params: object) -> list[dict[str, object]]: ...
+
+
+def _is_struct_base(
+    name: str,
+    summary: str,
+    total_funcs: int,
+    rw_funcs: int,
+    literal_only: int,
+) -> bool:
+    literal_heavy = (
+        total_funcs >= 10
+        and literal_only >= 10
+        and literal_only > rw_funcs
+        and (rw_funcs <= 2 or (literal_only / total_funcs) >= 0.75)
+    )
+    lowered = name.lower()
+    named_base = bool(BASE_SUFFIX_RE.search(name)) and (
+        literal_only >= 2
+        or rw_funcs <= 2
+        or bool(BASE_SUMMARY_RE.search(summary))
+        or ("_base" in lowered and any(tok in lowered for tok in _BASE_TOKENS))
+    )
+    return literal_heavy or named_base or bool(BASE_SUMMARY_RE.search(summary))
+
+
+def _is_flag_byte(name: str, unit: str, summary: str, width: int | None) -> bool:
+    is_scalar_unit = bool(SCALAR_UNIT_RE.search(unit)) and not bool(FLAG_UNIT_RE.search(unit))
+    bit_indices = {match.group(1) or match.group(2) for match in BIT_INDEX_RE.finditer(summary)}
+    return not is_scalar_unit and (
+        bool(FLAG_UNIT_RE.search(unit))
+        or bool(FLAG_NAME_RE.search(name))
+        or (width in (None, 1) and len(bit_indices) >= 2)
+    )
+
+
+def classify_carrier(  # noqa: PLR0913
     *,
     name: str = "",
     unit: str = "",
@@ -63,58 +110,14 @@ def classify_carrier(
     name = name or ""
     unit = unit or ""
     summary = summary or ""
-
-    # 1. Pointer-only struct/array base addresses: either predominantly loaded
-    #    as 32-bit pool literals without direct R/W, or explicitly named/described
-    #    as a struct/block base pointer.
-    literal_heavy = (
-        total_funcs >= 10
-        and literal_only >= 10
-        and literal_only > rw_funcs
-        and (rw_funcs <= 2 or (literal_only / total_funcs) >= 0.75)
-    )
-    named_base = bool(BASE_SUFFIX_RE.search(name)) and (
-        literal_only >= 2
-        or rw_funcs <= 2
-        or bool(BASE_SUMMARY_RE.search(summary))
-        or (
-            "_base" in name.lower()
-            and any(
-                tok in name.lower()
-                for tok in (
-                    "field_base",
-                    "block_base",
-                    "workspace_base",
-                    "buf_base",
-                    "group_base",
-                    "source_base",
-                    "odo_base",
-                )
-            )
-        )
-    )
-    if literal_heavy or named_base or bool(BASE_SUMMARY_RE.search(summary)):
+    if _is_struct_base(name, summary, total_funcs, rw_funcs, literal_only):
         return "struct_base"
-
-    # 2. Packed bitfield flag bytes: byte-granular accesses pack up to 8
-    #    independent booleans and create false W x R coupling across subsystems.
-    is_scalar_unit = bool(SCALAR_UNIT_RE.search(unit)) and not bool(FLAG_UNIT_RE.search(unit))
-    bit_indices = {match.group(1) or match.group(2) for match in BIT_INDEX_RE.finditer(summary)}
-    if not is_scalar_unit and (
-        bool(FLAG_UNIT_RE.search(unit))
-        or bool(FLAG_NAME_RE.search(name))
-        or (width in (None, 1) and len(bit_indices) >= 2)
-    ):
+    if _is_flag_byte(name, unit, summary, width):
         return "flag_byte"
-
-    # 3. Global broadcast / ambient signals (RPM, coolant, vehicle speed, BFS).
     if rw_blocks >= BUS_BLOCKS or rw_funcs >= BUS_FUNCS:
         return "bus"
-
-    # 4. Multi-block or moderately shared point-to-point signals.
     if rw_blocks >= SHARED_BLOCKS or rw_funcs >= SHARED_FUNCS:
         return "shared"
-
     return "private"
 
 
@@ -126,9 +129,13 @@ OPTIONAL MATCH (f:Kb:Function)-[a:ACCESS]->(loc)
 OPTIONAL MATCH (fm:Kb:Meaning)-[:HAS]->(:Kb:Symbol {layout: $layout})-[:AT]->(f)
 WITH loc, s, m,
      count(DISTINCT f) AS total_funcs,
-     count(DISTINCT CASE WHEN any(mode IN coalesce(a.modes, []) WHERE mode IN $rw) THEN f END) AS rw_funcs,
+     count(DISTINCT CASE
+       WHEN any(mode IN coalesce(a.modes, []) WHERE mode IN $rw) THEN f
+     END) AS rw_funcs,
      count(DISTINCT CASE WHEN a.modes = ['literal'] THEN f END) AS literal_only,
-     count(DISTINCT CASE WHEN any(mode IN coalesce(a.modes, []) WHERE mode IN $rw) THEN fm.block END) AS rw_blocks
+     count(DISTINCT CASE
+       WHEN any(mode IN coalesce(a.modes, []) WHERE mode IN $rw) THEN fm.block
+     END) AS rw_blocks
 RETURN loc.address AS address,
        s.key AS symbol_key,
        m.key AS meaning_key,
@@ -154,31 +161,43 @@ ORDER BY m.key
 """
 
 
-def classify_layout(graph, layout: str) -> dict[int, dict]:
+def _as_str(value: object) -> str:
+    return value if isinstance(value, str) else ""
+
+
+def _as_int(value: object) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) else 0
+
+
+def _as_opt_int(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+def classify_layout(graph: _GraphRunner, layout: str) -> dict[int, dict[str, object]]:
     """Classify every RAM location of `layout` keyed by integer address."""
     rows = graph.run(LAYOUT_CARRIERS_QUERY, layout=layout, rw=list(RW_MODES))
-    result: dict[int, dict] = {}
+    result: dict[int, dict[str, object]] = {}
     for row in rows:
-        address = row["address"]
+        address = _as_int(row["address"])
         role = classify_carrier(
-            name=row.get("name") or "",
-            unit=row.get("unit") or "",
-            summary=row.get("summary") or "",
-            width=row.get("width"),
-            total_funcs=row.get("total_funcs") or 0,
-            rw_funcs=row.get("rw_funcs") or 0,
-            literal_only=row.get("literal_only") or 0,
-            rw_blocks=row.get("rw_blocks") or 0,
+            name=_as_str(row.get("name")),
+            unit=_as_str(row.get("unit")),
+            summary=_as_str(row.get("summary")),
+            width=_as_opt_int(row.get("width")),
+            total_funcs=_as_int(row.get("total_funcs")),
+            rw_funcs=_as_int(row.get("rw_funcs")),
+            literal_only=_as_int(row.get("literal_only")),
+            rw_blocks=_as_int(row.get("rw_blocks")),
         )
-        entry = {
+        entry: dict[str, object] = {
             "address": address,
             "role": role,
             "symbol_key": row.get("symbol_key"),
             "meaning_key": row.get("meaning_key"),
-            "name": row.get("name") or "",
-            "rw_funcs": row.get("rw_funcs") or 0,
-            "rw_blocks": row.get("rw_blocks") or 0,
-            "literal_only": row.get("literal_only") or 0,
+            "name": _as_str(row.get("name")),
+            "rw_funcs": _as_int(row.get("rw_funcs")),
+            "rw_blocks": _as_int(row.get("rw_blocks")),
+            "literal_only": _as_int(row.get("literal_only")),
         }
         # If multiple symbols map to the same address, keep the first with a meaning.
         existing = result.get(address)
@@ -187,23 +206,27 @@ def classify_layout(graph, layout: str) -> dict[int, dict]:
     return result
 
 
-def symbol_roles(graph, layout: str) -> dict[str, str]:
+def symbol_roles(graph: _GraphRunner, layout: str) -> dict[str, str]:
     """Map `{symbol_key: role}` for RAM symbols on `layout`."""
     by_addr = classify_layout(graph, layout)
-    return {entry["symbol_key"]: entry["role"] for entry in by_addr.values() if entry["symbol_key"]}
+    return {
+        str(entry["symbol_key"]): str(entry["role"])
+        for entry in by_addr.values()
+        if entry["symbol_key"]
+    }
 
 
-def meaning_roles(graph) -> dict[str, str]:
+def meaning_roles(graph: _GraphRunner) -> dict[str, str]:
     """Map `{meaning_key: role}` for RAM meanings across all layouts."""
     rows = graph.run(MEANING_CARRIERS_QUERY)
     return {
-        row["key"]: classify_carrier(
-            name=row.get("name") or "",
-            unit=row.get("unit") or "",
-            summary=row.get("summary") or "",
-            width=row.get("width"),
-            rw_funcs=row.get("rw_funcs") or 0,
-            rw_blocks=row.get("rw_blocks") or 0,
+        str(row["key"]): classify_carrier(
+            name=_as_str(row.get("name")),
+            unit=_as_str(row.get("unit")),
+            summary=_as_str(row.get("summary")),
+            width=_as_opt_int(row.get("width")),
+            rw_funcs=_as_int(row.get("rw_funcs")),
+            rw_blocks=_as_int(row.get("rw_blocks")),
         )
         for row in rows
     }
