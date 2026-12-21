@@ -111,7 +111,7 @@ def test_end_to_end_10fa_upload_eeprom_clone_and_reboot_same_pdu_transport() -> 
     stock_rom = build_synthetic_rom(rom_size=0x180000, part_tag=b"11ME3B00000")
     orig_eep = bytes((i * 29 + 3) & 0xFF for i in range(EEP_TOTAL_SIZE))
     clone_eep = bytearray(orig_eep)
-    clone_eep[0x01E0:0x0200] = b"\xDE\xAD\xBE\xEF" * 8
+    clone_eep[0x01E0:0x0200] = b"\xde\xad\xbe\xef" * 8
     clone_eep[0x0300:0x0320] = b"JN1BV36A08M123456" + bytes(15)
 
     ecu = HitachiEcuSimulator(stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000")
@@ -201,7 +201,9 @@ def test_cli_preflight_refuses_bad_inputs_before_opening_can(tmp_path, capsys, m
     def _must_not_open(**_kwargs):
         raise AssertionError("CAN transport must not be opened when preflight checks fail")
 
-    monkeypatch.setattr("tools.hitachi_flasher.eep_kernel_client.open_python_can_transport", _must_not_open)
+    monkeypatch.setattr(
+        "tools.hitachi_flasher.eep_kernel_client.open_python_can_transport", _must_not_open
+    )
 
     kernel_file = tmp_path / "k.bin"
     kernel_file.write_bytes(b"unused")
@@ -210,7 +212,10 @@ def test_cli_preflight_refuses_bad_inputs_before_opening_can(tmp_path, capsys, m
     bkp_file = tmp_path / "bkp.bin"
 
     # Missing --allow-write
-    assert cli_main(["--kernel", str(kernel_file), "write", str(inp_file), "--backup", str(bkp_file)]) == 2
+    assert (
+        cli_main(["--kernel", str(kernel_file), "write", str(inp_file), "--backup", str(bkp_file)])
+        == 2
+    )
     assert "--allow-write" in capsys.readouterr().err
 
     # Wrong input size
@@ -218,7 +223,15 @@ def test_cli_preflight_refuses_bad_inputs_before_opening_can(tmp_path, capsys, m
     short_in.write_bytes(bytes(128))
     assert (
         cli_main(
-            ["--kernel", str(kernel_file), "write", str(short_in), "--backup", str(bkp_file), "--allow-write"]
+            [
+                "--kernel",
+                str(kernel_file),
+                "write",
+                str(short_in),
+                "--backup",
+                str(bkp_file),
+                "--allow-write",
+            ]
         )
         == 2
     )
@@ -228,7 +241,15 @@ def test_cli_preflight_refuses_bad_inputs_before_opening_can(tmp_path, capsys, m
     bkp_file.write_bytes(bytes(EEP_TOTAL_SIZE))
     assert (
         cli_main(
-            ["--kernel", str(kernel_file), "write", str(inp_file), "--backup", str(bkp_file), "--allow-write"]
+            [
+                "--kernel",
+                str(kernel_file),
+                "write",
+                str(inp_file),
+                "--backup",
+                str(bkp_file),
+                "--allow-write",
+            ]
         )
         == 2
     )
@@ -284,15 +305,19 @@ def test_run_eeprom_kernel_write_enforces_vbat_cancel_and_bootloader_roundtrip(t
     stock_rom = build_synthetic_rom(rom_size=0x180000, part_tag=b"11ME3B00000")
     orig_eep = bytes((i * 11 + 3) & 0xFF for i in range(EEP_TOTAL_SIZE))
     new_eep = bytearray(orig_eep)
-    new_eep[0x0040:0x0060] = b"\xAB" * 32
+    new_eep[0x0040:0x0060] = b"\xab" * 32
 
     # 1. Low battery voltage (< 11.0 V) blocks EEPROM write before launching RAM-kernel.
-    low_ecu = HitachiEcuSimulator(stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000", battery_voltage_v=10.4)
+    low_ecu = HitachiEcuSimulator(
+        stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000", battery_voltage_v=10.4
+    )
     low_bridge = _HandoffCanBus(low_ecu)
     low_tr = IsoTpTransport(low_bridge, clock=lambda: 0.0, sleep=lambda _s: None)
     low_flasher = HitachiCanFlasher(
         low_tr,
-        config=HitachiFlasherConfig(verify_poll_interval_s=0.0, post_reset_delay_s=0.0, min_battery_voltage_v=11.0),
+        config=HitachiFlasherConfig(
+            verify_poll_interval_s=0.0, post_reset_delay_s=0.0, min_battery_voltage_v=11.0
+        ),
         clock=lambda: 0.0,
         sleep=lambda _s: None,
     )
@@ -337,7 +362,7 @@ def test_run_eeprom_kernel_write_enforces_vbat_cancel_and_bootloader_roundtrip(t
     assert bridge.kernel_bus is None  # clean reboot after cancel
 
     # 3. ECU initially stuck in low-ROM bootloader writes EEPROM and succeeds without false in_bootloader error.
-    ecu.flash[0x8200:] = b"\xFF" * (len(ecu.flash) - 0x8200)
+    ecu.flash[0x8200:] = b"\xff" * (len(ecu.flash) - 0x8200)
     ecu.power_on_reset()
     assert ecu.in_bootloader is True
     wrep, _cur, saved = run_eeprom_kernel_write(
@@ -371,7 +396,7 @@ def test_eeprom_kernel_no_wdt_on_error_session_reuse_and_explicit_reboot(tmp_pat
     stock_rom = build_synthetic_rom(rom_size=0x180000, part_tag=b"11ME3B00000")
     orig_eep = bytes((i * 19 + 5) & 0xFF for i in range(EEP_TOTAL_SIZE))
     new_eep = bytearray(orig_eep)
-    new_eep[0x0040:0x0060] = b"\x5A" * 32
+    new_eep[0x0040:0x0060] = b"\x5a" * 32
 
     ecu = HitachiEcuSimulator(stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000")
     bridge = _HandoffCanBus(ecu)
@@ -465,7 +490,10 @@ def test_fast_ram_kernel_read_mem_sf_mf_retry_and_max_pdu_clamp() -> None:
     assert client.read_mem_chunk(0x0000, 1) == fake_rom[0:1]
     assert client.read_mem_chunk(0x0007, 5) == fake_rom[7:12]
     assert client.read_mem_chunk(0x0010, 6) == fake_rom[16:22]
-    assert client.read_mem_chunk(0x0200, EEP_MEM_READ_MAX) == fake_rom[0x200 : 0x200 + EEP_MEM_READ_MAX]
+    assert (
+        client.read_mem_chunk(0x0200, EEP_MEM_READ_MAX)
+        == fake_rom[0x200 : 0x200 + EEP_MEM_READ_MAX]
+    )
 
     # Transport advertising max_pdu_size=128 clamps chunk_size to 126
     transport.info = SimpleNamespace(max_pdu_size=128)  # type: ignore[attr-defined]

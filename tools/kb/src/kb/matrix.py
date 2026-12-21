@@ -37,26 +37,32 @@ STATES = ("absent", "unresolved", "unknown", "unsupported")
 def features(root=repo.ROOT):
     """The text of the section from the model of the repository."""
     from kb import compile
+
     return render(compile.cached(root), root)
 
 
 def order(model):
     """The feature slugs of the model in the order of the build."""
-    slugs = sorted({feature for feature, _ in model.targets}
-                   | {slug for kind, slug in model.entities if kind == "feature"})
-    slugs = [slug for slug in slugs if not (
-        model.entities.get(('feature', slug))
-        and model.entities['feature', slug].props.get('catalog'))]
+    slugs = sorted(
+        {feature for feature, _ in model.targets}
+        | {slug for kind, slug in model.entities if kind == "feature"}
+    )
+    slugs = [
+        slug
+        for slug in slugs
+        if not (
+            model.entities.get(("feature", slug))
+            and model.entities["feature", slug].props.get("catalog")
+        )
+    ]
     first = (RUNTIME, *build.FEATURES)
-    return [slug for slug in first if slug in slugs] + [slug for slug in slugs
-                                                        if slug not in first]
+    return [slug for slug in first if slug in slugs] + [slug for slug in slugs if slug not in first]
 
 
 def render(model, root=repo.ROOT):
     slugs = order(model)
     entities = {slug: model.entities.get(("feature", slug)) for slug in slugs}
-    props = {slug: entity.props if entity is not None else {}
-             for slug, entity in entities.items()}
+    props = {slug: entity.props if entity is not None else {} for slug, entity in entities.items()}
     titles = [props[slug].get("title") or slug for slug in slugs]
     gaps = missing(model)
     lines = [
@@ -78,8 +84,7 @@ def render(model, root=repo.ROOT):
     ]
     for layout in model.layouts.values():
         cells = [cell(model, slug, layout.id, gaps) for slug in slugs]
-        lines.append(f"| `{layout.id}` | {', '.join(layout.images)} | "
-                     + " | ".join(cells) + " |")
+        lines.append(f"| `{layout.id}` | {', '.join(layout.images)} | " + " | ".join(cells) + " |")
     lines.extend(["", "| Feature | Summary | Specifications |", "| --- | --- | --- |"])
     for slug, title in zip(slugs, titles):
         links = ", ".join(_link(root, slug, path) for path in props[slug].get("specs", ()))
@@ -95,8 +100,7 @@ def cell(model, feature, layout, gaps):
     if target is None:
         return "no target"
     props, parts = target.props, []
-    spans = [f"{label} `{_span(props, key)}`" for key, label in SPANS
-             if f"{key}_start" in props]
+    spans = [f"{label} `{_span(props, key)}`" for key, label in SPANS if f"{key}_start" in props]
     if spans:
         parts.append(", ".join(spans))
     if "families" in props:
@@ -109,13 +113,17 @@ def cell(model, feature, layout, gaps):
     fields = unavailable(model, target)
     if fields is not None:
         count = sum(fields.values())
-        parts.append(f"{_counted(count, 'field', 'fields')} unavailable{_states(fields)}"
-                     if count else "every field available")
+        parts.append(
+            f"{_counted(count, 'field', 'fields')} unavailable{_states(fields)}"
+            if count
+            else "every field available"
+        )
     meanings = gaps.get((feature, layout))
     if meanings:
         count = sum(meanings.values())
-        parts.append(f"{_counted(count, 'meaning', 'meanings')} without a symbol"
-                     f"{_states(meanings)}")
+        parts.append(
+            f"{_counted(count, 'meaning', 'meanings')} without a symbol{_states(meanings)}"
+        )
     return "; ".join([target.status or "no status", *parts])
 
 
@@ -127,8 +135,11 @@ def unavailable(model, target):
     entity = model.entities.get(("feature", target.feature))
     found, sources = Counter(), 0
     roles = target.props.get("roles", {})
-    unsupported = {meaning.key for entry in target.props.get("unsupported", ())
-                   if (meaning := model.meaning_of(entry.get("symbol"))) is not None}
+    unsupported = {
+        meaning.key
+        for entry in target.props.get("unsupported", ())
+        if (meaning := model.meaning_of(entry.get("symbol"))) is not None
+    }
     for ref in entity.refs.get("requires", ()) if entity is not None else ():
         field = model.entities.get(ref) if isinstance(ref, tuple) else None
         keys = list(field.refs.get("source", ())) if field is not None else []
@@ -156,8 +167,7 @@ def missing(model):
         status = meanings[key].statuses.get(layout)
         for requirement in requirements:
             if requirement != "family" and " via " not in requirement:
-                found[(requirement, layout)][status.state if status is not None
-                                             else "unknown"] += 1
+                found[(requirement, layout)][status.state if status is not None else "unknown"] += 1
     return dict(found)
 
 
@@ -167,8 +177,7 @@ def _span(props, key):
 
 
 def _states(counts):
-    return " (" + ", ".join(f"{counts[state]} {state}" for state in STATES
-                            if counts[state]) + ")"
+    return " (" + ", ".join(f"{counts[state]} {state}" for state in STATES if counts[state]) + ")"
 
 
 def _counted(count, one, many):

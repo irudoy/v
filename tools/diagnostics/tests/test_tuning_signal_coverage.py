@@ -10,9 +10,7 @@ from tools.diagnostics import tuning_signal_coverage
 def test_catalog_covers_every_current_tuning_field():
     catalog = tuning_signal_coverage.load_catalog()
     owners = {
-        field: signal.signal_id
-        for signal in catalog.signals
-        for field in signal.current_fields
+        field: signal.signal_id for signal in catalog.signals for field in signal.current_fields
     }
     assert owners["request_flow_raw"] == "requested_torque_column"
     assert owners["alpha_n_flow_raw"] == "fuel_compensation_column"
@@ -77,9 +75,18 @@ def test_catalog_did_bindings_include_high_value_gaps():
 
 def test_summary_groups_a_controlled_catalog_and_reports_only_its_gaps():
     catalog = tuning_signal_coverage.load_catalog()
-    selected = replace(catalog, signals=tuple(catalog.by_id[name] for name in (
-        "throttle_request_path", "normalized_load", "commanded_mixture",
-        "physical_spark_angle")))
+    selected = replace(
+        catalog,
+        signals=tuple(
+            catalog.by_id[name]
+            for name in (
+                "throttle_request_path",
+                "normalized_load",
+                "commanded_mixture",
+                "physical_spark_angle",
+            )
+        ),
+    )
     report = tuning_signal_coverage.summary(selected)
     assert report["signal_count"] == 4
     assert report["rotating_rate_hz"] == 12.20703125
@@ -99,13 +106,7 @@ def test_did_validation_requires_the_complete_sequential_source_width():
         widths=(1,),
     )
     narrowed = replace(catalog, signals=(signal,))
-    inventory = (
-        next(
-            entry
-            for entry in sid22_inventory.read_inventory()
-            if entry.did == 0x1201
-        ),
-    )
+    inventory = (next(entry for entry in sid22_inventory.read_inventory() if entry.did == 0x1201),)
 
     with pytest.raises(ValueError, match="sources lie outside"):
         tuning_signal_coverage._validate_dids(narrowed, inventory)
@@ -120,13 +121,7 @@ def test_did_validation_requires_every_paired_source():
         dids=(0x1302,),
     )
     paired = replace(catalog, signals=(signal,))
-    inventory = (
-        next(
-            entry
-            for entry in sid22_inventory.read_inventory()
-            if entry.did == 0x1302
-        ),
-    )
+    inventory = (next(entry for entry in sid22_inventory.read_inventory() if entry.did == 0x1302),)
 
     with pytest.raises(ValueError, match="sources lie outside"):
         tuning_signal_coverage._validate_dids(paired, inventory)

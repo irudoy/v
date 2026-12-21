@@ -83,7 +83,9 @@ class _HitachiProbeMixin:
             return None
         try:
             resp = self._req(
-                bytes((SID_READ_DID, (DID_BATTERY_VOLTAGE >> 8) & 0xFF, DID_BATTERY_VOLTAGE & 0xFF)),
+                bytes(
+                    (SID_READ_DID, (DID_BATTERY_VOLTAGE >> 8) & 0xFF, DID_BATTERY_VOLTAGE & 0xFF)
+                ),
                 context="22 11 03 (VBAT)",
             )
         except TransportDisconnectedError:
@@ -496,7 +498,9 @@ class _HitachiProbeMixin:
                 last_exc = exc
                 if attempt + 1 >= attempts:
                     raise
-                log.warning("Identify transient timeout (attempt %d/%d): %s", attempt + 1, attempts, exc)
+                log.warning(
+                    "Identify transient timeout (attempt %d/%d): %s", attempt + 1, attempts, exc
+                )
                 if self.config.post_reset_delay_s > 0:
                     self._sleep(self.config.post_reset_delay_s)
                 self.transport.flush()

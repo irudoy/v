@@ -56,10 +56,10 @@ class Image:
         size, addr = ELEM[storagetype], addr_int(addr)
         end = addr + n * size
         if addr < 0 or end > len(self.data):
-            raise ValueError(f"{self.rom}: {addr:#x} + {n} x {size} B exceeds image "
-                             f"size {len(self.data):#x} B")
-        return [int.from_bytes(self.data[i:i + size], "big")
-                for i in range(addr, end, size)]
+            raise ValueError(
+                f"{self.rom}: {addr:#x} + {n} x {size} B exceeds image size {len(self.data):#x} B"
+            )
+        return [int.from_bytes(self.data[i : i + size], "big") for i in range(addr, end, size)]
 
     def table(self, addr, width, height, storagetype):
         """Read a map by rows: r5 axis (:AXIS_X) rows and r6 axis columns.
@@ -75,7 +75,7 @@ class Image:
         if not height:
             return [self.values(addr, width, storagetype)]
         flat = self.values(addr, width * height, storagetype)
-        return [flat[i * height:(i + 1) * height] for i in range(width)]
+        return [flat[i * height : (i + 1) * height] for i in range(width)]
 
     def scan(self, lo, hi):
         """Find image words whose values fall in [lo, hi].
@@ -92,14 +92,14 @@ class Image:
         """
         out, halves = [], set()
         for off in range(0, len(self.data) - 3, 4):
-            v = int.from_bytes(self.data[off:off + 4], "big")
+            v = int.from_bytes(self.data[off : off + 4], "big")
             if lo <= v <= hi:
                 out.append({"at": off, "value": v, "kind": "mov.l"})
                 if v <= 0xFFFF:
                     halves.add(off + 2)
         if lo <= 0xFFFF:
             for off in range(0, len(self.data) - 1, 2):
-                v = int.from_bytes(self.data[off:off + 2], "big")
+                v = int.from_bytes(self.data[off : off + 2], "big")
                 if lo <= v <= min(hi, 0xFFFF) and off not in halves:
                     out.append({"at": off, "value": v, "kind": "mov.w"})
         return sorted(out, key=lambda r: r["at"])
@@ -179,8 +179,10 @@ def _read_verified_image(resolved, mtime_ns, size, expected_sha256):
         data = f.read()
     got = hashlib.sha256(data).hexdigest()
     if got != expected_sha256:
-        raise ValueError(f"{resolved}: sha256 is {got}, registry declares "
-                         f"{expected_sha256}; this is a different dump")
+        raise ValueError(
+            f"{resolved}: sha256 is {got}, registry declares "
+            f"{expected_sha256}; this is a different dump"
+        )
     return data
 
 

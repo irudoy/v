@@ -29,8 +29,11 @@ def test_unasserted_conversion_renders_counts_without_scale_evidence(kind, level
         row.update(units="deg", scale_expr="x*0.1", to_byte="x*10", scale_conf=level)
     entity = _parse(kind, row)
     assert entity.scale_conf == level
-    model = (native._model(entity, "retained hypothesis") if kind == "table"
-             else native._axis_model(entity, range(entity.length), "retained hypothesis"))
+    model = (
+        native._model(entity, "retained hypothesis")
+        if kind == "table"
+        else native._axis_model(entity, range(entity.length), "retained hypothesis")
+    )
     view = native._editor_presentation(entity)
     assert model["units"] == "Stored count"
     assert model["scale_expr"] == model["to_byte"] == "x"
@@ -42,13 +45,19 @@ def test_unasserted_conversion_renders_counts_without_scale_evidence(kind, level
     if kind == "axis":
         assert model["scale_evidence"] == ""
         json_axis = build_rom_defs._build_rom_axis(
-            model, {"axis": {model["addr"]: view}},
+            model,
+            {"axis": {model["addr"]: view}},
         )
         scale = json_axis["scaling"]
     else:
         scale = build_rom_defs._build_scaling(
-            model["units"], model["scale_expr"], model["to_byte"], model["scale_conf"],
-            view["format"], view["fine"], view["coarse"],
+            model["units"],
+            model["scale_expr"],
+            model["to_byte"],
+            model["scale_conf"],
+            view["format"],
+            view["fine"],
+            view["coarse"],
         )
     assert scale == {
         "units": "Stored count",
@@ -87,7 +96,14 @@ def test_stored_count_keeps_exact_image_gates(monkeypatch, kind, defect):
         target = replace(target, stock_sha256="0" * 64)
     registry["JK78C"] = target
     monkeypatch.setattr(native, "load_registry", lambda path=native.DEFAULT_REGISTRY: registry)
-    with pytest.raises(native.NativeTableError, match={
-        "values": "values differ", "pointer": "pointer at", "identity": "stock SHA-256",
-    }[defect]):
-        native.apply_target("JK78C", {}, _projected_axes(target), {"table": {}}, romkit.load("JK78C"))
+    with pytest.raises(
+        native.NativeTableError,
+        match={
+            "values": "values differ",
+            "pointer": "pointer at",
+            "identity": "stock SHA-256",
+        }[defect],
+    ):
+        native.apply_target(
+            "JK78C", {}, _projected_axes(target), {"table": {}}, romkit.load("JK78C")
+        )

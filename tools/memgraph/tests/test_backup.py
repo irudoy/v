@@ -37,9 +37,7 @@ class ConfigTest(unittest.TestCase):
 
     def test_server_without_share_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
-            body = self.valid().replace(
-                "smb://Junkyard/Backup", "smb://Junkyard"
-            )
+            body = self.valid().replace("smb://Junkyard/Backup", "smb://Junkyard")
             with self.assertRaisesRegex(backup.BackupError, "specific share"):
                 backup.load_config(self.write(directory, body))
 
@@ -134,9 +132,7 @@ class DueTest(unittest.TestCase):
             "/Volumes/Other/vq-memgraph",
             "bundle",
         )
-        due, _, _ = backup.due_status(
-            state, self.DESTINATION, 24, NOW
-        )
+        due, _, _ = backup.due_status(state, self.DESTINATION, 24, NOW)
         self.assertTrue(due)
 
 
@@ -241,22 +237,26 @@ class RemoteStateTest(unittest.TestCase):
                 bundle.mkdir()
                 (bundle / "database.cypherl.gz").touch()
                 (bundle / "manifest.json").write_text(
-                    json.dumps({
-                        "format_version": backup.FORMAT_VERSION,
-                        "created_at_utc": created,
-                        "files": {"database.cypherl.gz": {}},
-                    }),
+                    json.dumps(
+                        {
+                            "format_version": backup.FORMAT_VERSION,
+                            "created_at_utc": created,
+                            "files": {"database.cypherl.gz": {}},
+                        }
+                    ),
                     encoding="utf-8",
                 )
             partial = root / ".partial"
             partial.mkdir()
             (partial / "database.cypherl.gz").touch()
             (partial / "manifest.json").write_text(
-                json.dumps({
-                    "format_version": backup.FORMAT_VERSION,
-                    "created_at_utc": "2026-07-24T03:00:00Z",
-                    "files": {"database.cypherl.gz": {}},
-                }),
+                json.dumps(
+                    {
+                        "format_version": backup.FORMAT_VERSION,
+                        "created_at_utc": "2026-07-24T03:00:00Z",
+                        "files": {"database.cypherl.gz": {}},
+                    }
+                ),
                 encoding="utf-8",
             )
             state = backup.latest_remote_state(root)
@@ -269,10 +269,7 @@ class RemoteStateTest(unittest.TestCase):
 
 class MountTest(unittest.TestCase):
     def test_source_with_user_is_parsed(self):
-        record = (
-            "//rudoy@Junkyard/Backup on /Volumes/Backup "
-            "(smbfs, nodev, nosuid)"
-        )
+        record = "//rudoy@Junkyard/Backup on /Volumes/Backup (smbfs, nodev, nosuid)"
         host, share = backup.mount_source(record)
         self.assertEqual(host, "junkyard")
         self.assertEqual(share, "Backup")
@@ -365,15 +362,9 @@ class BundleTest(unittest.TestCase):
                 "2026-07-24T03:00:00+0000",
             )
             with (
-                mock.patch.object(
-                    backup, "require_smb_mount", return_value="//server/share"
-                ),
-                mock.patch.object(
-                    backup, "container_image", return_value="memgraph:test"
-                ),
-                mock.patch.object(
-                    backup, "create_snapshot", return_value=snapshot
-                ),
+                mock.patch.object(backup, "require_smb_mount", return_value="//server/share"),
+                mock.patch.object(backup, "container_image", return_value="memgraph:test"),
+                mock.patch.object(backup, "create_snapshot", return_value=snapshot),
                 mock.patch.object(backup, "stream_dump", side_effect=write_dump),
                 mock.patch.object(
                     backup,
@@ -389,17 +380,15 @@ class BundleTest(unittest.TestCase):
                 state = backup.create_bundle(config, NOW)
 
             bundle = config.destination / state.bundle
-            manifest = json.loads(
-                (bundle / "manifest.json").read_text(encoding="utf-8")
-            )
+            manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
             self.assertTrue((bundle / "database.cypherl.gz").is_file())
             self.assertTrue((bundle / "snapshot" / "snapshot.source").is_file())
             self.assertEqual(manifest["database"]["nodes"], 2)
             self.assertEqual(manifest["database"]["relationships"], 1)
             self.assertFalse(manifest["forced"])
-            self.assertFalse(any(
-                child.name.startswith(".") for child in config.destination.iterdir()
-            ))
+            self.assertFalse(
+                any(child.name.startswith(".") for child in config.destination.iterdir())
+            )
 
     def test_bundle_succeeds_when_source_snapshot_evicted_during_dump(self):
         dump_lines = [
@@ -442,15 +431,9 @@ class BundleTest(unittest.TestCase):
                 "2026-07-24T03:00:00+0000",
             )
             with (
-                mock.patch.object(
-                    backup, "require_smb_mount", return_value="//server/share"
-                ),
-                mock.patch.object(
-                    backup, "container_image", return_value="memgraph:test"
-                ),
-                mock.patch.object(
-                    backup, "create_snapshot", return_value=snapshot
-                ),
+                mock.patch.object(backup, "require_smb_mount", return_value="//server/share"),
+                mock.patch.object(backup, "container_image", return_value="memgraph:test"),
+                mock.patch.object(backup, "create_snapshot", return_value=snapshot),
                 mock.patch.object(
                     backup,
                     "stream_dump",
@@ -473,9 +456,7 @@ class BundleTest(unittest.TestCase):
             bundle = config.destination / state.bundle
             copied = bundle / "snapshot" / "snapshot.source"
             self.assertEqual(copied.read_bytes(), b"snapshot-payload")
-            manifest = json.loads(
-                (bundle / "manifest.json").read_text(encoding="utf-8")
-            )
+            manifest = json.loads((bundle / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(
                 manifest["files"]["snapshot/snapshot.source"]["sha256"],
                 expected_hash,

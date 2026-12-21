@@ -55,7 +55,12 @@ def _make_progress_printer(
                 return
             last_msg[0] = msg
             elapsed = time.monotonic() - t_start
-            print(f"\r[{label}] {msg} ({elapsed:.1f}s{_vbat_tag()})", end="", file=sys.stderr, flush=True)
+            print(
+                f"\r[{label}] {msg} ({elapsed:.1f}s{_vbat_tag()})",
+                end="",
+                file=sys.stderr,
+                flush=True,
+            )
             return
         if pct != last_pct[0]:
             last_pct[0] = pct
@@ -95,11 +100,23 @@ def _make_voltage_watcher(warn_v: float) -> Callable[[float, str], None]:
 def _open_flasher(args: argparse.Namespace) -> tuple[HitachiCanFlasher, Callable[[], None]]:
     raw_min_v = getattr(args, "min_voltage", None)
     raw_max_v = getattr(args, "max_voltage", None)
-    min_v = None if (raw_min_v is not None and raw_min_v <= 0.0) else (
-        float(raw_min_v) if raw_min_v is not None else HitachiFlasherConfig.min_battery_voltage_v
+    min_v = (
+        None
+        if (raw_min_v is not None and raw_min_v <= 0.0)
+        else (
+            float(raw_min_v)
+            if raw_min_v is not None
+            else HitachiFlasherConfig.min_battery_voltage_v
+        )
     )
-    max_v = None if (raw_max_v is not None and raw_max_v <= 0.0) else (
-        float(raw_max_v) if raw_max_v is not None else HitachiFlasherConfig.max_battery_voltage_v
+    max_v = (
+        None
+        if (raw_max_v is not None and raw_max_v <= 0.0)
+        else (
+            float(raw_max_v)
+            if raw_max_v is not None
+            else HitachiFlasherConfig.max_battery_voltage_v
+        )
     )
     on_voltage = _make_voltage_watcher(HitachiFlasherConfig.warn_battery_voltage_v)
 
@@ -110,7 +127,7 @@ def _open_flasher(args: argparse.Namespace) -> tuple[HitachiCanFlasher, Callable
             rom = build_synthetic_rom(rom_size=0x180000 if args.sim_mcu == "sh7059" else 0x100000)
         sim = HitachiEcuSimulator(rom)
         if args.sim_stuck_bootloader:
-            sim.flash[0x8200:] = b"\xFF" * (len(sim.flash) - 0x8200)
+            sim.flash[0x8200:] = b"\xff" * (len(sim.flash) - 0x8200)
             sim.power_on_reset()
         tick = [0.0]
 
@@ -189,45 +206,90 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="python-can channel (default: 0 for gs_usb/candlelight-isotp, can0 for socketcan, PCAN_USBBUS1 for pcan)",
     )
-    parser.add_argument("--bitrate", type=int, default=500_000, help="CAN bitrate (default: 500000)")
-    parser.add_argument("--tx-id", type=lambda v: int(v, 0), default=DEFAULT_TX_ID, help="Tester TX CAN ID (default: 0x7E0)")
-    parser.add_argument("--rx-id", type=lambda v: int(v, 0), default=DEFAULT_RX_ID, help="ECU RX CAN ID (default: 0x7E8)")
-    parser.add_argument("--simulate", action="store_true", help="Run against in-memory silicon-faithful ECU simulator")
-    parser.add_argument("--sim-mcu", choices=("sh7058", "sh7059"), default="sh7058", help="Simulated MCU size")
+    parser.add_argument(
+        "--bitrate", type=int, default=500_000, help="CAN bitrate (default: 500000)"
+    )
+    parser.add_argument(
+        "--tx-id",
+        type=lambda v: int(v, 0),
+        default=DEFAULT_TX_ID,
+        help="Tester TX CAN ID (default: 0x7E0)",
+    )
+    parser.add_argument(
+        "--rx-id",
+        type=lambda v: int(v, 0),
+        default=DEFAULT_RX_ID,
+        help="ECU RX CAN ID (default: 0x7E8)",
+    )
+    parser.add_argument(
+        "--simulate",
+        action="store_true",
+        help="Run against in-memory silicon-faithful ECU simulator",
+    )
+    parser.add_argument(
+        "--sim-mcu", choices=("sh7058", "sh7059"), default="sh7058", help="Simulated MCU size"
+    )
     parser.add_argument("--sim-rom", help="Optional ROM file to preload into simulator")
-    parser.add_argument("--sim-stuck-bootloader", action="store_true", help="Start simulator stuck in low-ROM bootloader")
+    parser.add_argument(
+        "--sim-stuck-bootloader",
+        action="store_true",
+        help="Start simulator stuck in low-ROM bootloader",
+    )
 
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("ident", help="Identify ECU, ROM size, low-ROM key32, and bootloader state")
 
-    p_read = sub.add_parser("read", help="Read full ROM (fast 10 FA RAM-kernel by default; --legacy-read for 10 FB -> 0x23)")
+    p_read = sub.add_parser(
+        "read",
+        help="Read full ROM (fast 10 FA RAM-kernel by default; --legacy-read for 10 FB -> 0x23)",
+    )
     p_read.add_argument("-o", "--output", required=True, help="Output ROM .bin path")
-    p_read.add_argument("--rom-size", type=lambda v: int(v, 0), default=None, help="Explicit ROM size in bytes")
+    p_read.add_argument(
+        "--rom-size", type=lambda v: int(v, 0), default=None, help="Explicit ROM size in bytes"
+    )
     p_read.add_argument(
         "--legacy-read",
         action="store_true",
         help="Force legacy 10 FB -> SID 0x23 ROM read instead of fast 10 FA RAM-kernel",
     )
 
-    p_eep = sub.add_parser("read-eeprom", help="Read 4 KiB Serial EEPROM mirror (0xFFFE0000..0xFFFE0FFF)")
+    p_eep = sub.add_parser(
+        "read-eeprom", help="Read 4 KiB Serial EEPROM mirror (0xFFFE0000..0xFFFE0FFF)"
+    )
     p_eep.add_argument("-o", "--output", required=True, help="Output EEPROM .bin path")
 
     p_ver = sub.add_parser("verify", help="Compare ECU flash contents against a local ROM file")
     p_ver.add_argument("image", help="Local ROM .bin file to compare")
 
-    p_write = sub.add_parser("write", help="Flash ROM via native low-ROM 10 85 -> 34 82 (or --cal-only 34 81)")
+    p_write = sub.add_parser(
+        "write", help="Flash ROM via native low-ROM 10 85 -> 34 82 (or --cal-only 34 81)"
+    )
     p_write.add_argument("image", help="Target ROM .bin file")
-    p_write.add_argument("--allow-write", action="store_true", help="Required explicit opt-in to enable erase/write")
-    p_write.add_argument("--dry-run", action="store_true", help="Validate image and ECU identity without erasing or writing")
-    p_write.add_argument("--cal-only", action="store_true", help="Write calibrations only [0x8200..0x1FFFF] via 34 81")
+    p_write.add_argument(
+        "--allow-write", action="store_true", help="Required explicit opt-in to enable erase/write"
+    )
+    p_write.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="Validate image and ECU identity without erasing or writing",
+    )
+    p_write.add_argument(
+        "--cal-only",
+        action="store_true",
+        help="Write calibrations only [0x8200..0x1FFFF] via 34 81",
+    )
     p_write.add_argument("--backup", help="Path to save mandatory pre-flash atomic readback backup")
     p_write.add_argument(
         "--overwrite-backup",
         action="store_true",
         help="Allow overwriting an existing --backup file (disabled by default to protect stock dumps)",
     )
-    p_write.add_argument("--skip-backup", action="store_true", help="Skip pre-flash full readback backup (not recommended)")
+    p_write.add_argument(
+        "--skip-backup",
+        action="store_true",
+        help="Skip pre-flash full readback backup (not recommended)",
+    )
     p_write.add_argument(
         "--reference",
         help="Existing local ECU dump used as reference for --cal-only / low-ROM check when --skip-backup is set",
@@ -245,9 +307,15 @@ def build_parser() -> argparse.ArgumentParser:
         help="Maximum ECU battery voltage (V) allowed before erase/write (0 disables check; default: 15.5)",
     )
 
-    p_rec = sub.add_parser("recover", help="Recover an ECU stuck in low-ROM bootloader using a known-good backup image")
+    p_rec = sub.add_parser(
+        "recover", help="Recover an ECU stuck in low-ROM bootloader using a known-good backup image"
+    )
     p_rec.add_argument("backup_image", help="Known-good ROM image matching the ECU low-ROM")
-    p_rec.add_argument("--allow-write", action="store_true", help="Required explicit opt-in to execute recovery write")
+    p_rec.add_argument(
+        "--allow-write",
+        action="store_true",
+        help="Required explicit opt-in to execute recovery write",
+    )
     p_rec.add_argument(
         "--min-voltage",
         type=float,
@@ -291,7 +359,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                     return 3
                 if args.backup and not args.skip_backup:
                     backup_path = Path(args.backup)
-                    if not args.overwrite_backup and (backup_path.exists() or backup_path.is_symlink()):
+                    if not args.overwrite_backup and (
+                        backup_path.exists() or backup_path.is_symlink()
+                    ):
                         print(
                             f"Refusing to overwrite existing backup file {backup_path} "
                             "(choose a new path or pass --overwrite-backup).",
@@ -303,7 +373,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 ref_bytes = Path(args.reference).read_bytes()
             mode = "cal_only" if args.cal_only else "full"
             pre_mode = mode if (ref_bytes is not None or args.dry_run) else "full"
-            validate_write_image(target_bytes, expected_size=None, mode=pre_mode, reference_image=ref_bytes)
+            validate_write_image(
+                target_bytes, expected_size=None, mode=pre_mode, reference_image=ref_bytes
+            )
         elif args.command == "recover":
             if not args.allow_write:
                 print("Refusing live recovery write without --allow-write.", file=sys.stderr)
@@ -325,7 +397,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"Cal ID      : {ident.cal_id or '(unavailable)'}")
             print(f"HW ID       : {ident.hw_id or '(unavailable)'}")
             print(f"MCU / Size  : {ident.mcu or '?'} (0x{ident.rom_size:X})")
-            print(f"Bootloader  : {'YES (stuck in low-ROM - recovery needed)' if ident.in_bootloader else 'NO (application)'}")
+            print(
+                f"Bootloader  : {'YES (stuck in low-ROM - recovery needed)' if ident.in_bootloader else 'NO (application)'}"
+            )
             if ident.battery_voltage_v is not None:
                 low_note = (
                     f" [LOW < {flasher.config.warn_battery_voltage_v:.2f} V]"
@@ -352,7 +426,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
 
         if args.command == "read-eeprom":
-            data = flasher.read_eeprom(on_progress=_make_progress_printer("EEPROM", get_voltage=get_v))
+            data = flasher.read_eeprom(
+                on_progress=_make_progress_printer("EEPROM", get_voltage=get_v)
+            )
             out_path, sha = save_atomic_backup(data, Path(args.output))
             print(f"Saved {len(data)} bytes EEPROM mirror to {out_path} (sha256={sha})")
             return 0
@@ -373,9 +449,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 on_progress=_make_progress_printer("VERIFY", get_voltage=get_v),
             )
             if ecu == target_bytes:
-                print(f"MATCH: {len(target_bytes)} bytes identical (sha256={hashlib.sha256(target_bytes).hexdigest()})")
+                print(
+                    f"MATCH: {len(target_bytes)} bytes identical (sha256={hashlib.sha256(target_bytes).hexdigest()})"
+                )
                 return 0
-            diffs = sum(1 for a, b in zip(ecu, target_bytes) if a != b) + abs(len(ecu) - len(target_bytes))
+            diffs = sum(1 for a, b in zip(ecu, target_bytes) if a != b) + abs(
+                len(ecu) - len(target_bytes)
+            )
             print(f"MISMATCH: {diffs} differing byte(s)", file=sys.stderr)
             return 2
 
@@ -399,8 +479,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 )
             flasher._check_battery_voltage_for_write(ident.battery_voltage_v)
             if args.dry_run:
-                v_tag = f" vbat={ident.battery_voltage_v:.2f}V" if ident.battery_voltage_v is not None else ""
-                print(f"DRY-RUN OK ({mode}): size=0x{len(target_bytes):X} key32=0x{key32:08X}{v_tag} sha256={sha}")
+                v_tag = (
+                    f" vbat={ident.battery_voltage_v:.2f}V"
+                    if ident.battery_voltage_v is not None
+                    else ""
+                )
+                print(
+                    f"DRY-RUN OK ({mode}): size=0x{len(target_bytes):X} key32=0x{key32:08X}{v_tag} sha256={sha}"
+                )
                 return 0
 
             reference: bytes | None = ref_bytes
@@ -435,7 +521,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         if args.command == "recover":
             assert target_bytes is not None
-            report = flasher.recover_ecu(target_bytes, on_progress=_make_progress_printer("RECOVER", get_voltage=get_v))
+            report = flasher.recover_ecu(
+                target_bytes, on_progress=_make_progress_printer("RECOVER", get_voltage=get_v)
+            )
             print(report.detail)
             return 0
 

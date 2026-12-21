@@ -57,7 +57,8 @@ def test_dbw_validation_pairs_are_folded_into_synchronized_mirrors(rom, rom_defs
 def test_scalar_parameters_emit_as_native_1d_without_synthetic_axes(rom, rom_defs_resolved):
     rom_entry = rom_defs_resolved[rom]
     scalars = [
-        table for table in rom_entry["tables"]
+        table
+        for table in rom_entry["tables"]
         if table["type"] in CAL_TYPES and table["size_x"] == 1 and table["size_y"] == 1
     ]
     assert scalars, f"{rom}: expected at least one 1x1 calibration scalar"

@@ -55,9 +55,7 @@ class DiagnosticContextTest(unittest.TestCase):
             },
             {
                 "diagnostic_label": "DiagnosticParameter",
-                "diagnostic_key": (
-                    "diagnostic-parameter:semantic:coolan-temp-s"
-                ),
+                "diagnostic_key": ("diagnostic-parameter:semantic:coolan-temp-s"),
                 "diagnostic_name": "COOLAN TEMP/S",
                 "confidence": "candidate",
                 "applicability": "homologous_vq35hr",
@@ -73,10 +71,7 @@ class DiagnosticContextTest(unittest.TestCase):
             [
                 "DTC P0327 [code, exact_rom]",
                 "ENG SPEED [code, homologous_vq35hr]",
-                (
-                    "COOLAN TEMP/S [candidate, homologous_vq35hr, "
-                    "via map evidence: indexed_by]"
-                ),
+                ("COOLAN TEMP/S [candidate, homologous_vq35hr, via map evidence: indexed_by]"),
             ],
         )
 
@@ -90,26 +85,24 @@ class DiagnosticContextTest(unittest.TestCase):
                 self.calls += 1
                 return next(self.responses)
 
-        session = Session([
-            [self.binding_row()],
+        session = Session(
             [
-                self.binding_row(
-                    map_addr="00002000",
-                    relation_roles=["indexed_by"],
-                )
-            ],
-            [],
-            [],
-        ])
+                [self.binding_row()],
+                [
+                    self.binding_row(
+                        map_addr="00002000",
+                        relation_roles=["indexed_by"],
+                    )
+                ],
+                [],
+                [],
+            ]
+        )
         result = diagnostic_context.map_bindings(session, "JK08A")
         self.assertEqual(session.calls, 4)
         self.assertEqual(result["00001000"][0]["relation"], "direct")
-        self.assertEqual(
-            result["00002000"][0]["relation_roles"], ["indexed_by"]
-        )
-        self.assertEqual(
-            result["00002000"][0]["relation"], "map_evidence"
-        )
+        self.assertEqual(result["00002000"][0]["relation_roles"], ["indexed_by"])
+        self.assertEqual(result["00002000"][0]["relation"], "map_evidence")
 
 
 if __name__ == "__main__":

@@ -55,7 +55,9 @@ def build_tick_frames(
         frames.append((base_can_id + idx, bytes(payload)))
     if watch_frame is not None:
         # Insert 0x6F9 before the tick's terminator frame (same wire order as firmware).
-        frames.insert(-1, (base_can_id + can_telemetry_schema.WATCH_FRAME_OFFSET, bytes(watch_frame)))
+        frames.insert(
+            -1, (base_can_id + can_telemetry_schema.WATCH_FRAME_OFFSET, bytes(watch_frame))
+        )
     return frames
 
 
@@ -88,22 +90,16 @@ def stream_times(count, pauses=None, stalls=()):
 
 class CanTelemetryV3DecoderTest(unittest.TestCase):
     def test_schema_crc_rejects_a_changed_wire_contract(self):
-        document = json.loads(
-            can_telemetry.DEFAULT_SCHEMA.read_text(encoding="utf-8")
-        )
+        document = json.loads(can_telemetry.DEFAULT_SCHEMA.read_text(encoding="utf-8"))
         document["fields"][0]["signed"] = not document["fields"][0]["signed"]
         with tempfile.TemporaryDirectory() as directory:
             schema_path = Path(directory) / "changed-schema.json"
             schema_path.write_text(json.dumps(document), encoding="utf-8")
-            with self.assertRaisesRegex(
-                can_telemetry.DecodeError, "does not match"
-            ):
+            with self.assertRaisesRegex(can_telemetry.DecodeError, "does not match"):
                 can_telemetry.Decoder(0x6F0, schema_path)
 
     def test_schema_crc_accepts_restated_names_and_scales(self):
-        document = json.loads(
-            can_telemetry.DEFAULT_SCHEMA.read_text(encoding="utf-8")
-        )
+        document = json.loads(can_telemetry.DEFAULT_SCHEMA.read_text(encoding="utf-8"))
         field = next(f for f in document["fields"] if f["frame"] == 0 and f["offset"] > 0)
         field["name"] = "restated_" + field["name"]
         field["scale"] = "raw count"
@@ -252,9 +248,7 @@ class DynamicWatchAndControlTest(unittest.TestCase):
         self.assertEqual(sum(s.width for s in groups[0]), 7)
         self.assertEqual(sum(s.width for s in groups[1]), 2)
 
-        ctrl_id, commands = can_telemetry_schema.watch_commands(
-            0x6F0, 5, groups, divider=2
-        )
+        ctrl_id, commands = can_telemetry_schema.watch_commands(0x6F0, 5, groups, divider=2)
         self.assertEqual(ctrl_id, 0x6FF)
         self.assertEqual(len(commands), len(specs) + 1)
         for _label, payload in commands:
@@ -263,7 +257,12 @@ class DynamicWatchAndControlTest(unittest.TestCase):
 
         session = can_telemetry.WatchSession(generation=5, divider=2, groups=groups)
         decoder = can_telemetry.Decoder(0x6F0, watch_session=session)
-        g0_wire = bytes([0x05]) + (0x11223344).to_bytes(4, "big") + (0x5566).to_bytes(2, "big") + bytes([0xFE])
+        g0_wire = (
+            bytes([0x05])
+            + (0x11223344).to_bytes(4, "big")
+            + (0x5566).to_bytes(2, "big")
+            + bytes([0xFE])
+        )
         g1_wire = bytes([0x45]) + (0xAABB).to_bytes(2, "big") + bytes(5)
 
         s0 = feed_tick(decoder, build_tick_frames(0, watch_frame=g0_wire), timestamp=0.0)
@@ -296,9 +295,9 @@ class DynamicWatchAndControlTest(unittest.TestCase):
 
     def test_watch_pack_rejects_unaligned_and_overflow(self):
         with self.assertRaises(ValueError):
-            can_telemetry_schema.pack_watch_slots((
-                can_telemetry_schema.WatchSlotSpec("bad", 0xFFFF3001, 2, False),
-            ))
+            can_telemetry_schema.pack_watch_slots(
+                (can_telemetry_schema.WatchSlotSpec("bad", 0xFFFF3001, 2, False),)
+            )
         too_many = tuple(
             can_telemetry_schema.WatchSlotSpec(f"w{i}", 0xFFFF3000 + i * 4, 4, False)
             for i in range(8)
@@ -365,11 +364,19 @@ class DynamicWatchAndControlTest(unittest.TestCase):
         self.assertAlmostEqual(derived_nom["total_fuel_trim_b2_pct"], 0.0, places=4)
 
         feed_cycle(0x6700, 0x6500, 0x66CC, 0x65B3, 16)
-        self.assertAlmostEqual(model.total_fuel_trim_b1_pct, 3.0 + (0x66CC / 256.0 - 100.0), places=4)
-        self.assertAlmostEqual(model.total_fuel_trim_b2_pct, 1.0 + (0x65B3 / 256.0 - 100.0), places=4)
+        self.assertAlmostEqual(
+            model.total_fuel_trim_b1_pct, 3.0 + (0x66CC / 256.0 - 100.0), places=4
+        )
+        self.assertAlmostEqual(
+            model.total_fuel_trim_b2_pct, 1.0 + (0x65B3 / 256.0 - 100.0), places=4
+        )
         derived_pos = model.derived_values()
-        self.assertAlmostEqual(derived_pos["total_fuel_trim_b1_pct"], model.total_fuel_trim_b1_pct, places=4)
-        self.assertAlmostEqual(derived_pos["total_fuel_trim_b2_pct"], model.total_fuel_trim_b2_pct, places=4)
+        self.assertAlmostEqual(
+            derived_pos["total_fuel_trim_b1_pct"], model.total_fuel_trim_b1_pct, places=4
+        )
+        self.assertAlmostEqual(
+            derived_pos["total_fuel_trim_b2_pct"], model.total_fuel_trim_b2_pct, places=4
+        )
 
 
 if __name__ == "__main__":

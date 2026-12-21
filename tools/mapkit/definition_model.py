@@ -101,49 +101,61 @@ validate_switch = _rules.validate_switch
 def fetch(rom, *, graph=None):
     """Fetch calibration-layer facts: candidate maps, their axes, and context."""
     with reader.session() if graph is None else nullcontext(graph) as s:
-        maps = {r["a"]: dict(r["m"]) for r in s.run(
-            "MATCH (m:Map {rom:$rom}) RETURN m.addr AS a, m AS m", rom=rom)}
+        maps = {
+            r["a"]: dict(r["m"])
+            for r in s.run("MATCH (m:Map {rom:$rom}) RETURN m.addr AS a, m AS m", rom=rom)
+        }
         for r in s.run(
-                """
+            """
                 MATCH (m:Map {rom:$rom})-[:VIA]->(w:Interp {rom:$rom})
                 OPTIONAL MATCH (w)-[:KERNEL]->(k:Interp {rom:$rom})
                 RETURN m.addr AS a, collect(DISTINCT w.addr) AS wrappers,
                        collect(DISTINCT w.step) AS steps,
                        collect(DISTINCT k.addr) AS kernels
-                """, rom=rom):
-            maps[r["a"]].update(wrappers=r["wrappers"], steps=[x for x in r["steps"] if x],
-                                kernels=r["kernels"])
+                """,
+            rom=rom,
+        ):
+            maps[r["a"]].update(
+                wrappers=r["wrappers"], steps=[x for x in r["steps"] if x], kernels=r["kernels"]
+            )
         for r in s.run(
-                """
+            """
                 MATCH (f:Func)-[e:ACCESSES]->(m:Map {rom:$rom})
                 RETURN m.addr AS a, collect(DISTINCT f.addr) AS accessors
-                """, rom=rom):
+                """,
+            rom=rom,
+        ):
             maps[r["a"]]["accessors"] = r["accessors"]
-        for address, bindings in diagnostic_context.map_bindings(
-            s, rom
-        ).items():
+        for address, bindings in diagnostic_context.map_bindings(s, rom).items():
             maps[address]["diagnostic_bindings"] = bindings
-        axes = {r["a"]: dict(r["x"]) for r in s.run(
-            "MATCH (x:Axis {rom:$rom}) RETURN x.addr AS a, x AS x", rom=rom)}
+        axes = {
+            r["a"]: dict(r["x"])
+            for r in s.run("MATCH (x:Axis {rom:$rom}) RETURN x.addr AS a, x AS x", rom=rom)
+        }
         # An edge may have more than one axis when branching selects the axis and the resolver
         # sees a different one at each site. This is geometry ambiguity rather than a loader
         # error. Stage 6 resolves it; here it simply prevents map emission.
         for edge in ("AXIS_X", "AXIS_Y"):
             for r in s.run(
-                    f"""
+                f"""
                     MATCH (m:Map {{rom:$rom}})-[:{edge}]->(x:Axis {{rom:$rom}})
                     RETURN m.addr AS a, collect(DISTINCT x.addr) AS ax
-                    """, rom=rom):
+                    """,
+                rom=rom,
+            ):
                 maps[r["a"]][edge.lower()] = r["ax"]
     for m in maps.values():
         for k in (
-            "wrappers", "kernels", "steps", "accessors",
-            "axis_x", "axis_y", "diagnostic_bindings",
+            "wrappers",
+            "kernels",
+            "steps",
+            "accessors",
+            "axis_x",
+            "axis_y",
+            "diagnostic_bindings",
         ):
             m.setdefault(k, [])
-        _, m["diagnostic_context"] = diagnostic_context.summarize(
-            m["diagnostic_bindings"]
-        )
+        _, m["diagnostic_context"] = diagnostic_context.summarize(m["diagnostic_bindings"])
     return maps, axes
 
 
@@ -152,8 +164,14 @@ def _fetch_target_calibrations(graph, layout):
     entity = {"axis": "Axis", "tbl": "Map"}
     return {
         (entity[row["kind"]], f"{row['address']:08x}"): {
-            key: row[key] for key in (
-                "units", "scale_expr", "to_byte", "scale_conf", "static_axis_x", "note",
+            key: row[key]
+            for key in (
+                "units",
+                "scale_expr",
+                "to_byte",
+                "scale_conf",
+                "static_axis_x",
+                "note",
             )
         }
         for row in graph.run(
@@ -184,17 +202,11 @@ class AppliedDefinitionProjections:
 
     @property
     def slot_masked_view_count(self):
-        return (
-            self.map_switching.slot_masked_view_count
-            if self.map_switching else 0
-        )
+        return self.map_switching.slot_masked_view_count if self.map_switching else 0
 
     @property
     def slot_editor_view_count(self):
-        return (
-            self.map_switching.slot_editor_view_count
-            if self.map_switching else 0
-        )
+        return self.map_switching.slot_editor_view_count if self.map_switching else 0
 
 
 def apply_definition_projections(
@@ -232,8 +244,7 @@ def apply_definition_projections(
         ri_layout = ri_layout or rotational_idle.load_layout()
         if ri_layout.rom != layout_rom:
             sys.exit(
-                f"Rotational Idle layout targets {ri_layout.rom}, "
-                f"not canonical source {layout_rom}"
+                f"Rotational Idle layout targets {ri_layout.rom}, not canonical source {layout_rom}"
             )
         ri_projection = rotational_idle.project_definition_model(
             maps, overrides, ri_layout, target_rom=rom
@@ -268,9 +279,12 @@ def apply_definition_projections(
 
 def editor_axes(rom, image, emit, axes, ovr):
     """Bind the axes of emitted maps and axis views to the builder ranges."""
-    used_axes = {address for calibration in emit
-                 for key in ("axis_x", "axis_y")
-                 for address in calibration[key]}
+    used_axes = {
+        address
+        for calibration in emit
+        for key in ("axis_x", "axis_y")
+        for address in calibration[key]
+    }
     used_axes.update(ovr.get("axisview", {}))
     axes = editor_ranges.bind_axes(rom, image, axes, used_axes)
     for address in ovr.get("axisview", {}):
@@ -317,9 +331,7 @@ def build_target_model(rom, *, facts_cache=None, graph=None):
     if not os.path.exists(ovr_path):
         sys.exit(f"presentation layer not found: {ovr_path}")
     with open(ovr_path, "rb") as f:
-        ovr = definition_targets.materialize_overrides(
-            target, tomllib.load(f)
-        )
+        ovr = definition_targets.materialize_overrides(target, tomllib.load(f))
     channel_bindings(ovr)
 
     target_calibrations = None
@@ -334,12 +346,8 @@ def build_target_model(rom, *, facts_cache=None, graph=None):
             target_calibrations = _fetch_target_calibrations(session, rom_sources.layout_of(rom))
     source_catalog_map_count = len(maps)
     if target.source_model.inherited:
-        map_rows = rom_sources.materialize_rows(
-            target.source_model, "Map", list(maps.values())
-        )
-        axis_rows = rom_sources.materialize_rows(
-            target.source_model, "Axis", list(axes.values())
-        )
+        map_rows = rom_sources.materialize_rows(target.source_model, "Map", list(maps.values()))
+        axis_rows = rom_sources.materialize_rows(target.source_model, "Axis", list(axes.values()))
         maps = dict(zip(maps, map_rows))
         axes = dict(zip(axes, axis_rows))
 
@@ -364,7 +372,8 @@ def build_target_model(rom, *, facts_cache=None, graph=None):
                 calibration,
                 axes,
                 source_table_overrides.get(address, {}),
-            ) is None
+            )
+            is None
         }
         try:
             address_projection = definition_projections.apply_projection(
@@ -382,16 +391,12 @@ def build_target_model(rom, *, facts_cache=None, graph=None):
                 address_projection.overrides,
             )
             if target.definition_projection.map_switching:
-                map_layout = (
-                    definition_projections.map_switching_definition_layout(
-                        target.definition_projection
-                    )
+                map_layout = definition_projections.map_switching_definition_layout(
+                    target.definition_projection
                 )
             if target.definition_projection.rolling_launch:
-                launch_layout = (
-                    definition_projections.rolling_launch_definition_layout(
-                        target.definition_projection
-                    )
+                launch_layout = definition_projections.rolling_launch_definition_layout(
+                    target.definition_projection
                 )
             layout_rom = rom
         except definition_projections.DefinitionProjectionError as error:
@@ -411,8 +416,10 @@ def build_target_model(rom, *, facts_cache=None, graph=None):
         sys.exit(f"{os.path.basename(ovr_path)}: table must be a TOML table")
     unknown = sorted(set(table_overrides) - set(maps))
     if unknown:
-        sys.exit("override exists for a map absent from the graph: "
-                 + ", ".join(f"[table.{a}]" for a in unknown))
+        sys.exit(
+            "override exists for a map absent from the graph: "
+            + ", ".join(f"[table.{a}]" for a in unknown)
+        )
     default_emit = presentation_default_emit(ovr)
     emit, hidden, skipped = [], [], []
     for a, m in sorted(maps.items()):
@@ -424,37 +431,33 @@ def build_target_model(rom, *, facts_cache=None, graph=None):
         if why:
             skipped.append((a, m["semantics"] or "unidentified map", why))
             if o.get("emit") is True:
-                sys.exit(f"[table.{a}]: visible override does not pass the "
-                         f"definition gate: {why}")
+                sys.exit(f"[table.{a}]: visible override does not pass the definition gate: {why}")
             continue
         emit.append(m)
     for a in sorted(ovr.get("axisview", {})):
         if a not in axes:
             sys.exit(f"[axisview.{a}] overrides an axis absent from the graph")
         if not axes[a]["kind"]:
-            sys.exit(f"[axisview.{a}]: the axis is not annotated in "
-                     f"{source_rom}.axes.csv "
-                     f"and cannot be emitted")
+            sys.exit(
+                f"[axisview.{a}]: the axis is not annotated in "
+                f"{source_rom}.axes.csv "
+                f"and cannot be emitted"
+            )
 
     axes = editor_axes(rom, target.image, emit, axes, ovr)
 
-    view_entries, views_by_source = masked_views(
-        ovr, {m["addr"]: m for m in emit}
-    )
+    view_entries, views_by_source = masked_views(ovr, {m["addr"]: m for m in emit})
     native_switches = ovr.get("switch", [])
     if isinstance(native_switches, dict):
         native_switches = [native_switches]
     if not isinstance(native_switches, list):
-        sys.exit(f"{os.path.basename(ovr_path)}: switch must be a table "
-                 "or an array of tables")
+        sys.exit(f"{os.path.basename(ovr_path)}: switch must be a table or an array of tables")
     image = target.image
     native_switches = stock_state_first(native_switches, image)
     native_bitwise_switches = bitwise_switches(ovr)
     dtc_rom = rom if target.definition_projection is not None else source_rom
     dtc_manifest = os.path.join(DEFS, "registries", f"{dtc_rom}.dtc.csv")
-    records = dtc_records(
-        rom, image=image, manifest_path=dtc_manifest
-    )
+    records = dtc_records(rom, image=image, manifest_path=dtc_manifest)
     switches = list(native_switches)
     for index, entry in enumerate(switches, 1):
         validate_switch(entry, index)
@@ -491,7 +494,11 @@ def build_target_model(rom, *, facts_cache=None, graph=None):
 
 def load_exact_code_families(homology_path=None):
     """Return ``{rom: (family_name, canonical, ordered_members)}`` for exact-code families."""
-    path = Path(homology_path) if homology_path is not None else Path(ROOT) / "rom-images" / "homology.toml"
+    path = (
+        Path(homology_path)
+        if homology_path is not None
+        else Path(ROOT) / "rom-images" / "homology.toml"
+    )
     doc = tomllib.loads(path.read_text(encoding="utf-8"))
     by_rom = {}
     for family_name, family in (doc.get("family") or {}).items():

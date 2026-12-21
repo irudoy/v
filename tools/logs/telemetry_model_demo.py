@@ -194,7 +194,8 @@ class DemoGenerator:
             "knock_surface_state": 0x40 if wave > 0.5 else 0,
             "rolling_launch_phase": 1 if launch else 0,
             "measured_afr_b1_raw": (14.70 - 2.2 * wave + 0.12 * math.sin(elapsed * 2.1)) * 500.0,
-            "measured_afr_b2_raw": (14.72 - 2.2 * wave + 0.11 * math.sin(elapsed * 2.0 + 0.2)) * 500.0,
+            "measured_afr_b2_raw": (14.72 - 2.2 * wave + 0.11 * math.sin(elapsed * 2.0 + 0.2))
+            * 500.0,
             "af_state_factor_raw": 16_384,
             "alpha_n_flow_raw": 16.0 + 2.39 * load,
             "active_map_index": 0,
@@ -223,8 +224,7 @@ class DemoGenerator:
             "protocol_version": can_telemetry_schema.PROTOCOL_VERSION,
             "schema_crc16": self.schema["_crc16"],
             "telemetry_status": (
-                (0x10 if self.autostart_enabled else 0)
-                | (0x20 if self.autostart_saved else 0)
+                (0x10 if self.autostart_enabled else 0) | (0x20 if self.autostart_saved else 0)
             ),
             "snapshot_overrun_count": 0,
             "tx_abort_count": 0,
@@ -320,17 +320,23 @@ class DemoGenerator:
         gear = min(5, 1 + int(speed_kmh // 12))
         tcm[3] = gear << 4 | gear
         details = (
-            FrameRecord(0x176, (500).to_bytes(2, "big") + (1000).to_bytes(2, "big") + bytes(3), elapsed),
-            FrameRecord(0x177, bytes((0, 0, gear - 1, 0, 0, 0x78)), elapsed),
-            FrameRecord(0x160, bytes.fromhex("32032000000000"), elapsed),
-            FrameRecord(0x182, bytes((0, 0, 0, 0, int(20 + 180 * wave), 0, 0, 0)), elapsed),
-            FrameRecord(0x002, bytes(steer), elapsed),
-            FrameRecord(0x284, bytes(w284), elapsed),
-            FrameRecord(0x285, bytes(w285), elapsed),
-            FrameRecord(0x2A0, bytes(gsens), elapsed),
-            FrameRecord(0x2B4, bytes(brake_p), elapsed),
-            FrameRecord(0x354, bytes(vdc), elapsed),
-        ) if bus_detail else ()
+            (
+                FrameRecord(
+                    0x176, (500).to_bytes(2, "big") + (1000).to_bytes(2, "big") + bytes(3), elapsed
+                ),
+                FrameRecord(0x177, bytes((0, 0, gear - 1, 0, 0, 0x78)), elapsed),
+                FrameRecord(0x160, bytes.fromhex("32032000000000"), elapsed),
+                FrameRecord(0x182, bytes((0, 0, 0, 0, int(20 + 180 * wave), 0, 0, 0)), elapsed),
+                FrameRecord(0x002, bytes(steer), elapsed),
+                FrameRecord(0x284, bytes(w284), elapsed),
+                FrameRecord(0x285, bytes(w285), elapsed),
+                FrameRecord(0x2A0, bytes(gsens), elapsed),
+                FrameRecord(0x2B4, bytes(brake_p), elapsed),
+                FrameRecord(0x354, bytes(vdc), elapsed),
+            )
+            if bus_detail
+            else ()
+        )
         return (
             FrameRecord(TCM_GEAR_ID, bytes(tcm), elapsed),
             *details,

@@ -28,9 +28,7 @@ TRIM_TABLE = model.EfficiencyTable(
 
 def current_calibration(calibration=MODEL_CALIBRATION, table=TABLE):
     """The audit settings of the current record of a model calibration."""
-    return audit.endpoint_calibration(
-        calibration.to_bytes(), "current", table.to_bytes()
-    )
+    return audit.endpoint_calibration(calibration.to_bytes(), "current", table.to_bytes())
 
 
 def historical_calibration(calibration=MODEL_CALIBRATION, slots=None, hold=True):
@@ -45,9 +43,7 @@ def historical_calibration(calibration=MODEL_CALIBRATION, slots=None, hold=True)
         integrator_limit=calibration.integrator_limit,
         abort_above=calibration.abort_above,
         abort_below=calibration.abort_below,
-        slots=slots or tuple(
-            audit.HoldSlot(slot.rolling_ki) for slot in calibration.slots
-        ),
+        slots=slots or tuple(audit.HoldSlot(slot.rolling_ki) for slot in calibration.slots),
         schema=5,
     )
 
@@ -59,14 +55,21 @@ RPM = 320
 SPEEDS = (500, 505, 512, 520, 526, 530, 528, 522, 515, 510, 506, 503, 500, 498)
 # The RPM regulator: a standing launch at the target of the slot.
 RPM_SLOT = model.Slot(
-    rolling_ki=3, stationary_trim=10, floor_command=120, stationary_rpm_native=300,
+    rolling_ki=3,
+    stationary_trim=10,
+    floor_command=120,
+    stationary_rpm_native=300,
     stationary_soft_width_native=40,
 )
 RPM_CALIBRATION = replace(MODEL_CALIBRATION, slots=(RPM_SLOT,) * model.SLOT_COUNT)
 RPMS = (320, 310, 302, 299, 290, 281, 268, 275, 288, 297, 301, 305)
 # The schema 6 views of every snapshot, and the historical slots.
 VIEWS = audit.CURRENT_VIEWS + (
-    "integrator", "speed_error", "torque_fraction", "cut_requests", "dwell",
+    "integrator",
+    "speed_error",
+    "torque_fraction",
+    "cut_requests",
+    "dwell",
 )
 # A dwell of 88 degrees, whose reset arming follows the spark of every
 # command of the simulated runs.
@@ -74,8 +77,13 @@ DWELL = 88
 
 
 def inputs(
-    speed, button=model.BUTTON_CANCEL, active_index=0, rpm=RPM, *,
-    brake_pressed=False, pedal=100,
+    speed,
+    button=model.BUTTON_CANCEL,
+    active_index=0,
+    rpm=RPM,
+    *,
+    brake_pressed=False,
+    pedal=100,
 ):
     return model.Inputs(
         button=button,
@@ -92,9 +100,17 @@ def inputs(
 
 
 def simulate(
-    speeds, *, rpms=None, idle_before=2, released_after=9,
-    calibration=MODEL_CALIBRATION, table=TABLE, active_index=0,
-    stock_command=90, dwell=DWELL, brake=False,
+    speeds,
+    *,
+    rpms=None,
+    idle_before=2,
+    released_after=9,
+    calibration=MODEL_CALIBRATION,
+    table=TABLE,
+    active_index=0,
+    stock_command=90,
+    dwell=DWELL,
+    brake=False,
 ):
     """Snapshots of the model with the spark actuator and the ignition
     adapter between ticks.
@@ -108,17 +124,19 @@ def simulate(
     active_button = model.BUTTON_RELEASED if brake else model.BUTTON_CANCEL
     active_pedal = 200 if brake else 100
     schedule = (
-        [inputs(speeds[0], model.BUTTON_RELEASED, active_index, rpms[0])]
-        * idle_before
+        [inputs(speeds[0], model.BUTTON_RELEASED, active_index, rpms[0])] * idle_before
         + [
             inputs(
-                speed, button=active_button, active_index=active_index,
-                rpm=rpm, brake_pressed=brake, pedal=active_pedal,
+                speed,
+                button=active_button,
+                active_index=active_index,
+                rpm=rpm,
+                brake_pressed=brake,
+                pedal=active_pedal,
             )
             for speed, rpm in zip(speeds, rpms)
         ]
-        + [inputs(speeds[-1], model.BUTTON_RELEASED, active_index, rpms[-1])]
-        * released_after
+        + [inputs(speeds[-1], model.BUTTON_RELEASED, active_index, rpms[-1])] * released_after
     )
     samples = []
     pending = 0.0
@@ -184,10 +202,13 @@ def configure(samples, *groups, offset=0):
     result = []
     for s in samples:
         selector, names = groups[(s.tick + offset) % len(groups)]
-        result.append(replace(
-            s, configuration=selector,
-            **{name: None for name in VIEWS if name not in names},
-        ))
+        result.append(
+            replace(
+                s,
+                configuration=selector,
+                **{name: None for name in VIEWS if name not in names},
+            )
+        )
     return result
 
 
@@ -203,12 +224,9 @@ RL6_ACTUATION = (
 )
 RL6_INPUTS = (
     (5, {"speed_sample", "selected_target", "status", "dwell"}),
-    (0x85, {"rpm_sample", "stock_command", "effective_command",
-            "accepted_button", "speed_age"}),
+    (0x85, {"rpm_sample", "stock_command", "effective_command", "accepted_button", "speed_age"}),
 )
-RL6_RELEASE = (
-    (6, {"cut_fraction", "cut_requests", "accepted_button", "status", "speed_age"}),
-)
+RL6_RELEASE = ((6, {"cut_fraction", "cut_requests", "accepted_button", "status", "speed_age"}),)
 # The default configuration 0, whose page carries no Rolling Launch slot.
 DEFAULT_PAGE = (0, set())
 
@@ -240,9 +258,7 @@ def speed_run(**options):
 
 def rpm_run(**options):
     """Snapshots of a standing RPM-regulator run."""
-    return simulate(
-        (0,) * len(RPMS), rpms=RPMS, calibration=RPM_CALIBRATION, brake=True, **options
-    )
+    return simulate((0,) * len(RPMS), rpms=RPMS, calibration=RPM_CALIBRATION, brake=True, **options)
 
 
 SPEED_SETTINGS = current_calibration(TRIM_CALIBRATION, TRIM_TABLE)
@@ -268,7 +284,8 @@ def with_target(samples, target):
     it."""
     return [
         replace(s, selected_target=target)
-        if s.selected_target is not None and s.phase == model.Phase.ACTIVE else s
+        if s.selected_target is not None and s.phase == model.Phase.ACTIVE
+        else s
         for s in samples
     ]
 

@@ -60,6 +60,7 @@ ONE_ND_MAP_ADDRESSES = {
 
 def _json_pack():
     from tools.mapkit import rom_defs_pack
+
     return {"roms": rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")}
 
 
@@ -69,10 +70,7 @@ def _json_tables(pack, rom):
 
 
 def _runtime32_by_key(rom_entry):
-    return {
-        domain["key"]: domain
-        for domain in rom_entry["checksum_layout"]["runtime32"]
-    }
+    return {domain["key"]: domain for domain in rom_entry["checksum_layout"]["runtime32"]}
 
 
 def test_native_fuel_artifacts_preserve_stored_counts_and_mixed_axis_storage():
@@ -83,15 +81,21 @@ def test_native_fuel_artifacts_preserve_stored_counts_and_mixed_axis_storage():
     )
     # Table, row axis, column axis, column element width.
     bindings = {
-        "JK78C": ((0xA38A, 0x13BA0, 0x13B98, 8),
-                  (0x9B1A, 0x137C0, 0x137B8, 8),
-                  (0xB1CA, 0x14258, 0x14250, 8)),
-        "1ND0A": ((0xA790, 0x13FFA, 0x13FF2, 8),
-                   (0x9E20, 0x13BF2, 0x13BEA, 8),
-                   (0xB610, 0x146EE, 0x146E6, 8)),
-        "1ME3B": ((0xA684, 0x13E7C, 0x1667C, 16),
-                   (0x9D94, 0x139EE, 0x139E6, 8),
-                   (0xB6C4, 0x145A2, 0x1459A, 8)),
+        "JK78C": (
+            (0xA38A, 0x13BA0, 0x13B98, 8),
+            (0x9B1A, 0x137C0, 0x137B8, 8),
+            (0xB1CA, 0x14258, 0x14250, 8),
+        ),
+        "1ND0A": (
+            (0xA790, 0x13FFA, 0x13FF2, 8),
+            (0x9E20, 0x13BF2, 0x13BEA, 8),
+            (0xB610, 0x146EE, 0x146E6, 8),
+        ),
+        "1ME3B": (
+            (0xA684, 0x13E7C, 0x1667C, 16),
+            (0x9D94, 0x139EE, 0x139E6, 8),
+            (0xB6C4, 0x145A2, 0x1459A, 8),
+        ),
     }
     bindings["1ND3B"] = bindings["1ND0A"]
     pack = _json_pack()
@@ -101,9 +105,11 @@ def test_native_fuel_artifacts_preserve_stored_counts_and_mixed_axis_storage():
             jt = jtables[name]
             assert jt["address"] == address
             assert (jt["storage_type"], jt["size_x"], jt["size_y"]) == ("uint8", 8, 8)
-            assert (jt["scaling"]["units"], jt["scaling"]["expression"], jt["scaling"]["to_raw"]) == (
-                "Stored count", "x", "x"
-            )
+            assert (
+                jt["scaling"]["units"],
+                jt["scaling"]["expression"],
+                jt["scaling"]["to_raw"],
+            ) == ("Stored count", "x", "x")
             for axis_address, bits, axis_key in (
                 (column, column_bits, "x_axis"),
                 (row, 8, "y_axis"),
@@ -156,7 +162,8 @@ def test_relocated_json_artifacts_keep_target_addresses_and_checksums():
         assert rt["runtime_a"]["sum_field"] == expected["checksum_sum"]
         assert rt["runtime_a"]["xor_field"] == expected["checksum_xor"]
         dtc_count = sum(
-            1 for t in jtables.values()
+            1
+            for t in jtables.values()
             if t["type"] == "Switch" and t["category"] == "Diagnostics / DTC"
         )
         assert dtc_count == len(definition_model.dtc_records(rom))
@@ -165,14 +172,21 @@ def test_relocated_json_artifacts_keep_target_addresses_and_checksums():
         for name, address in expected["switches"].items():
             assert jtables[name]["address"] == address
         assert not any("Rolling Launch" in name for name in jtables)
-        assert jtables["Map 1 - Intake CVTC Target - Main"]["address"] == expected["intake_cvtc_target"]
-        assert jtables["Map 1 - Exhaust CVTC Target - Main"]["address"] == expected["exhaust_cvtc_target"]
+        assert (
+            jtables["Map 1 - Intake CVTC Target - Main"]["address"]
+            == expected["intake_cvtc_target"]
+        )
+        assert (
+            jtables["Map 1 - Exhaust CVTC Target - Main"]["address"]
+            == expected["exhaust_cvtc_target"]
+        )
         assert "Intake CVTC Target - Cold" in jtables
         assert "Intake CVTC Target Correction - High-Detonation State" in jtables
         assert jtables["Exhaust CVTC Target - Cold"]["address"] == expected["exhaust_cvtc_cold"]
-        assert jtables[
-            "Exhaust CVTC Target Correction - High-Detonation State"
-        ]["address"] == expected["exhaust_cvtc_correction"]
+        assert (
+            jtables["Exhaust CVTC Target Correction - High-Detonation State"]["address"]
+            == expected["exhaust_cvtc_correction"]
+        )
         assert "Stationary Engine Speed Limit" in jtables
         assert "Stationary Limiter Readiness Threshold" in jtables
         assert "Stationary Limiter Readiness Step" in jtables
@@ -202,15 +216,11 @@ def test_8mfk_artifacts_keep_jk08a_scale_confidence_and_logger_bindings():
     _, source = _json_tables(pack, "JK08A")
     published = set(definition_projections.published_channel_fields())
     for rom in TARGETS:
-        telemetry_enabled = rom_address_profiles.profile_for_rom(
-            rom
-        ).capabilities.can_telemetry
+        telemetry_enabled = rom_address_profiles.profile_for_rom(rom).capabilities.can_telemetry
         _, tables = _json_tables(pack, rom)
         for name in sorted(set(source) & set(tables)):
             candidate, bindings = _scale_confidence_and_logger_bindings(tables[name])
-            expected, expected_bindings = _scale_confidence_and_logger_bindings(
-                source[name]
-            )
+            expected, expected_bindings = _scale_confidence_and_logger_bindings(source[name])
             if not telemetry_enabled:
                 expected_bindings = {
                     (axis_key, param)
@@ -242,12 +252,21 @@ def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
     assert rt["runtime_a"]["xor_field"] == 0x93D4
     assert len(rom_entry["tables"]) == len(jtables) > 0
     assert "Engine Speed Limit - Throttle Request - Oil Temperature" in jtables
-    assert jtables["Map 1 - Ignition Timing Surface - Hot Coolant [stored count]"]["address"] == 0x0A10A
-    assert jtables["Map 1 - Ignition Timing Surface - Cold Coolant [stored count]"]["address"] == 0x0A20A
+    assert (
+        jtables["Map 1 - Ignition Timing Surface - Hot Coolant [stored count]"]["address"]
+        == 0x0A10A
+    )
+    assert (
+        jtables["Map 1 - Ignition Timing Surface - Cold Coolant [stored count]"]["address"]
+        == 0x0A20A
+    )
     hot_slot = jtables["Map 3 - Ignition Timing Surface - Hot Coolant [stored count]"]
     assert hot_slot["address"] == 0x1D000
     assert hot_slot["bit_mask"] == 0x7F
-    assert jtables["Map 3 - Ignition Timing Surface - Cold Coolant [stored count]"]["address"] == 0x1D400
+    assert (
+        jtables["Map 3 - Ignition Timing Surface - Cold Coolant [stored count]"]["address"]
+        == 0x1D400
+    )
     assert not any(
         name.endswith(("Cold State", "High-Octane State", "High-Detonation State"))
         and "Ignition" in name
@@ -255,8 +274,7 @@ def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
     )
     assert not any("Knock-State Path Enable" in name for name in jtables)
     assert any(
-        name.startswith("DTC ") and table["type"] == "Switch"
-        for name, table in jtables.items()
+        name.startswith("DTC ") and table["type"] == "Switch" for name, table in jtables.items()
     )
     assert not any("Rolling Launch" in name for name in jtables)
     assert any(name.startswith("Map 2 -") for name in jtables)
@@ -269,7 +287,8 @@ def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
     assert "CAN Telemetry at Startup" not in jtables
     assert all(table["address"] != 0x099DB0 for table in jtables.values())
     non_dtc_switches = {
-        name for name, table in jtables.items()
+        name
+        for name, table in jtables.items()
         if table["type"] == "Switch" and not name.startswith("DTC ")
     }
     assert non_dtc_switches == {"Developer Immobilizer"}
@@ -298,36 +317,43 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
         assert rt["runtime_a"]["xor_field"] == 0x9610
         assert len(rom_entry["tables"]) == len(jtables) > 0
         assert "Engine Speed Limit - Throttle Request - Oil Temperature" in jtables
-        assert jtables[
-            "Map 1 - Ignition Timing Surface - VVEL State Codes 2 and 8 [stored count]"
-        ]["address"] == 0x0A410
-        assert jtables["Map 1 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]["address"] == 0x0A510
+        assert (
+            jtables["Map 1 - Ignition Timing Surface - VVEL State Codes 2 and 8 [stored count]"][
+                "address"
+            ]
+            == 0x0A410
+        )
+        assert (
+            jtables["Map 1 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]["address"]
+            == 0x0A510
+        )
         cold_slot = jtables["Map 3 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]
         assert cold_slot["address"] == 0x132A00
         assert cold_slot["bit_mask"] == 0x7F
         assert not any(
-            name.endswith(
-                ("Cold State", "High-Octane State", "High-Detonation State")
-            )
+            name.endswith(("Cold State", "High-Octane State", "High-Detonation State"))
             and "Ignition" in name
             for name in jtables
         )
         assert not any("Knock-State Path Enable" in name for name in jtables)
-        assert jtables[
-            "Map 1 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"
-        ]["address"] == 0x0A6D0
-        state_slot = jtables[
-            "Map 3 - Ignition Timing Surface - VVEL State Code 3 [stored count]"
-        ]
+        assert (
+            jtables["Map 1 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"][
+                "address"
+            ]
+            == 0x0A6D0
+        )
+        state_slot = jtables["Map 3 - Ignition Timing Surface - VVEL State Code 3 [stored count]"]
         assert state_slot["address"] == 0x1351C0
         assert (state_slot["size_x"], state_slot["size_y"]) == (8, 8)
         assert state_slot["bit_mask"] == 0x7F
-        assert jtables[
-            "Map 5 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"
-        ]["address"] == 0x135540
+        assert (
+            jtables["Map 5 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"][
+                "address"
+            ]
+            == 0x135540
+        )
         assert any(
-            name.startswith("DTC ") and table["type"] == "Switch"
-            for name, table in jtables.items()
+            name.startswith("DTC ") and table["type"] == "Switch" for name, table in jtables.items()
         )
         assert not any("Rolling Launch" in name for name in jtables)
         assert any(name.startswith("Map 2 -") for name in jtables)
@@ -342,7 +368,8 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
         assert "Map 2 - Timing-State Addend - Warm DFCO Transition - Default" in jtables
         assert "Map 2 - Timing-State Addend - Warm DFCO Transition - Alternate" in jtables
         non_dtc_switches = {
-            name for name, table in jtables.items()
+            name
+            for name, table in jtables.items()
             if table["type"] == "Switch" and not name.startswith("DTC ")
         }
         assert non_dtc_switches == {
@@ -382,7 +409,9 @@ def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
     assert jtables["MAF Factor"]["type"] == "1D"
     assert jtables["MAF Factor"]["x_axis"] is None
     assert jtables["Map 1 - Fuel Compensation - Main - Default"]["address"] == 0x0A0F4
-    assert jtables["Map 1 - Fuel Compensation - Main - Alternate [stored count]"]["address"] == 0x0A1F4
+    assert (
+        jtables["Map 1 - Fuel Compensation - Main - Alternate [stored count]"]["address"] == 0x0A1F4
+    )
     assert jtables["VVEL Duration Target - Running [stored count]"]["address"] == 0x17276
     assert jtables["VVEL Duration Target - Hot Intake Idle [stored count]"]["address"] == 0x0E17C
     assert jtables["Base Fuel Schedule K-Value"]["address"] == 0x09170
@@ -395,21 +424,33 @@ def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
     hot = jtables["Map 1 - Ignition Timing Surface - VVEL State Codes 2 and 8 [stored count]"]
     assert hot["address"] == 0x0A344
     assert hot["bit_mask"] == 0x7F
-    assert jtables["Map 1 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]["address"] == 0x0A444
+    assert (
+        jtables["Map 1 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]["address"]
+        == 0x0A444
+    )
     cold_slot = jtables["Map 3 - Ignition Timing Surface - VVEL State Code 1 [stored count]"]
     assert cold_slot["address"] == 0x13BA00
     assert cold_slot["bit_mask"] == 0x7F
-    assert jtables["Map 1 - Ignition Timing Surface - VVEL State Code 3 [stored count]"]["address"] == 0x0A544
-    assert jtables[
-        "Map 1 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"
-    ]["address"] == 0x0A604
+    assert (
+        jtables["Map 1 - Ignition Timing Surface - VVEL State Code 3 [stored count]"]["address"]
+        == 0x0A544
+    )
+    assert (
+        jtables["Map 1 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"][
+            "address"
+        ]
+        == 0x0A604
+    )
     state_slot = jtables["Map 3 - Ignition Timing Surface - VVEL State Code 3 [stored count]"]
     assert state_slot["address"] == 0x13E1C0
     assert (state_slot["size_x"], state_slot["size_y"]) == (8, 8)
     assert state_slot["bit_mask"] == 0x7F
-    assert jtables[
-        "Map 5 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"
-    ]["address"] == 0x13E540
+    assert (
+        jtables["Map 5 - Ignition Timing Surface - VVEL State Codes 6 and 7 [stored count]"][
+            "address"
+        ]
+        == 0x13E540
+    )
     assert not any("Rolling Launch" in name for name in jtables)
     assert "CAN Telemetry at Startup" not in jtables
     assert "Map 2 - Engine Speed Limit - Fuel Cut" not in jtables
@@ -419,7 +460,8 @@ def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
     assert "Map 2 - Fuel Compensation - Main - Default" in jtables
     assert "Map 2 - Fuel Compensation - Main - Alternate [stored count]" in jtables
     assert {
-        name for name, table in jtables.items()
+        name
+        for name, table in jtables.items()
         if table["type"] == "Switch" and not name.startswith("DTC ")
     } == {
         "Developer Immobilizer",

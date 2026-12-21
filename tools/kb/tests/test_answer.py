@@ -48,17 +48,35 @@ class SectionOrderTest(unittest.TestCase):
 
     def test_of_one_priority_the_last_section_goes_first(self):
         found = self.build()
-        budget = answer.tokens("".join(line + "\n" for line in [
-            "TRUNCATED: 99 of 99 lines shown; kb show x --budget <tokens> or --full shows the rest",
-            "identity", "facts", "fact 0", "fact 1", "fact 2", "first links", "first 0",
-            "first 1", "first 2"])) + 3
+        budget = (
+            answer.tokens(
+                "".join(
+                    line + "\n"
+                    for line in [
+                        "TRUNCATED: 99 of 99 lines shown; kb show x --budget <tokens> or --full shows the rest",
+                        "identity",
+                        "facts",
+                        "fact 0",
+                        "fact 1",
+                        "fact 2",
+                        "first links",
+                        "first 0",
+                        "first 1",
+                        "first 2",
+                    ]
+                )
+            )
+            + 3
+        )
         lines = found.text(budget).splitlines()
         self.assertIn("first 2", lines)
         self.assertNotIn("second 0", lines)
         self.assertNotIn("second links", lines)
         self.assertNotIn("detail", lines)
-        self.assertEqual(lines[0], "TRUNCATED: 7 of 43 lines shown; kb show x --budget <tokens> "
-                                   "or --full shows the rest")
+        self.assertEqual(
+            lines[0],
+            "TRUNCATED: 7 of 43 lines shown; kb show x --budget <tokens> or --full shows the rest",
+        )
 
     def test_identity_survives_longest(self):
         lines = self.build().text(20).splitlines()

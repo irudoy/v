@@ -126,9 +126,7 @@ def _require_mscf_base_endpoints(
 ) -> None:
     for unit in map_layout.assembly_units:
         actual = source[unit.span.start : unit.span.end]
-        expected = map_switching_compose.endpoint_unit_bytes(
-            map_layout, map_payloads, unit
-        )
+        expected = map_switching_compose.endpoint_unit_bytes(map_layout, map_payloads, unit)
         if actual != expected:
             raise PatchError(f"{context}: Map Switching unit {unit.key} differs")
     for hook in map_layout.hooks:
@@ -188,9 +186,7 @@ def _final_write_offsets(layout: live_tuning_layout.Layout, checksum_layout=None
     checksum = set(rom_checksums.checksum_byte_offsets(checksum_layout))
     overlap = composition & checksum
     if overlap:
-        raise PatchError(
-            f"checksum overlaps Live Tuning write set at {min(overlap):#x}"
-        )
+        raise PatchError(f"checksum overlaps Live Tuning write set at {min(overlap):#x}")
     return composition | checksum, checksum
 
 
@@ -245,34 +241,26 @@ def patch_image(
                     map_payloads = map_payloads or target.map_payloads
             else:
                 telemetry_layout = telemetry_layout or can_telemetry_layout.load_layout()
-                telemetry_payloads = (
-                    telemetry_payloads
-                    or can_telemetry_assembly.load_payloads(telemetry_layout)
+                telemetry_payloads = telemetry_payloads or can_telemetry_assembly.load_payloads(
+                    telemetry_layout
                 )
                 ri_layout = ri_layout or rotational_idle_layout.load_layout()
-                ri_payloads = (
-                    ri_payloads
-                    or rotational_idle_assembly.load_payloads(ri_layout)
-                )
+                ri_payloads = ri_payloads or rotational_idle_assembly.load_payloads(ri_layout)
     except (KeyError, OSError, ValueError) as error:
         raise PatchError(str(error)) from error
 
     source = bytes(image_bytes)
     if len(source) != checksum_layout.rom_size:
         raise PatchError(
-            f"{source_name}: source has {len(source)} bytes, expected "
-            f"{checksum_layout.rom_size}"
+            f"{source_name}: source has {len(source)} bytes, expected {checksum_layout.rom_size}"
         )
     source_digest = sha256(source)
     if expected_source_sha256 is not None and source_digest != expected_source_sha256:
         raise PatchError(
-            f"{source_name}: source SHA-256 is {source_digest}, expected "
-            f"{expected_source_sha256}"
+            f"{source_name}: source SHA-256 is {source_digest}, expected {expected_source_sha256}"
         )
     try:
-        source_verification = rom_checksums.require_valid(
-            source, checksum_layout, source_name
-        )
+        source_verification = rom_checksums.require_valid(source, checksum_layout, source_name)
     except rom_checksums.ChecksumError as error:
         raise PatchError(str(error)) from error
 
@@ -314,9 +302,7 @@ def patch_image(
     changed = byte_diff.diff_offsets(source, patched)
     outside = changed - permitted
     if outside:
-        raise PatchError(
-            f"Live Tuning output changes undeclared byte at {min(outside):#x}"
-        )
+        raise PatchError(f"Live Tuning output changes undeclared byte at {min(outside):#x}")
     outside_checksum = byte_diff.diff_offsets(composed.data, patched) - checksum_offsets
     if outside_checksum:
         raise PatchError(
@@ -327,10 +313,7 @@ def patch_image(
         != composed.configuration
     ):
         raise PatchError("final Live Tuning configuration differs")
-    if (
-        patched[lt_layout.scalar_table.start : lt_layout.scalar_table.end]
-        != composed.scalar_table
-    ):
+    if patched[lt_layout.scalar_table.start : lt_layout.scalar_table.end] != composed.scalar_table:
         raise PatchError("final Live Tuning scalar table differs")
 
     return PatchResult(

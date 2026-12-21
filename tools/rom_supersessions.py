@@ -46,12 +46,8 @@ MCU_FLASH_SIZES: dict[str, int] = {
 SENTINEL_KEY32_VALUES = frozenset({0x00000000, 0xFFFFFFFF})
 SENTINEL_BOOTLOADER_SHA256 = frozenset(
     {
-        hashlib.sha256(
-            b"\x00" * (BOOTLOADER_HASH_END - BOOTLOADER_HASH_START)
-        ).hexdigest(),
-        hashlib.sha256(
-            b"\xff" * (BOOTLOADER_HASH_END - BOOTLOADER_HASH_START)
-        ).hexdigest(),
+        hashlib.sha256(b"\x00" * (BOOTLOADER_HASH_END - BOOTLOADER_HASH_START)).hexdigest(),
+        hashlib.sha256(b"\xff" * (BOOTLOADER_HASH_END - BOOTLOADER_HASH_START)).hexdigest(),
     }
 )
 
@@ -175,17 +171,13 @@ def extract_embedded_rom_id(data: bytes | bytearray) -> str:
 
 def _parse_filesize(value: object) -> int:
     if type(value) is not int or value <= 0:
-        raise SupersessionError(
-            f"invalid filesize in identity registry: {value!r}"
-        )
+        raise SupersessionError(f"invalid filesize in identity registry: {value!r}")
     return value
 
 
 def _parse_rom_id(value: object, context: str) -> str:
     if not isinstance(value, str) or _ROM_ID_RE.fullmatch(value) is None:
-        raise SupersessionError(
-            f"{context}: expected uppercase alphanumeric ROM ID, got {value!r}"
-        )
+        raise SupersessionError(f"{context}: expected uppercase alphanumeric ROM ID, got {value!r}")
     return value
 
 
@@ -210,17 +202,11 @@ def _parse_key32_list(raw: object, context: str) -> tuple[int, ...]:
                 raise SupersessionError(f"{item_ctx}: invalid hex u32 {item!r}")
             value = int(hex_part, 16)
         else:
-            raise SupersessionError(
-                f"{item_ctx}: expected u32 integer or hex string, got {item!r}"
-            )
+            raise SupersessionError(f"{item_ctx}: expected u32 integer or hex string, got {item!r}")
         if not 0 <= value <= 0xFFFFFFFF:
-            raise SupersessionError(
-                f"{item_ctx}: value {value:#x} out of u32 range"
-            )
+            raise SupersessionError(f"{item_ctx}: value {value:#x} out of u32 range")
         if value in SENTINEL_KEY32_VALUES:
-            raise SupersessionError(
-                f"{item_ctx}: sentinel key32 0x{value:08x} is forbidden"
-            )
+            raise SupersessionError(f"{item_ctx}: sentinel key32 0x{value:08x} is forbidden")
         if value in seen:
             raise SupersessionError(f"{item_ctx}: duplicate key32 {value:#010x}")
         seen.add(value)
@@ -230,9 +216,7 @@ def _parse_key32_list(raw: object, context: str) -> tuple[int, ...]:
 
 def _parse_bootloader_hashes(raw: object, context: str) -> tuple[str, ...]:
     if not isinstance(raw, list) or not raw:
-        raise SupersessionError(
-            f"{context}: allowed_bootloader_sha256 must be a non-empty list"
-        )
+        raise SupersessionError(f"{context}: allowed_bootloader_sha256 must be a non-empty list")
     parsed: list[str] = []
     seen: set[str] = set()
     for index, item in enumerate(raw):
@@ -286,15 +270,11 @@ def parse_registry(
         missing = sorted(REQUIRED_ENTRY_KEYS - actual_keys)
         extra = sorted(actual_keys - ALLOWED_ENTRY_KEYS)
         if missing or extra:
-            raise SupersessionError(
-                f"{context}: fields differ; missing={missing}; extra={extra}"
-            )
+            raise SupersessionError(f"{context}: fields differ; missing={missing}; extra={extra}")
 
         target = _parse_rom_id(row["target"], f"{context}.target")
         if target == source:
-            raise SupersessionError(
-                f"{context}: source ROM {source} cannot supersede itself"
-            )
+            raise SupersessionError(f"{context}: source ROM {source} cannot supersede itself")
 
         kind = row.get("kind", "factory-update")
         if not isinstance(kind, str) or kind not in VALID_KINDS:
@@ -316,9 +296,7 @@ def parse_registry(
             )
 
         required_key32 = _parse_key32_list(row["required_key32"], context)
-        allowed_bl = _parse_bootloader_hashes(
-            row["allowed_bootloader_sha256"], context
-        )
+        allowed_bl = _parse_bootloader_hashes(row["allowed_bootloader_sha256"], context)
 
         requires_full_write = row.get("requires_full_write", True)
         if type(requires_full_write) is not bool or not requires_full_write:
@@ -455,22 +433,15 @@ def validate_registry(
     if image_rows is None:
         image_rows = _load_image_rows(root)
     if identities is None:
-        identities = tomllib.loads(
-            (root / IDENTITY_REGISTRY).read_text(encoding="utf-8")
-        )["rom"]
+        identities = tomllib.loads((root / IDENTITY_REGISTRY).read_text(encoding="utf-8"))["rom"]
     if checksum_by_rom is None:
-        _layouts, checksum_by_rom = rom_checksums.load_registry(
-            root / CHECKSUM_REGISTRY
-        )
+        _layouts, checksum_by_rom = rom_checksums.load_registry(root / CHECKSUM_REGISTRY)
     if inheritance is None:
-        families = tomllib.loads(
-            (root / HOMOLOGY_REGISTRY).read_text(encoding="utf-8")
-        )["family"]
+        families = tomllib.loads((root / HOMOLOGY_REGISTRY).read_text(encoding="utf-8"))["family"]
         inherited_roms = {
             str(member)
             for family in families.values()
-            if family.get("kind") == "exact-code"
-            and family.get("same_address_inheritance")
+            if family.get("kind") == "exact-code" and family.get("same_address_inheritance")
             for member in family.get("members", ())
         }
     else:

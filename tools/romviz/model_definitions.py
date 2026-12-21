@@ -33,9 +33,7 @@ def _definition_rom(path, target_rom):
     rom = by_id.get(target_rom)
     if rom is None:
         found = ", ".join(repr(k) for k in sorted(by_id))
-        raise ModelError(
-            f"{path}: definition identity {target_rom!r} not found (have {found})"
-        )
+        raise ModelError(f"{path}: definition identity {target_rom!r} not found (have {found})")
     return rom
 
 
@@ -149,24 +147,26 @@ def _definition_pack_objects(manifest, rom_size):
                     seg_size = max(seg_sizes)
                     if seg_start + seg_size > rom_size:
                         raise ModelError(f"{path}: switch {name!r} segment #{seg_idx} exceeds ROM")
-                    switch_objects.append(_object(
-                        object_id=f"definition-switch:{switch_index}:{seg_start:08x}",
-                        layer="patches",
-                        kind="definition-switch",
-                        start=seg_start,
-                        end=seg_start + seg_size,
-                        label=name or f"Definition switch {_hex(seg_start)}",
-                        source=source_name,
-                        description=description,
-                        role=category,
-                        patch="definition-controls",
-                        patch_status="available",
-                        tags=("patch", "definition-control", category, table_type),
-                        meta=_meta(
-                            storage=table.get("storage_type"),
-                            states=", ".join(state_names),
-                        ),
-                    ))
+                    switch_objects.append(
+                        _object(
+                            object_id=f"definition-switch:{switch_index}:{seg_start:08x}",
+                            layer="patches",
+                            kind="definition-switch",
+                            start=seg_start,
+                            end=seg_start + seg_size,
+                            label=name or f"Definition switch {_hex(seg_start)}",
+                            source=source_name,
+                            description=description,
+                            role=category,
+                            patch="definition-controls",
+                            patch_status="available",
+                            tags=("patch", "definition-control", category, table_type),
+                            meta=_meta(
+                                storage=table.get("storage_type"),
+                                states=", ".join(state_names),
+                            ),
+                        )
+                    )
                     switch_index += 1
             else:
                 address = table.get("address")
@@ -179,24 +179,26 @@ def _definition_pack_objects(manifest, rom_size):
                 )
                 if start + size > rom_size:
                     raise ModelError(f"{path}: switch {name!r} exceeds ROM")
-                switch_objects.append(_object(
-                    object_id=f"definition-switch:{switch_index}:{start:08x}",
-                    layer="patches",
-                    kind="definition-switch",
-                    start=start,
-                    end=start + size,
-                    label=name or f"Definition switch {_hex(start)}",
-                    source=source_name,
-                    description=description,
-                    role=category,
-                    patch="definition-controls",
-                    patch_status="available",
-                    tags=("patch", "definition-control", category, table_type),
-                    meta=_meta(
-                        storage=table.get("storage_type"),
-                        states=", ".join(state_names),
-                    ),
-                ))
+                switch_objects.append(
+                    _object(
+                        object_id=f"definition-switch:{switch_index}:{start:08x}",
+                        layer="patches",
+                        kind="definition-switch",
+                        start=start,
+                        end=start + size,
+                        label=name or f"Definition switch {_hex(start)}",
+                        source=source_name,
+                        description=description,
+                        role=category,
+                        patch="definition-controls",
+                        patch_status="available",
+                        tags=("patch", "definition-control", category, table_type),
+                        meta=_meta(
+                            storage=table.get("storage_type"),
+                            states=", ".join(state_names),
+                        ),
+                    )
+                )
                 switch_index += 1
             continue
 
@@ -213,37 +215,35 @@ def _definition_pack_objects(manifest, rom_size):
             raise ModelError(f"{path}: {name or table_type} has nonpositive geometry")
         element_bytes = _storage_width(table.get("storage_type"))
         if element_bytes is None:
-            raise ModelError(
-                f"{path}: unsupported storage {table.get('storage_type')!r}"
-            )
+            raise ModelError(f"{path}: unsupported storage {table.get('storage_type')!r}")
         size = width * height * element_bytes
         if start + size > rom_size:
             raise ModelError(f"{path}: table {name!r} exceeds ROM")
 
         if table_type == "BitwiseSwitch":
             bit_names = [
-                str(bit.get("name") or "")
-                for bit in (table.get("bits") or ())
-                if bit.get("name")
+                str(bit.get("name") or "") for bit in (table.get("bits") or ()) if bit.get("name")
             ]
-            switch_objects.append(_object(
-                object_id=f"definition-switch:{switch_index}:{start:08x}",
-                layer="patches",
-                kind="definition-switch",
-                start=start,
-                end=start + size,
-                label=name or f"Definition switch {_hex(start)}",
-                source=source_name,
-                description=description,
-                role=category,
-                patch="definition-controls",
-                patch_status="available",
-                tags=("patch", "definition-control", category, table_type),
-                meta=_meta(
-                    storage=table.get("storage_type"),
-                    states=", ".join(bit_names),
-                ),
-            ))
+            switch_objects.append(
+                _object(
+                    object_id=f"definition-switch:{switch_index}:{start:08x}",
+                    layer="patches",
+                    kind="definition-switch",
+                    start=start,
+                    end=start + size,
+                    label=name or f"Definition switch {_hex(start)}",
+                    source=source_name,
+                    description=description,
+                    role=category,
+                    patch="definition-controls",
+                    patch_status="available",
+                    tags=("patch", "definition-control", category, table_type),
+                    meta=_meta(
+                        storage=table.get("storage_type"),
+                        states=", ".join(bit_names),
+                    ),
+                )
+            )
             switch_index += 1
             continue
 
@@ -263,9 +263,7 @@ def _definition_pack_objects(manifest, rom_size):
                 axis_storage = axis.get("storage_type")
                 axis_bytes = _storage_width(axis_storage)
                 if axis_bytes is None:
-                    raise ModelError(
-                        f"{path}: unsupported axis storage {axis_storage!r}"
-                    )
+                    raise ModelError(f"{path}: unsupported axis storage {axis_storage!r}")
                 try:
                     count = int(axis.get("length", 0))
                 except (TypeError, ValueError) as error:
@@ -284,69 +282,75 @@ def _definition_pack_objects(manifest, rom_size):
                 axis_end = axis_start + count * axis_bytes
                 if count <= 0 or axis_end > rom_size:
                     raise ModelError(f"{path}: axis {axis.get('name')!r} exceeds ROM")
-                record = axes.setdefault(axis_start, {
-                    "end": axis_end,
-                    "labels": set(),
-                    "types": set(),
-                    "storage": set(),
-                    "maps": [],
-                })
+                record = axes.setdefault(
+                    axis_start,
+                    {
+                        "end": axis_end,
+                        "labels": set(),
+                        "types": set(),
+                        "storage": set(),
+                        "maps": [],
+                    },
+                )
                 record["end"] = max(record["end"], axis_end)
                 record["labels"].add(axis.get("name") or f"Axis {_hex(axis_start)}")
                 record["types"].add(axis_type)
                 record["storage"].add(axis_storage)
                 record["maps"].append((tbl_start, name or "Map"))
-                related.append({
-                    "label": axis.get("name") or "Axis",
-                    "address": axis_start,
-                })
+                related.append(
+                    {
+                        "label": axis.get("name") or "Axis",
+                        "address": axis_start,
+                    }
+                )
 
-            map_objects.append(_object(
-                object_id=f"definition-map:{map_index}:{tbl_start:08x}",
-                layer="maps",
-                kind="definition-map",
-                start=tbl_start,
-                end=tbl_start + size,
-                label=name or f"Map {_hex(tbl_start)}",
-                source=source_name,
-                description=description,
-                role=category,
-                tags=("map", "definition", table_type, category),
-                meta=_meta(
-                    dimensions=f"{width}x{height}",
-                    storage=table.get("storage_type"),
-                    units=scaling.get("units", ""),
-                    scaling=scaling.get("expression", ""),
-                    category=category,
-                ),
-                related=related,
-            ))
+            map_objects.append(
+                _object(
+                    object_id=f"definition-map:{map_index}:{tbl_start:08x}",
+                    layer="maps",
+                    kind="definition-map",
+                    start=tbl_start,
+                    end=tbl_start + size,
+                    label=name or f"Map {_hex(tbl_start)}",
+                    source=source_name,
+                    description=description,
+                    role=category,
+                    tags=("map", "definition", table_type, category),
+                    meta=_meta(
+                        dimensions=f"{width}x{height}",
+                        storage=table.get("storage_type"),
+                        units=scaling.get("units", ""),
+                        scaling=scaling.get("expression", ""),
+                        category=category,
+                    ),
+                    related=related,
+                )
+            )
             map_index += 1
 
     axis_objects = []
     for start, record in sorted(axes.items()):
         labels = sorted(record["labels"])
         uses = record["maps"]
-        axis_objects.append(_object(
-            object_id=f"definition-axis:{start:08x}",
-            layer="axes",
-            kind="definition-axis",
-            start=start,
-            end=record["end"],
-            label=labels[0] if len(labels) == 1 else f"Shared axis {_hex(start)}",
-            source=source_name,
-            description="; ".join(labels),
-            role=", ".join(sorted(record["types"])),
-            tags=("axis", "definition", *record["types"]),
-            meta=_meta(
-                storage=", ".join(sorted(record["storage"])),
-                map_uses=len(uses),
-            ),
-            related=[
-                {"label": label, "address": address}
-                for address, label in uses[:16]
-            ],
-        ))
+        axis_objects.append(
+            _object(
+                object_id=f"definition-axis:{start:08x}",
+                layer="axes",
+                kind="definition-axis",
+                start=start,
+                end=record["end"],
+                label=labels[0] if len(labels) == 1 else f"Shared axis {_hex(start)}",
+                source=source_name,
+                description="; ".join(labels),
+                role=", ".join(sorted(record["types"])),
+                tags=("axis", "definition", *record["types"]),
+                meta=_meta(
+                    storage=", ".join(sorted(record["storage"])),
+                    map_uses=len(uses),
+                ),
+                related=[{"label": label, "address": address} for address, label in uses[:16]],
+            )
+        )
     return map_objects, axis_objects, switch_objects
 
 
@@ -364,24 +368,24 @@ def _diagnostic_objects(manifest, rom_size):
     for address, rows in sorted(by_address.items()):
         labels = sorted({row["diagnostic_label"] for row in rows if row["diagnostic_label"]})
         ids = sorted({row["id"] for row in rows})
-        objects.append(_object(
-            object_id=f"diagnostic-binding:{address:08x}",
-            layer="diagnostics",
-            kind="diagnostic-binding",
-            start=address,
-            end=address + 1,
-            label=labels[0] if len(labels) == 1 else f"{len(rows)} diagnostic bindings",
-            source="; ".join(
-                f"{_display_path(path)}:{row['_line']}" for row in rows
-            ),
-            description="; ".join(labels),
-            note="\n\n".join(row["note"] for row in rows if row["note"]),
-            confidence=", ".join(sorted({row["confidence"] for row in rows})),
-            role=", ".join(sorted({row["kind"] for row in rows})),
-            exact_extent=False,
-            tags=("diagnostic", *(row["kind"] for row in rows)),
-            meta=_meta(bindings=len(rows), ids=", ".join(ids[:8])),
-        ))
+        objects.append(
+            _object(
+                object_id=f"diagnostic-binding:{address:08x}",
+                layer="diagnostics",
+                kind="diagnostic-binding",
+                start=address,
+                end=address + 1,
+                label=labels[0] if len(labels) == 1 else f"{len(rows)} diagnostic bindings",
+                source="; ".join(f"{_display_path(path)}:{row['_line']}" for row in rows),
+                description="; ".join(labels),
+                note="\n\n".join(row["note"] for row in rows if row["note"]),
+                confidence=", ".join(sorted({row["confidence"] for row in rows})),
+                role=", ".join(sorted({row["kind"] for row in rows})),
+                exact_extent=False,
+                tags=("diagnostic", *(row["kind"] for row in rows)),
+                meta=_meta(bindings=len(rows), ids=", ".join(ids[:8])),
+            )
+        )
     return objects
 
 
@@ -398,24 +402,28 @@ def _dtc_objects(manifest, rom_size):
         ):
             if address + size > rom_size:
                 raise ModelError(f"{path}:{row['_line']}: DTC range exceeds ROM")
-            objects.append(_object(
-                object_id=f"{kind}:{row['index']}:{address:08x}",
-                layer="diagnostics",
-                kind=kind,
-                start=address,
-                end=address + size,
-                label=label,
-                source=f"{_display_path(path)}:{row['_line']}",
-                description=row["note"],
-                confidence=row["confidence"],
-                role=row["group"],
-                tags=("dtc", kind, row["group"], row["dtc"]),
-                meta=_meta(
-                    index=row["index"],
-                    stock_attribute=row["stock_attribute"] if kind == "dtc-attribute" else "",
-                    disabled_attribute=row["disabled_attribute"] if kind == "dtc-attribute" else "",
-                ),
-            ))
+            objects.append(
+                _object(
+                    object_id=f"{kind}:{row['index']}:{address:08x}",
+                    layer="diagnostics",
+                    kind=kind,
+                    start=address,
+                    end=address + size,
+                    label=label,
+                    source=f"{_display_path(path)}:{row['_line']}",
+                    description=row["note"],
+                    confidence=row["confidence"],
+                    role=row["group"],
+                    tags=("dtc", kind, row["group"], row["dtc"]),
+                    meta=_meta(
+                        index=row["index"],
+                        stock_attribute=row["stock_attribute"] if kind == "dtc-attribute" else "",
+                        disabled_attribute=row["disabled_attribute"]
+                        if kind == "dtc-attribute"
+                        else "",
+                    ),
+                )
+            )
     return objects
 
 
@@ -429,21 +437,23 @@ def _switch_objects(overrides_path, overrides, rom_size):
         if start + size > rom_size:
             raise ModelError(f"{overrides_path}: switch {row.get('name')} exceeds ROM")
         states = ", ".join(item["name"] for item in row.get("state", []))
-        objects.append(_object(
-            object_id=f"definition-switch:{index}:{start:08x}",
-            layer="patches",
-            kind="definition-switch",
-            start=start,
-            end=start + size,
-            label=row.get("name", f"Definition switch {_hex(start)}"),
-            source=_display_path(overrides_path),
-            description=row.get("description", ""),
-            role=row.get("category", ""),
-            patch="definition-controls",
-            patch_status="available",
-            tags=("patch", "definition-control", row.get("category", "")),
-            meta=_meta(storage=row.get("storage"), states=states),
-        ))
+        objects.append(
+            _object(
+                object_id=f"definition-switch:{index}:{start:08x}",
+                layer="patches",
+                kind="definition-switch",
+                start=start,
+                end=start + size,
+                label=row.get("name", f"Definition switch {_hex(start)}"),
+                source=_display_path(overrides_path),
+                description=row.get("description", ""),
+                role=row.get("category", ""),
+                patch="definition-controls",
+                patch_status="available",
+                tags=("patch", "definition-control", row.get("category", "")),
+                meta=_meta(storage=row.get("storage"), states=states),
+            )
+        )
     return objects
 
 
@@ -461,19 +471,21 @@ def _checksum_objects(rom, registry_value, rom_size):
     source_name = f"{_display_path(registry)} [layout.{layout.key}]"
     objects = []
     for name, start, width in layout.checksum_fields:
-        objects.append(_object(
-            object_id=f"checksum-field:{name}",
-            layer="integrity",
-            kind="checksum-field",
-            start=start,
-            end=start + width,
-            label=f"{_humanize(name)} field",
-            source=source_name,
-            description="Stored checksum reference from the registered target layout.",
-            role="checksum field",
-            tags=("checksum", "field"),
-            meta=_meta(width_bytes=width),
-        ))
+        objects.append(
+            _object(
+                object_id=f"checksum-field:{name}",
+                layer="integrity",
+                kind="checksum-field",
+                start=start,
+                end=start + width,
+                label=f"{_humanize(name)} field",
+                source=source_name,
+                description="Stored checksum reference from the registered target layout.",
+                role="checksum field",
+                tags=("checksum", "field"),
+                meta=_meta(width_bytes=width),
+            )
+        )
     for domain in layout.domains:
         name = domain.key
         start = domain.start
@@ -481,17 +493,19 @@ def _checksum_objects(rom, registry_value, rom_size):
         exclusions = domain.exclusions
         if not (0 <= start < end <= rom_size):
             raise ModelError(f"{registry}: invalid checksum domain {name}")
-        objects.append(_object(
-            object_id=f"checksum-domain:{name}",
-            layer="integrity",
-            kind="checksum-domain",
-            start=start,
-            end=end,
-            label=f"{_humanize(name)} domain",
-            source=source_name,
-            description="Half-open checksum coverage domain.",
-            role="checksum domain",
-            tags=("checksum", "domain"),
-            meta=_meta(excluded_words=len(exclusions)),
-        ))
+        objects.append(
+            _object(
+                object_id=f"checksum-domain:{name}",
+                layer="integrity",
+                kind="checksum-domain",
+                start=start,
+                end=end,
+                label=f"{_humanize(name)} domain",
+                source=source_name,
+                description="Half-open checksum coverage domain.",
+                role="checksum domain",
+                tags=("checksum", "domain"),
+                meta=_meta(excluded_words=len(exclusions)),
+            )
+        )
     return objects

@@ -73,7 +73,11 @@ WATCH_HOLD_ALIASES = {
     "rolling_launch_cut_counter": ("lc_cut_counter", "rl_cut_counter"),
     "rolling_launch_efficiency": ("lc_efficiency", "rl_efficiency"),
     "rolling_launch_speed_sample_raw": ("lc_speed_sample", "rl_speed_sample"),
-    "rolling_launch_selected_target_raw": ("lc_selected_target", "lc_target_rpm", "rl_selected_target"),
+    "rolling_launch_selected_target_raw": (
+        "lc_selected_target",
+        "lc_target_rpm",
+        "rl_selected_target",
+    ),
     "rolling_launch_status": ("lc_status", "rl_status"),
     "rolling_launch_rpm_sample_raw": ("lc_rpm_sample", "rl_rpm_sample"),
     "rolling_launch_stock_command_raw": ("lc_stock_timing", "rl_stock_timing"),
@@ -84,9 +88,19 @@ WATCH_HOLD_ALIASES = {
 }
 # The sample attributes of the schema 6 views of the current runtime.
 CURRENT_VIEWS = (
-    "control_error", "law_output", "mode_trim", "consumed_q_sum",
-    "cut_fraction", "efficiency", "speed_sample", "selected_target", "status",
-    "rpm_sample", "stock_command", "effective_command", "accepted_button",
+    "control_error",
+    "law_output",
+    "mode_trim",
+    "consumed_q_sum",
+    "cut_fraction",
+    "efficiency",
+    "speed_sample",
+    "selected_target",
+    "status",
+    "rpm_sample",
+    "stock_command",
+    "effective_command",
+    "accepted_button",
     "speed_age",
 )
 # The sample attributes of the hold fields of a historical endpoint.
@@ -120,9 +134,7 @@ EVENTS_PER_COUNT_TICK = 3 * RPM_PER_COUNT / 60 * 0.01024
 # truncates less than one cut, so a run that owes E cuts makes more than
 # E - 3.25 and at most E + 2.75. One event of phase uncertainty at each end of
 # the run widens both sides by one cut.
-_OFFSET_CUTS = (
-    sum(rolling_launch.SPARK_CYLINDER_OFFSETS) / rolling_launch.SPARK_CUT_ONE
-)
+_OFFSET_CUTS = sum(rolling_launch.SPARK_CYLINDER_OFFSETS) / rolling_launch.SPARK_CUT_ONE
 CUTS_BELOW = _OFFSET_CUTS - rolling_launch.SPARK_CYLINDER_COUNT - 1
 CUTS_ABOVE = _OFFSET_CUTS + 1
 # Frame 7 carries rolling_launch_abort_reason every 8 ticks in CAN telemetry v3
@@ -321,9 +333,7 @@ def _sample(tick: int, value, rpm_raw: int, page: DynamicPage) -> Sample:
         rpm_high=rpm_raw,
         **{name: int(value(name)) for name in TELEMETRY_SOURCES},
         **{
-            attribute: (
-                _optional_int(value(name)) if page.carries(selector, name) else None
-            )
+            attribute: (_optional_int(value(name)) if page.carries(selector, name) else None)
             for name, attribute in HOLD_SOURCES.items()
         },
         configuration=selector,
@@ -365,11 +375,7 @@ def _watch_extra_sources(watch_session=None) -> dict[str, str]:
     Never shadows fixed telemetry or stock context channel names.
     """
     fixed = mlg_relation_audit._source_by_channel_name()
-    hold_aliases = {
-        alias
-        for aliases in WATCH_HOLD_ALIASES.values()
-        for alias in aliases
-    }
+    hold_aliases = {alias for aliases in WATCH_HOLD_ALIASES.values() for alias in aliases}
     extra: dict[str, str] = {}
     try:
         catalog = can_telemetry.load_watch_catalog()
@@ -407,12 +413,10 @@ def read_mlg(path: Path, *, watch_session=None) -> Capture:
     app1_from_stock = "app1_raw" not in columns and "app_180_pct" in columns
     coolant_from_stock = "coolant_raw" not in columns and "coolant_551_c" in columns
     required_telemetry = tuple(
-        name for name in TELEMETRY_SOURCES
-        if not (app1_from_stock and name == "app1_raw")
+        name for name in TELEMETRY_SOURCES if not (app1_from_stock and name == "app1_raw")
     )
     required_context = tuple(
-        name for name in CONTEXT_SOURCES
-        if not (coolant_from_stock and name == "coolant_raw")
+        name for name in CONTEXT_SOURCES if not (coolant_from_stock and name == "coolant_raw")
     )
     required = (tick_key, "schema_verified", *required_telemetry, *required_context)
     missing = mlg_relation_audit.missing_channels(recording_, required)
@@ -421,9 +425,7 @@ def read_mlg(path: Path, *, watch_session=None) -> Capture:
         missing.append("engine speed")
     if missing:
         raise ValueError(f"{path}: missing channels {', '.join(missing)}")
-    ticks = mlg_retime.unwrap_ticks(
-        columns[tick_key], columns.get("elapsed"), modulus=tick_modulus
-    )
+    ticks = mlg_retime.unwrap_ticks(columns[tick_key], columns.get("elapsed"), modulus=tick_modulus)
     page = DynamicPage.of(can_telemetry.load_schema())
     samples = []
     previous = None
@@ -452,9 +454,7 @@ def read_mlg(path: Path, *, watch_session=None) -> Capture:
         if any(_optional_int(value(name)) is None for name in TELEMETRY_SOURCES):
             continue
         samples.append(_sample(tick, value, rpm[index], page))
-    return Capture(
-        Path(path), recording_.sha256, tuple(_stock_speed_bounds(samples))
-    )
+    return Capture(Path(path), recording_.sha256, tuple(_stock_speed_bounds(samples)))
 
 
 def read_trc(
@@ -471,9 +471,7 @@ def read_trc(
     trace = peak_trc_audit.load_trace(path)
     if watch_session is None:
         watch_session = can_telemetry.load_watch_sidecar(path)
-    model = DashboardModel(
-        can_id=can_id, tick_divisor=tick_divisor, watch_session=watch_session
-    )
+    model = DashboardModel(can_id=can_id, tick_divisor=tick_divisor, watch_session=watch_session)
     page = DynamicPage.of(model.decoder.schema)
     samples = []
     first_pages = []
@@ -507,9 +505,7 @@ def read_trc(
         )
         if standard and frame.can_id == ASCD_BUTTON_ID and len(frame.data) >= 4:
             buttons.append((frame.offset_ms, model.ascd_button_raw))
-        elif (
-            standard and frame.can_id == DASHBOARD_STATE_ID and len(frame.data) >= 6
-        ):
+        elif standard and frame.can_id == DASHBOARD_STATE_ID and len(frame.data) >= 6:
             dashboard.append((frame.offset_ms, model.dashboard_state_raw))
         if snapshot is None or not model.schema_verified or group_start is None:
             continue
@@ -544,12 +540,13 @@ def read_trc(
         first_pages.append(group_start)
         last_pages.append(frame.offset_ms)
     timing = TraceTiming(
-        tuple(first_pages), tuple(last_pages), tuple(buttons), tuple(dashboard),
+        tuple(first_pages),
+        tuple(last_pages),
+        tuple(buttons),
+        tuple(dashboard),
         {can_id: tuple(frames) for can_id, frames in bus.items()},
     )
-    return Capture(
-        path, digest, tuple(_stock_speed_bounds(samples)), timing, trace.incomplete_tail
-    )
+    return Capture(path, digest, tuple(_stock_speed_bounds(samples)), timing, trace.incomplete_tail)
 
 
 def read_capture(path: Path, **options) -> Capture:

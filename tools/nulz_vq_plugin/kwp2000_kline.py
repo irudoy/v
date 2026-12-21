@@ -88,16 +88,22 @@ def _decode_kwp2000_frame(raw: bytes, *, has_checksum: bool) -> KwpFrame:
     payload_end = idx + length
     if has_checksum:
         if len(raw) != payload_end + 1:
-            raise ProtocolError(f"KWP2000 length mismatch: expected {payload_end + 1} B, got {len(raw)} B")
+            raise ProtocolError(
+                f"KWP2000 length mismatch: expected {payload_end + 1} B, got {len(raw)} B"
+            )
         expected_cs = _kwp_checksum(raw[:payload_end])
         if raw[payload_end] != expected_cs:
-            raise ProtocolError(f"KWP2000 checksum mismatch: got 0x{raw[payload_end]:02X}, expected 0x{expected_cs:02X}")
+            raise ProtocolError(
+                f"KWP2000 checksum mismatch: got 0x{raw[payload_end]:02X}, expected 0x{expected_cs:02X}"
+            )
         return KwpFrame(target=target, source=source, payload=bytes(raw[idx:payload_end]))
     if len(raw) == payload_end:
         return KwpFrame(target=target, source=source, payload=bytes(raw[idx:payload_end]))
     if len(raw) == payload_end + 1 and raw[payload_end] == _kwp_checksum(raw[:payload_end]):
         return KwpFrame(target=target, source=source, payload=bytes(raw[idx:payload_end]))
-    raise ProtocolError(f"KWP2000 message length mismatch: expected {payload_end} B, got {len(raw)} B")
+    raise ProtocolError(
+        f"KWP2000 message length mismatch: expected {payload_end} B, got {len(raw)} B"
+    )
 
 
 class Kwp2000KlineClient:

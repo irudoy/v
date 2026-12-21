@@ -133,12 +133,14 @@ def decode_stock_nissan_frame(can_id: int, data: bytes) -> dict[str, Any]:
         return result
 
 
-_HOLD_LAST_ON_NONE_KEYS: frozenset[str] = frozenset({
-    "knock_margin_min_ch1",
-    "knock_margin_min_ch2",
-    "knock_margin_min_ch4",
-    "knock_margin_min_ch6",
-})
+_HOLD_LAST_ON_NONE_KEYS: frozenset[str] = frozenset(
+    {
+        "knock_margin_min_ch1",
+        "knock_margin_min_ch2",
+        "knock_margin_min_ch4",
+        "knock_margin_min_ch6",
+    }
+)
 
 
 def _raw_names_by_key(tdef: TelemetryDef) -> dict[str, str]:
@@ -400,9 +402,7 @@ class VqCanFrameDecoder:
         if not raw_out:
             return None
         decoded = {
-            k: v
-            for k, v in raw_out.items()
-            if not (v is None and k in _HOLD_LAST_ON_NONE_KEYS)
+            k: v for k, v in raw_out.items() if not (v is None and k in _HOLD_LAST_ON_NONE_KEYS)
         }
         if not decoded:
             return None
@@ -522,9 +522,7 @@ class VqTelemetryV3Session(ProtocolSession):
         first_timeout = min(0.02, max(0.0, float(timeout_s)))
         for idx in range(32):
             try:
-                frame = self.connection.recv_frame(
-                    timeout_s=first_timeout if idx == 0 else 0.0
-                )
+                frame = self.connection.recv_frame(timeout_s=first_timeout if idx == 0 else 0.0)
             except Exception as exc:
                 raise ProtocolError(f"failed to read CAN frame: {exc}") from exc
             if frame is None:
@@ -541,11 +539,7 @@ class VqTelemetryV3Session(ProtocolSession):
         values: dict[str, float] = {}
         for key in selected:
             val = self.decoder._latest_values.get(key)
-            if (
-                isinstance(val, (int, float))
-                and not isinstance(val, bool)
-                and math.isfinite(val)
-            ):
+            if isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val):
                 values[key] = float(val)
         return ProtocolSample(
             protocol_id=self.protocol_id,

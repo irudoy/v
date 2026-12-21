@@ -149,7 +149,9 @@ def _read_mpc555_chunk(client: Kwp2000KlineClient, address: int, length: int) ->
         raise ProtocolError(f"SID 0x23 failed at 0x{addr:06X}")
     data = resp[1:]
     if len(data) != size:
-        raise ProtocolError(f"SID 0x23 length mismatch at 0x{addr:06X}: expected {size}, got {len(data)}")
+        raise ProtocolError(
+            f"SID 0x23 length mismatch at 0x{addr:06X}: expected {size}, got {len(data)}"
+        )
     return bytes(data)
 
 
@@ -361,18 +363,24 @@ class NissanTcmFlashProvider:
                         session_id=KWP_SESSION_DEFAULT,
                         baud_id=baud_id,
                         target_baud=target_baud,
-                        timing_payload=_AT_IK2_TIMING_SET_PDU if self._config.tighten_timings else None,
+                        timing_payload=_AT_IK2_TIMING_SET_PDU
+                        if self._config.tighten_timings
+                        else None,
                     )
             offset = 0
             while offset < total:
                 want = min(chunk_max, total - offset)
                 try:
-                    chunk = self._read_chunk_with_retries(client, offset, want, max_retries=max_retries)
+                    chunk = self._read_chunk_with_retries(
+                        client, offset, want, max_retries=max_retries
+                    )
                 except ProtocolError:
                     if client.active_baudrate == self._config.init_baudrate:
                         raise
                     client.recover_to_init_baud()
-                    chunk = self._read_chunk_with_retries(client, offset, want, max_retries=max_retries)
+                    chunk = self._read_chunk_with_retries(
+                        client, offset, want, max_retries=max_retries
+                    )
                 out.extend(chunk)
                 offset += len(chunk)
                 if on_progress is not None:

@@ -24,8 +24,9 @@ from tools.logs.rolling_launch_capture import (
 )
 
 
-def _replay(samples, start, end, calibration, slot, *, error="speed_error",
-            fraction="torque_fraction"):
+def _replay(
+    samples, start, end, calibration, slot, *, error="speed_error", fraction="torque_fraction"
+):
     """Replay the speed controller through one ACTIVE run.
 
     `error` and `fraction` name the sample attributes of the speed error and
@@ -49,36 +50,27 @@ def _replay(samples, start, end, calibration, slot, *, error="speed_error",
             integrator = None
         else:
             if not -calibration.abort_below <= value <= calibration.abort_above:
-                failures.append(
-                    (sample.tick, "speed error outside the abort window")
-                )
+                failures.append((sample.tick, "speed error outside the abort window"))
             if integrator is not None:
-                proportional = rolling_launch.proportional_fraction(
-                    value, calibration
-                )
+                proportional = rolling_launch.proportional_fraction(value, calibration)
                 if calibration.endpoint == "current":
                     integrator = rolling_launch.update_integrator(
-                        integrator, proportional, value, calibration,
+                        integrator,
+                        proportional,
+                        value,
+                        calibration,
                         slot.rolling_ki,
                     )
                 else:
                     delta = -slot.integral_gain * value
-                    total = proportional + (
-                        integrator >> rolling_launch.INTEGRATOR_SHIFT
-                    )
-                    if (total <= 0 and delta < 0) or (
-                        total >= unit and delta > 0
-                    ):
+                    total = proportional + (integrator >> rolling_launch.INTEGRATOR_SHIFT)
+                    if (total <= 0 and delta < 0) or (total >= unit and delta > 0):
                         delta = 0
-                    limit = (
-                        calibration.integrator_limit
-                        << rolling_launch.INTEGRATOR_SHIFT
-                    )
+                    limit = calibration.integrator_limit << rolling_launch.INTEGRATOR_SHIFT
                     integrator = max(-limit, min(integrator + delta, limit))
                 command = min(
                     max(
-                        proportional
-                        + (integrator >> rolling_launch.INTEGRATOR_SHIFT),
+                        proportional + (integrator >> rolling_launch.INTEGRATOR_SHIFT),
                         0,
                     ),
                     unit,
@@ -95,8 +87,7 @@ def _replay(samples, start, end, calibration, slot, *, error="speed_error",
         if sample.integrator is not None:
             if integrator is not None and sample.integrator != integrator:
                 failures.append(
-                    (sample.tick,
-                     f"integrator {sample.integrator}, model {integrator}")
+                    (sample.tick, f"integrator {sample.integrator}, model {integrator}")
                 )
             integrator = sample.integrator
         published = getattr(sample, fraction)
@@ -106,10 +97,7 @@ def _replay(samples, start, end, calibration, slot, *, error="speed_error",
                 low, high = bounds_now
                 if not low <= published <= high:
                     model = low if low == high else f"{low}..{high}"
-                    failures.append(
-                        (sample.tick,
-                         f"torque fraction {published}, model {model}")
-                    )
+                    failures.append((sample.tick, f"torque fraction {published}, model {model}"))
             bounds_now = published, published
         bounds.append(bounds_now)
     return failures, law_ticks, bounds
@@ -150,13 +138,17 @@ def _owed_cuts(samples, start, end, bounds, efficiency):
         if index in (start, end + 1):
             fractions.append((unit, unit))
         # The cut fraction falls as the torque fraction rises.
-        low += sample.rpm_low * EVENTS_PER_COUNT_TICK * min(
-            rolling_launch.cut_fraction(fraction, efficiency)
-            for _low, fraction in fractions
+        low += (
+            sample.rpm_low
+            * EVENTS_PER_COUNT_TICK
+            * min(rolling_launch.cut_fraction(fraction, efficiency) for _low, fraction in fractions)
         )
-        high += sample.rpm_high * EVENTS_PER_COUNT_TICK * max(
-            rolling_launch.cut_fraction(fraction, efficiency)
-            for fraction, _high in fractions
+        high += (
+            sample.rpm_high
+            * EVENTS_PER_COUNT_TICK
+            * max(
+                rolling_launch.cut_fraction(fraction, efficiency) for fraction, _high in fractions
+            )
         )
     return max(0.0, low / unit + CUTS_BELOW), high / unit + CUTS_ABOVE
 
@@ -165,14 +157,14 @@ def _gap_run(samples, start, end, views):
     """The run `start`..`end` as a coverage gap when one of its snapshots
     carries none of the hold `views`, or None."""
     lacking = [
-        sample for sample in samples[start : end + 1]
+        sample
+        for sample in samples[start : end + 1]
         if all(getattr(sample, name) is None for name in views)
     ]
     if not lacking:
         return None
     configurations = {
-        None if sample.configuration is None
-        else sample.configuration & CONFIGURATION_ID_MASK
+        None if sample.configuration is None else sample.configuration & CONFIGURATION_ID_MASK
         for sample in lacking
     }
     return HoldRun(
@@ -207,23 +199,17 @@ def _run(samples, start, end, calibration):
     if calibration.hold:
         if slot.max_trim:
             floor_ticks = sum(
-                stock_apc_command(sample.final_timing_raw) + slot.max_trim
-                > slot.floor_command
+                stock_apc_command(sample.final_timing_raw) + slot.max_trim > slot.floor_command
                 for sample in run
             )
-        owed = _owed_cuts(
-            samples, start, end, bounds, slot.trim_efficiency
-        )
+        owed = _owed_cuts(samples, start, end, bounds, slot.trim_efficiency)
         if owed is not None:
-            counters = [
-                sample.cut_requests for sample in samples[start - 1 : end + 2]
-            ]
+            counters = [sample.cut_requests for sample in samples[start - 1 : end + 2]]
             if None in counters:
                 owed = None
             else:
                 requested = sum(
-                    (after - before) & 0xFF
-                    for before, after in zip(counters, counters[1:])
+                    (after - before) & 0xFF for before, after in zip(counters, counters[1:])
                 )
     return HoldRun(
         start_tick=samples[start].tick,
@@ -253,7 +239,4 @@ def _published_kinds(sample):
 
 
 def _contiguous(samples, first, last):
-    return all(
-        samples[index + 1].tick == samples[index].tick + 1
-        for index in range(first, last)
-    )
+    return all(samples[index + 1].tick == samples[index].tick + 1 for index in range(first, last))

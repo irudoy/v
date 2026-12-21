@@ -59,46 +59,105 @@ SPEED_FREE_TRACE_KEYS = (
     "correction_active_count",
 )
 TRACE_ROWS = (
-    ("intake", "cold", "coolant-selected map",
-     "intake_cold_direct_exact_count", "cold_comparison_count"),
-    ("intake", "cold", "coolant-selected map, active",
-     "intake_cold_active_exact_count", "intake_cold_active_comparison_count"),
-    ("intake", "cold", "coolant-selected map, cold-dependent",
-     "intake_cold_cold_dependent_exact_count",
-     "intake_cold_cold_dependent_comparison_count"),
-    ("intake", "cold", "replayed `0xFFFF1553`",
-     "intake_cold_alternate_exact_count", "cold_comparison_count"),
-    ("intake", "cold", "replayed `0xFFFF1553`, active",
-     "intake_cold_alternate_active_exact_count",
-     "intake_cold_alternate_active_comparison_count"),
-    ("intake", "blend", "map without downstream neutralization",
-     "intake_blend_without_neutralization_exact_count",
-     "intake_blend_without_neutralization_comparison_count"),
-    ("intake", "blend", "map, active",
-     "intake_blend_active_exact_count", "intake_blend_active_comparison_count"),
-    ("intake", "blend", "map, cold-dependent",
-     "intake_blend_cold_dependent_exact_count",
-     "intake_blend_cold_dependent_comparison_count"),
-    ("intake", "blend", "map, unchanged 16-cycle active",
-     "intake_blend_stable_active_16_exact_count",
-     "intake_blend_stable_active_16_comparison_count"),
-    ("intake", "warm", "map without downstream neutralization",
-     "intake_warm_without_neutralization_exact_count",
-     "intake_warm_without_neutralization_comparison_count"),
-    ("intake", "warm", "map, unchanged 16-cycle active",
-     "intake_warm_stable_active_16_exact_count",
-     "intake_warm_stable_active_16_comparison_count"),
-    ("exhaust", "cold", "map",
-     "exhaust_cold_exact_count", "cold_comparison_count"),
-    ("exhaust", "blend", "map without downstream neutralization",
-     "exhaust_blend_without_neutralization_exact_count",
-     "exhaust_blend_without_neutralization_comparison_count"),
-    ("exhaust", "warm", "map without downstream neutralization",
-     "exhaust_warm_without_neutralization_exact_count",
-     "exhaust_warm_without_neutralization_comparison_count"),
-    ("exhaust", "warm", "map, unchanged 16-cycle active",
-     "exhaust_warm_stable_active_16_exact_count",
-     "exhaust_warm_stable_active_16_comparison_count"),
+    (
+        "intake",
+        "cold",
+        "coolant-selected map",
+        "intake_cold_direct_exact_count",
+        "cold_comparison_count",
+    ),
+    (
+        "intake",
+        "cold",
+        "coolant-selected map, active",
+        "intake_cold_active_exact_count",
+        "intake_cold_active_comparison_count",
+    ),
+    (
+        "intake",
+        "cold",
+        "coolant-selected map, cold-dependent",
+        "intake_cold_cold_dependent_exact_count",
+        "intake_cold_cold_dependent_comparison_count",
+    ),
+    (
+        "intake",
+        "cold",
+        "replayed `0xFFFF1553`",
+        "intake_cold_alternate_exact_count",
+        "cold_comparison_count",
+    ),
+    (
+        "intake",
+        "cold",
+        "replayed `0xFFFF1553`, active",
+        "intake_cold_alternate_active_exact_count",
+        "intake_cold_alternate_active_comparison_count",
+    ),
+    (
+        "intake",
+        "blend",
+        "map without downstream neutralization",
+        "intake_blend_without_neutralization_exact_count",
+        "intake_blend_without_neutralization_comparison_count",
+    ),
+    (
+        "intake",
+        "blend",
+        "map, active",
+        "intake_blend_active_exact_count",
+        "intake_blend_active_comparison_count",
+    ),
+    (
+        "intake",
+        "blend",
+        "map, cold-dependent",
+        "intake_blend_cold_dependent_exact_count",
+        "intake_blend_cold_dependent_comparison_count",
+    ),
+    (
+        "intake",
+        "blend",
+        "map, unchanged 16-cycle active",
+        "intake_blend_stable_active_16_exact_count",
+        "intake_blend_stable_active_16_comparison_count",
+    ),
+    (
+        "intake",
+        "warm",
+        "map without downstream neutralization",
+        "intake_warm_without_neutralization_exact_count",
+        "intake_warm_without_neutralization_comparison_count",
+    ),
+    (
+        "intake",
+        "warm",
+        "map, unchanged 16-cycle active",
+        "intake_warm_stable_active_16_exact_count",
+        "intake_warm_stable_active_16_comparison_count",
+    ),
+    ("exhaust", "cold", "map", "exhaust_cold_exact_count", "cold_comparison_count"),
+    (
+        "exhaust",
+        "blend",
+        "map without downstream neutralization",
+        "exhaust_blend_without_neutralization_exact_count",
+        "exhaust_blend_without_neutralization_comparison_count",
+    ),
+    (
+        "exhaust",
+        "warm",
+        "map without downstream neutralization",
+        "exhaust_warm_without_neutralization_exact_count",
+        "exhaust_warm_without_neutralization_comparison_count",
+    ),
+    (
+        "exhaust",
+        "warm",
+        "map, unchanged 16-cycle active",
+        "exhaust_warm_stable_active_16_exact_count",
+        "exhaust_warm_stable_active_16_comparison_count",
+    ),
 )
 
 
@@ -116,9 +175,7 @@ def _vars_row(address):
 
 
 def _counts(errors):
-    return (0, 0, 0) if errors is None else (
-        errors.comparisons, errors.exact, errors.within_one
-    )
+    return (0, 0, 0) if errors is None else (errors.comparisons, errors.exact, errors.within_one)
 
 
 def _trace_values(source):
@@ -136,10 +193,7 @@ def _trace_values(source):
             )
             (alignment,) = output.alignments
             corrections += alignment.correction_active_count
-            stable = {
-                item.unchanged_source_cycles: item.errors
-                for item in alignment.stable_active
-            }
+            stable = {item.unchanged_source_cycles: item.errors for item in alignment.stable_active}
             direct = (
                 alignment.selected_to_reference_a
                 if target == "intake"
@@ -189,9 +243,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
         cls.result = cls.registry[section][name]
         cls.stationary = _lookup(cls.registry, STATIONARY_KEY)
         cls.session = cls.registry[section][SESSION]
-        cls.captures = {
-            row["capture_name"]: row for row in cls.registry[section][CAPTURES]
-        }
+        cls.captures = {row["capture_name"]: row for row in cls.registry[section][CAPTURES]}
 
     def classes(self, key="cold_state_class_counts"):
         return dict(zip(self.result["state_class_names"], self.result[key]))
@@ -218,26 +270,18 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
         cold_threshold, warm_threshold = result["coolant_thresholds"]
         low, high = result["coolant_raw_range"]
         self.assertEqual(result["cold_band_coolant_raw"], [low, cold_threshold])
-        self.assertEqual(
-            result["blend_band_coolant_raw"], [cold_threshold + 1, warm_threshold]
-        )
+        self.assertEqual(result["blend_band_coolant_raw"], [cold_threshold + 1, warm_threshold])
         self.assertEqual(result["warm_band_coolant_raw"], [warm_threshold + 1, high])
-        spans = [
-            result[f"{band}_band_elapsed_seconds"]
-            for band in cvtc_target_audit.COOLANT_BANDS
-        ]
+        spans = [result[f"{band}_band_elapsed_seconds"] for band in cvtc_target_audit.COOLANT_BANDS]
         self.assertEqual(spans[0][0], 0.0)
         for (start, end), (next_start, _next_end) in zip(spans, spans[1:]):
             self.assertLessEqual(start, end)
             self.assertLess(end, next_start)
         self.assertLess(spans[-1][1], self.captures[result["capture_name"]]["span_seconds"])
         compared = sum(
-            result[f"{band}_comparison_count"]
-            for band in cvtc_target_audit.COOLANT_BANDS
+            result[f"{band}_comparison_count"] for band in cvtc_target_audit.COOLANT_BANDS
         )
-        self.assertLessEqual(
-            compared, result["analyzed_snapshot_count"] - result["source_lag"]
-        )
+        self.assertLessEqual(compared, result["analyzed_snapshot_count"] - result["source_lag"])
         self.assertGreater(result["cold_band_vehicle_speed_kmh_max"], 0.0)
         self.assertEqual(result["correction_active_count"], 0)
         # The cold band lies inside the coolant range that keeps the latch.
@@ -266,9 +310,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
             result["intake_cold_alternate_exact_count"],
             result["intake_cold_alternate_within_two_count"],
         )
-        self.assertEqual(
-            result["exhaust_cold_exact_count"], result["cold_comparison_count"]
-        )
+        self.assertEqual(result["exhaust_cold_exact_count"], result["cold_comparison_count"])
         self.assertEqual(result["exhaust_blend_active_comparison_count"], 0)
         self.assertEqual(
             result["exhaust_blend_neutralization_sample_count"]
@@ -288,9 +330,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
         ):
             band = key.split("_", 1)[0]
             with self.subTest(key=key):
-                self.assertEqual(
-                    sum(result[key]), result[f"{band}_comparison_count"]
-                )
+                self.assertEqual(sum(result[key]), result[f"{band}_comparison_count"])
         self.assertTrue(result["blend_and_warm_state_latch_independent"])
         self.assertEqual(result["state_latch_initial"], "set")
         latched = self.classes()
@@ -312,9 +352,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
             result["cold_state_neutralization_predicted_count"],
             result["intake_cold_neutralization_sample_count"],
         )
-        self.assertEqual(
-            result["cold_state_map_active_exact_count"], latched["map_exact_active"]
-        )
+        self.assertEqual(result["cold_state_map_active_exact_count"], latched["map_exact_active"])
         self.assertLessEqual(
             result["cold_state_map_cold_dependent_comparison_count"],
             result["cold_state_map_active_comparison_count"],
@@ -341,20 +379,14 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
         self.assertEqual(differ["idle_exact"], 0)
         self.assertEqual(differ["map_exact_active"] + differ["map_exact_0x80"], 0)
 
-        middle = result["state_rearm_sweep_snapshots"].index(
-            result["state_rearm_snapshots"]
-        )
+        middle = result["state_rearm_sweep_snapshots"].index(result["state_rearm_snapshots"])
         self.assertEqual(middle, 1)
-        self.assertEqual(
-            result["cold_state_idle_other_by_rearm"][middle], latched["idle_other"]
-        )
+        self.assertEqual(result["cold_state_idle_other_by_rearm"][middle], latched["idle_other"])
         self.assertEqual(
             result["cold_state_neutral_target_active_by_rearm"][middle],
             latched["neutral_target_active"],
         )
-        self.assertEqual(
-            result["state_app1_sweep"][0], result["state_app1_released_max"]
-        )
+        self.assertEqual(result["state_app1_sweep"][0], result["state_app1_released_max"])
         for key, value in (
             ("cold_state_map_target_0x80_by_app1", latched["map_target_0x80"]),
             (
@@ -376,8 +408,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
 
         for band in ("cold", "blend"):
             counts = [
-                result[f"{band}_discriminating_{field}_count"]
-                for field in DISCRIMINATION_FIELDS
+                result[f"{band}_discriminating_{field}_count"] for field in DISCRIMINATION_FIELDS
             ]
             comparisons = result[f"{band}_discriminating_comparison_count"]
             with self.subTest(band=band):
@@ -385,9 +416,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
                 self.assertLessEqual(comparisons, result[f"{band}_comparison_count"])
         selected = result["cold_discriminating_selected_count"]
         for field in ("moving", "pedal_applied", "off_cell"):
-            self.assertLessEqual(
-                result[f"cold_discriminating_selected_{field}_count"], selected
-            )
+            self.assertLessEqual(result[f"cold_discriminating_selected_{field}_count"], selected)
         self.assertEqual(result["cold_discriminating_main_count"], 0)
 
     def test_published_figures_match_the_registry(self):
@@ -399,8 +428,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
 
         counts = dict(result)
         counts["exhaust_blend_without_neutralization_comparison_count"] = (
-            result["blend_comparison_count"]
-            - result["exhaust_blend_neutralization_sample_count"]
+            result["blend_comparison_count"] - result["exhaust_blend_neutralization_sample_count"]
         )
 
     def test_published_state_replay_matches_the_registry(self):
@@ -431,11 +459,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
         with FUNCS.open(encoding="utf-8", newline="") as source:
             functions = {row["addr"]: row for row in csv.DictReader(source)}
         self.assertEqual(
-            sorted(
-                name
-                for name in functions
-                if CODE_START <= int(name, 16) < CODE_END
-            ),
+            sorted(name for name in functions if CODE_START <= int(name, 16) < CODE_END),
             [
                 "000bd170",
                 "000bd20a",
@@ -468,9 +492,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
         image = IMAGE.read_bytes()
         rom = STOCK_ROM.read_bytes()
         self.assertEqual(hashlib.sha256(image).hexdigest(), result["image_sha256"])
-        self.assertEqual(
-            image[CODE_START:CODE_SPAN_END], rom[CODE_START:CODE_SPAN_END]
-        )
+        self.assertEqual(image[CODE_START:CODE_SPAN_END], rom[CODE_START:CODE_SPAN_END])
         tested = state_audit.load_state_calibration(calibration_image=IMAGE)
         stock = state_audit.load_state_calibration()
         for field in tested.__dataclass_fields__:
@@ -497,9 +519,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
                     )
 
     @pytest.mark.slow
-    @unittest.skipUnless(
-        LOGS.is_dir() and IMAGE.is_file(), "road captures are local and untracked"
-    )
+    @unittest.skipUnless(LOGS.is_dir() and IMAGE.is_file(), "road captures are local and untracked")
     def test_audits_reproduce_the_record(self):
         result = self.result
         source = LOGS / result["capture_name"]
@@ -530,9 +550,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
         )
         self.assertEqual(output.calibration_image_sha256, result["image_sha256"])
         self.assertEqual(output.records, result["record_count"])
-        self.assertEqual(
-            output.calibration.rise_period, result["state_rise_period_snapshots"]
-        )
+        self.assertEqual(output.calibration.rise_period, result["state_rise_period_snapshots"])
         for span in output.bands:
             with self.subTest(band=span.band):
                 self.assertEqual(span.comparisons, result[f"{span.band}_comparison_count"])
@@ -549,9 +567,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
                 )
         discrimination = {item.band: item for item in output.discrimination}
         self.assertEqual(discrimination["warm"].comparisons, 0)
-        self.assertEqual(
-            discrimination["cold"].main, result["cold_discriminating_main_count"]
-        )
+        self.assertEqual(discrimination["cold"].main, result["cold_discriminating_main_count"])
         replays = {replay.latch_initial: replay for replay in output.replays}
         self.assertEqual(set(replays), set(state_audit.LATCH_STATES))
         partitions = {

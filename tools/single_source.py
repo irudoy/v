@@ -48,6 +48,7 @@ CAN_ID_DEFAULTS = (
 )
 CAN_ID_COMMAND = re.compile(r"--(?:can|candidate)-id[ =](0x[0-9A-Fa-f]+)")
 
+
 class SourceError(Exception):
     """An executable copy or registry binding differs from its machine owner."""
 
@@ -65,8 +66,7 @@ def _single(path, pattern):
     found = re.findall(pattern, _text(path), re.MULTILINE)
     if len(found) != 1:
         raise SourceError(
-            f"{path} carries {len(found)} values matching {pattern!r}, "
-            "exactly one is required"
+            f"{path} carries {len(found)} values matching {pattern!r}, exactly one is required"
         )
     return found[0]
 
@@ -80,11 +80,7 @@ def _tracked(*suffixes):
         check=True,
     ).stdout.decode("utf-8")
     for path in sorted(set(filter(None, listed.split("\0")))):
-        if (
-            path.startswith(UNSCANNED)
-            or path in DRIFT_FIXTURES
-            or not (ROOT / path).is_file()
-        ):
+        if path.startswith(UNSCANNED) or path in DRIFT_FIXTURES or not (ROOT / path).is_file():
             continue
         if not suffixes or path.endswith(suffixes):
             yield path
@@ -110,15 +106,11 @@ def check_graph_endpoint():
             for value in re.findall(r'^BOLT = "([^"]*)"$', text, re.MULTILINE):
                 constants += 1
                 if value != expected:
-                    raise SourceError(
-                        f"{path} connects to {value}, {COMPOSE} publishes "
-                        f"{expected}"
-                    )
+                    raise SourceError(f"{path} connects to {value}, {COMPOSE} publishes {expected}")
         for host, found in re.findall(r"bolt://([\w.-]+):(\d+)", text):
             if host not in LOOPBACK_HOSTS or found != port:
                 raise SourceError(
-                    f"{path} names bolt://{host}:{found}, {COMPOSE} publishes "
-                    f"{expected}"
+                    f"{path} names bolt://{host}:{found}, {COMPOSE} publishes {expected}"
                 )
     if not constants:
         raise SourceError("no tracked module declares a BOLT endpoint")
@@ -126,9 +118,7 @@ def check_graph_endpoint():
 
 
 def export_root():
-    return _single(
-        EXPORT_OWNER, r'^EXPORT_ROOT = Path\("([^"]+)"\)\.expanduser\(\)$'
-    )
+    return _single(EXPORT_OWNER, r'^EXPORT_ROOT = Path\("([^"]+)"\)\.expanduser\(\)$')
 
 
 def check_export_root():
@@ -137,17 +127,12 @@ def check_export_root():
     for path in _tracked(*TEXT_SUFFIXES):
         for found in EXPORT_PATH.findall(_text(path)):
             if "~" + found != expected:
-                raise SourceError(
-                    f"{path} names ~{found}, {EXPORT_OWNER} exports under "
-                    f"{expected}"
-                )
+                raise SourceError(f"{path} names ~{found}, {EXPORT_OWNER} exports under {expected}")
     return expected
 
 
 def telemetry_can_id():
-    return int(
-        _single(TELEMETRY_PROFILE, r"^candidate_can_id = (0x[0-9A-Fa-f]+)$"), 16
-    )
+    return int(_single(TELEMETRY_PROFILE, r"^candidate_can_id = (0x[0-9A-Fa-f]+)$"), 16)
 
 
 def check_can_id():
@@ -187,7 +172,7 @@ def _resolve_import_from(path, node):
     if node.level > len(parts):
         base = []
     else:
-        base = parts[:-node.level]
+        base = parts[: -node.level]
     if node.module:
         base.extend(node.module.split("."))
     return ".".join(base)
@@ -241,7 +226,9 @@ def check_kb_questions():
         identifiers.add(number)
         if not isinstance(question.get("budget"), int) or question["budget"] <= 0:
             raise SourceError(f"{KB_BENCH}: question {number} requires a positive budget")
-        if not isinstance(question.get("command"), str) or not question["command"].startswith("kb "):
+        if not isinstance(question.get("command"), str) or not question["command"].startswith(
+            "kb "
+        ):
             raise SourceError(f"{KB_BENCH}: question {number} requires a KB command")
     return len(questions)
 
@@ -262,18 +249,12 @@ def registered_labels(*, include_parked=False):
         raise SourceError(f"{IMAGE_REGISTRY} repeats a ROM label")
     if include_parked:
         return tuple(all_labels)
-    return tuple(
-        row["rom"]
-        for row in _image_rows()
-        if row["rom"] and _row_stage(row) != "parked"
-    )
+    return tuple(row["rom"] for row in _image_rows() if row["rom"] and _row_stage(row) != "parked")
 
 
 def _layout_labels():
     labels = [
-        rom
-        for layout in _toml(CHECKSUM_REGISTRY)["layout"].values()
-        for rom in layout["roms"]
+        rom for layout in _toml(CHECKSUM_REGISTRY)["layout"].values() for rom in layout["roms"]
     ]
     if len(labels) != len(set(labels)):
         raise SourceError(f"{CHECKSUM_REGISTRY} assigns a ROM to two layouts")
@@ -301,9 +282,7 @@ def check_rom_registries():
     """Hold every ROM label set to the image registry and to its family."""
     labels = frozenset(registered_labels())
     manifests = frozenset(
-        Path(path).stem
-        for path in _tracked(".toml")
-        if path.startswith(ATLAS_MANIFESTS)
+        Path(path).stem for path in _tracked(".toml") if path.startswith(ATLAS_MANIFESTS)
     )
     if manifests != labels:
         raise SourceError(
@@ -317,9 +296,7 @@ def check_rom_registries():
         (CHECKSUM_REGISTRY, layouts),
     ):
         if not found <= labels:
-            raise SourceError(
-                f"{registry} names unregistered images {sorted(found - labels)}"
-            )
+            raise SourceError(f"{registry} names unregistered images {sorted(found - labels)}")
     if not identities <= layouts:
         raise SourceError(
             f"definition targets {sorted(identities - layouts)} have no "
@@ -345,8 +322,7 @@ def check_rom_registries():
     exact_code_roms = frozenset(
         member
         for family in homology_families.values()
-        if family.get("kind") == "exact-code"
-        and family.get("same_address_inheritance")
+        if family.get("kind") == "exact-code" and family.get("same_address_inheritance")
         for member in family.get("members", ())
     )
     if canonical_inheritors != set(dtc_projection.INHERITED_ROMS):
@@ -366,8 +342,7 @@ def check_rom_registries():
     overlap = supersede_sources & exact_code_roms
     if overlap:
         raise SourceError(
-            f"{SUPERSESSION_REGISTRY} sources {sorted(overlap)} collide with "
-            f"{HOMOLOGY_REGISTRY}"
+            f"{SUPERSESSION_REGISTRY} sources {sorted(overlap)} collide with {HOMOLOGY_REGISTRY}"
         )
     for source, entry in supersessions.items():
         if entry.target not in labels:

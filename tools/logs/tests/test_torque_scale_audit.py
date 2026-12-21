@@ -22,24 +22,49 @@ BASE = audit.BaseTerm(STOCK_AXIS, STOCK_TABLE, STOCK_BFS_NUMERATOR, STOCK_BFS_SC
 STEP = audit.BASE_TICK_SECONDS
 
 
-def sample(seconds, *, speed=None, rpm=None, app1=0, timing=30, torque=2500, bfs=20000,
-           selector=None, word=None, mask=0, run=0):
+def sample(
+    seconds,
+    *,
+    speed=None,
+    rpm=None,
+    app1=0,
+    timing=30,
+    torque=2500,
+    bfs=20000,
+    selector=None,
+    word=None,
+    mask=0,
+    run=0,
+):
     rpm_raw = 0 if rpm is None else int(rpm / audit.RPM_PER_COUNT)
     return audit.Sample(
-        seconds=seconds, run=run, speed_kmh=speed, stock_rpm=rpm, rpm_raw=rpm_raw,
-        app1_raw=app1, timing_raw=timing, torque_raw=torque, bfs_raw=bfs, selector=selector,
-        actual_word=word, fuel_inhibit_mask=mask,
+        seconds=seconds,
+        run=run,
+        speed_kmh=speed,
+        stock_rpm=rpm,
+        rpm_raw=rpm_raw,
+        app1_raw=app1,
+        timing_raw=timing,
+        torque_raw=torque,
+        bfs_raw=bfs,
+        selector=selector,
+        actual_word=word,
+        fuel_inhibit_mask=mask,
     )
 
 
-def pull(selector, *, speed_ratio=0.95, gear=2, seconds=3.0, first_kmh=40.0, last_kmh=60.0, **extra):
+def pull(
+    selector, *, speed_ratio=0.95, gear=2, seconds=3.0, first_kmh=40.0, last_kmh=60.0, **extra
+):
     """A full-pedal run with a linear speed rise and a converter at speed_ratio in gear."""
     count = int(seconds / STEP) + 1
     rows = []
     for index in range(count):
         speed = first_kmh + (last_kmh - first_kmh) * index / (count - 1)
         rpm = RPM_PER_KMH[gear] * speed / speed_ratio
-        rows.append(sample(index * STEP, speed=speed, rpm=rpm, app1=940, selector=selector, **extra))
+        rows.append(
+            sample(index * STEP, speed=speed, rpm=rpm, app1=940, selector=selector, **extra)
+        )
     return rows
 
 
@@ -51,9 +76,19 @@ def pack(net):
 def synthetic_point(gear, speed_kmh, accel, net, segment=0):
     rad = audit.engine_rad_per_metre(RPM_PER_KMH[gear])
     return audit.Point(
-        capture="synthetic", segment=segment, seconds=0.0, speed_mps=speed_kmh / 3.6, accel=accel,
-        rpm=RPM_PER_KMH[gear] * speed_kmh, engine_accel=rad * accel, gear=gear, speed_ratio=1.0,
-        gross=net, base=0.0, net=net, actual_word_torque=None,
+        capture="synthetic",
+        segment=segment,
+        seconds=0.0,
+        speed_mps=speed_kmh / 3.6,
+        accel=accel,
+        rpm=RPM_PER_KMH[gear] * speed_kmh,
+        engine_accel=rad * accel,
+        gear=gear,
+        speed_ratio=1.0,
+        gross=net,
+        base=0.0,
+        net=net,
+        actual_word_torque=None,
     )
 
 
@@ -82,7 +117,9 @@ class BaseTermTest(unittest.TestCase):
 
 class WordTest(unittest.TestCase):
     def test_actual_torque_word_uses_byte_2_and_the_high_nibble(self):
-        self.assertEqual(audit.actual_torque_word(bytes([0x12, 0x34, 0x3A, 0x5F, 0, 0, 0, 0])), 0x3A5)
+        self.assertEqual(
+            audit.actual_torque_word(bytes([0x12, 0x34, 0x3A, 0x5F, 0, 0, 0, 0])), 0x3A5
+        )
 
     def test_word_torque_is_the_midpoint_of_the_packed_interval(self):
         for net in range(-3000, 3001):
@@ -143,16 +180,25 @@ class KinematicsTest(unittest.TestCase):
         )
 
     def test_full_pedal_segments_keep_intervals_of_the_minimum_length(self):
-        rows = [sample(index * STEP, app1=940 if index < 200 or 300 <= index < 400 else 150)
-                for index in range(500)]
+        rows = [
+            sample(index * STEP, app1=940 if index < 200 or 300 <= index < 400 else 150)
+            for index in range(500)
+        ]
         segments = audit.full_pedal_segments(rows)
         self.assertEqual(len(segments), 1)
         self.assertAlmostEqual(segments[0][0], 0.0)
         self.assertAlmostEqual(segments[0][1], 199 * STEP)
 
     FULL_PEDAL = dict(
-        speed_kmh=None, stock_rpm=None, rpm_raw=0, app1_raw=940, timing_raw=30,
-        torque_raw=2500, bfs_raw=20000, selector=None, actual_word=None,
+        speed_kmh=None,
+        stock_rpm=None,
+        rpm_raw=0,
+        app1_raw=940,
+        timing_raw=30,
+        torque_raw=2500,
+        bfs_raw=20000,
+        selector=None,
+        actual_word=None,
     )
 
     def test_a_stream_pause_keeps_its_time_and_splits_segments(self):
@@ -183,11 +229,21 @@ class KinematicsTest(unittest.TestCase):
         self.assertEqual(len(audit.full_pedal_segments(list(samples))), 1)
 
     def test_locked_ratio_keeps_steady_windows_only(self):
-        steady = [sample(index * STEP, speed=80.0, rpm=80.0 * LOCKED_RPM_PER_KMH) for index in range(300)]
-        slipping = [sample(3.1 + index * STEP, speed=80.0,
-                           rpm=80.0 * LOCKED_RPM_PER_KMH * (1.02 if index % 2 else 1.0))
-                    for index in range(200)]
-        slow = [sample(5.2 + index * STEP, speed=40.0, rpm=40.0 * LOCKED_RPM_PER_KMH) for index in range(200)]
+        steady = [
+            sample(index * STEP, speed=80.0, rpm=80.0 * LOCKED_RPM_PER_KMH) for index in range(300)
+        ]
+        slipping = [
+            sample(
+                3.1 + index * STEP,
+                speed=80.0,
+                rpm=80.0 * LOCKED_RPM_PER_KMH * (1.02 if index % 2 else 1.0),
+            )
+            for index in range(200)
+        ]
+        slow = [
+            sample(5.2 + index * STEP, speed=40.0, rpm=40.0 * LOCKED_RPM_PER_KMH)
+            for index in range(200)
+        ]
         result = audit.locked_ratio(steady + slipping + slow)
         self.assertEqual(result["window_count"], 3)
         self.assertAlmostEqual(result["median"], LOCKED_RPM_PER_KMH)
@@ -195,8 +251,9 @@ class KinematicsTest(unittest.TestCase):
 
 class SegmentTest(unittest.TestCase):
     def points(self, rows, remainder=10.0):
-        return audit.segment_points("synthetic", 0, rows, rows[0].seconds, rows[-1].seconds,
-                                    RPM_PER_KMH, BASE, remainder)
+        return audit.segment_points(
+            "synthetic", 0, rows, rows[0].seconds, rows[-1].seconds, RPM_PER_KMH, BASE, remainder
+        )
 
     def test_manual_second_gear_gives_coupled_points(self):
         rows = pull(0x88)
@@ -235,13 +292,17 @@ class ForceBalanceTest(unittest.TestCase):
         point = synthetic_point(1, 30.0, 3.0, 1.0)
         still = replace(audit.NOMINAL, engine_inertia=0.0, turbine_inertia=0.0)
         rad = audit.engine_rad_per_metre(RPM_PER_KMH[1])
-        difference = (audit.flywheel_torque(point, audit.NOMINAL, RPM_PER_KMH)
-                      - audit.flywheel_torque(point, still, RPM_PER_KMH))
+        difference = audit.flywheel_torque(
+            point, audit.NOMINAL, RPM_PER_KMH
+        ) - audit.flywheel_torque(point, still, RPM_PER_KMH)
         self.assertAlmostEqual(difference, (0.18 + 0.06) * rad * 3.0)
 
     def test_consistent_scale_recovers_the_generating_scale(self):
         scale, grade = 0.09, 0.02
-        runs = {1: [(20.0, 4.0), (30.0, 3.8), (40.0, 3.5)], 2: [(60.0, 2.4), (70.0, 2.2), (80.0, 2.0)]}
+        runs = {
+            1: [(20.0, 4.0), (30.0, 3.8), (40.0, 3.5)],
+            2: [(60.0, 2.4), (70.0, 2.2), (80.0, 2.0)],
+        }
         points = {}
         for gear, rows in runs.items():
             points[gear] = []
@@ -250,9 +311,12 @@ class ForceBalanceTest(unittest.TestCase):
                 torque = audit.flywheel_torque(point, audit.NOMINAL, RPM_PER_KMH, grade)
                 points[gear].append(replace(point, net=torque / scale))
         self.assertAlmostEqual(
-            audit.consistent_scale(points[1], points[2], audit.NOMINAL, RPM_PER_KMH), scale)
+            audit.consistent_scale(points[1], points[2], audit.NOMINAL, RPM_PER_KMH), scale
+        )
         for point in points[1] + points[2]:
-            self.assertAlmostEqual(audit.implied_grade(point, audit.NOMINAL, RPM_PER_KMH, scale), grade)
+            self.assertAlmostEqual(
+                audit.implied_grade(point, audit.NOMINAL, RPM_PER_KMH, scale), grade
+            )
 
     def test_neutral_coast_at_the_nominal_road_load_has_zero_grade(self):
         vehicle = audit.NOMINAL
@@ -283,7 +347,9 @@ class OutputTest(unittest.TestCase):
             "rpm_per_kmh": RPM_PER_KMH,
             "remainder_pairs": 4,
             "remainder": 10.0,
-            "segments": [{"capture": "synthetic", "start": 1.0, "end": 4.0, "points": 6, "gears": [2]}],
+            "segments": [
+                {"capture": "synthetic", "start": 1.0, "end": 4.0, "points": 6, "gears": [2]}
+            ],
             "points": points,
             "ratio_nominal": 0.9,
             "ratio_box": (0.8, 1.1),
@@ -291,12 +357,18 @@ class OutputTest(unittest.TestCase):
             "ratio_gross_nominal": 0.8,
             "bands": {(2, 3500): (6, 1, 0.9)},
             "candidates": {
-                scale: {"segment_grade_nominal": {("synthetic", 0): 0.01},
-                        "median_grade_nominal": 0.01, "median_grade_box": (0.0, 0.02)}
+                scale: {
+                    "segment_grade_nominal": {("synthetic", 0): 0.01},
+                    "median_grade_nominal": 0.01,
+                    "median_grade_box": (0.0, 0.02),
+                }
                 for scale in audit.CANDIDATE_SCALES_NM
             },
-            "gross_candidate": {"segment_grade_nominal": {}, "median_grade_nominal": 0.05,
-                                "median_grade_box": (0.04, 0.06)},
+            "gross_candidate": {
+                "segment_grade_nominal": {},
+                "median_grade_nominal": 0.05,
+                "median_grade_box": (0.04, 0.06),
+            },
             "sensitivity": {"mass_kg": (0.88, 0.92)},
             "gear_pairs": [],
             "word_point_count": 0,
@@ -351,34 +423,40 @@ class AuditInputTest(unittest.TestCase):
         def read_capture(path):
             return audit.Capture(Path(path), "0" * 64, tuple(captures.get(str(path), ())))
 
-        with mock.patch.object(audit, "read_capture", read_capture), \
-                mock.patch.object(audit.BaseTerm, "from_image", return_value=BASE):
-            audit.audit(Path("image.bin"), Path("cruise.mlg"), [Path("run.mlg")],
-                        [Path(path) for path in remainder_paths])
+        with (
+            mock.patch.object(audit, "read_capture", read_capture),
+            mock.patch.object(audit.BaseTerm, "from_image", return_value=BASE),
+        ):
+            audit.audit(
+                Path("image.bin"),
+                Path("cruise.mlg"),
+                [Path("run.mlg")],
+                [Path(path) for path in remainder_paths],
+            )
 
     def test_cruise_without_a_locked_window_is_rejected(self):
-        slow = [sample(index * 0.01, speed=40.0, rpm=40.0 * LOCKED_RPM_PER_KMH)
-                for index in range(300)]
+        slow = [
+            sample(index * 0.01, speed=40.0, rpm=40.0 * LOCKED_RPM_PER_KMH) for index in range(300)
+        ]
         with self.assertRaisesRegex(ValueError, "cruise.mlg: no converter-locked cruise"):
             self.run_audit(slow)
 
     def test_remainder_without_a_pair_is_rejected(self):
-        locked = [sample(index * 0.01, speed=80.0, rpm=80.0 * LOCKED_RPM_PER_KMH)
-                  for index in range(300)]
-        with self.assertRaisesRegex(
-            ValueError, "remainder.trc: no valid 0x180 actual-torque word"
-        ):
+        locked = [
+            sample(index * 0.01, speed=80.0, rpm=80.0 * LOCKED_RPM_PER_KMH) for index in range(300)
+        ]
+        with self.assertRaisesRegex(ValueError, "remainder.trc: no valid 0x180 actual-torque word"):
             self.run_audit(locked, ["remainder.trc"])
 
     def test_road_runs_need_remainder_captures(self):
         stderr = io.StringIO()
         with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit) as raised:
-            audit.main(["--calibration-image", "image.bin", "--cruise", "cruise.mlg",
-                        "run.mlg"])
+            audit.main(["--calibration-image", "image.bin", "--cruise", "cruise.mlg", "run.mlg"])
         self.assertEqual(raised.exception.code, 2)
-        self.assertIn("road runs need captures, --calibration-image, --cruise and --remainder",
-                      stderr.getvalue())
-
+        self.assertIn(
+            "road runs need captures, --calibration-image, --cruise and --remainder",
+            stderr.getvalue(),
+        )
 
 
 TICK_MS = 10.24
@@ -386,7 +464,12 @@ TICK_MS = 10.24
 START_DAYS = "46251.5"
 # Steady levels of the CONSULT trace: seconds, engine speed, 0x180 actual
 # word, APP1. Ramps of 0.5 s join them; the last level is too short.
-LEVELS = ((3.0, 1500, 900, 300), (3.0, 2000, 1000, 400), (3.0, 2500, 1100, 500), (1.0, 3000, 1200, 600))
+LEVELS = (
+    (3.0, 1500, 900, 300),
+    (3.0, 2000, 1000, 400),
+    (3.0, 2500, 1100, 500),
+    (1.0, 3000, 1200, 600),
+)
 RAMP_S = 0.5
 REQUEST_GAP = 50
 SCALE = 0.08
@@ -412,8 +495,11 @@ def consult_rows():
             ramp = int(RAMP_S * 1000 / TICK_MS)
             for step in range(ramp):
                 fraction = (step + 1) / (ramp + 1)
-                rows.append(tuple(round(a + (b - a) * fraction)
-                                  for a, b in zip(previous, (rpm, word, app1))))
+                rows.append(
+                    tuple(
+                        round(a + (b - a) * fraction) for a, b in zip(previous, (rpm, word, app1))
+                    )
+                )
         starts.append(len(rows))
         rows.extend([(rpm, word, app1)] * int(seconds * 1000 / TICK_MS))
         previous = (rpm, word, app1)
@@ -427,18 +513,36 @@ def write_consult_trace(path):
     number = 1
     for tick, (rpm, word, app1) in enumerate(rows):
         generator.values = {
-            "app1_raw": app1, "final_timing_raw": 25, "engine_torque_state_raw": 3000,
-            "bfs_raw": 20000, "fuel_inhibit_mask": 0,
+            "app1_raw": app1,
+            "final_timing_raw": 25,
+            "engine_torque_state_raw": 3000,
+            "bfs_raw": 20000,
+            "fuel_inhibit_mask": 0,
         }
         offset_ms = 1000.0 + tick * TICK_MS
         request = word + REQUEST_GAP
         frames = [(frame.arbitration_id, frame.data) for frame in generator.group(tick + 7)]
-        frames.append((audit.ACTUAL_TORQUE_ID, (rpm * 8).to_bytes(2, "big") + bytes([
-            word >> 4, (word & 0x0F) << 4 | request >> 8, request & 0xFF,
-            app1 >> 2, (app1 & 0x03) << 6, 0])))
+        frames.append(
+            (
+                audit.ACTUAL_TORQUE_ID,
+                (rpm * 8).to_bytes(2, "big")
+                + bytes(
+                    [
+                        word >> 4,
+                        (word & 0x0F) << 4 | request >> 8,
+                        request & 0xFF,
+                        app1 >> 2,
+                        (app1 & 0x03) << 6,
+                        0,
+                    ]
+                ),
+            )
+        )
         for can_id, data in frames:
             payload = " ".join(f"{value:02X}" for value in data)
-            lines.append(f"{number:7d}) {offset_ms:12.4f} Rx   {can_id:04X}  {len(data)}  {payload}")
+            lines.append(
+                f"{number:7d}) {offset_ms:12.4f} Rx   {can_id:04X}  {len(data)}  {payload}"
+            )
             number += 1
             offset_ms += 0.1
     Path(path).write_text("\n".join(lines) + "\n", encoding="ascii")
@@ -469,24 +573,24 @@ class ConsultTest(unittest.TestCase):
             middle = self.starts[index] + seconds / 2
             raw = audit.word_torque(word)
             demand = audit.word_torque(word + REQUEST_GAP)
-            where = (f'time = "12:00:{middle:05.2f}"' if index == 0
-                     else f"offset_s = {middle:.3f}")
+            where = f'time = "12:00:{middle:05.2f}"' if index == 0 else f"offset_s = {middle:.3f}"
             blocks.append(
                 f'[[point]]\ncapture = "block5.trc"\n{where}\n'
                 f"engine_torque_nm = {SCALE * raw:.3f}\n"
                 f"eng_torque_d_nm = {DEMAND_SCALE * demand:.3f}\n"
-                f"engine_speed_rpm = {rpm}\nnote = \"level {index + 1}\"\n"
+                f'engine_speed_rpm = {rpm}\nnote = "level {index + 1}"\n'
             )
         return self.points_file("tolerance_s = 15\n\n" + "\n".join(blocks))
 
     def test_points_match_their_steady_levels_and_fit_the_scale(self):
         result = audit.consult_audit(self.standard_points())
         rows = result["rows"]
-        self.assertEqual([row["status"] for row in rows],
-                         ["ok", "ok", "ok", "no_steady_interval"])
+        self.assertEqual([row["status"] for row in rows], ["ok", "ok", "ok", "no_steady_interval"])
         self.assertEqual([row["word"] for row in rows[:3]], [level[2] for level in LEVELS[:3]])
-        self.assertEqual([row["request_word"] for row in rows[:3]],
-                         [level[2] + REQUEST_GAP for level in LEVELS[:3]])
+        self.assertEqual(
+            [row["request_word"] for row in rows[:3]],
+            [level[2] + REQUEST_GAP for level in LEVELS[:3]],
+        )
         for row, start, level in zip(rows, self.starts, LEVELS):
             if row["status"] == "ok":
                 self.assertAlmostEqual(row["start_s"], start, delta=0.05)
@@ -529,11 +633,16 @@ class ConsultTest(unittest.TestCase):
     def test_point_file_errors(self):
         cases = (
             ('[[point]]\ncapture = "a.trc"\nengine_torque_nm = 1\n', "exactly one of time"),
-            ('[[point]]\ncapture = "a.trc"\ntime = "12:00:00"\noffset_s = 1\n'
-             "engine_torque_nm = 1\n", "exactly one of time"),
+            (
+                '[[point]]\ncapture = "a.trc"\ntime = "12:00:00"\noffset_s = 1\n'
+                "engine_torque_nm = 1\n",
+                "exactly one of time",
+            ),
             ('[[point]]\ncapture = "a.trc"\noffset_s = 1\n', "engine_torque_nm are required"),
-            ('[[point]]\ncapture = "a.trc"\noffset_s = 1\nengine_torque_nm = 1\nrpm = 2\n',
-             "unknown keys rpm"),
+            (
+                '[[point]]\ncapture = "a.trc"\noffset_s = 1\nengine_torque_nm = 1\nrpm = 2\n',
+                "unknown keys rpm",
+            ),
             ("timezone = 'UTC'\n", "unknown keys timezone"),
             ("tolerance_s = 5\n", "no \\[\\[point\\]\\]"),
             ("min_seconds = 0\n", "must be positive"),
@@ -565,8 +674,9 @@ class ConsultTest(unittest.TestCase):
             (0, 0, 0),
         )
         self.assertGreaterEqual(candidate["seconds"], audit.CONSULT_MIN_SECONDS)
-        self.assertAlmostEqual(candidate["start_s"] + candidate["seconds"],
-                               self.starts[3] - RAMP_S, delta=0.03)
+        self.assertAlmostEqual(
+            candidate["start_s"] + candidate["seconds"], self.starts[3] - RAMP_S, delta=0.03
+        )
 
     def test_candidate_reports_the_spread_that_the_thresholds_reject(self):
         # No level lasts 3.5 s, so every window reaches into a ramp.
@@ -586,10 +696,17 @@ class ConsultTest(unittest.TestCase):
 
     def test_steady_intervals_break_at_fuel_cut_and_spread(self):
         def steady(count, word, *, mask=0, start=0.0, rpm=2000):
-            return [replace(sample(start + index * STEP, rpm=rpm, app1=300, word=word, mask=mask),
-                            offset_s=start + index * STEP) for index in range(count)]
+            return [
+                replace(
+                    sample(start + index * STEP, rpm=rpm, app1=300, word=word, mask=mask),
+                    offset_s=start + index * STEP,
+                )
+                for index in range(count)
+            ]
 
-        rows = steady(300, 1000) + steady(5, 1000, mask=1, start=3.0) + steady(300, 1003, start=3.05)
+        rows = (
+            steady(300, 1000) + steady(5, 1000, mask=1, start=3.0) + steady(300, 1003, start=3.05)
+        )
         intervals = audit.steady_intervals(rows)
         self.assertEqual(intervals, [(0, 299), (305, 604)])
         self.assertEqual(audit.steady_intervals(rows, rpm_target=2500), [])

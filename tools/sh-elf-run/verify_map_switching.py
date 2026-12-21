@@ -122,9 +122,7 @@ from _verify_map_switching_coverage import (
 
 
 EXPECTED_SIMULATOR_VERSION = "16.3"
-EXPECTED_COMPOSITION_SHA256 = (
-    "9ec07b2c237f4464233fd3402b9b1336dd0a0a88a87003895f49ce443e651865"
-)
+EXPECTED_COMPOSITION_SHA256 = "9ec07b2c237f4464233fd3402b9b1336dd0a0a88a87003895f49ce443e651865"
 EXPECTED_COMPOSITION_CHANGED_BYTES = 9603
 EXPECTED_COMPOSITION_WRITE_BYTES = 10268
 EXPECTED_INSTRUCTION_COUNT = 2205
@@ -204,6 +202,7 @@ def build_dynamic_fixture(composition, layout, parsed_by_unit, *, throttle_recon
 
 def _invoke_trace_bindings(elf, invoke, fixture, build_dir, names=PC_INVOKE_SYMBOLS):
     """Bind the final ELF ROM and the named invoke functions to independently built bytes."""
+
     def section(path, name):
         output = build_dir / f"{path.stem}-{name}.raw"
         run_command([OBJCOPY, "-O", "binary", "--only-section", f".{name}", path, output])
@@ -234,12 +233,19 @@ def _invoke_trace_bindings(elf, invoke, fixture, build_dir, names=PC_INVOKE_SYMB
     ranges, words = [], {}
     for name, (address, size) in linked.items():
         origin, expected_size = assembled[name]
-        linked_bytes = text[address - addresses[0]:address - addresses[0] + size]
-        if not size or size % 2 or size != expected_size or linked_bytes != original[origin:origin + size]:
+        linked_bytes = text[address - addresses[0] : address - addresses[0] + size]
+        if (
+            not size
+            or size % 2
+            or size != expected_size
+            or linked_bytes != original[origin : origin + size]
+        ):
             raise VerificationError(f"linked invoke instructions differ: {name}")
         ranges.append((address, address + size))
-        words.update((address + offset, int.from_bytes(linked_bytes[offset:offset + 2], "big"))
-                     for offset in range(0, size, 2))
+        words.update(
+            (address + offset, int.from_bytes(linked_bytes[offset : offset + 2], "big"))
+            for offset in range(0, size, 2)
+        )
     return ranges, words
 
 
@@ -253,9 +259,16 @@ def build_and_run_dynamic_harness(fixture, build_dir, *, parsed_by_unit, compose
     source = source_path.read_text(encoding="utf-8")
     positive_source = build_dir / "map-switching-harness-positive.c"
     positive_source.write_text(source, encoding="utf-8")
-    run_command([
-        AS, "--big", "--isa=sh2e", "-o", invoke_object, TOOL_DIR / "invoke.s",
-    ])
+    run_command(
+        [
+            AS,
+            "--big",
+            "--isa=sh2e",
+            "-o",
+            invoke_object,
+            TOOL_DIR / "invoke.s",
+        ]
+    )
     command = [
         GCC,
         "-m2e",
@@ -329,8 +342,15 @@ def build_and_run_dynamic_harness(fixture, build_dir, *, parsed_by_unit, compose
         return result, read_pc_trace(trace), invoke_words
 
     result, records, invoke_words = execute(harness_elf)
-    covered = require_payload_coverage(records, fixture, parsed_by_unit, invoke_words,
-                                       composed_image=composed_image, throttle_cluster=True, adapter_layout=layout)
+    covered = require_payload_coverage(
+        records,
+        fixture,
+        parsed_by_unit,
+        invoke_words,
+        composed_image=composed_image,
+        throttle_cluster=True,
+        adapter_layout=layout,
+    )
     marker = "VQ_SH_ELF_MAP_SWITCHING status=PASS "
     if marker not in result.stdout:
         raise VerificationError(
@@ -339,38 +359,66 @@ def build_and_run_dynamic_harness(fixture, build_dir, *, parsed_by_unit, compose
         )
     if not re.search(
         r"^VQ_SH_ELF_MAP_SWITCHING_FUEL_CUT status=PASS cases=[1-9][0-9]* entries=1$",
-        result.stdout, re.MULTILINE,
+        result.stdout,
+        re.MULTILINE,
     ):
         raise VerificationError("fuel-cut consumer completion marker is missing")
     if not re.search(
         r"^VQ_SH_ELF_MAP_SWITCHING_THROTTLE_SCALAR status=PASS cases=[1-9][0-9]* entries=1$",
-        result.stdout, re.MULTILINE,
+        result.stdout,
+        re.MULTILINE,
     ):
         raise VerificationError("throttle scalar completion marker is missing")
     if not re.search(
         r"^VQ_SH_ELF_MAP_SWITCHING_THROTTLE_CLUSTER status=PASS cases=[1-9][0-9]* entries=1$",
-        result.stdout, re.MULTILINE,
+        result.stdout,
+        re.MULTILINE,
     ):
         raise VerificationError("throttle-cluster prefix completion marker is missing")
-    omissions = [("limiter", "if (!run_limiter_cases())", "uncovered entry 0x000d22a0",
-                  "VQ_SH_ELF_PAYLOAD_COVERAGE_NEGATIVE")]
-    omissions.append(("adapters", "if (!run_adapter_cases())",
-                      f"uncovered entry {layout.code_region_by_key['adapter_select_helper'].entry:#010x}",
-                      "VQ_SH_ELF_ADAPTER_COVERAGE_NEGATIVE"))
-    omissions.extend((
-        ("selector", "if (!run_selector_cases())",
-         f"uncovered entry {parsed_by_unit['selector_host'].labels['selector_host']:#010x}",
-         "VQ_SH_ELF_SELECTOR_COVERAGE_NEGATIVE"),
-        ("feedback", "if (!run_feedback_cases(&feedback_invocations))",
-         f"uncovered entry {parsed_by_unit['cruise_feedback_wrapper'].labels['cruise_feedback_wrapper']:#010x}",
-         "VQ_SH_ELF_FEEDBACK_COVERAGE_NEGATIVE"),
-        ("cruise_free", "if (!run_cruise_free_cases())",
-         f"uncovered entry {parsed_by_unit['cruise_free_selector'].labels['stationary_rx_wrapper']:#010x}",
-         "VQ_SH_ELF_CRUISE_FREE_COVERAGE_NEGATIVE"),
-        ("eeprom", "if (!run_eeprom_cases())",
-         f"uncovered entry {parsed_by_unit['eeprom_persistence'].labels['eeprom_task_wrapper']:#010x}",
-         "VQ_SH_ELF_EEPROM_COVERAGE_NEGATIVE"),
-    ))
+    omissions = [
+        (
+            "limiter",
+            "if (!run_limiter_cases())",
+            "uncovered entry 0x000d22a0",
+            "VQ_SH_ELF_PAYLOAD_COVERAGE_NEGATIVE",
+        )
+    ]
+    omissions.append(
+        (
+            "adapters",
+            "if (!run_adapter_cases())",
+            f"uncovered entry {layout.code_region_by_key['adapter_select_helper'].entry:#010x}",
+            "VQ_SH_ELF_ADAPTER_COVERAGE_NEGATIVE",
+        )
+    )
+    omissions.extend(
+        (
+            (
+                "selector",
+                "if (!run_selector_cases())",
+                f"uncovered entry {parsed_by_unit['selector_host'].labels['selector_host']:#010x}",
+                "VQ_SH_ELF_SELECTOR_COVERAGE_NEGATIVE",
+            ),
+            (
+                "feedback",
+                "if (!run_feedback_cases(&feedback_invocations))",
+                f"uncovered entry {parsed_by_unit['cruise_feedback_wrapper'].labels['cruise_feedback_wrapper']:#010x}",
+                "VQ_SH_ELF_FEEDBACK_COVERAGE_NEGATIVE",
+            ),
+            (
+                "cruise_free",
+                "if (!run_cruise_free_cases())",
+                f"uncovered entry {parsed_by_unit['cruise_free_selector'].labels['stationary_rx_wrapper']:#010x}",
+                "VQ_SH_ELF_CRUISE_FREE_COVERAGE_NEGATIVE",
+            ),
+            (
+                "eeprom",
+                "if (!run_eeprom_cases())",
+                f"uncovered entry {parsed_by_unit['eeprom_persistence'].labels['eeprom_task_wrapper']:#010x}",
+                "VQ_SH_ELF_EEPROM_COVERAGE_NEGATIVE",
+            ),
+        )
+    )
     negative_markers, negative_sources = [], []
     for name, call, expected_reason, prefix in omissions:
         if source.count(call) != 1:
@@ -387,21 +435,34 @@ def build_and_run_dynamic_harness(fixture, build_dir, *, parsed_by_unit, compose
         require_separate_storage(negative_elf, storage_regions)
         negative, records, invoke_words = execute(negative_elf)
         if marker not in negative.stdout:
-            raise VerificationError("negative harness does not preserve the existing semantic PASS marker")
+            raise VerificationError(
+                "negative harness does not preserve the existing semantic PASS marker"
+            )
         try:
-            require_payload_coverage(records, fixture, parsed_by_unit, invoke_words,
-                                     composed_image=composed_image, throttle_cluster=True, adapter_layout=layout)
+            require_payload_coverage(
+                records,
+                fixture,
+                parsed_by_unit,
+                invoke_words,
+                composed_image=composed_image,
+                throttle_cluster=True,
+                adapter_layout=layout,
+            )
         except VerificationError as error:
             if str(error) != expected_reason:
-                raise VerificationError(f"negative harness fails outside its omitted entry: {error}") from error
+                raise VerificationError(
+                    f"negative harness fails outside its omitted entry: {error}"
+                ) from error
         else:
             raise VerificationError(f"PC coverage accepts the omitted {name} cases")
         if negative_source.read_text(encoding="utf-8") != negative_text:
             raise VerificationError("negative harness source changes during verification")
         negative_markers.append(f"{prefix} status=PASS {expected_reason}")
-    if (source_path.read_text(encoding="utf-8") != source
-            or positive_source.read_text(encoding="utf-8") != source
-            or any(path.read_text(encoding="utf-8") != expected for path, expected in negative_sources)):
+    if (
+        source_path.read_text(encoding="utf-8") != source
+        or positive_source.read_text(encoding="utf-8") != source
+        or any(path.read_text(encoding="utf-8") != expected for path, expected in negative_sources)
+    ):
         raise VerificationError("harness source changes during verification")
     scope = ",".join((*PC_COVERAGE_UNITS, *ADAPTER_COVERAGE_UNITS, "throttle_cluster_prefix"))
     coverage_marker = f"VQ_SH_ELF_PAYLOAD_COVERAGE status=PASS scope=JK08A:{scope} "
@@ -414,8 +475,7 @@ def require_toolchain_version():
     first_line = result.stdout.splitlines()[0]
     if not first_line.endswith(f" {EXPECTED_SIMULATOR_VERSION}"):
         raise VerificationError(
-            f"simulator version is {first_line!r}, expected "
-            f"{EXPECTED_SIMULATOR_VERSION}"
+            f"simulator version is {first_line!r}, expected {EXPECTED_SIMULATOR_VERSION}"
         )
     gcc = run_command([GCC, "-dumpfullversion"]).stdout.strip()
     return first_line, gcc
@@ -423,90 +483,79 @@ def require_toolchain_version():
 
 def verify_simulator_memory():
     import verify_simulator_memory as simulator_memory
+
     try:
         simulator_memory.verify()
     except Exception as error:
-        raise VerificationError(f'simulator memory gate failed: {error}') from error
+        raise VerificationError(f"simulator memory gate failed: {error}") from error
 
 
 def verify_simulator_irq():
     import verify_simulator_irq as simulator_irq
+
     try:
         simulator_irq.verify()
     except Exception as error:
-        raise VerificationError(f'simulator IRQ gate failed: {error}') from error
+        raise VerificationError(f"simulator IRQ gate failed: {error}") from error
 
 
 def verify_eep_kernel(verbose=False):
     import verify_eep_kernel as eep_kernel
+
     try:
         eep_kernel.verify(verbose=verbose)
     except Exception as error:
-        raise VerificationError(f'EEPROM RAM-kernel gate failed: {error}') from error
+        raise VerificationError(f"EEPROM RAM-kernel gate failed: {error}") from error
 
 
 def _run_native_stages_sequential(verbose):
     try:
         import verify_launch_control
 
-        with stage('launch_control'):
-            lc_raw = verify_launch_control.verify(
-                verbose=verbose, check_toolchain=False
-            )
+        with stage("launch_control"):
+            lc_raw = verify_launch_control.verify(verbose=verbose, check_toolchain=False)
             launch_result = {
-                "instructions": lc_raw['instruction_count'],
-                "covered": lc_raw['covered_instructions'],
+                "instructions": lc_raw["instruction_count"],
+                "covered": lc_raw["covered_instructions"],
             }
     except Exception as error:
-        raise VerificationError(
-            f"Launch Control executable gate failed: {error}"
-        ) from error
+        raise VerificationError(f"Launch Control executable gate failed: {error}") from error
     try:
         import verify_can_telemetry
 
-        with stage('can_telemetry'):
-            telemetry_result = verify_can_telemetry.verify(
-                verbose=verbose, check_toolchain=False
-            )
+        with stage("can_telemetry"):
+            telemetry_result = verify_can_telemetry.verify(verbose=verbose, check_toolchain=False)
     except Exception as error:
-        raise VerificationError(
-            f"CAN telemetry executable gate failed: {error}"
-        ) from error
+        raise VerificationError(f"CAN telemetry executable gate failed: {error}") from error
     try:
         import verify_rotational_idle
 
-        with stage('rotational_idle'):
+        with stage("rotational_idle"):
             rotational_idle_result = verify_rotational_idle.verify(
                 verbose=verbose, check_toolchain=False
             )
     except Exception as error:
-        raise VerificationError(
-            f"Rotational Idle executable gate failed: {error}"
-        ) from error
+        raise VerificationError(f"Rotational Idle executable gate failed: {error}") from error
     try:
         import verify_live_tuning
 
-        with stage('live_tuning'):
-            live_tuning_result = verify_live_tuning.verify(
-                verbose=verbose, check_toolchain=False
-            )
+        with stage("live_tuning"):
+            live_tuning_result = verify_live_tuning.verify(verbose=verbose, check_toolchain=False)
     except Exception as error:
-        raise VerificationError(
-            f"Live Tuning executable gate failed: {error}"
-        ) from error
+        raise VerificationError(f"Live Tuning executable gate failed: {error}") from error
     return (
         launch_result,
         {
-            "instructions": telemetry_result['audit'].instructions,
-            "dynamic_cases": telemetry_result['dynamic_cases'],
+            "instructions": telemetry_result["audit"].instructions,
+            "dynamic_cases": telemetry_result["dynamic_cases"],
         },
         {
-            "instruction_count": rotational_idle_result['instruction_count'],
-            "covered_instructions": rotational_idle_result['covered_instructions'],
+            "instruction_count": rotational_idle_result["instruction_count"],
+            "covered_instructions": rotational_idle_result["covered_instructions"],
         },
         {
-            "instruction_count": live_tuning_result['instruction_count'],
-            "covered_instructions": live_tuning_result['covered_instructions'],
+            "instruction_count": live_tuning_result["instruction_count"],
+            "covered_instructions": live_tuning_result["covered_instructions"],
         },
     )
 
@@ -519,47 +568,51 @@ def verify(verbose=False, rom=None):
     """
     if rom is not None and rom not in runtime_targets.SUPPORTED_ROMS:
         raise VerificationError(
-            f"unsupported ROM {rom!r}; supported ROMs: "
-            f"{', '.join(runtime_targets.SUPPORTED_ROMS)}"
+            f"unsupported ROM {rom!r}; supported ROMs: {', '.join(runtime_targets.SUPPORTED_ROMS)}"
         )
     native = rom is None or rom in runtime_targets.EXACT_ROMS
     relocated_roms = (
-        runtime_targets.RELOCATED_ROMS if rom is None
+        runtime_targets.RELOCATED_ROMS
+        if rom is None
         else tuple(item for item in (rom,) if item in runtime_targets.RELOCATED_ROMS)
     )
-    with stage('toolchain'):
+    with stage("toolchain"):
         simulator, gcc_version = require_toolchain_version()
-    with stage('simulator_memory'):
+    with stage("simulator_memory"):
         verify_simulator_memory()
-    with stage('simulator_irq'):
+    with stage("simulator_irq"):
         verify_simulator_irq()
-    with stage('eep_kernel'):
+    with stage("eep_kernel"):
         verify_eep_kernel(verbose=verbose)
     with tempfile.TemporaryDirectory(prefix="vq-sh-elf-run-") as directory:
         build_dir = Path(directory)
         if native:
-            with stage('reconstruction_fixture'):
+            with stage("reconstruction_fixture"):
                 layout = layout_model.load_layout()
                 parsed_by_unit = assembly_model.validate_assembly_sources(layout)
-                blobs = assemble_all_units(
-                    layout, parsed_by_unit, build_dir, verbose=verbose
-                )
-                audit = assembly_model.validate_instruction_semantics(
-                    layout, parsed_by_unit, blobs
-                )
+                blobs = assemble_all_units(layout, parsed_by_unit, build_dir, verbose=verbose)
+                audit = assembly_model.validate_instruction_semantics(layout, parsed_by_unit, blobs)
                 composition = require_composition(layout, blobs)
                 verify_fuel_cut_consumer_binding(layout, composition, build_dir)
                 verify_throttle_scalar_consumer_binding(layout, composition, build_dir)
-                throttle_reconstruction = verify_throttle_cluster_binding(layout, composition, build_dir)
+                throttle_reconstruction = verify_throttle_cluster_binding(
+                    layout, composition, build_dir
+                )
                 fixture, relocated, differentiated, stubs = build_dynamic_fixture(
-                    composition, layout, parsed_by_unit, throttle_reconstruction=throttle_reconstruction
+                    composition,
+                    layout,
+                    parsed_by_unit,
+                    throttle_reconstruction=throttle_reconstruction,
                 )
-            with stage('map_switching'):
+            with stage("map_switching"):
                 dynamic_marker = build_and_run_dynamic_harness(
-                    fixture, build_dir, parsed_by_unit=parsed_by_unit,
-                    composed_image=composition.data, layout=layout,
+                    fixture,
+                    build_dir,
+                    parsed_by_unit=parsed_by_unit,
+                    composed_image=composition.data,
+                    layout=layout,
                 )
-        with stage('delay_slot_probe'):
+        with stage("delay_slot_probe"):
             incident_signal = verify_delay_slot_incident(build_dir)
 
     if native:
@@ -590,7 +643,7 @@ def verify(verbose=False, rom=None):
         try:
             import verify_runtime_targets
 
-            with stage('relocated_runtime_targets'):
+            with stage("relocated_runtime_targets"):
                 runtime_results = verify_runtime_targets.verify(
                     verbose=verbose, roms=relocated_roms
                 )
@@ -603,14 +656,12 @@ def verify(verbose=False, rom=None):
         try:
             import verify_live_tuning_1me3b
 
-            with stage('live_tuning_1me3b'):
+            with stage("live_tuning_1me3b"):
                 live_tuning_1me3b_result = verify_live_tuning_1me3b.verify(
                     verbose=verbose, check_toolchain=False
                 )
         except Exception as error:
-            raise VerificationError(
-                f"1ME3B Live Tuning executable gate failed: {error}"
-            ) from error
+            raise VerificationError(f"1ME3B Live Tuning executable gate failed: {error}") from error
     fields = [
         ("scope", "full" if rom is None else f"rom:{rom}"),
         ("simulator", EXPECTED_SIMULATOR_VERSION),
@@ -625,25 +676,24 @@ def verify(verbose=False, rom=None):
             ("direct_branches", audit.direct_branches),
             ("indirect_transfers", audit.indirect_transfers),
             ("composition_sha256", composition.sha256),
-            ("launch_control_instructions", launch_result['instructions']),
-            ("launch_control_covered", launch_result['covered']),
-            ("can_telemetry_instructions", telemetry_result['instructions']),
-            ("can_telemetry_cases", telemetry_result['dynamic_cases']),
-            ("rotational_idle_instructions", rotational_idle_result['instruction_count']),
-            ("rotational_idle_covered", rotational_idle_result['covered_instructions']),
-            ("live_tuning_instructions", live_tuning_result['instruction_count']),
-            ("live_tuning_covered", live_tuning_result['covered_instructions']),
+            ("launch_control_instructions", launch_result["instructions"]),
+            ("launch_control_covered", launch_result["covered"]),
+            ("can_telemetry_instructions", telemetry_result["instructions"]),
+            ("can_telemetry_cases", telemetry_result["dynamic_cases"]),
+            ("rotational_idle_instructions", rotational_idle_result["instruction_count"]),
+            ("rotational_idle_covered", rotational_idle_result["covered_instructions"]),
+            ("live_tuning_instructions", live_tuning_result["instruction_count"]),
+            ("live_tuning_covered", live_tuning_result["covered_instructions"]),
         ]
     if relocated_roms:
         fields += [
             ("runtime_targets", len(runtime_results)),
-            ("runtime_target_cases",
-             sum(item['dynamic_cases'] for item in runtime_results)),
+            ("runtime_target_cases", sum(item["dynamic_cases"] for item in runtime_results)),
         ]
     if live_tuning_1me3b_result is not None:
         fields += [
-            ("live_tuning_1me3b_instructions", live_tuning_1me3b_result['instruction_count']),
-            ("live_tuning_1me3b_covered", live_tuning_1me3b_result['covered_instructions']),
+            ("live_tuning_1me3b_instructions", live_tuning_1me3b_result["instruction_count"]),
+            ("live_tuning_1me3b_covered", live_tuning_1me3b_result["covered_instructions"]),
         ]
     if native:
         fields += [
@@ -655,9 +705,7 @@ def verify(verbose=False, rom=None):
         ("incident_address", f"{INCIDENT_ADDRESS:#x}"),
         ("unsafe_signal", incident_signal),
     ]
-    print("VQ_SH_ELF_VERIFY status=PASS " + " ".join(
-        f"{name}={value}" for name, value in fields
-    ))
+    print("VQ_SH_ELF_VERIFY status=PASS " + " ".join(f"{name}={value}" for name, value in fields))
     if verbose:
         print(f"TOOLCHAIN {simulator}")
 

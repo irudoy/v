@@ -91,7 +91,9 @@ def encode_fc(
     st_min: int = 0,
     pad_byte: int = 0x00,
 ) -> bytes:
-    return pad_frame(bytes(((PCI_FC << 4) | (fs & 0x0F), block_size & 0xFF, st_min & 0xFF)), pad_byte=pad_byte)
+    return pad_frame(
+        bytes(((PCI_FC << 4) | (fs & 0x0F), block_size & 0xFF, st_min & 0xFF)), pad_byte=pad_byte
+    )
 
 
 class IsoTpTransport:
@@ -209,7 +211,10 @@ class IsoTpTransport:
                         f"ISO-TP timeout after {timeout_s:.3f}s waiting for CAN ID 0x{self.rx_id:03X}"
                     )
                 continue
-            if frame.arbitration_id == self.rx_id and bool(frame.is_extended_id) == self.is_extended_id:
+            if (
+                frame.arbitration_id == self.rx_id
+                and bool(frame.is_extended_id) == self.is_extended_id
+            ):
                 return frame
 
     def _wait_flow_control(self) -> tuple[int, float]:
@@ -237,7 +242,9 @@ class IsoTpTransport:
                 waits += 1
                 log.warning("ISO-TP Flow Control WAIT (%d/%d)", waits, self.max_wft)
                 if waits > self.max_wft:
-                    raise TransportTimeoutError(f"ISO-TP Flow Control WAIT limit exceeded ({self.max_wft})")
+                    raise TransportTimeoutError(
+                        f"ISO-TP Flow Control WAIT limit exceeded ({self.max_wft})"
+                    )
                 deadline = self._clock() + max(0.0, self.n_bs_timeout_s)
                 continue
             if fs == FS_OVERFLOW:
@@ -301,7 +308,9 @@ class IsoTpTransport:
                     raise TransportError(f"invalid ISO-TP SF length {length} in {first.data.hex()}")
                 return first.data[1 : 1 + length]
             if pci != PCI_FF:
-                raise TransportError(f"unexpected ISO-TP PCI 0x{pci:X} starting RX ({first.data.hex()})")
+                raise TransportError(
+                    f"unexpected ISO-TP PCI 0x{pci:X} starting RX ({first.data.hex()})"
+                )
             break
 
         if len(first.data) < 8:
@@ -314,7 +323,14 @@ class IsoTpTransport:
 
         buf = bytearray(first.data[2:8])
         expected_sn = 1
-        self._send_raw(encode_fc(fs=FS_CTS, block_size=self.rx_block_size, st_min=self.rx_st_min, pad_byte=self.pad_byte))
+        self._send_raw(
+            encode_fc(
+                fs=FS_CTS,
+                block_size=self.rx_block_size,
+                st_min=self.rx_st_min,
+                pad_byte=self.pad_byte,
+            )
+        )
         frames_since_fc = 0
 
         while len(buf) < total_len:
@@ -338,7 +354,9 @@ class IsoTpTransport:
             sn = cf.data[0] & 0x0F
             if sn != expected_sn:
                 log.warning("ISO-TP CF sequence mismatch: got %d, expected %d", sn, expected_sn)
-                raise TransportError(f"ISO-TP CF sequence mismatch: got {sn}, expected {expected_sn}")
+                raise TransportError(
+                    f"ISO-TP CF sequence mismatch: got {sn}, expected {expected_sn}"
+                )
             expected_sn = (expected_sn + 1) & 0x0F
             rem = total_len - len(buf)
             need = min(7, rem)
@@ -349,7 +367,11 @@ class IsoTpTransport:
                 )
             buf.extend(cf.data[1 : 1 + need])
             frames_since_fc += 1
-            if len(buf) < total_len and self.rx_block_size > 0 and frames_since_fc >= self.rx_block_size:
+            if (
+                len(buf) < total_len
+                and self.rx_block_size > 0
+                and frames_since_fc >= self.rx_block_size
+            ):
                 self._send_raw(
                     encode_fc(
                         fs=FS_CTS,
@@ -375,7 +397,12 @@ class IsoTpTransport:
         cur_timeout = timeout_s
         while True:
             resp = self.recv_pdu(timeout_s=cur_timeout)
-            if len(resp) >= 3 and resp[0] == 0x7F and resp[1] == req_sid and resp[2] == NRC_RESPONSE_PENDING:
+            if (
+                len(resp) >= 3
+                and resp[0] == 0x7F
+                and resp[1] == req_sid
+                and resp[2] == NRC_RESPONSE_PENDING
+            ):
                 log.warning("ECU NRC 0x78 ResponsePending for SID 0x%02X", req_sid)
                 rem_pending = pending_deadline - self._clock()
                 if rem_pending <= 0.0:
@@ -432,7 +459,9 @@ class PythonCanBusAdapter:
     def close(self) -> None:
         gs_dev = None
         try:
-            from tools.hitachi_flasher.candlelight_isotp import extract_gs_usb_device_from_python_can
+            from tools.hitachi_flasher.candlelight_isotp import (
+                extract_gs_usb_device_from_python_can,
+            )
 
             gs_dev = extract_gs_usb_device_from_python_can(self._bus)
         except Exception:
@@ -506,7 +535,9 @@ def open_python_can_transport(
                 return hw, hw
 
         native_bus = open_native_gs_usb_bus(channel=channel, bitrate=bitrate)
-        return IsoTpTransport(native_bus, tx_id=tx_id, rx_id=rx_id, is_extended_id=is_extended_id), native_bus
+        return IsoTpTransport(
+            native_bus, tx_id=tx_id, rx_id=rx_id, is_extended_id=is_extended_id
+        ), native_bus
 
     try:
         import can  # lazy import

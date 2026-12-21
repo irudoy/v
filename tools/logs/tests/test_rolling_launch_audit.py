@@ -76,9 +76,7 @@ class HoldAuditTest(unittest.TestCase):
     def test_the_one_group_configuration_catches_a_fraction_off_the_model(self):
         samples = launch_law(simulate(SPEEDS))
         index = 9
-        samples[index] = replace(
-            samples[index], torque_fraction=samples[index].torque_fraction - 1
-        )
+        samples[index] = replace(samples[index], torque_fraction=samples[index].torque_fraction - 1)
         (run,) = audit.audit_hold(samples, HISTORICAL)
         self.assertIn(samples[index].tick, failed_ticks(run))
 
@@ -98,8 +96,7 @@ class HoldAuditTest(unittest.TestCase):
         self.assertIsNotNone(samples[index].torque_fraction)
         samples[index] = replace(
             samples[index],
-            torque_fraction=samples[index].torque_fraction
-            + 3 * HISTORICAL.u_rate_limit,
+            torque_fraction=samples[index].torque_fraction + 3 * HISTORICAL.u_rate_limit,
         )
         (run,) = audit.audit_hold(samples, HISTORICAL)
         self.assertIn(samples[index].tick, failed_ticks(run))
@@ -109,28 +106,54 @@ class HoldAuditTest(unittest.TestCase):
             "dynamic_page": {"configuration_field": "telemetry_page_configuration"},
             "configurations": [
                 {"id": 0, "groups": [[]]},
-                {"id": 1, "groups": [[k for k, v in audit.HOLD_SOURCES.items() if v in LAUNCH_LAW[0][1]]]},
-                {"id": 2, "groups": [
-                    [k for k, v in audit.HOLD_SOURCES.items() if v in LAUNCH_LAW_INTEGRATOR[0][1]],
-                    [k for k, v in audit.HOLD_SOURCES.items() if v in LAUNCH_LAW_INTEGRATOR[1][1]],
-                ]},
-                {"id": 3, "groups": [[k for k, v in audit.HOLD_SOURCES.items() if v in RL6_LAW[0][1]]]},
-                {"id": 4, "groups": [
-                    [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_ACTUATION[0][1]],
-                    [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_ACTUATION[1][1]],
-                ]},
-                {"id": 5, "groups": [
-                    [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_INPUTS[0][1]],
-                    [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_INPUTS[1][1]],
-                ]},
-                {"id": 6, "groups": [[k for k, v in audit.HOLD_SOURCES.items() if v in RL6_RELEASE[0][1]]]},
+                {
+                    "id": 1,
+                    "groups": [[k for k, v in audit.HOLD_SOURCES.items() if v in LAUNCH_LAW[0][1]]],
+                },
+                {
+                    "id": 2,
+                    "groups": [
+                        [
+                            k
+                            for k, v in audit.HOLD_SOURCES.items()
+                            if v in LAUNCH_LAW_INTEGRATOR[0][1]
+                        ],
+                        [
+                            k
+                            for k, v in audit.HOLD_SOURCES.items()
+                            if v in LAUNCH_LAW_INTEGRATOR[1][1]
+                        ],
+                    ],
+                },
+                {
+                    "id": 3,
+                    "groups": [[k for k, v in audit.HOLD_SOURCES.items() if v in RL6_LAW[0][1]]],
+                },
+                {
+                    "id": 4,
+                    "groups": [
+                        [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_ACTUATION[0][1]],
+                        [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_ACTUATION[1][1]],
+                    ],
+                },
+                {
+                    "id": 5,
+                    "groups": [
+                        [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_INPUTS[0][1]],
+                        [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_INPUTS[1][1]],
+                    ],
+                },
+                {
+                    "id": 6,
+                    "groups": [
+                        [k for k, v in audit.HOLD_SOURCES.items() if v in RL6_RELEASE[0][1]]
+                    ],
+                },
             ],
         }
         page = audit.DynamicPage.of(legacy_profile)
         self.assertEqual(page.field, "telemetry_page_configuration")
-        values = {
-            name: 7 for name in (*audit.TELEMETRY_SOURCES, *audit.HOLD_SOURCES)
-        }
+        values = {name: 7 for name in (*audit.TELEMETRY_SOURCES, *audit.HOLD_SOURCES)}
         expected = {
             0: set(),
             1: LAUNCH_LAW[0][1],
@@ -162,9 +185,7 @@ class HoldAuditTest(unittest.TestCase):
     def test_a_fraction_off_the_model_fails(self):
         samples = simulate(SPEEDS)
         index = 6
-        samples[index] = replace(
-            samples[index], torque_fraction=samples[index].torque_fraction + 1
-        )
+        samples[index] = replace(samples[index], torque_fraction=samples[index].torque_fraction + 1)
         (run,) = audit.audit_hold(samples, HISTORICAL)
         # The next step starts from the published fraction, so the rate limit
         # may hold it; the changed tick fails in every case.
@@ -173,22 +194,20 @@ class HoldAuditTest(unittest.TestCase):
     def test_an_integrator_off_the_model_fails(self):
         samples = simulate(SPEEDS)
         index = 8
-        samples[index] = replace(
-            samples[index], integrator=samples[index].integrator - 16
-        )
+        samples[index] = replace(samples[index], integrator=samples[index].integrator - 16)
         (run,) = audit.audit_hold(samples, HISTORICAL)
         self.assertIn(
-            (samples[index].tick, f"integrator {samples[index].integrator}, "
-             f"model {samples[index].integrator + 16}"),
+            (
+                samples[index].tick,
+                f"integrator {samples[index].integrator}, model {samples[index].integrator + 16}",
+            ),
             run.failures,
         )
 
     def test_an_error_outside_the_window_fails(self):
         samples = simulate(SPEEDS)
         index = 5
-        samples[index] = replace(
-            samples[index], speed_error=HISTORICAL.abort_above + 1
-        )
+        samples[index] = replace(samples[index], speed_error=HISTORICAL.abort_above + 1)
         (run,) = audit.audit_hold(samples, HISTORICAL)
         self.assertIn(
             (samples[index].tick, "speed error outside the abort window"),
@@ -198,9 +217,7 @@ class HoldAuditTest(unittest.TestCase):
     def test_missing_cuts_fall_below_the_owed_bound(self):
         samples = simulate(SPEEDS)
         frozen = samples[2].cut_requests
-        samples = [
-            replace(s, cut_requests=frozen) if s.tick >= 2 else s for s in samples
-        ]
+        samples = [replace(s, cut_requests=frozen) if s.tick >= 2 else s for s in samples]
         (run,) = audit.audit_hold(samples, HISTORICAL)
         self.assertEqual(run.requested_cuts, 0)
         self.assertFalse(run.requested_cuts_inside)
@@ -234,10 +251,7 @@ class HoldAuditTest(unittest.TestCase):
         self.assertIsNone(run.requested_cuts_inside)
 
     def test_a_run_without_the_hold_fields_is_a_coverage_gap(self):
-        samples = [
-            replace(s, integrator=None, speed_error=None)
-            for s in simulate(SPEEDS)
-        ]
+        samples = [replace(s, integrator=None, speed_error=None) for s in simulate(SPEEDS)]
         (run,) = audit.audit_hold(samples, HISTORICAL)
         active = len(active_indices(samples))
         self.assertEqual(run.gap, audit.CoverageGap(active, active, (None,)))
@@ -267,25 +281,25 @@ class HoldAuditTest(unittest.TestCase):
             # A hold-mode capture of the current runtime without the inputs
             # configuration is a coverage gap of the classification.
             "current runtime without the veto geometry": (
-                configure(simulate(SPEEDS), *RL6_LAW), CALIBRATION, 0,
+                configure(simulate(SPEEDS), *RL6_LAW),
+                CALIBRATION,
+                0,
             ),
             "current runtime under the default configuration": (
-                configure(simulate(SPEEDS), DEFAULT_PAGE), CALIBRATION, 1,
+                configure(simulate(SPEEDS), DEFAULT_PAGE),
+                CALIBRATION,
+                1,
             ),
         }
         for name, (samples, calibration, status) in cases.items():
             with self.subTest(name):
                 capture = audit.Capture(Path("hold.mlg"), "0" * 64, tuple(samples))
                 with (
-                    mock.patch.object(
-                        audit, "read_calibration", return_value=calibration
-                    ),
+                    mock.patch.object(audit, "read_calibration", return_value=calibration),
                     mock.patch.object(audit, "read_capture", return_value=capture),
                     contextlib.redirect_stdout(io.StringIO()),
                 ):
-                    self.assertEqual(
-                        audit.main(["--image", "image.bin", "hold.mlg"]), status
-                    )
+                    self.assertEqual(audit.main(["--image", "image.bin", "hold.mlg"]), status)
 
     def test_the_run_uses_the_slot_of_the_selected_map(self):
         trimmed = model.Slot(rolling_ki=2, rolling_trim=20, floor_command=120)
@@ -295,12 +309,14 @@ class HoldAuditTest(unittest.TestCase):
             rolling_enable_mask=0x08,
             slots=(SLOT,) * 3 + (trimmed, SLOT),
         )
-        calibration = historical_calibration(model_calibration, slots=(
-            (audit.HoldSlot(3),) * 3
-            + (audit.HoldSlot(2, 20, 120, 824), audit.HoldSlot(3))
-        ))
+        calibration = historical_calibration(
+            model_calibration,
+            slots=((audit.HoldSlot(3),) * 3 + (audit.HoldSlot(2, 20, 120, 824), audit.HoldSlot(3))),
+        )
         samples = simulate(
-            SPEEDS, calibration=model_calibration, table=TRIM_TABLE,
+            SPEEDS,
+            calibration=model_calibration,
+            table=TRIM_TABLE,
             active_index=3,
         )
         (run,) = audit.audit_hold(samples, calibration)
@@ -311,15 +327,11 @@ class HoldAuditTest(unittest.TestCase):
         self.assertEqual(run.floor_ticks, 0)
 
         # The replay with the gain of Map 1 disagrees with the integrator.
-        (wrong,) = audit.audit_hold(
-            [replace(s, map_index=0) for s in samples], calibration
-        )
+        (wrong,) = audit.audit_hold([replace(s, map_index=0) for s in samples], calibration)
         self.assertNotEqual(wrong.failures, ())
 
         with self.assertRaisesRegex(ValueError, "one selected map"):
-            audit.audit_hold(
-                [replace(s, map_index=None) for s in samples], calibration
-            )
+            audit.audit_hold([replace(s, map_index=None) for s in samples], calibration)
 
     def test_floor_ticks_count_the_clipped_trim(self):
         calibration = historical_calibration(
@@ -333,9 +345,7 @@ class HoldAuditTest(unittest.TestCase):
         (run,) = audit.audit_hold(clipped, calibration)
         self.assertEqual(run.floor_ticks, active)
         # A stock command whose full trim reaches the floor is not clipped.
-        (run,) = audit.audit_hold(
-            [replace(s, final_timing_raw=10) for s in samples], calibration
-        )
+        (run,) = audit.audit_hold([replace(s, final_timing_raw=10) for s in samples], calibration)
         self.assertEqual(run.floor_ticks, 0)
 
     def test_the_stock_command_follows_the_final_timing(self):
@@ -364,20 +374,32 @@ class CurrentRunTest(unittest.TestCase):
 
     def test_the_packed_views_follow_the_model(self):
         state = next(
-            model.decode_state(*model.encode_state(
-                replace(model.RuntimeState(), **{
-                    "phase": model.Phase.ACTIVE,
-                    "branch": model.Branch.ROLLING,
-                    "run_ticks": 3, "target_speed": 500, "selected_target": 500,
-                    "law_output": 700, "torque_fraction": 700,
-                    "applied_trim": 20, "active_max_trim": 20,
-                    "stock_command": 90, "effective_command": 110,
-                    "applied_efficiency": 824, "actuation_ready": True,
-                    "cut_fraction": model.cut_fraction(700, 824),
-                    "input_status": 7, "accepted_button": model.BUTTON_CANCEL,
-                }),
-                model.SparkCutState(),
-            ))
+            model.decode_state(
+                *model.encode_state(
+                    replace(
+                        model.RuntimeState(),
+                        **{
+                            "phase": model.Phase.ACTIVE,
+                            "branch": model.Branch.ROLLING,
+                            "run_ticks": 3,
+                            "target_speed": 500,
+                            "selected_target": 500,
+                            "law_output": 700,
+                            "torque_fraction": 700,
+                            "applied_trim": 20,
+                            "active_max_trim": 20,
+                            "stock_command": 90,
+                            "effective_command": 110,
+                            "applied_efficiency": 824,
+                            "actuation_ready": True,
+                            "cut_fraction": model.cut_fraction(700, 824),
+                            "input_status": 7,
+                            "accepted_button": model.BUTTON_CANCEL,
+                        },
+                    ),
+                    model.SparkCutState(),
+                )
+            )
             for _ in (0,)
         )[0]
         self.assertEqual(state.wire_mode_trim & audit.MODE_TRIM_VALUE_MASK, 20)
@@ -388,9 +410,7 @@ class CurrentRunTest(unittest.TestCase):
         self.assertTrue(state.wire_efficiency >> audit.EFFICIENCY_READY_BIT & 1)
         self.assertEqual(state.wire_status & audit.STATUS_KIND_MASK, model.Branch.ROLLING)
         self.assertEqual(state.wire_status & audit.STATUS_INPUTS_MASK, audit.STATUS_INPUTS_MASK)
-        self.assertEqual(
-            state.wire_status & audit.STATUS_BUTTON_MASK, 1 << audit.STATUS_CANCEL_BIT
-        )
+        self.assertEqual(state.wire_status & audit.STATUS_BUTTON_MASK, 1 << audit.STATUS_CANCEL_BIT)
         self.assertTrue(state.wire_status >> audit.STATUS_READY_BIT & 1)
         released = replace(state, accepted_button=model.BUTTON_RELEASED)
         self.assertEqual(
@@ -422,9 +442,7 @@ class CurrentRunTest(unittest.TestCase):
             with self.subTest(name):
                 samples = configure(simulation(), *RL6_LAW)
                 index = 7
-                samples = changed(
-                    samples, index, law_output=(samples[index].law_output + 7) % 1000
-                )
+                samples = changed(samples, index, law_output=(samples[index].law_output + 7) % 1000)
                 (run,) = audit.audit_hold(samples, settings)
                 self.assertIn(samples[index].tick, failed_ticks(run))
 
@@ -464,7 +482,8 @@ class CurrentRunTest(unittest.TestCase):
             with self.subTest(name):
                 samples = configure(simulation(), *RL6_ACTUATION)
                 index = next(
-                    i for i, s in enumerate(samples)
+                    i
+                    for i, s in enumerate(samples)
                     if s.phase == model.Phase.ACTIVE and s.cut_fraction
                 )
                 samples = changed(samples, index, cut_fraction=samples[index].cut_fraction - 1)
@@ -475,8 +494,7 @@ class CurrentRunTest(unittest.TestCase):
         samples = configure(speed_run(), *RL6_ACTUATION)
         frozen = samples[2].cut_requests
         missing = [
-            replace(s, cut_requests=frozen)
-            if s.tick >= 2 and s.cut_requests is not None else s
+            replace(s, cut_requests=frozen) if s.tick >= 2 and s.cut_requests is not None else s
             for s in samples
         ]
         (run,) = audit.audit_hold(missing, SPEED_SETTINGS)
@@ -484,7 +502,8 @@ class CurrentRunTest(unittest.TestCase):
         self.assertFalse(run.requested_cuts_inside)
         # Between two snapshots the requests stay within six of the owed cuts.
         index = next(
-            i for i, s in enumerate(samples)
+            i
+            for i, s in enumerate(samples)
             if s.phase == model.Phase.ACTIVE and s.consumed_q_sum is not None and i > 6
         )
         jump = changed(samples, index, cut_requests=(samples[index].cut_requests + 7) & 0xFF)
@@ -493,7 +512,8 @@ class CurrentRunTest(unittest.TestCase):
         end = 2 + len(SPEEDS)
         extra = [
             replace(s, cut_requests=(s.cut_requests + 8) & 0xFF)
-            if s.tick >= end and s.cut_requests is not None else s
+            if s.tick >= end and s.cut_requests is not None
+            else s
             for s in samples
         ]
         (run,) = audit.audit_hold(extra, SPEED_SETTINGS)
@@ -514,24 +534,26 @@ class CurrentRunTest(unittest.TestCase):
                 self.assertEqual(run.input_ticks, run.end_tick - run.start_tick + 1)
         samples = configure(speed_run(), *RL6_INPUTS, offset=1)
         group0 = next(
-            i for i, s in enumerate(samples)
+            i
+            for i, s in enumerate(samples)
             if s.phase == model.Phase.ACTIVE and s.status is not None and i > 4
         )
         group1 = group0 + 1
         cases = {
             "effective command": changed(
-                samples, group1,
+                samples,
+                group1,
                 effective_command=samples[group1].effective_command + 1,
             ),
-            "RPM sample": changed(
-                samples, group1, rpm_sample=samples[group1].rpm_sample + 40
-            ),
+            "RPM sample": changed(samples, group1, rpm_sample=samples[group1].rpm_sample + 40),
             "target": changed(
-                samples, group0,
+                samples,
+                group0,
                 selected_target=samples[group0].selected_target + 1,
             ),
             "speed inputs": changed(
-                samples, group0,
+                samples,
+                group0,
                 status=samples[group0].status & ~audit.STATUS_INPUTS_MASK,
             ),
             "speed frame age": changed(
@@ -555,8 +577,7 @@ class CurrentRunTest(unittest.TestCase):
         samples = configure(speed_run(), *RL6_RELEASE)
         release = 2 + len(SPEEDS)
         late = [
-            replace(s, cut_requests=(s.cut_requests + 1) & 0xFF)
-            if s.tick > release else s
+            replace(s, cut_requests=(s.cut_requests + 1) & 0xFF) if s.tick > release else s
             for s in samples
         ]
         (run,) = audit.audit_hold(late, SPEED_SETTINGS)
@@ -572,16 +593,14 @@ class CurrentRunTest(unittest.TestCase):
         self.assertEqual(run.failures, ())
         self.assertEqual(run.release_cuts, 0)
         restored = [
-            replace(s, cut_fraction=model.U_ONE) if s.tick > release else s
-            for s in samples
+            replace(s, cut_fraction=model.U_ONE) if s.tick > release else s for s in samples
         ]
         (run,) = audit.audit_hold(restored, SPEED_SETTINGS)
         self.assertEqual(run.release_cuts, 0)
         self.assertEqual(failed_ticks(run), set(range(release + 1, len(samples))))
         self.assertEqual(run_main(restored, SPEED_SETTINGS)[0], 1)
         late = [
-            replace(s, cut_requests=(s.cut_requests + 1) & 0xFF)
-            if s.tick >= release + 7 else s
+            replace(s, cut_requests=(s.cut_requests + 1) & 0xFF) if s.tick >= release + 7 else s
             for s in samples
         ]
         (run,) = audit.audit_hold(late, SPEED_SETTINGS)
@@ -589,7 +608,7 @@ class CurrentRunTest(unittest.TestCase):
         self.assertEqual(failed_ticks(run), {release + 7})
         self.assertEqual(run_main(late, SPEED_SETTINGS)[0], 1)
         # A gap ends the interval that the release snapshot bounds.
-        gap = late[:release + 5] + late[release + 6:]
+        gap = late[: release + 5] + late[release + 6 :]
         (run,) = audit.audit_hold(gap, SPEED_SETTINGS)
         self.assertEqual(run.release_cuts, 0)
         self.assertEqual(run.failures, ())
@@ -601,13 +620,14 @@ class CurrentRunTest(unittest.TestCase):
             with self.subTest(name):
                 samples = configure(simulation(), *RL6_RELEASE)
                 release = next(
-                    index for index in range(len(samples))
-                    if index and samples[index - 1].phase == model.Phase.ACTIVE
+                    index
+                    for index in range(len(samples))
+                    if index
+                    and samples[index - 1].phase == model.Phase.ACTIVE
                     and samples[index].phase != model.Phase.ACTIVE
                 )
                 successor = [
-                    replace(s, cut_requests=(s.cut_requests + 1) & 0xFF)
-                    if index > release else s
+                    replace(s, cut_requests=(s.cut_requests + 1) & 0xFF) if index > release else s
                     for index, s in enumerate(samples)
                 ]
                 (run,) = audit.audit_hold(successor, settings)
@@ -618,8 +638,7 @@ class CurrentRunTest(unittest.TestCase):
                 # the tooth handlers of the release tick precede the engine
                 # pass that accepts RELEASED.
                 boundary = [
-                    replace(s, cut_requests=(s.cut_requests + 1) & 0xFF)
-                    if index >= release else s
+                    replace(s, cut_requests=(s.cut_requests + 1) & 0xFF) if index >= release else s
                     for index, s in enumerate(samples)
                 ]
                 (run,) = audit.audit_hold(boundary, settings)
@@ -630,8 +649,7 @@ class CurrentRunTest(unittest.TestCase):
         samples = configure(speed_run(), *RL6_INPUTS)
         active = active_indices(samples)
         tampered = [
-            replace(s, speed_sample=0xFFFF)
-            if i in active and s.speed_sample is not None else s
+            replace(s, speed_sample=0xFFFF) if i in active and s.speed_sample is not None else s
             for i, s in enumerate(samples)
         ]
         (run,) = audit.audit_hold(tampered, SPEED_SETTINGS)
@@ -719,7 +737,8 @@ class CurrentRunTest(unittest.TestCase):
         (run,) = audit.audit_hold(samples, RPM_SETTINGS)
         self.assertEqual(run.target_check, "checked")
         first_active = next(
-            i for i, s in enumerate(samples)
+            i
+            for i, s in enumerate(samples)
             if s.selected_target is not None and s.phase == model.Phase.ACTIVE
         )
         tampered = changed(
@@ -733,21 +752,23 @@ class CurrentRunTest(unittest.TestCase):
 
         def timing(word_of_tick):
             frames = tuple(
-                (s.tick * audit.TICK_MS + 1.0,
-                 bytes(4) + word_of_tick(s.tick, s).to_bytes(2, "big"))
+                (
+                    s.tick * audit.TICK_MS + 1.0,
+                    bytes(4) + word_of_tick(s.tick, s).to_bytes(2, "big"),
+                )
                 for s in samples
             )
             return audit.TraceTiming(
                 first_page_ms=tuple(s.tick * audit.TICK_MS + 5.0 for s in samples),
                 last_page_ms=tuple(s.tick * audit.TICK_MS + 8.0 for s in samples),
-                button_frames=(), dashboard_frames=(), bus_frames={0x284: frames},
+                button_frames=(),
+                dashboard_frames=(),
+                bus_frames={0x284: frames},
             )
 
         recorded = timing(lambda _tick, s: round(s.speed_kmh * 10) * 10 + 3)
         (run,) = audit.audit_hold(samples, SPEED_SETTINGS, timing=recorded)
-        checked = sum(
-            samples[i].speed_sample is not None for i in active_indices(samples)
-        )
+        checked = sum(samples[i].speed_sample is not None for i in active_indices(samples))
         self.assertEqual(run.failures, ())
         self.assertEqual(run.speed_source_ticks, checked)
         self.assertIsNone(audit.audit_hold(samples, SPEED_SETTINGS)[0].speed_source_ticks)
@@ -761,8 +782,7 @@ class CurrentRunTest(unittest.TestCase):
         # invalid frame matches no valid frame.
         window = range(tick - MODEL_CALIBRATION.speed_frame_age_limit - 2, tick + 1)
         invalid = timing(
-            lambda frame_tick, s: 0xFFFF if frame_tick in window
-            else round(s.speed_kmh * 10) * 10
+            lambda frame_tick, s: 0xFFFF if frame_tick in window else round(s.speed_kmh * 10) * 10
         )
         zero = changed(samples, index, speed_sample=0)
         (run,) = audit.audit_hold(zero, SPEED_SETTINGS, timing=invalid)
@@ -771,8 +791,7 @@ class CurrentRunTest(unittest.TestCase):
     def test_a_q_without_an_applied_command_fails(self):
         samples = configure(speed_run(), *RL6_RELEASE)
         index = next(
-            i for i, s in enumerate(samples)
-            if s.phase == model.Phase.ACTIVE and s.cut_fraction
+            i for i, s in enumerate(samples) if s.phase == model.Phase.ACTIVE and s.cut_fraction
         )
         status = samples[index].status & ~(1 << audit.STATUS_READY_BIT)
         (run,) = audit.audit_hold(changed(samples, index, status=status), SPEED_SETTINGS)
@@ -798,7 +817,7 @@ class CurrentRunTest(unittest.TestCase):
                 0,
             ),
             "page change inside the run": (
-                default[: active[3]] + audited[active[3]:],
+                default[: active[3]] + audited[active[3] :],
                 audit.CoverageGap(3, len(active), (0,)),
                 0,
             ),
@@ -821,9 +840,7 @@ class CurrentRunTest(unittest.TestCase):
         default = audit.Capture(
             Path("default.mlg"), "0" * 64, tuple(configure(speed_run(), DEFAULT_PAGE))
         )
-        hold = audit.Capture(
-            Path("hold.mlg"), "1" * 64, tuple(configure(speed_run(), *RL6_INPUTS))
-        )
+        hold = audit.Capture(Path("hold.mlg"), "1" * 64, tuple(configure(speed_run(), *RL6_INPUTS)))
         with (
             mock.patch.object(audit, "read_calibration", return_value=SPEED_SETTINGS),
             mock.patch.object(audit, "read_capture", side_effect=[default, hold]),

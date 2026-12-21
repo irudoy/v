@@ -215,16 +215,18 @@ class EfficiencyTable:
 
 @dataclass(frozen=True)
 class Slot:
-    stationary_rpm_native: int = 320        # 4000 RPM (12.5 RPM/count)
+    stationary_rpm_native: int = 320  # 4000 RPM (12.5 RPM/count)
     stationary_soft_width_native: int = 20  # 250 RPM soft zone (0 = hard two-step)
     rolling_ki: int = 4
     stationary_trim: int = 20
     rolling_trim: int = 20
-    floor_command: int = 120                # 110 - 120 = -10 deg BTDC
+    floor_command: int = 120  # 110 - 120 = -10 deg BTDC
     reserved_09: int = 0
     reserved_0a: int = 0
 
-    def is_valid(self, min_rpm_native: int, live_rpm_min_native: int, live_rpm_max_native: int) -> bool:
+    def is_valid(
+        self, min_rpm_native: int, live_rpm_min_native: int, live_rpm_max_native: int
+    ) -> bool:
         return (
             _integer(self.stationary_rpm_native, live_rpm_min_native, live_rpm_max_native)
             and _integer(self.stationary_soft_width_native, 0, 32767)
@@ -248,16 +250,16 @@ class Calibration:
     coolant_min: int = 0
     coolant_max: int = 255
     speed_frame_age_limit: int = 10
-    stationary_max_speed: int = 50          # 5.0 km/h (0.1 km/h units)
-    rolling_min_speed: int = 200            # 20.0 km/h
-    rolling_max_speed: int = 1200           # 120.0 km/h (0 disables upper bound)
-    min_rpm_native: int = 40                # 500 RPM (above 0 so MSCF v2 RPM==0 stays disjoint)
-    stationary_min_pedal: int = 100         # ~45% pedal on 0xFFFF2672 (45..170)
+    stationary_max_speed: int = 50  # 5.0 km/h (0.1 km/h units)
+    rolling_min_speed: int = 200  # 20.0 km/h
+    rolling_max_speed: int = 1200  # 120.0 km/h (0 disables upper bound)
+    min_rpm_native: int = 40  # 500 RPM (above 0 so MSCF v2 RPM==0 stays disjoint)
+    stationary_min_pedal: int = 100  # ~45% pedal on 0xFFFF2672 (45..170)
     rolling_min_pedal: int = 1
-    stationary_trim_band_native: int = 32   # 400 RPM approach band (0 = immediate)
-    rpm_step_native: int = 8                # 100 RPM per RES/SET edge (0 = disabled)
-    live_rpm_min_native: int = 144          # 1800 RPM
-    live_rpm_max_native: int = 440          # 5500 RPM
+    stationary_trim_band_native: int = 32  # 400 RPM approach band (0 = immediate)
+    rpm_step_native: int = 8  # 100 RPM per RES/SET edge (0 = disabled)
+    live_rpm_min_native: int = 144  # 1800 RPM
+    live_rpm_max_native: int = 440  # 5500 RPM
     target_speed_offset: int = 0
     window_width: int = 40
     window_top: int = 20
@@ -265,9 +267,9 @@ class Calibration:
     integrator_limit: int = 500
     abort_above: int = 150
     abort_below: int = 100
-    stationary_timeout_ticks: int = 488     # ~5.0 s (AT converter thermal protection)
-    rolling_timeout_ticks: int = 781        # ~8.0 s
-    rearm_ticks: int = 98                   # ~1.0 s
+    stationary_timeout_ticks: int = 488  # ~5.0 s (AT converter thermal protection)
+    rolling_timeout_ticks: int = 781  # ~8.0 s
+    rearm_ticks: int = 98  # ~1.0 s
     magic: bytes = CONFIG_MAGIC
     schema_version: int = CONFIG_SCHEMA_VERSION
     head_sentinel: int = CONFIG_SENTINEL
@@ -278,7 +280,9 @@ class Calibration:
         return self.slots[index]
 
     def stationary_enabled_for(self, index: int) -> bool:
-        return _integer(index, 0, SLOT_COUNT - 1) and bool(self.stationary_enable_mask & (1 << index))
+        return _integer(index, 0, SLOT_COUNT - 1) and bool(
+            self.stationary_enable_mask & (1 << index)
+        )
 
     def rolling_enabled_for(self, index: int) -> bool:
         return _integer(index, 0, SLOT_COUNT - 1) and bool(self.rolling_enable_mask & (1 << index))
@@ -332,7 +336,9 @@ class Calibration:
             return False
         return all(
             isinstance(slot, Slot)
-            and slot.is_valid(self.min_rpm_native, self.live_rpm_min_native, self.live_rpm_max_native)
+            and slot.is_valid(
+                self.min_rpm_native, self.live_rpm_min_native, self.live_rpm_max_native
+            )
             for slot in self.slots
         )
 
@@ -420,7 +426,9 @@ class Calibration:
             "head_sentinel",
         )
         head_count = len(head_names)
-        slots = tuple(Slot(*v[head_count + 8 * i : head_count + 8 * (i + 1)]) for i in range(SLOT_COUNT))
+        slots = tuple(
+            Slot(*v[head_count + 8 * i : head_count + 8 * (i + 1)]) for i in range(SLOT_COUNT)
+        )
         return cls(**dict(zip(head_names, v[:head_count])), slots=slots, tail_sentinel=v[-1])
 
 

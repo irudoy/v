@@ -48,9 +48,7 @@ class CalibrationRanges:
         return tuple(sorted(self.window + self.map_copies))
 
     def offsets(self):
-        return frozenset(chain.from_iterable(
-            range(item.start, item.end) for item in self.ranges
-        ))
+        return frozenset(chain.from_iterable(range(item.start, item.end) for item in self.ranges))
 
     def containing(self, offset):
         """Return the calibration range that holds ``offset``, or None."""
@@ -62,30 +60,20 @@ class CalibrationRanges:
 
 
 def _offsets(spans):
-    return frozenset(chain.from_iterable(
-        range(start, start + size) for start, size in spans
-    ))
+    return frozenset(chain.from_iterable(range(start, start + size) for start, size in spans))
 
 
 def write_offsets(target):
     """Return every byte that the builder composes for ``target``."""
     ranges = map_switching_compose.composition_write_ranges(target.map_layout)
     if target.rolling_layout is not None:
-        ranges += launch_control_compose.composition_write_ranges(
-            target.rolling_layout
-        )
+        ranges += launch_control_compose.composition_write_ranges(target.rolling_layout)
     if target.telemetry_layout is not None:
-        ranges += can_telemetry_compose.composition_write_ranges(
-            target.telemetry_layout
-        )
+        ranges += can_telemetry_compose.composition_write_ranges(target.telemetry_layout)
     if target.rotational_idle_layout is not None:
-        ranges += rotational_idle_compose.composition_write_ranges(
-            target.rotational_idle_layout
-        )
+        ranges += rotational_idle_compose.composition_write_ranges(target.rotational_idle_layout)
     if target.live_tuning_layout is not None:
-        ranges += live_tuning_compose.composition_write_ranges(
-            target.live_tuning_layout
-        )
+        ranges += live_tuning_compose.composition_write_ranges(target.live_tuning_layout)
     return _offsets((item.start, item.size) for item in ranges)
 
 
@@ -106,9 +94,7 @@ def stock_pinned_offsets(target):
     ]
     spans += [(item.address, item.width) for item in map_layout.anchors]
     spans += [(item.address, item.width) for item in map_layout.hooks]
-    spans += [
-        (item.start, item.size) for item in map_layout.claimed_rom_extensions
-    ]
+    spans += [(item.start, item.size) for item in map_layout.claimed_rom_extensions]
     rolling = target.rolling_layout
     if rolling is not None:
         spans += [(item.start, item.size) for item in rolling.claimed_rom_ranges]
@@ -156,16 +142,17 @@ def _runs(offsets):
             runs[-1][1] = offset + 1
         else:
             runs.append([offset, offset + 1])
-    return tuple(
-        map_switching_layout.AddressRange(start, end, WINDOW_KEY)
-        for start, end in runs
-    )
+    return tuple(map_switching_layout.AddressRange(start, end, WINDOW_KEY) for start, end in runs)
 
 
 def stock_window(checksum_layout):
     """Return editor storage for a ROM with a stock checksum layout."""
-    identity = frozenset(range(map_switching_layout.COMPATIBLE_IDENTITY_START,
-                               map_switching_layout.COMPATIBLE_IDENTITY_END))
+    identity = frozenset(
+        range(
+            map_switching_layout.COMPATIBLE_IDENTITY_START,
+            map_switching_layout.COMPATIBLE_IDENTITY_END,
+        )
+    )
     excluded = identity | rom_checksums.checksum_byte_offsets(checksum_layout)
     start = max(WINDOW_START, checksum_layout.sum16_a_start)
     end = min(WINDOW_END, checksum_layout.sum16_a_end)
@@ -177,11 +164,7 @@ def build_ranges(target):
     writes = write_offsets(target)
     checksums = rom_checksums.checksum_byte_offsets(target.checksum_layout)
     excluded = writes | checksums | stock_pinned_offsets(target)
-    window = _runs(
-        offset
-        for offset in range(WINDOW_START, WINDOW_END)
-        if offset not in excluded
-    )
+    window = _runs(offset for offset in range(WINDOW_START, WINDOW_END) if offset not in excluded)
     map_copies = tuple(
         map_switching_layout.AddressRange(
             address, address + family.byte_length, f"{family.key}.map_{slot}"

@@ -262,8 +262,14 @@ def poppler_versions() -> dict[str, str]:
     versions = {}
     for tool in ("pdftotext", "pdfinfo"):
         try:
-            result = subprocess.run([tool, "-v"], check=True, capture_output=True,
-                                    text=True, encoding="utf-8", errors="replace")
+            result = subprocess.run(
+                [tool, "-v"],
+                check=True,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
         except FileNotFoundError as error:
             raise CatalogError(f"required command not found: {tool}; install Poppler") from error
         except subprocess.CalledProcessError as error:
@@ -298,8 +304,7 @@ def build(
     pdfs = sorted(source_root.glob("*.pdf"), key=lambda path: path.name.casefold())
     if len(pdfs) != pack.expected_documents:
         raise CatalogError(
-            f"{source_root}: found {len(pdfs)} PDF files, "
-            f"expected {pack.expected_documents}"
+            f"{source_root}: found {len(pdfs)} PDF files, expected {pack.expected_documents}"
         )
 
     documents = []
@@ -317,8 +322,7 @@ def build(
         expected_pages = pdf_page_count(path)
         if len(pages) != expected_pages:
             raise CatalogError(
-                f"{path}: pdftotext returned {len(pages)} pages, pdfinfo reports "
-                f"{expected_pages}"
+                f"{path}: pdftotext returned {len(pages)} pages, pdfinfo reports {expected_pages}"
             )
         labels = [page_label(page) for page in pages]
         code = section_code(labels, path.stem)
@@ -338,10 +342,7 @@ def build(
         all_text = "\n".join(pages)
         discovery = {
             "document_id": document_id,
-            **{
-                kind: bool(pattern.search(all_text))
-                for kind, pattern in MENTION_PATTERNS.items()
-            },
+            **{kind: bool(pattern.search(all_text)) for kind, pattern in MENTION_PATTERNS.items()},
             "fragments": 0,
             "dtc_tokens": len(set(extract_dtc_codes(all_text))),
         }
@@ -352,8 +353,7 @@ def build(
             explicit = explicit_kinds(text)
             page_start_kind = (
                 leading_table_kind(text, previous_kind)
-                if set(explicit)
-                & {"data_monitor", "active_test", "work_support"}
+                if set(explicit) & {"data_monitor", "active_test", "work_support"}
                 else ""
             )
             inherited = carry_kind(
@@ -387,11 +387,7 @@ def build(
                     "heading": page_heading(text),
                     "ecu_id": infer_ecu_id(path.stem, text, vehicle_id),
                     "vehicle_id": vehicle_id,
-                    **(
-                        {"page_start_kind": page_start_kind}
-                        if page_start_kind
-                        else {}
-                    ),
+                    **({"page_start_kind": page_start_kind} if page_start_kind else {}),
                     "dtc_codes": extract_dtc_codes(text),
                     "text_sha256": sha256_text(text),
                     "text": text,
@@ -512,7 +508,11 @@ def parser() -> argparse.ArgumentParser:
         default=None,
         help="output directory; defaults to the source pack directory",
     )
-    result.add_argument("--check", action="store_true", help="extract, validate inventory and compare output bytes without writing")
+    result.add_argument(
+        "--check",
+        action="store_true",
+        help="extract, validate inventory and compare output bytes without writing",
+    )
     return result
 
 
@@ -522,8 +522,11 @@ def main() -> int:
     try:
         pack = load_pack(args.pack.expanduser().resolve())
         versions = poppler_versions()
-        print("Poppler: " + ", ".join(f"{tool}={version}" for tool, version in versions.items())
-              + f"; reference={REFERENCE_POPPLER_VERSION}")
+        print(
+            "Poppler: "
+            + ", ".join(f"{tool}={version}" for tool, version in versions.items())
+            + f"; reference={REFERENCE_POPPLER_VERSION}"
+        )
         catalog = build(source_root, pack)
         output = args.output if args.output is not None else pack.output
         if args.check:

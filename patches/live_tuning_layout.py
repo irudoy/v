@@ -416,12 +416,8 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         expected_composition_sha256=_require_sha256(
             raw["expected_composition_sha256"], "expected_composition_sha256"
         ),
-        free_rom=common.AddressRange(
-            raw["free_rom_start"], raw["free_rom_end"], "free_rom"
-        ),
-        owned_rom=common.AddressRange(
-            raw["owned_rom_start"], raw["owned_rom_end"], "owned_rom"
-        ),
+        free_rom=common.AddressRange(raw["free_rom_start"], raw["free_rom_end"], "free_rom"),
+        owned_rom=common.AddressRange(raw["owned_rom_start"], raw["owned_rom_end"], "owned_rom"),
         reserved_rom=common.AddressRange(
             raw["reserved_rom_start"], raw["reserved_rom_end"], "reserved_rom"
         ),
@@ -528,13 +524,9 @@ def validate_structure(layout: Layout) -> None:
     if layout.ram.active.overlaps(layout.ram.future):
         raise ValueError("active RAM overlaps future RAM")
     if layout.ram.active.size != expected_active_ram_size:
-        raise ValueError(
-            f"active RAM size {layout.ram.active.size} != {expected_active_ram_size}"
-        )
+        raise ValueError(f"active RAM size {layout.ram.active.size} != {expected_active_ram_size}")
     if layout.ram.future.size != EXPECTED_FUTURE_RAM_SIZE:
-        raise ValueError(
-            f"future RAM size {layout.ram.future.size} != {EXPECTED_FUTURE_RAM_SIZE}"
-        )
+        raise ValueError(f"future RAM size {layout.ram.future.size} != {EXPECTED_FUTURE_RAM_SIZE}")
     expected_subregion_sizes = (
         (layout.ram.control_state, EXPECTED_CONTROL_STATE_SIZE),
         (layout.ram.scalar_shadow, EXPECTED_SCALAR_SHADOW_SIZE),
@@ -608,7 +600,9 @@ def validate_structure(layout: Layout) -> None:
         unit_region_spans.sort(key=lambda item: (item.start, item.end))
         for left, right in zip(unit_region_spans, unit_region_spans[1:]):
             if left.overlaps(right):
-                raise ValueError(f"code regions overlap inside {unit.key}: {left.key} and {right.key}")
+                raise ValueError(
+                    f"code regions overlap inside {unit.key}: {left.key} and {right.key}"
+                )
     if covered_regions != set(region_by_key):
         raise ValueError("code regions do not match assembly unit coverage")
 

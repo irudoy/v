@@ -30,18 +30,26 @@ CUT_ROWS = (
 
 class PeakTrcAuditTest(unittest.TestCase):
     def test_dashboard_unix_clock_is_retained_and_validated(self):
-        trace = self.load(TRACE.replace(
-            ";$FILEVERSION=1.1\n", ";$FILEVERSION=1.1\n; Unix start seconds: 1700000000.123456\n"
-        ))
+        trace = self.load(
+            TRACE.replace(
+                ";$FILEVERSION=1.1\n",
+                ";$FILEVERSION=1.1\n; Unix start seconds: 1700000000.123456\n",
+            )
+        )
         self.assertEqual(trace.unix_start_seconds, 1700000000.123456)
-        self.assertEqual(peak_trc_audit.read_header(trace.path).unix_start_seconds,
-                         trace.unix_start_seconds)
+        self.assertEqual(
+            peak_trc_audit.read_header(trace.path).unix_start_seconds, trace.unix_start_seconds
+        )
         for value in ("nan", "inf", "-1", "4294967296", "bad"):
-            with self.subTest(value=value), self.assertRaisesRegex(
-                peak_trc_audit.TraceError, "invalid Unix start"
+            with (
+                self.subTest(value=value),
+                self.assertRaisesRegex(peak_trc_audit.TraceError, "invalid Unix start"),
             ):
-                self.load(TRACE.replace(";$FILEVERSION=1.1\n",
-                                        f";$FILEVERSION=1.1\n; Unix start seconds: {value}\n"))
+                self.load(
+                    TRACE.replace(
+                        ";$FILEVERSION=1.1\n", f";$FILEVERSION=1.1\n; Unix start seconds: {value}\n"
+                    )
+                )
 
     def load(self, text=TRACE):
         directory = tempfile.TemporaryDirectory()
@@ -52,9 +60,7 @@ class PeakTrcAuditTest(unittest.TestCase):
 
     def test_parser_and_identifier_statistics(self):
         trace = self.load()
-        audit = peak_trc_audit.audit_trace(
-            trace, candidate_id=0x6F0, bitrate=500_000
-        )
+        audit = peak_trc_audit.audit_trace(trace, candidate_id=0x6F0, bitrate=500_000)
         self.assertEqual(trace.file_version, "1.1")
         self.assertEqual(trace.frames[2].data, bytes.fromhex("AABBCC"))
         self.assertEqual(audit.frame_count, 4)
@@ -70,15 +76,9 @@ class PeakTrcAuditTest(unittest.TestCase):
 
     def test_classical_can_bit_bounds(self):
         standard = peak_trc_audit.Frame(1, 0, "Rx", 0x160, bytes(8))
-        extended = peak_trc_audit.Frame(
-            1, 0, "Rx", 0x18DAF110, bytes(8), True
-        )
-        self.assertEqual(
-            peak_trc_audit.frame_bit_bounds(standard), (111, 135)
-        )
-        self.assertEqual(
-            peak_trc_audit.frame_bit_bounds(extended), (131, 160)
-        )
+        extended = peak_trc_audit.Frame(1, 0, "Rx", 0x18DAF110, bytes(8), True)
+        self.assertEqual(peak_trc_audit.frame_bit_bounds(standard), (111, 135))
+        self.assertEqual(peak_trc_audit.frame_bit_bounds(extended), (131, 160))
 
     def test_eight_digit_low_numeric_id_remains_extended(self):
         trace = self.load(TRACE.replace("0160", "00000160"))
@@ -103,9 +103,7 @@ class PeakTrcAuditTest(unittest.TestCase):
         self.assertEqual(audit.error_count, 1)
         remote = [frame for frame in trace.frames if frame.remote][0]
         self.assertEqual(remote.dlc, 8)
-        self.assertEqual(
-            peak_trc_audit.frame_bit_bounds(remote), (47, 55)
-        )
+        self.assertEqual(peak_trc_audit.frame_bit_bounds(remote), (47, 55))
 
     def test_bad_dlc_number_and_timestamp_are_rejected(self):
         cases = {
@@ -114,9 +112,7 @@ class PeakTrcAuditTest(unittest.TestCase):
             "timestamp": TRACE.replace("        20.0", "         5.0"),
         }
         for name, text in cases.items():
-            with self.subTest(name=name), self.assertRaises(
-                peak_trc_audit.TraceError
-            ):
+            with self.subTest(name=name), self.assertRaises(peak_trc_audit.TraceError):
                 self.load(text)
 
     def test_unknown_version_and_unsupported_row_are_rejected(self):
@@ -218,8 +214,7 @@ class PeakTrcAuditTest(unittest.TestCase):
         peaks = []
         for count in (20_000, 200_000):
             rows = "".join(
-                f"{number:7d}) {number * 0.1:12.1f}  Rx         0160  8  "
-                "00 01 02 03 04 05 06 07\n"
+                f"{number:7d}) {number * 0.1:12.1f}  Rx         0160  8  00 01 02 03 04 05 06 07\n"
                 for number in range(1, count + 1)
             )
             path = self.write((TRACE.split("     1)")[0] + rows).encode("ascii"))

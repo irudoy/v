@@ -22,9 +22,7 @@ from patches import runtime_targets
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = ROOT / "tools/sh-elf-run/verify_map_switching.py"
-SPEC = importlib.util.spec_from_file_location(
-    "verify_map_switching_sh_elf", MODULE_PATH
-)
+SPEC = importlib.util.spec_from_file_location("verify_map_switching_sh_elf", MODULE_PATH)
 VERIFIER = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(VERIFIER)
 
@@ -49,29 +47,21 @@ RUNTIME_SPEC = importlib.util.spec_from_file_location(
 RUNTIME_VERIFIER = importlib.util.module_from_spec(RUNTIME_SPEC)
 RUNTIME_SPEC.loader.exec_module(RUNTIME_VERIFIER)
 
+
 class ShElfRunVerifierTest(unittest.TestCase):
-
-
     def test_preprocessor_writes_the_symbols_of_the_included_header(self):
         header = "#define ANSWER 0x2A\n#define RECORD { 0x01, 0x02 }\n"
-        source = (
-            '.include "answer.h"\ncmp/eq ANSWER,r0\n'
-            "mov #ANSWER,r1\n.word ANSWER\n"
-        )
+        source = '.include "answer.h"\ncmp/eq ANSWER,r0\nmov #ANSWER,r1\n.word ANSWER\n'
         original = assembly_model.INCLUDE_DIR
         with tempfile.TemporaryDirectory() as directory:
-            (Path(directory) / "answer.h").write_text(
-                header, encoding="utf-8"
-            )
+            (Path(directory) / "answer.h").write_text(header, encoding="utf-8")
             assembly_model.INCLUDE_DIR = Path(directory)
             try:
                 self.assertEqual(
                     VERIFIER.preprocess_gnu_source(source),
                     "\ncmp/eq #0x2A,r0\nmov #0x2A,r1\n.word 0x2A\n",
                 )
-                parsed = assembly_model.parse_source_text(
-                    source, "answer.s", 0, 0x10
-                )
+                parsed = assembly_model.parse_source_text(source, "answer.s", 0, 0x10)
             finally:
                 assembly_model.INCLUDE_DIR = original
         self.assertEqual(
@@ -97,18 +87,10 @@ mov #0x5,r1
         )
 
     def test_high_ram_alias_preserves_low_sixteen_bits(self):
-        self.assertEqual(
-            VERIFIER.alias_high_ram(0xFFFF5D00), 0x01005D00
-        )
-        self.assertEqual(
-            VERIFIER.alias_high_ram(0xFFFE8024), 0x01008024
-        )
-        self.assertEqual(
-            VERIFIER.alias_high_ram(0xFFFFFFFF), 0x0100FFFF
-        )
-        with self.assertRaisesRegex(
-            VERIFIER.VerificationError, "not a high-RAM address"
-        ):
+        self.assertEqual(VERIFIER.alias_high_ram(0xFFFF5D00), 0x01005D00)
+        self.assertEqual(VERIFIER.alias_high_ram(0xFFFE8024), 0x01008024)
+        self.assertEqual(VERIFIER.alias_high_ram(0xFFFFFFFF), 0x0100FFFF)
+        with self.assertRaisesRegex(VERIFIER.VerificationError, "not a high-RAM address"):
             VERIFIER.alias_high_ram(0xFFFE7FFF)
 
     def _throttle_scalar_fixture(self):
@@ -116,26 +98,39 @@ mov #0x5,r1
         stock = layout_model.validate_image(layout).data
         composed = bytearray(stock)
         for hook in layout.hooks:
-            composed[hook.address:hook.address + hook.width] = hook.replacement.to_bytes(hook.width, "big")
-        reconstructed = bytearray(VERIFIER.THROTTLE_SCALAR_POOL + 4 - VERIFIER.THROTTLE_SCALAR_START)
+            composed[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
+                hook.width, "big"
+            )
+        reconstructed = bytearray(
+            VERIFIER.THROTTLE_SCALAR_POOL + 4 - VERIFIER.THROTTLE_SCALAR_START
+        )
         extent = VERIFIER.THROTTLE_SCALAR_END + 4 - VERIFIER.THROTTLE_SCALAR_START
-        reconstructed[:extent] = stock[VERIFIER.THROTTLE_SCALAR_START:VERIFIER.THROTTLE_SCALAR_START + extent]
-        reconstructed[-4:] = stock[VERIFIER.THROTTLE_SCALAR_POOL:VERIFIER.THROTTLE_SCALAR_POOL + 4]
+        reconstructed[:extent] = stock[
+            VERIFIER.THROTTLE_SCALAR_START : VERIFIER.THROTTLE_SCALAR_START + extent
+        ]
+        reconstructed[-4:] = stock[
+            VERIFIER.THROTTLE_SCALAR_POOL : VERIFIER.THROTTLE_SCALAR_POOL + 4
+        ]
         return layout, stock, composed, reconstructed
 
     def test_throttle_scalar_binds_clamp_and_original_return_boundary(self):
         layout, stock, composed, reconstructed = self._throttle_scalar_fixture()
         VERIFIER.require_throttle_scalar_consumer_bytes(stock, composed, reconstructed, layout)
         for name in ("stock", "composed"):
-            for address in range(VERIFIER.THROTTLE_SCALAR_START, VERIFIER.THROTTLE_SCALAR_END + 4, 2):
+            for address in range(
+                VERIFIER.THROTTLE_SCALAR_START, VERIFIER.THROTTLE_SCALAR_END + 4, 2
+            ):
                 with self.subTest(image=name, address=hex(address)):
                     changed = bytearray(stock if name == "stock" else composed)
                     changed[address] ^= 1
-                    with self.assertRaisesRegex(VERIFIER.VerificationError, name + " instructions differ"):
+                    with self.assertRaisesRegex(
+                        VERIFIER.VerificationError, name + " instructions differ"
+                    ):
                         VERIFIER.require_throttle_scalar_consumer_bytes(
                             changed if name == "stock" else stock,
                             changed if name == "composed" else composed,
-                            reconstructed, layout,
+                            reconstructed,
+                            layout,
                         )
 
     def test_throttle_scalar_rejects_changed_pointer_and_incomplete_reconstruction(self):
@@ -147,7 +142,8 @@ mov #0x5,r1
                 VERIFIER.require_throttle_scalar_consumer_bytes(
                     changed if name == "stock" else stock,
                     changed if name == "composed" else composed,
-                    reconstructed, layout,
+                    reconstructed,
+                    layout,
                 )
         for changed in (reconstructed[:-1], reconstructed + b"\0"):
             with self.assertRaisesRegex(VERIFIER.VerificationError, "extent differs"):
@@ -158,22 +154,47 @@ mov #0x5,r1
         VERIFIER.require_throttle_scalar_consumer_bytes(stock, composed, reconstructed, layout)
         before = bytes(composed)
         VERIFIER.prepare_throttle_scalar_fixture(composed)
-        allowed = {address + offset for address in (VERIFIER.THROTTLE_SCALAR_POOL, VERIFIER.THROTTLE_SCALAR_END) for offset in range(4)}
-        self.assertLessEqual({i for i, (a, b) in enumerate(zip(before, composed)) if a != b}, allowed)
-        self.assertEqual(composed[VERIFIER.THROTTLE_SCALAR_START:VERIFIER.THROTTLE_SCALAR_END], stock[VERIFIER.THROTTLE_SCALAR_START:VERIFIER.THROTTLE_SCALAR_END])
-        self.assertEqual(composed[VERIFIER.THROTTLE_SCALAR_END:VERIFIER.THROTTLE_SCALAR_END + 4], VERIFIER.RETURN_STUB)
-        expected = VERIFIER.alias_high_ram(int.from_bytes(before[VERIFIER.THROTTLE_SCALAR_POOL:VERIFIER.THROTTLE_SCALAR_POOL + 4], "big"))
-        self.assertEqual(int.from_bytes(composed[VERIFIER.THROTTLE_SCALAR_POOL:VERIFIER.THROTTLE_SCALAR_POOL + 4], "big"), expected)
+        allowed = {
+            address + offset
+            for address in (VERIFIER.THROTTLE_SCALAR_POOL, VERIFIER.THROTTLE_SCALAR_END)
+            for offset in range(4)
+        }
+        self.assertLessEqual(
+            {i for i, (a, b) in enumerate(zip(before, composed)) if a != b}, allowed
+        )
+        self.assertEqual(
+            composed[VERIFIER.THROTTLE_SCALAR_START : VERIFIER.THROTTLE_SCALAR_END],
+            stock[VERIFIER.THROTTLE_SCALAR_START : VERIFIER.THROTTLE_SCALAR_END],
+        )
+        self.assertEqual(
+            composed[VERIFIER.THROTTLE_SCALAR_END : VERIFIER.THROTTLE_SCALAR_END + 4],
+            VERIFIER.RETURN_STUB,
+        )
+        expected = VERIFIER.alias_high_ram(
+            int.from_bytes(
+                before[VERIFIER.THROTTLE_SCALAR_POOL : VERIFIER.THROTTLE_SCALAR_POOL + 4], "big"
+            )
+        )
+        self.assertEqual(
+            int.from_bytes(
+                composed[VERIFIER.THROTTLE_SCALAR_POOL : VERIFIER.THROTTLE_SCALAR_POOL + 4], "big"
+            ),
+            expected,
+        )
 
     def test_throttle_scalar_rejects_a_simulator_stub_overlapping_the_clamp(self):
         layout, _, composed, _ = self._throttle_scalar_fixture()
 
         def overlapping_stub(fixture, layout):
-            fixture[VERIFIER.THROTTLE_SCALAR_START:VERIFIER.THROTTLE_SCALAR_START + 4] = VERIFIER.RETURN_STUB
+            fixture[VERIFIER.THROTTLE_SCALAR_START : VERIFIER.THROTTLE_SCALAR_START + 4] = (
+                VERIFIER.RETURN_STUB
+            )
             return 1
 
         with patch.object(VERIFIER, "install_stock_return_stubs", overlapping_stub):
-            with self.assertRaisesRegex(VERIFIER.VerificationError, "simulator fixture changes instructions"):
+            with self.assertRaisesRegex(
+                VERIFIER.VerificationError, "simulator fixture changes instructions"
+            ):
                 VERIFIER.build_dynamic_fixture(SimpleNamespace(data=bytes(composed)), layout, {})
 
     def test_throttle_scalar_invoke_binding_rejects_changed_or_missing_helper(self):
@@ -188,32 +209,52 @@ mov #0x5,r1
             def command(arguments, **kwargs):
                 if arguments[0] == VERIFIER.OBJCOPY:
                     section = arguments[4]
-                    content = image if section == ".rom" else (
-                        bytes(linked) if arguments[-2] == elf else original)
+                    content = (
+                        image
+                        if section == ".rom"
+                        else (bytes(linked) if arguments[-2] == elf else original)
+                    )
                     Path(arguments[-1]).write_bytes(content)
                     return SimpleNamespace(stdout="")
                 if arguments[0] == VERIFIER.NM:
                     base = 0x110000 if arguments[-1] == elf else 0
-                    names = ("_invoke_r4", "_invoke_r0", "_invoke_r4_r0", "_invoke_throttle_scalar", "_invoke_with_saved_pr", "_invoke_r4_r5")
-                    return SimpleNamespace(stdout="\n".join(
-                        f"{base + index * 4:08x} 00000004 T {name}"
-                        for index, name in enumerate(names)
-                        if not (missing and name == "_invoke_throttle_scalar")))
+                    names = (
+                        "_invoke_r4",
+                        "_invoke_r0",
+                        "_invoke_r4_r0",
+                        "_invoke_throttle_scalar",
+                        "_invoke_with_saved_pr",
+                        "_invoke_r4_r5",
+                    )
+                    return SimpleNamespace(
+                        stdout="\n".join(
+                            f"{base + index * 4:08x} 00000004 T {name}"
+                            for index, name in enumerate(names)
+                            if not (missing and name == "_invoke_throttle_scalar")
+                        )
+                    )
                 if arguments[0] == VERIFIER.OBJDUMP:
-                    return SimpleNamespace(stdout="0 .text 00000018 00110000 00110000 00000000 2**1")
+                    return SimpleNamespace(
+                        stdout="0 .text 00000018 00110000 00110000 00000000 2**1"
+                    )
                 raise AssertionError(arguments)
 
             with patch.object(VERIFIER, "run_command", command):
                 ranges, words = VERIFIER._invoke_trace_bindings(elf, invoke, image, build)
-                self.assertIn((0x11000c, 0x110010), ranges)
+                self.assertIn((0x11000C, 0x110010), ranges)
                 self.assertIn((0x110010, 0x110014), ranges)
-                self.assertIn(0x11000e, words)
+                self.assertIn(0x11000E, words)
                 linked[14] ^= 1
-                with self.assertRaisesRegex(VERIFIER.VerificationError, "linked invoke instructions differ: _invoke_throttle_scalar"):
+                with self.assertRaisesRegex(
+                    VERIFIER.VerificationError,
+                    "linked invoke instructions differ: _invoke_throttle_scalar",
+                ):
                     VERIFIER._invoke_trace_bindings(elf, invoke, image, build)
                 linked[:] = original
                 missing = True
-                with self.assertRaisesRegex(VERIFIER.VerificationError, "exact invoke function extents"):
+                with self.assertRaisesRegex(
+                    VERIFIER.VerificationError, "exact invoke function extents"
+                ):
                     VERIFIER._invoke_trace_bindings(elf, invoke, image, build)
 
     def _fuel_cut_fixture(self):
@@ -221,13 +262,17 @@ mov #0x5,r1
         stock = layout_model.validate_image(layout).data
         composed = bytearray(stock)
         for hook in layout.hooks:
-            composed[hook.address:hook.address + hook.width] = hook.replacement.to_bytes(hook.width, "big")
+            composed[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
+                hook.width, "big"
+            )
         reconstructed = bytearray(VERIFIER.FUEL_CUT_POOLS[-1] + 4 - VERIFIER.FUEL_CUT_ORIGIN)
         for start, end in (
             (VERIFIER.FUEL_CUT_START, VERIFIER.FUEL_CUT_END),
             (VERIFIER.FUEL_CUT_POOLS[0], VERIFIER.FUEL_CUT_POOLS[-1] + 4),
         ):
-            reconstructed[start - VERIFIER.FUEL_CUT_ORIGIN:end - VERIFIER.FUEL_CUT_ORIGIN] = stock[start:end]
+            reconstructed[start - VERIFIER.FUEL_CUT_ORIGIN : end - VERIFIER.FUEL_CUT_ORIGIN] = (
+                stock[start:end]
+            )
         return layout, stock, composed, reconstructed
 
     def test_fuel_cut_consumer_binds_every_instruction_in_both_images(self):
@@ -238,11 +283,14 @@ mov #0x5,r1
                 with self.subTest(image=name, address=hex(address)):
                     changed = bytearray(stock if name == "stock" else composed)
                     changed[address] ^= 1
-                    with self.assertRaisesRegex(VERIFIER.VerificationError, name + " instructions differ"):
+                    with self.assertRaisesRegex(
+                        VERIFIER.VerificationError, name + " instructions differ"
+                    ):
                         VERIFIER.require_fuel_cut_consumer_bytes(
                             changed if name == "stock" else stock,
                             changed if name == "composed" else composed,
-                            reconstructed, layout,
+                            reconstructed,
+                            layout,
                         )
 
     def test_fuel_cut_consumer_rejects_changed_pools_and_fixture_extent(self):
@@ -256,7 +304,8 @@ mov #0x5,r1
                         VERIFIER.require_fuel_cut_consumer_bytes(
                             changed if name == "stock" else stock,
                             changed if name == "composed" else composed,
-                            reconstructed, layout,
+                            reconstructed,
+                            layout,
                         )
         for changed in (reconstructed[:-1], reconstructed + b"\0"):
             with self.assertRaisesRegex(VERIFIER.VerificationError, "extent differs"):
@@ -267,22 +316,34 @@ mov #0x5,r1
         VERIFIER.require_fuel_cut_consumer_bytes(stock, composed, reconstructed, layout)
         before = bytes(composed)
         self.assertEqual(VERIFIER.relocate_fuel_cut_consumer_literals(composed), 3)
-        allowed = {address + offset for address in (0x4f460, 0x4f468, 0x4f46c) for offset in range(4)}
-        self.assertLessEqual({i for i, (a, b) in enumerate(zip(before, composed)) if a != b}, allowed)
-        self.assertEqual(composed[VERIFIER.FUEL_CUT_START:VERIFIER.FUEL_CUT_END], stock[VERIFIER.FUEL_CUT_START:VERIFIER.FUEL_CUT_END])
-        for address in (0x4f460, 0x4f468, 0x4f46c):
-            original = int.from_bytes(before[address:address + 4], "big")
-            self.assertEqual(int.from_bytes(composed[address:address + 4], "big"), VERIFIER.alias_high_ram(original))
+        allowed = {
+            address + offset for address in (0x4F460, 0x4F468, 0x4F46C) for offset in range(4)
+        }
+        self.assertLessEqual(
+            {i for i, (a, b) in enumerate(zip(before, composed)) if a != b}, allowed
+        )
+        self.assertEqual(
+            composed[VERIFIER.FUEL_CUT_START : VERIFIER.FUEL_CUT_END],
+            stock[VERIFIER.FUEL_CUT_START : VERIFIER.FUEL_CUT_END],
+        )
+        for address in (0x4F460, 0x4F468, 0x4F46C):
+            original = int.from_bytes(before[address : address + 4], "big")
+            self.assertEqual(
+                int.from_bytes(composed[address : address + 4], "big"),
+                VERIFIER.alias_high_ram(original),
+            )
 
     def test_fuel_cut_rejects_a_simulator_stub_overlapping_tested_instructions(self):
         layout, _, composed, _ = self._fuel_cut_fixture()
 
         def overlapping_stub(fixture, layout):
-            fixture[VERIFIER.FUEL_CUT_START:VERIFIER.FUEL_CUT_START + 4] = VERIFIER.RETURN_STUB
+            fixture[VERIFIER.FUEL_CUT_START : VERIFIER.FUEL_CUT_START + 4] = VERIFIER.RETURN_STUB
             return 1
 
         with patch.object(VERIFIER, "install_stock_return_stubs", overlapping_stub):
-            with self.assertRaisesRegex(VERIFIER.VerificationError, "simulator fixture changes instructions"):
+            with self.assertRaisesRegex(
+                VERIFIER.VerificationError, "simulator fixture changes instructions"
+            ):
                 VERIFIER.build_dynamic_fixture(SimpleNamespace(data=bytes(composed)), layout, {})
 
     def test_ram_relocation_changes_only_declared_long_data(self):
@@ -294,21 +355,13 @@ mov #0x5,r1
             Path("fixture.s"),
             {},
             (
-                assembly_model.SourceStatement(
-                    1, 4, "long", "0xFFFF5D00", 4
-                ),
-                assembly_model.SourceStatement(
-                    2, 8, "long", "0x00026388", 4
-                ),
-                assembly_model.SourceStatement(
-                    3, 12, "instruction", "mov.l @(x,pc),r3", 2
-                ),
+                assembly_model.SourceStatement(1, 4, "long", "0xFFFF5D00", 4),
+                assembly_model.SourceStatement(2, 8, "long", "0x00026388", 4),
+                assembly_model.SourceStatement(3, 12, "instruction", "mov.l @(x,pc),r3", 2),
             ),
         )
 
-        count = VERIFIER.relocate_assembly_ram_literals(
-            fixture, {"fixture": parsed}
-        )
+        count = VERIFIER.relocate_assembly_ram_literals(fixture, {"fixture": parsed})
 
         self.assertEqual(count, 1)
         self.assertEqual(fixture[4:8], (0x01005D00).to_bytes(4, "big"))
@@ -318,17 +371,11 @@ mov #0x5,r1
     def test_serializer_stub_aligns_pc_relative_literal(self):
         status_alias = 0x0100B0F2
 
-        aligned = RUNTIME_VERIFIER._feedback_serializer_stub(
-            0x00116E4C, status_alias
-        )
-        halfword_aligned = RUNTIME_VERIFIER._feedback_serializer_stub(
-            0x000CCB32, status_alias
-        )
+        aligned = RUNTIME_VERIFIER._feedback_serializer_stub(0x00116E4C, status_alias)
+        halfword_aligned = RUNTIME_VERIFIER._feedback_serializer_stub(0x000CCB32, status_alias)
 
         self.assertEqual(aligned[16:20], status_alias.to_bytes(4, "big"))
-        self.assertEqual(
-            halfword_aligned[14:18], status_alias.to_bytes(4, "big")
-        )
+        self.assertEqual(halfword_aligned[14:18], status_alias.to_bytes(4, "big"))
 
     def test_dynamic_map_values_differ_without_touching_canonical_data(self):
         fixture = bytearray(range(64))
@@ -382,9 +429,7 @@ mov #0x5,r1
         }
         for target in targets:
             with self.subTest(target=target):
-                self.assertEqual(
-                    fixture[target : target + 4], VERIFIER.RETURN_STUB
-                )
+                self.assertEqual(fixture[target : target + 4], VERIFIER.RETURN_STUB)
 
     def test_incident_fixture_keeps_exact_failed_words(self):
         source = (ROOT / "tools/sh-elf-run/delay_slot_probe.s").read_text()
@@ -401,15 +446,11 @@ mov #0x5,r1
         self.assertIn("require_composition(layout, blobs)", source)
 
     def test_runner_pins_default_without_changing_user_context(self):
-        main_source = (
-            ROOT / "tools/sh-elf-run/run.sh"
-        ).read_text(encoding="utf-8")
-        external_source = (
-            ROOT / "tools/sh-elf-run/run-npkern.sh"
-        ).read_text(encoding="utf-8")
+        main_source = (ROOT / "tools/sh-elf-run/run.sh").read_text(encoding="utf-8")
+        external_source = (ROOT / "tools/sh-elf-run/run-npkern.sh").read_text(encoding="utf-8")
         for source, entry in (
             (main_source, 'python3 "$tool_dir/docker_lifecycle.py"'),
-            (external_source, 'docker build'),
+            (external_source, "docker build"),
         ):
             with self.subTest(source=source.splitlines()[0]):
                 context = source.index("DOCKER_CONTEXT=default")
@@ -422,12 +463,8 @@ mov #0x5,r1
                 self.assertNotIn("docker context use", source)
 
     def test_npkern_is_an_explicit_revision_locked_external_gate(self):
-        main_source = (
-            ROOT / "tools/sh-elf-run/run.sh"
-        ).read_text(encoding="utf-8")
-        external_source = (
-            ROOT / "tools/sh-elf-run/run-npkern.sh"
-        ).read_text(encoding="utf-8")
+        main_source = (ROOT / "tools/sh-elf-run/run.sh").read_text(encoding="utf-8")
+        external_source = (ROOT / "tools/sh-elf-run/run-npkern.sh").read_text(encoding="utf-8")
         self.assertIn("--with-npkern", main_source)
         self.assertIn("status=SKIP reason=not_requested", main_source)
         self.assertIn(
@@ -453,9 +490,7 @@ mov #0x5,r1
         launch_layout = launch_control_layout.load_layout()
         fixture = bytearray(VERIFIER.ROM_SIZE)
 
-        count = LAUNCH_VERIFIER.install_stock_return_stubs(
-            fixture, base_layout, launch_layout
-        )
+        count = LAUNCH_VERIFIER.install_stock_return_stubs(fixture, base_layout, launch_layout)
 
         self.assertGreaterEqual(count, 6)
         for address in (0xD09D8, 0x2C648, 0xA9554, 0x2A892, 0x670C2, 0x6714C):
@@ -465,17 +500,13 @@ mov #0x5,r1
                     LAUNCH_VERIFIER.RETURN_STUB,
                 )
         self.assertEqual(
-            fixture[0xC5372 : 0xC5372 + len(
-                LAUNCH_VERIFIER.FEEDBACK_SERIALIZER_STUB
-            )],
+            fixture[0xC5372 : 0xC5372 + len(LAUNCH_VERIFIER.FEEDBACK_SERIALIZER_STUB)],
             LAUNCH_VERIFIER.FEEDBACK_SERIALIZER_STUB,
         )
 
     def test_top_level_gate_registers_launch_control(self):
         source = MODULE_PATH.read_text(encoding="utf-8")
-        harness = (
-            ROOT / "tools/sh-elf-run/launch_control_harness.c"
-        ).read_text(encoding="utf-8")
+        harness = (ROOT / "tools/sh-elf-run/launch_control_harness.c").read_text(encoding="utf-8")
 
         self.assertIn("verify_launch_control.verify", source)
         self.assertIn("VQ_SH_ELF_LAUNCH_CONTROL status=PASS", harness)
@@ -487,9 +518,7 @@ mov #0x5,r1
         result = TELEMETRY_VERIFIER.require_composition(layout, blobs)
 
         self.assertEqual(result.sha256, layout.expected_composition_sha256)
-        self.assertEqual(
-            result.instruction_count, layout.assembled_instruction_count
-        )
+        self.assertEqual(result.instruction_count, layout.assembled_instruction_count)
         self.assertEqual(result.code_entry_count, len(layout.code_regions))
 
     def test_can_telemetry_verifier_refuses_an_unlocked_composition(self):
@@ -503,9 +532,7 @@ mov #0x5,r1
             TELEMETRY_VERIFIER.require_composition(unlocked, blobs)
 
     def test_can_telemetry_harness_rejects_invalid_v3_config_fields(self):
-        harness = (
-            ROOT / "tools/sh-elf-run/can_telemetry_harness.c"
-        ).read_text(encoding="utf-8")
+        harness = (ROOT / "tools/sh-elf-run/can_telemetry_harness.c").read_text(encoding="utf-8")
 
         for case in (
             "CONFIG_MAGIC",
@@ -525,9 +552,7 @@ mov #0x5,r1
 
     def test_can_telemetry_harness_covers_all_core_table_bytes_and_wire_frames(self):
         manifest = can_telemetry_profile.load_manifest()
-        harness = (
-            ROOT / "tools/sh-elf-run/can_telemetry_harness.c"
-        ).read_text(encoding="utf-8")
+        harness = (ROOT / "tools/sh-elf-run/can_telemetry_harness.c").read_text(encoding="utf-8")
 
         self.assertEqual(len(manifest.frames), 9)
         self.assertEqual(len(manifest.fields), 51)
@@ -541,9 +566,7 @@ mov #0x5,r1
 
     def test_can_telemetry_relocator_supports_generated_pointer_rows(self):
         fixture = bytearray(32)
-        fixture[4:16] = bytes.fromhex(
-            "ffff5e00000d4e00ffff1234"
-        )
+        fixture[4:16] = bytes.fromhex("ffff5e00000d4e00ffff1234")
         parsed = assembly_model.ParsedSource(
             Path("tables.s"),
             {},
@@ -558,9 +581,7 @@ mov #0x5,r1
             ),
         )
 
-        count = TELEMETRY_VERIFIER.relocate_telemetry_ram_literals(
-            fixture, {"tables": parsed}
-        )
+        count = TELEMETRY_VERIFIER.relocate_telemetry_ram_literals(fixture, {"tables": parsed})
 
         self.assertEqual(count, 2)
         self.assertEqual(fixture[4:8], bytes.fromhex("01005e00"))
@@ -571,12 +592,8 @@ mov #0x5,r1
         base_layout = layout_model.load_layout()
         launch_layout = launch_control_layout.load_layout()
         telemetry_layout = can_telemetry_layout.load_layout()
-        parsed = can_telemetry_assembly.validate_assembly_sources(
-            telemetry_layout
-        )
-        composition = can_telemetry_compose.compose(
-            layout=telemetry_layout
-        )
+        parsed = can_telemetry_assembly.validate_assembly_sources(telemetry_layout)
+        composition = can_telemetry_compose.compose(layout=telemetry_layout)
 
         fixture, base_count, launch_count, telemetry_count, _, stubs = (
             TELEMETRY_VERIFIER.build_dynamic_fixture(
@@ -594,8 +611,8 @@ mov #0x5,r1
         self.assertEqual(stubs, 12)
         self.assertEqual(
             fixture[
-                TELEMETRY_VERIFIER.TRAPA_VECTOR_ADDRESS :
-                TELEMETRY_VERIFIER.TRAPA_VECTOR_ADDRESS + 4
+                TELEMETRY_VERIFIER.TRAPA_VECTOR_ADDRESS : TELEMETRY_VERIFIER.TRAPA_VECTOR_ADDRESS
+                + 4
             ],
             (0xD4800).to_bytes(4, "big"),
         )
@@ -605,20 +622,14 @@ mov #0x5,r1
                     continue
                 self.assertEqual(
                     fixture[statement.address : statement.address + 2],
-                    composition.data[
-                        statement.address : statement.address + 2
-                    ],
+                    composition.data[statement.address : statement.address + 2],
                 )
 
     def test_top_level_gate_registers_can_telemetry(self):
         source = MODULE_PATH.read_text(encoding="utf-8")
         verifier = TELEMETRY_MODULE_PATH.read_text(encoding="utf-8")
-        harness = (
-            ROOT / "tools/sh-elf-run/can_telemetry_harness.c"
-        ).read_text(encoding="utf-8")
-        exception = (
-            ROOT / "tools/sh-elf-run/invoke_exception.s"
-        ).read_text(encoding="utf-8")
+        harness = (ROOT / "tools/sh-elf-run/can_telemetry_harness.c").read_text(encoding="utf-8")
+        exception = (ROOT / "tools/sh-elf-run/invoke_exception.s").read_text(encoding="utf-8")
 
         self.assertIn("verify_can_telemetry.verify", source)
         self.assertIn("can_telemetry_cases", source)
@@ -639,22 +650,20 @@ mov #0x5,r1
         self.assertIsNotNone(re.fullmatch(pattern, marker))
         self.assertIsNone(re.fullmatch(pattern, marker.replace("cases=37", "cases=0")))
         fewer = replace(layout, code_regions=layout.code_regions[1:])
-        self.assertIsNone(re.fullmatch(
-            TELEMETRY_VERIFIER.dynamic_marker_pattern(fewer, manifest), marker
-        ))
+        self.assertIsNone(
+            re.fullmatch(TELEMETRY_VERIFIER.dynamic_marker_pattern(fewer, manifest), marker)
+        )
         self.assertIn("trapa #0x40", exception)
 
     def test_top_level_gate_registers_relocated_runtime_targets(self):
         source = MODULE_PATH.read_text(encoding="utf-8")
-        verifier = (
-            ROOT / "tools/sh-elf-run/verify_runtime_targets.py"
-        ).read_text(encoding="utf-8")
-        map_harness = (
-            ROOT / "tools/sh-elf-run/map_switching_harness.c"
-        ).read_text(encoding="utf-8")
-        telemetry_harness = (
-            ROOT / "tools/sh-elf-run/can_telemetry_harness.c"
-        ).read_text(encoding="utf-8")
+        verifier = (ROOT / "tools/sh-elf-run/verify_runtime_targets.py").read_text(encoding="utf-8")
+        map_harness = (ROOT / "tools/sh-elf-run/map_switching_harness.c").read_text(
+            encoding="utf-8"
+        )
+        telemetry_harness = (ROOT / "tools/sh-elf-run/can_telemetry_harness.c").read_text(
+            encoding="utf-8"
+        )
 
         self.assertIn("verify_runtime_targets.verify", source)
         self.assertIn("runtime_target_cases", source)
@@ -667,7 +676,6 @@ mov #0x5,r1
         self.assertIn("TELEMETRY_TAIL_CHAIN", verifier)
         self.assertIn("RTE_STUB", verifier)
 
-
     def test_harness_configuration_fixture_is_the_generated_record(self):
         manifest = can_telemetry_profile.load_manifest()
         expected = can_telemetry.Configuration(
@@ -675,9 +683,7 @@ mov #0x5,r1
             can_id=manifest.candidate_can_id,
             tick_divisor=manifest.candidate_tick_divisor,
         ).to_bytes(manifest)
-        header = can_telemetry_profile.DEFAULT_IDENTITY.read_text(
-            encoding="utf-8"
-        )
+        header = can_telemetry_profile.DEFAULT_IDENTITY.read_text(encoding="utf-8")
         record = re.search(
             r"^#define TELEMETRY_CONFIGURATION \{ (?P<bytes>[^}]*) \}$",
             header,
@@ -692,9 +698,7 @@ mov #0x5,r1
         self.assertIsNone(TELEMETRY_VERIFIER.require_harness_configuration())
 
     def test_harness_with_its_own_configuration_fails_the_gate(self):
-        source = TELEMETRY_VERIFIER.HARNESS_SOURCE.read_text(
-            encoding="utf-8"
-        )
+        source = TELEMETRY_VERIFIER.HARNESS_SOURCE.read_text(encoding="utf-8")
         include, fixture = TELEMETRY_VERIFIER.HARNESS_CONFIGURATION
         spelled = (
             "static const uint8_t configuration[16] = { 0x43, 0x54, 0x02, "
@@ -717,9 +721,7 @@ mov #0x5,r1
                     )
                     TELEMETRY_VERIFIER.HARNESS_SOURCE = drifted
                     try:
-                        with self.assertRaises(
-                            TELEMETRY_VERIFIER.VerificationError
-                        ):
+                        with self.assertRaises(TELEMETRY_VERIFIER.VerificationError):
                             TELEMETRY_VERIFIER.require_harness_configuration()
                     finally:
                         TELEMETRY_VERIFIER.HARNESS_SOURCE = original

@@ -224,8 +224,7 @@ def _load_interp_kernels(
         # Pigeonhole prefilter: any 32-byte match within [0..256+32) must
         # fully cover at least one aligned 16-byte chunk in [0..256+16).
         prefilter = tuple(
-            rom_data[k_addr + off : k_addr + off + 16]
-            for off in range(0, KERNEL_SPAN + 16, 16)
+            rom_data[k_addr + off : k_addr + off + 16] for off in range(0, KERNEL_SPAN + 16, 16)
         )
         entries.append((k_addr, kernels[k_addr], windows, prefilter))
     return tuple(entries)
@@ -342,7 +341,10 @@ def classify_branch(
     if best_homology is not None and best_homology.exact_boot_and_code:
         return "A", f"byte-identical boot and code ranges with {best_homology.anchor}"
     if best_homology is not None and best_homology.exact_code:
-        return "B", f"byte-identical code above 0x20000 with {best_homology.anchor} (boot prefix differs)"
+        return (
+            "B",
+            f"byte-identical code above 0x20000 with {best_homology.anchor} (boot prefix differs)",
+        )
     relocates_all = (
         best_interp is not None
         and best_interp.total_kernels > 0
@@ -388,7 +390,11 @@ def triage_image(
     sz = len(data)
     mcu = _detect_mcu(sz)
     sha = hashlib.sha256(data).hexdigest()
-    code_sha = hashlib.sha256(data[settings.code_start :]).hexdigest() if sz > settings.code_start else None
+    code_sha = (
+        hashlib.sha256(data[settings.code_start :]).hexdigest()
+        if sz > settings.code_start
+        else None
+    )
 
     cal_id = ""
     if sz >= rom_homology.CALIBRATION_OFFSET + rom_homology.IDENTITY_WIDTH:
@@ -414,7 +420,11 @@ def triage_image(
                     AnchorHomology(anchor.rom, anchor.layout, True, exact_boot, 1.0, 1.0, 1.0)
                 )
                 continue
-            lr = sum(1 for w in c_wins if w in anchor.code_window_set) / len(c_wins) if c_wins else 0.0
+            lr = (
+                sum(1 for w in c_wins if w in anchor.code_window_set) / len(c_wins)
+                if c_wins
+                else 0.0
+            )
             rl = (
                 sum(1 for w in anchor.code_windows if w in c_set) / len(anchor.code_windows)
                 if anchor.code_windows
@@ -423,7 +433,9 @@ def triage_image(
             homologies.append(
                 AnchorHomology(anchor.rom, anchor.layout, False, False, min(lr, rl), lr, rl)
             )
-        homologies.sort(key=lambda h: (h.exact_boot_and_code, h.exact_code, h.symmetric_ratio), reverse=True)
+        homologies.sort(
+            key=lambda h: (h.exact_boot_and_code, h.exact_code, h.symmetric_ratio), reverse=True
+        )
     best_homology = homologies[0] if homologies else None
 
     interps: list[InterpRelocation] = []
@@ -470,12 +482,12 @@ def triage_image(
     )
 
 
-def _collect_paths(inputs: list[str], glob_pattern: str, registered: bool, root: Path) -> list[Path]:
+def _collect_paths(
+    inputs: list[str], glob_pattern: str, registered: bool, root: Path
+) -> list[Path]:
     paths: list[Path] = []
     if registered:
-        images = rom_homology.load_images(
-            root / "rom-images" / "roms.csv", include_parked=True
-        )
+        images = rom_homology.load_images(root / "rom-images" / "roms.csv", include_parked=True)
         paths.extend(images[label].path for label in sorted(images))
     for item in inputs:
         p = Path(item).expanduser()
@@ -510,7 +522,11 @@ def _format_table(results: list[TriageResult]) -> str:
             interp = f"{bi.anchor}:{bi.matched_kernels}/{bi.total_kernels}({bi.min_windows}-{bi.max_windows})"
         else:
             interp = "-"
-        dtc_s = f"{r.dtc.carried_count}/{r.dtc.record_count}" if r.dtc.ok and r.dtc.carried_count is not None else "FAIL"
+        dtc_s = (
+            f"{r.dtc.carried_count}/{r.dtc.record_count}"
+            if r.dtc.ok and r.dtc.carried_count is not None
+            else "FAIL"
+        )
         lines.append(
             f"{(r.ecuid or '?'):<7} {swid:<10} {r.mcu:<6} {cs:<4} {rta:<15} "
             f"{hom:<16} {interp:<18} {dtc_s:<9} {r.branch:<2} {Path(r.path).name}"
@@ -531,10 +547,22 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Include all registered stock ROMs from rom-images/roms.csv.",
     )
-    parser.add_argument("--no-homology", action="store_true", help="Skip 64-byte code-window homology.")
-    parser.add_argument("--no-interp", action="store_true", help="Skip 32-byte interpolation kernel search.")
-    parser.add_argument("--json", dest="json_output", nargs="?", const="-", help="Write JSON report to stdout or path.")
-    parser.add_argument("--detail", action="store_true", help="Print per-ROM branch rationale and checksum details.")
+    parser.add_argument(
+        "--no-homology", action="store_true", help="Skip 64-byte code-window homology."
+    )
+    parser.add_argument(
+        "--no-interp", action="store_true", help="Skip 32-byte interpolation kernel search."
+    )
+    parser.add_argument(
+        "--json",
+        dest="json_output",
+        nargs="?",
+        const="-",
+        help="Write JSON report to stdout or path.",
+    )
+    parser.add_argument(
+        "--detail", action="store_true", help="Print per-ROM branch rationale and checksum details."
+    )
     args = parser.parse_args(argv)
 
     if not args.inputs and not args.registered:
@@ -580,7 +608,9 @@ def main(argv: list[str] | None = None) -> int:
                 if r.checksum.runtime_b_end is not None:
                     print(f"  runtime_b: 0x2040c..{r.checksum.runtime_b_end:#x}")
                 if r.checksum.vector_sum16_retained:
-                    print("  note: vector_sum16 mismatch retained (known 2FZ35YN21 factory pattern)")
+                    print(
+                        "  note: vector_sum16 mismatch retained (known 2FZ35YN21 factory pattern)"
+                    )
     return 0
 
 

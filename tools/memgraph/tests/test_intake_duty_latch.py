@@ -64,15 +64,9 @@ class IntakeDutyLatchTest(unittest.TestCase):
                 self.assertEqual(int(live, 16), LIVE_BASE + PAIR_OFFSET + channel)
                 self.assertEqual(int(latch, 16), LATCH_BASE + PAIR_OFFSET + channel)
                 self.assertIn("scheduler latch", self.vars[latch]["semantics"])
-                self.assertIn(
-                    "writes:00020dfe@structural", self.vars[latch]["evidence"]
-                )
-                self.assertIn(
-                    "writes:000be814@structural", self.vars[live]["evidence"]
-                )
-                self.assertEqual(
-                    self.vars[live]["units"], self.vars[latch]["units"]
-                )
+                self.assertIn("writes:00020dfe@structural", self.vars[latch]["evidence"])
+                self.assertIn("writes:000be814@structural", self.vars[live]["evidence"])
+                self.assertEqual(self.vars[live]["units"], self.vars[latch]["units"])
 
     def test_profile_keeps_the_live_pair_without_scheduler_copies(self):
         pairs = (
@@ -90,9 +84,7 @@ class IntakeDutyLatchTest(unittest.TestCase):
 
     def test_recorded_pairs_are_equal_in_every_record(self):
         result = self.hardware["can_telemetry"]["intake_duty_latch_2026_09_21"]
-        drive = self.hardware["can_telemetry"][
-            "schema2_profile5_drive_2026_09_21"
-        ]
+        drive = self.hardware["can_telemetry"]["schema2_profile5_drive_2026_09_21"]
         self.assertEqual(result["live_pair"], [0xFFFF2440, 0xFFFF2441])
         self.assertEqual(result["command_pair"], [0xFFFF23B4, 0xFFFF23B5])
         self.assertEqual(result["profile_id"], drive["profile_id"])
@@ -101,12 +93,8 @@ class IntakeDutyLatchTest(unittest.TestCase):
             result["capture_count"],
             len(self.hardware["can_telemetry"]["schema2_profile5_captures"]),
         )
-        self.assertLessEqual(
-            result["record_count_with_both_pairs"], drive["record_count_total"]
-        )
-        self.assertEqual(
-            result["equal_record_count"], result["record_count_with_both_pairs"]
-        )
+        self.assertLessEqual(result["record_count_with_both_pairs"], drive["record_count_total"])
+        self.assertEqual(result["equal_record_count"], result["record_count_with_both_pairs"])
         self.assertGreater(result["nonzero_record_count"], 0)
 
 

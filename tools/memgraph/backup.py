@@ -165,17 +165,14 @@ def load_config(path: Path) -> Config:
         or backup_subdir == PurePosixPath(".")
         or ".." in backup_subdir.parts
     ):
-        raise BackupError(
-            f"{path}: backup_subdir must be a safe relative path"
-        )
+        raise BackupError(f"{path}: backup_subdir must be a safe relative path")
 
     minimum_interval_hours = require_int(
         data, "minimum_interval_hours", MINIMUM_ALLOWED_INTERVAL_HOURS
     )
     if minimum_interval_hours < MINIMUM_ALLOWED_INTERVAL_HOURS:
         raise BackupError(
-            "minimum_interval_hours cannot be less than "
-            f"{MINIMUM_ALLOWED_INTERVAL_HOURS}"
+            f"minimum_interval_hours cannot be less than {MINIMUM_ALLOWED_INTERVAL_HOURS}"
         )
 
     mount_timeout_seconds = require_int(data, "mount_timeout_seconds", 30)
@@ -225,11 +222,14 @@ def write_json_atomic(path: Path, data) -> None:
 
 
 def write_state(path: Path, state: BackupState) -> None:
-    write_json_atomic(path, {
-        "created_at_utc": iso_utc(state.created_at),
-        "destination": state.destination,
-        "bundle": state.bundle,
-    })
+    write_json_atomic(
+        path,
+        {
+            "created_at_utc": iso_utc(state.created_at),
+            "destination": state.destination,
+            "bundle": state.bundle,
+        },
+    )
 
 
 def due_status(
@@ -276,8 +276,7 @@ def run_capture(args, *, input_text=None, timeout=30, cwd=None, env=None):
     if result.returncode:
         detail = result.stderr.strip() or result.stdout.strip() or "no diagnostics"
         raise BackupError(
-            f"command exited with code {result.returncode}: "
-            f"{' '.join(args)}: {detail}"
+            f"command exited with code {result.returncode}: {' '.join(args)}: {detail}"
         )
     return result.stdout
 
@@ -317,9 +316,7 @@ def matching_mount_record(config: Config) -> str | None:
         or actual_host.casefold() != expected.hostname.casefold()
         or actual_share.casefold() != expected_share.casefold()
     ):
-        raise BackupError(
-            f"{config.mount_point} is occupied by another SMB share: {record}"
-        )
+        raise BackupError(f"{config.mount_point} is occupied by another SMB share: {record}")
     return record
 
 
@@ -336,25 +333,26 @@ def ensure_smb_mount(config: Config) -> bool:
         if matching_mount_record(config):
             return True
         time.sleep(0.5)
-    raise BackupError(
-        f"SMB share {config.smb_url} did not appear at {config.mount_point}"
-    )
+    raise BackupError(f"SMB share {config.smb_url} did not appear at {config.mount_point}")
 
 
 def require_smb_mount(config: Config) -> str:
     record = matching_mount_record(config)
     if not record:
-        raise BackupError(
-            f"{config.mount_point} is not an SMB mount; write stopped"
-        )
+        raise BackupError(f"{config.mount_point} is not an SMB mount; write stopped")
     return record
 
 
 def docker_mgconsole(config: Config, query: str, output_format: str) -> str:
     return run_capture(
         [
-            "docker", "exec", "-i", config.container_name,
-            "mgconsole", f"--output_format={output_format}", "--no_history",
+            "docker",
+            "exec",
+            "-i",
+            config.container_name,
+            "mgconsole",
+            f"--output_format={output_format}",
+            "--no_history",
         ],
         input_text=query,
         timeout=config.command_timeout_seconds,
@@ -418,8 +416,13 @@ def stream_dump(config: Config, destination: Path) -> None:
     if not gzip_bin:
         raise BackupError("gzip is absent from PATH")
     command = [
-        "docker", "exec", "-i", config.container_name,
-        "mgconsole", "--output_format=cypherl", "--no_history",
+        "docker",
+        "exec",
+        "-i",
+        config.container_name,
+        "mgconsole",
+        "--output_format=cypherl",
+        "--no_history",
     ]
     try:
         with destination.open("wb") as output:
@@ -457,9 +460,7 @@ def stream_dump(config: Config, destination: Path) -> None:
 
     if database.returncode:
         detail = database_error.decode("utf-8", errors="replace").strip()
-        raise BackupError(
-            f"DUMP DATABASE exited with code {database.returncode}: {detail}"
-        )
+        raise BackupError(f"DUMP DATABASE exited with code {database.returncode}: {detail}")
     if compressor.returncode:
         detail = gzip_error.decode("utf-8", errors="replace").strip()
         raise BackupError(f"gzip exited with code {compressor.returncode}: {detail}")
@@ -475,14 +476,9 @@ def inspect_dump(path: Path) -> DumpStats:
                 uncompressed_bytes += len(line)
                 if line.startswith(b"CREATE (:__mg_vertex__"):
                     nodes += 1
-                elif line.startswith(
-                    b"MATCH (u:__mg_vertex__), (v:__mg_vertex__)"
-                ):
+                elif line.startswith(b"MATCH (u:__mg_vertex__), (v:__mg_vertex__)"):
                     relationships += 1
-                elif (
-                    line.startswith(b"CREATE INDEX ON :")
-                    and b":__mg_vertex__" not in line
-                ):
+                elif line.startswith(b"CREATE INDEX ON :") and b":__mg_vertex__" not in line:
                     indexes += 1
                 elif line.startswith(b"DROP INDEX ON :__mg_vertex__"):
                     drop_temporary_index = True
@@ -509,12 +505,8 @@ def sha256(path: Path) -> str:
 
 def git_metadata() -> dict:
     head = run_capture(["git", "rev-parse", "HEAD"], cwd=ROOT, timeout=30).strip()
-    branch = run_capture(
-        ["git", "branch", "--show-current"], cwd=ROOT, timeout=30
-    ).strip()
-    status = run_capture(
-        ["git", "status", "--porcelain=v1"], cwd=ROOT, timeout=30
-    )
+    branch = run_capture(["git", "branch", "--show-current"], cwd=ROOT, timeout=30).strip()
+    status = run_capture(["git", "status", "--porcelain=v1"], cwd=ROOT, timeout=30)
     return {
         "head": head,
         "branch": branch or None,
@@ -540,9 +532,7 @@ def latest_remote_state(destination: Path) -> BackupState | None:
             if manifest["format_version"] != FORMAT_VERSION:
                 continue
             files = manifest["files"]
-            if not files or any(
-                not (child / relative).is_file() for relative in files
-            ):
+            if not files or any(not (child / relative).is_file() for relative in files):
                 continue
             created_at = parse_utc(manifest["created_at_utc"])
         except (
@@ -609,9 +599,7 @@ def create_bundle(
         source_snapshot_hash = _copy_and_sha256(snapshot.host_path, snapshot_path)
         copied_snapshot_hash = sha256(snapshot_path)
         if source_snapshot_hash != copied_snapshot_hash:
-            raise BackupError(
-                f"snapshot SHA-256 does not match after copying: {snapshot_path}"
-            )
+            raise BackupError(f"snapshot SHA-256 does not match after copying: {snapshot_path}")
 
         require_smb_mount(config)
         dump_path = partial / "database.cypherl.gz"
@@ -630,8 +618,7 @@ def create_bundle(
             },
         }
         checksums = "".join(
-            f"{details['sha256']}  {relative}\n"
-            for relative, details in files.items()
+            f"{details['sha256']}  {relative}\n" for relative, details in files.items()
         )
         (partial / "SHA256SUMS").write_text(checksums, encoding="ascii")
 

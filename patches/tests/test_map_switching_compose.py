@@ -23,17 +23,13 @@ class MapSwitchingCompositionTest(unittest.TestCase):
             with self.subTest(unit=unit.key):
                 self.assertEqual(
                     result.data[unit.span.start : unit.span.end],
-                    composer.endpoint_unit_bytes(
-                        self.layout, self.blobs, unit
-                    ),
+                    composer.endpoint_unit_bytes(self.layout, self.blobs, unit),
                 )
         for hook in self.layout.hooks:
             with self.subTest(hook=hook.key):
                 self.assertEqual(
                     int.from_bytes(
-                        result.data[
-                            hook.address : hook.address + hook.width
-                        ],
+                        result.data[hook.address : hook.address + hook.width],
                         self.layout.byte_order,
                     ),
                     hook.replacement,
@@ -43,15 +39,12 @@ class MapSwitchingCompositionTest(unittest.TestCase):
         result = composer.compose(self.layout, self.image, self.blobs)
         for family in self.layout.families:
             source = self.image.data[
-                family.canonical_address :
-                family.canonical_address + family.byte_length
+                family.canonical_address : family.canonical_address + family.byte_length
             ]
             with self.subTest(family=family.key):
                 for address in family.copies:
                     self.assertEqual(
-                        result.data[
-                            address : address + family.byte_length
-                        ],
+                        result.data[address : address + family.byte_length],
                         source,
                     )
                 pointers = tuple(
@@ -61,8 +54,7 @@ class MapSwitchingCompositionTest(unittest.TestCase):
                     )
                     for address in range(
                         family.pointer_table,
-                        family.pointer_table
-                        + self.layout.pointer_table_size,
+                        family.pointer_table + self.layout.pointer_table_size,
                         4,
                     )
                 )
@@ -77,9 +69,7 @@ class MapSwitchingCompositionTest(unittest.TestCase):
         }
         changed = {
             offset
-            for offset, (stock, composed) in enumerate(
-                zip(self.image.data, result.data)
-            )
+            for offset, (stock, composed) in enumerate(zip(self.image.data, result.data))
             if stock != composed
         }
         self.assertTrue(changed)
@@ -133,9 +123,7 @@ class MapSwitchingCompositionTest(unittest.TestCase):
 
     def test_ghidra_harness_mirrors_the_authoritative_layout(self):
         authoritative = layout_model.load_layout()
-        source = (
-            ROOT / "tools/ghidra/EmulateMapSwitchingComposition.java"
-        ).read_text()
+        source = (ROOT / "tools/ghidra/EmulateMapSwitchingComposition.java").read_text()
         compact = "".join(source.split()).replace(",}", "}")
 
         self.assertIn(f'"{authoritative.source_sha256}"', source)
@@ -160,9 +148,7 @@ class MapSwitchingCompositionTest(unittest.TestCase):
 
         for family in authoritative.families:
             with self.subTest(family=family.key):
-                copies = ",".join(
-                    f"0x{address:08X}L" for address in family.copies
-                )
+                copies = ",".join(f"0x{address:08X}L" for address in family.copies)
                 expected = (
                     f'newFamilySpec("{family.key}",'
                     f"0x{family.canonical_address:08X}L,"

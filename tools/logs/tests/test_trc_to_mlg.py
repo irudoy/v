@@ -44,8 +44,8 @@ def write_trace(path, ticks=range(1, 9)):
 
 def read_channel(path, channel):
     data = Path(path).read_bytes()
-    (_signature, _version, _stamp, _info, begin, record_length, _count) = (
-        struct.unpack(">6sHIIIHH", data[:mlvlg.MLG_HEADER_SIZE])
+    (_signature, _version, _stamp, _info, begin, record_length, _count) = struct.unpack(
+        ">6sHIIIHH", data[: mlvlg.MLG_HEADER_SIZE]
     )
     fields = mlvlg.read_fields(Path(path))
     record = struct.Struct(
@@ -65,15 +65,13 @@ def read_channel(path, channel):
 
 def read_field_names(path):
     data = Path(path).read_bytes()
-    header = struct.unpack(">6sHIIIHH", data[:mlvlg.MLG_HEADER_SIZE])
+    header = struct.unpack(">6sHIIIHH", data[: mlvlg.MLG_HEADER_SIZE])
     field_count = header[-1]
     offset = mlvlg.MLG_HEADER_SIZE
     names = []
     for _ in range(field_count):
         descriptor = data[offset : offset + mlvlg.MLG_FIELD_SIZE]
-        names.append(
-            descriptor[1:35].split(b"\x00", 1)[0].decode("ascii")
-        )
+        names.append(descriptor[1:35].split(b"\x00", 1)[0].decode("ascii"))
         offset += mlvlg.MLG_FIELD_SIZE
     return header, names
 
@@ -170,16 +168,17 @@ class TrcToMlgTest(unittest.TestCase):
             datetime(2026, 3, 8, 2, 30),
         )
         for local_start in local_times:
-            ole_days = (
-                local_start - trc_to_mlg.OLE_AUTOMATION_EPOCH
-            ).total_seconds() / 86_400
+            ole_days = (local_start - trc_to_mlg.OLE_AUTOMATION_EPOCH).total_seconds() / 86_400
             trace = SimpleNamespace(
                 path=Path("capture.trc"),
                 start_time=str(ole_days),
             )
-            with self.subTest(local_start=local_start), self.assertRaisesRegex(
-                trc_to_mlg.ConversionError,
-                "ambiguous or nonexistent",
+            with (
+                self.subTest(local_start=local_start),
+                self.assertRaisesRegex(
+                    trc_to_mlg.ConversionError,
+                    "ambiguous or nonexistent",
+                ),
             ):
                 trc_to_mlg.trace_start_epoch(trace, "America/New_York")
 

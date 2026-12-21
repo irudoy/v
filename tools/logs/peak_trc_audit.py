@@ -243,8 +243,7 @@ def _read_header(path, rows):
             generator = generated.group("value").strip()
     if headers.get("FILEVERSION") != "1.1":
         raise TraceError(
-            f"{path}: expected PEAK TRC file version 1.1, got "
-            f"{headers.get('FILEVERSION')!r}"
+            f"{path}: expected PEAK TRC file version 1.1, got {headers.get('FILEVERSION')!r}"
         )
     return TraceHeader(
         path=path,
@@ -260,9 +259,7 @@ def _parse_record(path, line_number, raw):
     try:
         line = raw.decode("ascii")
     except UnicodeDecodeError as error:
-        raise TraceError(
-            f"{path}:{line_number}: record row is not ASCII"
-        ) from error
+        raise TraceError(f"{path}:{line_number}: record row is not ASCII") from error
     match = FRAME_RE.match(line)
     remote = False
     if match is None:
@@ -276,8 +273,7 @@ def _parse_record(path, line_number, raw):
         data = bytes.fromhex(status.group("data").strip())
         if dlc != 4 or len(data) != 4:
             raise TraceError(
-                f"{path}:{line_number}: {status.group('kind')} row "
-                "must contain four status bytes"
+                f"{path}:{line_number}: {status.group('kind')} row must contain four status bytes"
             )
         return StatusRecord(
             number=int(status.group("number")),
@@ -294,8 +290,7 @@ def _parse_record(path, line_number, raw):
     data = bytes.fromhex(data_text) if data_text else b""
     if not remote and len(data) != dlc:
         raise TraceError(
-            f"{path}:{line_number}: row declares DLC {dlc} but has "
-            f"{len(data)} data bytes"
+            f"{path}:{line_number}: row declares DLC {dlc} but has {len(data)} data bytes"
         )
     can_id_text = match.group("can_id")
     can_id = int(can_id_text, 16)
@@ -367,9 +362,7 @@ class RecordStream:
                     except TraceError as error:
                         if terminated:
                             raise
-                        self.incomplete_tail = IncompleteTail(
-                            line_number, len(raw), str(error)
-                        )
+                        self.incomplete_tail = IncompleteTail(line_number, len(raw), str(error))
                         warnings.warn(
                             f"{path}:{line_number}: incomplete last row "
                             f"of {len(raw)} bytes excluded",
@@ -379,17 +372,10 @@ class RecordStream:
                         break
                     if record.number != expected:
                         raise TraceError(
-                            f"{path}: message number {record.number} follows "
-                            f"{expected - 1}"
+                            f"{path}: message number {record.number} follows {expected - 1}"
                         )
-                    if (
-                        previous_offset is not None
-                        and record.offset_ms < previous_offset
-                    ):
-                        raise TraceError(
-                            f"{path}: timestamp decreases at message "
-                            f"{record.number}"
-                        )
+                    if previous_offset is not None and record.offset_ms < previous_offset:
+                        raise TraceError(f"{path}: timestamp decreases at message {record.number}")
                     expected += 1
                     previous_offset = record.offset_ms
                     frames += isinstance(record, Frame)
@@ -459,24 +445,23 @@ def _identifier_audits(frames):
         grouped[(frame.extended, frame.can_id)].append(frame)
     result = []
     for (extended, can_id), items in sorted(grouped.items()):
-        periods = [
-            right.offset_ms - left.offset_ms
-            for left, right in zip(items, items[1:])
-        ]
-        result.append(IdentifierAudit(
-            can_id=can_id,
-            extended=extended,
-            count=len(items),
-            dlcs=tuple(sorted({item.dlc for item in items})),
-            first_ms=items[0].offset_ms,
-            last_ms=items[-1].offset_ms,
-            median_period_ms=(statistics.median(periods) if periods else None),
-            p95_period_ms=percentile(periods, 0.95),
-            p99_period_ms=percentile(periods, 0.99),
-            maximum_period_ms=max(periods) if periods else None,
-            unique_payloads=len({(item.remote, item.data) for item in items}),
-            remote_count=sum(item.remote for item in items),
-        ))
+        periods = [right.offset_ms - left.offset_ms for left, right in zip(items, items[1:])]
+        result.append(
+            IdentifierAudit(
+                can_id=can_id,
+                extended=extended,
+                count=len(items),
+                dlcs=tuple(sorted({item.dlc for item in items})),
+                first_ms=items[0].offset_ms,
+                last_ms=items[-1].offset_ms,
+                median_period_ms=(statistics.median(periods) if periods else None),
+                p95_period_ms=percentile(periods, 0.95),
+                p99_period_ms=percentile(periods, 0.99),
+                maximum_period_ms=max(periods) if periods else None,
+                unique_payloads=len({(item.remote, item.data) for item in items}),
+                remote_count=sum(item.remote for item in items),
+            )
+        )
     return tuple(result)
 
 
@@ -509,12 +494,8 @@ def _load_audit(frames, duration_ms, bitrate):
         bitrate=bitrate,
         average_min_percent=100 * minimum_bits / capacity,
         average_max_percent=100 * maximum_bits / capacity,
-        peak_100ms_min_percent=percent(
-            _peak_window_bits(frames, 100, lambda pair: pair[0]), 100
-        ),
-        peak_100ms_max_percent=percent(
-            _peak_window_bits(frames, 100, lambda pair: pair[1]), 100
-        ),
+        peak_100ms_min_percent=percent(_peak_window_bits(frames, 100, lambda pair: pair[0]), 100),
+        peak_100ms_max_percent=percent(_peak_window_bits(frames, 100, lambda pair: pair[1]), 100),
         peak_1000ms_min_percent=percent(
             _peak_window_bits(frames, 1000, lambda pair: pair[0]), 1000
         ),
@@ -546,26 +527,17 @@ def audit_trace(trace, *, candidate_id=0x6F0, bitrate=None):
         duration_ms=duration,
         frame_count=len(trace.frames),
         remote_count=sum(frame.remote for frame in trace.frames),
-        warning_count=sum(
-            record.kind == "Warng" for record in trace.status_records
-        ),
-        error_count=sum(
-            record.kind == "Error" for record in trace.status_records
-        ),
+        warning_count=sum(record.kind == "Warng" for record in trace.status_records),
+        error_count=sum(record.kind == "Error" for record in trace.status_records),
         rx_count=sum(frame.direction == "Rx" for frame in trace.frames),
         tx_count=sum(frame.direction == "Tx" for frame in trace.frames),
         standard_id_count=len(standard),
         extended_id_count=len(extended),
         candidate_id=candidate_id,
         candidate_count=sum(
-            frame.can_id == candidate_id and not frame.extended
-            for frame in trace.frames
+            frame.can_id == candidate_id and not frame.extended for frame in trace.frames
         ),
-        load=(
-            _load_audit(trace.frames, duration, bitrate)
-            if bitrate is not None
-            else None
-        ),
+        load=(_load_audit(trace.frames, duration, bitrate) if bitrate is not None else None),
         identifiers=identifiers,
     )
 
@@ -586,10 +558,7 @@ def format_audit(audit, *, all_ids=False):
             f"standard_ids={audit.standard_id_count} "
             f"extended_ids={audit.extended_id_count}"
         ),
-        (
-            f"candidate_id=0x{audit.candidate_id:X} "
-            f"candidate_count={audit.candidate_count}"
-        ),
+        (f"candidate_id=0x{audit.candidate_id:X} candidate_count={audit.candidate_count}"),
     ]
     if audit.load is None:
         lines.append("bus_load=not_calculated bitrate=not_recorded_by_trc")
@@ -604,18 +573,18 @@ def format_audit(audit, *, all_ids=False):
             f"peak_1000ms={load.peak_1000ms_min_percent:.3f}.."
             f"{load.peak_1000ms_max_percent:.3f}%"
         )
-    selected = audit.identifiers if all_ids else tuple(
-        item for item in audit.identifiers
-        if not item.extended and item.can_id in KNOWN_JK08A_ECM_IDS
-    )
-    lines.append(
-        "ID         COUNT DLC RTR PERIOD_MED_MS P95_MS  P99_MS  MAX_MS  UNIQUE"
-    )
-    for item in selected:
-        identifier = (
-            f"0x{item.can_id:08X}" if item.extended
-            else f"0x{item.can_id:03X}"
+    selected = (
+        audit.identifiers
+        if all_ids
+        else tuple(
+            item
+            for item in audit.identifiers
+            if not item.extended and item.can_id in KNOWN_JK08A_ECM_IDS
         )
+    )
+    lines.append("ID         COUNT DLC RTR PERIOD_MED_MS P95_MS  P99_MS  MAX_MS  UNIQUE")
+    for item in selected:
+        identifier = f"0x{item.can_id:08X}" if item.extended else f"0x{item.can_id:03X}"
         lines.append(
             f"{identifier:>10s} {item.count:7d} "
             f"{','.join(str(value) for value in item.dlcs):>3s} "
@@ -636,17 +605,13 @@ def _json_data(audit):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("traces", nargs="+", type=Path)
-    parser.add_argument(
-        "--candidate-id", type=lambda value: int(value, 0), default=0x6F0
-    )
+    parser.add_argument("--candidate-id", type=lambda value: int(value, 0), default=0x6F0)
     parser.add_argument(
         "--bitrate",
         type=int,
         help="explicit nominal bitrate; TRC 1.1 does not store it",
     )
-    parser.add_argument(
-        "--all-ids", action="store_true", help="print every observed CAN ID"
-    )
+    parser.add_argument("--all-ids", action="store_true", help="print every observed CAN ID")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     try:

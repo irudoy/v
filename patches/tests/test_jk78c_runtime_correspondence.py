@@ -76,9 +76,7 @@ def test_jk78c_telemetry_correspondence_covers_the_complete_schema():
 
 
 def test_jk78c_runtime_capabilities_are_explicit():
-    rows = {
-        row["key"]: row for row in _rows() if row["domain"] == "capability"
-    }
+    rows = {row["key"]: row for row in _rows() if row["domain"] == "capability"}
     assert set(rows) == {"map_switching", "rolling_launch", "can_telemetry"}
     assert rows["map_switching"]["status"] == "target-specific"
     assert rows["rolling_launch"]["status"] == "target-specific"
@@ -101,17 +99,16 @@ def test_jk78c_native_fuel_cut_evidence_matches_the_exact_registry():
     assert int(rows[("map_symbol", "rev_fuel_cut_selector")]["target"], 16) == (
         native.selector_address
     )
-    assert int(rows[("map_symbol", "rev_fuel_cut_state")]["target"], 16) == (
-        native.state_address
-    )
+    assert int(rows[("map_symbol", "rev_fuel_cut_state")]["target"], 16) == (native.state_address)
     delay = rows[("map_symbol", "rev_fuel_cut_delay")]
     assert int(delay["target"], 16) == native.delay_address
-    assert int(
-        rows[(
-            "map_native", "rev_limit_fuel_cut_delay_calibration"
-        )]["target"],
-        16,
-    ) == native.delay_calibration_address
+    assert (
+        int(
+            rows[("map_native", "rev_limit_fuel_cut_delay_calibration")]["target"],
+            16,
+        )
+        == native.delay_calibration_address
+    )
     assert not any(domain.startswith("rolling_") for domain, _key in rows)
     hook_keys = (
         "rev_fuel_cut_caps_base",
@@ -124,19 +121,14 @@ def test_jk78c_native_fuel_cut_evidence_matches_the_exact_registry():
             int(rows[("map_hook", key)]["stock"], 16),
         )
         for key in hook_keys
-    ) == tuple(
-        (binding.site, binding.target)
-        for binding in native.pointer_bindings
-    )
+    ) == tuple((binding.site, binding.target) for binding in native.pointer_bindings)
 
 
 def test_jk78c_erased_stock_references_remain_outside_runtime_writes():
     target = runtime_targets.project_relocated_target("JK78C")
     writes = map_switching_compose.composition_write_ranges(target.map_layout)
     if target.telemetry_layout is not None:
-        writes += can_telemetry_compose.composition_write_ranges(
-            target.telemetry_layout
-        )
+        writes += can_telemetry_compose.composition_write_ranges(target.telemetry_layout)
     # 0x1E30C feeds CMP/HI at 0xDA35C and 0xDA468, not a ROM dereference.
     # Disjoint audit values remain candidates without assuming pointer semantics.
     protected_candidates = (0x0001FE00, 0x0001FFFE, 0x0001FFFF)

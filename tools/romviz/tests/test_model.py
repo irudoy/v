@@ -44,12 +44,11 @@ def test_all_selection_covers_every_registered_flash_rom():
     assert model.registered_roms() == REGISTERED_ROMS
     assert tuple(path.stem for path in model.registered_manifests()) == REGISTERED_ROMS
     assert model.validate_manifest_completeness() == REGISTERED_ROMS
-    assert tuple(
-        Path(value).stem for value in model.expand_manifest_values([])
-    ) == REGISTERED_ROMS
-    assert tuple(
-        Path(value).stem for value in model.expand_manifest_values(["all"])
-    ) == REGISTERED_ROMS
+    assert tuple(Path(value).stem for value in model.expand_manifest_values([])) == REGISTERED_ROMS
+    assert (
+        tuple(Path(value).stem for value in model.expand_manifest_values(["all"]))
+        == REGISTERED_ROMS
+    )
     with pytest.raises(model.ModelError, match="cannot be combined"):
         model.expand_manifest_values(["all", "JK08A"])
 
@@ -84,8 +83,7 @@ def test_family_carries_its_fields_and_both_sides_of_its_relationships():
     assert family["fields"]["same_address_inheritance"] is False
     assert family["fields"]["layouts"] == {"jk78c": "JK78C"}
     assert {
-        relationship["family"]: relationship["kind"]
-        for relationship in family["relationships"]
+        relationship["family"]: relationship["kind"] for relationship in family["relationships"]
     } == {
         "sh7059_1nd": "cross-generation-engine-homolog",
         "sh7059_1me3b": "cross-generation-engine-homolog",
@@ -102,65 +100,69 @@ def test_family_carries_its_fields_and_both_sides_of_its_relationships():
     assert model._family("XXXXX") is None
 
 
-PUBLISHED_DEFINITION = json.dumps({
-    "schema_version": 1,
-    "roms": [{
-        "rom_id": {"xmlid": "JK08A"},
-        "tables": [
+PUBLISHED_DEFINITION = json.dumps(
+    {
+        "schema_version": 1,
+        "roms": [
             {
-                "name": "Timing",
-                "category": "Ignition / Main",
-                "type": "3D",
-                "address": 0x9A1A,
-                "storage_type": "uint8",
-                "size_x": 16,
-                "size_y": 16,
-                "x_axis": {
-                    "kind": "rom",
-                    "name": "Engine Speed",
-                    "address": 0x11000,
-                    "storage_type": "uint8",
-                    "length": 16,
-                },
-                "y_axis": {
-                    "kind": "rom",
-                    "name": "Load",
-                    "address": 0x11010,
-                    "storage_type": "uint8",
-                    "length": 16,
-                },
-            },
-            {
-                "name": "Fuel",
-                "category": "Fuel",
-                "type": "2D",
-                "address": 0x9B00,
-                "storage_type": "uint8",
-                "size_x": 16,
-                "size_y": 1,
-                "x_axis": {
-                    "kind": "rom",
-                    "name": "Engine Speed",
-                    "address": 0x11000,
-                    "storage_type": "uint8",
-                    "length": 16,
-                },
-                "y_axis": None,
-            },
-            {
-                "name": "Enable",
-                "category": "Switches",
-                "type": "Switch",
-                "address": 0x8300,
-                "storage_type": "uint8",
-                "states": [
-                    {"name": "Off", "data_hex": "00"},
-                    {"name": "On", "data_hex": "01"},
+                "rom_id": {"xmlid": "JK08A"},
+                "tables": [
+                    {
+                        "name": "Timing",
+                        "category": "Ignition / Main",
+                        "type": "3D",
+                        "address": 0x9A1A,
+                        "storage_type": "uint8",
+                        "size_x": 16,
+                        "size_y": 16,
+                        "x_axis": {
+                            "kind": "rom",
+                            "name": "Engine Speed",
+                            "address": 0x11000,
+                            "storage_type": "uint8",
+                            "length": 16,
+                        },
+                        "y_axis": {
+                            "kind": "rom",
+                            "name": "Load",
+                            "address": 0x11010,
+                            "storage_type": "uint8",
+                            "length": 16,
+                        },
+                    },
+                    {
+                        "name": "Fuel",
+                        "category": "Fuel",
+                        "type": "2D",
+                        "address": 0x9B00,
+                        "storage_type": "uint8",
+                        "size_x": 16,
+                        "size_y": 1,
+                        "x_axis": {
+                            "kind": "rom",
+                            "name": "Engine Speed",
+                            "address": 0x11000,
+                            "storage_type": "uint8",
+                            "length": 16,
+                        },
+                        "y_axis": None,
+                    },
+                    {
+                        "name": "Enable",
+                        "category": "Switches",
+                        "type": "Switch",
+                        "address": 0x8300,
+                        "storage_type": "uint8",
+                        "states": [
+                            {"name": "Off", "data_hex": "00"},
+                            {"name": "On", "data_hex": "01"},
+                        ],
+                    },
                 ],
-            },
+            }
         ],
-    }],
-})
+    }
+)
 
 
 def test_published_definition_names_tables_and_the_tables_of_each_axis(tmp_path, monkeypatch):
@@ -183,8 +185,9 @@ def test_published_definition_names_tables_and_the_tables_of_each_axis(tmp_path,
         model._published_tables({"rom": "JK03A", "published_definition": str(path)})
 
 
-def test_published_definition_outside_the_repository_keeps_its_absolute_source(tmp_path,
-                                                                             monkeypatch):
+def test_published_definition_outside_the_repository_keeps_its_absolute_source(
+    tmp_path, monkeypatch
+):
     root = (tmp_path / "repository").resolve()
     root.mkdir()
     path = tmp_path / "vq-rom-defs.json"
@@ -198,9 +201,12 @@ def test_published_definition_outside_the_repository_keeps_its_absolute_source(t
 def test_published_definition_conflicts_with_a_definition_source(tmp_path):
     manifest = tmp_path / "1ND0A.toml"
     source = model.resolve_manifest("1ND0A").read_text()
-    manifest.write_text(source.replace(
-        'definition_pack = "defs/rom-defs"\n',
-        'definition_pack = "defs/rom-defs"\npublished_definition = "defs/rom-defs"\n'))
+    manifest.write_text(
+        source.replace(
+            'definition_pack = "defs/rom-defs"\n',
+            'definition_pack = "defs/rom-defs"\npublished_definition = "defs/rom-defs"\n',
+        )
+    )
     with pytest.raises(model.ModelError, match="published_definition conflicts"):
         model._load_manifest(manifest)
 
@@ -212,76 +218,80 @@ def test_definition_pack_objects_handles_mirrors_static_axes_switches_and_bitwis
     path = root / "defs" / "vq-rom-defs.json"
     path.parent.mkdir(parents=True)
     path.write_text(
-        json.dumps({
-            "schema_version": 1,
-            "roms": [{
-                "rom_id": {"xmlid": "SYN1"},
-                "tables": [
+        json.dumps(
+            {
+                "schema_version": 1,
+                "roms": [
                     {
-                        "name": "Mirrored Surface",
-                        "category": "ETC / Torque",
-                        "type": "3D",
-                        "address": 0x1000,
-                        "mirrors": [0x2000],
-                        "storage_type": "uint16",
-                        "size_x": 4,
-                        "size_y": 2,
-                        "scaling": {"units": "Nm", "expression": "x"},
-                        "x_axis": {
-                            "kind": "rom",
-                            "name": "Pedal",
-                            "address": 0x1100,
-                            "mirrors": [0x2100],
-                            "storage_type": "uint16",
-                            "length": 4,
-                        },
-                        "y_axis": {
-                            "kind": "static",
-                            "name": "Static Index",
-                            "address": None,
-                            "length": 2,
-                            "static_values": [0.0, 1.0],
-                        },
-                    },
-                    {
-                        "name": "DTC P0420 - Catalyst",
-                        "category": "Diagnostics / DTC",
-                        "type": "Switch",
-                        "address": 0x3000,
-                        "storage_type": "uint8",
-                        "states": [
+                        "rom_id": {"xmlid": "SYN1"},
+                        "tables": [
                             {
-                                "name": "Enabled (Stock)",
-                                "segments": [
-                                    {"address": 0x3000, "data_hex": "06 06 0C 00"},
-                                    {"address": 0x3200, "data_hex": "00 A0"},
+                                "name": "Mirrored Surface",
+                                "category": "ETC / Torque",
+                                "type": "3D",
+                                "address": 0x1000,
+                                "mirrors": [0x2000],
+                                "storage_type": "uint16",
+                                "size_x": 4,
+                                "size_y": 2,
+                                "scaling": {"units": "Nm", "expression": "x"},
+                                "x_axis": {
+                                    "kind": "rom",
+                                    "name": "Pedal",
+                                    "address": 0x1100,
+                                    "mirrors": [0x2100],
+                                    "storage_type": "uint16",
+                                    "length": 4,
+                                },
+                                "y_axis": {
+                                    "kind": "static",
+                                    "name": "Static Index",
+                                    "address": None,
+                                    "length": 2,
+                                    "static_values": [0.0, 1.0],
+                                },
+                            },
+                            {
+                                "name": "DTC P0420 - Catalyst",
+                                "category": "Diagnostics / DTC",
+                                "type": "Switch",
+                                "address": 0x3000,
+                                "storage_type": "uint8",
+                                "states": [
+                                    {
+                                        "name": "Enabled (Stock)",
+                                        "segments": [
+                                            {"address": 0x3000, "data_hex": "06 06 0C 00"},
+                                            {"address": 0x3200, "data_hex": "00 A0"},
+                                        ],
+                                    },
+                                    {
+                                        "name": "Disabled",
+                                        "segments": [
+                                            {"address": 0x3000, "data_hex": "00 00 00 00"},
+                                            {"address": 0x3200, "data_hex": "00 00"},
+                                        ],
+                                    },
                                 ],
                             },
                             {
-                                "name": "Disabled",
-                                "segments": [
-                                    {"address": 0x3000, "data_hex": "00 00 00 00"},
-                                    {"address": 0x3200, "data_hex": "00 00"},
+                                "name": "Enable Bits",
+                                "category": "Launch Control / Map Enable",
+                                "type": "BitwiseSwitch",
+                                "address": 0x4000,
+                                "storage_type": "uint8",
+                                "size_x": 1,
+                                "size_y": 1,
+                                "bits": [
+                                    {"name": "Map 1", "position": 0},
+                                    {"name": "Map 2", "position": 1},
                                 ],
                             },
                         ],
-                    },
-                    {
-                        "name": "Enable Bits",
-                        "category": "Launch Control / Map Enable",
-                        "type": "BitwiseSwitch",
-                        "address": 0x4000,
-                        "storage_type": "uint8",
-                        "size_x": 1,
-                        "size_y": 1,
-                        "bits": [
-                            {"name": "Map 1", "position": 0},
-                            {"name": "Map 2", "position": 1},
-                        ],
-                    },
+                    }
                 ],
-            }],
-        }),
+            }
+        ),
         encoding="utf-8",
     )
     monkeypatch.setattr(model, "ROOT", root)
@@ -373,10 +383,12 @@ def test_definition_pack_objects_rejects_malformed_switch_states(
     path = root / "defs" / "bad.json"
     path.parent.mkdir(parents=True)
     path.write_text(
-        json.dumps({
-            "schema_version": 1,
-            "roms": [{"rom_id": {"xmlid": "SYN1"}, "tables": [switch_table]}],
-        }),
+        json.dumps(
+            {
+                "schema_version": 1,
+                "roms": [{"rom_id": {"xmlid": "SYN1"}, "tables": [switch_table]}],
+            }
+        ),
         encoding="utf-8",
     )
     monkeypatch.setattr(model, "ROOT", root)
@@ -393,10 +405,7 @@ def test_all_models_build_with_exact_registered_identities(atlas):
 
     assert tuple(by_id) == REGISTERED_ROMS
     assert all(by_id[rom]["size"] == 0x180000 for rom in SH7059_ROMS)
-    assert all(
-        by_id[rom]["size"] == 0x100000
-        for rom in set(REGISTERED_ROMS) - SH7059_ROMS
-    )
+    assert all(by_id[rom]["size"] == 0x100000 for rom in set(REGISTERED_ROMS) - SH7059_ROMS)
     assert by_id["JK78C"]["warnings"]
     assert by_id["JK78C"]["structuralFunctions"] > by_id["JK78C"]["reviewedFunctions"] > 0
 
@@ -407,15 +416,21 @@ def kb_expected(knowledge, rom):
     bound = {"fn": set(), "tbl": set(), "axis": set()}
     for meaning, symbols in knowledge.symbols.items():
         symbol = symbols.get(layout)
-        if (symbol and symbol["kind"] in bound
-                and knowledge.binding(meaning, layout, rom["id"])["symbol"]):
+        if (
+            symbol
+            and symbol["kind"] in bound
+            and knowledge.binding(meaning, layout, rom["id"])["symbol"]
+        ):
             bound[symbol["kind"]].add(symbol["address"])
     published = {
         kind: {item["start"] for item in rom["objects"] if item["kind"] == source}
         for kind, source in (("tbl", "definition-map"), ("axis", "definition-axis"))
     }
-    return (len(bound["fn"]), len(bound["tbl"] - published["tbl"]),
-            len(bound["axis"] - published["axis"]))
+    return (
+        len(bound["fn"]),
+        len(bound["tbl"] - published["tbl"]),
+        len(bound["axis"] - published["axis"]),
+    )
 
 
 # One bound function and one hidden table of each layout without ledgers.
@@ -431,8 +446,7 @@ KB_ANCHORS = (
 
 @pytest.mark.slow
 @pytest.mark.graph
-@pytest.mark.parametrize(("rom_id", "function", "function_name", "table", "table_name"),
-                         KB_ANCHORS)
+@pytest.mark.parametrize(("rom_id", "function", "function_name", "table", "table_name"), KB_ANCHORS)
 def test_ledgerless_models_carry_kb_functions_and_hidden_tables(
     rom_id, function, function_name, table, table_name, rom_models, architecture_cache
 ):
@@ -454,9 +468,11 @@ def test_ledgerless_models_carry_kb_functions_and_hidden_tables(
     assert kinds.count("kb-map") == tables
     assert kinds.count("kb-axis") == axes
     assert rom["counts"]["maps"] == tables + sum(
-        item["layer"] == "maps" and item["kind"] != "kb-map" for item in rom["objects"])
+        item["layer"] == "maps" and item["kind"] != "kb-map" for item in rom["objects"]
+    )
     assert rom["counts"]["axes"] == axes + sum(
-        item["layer"] == "axes" and item["kind"] != "kb-axis" for item in rom["objects"])
+        item["layer"] == "axes" and item["kind"] != "kb-axis" for item in rom["objects"]
+    )
 
 
 @pytest.mark.slow
@@ -484,14 +500,15 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
     assert rom["published"]["source"] == "defs/rom-defs"
     assert rom["family"]["fields"]["canonical"] == "1ME3B"
     assert {item["family"] for item in rom["family"]["relationships"]} == {
-        "sh7059_1nd", "sh7058_jk78c", "sh7059_1bu4a", "sh7059_1ww3b", "sh7059_1mh2a"}
+        "sh7059_1nd",
+        "sh7058_jk78c",
+        "sh7059_1bu4a",
+        "sh7059_1ww3b",
+        "sh7059_1mh2a",
+    }
     assert rom["counts"]["diagnostics"] > 0
     assert rom["counts"]["integrity"] > 0
-    assert {
-        item["id"]
-        for item in rom["objects"]
-        if item["kind"] == "checksum-field"
-    } == {
+    assert {item["id"] for item in rom["objects"] if item["kind"] == "checksum-field"} == {
         "checksum-field:boot_sum16",
         "checksum-field:vector_sum16",
         "checksum-field:sum16_a",
@@ -501,16 +518,10 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
         "checksum-field:runtime_b_xor",
         "checksum-field:runtime_b_sum",
     }
-    maf_factor = next(
-        item for item in rom["objects"] if item["label"] == "MAF Factor"
-    )
+    maf_factor = next(item for item in rom["objects"] if item["label"] == "MAF Factor")
     assert maf_factor["start"] == 0x8965
     assert maf_factor["source"] == "defs/rom-defs"
-    immobilizer = next(
-        item
-        for item in rom["objects"]
-        if item["label"] == "Developer Immobilizer"
-    )
+    immobilizer = next(item for item in rom["objects"] if item["label"] == "Developer Immobilizer")
     assert immobilizer["start"] == 0x8671
     running_duration = next(
         item
@@ -525,24 +536,16 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
         if item["kind"] in {"dtc-record", "dtc-attribute"}
     )
     assert rom["structuralFunctions"] > rom["reviewedFunctions"] > 0
-    assert not any(
-        "checksum layout is not registered" in warning
-        for warning in rom["warnings"]
-    )
+    assert not any("checksum layout is not registered" in warning for warning in rom["warnings"])
     by_id = {item["id"]: item for item in rom["objects"]}
-    runtime = by_id[
-        "patch:runtime-address-profile:patch-claim:injected-rom"
-    ]
+    runtime = by_id["patch:runtime-address-profile:patch-claim:injected-rom"]
     assert runtime["patchStatus"] == "composed"
     assert runtime["start"] == 0x0013B108
     assert runtime["end"] == 0x0013F000
     assert "patch:runtime-address-profile:patch-hook:map-selector_host_call" in by_id
-    assert (
-        "patch:runtime-address-profile:patch-hook:map-ignition_state_lookup"
-    ) in by_id
+    assert ("patch:runtime-address-profile:patch-hook:map-ignition_state_lookup") in by_id
     assert not any(
-        key.startswith("patch:runtime-address-profile:patch-hook:rolling-")
-        for key in by_id
+        key.startswith("patch:runtime-address-profile:patch-hook:rolling-") for key in by_id
     )
     assert "patch:runtime-address-profile:patch-hook:can-hcan1_primary_init" in by_id
     for address, stock in (
@@ -551,16 +554,17 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
         (0x796F4, 0x29BA8),
         (0x799A4, 0x29BA8),
     ):
-        [hook] = [item for item in rom["objects"]
-                  if item["id"].startswith("patch:runtime-address-profile:patch-hook:map-")
-                  and item["start"] == address]
+        [hook] = [
+            item
+            for item in rom["objects"]
+            if item["id"].startswith("patch:runtime-address-profile:patch-hook:map-")
+            and item["start"] == address
+        ]
         assert hook["start"] == address and hook["end"] == address + 4
         metadata = {item["label"]: item["value"] for item in hook["meta"]}
         assert int(metadata["Stock"], 16) == stock
         assert runtime["start"] <= int(metadata["Replacement"], 16) < runtime["end"]
-    assert not any(
-        "Rolling Launch" in (item.get("label") or "") for item in rom["objects"]
-    )
+    assert not any("Rolling Launch" in (item.get("label") or "") for item in rom["objects"])
     assert not any("runtime address profile" in warning for warning in rom["warnings"])
 
 
@@ -595,33 +599,25 @@ def test_jk78c_model_includes_target_runtime_and_checksum_evidence(rom_models):
     assert rom["metadata"]["ECU ID"] == "1JK78C"
     assert rom["metadata"]["MCU"] == "SH7058"
     assert any(
-        item["label"] == "Map 1 - Fuel Compensation - Main - Default"
-        and item["start"] == 0x09EBA
+        item["label"] == "Map 1 - Fuel Compensation - Main - Default" and item["start"] == 0x09EBA
         for item in rom["objects"]
     )
     assert any(
-        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Caps"
-        and item["start"] == 0x09040
+        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Caps" and item["start"] == 0x09040
         for item in rom["objects"]
     )
     assert any(
-        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Curves"
-        and item["start"] == 0x16BF4
+        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Curves" and item["start"] == 0x16BF4
         for item in rom["objects"]
     )
-    assert not any(
-        "Rolling Launch" in (item.get("label") or "") for item in rom["objects"]
-    )
-    runtime = by_id[
-        "patch:runtime-address-profile:patch-claim:injected-rom"
-    ]
+    assert not any("Rolling Launch" in (item.get("label") or "") for item in rom["objects"])
+    runtime = by_id["patch:runtime-address-profile:patch-claim:injected-rom"]
     assert runtime["patchStatus"] == "composed"
     assert runtime["start"] == 0x0001CB08
     assert runtime["end"] == 0x00020000
     assert "patch:runtime-address-profile:patch-hook:map-selector_host_call" in by_id
     assert not any(
-        key.startswith("patch:runtime-address-profile:patch-hook:rolling-")
-        for key in by_id
+        key.startswith("patch:runtime-address-profile:patch-hook:rolling-") for key in by_id
     )
     assert "patch:runtime-address-profile:patch-hook:can-hcan1_primary_init" in by_id
     assert "checksum-field:runtime_b_xor" in by_id
@@ -660,12 +656,8 @@ def test_jk08a_model_covers_reviewed_sources_and_composed_patches(rom_models):
     by_id = {item["id"]: item for item in rom["objects"]}
     assert by_id["definition-switch:0:00008725"]["label"] == "Developer Immobilizer"
     assert by_id["patch:map-switching:patch-code:selector_host"]["start"] == 0xD2108
-    assert by_id[
-        "custom-map:map-switching:exhaust_cvtc_target:map-2"
-    ]["start"] == 0xD2D00
-    assert by_id[
-        "custom-map:map-switching:exhaust_cvtc_target:map-2"
-    ]["layer"] == "maps"
+    assert by_id["custom-map:map-switching:exhaust_cvtc_target:map-2"]["start"] == 0xD2D00
+    assert by_id["custom-map:map-switching:exhaust_cvtc_target:map-2"]["layer"] == "maps"
     assert by_id["patch:rolling-launch:patch-code:engine"]["end"] == 0xD9B00
     assert by_id["checksum-field:sum16_a"]["start"] == 0x8200
 
@@ -686,66 +678,40 @@ def test_jk08a_object_ids_and_ranges_are_valid(rom_models):
 @pytest.mark.parametrize("rom_id", ("1ND0A", "1ND3B"))
 def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, rom_models):
     rom = rom_models[rom_id]
-    maf_factor = next(
-        item
-        for item in rom["objects"]
-        if item["label"] == "MAF Factor"
-    )
-    checksum_fields = {
-        item["id"]
-        for item in rom["objects"]
-        if item["kind"] == "checksum-field"
-    }
-    checksum_domains = {
-        item["id"]
-        for item in rom["objects"]
-        if item["kind"] == "checksum-domain"
-    }
+    maf_factor = next(item for item in rom["objects"] if item["label"] == "MAF Factor")
+    checksum_fields = {item["id"] for item in rom["objects"] if item["kind"] == "checksum-field"}
+    checksum_domains = {item["id"] for item in rom["objects"] if item["kind"] == "checksum-domain"}
 
     assert rom["metadata"]["ECU ID"] == f"1{rom_id}"
     assert rom["metadata"]["MCU"] == "SH7059"
     assert maf_factor["start"] == 0x08939
     assert maf_factor["source"] == "defs/rom-defs"
     assert any(
-        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Caps"
-        and item["start"] == 0x091D2
+        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Caps" and item["start"] == 0x091D2
         for item in rom["objects"]
     )
     assert any(
-        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Curves"
-        and item["start"] == 0x17202
+        item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Curves" and item["start"] == 0x17202
         for item in rom["objects"]
     )
-    assert not any(
-        "Rolling Launch" in (item.get("label") or "") for item in rom["objects"]
-    )
+    assert not any("Rolling Launch" in (item.get("label") or "") for item in rom["objects"])
     by_id = {item["id"]: item for item in rom["objects"]}
-    profile = by_id[
-        "patch:runtime-address-profile:patch-claim:injected-rom"
-    ]
+    profile = by_id["patch:runtime-address-profile:patch-claim:injected-rom"]
     assert profile["patchStatus"] == "composed"
     assert profile["start"] == 0x132108
     assert profile["end"] == 0x136000
     assert not any(key.endswith(":00134e03") for key in by_id)
+    assert any(key.startswith("definition-switch:") and key.endswith(":00008668") for key in by_id)
     assert any(
-        key.startswith("definition-switch:") and key.endswith(":00008668")
-        for key in by_id
-    )
-    assert any(
-        item["id"].startswith(
-            "patch:runtime-address-profile:patch-hook:map-"
-        )
+        item["id"].startswith("patch:runtime-address-profile:patch-hook:map-")
         for item in rom["objects"]
     )
     assert any(
-        item["id"].startswith(
-            "patch:runtime-address-profile:patch-hook:can-"
-        )
+        item["id"].startswith("patch:runtime-address-profile:patch-hook:can-")
         for item in rom["objects"]
     )
     assert not any(
-        key.startswith("patch:runtime-address-profile:patch-hook:rolling-")
-        for key in by_id
+        key.startswith("patch:runtime-address-profile:patch-hook:rolling-") for key in by_id
     )
     assert checksum_fields == {
         "checksum-field:sum16_a",
@@ -768,11 +734,7 @@ def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, 
 @pytest.mark.graph
 def test_exact_family_materializes_only_explicit_target_tokens(rom_models):
     rom = rom_models["JK00A"]
-    switch = next(
-        item
-        for item in rom["objects"]
-        if item["label"] == "Developer Immobilizer"
-    )
+    switch = next(item for item in rom["objects"] if item["label"] == "Developer Immobilizer")
 
     assert rom["metadata"]["ECU ID"] == "1JK00A"
     assert "Exact JK00A only." in switch["description"]
@@ -790,20 +752,15 @@ def test_relocated_definitions_use_target_map_addresses(
 ):
     rom = rom_models[rom_id]
     intake = next(
-        item
-        for item in rom["objects"]
-        if item["label"] == "Map 1 - Intake CVTC Target - Main"
+        item for item in rom["objects"] if item["label"] == "Map 1 - Intake CVTC Target - Main"
     )
     exhaust = next(
-        item
-        for item in rom["objects"]
-        if item["label"] == "Map 1 - Exhaust CVTC Target - Main"
+        item for item in rom["objects"] if item["label"] == "Map 1 - Exhaust CVTC Target - Main"
     )
     profile = next(
         item
         for item in rom["objects"]
-        if item["id"]
-        == "patch:runtime-address-profile:patch-claim:injected-rom"
+        if item["id"] == "patch:runtime-address-profile:patch-claim:injected-rom"
     )
 
     assert intake["start"] == intake_address
@@ -825,10 +782,7 @@ def test_map_and_axis_extents_are_derived_from_geometry(rom_models):
     by_id = {item["id"]: item for item in rom["objects"]}
 
     exhaust_cvtc_target = by_id["map:0000b33a"]
-    assert (
-        exhaust_cvtc_target["end"] - exhaust_cvtc_target["start"]
-        == 16 * 16
-    )
+    assert exhaust_cvtc_target["end"] - exhaust_cvtc_target["start"] == 16 * 16
 
     rpm_axis = by_id["axis:00012f3e"]
     assert rpm_axis["exactExtent"] is True
@@ -836,10 +790,10 @@ def test_map_and_axis_extents_are_derived_from_geometry(rom_models):
 
 
 def _parse_chunk(text, key):
-    prefix = f'window.__ROMVIZ_CHUNK__({json.dumps(key)},'
+    prefix = f"window.__ROMVIZ_CHUNK__({json.dumps(key)},"
     assert text.startswith(prefix)
     assert text.endswith(");\n")
-    return json.loads(text[len(prefix):-3])
+    return json.loads(text[len(prefix) : -3])
 
 
 def _reconstruct_objects(rom_payload, shared_functions):

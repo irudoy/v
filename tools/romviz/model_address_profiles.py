@@ -17,9 +17,7 @@ from tools.romviz.model_manifests import (
 
 
 def _address_profile_objects(spec, rom_size):
-    path = _repo_path(
-        spec.get("path", rom_address_profiles.DEFAULT_REGISTRY)
-    )
+    path = _repo_path(spec.get("path", rom_address_profiles.DEFAULT_REGISTRY))
     try:
         profile = rom_address_profiles.profile_for_rom(spec["target_rom"], path)
     except rom_address_profiles.AddressProfileError as error:
@@ -39,22 +37,24 @@ def _address_profile_objects(spec, rom_size):
     def add(kind, key, start, end, label, *, description="", meta=(), related=()):
         if not (0 <= start < end <= rom_size):
             raise ModelError(f"{path}: {kind}.{key} is outside ROM")
-        objects.append(_object(
-            object_id=f"patch:{patch_id}:{kind}:{key}",
-            layer="patches",
-            kind=kind,
-            start=start,
-            end=end,
-            label=label,
-            source=source_name,
-            description=description,
-            role=patch_label,
-            patch=patch_id,
-            patch_status=status,
-            tags=("patch", patch_id, status, kind),
-            meta=meta,
-            related=related,
-        ))
+        objects.append(
+            _object(
+                object_id=f"patch:{patch_id}:{kind}:{key}",
+                layer="patches",
+                kind=kind,
+                start=start,
+                end=end,
+                label=label,
+                source=source_name,
+                description=description,
+                role=patch_label,
+                patch=patch_id,
+                patch_status=status,
+                tags=("patch", patch_id, status, kind),
+                meta=meta,
+                related=related,
+            )
+        )
 
     add(
         "erased-envelope",
@@ -135,22 +135,24 @@ def _address_profile_objects(spec, rom_size):
         ):
             if not (0 <= start < end <= rom_size):
                 raise ModelError(f"{path}: {sub_patch_id}:{kind}.{key} is outside ROM")
-            objects.append(_object(
-                object_id=f"patch:{sub_patch_id}:{kind}:{key}",
-                layer="patches",
-                kind=kind,
-                start=start,
-                end=end,
-                label=label,
-                source=source_name,
-                description=description,
-                role=sub_patch_label,
-                patch=sub_patch_id,
-                patch_status=status,
-                tags=("patch", sub_patch_id, status, kind),
-                meta=meta,
-                related=related,
-            ))
+            objects.append(
+                _object(
+                    object_id=f"patch:{sub_patch_id}:{kind}:{key}",
+                    layer="patches",
+                    kind=kind,
+                    start=start,
+                    end=end,
+                    label=label,
+                    source=source_name,
+                    description=description,
+                    role=sub_patch_label,
+                    patch=sub_patch_id,
+                    patch_status=status,
+                    tags=("patch", sub_patch_id, status, kind),
+                    meta=meta,
+                    related=related,
+                )
+            )
 
         map_layout = target.map_layout
         for index, span in enumerate(map_layout.claimed_rom_extensions, 1):
@@ -200,7 +202,11 @@ def _address_profile_objects(spec, rom_size):
             )
         for sub_key, sub_label, sub_obj in (
             ("cruise_free", "Cruise-free configuration", map_layout.cruise_free),
-            ("eeprom_persistence", "EEPROM persistence configuration", map_layout.eeprom_persistence),
+            (
+                "eeprom_persistence",
+                "EEPROM persistence configuration",
+                map_layout.eeprom_persistence,
+            ),
         ):
             if sub_obj is None:
                 continue

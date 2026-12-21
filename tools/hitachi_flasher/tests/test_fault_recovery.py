@@ -6,7 +6,13 @@ from pathlib import Path
 import struct
 import pytest
 
-from tools.hitachi_flasher.crypto import CAL_END, CAL_START, FEISTEL_KEY_OFFSET, LOW_ROM_END, TAIL_MAGIC_FROM_END
+from tools.hitachi_flasher.crypto import (
+    CAL_END,
+    CAL_START,
+    FEISTEL_KEY_OFFSET,
+    LOW_ROM_END,
+    TAIL_MAGIC_FROM_END,
+)
 from tools.hitachi_flasher.isotp import (
     IsoTpTransport,
     TransportDisconnectedError,
@@ -49,8 +55,12 @@ def _make_flasher(sim: HitachiEcuSimulator, **cfg_overrides) -> HitachiCanFlashe
         max_erase_poll_timeouts=3,
     )
     defaults.update(cfg_overrides)
-    tp = IsoTpTransport(sim, n_bs_timeout_s=0.5, n_cr_timeout_s=0.5, clock=_clk, sleep=lambda _s: None)
-    return HitachiCanFlasher(tp, config=HitachiFlasherConfig(**defaults), clock=_clk, sleep=lambda _s: None)
+    tp = IsoTpTransport(
+        sim, n_bs_timeout_s=0.5, n_cr_timeout_s=0.5, clock=_clk, sleep=lambda _s: None
+    )
+    return HitachiCanFlasher(
+        tp, config=HitachiFlasherConfig(**defaults), clock=_clk, sleep=lambda _s: None
+    )
 
 
 def test_read_recovers_from_dropped_can_responses() -> None:
@@ -295,7 +305,9 @@ def test_preflight_safety_rejections_block_before_erase() -> None:
     code_diff[0x25000] ^= 0xFF
     recalc_dual_sum16(code_diff)
     with pytest.raises(FlashSafetyViolationError, match="calibration-only"):
-        validate_write_image(bytes(code_diff), expected_size=0x100000, mode="cal_only", reference_image=stock)
+        validate_write_image(
+            bytes(code_diff), expected_size=0x100000, mode="cal_only", reference_image=stock
+        )
 
     # 6. Mismatched Feistel key32 against live ECU
     other_key_rom = build_synthetic_rom(rom_size=0x100000, key32=0x11223344)
@@ -311,14 +323,16 @@ def test_preflight_safety_rejections_block_before_erase() -> None:
         raise FlashSafetyViolationError("runtime32 mismatch")
 
     with pytest.raises(FlashSafetyViolationError, match="runtime32"):
-        validate_write_image(stock, expected_size=0x100000, extra_checksum_validator=_reject_runtime32)
+        validate_write_image(
+            stock, expected_size=0x100000, extra_checksum_validator=_reject_runtime32
+        )
 
 
 def test_low_rom_session_switch_wdt_reset_window_and_verify_3483_retries() -> None:
     """Verify silicon WDT reset window on 10 85 -> 10 C0 plus 31 82 / 34 83 / post-reset retries."""
     stock = build_synthetic_rom(rom_size=0x100000)
     tune = bytearray(stock)
-    tune[0x8500:0x8520] = b"\x5A\xA5" * 16
+    tune[0x8500:0x8520] = b"\x5a\xa5" * 16
     recalc_dual_sum16(tune)
 
     # 1) Simulate interrupted write (74 04) with realistic WDT reset silence window (2 dropped requests)
@@ -352,7 +366,7 @@ def test_low_rom_session_switch_wdt_reset_window_and_verify_3483_retries() -> No
 def test_recovery_rejects_unsupported_rom_size_and_ram_kernel_cancel_resets() -> None:
     stock = build_synthetic_rom(rom_size=0x100000)
     sim = HitachiEcuSimulator(stock)
-    sim.flash[0x8200:] = b"\xFF" * (len(sim.flash) - 0x8200)
+    sim.flash[0x8200:] = b"\xff" * (len(sim.flash) - 0x8200)
     sim.power_on_reset()
     assert sim.in_bootloader is True
     flasher = _make_flasher(sim)
@@ -365,7 +379,11 @@ def test_recovery_rejects_unsupported_rom_size_and_ram_kernel_cancel_resets() ->
     # Cancelling upload_ram_kernel mid-transfer sends 10 81 so ECU cleanly exits 10 FA via WDT reset.
     sim_ok = HitachiEcuSimulator(stock)
     flasher_ok = _make_flasher(sim_ok)
-    from tools.hitachi_flasher.crypto import RAM_KERNEL_BASE, RAM_KERNEL_ENTRY_VECTOR_OFFSET, build_ram_kernel_image
+    from tools.hitachi_flasher.crypto import (
+        RAM_KERNEL_BASE,
+        RAM_KERNEL_ENTRY_VECTOR_OFFSET,
+        build_ram_kernel_image,
+    )
 
     body = bytearray(0x300)
     struct.pack_into(">I", body, RAM_KERNEL_ENTRY_VECTOR_OFFSET, RAM_KERNEL_BASE + 0x100)
@@ -425,7 +443,7 @@ def test_pre_erase_and_ram_kernel_failures_exit_low_rom_cleanly() -> None:
     class _RejectEraseTransport:
         def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
             if pdu[:3] == b"\x31\x81\x82":
-                return b"\x7F\x31\x22"
+                return b"\x7f\x31\x22"
             return inner_tp.request(pdu, timeout_s=timeout_s)
 
         def flush(self) -> None:
@@ -448,7 +466,11 @@ def test_pre_erase_and_ram_kernel_failures_exit_low_rom_cleanly() -> None:
     assert bytes(sim_erase.flash) == stock
 
     # 3) RAM-kernel 27 FB key failure and 31 82 RIPEMD-160 rejection both exit 10 FA cleanly.
-    from tools.hitachi_flasher.crypto import RAM_KERNEL_BASE, RAM_KERNEL_ENTRY_VECTOR_OFFSET, build_ram_kernel_image
+    from tools.hitachi_flasher.crypto import (
+        RAM_KERNEL_BASE,
+        RAM_KERNEL_ENTRY_VECTOR_OFFSET,
+        build_ram_kernel_image,
+    )
 
     body = bytearray(0x200)
     struct.pack_into(">I", body, RAM_KERNEL_ENTRY_VECTOR_OFFSET, RAM_KERNEL_BASE + 0x100)
@@ -515,7 +537,7 @@ def test_write_validates_image_before_touching_can_bus() -> None:
     with pytest.raises(FlashSafetyViolationError, match="unsupported ROM image size"):
         flasher.write_rom(b"")
     with pytest.raises(FlashSafetyViolationError, match="unsupported ROM image size"):
-        flasher.recover_ecu(b"\xFF" * 16)
+        flasher.recover_ecu(b"\xff" * 16)
     assert called == []
 
 
@@ -527,16 +549,18 @@ def test_identify_once_skips_10_81_when_no_session_or_transport_disconnected() -
         def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
             del timeout_s
             sent_a.append(pdu)
-            if pdu == b"\x10\xC0":
-                return b"\x7F\x10\x12"
+            if pdu == b"\x10\xc0":
+                return b"\x7f\x10\x12"
             if pdu[0] == 0x21:
-                return b"\x7F\x21\x12"
+                return b"\x7f\x21\x12"
             raise TransportTimeoutError("no response on 10 FB")
 
         def flush(self) -> None:
             pass
 
-    flasher_a = HitachiCanFlasher(_NoSessionTimeoutTransport(), clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher_a = HitachiCanFlasher(
+        _NoSessionTimeoutTransport(), clock=lambda: 0.0, sleep=lambda _s: None
+    )
     with pytest.raises(TransportTimeoutError):
         flasher_a._identify_once()
     assert b"\x10\x81" not in sent_a
@@ -547,18 +571,20 @@ def test_identify_once_skips_10_81_when_no_session_or_transport_disconnected() -
         def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
             del timeout_s
             sent_b.append(pdu)
-            if pdu == b"\x10\xC0":
-                return b"\x50\xC0"
+            if pdu == b"\x10\xc0":
+                return b"\x50\xc0"
             if pdu[0] == 0x21:
-                return b"\x7F\x21\x12"
-            if pdu == b"\x10\xFB":
-                return b"\x50\xFB"
+                return b"\x7f\x21\x12"
+            if pdu == b"\x10\xfb":
+                return b"\x50\xfb"
             raise TransportDisconnectedError("adapter unplugged")
 
         def flush(self) -> None:
             pass
 
-    flasher_b = HitachiCanFlasher(_DisconnectMidIdentifyTransport(), clock=lambda: 0.0, sleep=lambda _s: None)
+    flasher_b = HitachiCanFlasher(
+        _DisconnectMidIdentifyTransport(), clock=lambda: 0.0, sleep=lambda _s: None
+    )
     with pytest.raises(TransportDisconnectedError):
         flasher_b._identify_once()
     assert b"\x10\x81" not in sent_b
@@ -567,11 +593,13 @@ def test_identify_once_skips_10_81_when_no_session_or_transport_disconnected() -
 def test_validate_write_image_allows_reprog_flag_and_3483_log_differences_in_reference() -> None:
     """Restoring a pre-reflash stock image (0x8080=0xEE) over a reflashed ECU (0x8080=0x00) must pass."""
     stock = bytearray(build_synthetic_rom(rom_size=0x100000))
-    stock[0x8000:0x8080] = b"\xFF" * 0x80
-    stock[0x8080:0x8100] = b"\xEE" * 0x80
+    stock[0x8000:0x8080] = b"\xff" * 0x80
+    stock[0x8080:0x8100] = b"\xee" * 0x80
 
     reflashed_ref = bytearray(stock)
-    reflashed_ref[0x8080:0x8100] = b"\x00" * 0x80  # low-ROM sets 0x8080..0x80FF to 0x00 after first reflash
+    reflashed_ref[0x8080:0x8100] = (
+        b"\x00" * 0x80
+    )  # low-ROM sets 0x8080..0x80FF to 0x00 after first reflash
     reflashed_ref[0x7000:0x7030] = b"\x12" * 0x30  # 34 83 dealer reprog history slot
 
     # Pre-reflash stock vs reflashed ECU reference is allowed.

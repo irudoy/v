@@ -13,6 +13,7 @@ ignition actuator and shared P030 misfire-monitor gating:
   0x284 vehicle speed via a windowed PI controller with non-positive integrator
   clamping (I <= 0) and stock-F-compensated spark cut.
 """
+
 from __future__ import annotations
 
 from dataclasses import replace
@@ -396,7 +397,9 @@ def engine_step(
     if state.phase == Phase.COOLDOWN:
         if not calibration.is_valid() or not table.is_valid():
             return StepResult(
-                replace(state, abort_reason=AbortReason.CONFIG_INVALID, flags=Flag(0), rearm_ticks=0)
+                replace(
+                    state, abort_reason=AbortReason.CONFIG_INVALID, flags=Flag(0), rearm_ticks=0
+                )
             )
         if state.branch == Branch.STATIONARY:
             released = not inputs.brake_pressed or inputs.pedal < calibration.stationary_min_pedal
@@ -426,8 +429,14 @@ def engine_step(
     if state.phase == Phase.IDLE:
         branch = Branch.NONE
         if calibration.is_valid():
-            branch = Branch.STATIONARY if inputs.speed < calibration.stationary_max_speed else Branch.ROLLING
-            target_speed = _clamp(state.cancel_speed_capture + calibration.target_speed_offset, 0, 65535)
+            branch = (
+                Branch.STATIONARY
+                if inputs.speed < calibration.stationary_max_speed
+                else Branch.ROLLING
+            )
+            target_speed = _clamp(
+                state.cancel_speed_capture + calibration.target_speed_offset, 0, 65535
+            )
             if branch == Branch.ROLLING and target_speed < calibration.rolling_min_speed:
                 state = replace(state, input_status=state.input_status & ~16)
         else:
@@ -437,7 +446,9 @@ def engine_step(
         inputs,
         calibration,
         branch,
-        target_speed=target_speed if state.phase == Phase.ACTIVE and branch == Branch.ROLLING else None,
+        target_speed=target_speed
+        if state.phase == Phase.ACTIVE and branch == Branch.ROLLING
+        else None,
         capture_valid=bool(state.input_status & 16),
     )
     if not table.is_valid():

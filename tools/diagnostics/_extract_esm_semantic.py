@@ -39,15 +39,10 @@ from _extract_esm_schema import (  # noqa: E402
 )
 
 
-def semantic_table_rows(
-    text: str, kind: str, width: int
-) -> list[dict[str, str]]:
+def semantic_table_rows(text: str, kind: str, width: int) -> list[dict[str, str]]:
     lines = text.splitlines()
     sidebar_start = page_sidebar_start(lines)
-    lines = [
-        strip_page_sidebar(line, sidebar_start)
-        for line in lines
-    ]
+    lines = [strip_page_sidebar(line, sidebar_start) for line in lines]
     rows = first_column_rows("\n".join(lines), width)
     if not rows:
         return []
@@ -57,8 +52,7 @@ def semantic_table_rows(
         terminators = [
             index
             for index, line in enumerate(lines)
-            if re.sub(r"\s+", " ", line.strip()).upper()
-            in {"ECU IDENTIFICATION", "STANDARD VALUE"}
+            if re.sub(r"\s+", " ", line.strip()).upper() in {"ECU IDENTIFICATION", "STANDARD VALUE"}
         ]
         if terminators:
             table_cutoff = min(terminators)
@@ -94,11 +88,7 @@ def semantic_table_rows(
         table_end,
     )
     boundaries[0] = data_start
-    if (
-        kind == "active_test"
-        and len(layout) == 2
-        and layout[1][0] == "description"
-    ):
+    if kind == "active_test" and len(layout) == 2 and layout[1][0] == "description":
         description_start = layout[1][1]
         row_starts = []
         for index, anchor in enumerate(anchors):
@@ -114,9 +104,7 @@ def semantic_table_rows(
                 ):
                     candidates.append(line_index)
             row_starts.append(candidates[-1] if candidates else boundaries[index])
-        if all(
-            left < right for left, right in zip(row_starts, row_starts[1:])
-        ):
+        if all(left < right for left, right in zip(row_starts, row_starts[1:])):
             boundaries = row_starts + [boundaries[-1]]
 
     paragraph_values: dict[str, dict[int, str]] = {}
@@ -136,11 +124,7 @@ def semantic_table_rows(
         is not None
     )
     operation_condition_column = next(
-        (
-            (start, end)
-            for field, start, end in layout
-            if field == "conditions"
-        ),
+        ((start, end) for field, start, end in layout if field == "conditions"),
         None,
     )
     if kind in {"data_monitor", "active_test", "work_support"}:
@@ -167,11 +151,7 @@ def semantic_table_rows(
                     data_start,
                     table_end,
                 )
-                if (
-                    kind == "data_monitor"
-                    and field == "remarks"
-                    and reference_value_table
-                )
+                if (kind == "data_monitor" and field == "remarks" and reference_value_table)
                 else None
             )
             if paragraphs is None:
@@ -217,12 +197,8 @@ def semantic_table_rows(
                     group_index
                     for group_index in range(len(groups))
                     if (
-                        boundaries[group_index]
-                        <= paragraph_start
-                        < boundaries[group_index + 1]
-                        and boundaries[group_index]
-                        <= paragraph_end
-                        < boundaries[group_index + 1]
+                        boundaries[group_index] <= paragraph_start < boundaries[group_index + 1]
+                        and boundaries[group_index] <= paragraph_end < boundaries[group_index + 1]
                     )
                 ]
                 start_boundary_group = next(
@@ -230,9 +206,7 @@ def semantic_table_rows(
                         group_index
                         for group_index in range(len(groups))
                         if (
-                            boundaries[group_index]
-                            <= paragraph_start
-                            < boundaries[group_index + 1]
+                            boundaries[group_index] <= paragraph_start < boundaries[group_index + 1]
                         )
                     ),
                     None,
@@ -260,32 +234,23 @@ def semantic_table_rows(
                             )
                         )
                     ]
-                    if operation_value_table
-                    and operation_condition_column is not None
+                    if operation_value_table and operation_condition_column is not None
                     else []
                 )
                 prefix_next_group = None
                 if (
                     start_boundary_group is not None
                     and start_boundary_group + 1 < len(groups)
-                    and paragraph_start
-                    == boundaries[start_boundary_group + 1] - 1
+                    and paragraph_start == boundaries[start_boundary_group + 1] - 1
                     and paragraph_start not in set(anchors)
                     and start_boundary_group in assigned
-                    and (
-                        kind == "data_monitor"
-                        or not value.startswith("•")
-                    )
+                    and (kind == "data_monitor" or not value.startswith("•"))
                     and not (
                         operation_value_table
                         and field == "description"
                         and value.upper() == "OFF"
                         and (
-                            int(
-                                rows[
-                                    groups[start_boundary_group + 1][0]
-                                ]["start_line"]
-                            )
+                            int(rows[groups[start_boundary_group + 1][0]]["start_line"])
                             - paragraph_start
                             > 1
                         )
@@ -304,19 +269,13 @@ def semantic_table_rows(
                                 and field == "description"
                                 and not value.startswith("•")
                             )
-                            or previous_keywords.isdisjoint(
-                                current_keywords
-                            )
+                            or previous_keywords.isdisjoint(current_keywords)
                         )
                     ):
                         prefix_next_group = start_boundary_group + 1
                 operation_name_group = None
-                if (
-                    (kind == "work_support" and field == "conditions")
-                    or (
-                        operation_value_table
-                        and field == "description"
-                    )
+                if (kind == "work_support" and field == "conditions") or (
+                    operation_value_table and field == "description"
                 ):
                     value_keywords = semantic_keywords(value)
                     name_scores = []
@@ -324,9 +283,7 @@ def semantic_table_rows(
                         name_keywords = {
                             keyword
                             for row_index in group
-                            for keyword in semantic_keywords(
-                                str(rows[row_index]["name"])
-                            )
+                            for keyword in semantic_keywords(str(rows[row_index]["name"]))
                         }
                         score = sum(
                             any(
@@ -346,69 +303,36 @@ def semantic_table_rows(
                     if name_scores:
                         best_score = max(score for score, _ in name_scores)
                         operation_name_group = min(
-                            (
-                                candidate
-                                for score, candidate in name_scores
-                                if score == best_score
-                            ),
+                            (candidate for score, candidate in name_scores if score == best_score),
                             key=lambda candidate: abs(
-                                int(
-                                    rows[groups[candidate][0]][
-                                        "start_line"
-                                    ]
-                                )
+                                int(rows[groups[candidate][0]]["start_line"])
                                 - (paragraph_start + paragraph_end) / 2
                             ),
                         )
                         if (
                             boundary_groups
-                            and operation_name_group
-                            < boundary_groups[0]
-                            and any(
-                                signal.upper() in {"ON", "OFF"}
-                                for signal in operation_signals
-                            )
+                            and operation_name_group < boundary_groups[0]
+                            and any(signal.upper() in {"ON", "OFF"} for signal in operation_signals)
                         ):
                             operation_name_group = None
                 continue_bullet_group = (
                     previous_assigned_group is not None
                     and kind in {"active_test", "work_support"}
                     and (
-                        (
-                            kind == "work_support"
-                            and field in {"description", "usage"}
-                        )
-                        or (
-                            kind == "active_test"
-                            and field == "description"
-                        )
-                        or (
-                            kind == "work_support"
-                            and field == "conditions"
-                        )
+                        (kind == "work_support" and field in {"description", "usage"})
+                        or (kind == "active_test" and field == "description")
+                        or (kind == "work_support" and field == "conditions")
                     )
-                    and start_boundary_group
-                    == previous_assigned_group + 1
-                    and paragraph_start
-                    < int(
-                        rows[groups[start_boundary_group][0]][
-                            "start_line"
-                        ]
-                    )
+                    and start_boundary_group == previous_assigned_group + 1
+                    and paragraph_start < int(rows[groups[start_boundary_group][0]]["start_line"])
                     and value.startswith("•")
                     and previous_paragraph_value.startswith("•")
                 )
                 active_transition = (
                     previous_assigned_group is not None
                     and kind == "active_test"
-                    and start_boundary_group
-                    == previous_assigned_group + 1
-                    and paragraph_start
-                    < int(
-                        rows[groups[start_boundary_group][0]][
-                            "start_line"
-                        ]
-                    )
+                    and start_boundary_group == previous_assigned_group + 1
+                    and paragraph_start < int(rows[groups[start_boundary_group][0]]["start_line"])
                 )
                 continue_active_condition_group = (
                     active_transition
@@ -447,14 +371,8 @@ def semantic_table_rows(
                     previous_assigned_group is not None
                     and kind == "active_test"
                     and field == "conditions"
-                    and start_boundary_group
-                    == previous_assigned_group + 1
-                    and paragraph_start
-                    < int(
-                        rows[groups[start_boundary_group][0]][
-                            "start_line"
-                        ]
-                    )
+                    and start_boundary_group == previous_assigned_group + 1
+                    and paragraph_start < int(rows[groups[start_boundary_group][0]]["start_line"])
                     and len(value) <= 24
                     and len(previous_paragraph_value) <= 24
                     and not value.startswith("•")
@@ -463,12 +381,7 @@ def semantic_table_rows(
                     and (
                         not operation_value_table
                         or paragraph_end
-                        == int(
-                            rows[groups[start_boundary_group][0]][
-                                "start_line"
-                            ]
-                        )
-                        - 1
+                        == int(rows[groups[start_boundary_group][0]]["start_line"]) - 1
                     )
                 )
                 if exact_aligned_groups:
@@ -478,12 +391,8 @@ def semantic_table_rows(
                             exact_aligned_groups.count(candidate),
                             -abs(
                                 (
-                                    int(rows[groups[candidate][0]][
-                                        "start_line"
-                                    ])
-                                    + int(rows[groups[candidate][-1]][
-                                        "start_line"
-                                    ])
+                                    int(rows[groups[candidate][0]]["start_line"])
+                                    + int(rows[groups[candidate][-1]]["start_line"])
                                 )
                                 / 2
                                 - (paragraph_start + paragraph_end) / 2
@@ -493,10 +402,7 @@ def semantic_table_rows(
                     )
                 elif operation_name_group is not None:
                     group_index = operation_name_group
-                elif (
-                    kind == "data_monitor"
-                    and group_hint is not None
-                ):
+                elif kind == "data_monitor" and group_hint is not None:
                     group_index = group_hint
                 elif (
                     continue_bullet_group
@@ -517,12 +423,8 @@ def semantic_table_rows(
                             neighbor_aligned_groups.count(candidate),
                             -abs(
                                 (
-                                    int(rows[groups[candidate][0]][
-                                        "start_line"
-                                    ])
-                                    + int(rows[groups[candidate][-1]][
-                                        "start_line"
-                                    ])
+                                    int(rows[groups[candidate][0]]["start_line"])
+                                    + int(rows[groups[candidate][-1]]["start_line"])
                                 )
                                 / 2
                                 - (paragraph_start + paragraph_end) / 2
@@ -549,17 +451,14 @@ def semantic_table_rows(
                         group_index,
                     )
             paragraph_values[field] = {
-                group_index: join_table_text(values)
-                for group_index, values in assigned.items()
+                group_index: join_table_text(values) for group_index, values in assigned.items()
             }
 
     result = []
     for group_index, group in enumerate(groups):
         block = [
             strip_page_sidebar(line)
-            for line in lines[
-                boundaries[group_index] : boundaries[group_index + 1]
-            ]
+            for line in lines[boundaries[group_index] : boundaries[group_index + 1]]
             if not line.lstrip().startswith("Revision:")
         ]
         shared_values = {
@@ -577,18 +476,10 @@ def semantic_table_rows(
                     re.sub(
                         r"\s+",
                         " ",
-                        (
-                            line[start:end]
-                            if end is not None
-                            else line[start:]
-                        ).strip(),
+                        (line[start:end] if end is not None else line[start:]).strip(),
                     )
                     for line in block
-                    if (
-                        line[start:end]
-                        if end is not None
-                        else line[start:]
-                    ).strip()
+                    if (line[start:end] if end is not None else line[start:]).strip()
                 )
                 shared_unit = unit_value(unit_text)
                 continue
@@ -598,33 +489,23 @@ def semantic_table_rows(
                     "",
                 )
                 continue
-            parts = [
-                semantic_cell_text(line, field, start, end)
-                for line in block
-            ]
+            parts = [semantic_cell_text(line, field, start, end) for line in block]
             shared_values[field] = join_table_text(parts)
             if (
                 shared_values[field]
                 and len(shared_values[field]) < 3
-                and shared_values[field].upper()
-                not in {"ON", "OK", "NG", "HI", "LO"}
+                and shared_values[field].upper() not in {"ON", "OK", "NG", "HI", "LO"}
             ):
                 shared_values[field] = ""
         if not paragraph_values and not any(
-            shared_values[field]
-            for field in ("description", "remarks", "conditions", "usage")
+            shared_values[field] for field in ("description", "remarks", "conditions", "usage")
         ):
             semantic_start = next(
-                (
-                    start
-                    for field, start, _end in layout
-                    if field not in {"name", "unit"}
-                ),
+                (start for field, start, _end in layout if field not in {"name", "unit"}),
                 width,
             )
             shared_values["description"] = join_table_text(
-                clean_semantic_value(line[semantic_start:])
-                for line in block
+                clean_semantic_value(line[semantic_start:]) for line in block
             )
         shared_values["description"] = remove_semantic_column_overlap(
             shared_values["description"],

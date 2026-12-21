@@ -7,9 +7,7 @@ from patches import map_switching_layout
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = ROOT / "patches" / "map_switching_selector.py"
-SPEC = importlib.util.spec_from_file_location(
-    "map_switching_selector", MODULE_PATH
-)
+SPEC = importlib.util.spec_from_file_location("map_switching_selector", MODULE_PATH)
 selector = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(selector)
 
@@ -49,9 +47,7 @@ class MapSwitchingSelectorTest(unittest.TestCase):
         ):
             with self.subTest(base=hex(base)):
                 self.assertEqual(
-                    selector.select_calibration_base(
-                        base, self.state.active_index
-                    ),
+                    selector.select_calibration_base(base, self.state.active_index),
                     base,
                 )
 
@@ -146,27 +142,19 @@ class MapSwitchingSelectorTest(unittest.TestCase):
 
     def test_accessor_changes_only_the_selected_stock_base(self):
         self.assertEqual(
-            selector.select_calibration_base(
-                selector.STOCK_OVER_RUN_HOLD_BASE, 1
-            ),
+            selector.select_calibration_base(selector.STOCK_OVER_RUN_HOLD_BASE, 1),
             selector.OVER_RUN_HOLD_BASES[1],
         )
         self.assertEqual(
-            selector.select_calibration_base(
-                selector.STOCK_OVER_RUN_CUT_BASE, 1
-            ),
+            selector.select_calibration_base(selector.STOCK_OVER_RUN_CUT_BASE, 1),
             selector.OVER_RUN_CUT_BASES[1],
         )
         self.assertEqual(
-            selector.select_calibration_base(
-                selector.STOCK_OVER_RUN_RESTORE_BASE, 1
-            ),
+            selector.select_calibration_base(selector.STOCK_OVER_RUN_RESTORE_BASE, 1),
             selector.OVER_RUN_RESTORE_BASES[1],
         )
         self.assertEqual(
-            selector.select_calibration_base(
-                selector.STOCK_OVER_RUN_INTERMEDIATE_RESTORE_BASE, 1
-            ),
+            selector.select_calibration_base(selector.STOCK_OVER_RUN_INTERMEDIATE_RESTORE_BASE, 1),
             selector.OVER_RUN_INTERMEDIATE_RESTORE_BASES[1],
         )
 
@@ -205,27 +193,21 @@ class MapSwitchingSelectorTest(unittest.TestCase):
         ):
             with self.subTest(base=hex(stock_base)):
                 actual = [
-                    selector.select_calibration_base(
-                        stock_base, active_index
-                    )
+                    selector.select_calibration_base(stock_base, active_index)
                     for active_index in range(selector.SLOT_COUNT)
                 ]
                 self.assertEqual(actual, list(expected_bases))
 
     def test_accessor_exposes_all_ten_adapter_backed_families(self):
         adapter_families = [
-            family
-            for family in selector.LAYOUT.families
-            if family.access_kind == "adapter"
+            family for family in selector.LAYOUT.families if family.access_kind == "adapter"
         ]
         self.assertEqual(len(adapter_families), 10)
         for family in adapter_families:
             with self.subTest(family=family.key):
                 self.assertEqual(
                     tuple(
-                        selector.select_calibration_base(
-                            family.canonical_address, active_index
-                        )
+                        selector.select_calibration_base(family.canonical_address, active_index)
                         for active_index in range(selector.SLOT_COUNT)
                     ),
                     family.all_slot_addresses,
@@ -239,19 +221,12 @@ class MapSwitchingSelectorTest(unittest.TestCase):
             family = selector.FAMILIES[family_key]
             with self.subTest(family=family_key):
                 self.assertEqual(
-                    selector.select_calibration_base(
-                        family.canonical_address, 3
-                    ),
+                    selector.select_calibration_base(family.canonical_address, 3),
                     family.canonical_address,
                 )
 
     def test_stock_overrun_calibration_bytes_match_the_exact_rom(self):
-        rom = (
-            ROOT
-            / "rom-images"
-            / "23710-JK08A"
-            / "1JK08A-20260726-stock.bin"
-        ).read_bytes()
+        rom = (ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin").read_bytes()
         for base, expected in (
             (
                 selector.STOCK_OVER_RUN_HOLD_BASE,
@@ -386,9 +361,7 @@ class MapSwitchingSelectorTest(unittest.TestCase):
 
     def test_locked_feedback_config_uses_pilot_10x10_counts(self):
         state = selector.queue_visual_feedback(4)
-        state, status = selector.advance_configured_visual_feedback(
-            state, 0xB5
-        )
+        state, status = selector.advance_configured_visual_feedback(state, 0xB5)
         self.assertEqual(status, 0xC5)
         self.assertEqual(
             state,
@@ -424,25 +397,21 @@ class CalibrationRuntimeTest(unittest.TestCase):
         )
 
     def test_startup_runtime_uses_map_1_and_complete_stock_clusters(self):
-        runtime = selector.initialize_calibration_runtime(
-            self.materialized
-        )
+        runtime = selector.initialize_calibration_runtime(self.materialized)
         fuel_cut = self.layout.family_by_key["rev_limit_fuel_cut"]
         throttle = self.layout.family_by_key["rev_limit_throttle_cut"]
         self.assertEqual(runtime.active_index, 0)
         self.assertEqual(
             runtime.fuel_cut_shadow,
             self.materialized[
-                fuel_cut.stock_container_start :
-                fuel_cut.stock_container_start
+                fuel_cut.stock_container_start : fuel_cut.stock_container_start
                 + fuel_cut.stock_container_size
             ],
         )
         self.assertEqual(
             runtime.throttle_shadow,
             self.materialized[
-                throttle.stock_container_start :
-                throttle.stock_container_start
+                throttle.stock_container_start : throttle.stock_container_start
                 + throttle.stock_container_size
             ],
         )
@@ -454,24 +423,17 @@ class CalibrationRuntimeTest(unittest.TestCase):
         throttle = self.layout.family_by_key["rev_limit_throttle_cut"]
         fuel_value = bytes.fromhex("01 02 03 04 05 06 07 08")
         throttle_value = bytes.fromhex("12 34")
-        data[
-            fuel_cut.copies[0] :
-            fuel_cut.copies[0] + fuel_cut.byte_length
-        ] = fuel_value
-        data[
-            throttle.copies[0] :
-            throttle.copies[0] + throttle.byte_length
-        ] = throttle_value
+        data[fuel_cut.copies[0] : fuel_cut.copies[0] + fuel_cut.byte_length] = fuel_value
+        data[throttle.copies[0] : throttle.copies[0] + throttle.byte_length] = throttle_value
 
         prepared = selector.prepare_calibration_commit(data, 1)
         stock_fuel_suffix = self.image.data[
-            fuel_cut.canonical_address + fuel_cut.byte_length :
-            fuel_cut.stock_container_start + fuel_cut.stock_container_size
+            fuel_cut.canonical_address + fuel_cut.byte_length : fuel_cut.stock_container_start
+            + fuel_cut.stock_container_size
         ]
         stock_throttle = bytearray(
             self.image.data[
-                throttle.stock_container_start :
-                throttle.stock_container_start
+                throttle.stock_container_start : throttle.stock_container_start
                 + throttle.stock_container_size
             ]
         )
@@ -484,25 +446,17 @@ class CalibrationRuntimeTest(unittest.TestCase):
         self.assertEqual(prepared.throttle_runtime_scalar, 0x1234)
 
     def test_invalid_commit_index_falls_back_to_map_1(self):
-        expected = selector.prepare_calibration_commit(
-            self.materialized, 0
-        )
+        expected = selector.prepare_calibration_commit(self.materialized, 0)
         for active_index in (-1, 5, 0xFF):
             with self.subTest(active_index=active_index):
                 self.assertEqual(
-                    selector.prepare_calibration_commit(
-                        self.materialized, active_index
-                    ),
+                    selector.prepare_calibration_commit(self.materialized, active_index),
                     expected,
                 )
 
     def test_publication_rejects_a_scalar_that_differs_from_shadow(self):
-        runtime = selector.initialize_calibration_runtime(
-            self.materialized
-        )
-        prepared = selector.prepare_calibration_commit(
-            self.materialized, 1
-        )
+        runtime = selector.initialize_calibration_runtime(self.materialized)
+        prepared = selector.prepare_calibration_commit(self.materialized, 1)
         corrupted = selector.PreparedCalibration(
             active_index=prepared.active_index,
             fuel_cut_shadow=prepared.fuel_cut_shadow,
@@ -514,20 +468,14 @@ class CalibrationRuntimeTest(unittest.TestCase):
 
     def test_selector_decision_keeps_old_index_until_publication(self):
         state = selector.SelectorState(active_index=0)
-        state = selector.advance_selector(
-            state, selector.RELEASED, selector.SET_COAST
-        )
+        state = selector.advance_selector(state, selector.RELEASED, selector.SET_COAST)
         state = pulse(pulse(state))
-        decision = selector.advance_selector_decision(
-            state, selector.SET_COAST, selector.RELEASED
-        )
+        decision = selector.advance_selector_decision(state, selector.SET_COAST, selector.RELEASED)
         self.assertEqual(decision.state.active_index, 0)
         self.assertEqual(decision.commit_index, 1)
 
     def test_system_commit_publishes_shadows_and_index_together(self):
-        runtime = selector.initialize_calibration_runtime(
-            self.materialized
-        )
+        runtime = selector.initialize_calibration_runtime(self.materialized)
         state = selector.SelectorState()
         state, runtime, committed = selector.advance_calibration_system(
             state,
@@ -568,16 +516,12 @@ class CalibrationRuntimeTest(unittest.TestCase):
             runtime,
             selector.publish_calibration_commit(
                 selector.initialize_calibration_runtime(self.materialized),
-                selector.prepare_calibration_commit(
-                    self.materialized, 1
-                ),
+                selector.prepare_calibration_commit(self.materialized, 1),
             ),
         )
 
     def test_divergent_runtime_state_fails_closed_without_input(self):
-        runtime = selector.initialize_calibration_runtime(
-            self.materialized, 1
-        )
+        runtime = selector.initialize_calibration_runtime(self.materialized, 1)
         state, runtime, committed = selector.advance_calibration_system(
             selector.SelectorState(active_index=0),
             runtime,
@@ -590,54 +534,44 @@ class CalibrationRuntimeTest(unittest.TestCase):
         self.assertEqual(runtime.active_index, 0)
 
     def test_system_queues_feedback_only_after_atomic_commit(self):
-        runtime = selector.initialize_calibration_runtime(
-            self.materialized
-        )
+        runtime = selector.initialize_calibration_runtime(self.materialized)
         state = selector.SelectorState()
         feedback = selector.FeedbackState()
-        state, runtime, feedback, committed = (
-            selector.advance_calibration_system_with_feedback(
-                state,
-                runtime,
-                feedback,
-                self.materialized,
-                selector.RELEASED,
-                selector.SET_COAST,
-            )
+        state, runtime, feedback, committed = selector.advance_calibration_system_with_feedback(
+            state,
+            runtime,
+            feedback,
+            self.materialized,
+            selector.RELEASED,
+            selector.SET_COAST,
         )
         self.assertFalse(committed)
         for _ in range(3):
-            state, runtime, feedback, committed = (
-                selector.advance_calibration_system_with_feedback(
-                    state,
-                    runtime,
-                    feedback,
-                    self.materialized,
-                    selector.SET_COAST,
-                    selector.CANCEL,
-                )
-            )
-            self.assertFalse(committed)
-            state, runtime, feedback, committed = (
-                selector.advance_calibration_system_with_feedback(
-                    state,
-                    runtime,
-                    feedback,
-                    self.materialized,
-                    selector.CANCEL,
-                    selector.SET_COAST,
-                )
-            )
-            self.assertFalse(committed)
-        state, runtime, feedback, committed = (
-            selector.advance_calibration_system_with_feedback(
+            state, runtime, feedback, committed = selector.advance_calibration_system_with_feedback(
                 state,
                 runtime,
                 feedback,
                 self.materialized,
                 selector.SET_COAST,
-                selector.RELEASED,
+                selector.CANCEL,
             )
+            self.assertFalse(committed)
+            state, runtime, feedback, committed = selector.advance_calibration_system_with_feedback(
+                state,
+                runtime,
+                feedback,
+                self.materialized,
+                selector.CANCEL,
+                selector.SET_COAST,
+            )
+            self.assertFalse(committed)
+        state, runtime, feedback, committed = selector.advance_calibration_system_with_feedback(
+            state,
+            runtime,
+            feedback,
+            self.materialized,
+            selector.SET_COAST,
+            selector.RELEASED,
         )
         self.assertTrue(committed)
         self.assertEqual(runtime.active_index, 2)
@@ -650,18 +584,14 @@ class CalibrationRuntimeTest(unittest.TestCase):
         )
 
     def test_active_feedback_blocks_selector_input(self):
-        runtime = selector.initialize_calibration_runtime(
-            self.materialized, 1
-        )
-        state, runtime, feedback, committed = (
-            selector.advance_calibration_system_with_feedback(
-                selector.SelectorState(active_index=1),
-                runtime,
-                selector.queue_visual_feedback(1),
-                self.materialized,
-                selector.RELEASED,
-                selector.SET_COAST,
-            )
+        runtime = selector.initialize_calibration_runtime(self.materialized, 1)
+        state, runtime, feedback, committed = selector.advance_calibration_system_with_feedback(
+            selector.SelectorState(active_index=1),
+            runtime,
+            selector.queue_visual_feedback(1),
+            self.materialized,
+            selector.RELEASED,
+            selector.SET_COAST,
         )
         self.assertFalse(committed)
         self.assertEqual(
@@ -677,15 +607,13 @@ class CalibrationRuntimeTest(unittest.TestCase):
             throttle_shadow=b"",
             throttle_runtime_scalar=0,
         )
-        state, runtime, feedback, committed = (
-            selector.advance_calibration_system_with_feedback(
-                selector.SelectorState(),
-                runtime,
-                selector.queue_visual_feedback(4),
-                self.materialized,
-                selector.RELEASED,
-                selector.SET_COAST,
-            )
+        state, runtime, feedback, committed = selector.advance_calibration_system_with_feedback(
+            selector.SelectorState(),
+            runtime,
+            selector.queue_visual_feedback(4),
+            self.materialized,
+            selector.RELEASED,
+            selector.SET_COAST,
         )
         self.assertFalse(committed)
         self.assertEqual(state, selector.SelectorState())

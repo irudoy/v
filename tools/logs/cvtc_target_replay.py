@@ -208,10 +208,7 @@ def _load_map(image, address, size, row_axis_address, column_axis_address):
         address=address,
         row_axis=tuple(image.values(row_axis_address, size, "uint8")),
         column_axis=tuple(image.values(column_axis_address, size, "uint8")),
-        table=tuple(
-            tuple(row)
-            for row in image.table(address, size, size, "uint8")
-        ),
+        table=tuple(tuple(row) for row in image.table(address, size, size, "uint8")),
     )
 
 
@@ -297,18 +294,12 @@ def load_calibration(
     return CvtcCalibration(
         image_source=image_source,
         image_sha256=hashlib.sha256(image.data).hexdigest(),
-        load_scaler=image.values(
-            INTERNAL_LOAD_SCALER_ADDRESS, 1, "uint16"
-        )[0],
+        load_scaler=image.values(INTERNAL_LOAD_SCALER_ADDRESS, 1, "uint16")[0],
         main=_load_map(image, *main),
         cold=_load_map(image, *cold),
         correction=_load_map(image, *correction),
-        cold_threshold=image.values(
-            CVTC_COLD_THRESHOLD_ADDRESS, 1, "uint8"
-        )[0],
-        warm_threshold=image.values(
-            CVTC_WARM_THRESHOLD_ADDRESS, 1, "uint8"
-        )[0],
+        cold_threshold=image.values(CVTC_COLD_THRESHOLD_ADDRESS, 1, "uint8")[0],
+        warm_threshold=image.values(CVTC_WARM_THRESHOLD_ADDRESS, 1, "uint8")[0],
         target=target,
         conditioned_reference=conditioned_reference,
         alternate_source=alternate_source,
@@ -335,9 +326,7 @@ def _linear_u8(first: int, second: int, fraction: int) -> int:
     return first + ((second - first) * fraction >> 16)
 
 
-def _axis_position(
-    axis: tuple[int, ...], key: int, *, axis_shift: int
-) -> tuple[int, int]:
+def _axis_position(axis: tuple[int, ...], key: int, *, axis_shift: int) -> tuple[int, int]:
     if len(axis) < 2 or len(axis) > 256:
         raise ValueError("axis must contain 2..256 points")
     if any(type(value) is not int or not 0 <= value <= 0xFF for value in axis):
@@ -369,9 +358,7 @@ def explicit_axis_position(axis: tuple[int, ...], key: int) -> tuple[int, int]:
     return _axis_position(axis, key, axis_shift=0)
 
 
-def scaled_rpm_axis_position(
-    axis: tuple[int, ...], rpm_key: int
-) -> tuple[int, int]:
+def scaled_rpm_axis_position(axis: tuple[int, ...], rpm_key: int) -> tuple[int, int]:
     """Return the stock scaled-byte RPM axis position for a u16 RPM/12.5 key (0x269C4)."""
     _require_u16(rpm_key, "rpm_key")
     return _axis_position(axis, rpm_key, axis_shift=2)
@@ -385,16 +372,10 @@ def interpolate_explicit_u8(
     """Reproduce wrappers 0x26084/0x26140/0x261B8 and finisher 0x26770."""
     rows = len(calibration.row_axis)
     columns = len(calibration.column_axis)
-    if len(calibration.table) != rows or any(
-        len(row) != columns for row in calibration.table
-    ):
+    if len(calibration.table) != rows or any(len(row) != columns for row in calibration.table):
         raise ValueError("map geometry differs from its axes")
-    row_index, row_fraction = explicit_axis_position(
-        calibration.row_axis, row_key
-    )
-    column_index, column_fraction = explicit_axis_position(
-        calibration.column_axis, column_key
-    )
+    row_index, row_fraction = explicit_axis_position(calibration.row_axis, row_key)
+    column_index, column_fraction = explicit_axis_position(calibration.column_axis, column_key)
     first = calibration.table[row_index][column_index]
     if column_fraction:
         first = _linear_u8(
@@ -490,9 +471,7 @@ def intake_alternate_target(
     index, fraction = explicit_axis_position(source.speed_axis, rpm50_raw)
     speed_raw = source.speed_table[index]
     if fraction:
-        speed_raw = _linear_u8(
-            speed_raw, source.speed_table[index + 1], fraction
-        )
+        speed_raw = _linear_u8(speed_raw, source.speed_table[index + 1], fraction)
     weight = interpolate_implicit_u16(
         source.coolant_weight,
         coolant_index(coolant_raw),
@@ -505,15 +484,9 @@ def intake_alternate_target(
 def replay_point(calibration: CvtcCalibration, sample: CvtcSample) -> ReplayPoint:
     load_raw = internal_load_raw(sample.bfs_raw, calibration.load_scaler)
     rpm50_raw = min(0xFF, sample.rpm_raw >> 2)
-    cold_raw = interpolate_explicit_u8(
-        calibration.cold, rpm50_raw, load_raw
-    )
-    main_base_raw = interpolate_explicit_u8(
-        calibration.main, rpm50_raw, load_raw
-    )
-    correction_raw = interpolate_explicit_u8(
-        calibration.correction, rpm50_raw, load_raw
-    )
+    cold_raw = interpolate_explicit_u8(calibration.cold, rpm50_raw, load_raw)
+    main_base_raw = interpolate_explicit_u8(calibration.main, rpm50_raw, load_raw)
+    correction_raw = interpolate_explicit_u8(calibration.correction, rpm50_raw, load_raw)
     main_selected_raw = conditional_main_target(
         main_base_raw, correction_raw, sample.knock_surface_state
     )
@@ -533,9 +506,7 @@ def replay_point(calibration: CvtcCalibration, sample: CvtcSample) -> ReplayPoin
         main_selected_raw=main_selected_raw,
         coolant_selected_raw=selected_raw,
         coolant_band=coolant_band,
-        correction_active=bool(
-            sample.knock_surface_state & CVTC_CORRECTION_STATE_MASK
-        ),
+        correction_active=bool(sample.knock_surface_state & CVTC_CORRECTION_STATE_MASK),
         alternate_source_raw=(
             None
             if calibration.alternate_source is None

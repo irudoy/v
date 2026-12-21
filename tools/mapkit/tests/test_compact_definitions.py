@@ -44,8 +44,14 @@ def test_resolve_pack_roms_resolves_single_hop_and_preserves_sibling_metadata():
     doc = {
         "schema_version": 1,
         "roms": [
-            _minimal_rom_entry("BASE1", tables=base_tables, live_tuning={"protocol": "vq_ramtune_v1"}),
-            _minimal_rom_entry("SIB1", inherits="BASE1", live_tuning={"protocol": "vq_ramtune_v1", "pool_size": 1024}),
+            _minimal_rom_entry(
+                "BASE1", tables=base_tables, live_tuning={"protocol": "vq_ramtune_v1"}
+            ),
+            _minimal_rom_entry(
+                "SIB1",
+                inherits="BASE1",
+                live_tuning={"protocol": "vq_ramtune_v1", "pool_size": 1024},
+            ),
         ],
     }
     resolved = build_rom_defs.resolve_pack_roms(doc)
@@ -78,16 +84,20 @@ def test_resolve_pack_roms_isolates_sibling_and_caller_state():
 def test_load_resolved_pack_returns_frozen_read_only_cache(tmp_path):
     pack_path = tmp_path / "pack.json"
     pack_path.write_text(
-        json.dumps({
-            "schema_version": 1,
-            "roms": [
-                _minimal_rom_entry(
-                    "BASE1",
-                    tables=[{"id": "0x08000:Test", "type": "1D", "name": "Test", "address": 0x8000}],
-                ),
-                _minimal_rom_entry("SIB1", inherits="BASE1"),
-            ],
-        }),
+        json.dumps(
+            {
+                "schema_version": 1,
+                "roms": [
+                    _minimal_rom_entry(
+                        "BASE1",
+                        tables=[
+                            {"id": "0x08000:Test", "type": "1D", "name": "Test", "address": 0x8000}
+                        ],
+                    ),
+                    _minimal_rom_entry("SIB1", inherits="BASE1"),
+                ],
+            }
+        ),
         encoding="utf-8",
     )
     loaded = rom_defs_pack.load_resolved_pack(pack_path)
@@ -167,7 +177,18 @@ def test_tracked_compact_json_inheritance():
         assert raw_by_id[base].get("inherits_tables_from") is None
         assert resolved[sib]["tables"] == resolved[base]["tables"]
 
-    for standalone in ("JK08A", "JK00A", "1ND0A", "JU66B", "1CA4A", "1CJ0A", "1CL0A", "1NH0C", "1UV1B", "1ME3B"):
+    for standalone in (
+        "JK08A",
+        "JK00A",
+        "1ND0A",
+        "JU66B",
+        "1CA4A",
+        "1CJ0A",
+        "1CL0A",
+        "1NH0C",
+        "1UV1B",
+        "1ME3B",
+    ):
         assert "inherits_tables_from" not in raw_by_id[standalone]
         assert len(raw_by_id[standalone]["tables"]) > 0
 

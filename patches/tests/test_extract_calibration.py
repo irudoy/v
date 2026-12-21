@@ -23,9 +23,7 @@ def target(rom):
 
 @lru_cache(maxsize=None)
 def built(rom):
-    return build_rom.build_image(
-        target(rom).stock_image.data, source_name=f"{rom} stock"
-    ).data
+    return build_rom.build_image(target(rom).stock_image.data, source_name=f"{rom} stock").data
 
 
 def closed(rom, data):
@@ -48,9 +46,7 @@ def calibrated(rom, data, elements):
 
 @pytest.mark.parametrize("rom", runtime_targets.SUPPORTED_ROMS)
 def test_stock_image_has_no_runtime_settings_or_elements(rom):
-    extraction = extract_calibration.extract(
-        target(rom).stock_image.data, source_name="stock"
-    )
+    extraction = extract_calibration.extract(target(rom).stock_image.data, source_name="stock")
     calibration = extraction.calibration
     assert calibration.rom == rom
     assert dict(calibration.source)["sha256"] == calibration.stock_sha256
@@ -66,11 +62,15 @@ def test_stock_image_has_no_runtime_settings_or_elements(rom):
 
 def test_calibrated_stock_yields_exact_runs_and_no_profile():
     family = target("JK08A").map_layout.families[0]
-    source = edited("JK08A", target("JK08A").stock_image.data, (
-        (0x8725, 0x01),
-        (family.canonical_address, 0x10),
-        (family.canonical_address + 1, 0x20),
-    ))
+    source = edited(
+        "JK08A",
+        target("JK08A").stock_image.data,
+        (
+            (0x8725, 0x01),
+            (family.canonical_address, 0x10),
+            (family.canonical_address + 1, 0x20),
+        ),
+    )
     extraction = extract_calibration.extract(source, source_name="calibrated")
     assert extraction.calibration.elements == (
         calibration_file.Element(0x8725, source[0x8725:0x8726]),
@@ -80,17 +80,17 @@ def test_calibrated_stock_yields_exact_runs_and_no_profile():
         ),
     )
     assert not extraction.has_profile
-    assert calibrated(
-        "JK08A", target("JK08A").stock_image.data, extraction.calibration.elements
-    ) == source
+    assert (
+        calibrated("JK08A", target("JK08A").stock_image.data, extraction.calibration.elements)
+        == source
+    )
 
 
 def test_runs_split_at_adjacent_range_boundaries():
     ranges = calibration_ranges.load("JK08A")
     copies = ranges.map_copies
     left, right = next(
-        (first, second) for first, second in zip(copies, copies[1:])
-        if first.end == second.start
+        (first, second) for first, second in zip(copies, copies[1:]) if first.end == second.start
     )
     reference = bytes(target("JK08A").stock_image.data)
     source = bytearray(reference)
@@ -136,9 +136,14 @@ def test_invalid_checksum_is_rejected():
 
 def test_calibration_file_round_trips_and_rejects_foreign_elements():
     family = target("JK08A").map_layout.families[0]
-    source = edited("JK08A", target("JK08A").stock_image.data, (
-        (0x8725, 0x01), (family.canonical_address, 0x10),
-    ))
+    source = edited(
+        "JK08A",
+        target("JK08A").stock_image.data,
+        (
+            (0x8725, 0x01),
+            (family.canonical_address, 0x10),
+        ),
+    )
     calibration = extract_calibration.extract(source).calibration
     text = calibration_file.dumps(calibration)
     assert calibration_file.loads(text, "round trip") == calibration
@@ -188,9 +193,7 @@ def test_builder_output_yields_its_profile_and_no_calibration(rom):
     assert calibration.elements == ()
     profile = build_rom.builtin_profile(build_rom._series_context(rom).key)
     assert extraction.rolling == profile.calibration
-    assert extraction.telemetry == (
-        None if telemetry_layout is None else profile.telemetry
-    )
+    assert extraction.telemetry == (None if telemetry_layout is None else profile.telemetry)
     settings = {}
     if telemetry_layout is not None:
         telemetry = telemetry_layout.configuration
@@ -199,9 +202,7 @@ def test_builder_output_yields_its_profile_and_no_calibration(rom):
         )
     if rolling_layout is not None:
         rolling = rolling_layout.configuration
-        settings["rolling_launch"] = extract_calibration.sha256(
-            data[rolling.start : rolling.end]
-        )
+        settings["rolling_launch"] = extract_calibration.sha256(data[rolling.start : rolling.end])
     assert dict(calibration.settings) == settings
 
 
@@ -270,10 +271,7 @@ def test_schema_1_record_is_reported_and_only_calibration_is_written(tmp_path, c
         current,
         lower,
         signature,
-        bytes.fromhex(
-            "524c0101050000ff010000a00001001000"
-            "04012c0064737373737300adb3a55a"
-        ),
+        bytes.fromhex("524c0101050000ff010000a0000100100004012c0064737373737300adb3a55a"),
     )
     historical[0x8725] ^= 0x01
     historical = closed("JK08A", historical)
@@ -281,17 +279,19 @@ def test_schema_1_record_is_reported_and_only_calibration_is_written(tmp_path, c
     image.write_bytes(historical)
     calibration = tmp_path / "historical-calibration.toml"
     profile = tmp_path / "historical-profile.toml"
-    with mock.patch.object(
-        runtime_endpoints, "HISTORICAL_ROLLING_ENDPOINTS", (signature,)
-    ):
+    with mock.patch.object(runtime_endpoints, "HISTORICAL_ROLLING_ENDPOINTS", (signature,)):
         extraction = extract_calibration.extract(historical, source_name="schema 1")
-        status = extract_calibration.main([
-            str(image), "--calibration", str(calibration), "--profile", str(profile),
-        ])
+        status = extract_calibration.main(
+            [
+                str(image),
+                "--calibration",
+                str(calibration),
+                "--profile",
+                str(profile),
+            ]
+        )
     ((component, record, schema_version, fields),) = extraction.unexpressed
-    assert (component, record, schema_version) == (
-        "rolling_launch", "test-schema-1-endpoint", 1
-    )
+    assert (component, record, schema_version) == ("rolling_launch", "test-schema-1-endpoint", 1)
     assert fields["mode"] == "rpm_hold" and fields["speed_padding"] == 0
     assert "rolling_launch" in dict(extraction.calibration.settings)
     assert status == extract_calibration.EXIT_SETTINGS_NOT_EXPRESSED

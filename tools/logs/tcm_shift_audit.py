@@ -320,9 +320,7 @@ def _column(value):
 
 def combine(results: list[dict]) -> dict:
     """Figures of several captures in the order given."""
-    episodes = [
-        (index, row) for index, result in enumerate(results) for row in result["episodes"]
-    ]
+    episodes = [(index, row) for index, result in enumerate(results) for row in result["episodes"]]
     upshifts = [
         (index, row) for index, result in enumerate(results) for row in result["burst_upshifts"]
     ]
@@ -389,14 +387,17 @@ def combine(results: list[dict]) -> dict:
             "drive_downshift_full_count": sum(1 for row in drive if row["class"] == "full"),
             "manual_downshift_count": sum(1 for row in downshifts if row["class"] == "manual"),
             "shift_code_shifts": ordered,
-            "shift_code_values": [sorted(value >> 3 for value in codes[shift]) for shift in ordered],
+            "shift_code_values": [
+                sorted(value >> 3 for value in codes[shift]) for shift in ordered
+            ],
             "ratio_medians": medians,
         }
     )
-    for name, keys in (("reduction_run", REDUCTION_RUN_KEYS), ("transition_run", TRANSITION_RUN_KEYS)):
-        rows = [
-            (index, row) for index, result in enumerate(results) for row in result[f"{name}s"]
-        ]
+    for name, keys in (
+        ("reduction_run", REDUCTION_RUN_KEYS),
+        ("transition_run", TRANSITION_RUN_KEYS),
+    ):
+        rows = [(index, row) for index, result in enumerate(results) for row in result[f"{name}s"]]
         combined[f"{name}_capture_index"] = [index for index, _ in rows]
         combined.update({f"{name}_{key}": [_column(row[key]) for _, row in rows] for key in keys})
     return combined

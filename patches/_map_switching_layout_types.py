@@ -48,8 +48,7 @@ class AddressRange:
     def __post_init__(self):
         if self.start < 0 or self.end <= self.start:
             raise ValueError(
-                f"{self.key or 'range'}: invalid half-open range "
-                f"[{self.start:#x}, {self.end:#x})"
+                f"{self.key or 'range'}: invalid half-open range [{self.start:#x}, {self.end:#x})"
             )
 
     @property
@@ -240,12 +239,8 @@ class FeedbackLayout:
     encoding_evidence: str
 
     def counts_bytes(self, *, payload=False):
-        on_frames = (
-            self.payload_on_frames if payload else self.default_on_frames
-        )
-        off_frames = (
-            self.payload_off_frames if payload else self.default_off_frames
-        )
+        on_frames = self.payload_on_frames if payload else self.default_on_frames
+        off_frames = self.payload_off_frames if payload else self.default_off_frames
         return bytes((on_frames, off_frames))
 
 
@@ -271,9 +266,7 @@ class Layout:
     cruise_free: CruiseFreeLayout | None = None
     eeprom_persistence: EepromPersistenceLayout | None = None
     source_texts: tuple[tuple[str, str], ...] = ()
-    source_literals: tuple[
-        tuple[str, tuple[tuple[str, int], ...]], ...
-    ] = ()
+    source_literals: tuple[tuple[str, tuple[tuple[str, int], ...]], ...] = ()
 
     @property
     def claimed_rom_ranges(self):
@@ -292,9 +285,7 @@ class Layout:
 
     @property
     def family_by_address(self):
-        return {
-            family.canonical_address: family for family in self.families
-        }
+        return {family.canonical_address: family for family in self.families}
 
     @property
     def code_region_by_key(self):
@@ -314,11 +305,7 @@ class Layout:
 
     @property
     def assembled_region_keys(self):
-        return frozenset(
-            key
-            for unit in self.assembly_units
-            for key in unit.code_regions
-        )
+        return frozenset(key for unit in self.assembly_units for key in unit.code_regions)
 
     @property
     def unassembled_region_keys(self):
@@ -338,9 +325,7 @@ class Layout:
 
     @property
     def source_literal_by_unit(self):
-        return {
-            key: dict(values) for key, values in self.source_literals
-        }
+        return {key: dict(values) for key, values in self.source_literals}
 
     def reserved_rom_ranges(self):
         ranges = [

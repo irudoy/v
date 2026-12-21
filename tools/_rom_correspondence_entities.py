@@ -54,16 +54,12 @@ def match_entities(
     for source_entry, target_entry in interp_pairs:
         source_rows = [
             row
-            for row in _read_census(
-                source_export, source_entry["kernel"], caches[0]
-            )
+            for row in _read_census(source_export, source_entry["kernel"], caches[0])
             if row["wrapper"] == source_entry["wrapper"]
         ]
         target_rows = [
             row
-            for row in _read_census(
-                target_export, target_entry["kernel"], caches[1]
-            )
+            for row in _read_census(target_export, target_entry["kernel"], caches[1])
             if row["wrapper"] == target_entry["wrapper"]
         ]
         target_index = defaultdict(list)
@@ -84,9 +80,7 @@ def match_entities(
                 if site is not None:
                     by_site[(site, row["branch"])].append(row)
             for source_row in rows:
-                site = source_sites.get(
-                    (source_row["accessor"], source_row["callsite"])
-                )
+                site = source_sites.get((source_row["accessor"], source_row["callsite"]))
                 if site is None:
                     continue
                 peers_at_site = by_site.get((site, source_row["branch"]), [])
@@ -153,9 +147,7 @@ def _operand_specs(interp):
         ("Axis", "df_r5", width * _storage_width(interp["axistype_x"])),
     ]
     if interp["height"]:
-        specs.append(
-            ("Axis", "df_r6", height * _storage_width(interp["axistype_y"]))
-        )
+        specs.append(("Axis", "df_r6", height * _storage_width(interp["axistype_y"])))
     return tuple(specs)
 
 
@@ -216,7 +208,7 @@ def match_exact_storage(
             )
             target_by_bytes = defaultdict(list)
             for address in target_sites:
-                target_by_bytes[target_bytes[address:address + byte_count]].append(address)
+                target_by_bytes[target_bytes[address : address + byte_count]].append(address)
             contract = (
                 source_entry["kernel"],
                 source_entry["wrapper"],
@@ -225,7 +217,7 @@ def match_exact_storage(
                 byte_count,
             )
             for source_address in source_sites:
-                value = source_bytes[source_address:source_address + byte_count]
+                value = source_bytes[source_address : source_address + byte_count]
                 for target_address in target_by_bytes[value]:
                     observations[(entity, source_address)][target_address].add(contract)
                     site_counts[(entity, source_address, target_address, contract)] = (
@@ -257,16 +249,18 @@ def match_exact_storage(
                 site_counts[(entity, source_address, target_address, contract)]
                 for contract in contracts
             ]
-            result.append(ExactStorageMatch(
-                entity=entity,
-                source=f"{source_address:08x}",
-                target=f"{target_address:08x}",
-                status=status,
-                bytes=next(iter(byte_counts)),
-                contracts=len(contracts),
-                source_sites=sum(count[0] for count in counts),
-                target_sites=sum(count[1] for count in counts),
-            ))
+            result.append(
+                ExactStorageMatch(
+                    entity=entity,
+                    source=f"{source_address:08x}",
+                    target=f"{target_address:08x}",
+                    status=status,
+                    bytes=next(iter(byte_counts)),
+                    contracts=len(contracts),
+                    source_sites=sum(count[0] for count in counts),
+                    target_sites=sum(count[1] for count in counts),
+                )
+            )
     return tuple(result)
 
 
@@ -299,16 +293,12 @@ def match_storage_accessors(
     for source_entry, target_entry in interp_pairs:
         source_rows = [
             row
-            for row in _read_census(
-                source_export, source_entry["kernel"], caches[0]
-            )
+            for row in _read_census(source_export, source_entry["kernel"], caches[0])
             if row["wrapper"] == source_entry["wrapper"]
         ]
         target_rows = [
             row
-            for row in _read_census(
-                target_export, target_entry["kernel"], caches[1]
-            )
+            for row in _read_census(target_export, target_entry["kernel"], caches[1])
             if row["wrapper"] == target_entry["wrapper"]
         ]
         source_by_map = defaultdict(set)
@@ -332,9 +322,7 @@ def match_storage_accessors(
                 continue
             source_accessor = next(iter(source_accessors))
             target_accessor = next(iter(target_accessors))
-            observations[source_accessor][target_accessor].add(
-                (source_map, target_map, contract)
-            )
+            observations[source_accessor][target_accessor].add((source_map, target_map, contract))
 
     target_sources = defaultdict(set)
     for source, targets in observations.items():
@@ -350,13 +338,15 @@ def match_storage_accessors(
                 status = "target-collision"
             else:
                 status = "unique"
-            result.append(StorageAccessorMatch(
-                source=source,
-                target=target,
-                status=status,
-                anchors=len({(item[0], item[1]) for item in evidence}),
-                contracts=len({item[2] for item in evidence}),
-            ))
+            result.append(
+                StorageAccessorMatch(
+                    source=source,
+                    target=target,
+                    status=status,
+                    anchors=len({(item[0], item[1]) for item in evidence}),
+                    contracts=len({item[2] for item in evidence}),
+                )
+            )
     return tuple(result)
 
 
@@ -380,9 +370,7 @@ def match_entities_by_call_order(
 ):
     """Pair operands by wrapper-local call order in unique anchored functions."""
     function_by_source = {
-        match.source: match
-        for match in accessor_matches
-        if match.status == "unique"
+        match.source: match for match in accessor_matches if match.status == "unique"
     }
     correspondence_rows = (
         read_interp_correspondence(interp_correspondence)
@@ -453,14 +441,14 @@ def match_entities_by_call_order(
                 status = "target-collision"
             else:
                 status = "unique"
-            result.append(EntityMatch(
-                entity=entity,
-                source=source,
-                target=target,
-                status=status,
-                sites=len(evidence),
-                function_kinds=";".join(
-                    sorted({f"ordered-{item[3]}" for item in evidence})
-                ),
-            ))
+            result.append(
+                EntityMatch(
+                    entity=entity,
+                    source=source,
+                    target=target,
+                    status=status,
+                    sites=len(evidence),
+                    function_kinds=";".join(sorted({f"ordered-{item[3]}" for item in evidence})),
+                )
+            )
     return tuple(result)

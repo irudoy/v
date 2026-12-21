@@ -46,7 +46,8 @@ def _keys(graph, meaning, layout, root):
     stated = {}
     rows = graph.run(
         "MATCH (f:Kb:Entity {kind: 'feature'})-[t:TARGETS]->(l:Kb:Layout) "
-        "RETURN f.slug AS feature, l.key AS layout, properties(t) AS target")
+        "RETURN f.slug AS feature, l.key AS layout, properties(t) AS target"
+    )
     for row in rows:
         if row["feature"] not in profiles.CANONICAL_TABLES:
             continue
@@ -56,8 +57,9 @@ def _keys(graph, meaning, layout, root):
         for table in tables:
             keys = dict(target.get(profiles.KEY_TABLE[table]) or {})
             if profiles.KEY_TABLE[table] == "symbols":
-                keys.update((key, role.get("symbol"))
-                            for key, role in (target.get("roles") or {}).items())
+                keys.update(
+                    (key, role.get("symbol")) for key, role in (target.get("roles") or {}).items()
+                )
             stated[(row["layout"], table)] = keys
     found = {}
     for on, entry in layouts.items():
@@ -66,8 +68,11 @@ def _keys(graph, meaning, layout, root):
         tables = sorted({table for owner, table in stated if owner in (profiles.CANONICAL, on)})
         for table in tables:
             keys = dict(stated.get((profiles.CANONICAL, table), {}))
-            keys.update((key, ref) for key, ref in stated.get((on, table), {}).items()
-                        if isinstance(ref, str))
+            keys.update(
+                (key, ref)
+                for key, ref in stated.get((on, table), {}).items()
+                if isinstance(ref, str)
+            )
             for key, ref in keys.items():
                 if isinstance(ref, str) and "/".join(ref.split("/")[:2]) == meaning:
                     for image in entry.images:
@@ -85,9 +90,10 @@ def _address(profiles, image, table, key, seen=()):
     if value is None:
         return None
     value = int(value, 16) if isinstance(value, str) else value
-    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 0xffffffff:
-        raise KbError(f"historical profile {image}.{table}.{key}: invalid address {value!r}",
-                      code=3)
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 0xFFFFFFFF:
+        raise KbError(
+            f"historical profile {image}.{table}.{key}: invalid address {value!r}", code=3
+        )
     return value
 
 
@@ -108,8 +114,9 @@ def _snapshots(patch, commit):
     try:
         return [tomllib.loads("\n".join(lines)).get("profile", {}) for lines in (before, after)]
     except tomllib.TOMLDecodeError as error:
-        raise KbError(f"profile history at {commit}: unreadable snapshot: {error}", code=3) \
-            from error
+        raise KbError(
+            f"profile history at {commit}: unreadable snapshot: {error}", code=3
+        ) from error
 
 
 def profile_changes(graph, meaning, layout=None, root=repo.ROOT):
@@ -121,15 +128,28 @@ def profile_changes(graph, meaning, layout=None, root=repo.ROOT):
     if not keys:
         return []
     names = sorted({key for _, _, key in keys})
-    pattern = "^[[:space:]]*(" + "|".join(re.escape(name) for name in names) \
-              + ")[[:space:]]*="
-    command = ["git", "--no-pager", "log", "--first-parent", "--reverse",
-               "--diff-merges=first-parent", "--format=%x1e%H", "--no-color",
-               "--no-ext-diff", "--no-textconv", "--no-renames", "-p", "--unified=100000",
-               "-G", pattern, "--", PROFILES.as_posix()]
+    pattern = "^[[:space:]]*(" + "|".join(re.escape(name) for name in names) + ")[[:space:]]*="
+    command = [
+        "git",
+        "--no-pager",
+        "log",
+        "--first-parent",
+        "--reverse",
+        "--diff-merges=first-parent",
+        "--format=%x1e%H",
+        "--no-color",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--no-renames",
+        "-p",
+        "--unified=100000",
+        "-G",
+        pattern,
+        "--",
+        PROFILES.as_posix(),
+    ]
     try:
-        result = subprocess.run(command, cwd=root, capture_output=True, text=True,
-                                encoding="utf-8")
+        result = subprocess.run(command, cwd=root, capture_output=True, text=True, encoding="utf-8")
     except OSError as error:
         raise KbError(f"cannot read profile Git history: {error}", code=2) from error
     if result.returncode:
@@ -146,7 +166,16 @@ def profile_changes(graph, meaning, layout=None, root=repo.ROOT):
             identity = commit, on, table, key, old, new
             if old is not None and new is not None and old != new and identity not in seen:
                 seen.add(identity)
-                found.append({"commit": commit, "source": PROFILES.as_posix(), "profile": image,
-                              "layout": on, "table": table, "key": key,
-                              "old": f"{old:08x}", "new": f"{new:08x}"})
+                found.append(
+                    {
+                        "commit": commit,
+                        "source": PROFILES.as_posix(),
+                        "profile": image,
+                        "layout": on,
+                        "table": table,
+                        "key": key,
+                        "old": f"{old:08x}",
+                        "new": f"{new:08x}",
+                    }
+                )
     return found

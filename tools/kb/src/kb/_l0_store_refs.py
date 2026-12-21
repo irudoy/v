@@ -240,8 +240,13 @@ def _iter_synthesized_refs(
                             if kind == 1:
                                 target = (pc + synth_disp[word]) & mask
                                 if target < rom_hi and target + 2 <= data_len:
-                                    if not has_suppressed or (fa, pc, target, "read") not in suppressed:
-                                        mn = mn_delay_table[word] if prev_delayed else mn_table[word]
+                                    if (
+                                        not has_suppressed
+                                        or (fa, pc, target, "read") not in suppressed
+                                    ):
+                                        mn = (
+                                            mn_delay_table[word] if prev_delayed else mn_table[word]
+                                        )
                                         yield ref_cls(
                                             fa_s,
                                             f"{pc:08x}",
@@ -255,8 +260,13 @@ def _iter_synthesized_refs(
                             else:
                                 target = ((pc & ~3) + synth_disp[word]) & mask
                                 if target < rom_hi and target + 4 <= data_len:
-                                    if not has_suppressed or (fa, pc, target, "read") not in suppressed:
-                                        mn = mn_delay_table[word] if prev_delayed else mn_table[word]
+                                    if (
+                                        not has_suppressed
+                                        or (fa, pc, target, "read") not in suppressed
+                                    ):
+                                        mn = (
+                                            mn_delay_table[word] if prev_delayed else mn_table[word]
+                                        )
                                         yield ref_cls(
                                             fa_s,
                                             f"{pc:08x}",
@@ -458,9 +468,7 @@ def iter_references_from_dir(
         try:
             for row_num, raw in enumerate(reader, 2):
                 if len(raw) != 4:
-                    raise L0StoreError(
-                        f"{ref_path}:{row_num}: expected 4 columns, got {len(raw)}"
-                    )
+                    raise L0StoreError(f"{ref_path}:{row_num}: expected 4 columns, got {len(raw)}")
                 fa_s, ia_s, ra_s, rt = raw
                 if len(fa_s) != 8 or len(ia_s) != 8 or len(ra_s) != 8 or not rt:
                     raise L0StoreError(f"{ref_path}:{row_num}: malformed v2 reference row")
@@ -618,9 +626,7 @@ def check_compact_references(
             reader = csv.reader(source)
             header = next(reader, None)
             if header is None or tuple(header) != REFERENCE_FIELDS_V2:
-                return [
-                    f"{ref_path}: header {header!r}; expected {list(REFERENCE_FIELDS_V2)}"
-                ]
+                return [f"{ref_path}: header {header!r}; expected {list(REFERENCE_FIELDS_V2)}"]
             for row_num, raw in enumerate(reader, 2):
                 context = f"{ref_path}:{row_num}"
                 if len(raw) != 4:
@@ -640,36 +646,23 @@ def check_compact_references(
                 ra = int(ra_s, 16)
                 key = (fa, ia, ra, rt)
                 if key in seen:
-                    record(
-                        f"{context}: duplicate reference row {fa_s}:{ia_s} -> {ra_s} ({rt})"
-                    )
+                    record(f"{context}: duplicate reference row {fa_s}:{ia_s} -> {ra_s} ({rt})")
                     continue
                 seen.add(key)
                 if ia + 2 > data_len:
                     record(f"{context}: ins_addr {ia_s} exceeds image size 0x{data_len:x}")
                     continue
                 if not range_index.contains_func_insn(fa, ia, image_data):
-                    record(
-                        f"{context}: ins_addr {ia_s} is outside body of function {fa_s}"
-                    )
+                    record(f"{context}: ins_addr {ia_s} is outside body of function {fa_s}")
                     continue
                 word = (image_data[ia] << 8) | image_data[ia + 1]
                 synth = _synthesized_ref(word, ia, data_len)
                 if rt[0] == "-":
                     base_rt = rt[1:]
-                    if (
-                        not base_rt
-                        or synth is None
-                        or synth[0] != ra
-                        or synth[1] != base_rt
-                    ):
-                        record(
-                            f"{context}: invalid tombstone {rt!r} at {fa_s}:{ia_s} -> {ra_s}"
-                        )
+                    if not base_rt or synth is None or synth[0] != ra or synth[1] != base_rt:
+                        record(f"{context}: invalid tombstone {rt!r} at {fa_s}:{ia_s} -> {ra_s}")
                 elif synth is not None and synth[0] == ra and synth[1] == rt:
-                    record(
-                        f"{context}: unelided trivial {rt} reference at {fa_s}:{ia_s} -> {ra_s}"
-                    )
+                    record(f"{context}: unelided trivial {rt} reference at {fa_s}:{ia_s} -> {ra_s}")
     except (OSError, UnicodeDecodeError, csv.Error) as error:
         return [f"{ref_path}: cannot read function_references.csv: {error}"]
 

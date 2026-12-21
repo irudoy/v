@@ -111,20 +111,14 @@ def audit_duty_pairs(recording_: Recording) -> dict:
         result[f"{prefix}_pair_available"] = monitor is not None and command is not None
         if monitor is None or command is None:
             continue
-        pairs = [
-            (m, c)
-            for m, c in zip(monitor, command)
-            if _present(m, c) and m > 0 and c > 0
-        ]
+        pairs = [(m, c) for m, c in zip(monitor, command) if _present(m, c) and m > 0 and c > 0]
         result[f"{prefix}_monitor_max_raw"] = max(_values(monitor))
         result[f"{prefix}_command_max_raw"] = max(_values(command))
         result[f"{prefix}_nonzero_pair_count"] = len(pairs)
         if not pairs:
             continue
         differences = [m - c for m, c in pairs]
-        result[f"{prefix}_monitor_minus_command_mean"] = statistics.fmean(
-            differences
-        )
+        result[f"{prefix}_monitor_minus_command_mean"] = statistics.fmean(differences)
         result[f"{prefix}_equal_share"] = _share(
             sum(1 for value in differences if value == 0), len(differences)
         )
@@ -149,11 +143,7 @@ def audit_cvtc_tracking(recording_: Recording, target_hold: int) -> dict:
             actual = _ints(recording_, f"{family}_cvtc_actual_b{bank}_raw")
             if actual is None:
                 continue
-            errors = [
-                a - t
-                for a, t, keep in zip(actual, target, steady)
-                if keep and a is not None
-            ]
+            errors = [a - t for a, t, keep in zip(actual, target, steady) if keep and a is not None]
             prefix = f"{family}_cvtc_b{bank}_steady_target"
             result[f"{prefix}_sample_count"] = len(errors)
             if not errors:
@@ -167,9 +157,7 @@ def audit_cvtc_tracking(recording_: Recording, target_hold: int) -> dict:
     return result
 
 
-def audit_maf_chain(
-    recording_: Recording, calibration: RelationCalibration, hold: int
-) -> dict:
+def audit_maf_chain(recording_: Recording, calibration: RelationCalibration, hold: int) -> dict:
     maf_b1 = _ints(recording_, "maf_b1_raw")
     maf_b2 = _ints(recording_, "maf_b2_raw")
     total = _ints(recording_, "maf_total_raw")
@@ -193,24 +181,18 @@ def audit_maf_chain(
         result["maf_chain_within_one_share"] = _share(
             sum(1 for value in errors if abs(value) <= 1), len(errors)
         )
-        result["maf_total_over_transfer_sum_median"] = statistics.median(
-            ratios
-        )
+        result["maf_total_over_transfer_sum_median"] = statistics.median(ratios)
     return result
 
 
-def audit_calculated_load(
-    recording_: Recording, calibration: RelationCalibration
-) -> dict:
+def audit_calculated_load(recording_: Recording, calibration: RelationCalibration) -> dict:
     bfs = _ints(recording_, "bfs_raw")
     rpm = engine_speed_counts(recording_)
     load = _ints(recording_, "calculated_load_raw")
     if bfs is None or rpm is None or load is None:
         return {}
     predicted = [
-        calculated_load_raw(b, r, calibration.calculated_load_reference)
-        if _present(b, r)
-        else None
+        calculated_load_raw(b, r, calibration.calculated_load_reference) if _present(b, r) else None
         for b, r in zip(bfs, rpm)
     ]
     result = {}
@@ -231,9 +213,7 @@ def audit_calculated_load(
     return result
 
 
-def audit_bfs_producer(
-    recording_: Recording, calibration: RelationCalibration, hold: int
-) -> dict:
+def audit_bfs_producer(recording_: Recording, calibration: RelationCalibration, hold: int) -> dict:
     maf_b1 = _ints(recording_, "maf_b1_raw")
     maf_b2 = _ints(recording_, "maf_b2_raw")
     bfs = _ints(recording_, "bfs_raw")
@@ -246,20 +226,14 @@ def audit_bfs_producer(
         if not keep or observed is None:
             continue
         output_a, output_b, _total = maf_total_raw(calibration, b1, b2)
-        reference = bfs_reference_raw(
-            calibration, output_a + output_b, 2 * count
-        )
+        reference = bfs_reference_raw(calibration, output_a + output_b, 2 * count)
         if reference:
             ratios.append(observed / reference)
     result = {"bfs_steady_sample_count": len(ratios)}
     if ratios:
         result["bfs_over_producer_reference_median"] = statistics.median(ratios)
-        result["bfs_over_producer_reference_p5"] = percentile_nearest_rank(
-            ratios, 5
-        )
-        result["bfs_over_producer_reference_p95"] = percentile_nearest_rank(
-            ratios, 95
-        )
+        result["bfs_over_producer_reference_p5"] = percentile_nearest_rank(ratios, 5)
+        result["bfs_over_producer_reference_p95"] = percentile_nearest_rank(ratios, 95)
     return result
 
 
@@ -374,9 +348,7 @@ def audit_injection_chain(
         result[f"{prefix}_over_reference_median"] = statistics.median(ratios)
         result[f"{prefix}_over_reference_p5"] = percentile_nearest_rank(ratios, 5)
         result[f"{prefix}_over_reference_p95"] = percentile_nearest_rank(ratios, 95)
-        result[f"{prefix}_within_two_percent_share"] = _share(
-            within_two_percent, len(ratios)
-        )
+        result[f"{prefix}_within_two_percent_share"] = _share(within_two_percent, len(ratios))
         result[f"{prefix}_gain_median"] = statistics.median(gains)
         result[f"{prefix}_gain_range"] = [min(gains), max(gains)]
     return result
@@ -407,20 +379,15 @@ def audit_states(recording_: Recording) -> dict:
         steps = Counter(
             state[index] - state[index - 1]
             for index in range(1, len(state))
-            if _present(state[index], state[index - 1])
-            and state[index] != state[index - 1]
+            if _present(state[index], state[index - 1]) and state[index] != state[index - 1]
         )
         result["knock_state_min"] = min(_values(state))
         result["knock_state_event_step_count"] = steps.get(KNOCK_EVENT_STEP, 0)
-        result["knock_state_recovery_step_count"] = steps.get(
-            KNOCK_RECOVERY_STEP, 0
-        )
+        result["knock_state_recovery_step_count"] = steps.get(KNOCK_RECOVERY_STEP, 0)
         result["knock_state_change_count"] = sum(steps.values())
     selected = _ints(recording_, "high_detonation_selected")
     if selected is not None:
-        result["high_detonation_selected_count"] = sum(
-            1 for value in selected if value
-        )
+        result["high_detonation_selected_count"] = sum(1 for value in selected if value)
     for bank in (1, 2):
         ltft = _ints(recording_, f"ltft_b{bank}_raw")
         if ltft is not None:

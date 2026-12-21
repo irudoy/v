@@ -218,13 +218,19 @@ class CoolantLatchRetentionTest(unittest.TestCase):
         self.assertEqual(branch_target(rom, 0x27B7C), 0x27C50)
         # FUN_00027C50: zero loops, then the initialized-data copy.
         self.assertEqual(mov_l_literal(rom, 0x27C54), SECTION_TABLE)
-        for start, stop in ((0x27C58, 0x27C5C), (0x27C6E, 0x27C72),
-                            (0x27C84, 0x27C88), (0x27C9A, 0x27C9E),
-                            (0x27CB0, 0x27CB8)):
-            spans.append((
-                gbr_longword(rom, SECTION_TABLE, start),
-                gbr_longword(rom, SECTION_TABLE, stop),
-            ))
+        for start, stop in (
+            (0x27C58, 0x27C5C),
+            (0x27C6E, 0x27C72),
+            (0x27C84, 0x27C88),
+            (0x27C9A, 0x27C9E),
+            (0x27CB0, 0x27CB8),
+        ):
+            spans.append(
+                (
+                    gbr_longword(rom, SECTION_TABLE, start),
+                    gbr_longword(rom, SECTION_TABLE, stop),
+                )
+            )
         self.assertEqual(gbr_longword(rom, SECTION_TABLE, 0x27CB4), 0x25590)
         self.assertEqual(
             spans,
@@ -265,8 +271,12 @@ class CoolantLatchRetentionTest(unittest.TestCase):
                 self.assertEqual(u16(rom, store) & 0xFF0F, 0x8002)
                 self.assertEqual(u16(rom, change), opcode)
                 if opcode >> 8 in (0xC9, 0xCB):
-                    self.assertTrue(opcode >> 8 == 0xC9 and opcode & 0x40
-                                    or opcode >> 8 == 0xCB and not opcode & 0x40)
+                    self.assertTrue(
+                        opcode >> 8 == 0xC9
+                        and opcode & 0x40
+                        or opcode >> 8 == 0xCB
+                        and not opcode & 0x40
+                    )
         self.assertEqual(u16(rom, 0x83F30), 0xE010)  # mov #0x10,r0
         self.assertEqual(u16(rom, 0x83F38), 0x6023)  # mov r2,r0
         self.assertEqual(u16(rom, 0x84016), 0x6023)
@@ -279,11 +289,17 @@ class CoolantLatchRetentionTest(unittest.TestCase):
             "The byte lies in retained RAM region ffff4514..ffff5cf3",
             latch["semantics"],
         )
-        for token in ("writes:00026f30@structural", "writes:0002fc24@structural",
-                      "writes:00034b70@structural", "writes:000bd20a@structural",
-                      "rom_const:00022624=ffff4514",
-                      "rom_const:00022628=ffff5cf2", "site:00026f3e",
-                      "site:000bd2c6", "site:000bd2d4"):
+        for token in (
+            "writes:00026f30@structural",
+            "writes:0002fc24@structural",
+            "writes:00034b70@structural",
+            "writes:000bd20a@structural",
+            "rom_const:00022624=ffff4514",
+            "rom_const:00022628=ffff5cf2",
+            "site:00026f3e",
+            "site:000bd2c6",
+            "site:000bd2d4",
+        ):
             with self.subTest(token=token):
                 self.assertIn(token, [item.strip() for item in latch["evidence"].split(";")])
         self.assertIn(

@@ -62,10 +62,22 @@ def thresholds(steady=1.0, minimum=1.0, text=None):
 def snapshot(tick, rpm, speed=None, **values):
     native = round(rpm / audit.RPM_PER_COUNT)
     fields = dict(
-        tick=tick, button=None, dashboard=None, speed_kmh=speed, coolant_raw=None,
-        rpm_raw=native, rpm_low=native, rpm_high=native, fuel_inhibit_mask=0,
-        final_timing_raw=0, app1_raw=0, bfs_raw=0, knock_surface_state=0,
-        exhaust_cvtc_target_raw=0, phase=model.Phase.ACTIVE, map_index=0,
+        tick=tick,
+        button=None,
+        dashboard=None,
+        speed_kmh=speed,
+        coolant_raw=None,
+        rpm_raw=native,
+        rpm_low=native,
+        rpm_high=native,
+        fuel_inhibit_mask=0,
+        final_timing_raw=0,
+        app1_raw=0,
+        bfs_raw=0,
+        knock_surface_state=0,
+        exhaust_cvtc_target_raw=0,
+        phase=model.Phase.ACTIVE,
+        map_index=0,
     )
     fields.update(values)
     return audit.Sample(**fields)
@@ -95,16 +107,16 @@ class ThresholdFileTest(unittest.TestCase):
             "missing table": (base.split("[series]")[0], "tables differ"),
             "schema": (base.replace("schema_version = 1", "schema_version = 2"), "schema"),
             "schema boolean": (
-                base.replace("schema_version = 1", "schema_version = true"), "schema"
+                base.replace("schema_version = 1", "schema_version = true"),
+                "schema",
             ),
-            "schema float": (
-                base.replace("schema_version = 1", "schema_version = 1.0"), "schema"
-            ),
+            "schema float": (base.replace("schema_version = 1", "schema_version = 1.0"), "schema"),
             "negative": (base.replace("p95_above_rpm = 200", "p95_above_rpm = -1"), ">= 0"),
             "boolean": (base.replace("rpm_spread_rpm = 200", "rpm_spread_rpm = true"), "number"),
             "band order": (base.replace("[3.0, 7.0]", "[7.0, 3.0]"), "low < high"),
             "band segment": (
-                base.replace("band_min_s = 2.0", "band_min_s = 1.9"), r"band_min_s needs >= 2\.0"
+                base.replace("band_min_s = 2.0", "band_min_s = 1.9"),
+                r"band_min_s needs >= 2\.0",
             ),
             "repeats": (base.replace("repeats = 3", "repeats = 0"), "integer >= 1"),
         }
@@ -136,9 +148,7 @@ def rpm_window(values, start_tick=1000):
 
 
 def accept(samples, calibration, kind, values):
-    return audit.run_acceptance(
-        samples, 0, len(samples) - 1, calibration, kind, values
-    )
+    return audit.run_acceptance(samples, 0, len(samples) - 1, calibration, kind, values)
 
 
 class RunAcceptanceTest(unittest.TestCase):
@@ -166,23 +176,29 @@ class RunAcceptanceTest(unittest.TestCase):
         for name, (values, reason) in cases.items():
             with self.subTest(name):
                 item = accept(
-                    rpm_window(values), RPM_SETTINGS, model.Branch.STATIONARY,
+                    rpm_window(values),
+                    RPM_SETTINGS,
+                    model.Branch.STATIONARY,
                     thresholds(steady=0.0, minimum=0.5),
                 )
                 self.assertEqual(item.verdict, "FAIL")
                 self.assertTrue(any(text.startswith(reason) for text in item.reasons))
 
     def test_a_hard_two_step_has_its_own_p5_bound(self):
-        hard = current_calibration(replace(
-            RPM_CALIBRATION,
-            slots=(replace(RPM_SLOT, stationary_soft_width_native=0),) * model.SLOT_COUNT,
-        ))
+        hard = current_calibration(
+            replace(
+                RPM_CALIBRATION,
+                slots=(replace(RPM_SLOT, stationary_soft_width_native=0),) * model.SLOT_COUNT,
+            )
+        )
         values = thresholds(steady=0.0, minimum=0.5)
         for dip, verdict in ((150, "PASS"), (250, "FAIL")):
             with self.subTest(dip=dip):
                 item = accept(
-                    rpm_window([LAUNCH - dip] * 20 + [LAUNCH] * 80), hard,
-                    model.Branch.STATIONARY, values,
+                    rpm_window([LAUNCH - dip] * 20 + [LAUNCH] * 80),
+                    hard,
+                    model.Branch.STATIONARY,
+                    values,
                 )
                 self.assertEqual(item.verdict, verdict)
                 if verdict == "FAIL":
@@ -192,7 +208,9 @@ class RunAcceptanceTest(unittest.TestCase):
 
     def test_a_short_window_has_no_verdict(self):
         item = accept(
-            rpm_window([LAUNCH] * 150), RPM_SETTINGS, model.Branch.STATIONARY,
+            rpm_window([LAUNCH] * 150),
+            RPM_SETTINGS,
+            model.Branch.STATIONARY,
             thresholds(),
         )
         self.assertEqual(item.steady_ticks, 52)
@@ -213,9 +231,7 @@ class RunAcceptanceTest(unittest.TestCase):
         self.assertAlmostEqual(item.mean_error, 0.0, places=1)
         self.assertLess(item.speed.width, 1.0)
         self.assertEqual(item.rpm.width, 0)
-        drifting = [
-            replace(sample, control_error=sample.control_error + 8) for sample in samples
-        ]
+        drifting = [replace(sample, control_error=sample.control_error + 8) for sample in samples]
         item = accept(drifting, SPEED_SETTINGS, model.Branch.ROLLING, values)
         self.assertEqual(item.verdict, "FAIL")
         self.assertTrue(item.reasons[0].startswith("mean speed error +0.80"))
@@ -225,7 +241,9 @@ class RunAcceptanceTest(unittest.TestCase):
         speeds = [50.0 + value for value in sine(120, 0.3, 4)]
         samples = [
             snapshot(
-                2000 + index, 3000 + (400 if index % 2 else 0), speed,
+                2000 + index,
+                3000 + (400 if index % 2 else 0),
+                speed,
                 control_error=round(speed * 10) - 500,
             )
             for index, speed in enumerate(speeds)
@@ -244,12 +262,8 @@ class RunAcceptanceTest(unittest.TestCase):
         # A neutral hold at a target of 0 reads a speed error and a speed
         # width of 0 by construction; only the engine-speed width judges it.
         values = thresholds(steady=0.0, minimum=1.0)
-        steady = [
-            snapshot(5000 + index, 3000, 0.0, control_error=0) for index in range(120)
-        ]
-        selected = [
-            replace(sample, control_error=None, selected_target=0) for sample in steady
-        ]
+        steady = [snapshot(5000 + index, 3000, 0.0, control_error=0) for index in range(120)]
+        selected = [replace(sample, control_error=None, selected_target=0) for sample in steady]
         for name, samples in (("implied", steady), ("selected", selected)):
             with self.subTest(name):
                 item = accept(samples, SPEED_SETTINGS, model.Branch.ROLLING, values)
@@ -287,7 +301,9 @@ class RunAcceptanceTest(unittest.TestCase):
             for index in range(120)
         ]
         item = accept(
-            samples, SPEED_SETTINGS, model.Branch.ROLLING,
+            samples,
+            SPEED_SETTINGS,
+            model.Branch.ROLLING,
             thresholds(steady=0.0, minimum=1.0),
         )
         self.assertTrue(item.standstill)
@@ -296,11 +312,11 @@ class RunAcceptanceTest(unittest.TestCase):
         self.assertTrue(item.reasons[0].startswith(f"mean speed error {mean:+.2f}"))
 
     def test_a_standing_rpm_hold_keeps_its_rpm_checks(self):
-        samples = [
-            replace(sample, speed_kmh=0.0) for sample in rpm_window([LAUNCH] * 120)
-        ]
+        samples = [replace(sample, speed_kmh=0.0) for sample in rpm_window([LAUNCH] * 120)]
         item = accept(
-            samples, RPM_SETTINGS, model.Branch.STATIONARY,
+            samples,
+            RPM_SETTINGS,
+            model.Branch.STATIONARY,
             thresholds(steady=0.0, minimum=1.0),
         )
         self.assertTrue(item.standstill)
@@ -321,11 +337,13 @@ class RunAcceptanceTest(unittest.TestCase):
         cycle = range(120)
         cases = {
             "offset speed and error": (
-                hold([0.3 + 0.1 * (n % 3) for n in cycle], [1 - n % 3 for n in cycle]), True,
+                hold([0.3 + 0.1 * (n % 3) for n in cycle], [1 - n % 3 for n in cycle]),
+                True,
             ),
             "one offset snapshot": (hold([0.0] * 119 + [3.0], [0] * 120), True),
             "road hold at 1.4 km/h": (
-                hold([1.4 + 0.1 * (n % 2) for n in cycle], [n % 3 - 1 for n in cycle]), False,
+                hold([1.4 + 0.1 * (n % 2) for n in cycle], [n % 3 - 1 for n in cycle]),
+                False,
             ),
         }
         for name, (samples, standing) in cases.items():
@@ -335,8 +353,9 @@ class RunAcceptanceTest(unittest.TestCase):
                 self.assertNotIn(
                     "speed checks do not apply at a standing target of 0", item.reasons
                 )
-        selected = [replace(sample, selected_target=150) for sample in cases[
-            "offset speed and error"][0]]
+        selected = [
+            replace(sample, selected_target=150) for sample in cases["offset speed and error"][0]
+        ]
         item = accept(selected, SPEED_SETTINGS, model.Branch.ROLLING, values)
         self.assertFalse(item.standstill)
 
@@ -344,12 +363,13 @@ class RunAcceptanceTest(unittest.TestCase):
         # The published error judges the hold; a logger speed of 0 km/h
         # throughout has a width of 0 by construction.
         samples = [
-            snapshot(8000 + index, 3000, 0.0, control_error=index % 3 - 1,
-                     selected_target=150)
+            snapshot(8000 + index, 3000, 0.0, control_error=index % 3 - 1, selected_target=150)
             for index in range(120)
         ]
         item = accept(
-            samples, SPEED_SETTINGS, model.Branch.ROLLING,
+            samples,
+            SPEED_SETTINGS,
+            model.Branch.ROLLING,
             thresholds(steady=0.0, minimum=1.0),
         )
         self.assertTrue(item.standstill)
@@ -360,7 +380,9 @@ class RunAcceptanceTest(unittest.TestCase):
         )
         drifting = [replace(sample, control_error=8) for sample in samples]
         item = accept(
-            drifting, SPEED_SETTINGS, model.Branch.ROLLING,
+            drifting,
+            SPEED_SETTINGS,
+            model.Branch.ROLLING,
             thresholds(steady=0.0, minimum=1.0),
         )
         self.assertEqual(item.verdict, "FAIL")
@@ -373,7 +395,9 @@ class RunAcceptanceTest(unittest.TestCase):
             for index in range(300)
         ]
         item = accept(
-            samples, SPEED_SETTINGS, model.Branch.ROLLING,
+            samples,
+            SPEED_SETTINGS,
+            model.Branch.ROLLING,
             thresholds(steady=0.0, minimum=1.0),
         )
         self.assertIsNone(item.band_speed)
@@ -383,16 +407,17 @@ class RunAcceptanceTest(unittest.TestCase):
         slot = audit.HoldSlot(integral_gain=2, max_trim=20, floor_command=120)
         calibration = replace(HISTORICAL, slots=(slot,) * model.SLOT_COUNT)
         # Stock command 110 + 20 exceeds the floor 120; stock 80 + 20 does not.
-        self.assertEqual(
-            (audit.stock_apc_command(0), audit.stock_apc_command(30)), (110, 80)
-        )
+        self.assertEqual((audit.stock_apc_command(0), audit.stock_apc_command(30)), (110, 80))
         samples = [
-            snapshot(4000 + index, 3000, 50.0, speed_error=0,
-                     final_timing_raw=0 if index % 4 else 30)
+            snapshot(
+                4000 + index, 3000, 50.0, speed_error=0, final_timing_raw=0 if index % 4 else 30
+            )
             for index in range(100)
         ]
         item = accept(
-            samples, calibration, model.Branch.ROLLING,
+            samples,
+            calibration,
+            model.Branch.ROLLING,
             thresholds(steady=0.0, minimum=0.5),
         )
         self.assertEqual(item.floor_share, 0.75)
@@ -411,7 +436,9 @@ class RunAcceptanceTest(unittest.TestCase):
             for index in range(120)
         ]
         item = accept(
-            samples, SPEED_SETTINGS, model.Branch.ROLLING,
+            samples,
+            SPEED_SETTINGS,
+            model.Branch.ROLLING,
             thresholds(steady=0.0, minimum=1.0),
         )
         self.assertEqual(item.verdict, "PASS")
@@ -423,8 +450,11 @@ class SeriesTest(unittest.TestCase):
     def test_a_series_passes_only_with_enough_judged_runs(self):
         def run(verdict, map_index=2, standstill=False):
             return audit.Acceptance(
-                map_index=map_index, kind=model.Branch.STATIONARY,
-                steady_ticks=200, standstill=standstill, verdict=verdict,
+                map_index=map_index,
+                kind=model.Branch.STATIONARY,
+                steady_ticks=200,
+                standstill=standstill,
+                verdict=verdict,
             )
 
         cases = {
@@ -442,18 +472,22 @@ class SeriesTest(unittest.TestCase):
     def test_standing_runs_form_their_own_series(self):
         items = tuple(
             audit.Acceptance(
-                map_index=3, kind=model.Branch.ROLLING, steady_ticks=200,
-                standstill=standstill, verdict=verdict,
+                map_index=3,
+                kind=model.Branch.ROLLING,
+                steady_ticks=200,
+                standstill=standstill,
+                verdict=verdict,
             )
             for standstill, verdict in (
-                (False, "PASS"), (True, "FAIL"), (False, "PASS"), (False, "PASS"),
+                (False, "PASS"),
+                (True, "FAIL"),
+                (False, "PASS"),
+                (False, "PASS"),
             )
         )
         road, standing = audit.series_verdicts(items, 3)
         self.assertEqual((road.standstill, road.runs, road.verdict), (False, 3, "PASS"))
-        self.assertEqual(
-            (standing.standstill, standing.runs, standing.verdict), (True, 1, "FAIL")
-        )
+        self.assertEqual((standing.standstill, standing.runs, standing.verdict), (True, 1, "FAIL"))
 
 
 class MainTest(unittest.TestCase):
@@ -470,9 +504,15 @@ class MainTest(unittest.TestCase):
                 mock.patch.object(audit, "read_capture", return_value=capture),
                 contextlib.redirect_stdout(io.StringIO()) as stream,
             ):
-                judged = audit.main([
-                    "--image", "image.bin", "--thresholds", str(path), "hold.mlg",
-                ])
+                judged = audit.main(
+                    [
+                        "--image",
+                        "image.bin",
+                        "--thresholds",
+                        str(path),
+                        "hold.mlg",
+                    ]
+                )
         report = stream.getvalue()
         self.assertEqual(judged, status)
         self.assertIn("acceptance steady_ticks=", report)

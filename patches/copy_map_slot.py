@@ -94,9 +94,7 @@ def _require_rebuild(data, rom, target):
     """Return the runtime state of an extraction input that rebuilds."""
     extraction = extract_calibration.extract(data, rom=rom, source_name="output")
     if extraction.unexpressed:
-        raise CopyError(
-            "image carries runtime settings that the current profile cannot express"
-        )
+        raise CopyError("image carries runtime settings that the current profile cannot express")
     rebuilt, runtime = preflash._rebuild(target.stock_image.data, target, extraction)
     if rebuilt != data:
         offset = byte_diff.first_diff_offset(data, rebuilt)
@@ -133,9 +131,7 @@ def copy_image(source, source_map, maps=None):
         changed = byte_diff.diff_offsets(source, data)
         outside = changed - allowed - checksum
         if outside:
-            raise CopyError(
-                f"changed byte {min(outside):#x} lies outside the target slots"
-            )
+            raise CopyError(f"changed byte {min(outside):#x} lies outside the target slots")
         families = tuple(
             family.key
             for family in layout.families
@@ -168,10 +164,15 @@ def copy_image(source, source_map, maps=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path)
-    parser.add_argument("--source-map", type=int, required=True,
-                        help="one-based map whose slots are copied")
-    parser.add_argument("--target-maps", type=int, nargs="+",
-                        help="one-based maps to overwrite; defaults to every other map")
+    parser.add_argument(
+        "--source-map", type=int, required=True, help="one-based map whose slots are copied"
+    )
+    parser.add_argument(
+        "--target-maps",
+        type=int,
+        nargs="+",
+        help="one-based maps to overwrite; defaults to every other map",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
@@ -182,21 +183,34 @@ def main(argv=None):
         data, report = copy_image(source, args.source_map, args.target_maps)
         digest = hashlib.sha256(data).hexdigest()
         manifest = dict(
-            schema_version=1, tool="patches/copy_map_slot.py", rom=report.rom,
-            source_map=report.source_map, target_maps=list(report.target_maps),
-            families=list(report.families), changed_bytes=report.changed_bytes,
-            input=str(args.input), input_sha256=hashlib.sha256(source).hexdigest(),
-            output=str(output), output_sha256=digest, hardware_status="UNTESTED",
+            schema_version=1,
+            tool="patches/copy_map_slot.py",
+            rom=report.rom,
+            source_map=report.source_map,
+            target_maps=list(report.target_maps),
+            families=list(report.families),
+            changed_bytes=report.changed_bytes,
+            input=str(args.input),
+            input_sha256=hashlib.sha256(source).hexdigest(),
+            output=str(output),
+            output_sha256=digest,
+            hardware_status="UNTESTED",
         )
         artifacts = {
             output: data,
             Path(str(output) + ".sha256"): f"{digest} *{output.name}\n".encode(),
-            Path(str(output) + ".md5"): f"{hashlib.md5(data).hexdigest()} *{output.name}\n".encode(),
+            Path(
+                str(output) + ".md5"
+            ): f"{hashlib.md5(data).hexdigest()} *{output.name}\n".encode(),
             Path(str(output) + ".manifest.json"): (json.dumps(manifest, indent=2) + "\n").encode(),
         }
         apply_map_switching._publish_artifacts(artifacts, output)
-    except (OSError, CopyError, calibration_file.CalibrationFileError,
-            apply_map_switching.PatchError) as error:
+    except (
+        OSError,
+        CopyError,
+        calibration_file.CalibrationFileError,
+        apply_map_switching.PatchError,
+    ) as error:
         parser.error(str(error))
     print(
         f"status=PASS rom={report.rom} source_map={report.source_map} "

@@ -74,19 +74,23 @@ FIRMWARE_CONFIDENCE_PROP = {
     "Axis": "scale_conf",
 }
 STATIC_LEVELS = frozenset({"pattern", "candidate", "code"})
-KINDS = frozenset({
-    "runtime_value",
-    "monitor",
-    "monitor_calibration",
-    "calibration_context",
-})
-APPLICABILITIES = frozenset({
-    "exact_rom",
-    "exact_code",
-    "homologous_community",
-    "homologous_vq35hr",
-    "nissan_family_candidate",
-})
+KINDS = frozenset(
+    {
+        "runtime_value",
+        "monitor",
+        "monitor_calibration",
+        "calibration_context",
+    }
+)
+APPLICABILITIES = frozenset(
+    {
+        "exact_rom",
+        "exact_code",
+        "homologous_community",
+        "homologous_vq35hr",
+        "nissan_family_candidate",
+    }
+)
 ROM_SCOPES = frozenset({"exact-rom", "exact-code"})
 
 # Canonical diagnostic node -> source-specific claim -> required relationship.
@@ -123,9 +127,7 @@ def read_rows(path: str | Path) -> list[dict[str, str]]:
     with path.open(newline="", encoding="utf-8") as source:
         reader = csv.DictReader(source)
         if reader.fieldnames != FIELDS:
-            raise BindingError(
-                f"{path}: header {reader.fieldnames}; expected {FIELDS}"
-            )
+            raise BindingError(f"{path}: header {reader.fieldnames}; expected {FIELDS}")
         rows = list(reader)
     return rows
 
@@ -134,9 +136,7 @@ def _row_error(path: str | Path, number: int, message: str) -> BindingError:
     return BindingError(f"{path}:{number}: {message}")
 
 
-def validate_rows(
-    rows: Iterable[dict[str, str]], path: str | Path
-) -> list[dict[str, Any]]:
+def validate_rows(rows: Iterable[dict[str, str]], path: str | Path) -> list[dict[str, Any]]:
     """Validate the complete CSV contract without accessing Memgraph."""
     validated: list[dict[str, Any]] = []
     ids: set[str] = set()
@@ -153,61 +153,61 @@ def validate_rows(
 
         if row["kind"] not in KINDS:
             raise _row_error(
-                path, number,
+                path,
+                number,
                 f"kind {row['kind']!r} is outside {sorted(KINDS)}",
             )
         if row["firmware_label"] not in FIRMWARE_LABELS:
             raise _row_error(
-                path, number,
-                f"firmware_label {row['firmware_label']!r} is outside "
-                f"{sorted(FIRMWARE_LABELS)}",
+                path,
+                number,
+                f"firmware_label {row['firmware_label']!r} is outside {sorted(FIRMWARE_LABELS)}",
             )
         if not ADDR_RE.fullmatch(row["firmware_addr"]):
             raise _row_error(
-                path, number,
+                path,
+                number,
                 "firmware_addr is not eight lowercase hexadecimal digits",
             )
 
         diagnostic = DIAGNOSTIC_SOURCES.get(row["diagnostic_label"])
         if diagnostic is None:
             raise _row_error(
-                path, number,
+                path,
+                number,
                 f"diagnostic_label {row['diagnostic_label']!r} is outside "
                 f"{sorted(DIAGNOSTIC_SOURCES)}",
             )
         if not row["diagnostic_key"]:
             raise _row_error(path, number, "diagnostic_key is empty")
-        if (
-            row["diagnostic_label"] == "DtcCode"
-            and not DTC_RE.fullmatch(row["diagnostic_key"])
-        ):
+        if row["diagnostic_label"] == "DtcCode" and not DTC_RE.fullmatch(row["diagnostic_key"]):
             raise _row_error(path, number, "diagnostic_key is not a canonical DTC")
         if row["source_claim_label"] not in diagnostic["claims"]:
             raise _row_error(
-                path, number,
-                f"{row['source_claim_label']!r} cannot support "
-                f"{row['diagnostic_label']}",
+                path,
+                number,
+                f"{row['source_claim_label']!r} cannot support {row['diagnostic_label']}",
             )
         if not row["source_claim_id"]:
             raise _row_error(path, number, "source_claim_id is empty")
 
         if row["confidence"] not in STATIC_LEVELS:
             raise _row_error(
-                path, number,
-                f"confidence {row['confidence']!r} is outside "
-                f"{sorted(STATIC_LEVELS)}",
+                path,
+                number,
+                f"confidence {row['confidence']!r} is outside {sorted(STATIC_LEVELS)}",
             )
         if row["applicability"] not in APPLICABILITIES:
             raise _row_error(
-                path, number,
-                f"applicability {row['applicability']!r} is outside "
-                f"{sorted(APPLICABILITIES)}",
+                path,
+                number,
+                f"applicability {row['applicability']!r} is outside {sorted(APPLICABILITIES)}",
             )
         if row["rom_scope"] not in ROM_SCOPES:
             raise _row_error(
-                path, number,
-                f"rom_scope {row['rom_scope']!r} is outside "
-                f"{sorted(ROM_SCOPES)}",
+                path,
+                number,
+                f"rom_scope {row['rom_scope']!r} is outside {sorted(ROM_SCOPES)}",
             )
         try:
             priority = int(row["priority"], 10)
@@ -223,19 +223,20 @@ def validate_rows(
             raise _row_error(path, number, str(error)) from error
         if not tokens:
             raise _row_error(path, number, "evidence is empty")
-        if not any(
-            evidence_machine_anchor(token) for token in tokens
-        ):
+        if not any(evidence_machine_anchor(token) for token in tokens):
             raise _row_error(
-                path, number,
+                path,
+                number,
                 "a static binding requires at least one machine-address anchor",
             )
 
-        validated.append({
-            **row,
-            "priority": priority,
-            "tokens": tokens,
-        })
+        validated.append(
+            {
+                **row,
+                "priority": priority,
+                "tokens": tokens,
+            }
+        )
     return validated
 
 
@@ -243,10 +244,7 @@ def materialize_rows(
     model: rom_sources.SourceModel, rows: Iterable[dict[str, Any]]
 ) -> list[dict[str, Any]]:
     """Apply exact-code inheritance without projecting target-only ROM claims."""
-    selected = [
-        row for row in rows
-        if not model.inherited or row["rom_scope"] == "exact-code"
-    ]
+    selected = [row for row in rows if not model.inherited or row["rom_scope"] == "exact-code"]
     return rom_sources.materialize_rows(model, "DiagnosticBinding", selected)
 
 
@@ -255,9 +253,7 @@ def _single(tx: Any, query: str, **parameters: Any) -> dict[str, Any] | None:
     return row.data() if row is not None else None
 
 
-def _firmware_node(
-    tx: Any, rom: str, label: str, addr: str
-) -> dict[str, Any] | None:
+def _firmware_node(tx: Any, rom: str, label: str, addr: str) -> dict[str, Any] | None:
     return _single(
         tx,
         f"MATCH (n:{label} {{rom:$rom, addr:$addr}}) "
@@ -270,9 +266,7 @@ def _firmware_node(
     )
 
 
-def _diagnostic_source(
-    tx: Any, row: dict[str, Any]
-) -> dict[str, Any] | None:
+def _diagnostic_source(tx: Any, row: dict[str, Any]) -> dict[str, Any] | None:
     diagnostic = DIAGNOSTIC_SOURCES[row["diagnostic_label"]]
     relationship = diagnostic["claims"][row["source_claim_label"]]
     key = diagnostic["key"]
@@ -297,23 +291,16 @@ def _owner_rom(rom: str, code_rom: str | None, label: str) -> str:
     return (code_rom or rom) if label in CODE_LABELS else rom
 
 
-def _resolve_token(
-    tx: Any, rom: str, token: Any, code_rom: str | None = None
-) -> dict[str, Any]:
+def _resolve_token(tx: Any, rom: str, token: Any, code_rom: str | None = None) -> dict[str, Any]:
     for label in EDGE_ROLES[token.role]:
         node = _firmware_node(tx, _owner_rom(rom, code_rom, label), label, token.target_addr)
         if node is None:
             continue
         if not target_property_allowed(label, token.target_prop):
             raise BindingError(
-                f"{label}.{token.target_prop} does not exist for "
-                f"{token.role}:{token.value}"
+                f"{label}.{token.target_prop} does not exist for {token.role}:{token.value}"
             )
-        level = (
-            node.get(token.target_prop) or ""
-            if token.target_prop != STRUCTURAL
-            else ""
-        )
+        level = node.get(token.target_prop) or "" if token.target_prop != STRUCTURAL else ""
         return {
             "label": label,
             "addr": token.target_addr,
@@ -322,9 +309,7 @@ def _resolve_token(
             "role": token.role,
             "ref": token.value,
         }
-    raise BindingError(
-        f"unresolvable evidence token {token.role}:{token.value}"
-    )
+    raise BindingError(f"unresolvable evidence token {token.role}:{token.value}")
 
 
 def resolve_rows(
@@ -334,8 +319,10 @@ def resolve_rows(
     resolved = []
     for row in rows:
         firmware = _firmware_node(
-            tx, _owner_rom(rom, code_rom, row["firmware_label"]),
-            row["firmware_label"], row["firmware_addr"]
+            tx,
+            _owner_rom(rom, code_rom, row["firmware_label"]),
+            row["firmware_label"],
+            row["firmware_addr"],
         )
         if firmware is None:
             raise BindingError(
@@ -345,9 +332,7 @@ def resolve_rows(
         firmware_prop = FIRMWARE_CONFIDENCE_PROP[row["firmware_label"]]
         firmware_level = firmware.get(firmware_prop) or ""
         if firmware_level not in LEVEL_RANK:
-            raise BindingError(
-                f"{row['id']}: firmware target has no {firmware_prop} level"
-            )
+            raise BindingError(f"{row['id']}: firmware target has no {firmware_prop} level")
         if LEVEL_RANK[firmware_level] < LEVEL_RANK[row["confidence"]]:
             raise BindingError(
                 f"{row['id']}: binding confidence {row['confidence']} exceeds "
@@ -368,7 +353,8 @@ def resolve_rows(
             if token.is_dependency
         ]
         weak = [
-            dep for dep in dependencies
+            dep
+            for dep in dependencies
             if dep["target_prop"] != STRUCTURAL
             and dep["level"] in LEVEL_RANK
             and LEVEL_RANK[dep["level"]] < LEVEL_RANK[row["confidence"]]
@@ -381,22 +367,22 @@ def resolve_rows(
                 f"{row['confidence']}"
             )
 
-        resolved.append({
-            **{key: value for key, value in row.items() if key != "tokens"},
-            **source,
-            "rom": rom,
-            "graph_id": f"diagnostic-binding:{rom}:{row['id']}",
-            "firmware_confidence_prop": firmware_prop,
-            "firmware_confidence": firmware_level,
-            "annotation_source": row.get("annotation_source", ""),
-            "dependencies": dependencies,
-        })
+        resolved.append(
+            {
+                **{key: value for key, value in row.items() if key != "tokens"},
+                **source,
+                "rom": rom,
+                "graph_id": f"diagnostic-binding:{rom}:{row['id']}",
+                "firmware_confidence_prop": firmware_prop,
+                "firmware_confidence": firmware_level,
+                "annotation_source": row.get("annotation_source", ""),
+                "dependencies": dependencies,
+            }
+        )
     return resolved
 
 
-def chunks(
-    rows: list[dict[str, Any]], size: int = 500
-) -> Iterable[list[dict[str, Any]]]:
+def chunks(rows: list[dict[str, Any]], size: int = 500) -> Iterable[list[dict[str, Any]]]:
     for offset in range(0, len(rows), size):
         yield rows[offset : offset + size]
 
@@ -411,7 +397,9 @@ def create_indexes(session: Any) -> None:
                 raise
 
 
-def write_projection(tx: Any, rom: str, rows: list[dict[str, Any]], code_rom: str | None = None) -> None:
+def write_projection(
+    tx: Any, rom: str, rows: list[dict[str, Any]], code_rom: str | None = None
+) -> None:
     tx.run(
         "MATCH (b:DiagnosticBinding {rom:$rom}) DETACH DELETE b",
         rom=rom,
@@ -419,11 +407,9 @@ def write_projection(tx: Any, rom: str, rows: list[dict[str, Any]], code_rom: st
     if not rows:
         return
 
-    node_rows = [{
-        key: value
-        for key, value in row.items()
-        if key not in {"dependencies"}
-    } for row in rows]
+    node_rows = [
+        {key: value for key, value in row.items() if key not in {"dependencies"}} for row in rows
+    ]
     for batch in chunks(node_rows):
         tx.run(
             """
@@ -487,9 +473,7 @@ def write_projection(tx: Any, rom: str, rows: list[dict[str, Any]], code_rom: st
                 rows=batch,
             ).consume()
 
-    source_labels = sorted({
-        row["source_claim_label"] for row in rows
-    })
+    source_labels = sorted({row["source_claim_label"] for row in rows})
     for label in source_labels:
         part = [row for row in rows if row["source_claim_label"] == label]
         for batch in chunks(part):
@@ -556,17 +540,11 @@ def audit(tx: Any, rom: str, expected: int) -> None:
         "diagnostic_edges": row["diagnostic_edges"],
         "source_edges": row["source_edges"],
     }
-    bad = {
-        key: value for key, value in actual.items()
-        if value != expected
-    }
+    bad = {key: value for key, value in actual.items() if value != expected}
     if bad:
         raise BindingError(
             f"DiagnosticBinding audit failed for {rom}: "
-            + ", ".join(
-                f"{key}={value}, expected={expected}"
-                for key, value in bad.items()
-            )
+            + ", ".join(f"{key}={value}, expected={expected}" for key, value in bad.items())
         )
 
 
@@ -574,16 +552,15 @@ def report(rom: str, rows: list[dict[str, Any]]) -> None:
     print(f"Diagnostic bindings {rom}: {len(rows)} claims")
     for field in ("kind", "confidence", "applicability", "rom_scope"):
         counts = Counter(row[field] for row in rows)
-        print(
-            f"  {field}: "
-            + ", ".join(f"{key}={counts[key]}" for key in sorted(counts))
-        )
+        print(f"  {field}: " + ", ".join(f"{key}={counts[key]}" for key in sorted(counts)))
 
 
-def load_source(rom: str, path=None, root=rom_sources.ROOT) -> tuple[
-    rom_sources.SourceModel, Path, list[dict[str, Any]]
-]:
-    model = rom_sources.resolve(rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv")
+def load_source(
+    rom: str, path=None, root=rom_sources.ROOT
+) -> tuple[rom_sources.SourceModel, Path, list[dict[str, Any]]]:
+    model = rom_sources.resolve(
+        rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv"
+    )
     rom_sources.verify_image_binding(model, root / "rom-images/roms.csv")
     path = path or rom_sources.definition_paths(model, root)["DiagnosticBinding"]
     rows = validate_rows(read_rows(path), path)
@@ -606,17 +583,17 @@ def ensure_structural_targets(
     if not structural_tokens:
         return
     l0_dir = Path(l0_dir)
-    want_funcs = sorted({
-        token.target_addr
-        for token in structural_tokens
-        if "Func" in EDGE_ROLES[token.role]
-    })
+    want_funcs = sorted(
+        {token.target_addr for token in structural_tokens if "Func" in EDGE_ROLES[token.role]}
+    )
     if want_funcs:
         present_funcs = {
-            r["addr"] for r in tx.run(
+            r["addr"]
+            for r in tx.run(
                 "MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs AND n.size IS NOT NULL "
                 "RETURN n.addr AS addr",
-                rom=rom, addrs=want_funcs,
+                rom=rom,
+                addrs=want_funcs,
             )
         }
         missing_funcs = [addr for addr in want_funcs if addr not in present_funcs]
@@ -632,20 +609,20 @@ def ensure_structural_targets(
                         n.is_thunk = (r.is_thunk = 'true'),
                         n.is_external = (r.is_external = 'true')
                     """,
-                    rom=rom, rows=stubs,
+                    rom=rom,
+                    rows=stubs,
                 ).consume()
 
-    want_regs = sorted({
-        token.target_addr
-        for token in structural_tokens
-        if "Reg" in EDGE_ROLES[token.role]
-    })
+    want_regs = sorted(
+        {token.target_addr for token in structural_tokens if "Reg" in EDGE_ROLES[token.role]}
+    )
     if want_regs:
         present_regs = {
-            r["addr"] for r in tx.run(
-                "MATCH (n:Reg {rom:$rom}) WHERE n.addr IN $addrs "
-                "RETURN n.addr AS addr",
-                rom=rom, addrs=want_regs,
+            r["addr"]
+            for r in tx.run(
+                "MATCH (n:Reg {rom:$rom}) WHERE n.addr IN $addrs RETURN n.addr AS addr",
+                rom=rom,
+                addrs=want_regs,
             )
         }
         missing_regs = [addr for addr in want_regs if addr not in present_regs]
@@ -663,7 +640,8 @@ def ensure_structural_targets(
                     MERGE (n:Reg {rom:$rom, addr:r.addr})
                     ON CREATE SET n.region = r.region, n.name = r.name
                     """,
-                    rom=rom, rows=stubs,
+                    rom=rom,
+                    rows=stubs,
                 ).consume()
 
 
@@ -671,10 +649,7 @@ def load(driver, rom, path, root, code_rom=None, l0_dir=None):
     """Load static bindings after the compiler loads the diagnostic corpus."""
     code_rom = code_rom or rom
     model, path, rows = load_source(rom, path, root)
-    print(
-        f"Preflight {rom}: source={model.source}, mode={model.kind}, "
-        f"file={path}"
-    )
+    print(f"Preflight {rom}: source={model.source}, mode={model.kind}, file={path}")
     with driver.session() as session:
         create_indexes(session)
         if code_rom == rom and l0_dir is not None:

@@ -185,15 +185,11 @@ def project_relocated_target(rom, locks=None):
     rom_address_profiles.validate_stock_profile(profile, stock.data)
     stock_sha256 = _sha256(stock.data)
     if locks is not None and locks.stock_sha256 != stock_sha256:
-        raise RuntimeTargetError(
-            f"{rom}: payload lock stock SHA-256 differs"
-        )
+        raise RuntimeTargetError(f"{rom}: payload lock stock SHA-256 differs")
     mapping = _address_mapping(profile)
     map_payloads = None if locks is None else locks.map_payloads
     telemetry_payloads = None if locks is None else locks.telemetry_payloads
-    map_layout = _project_map(
-        profile, stock_sha256, mapping, map_payloads
-    )
+    map_layout = _project_map(profile, stock_sha256, mapping, map_payloads)
     # A relocated target carries no Rolling Launch stage, and telemetry
     # composes on the map stage only when capabilities.can_telemetry is True.
     if profile.capabilities.can_telemetry:
@@ -224,9 +220,7 @@ def project_relocated_target(rom, locks=None):
         telemetry_layout=telemetry_layout,
         map_payloads={} if map_payloads is None else map_payloads,
         rolling_payloads={},
-        telemetry_payloads=(
-            {} if telemetry_payloads is None else telemetry_payloads
-        ),
+        telemetry_payloads=({} if telemetry_payloads is None else telemetry_payloads),
         live_tuning_layout=lt_layout,
         live_tuning_payloads=lt_payloads,
     )
@@ -252,27 +246,18 @@ def load_runtime_target(rom, payload_path=DEFAULT_PAYLOADS):
             rolling_layout=rolling_layout,
             telemetry_layout=telemetry_layout,
             map_payloads=apply_map_switching.load_payloads(map_layout),
-            rolling_payloads=launch_control_assembly.load_payloads(
-                rolling_layout
-            ),
-            telemetry_payloads=can_telemetry_assembly.load_payloads(
-                telemetry_layout
-            ),
+            rolling_payloads=launch_control_assembly.load_payloads(rolling_layout),
+            telemetry_payloads=can_telemetry_assembly.load_payloads(telemetry_layout),
             rotational_idle_layout=ri_layout,
-            rotational_idle_payloads=rotational_idle_assembly.load_payloads(
-                ri_layout
-            ),
+            rotational_idle_payloads=rotational_idle_assembly.load_payloads(ri_layout),
             live_tuning_layout=lt_layout,
-            live_tuning_payloads=live_tuning_assembly.load_payloads(
-                lt_layout
-            ),
+            live_tuning_payloads=live_tuning_assembly.load_payloads(lt_layout),
         )
     if rom in RELOCATED_ROMS:
         locks = load_payload_locks(Path(payload_path))[rom]
         return project_relocated_target(rom, locks)
     raise RuntimeTargetError(
-        f"unsupported runtime target {rom!r}; supported ROMs: "
-        f"{', '.join(SUPPORTED_ROMS)}"
+        f"unsupported runtime target {rom!r}; supported ROMs: {', '.join(SUPPORTED_ROMS)}"
     )
 
 
@@ -284,17 +269,11 @@ def validate_relocated_target(target, locks):
         launch_control_layout.validate_structure(target.rolling_layout)
     if target.telemetry_layout is not None:
         can_telemetry_layout.validate_structure(target.telemetry_layout)
-    map_parsed = map_switching_assembly.validate_assembly_sources(
-        target.map_layout
-    )
+    map_parsed = map_switching_assembly.validate_assembly_sources(target.map_layout)
     if target.rolling_layout is not None:
-        launch_control_assembly.validate_assembly_sources(
-            target.rolling_layout
-        )
+        launch_control_assembly.validate_assembly_sources(target.rolling_layout)
     telemetry_parsed = (
-        can_telemetry_assembly.validate_assembly_sources(
-            target.telemetry_layout
-        )
+        can_telemetry_assembly.validate_assembly_sources(target.telemetry_layout)
         if target.telemetry_layout is not None
         else None
     )
@@ -321,13 +300,9 @@ def validate_relocated_target(target, locks):
         if target.rolling_layout is not None
         else None
     )
-    telemetry_base = (
-        rolling_result.data if rolling_result is not None else map_result.data
-    )
+    telemetry_base = rolling_result.data if rolling_result is not None else map_result.data
     telemetry_base_sha256 = (
-        rolling_result.sha256
-        if rolling_result is not None
-        else map_result.sha256
+        rolling_result.sha256 if rolling_result is not None else map_result.sha256
     )
     telemetry_result = (
         can_telemetry_compose.compose(
@@ -341,11 +316,7 @@ def validate_relocated_target(target, locks):
     actual = (
         map_result.sha256,
         telemetry_base_sha256,
-        (
-            telemetry_result.sha256
-            if telemetry_result is not None
-            else telemetry_base_sha256
-        ),
+        (telemetry_result.sha256 if telemetry_result is not None else telemetry_base_sha256),
     )
     expected = (
         locks.map_stage_sha256,
@@ -354,8 +325,7 @@ def validate_relocated_target(target, locks):
     )
     if actual != expected:
         raise RuntimeTargetError(
-            f"{target.rom}: composition locks differ; "
-            f"actual={actual} expected={expected}"
+            f"{target.rom}: composition locks differ; actual={actual} expected={expected}"
         )
     return target
 
@@ -367,9 +337,7 @@ def validate_all_relocated_targets(path=DEFAULT_PAYLOADS):
     if set(profiles) != set(RELOCATED_ROMS):
         raise RuntimeTargetError("relocated address-profile set differs")
     return {
-        rom: validate_relocated_target(
-            project_relocated_target(rom, locks[rom]), locks[rom]
-        )
+        rom: validate_relocated_target(project_relocated_target(rom, locks[rom]), locks[rom])
         for rom in RELOCATED_ROMS
     }
 

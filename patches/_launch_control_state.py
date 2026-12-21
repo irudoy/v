@@ -108,11 +108,15 @@ def _sample(state: RuntimeState, inputs: Inputs, calibration: Calibration) -> Ru
     )
 
 
-def _step_live_adjust(state: RuntimeState, inputs: Inputs, calibration: Calibration) -> RuntimeState:
+def _step_live_adjust(
+    state: RuntimeState, inputs: Inputs, calibration: Calibration
+) -> RuntimeState:
     """Service stationary brake + RES/SET live RPM adjustment and tach timer."""
     valid = calibration.is_valid()
     index_valid = _integer(inputs.active_index, 0, SLOT_COUNT - 1)
-    selector_idle = not any((inputs.selector_phase, inputs.selection_count, inputs.selector_elapsed))
+    selector_idle = not any(
+        (inputs.selector_phase, inputs.selection_count, inputs.selector_elapsed)
+    )
     main_off = not bool(inputs.ascd_status & MAIN_PRESSED_MASK)
 
     timer = state.tach_display_timer
@@ -220,7 +224,14 @@ def evaluate_gates(
     )
     gate(not inputs.menu_open, Flag(0), AbortReason.MENU_OPEN)
     gate(
-        not any((inputs.feedback_pulses, inputs.feedback_phase, inputs.feedback_ticks, inputs.feedback_reserved)),
+        not any(
+            (
+                inputs.feedback_pulses,
+                inputs.feedback_phase,
+                inputs.feedback_ticks,
+                inputs.feedback_reserved,
+            )
+        ),
         Flag.FEEDBACK_IDLE,
         AbortReason.FEEDBACK_BUSY,
     )
@@ -228,12 +239,18 @@ def evaluate_gates(
     if branch == Branch.STATIONARY:
         if not (inputs.ascd_status & MAIN_PRESSED_MASK):
             flags |= Flag.MAIN_RELEASED
-        stationary_pedal_ok = valid and _integer(inputs.pedal, calibration.stationary_min_pedal, 65535)
+        stationary_pedal_ok = valid and _integer(
+            inputs.pedal, calibration.stationary_min_pedal, 65535
+        )
         if inputs.brake_pressed and stationary_pedal_ok:
             flags |= Flag.TRIGGER_HELD
         gate(inputs.brake_pressed, Flag(0), AbortReason.BRAKE_RELEASED)
     else:
-        gate(not (inputs.ascd_status & MAIN_PRESSED_MASK), Flag.MAIN_RELEASED, AbortReason.MAIN_PRESSED)
+        gate(
+            not (inputs.ascd_status & MAIN_PRESSED_MASK),
+            Flag.MAIN_RELEASED,
+            AbortReason.MAIN_PRESSED,
+        )
         gate(inputs.button == BUTTON_CANCEL, Flag.TRIGGER_HELD, AbortReason.BUTTON_INVALID)
 
     gate(speed_source_ready(inputs), Flag(0), AbortReason.SPEED_SOURCE_NOT_READY)
@@ -249,10 +266,16 @@ def evaluate_gates(
         flags |= Flag.SPEED_FRAME_OK
 
     if branch == Branch.STATIONARY:
-        gate(valid and inputs.speed < calibration.stationary_max_speed, Flag.SPEED_OK, AbortReason.SPEED_HIGH)
+        gate(
+            valid and inputs.speed < calibration.stationary_max_speed,
+            Flag.SPEED_OK,
+            AbortReason.SPEED_HIGH,
+        )
     else:
         low = valid and inputs.speed >= calibration.rolling_min_speed
-        high = valid and (not calibration.rolling_max_speed or inputs.speed <= calibration.rolling_max_speed)
+        high = valid and (
+            not calibration.rolling_max_speed or inputs.speed <= calibration.rolling_max_speed
+        )
         if target_speed is None:
             gate(low, Flag(0), AbortReason.SPEED_LOW)
             gate(high, Flag(0), AbortReason.SPEED_HIGH)
@@ -271,7 +294,11 @@ def evaluate_gates(
         Flag.RPM_OK,
         AbortReason.RPM_LOW,
     )
-    min_pedal = calibration.stationary_min_pedal if branch == Branch.STATIONARY else calibration.rolling_min_pedal
+    min_pedal = (
+        calibration.stationary_min_pedal
+        if branch == Branch.STATIONARY
+        else calibration.rolling_min_pedal
+    )
     gate(valid and _integer(inputs.pedal, min_pedal, 65535), Flag.PEDAL_OK, AbortReason.PEDAL_LOW)
     gate(
         valid and _integer(inputs.coolant, calibration.coolant_min, calibration.coolant_max),
@@ -328,18 +355,33 @@ def _state_is_structurally_valid(state: RuntimeState) -> bool:
         or not all(_integer(x, 0, 65535) for x in words)
         or not all(
             _integer(x, -32768, 32767)
-            for x in (state.speed_error, state.rpm_error_native, state.integrator, state.control_error)
+            for x in (
+                state.speed_error,
+                state.rpm_error_native,
+                state.integrator,
+                state.control_error,
+            )
         )
         or not all(
             _integer(x, 0, U_ONE)
-            for x in (state.torque_fraction, state.torque_command, state.cut_fraction, state.law_output)
+            for x in (
+                state.torque_fraction,
+                state.torque_command,
+                state.cut_fraction,
+                state.law_output,
+            )
         )
         or not _integer(state.applied_trim, 0, TRIM_MAX)
         or not _integer(state.active_max_trim, 0, TRIM_MAX)
         or not _integer(state.applied_efficiency, 1, U_ONE)
         or not all(
             _integer(x, 0, 255)
-            for x in (state.stock_command, state.effective_command, state.accepted_button, state.speed_age)
+            for x in (
+                state.stock_command,
+                state.effective_command,
+                state.accepted_button,
+                state.speed_age,
+            )
         )
         or not _integer(state.input_status, 0, 31)
         or not isinstance(state.actuation_ready, bool)
@@ -383,7 +425,13 @@ def _state_is_structurally_valid(state: RuntimeState) -> bool:
             1 <= state.target_rpm_native <= LIVE_RPM_MAX_CAP
             and state.selected_target == state.target_rpm_native
             and not any(
-                (state.target_speed, state.torque_fraction, state.speed_error, state.integrator, state.torque_command)
+                (
+                    state.target_speed,
+                    state.torque_fraction,
+                    state.speed_error,
+                    state.integrator,
+                    state.torque_command,
+                )
             )
             and state.control_error == state.rpm_error_native
         )
@@ -407,7 +455,11 @@ def apply_dashboard_feedback(
         value = ASCD_FEEDBACK_CRUISE_SET
     elif state.phase == Phase.COOLDOWN:
         value = ASCD_FEEDBACK_OFF
-    elif state.phase == Phase.IDLE and state.abort_reason != AbortReason.NONE and (state.flags & Flag.TRIGGER_HELD):
+    elif (
+        state.phase == Phase.IDLE
+        and state.abort_reason != AbortReason.NONE
+        and (state.flags & Flag.TRIGGER_HELD)
+    ):
         value = ASCD_FEEDBACK_CRUISE
     else:
         return serialized_status
@@ -423,7 +475,9 @@ def spark_event(runtime: RuntimeState, cut: SparkCutState, event: SparkEvent) ->
     latch = event.misfire_latch
     if active and latch == 0:
         latch = MISFIRE_MARKER
-    elif runtime.phase == Phase.IDLE and latch == MISFIRE_MARKER and quiet >= MISFIRE_RELEASE_EVENTS:
+    elif (
+        runtime.phase == Phase.IDLE and latch == MISFIRE_MARKER and quiet >= MISFIRE_RELEASE_EVENTS
+    ):
         latch = 0
     cache = int(runtime.phase) + 1 if not active and runtime.phase in tuple(Phase) else 0
     cut = replace(cut, quiet_events=quiet, reset_phase=cache)
@@ -527,7 +581,9 @@ STATE_FIELDS = {
 }
 
 
-def _pack_fields(buffer: bytearray, fields: tuple[tuple[str, int, str], ...], values: dict[str, int]) -> None:
+def _pack_fields(
+    buffer: bytearray, fields: tuple[tuple[str, int, str], ...], values: dict[str, int]
+) -> None:
     for name, offset, fmt in fields:
         struct.pack_into(">" + fmt, buffer, offset, values[name])
 
@@ -546,9 +602,13 @@ def encode_state(runtime: RuntimeState, spark: SparkCutState) -> tuple[bytes, by
     extension = bytearray(EXTENSION_STATE_SIZE)
     live_adjust = bytearray(LIVE_ADJUST_STATE_SIZE)
 
-    _pack_fields(base, BASE_STATE_FIELDS, {n: int(getattr(runtime, n)) for n, _, _ in BASE_STATE_FIELDS})
     _pack_fields(
-        base, BASE_COUNTER_FIELDS, {"quiet_events": spark.quiet_events, "cut_counter": spark.cut_count}
+        base, BASE_STATE_FIELDS, {n: int(getattr(runtime, n)) for n, _, _ in BASE_STATE_FIELDS}
+    )
+    _pack_fields(
+        base,
+        BASE_COUNTER_FIELDS,
+        {"quiet_events": spark.quiet_events, "cut_counter": spark.cut_count},
     )
     if len(spark.accumulators) != SPARK_CYLINDER_COUNT:
         raise ValueError("actuator state must contain six accumulators")
@@ -586,7 +646,9 @@ def encode_state(runtime: RuntimeState, spark: SparkCutState) -> tuple[bytes, by
     return bytes(base), bytes(extension), bytes(live_adjust)
 
 
-def decode_state(base: bytes, extension: bytes, live_adjust: bytes) -> tuple[RuntimeState, SparkCutState]:
+def decode_state(
+    base: bytes, extension: bytes, live_adjust: bytes
+) -> tuple[RuntimeState, SparkCutState]:
     if (
         len(base) != BASE_STATE_SIZE
         or len(extension) != EXTENSION_STATE_SIZE

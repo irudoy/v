@@ -70,9 +70,7 @@ def test_1me3b_telemetry_correspondence_covers_the_complete_schema():
 
 
 def test_1me3b_runtime_capabilities_are_explicit():
-    rows = {
-        row["key"]: row for row in _rows() if row["domain"] == "capability"
-    }
+    rows = {row["key"]: row for row in _rows() if row["domain"] == "capability"}
     assert set(rows) == {"map_switching", "rolling_launch", "can_telemetry"}
     assert rows["map_switching"]["status"] == "target-specific"
     assert rows["rolling_launch"]["status"] == "target-specific"
@@ -95,17 +93,16 @@ def test_1me3b_native_fuel_cut_evidence_matches_the_exact_registry():
     assert int(rows[("map_symbol", "rev_fuel_cut_selector")]["target"], 16) == (
         native.selector_address
     )
-    assert int(rows[("map_symbol", "rev_fuel_cut_state")]["target"], 16) == (
-        native.state_address
-    )
+    assert int(rows[("map_symbol", "rev_fuel_cut_state")]["target"], 16) == (native.state_address)
     delay = rows[("map_symbol", "rev_fuel_cut_delay")]
     assert int(delay["target"], 16) == native.delay_address
-    assert int(
-        rows[(
-            "map_native", "rev_limit_fuel_cut_delay_calibration"
-        )]["target"],
-        16,
-    ) == native.delay_calibration_address
+    assert (
+        int(
+            rows[("map_native", "rev_limit_fuel_cut_delay_calibration")]["target"],
+            16,
+        )
+        == native.delay_calibration_address
+    )
     assert not any(domain.startswith("rolling_") for domain, _key in rows)
     hook_keys = (
         "rev_fuel_cut_caps_base",
@@ -118,29 +115,23 @@ def test_1me3b_native_fuel_cut_evidence_matches_the_exact_registry():
             int(rows[("map_hook", key)]["stock"], 16),
         )
         for key in hook_keys
-    ) == tuple(
-        (binding.site, binding.target)
-        for binding in native.pointer_bindings
-    )
+    ) == tuple((binding.site, binding.target) for binding in native.pointer_bindings)
 
 
 def test_1me3b_correspondence_targets_equal_the_address_profile():
     rows = _rows()
     profile = rom_address_profiles.profile_for_rom("1ME3B")
 
-    telemetry = {
-        row["key"]: row for row in rows if row["domain"] == "telemetry"
-    }
+    telemetry = {row["key"]: row for row in rows if row["domain"] == "telemetry"}
     assert {
         key: int(row["target"], 16)
         for key, row in telemetry.items()
         if row["status"] != "unsupported"
     } == dict(profile.telemetry_source_by_name)
-    assert tuple(sorted(
-        key
-        for key, row in telemetry.items()
-        if row["status"] == "unsupported"
-    )) == profile.telemetry_unavailable
+    assert (
+        tuple(sorted(key for key, row in telemetry.items() if row["status"] == "unsupported"))
+        == profile.telemetry_unavailable
+    )
 
     for domain, hooks in (
         ("rolling_hook", profile.rolling_hook_by_key),
@@ -151,9 +142,7 @@ def test_1me3b_correspondence_targets_equal_the_address_profile():
             for row in rows
             if row["domain"] == domain
         }
-        assert ledger == {
-            key: (hook.address, hook.stock) for key, hook in hooks.items()
-        }
+        assert ledger == {key: (hook.address, hook.stock) for key, hook in hooks.items()}
 
     map_hooks = {
         row["key"]: (int(row["target"], 16), int(row["stock"], 16))
@@ -161,26 +150,17 @@ def test_1me3b_correspondence_targets_equal_the_address_profile():
         if row["domain"] == "map_hook"
     }
     assert map_hooks == {
-        key: (hook.address, hook.stock)
-        for key, hook in profile.map_hook_by_key.items()
+        key: (hook.address, hook.stock) for key, hook in profile.map_hook_by_key.items()
     }
 
     for domain, symbols in (
         ("map_symbol", profile.map_symbol_by_key),
         ("rolling_symbol", profile.rolling_symbol_by_key),
     ):
-        ledger = {
-            row["key"]: int(row["target"], 16)
-            for row in rows
-            if row["domain"] == domain
-        }
+        ledger = {row["key"]: int(row["target"], 16) for row in rows if row["domain"] == domain}
         for key, address in symbols.items():
             assert ledger[key] == address
 
     routine = profile.ignition_unreferenced_routine
-    symbol_rows = {
-        row["key"]: row for row in rows if row["domain"] == "map_symbol"
-    }
-    assert int(
-        symbol_rows["ignition_unreferenced_routine"]["target"], 16
-    ) == routine.start
+    symbol_rows = {row["key"]: row for row in rows if row["domain"] == "map_symbol"}
+    assert int(symbol_rows["ignition_unreferenced_routine"]["target"], 16) == routine.start

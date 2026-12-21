@@ -37,7 +37,7 @@ class _BusIndex:
 
     def between(self, start, end):
         return self.frames[
-            bisect.bisect_left(self.times, start):bisect.bisect_left(self.times, end)
+            bisect.bisect_left(self.times, start) : bisect.bisect_left(self.times, end)
         ]
 
 
@@ -59,10 +59,15 @@ def _tcm_groups(bus):
         if min(len(gear[1]), len(speed), len(phase)) < 6:
             raise ValueError("short TCM group")
         selector = bus[0x421].before(time, 100)
-        result.append(tcm_shift_audit.TcmFrame(
-            time / 1000, gear[1], speed, phase,
-            selector[1][0] if selector and selector[1] else None,
-        ))
+        result.append(
+            tcm_shift_audit.TcmFrame(
+                time / 1000,
+                gear[1],
+                speed,
+                phase,
+                selector[1][0] if selector and selector[1] else None,
+            )
+        )
     return result
 
 
@@ -82,9 +87,17 @@ def _reference_ticks(capture, reference):
     seen = set()
     matched = 0
     signature = (
-        "rpm_raw", "phase", "configuration", "speed_error", "torque_fraction",
-        "cut_requests", "control_error", "law_output", "consumed_q_sum",
-        "app1_raw", "fuel_inhibit_mask",
+        "rpm_raw",
+        "phase",
+        "configuration",
+        "speed_error",
+        "torque_fraction",
+        "cut_requests",
+        "control_error",
+        "law_output",
+        "consumed_q_sum",
+        "app1_raw",
+        "fuel_inhibit_mask",
     )
     for sample in reference.samples:
         tick = sample.tick & 0xFFFF
@@ -128,7 +141,7 @@ def _speed_targets(samples, times, bus, kind=rolling_launch.Branch.ROLLING):
             index = bisect.bisect_right(bus[can_id].times, time)
             words = [
                 decode_speed_word(data) - error
-                for frame_time, data in bus[can_id].frames[max(0, index - 2):index]
+                for frame_time, data in bus[can_id].frames[max(0, index - 2) : index]
                 if time - frame_time <= 40
             ]
             if words:
@@ -158,22 +171,37 @@ def release_cut_request_timing(capture, start_index, exit_index, release_ms, rpm
     """
     samples = capture.samples
     times = capture.timing.first_page_ms
-    stop = next((i for i in range(exit_index + 1, len(samples))
-                 if samples[i].phase == rolling_launch.Phase.ACTIVE), len(samples))
+    stop = next(
+        (
+            i
+            for i in range(exit_index + 1, len(samples))
+            if samples[i].phase == rolling_launch.Phase.ACTIVE
+        ),
+        len(samples),
+    )
     deltas = {}
     complete = True
     for index in range(start_index + 1, stop):
-        previous, sample = samples[index - 1:index + 1]
+        previous, sample = samples[index - 1 : index + 1]
         elapsed_ms = times[index] - times[index - 1]
-        if (sample.tick != previous.tick + 1 or not 0 < elapsed_ms <= 2000 * BASE_TICK_SECONDS
-                or previous.cut_requests is None
-                or sample.cut_requests is None):
+        if (
+            sample.tick != previous.tick + 1
+            or not 0 < elapsed_ms <= 2000 * BASE_TICK_SECONDS
+            or previous.cut_requests is None
+            or sample.cut_requests is None
+        ):
             complete = False
             continue
         deltas[index] = (sample.cut_requests - previous.cut_requests) & 0xFF
-    host = next((i for i in range(start_index, stop)
-                 if capture.timing.last_page_ms[i] >= release_ms
-                 and samples[i].button == rolling_launch.BUTTON_RELEASED), None)
+    host = next(
+        (
+            i
+            for i in range(start_index, stop)
+            if capture.timing.last_page_ms[i] >= release_ms
+            and samples[i].button == rolling_launch.BUTTON_RELEASED
+        ),
+        None,
+    )
     changes = [i for i, count in deltas.items() if count]
     result = {
         "host_release_snapshot_tick": samples[host].tick if host is not None else None,
@@ -189,10 +217,11 @@ def release_cut_request_timing(capture, start_index, exit_index, release_ms, rpm
         "requested_cuts_after_release_bounds": [
             sum(count for i, count in deltas.items() if times[i - 1] >= release_ms),
             sum(count for i, count in deltas.items() if times[i] > release_ms),
-        ] if complete else None,
+        ]
+        if complete
+        else None,
         "requested_cuts_after_phase_exit_snapshot": (
-            sum(count for i, count in deltas.items() if i > exit_index)
-            if complete else None
+            sum(count for i, count in deltas.items() if i > exit_index) if complete else None
         ),
         "inactive_snapshots_checked": stop - exit_index - 1,
         "inactive_observation_ms": times[stop - 1] - times[exit_index],
@@ -206,21 +235,29 @@ def release_cut_request_timing(capture, start_index, exit_index, release_ms, rpm
         return result
     last = changes[-1]
     bounds = [times[last - 1] - release_ms, times[last] - release_ms]
-    result.update(last_increment_snapshot_tick=samples[last].tick,
-                  last_increment_snapshot_ms=times[last],
-                  last_cut_request_offset_ms_bounds=bounds)
+    result.update(
+        last_increment_snapshot_tick=samples[last].tick,
+        last_increment_snapshot_ms=times[last],
+        last_cut_request_offset_ms_bounds=bounds,
+    )
     rpm_frame = rpm_frames.before(times[last])
     if rpm_frame is None or len(rpm_frame[1]) < 2:
         return result
     rpm = int.from_bytes(rpm_frame[1][:2], "big") / 8
     cycles = [ms * rpm / 120000 for ms in bounds]
-    result.update(last_cut_request_rpm=rpm, last_cut_request_cycles_bounds=cycles,
-                  raw_release_one_cycle=(
-                      "unresolved_window" if not complete else
-                      "within_snapshot_bound" if cycles[1] <= 1 else
-                      "beyond_snapshot_bound" if cycles[0] > 1 else
-                      "straddles_one_cycle"
-                  ))
+    result.update(
+        last_cut_request_rpm=rpm,
+        last_cut_request_cycles_bounds=cycles,
+        raw_release_one_cycle=(
+            "unresolved_window"
+            if not complete
+            else "within_snapshot_bound"
+            if cycles[1] <= 1
+            else "beyond_snapshot_bound"
+            if cycles[0] > 1
+            else "straddles_one_cycle"
+        ),
+    )
     return result
 
 
@@ -237,20 +274,17 @@ def audit_bus(capture, runs, *, reference=None):
         raise ValueError("bus join requires a TRC")
     reference = capture if reference is None else reference
     indexes = _reference_ticks(capture, reference)
-    bus = {
-        can_id: _BusIndex(capture.timing.bus_frames.get(can_id, ()))
-        for can_id in BUS_IDS
-    }
+    bus = {can_id: _BusIndex(capture.timing.bus_frames.get(can_id, ())) for can_id in BUS_IDS}
     tcm = _tcm_groups(bus)
     gear_ratios = {}
     for gear in tcm_shift_audit.RE5R05A_RATIOS:
         ratios = [
-            frame.output_speed / frame.turbine_speed for frame in tcm
+            frame.output_speed / frame.turbine_speed
+            for frame in tcm
             if frame.current == frame.target == gear
             and frame.shift_code == tcm_shift_audit.IDLE_SHIFT_CODE
-            and frame.selector in (
-                *tcm_shift_audit.DRIVE_SELECTORS, *tcm_shift_audit.MANUAL_SELECTORS
-            )
+            and frame.selector
+            in (*tcm_shift_audit.DRIVE_SELECTORS, *tcm_shift_audit.MANUAL_SELECTORS)
             and frame.turbine_speed >= tcm_shift_audit.RATIO_MIN_TURBINE
             and frame.output_speed >= tcm_shift_audit.RATIO_MIN_OUTPUT
         ]
@@ -258,37 +292,38 @@ def audit_bus(capture, runs, *, reference=None):
             gear_ratios[str(gear)] = statistics.median(ratios)
     buttons = capture.timing.button_frames
     button_releases = [
-        time for (_, previous), (time, button) in zip(buttons, buttons[1:])
-        if previous == rolling_launch.BUTTON_CANCEL
-        and button == rolling_launch.BUTTON_RELEASED
+        time
+        for (_, previous), (time, button) in zip(buttons, buttons[1:])
+        if previous == rolling_launch.BUTTON_CANCEL and button == rolling_launch.BUTTON_RELEASED
     ]
     brake_frames = [
-        (time, bool(data[6] & 0x10))
-        for time, data in bus[BRAKE_FRAME_ID].frames
-        if len(data) >= 7
+        (time, bool(data[6] & 0x10)) for time, data in bus[BRAKE_FRAME_ID].frames if len(data) >= 7
     ]
     brake_releases = [
-        time for (_, prev_brake), (time, cur_brake) in zip(brake_frames, brake_frames[1:])
+        time
+        for (_, prev_brake), (time, cur_brake) in zip(brake_frames, brake_frames[1:])
         if prev_brake and not cur_brake
     ]
     holds = []
     active_windows = []
     for number, run in enumerate(runs, 1):
-        row = {"hold": number, "start_tick": run.start_tick,
-               "abort_reason": _reason_name(run.abort_reason), "covered": False}
+        row = {
+            "hold": number,
+            "start_tick": run.start_tick,
+            "abort_reason": _reason_name(run.abort_reason),
+            "covered": False,
+        }
         holds.append(row)
         ticks = range(run.start_tick, run.end_tick + 2)
         joined = [indexes.get(tick & 0xFFFF) for tick in ticks]
         if None in joined or any(b != a + 1 for a, b in zip(joined, joined[1:])):
             continue
         start_index, end_index = joined[0], joined[-1]
-        times = capture.timing.first_page_ms[start_index:end_index + 1]
+        times = capture.timing.first_page_ms[start_index : end_index + 1]
         start, end = times[0], times[-1]
         active_windows.append((start, end))
         releases = (
-            brake_releases
-            if run.kind == rolling_launch.Branch.STATIONARY
-            else button_releases
+            brake_releases if run.kind == rolling_launch.Branch.STATIONARY else button_releases
         )
         release = next((t for t in releases if start <= t <= end + 1000), None)
         row.update(covered=True, start_ms=start, end_ms=end, release_ms=release)
@@ -297,9 +332,7 @@ def audit_bus(capture, runs, *, reference=None):
         gears = sorted({f.current for f in frames})
         row["gears"] = gears
         row["ratio_min_median_max"] = _range(ratios)
-        row["ratio_reference_median"] = (
-            gear_ratios.get(str(gears[0])) if len(gears) == 1 else None
-        )
+        row["ratio_reference_median"] = gear_ratios.get(str(gears[0])) if len(gears) == 1 else None
         row["tcm_word_a_range"] = _range([f.word_a for f in frames])
         row["tcm_word_b_range"] = _range([f.word_b for f in frames])
         row["speed_sources"] = _speed_targets(
@@ -318,10 +351,14 @@ def audit_bus(capture, runs, *, reference=None):
                 if 0xFFF not in (word, other):
                     compared += 1
                     equal += word == other
-        row.update(actual_word_range=_range(actual),
-                   parallel_pairs=compared, parallel_equal=equal,
-                   torque_recovery_ms=None, torque_recovery_cycles=None,
-                   torque_recovery_status="spark_veto_not_in_torque_estimate")
+        row.update(
+            actual_word_range=_range(actual),
+            parallel_pairs=compared,
+            parallel_equal=equal,
+            torque_recovery_ms=None,
+            torque_recovery_cycles=None,
+            torque_recovery_status="spark_veto_not_in_torque_estimate",
+        )
         if release is None:
             continue
         next_frames = bus[0x180].between(release, release + 25)
@@ -330,10 +367,15 @@ def audit_bus(capture, runs, *, reference=None):
             time, _ = next_frames[0]
             rpm = int.from_bytes(previous_frame[1][:2], "big") / 8
             delay = time - release
-            row.update(next_torque_frame_ms=delay, release_rpm=rpm,
-                       release_rpm_age_ms=release - previous_frame[0],
-                       next_torque_frame_cycles=delay * rpm / 120000)
-        cut_timing = release_cut_request_timing(capture, start_index, end_index, release, bus[0x180])
+            row.update(
+                next_torque_frame_ms=delay,
+                release_rpm=rpm,
+                release_rpm_age_ms=release - previous_frame[0],
+                next_torque_frame_cycles=delay * rpm / 120000,
+            )
+        cut_timing = release_cut_request_timing(
+            capture, start_index, end_index, release, bus[0x180]
+        )
         if run.abort_reason in (
             rolling_launch.AbortReason.BUTTON_RELEASED,
             rolling_launch.AbortReason.BRAKE_RELEASED,
@@ -341,25 +383,33 @@ def audit_bus(capture, runs, *, reference=None):
             # The runtime consumes the stable input after the stock ASCD
             # task and aborts in that pass. The input byte itself is absent.
             cut_timing["ecu_release_inferred_ms_bounds"] = [
-                capture.timing.first_page_ms[end_index - 1], end,
+                capture.timing.first_page_ms[end_index - 1],
+                end,
             ]
             last = cut_timing["last_increment_snapshot_ms"]
-            if (last is not None and "last_cut_request_rpm" in cut_timing
-                    and cut_timing["counter_window_complete"]):
+            if (
+                last is not None
+                and "last_cut_request_rpm" in cut_timing
+                and cut_timing["counter_window_complete"]
+            ):
                 upper = max(0, last - capture.timing.first_page_ms[end_index - 1])
                 cut_timing["last_cut_request_after_ecu_release_upper_ms"] = upper
                 cut_timing["last_cut_request_after_ecu_release_upper_cycles"] = (
                     upper * cut_timing["last_cut_request_rpm"] / 120000
                 )
         elif run.abort_reason in (
-            rolling_launch.AbortReason.PEDAL_LOW, rolling_launch.AbortReason.RPM_LOW,
+            rolling_launch.AbortReason.PEDAL_LOW,
+            rolling_launch.AbortReason.RPM_LOW,
         ):
             # A released stable input overrides these gate reasons with
             # BUTTON_RELEASED. It has not been accepted at this abort pass.
             cut_timing["ecu_release_inferred_not_before_ms"] = end
             last = cut_timing["last_increment_snapshot_ms"]
-            if (last is not None and "last_cut_request_rpm" in cut_timing
-                    and cut_timing["counter_window_complete"]):
+            if (
+                last is not None
+                and "last_cut_request_rpm" in cut_timing
+                and cut_timing["counter_window_complete"]
+            ):
                 upper = max(0, last - end)
                 cut_timing["last_cut_request_after_ecu_release_upper_ms"] = upper
                 cut_timing["last_cut_request_after_ecu_release_upper_cycles"] = (
@@ -381,14 +431,16 @@ def audit_bus(capture, runs, *, reference=None):
         key = "inside" if any(a <= time < b for a, b in active_windows) else "outside"
         frame_speeds[key].append(ecu / meter)
     return {
-        "trace": capture.path.name, "sha256": capture.sha256,
+        "trace": capture.path.name,
+        "sha256": capture.sha256,
         "reference": reference.path.name,
         "frame_period_ms": {
             f"0x{can_id:03X}": statistics.median(b - a for a, b in zip(times, times[1:]))
             for can_id, times in (
                 (0x239, [t for t, _ in buttons]),
                 *((can_id, bus[can_id].times) for can_id in (0x180, 0x280, 0x284)),
-            ) if len(times) > 1
+            )
+            if len(times) > 1
         },
         "gear_ratio_medians": gear_ratios,
         "speed_284_over_280": {

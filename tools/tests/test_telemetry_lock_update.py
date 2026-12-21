@@ -30,10 +30,12 @@ def tracked():
 
 def assembler(blobs):
     """Stand in for the GNU unit assembler with fixed unit bytes."""
+
     def assemble(layout, parsed, build_dir, *, canonical=False):
         assert canonical
         assert set(parsed) == set(layout.assembly_unit_by_key)
         return dict(blobs)
+
     return assemble
 
 
@@ -45,9 +47,7 @@ def changed_table():
     source = (can_telemetry_layout.DEFAULT_MANIFEST.parent / unit.source).read_text(
         encoding="utf-8"
     )
-    changed = replace(
-        layout, source_texts=(("tables", source.rstrip("\n") + "\n.byte 0x5A\n"),)
-    )
+    changed = replace(layout, source_texts=(("tables", source.rstrip("\n") + "\n.byte 0x5A\n"),))
     blobs = dict(blobs)
     blob = bytearray(blobs["tables"])
     blob[unit.data_bytes] = 0x5A
@@ -57,9 +57,7 @@ def changed_table():
 
 def test_unchanged_inputs_reproduce_the_layout_and_manifest_exactly():
     layout, text, manifest, blobs = tracked()
-    rendered, content, changed = generator.update_telemetry(
-        layout, text, assemble=assembler(blobs)
-    )
+    rendered, content, changed = generator.update_telemetry(layout, text, assemble=assembler(blobs))
     assert rendered == text
     assert content == manifest
     assert changed == ()
@@ -68,9 +66,7 @@ def test_unchanged_inputs_reproduce_the_layout_and_manifest_exactly():
 def test_a_changed_unit_updates_its_locks_and_its_manifest_entry():
     _layout, text, manifest, _blobs = tracked()
     changed, blobs = changed_table()
-    rendered, content, fields = generator.update_telemetry(
-        changed, text, assemble=assembler(blobs)
-    )
+    rendered, content, fields = generator.update_telemetry(changed, text, assemble=assembler(blobs))
     assert [field for field, _before, _after in fields] == [
         "tables.expected_sha256",
         "tables.data_bytes",
@@ -83,9 +79,7 @@ def test_a_changed_unit_updates_its_locks_and_its_manifest_entry():
     ]
     assert differing == ["expected_composition_sha256", "expected_sha256", "data_bytes"]
     assert content != manifest
-    updated = replace(
-        can_telemetry_locks.load_text(rendered), source_texts=changed.source_texts
-    )
+    updated = replace(can_telemetry_locks.load_text(rendered), source_texts=changed.source_texts)
     assert generator._checked_telemetry(updated, assembler(blobs)) == content
 
 
@@ -125,12 +119,15 @@ def test_the_update_writes_the_layout_and_the_manifest(tmp_path, monkeypatch, ca
     assert "changed_locks=1" in output
 
 
-@pytest.mark.parametrize("flags", (
-    ["--update"],
-    ["--telemetry", "--update", "--check"],
-    ["--rolling", "--update", "--check"],
-    ["--rolling", "--telemetry", "--update"],
-))
+@pytest.mark.parametrize(
+    "flags",
+    (
+        ["--update"],
+        ["--telemetry", "--update", "--check"],
+        ["--rolling", "--update", "--check"],
+        ["--rolling", "--telemetry", "--update"],
+    ),
+)
 def test_an_update_names_one_family_and_excludes_check(flags):
     with pytest.raises(SystemExit):
         generator.main(flags)
@@ -148,6 +145,7 @@ def test_a_stale_profile_projection_names_its_generator(tmp_path):
     can_telemetry_profile.generate(**outputs)
     can_telemetry_profile.generate(**outputs, check=True)
     outputs["identity"].write_text("stale\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="regenerate them with "
-                       + can_telemetry_profile.GENERATE_COMMAND):
+    with pytest.raises(
+        ValueError, match="regenerate them with " + can_telemetry_profile.GENERATE_COMMAND
+    ):
         can_telemetry_profile.generate(**outputs, check=True)

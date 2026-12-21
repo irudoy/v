@@ -122,9 +122,7 @@ def read_entities(registry_path, export_dir, image_size):
         if entry["family"] == "explicit":
             specs.append(("axis", "df_r5", f"{entry['width']}:{entry['axistype_x']}"))
             if entry["height"]:
-                specs.append(
-                    ("axis", "df_r6", f"{entry['height']}:{entry['axistype_y']}")
-                )
+                specs.append(("axis", "df_r6", f"{entry['height']}:{entry['axistype_y']}"))
         for row in rom_correspondence._read_census(export_dir, entry["kernel"], cache):
             if row["wrapper"] != entry["wrapper"]:
                 continue
@@ -188,17 +186,14 @@ def aligned_ordinals(source_shapes, target_shapes):
     }
 
 
-def reference_votes(
-    source_export, target_export, source_entities, target_entities, images=None
-):
+def reference_votes(source_export, target_export, source_entities, target_entities, images=None):
     """Vote target entities for source entities through aligned literal loads."""
     signatures = [
         rom_correspondence.read_signatures(Path(export) / "function_signatures.csv")
         for export in (source_export, target_export)
     ]
     exact = {
-        match.source: match.target
-        for match in rom_correspondence.match_functions(*signatures)
+        match.source: match.target for match in rom_correspondence.match_functions(*signatures)
     }
     reserved = set(exact.values())
     source_image, target_image = images if images is not None else (None, None)
@@ -219,9 +214,7 @@ def reference_votes(
     for function in sorted(source_loads):
         if function not in source_tokens:
             continue
-        best = best_function(
-            function, source_tokens, target_tokens, exact, reserved, target_counts
-        )
+        best = best_function(function, source_tokens, target_tokens, exact, reserved, target_counts)
         if best is None or best[0] < MIN_FUNCTION_RATIO:
             continue
         target = best[1]
@@ -257,13 +250,19 @@ def published_pairs(source_rom, target_rom):
     with NATIVE_REGISTRY.open("rb") as source:
         native = tomllib.load(source)["target"]
     if source_rom in native and target_rom in native:
-        src_target = native[native[source_rom]["inherits"]] if "inherits" in native[source_rom] else native[source_rom]
-        dst_target = native[native[target_rom]["inherits"]] if "inherits" in native[target_rom] else native[target_rom]
+        src_target = (
+            native[native[source_rom]["inherits"]]
+            if "inherits" in native[source_rom]
+            else native[source_rom]
+        )
+        dst_target = (
+            native[native[target_rom]["inherits"]]
+            if "inherits" in native[target_rom]
+            else native[target_rom]
+        )
         for kind in ("table", "axis"):
             left = {
-                row["id"]: row["address"]
-                for row in src_target.get(kind, ())
-                if "address" in row
+                row["id"]: row["address"] for row in src_target.get(kind, ()) if "address" in row
             }
             for row in dst_target.get(kind, ()):
                 if "address" in row and row["id"] in left:
@@ -431,9 +430,7 @@ def validate_ledger(rows, source_rom, target_rom, images=None):
                 row["source_geometry"] != row["geometry"]
             ):
                 raise CensusHomologyError(f"{context}: census pair differs in geometry")
-            equal = entities_equal(
-                images, source, row["source_geometry"], target, row["geometry"]
-            )
+            equal = entities_equal(images, source, row["source_geometry"], target, row["geometry"])
             if row["bytes_equal"] != ("yes" if equal else "no"):
                 raise CensusHomologyError(f"{context}: bytes_equal differs from the images")
             if row["method"] == "unique-exact-content" and not equal:
@@ -478,12 +475,15 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--source", default="1ND0A")
     parser.add_argument("--target", default="1ME3B")
-    parser.add_argument("--source-export", type=Path,
-                        help="default: the L0 of the source ROM's layout")
-    parser.add_argument("--target-export", type=Path,
-                        help="default: the L0 of the target ROM's layout")
-    parser.add_argument("--target-interp", type=Path,
-                        help="draft interpolation registry for an unpublished layout")
+    parser.add_argument(
+        "--source-export", type=Path, help="default: the L0 of the source ROM's layout"
+    )
+    parser.add_argument(
+        "--target-export", type=Path, help="default: the L0 of the target ROM's layout"
+    )
+    parser.add_argument(
+        "--target-interp", type=Path, help="draft interpolation registry for an unpublished layout"
+    )
     parser.add_argument("--output", type=Path)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
@@ -494,9 +494,13 @@ def main(argv=None):
         registered = rom_homology.load_images()
         images = (registered[args.source].data, registered[args.target].data)
         source_entities = read_entities(
-            ROOT / "defs" / "registries" / f"{args.source}.interp.csv", source_export, len(images[0])
+            ROOT / "defs" / "registries" / f"{args.source}.interp.csv",
+            source_export,
+            len(images[0]),
         )
-        target_interp = args.target_interp or ROOT / "defs" / "registries" / f"{args.target}.interp.csv"
+        target_interp = (
+            args.target_interp or ROOT / "defs" / "registries" / f"{args.target}.interp.csv"
+        )
         target_entities = read_entities(target_interp, target_export, len(images[1]))
         votes = reference_votes(
             source_export, target_export, source_entities, target_entities, images=images

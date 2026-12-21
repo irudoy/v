@@ -32,8 +32,13 @@ def test_implicit_element_type_follows_the_axis_limit():
 
 
 def test_implicit_2d_element_type_comes_from_the_finisher():
-    entry = {"family": "implicit-2d", "width": "8", "height": "8", "step": "8192",
-             "storagetype": "uint16"}
+    entry = {
+        "family": "implicit-2d",
+        "width": "8",
+        "height": "8",
+        "step": "8192",
+        "storagetype": "uint16",
+    }
     assert census_homology._map_geometry(entry) == "8x8:uint16:step8192"
     assert census_homology.geometry_bytes(census_homology._map_geometry(entry)) == 128
 
@@ -46,24 +51,22 @@ def test_best_function_prefers_the_exact_pair_and_skips_reserved_targets():
         "t3": ("p", "p", "p", "p"),
     }
     exact = {"a": "t1"}
-    assert census_homology.best_function(
-        "a", source_tokens, target_tokens, exact, {"t1"}
-    ) == (1.0, "t1")
-    assert census_homology.best_function(
-        "b", source_tokens, target_tokens, exact, {"t1"}
-    ) == (1.0, "t2")
+    assert census_homology.best_function("a", source_tokens, target_tokens, exact, {"t1"}) == (
+        1.0,
+        "t1",
+    )
+    assert census_homology.best_function("b", source_tokens, target_tokens, exact, {"t1"}) == (
+        1.0,
+        "t2",
+    )
     assert (
-        census_homology.best_function(
-            "b", source_tokens, {"t3": target_tokens["t3"]}, exact, set()
-        )
+        census_homology.best_function("b", source_tokens, {"t3": target_tokens["t3"]}, exact, set())
         is None
     )
 
 
 def test_aligned_ordinals_skip_inserted_instructions():
-    ordinals = census_homology.aligned_ordinals(
-        ("a", "b", "c", "d"), ("a", "n", "b", "c", "d")
-    )
+    ordinals = census_homology.aligned_ordinals(("a", "b", "c", "d"), ("a", "n", "b", "c", "d"))
     assert ordinals == {0: 0, 1: 2, 2: 3, 3: 4}
 
 
@@ -143,17 +146,19 @@ def test_published_pair_across_a_storage_change_claims_no_equal_bytes():
         {0x8200: 0x8100},
         images,
     )
-    assert rows == [{
-        "kind": "axis",
-        "target": "00008200",
-        "geometry": "8:uint16",
-        "status": "homolog",
-        "source": "00008100",
-        "source_geometry": "8:uint8",
-        "method": "published-registry",
-        "bytes_equal": "no",
-        "note": "",
-    }]
+    assert rows == [
+        {
+            "kind": "axis",
+            "target": "00008200",
+            "geometry": "8:uint16",
+            "status": "homolog",
+            "source": "00008100",
+            "source_geometry": "8:uint8",
+            "method": "published-registry",
+            "bytes_equal": "no",
+            "note": "",
+        }
+    ]
     census_homology.validate_ledger(rows, "1ND0A", "1ME3B", images)
 
     claimed = [dict(rows[0], bytes_equal="yes")]
@@ -176,7 +181,8 @@ def test_reviewed_roles_take_precedence_when_stock_cells_swap_roles():
         _images({0x8100: first, 0x8110: second}, {0x8200: second, 0x8210: first}),
     )
     assert [(row["target"], row["source"]) for row in rows] == [
-        ("00008200", "00008100"), ("00008210", "00008110"),
+        ("00008200", "00008100"),
+        ("00008210", "00008110"),
     ]
     assert {row["method"] for row in rows} == {"published-registry"}
     assert {row["bytes_equal"] for row in rows} == {"no"}
@@ -185,9 +191,7 @@ def test_reviewed_roles_take_precedence_when_stock_cells_swap_roles():
 def test_published_pair_contradicting_a_census_pair_is_rejected():
     geometry = ("map", "4x1:uint8")
     images = _images({0x8100: bytes((1, 2, 3, 4))}, {0x8200: bytes((1, 2, 3, 4))})
-    with pytest.raises(
-        census_homology.CensusHomologyError, match="contradicts the published pair"
-    ):
+    with pytest.raises(census_homology.CensusHomologyError, match="contradicts the published pair"):
         census_homology.build_ledger(
             {0x8100: geometry, 0x8110: geometry},
             {0x8200: geometry},
@@ -199,9 +203,7 @@ def test_published_pair_contradicting_a_census_pair_is_rejected():
 
 @pytest.fixture(scope="module")
 def ledger():
-    return census_homology.read_ledger(
-        census_homology.ledger_path("1ND0A", "1ME3B")
-    )
+    return census_homology.read_ledger(census_homology.ledger_path("1ND0A", "1ME3B"))
 
 
 def test_1me3b_census_ledger_matches_the_stock_images(ledger):
@@ -211,10 +213,7 @@ def test_1me3b_census_ledger_matches_the_stock_images(ledger):
         counts = summary[kind]
         assert counts["total"] > 0
         assert counts["homolog"] > 0
-        assert (
-            counts["homolog"] + counts["ambiguous"] + counts["unpaired"]
-            == counts["total"]
-        )
+        assert counts["homolog"] + counts["ambiguous"] + counts["unpaired"] == counts["total"]
         assert (
             counts["aligned-reference"]
             + counts["unique-exact-content"]
@@ -243,8 +242,7 @@ def test_1me3b_census_ledger_carries_every_published_census_pair(ledger):
     assert by_target[0x0000E17C]["method"] == "published-registry"
     assert by_target[0x0001027C]["method"] == "aligned-reference"
 
-    for target, source in ((0xA684, "0000a790"), (0x13E7C, "00013ffa"),
-                           (0x1667C, "00013ff2")):
+    for target, source in ((0xA684, "0000a790"), (0x13E7C, "00013ffa"), (0x1667C, "00013ff2")):
         row = by_target[target]
         assert row["source"] == source
         assert row["method"] == "published-registry"

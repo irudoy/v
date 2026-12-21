@@ -363,8 +363,6 @@ def derive_session_key(fingerprint: int) -> int:
     """Derive a deterministic, non-zero 32-bit session key from a build fingerprint."""
     if type(fingerprint) is not int or not (0 <= fingerprint <= 0xFFFFFFFF):
         raise ValueError(f"build fingerprint must be u32, got {fingerprint!r}")
-    digest = hashlib.sha256(
-        b"VQ-LIVE-TUNING-KEY-V1:" + struct.pack(">I", fingerprint)
-    ).digest()
+    digest = hashlib.sha256(b"VQ-LIVE-TUNING-KEY-V1:" + struct.pack(">I", fingerprint)).digest()
     key = int.from_bytes(digest[:4], "big")
     return key if key != 0 else 0xA55A5AA5

@@ -26,8 +26,15 @@ WIDTH = 78
 SHORT = 72
 INDENT = "    "
 BARE_KEY = re.compile(r"[A-Za-z0-9_-]+")
-ESCAPES = {'"': '\\"', "\\": "\\\\", "\b": "\\b", "\t": "\\t", "\n": "\\n", "\f": "\\f",
-           "\r": "\\r"}
+ESCAPES = {
+    '"': '\\"',
+    "\\": "\\\\",
+    "\b": "\\b",
+    "\t": "\\t",
+    "\n": "\\n",
+    "\f": "\\f",
+    "\r": "\\r",
+}
 ESCAPABLE = re.compile(r'[\x00-\x1f\x7f"\\]')
 
 # Value specs: a plain value (a scalar, an array of scalars, or an inline
@@ -64,8 +71,12 @@ class Table:
 
     def order(self, keys):
         known = [name for name, _ in self.keys if name in keys]
-        if type(self) is Table and type(keys) in (dict, list, tuple, set, frozenset) \
-                and keys and all(type(key) is str for key in keys):
+        if (
+            type(self) is Table
+            and type(keys) in (dict, list, tuple, set, frozenset)
+            and keys
+            and all(type(key) is str for key in keys)
+        ):
             held = self.keys
             lookup = self.__dict__.get("_lookup")
             if lookup is None or lookup[0] is not held:
@@ -80,8 +91,9 @@ class Table:
 
 def _schema_index(keys):
     """First specs of exact immutable grammar keys; other inputs keep scans."""
-    if type(keys) is not tuple or any(type(item) is not tuple or len(item) != 2
-                                     or type(item[0]) is not str for item in keys):
+    if type(keys) is not tuple or any(
+        type(item) is not tuple or len(item) != 2 or type(item[0]) is not str for item in keys
+    ):
         return None
     index = {}
     for name, spec in keys:
@@ -96,18 +108,22 @@ _PROGRAM_SHAPES = 64
 
 def _table_program(table, present):
     """Prepare schema lookups, retaining current values and nested specs."""
-    if (type(table) is not Table or Table.spec is not _TABLE_SPEC
-            or Table.order is not _TABLE_ORDER
-            or 'spec' in vars(table) or 'order' in vars(table)
-            or any(type(key) is not str for key in present)):
+    if (
+        type(table) is not Table
+        or Table.spec is not _TABLE_SPEC
+        or Table.order is not _TABLE_ORDER
+        or "spec" in vars(table)
+        or "order" in vars(table)
+        or any(type(key) is not str for key in present)
+    ):
         return None
-    held = vars(table).get('_programs')
+    held = vars(table).get("_programs")
     if held is None or held[0] is not table.keys:
         index = _schema_index(table.keys)
         if index is None:
             return None
         held = (table.keys, index, OrderedDict())
-        object.__setattr__(table, '_programs', held)
+        object.__setattr__(table, "_programs", held)
     index, programs = held[1:]
     if any(key not in index for key in present):
         return None
@@ -116,8 +132,9 @@ def _table_program(table, present):
         programs.move_to_end(shape)
         return programs[shape]
     program = tuple((key, table.spec(key)) for key in table.order(present))
-    if any(spec is not None and type(spec) not in (str, Table, Array, Named)
-           for _, spec in program):
+    if any(
+        spec is not None and type(spec) not in (str, Table, Array, Named) for _, spec in program
+    ):
         return None
     while len(programs) >= _PROGRAM_SHAPES:
         programs.popitem(last=False)
@@ -150,42 +167,102 @@ def _text(*names):
 
 EVIDENCE = Table(_plain(*vocab.EVIDENCE_KEYS))
 SCALE = ("unit", "scale", "to_raw", "scale_level")
-INTERP = Table(_plain("access", "kernel") + (("offset", HEX),)
-               + _plain("cols", "rows", "step", "storage", "x_storage", "y_storage"))
+INTERP = Table(
+    _plain("access", "kernel")
+    + (("offset", HEX),)
+    + _plain("cols", "rows", "step", "storage", "x_storage", "y_storage")
+)
 VIEW = Table(_plain(*vocab.VIEW_KEYS), sort=("name",))
 EDITOR = Table(_plain(*vocab.EDITOR_KEYS) + (("view", Array(VIEW)),))
 CHANNEL = Table(_plain(*vocab.CHANNEL_KEYS))
 CLAIM = Table(_plain("label", "id"), inline=True)
-DIAGNOSTIC = Table(_plain("id", "kind", "label", "key") + (("claim", CLAIM),)
-                   + _plain("applicability", "scope", "priority", "level", "note")
-                   + (("evidence", Array(EVIDENCE)),), sort=("id",))
-LEDGER_DEPENDENCY = Table(_plain("role", "to", "type", "end", "link_role", "relies", "supports",
-                                "offset_text") + (("offset", HEX),),
-                          sort=("supports", "role", "to", "relies", "offset"))
+DIAGNOSTIC = Table(
+    _plain("id", "kind", "label", "key")
+    + (("claim", CLAIM),)
+    + _plain("applicability", "scope", "priority", "level", "note")
+    + (("evidence", Array(EVIDENCE)),),
+    sort=("id",),
+)
+LEDGER_DEPENDENCY = Table(
+    _plain("role", "to", "type", "end", "link_role", "relies", "supports", "offset_text")
+    + (("offset", HEX),),
+    sort=("supports", "role", "to", "relies", "offset"),
+)
 LEDGER_OFFSET = Table(_plain("evidence", "text"), sort=("evidence",))
-LEDGER = Table(_plain("registry", "order", "binding", "fields", "notes", "storage_description", "identity",
-                      "contract", "scale", "title", "name")
-               + (("dependency", Array(LEDGER_DEPENDENCY)), ("offset", Array(LEDGER_OFFSET))),
-               sort=("registry",))
-BIT = Table(_plain("bit", "name", "offset", "summary", "level") + (("evidence", Array(EVIDENCE)),),
-            sort=("bit",))
+LEDGER = Table(
+    _plain(
+        "registry",
+        "order",
+        "binding",
+        "fields",
+        "notes",
+        "storage_description",
+        "identity",
+        "contract",
+        "scale",
+        "title",
+        "name",
+    )
+    + (("dependency", Array(LEDGER_DEPENDENCY)), ("offset", Array(LEDGER_OFFSET))),
+    sort=("registry",),
+)
+BIT = Table(
+    _plain("bit", "name", "offset", "summary", "level") + (("evidence", Array(EVIDENCE)),),
+    sort=("bit",),
+)
 CURATED = Table(_plain("order", "name", "title", "notes"))
-SOURCE = Table(_plain("layout", "path", "sha256", "sections", "anchor", "role"), sort=("path", "anchor"))
-VALUE = Table(_plain("value", "name", "summary", "reachable", "level")
-              + (("evidence", Array(EVIDENCE)),), sort=("value",))
-SYMBOL = Table(_plain("layout", "address", "name", "level", "former", "images", "width",
-                      "signed", "storage", "cols", "rows", "points", "count", "quantity",
-                      *SCALE, "index", "attribute", "summary", "note")
-               + (("interp", INTERP), ("editor", EDITOR), ("curated", CURATED), ("bit", Array(BIT)),
-                  ("evidence", Array(EVIDENCE))),
-               sort=("layout", "address"))
-STATUS = Table(_plain("layout", "state", "method", "target", "count", "candidate", "l0",
-                      "note")
-               + (("evidence", Array(EVIDENCE)),), sort=("layout",))
-LINK = Table(_plain("type", "to", "slot") + (("offset", HEX),)
-             + _plain("via", "layouts", "relies", "supports", "reverse_relies",
-                      "reverse_supports", "role", "note")
-             + (("evidence", Array(EVIDENCE)),), sort=("type", "to", "slot", "offset"))
+SOURCE = Table(
+    _plain("layout", "path", "sha256", "sections", "anchor", "role"), sort=("path", "anchor")
+)
+VALUE = Table(
+    _plain("value", "name", "summary", "reachable", "level") + (("evidence", Array(EVIDENCE)),),
+    sort=("value",),
+)
+SYMBOL = Table(
+    _plain(
+        "layout",
+        "address",
+        "name",
+        "level",
+        "former",
+        "images",
+        "width",
+        "signed",
+        "storage",
+        "cols",
+        "rows",
+        "points",
+        "count",
+        "quantity",
+        *SCALE,
+        "index",
+        "attribute",
+        "summary",
+        "note",
+    )
+    + (
+        ("interp", INTERP),
+        ("editor", EDITOR),
+        ("curated", CURATED),
+        ("bit", Array(BIT)),
+        ("evidence", Array(EVIDENCE)),
+    ),
+    sort=("layout", "address"),
+)
+STATUS = Table(
+    _plain("layout", "state", "method", "target", "count", "candidate", "l0", "note")
+    + (("evidence", Array(EVIDENCE)),),
+    sort=("layout",),
+)
+LINK = Table(
+    _plain("type", "to", "slot")
+    + (("offset", HEX),)
+    + _plain(
+        "via", "layouts", "relies", "supports", "reverse_relies", "reverse_supports", "role", "note"
+    )
+    + (("evidence", Array(EVIDENCE)),),
+    sort=("type", "to", "slot", "offset"),
+)
 ANALOG = Table(_plain("to", "note"), sort=("to",))
 
 COMMON = ("retired", "title", "summary", "note", "level", "home", "role", "block", "former")
@@ -200,40 +277,90 @@ KIND_KEYS = {
     "did": (("number", DID),) + _plain("width"),
     "dtc": _plain("code", "group", "disabled"),
 }
-FEATURE_TABLES = (("editor", EDITOR), ("channel", CHANNEL),
-                  ("diagnostic", Array(DIAGNOSTIC)), ("ledger", Array(LEDGER)),
-                  ("source", Array(SOURCE)))
-ARRAYS = (("symbol", Array(SYMBOL)), ("status", Array(STATUS)), ("link", Array(LINK)),
-          ("analog", Array(ANALOG)))
+FEATURE_TABLES = (
+    ("editor", EDITOR),
+    ("channel", CHANNEL),
+    ("diagnostic", Array(DIAGNOSTIC)),
+    ("ledger", Array(LEDGER)),
+    ("source", Array(SOURCE)),
+)
+ARRAYS = (
+    ("symbol", Array(SYMBOL)),
+    ("status", Array(STATUS)),
+    ("link", Array(LINK)),
+    ("analog", Array(ANALOG)),
+)
 
 TARGET = Table(_plain("layout", "status", "note"), sort=("layout",))
 CATALOG = Table((("order", INTEGER),) + _text("source", "sha256", "original"), sort=("order",))
-RESEARCH = Table(_text("state", "source_commit", "source_path", "source_sha256")
-                 + (("order", INTEGER),) + _text("step_sha256", "original"))
-STEP = Table(_text("from", "to", "effect", "sign")
-             + (("via", STRINGS), ("note", TEXT), ("specs", STRINGS),
-                ("research", RESEARCH)))
-DASHBOARD = Table(_plain("label", "digits", "unit", "hexadecimal", "group", "panel",
-                         "panel_label", "order", "description"))
+RESEARCH = Table(
+    _text("state", "source_commit", "source_path", "source_sha256")
+    + (("order", INTEGER),)
+    + _text("step_sha256", "original")
+)
+STEP = Table(
+    _text("from", "to", "effect", "sign")
+    + (("via", STRINGS), ("note", TEXT), ("specs", STRINGS), ("research", RESEARCH))
+)
+DASHBOARD = Table(
+    _plain(
+        "label",
+        "digits",
+        "unit",
+        "hexadecimal",
+        "group",
+        "panel",
+        "panel_label",
+        "order",
+        "description",
+    )
+)
 SUBBLOCK = Table(_text("id", "title", "summary") + (("members", STRINGS),))
 DESIGNED = {
     "stage": Table(_text("title", "lane") + (("order", INTEGER),) + _text("summary")),
-    "block": Table(_text("title", "stage", "summary")
-                   + (("generic", BOOLEAN), ("specs", STRINGS), ("home", TEXT),
-                      ("order", INTEGER), ("subblock", Array(SUBBLOCK)))),
-    "endpoint": Table(_text("title", "direction", "block", "peripheral", "summary")
-                      + (("registers", STRINGS), ("functions", STRINGS), ("specs", STRINGS),
-                         ("home", TEXT), ("layouts", STRINGS), ("order", INTEGER))),
-    "chain": Table(_text("title", "summary", "quantity", "output")
-                   + (("specs", STRINGS), ("home", TEXT), ("layouts", STRINGS), ("order", INTEGER),
-                      ("step", Array(STEP)))),
-    "signal": Table(_plain("title", "domain", "priority", "coverage", "basis", "observes",
-                           "note")),
-    "field": Table(_plain("signal", "source", "origin", "width", "signed", "scale",
-                          "frame") + (("offset", HEX),) + (("dashboard", DASHBOARD),)),
-    "feature": Table(_plain("title", "summary", "specs", "acceptance", "requires", "vendor",
-                            "requirements_state")
-                     + (("catalog", Array(CATALOG)), ("target", Array(TARGET)))),
+    "block": Table(
+        _text("title", "stage", "summary")
+        + (
+            ("generic", BOOLEAN),
+            ("specs", STRINGS),
+            ("home", TEXT),
+            ("order", INTEGER),
+            ("subblock", Array(SUBBLOCK)),
+        )
+    ),
+    "endpoint": Table(
+        _text("title", "direction", "block", "peripheral", "summary")
+        + (
+            ("registers", STRINGS),
+            ("functions", STRINGS),
+            ("specs", STRINGS),
+            ("home", TEXT),
+            ("layouts", STRINGS),
+            ("order", INTEGER),
+        )
+    ),
+    "chain": Table(
+        _text("title", "summary", "quantity", "output")
+        + (
+            ("specs", STRINGS),
+            ("home", TEXT),
+            ("layouts", STRINGS),
+            ("order", INTEGER),
+            ("step", Array(STEP)),
+        )
+    ),
+    "signal": Table(_plain("title", "domain", "priority", "coverage", "basis", "observes", "note")),
+    "field": Table(
+        _plain("signal", "source", "origin", "width", "signed", "scale", "frame")
+        + (("offset", HEX),)
+        + (("dashboard", DASHBOARD),)
+    ),
+    "feature": Table(
+        _plain(
+            "title", "summary", "specs", "acceptance", "requires", "vendor", "requirements_state"
+        )
+        + (("catalog", Array(CATALOG)), ("target", Array(TARGET)))
+    ),
 }
 
 
@@ -254,12 +381,17 @@ _RENDER_SCHEMAS = OrderedDict()
 
 def _render_schema(kind):
     """Prepare private grammar traversals while public schemas stay separate."""
-    if (type(kind) is not str or schema is not _NATIVE_SCHEMA
-            or _plain is not _NATIVE_PLAIN or Table is not _NATIVE_TABLE
-            or Table.__init__ is not _NATIVE_TABLE_INIT
-            or Table.__getattribute__ is not object.__getattribute__
-            or Table.spec is not _TABLE_SPEC or Table.order is not _TABLE_ORDER
-            or _table is not _NATIVE_TABLE_RENDERER):
+    if (
+        type(kind) is not str
+        or schema is not _NATIVE_SCHEMA
+        or _plain is not _NATIVE_PLAIN
+        or Table is not _NATIVE_TABLE
+        or Table.__init__ is not _NATIVE_TABLE_INIT
+        or Table.__getattribute__ is not object.__getattribute__
+        or Table.spec is not _TABLE_SPEC
+        or Table.order is not _TABLE_ORDER
+        or _table is not _NATIVE_TABLE_RENDERER
+    ):
         return schema(kind)
     if kind in DESIGNED:
         declared = DESIGNED[kind]
@@ -273,17 +405,25 @@ def _render_schema(kind):
     held = _RENDER_SCHEMAS.get(kind)
     if held is not None:
         previous, keys, sort, table = held
-        if (len(previous) == len(sources)
-                and all(old is current for old, current in zip(previous, sources))
-                and table.keys is keys and table.sort is sort and table.inline is False
-                and 'spec' not in vars(table) and 'order' not in vars(table)):
+        if (
+            len(previous) == len(sources)
+            and all(old is current for old, current in zip(previous, sources))
+            and table.keys is keys
+            and table.sort is sort
+            and table.inline is False
+            and "spec" not in vars(table)
+            and "order" not in vars(table)
+        ):
             _RENDER_SCHEMAS.move_to_end(kind)
             return table
     if kind in DESIGNED:
         if _schema_index(declared.keys) is None or type(declared.sort) is not tuple:
             return schema(kind)
-    elif (type(COMMON) is not tuple or any(type(name) is not str for name in COMMON)
-          or any(_schema_index(keys) is None for keys in sources[1:4])):
+    elif (
+        type(COMMON) is not tuple
+        or any(type(name) is not str for name in COMMON)
+        or any(_schema_index(keys) is None for keys in sources[1:4])
+    ):
         return schema(kind)
     table = schema(kind)
     while len(_RENDER_SCHEMAS) >= 32:
@@ -305,13 +445,17 @@ def owns(model, symbol):
     joins its meaning, and the registry keeps the symbol's evidence."""
     tree = f"{TREE.as_posix()}/"
     return symbol.key in model.file_evidence or (
-        bool(symbol.sources) and all(source.startswith(tree) for source in symbol.sources))
+        bool(symbol.sources) and all(source.startswith(tree) for source in symbol.sources)
+    )
 
 
 def evidence_layouts(link):
     """The layouts of the evidence locations of a stored link."""
-    return {item["at"].split(":", 1)[0] for item in link.get("evidence", ())
-            if isinstance(item, dict) and isinstance(item.get("at"), str) and ":" in item["at"]}
+    return {
+        item["at"].split(":", 1)[0]
+        for item in link.get("evidence", ())
+        if isinstance(item, dict) and isinstance(item.get("at"), str) and ":" in item["at"]
+    }
 
 
 def link_layouts(link):
@@ -320,7 +464,9 @@ def link_layouts(link):
     layouts = link.get("layouts")
     return evidence_layouts(link) | (
         {layout for layout in layouts if isinstance(layout, str)}
-        if isinstance(layouts, list) else set())
+        if isinstance(layouts, list)
+        else set()
+    )
 
 
 def files(root, overlay=None):
@@ -331,15 +477,19 @@ def files(root, overlay=None):
     for kind in vocab.KINDS:
         directory = root / TREE / kind
         if directory.is_dir():
-            found.update((kind, path.stem, path.relative_to(root))
-                         for path in directory.glob("*.toml"))
+            found.update(
+                (kind, path.stem, path.relative_to(root)) for path in directory.glob("*.toml")
+            )
     for path, text in (overlay or {}).items():
         path = Path(path)
         entry = (path.parent.name, path.stem, path)
         if text is None:
             found.discard(entry)
-        elif path.parent.parent == TREE and path.parent.name in vocab.KINDS \
-                and path.suffix == ".toml":
+        elif (
+            path.parent.parent == TREE
+            and path.parent.name in vocab.KINDS
+            and path.suffix == ".toml"
+        ):
             found.add(entry)
     return sorted(found, key=lambda entry: (vocab.KINDS.index(entry[0]), entry[1]))
 
@@ -360,6 +510,7 @@ def write(root, changes):
     A standalone write completes its file phase before removing its journal.
     """
     from kb import publication
+
     with publication.transaction(root, changes) as change:
         if change is not None:
             change.write(changes)
@@ -412,10 +563,14 @@ _NATIVE_IS_TABLE = _is_table
 
 
 def _partition(order, specs):
-    if (_is_table is not _NATIVE_IS_TABLE or Table is not _NATIVE_TABLE
-            or Array is not _NATIVE_ARRAY or Named is not _NATIVE_NAMED
-            or Table.inline is not _NATIVE_INLINE
-            or Table.__getattribute__ is not object.__getattribute__):
+    if (
+        _is_table is not _NATIVE_IS_TABLE
+        or Table is not _NATIVE_TABLE
+        or Array is not _NATIVE_ARRAY
+        or Named is not _NATIVE_NAMED
+        or Table.inline is not _NATIVE_INLINE
+        or Table.__getattribute__ is not object.__getattribute__
+    ):
         return None
     plain, nested = [], []
     for key in order:
@@ -466,8 +621,7 @@ def _table(lines, path, document, table, header):
                 entry = value[name]
                 if _empty(entry):
                     continue
-                _table(lines, inner + (name,), entry, spec.table,
-                       f"[{_dotted(inner + (name,))}]")
+                _table(lines, inner + (name,), entry, spec.table, f"[{_dotted(inner + (name,))}]")
         else:
             _table(lines, inner, value, spec, f"[{_dotted(inner)}]")
 
@@ -480,8 +634,9 @@ def _sorted(items, keys):
         return list(items)
 
     def order(item):
-        return tuple((0, type(item[key]).__name__, item[key]) if key in item else (1, "", 0)
-                     for key in keys)
+        return tuple(
+            (0, type(item[key]).__name__, item[key]) if key in item else (1, "", 0) for key in keys
+        )
 
     return sorted(items, key=order)
 
@@ -543,8 +698,11 @@ def _scalar(value, spec):
         return f'"{escape(value)}"'
     if isinstance(value, dict):
         table = spec if isinstance(spec, Table) else Table()
-        items = [f"{_key(key)} = {_scalar(value[key], table.spec(key))}"
-                 for key in table.order(value) if not _empty(value[key])]
+        items = [
+            f"{_key(key)} = {_scalar(value[key], table.spec(key))}"
+            for key in table.order(value)
+            if not _empty(value[key])
+        ]
         return "{" + ", ".join(items) + "}"
     if isinstance(value, list):
         return "[" + ", ".join(_scalar(item, spec) for item in value) + "]"
@@ -552,8 +710,10 @@ def _scalar(value, spec):
 
 
 def _array(prefix, values, spec):
-    single = [None if isinstance(item, str) and len(item) > SHORT else _scalar(item, spec)
-              for item in values]
+    single = [
+        None if isinstance(item, str) and len(item) > SHORT else _scalar(item, spec)
+        for item in values
+    ]
     if None not in single:
         line = prefix + "[" + ", ".join(single) + "]"
         if len(line) <= WIDTH:
@@ -575,11 +735,19 @@ def string_lines(text, prefix, suffix):
     escaped = escape(text)
     if len(text) <= SHORT:
         return [f'{prefix}"{escaped}"{suffix}']
-    if (type(text) is str and type(escaped) is str
-            and type(prefix) is str and type(suffix) is str
-            and len(escaped) <= 1024 and len(prefix) <= 64 and len(suffix) <= 64
-            and type(WIDTH) is int and 1 <= WIDTH <= 256
-            and _breaks is _NATIVE_BREAKS and _wrap_lines is _NATIVE_WRAP_LINES):
+    if (
+        type(text) is str
+        and type(escaped) is str
+        and type(prefix) is str
+        and type(suffix) is str
+        and len(escaped) <= 1024
+        and len(prefix) <= 64
+        and len(suffix) <= 64
+        and type(WIDTH) is int
+        and 1 <= WIDTH <= 256
+        and _breaks is _NATIVE_BREAKS
+        and _wrap_lines is _NATIVE_WRAP_LINES
+    ):
         return list(_string_program(escaped, prefix, suffix, WIDTH))
     return _wrap_lines(escaped, prefix, suffix, WIDTH)
 
@@ -644,7 +812,11 @@ def _canonical_error(kind, text):
     except tomllib.TOMLDecodeError as error:
         result = f"no TOML: {error}"
     else:
-        result = None if render(kind, document) == text else "differs from its canonical form; run `uv run kb fmt`"
+        result = (
+            None
+            if render(kind, document) == text
+            else "differs from its canonical form; run `uv run kb fmt`"
+        )
     if use_cache:
         if len(_CANONICAL_CACHE) >= _CANONICAL_CACHE_MAX:
             _CANONICAL_CACHE.clear()

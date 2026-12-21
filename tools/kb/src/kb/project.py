@@ -30,7 +30,8 @@ def load(root=repo.ROOT):
 def _hook():
     """The access guard of this working tree."""
     found = importlib.util.spec_from_file_location(
-        "kb_hook", Path(__file__).resolve().parents[2] / HOOK.name)
+        "kb_hook", Path(__file__).resolve().parents[2] / HOOK.name
+    )
     module = importlib.util.module_from_spec(found)
     found.loader.exec_module(module)
     return module
@@ -41,8 +42,7 @@ split, matches, markers = hook.split, hook.matches, hook.markers
 
 
 def tracked(root=repo.ROOT):
-    result = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True,
-                            check=True)
+    result = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True)
     return sorted(name for name in result.stdout.decode().split("\0") if name)
 
 
@@ -80,19 +80,17 @@ def current(root, entry):
     if section is None:
         return text
     span = section_span(text, section)
-    return None if span is None else text[span[0]:span[1]]
+    return None if span is None else text[span[0] : span[1]]
 
 
 def write(root=repo.ROOT, paths=(), check=False):
     """Render the projections of `kb`, or those of
     `paths`; return [(path, changed)]. With `check`, write nothing and
     return whether each file differs from its rendering."""
-    entries = [entry for entry in load(root)
-               if rendered(entry)]
+    entries = [entry for entry in load(root) if rendered(entry)]
     unknown = sorted(set(paths) - {entry["path"] for entry in entries})
     if unknown:
-        raise KbError(f"no projection that kb renders: {', '.join(unknown)}",
-                      code=2)
+        raise KbError(f"no projection that kb renders: {', '.join(unknown)}", code=2)
     done = []
     for entry in entries:
         if paths and entry["path"] not in paths:
@@ -112,7 +110,7 @@ def write(root=repo.ROOT, paths=(), check=False):
         span = section_span(old, section)
         if span is None:
             raise KbError(f"{file} has no markers {' '.join(markers(section))}", code=1)
-        new = old[:span[0]] + generator(entry)(root) + old[span[1]:]
+        new = old[: span[0]] + generator(entry)(root) + old[span[1] :]
         if new != old and not check:
             _replace(root / file, new)
         done.append((entry["path"], new != old))
@@ -137,8 +135,10 @@ def _paths(root, items, files):
         if "/" not in item:
             continue
         pattern = item.rstrip("/")
-        if any(matches(pattern, name) or name.startswith(pattern + "/") for name in files) \
-                or (root / pattern).exists():
+        if (
+            any(matches(pattern, name) or name.startswith(pattern + "/") for name in files)
+            or (root / pattern).exists()
+        ):
             continue
         missing.append(item)
     return missing
@@ -149,12 +149,17 @@ def _compare(root, entry, found):
     whose tracked files are `found`."""
     fix = f"(fix: uv run kb project {shlex.quote(entry['path'])})"
     files = renderings(root, entry)
-    failures = [f"{name}: matches {entry['path']} and is no file of its rendering "
-                f"(fix: git rm {shlex.quote(name)})" for name in sorted(set(found) - set(files))]
+    failures = [
+        f"{name}: matches {entry['path']} and is no file of its rendering "
+        f"(fix: git rm {shlex.quote(name)})"
+        for name in sorted(set(found) - set(files))
+    ]
     for name, text in sorted(files.items()):
         if not matches(split(entry["path"])[0], name):
-            failures.append(f"{name}: lies outside the path of projection {entry['path']} "
-                            f"(fix: {entry['generator']})")
+            failures.append(
+                f"{name}: lies outside the path of projection {entry['path']} "
+                f"(fix: {entry['generator']})"
+            )
         elif not (root / name).is_file():
             failures.append(f"{name}: missing {fix}")
         elif name not in found:
@@ -177,8 +182,10 @@ def check(root=repo.ROOT):
     for index, entry in enumerate(entries):
         where = f"{PATH.as_posix()}: projection {entry.get('path', index)}"
         if set(entry) - KEYS or REQUIRED - set(entry):
-            failures.append(f"{where}: keys {sorted(set(entry) - KEYS)} unknown, "
-                            f"{sorted(REQUIRED - set(entry))} missing {fix}")
+            failures.append(
+                f"{where}: keys {sorted(set(entry) - KEYS)} unknown, "
+                f"{sorted(REQUIRED - set(entry))} missing {fix}"
+            )
             continue
         if entry["read"] not in READ:
             failures.append(f"{where}: read {entry['read']!r} is none of {', '.join(READ)} {fix}")
@@ -188,8 +195,9 @@ def check(root=repo.ROOT):
             failures.append(f"{where}: path matches no tracked file {fix}")
         for name in found:
             if name in owners:
-                failures.append(f"{where}: {name} is also a file of projection {owners[name]} "
-                                f"{fix}")
+                failures.append(
+                    f"{where}: {name} is also a file of projection {owners[name]} {fix}"
+                )
             owners[name] = entry["path"]
         for key in ("inputs", "consumers"):
             for item in _paths(root, entry[key], files):
@@ -198,8 +206,9 @@ def check(root=repo.ROOT):
             try:
                 render = generator(entry)
             except (ImportError, AttributeError, ValueError):
-                failures.append(f"{where}: generator {entry['generator']} is no function of "
-                                f"kb {fix}")
+                failures.append(
+                    f"{where}: generator {entry['generator']} is no function of kb {fix}"
+                )
                 continue
             if not found:
                 continue
@@ -208,20 +217,31 @@ def check(root=repo.ROOT):
                 continue
             text = current(root, entry)
             if text is None:
-                failures.append(f"{file}: {section}: no markers {' '.join(markers(section))} "
-                                f"(fix: add them and run uv run kb project {shlex.quote(entry['path'])})")
+                failures.append(
+                    f"{file}: {section}: no markers {' '.join(markers(section))} "
+                    f"(fix: add them and run uv run kb project {shlex.quote(entry['path'])})"
+                )
             elif text != render(root):
-                failures.append(f"{file}: {section or 'file'}: differs from its rendering "
-                                f"(fix: uv run kb project {shlex.quote(entry['path'])})")
+                failures.append(
+                    f"{file}: {section or 'file'}: differs from its rendering "
+                    f"(fix: uv run kb project {shlex.quote(entry['path'])})"
+                )
         else:
-            words = [word for word in entry["generator"].split() if "/" in word
-                     and not word.startswith("-")]
+            words = [
+                word
+                for word in entry["generator"].split()
+                if "/" in word and not word.startswith("-")
+            ]
             for item in _paths(root, words, files):
                 failures.append(f"{where}: generator names {item}, which does not exist {fix}")
     trees = tuple(repo.config(root).get("guard", {}).get("trees", ()))
     for name in files:
-        if name in owners or name.startswith(trees) or not (root / name).is_file() \
-                or (root / name).is_symlink():
+        if (
+            name in owners
+            or name.startswith(trees)
+            or not (root / name).is_file()
+            or (root / name).is_symlink()
+        ):
             continue
         try:
             with (root / name).open(encoding="utf-8") as source:
@@ -229,8 +249,9 @@ def check(root=repo.ROOT):
         except (UnicodeDecodeError, OSError):
             continue
         if GENERATED.search(head):
-            failures.append(f"{name}: declares itself generated and no projection registers "
-                            f"it {fix}")
+            failures.append(
+                f"{name}: declares itself generated and no projection registers it {fix}"
+            )
     return failures
 
 

@@ -25,8 +25,9 @@ CANONICAL = "7mfk"
 SOURCE_KINDS = ("ram", "reg", "tbl", "const")
 ASSEMBLED = "paired"
 SENTINEL = "ffffffff"
-DYNAMIC = ("The publisher builds the response in a dedicated branch; the table slot holds "
-           f"{SENTINEL}.")
+DYNAMIC = (
+    f"The publisher builds the response in a dedicated branch; the table slot holds {SENTINEL}."
+)
 
 
 def inputs(root):
@@ -62,21 +63,40 @@ def declare(b, root):
         other = decoder.build_inventory(catalog[rom].path.read_bytes())
         differ = sorted({entry.did for entry in set(other) ^ set(entries)})
         if differ:
-            b.issue("audit", src, rom, f"the service 0x22 table differs from {layout.image} "
-                    f"at DID {', '.join(f'{did:04x}' for did in differ)}")
+            b.issue(
+                "audit",
+                src,
+                rom,
+                f"the service 0x22 table differs from {layout.image} "
+                f"at DID {', '.join(f'{did:04x}' for did in differ)}",
+            )
     pending = []
     for entry in entries:
         group = ("did", "number", entry.did)
         words = " ".join(f"{source:08x}" for source in entry.sources) or SENTINEL
-        key = b.symbol(CANONICAL, "did", entry.record_address, src, group=group, evidence=[{
-            "kind": "did-table", "supports": "identity",
-            "at": f"{CANONICAL}:{entry.record_address:08x}", "value": words}])
+        key = b.symbol(
+            CANONICAL,
+            "did",
+            entry.record_address,
+            src,
+            group=group,
+            evidence=[
+                {
+                    "kind": "did-table",
+                    "supports": "identity",
+                    "at": f"{CANONICAL}:{entry.record_address:08x}",
+                    "value": words,
+                }
+            ],
+        )
         b.props(group, {"number": entry.did, "width": entry.width, "level": "code"}, src)
         if not entry.sources:
             b.props(group, {"note": DYNAMIC}, src)
         assembled = entry.source_layout == ASSEMBLED
-        pending.extend((key, entry.did, source, offset if assembled else None)
-                       for offset, source in enumerate(entry.sources))
+        pending.extend(
+            (key, entry.did, source, offset if assembled else None)
+            for offset, source in enumerate(entry.sources)
+        )
     b.stash["dids"] = pending
 
 
@@ -88,8 +108,12 @@ def relate(b, root):
     for key, number, address, offset in b.stash.get("dids", ()):
         to = b.resolve(CANONICAL, address, SOURCE_KINDS, src)
         if to is None:
-            b.issue("references", src, key.key,
-                    f"source {address:08x} is no datum address of {CANONICAL}")
+            b.issue(
+                "references",
+                src,
+                key.key,
+                f"source {address:08x} is no datum address of {CANONICAL}",
+            )
             continue
         b.link(key, "source", to, src, props={} if offset is None else {"offset": offset})
         returned[to].add(number)

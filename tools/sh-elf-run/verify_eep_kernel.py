@@ -94,7 +94,9 @@ class VerificationError(RuntimeError):
     """Raised when build, static audit, byte-binding, or simulation fails."""
 
 
-def run_cmd(cmd: list[str], *, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
+def run_cmd(
+    cmd: list[str], *, env: dict[str, str] | None = None
+) -> subprocess.CompletedProcess[str]:
     proc = subprocess.run(cmd, capture_output=True, text=True, env=env, check=False)
     if proc.returncode != 0:
         raise VerificationError(
@@ -166,11 +168,17 @@ def bind_object_section(
     relocs = read_dir32_reloc_offsets(obj).get(obj_section, set())
 
     _, obj_sec_size = read_section_info(obj, obj_section)
-    obj_sec_bytes = dump_section(obj, obj_section, work / f"{obj.stem}.{obj_section.strip('.')}.obj.bin")
+    obj_sec_bytes = dump_section(
+        obj, obj_section, work / f"{obj.stem}.{obj_section.strip('.')}.obj.bin"
+    )
     if len(obj_sec_bytes) != obj_sec_size or obj_sec_size == 0:
         raise VerificationError(f"{obj}: unexpected {obj_section} size {len(obj_sec_bytes)}")
 
-    if anchor_symbol not in prod_syms or anchor_symbol not in sim_syms or anchor_symbol not in obj_syms:
+    if (
+        anchor_symbol not in prod_syms
+        or anchor_symbol not in sim_syms
+        or anchor_symbol not in obj_syms
+    ):
         raise VerificationError(f"missing anchor symbol {anchor_symbol!r} for {obj}:{obj_section}")
 
     anchor_obj_off = obj_syms[anchor_symbol][0]
@@ -265,19 +273,31 @@ def build_and_verify(
         harness_o = work / "eep_kernel_harness.o"
 
         # 1. Compile kernel units once (shared identically between production and simulator).
-        run_cmd([AS, "--big", "--isa=sh2e", "-o", str(entry_o), str(KERNEL_DIR / "eep_kernel_entry.s")])
+        run_cmd(
+            [AS, "--big", "--isa=sh2e", "-o", str(entry_o), str(KERNEL_DIR / "eep_kernel_entry.s")]
+        )
         run_cmd([GCC, *CFLAGS, "-c", "-o", str(kernel_o), str(KERNEL_DIR / "eep_kernel.c")])
         run_cmd([GCC, *CFLAGS, "-c", "-o", str(loop_o), str(KERNEL_DIR / "eep_kernel_loop.c")])
 
         # 2. Link production 0xFFFF8500 ELF and build RIPEMD-160 framed image.
         prod_elf = work / "eep_kernel_prod.elf"
         prod_raw = work / "eep_kernel_prod.raw"
-        run_cmd([
-            GCC, "-m2e", "-mb", "-nostdlib", "-nostartfiles",
-            "-T", str(KERNEL_DIR / "eep_kernel.ld"),
-            "-o", str(prod_elf),
-            str(entry_o), str(kernel_o), str(loop_o),
-        ])
+        run_cmd(
+            [
+                GCC,
+                "-m2e",
+                "-mb",
+                "-nostdlib",
+                "-nostartfiles",
+                "-T",
+                str(KERNEL_DIR / "eep_kernel.ld"),
+                "-o",
+                str(prod_elf),
+                str(entry_o),
+                str(kernel_o),
+                str(loop_o),
+            ]
+        )
         run_cmd([OBJCOPY, "-O", "binary", str(prod_elf), str(prod_raw)])
 
         raw_body = prod_raw.read_bytes()
@@ -344,17 +364,36 @@ def build_and_verify(
         sim_ld = work / "sim_bss.ld"
         sim_ld.write_text(SIM_BSS_LINKER_FRAGMENT, encoding="ascii")
         sim_elf = work / "eep_kernel_sim.elf"
-        run_cmd([
-            GCC, "-m2e", "-mb", "-O2", "-Wall", "-Wextra", "-Werror",
-            f"-I{KERNEL_DIR}",
-            "-c", "-o", str(harness_o), str(HARNESS_C),
-        ])
-        run_cmd([
-            GCC, "-m2e", "-mb",
-            "-Wl,-T", str(sim_ld),
-            "-o", str(sim_elf),
-            str(harness_o), str(entry_o), str(kernel_o),
-        ])
+        run_cmd(
+            [
+                GCC,
+                "-m2e",
+                "-mb",
+                "-O2",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                f"-I{KERNEL_DIR}",
+                "-c",
+                "-o",
+                str(harness_o),
+                str(HARNESS_C),
+            ]
+        )
+        run_cmd(
+            [
+                GCC,
+                "-m2e",
+                "-mb",
+                "-Wl,-T",
+                str(sim_ld),
+                "-o",
+                str(sim_elf),
+                str(harness_o),
+                str(entry_o),
+                str(kernel_o),
+            ]
+        )
 
         # 5. Complete section-level byte binding between production 0xFFFF8500 ELF and simulator ELF
         #    (covers every global and static function in eep_kernel_entry.o and eep_kernel.o).
@@ -382,7 +421,9 @@ def build_and_verify(
             raise VerificationError(f"unexpected simulator stderr:\n{sim_proc.stderr}")
         sim_out = sim_proc.stdout.strip()
         if "VQ_SH_ELF_EEP_KERNEL status=PASS" not in sim_out:
-            raise VerificationError(f"simulator harness did not report PASS:\n{sim_out}\n{sim_proc.stderr}")
+            raise VerificationError(
+                f"simulator harness did not report PASS:\n{sim_out}\n{sim_proc.stderr}"
+            )
 
         if output_bin is not None:
             output_bin.parent.mkdir(parents=True, exist_ok=True)
@@ -426,7 +467,9 @@ def build_and_verify(
 
 def build_payload_module() -> str:
     """Build, audit, simulate, and render eep_kernel_payload.py text."""
-    result = build_and_verify(output_bin=None, write_payload=False, check_payload=False, verbose=False)
+    result = build_and_verify(
+        output_bin=None, write_payload=False, check_payload=False, verbose=False
+    )
     return str(result["payload_text"])
 
 
@@ -437,7 +480,9 @@ def verify(verbose: bool = False) -> dict[str, object]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=None, help="Optional path to write framed 0xFFFF8500 binary")
+    parser.add_argument(
+        "--output", type=Path, default=None, help="Optional path to write framed 0xFFFF8500 binary"
+    )
     parser.add_argument(
         "--write-payload",
         action="store_true",
@@ -446,7 +491,9 @@ def main() -> int:
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args()
     try:
-        build_and_verify(output_bin=args.output, write_payload=args.write_payload, verbose=args.verbose)
+        build_and_verify(
+            output_bin=args.output, write_payload=args.write_payload, verbose=args.verbose
+        )
         return 0
     except VerificationError as exc:
         print(f"VQ_SH_ELF_EEP_KERNEL_VERIFY status=FAIL error={exc}", file=sys.stderr)

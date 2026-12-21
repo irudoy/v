@@ -37,9 +37,7 @@ class _VqLiveTuningPoolMixin:
         errors: list[str] = []
 
         for alloc in self.active_slots:
-            expected = bytes(
-                self._session.working[alloc.rom_addr : alloc.rom_addr + alloc.length]
-            )
+            expected = bytes(self._session.working[alloc.rom_addr : alloc.rom_addr + alloc.length])
             try:
                 actual = self._provider.read_bytes(
                     ltp.READ_REGION_POOL, alloc.pool_off, alloc.length
@@ -62,23 +60,16 @@ class _VqLiveTuningPoolMixin:
             else:
                 for pos in range(alloc.rom_addr, alloc.rom_addr + alloc.length):
                     if (
-                        self._cell_states.get(pos)
-                        in (LiveSyncState.PENDING, LiveSyncState.FAILED)
+                        self._cell_states.get(pos) in (LiveSyncState.PENDING, LiveSyncState.FAILED)
                         or self._session.working[pos] != self._session.stock_bytes[pos]
                     ):
                         self._cell_states[pos] = LiveSyncState.SYNCED
 
-        for (scalar_id, wire_sub_off), (rom_off, width) in sorted(
-            self._synced_scalars.items()
-        ):
+        for (scalar_id, wire_sub_off), (rom_off, width) in sorted(self._synced_scalars.items()):
             spec = self._scalar_spec(scalar_id)
             if spec is None:
                 continue
-            region = (
-                ltp.READ_REGION_MS_LIMITERS
-                if spec.requires_mscf
-                else ltp.READ_REGION_SCALARS
-            )
+            region = ltp.READ_REGION_MS_LIMITERS if spec.requires_mscf else ltp.READ_REGION_SCALARS
             read_off = spec.shadow_off + wire_sub_off
             expected = bytes(self._session.working[rom_off : rom_off + width])
             try:
@@ -129,9 +120,7 @@ class _VqLiveTuningPoolMixin:
                 return idx
         return None
 
-    def _find_pool_span_in(
-        self, spans: list[tuple[int, int]], length: int
-    ) -> int | None:
+    def _find_pool_span_in(self, spans: list[tuple[int, int]], length: int) -> int | None:
         """First-fit 4-byte-aligned gap of ``length`` bytes among ``spans``."""
         if length <= 0 or length > self._pool_size:
             return None
@@ -223,22 +212,14 @@ class _VqLiveTuningPoolMixin:
         spec = self._scalar_spec(owner.scalar_id)
         assert spec is not None
         base_sub = owner.sub_off if owner.sub_off is not None else 0
-        elem_rels = sorted(
-            {((pos - owner.rom_addr) // spec.width) * spec.width for pos in offsets}
-        )
-        region = (
-            ltp.READ_REGION_MS_LIMITERS
-            if spec.requires_mscf
-            else ltp.READ_REGION_SCALARS
-        )
+        elem_rels = sorted({((pos - owner.rom_addr) // spec.width) * spec.width for pos in offsets})
+        region = ltp.READ_REGION_MS_LIMITERS if spec.requires_mscf else ltp.READ_REGION_SCALARS
 
         for elem_rel in elem_rels:
             rom_off = owner.rom_addr + elem_rel
             wire_sub = base_sub + elem_rel
             data = bytes(self._session.working[rom_off : rom_off + spec.width])
-            st = self._provider.scalar_set(
-                owner.scalar_id, wire_sub, data, self._next_seq7()
-            )
+            st = self._provider.scalar_set(owner.scalar_id, wire_sub, data, self._next_seq7())
             if st != ltp.Status.OK:
                 for p in range(rom_off, rom_off + spec.width):
                     self._cell_states[p] = LiveSyncState.FAILED
@@ -280,8 +261,7 @@ class _VqLiveTuningPoolMixin:
                 for p in range(owner.rom_addr, owner.rom_addr + owner.byte_length):
                     self._cell_states[p] = LiveSyncState.FAILED
                 raise LiveTuningError(
-                    f"Staging axis update failed for {owner.table_name}: "
-                    f"{_status_name(ltp, st)}.",
+                    f"Staging axis update failed for {owner.table_name}: {_status_name(ltp, st)}.",
                     status=_status_or_none(ltp, st),
                 )
             verify_off = alloc.pool_off
@@ -317,9 +297,7 @@ class _VqLiveTuningPoolMixin:
             self._slots[alloc.slot] = alloc
             verify_off = new_off
 
-        actual = self._provider.read_bytes(
-            ltp.READ_REGION_POOL, verify_off, owner.byte_length
-        )
+        actual = self._provider.read_bytes(ltp.READ_REGION_POOL, verify_off, owner.byte_length)
         if actual != axis_bytes:
             self._transport_ram_diverged = True
             self._recompute_ram_diverged()
@@ -378,17 +356,14 @@ class _VqLiveTuningPoolMixin:
             new_off = self._allocate_pool_span(owner.byte_length)
             if new_off is not None:
                 full_data = bytes(
-                    self._session.working[
-                        owner.rom_addr : owner.rom_addr + owner.byte_length
-                    ]
+                    self._session.working[owner.rom_addr : owner.rom_addr + owner.byte_length]
                 )
                 st = self._provider.write_ping_pong(alloc.slot, new_off, full_data)
                 if st != ltp.Status.OK:
                     for rel in unique_rel:
                         self._cell_states[owner.rom_addr + rel] = LiveSyncState.FAILED
                     raise LiveTuningError(
-                        f"Ping-pong write failed on {owner.table_name}: "
-                        f"{_status_name(ltp, st)}.",
+                        f"Ping-pong write failed on {owner.table_name}: {_status_name(ltp, st)}.",
                         status=_status_or_none(ltp, st),
                     )
                 next_gen = (alloc.gen + 1) & 0xFF
@@ -403,9 +378,7 @@ class _VqLiveTuningPoolMixin:
                     table_name=alloc.table_name,
                 )
                 self._slots[alloc.slot] = alloc
-                actual = self._provider.read_bytes(
-                    ltp.READ_REGION_POOL, new_off, owner.byte_length
-                )
+                actual = self._provider.read_bytes(ltp.READ_REGION_POOL, new_off, owner.byte_length)
                 if actual != full_data:
                     self._transport_ram_diverged = True
                     self._recompute_ram_diverged()
@@ -439,17 +412,13 @@ class _VqLiveTuningPoolMixin:
             runs = aligned_runs
 
         chunk_step = (
-            max(w, (self._staging_size // w) * w)
-            if w <= self._staging_size
-            else self._staging_size
+            max(w, (self._staging_size // w) * w) if w <= self._staging_size else self._staging_size
         )
 
         for start_rel, end_rel in runs:
             run_len = end_rel - start_rel
             data = bytes(
-                self._session.working[
-                    owner.rom_addr + start_rel : owner.rom_addr + end_rel
-                ]
+                self._session.working[owner.rom_addr + start_rel : owner.rom_addr + end_rel]
             )
             pool_off = alloc.pool_off + start_rel
 
@@ -474,9 +443,7 @@ class _VqLiveTuningPoolMixin:
             else:
                 for chunk_off in range(0, run_len, chunk_step):
                     chunk = data[chunk_off : chunk_off + chunk_step]
-                    st = self._provider.write_staging(
-                        alloc.slot, pool_off + chunk_off, chunk
-                    )
+                    st = self._provider.write_staging(alloc.slot, pool_off + chunk_off, chunk)
                     if st != ltp.Status.OK:
                         self._mark_run_failed(owner.rom_addr, start_rel, end_rel)
                         raise LiveTuningError(

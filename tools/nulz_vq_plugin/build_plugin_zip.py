@@ -85,7 +85,9 @@ ROM_DEFS_REPO_REL = "defs/rom-defs"
 ROM_DEFS_ZIP_DIR = "data/rom-defs"
 ROM_DEFS_INDEX_NAME = "index.json"
 
-_REWRITE_FROM_DOT = re.compile(r"^(\s*)from tools\.hitachi_flasher\.([A-Za-z0-9_]+)\b", re.MULTILINE)
+_REWRITE_FROM_DOT = re.compile(
+    r"^(\s*)from tools\.hitachi_flasher\.([A-Za-z0-9_]+)\b", re.MULTILINE
+)
 _REWRITE_FROM_ROOT = re.compile(r"^(\s*)from tools\.hitachi_flasher import\b", re.MULTILINE)
 _REWRITE_LT_CRC_IMPORT = re.compile(
     r"^from tools\.logs\.can_telemetry_schema import crc16_ccitt_false\s*$",
@@ -93,18 +95,18 @@ _REWRITE_LT_CRC_IMPORT = re.compile(
 )
 
 _INLINE_CRC16_CCITT_FALSE = (
-    'def crc16_ccitt_false(data: bytes) -> int:\n'
+    "def crc16_ccitt_false(data: bytes) -> int:\n"
     '    """Compute CRC-16/CCITT-FALSE over ``data``."""\n'
-    '    value = 0xFFFF\n'
-    '    for byte in bytes(data):\n'
-    '        value ^= byte << 8\n'
-    '        for _ in range(8):\n'
-    '            value = (\n'
-    '                ((value << 1) ^ 0x1021) & 0xFFFF\n'
-    '                if value & 0x8000\n'
-    '                else (value << 1) & 0xFFFF\n'
-    '            )\n'
-    '    return value'
+    "    value = 0xFFFF\n"
+    "    for byte in bytes(data):\n"
+    "        value ^= byte << 8\n"
+    "        for _ in range(8):\n"
+    "            value = (\n"
+    "                ((value << 1) ^ 0x1021) & 0xFFFF\n"
+    "                if value & 0x8000\n"
+    "                else (value << 1) & 0xFFFF\n"
+    "            )\n"
+    "    return value"
 )
 
 
@@ -250,9 +252,9 @@ def _split_rom_defs(rom_defs_path: Path, *, repo_root: Path) -> list[tuple[str, 
         if generated_by:
             sup_payload["generated_by"] = generated_by
         sup_payload["supersessions"] = supersessions
-        sup_raw = (
-            json.dumps(sup_payload, separators=(",", ":"), ensure_ascii=True) + "\n"
-        ).encode("utf-8")
+        sup_raw = (json.dumps(sup_payload, separators=(",", ":"), ensure_ascii=True) + "\n").encode(
+            "utf-8"
+        )
         out.append((f"{ROM_DEFS_ZIP_DIR}/supersessions.romdef.json", sup_raw))
     return out
 
@@ -324,9 +326,7 @@ def build_plugin_archive(
         raise FileNotFoundError(
             f"required live_tuning_protocol.py missing or symlink: {lt_proto_src}"
         )
-    lt_proto_rewritten = _rewrite_live_tuning_protocol(
-        lt_proto_src.read_text(encoding="utf-8")
-    )
+    lt_proto_rewritten = _rewrite_live_tuning_protocol(lt_proto_src.read_text(encoding="utf-8"))
     entries.append(("live_tuning_protocol.py", lt_proto_rewritten.encode("utf-8")))
 
     # 3. Bundled data pack (pack.toml + telemetry schema + watch catalog + split ROM defs)

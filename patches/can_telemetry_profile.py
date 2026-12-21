@@ -103,17 +103,13 @@ class Manifest:
     @property
     def frame_sources(self):
         slots = {
-            (frame, offset): None
-            for frame in range(self.core_frame_count)
-            for offset in range(8)
+            (frame, offset): None for frame in range(self.core_frame_count) for offset in range(8)
         }
         for field in self.fields:
             for index, address in enumerate(field.byte_sources):
                 slots[(field.frame, field.offset + index)] = address
         return tuple(
-            slots[(frame, offset)]
-            for frame in range(self.core_frame_count)
-            for offset in range(8)
+            slots[(frame, offset)] for frame in range(self.core_frame_count) for offset in range(8)
         )
 
 
@@ -133,25 +129,17 @@ def _require_keys(table, required, optional, context):
 def _active_ram(path=RESERVATIONS):
     with Path(path).open("rb") as source:
         ledger = tomllib.load(source)
-    return tuple(
-        (row["owner"], row["start"], row["end"]) for row in ledger["active_ram"]
-    )
+    return tuple((row["owner"], row["start"], row["end"]) for row in ledger["active_ram"])
 
 
 def _runtime_state_spans(path=RESERVATIONS):
     allocations = _active_ram(path)
     spans = tuple(
-        (start, end)
-        for owner, start, end in allocations
-        if owner in RUNTIME_STATE_OWNERS
+        (start, end) for owner, start, end in allocations if owner in RUNTIME_STATE_OWNERS
     )
-    missing = sorted(
-        set(RUNTIME_STATE_OWNERS) - {owner for owner, _s, _e in allocations}
-    )
+    missing = sorted(set(RUNTIME_STATE_OWNERS) - {owner for owner, _s, _e in allocations})
     if missing:
-        raise ValueError(
-            f"{Path(path).name}: no active runtime state span of {', '.join(missing)}"
-        )
+        raise ValueError(f"{Path(path).name}: no active runtime state span of {', '.join(missing)}")
     return spans
 
 
@@ -183,9 +171,7 @@ def _parse_field(raw, *, context, core_frame_count, config_addr, runtime_spans):
         or type(field.signed) is not bool
         or not isinstance(field.scale, str)
         or not field.scale
-        or field.kind not in {
-            "ecu_ram", "telemetry_state", "runtime_state", "rom_configuration"
-        }
+        or field.kind not in {"ecu_ram", "telemetry_state", "runtime_state", "rom_configuration"}
     ):
         raise ValueError(f"{context}: invalid field contract")
     if field.kind == "ecu_ram" and not (
@@ -198,8 +184,7 @@ def _parse_field(raw, *, context, core_frame_count, config_addr, runtime_spans):
     ):
         raise ValueError(f"{context}: telemetry source is outside state or watch header RAM")
     if field.kind == "runtime_state" and not any(
-        start <= field.source and field.source + field.width <= end
-        for start, end in runtime_spans
+        start <= field.source and field.source + field.width <= end for start, end in runtime_spans
     ):
         raise ValueError(f"{context}: runtime state source is outside active runtime RAM")
     if field.kind == "rom_configuration" and not (
@@ -215,8 +200,12 @@ def load_manifest(path=DEFAULT_SOURCE):
     res_path = Path(RESERVATIONS)
     res_st = res_path.stat()
     return _load_manifest_cached(
-        path.resolve(), st.st_mtime_ns, st.st_size,
-        res_path.resolve(), res_st.st_mtime_ns, res_st.st_size,
+        path.resolve(),
+        st.st_mtime_ns,
+        st.st_size,
+        res_path.resolve(),
+        res_st.st_mtime_ns,
+        res_st.st_size,
     )
 
 
@@ -225,12 +214,26 @@ def _load_manifest_cached(path, _mtime_ns, _size, _res_path, _res_mtime_ns, _res
     with path.open("rb") as source:
         raw = tomllib.load(source)
     root_keys = {
-        "schema_version", "rom", "protocol_version", "byte_order", "mailbox",
-        "candidate_can_id", "control_can_id_offset", "candidate_tick_divisor",
-        "base_tick_numerator", "pphi_hz", "core_frame_count",
-        "watch_frame_offset", "watch_max_groups", "watch_max_bytes_per_group",
-        "table_address", "table_end", "configuration_address", "state_address",
-        "frame", "field",
+        "schema_version",
+        "rom",
+        "protocol_version",
+        "byte_order",
+        "mailbox",
+        "candidate_can_id",
+        "control_can_id_offset",
+        "candidate_tick_divisor",
+        "base_tick_numerator",
+        "pphi_hz",
+        "core_frame_count",
+        "watch_frame_offset",
+        "watch_max_groups",
+        "watch_max_bytes_per_group",
+        "table_address",
+        "table_end",
+        "configuration_address",
+        "state_address",
+        "frame",
+        "field",
     }
     _require_keys(raw, root_keys, (), path.name)
     if (
@@ -385,11 +388,7 @@ def _field_json(field):
         **terms,
     }
     if field.dashboard is not None:
-        cleaned = {
-            k: v
-            for k, v in field.dashboard.items()
-            if k not in _DEAD_TK_DASHBOARD_KEYS
-        }
+        cleaned = {k: v for k, v in field.dashboard.items() if k not in _DEAD_TK_DASHBOARD_KEYS}
         if cleaned:
             result["dashboard"] = cleaned
     return result
@@ -483,9 +482,7 @@ def _source_label(field, allocations):
             if start <= field.source and field.source + field.width <= end
         ]
         if len(owners) != 1:
-            raise ValueError(
-                f"{field.name}: source lies in no single active RAM allocation"
-            )
+            raise ValueError(f"{field.name}: source lies in no single active RAM allocation")
         where = f"`{owners[0]}` RAM"
     return f"{where} `0x{field.source:08X}`"
 
@@ -568,7 +565,10 @@ def generate(
         (Path(schema), render_schema(manifest)),
         (Path(identity), render_identity(manifest)),
         (Path(watch_catalog), can_telemetry_watch_catalog.render_catalog()),
-        (Path(specification), update_section(specification, SPECIFICATION_SECTION, render_specification(manifest))),
+        (
+            Path(specification),
+            update_section(specification, SPECIFICATION_SECTION, render_specification(manifest)),
+        ),
     )
     if check:
         stale = [

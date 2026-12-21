@@ -6,9 +6,12 @@ from kb.model import Builder, SymbolKey
 
 def builder():
     layouts = repo.layouts()
-    return Builder(layouts, compile.spaces(repo.config()),
-                   {"7mfk": frozenset({0x26740}), "jk00d": frozenset({0x27344})},
-                   {"7mfk": (0x8200, 0x20000)})
+    return Builder(
+        layouts,
+        compile.spaces(repo.config()),
+        {"7mfk": frozenset({0x26740}), "jk00d": frozenset({0x27344})},
+        {"7mfk": (0x8200, 0x20000)},
+    )
 
 
 class MeaningTest(unittest.TestCase):
@@ -87,17 +90,22 @@ class MeaningTest(unittest.TestCase):
         b.join(kernel, b.symbol("jk00d", "fn", 0x27344, "b.csv"), "c.csv")
         b.join(wrapper, homolog, "c.csv")
         b.join(wrapper, b.symbol("1me3b", "fn", 0x2AA48, "d.csv"), "e.csv")
-        b.keys(SymbolKey("1me3b", "fn", 0x2AA48), {"interp": {
-            "kernel": SymbolKey("1me3b", "fn", 0x2AA48), "cols": 16}}, "d.csv")
-        b.keys(homolog, {"interp": {"kernel": SymbolKey("jk00d", "fn", 0x27344), "cols": 16}},
-               "b.csv")
+        b.keys(
+            SymbolKey("1me3b", "fn", 0x2AA48),
+            {"interp": {"kernel": SymbolKey("1me3b", "fn", 0x2AA48), "cols": 16}},
+            "d.csv",
+        )
+        b.keys(
+            homolog, {"interp": {"kernel": SymbolKey("jk00d", "fn", 0x27344), "cols": 16}}, "b.csv"
+        )
         b.keys(wrapper, {"interp": {"kernel": kernel, "cols": 16}}, "a.csv")
         model = b.finish()
         meaning = model.meaning_of(wrapper)
         self.assertEqual(meaning.props["interp"], {"kernel": kernel, "cols": 16})
         self.assertNotIn("interp", meaning.symbols["jk00d"].props)
-        self.assertEqual(meaning.symbols["1me3b"].props["interp"]["kernel"],
-                         SymbolKey("1me3b", "fn", 0x2AA48))
+        self.assertEqual(
+            meaning.symbols["1me3b"].props["interp"]["kernel"], SymbolKey("1me3b", "fn", 0x2AA48)
+        )
         self.assertEqual(b.issues, [])
 
 
@@ -114,8 +122,10 @@ class LinkTest(unittest.TestCase):
         self.assertIs(links[0xFFFF120E].owner, links[0xFFFF120E].to)
         self.assertIs(links[0xFFFF1220].to, model.meaning_of(word))
         self.assertEqual([link.offset for link in links.values()], [0x12, 0x12])
-        self.assertEqual([link.props for link in links.values()],
-                         [{"relies": "structure"}, {"relies": "structure"}])
+        self.assertEqual(
+            [link.props for link in links.values()],
+            [{"relies": "structure"}, {"relies": "structure"}],
+        )
 
     def test_a_relation_stated_at_both_ends_is_one_link(self):
         b = builder()
@@ -137,13 +147,17 @@ class LinkTest(unittest.TestCase):
         resolve = lambda address, kinds: b.resolve("7mfk", address, kinds, "t")
         self.assertEqual(resolve(0x125EA, ("tbl", "axis")), SymbolKey("7mfk", "axis", 0x125EA))
         self.assertEqual(resolve(0x26740, ("ram", "reg", "fn")), SymbolKey("7mfk", "fn", 0x26740))
-        self.assertEqual(resolve(0xFFFF2458, ("ram", "reg", "fn")),
-                         SymbolKey("7mfk", "ram", 0xFFFF2458))
+        self.assertEqual(
+            resolve(0xFFFF2458, ("ram", "reg", "fn")), SymbolKey("7mfk", "ram", 0xFFFF2458)
+        )
         self.assertEqual(resolve(0xFFFFE80C, ("ram", "reg")), SymbolKey("7mfk", "reg", 0xFFFFE80C))
-        self.assertEqual(resolve(0x12000, ("ram", "reg", "axis", "fn", "tbl")),
-                         SymbolKey("7mfk", "tbl", 0x12000))
-        self.assertEqual(resolve(0x30000, ("ram", "reg", "fn", "tbl", "const")),
-                         SymbolKey("7mfk", "const", 0x30000))
+        self.assertEqual(
+            resolve(0x12000, ("ram", "reg", "axis", "fn", "tbl")), SymbolKey("7mfk", "tbl", 0x12000)
+        )
+        self.assertEqual(
+            resolve(0x30000, ("ram", "reg", "fn", "tbl", "const")),
+            SymbolKey("7mfk", "const", 0x30000),
+        )
         self.assertEqual(resolve(0x30004, ("tbl", "axis")), SymbolKey("7mfk", "tbl", 0x30004))
         self.assertEqual(resolve(0x30008, ("ram", "reg", "fn")), None)
         self.assertTrue(b.symbols[SymbolKey("7mfk", "fn", 0x26740)].implicit)
@@ -160,17 +174,35 @@ class LinkTest(unittest.TestCase):
 
     def test_a_table_of_named_entries_of_a_target_takes_the_entries_of_every_source(self):
         b = builder()
-        b.target("rolling_launch", "7mfk", "a.toml", status="supported", props={
-            "allocations": {"flags": {"address": "ffff5d42", "width": 2}}})
-        b.target("rolling_launch", "7mfk", "b.toml", props={
-            "allocations": {"phase": {"address": "ffff5d40", "width": 1},
-                            "flags": {"address": "ffff5d44", "width": 2}}})
-        self.assertEqual(b.targets[("rolling_launch", "7mfk")].props["allocations"],
-                         {"flags": {"address": "ffff5d42", "width": 2},
-                          "phase": {"address": "ffff5d40", "width": 1}})
-        self.assertEqual([(issue.check, issue.subject) for issue in b.issues],
-                         [("audit", "rolling_launch@7mfk allocations")])
-
+        b.target(
+            "rolling_launch",
+            "7mfk",
+            "a.toml",
+            status="supported",
+            props={"allocations": {"flags": {"address": "ffff5d42", "width": 2}}},
+        )
+        b.target(
+            "rolling_launch",
+            "7mfk",
+            "b.toml",
+            props={
+                "allocations": {
+                    "phase": {"address": "ffff5d40", "width": 1},
+                    "flags": {"address": "ffff5d44", "width": 2},
+                }
+            },
+        )
+        self.assertEqual(
+            b.targets[("rolling_launch", "7mfk")].props["allocations"],
+            {
+                "flags": {"address": "ffff5d42", "width": 2},
+                "phase": {"address": "ffff5d40", "width": 1},
+            },
+        )
+        self.assertEqual(
+            [(issue.check, issue.subject) for issue in b.issues],
+            [("audit", "rolling_launch@7mfk allocations")],
+        )
 
 
 class RequiredTest(unittest.TestCase):
@@ -181,19 +213,28 @@ class RequiredTest(unittest.TestCase):
         b.symbol("jk00d", "ram", 0xFFFF1034, "c.csv", group=group)
         b.name(group, "normalized_load", "field", "p.toml")
         b.status(group, "1nd", "unresolved", "c.csv")
-        b.entity("field", "load_raw", "p.toml", props={"origin": "ecu_ram"},
-                 refs={"source": [source]})
+        b.entity(
+            "field", "load_raw", "p.toml", props={"origin": "ecu_ram"}, refs={"source": [source]}
+        )
         b.entity("field", "tick16", "p.toml", props={"origin": "telemetry_state"})
-        b.entity("feature", "can_telemetry", "p.toml",
-                 refs={"requires": [("field", "load_raw"), ("field", "tick16")]})
+        b.entity(
+            "feature",
+            "can_telemetry",
+            "p.toml",
+            refs={"requires": [("field", "load_raw"), ("field", "tick16")]},
+        )
         for layout in ("7mfk", "jk00d", "1nd", "jk78c"):
             b.target("can_telemetry", layout, "p.toml", status="supported")
         model = b.finish()
         through = "can_telemetry via load_raw/field"
-        self.assertEqual(model.required(), {
-            ("normalized_load/ram", "1nd"): {through},
-            ("normalized_load/ram", "jk78c"): {through},
-            ("normalized_load/ram", "jk00c"): {"family"}})
+        self.assertEqual(
+            model.required(),
+            {
+                ("normalized_load/ram", "1nd"): {through},
+                ("normalized_load/ram", "jk78c"): {through},
+                ("normalized_load/ram", "jk00c"): {"family"},
+            },
+        )
 
     def test_a_target_requires_the_meanings_of_its_requires_on_its_layout(self):
         b = builder()
@@ -203,28 +244,40 @@ class RequiredTest(unittest.TestCase):
         b.name(group, "fuel_map", "file", "f.toml")
         b.entity("feature", "definitions", "d.toml")
         for layout in ("jk00d", "jk78c"):
-            b.target("definitions", layout, "d.toml", status="supported",
-                     props={"requires": [home]})
+            b.target(
+                "definitions", layout, "d.toml", status="supported", props={"requires": [home]}
+            )
         b.target("definitions", "1nd", "d.toml", status="supported")
-        self.assertEqual(b.finish().required(), {("fuel_map/tbl", "jk78c"): {"definitions"},
-                                                 ("fuel_map/tbl", "jk00c"): {"family"}})
+        self.assertEqual(
+            b.finish().required(),
+            {("fuel_map/tbl", "jk78c"): {"definitions"}, ("fuel_map/tbl", "jk00c"): {"family"}},
+        )
 
     def test_a_bound_catalog_feature_requires_its_meanings_on_all_l0_layouts_without_targets(self):
         b = builder()
-        b.layouts["parked"] = repo.Layout("parked", "parked_fam", "distinct-code", "SH7058",
-                                          "PARKED", ("PARKED",), has_l0=False)
+        b.layouts["parked"] = repo.Layout(
+            "parked", "parked_fam", "distinct-code", "SH7058", "PARKED", ("PARKED",), has_l0=False
+        )
         group = ("tbl", "file", "fuel_map")
         home = b.symbol("7mfk", "tbl", 0xA29A, "f.toml", group=group)
         b.name(group, "fuel_map", "file", "f.toml")
-        b.entity("feature", "parity_shared", "p.toml",
-                 props={"catalog": [{"order": 0}], "requirements_state": "bound"},
-                 refs={"requires": [home]})
+        b.entity(
+            "feature",
+            "parity_shared",
+            "p.toml",
+            props={"catalog": [{"order": 0}], "requirements_state": "bound"},
+            refs={"requires": [home]},
+        )
         required = b.finish().required()
-        l0_without_home = {name for name, info in b.layouts.items()
-                           if repo.has_l0(info) and name != "7mfk"}
+        l0_without_home = {
+            name for name, info in b.layouts.items() if repo.has_l0(info) and name != "7mfk"
+        }
         self.assertEqual(
-            {layout for (key, layout), reqs in required.items()
-             if key == "fuel_map/tbl" and "parity_shared" in reqs},
+            {
+                layout
+                for (key, layout), reqs in required.items()
+                if key == "fuel_map/tbl" and "parity_shared" in reqs
+            },
             l0_without_home,
         )
         self.assertNotIn(("fuel_map/tbl", "parked"), required)

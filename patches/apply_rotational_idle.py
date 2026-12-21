@@ -84,9 +84,7 @@ def _final_write_offsets(layout, checksum_layout=None):
     checksum = set(rom_checksums.checksum_byte_offsets(checksum_layout))
     overlap = composition & checksum
     if overlap:
-        raise PatchError(
-            f"checksum overlaps Rotational Idle write set at {min(overlap):#x}"
-        )
+        raise PatchError(f"checksum overlaps Rotational Idle write set at {min(overlap):#x}")
     return composition | checksum, checksum
 
 
@@ -117,9 +115,8 @@ def patch_image(
             }
         if require_telemetry_endpoint:
             telemetry_layout = telemetry_layout or can_telemetry_layout.load_layout()
-            telemetry_payloads = (
-                telemetry_payloads
-                or can_telemetry_assembly.load_payloads(telemetry_layout)
+            telemetry_payloads = telemetry_payloads or can_telemetry_assembly.load_payloads(
+                telemetry_layout
             )
     except (KeyError, OSError, ValueError) as error:
         raise PatchError(str(error)) from error
@@ -127,19 +124,15 @@ def patch_image(
     source = bytes(source)
     if len(source) != checksum_layout.rom_size:
         raise PatchError(
-            f"{source_name}: source has {len(source)} bytes, expected "
-            f"{checksum_layout.rom_size}"
+            f"{source_name}: source has {len(source)} bytes, expected {checksum_layout.rom_size}"
         )
     source_digest = sha256(source)
     if expected_source_sha256 is not None and source_digest != expected_source_sha256:
         raise PatchError(
-            f"{source_name}: source SHA-256 is {source_digest}, expected "
-            f"{expected_source_sha256}"
+            f"{source_name}: source SHA-256 is {source_digest}, expected {expected_source_sha256}"
         )
     try:
-        source_verification = rom_checksums.require_valid(
-            source, checksum_layout, source_name
-        )
+        source_verification = rom_checksums.require_valid(source, checksum_layout, source_name)
     except rom_checksums.ChecksumError as error:
         raise PatchError(str(error)) from error
 
@@ -153,9 +146,7 @@ def patch_image(
             base=source,
             layout=ri_layout,
             blobs=ri_payloads,
-            configuration=(
-                rotational_idle.Calibration() if calibration is None else calibration
-            ),
+            configuration=(rotational_idle.Calibration() if calibration is None else calibration),
         )
         patched = bytes(rom_checksums.recalculate(composed.data, checksum_layout))
         output_verification = rom_checksums.require_valid(
@@ -168,9 +159,7 @@ def patch_image(
     changed = byte_diff.diff_offsets(source, patched)
     outside = changed - permitted
     if outside:
-        raise PatchError(
-            f"Rotational Idle output changes undeclared byte at {min(outside):#x}"
-        )
+        raise PatchError(f"Rotational Idle output changes undeclared byte at {min(outside):#x}")
     outside_checksum = byte_diff.diff_offsets(composed.data, patched) - checksum_offsets
     if outside_checksum:
         raise PatchError(

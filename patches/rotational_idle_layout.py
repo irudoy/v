@@ -171,14 +171,14 @@ def _load_layout_cached(path, _mtime_ns, _size) -> Layout:
     )
     code_regions = []
     for index, row in enumerate(raw["code_region"]):
-        _require_keys(
-            row, ("key", "start", "end", "entry"), f"code_region[{index}]"
+        _require_keys(row, ("key", "start", "end", "entry"), f"code_region[{index}]")
+        code_regions.append(
+            common.CodeRegion(
+                key=row["key"],
+                span=common.AddressRange(row["start"], row["end"], f"code.{row['key']}"),
+                entry=row["entry"],
+            )
         )
-        code_regions.append(common.CodeRegion(
-            key=row["key"],
-            span=common.AddressRange(row["start"], row["end"], f"code.{row['key']}"),
-            entry=row["entry"],
-        ))
     assembly_units = []
     for index, row in enumerate(raw["assembly_unit"]):
         _require_keys(
@@ -197,19 +197,21 @@ def _load_layout_cached(path, _mtime_ns, _size) -> Layout:
             ),
             f"assembly_unit[{index}]",
         )
-        assembly_units.append(common.AssemblyUnit(
-            key=row["key"],
-            source=row["source"],
-            span=common.AddressRange(row["start"], row["end"], f"assembly.{row['key']}"),
-            fill=row["fill"],
-            language=row["language"],
-            expected_sha256=_require_sha256(
-                row["expected_sha256"], f"assembly_unit[{index}].expected_sha256"
-            ),
-            instruction_count=row["instruction_count"],
-            data_bytes=row["data_bytes"],
-            code_regions=tuple(row["code_regions"]),
-        ))
+        assembly_units.append(
+            common.AssemblyUnit(
+                key=row["key"],
+                source=row["source"],
+                span=common.AddressRange(row["start"], row["end"], f"assembly.{row['key']}"),
+                fill=row["fill"],
+                language=row["language"],
+                expected_sha256=_require_sha256(
+                    row["expected_sha256"], f"assembly_unit[{index}].expected_sha256"
+                ),
+                instruction_count=row["instruction_count"],
+                data_bytes=row["data_bytes"],
+                code_regions=tuple(row["code_regions"]),
+            )
+        )
     hooks = []
     for index, row in enumerate(raw["hook"]):
         _require_keys(
@@ -217,14 +219,16 @@ def _load_layout_cached(path, _mtime_ns, _size) -> Layout:
             ("key", "address", "width", "stock", "replacement", "purpose"),
             f"hook[{index}]",
         )
-        hooks.append(common.Hook(
-            key=row["key"],
-            address=row["address"],
-            width=row["width"],
-            stock=row["stock"],
-            replacement=row["replacement"],
-            purpose=row["purpose"],
-        ))
+        hooks.append(
+            common.Hook(
+                key=row["key"],
+                address=row["address"],
+                width=row["width"],
+                stock=row["stock"],
+                replacement=row["replacement"],
+                purpose=row["purpose"],
+            )
+        )
     diagnostics = []
     for index, row in enumerate(raw["diagnostic"]):
         _require_keys(
@@ -232,14 +236,16 @@ def _load_layout_cached(path, _mtime_ns, _size) -> Layout:
             ("did", "pointer_address", "stock", "target", "width", "name"),
             f"diagnostic[{index}]",
         )
-        diagnostics.append(DiagnosticSlot(
-            did=row["did"],
-            pointer_address=row["pointer_address"],
-            stock=row["stock"],
-            target=row["target"],
-            width=row["width"],
-            name=row["name"],
-        ))
+        diagnostics.append(
+            DiagnosticSlot(
+                did=row["did"],
+                pointer_address=row["pointer_address"],
+                stock=row["stock"],
+                target=row["target"],
+                width=row["width"],
+                name=row["name"],
+            )
+        )
     default_cfg = bytes.fromhex("".join(raw["default_configuration"].split()))
     layout = Layout(
         schema_version=raw["schema_version"],
@@ -252,12 +258,8 @@ def _load_layout_cached(path, _mtime_ns, _size) -> Layout:
         expected_composition_sha256=_require_sha256(
             raw["expected_composition_sha256"], "expected_composition_sha256"
         ),
-        free_rom=common.AddressRange(
-            raw["free_rom_start"], raw["free_rom_end"], "free_rom"
-        ),
-        owned_rom=common.AddressRange(
-            raw["owned_rom_start"], raw["owned_rom_end"], "owned_rom"
-        ),
+        free_rom=common.AddressRange(raw["free_rom_start"], raw["free_rom_end"], "free_rom"),
+        owned_rom=common.AddressRange(raw["owned_rom_start"], raw["owned_rom_end"], "owned_rom"),
         reserved_rom=common.AddressRange(
             raw["reserved_rom_start"], raw["reserved_rom_end"], "reserved_rom"
         ),

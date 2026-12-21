@@ -57,8 +57,12 @@ def check_layout(layout, root=repo.ROOT, verified=None, *, census_plan=None, act
     elif manifest.get("image_sha256") != catalog[layout.image].sha256:
         fail(where, "image_sha256", "differs from the image catalog")
     if manifest.get("ghidra") != l0.repo.ghidra_version(root):
-        fail(where, "ghidra", f"{manifest.get('ghidra')!r} differs from the pin "
-             f"{l0.repo.ghidra_version(root)} in {l0.repo.GHIDRA_PIN}")
+        fail(
+            where,
+            "ghidra",
+            f"{manifest.get('ghidra')!r} differs from the pin "
+            f"{l0.repo.ghidra_version(root)} in {l0.repo.GHIDRA_PIN}",
+        )
     current = l0.scripts(root)
     recorded = manifest.get("scripts", {})
     for script in sorted(set(current) | set(recorded)):
@@ -103,7 +107,11 @@ def check_layout(layout, root=repo.ROOT, verified=None, *, census_plan=None, act
         if normal != text:
             fail(f"{shown}/{name}", "normal-form", "the file is not in normal form")
         elif rows != listed[name].get("rows"):
-            fail(f"{shown}/{name}", "rows", f"{rows} rows, the manifest lists {listed[name].get('rows')}")
+            fail(
+                f"{shown}/{name}",
+                "rows",
+                f"{rows} rows, the manifest lists {listed[name].get('rows')}",
+            )
         else:
             valid_files.add(name)
             if verified is not None:
@@ -194,16 +202,21 @@ def merges(layout_id, root=repo.ROOT):
     if not path.is_file():
         return []
     shown = (l0.MERGES / path.name).as_posix()
-    lines = [line for line in path.read_text(encoding="utf-8").splitlines()
-             if line.strip() and not line.startswith("#")]
+    lines = [
+        line
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.startswith("#")
+    ]
     reader = csv.reader(lines)
     if tuple(next(reader, ())) != l0.MERGE_HEADER:
         raise l0.KbError(f"{shown}: the header must be {','.join(l0.MERGE_HEADER)}")
     pairs, seen = [], set()
     for row in reader:
         if len(row) != 3 or not all(l0.ENTRY_RE.fullmatch(cell) for cell in row[:2]):
-            raise l0.KbError(f"{shown}: {','.join(row)}: expected entry,fragment,note with "
-                             "eight-digit addresses and no comma in the note")
+            raise l0.KbError(
+                f"{shown}: {','.join(row)}: expected entry,fragment,note with "
+                "eight-digit addresses and no comma in the note"
+            )
         entry, fragment = int(row[0], 16), int(row[1], 16)
         if fragment in seen or fragment == entry:
             raise l0.KbError(f"{shown}: {row[1]}: a fragment joins one other function")
@@ -217,8 +230,10 @@ def _join_failures(layout, base, present, root, image_data=None, ranges_ok=True)
     from kb import l0
 
     registry = (l0.MERGES / f"{layout.id}.csv").as_posix()
-    fix = (f"run MergeFuncs.java with {registry} on the program, then "
-           f"tools/ghidra/export-l0.sh {layout.id}")
+    fix = (
+        f"run MergeFuncs.java with {registry} on the program, then "
+        f"tools/ghidra/export-l0.sh {layout.id}"
+    )
     try:
         joins = l0.merges(layout.id, root)
     except l0.KbError as error:
@@ -234,16 +249,29 @@ def _join_failures(layout, base, present, root, image_data=None, ranges_ok=True)
     failures = []
     for entry, fragment in joins:
         if entry not in sizes:
-            failures.append(l0.Failure(registry, f"{entry:08x}",
-                                       "the entry is no function entry of the L0", fix))
+            failures.append(
+                l0.Failure(
+                    registry, f"{entry:08x}", "the entry is no function entry of the L0", fix
+                )
+            )
         elif fragment in sizes:
-            failures.append(l0.Failure(registry, f"{fragment:08x}",
-                                       f"the fragment of {entry:08x} is a function entry "
-                                       "of the L0", fix))
+            failures.append(
+                l0.Failure(
+                    registry,
+                    f"{fragment:08x}",
+                    f"the fragment of {entry:08x} is a function entry of the L0",
+                    fix,
+                )
+            )
         elif fragment not in bodies.get(entry, set()):
-            failures.append(l0.Failure(registry, f"{fragment:08x}",
-                                       f"the fragment lies outside the body of {entry:08x}",
-                                       fix))
+            failures.append(
+                l0.Failure(
+                    registry,
+                    f"{fragment:08x}",
+                    f"the fragment lies outside the body of {entry:08x}",
+                    fix,
+                )
+            )
     return failures
 
 
@@ -254,10 +282,15 @@ def inputs(root=repo.ROOT):
     from kb import l0
 
     config = l0.repo.config(root)
-    found = {path.relative_to(root).as_posix()
-             for path in (root / l0.repo.L0).rglob("*") if path.is_file()}
-    found.update(path.as_posix() for path in (l0.repo.CATALOG, l0.repo.HOMOLOGY, l0.repo.CONFIG,
-                                              l0.repo.GHIDRA_PIN))
+    found = {
+        path.relative_to(root).as_posix()
+        for path in (root / l0.repo.L0).rglob("*")
+        if path.is_file()
+    }
+    found.update(
+        path.as_posix()
+        for path in (l0.repo.CATALOG, l0.repo.HOMOLOGY, l0.repo.CONFIG, l0.repo.GHIDRA_PIN)
+    )
     found.update((l0.repo.GHIDRA_SCRIPTS / name).as_posix() for name in config["l0"]["scripts"])
     found.update(settings["interp"] for settings in config["l0"].get("census", {}).values())
     found.update((l0.MERGES / path.name).as_posix() for path in (root / l0.MERGES).glob("*.csv"))
@@ -281,27 +314,36 @@ def check_all(root=repo.ROOT, only=None):
     if only is None and base.is_dir():
         for path in sorted(base.iterdir()):
             if path.name not in known:
-                failures.append(l0.Failure(
-                    f"{l0.repo.L0}/{path.name}", "layout",
-                    "the directory is not a layout of rom-images/homology.toml",
-                    "remove it or declare the layout",
-                ))
+                failures.append(
+                    l0.Failure(
+                        f"{l0.repo.L0}/{path.name}",
+                        "layout",
+                        "the directory is not a layout of rom-images/homology.toml",
+                        "remove it or declare the layout",
+                    )
+                )
     if only is None and (root / l0.MERGES).is_dir():
         for path in sorted((root / l0.MERGES).glob("*.csv")):
             if path.stem not in known:
-                failures.append(l0.Failure(
-                    (l0.MERGES / path.name).as_posix(), "layout",
-                    "the registry is not of a layout of rom-images/homology.toml",
-                    "remove it or declare the layout",
-                ))
+                failures.append(
+                    l0.Failure(
+                        (l0.MERGES / path.name).as_posix(),
+                        "layout",
+                        "the registry is not of a layout of rom-images/homology.toml",
+                        "remove it or declare the layout",
+                    )
+                )
     if only is None:
         for path in sorted((root / l0.preparation.SEEDS).glob("*.toml")):
             if path.stem not in known:
-                failures.append(l0.Failure(
-                    path.relative_to(root).as_posix(), "layout",
-                    "the preparation registry names an unknown layout",
-                    "declare its layout or remove the registry",
-                ))
+                failures.append(
+                    l0.Failure(
+                        path.relative_to(root).as_posix(),
+                        "layout",
+                        "the preparation registry names an unknown layout",
+                        "declare its layout or remove the registry",
+                    )
+                )
     if active_keys is not None:
         verified &= active_keys
     try:

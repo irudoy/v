@@ -35,7 +35,7 @@ ME3B_STOCK = REPO_ROOT / "rom-images" / "23710-1ME3B" / "11ME3B-20260825-stock.b
 def test_crc16_ccitt_reflected_and_f0b8_live_vector() -> None:
     # Exact 34 83 PDU from live 1ME3B bench trace:
     # 34 83 00 00 00 30 <48 x FF> b9 bc -> residual 0xF0B8
-    body = bytes.fromhex("348300000030") + (b"\xFF" * 48)
+    body = bytes.fromhex("348300000030") + (b"\xff" * 48)
     pdu = append_crc16_f0b8(body)
     assert pdu[-2:] == bytes.fromhex("b9bc")
     assert crc16_ccitt_reflected(pdu) == CRC16_RESIDUAL
@@ -59,8 +59,8 @@ def test_feistel_live_1me3b_vectors_and_roundtrip() -> None:
     key_1me3b = 0x04C9BD9F
     # Live 1ME3B wire pattern for 0xFFFFFFFF blank flash tail (0x17F500..0x17FF7F):
     # plaintext FF FF FF FF <-> ciphertext 1C 85 E8 18
-    assert feistel_encrypt(b"\xFF\xFF\xFF\xFF", key_1me3b) == bytes.fromhex("1c85e818")
-    assert feistel_decrypt(bytes.fromhex("1c85e818"), key_1me3b) == b"\xFF\xFF\xFF\xFF"
+    assert feistel_encrypt(b"\xff\xff\xff\xff", key_1me3b) == bytes.fromhex("1c85e818")
+    assert feistel_decrypt(bytes.fromhex("1c85e818"), key_1me3b) == b"\xff\xff\xff\xff"
 
     # Arbitrary 128-byte round-trip for JK08A and 1ME3B keys.
     sample = bytes((i * 37 + 13) & 0xFF for i in range(128))
@@ -95,7 +95,7 @@ def test_ram_kernel_image_build_verify_and_tamper() -> None:
     body = bytearray(0x200)
     entry = RAM_KERNEL_BASE + 0x100
     struct.pack_into(">I", body, RAM_KERNEL_ENTRY_VECTOR_OFFSET, entry)
-    body[0x100:0x104] = b"\x00\x0B\x00\x09"  # rts; nop
+    body[0x100:0x104] = b"\x00\x0b\x00\x09"  # rts; nop
     img = build_ram_kernel_image(body)
     assert len(img) == 0x200 + 20
     assert struct.unpack_from(">I", img, 0)[0] == 0x200
@@ -140,7 +140,7 @@ def test_real_stock_rom_low_rom_invariants(
 
 
 def test_extract_ners_slot_c_stops_at_first_ffff() -> None:
-    rom = bytearray(b"\xFF" * 0x7000)
+    rom = bytearray(b"\xff" * 0x7000)
     # 0x6280 unprogrammed (0xFFFF), 0x6300 programmed -> silicon 0x00002A34 stops at 0x6280!
     struct.pack_into(">H", rom, 0x6300, 0x1234)
     assert extract_ners_slot_c(rom) == 0xFFFF

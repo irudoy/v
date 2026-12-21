@@ -74,21 +74,21 @@ def test_build_flash_kit_downloads_release_assets(tmp_path):
                 with zipfile.ZipFile(archive, "w") as zf:
                     zf.writestr(
                         "defs/rom-defs/index.json",
-                        json.dumps({
-                            "schema_version": 1,
-                            "pack_format": "sharded-v1",
-                            "shards": [{"file": "7mfk.romdef.json", "roms": ["JK08A"]}],
-                            "roms": {"JK08A": {"shard": "7mfk.romdef.json"}},
-                        }),
+                        json.dumps(
+                            {
+                                "schema_version": 1,
+                                "pack_format": "sharded-v1",
+                                "shards": [{"file": "7mfk.romdef.json", "roms": ["JK08A"]}],
+                                "roms": {"JK08A": {"shard": "7mfk.romdef.json"}},
+                            }
+                        ),
                     )
                     zf.writestr(
                         "defs/rom-defs/7mfk.romdef.json",
                         json.dumps({"schema_version": 1, "roms": []}),
                     )
                     zf.writestr("defs/README.md", "docs\n")
-                (tmp_path / "dl" / "vq-defs-test.zip").replace(
-                    f"{out_dir}/vq-defs-test.zip"
-                )
+                (tmp_path / "dl" / "vq-defs-test.zip").replace(f"{out_dir}/vq-defs-test.zip")
             elif "nulz-plugin-vq-v*.zip" in command:
                 (tmp_path / "_dummy").write_bytes(b"plugin-zip")
                 (tmp_path / "_dummy").replace(f"{out_dir}/nulz-plugin-vq-v1.0.0.zip")
@@ -105,10 +105,14 @@ def test_build_flash_kit_downloads_release_assets(tmp_path):
     kit_dir = tmp_path / "kit-release"
     rc = flash_kit.main(
         [
-            "--rom", "JK08A",
-            "--output-dir", str(kit_dir),
-            "--name", "1JK08A-test",
-            "--release", "build-test",
+            "--rom",
+            "JK08A",
+            "--output-dir",
+            str(kit_dir),
+            "--name",
+            "1JK08A-test",
+            "--release",
+            "build-test",
             "--skip-ci",
         ],
         runner=runner,
@@ -123,11 +127,16 @@ def test_build_flash_kit_downloads_release_assets(tmp_path):
     kit_with_studio = tmp_path / "kit-release-studio"
     rc = flash_kit.main(
         [
-            "--rom", "JK08A",
-            "--output-dir", str(kit_with_studio),
-            "--name", "1JK08A-test",
-            "--release", "build-test",
-            "--studio-release", "v1.0.0",
+            "--rom",
+            "JK08A",
+            "--output-dir",
+            str(kit_with_studio),
+            "--name",
+            "1JK08A-test",
+            "--release",
+            "build-test",
+            "--studio-release",
+            "v1.0.0",
             "--skip-ci",
         ],
         runner=runner,
@@ -136,10 +145,7 @@ def test_build_flash_kit_downloads_release_assets(tmp_path):
     assert (kit_with_studio / "dashboard" / "nulz-plugin-vq-v1.0.0.zip").is_file()
     assert (kit_with_studio / "dashboard" / "nulz-v1.0.0-windows-x64-setup.exe").is_file()
     assert (kit_with_studio / "dashboard" / "nulz-v1.0.0-macos-arm64.zip").is_file()
-    assert any(
-        "--repo" in cmd and flash_kit.DEFAULT_STUDIO_REPO in cmd
-        for cmd in commands
-    )
+    assert any("--repo" in cmd and flash_kit.DEFAULT_STUDIO_REPO in cmd for cmd in commands)
 
 
 def test_build_flash_kit_refuses_dirty_firmware_unless_skip_ci(tmp_path, capsys):

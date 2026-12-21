@@ -23,10 +23,6 @@ def test_non_tuning_tables_remain_in_the_catalog_but_hidden():
 def test_visible_taxonomy_separates_control_domains():
     report = presentation_audit.audit()
     assert report.categories["Torque Model / Engine Torque"] == 3
-    assert report.categories[
-        "Electronic Throttle Control / Requested Torque"
-    ] == 2
-    assert report.categories[
-        "Electronic Throttle Control / Throttle Geometry"
-    ] == 2
+    assert report.categories["Electronic Throttle Control / Requested Torque"] == 2
+    assert report.categories["Electronic Throttle Control / Throttle Geometry"] == 2
     assert report.categories["Ignition Timing / State Surfaces"] == 3

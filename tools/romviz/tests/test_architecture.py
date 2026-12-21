@@ -36,6 +36,7 @@ IMPACT_CLAIMS = (
     ("electronic-throttle", "0000e98e", "mixed"),
 )
 
+
 # ROM -> layout bindings and shared architecture views derived from homology.toml.
 # Images of one layout share a view while every image-restricted symbol treats
 # them alike; the exact-mode byte table keeps JK08A apart from JK00A+JK03A+JK03B,
@@ -44,11 +45,7 @@ def _derive_rom_bindings_and_views():
     from tools.mapkit import native_targets
 
     by_layout = native_targets.layout_members()
-    bindings = {
-        rom: layout
-        for layout, members in by_layout.items()
-        for rom in members
-    }
+    bindings = {rom: layout for layout, members in by_layout.items() for rom in members}
     views = set()
     for layout, members in by_layout.items():
         if layout == "7mfk":
@@ -80,13 +77,15 @@ def _with_map(tmp_path, confidence, role, text=None):
     ledger = FINDINGS.read_text(encoding="utf-8")
     fields = next(csv.reader(io.StringIO(ledger)))
     row = io.StringIO()
-    csv.DictWriter(row, fieldnames=fields, lineterminator="\n").writerow({
-        **dict.fromkeys(fields, ""),
-        "addr": FREE_MAP,
-        "confidence": confidence,
-        "role": role,
-        "semantics": "Calibration without a reader.",
-    })
+    csv.DictWriter(row, fieldnames=fields, lineterminator="\n").writerow(
+        {
+            **dict.fromkeys(fields, ""),
+            "addr": FREE_MAP,
+            "confidence": confidence,
+            "role": role,
+            "semantics": "Calibration without a reader.",
+        }
+    )
     findings = tmp_path / FINDINGS.name
     findings.write_text(ledger + row.getvalue(), encoding="utf-8")
     text = text or _source_text()
@@ -109,18 +108,30 @@ def _singly_named_function(tracked, text):
 
 def _node_id(tracked, addr, kinds=("map", "axis")):
     return next(
-        node.id
-        for node in tracked.nodes.values()
-        if node.addr == addr and node.kind in kinds
+        node.id for node in tracked.nodes.values() if node.addr == addr and node.kind in kinds
     )
 
 
 @pytest.mark.slow
 def test_native_placed_maf_states_without_legacy_rows_are_reviewed(tracked):
     native = compile.cached(repo.ROOT)
-    addresses = ("ffff1e00", "ffff1e02", "ffff1e08", "ffff1e0a", "ffff1e10",
-                 "ffff1e14", "ffff1e18", "ffff1e1a", "ffff1e1c", "ffff1e1e",
-                 "ffff1e30", "ffff1e32", "ffff1e34", "ffff43ca", "ffff43cb")
+    addresses = (
+        "ffff1e00",
+        "ffff1e02",
+        "ffff1e08",
+        "ffff1e0a",
+        "ffff1e10",
+        "ffff1e14",
+        "ffff1e18",
+        "ffff1e1a",
+        "ffff1e1c",
+        "ffff1e1e",
+        "ffff1e30",
+        "ffff1e32",
+        "ffff1e34",
+        "ffff43ca",
+        "ffff43cb",
+    )
     for address in addresses:
         assert address not in tracked.ledgers.variables
         node = tracked.nodes["signal:" + address]
@@ -171,9 +182,7 @@ def test_a_code_confidence_map_without_a_block_fails_the_gate(
     assert tracked.lookup(FREE_MAP) == []
     extended = _with_map(tmp_path, confidence, role)
     assert extended.nodes[f"map:{FREE_MAP}"].block is None
-    unattributed = [
-        item for item in extended.errors if f"map {FREE_MAP} has no block" in item
-    ]
+    unattributed = [item for item in extended.errors if f"map {FREE_MAP} has no block" in item]
     assert len(unattributed) == int(fails)
     assert any("pin the map" in item for item in extended.errors) is fails
     assert len(extended.errors) == 2 * int(fails)
@@ -185,9 +194,12 @@ def test_a_pinned_map_passes_the_gate(tmp_path, tracked):
     assert f"map:{FREE_MAP}" not in existing_maps
     text = _source_text()
     start = text.index('id = "crank-cam"\n')
-    stop = text.index('[[block]]', start + 1)
-    pinned = (text[:start] + text[start:stop].replace(
-        'maps = [', f'maps = ["{FREE_MAP}", ', 1) + text[stop:])
+    stop = text.index("[[block]]", start + 1)
+    pinned = (
+        text[:start]
+        + text[start:stop].replace("maps = [", f'maps = ["{FREE_MAP}", ', 1)
+        + text[stop:]
+    )
     assert pinned != text
     extended = _with_map(tmp_path, "code", "table", pinned)
     assert extended.errors == []
@@ -204,10 +216,7 @@ def test_specification_support_is_load_bearing(tmp_path, tracked):
     broken = _rewritten(tmp_path, stripped)
     unsupported = [item for item in broken.errors if "has no ledger relation" in item]
     declared = [
-        step
-        for chain in tracked.chains
-        for step in chain.steps
-        if step.support == "specification"
+        step for chain in tracked.chains for step in chain.steps if step.support == "specification"
     ]
     assert len(unsupported) == len(declared) > 0
     assert broken.errors == unsupported
@@ -260,17 +269,16 @@ def test_the_output_carries_no_impact_of_its_own(tracked):
 @pytest.mark.slow
 @pytest.mark.graph
 def test_atlas_ships_the_gated_architecture(atlas, tracked):
-    assert set(atlas['architectures']) == SHARED_VIEWS
-    home = atlas['architectures']['JK08A']
-    assert len(home['blocks']) == len(tracked.blocks)
-    assert len(home['endpoints']) == len(tracked.endpoints)
-    assert len(home['chains']) == len(tracked.chains)
-    assert sum(len(chain['steps']) for chain in home['chains']) == sum(
+    assert set(atlas["architectures"]) == SHARED_VIEWS
+    home = atlas["architectures"]["JK08A"]
+    assert len(home["blocks"]) == len(tracked.blocks)
+    assert len(home["endpoints"]) == len(tracked.endpoints)
+    assert len(home["chains"]) == len(tracked.chains)
+    assert sum(len(chain["steps"]) for chain in home["chains"]) == sum(
         len(chain.steps) for chain in tracked.chains
     )
-    assert (
-        f"JK08A={len(tracked.blocks)} blocks, {len(tracked.chains)} chains"
-        in build.summary(atlas)
+    assert f"JK08A={len(tracked.blocks)} blocks, {len(tracked.chains)} chains" in build.summary(
+        atlas
     )
     document, files, manifest = build.build_bundle_files(atlas)
     assert "arch-canvas" in document
@@ -285,158 +293,173 @@ def test_every_rom_binds_the_architecture(atlas):
     bindings = {rom["id"]: rom["architecture"] for rom in atlas["roms"]}
     assert set(bindings) == set(ROM_BINDINGS)
     for rom, layout in ROM_BINDINGS.items():
-        view = atlas['architectures'][bindings[rom]['source']]
-        assert bindings[rom] == {'source': view['id'], 'mode': 'layout', 'layout': layout,
-                                 'image': rom}
-        assert view['id'] == '+'.join(view['images']) and rom in view['images']
-        assert view['image'] == (rom if view['images'] == [rom] else None)
-        assert view['layout'] == layout
-        for node in view['nodes']:
-            binding = node['meta']['binding']
-            assert binding['layout'] == layout
-            assert binding['image'] == view['image']
-            assert not binding['images'] or rom in binding['images']
-            assert binding['symbol'] == f'{layout}-{node["addr"]}/{node["meta"]["kbKind"]}'
-        for chain in view['chainAvailability']:
-            if chain['missing']:
-                assert chain['id'] not in {item['id'] for item in view['chains']}
+        view = atlas["architectures"][bindings[rom]["source"]]
+        assert bindings[rom] == {
+            "source": view["id"],
+            "mode": "layout",
+            "layout": layout,
+            "image": rom,
+        }
+        assert view["id"] == "+".join(view["images"]) and rom in view["images"]
+        assert view["image"] == (rom if view["images"] == [rom] else None)
+        assert view["layout"] == layout
+        for node in view["nodes"]:
+            binding = node["meta"]["binding"]
+            assert binding["layout"] == layout
+            assert binding["image"] == view["image"]
+            assert not binding["images"] or rom in binding["images"]
+            assert binding["symbol"] == f"{layout}-{node['addr']}/{node['meta']['kbKind']}"
+        for chain in view["chainAvailability"]:
+            if chain["missing"]:
+                assert chain["id"] not in {item["id"] for item in view["chains"]}
 
 
 @pytest.mark.slow
 @pytest.mark.graph
 def test_catalog_scope_and_map_only_blocks_on_registered_roms(atlas):
-    for view in atlas['architectures'].values():
-        ids = {chain['id'] for chain in view['chainAvailability']}
-        if view['layout'] in {'7mfk', 'jk00c', 'jk00d'}:
-            assert all('vvel' not in chain_id.split('-') for chain_id in ids)
-            assert all(chain['home'] != 'jk78c' for chain in view['chainAvailability']
-                       if chain['missing'])
-        if view['layout'] == '1nd':
-            assert all(f'{chain_id.removesuffix("-1me3b")}-1nd' not in ids
-                       for chain_id in ids if chain_id.endswith('-1me3b'))
+    for view in atlas["architectures"].values():
+        ids = {chain["id"] for chain in view["chainAvailability"]}
+        if view["layout"] in {"7mfk", "jk00c", "jk00d"}:
+            assert all("vvel" not in chain_id.split("-") for chain_id in ids)
+            assert all(
+                chain["home"] != "jk78c" for chain in view["chainAvailability"] if chain["missing"]
+            )
+        if view["layout"] == "1nd":
+            assert all(
+                f"{chain_id.removesuffix('-1me3b')}-1nd" not in ids
+                for chain_id in ids
+                if chain_id.endswith("-1me3b")
+            )
 
     # JK78C vvel and 1EK7A limiters have bound functions and render as graph blocks,
     # while JL20A fuel-closed-loop remains a map-only inventory block.
-    for rom, block_id in [('JK78C', 'vvel'), ('1EK7A', 'limiters')]:
-        view = atlas['architectures'][rom]
-        block = next(block for block in view['blocks'] if block['id'] == block_id)
-        assert 'inventory' not in block
-        assert any(view['nodes'][i]['kind'] == 'function' for i in block['members'])
-        assert any(view['nodes'][i]['kind'] == 'map' for i in block['members'])
+    for rom, block_id in [("JK78C", "vvel"), ("1EK7A", "limiters")]:
+        view = atlas["architectures"][rom]
+        block = next(block for block in view["blocks"] if block["id"] == block_id)
+        assert "inventory" not in block
+        assert any(view["nodes"][i]["kind"] == "function" for i in block["members"])
+        assert any(view["nodes"][i]["kind"] == "map" for i in block["members"])
 
-    view = atlas['architectures']['JL20A']
-    block = next(block for block in view['blocks'] if block['id'] == 'fuel-closed-loop')
-    assert any(view['nodes'][index]['kind'] == 'map' for index in block['inventory'])
+    view = atlas["architectures"]["JL20A"]
+    block = next(block for block in view["blocks"] if block["id"] == "fuel-closed-loop")
+    assert any(view["nodes"][index]["kind"] == "map" for index in block["inventory"])
 
 
 @pytest.mark.parametrize("script", build.SCRIPTS)
 def test_browser_script_syntax(script):
-    result = subprocess.run(["node", "--check", build.HERE / script], capture_output=True, text=True)
+    result = subprocess.run(
+        ["node", "--check", build.HERE / script], capture_output=True, text=True
+    )
     assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.slow
 @pytest.mark.graph
 def test_coverage_agrees_with_the_bound_nodes_of_each_view(atlas):
-    coverage = atlas['coverage']
-    assert coverage['layouts'] == sorted(set(ROM_BINDINGS.values()))
-    bound = set('SCDPB')
-    for rom in atlas['roms']:
-        view = atlas['architectures'][rom['architecture']['source']]
-        column = coverage['layouts'].index(view['layout'])
-        nodes = {(node.get('block'), node['meta']['binding']['meaning']) for node in view['nodes']}
+    coverage = atlas["coverage"]
+    assert coverage["layouts"] == sorted(set(ROM_BINDINGS.values()))
+    bound = set("SCDPB")
+    for rom in atlas["roms"]:
+        view = atlas["architectures"][rom["architecture"]["source"]]
+        column = coverage["layouts"].index(view["layout"])
+        nodes = {(node.get("block"), node["meta"]["binding"]["meaning"]) for node in view["nodes"]}
         # A block member keeps the block of its meaning; other nodes take a derived block.
-        members = {(node['block'], node['meta']['binding']['meaning']) for node in view['nodes']
-                   if node.get('pinned') and node['kind'] in ('function', 'map', 'axis', 'signal')}
+        members = {
+            (node["block"], node["meta"]["binding"]["meaning"])
+            for node in view["nodes"]
+            if node.get("pinned") and node["kind"] in ("function", "map", "axis", "signal")
+        }
         listed = set()
-        for block, entries in coverage['blocks'].items():
+        for block, entries in coverage["blocks"].items():
             for entry in entries:
-                assert len(entry['states']) == len(coverage['layouts'])
-                assert set(entry['states']) <= set(coverage['states'])
-                images = entry.get('images', {}).get(view['layout'])
-                if entry['states'][column] in bound and (not images or rom['id'] in images):
-                    listed.add((block, entry['meaning']))
+                assert len(entry["states"]) == len(coverage["layouts"])
+                assert set(entry["states"]) <= set(coverage["states"])
+                images = entry.get("images", {}).get(view["layout"])
+                if entry["states"][column] in bound and (not images or rom["id"] in images):
+                    listed.add((block, entry["meaning"]))
         assert members <= listed <= nodes
 
 
 @pytest.mark.slow
 @pytest.mark.graph
 def test_chain_steps_carry_their_unresolved_semantic_review(atlas, tmp_path):
-    for view in atlas['architectures'].values():
-        steps = [step for chain in view['chains'] for step in chain['steps']]
-        research = [step['research'] for step in steps if 'research' in step]
-        assert all(item['state'] == 'unresolved' for item in research)
+    for view in atlas["architectures"].values():
+        steps = [step for chain in view["chains"] for step in chain["steps"]]
+        research = [step["research"] for step in steps if "research" in step]
+        assert all(item["state"] == "unresolved" for item in research)
 
     record = {
-        'state': 'unresolved',
-        'source_commit': '0' * 40,
-        'source_path': 'kb/chain/probe.toml',
-        'source_sha256': '1' * 64,
-        'order': 1,
-        'step_sha256': '2' * 64,
-        'original': '{}',
+        "state": "unresolved",
+        "source_commit": "0" * 40,
+        "source_path": "kb/chain/probe.toml",
+        "source_sha256": "1" * 64,
+        "order": 1,
+        "step_sha256": "2" * 64,
+        "original": "{}",
     }
     table = (
-        '\n[chain.step.research]\n'
+        "\n[chain.step.research]\n"
         f'state = "{record["state"]}"\n'
         f'source_commit = "{record["source_commit"]}"\n'
         f'source_path = "{record["source_path"]}"\n'
         f'source_sha256 = "{record["source_sha256"]}"\n'
-        f'order = {record["order"]}\n'
+        f"order = {record['order']}\n"
         f'step_sha256 = "{record["step_sha256"]}"\n'
         f'original = "{record["original"]}"\n'
     )
-    valid_dir = tmp_path / 'valid'
+    valid_dir = tmp_path / "valid"
     valid_dir.mkdir()
     carried = _rewritten(valid_dir, _source_text() + table)
     assert carried.errors == []
     exported = carried.export()
     exported_research = [
-        step['research']
-        for chain in exported['chains']
-        for step in chain['steps']
-        if 'research' in step
+        step["research"]
+        for chain in exported["chains"]
+        for step in chain["steps"]
+        if "research" in step
     ]
     assert record in exported_research
 
-    invalid_dir = tmp_path / 'invalid'
+    invalid_dir = tmp_path / "invalid"
     invalid_dir.mkdir()
     invalid = _rewritten(
         invalid_dir,
         _source_text() + table.replace('state = "unresolved"', 'state = "resolved"', 1),
     )
-    assert any('.research needs one unresolved source-bound record' in err for err in invalid.errors)
+    assert any(
+        ".research needs one unresolved source-bound record" in err for err in invalid.errors
+    )
 
 
 @pytest.mark.slow
 @pytest.mark.graph
 def test_same_layout_images_keep_exact_mode_byte_applicability(atlas):
-    sources = {rom['id']: rom['architecture']['source'] for rom in atlas['roms']}
-    for rom in ('JK08A', 'JK00A', 'JK03A', 'JK03B'):
-        view = atlas['architectures'][sources[rom]]
-        nodes = {node['meta']['binding']['meaning']: node for node in view['nodes']}
-        assert ('bfs_mode_flags/tbl' in nodes) == (rom == 'JK08A')
-        if rom == 'JK08A':
-            assert nodes['bfs_mode_flags/tbl']['meta']['binding']['images'] == ['JK08A']
-        assert 'bfs_upper_limit_raw/ram' in nodes
-        objects = next(item['objects'] for item in atlas['roms'] if item['id'] == rom)
+    sources = {rom["id"]: rom["architecture"]["source"] for rom in atlas["roms"]}
+    for rom in ("JK08A", "JK00A", "JK03A", "JK03B"):
+        view = atlas["architectures"][sources[rom]]
+        nodes = {node["meta"]["binding"]["meaning"]: node for node in view["nodes"]}
+        assert ("bfs_mode_flags/tbl" in nodes) == (rom == "JK08A")
+        if rom == "JK08A":
+            assert nodes["bfs_mode_flags/tbl"]["meta"]["binding"]["images"] == ["JK08A"]
+        assert "bfs_upper_limit_raw/ram" in nodes
+        objects = next(item["objects"] for item in atlas["roms"] if item["id"] == rom)
         for item in objects:
-            binding = item.get('binding')
+            binding = item.get("binding")
             if binding:
-                assert binding['availability'] == 'bound'
-                assert not binding['images'] or rom in binding['images']
+                assert binding["availability"] == "bound"
+                assert not binding["images"] or rom in binding["images"]
 
 
 def test_manifest_architecture_table_is_validated():
-    valid = {'layout': '7mfk'}
+    valid = {"layout": "7mfk"}
     model._check_architecture_table("manifest.toml", valid)
     for table, message in (
         ([], "must be a table"),
         ({}, "fields differ"),
         ({**valid, "extra": 1}, "fields differ"),
-        ({'layout': ' '}, "layout"),
-        ({'layout': 7}, "layout"),
-        ({'source': 'defs/registries/JK08A.architecture.toml', 'mode': 'exact'}, "fields differ"),
+        ({"layout": " "}, "layout"),
+        ({"layout": 7}, "layout"),
+        ({"source": "defs/registries/JK08A.architecture.toml", "mode": "exact"}, "fields differ"),
     ):
         with pytest.raises(model.ModelError, match=message):
             model._check_architecture_table("manifest.toml", table)
@@ -458,11 +481,11 @@ def test_a_manifest_cannot_borrow_another_layout(tmp_path):
 
 def test_an_unavailable_graph_refuses_the_atlas_without_a_legacy_fallback(monkeypatch):
     def unavailable(*args, **kwargs):
-        raise KbError('no graph answers', code=6)
+        raise KbError("no graph answers", code=6)
 
-    monkeypatch.setattr(graph_atlas, 'snapshot', unavailable)
-    with pytest.raises(model.ModelError, match='no graph answers'):
-        model.build_rom_model(model.resolve_manifest('JK78C'))
+    monkeypatch.setattr(graph_atlas, "snapshot", unavailable)
+    with pytest.raises(model.ModelError, match="no graph answers"):
+        model.build_rom_model(model.resolve_manifest("JK78C"))
 
 
 @pytest.mark.slow
@@ -473,19 +496,12 @@ def test_command_line_reports_the_model(capsys, tracked):
     assert "functions placed" in printed
     assert "chain steps" in printed
     pending = {
-        block.id
-        for block in tracked.blocks
-        if block.stage == architecture.UNATTRIBUTED_STAGE
+        block.id for block in tracked.blocks if block.stage == architecture.UNATTRIBUTED_STAGE
     }
     open_maps = [
-        node
-        for node in tracked.nodes.values()
-        if node.kind == "map" and node.block in pending
+        node for node in tracked.nodes.values() if node.kind == "map" and node.block in pending
     ]
-    assert (
-        f"maps without a functional role: {len(open_maps)} in stage unattributed"
-        in printed
-    )
+    assert f"maps without a functional role: {len(open_maps)} in stage unattributed" in printed
 
 
 @pytest.mark.slow

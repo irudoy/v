@@ -119,8 +119,18 @@ class Builder:
 
     # Facts -----------------------------------------------------------------
 
-    def symbol(self, layout, kind, address, src, group=None, props=None, evidence=None,
-               implicit=False, strength="key"):
+    def symbol(
+        self,
+        layout,
+        kind,
+        address,
+        src,
+        group=None,
+        props=None,
+        evidence=None,
+        implicit=False,
+        strength="key",
+    ):
         key = SymbolKey(layout, kind, address)
         symbol = self.symbols.get(key)
         if symbol is None:
@@ -148,8 +158,12 @@ class Builder:
         required, _ = vocab.EVIDENCE_KINDS.get(item.get("kind"), ((), None))
         absent = [name for name in required if name not in item]
         if absent:
-            self.issue("untyped", src, key.key, f"token {item['legacy']} gives {item['kind']} "
-                       f"evidence without {', '.join(absent)}")
+            self.issue(
+                "untyped",
+                src,
+                key.key,
+                f"token {item['legacy']} gives {item['kind']} evidence without {', '.join(absent)}",
+            )
 
     def at(self, layout, address):
         return self._at.get((layout, address), set())
@@ -163,8 +177,12 @@ class Builder:
     def group(self, group, key, src=None, strength="key"):
         src = str(src) if src is not None else ";".join(sorted(self.symbols[key].sources))
         if group[0] != key.kind:
-            self.issue("schema", src, key.key,
-                       f"a {key.kind} symbol cannot join the {group[0]} group {group[1:]}")
+            self.issue(
+                "schema",
+                src,
+                key.key,
+                f"a {key.kind} symbol cannot join the {group[0]} group {group[1:]}",
+            )
             return
         self._anchor(group)
         self._edge(group, key, src, strength)
@@ -172,8 +190,12 @@ class Builder:
     def join(self, left, right, src, strength="homology"):
         """Join two symbols of one meaning, as a correspondence row does."""
         if left.kind != right.kind:
-            self.issue("schema", src, right.key,
-                       f"joins a {right.kind} symbol to the {left.kind} symbol {left.key}")
+            self.issue(
+                "schema",
+                src,
+                right.key,
+                f"joins a {right.kind} symbol to the {left.kind} symbol {left.key}",
+            )
             return
         self._edge(left, right, str(src), strength)
 
@@ -202,23 +224,32 @@ class Builder:
         self._anchor(anchor)
         self.meaning_tables.append((anchor, name, value, str(src)))
 
-    def link(self, owner, type_, to, src, props=None, evidence=None, stated="owner",
-             layouts=None):
+    def link(self, owner, type_, to, src, props=None, evidence=None, stated="owner", layouts=None):
         """A link from the meaning of `owner`, a symbol key or a group key, to
         the meaning of `to`. `layouts` are the layouts that state it, by
         default the layout of an owning symbol or else the home layout."""
         if not isinstance(owner, SymbolKey):
             self._anchor(owner)
-        self.link_facts.append(LinkFact(owner, type_, to, dict(props or {}),
-                                        list(evidence or ()), str(src), stated,
-                                        None if layouts is None else frozenset(layouts)))
+        self.link_facts.append(
+            LinkFact(
+                owner,
+                type_,
+                to,
+                dict(props or {}),
+                list(evidence or ()),
+                str(src),
+                stated,
+                None if layouts is None else frozenset(layouts),
+            )
+        )
 
     def status(self, anchor, layout, state, src, props=None, evidence=None, yields=False):
         """A status of the meaning of an anchor on a layout. A status that
         `yields` gives way to a symbol of the meaning on that layout."""
         self._anchor(anchor)
-        self.status_facts.append((anchor, layout, state, dict(props or {}),
-                                  list(evidence or ()), str(src), yields))
+        self.status_facts.append(
+            (anchor, layout, state, dict(props or {}), list(evidence or ()), str(src), yields)
+        )
 
     def entity(self, kind, slug, src, props=None, refs=None):
         key = (kind, slug)
@@ -239,8 +270,12 @@ class Builder:
         target.sources.add(str(src))
         if status is not None:
             if target.status not in (None, status):
-                self.issue("audit", src, f"{feature}@{layout}",
-                           f"status {status} disagrees with {target.status}")
+                self.issue(
+                    "audit",
+                    src,
+                    f"{feature}@{layout}",
+                    f"status {status} disagrees with {target.status}",
+                )
             target.status = target.status or status
         for name, value in (props or {}).items():
             current = target.props.get(name)
@@ -298,8 +333,7 @@ class Builder:
         elif self.space(layout, address) == "rom":
             actual = self.rom_data_kind(layout, address)
             if actual not in kinds:
-                actual = next((kind for kind in kinds if kind in ("tbl", "axis", "const")),
-                              actual)
+                actual = next((kind for kind in kinds if kind in ("tbl", "axis", "const")), actual)
         else:
             actual = self.data_kind(layout, address)
         if actual not in kinds:
@@ -324,13 +358,20 @@ class Builder:
             a, b = union.find(left), union.find(right)
             if a == b:
                 continue
-            clash = sorted(layout for layout in held[a].keys() & held[b].keys()
-                           if held[a][layout] != held[b][layout])
+            clash = sorted(
+                layout
+                for layout in held[a].keys() & held[b].keys()
+                if held[a][layout] != held[b][layout]
+            )
             if clash:
                 layout = clash[0]
-                self.issue("audit", src, _node(right),
-                           f"refused join with {_node(left)}: one meaning would hold "
-                           f"{held[a][layout].key} and {held[b][layout].key}")
+                self.issue(
+                    "audit",
+                    src,
+                    _node(right),
+                    f"refused join with {_node(left)}: one meaning would hold "
+                    f"{held[a][layout].key} and {held[b][layout].key}",
+                )
                 continue
             merged = held.pop(a) | held.pop(b)
             union.join(a, b)
@@ -345,11 +386,12 @@ class Builder:
         meanings = {}
         for root, nodes in components.items():
             symbols = sorted(node for node in nodes if isinstance(node, SymbolKey))
-            groups = sorted((node for node in nodes if not isinstance(node, SymbolKey)),
-                            key=repr)
+            groups = sorted((node for node in nodes if not isinstance(node, SymbolKey)), key=repr)
             kinds = {key.kind for key in symbols} | {self.group_kind[g] for g in groups}
             if len(kinds) != 1:
-                self.issue("schema", "model", repr(root), f"one meaning joins kinds {sorted(kinds)}")
+                self.issue(
+                    "schema", "model", repr(root), f"one meaning joins kinds {sorted(kinds)}"
+                )
                 continue
             meaning = Meaning(kinds.pop(), groups=set(groups))
             meanings[root] = meaning
@@ -357,8 +399,12 @@ class Builder:
                 symbol = self.symbols[key]
                 if key.layout in meaning.symbols:
                     other = meaning.symbols[key.layout]
-                    self.issue("symbols", ";".join(sorted(symbol.sources | other.sources)),
-                               key.key, f"one meaning holds {other.key.key} and {key.key}")
+                    self.issue(
+                        "symbols",
+                        ";".join(sorted(symbol.sources | other.sources)),
+                        key.key,
+                        f"one meaning holds {other.key.key} and {key.key}",
+                    )
                     continue
                 symbol.meaning = meaning
                 meaning.symbols[key.layout] = symbol
@@ -398,16 +444,24 @@ class Builder:
             if layout in meaning.symbols:
                 if yields:
                     continue
-                self.issue("symbols", src, _subject(meaning),
-                           f"status {state} on {layout}, where the meaning has "
-                           f"{meaning.symbols[layout].key.key}")
+                self.issue(
+                    "symbols",
+                    src,
+                    _subject(meaning),
+                    f"status {state} on {layout}, where the meaning has "
+                    f"{meaning.symbols[layout].key.key}",
+                )
                 continue
             status = meaning.statuses.get(layout)
             if status is None:
                 meaning.statuses[layout] = Status(layout, state, props, evidence, {src})
             elif status.state != state:
-                self.issue("audit", src, _subject(meaning),
-                           f"status {state} on {layout} disagrees with {status.state}")
+                self.issue(
+                    "audit",
+                    src,
+                    _subject(meaning),
+                    f"status {state} on {layout} disagrees with {status.state}",
+                )
             else:
                 status.sources.add(src)
                 status.evidence.extend(item for item in evidence if item not in status.evidence)
@@ -419,14 +473,17 @@ class Builder:
         """Replace the references that files state in every fact by the symbol
         keys they name."""
         value = resolver.value
-        self.meaning_props = [(anchor, value(props), src)
-                              for anchor, props, src in self.meaning_props]
+        self.meaning_props = [
+            (anchor, value(props), src) for anchor, props, src in self.meaning_props
+        ]
         self.symbol_keys = [(key, value(props), src) for key, props, src in self.symbol_keys]
-        self.meaning_tables = [(anchor, name, value(item), src)
-                               for anchor, name, item, src in self.meaning_tables]
-        self.status_facts = [(anchor, layout, state, value(props), value(evidence), src, yields)
-                             for anchor, layout, state, props, evidence, src, yields
-                             in self.status_facts]
+        self.meaning_tables = [
+            (anchor, name, value(item), src) for anchor, name, item, src in self.meaning_tables
+        ]
+        self.status_facts = [
+            (anchor, layout, state, value(props), value(evidence), src, yields)
+            for anchor, layout, state, props, evidence, src, yields in self.status_facts
+        ]
         for symbol in self.symbols.values():
             symbol.props = value(symbol.props)
             symbol.evidence = value(symbol.evidence)
@@ -437,9 +494,10 @@ class Builder:
             target.props = value(target.props)
         for entity in self.entities.values():
             entity.props = value(entity.props)
-            entity.refs = {name: [resolver.entity(item) if isinstance(item, Ref) else item
-                                  for item in items]
-                           for name, items in entity.refs.items()}
+            entity.refs = {
+                name: [resolver.entity(item) if isinstance(item, Ref) else item for item in items]
+                for name, items in entity.refs.items()
+            }
             entity.steps = value(entity.steps)
 
     def _lift(self, model, same):
@@ -452,9 +510,13 @@ class Builder:
             for name, value in props.items():
                 self._merge(stated[key], name, value, src, key.key, same)
         for meaning in model.meanings:
-            found = [(layout, stated[symbol.key]) for layout, symbol in
-                     sorted(meaning.symbols.items(), key=lambda item: item[0] != meaning.home)
-                     if symbol.key in stated]
+            found = [
+                (layout, stated[symbol.key])
+                for layout, symbol in sorted(
+                    meaning.symbols.items(), key=lambda item: item[0] != meaning.home
+                )
+                if symbol.key in stated
+            ]
             for name in sorted({name for _, keys in found for name in keys}):
                 values = [(layout, keys[name]) for layout, keys in found if name in keys]
                 current = meaning.props.setdefault(name, values[0][1])
@@ -476,11 +538,16 @@ class Builder:
             meaning.name = name
             meaning.semantic = True
             meaning.tier = tier
-            meaning.name_sources = tuple(sorted({src for _, _, other, _, src in found
-                                                 if other == name}))
-            meaning.other_names = sorted({(other, other_tier, src)
-                                          for _, _, other, other_tier, src in found
-                                          if other != name})
+            meaning.name_sources = tuple(
+                sorted({src for _, _, other, _, src in found if other == name})
+            )
+            meaning.other_names = sorted(
+                {
+                    (other, other_tier, src)
+                    for _, _, other, other_tier, src in found
+                    if other != name
+                }
+            )
 
     def _links(self, by_node, model, resolver):
         lifted, forms = {}, {}

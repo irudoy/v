@@ -176,7 +176,7 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
         self.assertEqual(self.rom[0x8BDC], 9)
         self.assertEqual(self.rom[0x8BDD], 9)
         self.assertEqual(u32be(self.rom, 0x85D0C), 0xFFFF1DAC)
-        table = self.rom[0x2265C:0x2265C + 7]
+        table = self.rom[0x2265C : 0x2265C + 7]
         for index in range(1, 7):
             with self.subTest(index=index):
                 # Tooth 9 of event c is 70 degrees before compression TDC of c;
@@ -209,7 +209,7 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
     def test_start_phase_constants_and_grouped_pulse(self):
         self.assertEqual(self.rom[0x8D5F], 0)
         self.assertEqual(self.rom[0x8D60], 92)
-        table = self.rom[0x226A2:0x226A2 + 7]
+        table = self.rom[0x226A2 : 0x226A2 + 7]
         for index in range(1, 7):
             with self.subTest(index=index):
                 bits = {(index + 2) % 6, (index + 3) % 6}
@@ -237,9 +237,7 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
                 self.assertEqual(entry["name"], name)
                 self.assertEqual(entry["category"], "Fuelling / Injection")
                 self.assertTrue(entry.get("emit", True))
-                self.assertEqual(
-                    entry["static_axis"], [800 * cell for cell in range(8)]
-                )
+                self.assertEqual(entry["static_axis"], [800 * cell for cell in range(8)])
         self.assertEqual(self.rom[0x8770], 120)
 
 
@@ -341,19 +339,13 @@ HOMOLOGS["1ME3B"] = {
 
 def literal_sites(data, value):
     needle = value.to_bytes(4, "big")
-    return [
-        offset
-        for offset in range(0, len(data) - 3, 4)
-        if data[offset : offset + 4] == needle
-    ]
+    return [offset for offset in range(0, len(data) - 3, 4) if data[offset : offset + 4] == needle]
 
 
 class HomologousInjectionReferenceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.images = {
-            name: facts["image"].read_bytes() for name, facts in HOMOLOGS.items()
-        }
+        cls.images = {name: facts["image"].read_bytes() for name, facts in HOMOLOGS.items()}
 
     def test_sequencing_constant_block_is_byte_identical(self):
         reference = self.images["JK08A"][0x22658:0x226AA]
@@ -367,9 +359,7 @@ class HomologousInjectionReferenceTest(unittest.TestCase):
                     tail = 0x22664 + facts["block"]
                     self.assertEqual(data[head : head + 4], reference[:4])
                     self.assertEqual(head + 4, tail)
-                    self.assertEqual(
-                        data[tail : tail + len(reference) - 0xC], reference[0xC:]
-                    )
+                    self.assertEqual(data[tail : tail + len(reference) - 0xC], reference[0xC:])
                     self.assertEqual(data.find(reference[0x4:0xB]), -1)
                     continue
                 start = 0x22658 + facts["block"]
@@ -412,10 +402,7 @@ class HomologousInjectionReferenceTest(unittest.TestCase):
             with self.subTest(rom=name):
                 data = self.images[name]
                 self.assertEqual(data[facts["reference"]], 110)
-                words = [
-                    int.from_bytes(data[site : site + 2], "big")
-                    for site in facts["dispatch"]
-                ]
+                words = [int.from_bytes(data[site : site + 2], "big") for site in facts["dispatch"]]
                 self.assertEqual(words, [0x8804, 0x8806, 0x8807, 0x8808, 0x8809])
                 task = facts["ignition_task"]
                 window = range(task - 0x300, task + 0x300)
@@ -434,25 +421,17 @@ class HomologousInjectionReferenceTest(unittest.TestCase):
                 self.assertEqual(u32be(data, table + 16), facts["ignition_task"])
                 feeder = facts["feeder"]
                 self.assertTrue(
-                    any(
-                        feeder < site < feeder + 0x300
-                        for site in literal_sites(data, table)
-                    )
+                    any(feeder < site < feeder + 0x300 for site in literal_sites(data, table))
                 )
                 sequencer = facts["sequencer"]
                 base_sites = literal_sites(data, 0x2268E + facts["block"])
                 self.assertEqual(len(base_sites), 1)
                 self.assertTrue(sequencer < base_sites[0] < sequencer + 0x400)
                 if "ram_map" not in facts:
-                    self.assertEqual(
-                        len(literal_sites(data, 0x2265C + facts["block"])), 1
-                    )
+                    self.assertEqual(len(literal_sites(data, 0x2265C + facts["block"])), 1)
                 reader = facts["reader"]
                 self.assertTrue(
-                    any(
-                        reader < site < reader + 0x300
-                        for site in literal_sites(data, 0xC49B)
-                    )
+                    any(reader < site < reader + 0x300 for site in literal_sites(data, 0xC49B))
                 )
 
 

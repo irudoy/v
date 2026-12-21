@@ -137,9 +137,7 @@ class EepromPersistenceConfig:
     @classmethod
     def from_bytes(cls, raw: bytes) -> "EepromPersistenceConfig":
         if len(raw) != EEPROM_CONFIG_SIZE:
-            raise ValueError(
-                f"expected {EEPROM_CONFIG_SIZE} bytes for MSPE config, got {len(raw)}"
-            )
+            raise ValueError(f"expected {EEPROM_CONFIG_SIZE} bytes for MSPE config, got {len(raw)}")
         (
             magic,
             version,
@@ -192,9 +190,7 @@ class PersistenceRecord:
         return self.slot | (STATE_AUTOSTART_MASK if self.telemetry_autostart else 0)
 
     def body_bytes(self) -> bytes:
-        header = RECORD_HEADER.pack(
-            RECORD_MAGIC, self.version, self.packed_state, self.generation
-        )
+        header = RECORD_HEADER.pack(RECORD_MAGIC, self.version, self.packed_state, self.generation)
         crc = zlib.crc32(header) & U32_MASK
         return header + RECORD_CRC.pack(crc)
 
@@ -251,8 +247,7 @@ class WriteOperation:
         offset = self.address - page_base
         if not (1 <= len(self.data) <= PAGE_SIZE - offset):
             raise ValueError(
-                f"write crosses 32-byte page boundary at {self.address:#x} "
-                f"(len={len(self.data)})"
+                f"write crosses 32-byte page boundary at {self.address:#x} (len={len(self.data)})"
             )
 
 
@@ -275,7 +270,7 @@ def decode_record(raw: bytes) -> PersistenceRecord | None:
         return None
     if raw[BODY_SIZE:RECORD_SIZE] != VALID_MARKER_BYTES:
         return None
-    header = raw[:RECORD_HEADER.size]
+    header = raw[: RECORD_HEADER.size]
     magic, version, raw_state, generation = RECORD_HEADER.unpack(header)
     if magic != RECORD_MAGIC or version not in SUPPORTED_RECORD_VERSIONS:
         return None
@@ -291,7 +286,7 @@ def decode_record(raw: bytes) -> PersistenceRecord | None:
         if slot not in SLOTS:
             return None
         telemetry_autostart = bool(raw_state & STATE_AUTOSTART_MASK)
-    stored_crc = RECORD_CRC.unpack(raw[RECORD_HEADER.size:BODY_SIZE])[0]
+    stored_crc = RECORD_CRC.unpack(raw[RECORD_HEADER.size : BODY_SIZE])[0]
     if stored_crc != crc32_ieee(header):
         return None
     return PersistenceRecord(
@@ -361,8 +356,8 @@ def recover_eeprom(eeprom: bytes | bytearray) -> RecoveryResult:
     """Recover the selected slot from a full 4 KiB EEPROM image."""
     if len(eeprom) != EEPROM_SIZE:
         raise ValueError(f"expected {EEPROM_SIZE} bytes, got {len(eeprom)}")
-    page_a = bytes(eeprom[PAGE_A_ADDRESS:PAGE_A_ADDRESS + RECORD_SIZE])
-    page_b = bytes(eeprom[PAGE_B_ADDRESS:PAGE_B_ADDRESS + RECORD_SIZE])
+    page_a = bytes(eeprom[PAGE_A_ADDRESS : PAGE_A_ADDRESS + RECORD_SIZE])
+    page_b = bytes(eeprom[PAGE_B_ADDRESS : PAGE_B_ADDRESS + RECORD_SIZE])
     return recover_pages(page_a, page_b)
 
 
@@ -384,12 +379,8 @@ def plan_write(
         and recovery.telemetry_autostart == bool(telemetry_autostart)
     ):
         return ()
-    destination = (
-        PAGE_B_ADDRESS if recovery.active_page == PAGE_INDEX_A else PAGE_A_ADDRESS
-    )
-    generation = (
-        0 if recovery.active_page == PAGE_NONE else (recovery.generation + 1) & U32_MASK
-    )
+    destination = PAGE_B_ADDRESS if recovery.active_page == PAGE_INDEX_A else PAGE_A_ADDRESS
+    generation = 0 if recovery.active_page == PAGE_NONE else (recovery.generation + 1) & U32_MASK
     record = PersistenceRecord(
         slot=slot,
         generation=generation,
@@ -491,17 +482,13 @@ class PersistenceState:
     def committed_state(self) -> int:
         if not self.committed_slot:
             return 0
-        return self.committed_slot | (
-            STATE_AUTOSTART_MASK if self.committed_autostart else 0
-        )
+        return self.committed_slot | (STATE_AUTOSTART_MASK if self.committed_autostart else 0)
 
     @property
     def pending_state(self) -> int:
         if not self.pending_slot:
             return 0
-        return self.pending_slot | (
-            STATE_AUTOSTART_MASK if self.pending_autostart else 0
-        )
+        return self.pending_slot | (STATE_AUTOSTART_MASK if self.pending_autostart else 0)
 
 
 def boot_restore(device: M95320Device, state: PersistenceState) -> int:
@@ -556,9 +543,7 @@ def warm_sync(state: PersistenceState) -> tuple[bool, bool]:
         return (False, False)
     if state.pending_slot:
         desired = state.pending_autostart
-        saved = bool(state.committed_slot) and (
-            state.committed_autostart == desired
-        )
+        saved = bool(state.committed_slot) and (state.committed_autostart == desired)
     elif state.committed_slot:
         desired = state.committed_autostart
         saved = True
@@ -575,10 +560,7 @@ def _abort_write(state: PersistenceState, error: int) -> None:
     state.debounce_ticks = 0
     state.wip_ticks = 0
     state.last_error = error
-    if (
-        state.retry_slot != state.pending_slot
-        or state.retry_autostart != state.pending_autostart
-    ):
+    if state.retry_slot != state.pending_slot or state.retry_autostart != state.pending_autostart:
         state.retry_slot = state.pending_slot
         state.retry_autostart = state.pending_autostart
         state.retry_count = 1
@@ -601,9 +583,7 @@ def step_persistence(
 ) -> None:
     """Advance the stepped background EEPROM writer by one periodic tick."""
     desired_autostart = (
-        state.autostart_enabled
-        if telemetry_autostart is None
-        else bool(telemetry_autostart)
+        state.autostart_enabled if telemetry_autostart is None else bool(telemetry_autostart)
     )
     state.autostart_enabled = desired_autostart
     if state.phase == PHASE_IDLE:
@@ -612,10 +592,7 @@ def step_persistence(
         if not (0 <= active_slot_index <= 4):
             return
         desired_slot = active_slot_index + 1
-        if (
-            state.committed_slot == desired_slot
-            and state.committed_autostart == desired_autostart
-        ):
+        if state.committed_slot == desired_slot and state.committed_autostart == desired_autostart:
             state.autostart_saved = True
             state.pending_slot = 0
             state.pending_autostart = False
@@ -633,17 +610,11 @@ def step_persistence(
             and state.retry_count >= max_retries_per_slot
         ):
             return
-        if (
-            state.pending_slot != desired_slot
-            or state.pending_autostart != desired_autostart
-        ):
+        if state.pending_slot != desired_slot or state.pending_autostart != desired_autostart:
             state.pending_slot = desired_slot
             state.pending_autostart = desired_autostart
             state.debounce_ticks = 1
-            if (
-                state.retry_slot != desired_slot
-                or state.retry_autostart != desired_autostart
-            ):
+            if state.retry_slot != desired_slot or state.retry_autostart != desired_autostart:
                 state.retry_slot = desired_slot
                 state.retry_autostart = desired_autostart
                 state.retry_count = 0
@@ -653,13 +624,9 @@ def step_persistence(
             state.debounce_ticks += 1
             if state.debounce_ticks < write_delay_ticks:
                 return
-        state.dest_page = (
-            PAGE_INDEX_B if state.active_page == PAGE_INDEX_A else PAGE_INDEX_A
-        )
+        state.dest_page = PAGE_INDEX_B if state.active_page == PAGE_INDEX_A else PAGE_INDEX_A
         state.staged_generation = (
-            0
-            if state.active_page == PAGE_NONE
-            else (state.active_generation + 1) & U32_MASK
+            0 if state.active_page == PAGE_NONE else (state.active_generation + 1) & U32_MASK
         )
         rec = PersistenceRecord(
             slot=desired_slot,

@@ -56,7 +56,9 @@ def _make_flasher(sim: HitachiEcuSimulator, **cfg_overrides) -> HitachiCanFlashe
         return t[0]
 
     tp = IsoTpTransport(sim, clock=_clk, sleep=lambda _s: None)
-    return HitachiCanFlasher(tp, config=_fast_config(**cfg_overrides), clock=_clk, sleep=lambda _s: None)
+    return HitachiCanFlasher(
+        tp, config=_fast_config(**cfg_overrides), clock=_clk, sleep=lambda _s: None
+    )
 
 
 @pytest.mark.parametrize(
@@ -69,7 +71,9 @@ def _make_flasher(sim: HitachiEcuSimulator, **cfg_overrides) -> HitachiCanFlashe
 def test_full_lifecycle_ident_read_eeprom_write_and_cal_only(
     rom_size: int, expected_mcu: str, key32: int, part_number: bytes
 ) -> None:
-    stock = build_synthetic_rom(rom_size=rom_size, key32=key32, part_tag=part_number, seed_pattern=0x11)
+    stock = build_synthetic_rom(
+        rom_size=rom_size, key32=key32, part_tag=part_number, seed_pattern=0x11
+    )
     eeprom = bytes((i * 19 + 7) & 0xFF for i in range(EEPROM_VIRTUAL_SIZE))
     sim = HitachiEcuSimulator(stock, eeprom_bytes=eeprom, part_number=part_number)
     flasher = _make_flasher(sim)
@@ -104,7 +108,7 @@ def test_full_lifecycle_ident_read_eeprom_write_and_cal_only(
 
     # 4. Full write (34 82: [0x8200..ROM_END]) with both cal and code changes
     full_tune = bytearray(cal_tune)
-    full_tune[0x20500:0x20540] = b"\x5A\xA5" * 32
+    full_tune[0x20500:0x20540] = b"\x5a\xa5" * 32
     recalc_dual_sum16(full_tune)
     full_report = flasher.write_rom(bytes(full_tune), reference_image=bytes(cal_tune))
     assert full_report.ok is True
@@ -114,7 +118,7 @@ def test_full_lifecycle_ident_read_eeprom_write_and_cal_only(
     assert full_report.post_reset_identity.in_bootloader is False
     assert bytes(sim.flash) == bytes(full_tune)
     assert len(sim.history_writes) == 2
-    assert sim.history_writes[-1] == b"\xFF" * 48
+    assert sim.history_writes[-1] == b"\xff" * 48
 
 
 def test_non_ffff_sec27_slot_enforces_exact_key_derivation() -> None:
@@ -151,7 +155,7 @@ def test_upload_ram_kernel_10fa_3480_3182() -> None:
     body = bytearray(0x300)
     entry = RAM_KERNEL_BASE + 0x180
     struct.pack_into(">I", body, RAM_KERNEL_ENTRY_VECTOR_OFFSET, entry)
-    body[0x180:0x188] = b"\x00\x0B\x00\x09\x00\x09\x00\x09"
+    body[0x180:0x188] = b"\x00\x0b\x00\x09\x00\x09\x00\x09"
     kernel_img = build_ram_kernel_image(body)
 
     launched = flasher.upload_ram_kernel(kernel_img, a_val=0x789A, c_val=0x3456)
@@ -192,17 +196,37 @@ def test_cli_simulated_commands(tmp_path: Path) -> None:
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "ident"]) == 0
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "read", "-o", str(read_out)]) == 0
     assert read_out.read_bytes() == sim_rom
-    assert cli_main(["--simulate", "--sim-rom", str(rom_file), "read-eeprom", "-o", str(eep_out)]) == 0
+    assert (
+        cli_main(["--simulate", "--sim-rom", str(rom_file), "read-eeprom", "-o", str(eep_out)]) == 0
+    )
     assert len(eep_out.read_bytes()) == EEPROM_VIRTUAL_SIZE
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "verify", str(rom_file)]) == 0
 
     # Write without --allow-write fails closed (rc=3); without --backup fails closed (rc=3); --dry-run succeeds (rc=0)
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "write", str(rom_file)]) == 3
-    assert cli_main(["--simulate", "--sim-rom", str(rom_file), "write", str(rom_file), "--allow-write"]) == 3
-    assert cli_main(["--simulate", "--sim-rom", str(rom_file), "write", str(rom_file), "--dry-run"]) == 0
+    assert (
+        cli_main(
+            ["--simulate", "--sim-rom", str(rom_file), "write", str(rom_file), "--allow-write"]
+        )
+        == 3
+    )
+    assert (
+        cli_main(["--simulate", "--sim-rom", str(rom_file), "write", str(rom_file), "--dry-run"])
+        == 0
+    )
     # Stuck-in-bootloader dry-run fails closed (rc=1)
     assert (
-        cli_main(["--simulate", "--sim-rom", str(rom_file), "--sim-stuck-bootloader", "write", str(rom_file), "--dry-run"])
+        cli_main(
+            [
+                "--simulate",
+                "--sim-rom",
+                str(rom_file),
+                "--sim-stuck-bootloader",
+                "write",
+                str(rom_file),
+                "--dry-run",
+            ]
+        )
         == 1
     )
     assert (
@@ -276,7 +300,19 @@ def test_cli_simulated_commands(tmp_path: Path) -> None:
     )
 
     # Recovery from stuck-in-bootloader simulator
-    assert cli_main(["--simulate", "--sim-rom", str(rom_file), "--sim-stuck-bootloader", "recover", str(rom_file)]) == 3
+    assert (
+        cli_main(
+            [
+                "--simulate",
+                "--sim-rom",
+                str(rom_file),
+                "--sim-stuck-bootloader",
+                "recover",
+                str(rom_file),
+            ]
+        )
+        == 3
+    )
     assert (
         cli_main(
             [
@@ -297,7 +333,7 @@ def test_cli_simulated_commands(tmp_path: Path) -> None:
 
 
 def test_atomic_backup_leaves_no_temp_files(tmp_path: Path) -> None:
-    payload = b"\xDE\xAD\xBE\xEF" * 1024
+    payload = b"\xde\xad\xbe\xef" * 1024
     dest = tmp_path / "nested" / "stock.bin"
     path, sha = save_atomic_backup(payload, dest, overwrite=False)
     assert path == dest
@@ -331,7 +367,9 @@ def test_read_eeprom_sh7059_virtual_base_and_async_nrc23_polling() -> None:
 
 def test_cal_only_rejects_embedded_rom_id_change_even_when_code_region_matches() -> None:
     """Same-code supersession (v2 -> v3) must be blocked by cal_only (34 81) and allowed only in full mode (34 82)."""
-    v2 = bytearray(build_synthetic_rom(rom_size=0x180000, key32=0xF8F6B875, part_tag=b"13LW0A00000"))
+    v2 = bytearray(
+        build_synthetic_rom(rom_size=0x180000, key32=0xF8F6B875, part_tag=b"13LW0A00000")
+    )
     v2[0x8204:0x820F] = b"13LW0A00000"
     v2[0x820F:0x821A] = b"13LW0A00000"
     recalc_dual_sum16(v2)

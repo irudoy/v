@@ -17,11 +17,19 @@ from kb.model import SymbolKey
 
 
 KEY = SymbolKey("7mfk", "ram", 0xFFFF1B1A)
-BASE = {"kind": "indirect", "supports": "identity", "mode": "base",
-        "at": "7mfk:000c1dfa", "value": 0x88E}
-TEST = {"kind": "test", "supports": "identity",
-        "path": "tools/kb/tests/test_indexed_input_word.py",
-        "key": "test_indexed_input_word_path"}
+BASE = {
+    "kind": "indirect",
+    "supports": "identity",
+    "mode": "base",
+    "at": "7mfk:000c1dfa",
+    "value": 0x88E,
+}
+TEST = {
+    "kind": "test",
+    "supports": "identity",
+    "path": "tools/kb/tests/test_indexed_input_word.py",
+    "key": "test_indexed_input_word_path",
+}
 OWNED_SHA256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
 # Reviewed constants, never regenerated from the image under test.
 SNAPSHOTS = (
@@ -47,7 +55,7 @@ def _binding(symbol, item):
 
 def _uint(data, address, size):
     assert 0 <= address <= len(data) - size
-    return int.from_bytes(data[address:address + size], "big")
+    return int.from_bytes(data[address : address + size], "big")
 
 
 def _insn(data, pc):
@@ -83,8 +91,9 @@ def _math(data, registers, *pcs):
 
 class _Memory:
     def __init__(self, *chunks):
-        self.bytes = {address + i: value for address, data in chunks
-                      for i, value in enumerate(data)}
+        self.bytes = {
+            address + i: value for address, data in chunks for i, value in enumerate(data)
+        }
         assert len(self.bytes) == sum(len(data) for _, data in chunks)
         self.reads = []
 
@@ -98,8 +107,9 @@ def _load(data, registers, memory, pc, expected):
     ins = _insn(data, pc)
     assert ins.access == expected and ins.access.mode == "load"
     access = ins.access
-    address = (registers[access.base] + access.disp
-               + (registers[0] if access.indexed else 0)) & sh2.MASK
+    address = (
+        registers[access.base] + access.disp + (registers[0] if access.indexed else 0)
+    ) & sh2.MASK
     value = memory.read(address, access.size)
     registers[ins.dest] = sh2.sext(value, access.size * 8) & sh2.MASK
     return address
@@ -180,7 +190,7 @@ def verify_indexed_input_word_path(data, symbol, item):
     _binding(symbol, item)
     for start, text in SNAPSHOTS:
         expected = bytes.fromhex(text)
-        assert data[start:start + len(expected)] == expected, f"{start:08x}: stock bytes differ"
+        assert data[start : start + len(expected)] == expected, f"{start:08x}: stock bytes differ"
     _caller(data)
     for argument in (0, 1, 0x100, 0x101):
         index = argument & 0xFF
@@ -188,8 +198,11 @@ def verify_indexed_input_word_path(data, symbol, item):
             for word in (0, 1, 0x7FFF, 0x8000, 0xFFFF):
                 pair = (word, 0x3C7A) if index == 0 else (0x3C7A, word)
                 guarded = b"\xa5\x5a" + b"".join(v.to_bytes(2, "big") for v in pair) + b"\xc3\x3c"
-                memory = _Memory((0xFFFF1B16, guarded), (0x8615, bytes([flag])),
-                                 (0x9212, bytes.fromhex("89abfedc")))
+                memory = _Memory(
+                    (0xFFFF1B16, guarded),
+                    (0x8615, bytes([flag])),
+                    (0x9212, bytes.fromhex("89abfedc")),
+                )
                 unchanged = dict(memory.bytes)
                 r = {4: argument}
                 _math(data, r, 0xC1DF8, 0xC1DFA, 0xC1EDE, 0xC1EE0, 0xC1EE4)

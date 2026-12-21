@@ -5,6 +5,7 @@ CSV remains the source of truth. This module parses evidence, builds a claim gra
 computes effective confidence from the weakest link, and calculates reverse impact.
 Memgraph is not imported here: the loader and unit tests use the same model.
 """
+
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
 import re
@@ -112,22 +113,22 @@ class Dependency:
         if self.role not in EDGE_ROLES:
             raise ProvenanceError(f"relationship role is outside the vocabulary: {self.role!r}")
         if self.target_label not in EDGE_ROLES[self.role]:
-            raise ProvenanceError(
-                f"role {self.role} cannot target {self.target_label}"
-            )
+            raise ProvenanceError(f"role {self.role} cannot target {self.target_label}")
         if not ADDR_RE.match(self.target_addr):
-            raise ProvenanceError(f"target address is not eight hexadecimal digits: {self.target_addr!r}")
+            raise ProvenanceError(
+                f"target address is not eight hexadecimal digits: {self.target_addr!r}"
+            )
         if edge_target(self.ref) != self.target_addr:
             raise ProvenanceError(
                 f"reference {self.ref!r} does not address target {self.target_addr}"
             )
         if self.target_prop not in TARGET_PROPS:
             raise ProvenanceError(f"unknown target property {self.target_prop!r}")
-        if (self.target_prop != STRUCTURAL
-                and self.target_prop not in PROPS_BY_LABEL[self.target_label]):
-            raise ProvenanceError(
-                f"{self.target_label}.{self.target_prop} does not exist"
-            )
+        if (
+            self.target_prop != STRUCTURAL
+            and self.target_prop not in PROPS_BY_LABEL[self.target_label]
+        ):
+            raise ProvenanceError(f"{self.target_label}.{self.target_prop} does not exist")
         if self.role == "from_map" and self.target_prop != STRUCTURAL:
             raise ProvenanceError("from_map must reference @structural")
 
@@ -146,9 +147,7 @@ class Dependency:
     def target_identity(self):
         """Return the complete target, including structural identity, for reverse impact."""
         if self.target_prop == STRUCTURAL:
-            return StructuralKey(
-                self.source.rom, self.target_label, self.target_addr
-            )
+            return StructuralKey(self.source.rom, self.target_label, self.target_addr)
         return self.target
 
     def projection_key(self):
@@ -174,7 +173,9 @@ class StructuralKey:
         if self.label not in PROPS_BY_LABEL:
             raise ProvenanceError(f"unknown structural label {self.label!r}")
         if not ADDR_RE.match(self.addr):
-            raise ProvenanceError(f"structural address is not eight hexadecimal digits: {self.addr!r}")
+            raise ProvenanceError(
+                f"structural address is not eight hexadecimal digits: {self.addr!r}"
+            )
 
     @property
     def prop(self):
@@ -233,9 +234,7 @@ def parse_evidence(text, source_prop, context="evidence"):
             raise ProvenanceError(f"{context}: empty value for {role}:")
         if role in EDGE_ROLES:
             if "@" not in value:
-                raise ProvenanceError(
-                    f"{context}: address token lacks @target_prop: {raw!r}"
-                )
+                raise ProvenanceError(f"{context}: address token lacks @target_prop: {raw!r}")
             ref, target_prop = value.rsplit("@", 1)
             target = edge_target(ref)
             if target is None:
@@ -244,16 +243,13 @@ def parse_evidence(text, source_prop, context="evidence"):
                 )
             if target_prop not in TARGET_PROPS:
                 raise ProvenanceError(
-                    f"{context}: target property {target_prop!r} is outside "
-                    f"{sorted(TARGET_PROPS)}"
+                    f"{context}: target property {target_prop!r} is outside {sorted(TARGET_PROPS)}"
                 )
             if role == "from_map" and target_prop != STRUCTURAL:
                 raise ProvenanceError(
                     f"{context}: from_map depends on structure and requires @structural"
                 )
-            token = EvidenceToken(
-                source_prop, role, ref, target, target_prop
-            )
+            token = EvidenceToken(source_prop, role, ref, target, target_prop)
         else:
             if "@" in value:
                 raise ProvenanceError(
@@ -265,6 +261,7 @@ def parse_evidence(text, source_prop, context="evidence"):
                 )
             if role == "test":
                 from kb.tokens import TokenError, _typed_value
+
                 try:
                     _typed_value(role, value, raw)
                 except TokenError as error:
@@ -286,10 +283,7 @@ def format_evidence_token(token):
 
 def canonical_evidence_tokens(text, source_prop, context="evidence"):
     """Parse evidence with the shared parser and return canonical tokens in source order."""
-    return [
-        format_evidence_token(token)
-        for token in parse_evidence(text, source_prop, context)
-    ]
+    return [format_evidence_token(token) for token in parse_evidence(text, source_prop, context)]
 
 
 def evidence_machine_anchor(token):
@@ -377,9 +371,7 @@ def analyze_claims(levels, dependencies, grounded_claims=()):
             self_loops.add(dep.source)
 
     components = _strongly_connected(levels, adjacency)
-    component = {
-        claim: cid for cid, members in enumerate(components) for claim in members
-    }
+    component = {claim: cid for cid, members in enumerate(components) for claim in members}
     outgoing = {cid: set() for cid in range(len(components))}
     for source, targets in adjacency.items():
         for target in targets:
@@ -425,9 +417,7 @@ def analyze_claims(levels, dependencies, grounded_claims=()):
     for cid, members in enumerate(components):
         if len(members) > 1 or any(member in self_loops for member in members):
             cyclic.append(members)
-    ungrounded = [
-        members for members in cyclic if not comp_grounded[component[members[0]]]
-    ]
+    ungrounded = [members for members in cyclic if not comp_grounded[component[members[0]]]]
     return ClaimAnalysis(
         effective={claim: comp_effective[component[claim]] for claim in levels},
         weakest={claim: comp_weakest[component[claim]] for claim in levels},
@@ -489,8 +479,7 @@ class ProjectionDiff:
 
     @property
     def clean(self):
-        return not (self.missing or self.extra
-                    or self.duplicate_expected or self.duplicate_actual)
+        return not (self.missing or self.extra or self.duplicate_expected or self.duplicate_actual)
 
 
 def compare_projection(expected, actual):

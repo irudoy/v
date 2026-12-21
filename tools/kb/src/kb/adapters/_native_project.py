@@ -9,38 +9,104 @@ import sys
 from kb import match, repo, store, vocab
 
 # Keys of the entries and targets in the order of their files.
-TABLE_ORDER = ("id", "address", "width", "height", "storagetype", "values_sha256",
-               "pointer_bindings", "axis_x", "axis_y", "mask", "constant_content", "name",
-               "category", "order",
-               "format", "fine", "coarse", "units", "confidence", "scale_conf", "scale_expr",
-               "to_byte", "static_axis_name", "static_axis", "static_axis_x_name",
-               "static_axis_x", "static_axis_y_name", "static_axis_y", "semantics", "note")
-AXIS_ORDER = ("id", "address", "length", "storagetype", "values_sha256", "pointer_bindings",
-              "name", "kind", "format", "fine", "coarse", "units", "confidence", "scale_conf",
-              "scale_expr", "to_byte", "note")
+TABLE_ORDER = (
+    "id",
+    "address",
+    "width",
+    "height",
+    "storagetype",
+    "values_sha256",
+    "pointer_bindings",
+    "axis_x",
+    "axis_y",
+    "mask",
+    "constant_content",
+    "name",
+    "category",
+    "order",
+    "format",
+    "fine",
+    "coarse",
+    "units",
+    "confidence",
+    "scale_conf",
+    "scale_expr",
+    "to_byte",
+    "static_axis_name",
+    "static_axis",
+    "static_axis_x_name",
+    "static_axis_x",
+    "static_axis_y_name",
+    "static_axis_y",
+    "semantics",
+    "note",
+)
+AXIS_ORDER = (
+    "id",
+    "address",
+    "length",
+    "storagetype",
+    "values_sha256",
+    "pointer_bindings",
+    "name",
+    "kind",
+    "format",
+    "fine",
+    "coarse",
+    "units",
+    "confidence",
+    "scale_conf",
+    "scale_expr",
+    "to_byte",
+    "note",
+)
 FUEL_CUT_ORDER = (
-    "inherits", "stock_sha256", "function_address", "function_size", "function_sha256",
-    "coordinator_address", "coordinator_pointer_site", "coordinator_predicate_ordinal",
-    "predicate_call_site", "predicate_instruction_ordinal", "selector_address", "rpm_address",
-    "state_address", "state_armed_address", "state_active_mask", "state_armed_mask",
-    "delay_address", "delay_calibration_address", "delay_calibration_value", "axis_address",
-    "axis_values", "caps_address", "caps_values", "curves_address", "curve_values",
-    "pointer_bindings", "ram_pointer_bindings", "evidence")
+    "inherits",
+    "stock_sha256",
+    "function_address",
+    "function_size",
+    "function_sha256",
+    "coordinator_address",
+    "coordinator_pointer_site",
+    "coordinator_predicate_ordinal",
+    "predicate_call_site",
+    "predicate_instruction_ordinal",
+    "selector_address",
+    "rpm_address",
+    "state_address",
+    "state_armed_address",
+    "state_active_mask",
+    "state_armed_mask",
+    "delay_address",
+    "delay_calibration_address",
+    "delay_calibration_value",
+    "axis_address",
+    "axis_values",
+    "caps_address",
+    "caps_values",
+    "curves_address",
+    "curve_values",
+    "pointer_bindings",
+    "ram_pointer_bindings",
+    "evidence",
+)
 ENTRY_ADDRESSES = frozenset({"address", "axis_x", "axis_y"})
 # Elements per line of the curve values.
 CURVE_ROW = 8
 
 # The meaning of the symbol at each fuel-cut key; the axis is the x axis of
 # the curves.
-FUEL_CUT_MEANINGS = (("function_address", "rev_fuel_cut_state_machine/fn"),
-                     ("coordinator_address", "fuel_cut_coordinator/fn"),
-                     ("selector_address", "rev_fuel_cut_selector/ram"),
-                     ("rpm_address", "rpm/ram"),
-                     ("state_address", "rev_fuel_cut_state/ram"),
-                     ("delay_address", "rev_fuel_cut_delay/ram"),
-                     ("delay_calibration_address", "rev_limit_fuel_cut_delay_calibration/tbl"),
-                     ("caps_address", "rev_limit_fuel_cut_caps/tbl"),
-                     ("curves_address", "rev_limit_fuel_cut_curves/tbl"))
+FUEL_CUT_MEANINGS = (
+    ("function_address", "rev_fuel_cut_state_machine/fn"),
+    ("coordinator_address", "fuel_cut_coordinator/fn"),
+    ("selector_address", "rev_fuel_cut_selector/ram"),
+    ("rpm_address", "rpm/ram"),
+    ("state_address", "rev_fuel_cut_state/ram"),
+    ("delay_address", "rev_fuel_cut_delay/ram"),
+    ("delay_calibration_address", "rev_limit_fuel_cut_delay_calibration/tbl"),
+    ("caps_address", "rev_limit_fuel_cut_caps/tbl"),
+    ("curves_address", "rev_limit_fuel_cut_curves/tbl"),
+)
 # The registry spelling of a kb storage.
 STORAGE_TYPES = {storage: registry for registry, storage in vocab.STORAGE_ALIASES.items()}
 
@@ -53,21 +119,26 @@ def render_tables(document):
     for rom, target in document["target"].items():
         if "inherits" in target:
             _known(target, ("inherits", "stock_sha256", "values_sha256"), f"target.{rom}")
-            lines += ["", f"[target.{rom}]",
-                      f"inherits = {_string(target['inherits'])}",
-                      f"stock_sha256 = {_string(target['stock_sha256'])}"]
+            lines += [
+                "",
+                f"[target.{rom}]",
+                f"inherits = {_string(target['inherits'])}",
+                f"stock_sha256 = {_string(target['stock_sha256'])}",
+            ]
             if target.get("values_sha256"):
                 lines += ["", f"[target.{rom}.values_sha256]"]
-                lines += [f"{key} = {_string(digest)}"
-                          for key, digest in target["values_sha256"].items()]
+                lines += [
+                    f"{key} = {_string(digest)}" for key, digest in target["values_sha256"].items()
+                ]
             continue
         lines += ["", f"[target.{rom}]", f"stock_sha256 = {_string(target['stock_sha256'])}"]
         for name, order in (("table", TABLE_ORDER), ("axis", AXIS_ORDER)):
             for entry in target.get(name, ()):
                 _known(entry, order, f"target.{rom}.{name}")
                 lines += ["", f"[[target.{rom}.{name}]]"]
-                lines += [f"{key} = {_entry_value(key, entry[key])}"
-                          for key in order if key in entry]
+                lines += [
+                    f"{key} = {_entry_value(key, entry[key])}" for key in order if key in entry
+                ]
         if target.get("absent"):
             lines += ["", f"[target.{rom}.absent]"]
             lines += [f"{key} = {_string(text)}" for key, text in target["absent"].items()]
@@ -88,13 +159,17 @@ def render_fuel_cut(document):
             value = target[key]
             if key in native.BINDINGS:
                 lines.append(f"{key} = [")
-                lines += [f"  {{ site = {_address(item['site'])}, "
-                          f"target = {_address(item['target'])} }}," for item in value]
+                lines += [
+                    f"  {{ site = {_address(item['site'])}, target = {_address(item['target'])} }},"
+                    for item in value
+                ]
                 lines.append("]")
             elif key == "curve_values":
                 lines.append(f"{key} = [")
-                lines += ["  " + ", ".join(str(item) for item in value[start:start + CURVE_ROW])
-                          + "," for start in range(0, len(value), CURVE_ROW)]
+                lines += [
+                    "  " + ", ".join(str(item) for item in value[start : start + CURVE_ROW]) + ","
+                    for start in range(0, len(value), CURVE_ROW)
+                ]
                 lines.append("]")
             elif key.endswith("_mask"):
                 lines.append(f"{key} = 0x{value:02X}")
@@ -177,6 +252,7 @@ def tables(root=repo.ROOT):
     """The text of `defs/registries/vq37-native-tables.toml` from the model."""
     from kb import compile
     from kb.adapters import native
+
     return native.render_tables(native.tables_document(compile.cached(root)))
 
 
@@ -184,6 +260,7 @@ def fuel_cut(root=repo.ROOT):
     """The text of `defs/registries/vq37-native-fuel-cut.toml` from the model."""
     from kb import compile
     from kb.adapters import native
+
     return native.render_fuel_cut(native.fuel_cut_document(compile.cached(root)))
 
 
@@ -205,17 +282,22 @@ def meanings(model):
     from kb.adapters import native
 
     layouts = {layout for _, layout, _ in native.targets(model)}
-    return [meaning for meaning in model.meanings
-            if meaning.kind in native.KINDS.values() and meaning.home in layouts
-            and ("editor" in meaning.props
-                 or any("editor" in symbol.props for symbol in meaning.symbols.values()))]
+    return [
+        meaning
+        for meaning in model.meanings
+        if meaning.kind in native.KINDS.values()
+        and meaning.home in layouts
+        and (
+            "editor" in meaning.props
+            or any("editor" in symbol.props for symbol in meaning.symbols.values())
+        )
+    ]
 
 
 def file_notes(model, chosen):
     """{symbol key: notes} that the files of the chosen meanings state for their
     symbols."""
-    paths = {id(meaning): Path(src) for meaning, src in model.files.values()
-             if meaning is not None}
+    paths = {id(meaning): Path(src) for meaning, src in model.files.values() if meaning is not None}
     found = {}
     for meaning in chosen:
         if id(meaning) not in paths:
@@ -241,18 +323,19 @@ def _note(notes, carriers, rom, subject, canonical=None):
     image's name where the notes name the images, and otherwise the one note.
     A sibling image without an image-prefixed note inherits its layout's
     canonical image note."""
-    named = [text for text in notes
-             if any(text.startswith(f"{image}: ") for image in carriers)]
+    named = [text for text in notes if any(text.startswith(f"{image}: ") for image in carriers)]
     if named:
         texts = [text.removeprefix(f"{rom}: ") for text in named if text.startswith(f"{rom}: ")]
         if not texts and canonical is not None:
-            texts = [text.removeprefix(f"{canonical}: ")
-                     for text in named if text.startswith(f"{canonical}: ")]
+            texts = [
+                text.removeprefix(f"{canonical}: ")
+                for text in named
+                if text.startswith(f"{canonical}: ")
+            ]
     else:
         texts = list(notes)
     if len(named) not in (0, len(notes)) or len(texts) > 1:
-        raise repo.KbError(f"{subject}: the notes of the symbol give {rom} no single note",
-                           code=3)
+        raise repo.KbError(f"{subject}: the notes of the symbol give {rom} no single note", code=3)
     return texts[0] if texts else None
 
 
@@ -270,16 +353,26 @@ def _bin_reader_donors(symbol):
 
 def _axis(meaning, layout, slot, subject, model=None):
     """The axis symbol of a slot on a layout, or None."""
-    found = [link.to.symbols[layout] for link in meaning.links
-             if link.type == "axis" and link.slot == slot and layout in link.stated
-             and layout in link.to.symbols]
+    found = [
+        link.to.symbols[layout]
+        for link in meaning.links
+        if link.type == "axis"
+        and link.slot == slot
+        and layout in link.stated
+        and layout in link.to.symbols
+    ]
     if not found:
         symbol = meaning.symbols.get(layout)
         if symbol is not None:
             for donor in _bin_reader_donors(symbol):
-                found = [link.to.symbols[layout] for link in meaning.links
-                         if link.type == "axis" and link.slot == slot and donor in link.stated
-                         and layout in link.to.symbols]
+                found = [
+                    link.to.symbols[layout]
+                    for link in meaning.links
+                    if link.type == "axis"
+                    and link.slot == slot
+                    and donor in link.stated
+                    and layout in link.to.symbols
+                ]
                 if found:
                     break
     if len(found) > 1:
@@ -301,8 +394,9 @@ def _accessor_bindings(meaning, layout, subject, model=None):
                 continue
             accessor = link.to.symbols.get(layout)
             if accessor is None:
-                raise repo.KbError(f"{subject}: the accessor {link.to.key} has no symbol on "
-                                   f"{layout}", code=3)
+                raise repo.KbError(
+                    f"{subject}: the accessor {link.to.key} has no symbol on {layout}", code=3
+                )
             binding = {"site": site, "accessor": accessor.address}
             if item.get("kind") == "indirect":
                 binding["offset"] = item["value"]
@@ -349,8 +443,13 @@ def _table_entry(meaning, symbol, rom, image, notes, carriers, canonical=None, m
             entry[f"axis_{slot}"] = axis.address
     editor = symbol.value("editor") or {}
     entry.update({name: editor[name] for name in native.EDITOR if name in editor})
-    note = _note(notes.get((symbol.layout, symbol.kind, symbol.address), ()), carriers, rom,
-                 subject, canonical=canonical)
+    note = _note(
+        notes.get((symbol.layout, symbol.kind, symbol.address), ()),
+        carriers,
+        rom,
+        subject,
+        canonical=canonical,
+    )
     if note is not None:
         entry["note"] = note
     return entry
@@ -394,8 +493,7 @@ def tables_document(model, notes=None):
     notes = native.file_notes(model, chosen) if notes is None else notes
     layout_images = {layout.id: layout.images for layout in model.layouts.values()}
     layout_canonical = {
-        layout.id: getattr(layout, "image", layout.images[0])
-        for layout in model.layouts.values()
+        layout.id: getattr(layout, "image", layout.images[0]) for layout in model.layouts.values()
     }
     document = {"schema_version": native.SCHEMA_VERSIONS[native.TABLES], "target": {}}
     resolved_targets = native.targets(model)
@@ -418,9 +516,18 @@ def tables_document(model, notes=None):
                 carriers = symbol.props.get("images") or list(layout_images[layout])
                 if rom not in carriers:
                     continue
-                entries.append(_table_entry(
-                    meaning, symbol, rom, image, notes, carriers, canonical=canonical, model=model
-                ))
+                entries.append(
+                    _table_entry(
+                        meaning,
+                        symbol,
+                        rom,
+                        image,
+                        notes,
+                        carriers,
+                        canonical=canonical,
+                        model=model,
+                    )
+                )
             if entries:
                 target[name] = sorted(entries, key=lambda entry: entry["address"])
                 family_roles[fam].update(entry["id"] for entry in entries)
@@ -477,8 +584,7 @@ def fuel_cut_document(model):
 
     by_key = {meaning.key: meaning for meaning in model.meanings}
     layout_canonical = {
-        layout.id: getattr(layout, "image", layout.images[0])
-        for layout in model.layouts.values()
+        layout.id: getattr(layout, "image", layout.images[0]) for layout in model.layouts.values()
     }
     document = {"schema_version": native.SCHEMA_VERSIONS[native.FUEL_CUT], "target": {}}
     fc_roms = native._native_targets(model.root).fuel_cut_targets(model.root)
@@ -497,28 +603,50 @@ def fuel_cut_document(model):
             raise repo.KbError(f"{subject}: the curves have no x axis on {layout}", code=3)
         found["axis_address"] = axis
         has_l0 = repo.has_l0(model.layouts.get(layout))
-        calls = [item for item in function.evidence if item.get("kind") == "l0"
-                 and isinstance(item.get("value"), int) and _site(item, layout) is not None]
+        calls = [
+            item
+            for item in function.evidence
+            if item.get("kind") == "l0"
+            and isinstance(item.get("value"), int)
+            and _site(item, layout) is not None
+        ]
         if not calls and not has_l0:
-            calls = [item for item in function.evidence
-                     if item.get("kind") == "rom-bytes" and item.get("key") == "predicate_call"
-                     and isinstance(item.get("count"), int) and _site(item, layout) is not None]
-        words = [item for item in coordinator.evidence if item.get("kind") == "rom-bytes"
-                 and item.get("value") == f"{coordinator.address:08x}"
-                 and _site(item, layout) is not None]
+            calls = [
+                item
+                for item in function.evidence
+                if item.get("kind") == "rom-bytes"
+                and item.get("key") == "predicate_call"
+                and isinstance(item.get("count"), int)
+                and _site(item, layout) is not None
+            ]
+        words = [
+            item
+            for item in coordinator.evidence
+            if item.get("kind") == "rom-bytes"
+            and item.get("value") == f"{coordinator.address:08x}"
+            and _site(item, layout) is not None
+        ]
         if len(calls) != 1 or len(words) != 1:
-            raise repo.KbError(f"{subject}: {len(calls)} predicate calls and {len(words)} "
-                               "scheduler words on the layout", code=3)
+            raise repo.KbError(
+                f"{subject}: {len(calls)} predicate calls and {len(words)} "
+                "scheduler words on the layout",
+                code=3,
+            )
         [call], [word] = calls, words
         site = _site(call, layout)
         data = native._image(image.path)
         if has_l0:
             size, digest = repo.signatures(layout, model.root)[function.address]
         else:
-            matches = [item for item in function.evidence
-                       if (item.get("kind") == "byte-identical"
-                           or (item.get("kind") == "masked-match" and item.get("sha256")))
-                       and _site(item, layout) == function.address]
+            matches = [
+                item
+                for item in function.evidence
+                if (
+                    item.get("kind") == "byte-identical"
+                    or (item.get("kind") == "masked-match" and item.get("sha256"))
+                )
+                and _site(item, layout) == function.address
+            ]
             if len(matches) != 1:
                 raise repo.KbError(
                     f"{subject}: non-L0 fuel-cut function needs one byte-identical or "
@@ -529,8 +657,13 @@ def fuel_cut_document(model):
             donor_size, donor_digest = repo.signatures(donor_layout, model.root)[donor_addr]
             match_val = matches[0].get("value")
             size = match_val.get("size", donor_size) if isinstance(match_val, dict) else donor_size
-            digest = donor_digest if matches[0].get("kind") == "byte-identical" else matches[0]["sha256"]
-            if native.hashlib.sha256(data[function.address:function.address + size]).hexdigest() != digest:
+            digest = (
+                donor_digest if matches[0].get("kind") == "byte-identical" else matches[0]["sha256"]
+            )
+            if (
+                native.hashlib.sha256(data[function.address : function.address + size]).hexdigest()
+                != digest
+            ):
                 raise repo.KbError(
                     f"{subject}: function bytes at {function.address:08x} differ from expected digest",
                     code=3,
@@ -541,31 +674,51 @@ def fuel_cut_document(model):
         values = {}
         for name, key, _ in native.FUEL_CUT_DATA:
             symbol = found[name]
-            count = (symbol.value("points") if symbol.kind == "axis"
-                     else symbol.value("cols") * symbol.value("rows"))
+            count = (
+                symbol.value("points")
+                if symbol.kind == "axis"
+                else symbol.value("cols") * symbol.value("rows")
+            )
             values[key] = native._values(data, symbol.address, symbol.value("storage"), count)
         ordinal = call["count"] if call.get("kind") == "rom-bytes" else call["value"]
-        target = {"stock_sha256": image.sha256, "function_size": size,
-                  "function_sha256": digest,
-                  "coordinator_pointer_site": _site(word, layout),
-                  "coordinator_predicate_ordinal": ordinal,
-                  "predicate_call_site": site,
-                  "predicate_instruction_ordinal": (site - coordinator.address) // 2,
-                  "state_active_mask": masks["active"], "state_armed_mask": masks["armed"],
-                  **{name: symbol.address for name, symbol in found.items()},
-                  **({"state_armed_address": found["state_address"].address + armed_offset}
-                     if armed_offset else {}),
-                  **values, "delay_calibration_value": values["delay_calibration_value"][0],
-                  **_function_bindings(model, function, layout, data),
-                  "evidence": call["note"]}
+        target = {
+            "stock_sha256": image.sha256,
+            "function_size": size,
+            "function_sha256": digest,
+            "coordinator_pointer_site": _site(word, layout),
+            "coordinator_predicate_ordinal": ordinal,
+            "predicate_call_site": site,
+            "predicate_instruction_ordinal": (site - coordinator.address) // 2,
+            "state_active_mask": masks["active"],
+            "state_armed_mask": masks["armed"],
+            **{name: symbol.address for name, symbol in found.items()},
+            **(
+                {"state_armed_address": found["state_address"].address + armed_offset}
+                if armed_offset
+                else {}
+            ),
+            **values,
+            "delay_calibration_value": values["delay_calibration_value"][0],
+            **_function_bindings(model, function, layout, data),
+            "evidence": call["note"],
+        }
         canonical = layout_canonical[layout]
-        if rom != canonical and canonical in document["target"] and "inherits" not in document["target"][canonical]:
+        if (
+            rom != canonical
+            and canonical in document["target"]
+            and "inherits" not in document["target"][canonical]
+        ):
             base = document["target"][canonical]
             static_keys = set(target) - {"stock_sha256"} - native.FUEL_CUT_VALUE_KEYS
             base_static_keys = set(base) - {"stock_sha256"} - native.FUEL_CUT_VALUE_KEYS
             if static_keys == base_static_keys and all(target[k] == base[k] for k in static_keys):
                 compact = {"inherits": canonical, "stock_sha256": target["stock_sha256"]}
-                for key in ("delay_calibration_value", "axis_values", "caps_values", "curve_values"):
+                for key in (
+                    "delay_calibration_value",
+                    "axis_values",
+                    "caps_values",
+                    "curve_values",
+                ):
                     if target[key] != base[key]:
                         compact[key] = target[key]
                 target = compact
@@ -592,10 +745,13 @@ def _function_bindings(model, function, layout, data):
             symbol = link.owner.symbols[layout]
             target = symbol.address
             if group == "pointer_bindings":
-                target = int.from_bytes(data[site:site + 4], "big")
+                target = int.from_bytes(data[site : site + 4], "big")
                 size = match.storage_size(symbol) or 1
                 if not symbol.address <= target < symbol.address + size:
-                    raise repo.KbError(f"the word {target:08x} at {layout}:{site:08x} lies "
-                                       f"outside the storage of {link.owner.key}", code=3)
+                    raise repo.KbError(
+                        f"the word {target:08x} at {layout}:{site:08x} lies "
+                        f"outside the storage of {link.owner.key}",
+                        code=3,
+                    )
             found[group].append({"site": site, "target": target})
     return {name: sorted(items, key=lambda item: item["site"]) for name, items in found.items()}

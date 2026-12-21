@@ -92,26 +92,20 @@ def _parse_ranges(path, context, ranges):
         raise SourceModelError(f"{path}: {context}.exact_ranges must be a nonempty array")
     parsed_ranges = []
     for value in ranges:
-        if not isinstance(value, str) or not re.fullmatch(
-            r"0x[0-9a-fA-F]+:0x[0-9a-fA-F]+", value
-        ):
+        if not isinstance(value, str) or not re.fullmatch(r"0x[0-9a-fA-F]+:0x[0-9a-fA-F]+", value):
             raise SourceModelError(
                 f"{path}: {context}.exact_ranges contains invalid value {value!r}"
             )
         start_text, end_text = value.split(":", 1)
         start, end = int(start_text, 16), int(end_text, 16)
         if start >= end:
-            raise SourceModelError(
-                f"{path}: {context}.exact_ranges contains empty range {value}"
-            )
+            raise SourceModelError(f"{path}: {context}.exact_ranges contains empty range {value}")
         parsed_ranges.append((start, end, value))
     ordered = sorted(parsed_ranges)
     if parsed_ranges != ordered or any(
         left[1] > right[0] for left, right in zip(ordered, ordered[1:])
     ):
-        raise SourceModelError(
-            f"{path}: {context}.exact_ranges are unordered or overlap"
-        )
+        raise SourceModelError(f"{path}: {context}.exact_ranges are unordered or overlap")
     return tuple(ranges)
 
 
@@ -166,13 +160,9 @@ def read_registry(path=DEFAULT_REGISTRY, image_registry=None):
                 evidence=evidence,
             )
 
-    chained = sorted(
-        target for target, model in entries.items() if model.source in entries
-    )
+    chained = sorted(target for target, model in entries.items() if model.source in entries)
     if chained:
-        raise SourceModelError(
-            f"{path}: inheritance chains are forbidden; targets: {chained}"
-        )
+        raise SourceModelError(f"{path}: inheritance chains are forbidden; targets: {chained}")
     return entries
 
 
@@ -203,9 +193,7 @@ def layout_of(rom, root=ROOT):
     for layout in kb_repo.layouts(root).values():
         if rom in layout.images:
             return layout.id
-    raise SourceModelError(
-        f"ROM {rom} belongs to no layout of rom-images/homology.toml"
-    )
+    raise SourceModelError(f"ROM {rom} belongs to no layout of rom-images/homology.toml")
 
 
 def has_l0(rom, root=ROOT):
@@ -330,16 +318,13 @@ def verify_image_binding(model, path=IMAGE_REGISTRY):
         model.source: model.source_sha256 or by_rom.get(model.source, {}).get("sha256", ""),
     }
     bad = [
-        f"{rom}: registry={by_rom.get(rom, {}).get('sha256')!r}, "
-        f"inheritance={digest!r}"
+        f"{rom}: registry={by_rom.get(rom, {}).get('sha256')!r}, inheritance={digest!r}"
         for rom, digest in expected.items()
-        if not SHA256_RE.fullmatch(digest)
-        or by_rom.get(rom, {}).get("sha256") != digest
+        if not SHA256_RE.fullmatch(digest) or by_rom.get(rom, {}).get("sha256") != digest
     ]
     if bad:
         raise SourceModelError(
-            "exact-code inheritance does not match the image registry: "
-            + "; ".join(bad)
+            "exact-code inheritance does not match the image registry: " + "; ".join(bad)
         )
     images = {}
     for rom, digest in expected.items():
@@ -350,9 +335,7 @@ def verify_image_binding(model, path=IMAGE_REGISTRY):
             raise SourceModelError(f"exact-code ROM image not found: {image_path}") from error
         actual = hashlib.sha256(data).hexdigest()
         if actual != digest:
-            raise SourceModelError(
-                f"{image_path}: SHA-256 is {actual}, expected {digest}"
-            )
+            raise SourceModelError(f"{image_path}: SHA-256 is {actual}, expected {digest}")
         images[rom] = data
     target_data = images[model.target]
     source_data = images[model.source]
@@ -360,11 +343,8 @@ def verify_image_binding(model, path=IMAGE_REGISTRY):
         start_text, end_text = value.split(":", 1)
         start, end = int(start_text, 16), int(end_text, 16)
         if end > len(target_data) or end > len(source_data):
-            raise SourceModelError(
-                f"exact-code range {value} exceeds one of the images"
-            )
+            raise SourceModelError(f"exact-code range {value} exceeds one of the images")
         if target_data[start:end] != source_data[start:end]:
             raise SourceModelError(
-                f"exact-code range {value} differs between "
-                f"{model.target}/{model.source}"
+                f"exact-code range {value} differs between {model.target}/{model.source}"
             )

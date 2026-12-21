@@ -43,8 +43,17 @@ DEFS = Path("defs/registries")
 REGISTRY = re.compile(r"(?:.*/)?([0-9A-Z]+)\.interp\.csv")
 CORRESPONDENCE = "JK08A-*.interp-correspondence.csv"
 CANONICAL = "7mfk"
-FIELDS = ("family", "kernel", "wrapper", "width", "height", "step", "storagetype",
-          "axistype_x", "axistype_y")
+FIELDS = (
+    "family",
+    "kernel",
+    "wrapper",
+    "width",
+    "height",
+    "step",
+    "storagetype",
+    "axistype_x",
+    "axistype_y",
+)
 PAIR_FIELDS = ("source_kernel", "source_wrapper", "target_kernel", "target_wrapper")
 STATUSES = ("mapped", "unsupported")
 
@@ -59,8 +68,7 @@ def census(config):
 
 def inputs(root):
     paths = set(census(repo.config(root)))
-    paths.update(path.relative_to(root).as_posix()
-                 for path in (root / DEFS).glob(CORRESPONDENCE))
+    paths.update(path.relative_to(root).as_posix() for path in (root / DEFS).glob(CORRESPONDENCE))
     return sorted(paths)
 
 
@@ -69,8 +77,13 @@ def _rows(b, root, path, fields):
         reader = csv.DictReader(source)
         header = tuple(reader.fieldnames or ())
         if header not in fields:
-            b.issue("schema", path, "header", f"columns {list(header)}; expected "
-                    + " or ".join(str(list(item)) for item in fields))
+            b.issue(
+                "schema",
+                path,
+                "header",
+                f"columns {list(header)}; expected "
+                + " or ".join(str(list(item)) for item in fields),
+            )
             return []
         return list(reader)
 
@@ -80,7 +93,9 @@ def _owners(root, layout, addresses):
     instruction at each address."""
     if not addresses:
         return {}
-    return l0_store.owners_of_addresses_from_dir(Path(root) / repo.L0 / layout, addresses, root=root)
+    return l0_store.owners_of_addresses_from_dir(
+        Path(root) / repo.L0 / layout, addresses, root=root
+    )
 
 
 class Entries:
@@ -111,8 +126,12 @@ def declare(b, root):
         rom = REGISTRY.fullmatch(path)
         own = layout_of.get(rom.group(1)) if rom else None
         if own not in layouts:
-            b.issue("schema", path, "registry", f"the registry of {own or 'no layout'} serves "
-                    f"the census of {', '.join(layouts)}")
+            b.issue(
+                "schema",
+                path,
+                "registry",
+                f"the registry of {own or 'no layout'} serves the census of {', '.join(layouts)}",
+            )
             continue
         rows = _rows(b, root, path, (FIELDS,))
         kernels = {int(row["kernel"], 16) for row in rows}
@@ -140,13 +159,21 @@ def _declare_registry(b, path, layout, rows, entries):
             continue
         seen.add(wrapper)
         if not b.is_function(layout, wrapper):
-            b.issue("symbols", where, row["wrapper"],
-                    f"the wrapper is no function entry of l0/{layout}/funcs.csv")
+            b.issue(
+                "symbols",
+                where,
+                row["wrapper"],
+                f"the wrapper is no function entry of l0/{layout}/funcs.csv",
+            )
             continue
         holder = entries(kernel)
         if holder is None:
-            b.issue("symbols", where, row["kernel"],
-                    f"no function of l0/{layout} holds an instruction at the kernel entry")
+            b.issue(
+                "symbols",
+                where,
+                row["kernel"],
+                f"no function of l0/{layout} holds an instruction at the kernel entry",
+            )
             continue
         function, offset = holder
         interp = {
@@ -160,9 +187,11 @@ def _declare_registry(b, path, layout, rows, entries):
             "x_storage": row["axistype_x"] or None,
             "y_storage": row["axistype_y"] or None,
         }
-        b.keys(b.symbol(layout, "fn", wrapper, path),
-               {"interp": {name: value for name, value in interp.items() if value is not None}},
-               path)
+        b.keys(
+            b.symbol(layout, "fn", wrapper, path),
+            {"interp": {name: value for name, value in interp.items() if value is not None}},
+            path,
+        )
 
 
 def _declare_copies(b, root, path, own, layout, rows, entries):
@@ -181,14 +210,30 @@ def _declare_copies(b, root, path, own, layout, rows, entries):
         if digest is None:
             continue
         if theirs.get(function) != digest:
-            b.issue("audit", path, f"{layout}:{function:08x}",
-                    f"the function differs from {own}:{function:08x}, so the row does not "
-                    f"carry to {layout}")
+            b.issue(
+                "audit",
+                path,
+                f"{layout}:{function:08x}",
+                f"the function differs from {own}:{function:08x}, so the row does not "
+                f"carry to {layout}",
+            )
             continue
         origin = b.symbol(own, "fn", function, path)
-        key = b.symbol(layout, "fn", function, path, evidence=[{
-            "kind": "byte-identical", "supports": "homology",
-            "at": f"{layout}:{function:08x}", "to": origin, "sha256": digest}])
+        key = b.symbol(
+            layout,
+            "fn",
+            function,
+            path,
+            evidence=[
+                {
+                    "kind": "byte-identical",
+                    "supports": "homology",
+                    "at": f"{layout}:{function:08x}",
+                    "to": origin,
+                    "sha256": digest,
+                }
+            ],
+        )
         b.join(origin, key, path)
 
 
@@ -198,8 +243,7 @@ def _declare_pairs(b, root, path, layout_of, entries):
     if layout is None or layout not in entries or CANONICAL not in entries:
         b.issue("schema", path, rom, "no census registry of the image or of the canonical layout")
         return
-    rows = _rows(b, root, path, (PAIR_FIELDS + ("evidence",),
-                                 PAIR_FIELDS + ("status", "evidence")))
+    rows = _rows(b, root, path, (PAIR_FIELDS + ("evidence",), PAIR_FIELDS + ("status", "evidence")))
     for number, row in enumerate(rows, start=2):
         where = f"{path}:{number}"
         status = row.get("status") or "mapped"
@@ -209,11 +253,27 @@ def _declare_pairs(b, root, path, layout_of, entries):
             continue
         wrapper = b.symbol(CANONICAL, "fn", int(row["source_wrapper"], 16), path)
         if status == "unsupported":
-            b.status(wrapper, layout, "unresolved", path, props={
-                "method": "interp-contract", "target": wrapper.location, "count": 0,
-                "note": row["evidence"]}, evidence=[{
-                    "kind": "registry", "supports": "identity", "path": path, "key": subject,
-                    "note": row["evidence"]}])
+            b.status(
+                wrapper,
+                layout,
+                "unresolved",
+                path,
+                props={
+                    "method": "interp-contract",
+                    "target": wrapper.location,
+                    "count": 0,
+                    "note": row["evidence"],
+                },
+                evidence=[
+                    {
+                        "kind": "registry",
+                        "supports": "identity",
+                        "path": path,
+                        "key": subject,
+                        "note": row["evidence"],
+                    }
+                ],
+            )
             continue
         source = entries[CANONICAL](int(row["source_kernel"], 16))
         target = entries[layout](int(row["target_kernel"], 16))
@@ -222,15 +282,34 @@ def _declare_pairs(b, root, path, layout_of, entries):
             continue
         address = int(row["target_wrapper"], 16)
         if not b.is_function(layout, address):
-            b.issue("symbols", where, subject,
-                    f"the target wrapper is no function entry of l0/{layout}/funcs.csv")
+            b.issue(
+                "symbols",
+                where,
+                subject,
+                f"the target wrapper is no function entry of l0/{layout}/funcs.csv",
+            )
             continue
         for origin, address, key in (
-                (wrapper, address, row["source_wrapper"]),
-                (b.symbol(CANONICAL, "fn", source[0], path), target[0], row["source_kernel"])):
-            symbol = b.symbol(layout, "fn", address, path, evidence=[{
-                "kind": "interp-contract", "supports": "homology", "to": origin, "path": path,
-                "key": key, "value": row["evidence"], "legacy": f"{status}:{row['evidence']}"}])
+            (wrapper, address, row["source_wrapper"]),
+            (b.symbol(CANONICAL, "fn", source[0], path), target[0], row["source_kernel"]),
+        ):
+            symbol = b.symbol(
+                layout,
+                "fn",
+                address,
+                path,
+                evidence=[
+                    {
+                        "kind": "interp-contract",
+                        "supports": "homology",
+                        "to": origin,
+                        "path": path,
+                        "key": key,
+                        "value": row["evidence"],
+                        "legacy": f"{status}:{row['evidence']}",
+                    }
+                ],
+            )
             b.join(origin, symbol, where)
 
 
@@ -244,20 +323,24 @@ def relate(b, root):
 def registries(root=repo.ROOT):
     """{path: text} of the registry of every layout that the census names."""
     from kb import compile
+
     return render_registries(compile.cached(root))
 
 
 def correspondences(root=repo.ROOT):
     """{path: text} of the correspondence of every layout with rows."""
     from kb import compile
+
     return render_correspondences(compile.cached(root))
 
 
 def owners(model):
     """{registry path: the layout of the image in its file name}."""
     layout_of = {rom: layout.id for layout in model.layouts.values() for rom in layout.images}
-    return {path: layout_of.get(REGISTRY.fullmatch(path).group(1))
-            for path in sorted(census(model.config))}
+    return {
+        path: layout_of.get(REGISTRY.fullmatch(path).group(1))
+        for path in sorted(census(model.config))
+    }
 
 
 def census_gaps(model):
@@ -266,6 +349,7 @@ def census_gaps(model):
     The census of every layout that reads a registry runs one session per
     kernel of its rows (`kb.l0.census`)."""
     from kb import l0
+
     layout_of = {rom: layout.id for layout in model.layouts.values() for rom in layout.images}
     for path, layouts in sorted(census(model.config).items()):
         named = REGISTRY.fullmatch(path)
@@ -300,10 +384,17 @@ def _text(header, rows):
 
 def _wrappers(model, layout):
     """The `fn` symbols of a layout with `[interp]`, by address."""
-    return sorted((symbol for key, symbol in model.symbols.items()
-                   if key.layout == layout and key.kind == "fn" and symbol.meaning is not None
-                   and isinstance(symbol.value("interp"), dict)),
-                  key=lambda symbol: symbol.address)
+    return sorted(
+        (
+            symbol
+            for key, symbol in model.symbols.items()
+            if key.layout == layout
+            and key.kind == "fn"
+            and symbol.meaning is not None
+            and isinstance(symbol.value("interp"), dict)
+        ),
+        key=lambda symbol: symbol.address,
+    )
 
 
 def render_registries(model):
@@ -312,11 +403,22 @@ def render_registries(model):
         rows = []
         for symbol in _wrappers(model, layout):
             table = symbol.value("interp")
-            rows.append((symbol.address, (
-                table.get("access", ""), _hex(_entry(model, symbol)), _hex(symbol.address),
-                table.get("cols", ""), table.get("rows", ""), table.get("step", ""),
-                table.get("storage", ""), table.get("x_storage", ""),
-                table.get("y_storage", ""))))
+            rows.append(
+                (
+                    symbol.address,
+                    (
+                        table.get("access", ""),
+                        _hex(_entry(model, symbol)),
+                        _hex(symbol.address),
+                        table.get("cols", ""),
+                        table.get("rows", ""),
+                        table.get("step", ""),
+                        table.get("storage", ""),
+                        table.get("x_storage", ""),
+                        table.get("y_storage", ""),
+                    ),
+                )
+            )
         found[path] = _text(FIELDS, rows)
     return found
 
@@ -338,9 +440,19 @@ def render_correspondences(model):
                 other = match.context(model, symbol, item).other
                 if other is None or other.layout != CANONICAL:
                     continue
-                rows.append((other.address, (
-                    _hex(_entry(model, other)), _hex(other.address), _hex(_entry(model, symbol)),
-                    _hex(symbol.address), "mapped", item.get("value", ""))))
+                rows.append(
+                    (
+                        other.address,
+                        (
+                            _hex(_entry(model, other)),
+                            _hex(other.address),
+                            _hex(_entry(model, symbol)),
+                            _hex(symbol.address),
+                            "mapped",
+                            item.get("value", ""),
+                        ),
+                    )
+                )
         for meaning in model.meanings:
             status = meaning.statuses.get(layout)
             if status is None:
@@ -356,11 +468,22 @@ def render_correspondences(model):
                 continue
             if other is None:
                 continue
-            rows.append((other.address, (
-                _hex(_entry(model, other)), _hex(other.address), "", "", "unsupported",
-                status.props.get("note", ""))))
+            rows.append(
+                (
+                    other.address,
+                    (
+                        _hex(_entry(model, other)),
+                        _hex(other.address),
+                        "",
+                        "",
+                        "unsupported",
+                        status.props.get("note", ""),
+                    ),
+                )
+            )
         if rows:
             rom = REGISTRY.fullmatch(path).group(1)
             found[(DEFS / CORRESPONDENCE.replace("*", rom, 1)).as_posix()] = _text(
-                PAIR_FIELDS + ("status", "evidence"), rows)
+                PAIR_FIELDS + ("status", "evidence"), rows
+            )
     return found

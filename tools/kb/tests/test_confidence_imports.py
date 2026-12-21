@@ -60,5 +60,8 @@ assert not any(optional_proof(name) for name in sys.modules)
 """
     result = subprocess.run(
         [sys.executable, "-I", "-c", probe, str(repo.ROOT / "tools/kb/src")],
-        capture_output=True, text=True, check=False)
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert result.returncode == 0, result.stderr

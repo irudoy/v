@@ -205,7 +205,7 @@ class NissanTcmKlineSession(ProtocolSession):
                 return True
             except NegativeResponseError as exc:
                 if grp <= 0xFFFF and exc.nrc in (0x13, 0x31):
-                    self._kwp_request(0x14, b"\xFF\xFF\xFF", timeout_s=timeout_s)
+                    self._kwp_request(0x14, b"\xff\xff\xff", timeout_s=timeout_s)
                     return True
                 raise
 

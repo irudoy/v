@@ -13,9 +13,7 @@ class ApplyCanTelemetryTest(unittest.TestCase):
     def setUpClass(cls):
         cls.layout = can_telemetry_layout.load_layout()
         cls.payloads = can_telemetry_assembly.load_payloads(cls.layout)
-        cls.base = bytes(checksums.recalculate(
-            launch_control_compose.compose().data
-        ))
+        cls.base = bytes(checksums.recalculate(launch_control_compose.compose().data))
 
     def apply(self, configuration=None, source=None):
         return apply_can_telemetry.patch_image(
@@ -36,25 +34,17 @@ class ApplyCanTelemetryTest(unittest.TestCase):
             with self.subTest(configuration=configuration):
                 result = self.apply(configuration)
                 self.assertTrue(checksums.verify(result.data).valid)
-                self.assertEqual(
-                    result.configuration, configuration.to_bytes()
-                )
-                self.assertEqual(
-                    result.mailbox_record, configuration.mailbox_record()
-                )
+                self.assertEqual(result.configuration, configuration.to_bytes())
+                self.assertEqual(result.mailbox_record, configuration.mailbox_record())
                 self.assertEqual(result.instruction_count, 1490)
                 self.assertEqual(result.code_entry_count, 14)
                 self.assertGreater(result.final_changed_bytes, 1100)
 
     def test_output_changes_only_closed_write_set_and_checksums(self):
-        result = self.apply(
-            can_telemetry.Configuration(True, 0x6F0, 1)
-        )
+        result = self.apply(can_telemetry.Configuration(True, 0x6F0, 1))
         permitted, _ = apply_can_telemetry._final_write_offsets(self.layout)
         changed = {
-            index
-            for index, pair in enumerate(zip(self.base, result.data))
-            if pair[0] != pair[1]
+            index for index, pair in enumerate(zip(self.base, result.data)) if pair[0] != pair[1]
         }
         self.assertEqual(changed - permitted, set())
         self.assertEqual(result.final_changed_bytes, len(changed))
@@ -63,9 +53,7 @@ class ApplyCanTelemetryTest(unittest.TestCase):
     def test_source_checksum_payload_hook_config_and_reserve_are_guarded(self):
         invalid_checksum = bytearray(self.base)
         invalid_checksum[0x9000] ^= 1
-        with self.assertRaisesRegex(
-            apply_can_telemetry.PatchError, "checksum mismatch"
-        ):
+        with self.assertRaisesRegex(apply_can_telemetry.PatchError, "checksum mismatch"):
             self.apply(source=invalid_checksum)
 
         cases = {}
@@ -75,8 +63,8 @@ class ApplyCanTelemetryTest(unittest.TestCase):
         cases["unit"] = occupied_unit
         hook = self.layout.hooks[0]
         occupied_hook = bytearray(self.base)
-        occupied_hook[hook.address : hook.address + hook.width] = (
-            hook.replacement.to_bytes(hook.width, self.layout.byte_order)
+        occupied_hook[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
+            hook.width, self.layout.byte_order
         )
         cases["hook"] = occupied_hook
         occupied_configuration = bytearray(self.base)
@@ -95,9 +83,7 @@ class ApplyCanTelemetryTest(unittest.TestCase):
         source = bytearray(self.base)
         source[0xD9000] ^= 1
         source = bytes(checksums.recalculate(source))
-        with self.assertRaisesRegex(
-            apply_can_telemetry.PatchError, "Rolling Launch unit"
-        ):
+        with self.assertRaisesRegex(apply_can_telemetry.PatchError, "Rolling Launch unit"):
             self.apply(source=source)
 
 

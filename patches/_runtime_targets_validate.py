@@ -25,33 +25,30 @@ from patches._runtime_targets_types import (
 
 
 def _project_can(
-    profile, source_sha256, mapping, payloads=None,
+    profile,
+    source_sha256,
+    mapping,
+    payloads=None,
     rolling_stage_sha256=ZERO_SHA256,
     telemetry_stage_sha256=ZERO_SHA256,
 ):
     base = can_telemetry_layout.load_layout()
     can_symbols = profile.can_symbol_by_key
     mailbox_index = can_symbols["mailbox_index"]
-    control_mailbox = dict(base.control_mailbox_overrides).get(
-        profile.rom, base.control_mailbox
-    )
+    control_mailbox = dict(base.control_mailbox_overrides).get(profile.rom, base.control_mailbox)
     delta = profile.rom_delta
     ram_delta = profile.ram_delta
     equ_header = target_symbols.render_equ_header(profile.rom)
     source_texts = {}
     for unit in base.assembly_units:
         if unit.key == "tables":
-            source_texts[unit.key] = _render_relocated_telemetry_tables(
-                profile
-            )
+            source_texts[unit.key] = _render_relocated_telemetry_tables(profile)
         else:
             source_texts[unit.key] = _bind_target_source(
                 profile.rom, unit.source, equ_header=equ_header
             )
             if unit.key == "capture":
-                source_texts[unit.key] = _move_field_bits(
-                    source_texts[unit.key], profile
-                )
+                source_texts[unit.key] = _move_field_bits(source_texts[unit.key], profile)
     code_regions = tuple(
         replace(
             item,
@@ -62,9 +59,12 @@ def _project_can(
     )
     units = tuple(
         _projected_unit(
-            unit, source_texts[unit.key],
-            unit.span.start + delta, unit.span.end + delta,
-            unit.code_regions, payloads,
+            unit,
+            source_texts[unit.key],
+            unit.span.start + delta,
+            unit.span.end + delta,
+            unit.code_regions,
+            payloads,
         )
         for unit in base.assembly_units
     )
@@ -149,77 +149,62 @@ def _project_can(
 def _validate_projected_bindings(target):
     """Bind a projected layout back to every authoritative profile row."""
     profile = rom_address_profiles.profile_for_rom(target.rom)
-    family_addresses = {
-        item.key: item.canonical_address
-        for item in target.map_layout.families
-    }
+    family_addresses = {item.key: item.canonical_address for item in target.map_layout.families}
     if family_addresses != profile.map_family_by_key:
-        raise RuntimeTargetError(
-            f"{target.rom}: projected map-family bindings differ"
-        )
+        raise RuntimeTargetError(f"{target.rom}: projected map-family bindings differ")
 
     actual_map_hooks = {
-        item.key: (item.address, item.stock, item.replacement)
-        for item in target.map_layout.hooks
+        item.key: (item.address, item.stock, item.replacement) for item in target.map_layout.hooks
     }
     expected_map_hooks = {
-        item.key: (item.address, item.stock, item.replacement)
-        for item in profile.map_hooks
+        item.key: (item.address, item.stock, item.replacement) for item in profile.map_hooks
     }
     if actual_map_hooks != expected_map_hooks:
-        raise RuntimeTargetError(
-            f"{target.rom}: projected map hooks differ"
-        )
+        raise RuntimeTargetError(f"{target.rom}: projected map hooks differ")
 
     if target.rolling_layout is not None or target.rolling_payloads:
-        raise RuntimeTargetError(
-            f"{target.rom}: disabled Rolling Launch has runtime artifacts"
-        )
+        raise RuntimeTargetError(f"{target.rom}: disabled Rolling Launch has runtime artifacts")
 
     if target.telemetry_layout is None:
         if target.telemetry_payloads:
-            raise RuntimeTargetError(
-                f"{target.rom}: disabled CAN telemetry has runtime artifacts"
-            )
+            raise RuntimeTargetError(f"{target.rom}: disabled CAN telemetry has runtime artifacts")
     else:
         actual_can_hooks = {
             item.key: (item.address, item.stock, item.replacement)
             for item in target.telemetry_layout.hooks
         }
         expected_can_hooks = {
-            item.key: (item.address, item.base, item.replacement)
-            for item in profile.can_hooks
+            item.key: (item.address, item.base, item.replacement) for item in profile.can_hooks
         }
         if actual_can_hooks != expected_can_hooks:
-            raise RuntimeTargetError(
-                f"{target.rom}: projected CAN hooks differ"
-            )
+            raise RuntimeTargetError(f"{target.rom}: projected CAN hooks differ")
 
     can_symbols = profile.can_symbol_by_key
-    allocation_differs = any((
-        target.map_layout.claimed_rom.start
-        != profile.injected_rom.start,
-        target.map_layout.claimed_rom.end != profile.injected_rom.end,
-        target.map_layout.ram.reservation.start
-        != profile.injected_ram.start,
-        *(
-            (
-                target.telemetry_layout.mailbox_record_address
-                != can_symbols["mailbox_record_address"],
-                target.telemetry_layout.mailbox_record_stock
-                != can_symbols["mailbox_record_stock"],
-            )
-            if target.telemetry_layout is not None
-            else ()
-        ),
-    ))
+    allocation_differs = any(
+        (
+            target.map_layout.claimed_rom.start != profile.injected_rom.start,
+            target.map_layout.claimed_rom.end != profile.injected_rom.end,
+            target.map_layout.ram.reservation.start != profile.injected_ram.start,
+            *(
+                (
+                    target.telemetry_layout.mailbox_record_address
+                    != can_symbols["mailbox_record_address"],
+                    target.telemetry_layout.mailbox_record_stock
+                    != can_symbols["mailbox_record_stock"],
+                )
+                if target.telemetry_layout is not None
+                else ()
+            ),
+        )
+    )
     if profile.map_variant == "dual-cvtc":
         exhaust = target.map_layout.family_by_key["exhaust_cvtc_target"]
-        allocation_differs = allocation_differs or any((
-            exhaust.copies != profile.extra_cvtc_storage.copies,
-            exhaust.pointer_table
-            != profile.extra_cvtc_storage.pointer_table,
-        ))
+        allocation_differs = allocation_differs or any(
+            (
+                exhaust.copies != profile.extra_cvtc_storage.copies,
+                exhaust.pointer_table != profile.extra_cvtc_storage.pointer_table,
+            )
+        )
     if profile.ignition_state_storage is not None:
         projected = target.map_layout.family_by_key
         allocation_differs = allocation_differs or any(
@@ -246,9 +231,7 @@ def _validate_projected_bindings(target):
             or ee.ram.end != profile.eeprom_persistence.ram.end
         )
     if allocation_differs:
-        raise RuntimeTargetError(
-            f"{target.rom}: projected allocation bindings differ"
-        )
+        raise RuntimeTargetError(f"{target.rom}: projected allocation bindings differ")
     if profile.map_variant in rom_address_profiles.GATED_IGNITION_MAP_VARIANTS:
         _validate_vq37_ignition_halves(target, profile)
     if profile.map_variant in map_switching_layout.FUSED_IGNITION_VARIANTS:
@@ -272,11 +255,8 @@ def _literal_loaders(data, site):
     """Return every PC-relative long load that addresses one literal site."""
     loaders = []
     for address in range(max(0, site - 0x400), site, 2):
-        word = int.from_bytes(data[address:address + 2], "big")
-        if (
-            word & 0xF000 == 0xD000
-            and (address & ~3) + 4 + (word & 0xFF) * 4 == site
-        ):
+        word = int.from_bytes(data[address : address + 2], "big")
+        if word & 0xF000 == 0xD000 and (address & ~3) + 4 + (word & 0xFF) * 4 == site:
             loaders.append(address)
     return loaders
 
@@ -296,10 +276,14 @@ def _validate_ignition_state_pool(target, profile):
             ignition_literal_consumers.require_state_hooks(profile, adapter)
             ignition_literal_consumers.paired_state_loads(
                 data,
-                tuple(families[key].canonical_address
-                      for key in rom_address_profiles.IGNITION_STATE_FAMILY_KEYS),
-                tuple(profile.map_hook_by_key[key].address for key in (
-                    "ignition_state_lookup", "ignition_state_lookup_earlier")),
+                tuple(
+                    families[key].canonical_address
+                    for key in rom_address_profiles.IGNITION_STATE_FAMILY_KEYS
+                ),
+                tuple(
+                    profile.map_hook_by_key[key].address
+                    for key in ("ignition_state_lookup", "ignition_state_lookup_earlier")
+                ),
                 rom=target.rom,
             )
         except ignition_literal_consumers.LiteralConsumerError as error:
@@ -311,17 +295,12 @@ def _validate_ignition_state_pool(target, profile):
     for key in rom_address_profiles.IGNITION_STATE_FAMILY_KEYS:
         sites = _aligned_literal_sites(data, families[key].canonical_address)
         loaders = _literal_loaders(data, sites[0]) if len(sites) == 1 else []
-        if not loaders or any(
-            item + 2 not in hook_loaders for item in loaders
-        ):
+        if not loaders or any(item + 2 not in hook_loaders for item in loaders):
             raise RuntimeTargetError(
-                f"{target.rom}.{key}: table base is not a single literal of "
-                "the hooked lookup pool"
+                f"{target.rom}.{key}: table base is not a single literal of the hooked lookup pool"
             )
     if hook.address not in _aligned_literal_sites(data, hook.stock):
-        raise RuntimeTargetError(
-            f"{target.rom}: ignition state lookup literal differs"
-        )
+        raise RuntimeTargetError(f"{target.rom}: ignition state lookup literal differs")
 
 
 def _validate_state_dispatch_coordinator(target, profile):
@@ -336,8 +315,7 @@ def _validate_state_dispatch_coordinator(target, profile):
     data = bytes(target.stock_image.data)
     if not data[symbols["ignition_coordinator_config_byte"]] & 0x08:
         raise RuntimeTargetError(
-            f"{target.rom}: stock configuration gates the state-code "
-            "ignition dispatch off"
+            f"{target.rom}: stock configuration gates the state-code ignition dispatch off"
         )
     try:
         ignition_literal_consumers.require_hooks(
@@ -366,23 +344,14 @@ def _validate_vq37_ignition_halves(target, profile):
     data = target.stock_image.data
     if not data[symbols["ignition_coordinator_config_byte"]] & 0x20:
         raise RuntimeTargetError(
-            f"{target.rom}: stock configuration gates the mode-selected "
-            "ignition half off"
+            f"{target.rom}: stock configuration gates the mode-selected ignition half off"
         )
     families = target.map_layout.family_by_key
     size = families["ignition_surface_hot"].byte_length
-    gated = [
-        symbols[f"ignition_gated_surface_{index}"] for index in (1, 2, 3)
-    ]
-    family_bases = {
-        item.canonical_address for item in target.map_layout.families
-    }
+    gated = [symbols[f"ignition_gated_surface_{index}"] for index in (1, 2, 3)]
+    family_bases = {item.canonical_address for item in target.map_layout.families}
     if family_bases.intersection(gated):
-        raise RuntimeTargetError(
-            f"{target.rom}: a gated ignition surface is a map family"
-        )
-    blocks = {bytes(data[base:base + size]) for base in gated}
+        raise RuntimeTargetError(f"{target.rom}: a gated ignition surface is a map family")
+    blocks = {bytes(data[base : base + size]) for base in gated}
     if len(blocks) != 1:
-        raise RuntimeTargetError(
-            f"{target.rom}: gated ignition surfaces differ in the stock image"
-        )
+        raise RuntimeTargetError(f"{target.rom}: gated ignition surfaces differ in the stock image")

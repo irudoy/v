@@ -24,9 +24,21 @@ WRAPPERS = {
 # Reserved words that start a condition or a body before a simple command.
 KEYWORDS = frozenset({"!", "do", "elif", "else", "if", "then", "until", "while"})
 # Options of `uv run` that take the next word as their value.
-UV_VALUES = {"--project", "--directory", "--package", "--with", "--with-editable",
-             "--with-requirements", "--python", "-p", "--env-file", "--extra", "--group",
-             "--index", "--default-index"}
+UV_VALUES = {
+    "--project",
+    "--directory",
+    "--package",
+    "--with",
+    "--with-editable",
+    "--with-requirements",
+    "--python",
+    "-p",
+    "--env-file",
+    "--extra",
+    "--group",
+    "--index",
+    "--default-index",
+}
 HEREDOC = re.compile(r"(?<!<)<<(?!<)(-?)[ \t]*(['\"]?)([^\s'\"<>|&;()]+)\2")
 PATHLIKE = re.compile(r"[^\s'\"`()\[\]{},:;=<>|&$]+")
 DYNAMIC = re.compile(r"\$\([^()]*\)|`[^`]*`|\$\{?\w+\}?")
@@ -51,8 +63,9 @@ class Overrun(BaseException):
 
 def slow(seconds):
     """The Overrun of a decision that runs longer than `seconds`."""
-    return Overrun(f"the call takes more than {seconds:g} s to inspect; "
-                   "use explicit file operands.")
+    return Overrun(
+        f"the call takes more than {seconds:g} s to inspect; use explicit file operands."
+    )
 
 
 @contextlib.contextmanager
@@ -60,9 +73,11 @@ def time_budget(seconds):
     """Raise Overrun once `seconds` pass. The interruption needs SIGALRM in
     the main thread and no other real-time timer; elsewhere the decision
     checks its deadline at each shell path and at its end."""
-    if (not hasattr(signal, "setitimer")
-            or threading.current_thread() is not threading.main_thread()
-            or signal.getitimer(signal.ITIMER_REAL)[0]):
+    if (
+        not hasattr(signal, "setitimer")
+        or threading.current_thread() is not threading.main_thread()
+        or signal.getitimer(signal.ITIMER_REAL)[0]
+    ):
         yield
         return
     armed = True
@@ -98,8 +113,14 @@ def expand(pattern, limit=EXPANSIONS):
         if match is None:
             found.append(item)
         else:
-            pending.extend(reversed([item[:match.start()] + choice + item[match.end():]
-                                     for choice in match.group(1).split(",")]))
+            pending.extend(
+                reversed(
+                    [
+                        item[: match.start()] + choice + item[match.end() :]
+                        for choice in match.group(1).split(",")
+                    ]
+                )
+            )
         # Every pending item yields at least one alternative.
         if len(found) + len(pending) > limit:
             raise ValueError(f"more than {limit} alternatives")
@@ -113,7 +134,8 @@ def matches(pattern, relative):
     for option in expand(pattern):
         parts = option.split("/")
         if len(parts) == len(names) and all(
-                fnmatch.fnmatchcase(name, part) for part, name in zip(parts, names)):
+            fnmatch.fnmatchcase(name, part) for part, name in zip(parts, names)
+        ):
             return True
     return False
 
@@ -126,10 +148,12 @@ def knowledge(relative):
     """The commands that answer a file under kb/."""
     parts = relative.split("/")
     if relative == "kb/names.csv":
-        return ("ask `uv run kb show <layout>:<address>` or `uv run kb show <name>` for a "
-                "generated name, and `uv run kb log <ref>` for its former names.")
+        return (
+            "ask `uv run kb show <layout>:<address>` or `uv run kb show <name>` for a "
+            "generated name, and `uv run kb log <ref>` for its former names."
+        )
     if len(parts) == 3 and parts[2].endswith(".toml"):
-        ref = f"{parts[2][:-len('.toml')]}/{parts[1]}"
+        ref = f"{parts[2][: -len('.toml')]}/{parts[1]}"
         return f"ask `uv run kb show {ref}` or `uv run kb raw {ref}`."
     return "ask `uv run kb show <ref>`, `uv run kb raw <ref>`, or `uv run kb find <words>`."
 
@@ -139,8 +163,9 @@ class ShellWord(str):
     substitution (`expansion`), parameter expansion (`parameter`) or
     unquoted brace (`brace`) or pathname wildcard (`wildcard`)."""
 
-    def __new__(cls, value, *, operator=False, expansion=False, parameter=False, brace=False,
-                wildcard=False):
+    def __new__(
+        cls, value, *, operator=False, expansion=False, parameter=False, brace=False, wildcard=False
+    ):
         instance = super().__new__(cls, value)
         instance.operator, instance.expansion, instance.parameter = operator, expansion, parameter
         instance.brace = brace
@@ -165,8 +190,11 @@ def executed(words, executables=None):
 
 
 def shell_value(word, variables):
-    value = re.sub(r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))",
-                   lambda match: variables.get(match.group(1) or match.group(2), match.group()), word)
+    value = re.sub(
+        r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))",
+        lambda match: variables.get(match.group(1) or match.group(2), match.group()),
+        word,
+    )
     return word if value == word else ShellWord(value, brace=getattr(word, "brace", False))
 
 
@@ -183,7 +211,7 @@ def option_files(words, options):
         else:
             for option in options:
                 if word.startswith(option + "="):
-                    found.append(word[len(option) + 1:])
+                    found.append(word[len(option) + 1 :])
                     break
                 if len(option) == 2 and word.startswith(option) and len(word) > 2:
                     found.append(word[2:])
@@ -221,7 +249,18 @@ def redirections(words):
     kept, found, index = [], [], 0
     while index < len(words):
         word = words[index]
-        if getattr(word, "operator", False) and word in {"<", ">", ">>", "<>", ">&", "<&", "&>", "&>>", "<<", "<<<"}:
+        if getattr(word, "operator", False) and word in {
+            "<",
+            ">",
+            ">>",
+            "<>",
+            ">&",
+            "<&",
+            "&>",
+            "&>>",
+            "<<",
+            "<<<",
+        }:
             if index + 1 >= len(words):
                 found.append((word, "$uninspectable_redirect"))
                 break
@@ -238,8 +277,10 @@ def redirections(words):
 
 def messaging_script(value):
     path = Path(value).expanduser().resolve()
-    return any(path == Path.home() / root / "skills/codex-messaging/scripts/sessions.py"
-               for root in (".codex", ".agents"))
+    return any(
+        path == Path.home() / root / "skills/codex-messaging/scripts/sessions.py"
+        for root in (".codex", ".agents")
+    )
 
 
 def call_name(node):
@@ -321,7 +362,9 @@ def commands(command):
                 body.append(text)
             bodies.append(("\n".join(body), bool(match.group(2))))
     found = _simple("\n".join(kept))
-    if sum(getattr(word, "operator", False) and word == "<<" for words in found for word in words) != len(bodies):
+    if sum(
+        getattr(word, "operator", False) and word == "<<" for words in found for word in words
+    ) != len(bodies):
         # A here-document marker inside quotes: every line is a command.
         found, bodies = _simple(command), []
     result = []
@@ -361,8 +404,12 @@ def literal_loops(items, budget=None):
                     break
             if nested:
                 body.append((nested, docs))
-        finite = (not depth and words[2:3] == ["in"] and not documents
-                  and all(not re.search(r"[$`*?\[{}]", value) for value in words[3:]))
+        finite = (
+            not depth
+            and words[2:3] == ["in"]
+            and not documents
+            and all(not re.search(r"[$`*?\[{}]", value) for value in words[3:])
+        )
         if finite:
             for value in words[3:]:
                 budget[0] -= 1
@@ -415,15 +462,33 @@ def _substitution_end(text, start):
 
 def _shell_words(text):
     """POSIX quote removal retains operators and executable substitutions."""
-    tokens, value, quote, started, expansion, parameter, index = [], "", None, False, False, False, 0
+    tokens, value, quote, started, expansion, parameter, index = (
+        [],
+        "",
+        None,
+        False,
+        False,
+        False,
+        0,
+    )
     brace, wildcard = False, False
 
     def word():
         nonlocal value, started, expansion, parameter, brace, wildcard
         if started:
-            tokens.append(ShellWord(value, expansion=expansion, parameter=parameter, brace=brace,
-                                    wildcard=wildcard))
-        value, started, expansion, parameter, brace, wildcard = "", False, False, False, False, False
+            tokens.append(
+                ShellWord(
+                    value, expansion=expansion, parameter=parameter, brace=brace, wildcard=wildcard
+                )
+            )
+        value, started, expansion, parameter, brace, wildcard = (
+            "",
+            False,
+            False,
+            False,
+            False,
+            False,
+        )
 
     while index < len(text):
         char = text[index]
@@ -531,7 +596,7 @@ def candidates(word):
         for match in re.finditer("@", part):
             if len(found) >= EXPANSIONS:
                 raise Overrun("too many possible file references")
-            found[part[match.end():]] = None
+            found[part[match.end() :]] = None
     if len(found) > EXPANSIONS:
         raise Overrun("too many possible file operands")
     return [item for item in found if item]
@@ -553,7 +618,7 @@ def patch_files(command):
         elif line.startswith("*** Move to: "):
             if current is None or current["kind"] != "Update" or "move" in current:
                 raise ValueError("unexpected move target")
-            current["move"] = line[len("*** Move to: "):]
+            current["move"] = line[len("*** Move to: ") :]
             if not current["move"]:
                 raise ValueError("empty move target")
         elif current is None or current["kind"] == "Delete":
@@ -561,8 +626,12 @@ def patch_files(command):
         elif current["kind"] == "Add" and not line.startswith("+"):
             raise ValueError("unexpected added-file line")
         elif current["kind"] == "Update" and not (
-                not line or line[0] in " +-" or line == "@@" or line.startswith("@@ ") or
-                line == "*** End of File"):
+            not line
+            or line[0] in " +-"
+            or line == "@@"
+            or line.startswith("@@ ")
+            or line == "*** End of File"
+        ):
             raise ValueError("unexpected update line")
         else:
             current["body"].append(line)
@@ -579,8 +648,10 @@ def _patch_index(lines, expected, start, eof=False):
     for normalize in (lambda line: line, str.rstrip, str.strip):
         wanted = [normalize(line) for line in expected]
         for index in positions:
-            if index >= start and [normalize(line) for line in lines[
-                    index:index + len(expected)]] == wanted:
+            if (
+                index >= start
+                and [normalize(line) for line in lines[index : index + len(expected)]] == wanted
+            ):
                 return index
     if eof:
         return _patch_index(lines, expected, start)
@@ -614,5 +685,5 @@ def patched_text(text, body):
         chunks.append((position, len(before), after))
         cursor = position + len(before)
     for position, count, after in reversed(chunks):
-        lines[position:position + count] = after
+        lines[position : position + count] = after
     return "\n".join(lines) + "\n"

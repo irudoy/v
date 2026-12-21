@@ -37,10 +37,19 @@ class RomSourcesTest(unittest.TestCase):
 
     def test_a_rom_reads_the_l0_of_its_layout(self):
         expected = {
-            "JK08A": "7mfk", "JK00A": "7mfk", "JK03A": "7mfk", "JK03B": "7mfk",
-            "1ND0A": "1nd", "1ND3B": "1nd", "1ME3B": "1me3b",
-            "JK00C": "jk00c", "JK00D": "jk00d", "JK78C": "jk78c",
-            "1NH0C": "1nh0c", "1NH1C": "1nh0c", "1UV1B": "1nh0c",
+            "JK08A": "7mfk",
+            "JK00A": "7mfk",
+            "JK03A": "7mfk",
+            "JK03B": "7mfk",
+            "1ND0A": "1nd",
+            "1ND3B": "1nd",
+            "1ME3B": "1me3b",
+            "JK00C": "jk00c",
+            "JK00D": "jk00d",
+            "JK78C": "jk78c",
+            "1NH0C": "1nh0c",
+            "1NH1C": "1nh0c",
+            "1UV1B": "1nh0c",
         }
         for rom, layout in expected.items():
             with self.subTest(rom=rom):
@@ -90,8 +99,7 @@ class RomSourcesTest(unittest.TestCase):
         )
         (root / "l0/t1").mkdir(parents=True)
         (root / "l0/t1/funcs.csv").write_text(
-            "addr,size,is_thunk,is_external\n"
-            "00000010,2,false,false\n00000020,4,false,false\n"
+            "addr,size,is_thunk,is_external\n00000010,2,false,false\n00000020,4,false,false\n"
         )
         (root / "tools/ghidra/symbols").mkdir(parents=True)
         (root / "tools/ghidra/symbols/t1.csv").write_text(
@@ -101,11 +109,11 @@ class RomSourcesTest(unittest.TestCase):
 
     def test_exact_code_inheritance_is_explicit(self):
         path = self.registry(
-            '[family.test_exact]\n'
+            "[family.test_exact]\n"
             'kind = "exact-code"\n'
             'members = ["JK03A", "JK08A"]\n'
             'canonical = "JK08A"\n'
-            'same_address_inheritance = true\n'
+            "same_address_inheritance = true\n"
             'exact_ranges = ["0x0:0x1"]\n'
             'evidence = "verified"\n'
         )
@@ -115,35 +123,33 @@ class RomSourcesTest(unittest.TestCase):
 
     def test_chained_inheritance_is_rejected(self):
         path = self.registry(
-            '[family.f1]\n'
+            "[family.f1]\n"
             'kind = "exact-code"\n'
             'members = ["A", "B"]\n'
             'canonical = "B"\n'
-            'same_address_inheritance = true\n'
+            "same_address_inheritance = true\n"
             'exact_ranges = ["0x0:0x1"]\n'
             'evidence = "verified"\n'
-            '[family.f2]\n'
+            "[family.f2]\n"
             'kind = "exact-code"\n'
             'members = ["B", "C"]\n'
             'canonical = "C"\n'
-            'same_address_inheritance = true\n'
+            "same_address_inheritance = true\n"
             'exact_ranges = ["0x0:0x1"]\n'
             'evidence = "verified"\n'
         )
-        with self.assertRaisesRegex(
-            rom_sources.SourceModelError, "inheritance chains"
-        ):
+        with self.assertRaisesRegex(rom_sources.SourceModelError, "inheritance chains"):
             rom_sources.read_registry(path)
 
     def test_materialization_changes_only_prose(self):
-        model = rom_sources.SourceModel(
-            target="JK03A", source="JK08A", kind="exact-code"
-        )
-        rows = [{
-            "semantics": "JK08A branch",
-            "note": "target JK08A",
-            "evidence": "registry:defs/registries/JK08A.interp.csv",
-        }]
+        model = rom_sources.SourceModel(target="JK03A", source="JK08A", kind="exact-code")
+        rows = [
+            {
+                "semantics": "JK08A branch",
+                "note": "target JK08A",
+                "evidence": "registry:defs/registries/JK08A.interp.csv",
+            }
+        ]
         materialized = rom_sources.materialize_rows(model, "Map", rows)
         self.assertEqual(materialized[0]["semantics"], "JK03A branch")
         self.assertEqual(materialized[0]["note"], "target JK03A")
@@ -169,7 +175,9 @@ class RomSourcesTest(unittest.TestCase):
                     "vars.csv",
                 ):
                     self.assertFalse((ROOT / "defs" / "registries" / f"{rom}.{suffix}").exists())
-                self.assertFalse((ROOT / "defs" / "analysis" / "calibration" / f"{rom}.notes.md").exists())
+                self.assertFalse(
+                    (ROOT / "defs" / "analysis" / "calibration" / f"{rom}.notes.md").exists()
+                )
                 self.assertFalse((ROOT / "defs" / f"{rom}.overrides.toml").exists())
 
 

@@ -39,10 +39,14 @@ class _ChangeDocsMixin:
         out = []
         for path, text in texts.items():
             before = self._current(path) or ""
-            out.extend(difflib.unified_diff(
-                before.splitlines(keepends=True), (text or "").splitlines(keepends=True),
-                f"a/{path.as_posix()}" if before else "/dev/null",
-                f"b/{path.as_posix()}" if text is not None else "/dev/null"))
+            out.extend(
+                difflib.unified_diff(
+                    before.splitlines(keepends=True),
+                    (text or "").splitlines(keepends=True),
+                    f"a/{path.as_posix()}" if before else "/dev/null",
+                    f"b/{path.as_posix()}" if text is not None else "/dev/null",
+                )
+            )
         return "".join(out)
 
     def _current(self, path):
@@ -61,8 +65,7 @@ class _ChangeDocsMixin:
         if path is None:
             path = store.path_of(meaning.kind, meaning.name)
             if path not in self.documents and self._current(path) is not None:
-                raise KbError(f"{path.as_posix()} holds another meaning than {meaning.key}",
-                              code=3)
+                raise KbError(f"{path.as_posix()} holds another meaning than {meaning.key}", code=3)
         if path not in self.documents:
             if self._current(path) is not None:
                 self._open(path)
@@ -90,16 +93,24 @@ class _ChangeDocsMixin:
         moves by a change of its home."""
         new = self.renamed.get(meaning.key)
         if new is not None:
-            raise KbError(f"{meaning.key} takes the name {new} earlier in this change; a batch "
-                          "renames a meaning after its other operations", code=3)
+            raise KbError(
+                f"{meaning.key} takes the name {new} earlier in this change; a batch "
+                "renames a meaning after its other operations",
+                code=3,
+            )
         new = self.joined.get(meaning.key)
         if new is not None:
-            raise KbError(f"{meaning.key} joins {new} earlier in this change; a later operation "
-                          f"names {new}", code=3)
+            raise KbError(
+                f"{meaning.key} joins {new} earlier in this change; a later operation names {new}",
+                code=3,
+            )
         new = self.rehomed.get(meaning.key)
         if new is not None:
-            raise KbError(f"{meaning.key} moves to {new} by a change of its home earlier in this "
-                          "change; put the home change last in the batch", code=3)
+            raise KbError(
+                f"{meaning.key} moves to {new} by a change of its home earlier in this "
+                "change; put the home change last in the batch",
+                code=3,
+            )
 
     def _path(self, meaning):
         """The file of a meaning: the file of its name, or else its only file."""
@@ -108,8 +119,9 @@ class _ChangeDocsMixin:
         held = self.model.files.get((meaning.kind, meaning.name))
         if held is not None and held[0] is meaning:
             return Path(held[1])
-        return next((Path(src) for owner, src in self.model.files.values()
-                     if owner is meaning), None)
+        return next(
+            (Path(src) for owner, src in self.model.files.values() if owner is meaning), None
+        )
 
     def _file_of(self, text):
         """(meaning, symbol or None, path of its file or None) of a reference;
@@ -143,8 +155,11 @@ class _ChangeDocsMixin:
 
         path = store.path_of(kind, slug)
         if path not in self.documents:
-            self.documents[path] = ({} if self._current(path) is None
-                                    else write.store.load(self.root, path, self.model.overlay))
+            self.documents[path] = (
+                {}
+                if self._current(path) is None
+                else write.store.load(self.root, path, self.model.overlay)
+            )
         return path, self.documents[path]
 
     def adopt(self, meaning, symbol):
@@ -160,14 +175,16 @@ class _ChangeDocsMixin:
         elif row is not None:
             former.insert(0, row.name)
         if former:
-            entry["former"] = [f"{name}/{symbol.kind}/{symbol.layout}-{symbol.address:08x}"
-                               for name in former]
+            entry["former"] = [
+                f"{name}/{symbol.kind}/{symbol.layout}-{symbol.address:08x}" for name in former
+            ]
         return entry
 
     def _status(self, meaning, status):
         _, document = self.document(meaning)
-        kept = [entry for entry in document.get("status", ())
-                if entry.get("layout") != status["layout"]]
+        kept = [
+            entry for entry in document.get("status", ()) if entry.get("layout") != status["layout"]
+        ]
         document["status"] = kept + [status]
 
     @staticmethod
@@ -189,8 +206,11 @@ class _ChangeDocsMixin:
         differ refuse the merge. An unnamed meaning keeps the home that its
         file name follows."""
         home = source.get("home")
-        taken = [key for key in PROSE
-                 if key in source and document.get(key, meaning.props.get(key)) is None]
+        taken = [
+            key
+            for key in PROSE
+            if key in source and document.get(key, meaning.props.get(key)) is None
+        ]
         if home is None or not taken:
             return
         held = document.get("home", meaning.props.get("home"))
@@ -199,9 +219,12 @@ class _ChangeDocsMixin:
             return
         held = held or meaning.home
         if held != home:
-            raise KbError(f"{meaning.key} takes the {', '.join(taken)} of {other.key}, whose "
-                          f"home is {home}, and keeps the home {held}; `kb set` states one "
-                          "home on both first", code=3)
+            raise KbError(
+                f"{meaning.key} takes the {', '.join(taken)} of {other.key}, whose "
+                f"home is {home}, and keeps the home {held}; `kb set` states one "
+                "home on both first",
+                code=3,
+            )
 
     def _follow_home(self, meaning):
         """Move the file of an unnamed meaning to the generated name of its
@@ -209,9 +232,16 @@ class _ChangeDocsMixin:
         of the meaning, so its references keep naming the meaning."""
         path, document = self.document(meaning)
         names_map = {layout: symbol.generated for layout, symbol in meaning.symbols.items()}
-        names_map.update({entry.get("layout"): entry["name"]
-                          for entry in document.get("symbol", ()) if entry.get("name")})
-        home = document.get("home") or ("7mfk" if "7mfk" in names_map else min(names_map, default=None))
+        names_map.update(
+            {
+                entry.get("layout"): entry["name"]
+                for entry in document.get("symbol", ())
+                if entry.get("name")
+            }
+        )
+        home = document.get("home") or (
+            "7mfk" if "7mfk" in names_map else min(names_map, default=None)
+        )
         name = names_map.get(home)
         target = store.path_of(meaning.kind, name) if name else None
         if target is None or target == path:
@@ -220,8 +250,9 @@ class _ChangeDocsMixin:
         self._remove(path)
         self.documents[target] = document
         self.rehomed[meaning.key] = f"{name}/{meaning.kind}"
-        self.lines.append(f"move {path.as_posix()} to {target.as_posix()}: the home of "
-                          f"{meaning.key} is {home}")
+        self.lines.append(
+            f"move {path.as_posix()} to {target.as_posix()}: the home of {meaning.key} is {home}"
+        )
 
     # Arguments -------------------------------------------------------------
 
@@ -241,8 +272,11 @@ class _ChangeDocsMixin:
         if symbol is None:
             return
         if not (replace and self._ungrounded(meaning, symbol)):
-            raise KbError(f"{meaning.key} has {self._ref(symbol)} on {layout}; `kb move` "
-                          "corrects a wrong symbol", code=3)
+            raise KbError(
+                f"{meaning.key} has {self._ref(symbol)} on {layout}; `kb move` "
+                "corrects a wrong symbol",
+                code=3,
+            )
         self._gate(meaning)
         old = self._ref(symbol)
         self._release(meaning, symbol)
@@ -252,8 +286,10 @@ class _ChangeDocsMixin:
             found = result.meaning_of(symbol.key)
             if found is None:
                 return None
-            return (f"{meaning.key} on {layout}: the compiled model keeps {old} in {found.key}; "
-                    f"`kb raw {old}` shows the registry rows that state it")
+            return (
+                f"{meaning.key} on {layout}: the compiled model keeps {old} in {found.key}; "
+                f"`kb raw {old}` shows the registry rows that state it"
+            )
 
         self.expected.append(dropped)
         self.lines.append(f"drop {old}: its evidence grounds no level")
@@ -268,12 +304,15 @@ class _ChangeDocsMixin:
             return False
         if symbol.props.get("level") not in (None, "candidate"):
             return False
-        if any(vocab.EVIDENCE_KINDS.get(item.get("kind"), ((), "code"))[1] is not None
-               for item in symbol.evidence):
+        if any(
+            vocab.EVIDENCE_KINDS.get(item.get("kind"), ((), "code"))[1] is not None
+            for item in symbol.evidence
+        ):
             return False
         document = self._held(meaning) or {}
-        return not any(entry.get("layout") in (None, symbol.layout)
-                       for entry in document.get("source", ()))
+        return not any(
+            entry.get("layout") in (None, symbol.layout) for entry in document.get("source", ())
+        )
 
     def _source(self, meaning, named, layout):
         """The symbol that a search starts from: that of `from`, the symbol
@@ -298,8 +337,10 @@ class _ChangeDocsMixin:
         another meaning holds: as its name, one of its other names, or the
         former name of one of its symbols (section 5.3)."""
         if not isinstance(name, str) or not self._grammar(name):
-            raise KbError(f"{name!r} is no semantic name: 3 to 48 characters of "
-                          "[a-z][a-z0-9]*(_[a-z0-9]+)*", code=2)
+            raise KbError(
+                f"{name!r} is no semantic name: 3 to 48 characters of [a-z][a-z0-9]*(_[a-z0-9]+)*",
+                code=2,
+            )
         for meaning in self.model.meanings:
             if meaning is own or meaning.kind != kind:
                 continue
@@ -310,16 +351,21 @@ class _ChangeDocsMixin:
                     raise KbError(f"{name} is a {tier} name of {meaning.key} in {src}", code=3)
         for key, (_, former, src) in sorted(self.model.file_names.items()):
             if key.kind == kind and name in former and self.model.meaning_of(key) is not own:
-                raise KbError(f"{name} is a former name of {self._ref(self.model.symbols[key])} "
-                              f"in {src}", code=3)
+                raise KbError(
+                    f"{name} is a former name of {self._ref(self.model.symbols[key])} in {src}",
+                    code=3,
+                )
 
     @staticmethod
     def _names(meaning, symbols=None):
         """The names that references of files give a meaning: its name, the
         generated names of its symbols, and its other names."""
         symbols = meaning.symbols if symbols is None else symbols
-        return {meaning.name, *(symbol.generated for symbol in symbols.values()),
-                *(name for name, _, _ in meaning.other_names)} - {None}
+        return {
+            meaning.name,
+            *(symbol.generated for symbol in symbols.values()),
+            *(name for name, _, _ in meaning.other_names),
+        } - {None}
 
     @staticmethod
     def _ref(symbol):

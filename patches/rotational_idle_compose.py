@@ -99,10 +99,14 @@ def compose(
             f"got {base_sha}"
         )
 
-    blobs = rotational_idle_assembly.load_payloads(layout) if blobs is None else {
-        unit.key: rotational_idle_layout.validate_assembled_blob(unit, blobs[unit.key])
-        for unit in layout.assembly_units
-    }
+    blobs = (
+        rotational_idle_assembly.load_payloads(layout)
+        if blobs is None
+        else {
+            unit.key: rotational_idle_layout.validate_assembled_blob(unit, blobs[unit.key])
+            for unit in layout.assembly_units
+        }
+    )
     cfg_bytes = _validate_configuration(
         layout,
         layout.default_configuration if configuration is None else configuration,
@@ -143,9 +147,7 @@ def compose(
                 f"diagnostic {diag.name} at {diag.pointer_address:#010x}: "
                 f"expected stock {diag.stock:#010x}, got {actual:#010x}"
             )
-        out[diag.pointer_address : diag.pointer_address + 4] = struct.pack(
-            ">I", diag.target
-        )
+        out[diag.pointer_address : diag.pointer_address + 4] = struct.pack(">I", diag.target)
 
     # Verify closed write set: no byte outside declared write ranges changed.
     allowed = bytearray(len(base_bytes))
@@ -154,13 +156,14 @@ def compose(
     changed_offsets = byte_diff.diff_offsets_sorted(base_bytes, out)
     for idx in changed_offsets:
         if not allowed[idx]:
-            raise ValueError(
-                f"unexpected write outside closed write set at {idx:#010x}"
-            )
+            raise ValueError(f"unexpected write outside closed write set at {idx:#010x}")
     changed = len(changed_offsets)
 
     # Verify reserved future ROM remains erased.
-    if out[layout.reserved_rom.start : layout.reserved_rom.end] != bytes([0xFF]) * layout.reserved_rom.size:
+    if (
+        out[layout.reserved_rom.start : layout.reserved_rom.end]
+        != bytes([0xFF]) * layout.reserved_rom.size
+    ):
         raise ValueError("reserved_rom is not erased after composition")
 
     result_bytes = bytes(out)

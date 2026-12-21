@@ -85,7 +85,9 @@ def test_pyproject_enforces_fast_test_limits():
     timeout = float(opts.get("fast_test_timeout", 0))
     budget = float(opts.get("fast_test_budget", 0))
     assert 0 < timeout <= 180, f"fast_test_timeout should stay bounded (<=180s), got {timeout}"
-    assert 0 < budget <= timeout, f"fast_test_budget ({budget}) must be positive and <= timeout ({timeout})"
+    assert 0 < budget <= timeout, (
+        f"fast_test_budget ({budget}) must be positive and <= timeout ({timeout})"
+    )
 
 
 def test_kb_tests_scope_real_model_levels_and_homology_checks():
@@ -111,7 +113,9 @@ def test_kb_tests_scope_real_model_levels_and_homology_checks():
                     if not isinstance(node, ast.Call):
                         continue
                     callee = _dotted_name(node.func)
-                    if callee in {"levels.check", "checks.homology"} and not _has_subjects_keyword(node):
+                    if callee in {"levels.check", "checks.homology"} and not _has_subjects_keyword(
+                        node
+                    ):
                         rel = path.relative_to(ROOT)
                         violations.append(
                             f"{rel}:{node.lineno} {fn.name}: {callee}(...) on the real KB model must pass subjects=..."
@@ -124,7 +128,9 @@ def test_kb_tests_do_not_add_unreferenced_byte_flip_mutation_matrices():
     for path in sorted(KB_TESTS_DIR.glob("test_*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and CHANGED_FAIL_RE.match(node.name):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and CHANGED_FAIL_RE.match(
+                node.name
+            ):
                 rel = path.relative_to(ROOT)
                 violations.append(
                     f"{rel}:{node.lineno}: {node.name} looks like an unreferenced byte-flip mutation test"

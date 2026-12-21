@@ -112,12 +112,15 @@ def _compile_and_run(
     source_snapshot = None
     if measured:
         if map_parsed is None or fixture is None or composed_image is None:
-            raise VerificationError(f"{target.rom} map coverage requires typed/composed/fixture context")
+            raise VerificationError(
+                f"{target.rom} map coverage requires typed/composed/fixture context"
+            )
         if len(fixture) != len(target.stock_image.data):
             raise VerificationError(f"{target.rom} map fixture extent differs from the owned image")
         try:
             base_verifier.require_map_fixture_bindings(
-                fixture, composed_image, map_parsed, target.map_layout)
+                fixture, composed_image, map_parsed, target.map_layout
+            )
         except base_verifier.VerificationError as error:
             raise VerificationError(f"{target.rom} map binding: {error}") from error
         source_snapshot = source.read_text(encoding="utf-8")
@@ -128,23 +131,30 @@ def _compile_and_run(
     )
     command = [
         base_verifier.GCC,
-        "-m2e", "-mb", "-std=c11", "-O2",
-        "-Wall", "-Wextra", "-Werror",
-        "-I", can_verifier.HARNESS_INCLUDE_DIR,
-        "-I", build_dir,
+        "-m2e",
+        "-mb",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-I",
+        can_verifier.HARNESS_INCLUDE_DIR,
+        "-I",
+        build_dir,
     ]
+    command.extend(f"-D{define}" if "=" in define else f"-D{define}=1" for define in defines)
     command.extend(
-        f"-D{define}" if "=" in define else f"-D{define}=1"
-        for define in defines
+        [
+            f"-Wl,-Ttext-segment={driver_text_base:#x}",
+            "-Wl,--section-start=.rom=0",
+            "-o",
+            output,
+            source,
+            *objects,
+            rom_object,
+        ]
     )
-    command.extend([
-        f"-Wl,-Ttext-segment={driver_text_base:#x}",
-        "-Wl,--section-start=.rom=0",
-        "-o", output,
-        source,
-        *objects,
-        rom_object,
-    ])
     base_verifier.run_command(command, timeout=120)
     sim_layout = (
         "sh7059-mmio"
@@ -152,9 +162,7 @@ def _compile_and_run(
         else "sh7058-mmio"
     )
     dual_mmio_size = (
-        SH7059_DUAL_BANK_MMIO_SIZE
-        if sim_layout == "sh7059-mmio"
-        else DUAL_BANK_MMIO_SIZE
+        SH7059_DUAL_BANK_MMIO_SIZE if sim_layout == "sh7059-mmio" else DUAL_BANK_MMIO_SIZE
     )
     storage_regions = (
         (
@@ -175,8 +183,16 @@ def _compile_and_run(
                 f"{target.rom} telemetry coverage requires typed/composed/fixture context"
             )
         return _measure_can_telemetry(
-            target, source, command, objects[0], output, fixture, composed_image,
-            can_parsed, build_dir, marker,
+            target,
+            source,
+            command,
+            objects[0],
+            output,
+            fixture,
+            composed_image,
+            can_parsed,
+            build_dir,
+            marker,
         )
     if not measured:
         result = base_verifier.run_command(
@@ -229,9 +245,7 @@ def _run_harnesses(
         else _build_rom_object(f"{target.rom}-map", map_fixture, build_dir)
     )
     invoke, exception = _build_invoke_objects(build_dir)
-    map_source = _render_harness(
-        target, "map_switching_harness.c", build_dir
-    )
+    map_source = _render_harness(target, "map_switching_harness.c", build_dir)
     can_source = (
         _render_harness(target, "can_telemetry_harness.c", build_dir)
         if target.telemetry_layout is not None
@@ -245,14 +259,11 @@ def _run_harnesses(
         )
         map_defines = ("TARGET_DUAL_CVTC",)
     elif target.map_layout.variant in VQ37_MAP_HARNESS_BY_VARIANT:
-        map_define, map_marker = VQ37_MAP_HARNESS_BY_VARIANT[
-            target.map_layout.variant
-        ]
+        map_define, map_marker = VQ37_MAP_HARNESS_BY_VARIANT[target.map_layout.variant]
         map_defines = ("TARGET_VQ37", map_define)
     else:
         raise VerificationError(
-            f"{target.rom}: unsupported map harness variant "
-            f"{target.map_layout.variant!r}"
+            f"{target.rom}: unsupported map harness variant {target.map_layout.variant!r}"
         )
 
     if target.rom in MEASURED_MAP_ROMS:
@@ -295,31 +306,34 @@ def _run_harnesses(
             "VQ_SH_ELF_MAP_SWITCHING_WARM status=PASS ",
         ):
             if required_marker not in markers[0]:
-                raise VerificationError(
-                    f"{target.rom} map lacks {required_marker.strip()}"
-                )
-    if (target.rom in MEASURED_MAP_ROMS
-            and f"VQ_SH_ELF_RUNTIME_MAP_COVERAGE status=PASS rom={target.rom} " not in markers[0]):
+                raise VerificationError(f"{target.rom} map lacks {required_marker.strip()}")
+    if (
+        target.rom in MEASURED_MAP_ROMS
+        and f"VQ_SH_ELF_RUNTIME_MAP_COVERAGE status=PASS rom={target.rom} " not in markers[0]
+    ):
         raise VerificationError(f"{target.rom} map lacks its measured coverage terminal")
     if target.telemetry_layout is None:
         return tuple(markers)
     can_defines = (
-        ("TELEMETRY_TAIL_CHAIN",)
-        if target.telemetry_layout.variant.endswith("-tail-chain")
-        else ()
-    ) + (
-        (VQ37_MAP_HARNESS_BY_VARIANT[target.map_layout.variant][0],)
-        if target.map_layout.variant in VQ37_MAP_HARNESS_BY_VARIANT
-        else ()
-    ) + (
-        ("TARGET_JU66B",)
-        if target.rom == "JU66B"
-        else ()
+        (
+            ("TELEMETRY_TAIL_CHAIN",)
+            if target.telemetry_layout.variant.endswith("-tail-chain")
+            else ()
+        )
+        + (
+            (VQ37_MAP_HARNESS_BY_VARIANT[target.map_layout.variant][0],)
+            if target.map_layout.variant in VQ37_MAP_HARNESS_BY_VARIANT
+            else ()
+        )
+        + (("TARGET_JU66B",) if target.rom == "JU66B" else ())
     )
     expected_can_cases = (
-        154 if target.rom == "1ME3B"
-        else 167 if target.rom == "JU66B"
-        else 164 if target.rom in MEASURED_CAN_ROMS
+        154
+        if target.rom == "1ME3B"
+        else 167
+        if target.rom == "JU66B"
+        else 164
+        if target.rom in MEASURED_CAN_ROMS
         else 133
     )
     can_output = _compile_and_run(
@@ -332,9 +346,8 @@ def _run_harnesses(
         "VQ_SH_ELF_CAN_TELEMETRY status=PASS "
         f"cases={expected_can_cases} entries=13 "
         "profiles=1 contexts=10 isr_rte=5",
-        defines=can_defines + (
-            ("MEASURE_CAN_TELEMETRY",) if target.rom in MEASURED_CAN_ROMS else ()
-        ),
+        defines=can_defines
+        + (("MEASURE_CAN_TELEMETRY",) if target.rom in MEASURED_CAN_ROMS else ()),
         can_parsed=can_parsed,
         fixture=fixture,
         composed_image=composed_image,
@@ -350,29 +363,33 @@ def _run_harnesses(
 
 def verify_target(rom, locks, verbose=False, *, emit=True):
     target = runtime_targets.load_runtime_target(rom)
-    map_parsed = map_switching_assembly.validate_assembly_sources(
-        target.map_layout
-    )
+    map_parsed = map_switching_assembly.validate_assembly_sources(target.map_layout)
     can_parsed = (
-        can_telemetry_assembly.validate_assembly_sources(
-            target.telemetry_layout
-        )
+        can_telemetry_assembly.validate_assembly_sources(target.telemetry_layout)
         if target.telemetry_layout is not None
         else None
     )
     lines = []
-    with tempfile.TemporaryDirectory(
-        prefix=f"vq-sh-elf-{rom.lower()}-"
-    ) as directory:
+    with tempfile.TemporaryDirectory(prefix=f"vq-sh-elf-{rom.lower()}-") as directory:
         build_dir = Path(directory)
         map_blobs = _assemble_stage(
-            "map", target.map_layout, map_parsed,
-            target.map_payloads, build_dir, verbose, lines=lines,
+            "map",
+            target.map_layout,
+            map_parsed,
+            target.map_payloads,
+            build_dir,
+            verbose,
+            lines=lines,
         )
         can_blobs = (
             _assemble_stage(
-                "telemetry", target.telemetry_layout, can_parsed,
-                target.telemetry_payloads, build_dir, verbose, lines=lines,
+                "telemetry",
+                target.telemetry_layout,
+                can_parsed,
+                target.telemetry_payloads,
+                build_dir,
+                verbose,
+                lines=lines,
             )
             if target.telemetry_layout is not None
             else {}
@@ -387,9 +404,7 @@ def verify_target(rom, locks, verbose=False, *, emit=True):
             if target.telemetry_layout is not None
             else None
         )
-        map_composition, composition = _compose_and_lock(
-            target, locks, map_blobs, can_blobs
-        )
+        map_composition, composition = _compose_and_lock(target, locks, map_blobs, can_blobs)
         (
             fixture,
             map_relocated,
@@ -403,28 +418,30 @@ def verify_target(rom, locks, verbose=False, *, emit=True):
             can_parsed,
         )
         map_fixture, _, _ = _build_p3_map_fixture(target, composition)
-        markers = _run_harnesses(target, fixture, build_dir,
-                                 map_parsed=map_parsed,
-                                 can_parsed=can_parsed, composed_image=composition.data,
-                                 map_image=map_composition.data,
-                                 map_fixture=map_fixture)
+        markers = _run_harnesses(
+            target,
+            fixture,
+            build_dir,
+            map_parsed=map_parsed,
+            can_parsed=can_parsed,
+            composed_image=composition.data,
+            map_image=map_composition.data,
+            map_fixture=map_fixture,
+        )
         if rom in ("1ME3B", "1EK7A"):
             import verify_ignition_consumers
-            markers = (*markers, verify_ignition_consumers.verify(
-                target, fixture, build_dir
-            ))
+
+            markers = (*markers, verify_ignition_consumers.verify(target, fixture, build_dir))
         if getattr(target.map_layout, "variant", None) in SH7059_VARIANTS:
             import verify_sh7059_ram_test
-            markers = (*markers, verify_sh7059_ram_test.verify(
-                target, map_fixture, composition.data, build_dir
-            ))
+
+            markers = (
+                *markers,
+                verify_sh7059_ram_test.verify(target, map_fixture, composition.data, build_dir),
+            )
     lines.extend(markers)
-    instructions = map_audit.instructions + (
-        0 if can_audit is None else can_audit.instructions
-    )
-    dynamic_cases = sum(
-        _marker_cases(marker) for marker in markers
-    )
+    instructions = map_audit.instructions + (0 if can_audit is None else can_audit.instructions)
+    dynamic_cases = sum(_marker_cases(marker) for marker in markers)
     lines.append(
         f"VQ_SH_ELF_RUNTIME_TARGET status=PASS rom={rom} "
         f"family={target.family} instructions={instructions} "
@@ -455,19 +472,13 @@ def verify(verbose=False, roms=runtime_targets.RELOCATED_ROMS):
     if len(roms) > 1 and verify_target.__module__ == __name__:
         workers = min(len(roms), max(1, os.cpu_count() or 1))
         with ProcessPoolExecutor(max_workers=workers) as pool:
-            futures = [
-                pool.submit(_verify_target_worker, rom, locks[rom], verbose)
-                for rom in roms
-            ]
+            futures = [pool.submit(_verify_target_worker, rom, locks[rom], verbose) for rom in roms]
             results = [future.result() for future in futures]
         for item in results:
             for line in item["lines"]:
                 print(line)
     else:
-        results = [
-            verify_target(rom, locks[rom], verbose=verbose)
-            for rom in roms
-        ]
+        results = [verify_target(rom, locks[rom], verbose=verbose) for rom in roms]
     print(
         "VQ_SH_ELF_RUNTIME_TARGETS status=PASS "
         f"targets={len(results)} "

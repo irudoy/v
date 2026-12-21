@@ -24,10 +24,7 @@ def _rows_by_addr(path: Path, key: str) -> dict[str, dict[str, str]]:
 
 def _bank(rom: bytes, address: int) -> tuple[tuple[int, ...], ...]:
     values = struct.unpack_from(">96H", rom, address)
-    return tuple(
-        values[row * ROW_WORDS : (row + 1) * ROW_WORDS]
-        for row in range(ROW_COUNT)
-    )
+    return tuple(values[row * ROW_WORDS : (row + 1) * ROW_WORDS] for row in range(ROW_COUNT))
 
 
 def _occurrences(data: bytes, needle: bytes) -> list[int]:
@@ -45,9 +42,7 @@ def test_exact_rom_selects_only_active_knock_bank() -> None:
     rom = ROM_PATH.read_bytes()
 
     assert _occurrences(rom, UNREFERENCED_BANK.to_bytes(4, "big")) == []
-    assert _occurrences(rom, ACTIVE_BANK.to_bytes(4, "big")) == [
-        ACTIVE_POINTER_LITERAL
-    ]
+    assert _occurrences(rom, ACTIVE_BANK.to_bytes(4, "big")) == [ACTIVE_POINTER_LITERAL]
     assert struct.unpack_from(">I", rom, ACTIVE_POINTER_LITERAL)[0] == ACTIVE_BANK
 
     # mov.l loads 0x4A204 into r4, then the wrapper call occurs at 0x4A02C.
@@ -83,7 +78,4 @@ def test_catalog_and_presentation_keep_unreferenced_bank_inactive() -> None:
 
     assert overrides["table"]["00010f8e"]["emit"] is False
     assert overrides["table"]["0001108e"]["emit"] is True
-    assert (
-        overrides["table"]["0001108e"]["static_axis_y_name"]
-        == "Evaluator Channel"
-    )
+    assert overrides["table"]["0001108e"]["static_axis_y_name"] == "Evaluator Channel"

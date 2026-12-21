@@ -17,20 +17,15 @@ def test_exact_rom_and_publisher_are_sha_locked():
     assert hashlib.sha256(image).hexdigest() == sid22_inventory.ROM_SHA256
     start = sid22_inventory.PUBLISHER_ADDRESS
     end = start + sid22_inventory.PUBLISHER_SIZE
-    assert hashlib.sha256(image[start:end]).hexdigest() == (
-        sid22_inventory.PUBLISHER_SHA256
-    )
+    assert hashlib.sha256(image[start:end]).hexdigest() == (sid22_inventory.PUBLISHER_SHA256)
     assert end == 0x328C0
     assert sum(end - start for start, end in sid22_inventory.PUBLISHER_BODY_RANGES) == 1256
-    assert image[0x328B4:0x328B8] == bytes.fromhex('000b6cf6')
-    assert image[0x328B8:0x328C0] == bytes.fromhex('0002ec9a00034114')
+    assert image[0x328B4:0x328B8] == bytes.fromhex("000b6cf6")
+    assert image[0x328B8:0x328C0] == bytes.fromhex("0002ec9a00034114")
 
 
 def test_declared_inventory_counts(entries):
-    counts = {
-        high: sum(entry.did >> 8 == high for entry in entries)
-        for high in range(0x11, 0x17)
-    }
+    counts = {high: sum(entry.did >> 8 == high for entry in entries) for high in range(0x11, 0x17)}
     assert counts == {
         0x11: 82,
         0x12: 60,
@@ -74,8 +69,7 @@ def test_dynamic_did_120b_is_not_lost_as_an_empty_pointer(entries):
 
 def test_only_three_families_have_explicit_index_bounds():
     assert {
-        family.high_byte: family.bounded_in_publisher
-        for family in sid22_inventory.FAMILIES
+        family.high_byte: family.bounded_in_publisher for family in sid22_inventory.FAMILIES
     } == {
         0x11: False,
         0x12: False,
@@ -92,16 +86,21 @@ def test_1ek7a_publisher_literals_bind_the_six_tables():
     assert (layout.publisher_start, layout.publisher_end) == (0x3BF98, 0x3C57C)
     assert image[0x3C542:0x3C546] == bytes.fromhex("000b69f6")
     literals = (0x3C574, 0x3C560, 0x3C548, 0x3C284, 0x3C264, 0x3C280)
-    assert [
-        int.from_bytes(image[address:address + 4], "big") for address in literals
-    ] == [family.table_start for family in layout.families]
+    assert [int.from_bytes(image[address : address + 4], "big") for address in literals] == [
+        family.table_start for family in layout.families
+    ]
     assert image[0x3C288:0x3C290] == bytes.fromhex("fffed8aafffeded5")
 
 
 def test_1ek7a_inventory_reports_exact_declared_sources():
     entries = sid22_inventory.read_inventory(layout=sid22_inventory.VQ37_1EK7A)
     assert Counter(entry.did >> 8 for entry in entries) == {
-        0x11: 87, 0x12: 68, 0x13: 19, 0x14: 31, 0x15: 20, 0x16: 64,
+        0x11: 87,
+        0x12: 68,
+        0x13: 19,
+        0x14: 31,
+        0x15: 20,
+        0x16: 64,
     }
     by_did = {entry.did: entry for entry in entries}
     expected = {
@@ -141,12 +140,17 @@ def test_1me3b_rear_oxygen_dids_use_the_family_11_byte_publisher():
     layout = sid22_inventory.VQ37_1ME3B
     image = sid22_inventory.load_exact_rom(layout=layout)
     literals = (0x3B5E4, 0x3B5D0, 0x3B5B8, 0x3B2F4, 0x3B2D4, 0x3B2F0)
-    assert [
-        int.from_bytes(image[address:address + 4], "big") for address in literals
-    ] == [family.table_start for family in layout.families]
+    assert [int.from_bytes(image[address : address + 4], "big") for address in literals] == [
+        family.table_start for family in layout.families
+    ]
     entries = sid22_inventory.build_inventory(image, layout=layout)
     assert Counter(entry.did >> 8 for entry in entries) == {
-        0x11: 85, 0x12: 68, 0x13: 19, 0x14: 31, 0x15: 20, 0x16: 64,
+        0x11: 85,
+        0x12: 68,
+        0x13: 19,
+        0x14: 31,
+        0x15: 20,
+        0x16: 64,
     }
     by_did = {entry.did: entry for entry in entries}
     for did, record, source in (
@@ -155,7 +159,10 @@ def test_1me3b_rear_oxygen_dids_use_the_family_11_byte_publisher():
     ):
         entry = by_did[did]
         assert (entry.record_address, entry.width, entry.sources, entry.source_layout) == (
-            record, 1, (source,), "single",
+            record,
+            1,
+            (source,),
+            "single",
         )
     assert by_did[0x120B].source_layout == "dynamic"
     assert by_did[0x1401].source_layout == "conditional"
@@ -179,7 +186,10 @@ def test_temperature_records_and_conditional_status_bytes(rom, table, coolant, i
     for low, source in ((1, coolant), (6, intake_air)):
         entry = by_did[0x1100 | low]
         assert (entry.record_address, entry.width, entry.sources, entry.source_layout) == (
-            table + low * 4, 1, (source,), "single",
+            table + low * 4,
+            1,
+            (source,),
+            "single",
         )
     assert (by_did[0x120B].width, by_did[0x120B].source_layout) == (2, "dynamic")
     assert by_did[0x1401].source_layout == by_did[0x1402].source_layout == "conditional"
@@ -209,5 +219,8 @@ def test_maf_records_return_two_sequential_bytes(rom, table, bank1, bank2, total
     for low, source in ((4, bank1), (5, bank2), (9, total)):
         entry = by_did[0x1200 | low]
         assert (entry.record_address, entry.width, entry.sources, entry.source_layout) == (
-            table + low * 4, 2, (source,), "sequential",
+            table + low * 4,
+            2,
+            (source,),
+            "sequential",
         )

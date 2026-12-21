@@ -23,7 +23,9 @@ def test_execution_image_tag_follows_the_simulator_pin(monkeypatch):
 
     def changed(name):
         text = read(name)
-        return text.replace(f"vq-sh-elf-run:{current}", "vq-sh-elf-run:0.0") if name == path else text
+        return (
+            text.replace(f"vq-sh-elf-run:{current}", "vq-sh-elf-run:0.0") if name == path else text
+        )
 
     monkeypatch.setattr(version_index, "_text", changed)
     with pytest.raises(version_index.VersionError, match="the gate requires"):

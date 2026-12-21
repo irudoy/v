@@ -26,39 +26,86 @@ from provenance import (  # noqa: E402
 )
 
 FUNC_ROLES = {
-    "", "accessor", "consumer", "monitor", "driver", "init", "kernel",
-    "wrapper", "finisher", "service", "dispatch", "handler", "selector",
+    "",
+    "accessor",
+    "consumer",
+    "monitor",
+    "driver",
+    "init",
+    "kernel",
+    "wrapper",
+    "finisher",
+    "service",
+    "dispatch",
+    "handler",
+    "selector",
 }
 
 FUNC_FIELDS = [
-    "addr", "role", "semantics", "contract", "contract_conf",
-    "contract_evidence", "confidence", "evidence", "note",
+    "addr",
+    "role",
+    "semantics",
+    "contract",
+    "contract_conf",
+    "contract_evidence",
+    "confidence",
+    "evidence",
+    "note",
 ]
 VAR_FIELDS = ["addr", "semantics", "units", "confidence", "evidence", "note"]
 MAP_FIELDS = [
-    "addr", "family", "width", "height", "storagetype", "accessor",
-    "confidence", "evidence", "role", "semantics", "units", "scale_expr",
-    "to_byte", "scale_conf", "scale_evidence", "note",
+    "addr",
+    "family",
+    "width",
+    "height",
+    "storagetype",
+    "accessor",
+    "confidence",
+    "evidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+    "scale_evidence",
+    "note",
 ]
 AXIS_FIELDS = [
-    "addr", "kind", "units", "scale_expr", "to_byte", "scale_conf",
-    "scale_evidence", "note",
+    "addr",
+    "kind",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+    "scale_evidence",
+    "note",
 ]
 
 # Every evidence column belongs to exactly one ranked claim.
 SOURCE_COLUMNS = {
-    "Func": (("confidence", "evidence", True),
-             ("contract_conf", "contract_evidence", True)),
+    "Func": (("confidence", "evidence", True), ("contract_conf", "contract_evidence", True)),
     "Reg": (("confidence", "evidence", True),),
-    "Map": (("confidence", "evidence", True),
-            ("scale_conf", "scale_evidence", True)),
+    "Map": (("confidence", "evidence", True), ("scale_conf", "scale_evidence", True)),
     "Axis": (("scale_conf", "scale_evidence", True),),
 }
 
 CAN_OFFS = {
-    0x00: "MCR", 0x02: "GSR", 0x04: "BCR1", 0x06: "BCR0", 0x08: "IRR",
-    0x0A: "IMR", 0x20: "TXPR", 0x28: "TXCR", 0x30: "TXACK", 0x38: "ABACK",
-    0x40: "RXPR", 0x48: "RFPR", 0x50: "MBIMR", 0x58: "UMSR", 0x80: "TCNTR",
+    0x00: "MCR",
+    0x02: "GSR",
+    0x04: "BCR1",
+    0x06: "BCR0",
+    0x08: "IRR",
+    0x0A: "IMR",
+    0x20: "TXPR",
+    0x28: "TXCR",
+    0x30: "TXACK",
+    0x38: "ABACK",
+    0x40: "RXPR",
+    0x48: "RFPR",
+    0x50: "MBIMR",
+    0x58: "UMSR",
+    0x80: "TCNTR",
 }
 SCI_OFFS = {0: "SMR", 1: "BRR", 2: "SCR", 3: "TDR", 4: "SSR", 5: "RDR", 6: "SDCR"}
 CODE_LABELS = frozenset({"Func", "Reg"})
@@ -82,7 +129,7 @@ def classify(addr):
         return "SCI", f"SCI{ch}_" + SCI_OFFS.get(off, f"{off}")
     if 0xFFFFF720 <= addr <= 0xFFFFF77F:
         return "PORT", f"PORT_{addr:08x}"
-    if 0xFFFE8000 <= addr <= 0xFFFF3FFF:            # on-chip RAM SH7059 (48 KB)
+    if 0xFFFE8000 <= addr <= 0xFFFF3FFF:  # on-chip RAM SH7059 (48 KB)
         return "RAM", f"RAM_{addr:08x}"
     if 0xFFFFC000 <= addr <= 0xFFFFFFFF:
         return "REG", f"REG_{addr:08x}"
@@ -136,20 +183,14 @@ def read_rows(path, expected):
     with open(path, newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
         if reader.fieldnames != expected:
-            raise LoadError(
-                f"{path}: header {reader.fieldnames}; expected {expected}"
-            )
+            raise LoadError(f"{path}: header {reader.fieldnames}; expected {expected}")
         rows = []
         for line_number, row in enumerate(reader, 2):
             if None in row:
-                raise LoadError(
-                    f"{path}:{line_number}: row has extra columns {row[None]!r}"
-                )
+                raise LoadError(f"{path}:{line_number}: row has extra columns {row[None]!r}")
             missing = [field for field, value in row.items() if value is None]
             if missing:
-                raise LoadError(
-                    f"{path}:{line_number}: row is missing columns {missing}"
-                )
+                raise LoadError(f"{path}:{line_number}: row is missing columns {missing}")
             rows.append(row)
         return rows
 
@@ -183,28 +224,26 @@ def source_claims(rom, sources):
                         f"is outside {list(LEVELS)}"
                     )
                 if evidence and not level:
-                    raise LoadError(
-                        f"{path}:{row['addr']}: {evidence_col} exists without {prop}"
-                    )
+                    raise LoadError(f"{path}:{row['addr']}: {evidence_col} exists without {prop}")
                 if not level:
                     continue
                 claim = ClaimKey(rom, label, row["addr"], prop)
-                tokens = parse_evidence(
-                    evidence, prop, f"{path}:{row['addr']}.{evidence_col}"
-                )
+                tokens = parse_evidence(evidence, prop, f"{path}:{row['addr']}.{evidence_col}")
                 if strict and level in ("code", "silicon"):
                     factual = [t for t in tokens if not t.is_process]
                     if not factual:
                         raise LoadError(
                             f"confidence gate: {claim.short()} {level} without evidence"
                         )
-                claims.append({
-                    "claim": claim,
-                    "level": level,
-                    "tokens": tokens,
-                    "strict": strict,
-                    "path": path,
-                })
+                claims.append(
+                    {
+                        "claim": claim,
+                        "level": level,
+                        "tokens": tokens,
+                        "strict": strict,
+                        "path": path,
+                    }
+                )
     return claims
 
 
@@ -218,9 +257,7 @@ def check_func_contracts(funcs, path):
                 f"{path}:{row['addr']}: contract and contract_conf must appear together"
             )
         if evidence and not contract:
-            raise LoadError(
-                f"{path}:{row['addr']}: contract_evidence exists without contract"
-            )
+            raise LoadError(f"{path}:{row['addr']}: contract_evidence exists without contract")
 
 
 def check_catalog_claim_levels(tx, rom, label, rows):
@@ -232,7 +269,8 @@ def check_catalog_claim_levels(tx, rom, label, rows):
         for row in tx.run(
             f"MATCH (n:{label} {{rom:$rom}}) WHERE n.addr IN $addrs "
             f"RETURN n.addr AS addr, {returns}",
-            rom=rom, addrs=[row["addr"] for row in rows],
+            rom=rom,
+            addrs=[row["addr"] for row in rows],
         )
     }
     missing = sorted(row["addr"] for row in rows if row["addr"] not in graph)
@@ -252,8 +290,7 @@ def check_catalog_claim_levels(tx, rom, label, rows):
             details.append(f"missing nodes {missing[:10]}")
         details.extend(mismatches[:10])
         raise LoadError(
-            "Map/Axis confidence levels were not projected by load_maps.py: "
-            + "; ".join(details)
+            "Map/Axis confidence levels were not projected by load_maps.py: " + "; ".join(details)
         )
 
 
@@ -264,18 +301,15 @@ def _owner_rom(rom, code_rom, label):
 def check_source_claim_properties(tx, rom, label, rows, code_rom=None):
     """Compare claim-specific node properties with canonical CSV files."""
     owner = _owner_rom(rom, code_rom, label)
-    columns = [
-        column
-        for prop, evidence, _ in SOURCE_COLUMNS[label]
-        for column in (prop, evidence)
-    ]
+    columns = [column for prop, evidence, _ in SOURCE_COLUMNS[label] for column in (prop, evidence)]
     returns = ", ".join(f"n.{column} AS {column}" for column in columns)
     graph = {
         row["addr"]: {column: row[column] or "" for column in columns}
         for row in tx.run(
             f"MATCH (n:{label} {{rom:$rom}}) WHERE n.addr IN $addrs "
             f"RETURN n.addr AS addr, {returns}",
-            rom=owner, addrs=[row["addr"] for row in rows],
+            rom=owner,
+            addrs=[row["addr"] for row in rows],
         )
     }
     missing = sorted(row["addr"] for row in rows if row["addr"] not in graph)
@@ -288,17 +322,14 @@ def check_source_claim_properties(tx, rom, label, rows, code_rom=None):
             expected = row[column] or ""
             if current[column] != expected:
                 mismatches.append(
-                    f"{label}:{row['addr']}.{column} CSV={expected!r}, "
-                    f"graph={current[column]!r}"
+                    f"{label}:{row['addr']}.{column} CSV={expected!r}, graph={current[column]!r}"
                 )
     if missing or mismatches:
         details = []
         if missing:
             details.append(f"missing nodes {missing[:10]}")
         details.extend(mismatches[:10])
-        raise LoadError(
-            "claim-specific properties do not match CSV: " + "; ".join(details)
-        )
+        raise LoadError("claim-specific properties do not match CSV: " + "; ".join(details))
 
 
 def node_inventory(tx, rom, wanted, code_rom=None):
@@ -315,11 +346,11 @@ def node_inventory(tx, rom, wanted, code_rom=None):
         rows = tx.run(
             f"MATCH (n:{label} {{rom:$rom}}) WHERE n.addr IN $addrs "
             f"RETURN n.addr AS addr, {returns}",
-            rom=_owner_rom(rom, code_rom, label), addrs=wanted,
+            rom=_owner_rom(rom, code_rom, label),
+            addrs=wanted,
         )
         inventory[label] = {
-            row["addr"]: {prop: row[prop] or "" for prop in props[label]}
-            for row in rows
+            row["addr"]: {prop: row[prop] or "" for prop in props[label]} for row in rows
         }
     return inventory
 
@@ -340,8 +371,11 @@ def resolve_claim_dependencies(rom, claims, inventory):
             if not token.is_dependency:
                 continue
             label = next(
-                (candidate for candidate in EDGE_ROLES[token.role]
-                 if token.target_addr in inventory[candidate]),
+                (
+                    candidate
+                    for candidate in EDGE_ROLES[token.role]
+                    if token.target_addr in inventory[candidate]
+                ),
                 None,
             )
             if label is None:
@@ -351,9 +385,7 @@ def resolve_claim_dependencies(rom, claims, inventory):
                     continue
                 raise LoadError(f"unresolvable evidence: {miss}")
             if not target_property_allowed(label, token.target_prop):
-                raise LoadError(
-                    f"{source.short()}: {label}.{token.target_prop} does not exist"
-                )
+                raise LoadError(f"{source.short()}: {label}.{token.target_prop} does not exist")
             if token.target_prop != STRUCTURAL:
                 level = inventory[label][token.target_addr].get(token.target_prop, "")
                 if level not in LEVELS:
@@ -367,24 +399,23 @@ def resolve_claim_dependencies(rom, claims, inventory):
                     raise LoadError(
                         f"{target.short()}: source confidence {previous}; graph confidence {level}"
                     )
-            dependencies.append(Dependency(
-                source=source,
-                role=token.role,
-                target_label=label,
-                target_addr=token.target_addr,
-                target_prop=token.target_prop,
-                ref=token.value,
-            ))
+            dependencies.append(
+                Dependency(
+                    source=source,
+                    role=token.role,
+                    target_label=label,
+                    target_addr=token.target_addr,
+                    target_prop=token.target_prop,
+                    ref=token.value,
+                )
+            )
     return dependencies, gaps, levels, grounded
 
 
 def resolve_dependencies(tx, rom, claims, code_rom=None):
-    wanted = sorted({
-        token.target_addr
-        for item in claims
-        for token in item["tokens"]
-        if token.is_dependency
-    })
+    wanted = sorted(
+        {token.target_addr for item in claims for token in item["tokens"] if token.is_dependency}
+    )
     inventory = node_inventory(tx, rom, wanted, code_rom=code_rom)
     return resolve_claim_dependencies(rom, claims, inventory)
 

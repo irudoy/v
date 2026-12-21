@@ -50,7 +50,12 @@ def _verify_masked_match(ctx):
             return f"masked-match shape {use_shape!r} is not boolean"
         if "size" in raw_value:
             target_size_override = _int(raw_value["size"])
-            if target_size_override is None or target_size_override <= 0 or target_size_override % 2 or target_size_override > 4096:
+            if (
+                target_size_override is None
+                or target_size_override <= 0
+                or target_size_override % 2
+                or target_size_override > 4096
+            ):
                 return f"masked-match size {raw_value['size']!r} is invalid"
         if "offset" in raw_value:
             match_offset = _int(raw_value["offset"])
@@ -74,8 +79,10 @@ def _verify_masked_match(ctx):
         failure = _stated_count(ctx, len(at_code.find(pattern)) * len(to_code.find(pattern)))
         if failure:
             return failure
-        if not any(_relation(ctx, ctx.at[1] + 2 * offset, ctx.to[1] + 2 * offset)
-                   for offset in range(words)):
+        if not any(
+            _relation(ctx, ctx.at[1] + 2 * offset, ctx.to[1] + 2 * offset)
+            for offset in range(words)
+        ):
             return "no aligned instruction relates the symbol and its counterpart"
         return None
     if ctx.symbol.kind != "fn":
@@ -104,16 +111,29 @@ def _verify_masked_match(ctx):
     donor_rom, donor_data = donor_images[0]
     if not _rom_range(donor_data, ctx.to[1], donor_size):
         return f"the {donor_size}-byte range {ctx.to[0]}:{ctx.to[1]:08x} is outside {donor_rom}"
-    pattern = tuple(mask_fn(derive._word(donor_data, ctx.to[1] + match_offset + 2 * offset)) for offset in range(words))
+    pattern = tuple(
+        mask_fn(derive._word(donor_data, ctx.to[1] + match_offset + 2 * offset))
+        for offset in range(words)
+    )
     for other_rom, other_data in donor_images[1:]:
         if not _rom_range(other_data, ctx.to[1], donor_size):
             return f"the {donor_size}-byte range {ctx.to[0]}:{ctx.to[1]:08x} is outside {other_rom}"
-        other_pat = tuple(mask_fn(derive._word(other_data, ctx.to[1] + match_offset + 2 * offset)) for offset in range(words))
+        other_pat = tuple(
+            mask_fn(derive._word(other_data, ctx.to[1] + match_offset + 2 * offset))
+            for offset in range(words)
+        )
         if other_pat != pattern:
             return f"{other_rom}: the {words} masked words at {ctx.to[1]:08x} disagree with {donor_rom}"
     donor_matches = _count_donor_pattern_matches(
-        ctx.to[0], ctx.model.root, donor_rom, donor_data, pattern, words, use_shape,
-        ctx.model.layouts[ctx.to[0]].image)
+        ctx.to[0],
+        ctx.model.root,
+        donor_rom,
+        donor_data,
+        pattern,
+        words,
+        use_shape,
+        ctx.model.layouts[ctx.to[0]].image,
+    )
     failure = _stated_count(ctx, donor_matches)
     if failure:
         return failure
@@ -123,11 +143,14 @@ def _verify_masked_match(ctx):
     for rom, data in selected:
         if not _rom_range(data, ctx.at[1], target_size):
             return f"the {target_size}-byte range {ctx.at[0]}:{ctx.at[1]:08x} is outside {rom}"
-        found = tuple(mask_fn(derive._word(data, ctx.at[1] + match_offset + 2 * offset)) for offset in range(words))
+        found = tuple(
+            mask_fn(derive._word(data, ctx.at[1] + match_offset + 2 * offset))
+            for offset in range(words)
+        )
         if found != pattern:
             return f"{rom}: the {words} masked words at {ctx.at[1]:08x} and {ctx.to[1]:08x} differ"
         if digest is not None:
-            actual = hashlib.sha256(data[ctx.at[1]:ctx.at[1] + target_size]).hexdigest()
+            actual = hashlib.sha256(data[ctx.at[1] : ctx.at[1] + target_size]).hexdigest()
             if actual != digest:
                 return f"the {target_size} bytes of {rom} at {ctx.at[1]:08x} differ from sha256"
     return None
@@ -146,10 +169,12 @@ def homologous(model, layout, entry, other_layout, other_entry):
     first, second = left.functions.get(entry), right.functions.get(other_entry)
     if first is None or second is None:
         return False
-    return any(first.hashes[index] == second.hashes[index]
-               and left.hashed[name][first.hashes[index]] == 1
-               and right.hashed[name][second.hashes[index]] == 1
-               for index, name in enumerate(match.HASHES))
+    return any(
+        first.hashes[index] == second.hashes[index]
+        and left.hashed[name][first.hashes[index]] == 1
+        and right.hashed[name][second.hashes[index]] == 1
+        for index, name in enumerate(match.HASHES)
+    )
 
 
 def _verify_literal_pool(ctx):
@@ -174,8 +199,12 @@ def _verify_literal_pool(ctx):
         place = at_code.ordinal(site)
         for other_site in sorted(to_code.pooled.get(ctx.to[1], ())):
             other_place = to_code.ordinal(other_site)
-            if (place and other_place and place[1] == other_place[1]
-                    and homologous(ctx.model, ctx.at[0], place[0], ctx.to[0], other_place[0])):
+            if (
+                place
+                and other_place
+                and place[1] == other_place[1]
+                and homologous(ctx.model, ctx.at[0], place[0], ctx.to[0], other_place[0])
+            ):
                 return None
     return "no load of the pool at `at` aligns with a load of the pool at `to`"
 
@@ -193,16 +222,20 @@ def _verify_call_ordinal(ctx):
         return "`at` and `to` are not both calls of L0 functions"
     ordinal = _int(ctx.item["value"])
     if (here[1], there[1]) != (ordinal, ordinal):
-        return (f"the calls are the calls {here[1]} and {there[1]} of their functions, "
-                f"not {ctx.item['value']}")
+        return (
+            f"the calls are the calls {here[1]} and {there[1]} of their functions, "
+            f"not {ctx.item['value']}"
+        )
     if not homologous(ctx.model, ctx.at[0], here[0], ctx.to[0], there[0]):
         return "the calling functions are neither one meaning nor a unique hash pair"
-    mine = {relation for address, relation in at_code.touches(ctx.at[1])
-            if address == ctx.symbol.address}
+    mine = {
+        relation
+        for address, relation in at_code.touches(ctx.at[1])
+        if address == ctx.symbol.address
+    }
     if not mine:
         return f"the call at `at` does not relate {ctx.symbol.address:08x}"
-    candidates = {address for address, relation in to_code.touches(ctx.to[1])
-                  if relation in mine}
+    candidates = {address for address, relation in to_code.touches(ctx.to[1]) if relation in mine}
     if ctx.other.address not in candidates:
         return f"the call at `to` does not relate {ctx.other.address:08x} in the same way"
     return _stated_count(ctx, len(candidates))
@@ -214,8 +247,11 @@ def interp_entry(model, symbol):
     None."""
     table = symbol.value("interp")
     held = model.symbols.get(table.get("kernel")) if isinstance(table, dict) else None
-    kernel = (held.meaning.symbols.get(symbol.layout)
-              if held is not None and held.meaning is not None else None)
+    kernel = (
+        held.meaning.symbols.get(symbol.layout)
+        if held is not None and held.meaning is not None
+        else None
+    )
     if kernel is None:
         return None
     return kernel, kernel.address + (table.get("offset") or 0)
@@ -224,8 +260,11 @@ def interp_entry(model, symbol):
 def kernel_calls(model, symbol, entry):
     """The instructions of the L0 body of a function that reference `entry`."""
     references = sites.references(symbol.layout, model.root)
-    return [site for site in sites.bodies(symbol.layout, model.root).get(symbol.address, ())
-            if entry in references.get(site, ())]
+    return [
+        site
+        for site in sites.bodies(symbol.layout, model.root).get(symbol.address, ())
+        if entry in references.get(site, ())
+    ]
 
 
 def _calls_kernel(model, symbol):
@@ -251,9 +290,15 @@ def _wrappers(model):
         for meaning in model.meanings:
             tables = [meaning.props.get("interp")]
             tables += [symbol.props.get("interp") for symbol in meaning.symbols.values()]
-            kernels = {id(held.meaning) for held in (
-                model.symbols.get(table.get("kernel")) for table in tables
-                if isinstance(table, dict)) if held is not None and held.meaning is not None}
+            kernels = {
+                id(held.meaning)
+                for held in (
+                    model.symbols.get(table.get("kernel"))
+                    for table in tables
+                    if isinstance(table, dict)
+                )
+                if held is not None and held.meaning is not None
+            }
             for kernel in kernels:
                 found[kernel].append(meaning)
         _WRAPPERS[model] = found
@@ -288,12 +333,20 @@ def _verify_interp_contract(ctx):
         if here is None or there is None:
             continue
         mine, theirs = interp_entry(model, here), interp_entry(model, there)
-        if (mine is not None and theirs is not None and mine[0] is symbol
-                and theirs[0] is other and theirs[1] == key
-                and _calls_kernel(model, here) is None and _calls_kernel(model, there) is None):
+        if (
+            mine is not None
+            and theirs is not None
+            and mine[0] is symbol
+            and theirs[0] is other
+            and theirs[1] == key
+            and _calls_kernel(model, here) is None
+            and _calls_kernel(model, there) is None
+        ):
             return None
-    return (f"no wrapper of one meaning on {symbol.layout} and {other.layout} calls the kernel "
-            f"entry {ctx.item['key']} of {other.key.key}")
+    return (
+        f"no wrapper of one meaning on {symbol.layout} and {other.layout} calls the kernel "
+        f"entry {ctx.item['key']} of {other.key.key}"
+    )
 
 
 def mcu_manual(model, key):
@@ -320,8 +373,11 @@ def _verify_indirect(ctx):
         return failure
     base = (ctx.symbol.address - offset) & sh2.MASK
     exact = _owned_data(ctx.model, ctx.symbol)
-    if (base in sites.references(layout, ctx.model.root, effective=exact).get(site, ())
-            or exact and _image_reference(ctx, base)):
+    if (
+        base in sites.references(layout, ctx.model.root, effective=exact).get(site, ())
+        or exact
+        and _image_reference(ctx, base)
+    ):
         return None
     return f"L0 of {layout} holds no reference to the base {base:08x} at {site:08x}"
 
@@ -339,11 +395,15 @@ def _verify_manual(ctx):
     if not mcu_manual(ctx.model, key):
         return f"key {key} cites no hardware manual of the MCU"
     if ctx.other.address != ctx.symbol.address:
-        return (f"{ctx.other.key.key} lies at {ctx.other.address:08x}, "
-                f"not at {ctx.symbol.address:08x}")
-    if not any(item.get("kind") == "manual" and item.get("key") == key
-               and item.get("supports", "identity") == "identity"
-               for item in ctx.other.evidence):
+        return (
+            f"{ctx.other.key.key} lies at {ctx.other.address:08x}, not at {ctx.symbol.address:08x}"
+        )
+    if not any(
+        item.get("kind") == "manual"
+        and item.get("key") == key
+        and item.get("supports", "identity") == "identity"
+        for item in ctx.other.evidence
+    ):
         return f"{ctx.other.key.key} cites no {key} as identity evidence"
     return None
 
@@ -356,8 +416,11 @@ _TEST_AST_WALK = ast.walk
 
 def _read_function_names(path, source, parse, walk):
     tree = parse(source.decode("utf-8"), filename=str(path))
-    return frozenset(node.name for node in walk(tree)
-                     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)))
+    return frozenset(
+        node.name
+        for node in walk(tree)
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    )
 
 
 @lru_cache(maxsize=_TEST_FUNCTION_CACHE_ENTRIES)
@@ -370,8 +433,11 @@ def _functions_of(path):
     """Read the current file; retain only bounded successful preparations."""
     source = path.read_bytes()
     parse, walk = ast.parse, ast.walk
-    if (len(source) <= _TEST_FUNCTION_SOURCE_BYTES
-            and parse is _TEST_AST_PARSE and walk is _TEST_AST_WALK):
+    if (
+        len(source) <= _TEST_FUNCTION_SOURCE_BYTES
+        and parse is _TEST_AST_PARSE
+        and walk is _TEST_AST_WALK
+    ):
         return _functions_from_source(path, source)
     return _read_function_names(path, source, parse, walk)
 
@@ -443,12 +509,17 @@ def _resolve_bin_call(data, reader, call_site):
     return None
 
 
-def _count_donor_pattern_matches(layout_id, root, donor_rom, donor_data, pattern, words, use_shape, canonical_rom):
+def _count_donor_pattern_matches(
+    layout_id, root, donor_rom, donor_data, pattern, words, use_shape, canonical_rom
+):
     from kb import match
 
-    if (not use_shape and donor_rom == canonical_rom
-            and (root / repo.CONFIG).is_file()
-            and layout_id in repo.config(root).get("l0", {}).get("census", {})):
+    if (
+        not use_shape
+        and donor_rom == canonical_rom
+        and (root / repo.CONFIG).is_file()
+        and layout_id in repo.config(root).get("l0", {}).get("census", {})
+    ):
         donor_code = match.code(layout_id, root)
         if words >= donor_code.gram and donor_data == donor_code.data:
             donor_owners = sites.owners(layout_id, root)
@@ -460,8 +531,11 @@ def _count_donor_pattern_matches(layout_id, root, donor_rom, donor_data, pattern
                 for fn in donor_owners.get(start_addr, ()):
                     body = donor_bodies[fn]
                     idx = bisect.bisect_left(body, start_addr)
-                    if (idx + words - 1 < len(body) and body[idx] == start_addr
-                            and body[idx + words - 1] == end_addr):
+                    if (
+                        idx + words - 1 < len(body)
+                        and body[idx] == start_addr
+                        and body[idx + words - 1] == end_addr
+                    ):
                         matches += 1
             return matches
     mask_fn = match.shape if use_shape else match.masked
@@ -470,47 +544,64 @@ def _count_donor_pattern_matches(layout_id, root, donor_rom, donor_data, pattern
         if len(body) < words:
             continue
         start_addr = body[0]
-        if body[-1] - start_addr == 2 * (len(body) - 1) and _rom_range(donor_data, start_addr, 2 * len(body)):
-            run = tuple(mask_fn((donor_data[start_addr + 2 * i] << 8) | donor_data[start_addr + 2 * i + 1])
-                        for i in range(len(body)))
+        if body[-1] - start_addr == 2 * (len(body) - 1) and _rom_range(
+            donor_data, start_addr, 2 * len(body)
+        ):
+            run = tuple(
+                mask_fn((donor_data[start_addr + 2 * i] << 8) | donor_data[start_addr + 2 * i + 1])
+                for i in range(len(body))
+            )
             for i in range(len(run) - words + 1):
-                if run[i:i + words] == pattern:
+                if run[i : i + words] == pattern:
                     donor_matches += 1
         else:
             body_words = [mask_fn((donor_data[a] << 8) | donor_data[a + 1]) for a in body]
             for i in range(len(body) - words + 1):
-                if body[i + words - 1] - body[i] == 2 * (words - 1) and tuple(body_words[i:i + words]) == pattern:
+                if (
+                    body[i + words - 1] - body[i] == 2 * (words - 1)
+                    and tuple(body_words[i : i + words]) == pattern
+                ):
                     donor_matches += 1
     return donor_matches
 
 
-def _masked_bin_span(data_a, site_a, min_a, data_b, site_b, min_b, max_b=None, mask_fn=None, stop=None):
+def _masked_bin_span(
+    data_a, site_a, min_a, data_b, site_b, min_b, max_b=None, mask_fn=None, stop=None
+):
     """Contiguous masked SH-2E instruction run containing `(site_a, site_b)`."""
     if mask_fn is None:
         from kb import match
+
         mask_fn = match.masked
     len_a = len(data_a)
     limit_b = len(data_b) if max_b is None else min(len(data_b), max_b)
-    if (site_a < min_a or site_a + 2 > len_a
-            or site_b < min_b or site_b + 2 > limit_b):
+    if site_a < min_a or site_a + 2 > len_a or site_b < min_b or site_b + 2 > limit_b:
         return 0
-    if mask_fn((data_a[site_a] << 8) | data_a[site_a + 1]) != mask_fn((data_b[site_b] << 8) | data_b[site_b + 1]):
+    if mask_fn((data_a[site_a] << 8) | data_a[site_a + 1]) != mask_fn(
+        (data_b[site_b] << 8) | data_b[site_b + 1]
+    ):
         return 0
     left = 0
     pa, pb = site_a - 2, site_b - 2
-    while (pa >= min_a and pb >= min_b
-           and (stop is None or left + 1 < stop)
-           and mask_fn((data_a[pa] << 8) | data_a[pa + 1])
-           == mask_fn((data_b[pb] << 8) | data_b[pb + 1])):
+    while (
+        pa >= min_a
+        and pb >= min_b
+        and (stop is None or left + 1 < stop)
+        and mask_fn((data_a[pa] << 8) | data_a[pa + 1])
+        == mask_fn((data_b[pb] << 8) | data_b[pb + 1])
+    ):
         left += 1
         pa -= 2
         pb -= 2
     right = 0
     pa, pb = site_a + 2, site_b + 2
-    while (pa + 2 <= len_a and pb + 2 <= limit_b
-           and (stop is None or left + right + 1 < stop)
-           and mask_fn((data_a[pa] << 8) | data_a[pa + 1])
-           == mask_fn((data_b[pb] << 8) | data_b[pb + 1])):
+    while (
+        pa + 2 <= len_a
+        and pb + 2 <= limit_b
+        and (stop is None or left + right + 1 < stop)
+        and mask_fn((data_a[pa] << 8) | data_a[pa + 1])
+        == mask_fn((data_b[pb] << 8) | data_b[pb + 1])
+    ):
         right += 1
         pa += 2
         pb += 2
@@ -543,7 +634,11 @@ def _verify_bin_reader(ctx):
     if isinstance(words, bool) or not isinstance(words, int) or words < ctx.minimum:
         return f"words {words!r}; bin-reader needs at least {ctx.minimum}"
     offset = spec.get("offset", 0)
-    if isinstance(offset, bool) or not isinstance(offset, int) or not 0 <= offset <= _BIN_READER_MAX_OFFSET:
+    if (
+        isinstance(offset, bool)
+        or not isinstance(offset, int)
+        or not 0 <= offset <= _BIN_READER_MAX_OFFSET
+    ):
         return f"offset {offset!r} outside 0..{_BIN_READER_MAX_OFFSET}"
     if ("call" in spec) != ("wrapper" in spec):
         return "bin-reader call and wrapper must be stated together"
@@ -603,8 +698,10 @@ def _verify_bin_reader(ctx):
             return f"{rom}: load at {at_site:08x} reads pool {found_pool:08x}, not {pool:08x}"
         effective = (found_lit + offset) & sh2.MASK
         if effective != ctx.symbol.address:
-            return (f"{rom}: pool {pool:08x} holds {found_lit:08x} (+{offset:#x} = "
-                    f"{effective:08x}), not {ctx.symbol.address:08x}")
+            return (
+                f"{rom}: pool {pool:08x} holds {found_lit:08x} (+{offset:#x} = "
+                f"{effective:08x}), not {ctx.symbol.address:08x}"
+            )
         target_dests.add(dest)
         if call_site is not None:
             if wrapper >= len(data):
@@ -623,8 +720,10 @@ def _verify_bin_reader(ctx):
         if explicit_anchor:
             common = to_funcs & owned.get(donor_anchor, set())
             if not common:
-                return (f"donor_anchor {to_layout}:{donor_anchor:08x} does not share an L0 "
-                        f"function with {to_layout}:{to_site:08x}")
+                return (
+                    f"donor_anchor {to_layout}:{donor_anchor:08x} does not share an L0 "
+                    f"function with {to_layout}:{to_site:08x}"
+                )
             donor_funcs = common
         else:
             donor_funcs = to_funcs
@@ -639,15 +738,29 @@ def _verify_bin_reader(ctx):
         _, src_lit, src_dest = src_decoded
         src_effective = (src_lit + offset) & sh2.MASK
         if src_effective != ctx.other.address:
-            return (f"{rom}: donor load at {to_site:08x} resolves {src_lit:08x} (+{offset:#x} = "
-                    f"{src_effective:08x}), not {ctx.other.address:08x}")
+            return (
+                f"{rom}: donor load at {to_site:08x} resolves {src_lit:08x} (+{offset:#x} = "
+                f"{src_effective:08x}), not {ctx.other.address:08x}"
+            )
         if not explicit_anchor and not use_shape and any(dest != src_dest for dest in target_dests):
             return f"{rom}: register mismatch between {at_layout}:{at_site:08x} and {to_layout}:{to_site:08x}"
         for target_rom, target_data in target_images:
-            span = _masked_bin_span(target_data, anchor, reader, donor_data, donor_anchor, donor_min, donor_max, mask_fn=mask_fn, stop=words)
+            span = _masked_bin_span(
+                target_data,
+                anchor,
+                reader,
+                donor_data,
+                donor_anchor,
+                donor_min,
+                donor_max,
+                mask_fn=mask_fn,
+                stop=words,
+            )
             if span < words:
-                return (f"{target_rom} vs {rom}: masked homology at {anchor:08x}/{donor_anchor:08x} "
-                        f"is {span} words, fewer than {words}")
+                return (
+                    f"{target_rom} vs {rom}: masked homology at {anchor:08x}/{donor_anchor:08x} "
+                    f"is {span} words, fewer than {words}"
+                )
     return None
 
 

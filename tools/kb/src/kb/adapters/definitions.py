@@ -73,18 +73,24 @@ HOMOLOGY_KINDS = (*match.TYPED, "l0")
 STATES = ("absent", "unresolved")
 INERT = "stock-inert-path"
 SURFACE = re.compile(r"\bhomologous surface ([0-9a-f]{8})\b")
-IMAGE_KEYS = ("source", "source_sha256", "target_sha256", "checksum",
-              "map_switching", "rolling_launch")
+IMAGE_KEYS = (
+    "source",
+    "source_sha256",
+    "target_sha256",
+    "checksum",
+    "map_switching",
+    "rolling_launch",
+)
 PROJECTION_KEYS = frozenset({*IMAGE_KEYS, "addresses", "comment", "evidence", "switch"})
-FIELDS = ("entity", "source", "target", "variant", "status", "sites", "function_kinds",
-          "evidence")
+FIELDS = ("entity", "source", "target", "variant", "status", "sites", "function_kinds", "evidence")
 # The columns within which a projection comment wraps its note.
 COMMENT_WIDTH = 79
 
 
 def inputs(root):
-    return [PROJECTIONS.as_posix()] + [path.relative_to(root).as_posix()
-                                        for path in sorted((root / DEFS).glob(ADDRESSES))]
+    return [PROJECTIONS.as_posix()] + [
+        path.relative_to(root).as_posix() for path in sorted((root / DEFS).glob(ADDRESSES))
+    ]
 
 
 def address_file(source, layout):
@@ -108,16 +114,25 @@ def declare(b, root):
         for key in sorted(set(projection) - PROJECTION_KEYS):
             b.issue("schema", src, subject, f"unknown key {key}")
         if layout_of.get(projection.get("source")) != CANONICAL:
-            b.issue("schema", src, subject, f"source {projection.get('source')!r} is no image "
-                    f"of {CANONICAL}")
+            b.issue(
+                "schema",
+                src,
+                subject,
+                f"source {projection.get('source')!r} is no image of {CANONICAL}",
+            )
         for key, image in (("source_sha256", projection.get("source")), ("target_sha256", rom)):
             known = catalog.get(image)
             if known is None or projection.get(key) != known.sha256:
                 b.issue("audit", src, subject, f"{key} disagrees with the image catalog")
         derived = address_file(projection.get("source"), layout)
         if projection.get("addresses") != derived:
-            b.issue("schema", src, subject, f"addresses {projection.get('addresses')!r} is "
-                    f"not the address file {derived} of {layout}")
+            b.issue(
+                "schema",
+                src,
+                subject,
+                f"addresses {projection.get('addresses')!r} is "
+                f"not the address file {derived} of {layout}",
+            )
             continue
         path = (DEFS / derived).as_posix()
         files[path] = layout
@@ -132,8 +147,9 @@ def declare(b, root):
         for path in paths:
             _declare_rows(b, root, path, layout, found)
         b.entity("feature", FEATURE, src)
-        target = b.target(FEATURE, layout, src, status="supported",
-                          props={"images": images[layout], **found})
+        target = b.target(
+            FEATURE, layout, src, status="supported", props={"images": images[layout], **found}
+        )
         target.sources.update(paths)
 
 
@@ -157,15 +173,40 @@ def _declare_rows(b, root, path, layout, found):
                 if surface is None:
                     b.issue("schema", where, subject, "the evidence names no homologous surface")
                     continue
-                symbol = b.symbol(layout, kind, int(surface.group(1), 16), path, evidence=[{
-                    "kind": "l0", "supports": "homology", "to": origin, "note": text,
-                    "legacy": INERT}])
+                symbol = b.symbol(
+                    layout,
+                    kind,
+                    int(surface.group(1), 16),
+                    path,
+                    evidence=[
+                        {
+                            "kind": "l0",
+                            "supports": "homology",
+                            "to": origin,
+                            "note": text,
+                            "legacy": INERT,
+                        }
+                    ],
+                )
                 b.join(origin, symbol, where)
                 found["omitted"].append({"symbol": symbol, "reason": INERT})
             elif stated in STATES:
-                b.status(origin, layout, stated, path, props={"note": text},
-                         evidence=[{"kind": "registry", "supports": "identity", "path": path,
-                                    "key": subject, "note": text}])
+                b.status(
+                    origin,
+                    layout,
+                    stated,
+                    path,
+                    props={"note": text},
+                    evidence=[
+                        {
+                            "kind": "registry",
+                            "supports": "identity",
+                            "path": path,
+                            "key": subject,
+                            "note": text,
+                        }
+                    ],
+                )
             else:
                 b.issue("schema", where, subject, f"unknown state {stated}")
             continue
@@ -176,8 +217,15 @@ def _declare_rows(b, root, path, layout, found):
             if stated not in HOMOLOGY_KINDS:
                 b.issue("schema", where, subject, f"a homologous row of the kind {stated}")
                 continue
-            evidence = [{"kind": stated, "supports": "homology", "to": origin, "note": text,
-                         "legacy": f"{status}:{stated}"}]
+            evidence = [
+                {
+                    "kind": stated,
+                    "supports": "homology",
+                    "to": origin,
+                    "note": text,
+                    "legacy": f"{status}:{stated}",
+                }
+            ]
         elif status == REVIEWED:
             if stated != "l0":
                 b.issue("schema", where, subject, f"a reviewed-target row of the kind {stated}")
@@ -202,8 +250,11 @@ def relate(b, root):
 def _targets(model):
     """The `definitions` targets of the layouts that relocate a definition;
     the target of `7mfk` holds the source image."""
-    return [(layout, target) for (feature, layout), target in sorted(model.targets.items())
-            if feature == FEATURE and layout != CANONICAL]
+    return [
+        (layout, target)
+        for (feature, layout), target in sorted(model.targets.items())
+        if feature == FEATURE and layout != CANONICAL
+    ]
 
 
 def _toward(item):
@@ -249,36 +300,62 @@ def _row(model, layout, key, omitted, variants):
     meaning = model.meaning_of(key)
     origin = meaning.symbols.get(CANONICAL) if meaning is not None else None
     if origin is None or meaning.kind not in ENTITIES:
-        raise KbError(f"the {FEATURE} target of {layout} requires "
-                      f"{key.key if isinstance(key, SymbolKey) else key}, which is no tbl or "
-                      f"axis meaning with a {CANONICAL} symbol", code=3)
+        raise KbError(
+            f"the {FEATURE} target of {layout} requires "
+            f"{key.key if isinstance(key, SymbolKey) else key}, which is no tbl or "
+            f"axis meaning with a {CANONICAL} symbol",
+            code=3,
+        )
     head = (ENTITIES[meaning.kind], f"{origin.address:08x}")
     subject = f"{meaning.key} on {layout}"
     symbol = meaning.symbols.get(layout)
     if symbol is None:
         status = meaning.statuses.get(layout)
         if status is None:
-            raise KbError(f"the {FEATURE} target of {layout} requires {meaning.key}, which has "
-                          "neither a symbol nor a status there", code=3)
-        return (*head, "", "", UNSUPPORTED, "0", status.state,
-                _note(status.props.get("note"), subject))
+            raise KbError(
+                f"the {FEATURE} target of {layout} requires {meaning.key}, which has "
+                "neither a symbol nor a status there",
+                code=3,
+            )
+        return (
+            *head,
+            "",
+            "",
+            UNSUPPORTED,
+            "0",
+            status.state,
+            _note(status.props.get("note"), subject),
+        )
     state, item = row_item(symbol)
     if item is None:
-        raise KbError(f"{symbol.key.key} has neither homology evidence toward {CANONICAL} nor "
-                      f"l0 identity evidence on {layout}", code=3)
+        raise KbError(
+            f"{symbol.key.key} has neither homology evidence toward {CANONICAL} nor "
+            f"l0 identity evidence on {layout}",
+            code=3,
+        )
     note = _note(item.get("note"), subject)
     if symbol.key in omitted:
         return (*head, "", "", UNSUPPORTED, "0", omitted[symbol.key], note)
-    return (*head, f"{symbol.address:08x}", variants.get(symbol.key, ""), state,
-            str(len(match.touching(model, symbol))), item["kind"], note)
+    return (
+        *head,
+        f"{symbol.address:08x}",
+        variants.get(symbol.key, ""),
+        state,
+        str(len(match.touching(model, symbol))),
+        item["kind"],
+        note,
+    )
 
 
 def _source(layout, target):
     sources = {entry.get("source") for entry in target.props.get("images", {}).values()}
     if len(sources) != 1:
-        raise KbError(f"the images of the {FEATURE} target of {layout} name the sources "
-                      f"{', '.join(sorted(map(str, sources))) or 'none'}; the address file "
-                      "belongs to one source", code=3)
+        raise KbError(
+            f"the images of the {FEATURE} target of {layout} name the sources "
+            f"{', '.join(sorted(map(str, sources))) or 'none'}; the address file "
+            "belongs to one source",
+            code=3,
+        )
     return sources.pop()
 
 
@@ -286,19 +363,24 @@ def render_addresses(model):
     """{path: text} of the address file of every `definitions` target."""
     found = {}
     for layout, target in _targets(model):
-        omitted = {entry["symbol"]: entry.get("reason", INERT)
-                   for entry in target.props.get("omitted", ())}
-        variants = {entry["symbol"]: entry.get("variant", "")
-                    for entry in target.props.get("variants", ())}
-        rows = sorted((_row(model, layout, key, omitted, variants)
-                       for key in target.props.get("requires", ())),
-                      key=lambda row: (row[0], row[1], row[3], row[2]))
+        omitted = {
+            entry["symbol"]: entry.get("reason", INERT) for entry in target.props.get("omitted", ())
+        }
+        variants = {
+            entry["symbol"]: entry.get("variant", "") for entry in target.props.get("variants", ())
+        }
+        rows = sorted(
+            (
+                _row(model, layout, key, omitted, variants)
+                for key in target.props.get("requires", ())
+            ),
+            key=lambda row: (row[0], row[1], row[3], row[2]),
+        )
         out = io.StringIO()
         writer = csv.writer(out, lineterminator="\n")
         writer.writerow(FIELDS)
         writer.writerows(rows)
-        found[(DEFS / address_file(_source(layout, target), layout)).as_posix()] = \
-            out.getvalue()
+        found[(DEFS / address_file(_source(layout, target), layout)).as_posix()] = out.getvalue()
     return found
 
 
@@ -313,8 +395,11 @@ def _scalar(value):
 def render_projections(model):
     """The text of `defs/definition-projections.toml`: `[projection.<ROM>]`
     for each image of a `definitions` target, in the order of the ROM keys."""
-    images = {rom: (layout, entry) for layout, target in _targets(model)
-              for rom, entry in target.props.get("images", {}).items()}
+    images = {
+        rom: (layout, entry)
+        for layout, target in _targets(model)
+        for rom, entry in target.props.get("images", {}).items()
+    }
     feature = model.entities.get(("feature", FEATURE))
     switches = (feature.props.get("switches") or {}) if feature is not None else {}
     order = sorted(switches, key=lambda slug: (switches[slug].get("order", 0), slug))
@@ -327,8 +412,9 @@ def render_projections(model):
             if key in values:
                 lines.append(f"{key} = {_scalar(values[key])}")
         if entry.get("note"):
-            note = textwrap.fill(entry["note"], COMMENT_WIDTH, break_long_words=False,
-                                 break_on_hyphens=False)
+            note = textwrap.fill(
+                entry["note"], COMMENT_WIDTH, break_long_words=False, break_on_hyphens=False
+            )
             note = note.replace("\\", "\\\\").replace('"""', '""\\"')
             lines += ['comment = """', note, '"""']
         if entry.get("basis"):
@@ -337,8 +423,12 @@ def render_projections(model):
         switch = entry.get("switch") or {}
         if switch:
             keys = [key for key in order if key in switch] + sorted(set(switch) - set(order))
-            blocks.append("\n".join([f"[projection.{rom}.switch]"] + [
-                f"{key} = 0x{_address(switch[key]):08X}" for key in keys]))
+            blocks.append(
+                "\n".join(
+                    [f"[projection.{rom}.switch]"]
+                    + [f"{key} = 0x{_address(switch[key]):08X}" for key in keys]
+                )
+            )
     return "\n\n".join(blocks) + "\n"
 
 
@@ -349,10 +439,12 @@ def _address(value):
 def addresses(root=repo.ROOT):
     """{path: text} of the address file of every `definitions` target."""
     from kb import compile
+
     return render_addresses(compile.cached(root))
 
 
 def projections(root=repo.ROOT):
     """The text of `defs/definition-projections.toml` from the model."""
     from kb import compile
+
     return render_projections(compile.cached(root))

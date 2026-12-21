@@ -28,9 +28,7 @@ def _generated_identity():
         if (match := map_switching_assembly.DEFINE_RE.fullmatch(line))
         and match["name"] == "TELEMETRY_CONFIGURATION"
     )
-    return symbols, bytes(
-        int(value, 16) for value in record.strip("{ }").split(",")
-    )
+    return symbols, bytes(int(value, 16) for value in record.strip("{ }").split(","))
 
 
 class CanTelemetryContractTest(unittest.TestCase):
@@ -52,6 +50,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         )
         for field, value in drifts:
             with self.subTest(field=field):
+
                 def drifted(manifest, _field=field, _value=value):
                     identity = base(manifest)
                     identity[_field] = _value
@@ -60,9 +59,7 @@ class CanTelemetryContractTest(unittest.TestCase):
                 can_telemetry_assembly._manifest_identity = drifted
                 try:
                     with self.assertRaises(ValueError):
-                        can_telemetry_assembly.validate_assembly_sources(
-                            self.layout
-                        )
+                        can_telemetry_assembly.validate_assembly_sources(self.layout)
                 finally:
                     can_telemetry_assembly._manifest_identity = base
         self.assertEqual(
@@ -97,22 +94,25 @@ class CanTelemetryContractTest(unittest.TestCase):
         ):
             with self.subTest(unit=unit_key, statement=statement):
                 unit = self.layout.assembly_unit_by_key[unit_key]
-                source = (
-                    can_telemetry_layout.DEFAULT_MANIFEST.parent / unit.source
-                ).read_text(encoding="utf-8")
+                source = (can_telemetry_layout.DEFAULT_MANIFEST.parent / unit.source).read_text(
+                    encoding="utf-8"
+                )
                 self.assertEqual(source.count(statement + "\n"), 1)
                 drifted = replace(
                     self.layout,
-                    source_texts=tuple(sorted({
-                        **{
-                            item.key: (
-                                can_telemetry_layout.DEFAULT_MANIFEST.parent
-                                / item.source
-                            ).read_text(encoding="utf-8")
-                            for item in self.layout.assembly_units
-                        },
-                        unit_key: source.replace(statement, spelled),
-                    }.items())),
+                    source_texts=tuple(
+                        sorted(
+                            {
+                                **{
+                                    item.key: (
+                                        can_telemetry_layout.DEFAULT_MANIFEST.parent / item.source
+                                    ).read_text(encoding="utf-8")
+                                    for item in self.layout.assembly_units
+                                },
+                                unit_key: source.replace(statement, spelled),
+                            }.items()
+                        )
+                    ),
                 )
                 with self.assertRaisesRegex(ValueError, "generated"):
                     can_telemetry_assembly.validate_assembly_sources(drifted)
@@ -126,18 +126,21 @@ class CanTelemetryContractTest(unittest.TestCase):
             self.layout.assembly_unit_by_key["tables"].data_bytes,
         )
         names = {item.name for item in self.manifest.fields}
-        self.assertTrue({
-            "seq8",
-            "bfs_raw",
-            "normalized_load_raw",
-            "rolling_launch_phase",
-            "intake_cvtc_target_raw",
-            "exhaust_cvtc_target_raw",
-            "measured_afr_b1_raw",
-            "measured_afr_b2_raw",
-            "watch_state",
-            "cmd_status",
-        } <= names)
+        self.assertTrue(
+            {
+                "seq8",
+                "bfs_raw",
+                "normalized_load_raw",
+                "rolling_launch_phase",
+                "intake_cvtc_target_raw",
+                "exhaust_cvtc_target_raw",
+                "measured_afr_b1_raw",
+                "measured_afr_b2_raw",
+                "watch_state",
+                "cmd_status",
+            }
+            <= names
+        )
         self.assertEqual(
             can_telemetry_profile.render_tables(self.manifest),
             can_telemetry_profile.DEFAULT_TABLES.read_text(encoding="utf-8"),
@@ -150,9 +153,7 @@ class CanTelemetryContractTest(unittest.TestCase):
             can_telemetry_profile.render_identity(self.manifest),
             can_telemetry_profile.DEFAULT_IDENTITY.read_text(encoding="utf-8"),
         )
-        host_schema = json.loads(
-            can_telemetry_profile.DEFAULT_SCHEMA.read_text(encoding="utf-8")
-        )
+        host_schema = json.loads(can_telemetry_profile.DEFAULT_SCHEMA.read_text(encoding="utf-8"))
         self.assertNotIn("rom", host_schema)
         self.assertNotIn("mailbox", host_schema["frame"])
         self.assertEqual(host_schema["frame"]["default_base_can_id"], "0x6F0")
@@ -167,9 +168,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         self.assertTrue(all("source" not in field for field in host_schema["fields"]))
 
     def test_schema_crc_covers_the_wire_layout_alone(self):
-        document = json.loads(
-            can_telemetry_profile.DEFAULT_SCHEMA.read_text(encoding="utf-8")
-        )
+        document = json.loads(can_telemetry_profile.DEFAULT_SCHEMA.read_text(encoding="utf-8"))
         expected = self.manifest.schema_crc16
         self.assertEqual(can_telemetry_schema.schema_crc16(document), expected)
 
@@ -185,10 +184,7 @@ class CanTelemetryContractTest(unittest.TestCase):
             change(candidate)
             return can_telemetry_schema.schema_crc16(candidate)
 
-        wide = next(
-            index for index, field in enumerate(document["fields"])
-            if field["width"] == 2
-        )
+        wide = next(index for index, field in enumerate(document["fields"]) if field["width"] == 2)
         mutations = {
             "protocol_version": lambda item: item.update(
                 protocol_version=item["protocol_version"] + 1
@@ -208,9 +204,7 @@ class CanTelemetryContractTest(unittest.TestCase):
                 self.assertNotEqual(mutated(change), expected)
 
     def test_the_specification_slot_tables_follow_the_manifest(self):
-        text = can_telemetry_profile.DEFAULT_SPECIFICATION.read_text(
-            encoding="utf-8"
-        )
+        text = can_telemetry_profile.DEFAULT_SPECIFICATION.read_text(encoding="utf-8")
         self.assertEqual(
             can_telemetry_profile.update_section(
                 can_telemetry_profile.DEFAULT_SPECIFICATION,
@@ -219,18 +213,14 @@ class CanTelemetryContractTest(unittest.TestCase):
             ),
             text,
         )
-        rows = can_telemetry_profile.render_specification(
-            self.manifest
-        ).splitlines()
+        rows = can_telemetry_profile.render_specification(self.manifest).splitlines()
         for field in self.manifest.fields:
             with self.subTest(field=field.name):
                 (row,) = [row for row in rows if f"| `{field.name}` |" in row]
                 self.assertIn(f"`0x{field.source:08X}` |", row)
 
     def test_a_stale_slot_row_fails_the_specification_check(self):
-        text = can_telemetry_profile.DEFAULT_SPECIFICATION.read_text(
-            encoding="utf-8"
-        )
+        text = can_telemetry_profile.DEFAULT_SPECIFICATION.read_text(encoding="utf-8")
         begin = f"<!-- {can_telemetry_profile.SPECIFICATION_SECTION}:begin -->"
         end = f"<!-- {can_telemetry_profile.SPECIFICATION_SECTION}:end -->"
         head, rest = text.split(begin)
@@ -238,13 +228,9 @@ class CanTelemetryContractTest(unittest.TestCase):
         field = self.manifest.fields[1]
         source = f"`0x{field.source:08X}`"
         self.assertEqual(section.count(source), 1)
-        removed = (
-            "| 0 | 1 | `removed_raw` | s16 | ECU RAM `0xFFFF1000` | raw count |\n"
-        )
+        removed = "| 0 | 1 | `removed_raw` | s16 | ECU RAM `0xFFFF1000` | raw count |\n"
         drifts = {
-            "edited source": section.replace(
-                source, f"`0x{field.source + 2:08X}`"
-            ),
+            "edited source": section.replace(source, f"`0x{field.source + 2:08X}`"),
             "removed field": section + removed,
         }
         with tempfile.TemporaryDirectory() as directory:
@@ -265,22 +251,16 @@ class CanTelemetryContractTest(unittest.TestCase):
                 self.assertEqual(outputs["tables"].stat().st_mode & 0o777, 0o644)
             for name, drifted in drifts.items():
                 with self.subTest(drift=name):
-                    path.write_text(head + begin + drifted + end + tail,
-                                    encoding="utf-8")
+                    path.write_text(head + begin + drifted + end + tail, encoding="utf-8")
                     if os.name != "nt":
                         path.chmod(0o644)
-                    with self.assertRaisesRegex(
-                        ValueError, "stale telemetry projections"
-                    ):
-                        can_telemetry_profile.generate(
-                            **outputs, check=True
-                        )
+                    with self.assertRaisesRegex(ValueError, "stale telemetry projections"):
+                        can_telemetry_profile.generate(**outputs, check=True)
                     can_telemetry_profile.generate(**outputs)
                     self.assertEqual(path.read_text(encoding="utf-8"), text)
                     if os.name != "nt":
                         self.assertEqual(path.stat().st_mode & 0o777, 0o644)
-            path.write_text(head + drifts["edited source"] + tail,
-                            encoding="utf-8")
+            path.write_text(head + drifts["edited source"] + tail, encoding="utf-8")
             with self.assertRaises(ValueError):
                 can_telemetry_profile.generate(**outputs, check=True)
 
@@ -296,9 +276,7 @@ class CanTelemetryContractTest(unittest.TestCase):
                 encoded = configuration.to_bytes(self.manifest)
                 self.assertEqual(len(encoded), can_telemetry.CONFIG_SIZE)
                 self.assertEqual(
-                    can_telemetry.Configuration.from_bytes(
-                        encoded, self.manifest
-                    ),
+                    can_telemetry.Configuration.from_bytes(encoded, self.manifest),
                     configuration,
                 )
                 record = configuration.mailbox_record()
@@ -355,16 +333,12 @@ class CanTelemetryContractTest(unittest.TestCase):
         self.assertEqual(self.layout.assembled_data_bytes, 644)
 
     def test_static_assembly_and_default_composition_are_locked(self):
-        parsed = can_telemetry_assembly.validate_assembly_sources(
-            self.layout
-        )
+        parsed = can_telemetry_assembly.validate_assembly_sources(self.layout)
         audit = can_telemetry_assembly.validate_instruction_semantics(
             self.layout, parsed, self.blobs
         )
         self.assertEqual(audit.instructions, 1490)
-        composition = can_telemetry_compose.compose(
-            layout=self.layout, blobs=self.blobs
-        )
+        composition = can_telemetry_compose.compose(layout=self.layout, blobs=self.blobs)
         self.assertEqual(
             composition.sha256,
             self.layout.expected_composition_sha256,
@@ -372,9 +346,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         self.assertEqual(composition.instruction_count, 1490)
         self.assertEqual(composition.code_entry_count, 14)
         self.assertEqual(
-            composition.data[
-                self.layout.reserved_rom.start : self.layout.reserved_rom.end
-            ],
+            composition.data[self.layout.reserved_rom.start : self.layout.reserved_rom.end],
             bytes([0xFF]) * self.layout.reserved_rom.size,
         )
 
@@ -389,9 +361,7 @@ class CanTelemetryContractTest(unittest.TestCase):
             ),
             replace(
                 self.layout,
-                mailbox_record_address=(
-                    self.layout.mailbox_record_address + 4
-                ),
+                mailbox_record_address=(self.layout.mailbox_record_address + 4),
             ),
             replace(
                 self.layout,
@@ -415,12 +385,8 @@ class CanTelemetryContractTest(unittest.TestCase):
             {item.owner for item in ledger.future_rom},
             jk08a_runtime_reservations.OWNERS,
         )
-        self.assertEqual(
-            sum(item.span.size for item in ledger.future_rom), 6880
-        )
-        self.assertEqual(
-            sum(item.span.size for item in ledger.future_ram), 576
-        )
+        self.assertEqual(sum(item.span.size for item in ledger.future_rom), 6880)
+        self.assertEqual(sum(item.span.size for item in ledger.future_ram), 576)
 
 
 class RuntimeStateSpanTest(unittest.TestCase):
@@ -436,8 +402,7 @@ class RuntimeStateSpanTest(unittest.TestCase):
         path = Path(directory) / "reservations.toml"
         path.write_text(
             "".join(
-                f'[[active_ram]]\nowner = "{owner}"\n'
-                f"start = 0x{start:08X}\nend = 0x{end:08X}\n\n"
+                f'[[active_ram]]\nowner = "{owner}"\nstart = 0x{start:08X}\nend = 0x{end:08X}\n\n'
                 for owner, start, end in rows
             ),
             encoding="utf-8",
@@ -446,18 +411,18 @@ class RuntimeStateSpanTest(unittest.TestCase):
 
     def test_a_runtime_may_own_several_state_spans(self):
         with tempfile.TemporaryDirectory() as directory:
-            spans = can_telemetry_profile._runtime_state_spans(
-                self.ledger(directory, self.ROWS)
+            spans = can_telemetry_profile._runtime_state_spans(self.ledger(directory, self.ROWS))
+            self.assertEqual(
+                spans,
+                tuple(
+                    (start, end)
+                    for owner, start, end in self.ROWS
+                    if owner in can_telemetry_profile.RUNTIME_STATE_OWNERS
+                ),
             )
-            self.assertEqual(spans, tuple(
-                (start, end) for owner, start, end in self.ROWS
-                if owner in can_telemetry_profile.RUNTIME_STATE_OWNERS
-            ))
             for owner in can_telemetry_profile.RUNTIME_STATE_OWNERS:
                 with self.subTest(missing=owner):
-                    path = self.ledger(
-                        directory, [row for row in self.ROWS if row[0] != owner]
-                    )
+                    path = self.ledger(directory, [row for row in self.ROWS if row[0] != owner])
                     with self.assertRaisesRegex(
                         ValueError, f"no active runtime state span of {owner}"
                     ):
@@ -467,9 +432,14 @@ class RuntimeStateSpanTest(unittest.TestCase):
         spans = can_telemetry_profile._runtime_state_spans()
         self.assertIn((0xFFFF6100, 0xFFFF6120), spans)
         raw = {
-            "name": "extension_probe", "frame": 0, "offset": 1,
-            "width": 2, "source": 0xFFFF6116,
-            "kind": "runtime_state", "signed": False, "scale": "raw count",
+            "name": "extension_probe",
+            "frame": 0,
+            "offset": 1,
+            "width": 2,
+            "source": 0xFFFF6116,
+            "kind": "runtime_state",
+            "signed": False,
+            "scale": "raw count",
         }
         config_addr = can_telemetry_layout.load_layout().configuration.start
         field = can_telemetry_profile._parse_field(
@@ -505,9 +475,7 @@ class DynamicWatchCatalogTest(unittest.TestCase):
         self.assertEqual(params["ri_cut_q"]["address"], "0xFFFF6205")
         self.assertEqual(params["ri_cut_q"]["width"], 1)
         self.assertFalse(params["ri_cut_q"]["signed"])
-        self.assertAlmostEqual(
-            params["ri_cut_q"]["conversion"]["factor"], 100.0 / 256.0
-        )
+        self.assertAlmostEqual(params["ri_cut_q"]["conversion"]["factor"], 100.0 / 256.0)
         self.assertEqual(params["ri_cut_q"]["digits"], 1)
 
         self.assertEqual(
@@ -531,9 +499,7 @@ class DynamicWatchCatalogTest(unittest.TestCase):
         self.assertEqual(params["ri_integrator"]["address"], "0xFFFF6210")
         self.assertEqual(params["ri_integrator"]["width"], 4)
         self.assertTrue(params["ri_integrator"]["signed"])
-        self.assertAlmostEqual(
-            params["ri_integrator"]["conversion"]["factor"], 100.0 / 65536.0
-        )
+        self.assertAlmostEqual(params["ri_integrator"]["conversion"]["factor"], 100.0 / 65536.0)
 
         expected_stock = {
             "isc_live_feedback": ("0xFFFF1230", 2, True),

@@ -17,54 +17,62 @@ ROOT = Path(__file__).resolve().parents[3]
 def test_complete_json_extent_must_fit_one_builder_range(kind):
     if kind == "table":
         rom_entry = {
-            "tables": [{
-                "name": "probe",
-                "type": "2D",
-                "address": 0x10,
-                "storage_type": "uint16",
-                "size_x": 2,
-                "size_y": 1,
-            }]
+            "tables": [
+                {
+                    "name": "probe",
+                    "type": "2D",
+                    "address": 0x10,
+                    "storage_type": "uint16",
+                    "size_x": 2,
+                    "size_y": 1,
+                }
+            ]
         }
     elif kind == "axis":
         rom_entry = {
-            "tables": [{
-                "name": "probe",
-                "type": "2D",
-                "address": 0x10,
-                "storage_type": "uint8",
-                "size_x": 2,
-                "size_y": 1,
-                "x_axis": {
-                    "kind": "rom",
+            "tables": [
+                {
+                    "name": "probe",
+                    "type": "2D",
                     "address": 0x10,
-                    "storage_type": "uint16",
-                    "length": 2,
-                },
-            }]
+                    "storage_type": "uint8",
+                    "size_x": 2,
+                    "size_y": 1,
+                    "x_axis": {
+                        "kind": "rom",
+                        "address": 0x10,
+                        "storage_type": "uint16",
+                        "length": 2,
+                    },
+                }
+            ]
         }
     elif kind == "switch":
         rom_entry = {
-            "tables": [{
-                "name": "probe",
-                "type": "Switch",
-                "address": 0x10,
-                "states": [
-                    {"name": "Stock", "data_hex": "00 01 02 03"},
-                    {"name": "Patched", "data_hex": "00 00 00 00"},
-                ],
-            }]
+            "tables": [
+                {
+                    "name": "probe",
+                    "type": "Switch",
+                    "address": 0x10,
+                    "states": [
+                        {"name": "Stock", "data_hex": "00 01 02 03"},
+                        {"name": "Patched", "data_hex": "00 00 00 00"},
+                    ],
+                }
+            ]
         }
     else:
         rom_entry = {
-            "tables": [{
-                "name": "probe",
-                "type": "BitwiseSwitch",
-                "address": 0x10,
-                "storage_type": "uint32",
-                "size_x": 1,
-                "size_y": 1,
-            }]
+            "tables": [
+                {
+                    "name": "probe",
+                    "type": "BitwiseSwitch",
+                    "address": 0x10,
+                    "storage_type": "uint32",
+                    "size_x": 1,
+                    "size_y": 1,
+                }
+            ]
         }
     editor_ranges.require_json_coverage("probe", rom_entry, ((0x10, 0x14),))
     with pytest.raises(ValueError, match="outside builder"):
@@ -75,27 +83,29 @@ def test_complete_json_extent_must_fit_one_builder_range(kind):
 
 def test_json_multi_segment_switch_must_fit_builder_ranges():
     rom_entry = {
-        "tables": [{
-            "name": "DTC P0420 - Catalyst System Efficiency Below Threshold Bank 1",
-            "type": "Switch",
-            "address": 0x10,
-            "states": [
-                {
-                    "name": "Enabled (Stock)",
-                    "segments": [
-                        {"address": 0x10, "data_hex": "06 06 0C 00"},
-                        {"address": 0x30, "data_hex": "00 A0"},
-                    ],
-                },
-                {
-                    "name": "Disabled",
-                    "segments": [
-                        {"address": 0x10, "data_hex": "00 00 00 00"},
-                        {"address": 0x30, "data_hex": "00 00"},
-                    ],
-                },
-            ],
-        }]
+        "tables": [
+            {
+                "name": "DTC P0420 - Catalyst System Efficiency Below Threshold Bank 1",
+                "type": "Switch",
+                "address": 0x10,
+                "states": [
+                    {
+                        "name": "Enabled (Stock)",
+                        "segments": [
+                            {"address": 0x10, "data_hex": "06 06 0C 00"},
+                            {"address": 0x30, "data_hex": "00 A0"},
+                        ],
+                    },
+                    {
+                        "name": "Disabled",
+                        "segments": [
+                            {"address": 0x10, "data_hex": "00 00 00 00"},
+                            {"address": 0x30, "data_hex": "00 00"},
+                        ],
+                    },
+                ],
+            }
+        ]
     }
     editor_ranges.require_json_coverage("probe", rom_entry, ((0x10, 0x14), (0x30, 0x32)))
     with pytest.raises(ValueError, match="segment #1"):
@@ -104,22 +114,24 @@ def test_json_multi_segment_switch_must_fit_builder_ranges():
 
 def test_json_mirror_addresses_must_fit_builder_ranges():
     rom_entry = {
-        "tables": [{
-            "name": "probe",
-            "type": "2D",
-            "address": 0x10,
-            "mirrors": [0x20],
-            "storage_type": "uint16",
-            "size_x": 2,
-            "size_y": 1,
-            "x_axis": {
-                "kind": "rom",
-                "address": 0x30,
-                "mirrors": [0x40],
+        "tables": [
+            {
+                "name": "probe",
+                "type": "2D",
+                "address": 0x10,
+                "mirrors": [0x20],
                 "storage_type": "uint16",
-                "length": 2,
-            },
-        }]
+                "size_x": 2,
+                "size_y": 1,
+                "x_axis": {
+                    "kind": "rom",
+                    "address": 0x30,
+                    "mirrors": [0x40],
+                    "storage_type": "uint16",
+                    "length": 2,
+                },
+            }
+        ]
     }
     editor_ranges.require_json_coverage(
         "probe", rom_entry, ((0x10, 0x14), (0x20, 0x24), (0x30, 0x34), (0x40, 0x44))
@@ -144,9 +156,9 @@ def test_protected_axis_labels_use_exact_image_points_without_mutating_facts():
 
 
 def test_editor_without_runtime_uses_stock_checksum_domain():
-    rom = 'editor-probe'
-    layout = rom_checksums.layout_for_rom('1ME3B')
-    with patch.object(editor_ranges.rom_checksums, 'layout_for_rom', return_value=layout):
+    rom = "editor-probe"
+    layout = rom_checksums.layout_for_rom("1ME3B")
+    with patch.object(editor_ranges.rom_checksums, "layout_for_rom", return_value=layout):
         ranges = editor_ranges.writable_ranges(rom)
     assert editor_ranges.contains(ranges, 0x9000, 2)
     assert not editor_ranges.contains(ranges, 0x8204, 2)
@@ -157,6 +169,7 @@ def test_editor_without_runtime_uses_stock_checksum_domain():
 @pytest.fixture(scope="module")
 def rom_defs_pack():
     from tools.mapkit import rom_defs_pack as _rdp
+
     return _rdp.load_resolved_pack(ROOT / "defs/rom-defs")
 
 
@@ -170,15 +183,18 @@ def test_registered_torque_axis_labels_match_each_stock_image(rom, rom_defs_pack
     target = definition_targets.load_target(rom)
     address = "0002378c"
     if target.definition_projection is not None:
-        bindings = [row.target for row in target.definition_projection.bindings
-                    if row.entity == "Axis" and row.source == address and row.mapped]
+        bindings = [
+            row.target
+            for row in target.definition_projection.bindings
+            if row.entity == "Axis" and row.source == address and row.mapped
+        ]
         assert len(set(bindings)) == 1
         address = bindings[0]
-    expected = [format(value * 100 / 40960, ".15g")
-                for value in target.image.values(address, 16, "uint16")]
+    expected = [
+        format(value * 100 / 40960, ".15g") for value in target.image.values(address, 16, "uint16")
+    ]
     json_table = next(
-        row for row in rom_defs_pack[rom]["tables"]
-        if row["name"] == "Engine Torque Surface"
+        row for row in rom_defs_pack[rom]["tables"] if row["name"] == "Engine Torque Surface"
     )
     assert json_table["x_axis"]["kind"] == "static"
     assert [format(v, ".15g") for v in json_table["x_axis"]["static_values"]] == expected

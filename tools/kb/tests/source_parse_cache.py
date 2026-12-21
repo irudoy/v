@@ -38,7 +38,7 @@ class SourceParseCache:
         self.bytes = 0
         self.hits = self.misses = self.evictions = 0
         self.scope_entries = 0
-        self.context = ContextVar('kb_test_source_context', default=None)
+        self.context = ContextVar("kb_test_source_context", default=None)
         self.orders = WeakKeyDictionary()
 
     @contextmanager
@@ -63,14 +63,19 @@ class SourceParseCache:
             return source_documents.thaw(source.packed)
         self.misses += 1
         document = tomllib.loads(text)
-        packed = source_documents.freeze(document, native=tomllib.loads is source_documents.TOML_LOADS)
-        size = len(text.encode('utf-8')) + len(packed)
+        packed = source_documents.freeze(
+            document, native=tomllib.loads is source_documents.TOML_LOADS
+        )
+        size = len(text.encode("utf-8")) + len(packed)
         # Each new root/order still parses its own first request. Only exact
         # immutable text/serialization pairs share retained storage.
         content = (text, packed)
         if size + self.REFERENCE_BYTES <= self.capacity:
-            while self.entries and self.bytes + self.REFERENCE_BYTES \
-                    + (0 if content in self.sources else size) > self.capacity:
+            while (
+                self.entries
+                and self.bytes + self.REFERENCE_BYTES + (0 if content in self.sources else size)
+                > self.capacity
+            ):
                 _, removed = self.entries.popitem(last=False)
                 self.bytes -= self.REFERENCE_BYTES
                 removed.owners -= 1
@@ -88,22 +93,28 @@ class SourceParseCache:
         return document
 
     def stats(self):
-        return dict(hits=self.hits, misses=self.misses, evictions=self.evictions,
-                    entries=len(self.entries), bytes=self.bytes, capacity=self.capacity,
-                    scope_entries=self.scope_entries)
+        return dict(
+            hits=self.hits,
+            misses=self.misses,
+            evictions=self.evictions,
+            entries=len(self.entries),
+            bytes=self.bytes,
+            capacity=self.capacity,
+            scope_entries=self.scope_entries,
+        )
 
     def install(self, monkeypatch):
         parser = SimpleNamespace(loads=self.loads, TOMLDecodeError=tomllib.TOMLDecodeError)
         for module in dict.fromkeys((compile, repo, store, *adapters.ORDER)):
-            if getattr(module, 'tomllib', None) is tomllib:
-                monkeypatch.setattr(module, 'tomllib', parser)
+            if getattr(module, "tomllib", None) is tomllib:
+                monkeypatch.setattr(module, "tomllib", parser)
 
         original_build, original_issues = compile.build, write._issues
 
         @wraps(original_build)
         def build(*args, **kwargs):
-            root = args[0] if args else kwargs.get('root', repo.ROOT)
-            order = args[2] if len(args) > 2 else kwargs.get('order')
+            root = args[0] if args else kwargs.get("root", repo.ROOT)
+            order = args[2] if len(args) > 2 else kwargs.get("order")
             effective_order = tuple(adapters.ADAPTERS if order is None else order)
             with self.scope(root, effective_order):
                 model = original_build(*args, **kwargs)
@@ -113,7 +124,7 @@ class SourceParseCache:
         @wraps(original_issues)
         def issues(model):
             # Models constructed outside this fixture use a separate context.
-            order = self.orders.get(model, ('outside-test-cache',))
+            order = self.orders.get(model, ("outside-test-cache",))
             with self.scope(model.root, order):
                 return original_issues(model)
 
@@ -123,15 +134,19 @@ class SourceParseCache:
                 context = self.context.get()
                 if context and context[2] == root:
                     return original(root, *args, **kwargs)
-                order = context[1] if context and context[0] == str(Path(root).resolve()) \
+                order = (
+                    context[1]
+                    if context and context[0] == str(Path(root).resolve())
                     else tuple(adapters.ADAPTERS)
+                )
                 with self.scope(root, order):
                     return original(root, *args, **kwargs)
+
             return read
 
-        monkeypatch.setattr(compile, 'build', build)
-        monkeypatch.setattr(write, '_issues', issues)
-        for name in ('load', 'canonical'):
+        monkeypatch.setattr(compile, "build", build)
+        monkeypatch.setattr(write, "_issues", issues)
+        for name in ("load", "canonical"):
             monkeypatch.setattr(store, name, rooted(getattr(store, name)))
         original_config = rooted(repo.config)
 
@@ -139,4 +154,4 @@ class SourceParseCache:
         def configuration(root=repo.ROOT, overlay=None):
             return original_config(root, overlay)
 
-        monkeypatch.setattr(repo, 'config', configuration)
+        monkeypatch.setattr(repo, "config", configuration)

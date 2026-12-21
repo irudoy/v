@@ -101,7 +101,11 @@ def _require_stock_witnesses(rom, stock, composed, fixture, spec, target):
     """Pin the full executed stock 0xA0/01 span and opcodes across stock, composed, and fixture."""
     cf_ram = target.map_layout.cruise_free.ram
     ee_ram = target.map_layout.eeprom_persistence.ram
-    if cf_ram.start != spec["ext_start"] or cf_ram.end != ee_ram.start or ee_ram.end != spec["ext_end"]:
+    if (
+        cf_ram.start != spec["ext_start"]
+        or cf_ram.end != ee_ram.start
+        or ee_ram.end != spec["ext_end"]
+    ):
         raise rt.VerificationError(
             f"{rom}: 0xA0/01 extension span [{spec['ext_start']:#x}, {spec['ext_end']:#x}) "
             f"differs from layout CF/EE RAM [{cf_ram.start:#x}, {ee_ram.end:#x})"
@@ -220,15 +224,9 @@ def _require_sweep_trace_and_irq(
     if len(report_lines) != 2:
         raise rt.VerificationError(f"{rom}: 0xA0/01 IRQ report lacks entry and return rows")
     entry_row = {
-        k: int(v, 16)
-        for item in report_lines[0].split()
-        for k, v in (item.split("=", 1),)
+        k: int(v, 16) for item in report_lines[0].split() for k, v in (item.split("=", 1),)
     }
-    ret_row = {
-        k: int(v, 16)
-        for item in report_lines[1].split()
-        for k, v in (item.split("=", 1),)
-    }
+    ret_row = {k: int(v, 16) for item in report_lines[1].split() for k, v in (item.split("=", 1),)}
     if (
         entry_row.get("triggered") != spec["pattern_55_pc"]
         or entry_row.get("accepted") != spec["expected_accept_pc"]
@@ -262,10 +260,14 @@ def _require_sweep_trace_and_irq(
     while idx < len(records):
         if records[idx][0] == spec["entry"] and not records[idx][2]:
             end = idx + 1
-            while end < len(records) and not (records[end][0] == spec["return_pc"] and not records[end][2]):
+            while end < len(records) and not (
+                records[end][0] == spec["return_pc"] and not records[end][2]
+            ):
                 end += 1
             if end >= len(records):
-                raise rt.VerificationError(f"{rom}: 0xA0/01 invocation never reached return {spec['return_pc']:#010x}")
+                raise rt.VerificationError(
+                    f"{rom}: 0xA0/01 invocation never reached return {spec['return_pc']:#010x}"
+                )
             invocations.append(records[idx : end + 1])
             idx = end + 1
         else:
@@ -309,23 +311,25 @@ def _require_sweep_trace_and_irq(
             )
 
     # Invocation 3: exact expected_words iterations in strict order, IRQ ONLY after final restore+unmask.
-    sweep_pcs = [
-        pc for pc, _word, delay in invocations[3] if not delay and pc in sweep_events
-    ]
+    sweep_pcs = [pc for pc, _word, delay in invocations[3] if not delay and pc in sweep_events]
     expected_seq = []
     for word_idx in range(expected_words):
-        expected_seq.extend((
-            spec["pattern_55_pc"],
-            spec["pattern_aa_pc"],
-            spec["restore_match_pc"],
-            spec["unmask_pc"],
-        ))
+        expected_seq.extend(
+            (
+                spec["pattern_55_pc"],
+                spec["pattern_aa_pc"],
+                spec["restore_match_pc"],
+                spec["unmask_pc"],
+            )
+        )
         if word_idx == expected_words - 1:
             expected_seq.extend((handler_addr, rte_pc))
-        expected_seq.extend((
-            spec["cursor_store_pc"],
-            spec["chcr0_poll_pc"],
-        ))
+        expected_seq.extend(
+            (
+                spec["cursor_store_pc"],
+                spec["chcr0_poll_pc"],
+            )
+        )
     if sweep_pcs != expected_seq:
         raise rt.VerificationError(
             f"{rom}: 0xA0/01 sweep event sequence differs for {expected_words} words "
@@ -354,13 +358,30 @@ def verify(target, map_fixture, composed_image, build_dir):
 
     elf = work / f"{rom.lower()}-a001.elf"
     driver_text_base = max(base.DRIVER_TEXT_BASE, len(target.stock_image.data) + 0x10000)
-    base.run_command([
-        base.GCC, "-m2e", "-mb", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-        "-I", work, f'-DA001_BINDINGS_HEADER="{header_name}"',
-        f"-Wl,-Ttext-segment={driver_text_base:#x}",
-        "-Wl,--section-start=.rom=0",
-        "-o", elf, HARNESS_C, invoke_obj, irq_obj, rom_obj,
-    ], timeout=120)
+    base.run_command(
+        [
+            base.GCC,
+            "-m2e",
+            "-mb",
+            "-std=c11",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-I",
+            work,
+            f'-DA001_BINDINGS_HEADER="{header_name}"',
+            f"-Wl,-Ttext-segment={driver_text_base:#x}",
+            "-Wl,--section-start=.rom=0",
+            "-o",
+            elf,
+            HARNESS_C,
+            invoke_obj,
+            irq_obj,
+            rom_obj,
+        ],
+        timeout=120,
+    )
 
     storage_regions = (
         (base.TEST_RAM_BASE, 65536),
@@ -391,13 +412,15 @@ def verify(target, map_fixture, composed_image, build_dir):
             sim_layout="sh7059-mmio",
             eeprom_layout=target.map_layout.eeprom_persistence,
         )
-        env.update({
-            "VQ_SH_IRQ_PC": f"{spec['pattern_55_pc']:x}",
-            "VQ_SH_IRQ_COUNT": str(count),
-            "VQ_SH_IRQ_LEVEL": "8",
-            "VQ_SH_IRQ_VECTOR": "80",
-            "VQ_SH_IRQ_REPORT": str(report),
-        })
+        env.update(
+            {
+                "VQ_SH_IRQ_PC": f"{spec['pattern_55_pc']:x}",
+                "VQ_SH_IRQ_COUNT": str(count),
+                "VQ_SH_IRQ_LEVEL": "8",
+                "VQ_SH_IRQ_VECTOR": "80",
+                "VQ_SH_IRQ_REPORT": str(report),
+            }
+        )
         cmd = [
             base.RUN,
             f"--memory-region={base.TEST_RAM_BASE:#x},64k",
@@ -418,8 +441,15 @@ def verify(target, map_fixture, composed_image, build_dir):
             f"{rom}: 0xA0/01 positive run lacks exact PASS marker:\n{pos_result.stdout.rstrip()}"
         )
     _require_sweep_trace_and_irq(
-        rom, pos_records, pos_report, spec, map_fixture,
-        handler_addr, handler_words, rte_pc, expected_words=24,
+        rom,
+        pos_records,
+        pos_report,
+        spec,
+        map_fixture,
+        handler_addr,
+        handler_words,
+        rte_pc,
+        expected_words=24,
     )
 
     # Negative early-stop control (COUNT=23 must fail specifically on cursor == ext_end - 4).
@@ -434,8 +464,15 @@ def verify(target, map_fixture, composed_image, build_dir):
             f"{neg_result.stdout.rstrip()}"
         )
     _require_sweep_trace_and_irq(
-        rom, neg_records, neg_report, spec, map_fixture,
-        handler_addr, handler_words, rte_pc, expected_words=23,
+        rom,
+        neg_records,
+        neg_report,
+        spec,
+        map_fixture,
+        handler_addr,
+        handler_words,
+        rte_pc,
+        expected_words=23,
     )
 
     return (

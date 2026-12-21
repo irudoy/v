@@ -21,21 +21,22 @@ def writable_ranges(rom):
     """Return calibration storage and the records transferred in a profile."""
     if rom not in runtime_targets.SUPPORTED_ROMS:
         checksum_layout = rom_checksums.layout_for_rom(rom)
-        return tuple((item.start, item.end) for item in calibration_ranges.stock_window(checksum_layout))
+        return tuple(
+            (item.start, item.end) for item in calibration_ranges.stock_window(checksum_layout)
+        )
     target = runtime_targets.load_runtime_target(rom)
     records = []
     if target.rolling_layout is not None:
         records.append(target.rolling_layout.configuration)
     if target.rotational_idle_layout is not None:
         records.append(target.rotational_idle_layout.configuration)
-    return tuple((item.start, item.end) for item in (
-        *calibration_ranges.load(rom).ranges, *records
-    ))
+    return tuple(
+        (item.start, item.end) for item in (*calibration_ranges.load(rom).ranges, *records)
+    )
 
 
 def contains(ranges, address, size):
-    return size > 0 and any(start <= address and address + size <= end
-                            for start, end in ranges)
+    return size > 0 and any(start <= address and address + size <= end for start, end in ranges)
 
 
 def axis_labels(image, axis):
@@ -88,10 +89,7 @@ def require_json_coverage(rom, rom_entry, ranges=None):
                             f"JSON {table.get('name')} segment #{seg_idx}",
                         )
             elif address is not None:
-                size = max(
-                    len(bytes.fromhex(state["data_hex"]))
-                    for state in states
-                )
+                size = max(len(bytes.fromhex(state["data_hex"])) for state in states)
                 require(address, size, f"JSON {table.get('name')}")
                 for mirror_addr in table.get("mirrors", ()):
                     require(mirror_addr, size, f"JSON {table.get('name')} mirror")

@@ -104,25 +104,36 @@ class PassesTest(PassesCase):
 class CheckCommandTest(PassesCase):
     def setUp(self):
         super().setUp()
-        self.write('tools/kb/config.toml', '[lock]\ntimeout = 2\n')
+        self.write("tools/kb/config.toml", "[lock]\ntimeout = 2\n")
         # The command boundary uses a real lock and hashes this fixture's inputs.
-        self.enterContext(mock.patch.object(cli.fingerprint, 'inputs', return_value=[
-            'a.txt', 'tools/kb/k.py', 'tools/kb/config.toml']))
+        self.enterContext(
+            mock.patch.object(
+                cli.fingerprint,
+                "inputs",
+                return_value=["a.txt", "tools/kb/k.py", "tools/kb/config.toml"],
+            )
+        )
 
     def test_changed_reports_the_checks_that_it_skips(self):
-        with mock.patch.dict(cli.CHECKS, {"fake": self.check}, clear=True), \
-                contextlib.redirect_stdout(io.StringIO()) as out:
+        with (
+            mock.patch.dict(cli.CHECKS, {"fake": self.check}, clear=True),
+            contextlib.redirect_stdout(io.StringIO()) as out,
+        ):
             args = Namespace(only=None, changed=True)
             self.assertEqual(cli.command_check(args, self.root), 0)
             self.assertEqual(cli.command_check(args, self.root), 0)
             self.failures = ["a.txt: wrong"]
             self.write("a.txt", "three")
             self.assertEqual(cli.command_check(args, self.root), 1)
-        self.assertEqual(out.getvalue().splitlines(), [
-            "check fake: PASS",
-            "check fake: PASS, its inputs are those of its last pass",
-            "fake: a.txt: wrong",
-            "check fake: FAIL 1"])
+        self.assertEqual(
+            out.getvalue().splitlines(),
+            [
+                "check fake: PASS",
+                "check fake: PASS, its inputs are those of its last pass",
+                "fake: a.txt: wrong",
+                "check fake: FAIL 1",
+            ],
+        )
 
 
 if __name__ == "__main__":

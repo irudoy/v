@@ -160,22 +160,30 @@ class LtftLearningRecordTest(unittest.TestCase):
             result["unverified_record_count"],
             result["record_count"] - result["snapshot_count"],
         )
-        for name in ("capture_learned_change_count", "capture_in_visit_update_count",
-                     "capture_update_bound"):
+        for name in (
+            "capture_learned_change_count",
+            "capture_in_visit_update_count",
+            "capture_update_bound",
+        ):
             with self.subTest(name=name):
                 self.assertEqual(len(result[name]), len(self.captures))
-        self.assertEqual(sum(result["capture_learned_change_count"]),
-                         result["learned_change_count"])
-        self.assertEqual(sum(result["capture_in_visit_update_count"]),
-                         result["in_visit_update_count"])
+        self.assertEqual(
+            sum(result["capture_learned_change_count"]), result["learned_change_count"]
+        )
+        self.assertEqual(
+            sum(result["capture_in_visit_update_count"]), result["in_visit_update_count"]
+        )
         cruise = self.captures.index(result["cruise_capture"])
         cold = self.captures.index(result["cold_capture"])
-        self.assertEqual(result["capture_learned_change_count"][cruise],
-                         result["cruise_learned_change_count"])
-        self.assertEqual(result["capture_in_visit_update_count"][cruise],
-                         result["cruise_in_visit_update_count"])
-        self.assertEqual(result["capture_learned_change_count"][cold],
-                         result["cold_learned_change_count"])
+        self.assertEqual(
+            result["capture_learned_change_count"][cruise], result["cruise_learned_change_count"]
+        )
+        self.assertEqual(
+            result["capture_in_visit_update_count"][cruise], result["cruise_in_visit_update_count"]
+        )
+        self.assertEqual(
+            result["capture_learned_change_count"][cold], result["cold_learned_change_count"]
+        )
 
     def test_calibration_matches_the_rom_the_tool_reads(self):
         result = self.result
@@ -192,26 +200,30 @@ class LtftLearningRecordTest(unittest.TestCase):
         self.assertEqual(result["first_visit_gain"], calibration.first_visit_gain)
         self.assertEqual(result["coolant_threshold_raw"], calibration.coolant_threshold_raw)
         self.assertEqual(result["maf_summary_rpm_gate_raw"], audit.MAF_SUMMARY_RPM_RAW)
-        self.assertEqual(max(result["capture_update_bound"]),
-                         (0x1900 * max(result["update_gains"])) >> 8)
+        self.assertEqual(
+            max(result["capture_update_bound"]), (0x1900 * max(result["update_gains"])) >> 8
+        )
 
     def test_counts_are_consistent(self):
         result = self.result
         self.assertEqual(result["relation_exact_count"], result["relation_bracketed_count"])
         self.assertEqual(result["relation_forced_neutral_count"], 0)
         self.assertEqual(result["relation_other_count"], 0)
-        self.assertLessEqual(result["relation_nonneutral_exact_count"],
-                             result["relation_exact_count"])
-        self.assertLessEqual(result["relation_transition_bracket_count"],
-                             result["relation_transition_count"])
+        self.assertLessEqual(
+            result["relation_nonneutral_exact_count"], result["relation_exact_count"]
+        )
+        self.assertLessEqual(
+            result["relation_transition_bracket_count"], result["relation_transition_count"]
+        )
         # Each tag-2 refresh lies inside exactly one pair of tag-0 refreshes.
         self.assertEqual(
             result["relation_bracketed_count"] + result["relation_transition_count"],
             result["learned_pair_count"],
         )
         # With a constant adjustment term a bracket differs only by the learned word.
-        self.assertEqual(result["adjustment_b1_neutral_count"],
-                         result["adjustment_b1_sample_count"])
+        self.assertEqual(
+            result["adjustment_b1_neutral_count"], result["adjustment_b1_sample_count"]
+        )
         self.assertEqual(result["relation_transition_count"], result["learned_change_count"])
         self.assertEqual(
             result["in_visit_update_count"] + result["in_visit_over_bound_count"],
@@ -224,16 +236,21 @@ class LtftLearningRecordTest(unittest.TestCase):
         )
         self.assertLessEqual(result["row_0_update_count"], result["in_visit_update_count"])
         self.assertEqual(result["published_lower_bound_count"], [0, 0])
-        self.assertLessEqual(result["cruise_gear_p_learned_pair_count"],
-                             result["gear_p_learned_pair_count"])
-        self.assertLessEqual(result["cruise_speed_band_longest_seconds"],
-                             result["cruise_speed_band_seconds"])
-        self.assertLessEqual(result["cruise_speed_band_seconds"],
-                             result["cruise_longest_gear_d_seconds"])
-        self.assertLessEqual(result["cold_warm_gear_d_seconds"],
-                             result["cold_warm_capture_seconds"])
-        self.assertLessEqual(result["cold_warm_closed_loop_seconds"],
-                             result["cold_warm_capture_seconds"])
+        self.assertLessEqual(
+            result["cruise_gear_p_learned_pair_count"], result["gear_p_learned_pair_count"]
+        )
+        self.assertLessEqual(
+            result["cruise_speed_band_longest_seconds"], result["cruise_speed_band_seconds"]
+        )
+        self.assertLessEqual(
+            result["cruise_speed_band_seconds"], result["cruise_longest_gear_d_seconds"]
+        )
+        self.assertLessEqual(
+            result["cold_warm_gear_d_seconds"], result["cold_warm_capture_seconds"]
+        )
+        self.assertLessEqual(
+            result["cold_warm_closed_loop_seconds"], result["cold_warm_capture_seconds"]
+        )
 
     def test_term_status_follows_the_figures(self):
         result = self.result
@@ -249,8 +266,9 @@ class LtftLearningRecordTest(unittest.TestCase):
         self.assertEqual(status["planned_cruise_duration"], "fail")
         self.assertLess(result["cruise_speed_band_seconds"], planned_low)
         self.assertEqual(status["planned_idle_duration"], "pass")
-        self.assertGreaterEqual(result["cruise_final_gear_p_seconds"],
-                                result["planned_idle_seconds"])
+        self.assertGreaterEqual(
+            result["cruise_final_gear_p_seconds"], result["planned_idle_seconds"]
+        )
         self.assertEqual(status["idle_learning"], "not_observed")
         self.assertEqual(result["gear_p_learned_change_count"], 0)
         self.assertEqual(result["cruise_gear_p_learned_change_count"], 0)
@@ -420,23 +438,15 @@ class LtftTelemetryCoverageTest(unittest.TestCase):
         with PROFILE.open("rb") as source:
             profile = tomllib.load(source)
         cls.core_fields = {
-            field["name"]: (field["frame"], field["source"])
-            for field in profile["field"]
+            field["name"]: (field["frame"], field["source"]) for field in profile["field"]
         }
         import json
+
         catalog = json.loads(
-            (ROOT / "patches" / "can-telemetry-watch-catalog.json").read_text(
-                encoding="utf-8"
-            )
+            (ROOT / "patches" / "can-telemetry-watch-catalog.json").read_text(encoding="utf-8")
         )
-        cls.watch_slots = {
-            slot["name"]: int(slot["address"], 16)
-            for slot in catalog["parameters"]
-        }
-        cls.presets = {
-            preset["id"]: tuple(preset["slots"])
-            for preset in catalog["presets"]
-        }
+        cls.watch_slots = {slot["name"]: int(slot["address"], 16) for slot in catalog["parameters"]}
+        cls.presets = {preset["id"]: tuple(preset["slots"]) for preset in catalog["presets"]}
 
     def test_summand_coverage(self):
         frame_b1, published_b1 = self.core_fields["ltft_b1_raw"]

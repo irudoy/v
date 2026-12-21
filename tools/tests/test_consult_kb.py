@@ -55,7 +55,9 @@ def _make_synthetic_ext_obj(ev_id: int, family_id: int, proto: str) -> bytes:
         buf.extend(struct.pack("<I", len(cid_path)) + cid_path)
         # Display block (df 00 00 00): name_id, short_label_id, inverse formula, trailing pid
         buf.extend(b"\xdf\x00\x00\x00" + struct.pack("<II", 3, len(name_id)) + name_id)
-        buf.extend(b"\x00\x00\x00\x00" + struct.pack("<I", len(short_id)) + short_id + struct.pack("<I", 1))
+        buf.extend(
+            b"\x00\x00\x00\x00" + struct.pack("<I", len(short_id)) + short_id + struct.pack("<I", 1)
+        )
         buf.extend(b"\xd7\x00\x00\x00" + struct.pack("<II", 4, len(f_inv)) + f_inv)
         buf.extend(b"\x00\x00\x00\x00" + struct.pack("<I", len(pid)) + pid)
         # Unit block (bf 00 00 00) follows the display block of this parameter

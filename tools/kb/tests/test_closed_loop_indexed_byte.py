@@ -16,28 +16,38 @@ KEY = "test_closed_loop_indexed_byte_placement"
 # The unrelated latch update before 88bf0, the lookup calculation, and the
 # monitor acceptance predicates after 88c4a remain outside this fixture.
 SPANS = (
-    (0x88B56, "b030e400"), (0x88B80, "b01be401"),
-    (0x88BC4, "d04e401e"), (0x88BCC, "6c437c016d43"),
-    (0x88BF0, "d6446060c8408b12d6436260662c26c8890dd24260d3724d062c26688b0dd2407208062c26688b18a017ee01"),
-    (0x88C1E, "d53d60d3d23a6650724d0264c406d43ad53bd23b420b660cd23b6603955160d3325c026460d3d23272080264"),
+    (0x88B56, "b030e400"),
+    (0x88B80, "b01be401"),
+    (0x88BC4, "d04e401e"),
+    (0x88BCC, "6c437c016d43"),
+    (
+        0x88BF0,
+        "d6446060c8408b12d6436260662c26c8890dd24260d3724d062c26688b0dd2407208062c26688b18a017ee01",
+    ),
+    (
+        0x88C1E,
+        "d53d60d3d23a6650724d0264c406d43ad53bd23b420b660cd23b6603955160d3325c026460d3d23272080264",
+    ),
     (0x88CE0, "02f3"),
     (0x88D00, "ffff1068ffff4184ffff267affff4258ffff24d40000861a0001231200012f9e000264a0ffff128c"),
     (0x861A, "ff"),
 )
 EVIDENCE = [
-    {"kind": "rom-bytes", "supports": "identity", "at": "7mfk:00088d24",
-     "value": "ffff128c"},
-    {"kind": "rom-bytes", "supports": "identity", "at": "7mfk:00088ce0",
-     "value": "02f3"},
-    {"kind": "l0-context", "supports": "identity", "at": "7mfk:00088c40",
-     "key": "reference", "value": {"span": 1, "named": [
-         "00088bba", "00088ce0", "00088d24", "ffff128c", "ffff157f"]}},
+    {"kind": "rom-bytes", "supports": "identity", "at": "7mfk:00088d24", "value": "ffff128c"},
+    {"kind": "rom-bytes", "supports": "identity", "at": "7mfk:00088ce0", "value": "02f3"},
+    {
+        "kind": "l0-context",
+        "supports": "identity",
+        "at": "7mfk:00088c40",
+        "key": "reference",
+        "value": {"span": 1, "named": ["00088bba", "00088ce0", "00088d24", "ffff128c", "ffff157f"]},
+    },
     {"kind": "test", "supports": "identity", "path": PATH, "key": KEY},
 ]
 
 
 def _insn(data, pc):
-    raw = data[pc:pc + 2]
+    raw = data[pc : pc + 2]
     assert len(raw) == 2
     return sh2.decode(int.from_bytes(raw, "big"), pc)
 
@@ -54,8 +64,8 @@ def _values(data, r, *pcs):
         op, *args = ins.value
         if op == "pool":
             pool, size = args
-            value = int.from_bytes(data[pool:pool + size], "big")
-            assert len(data[pool:pool + size]) == size
+            value = int.from_bytes(data[pool : pool + size], "big")
+            assert len(data[pool : pool + size]) == size
             if size == 2:
                 value = sh2.sext(value, 16)
         elif op == "copy":
@@ -173,8 +183,8 @@ def _scenario(data, symbol, index, start, enabled, counter, countdown, returned)
         assert _access(data, 0x88C40, r, m, "store") == symbol.address + index
         _values(data, r, 0x88C42, 0x88C44, 0x88C46)
         assert _access(data, 0x88C48, r, m, "store") == 0xFFFF24DC + index
-    expected = ([(0xFFFF42A5 + index, 1)] if initialize else [])
-    expected += ([(symbol.address + index, 1), (0xFFFF24DC + index, 1)] if reload else [])
+    expected = [(0xFFFF42A5 + index, 1)] if initialize else []
+    expected += [(symbol.address + index, 1), (0xFFFF24DC + index, 1)] if reload else []
     assert m.writes == expected
     assert m.cells[symbol.address + index] == (returned if reload else 0x69)
     assert m.cells[0xFFFF24DC + index] == (returned if reload else countdown)
@@ -187,7 +197,7 @@ def verify_closed_loop_byte(data, symbol):
     assert (symbol.layout, symbol.kind, symbol.address) == ("7mfk", "ram", ADDRESS)
     for pc, expected in SPANS:
         raw = bytes.fromhex(expected)
-        assert data[pc:pc + len(raw)] == raw, f"stock slice at {pc:08x} differs"
+        assert data[pc : pc + len(raw)] == raw, f"stock slice at {pc:08x} differs"
     for call, slot, index in ((0x88B56, 0x88B58, 0), (0x88B80, 0x88B82, 1)):
         ins = _insn(data, call)
         assert (ins.flow, ins.target, ins.delayed) == ("call", 0x88BBA, True)
@@ -202,7 +212,9 @@ def compiled_placement():
     symbol = model.symbols[SymbolKey("7mfk", "ram", ADDRESS)]
     assert symbol.sources == {store.path_of("ram", symbol.meaning.name).as_posix()}
     assert symbol.value("unit") == "raw" and symbol.value("level") == "code"
-    assert len(symbol.evidence) == len(EVIDENCE) and all(item in symbol.evidence for item in EVIDENCE)
+    assert len(symbol.evidence) == len(EVIDENCE) and all(
+        item in symbol.evidence for item in EVIDENCE
+    )
     assert checks._owned(model, symbol)
     assert levels.held(model, symbol)
     references = sites.references("7mfk", model.root)
@@ -210,9 +222,12 @@ def compiled_placement():
     assert ADDRESS in references[0x88C40]
     for item in symbol.evidence:
         assert match.verify(model, symbol, item) is None
-    assert any(link.type == "writer" and link.owner is symbol.meaning
-               and link.to.symbols["7mfk"].address == 0x88BBA
-               for link in symbol.meaning.links)
+    assert any(
+        link.type == "writer"
+        and link.owner is symbol.meaning
+        and link.to.symbols["7mfk"].address == 0x88BBA
+        for link in symbol.meaning.links
+    )
     images = dict(match.images(model, "7mfk"))
     assert set(images) == set(IMAGES)
     return symbol, images
@@ -224,17 +239,31 @@ def test_closed_loop_indexed_byte_placement(compiled_placement, rom):
     data = images[rom]
     verify_closed_loop_byte(data, symbol)
     for pc, raw in (
-        (0x88D24, "ffff128d"), (0x88CE0, "02f4"), (0x88C36, "d23a"),
-        (0x88C3E, "326c"), (0x88C40, "0274"), (0x88C40, "0265"),
-        (0x88C48, "0265"), (0x88C46, "7209"), (0x88C3C, "60c3"),
-        (0x88B82, "e400"), (0x88BD0, "6d53"), (0x88BF6, "8912"),
-        (0x88C00, "8b0d"), (0x88C0C, "890d"), (0x88C16, "8918"),
-        (0x88C18, "a018"), (0x88C1A, "ee00"), (0x88C34, "660d"),
-        (0x88D20, "000264a2"), (0x88C28, "0265"), (0x88C26, "724e"),
+        (0x88D24, "ffff128d"),
+        (0x88CE0, "02f4"),
+        (0x88C36, "d23a"),
+        (0x88C3E, "326c"),
+        (0x88C40, "0274"),
+        (0x88C40, "0265"),
+        (0x88C48, "0265"),
+        (0x88C46, "7209"),
+        (0x88C3C, "60c3"),
+        (0x88B82, "e400"),
+        (0x88BD0, "6d53"),
+        (0x88BF6, "8912"),
+        (0x88C00, "8b0d"),
+        (0x88C0C, "890d"),
+        (0x88C16, "8918"),
+        (0x88C18, "a018"),
+        (0x88C1A, "ee00"),
+        (0x88C34, "660d"),
+        (0x88D20, "000264a2"),
+        (0x88C28, "0265"),
+        (0x88C26, "724e"),
     ):
         changed = bytearray(data)
         replacement = bytes.fromhex(raw)
-        changed[pc:pc + len(replacement)] = replacement
+        changed[pc : pc + len(replacement)] = replacement
         assert changed != data
         with pytest.raises(AssertionError):
             verify_closed_loop_byte(bytes(changed), symbol)

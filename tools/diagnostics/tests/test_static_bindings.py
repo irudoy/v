@@ -5,9 +5,7 @@ from tools.diagnostics import query
 
 class StaticBindingQueryTest(unittest.TestCase):
     def test_binding_command_accepts_term_and_rom_filter(self):
-        args = query.parser().parse_args(
-            ["binding", "P0327", "--rom", "JK08A", "--limit", "10"]
-        )
+        args = query.parser().parse_args(["binding", "P0327", "--rom", "JK08A", "--limit", "10"])
         self.assertEqual(args.command, "binding")
         self.assertEqual(args.term, "P0327")
         self.assertEqual(args.rom, "JK08A")

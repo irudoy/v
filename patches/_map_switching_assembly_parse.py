@@ -31,72 +31,98 @@ PC_RELATIVE_RE = re.compile(
     r"(?P<register>r(?:1[0-5]|[0-9]))$",
     re.IGNORECASE,
 )
-DIRECT_BRANCH_MNEMONICS = frozenset({
-    "bra", "bsr", "bt", "bf", "bt/s", "bf/s",
-})
-INDIRECT_CONTROL_MNEMONICS = frozenset({
-    "braf", "bsrf", "jmp", "jsr", "rts", "rte",
-})
-DELAYED_CONTROL_MNEMONICS = frozenset({
-    "bra", "bsr", "braf", "bsrf", "jmp", "jsr", "rts", "rte",
-    "bt/s", "bf/s",
-})
+DIRECT_BRANCH_MNEMONICS = frozenset(
+    {
+        "bra",
+        "bsr",
+        "bt",
+        "bf",
+        "bt/s",
+        "bf/s",
+    }
+)
+INDIRECT_CONTROL_MNEMONICS = frozenset(
+    {
+        "braf",
+        "bsrf",
+        "jmp",
+        "jsr",
+        "rts",
+        "rte",
+    }
+)
+DELAYED_CONTROL_MNEMONICS = frozenset(
+    {
+        "bra",
+        "bsr",
+        "braf",
+        "bsrf",
+        "jmp",
+        "jsr",
+        "rts",
+        "rte",
+        "bt/s",
+        "bf/s",
+    }
+)
 ALLOWED_REGISTERS = {"r0", "r1", "r2", "r3", "r4"}
 
 # Renesas REJ09B0177 section 2.4.1 lists these mnemonics for the
 # SH-2E core in the SH7058S. Keeping the injected source inside this explicit
 # subset prevents the SH-2A Ghidra assembler profile from admitting a newer
 # instruction that the target silicon cannot execute.
-SH7058S_SH2E_MNEMONICS = frozenset({
-    "add",
-    "and",
-    "bf",
-    "bra",
-    "bsr",
-    "bt",
-    "cmp/eq",
-    "cmp/ge",
-    "cmp/gt",
-    "cmp/hi",
-    "cmp/hs",
-    "cmp/pl",
-    "cmp/pz",
-    "dt",
-    "exts.b",
-    "extu.b",
-    "extu.w",
-    "jmp",
-    "jsr",
-    "ldc",
-    "lds.l",
-    "mov",
-    "mov.b",
-    "mov.l",
-    "mov.w",
-    "muls.w",
-    "mulu.w",
-    "neg",
-    "nop",
-    "not",
-    "or",
-    "rte",
-    "rts",
-    "shar",
-    "shll",
-    "shll2",
-    "shll8",
-    "shll16",
-    "shlr",
-    "shlr2",
-    "shlr8",
-    "shlr16",
-    "stc",
-    "sts.l",
-    "sts",
-    "sub",
-    "tst",
-    "xor",
-})
+SH7058S_SH2E_MNEMONICS = frozenset(
+    {
+        "add",
+        "and",
+        "bf",
+        "bra",
+        "bsr",
+        "bt",
+        "cmp/eq",
+        "cmp/ge",
+        "cmp/gt",
+        "cmp/hi",
+        "cmp/hs",
+        "cmp/pl",
+        "cmp/pz",
+        "dt",
+        "exts.b",
+        "extu.b",
+        "extu.w",
+        "jmp",
+        "jsr",
+        "ldc",
+        "lds.l",
+        "mov",
+        "mov.b",
+        "mov.l",
+        "mov.w",
+        "muls.w",
+        "mulu.w",
+        "neg",
+        "nop",
+        "not",
+        "or",
+        "rte",
+        "rts",
+        "shar",
+        "shll",
+        "shll2",
+        "shll8",
+        "shll16",
+        "shlr",
+        "shlr2",
+        "shlr8",
+        "shlr16",
+        "stc",
+        "sts.l",
+        "sts",
+        "sub",
+        "tst",
+        "xor",
+    }
+)
 
 
 @dataclass(frozen=True)
@@ -120,11 +146,7 @@ class ParsedSource:
 
     @property
     def data_bytes(self):
-        return sum(
-            item.size
-            for item in self.statements
-            if item.kind != "instruction"
-        )
+        return sum(item.size for item in self.statements if item.kind != "instruction")
 
     @property
     def statement_by_address(self):
@@ -141,11 +163,7 @@ class InstructionAudit:
 
 
 def _strip_comment(line):
-    indexes = [
-        index
-        for marker in ("//", ";")
-        if (index := line.find(marker)) >= 0
-    ]
+    indexes = [index for marker in ("//", ";") if (index := line.find(marker)) >= 0]
     return line[: min(indexes)] if indexes else line
 
 
@@ -163,9 +181,7 @@ def _header_symbols(name, path, line_number):
     try:
         header = (include_dir / name).read_text(encoding="utf-8")
     except OSError as error:
-        raise ValueError(
-            f"{path}:{line_number}: cannot read the included {name}"
-        ) from error
+        raise ValueError(f"{path}:{line_number}: cannot read the included {name}") from error
     symbols = {}
     for header_line, raw_line in enumerate(header.splitlines(), 1):
         line = _strip_comment(raw_line).strip()
@@ -174,8 +190,7 @@ def _header_symbols(name, path, line_number):
         match = DEFINE_RE.fullmatch(line)
         if match is None:
             raise ValueError(
-                f"{name}:{header_line}: an included header holds only "
-                "comments and #define lines"
+                f"{name}:{header_line}: an included header holds only comments and #define lines"
             )
         try:
             symbols[match["name"]] = _number(match["value"])
@@ -189,20 +204,20 @@ def _eval_expr(expr, symbols, path="<source>", line_number=0):
     try:
         tree = ast.parse(expr.strip(), mode="eval")
     except SyntaxError as error:
-        raise ValueError(
-            f"{path}:{line_number}: invalid constant expression {expr!r}"
-        ) from error
+        raise ValueError(f"{path}:{line_number}: invalid constant expression {expr!r}") from error
 
     def _visit(node):
         if isinstance(node, ast.Expression):
             return _visit(node.body)
-        if isinstance(node, ast.Constant) and isinstance(node.value, int) and not isinstance(node.value, bool):
+        if (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, int)
+            and not isinstance(node.value, bool)
+        ):
             return int(node.value)
         if isinstance(node, ast.Name):
             if node.id not in symbols:
-                raise ValueError(
-                    f"{path}:{line_number}: undefined assembly symbol {node.id!r}"
-                )
+                raise ValueError(f"{path}:{line_number}: undefined assembly symbol {node.id!r}")
             return int(symbols[node.id])
         if isinstance(node, ast.UnaryOp):
             val = _visit(node.operand)
@@ -229,9 +244,7 @@ def _eval_expr(expr, symbols, path="<source>", line_number=0):
                 return left << right
             if isinstance(node.op, ast.RShift):
                 return left >> right
-        raise ValueError(
-            f"{path}:{line_number}: unsupported expression node in {expr!r}"
-        )
+        raise ValueError(f"{path}:{line_number}: unsupported expression node in {expr!r}")
 
     return _visit(tree)
 
@@ -249,7 +262,7 @@ def _format_hex(value, *, width=None):
 def _substitute_symbols_in_line(raw_line, symbols, path, line_number):
     """Expand symbolic expressions in one active assembly statement."""
     code = _strip_comment(raw_line)
-    comment = raw_line[len(code):]
+    comment = raw_line[len(code) :]
     stripped = code.strip()
     if not stripped or not symbols:
         return raw_line
@@ -277,9 +290,7 @@ def _substitute_symbols_in_line(raw_line, symbols, path, line_number):
             leading = code[: len(code) - len(code.lstrip())]
             return leading + prefix + ", ".join(rendered_parts) + comment
     replaced = SYMBOL_RE.sub(
-        lambda item: (
-            _format_hex(symbols[item[0]]) if item[0] in symbols else item[0]
-        ),
+        lambda item: _format_hex(symbols[item[0]]) if item[0] in symbols else item[0],
         code,
     )
     return replaced + comment
@@ -292,20 +303,14 @@ def expand_c_includes(source, path="<source>"):
     for line_number, raw_line in enumerate(source.splitlines(), 1):
         match = INCLUDE_RE.fullmatch(_strip_comment(raw_line).strip())
         if match:
-            symbols.update(
-                _header_symbols(match["name"], path, line_number)
-            )
+            symbols.update(_header_symbols(match["name"], path, line_number))
             lines.append("")
             continue
         if symbols:
             code = _strip_comment(raw_line)
-            comment = raw_line[len(code):]
+            comment = raw_line[len(code) :]
             code = SYMBOL_RE.sub(
-                lambda item: (
-                    _format_hex(symbols[item[0]])
-                    if item[0] in symbols
-                    else item[0]
-                ),
+                lambda item: _format_hex(symbols[item[0]]) if item[0] in symbols else item[0],
                 code,
             )
             raw_line = code + comment
@@ -355,9 +360,7 @@ def expand_includes(source, path="<source>", *, symbols=None):
             continue
         inc_match = INCLUDE_RE.fullmatch(stripped)
         if inc_match:
-            active_symbols.update(
-                _header_symbols(inc_match["name"], path, line_number)
-            )
+            active_symbols.update(_header_symbols(inc_match["name"], path, line_number))
             lines.append("")
             continue
         equ_match = EQU_RE.fullmatch(stripped)
@@ -367,9 +370,7 @@ def expand_includes(source, path="<source>", *, symbols=None):
             )
             lines.append("")
             continue
-        lines.append(
-            _substitute_symbols_in_line(raw_line, active_symbols, path, line_number)
-        )
+        lines.append(_substitute_symbols_in_line(raw_line, active_symbols, path, line_number))
     if cond_stack:
         raise ValueError(f"{path}: unclosed .if block")
     return "\n".join(lines) + "\n"
@@ -404,26 +405,18 @@ def parse_source_text(source, path, start, end, *, symbols=None):
         if line.startswith(".org "):
             address = _number(line[5:])
             if address < cursor:
-                raise ValueError(
-                    f"{path}:{line_number}: .org moves backward"
-                )
+                raise ValueError(f"{path}:{line_number}: .org moves backward")
             cursor = address
             if not start <= cursor <= end:
-                raise ValueError(
-                    f"{path}:{line_number}: .org is outside assembly unit"
-                )
+                raise ValueError(f"{path}:{line_number}: .org is outside assembly unit")
             continue
         if line.startswith(".align "):
             alignment = _number(line[7:])
             if alignment <= 0 or alignment & (alignment - 1):
-                raise ValueError(
-                    f"{path}:{line_number}: invalid .align"
-                )
+                raise ValueError(f"{path}:{line_number}: invalid .align")
             cursor = (cursor + alignment - 1) & -alignment
             if cursor > end:
-                raise ValueError(
-                    f"{path}:{line_number}: alignment exceeds assembly unit"
-                )
+                raise ValueError(f"{path}:{line_number}: alignment exceeds assembly unit")
             continue
 
         directive = next(
@@ -443,24 +436,16 @@ def parse_source_text(source, path, start, end, *, symbols=None):
             text = line[len(prefix) :].strip()
             size = width * len(_values(text, path, line_number))
         elif line.startswith("."):
-            raise ValueError(
-                f"{path}:{line_number}: unsupported directive"
-            )
+            raise ValueError(f"{path}:{line_number}: unsupported directive")
         else:
             kind = "instruction"
             text = line
             size = 2
             if cursor & 1:
-                raise ValueError(
-                    f"{path}:{line_number}: unaligned instruction"
-                )
+                raise ValueError(f"{path}:{line_number}: unaligned instruction")
         if not start <= cursor or cursor + size > end:
-            raise ValueError(
-                f"{path}:{line_number}: statement is outside assembly unit"
-            )
-        statements.append(
-            SourceStatement(line_number, cursor, kind, text, size)
-        )
+            raise ValueError(f"{path}:{line_number}: statement is outside assembly unit")
+        statements.append(SourceStatement(line_number, cursor, kind, text, size))
         cursor += size
     return ParsedSource(path, labels, tuple(statements))
 
@@ -470,10 +455,9 @@ def parse_source(path, start, end, *, symbols=None, rom="JK08A"):
     path = Path(path)
     if symbols is None:
         from patches import target_symbols
+
         symbols = target_symbols.symbols_for_rom(rom)
-    return parse_source_text(
-        path.read_text(encoding="utf-8"), path, start, end, symbols=symbols
-    )
+    return parse_source_text(path.read_text(encoding="utf-8"), path, start, end, symbols=symbols)
 
 
 def _labeled_literals(parsed, kind):
@@ -483,13 +467,10 @@ def _labeled_literals(parsed, kind):
         statement = statement_by_address.get(address)
         if statement is None or statement.kind != kind:
             continue
-        values = _values(
-            statement.text, parsed.path, statement.line_number
-        )
+        values = _values(statement.text, parsed.path, statement.line_number)
         if len(values) != 1:
             raise ValueError(
-                f"{parsed.path}:{statement.line_number}: labeled .{kind} "
-                "must contain one value"
+                f"{parsed.path}:{statement.line_number}: labeled .{kind} must contain one value"
             )
         literals[label] = _number(values[0])
     return literals
@@ -504,11 +485,7 @@ def _word_literals(parsed):
 
 
 def _instruction_texts(parsed):
-    return [
-        item.text.lower()
-        for item in parsed.statements
-        if item.kind == "instruction"
-    ]
+    return [item.text.lower() for item in parsed.statements if item.kind == "instruction"]
 
 
 def _validate_sh7058s_instruction_subset(parsed):

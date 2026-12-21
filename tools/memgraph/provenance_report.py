@@ -8,6 +8,7 @@ Invocation:
   uv run python tools/memgraph/provenance_report.py \
       impact JK08A Map 0001495a structural
 """
+
 import argparse
 import os
 import sys
@@ -42,7 +43,6 @@ from provenance import (  # noqa: E402
 )
 
 
-
 def read_source_claims(rom):
     model = rom_sources.resolve(rom)
     rom_sources.verify_image_binding(model)
@@ -62,9 +62,7 @@ def read_source_claims(rom):
         "Map": maps,
         "Axis": axes,
     }
-    claims = source_claims(rom, [
-        (label, rows, paths[label]) for label, rows in sources.items()
-    ])
+    claims = source_claims(rom, [(label, rows, paths[label]) for label, rows in sources.items()])
     return model, claims, sources
 
 
@@ -90,21 +88,14 @@ def check_graph_source_model(session, model):
         "source_ranges": list(model.ranges),
     }
     if row is None:
-        raise ProvenanceError(
-            f"Rom:{model.target} has no source model; run a complete ingest"
-        )
+        raise ProvenanceError(f"Rom:{model.target} has no source model; run a complete ingest")
     actual = {
-        key: (
-            list(row[key] or [])
-            if key == "source_ranges" else
-            (row[key] or "")
-        )
+        key: (list(row[key] or []) if key == "source_ranges" else (row[key] or ""))
         for key in expected
     }
     if actual != expected:
         raise ProvenanceError(
-            f"Rom:{model.target} source model differs: "
-            f"graph={actual}, registry={expected}"
+            f"Rom:{model.target} source model differs: graph={actual}, registry={expected}"
         )
     edges = [
         {
@@ -127,21 +118,22 @@ def check_graph_source_model(session, model):
         )
     ]
     expected_edges = (
-        [{
-            "source": model.source,
-            "kind": model.kind,
-            "evidence": model.evidence,
-            "target_sha256": model.target_sha256,
-            "source_sha256": model.source_sha256,
-            "source_ranges": list(model.ranges),
-        }]
-        if model.inherited else
-        []
+        [
+            {
+                "source": model.source,
+                "kind": model.kind,
+                "evidence": model.evidence,
+                "target_sha256": model.target_sha256,
+                "source_sha256": model.source_sha256,
+                "source_ranges": list(model.ranges),
+            }
+        ]
+        if model.inherited
+        else []
     )
     if edges != expected_edges:
         raise ProvenanceError(
-            f"Rom:{model.target} ANNOTATIONS_FROM differs: "
-            f"graph={edges}, registry={expected_edges}"
+            f"Rom:{model.target} ANNOTATIONS_FROM differs: graph={edges}, registry={expected_edges}"
         )
 
 
@@ -190,10 +182,7 @@ def print_projection(projection, gaps):
 
 def audit(levels, dependencies, grounded, gaps, projection, strict=False):
     analysis = analyze_claims(levels, dependencies, grounded)
-    code = {
-        claim for claim, level in levels.items()
-        if level in ("code", "silicon")
-    }
+    code = {claim for claim, level in levels.items() if level in ("code", "silicon")}
     below = {
         claim: analysis.effective[claim]
         for claim in code
@@ -201,14 +190,17 @@ def audit(levels, dependencies, grounded, gaps, projection, strict=False):
     }
     ungrounded = sorted(claim for claim in code if not analysis.grounded[claim])
     print_projection(projection, gaps)
-    print(f"claims={len(levels)}, RESTS_ON expected={len(dependencies)}, "
-          f"cyclic_SCC={len(analysis.cyclic_components)}")
-    print(f"code/silicon below declared={len(below)}, without grounding={len(ungrounded)}, "
-          f"ungrounded cycles={len(analysis.ungrounded_cycles)}")
+    print(
+        f"claims={len(levels)}, RESTS_ON expected={len(dependencies)}, "
+        f"cyclic_SCC={len(analysis.cyclic_components)}"
+    )
+    print(
+        f"code/silicon below declared={len(below)}, without grounding={len(ungrounded)}, "
+        f"ungrounded cycles={len(analysis.ungrounded_cycles)}"
+    )
     for claim in sorted(below)[:20]:
         weak = analysis.weakest[claim]
-        print(f"  {claim.short()}: {levels[claim]} -> {below[claim]} "
-              f"through {weak.short()}")
+        print(f"  {claim.short()}: {levels[claim]} -> {below[claim]} through {weak.short()}")
     for claim in ungrounded[:20]:
         print(f"  without grounding: {claim.short()} [{levels[claim]}]")
     projection_bad = not projection.clean or bool(gaps)
@@ -219,9 +211,7 @@ def audit(levels, dependencies, grounded, gaps, projection, strict=False):
 def require_current_projection(projection, gaps):
     if projection.clean and not gaps:
         return
-    raise ProvenanceError(
-        "RESTS_ON projection does not match CSV; run a complete ingest first"
-    )
+    raise ProvenanceError("RESTS_ON projection does not match CSV; run a complete ingest first")
 
 
 def weakest(levels, dependencies, grounded, rom, label, addr, prop):
@@ -231,16 +221,19 @@ def weakest(levels, dependencies, grounded, rom, label, addr, prop):
     analysis = analyze_claims(levels, dependencies, grounded)
     weak = analysis.weakest[claim]
     path = dependency_path(claim, weak, dependencies)
-    print(f"{claim.short()}: declared={levels[claim]}, "
-          f"effective={analysis.effective[claim]}, grounded={analysis.grounded[claim]}")
+    print(
+        f"{claim.short()}: declared={levels[claim]}, "
+        f"effective={analysis.effective[claim]}, grounded={analysis.grounded[claim]}"
+    )
     print("weakest: " + weak.short())
     print("path: " + " -> ".join(item.short() for item in path))
     return 0
 
 
 def impact(dependencies, rom, label, addr, prop):
-    changed = (StructuralKey(rom, label, addr) if prop == STRUCTURAL
-               else ClaimKey(rom, label, addr, prop))
+    changed = (
+        StructuralKey(rom, label, addr) if prop == STRUCTURAL else ClaimKey(rom, label, addr, prop)
+    )
     affected = reverse_impact(changed, dependencies)
     print(f"change to {changed.short()}: {len(affected) - 1} dependent claims")
     for claim, depth in sorted(affected.items(), key=lambda item: (item[1], item[0])):
@@ -271,23 +264,21 @@ def main():
         with reader.session() as session:
             graph = load_claim_graph(session, args.rom)
         model, levels, dependencies, grounded, gaps, projection = graph
-        print(
-            f"annotation source={model.source}, mode={model.kind}, "
-            f"value image={model.target}"
-        )
+        print(f"annotation source={model.source}, mode={model.kind}, value image={model.target}")
         if args.command == "audit":
-            return audit(
-                levels, dependencies, grounded, gaps, projection, args.strict
-            )
+            return audit(levels, dependencies, grounded, gaps, projection, args.strict)
         require_current_projection(projection, gaps)
         if args.command == "weakest":
             return weakest(
-                levels, dependencies, grounded,
-                args.rom, args.label, args.addr, args.prop,
+                levels,
+                dependencies,
+                grounded,
+                args.rom,
+                args.label,
+                args.addr,
+                args.prop,
             )
-        return impact(
-            dependencies, args.rom, args.label, args.addr, args.prop
-        )
+        return impact(dependencies, args.rom, args.label, args.addr, args.prop)
     except ProvenanceError as error:
         sys.exit(str(error))
 

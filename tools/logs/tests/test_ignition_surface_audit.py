@@ -19,30 +19,50 @@ class IgnitionSurfaceFormulaTest(unittest.TestCase):
         def sample(tick, branch, state=0x40, run=0, timestamp=None):
             return ignition_surface_audit.IgnitionSample(
                 timestamp=tick * 0.01024 if timestamp is None else timestamp,
-                run=run, tick=tick, bfs_raw=0, rpm_raw=0,
-                state_q8=0, surface_state=0, knock_count=0, knock_channel_mask=0,
-                map_number=1, input_state=state, branch_state=branch)
+                run=run,
+                tick=tick,
+                bfs_raw=0,
+                rpm_raw=0,
+                state_q8=0,
+                surface_state=0,
+                knock_count=0,
+                knock_channel_mask=0,
+                map_number=1,
+                input_state=state,
+                branch_state=branch,
+            )
+
         rows = [sample(1, 0), sample(2, 0x80), sample(3, 0), sample(5, 0), sample(6, 0, run=1)]
         self.assertEqual(ignition_surface_audit.branch_input_counts(rows), (2, 1))
         # Isolated two-row pairs pin preceding inhibit vs current inhibit and enable phase.
         self.assertEqual(
-            ignition_surface_audit.branch_input_counts([sample(1, 0x00, 0x00), sample(2, 0x80, 0x40)]),
+            ignition_surface_audit.branch_input_counts(
+                [sample(1, 0x00, 0x00), sample(2, 0x80, 0x40)]
+            ),
             (1, 1),
         )
         self.assertEqual(
-            ignition_surface_audit.branch_input_counts([sample(1, 0x80, 0x40), sample(2, 0x00, 0x40)]),
+            ignition_surface_audit.branch_input_counts(
+                [sample(1, 0x80, 0x40), sample(2, 0x00, 0x40)]
+            ),
             (1, 0),
         )
         self.assertEqual(
-            ignition_surface_audit.branch_input_counts([sample(1, 0x00, 0x40), sample(2, 0x00, 0x00)]),
+            ignition_surface_audit.branch_input_counts(
+                [sample(1, 0x00, 0x40), sample(2, 0x00, 0x00)]
+            ),
             (1, 0),
         )
         self.assertEqual(
-            ignition_surface_audit.branch_input_counts([sample(1, None, 0x40), sample(2, 0x00, 0x40)]),
+            ignition_surface_audit.branch_input_counts(
+                [sample(1, None, 0x40), sample(2, 0x00, 0x40)]
+            ),
             (0, 0),
         )
         self.assertEqual(
-            ignition_surface_audit.branch_input_counts([sample(1, 0x00, 0x40), sample(2, 0x00, None)]),
+            ignition_surface_audit.branch_input_counts(
+                [sample(1, 0x00, 0x40), sample(2, 0x00, None)]
+            ),
             (0, 0),
         )
         self.assertEqual(
@@ -91,8 +111,15 @@ class IgnitionSurfaceFormulaTest(unittest.TestCase):
             forced_state_raw=-5,
         )
         sample = ignition_surface_audit.IgnitionSample(
-            timestamp=0.0, run=0, tick=0, bfs_raw=0, rpm_raw=34,
-            state_q8=0, surface_state=0, knock_count=0, knock_channel_mask=0,
+            timestamp=0.0,
+            run=0,
+            tick=0,
+            bfs_raw=0,
+            rpm_raw=34,
+            state_q8=0,
+            surface_state=0,
+            knock_count=0,
+            knock_channel_mask=0,
             map_number=1,
         )
         point = ignition_surface_audit.replay_point(cal, sample, 1)
@@ -102,10 +129,21 @@ class IgnitionSurfaceFormulaTest(unittest.TestCase):
         self.assertEqual(point.hot_surface_term_q8, 2048)
 
     def test_earlier_profile_has_no_branch_input_observations(self):
-        rows = [ignition_surface_audit.IgnitionSample(
-            timestamp=tick * 0.01024, run=0, tick=tick, bfs_raw=0, rpm_raw=0,
-            state_q8=0, surface_state=0, knock_count=0, knock_channel_mask=0,
-            map_number=1) for tick in range(3)]
+        rows = [
+            ignition_surface_audit.IgnitionSample(
+                timestamp=tick * 0.01024,
+                run=0,
+                tick=tick,
+                bfs_raw=0,
+                rpm_raw=0,
+                state_q8=0,
+                surface_state=0,
+                knock_count=0,
+                knock_channel_mask=0,
+                map_number=1,
+            )
+            for tick in range(3)
+        ]
         self.assertEqual(ignition_surface_audit.branch_input_counts(rows), (0, 0))
 
     def test_ignition_finisher_interpolates_low_seven_bits(self):
@@ -116,15 +154,11 @@ class IgnitionSurfaceFormulaTest(unittest.TestCase):
             table=((0xC0, 0x46), (0x42, 0x44)),
         )
         self.assertEqual(
-            ignition_surface_audit.interpolate_ignition_u8(
-                calibration, 5, 5
-            ),
+            ignition_surface_audit.interpolate_ignition_u8(calibration, 5, 5),
             0xC3,
         )
         self.assertEqual(
-            ignition_surface_audit.interpolate_ignition_u8(
-                calibration, 0, 0
-            ),
+            ignition_surface_audit.interpolate_ignition_u8(calibration, 0, 0),
             0xC0,
         )
 
@@ -136,9 +170,7 @@ class IgnitionSurfaceFormulaTest(unittest.TestCase):
             table=((0x40, 0xC6), (0xC2, 0xC4)),
         )
         self.assertEqual(
-            ignition_surface_audit.interpolate_ignition_u8(
-                calibration, 5, 5
-            ),
+            ignition_surface_audit.interpolate_ignition_u8(calibration, 5, 5),
             0x43,
         )
 
@@ -207,8 +239,8 @@ class IgnitionSurfaceFormulaTest(unittest.TestCase):
             sample(2, -281, 0, 2),
             sample(3, -588, 1, 2),
         ]
-        quiet, event, recovery, response, commit = (
-            ignition_surface_audit._state_dynamics(samples, 13, 307, 1)
+        quiet, event, recovery, response, commit = ignition_surface_audit._state_dynamics(
+            samples, 13, 307, 1
         )
         self.assertEqual(quiet.common_values, ((13, 2),))
         self.assertEqual(event.common_values, ((-307, 1),))
@@ -219,9 +251,7 @@ class IgnitionSurfaceFormulaTest(unittest.TestCase):
     def test_stock_calibration_binds_exact_constants(self):
         calibration = ignition_surface_audit.load_calibration()
         self.assertEqual(calibration.high_octane_by_slot[0].address, 0x9A1A)
-        self.assertEqual(
-            calibration.high_detonation_by_slot[0].address, 0x9B1A
-        )
+        self.assertEqual(calibration.high_detonation_by_slot[0].address, 0x9B1A)
         self.assertEqual(calibration.recovery_step_q8, 13)
         self.assertEqual(calibration.event_step_q8, 307)
         self.assertEqual(calibration.forced_state_raw, -5)

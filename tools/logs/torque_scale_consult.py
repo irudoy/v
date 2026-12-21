@@ -32,13 +32,24 @@ CONSULT_RPM_MATCH = 100.0
 CONSULT_MIN_DEMAND_POINTS = 3
 # Top-level keys of a point file that override the radius and thresholds.
 CONSULT_LIMIT_KEYS = {
-    "tolerance_s": float, "min_seconds": float, "word_spread": int,
-    "rpm_spread": float, "app1_spread": int,
+    "tolerance_s": float,
+    "min_seconds": float,
+    "word_spread": int,
+    "rpm_spread": float,
+    "app1_spread": int,
 }
-CONSULT_POINT_KEYS = frozenset({
-    "capture", "time", "offset_s", "engine_torque_nm", "eng_torque_d_nm",
-    "engine_speed_rpm", "gear", "note",
-})
+CONSULT_POINT_KEYS = frozenset(
+    {
+        "capture",
+        "time",
+        "offset_s",
+        "engine_torque_nm",
+        "eng_torque_d_nm",
+        "engine_speed_rpm",
+        "gear",
+        "note",
+    }
+)
 OLE_AUTOMATION_EPOCH = datetime(1899, 12, 30)
 
 
@@ -81,12 +92,13 @@ def load_consult_points(path: Path) -> tuple[ConsultLimits, list[ConsultPoint]]:
     unknown = set(data) - {*CONSULT_LIMIT_KEYS, "point"}
     if unknown:
         raise ValueError(f"{path}: unknown keys {', '.join(sorted(unknown))}")
-    limits = ConsultLimits(**{
-        key: kind(data[key]) for key, kind in CONSULT_LIMIT_KEYS.items() if key in data
-    })
+    limits = ConsultLimits(
+        **{key: kind(data[key]) for key, kind in CONSULT_LIMIT_KEYS.items() if key in data}
+    )
     if limits.tolerance_s <= 0 or limits.min_seconds <= 0 or min(limits.spreads) < 0:
-        raise ValueError(f"{path}: tolerance_s and min_seconds must be positive, "
-                         "spreads non-negative")
+        raise ValueError(
+            f"{path}: tolerance_s and min_seconds must be positive, spreads non-negative"
+        )
     points = []
     for index, row in enumerate(data.get("point", [])):
         where = f"{path}: point {index + 1}"
@@ -100,16 +112,18 @@ def load_consult_points(path: Path) -> tuple[ConsultLimits, list[ConsultPoint]]:
         capture = Path(row["capture"])
         if not capture.is_absolute():
             capture = path.parent / capture
-        points.append(ConsultPoint(
-            capture=capture,
-            time=str(row["time"]) if "time" in row else None,
-            offset_s=float(row["offset_s"]) if "offset_s" in row else None,
-            engine_torque_nm=float(row["engine_torque_nm"]),
-            eng_torque_d_nm=_optional(row.get("eng_torque_d_nm"), float),
-            engine_speed_rpm=_optional(row.get("engine_speed_rpm"), float),
-            gear=_optional(row.get("gear"), int),
-            note=str(row.get("note", "")),
-        ))
+        points.append(
+            ConsultPoint(
+                capture=capture,
+                time=str(row["time"]) if "time" in row else None,
+                offset_s=float(row["offset_s"]) if "offset_s" in row else None,
+                engine_torque_nm=float(row["engine_torque_nm"]),
+                eng_torque_d_nm=_optional(row.get("eng_torque_d_nm"), float),
+                engine_speed_rpm=_optional(row.get("engine_speed_rpm"), float),
+                gear=_optional(row.get("gear"), int),
+                note=str(row.get("note", "")),
+            )
+        )
     if not points:
         raise ValueError(f"{path}: no [[point]]")
     return limits, points
@@ -143,13 +157,16 @@ def _steady_usable(sample, rpm_target=None) -> bool:
         sample.actual_word is not None
         and sample.actual_word != CAN_TORQUE_INVALID
         and not sample.fuel_inhibit_mask
-        and (rpm_target is None
-             or abs(sample.rpm_raw * RPM_PER_COUNT - rpm_target) <= CONSULT_RPM_MATCH)
+        and (
+            rpm_target is None
+            or abs(sample.rpm_raw * RPM_PER_COUNT - rpm_target) <= CONSULT_RPM_MATCH
+        )
     )
 
 
-def steady_intervals(samples, rpm_target=None,
-                     limits: ConsultLimits = ConsultLimits()) -> list[tuple[int, int]]:
+def steady_intervals(
+    samples, rpm_target=None, limits: ConsultLimits = ConsultLimits()
+) -> list[tuple[int, int]]:
     """Index ranges of the maximal steady intervals of samples that last
     `limits.min_seconds` or more.
 
@@ -206,9 +223,11 @@ def steady_intervals(samples, rpm_target=None,
     return intervals
 
 
-def nearest_steady(samples, hint: float, rpm_target=None,
-                   limits: ConsultLimits = ConsultLimits()) -> tuple[int, int] | None:
+def nearest_steady(
+    samples, hint: float, rpm_target=None, limits: ConsultLimits = ConsultLimits()
+) -> tuple[int, int] | None:
     """The steady interval nearest to TRC offset `hint`, the longer on a tie."""
+
     def rank(interval):
         first, last = samples[interval[0]].offset_s, samples[interval[1]].offset_s
         distance = max(0.0, first - hint, hint - last)
@@ -218,8 +237,7 @@ def nearest_steady(samples, hint: float, rpm_target=None,
     return min(intervals, key=rank) if intervals else None
 
 
-def steady_candidate(samples, hint: float,
-                     limits: ConsultLimits = ConsultLimits()) -> dict | None:
+def steady_candidate(samples, hint: float, limits: ConsultLimits = ConsultLimits()) -> dict | None:
     """The window of `limits.min_seconds` that the thresholds reject by the
     least, without the engine speed of the point.
 
@@ -329,37 +347,43 @@ def consult_audit(path: Path) -> dict:
         capture, start = captures[point.capture]
         hint = hint_offset(point, start)
         nearby = [
-            sample for sample in capture.samples
+            sample
+            for sample in capture.samples
             if sample.offset_s is not None and abs(sample.offset_s - hint) <= limits.tolerance_s
         ]
         found = nearest_steady(nearby, hint, point.engine_speed_rpm, limits)
         row = {"capture": point.capture.name, "hint_s": hint, "point": point}
         if found is None:
-            rows.append({
-                **row,
-                "status": "no_steady_interval",
-                "candidate": steady_candidate(nearby, hint, limits),
-            })
+            rows.append(
+                {
+                    **row,
+                    "status": "no_steady_interval",
+                    "candidate": steady_candidate(nearby, hint, limits),
+                }
+            )
             continue
         steady = nearby[found[0] : found[1] + 1]
         word = statistics.median_low(sample.actual_word for sample in steady)
         requests = [sample.request_word for sample in steady if sample.request_word is not None]
         request = statistics.median_low(requests) if requests else None
-        rows.append({
-            **row,
-            "status": "ok",
-            "start_s": steady[0].offset_s,
-            "seconds": steady[-1].offset_s - steady[0].offset_s,
-            "word": word,
-            "raw": word_torque(word),
-            "request_word": request,
-            "request_raw": None if request is None else word_torque(request),
-            "rpm": statistics.median(sample.rpm_raw * RPM_PER_COUNT for sample in steady),
-            "app1": statistics.median_low(sample.app1_raw for sample in steady),
-        })
+        rows.append(
+            {
+                **row,
+                "status": "ok",
+                "start_s": steady[0].offset_s,
+                "seconds": steady[-1].offset_s - steady[0].offset_s,
+                "word": word,
+                "raw": word_torque(word),
+                "request_word": request,
+                "request_raw": None if request is None else word_torque(request),
+                "rpm": statistics.median(sample.rpm_raw * RPM_PER_COUNT for sample in steady),
+                "app1": statistics.median_low(sample.app1_raw for sample in steady),
+            }
+        )
     accepted = [row for row in rows if row["status"] == "ok"]
     demand = [
-        (row["request_raw"], row["point"].eng_torque_d_nm) for row in accepted
+        (row["request_raw"], row["point"].eng_torque_d_nm)
+        for row in accepted
         if row["request_raw"] is not None and row["point"].eng_torque_d_nm is not None
     ]
     return {
@@ -421,18 +445,23 @@ def consult_lines(result: dict) -> list[str]:
         "consult_engine_torque_nm": [row["point"].engine_torque_nm for row in accepted],
         "consult_candidate_scales_nm_per_raw": list(CANDIDATE_SCALES_NM),
     }
-    for prefix, fit in (("consult_fit", result["fit"]), ("consult_demand_fit", result["demand_fit"])):
+    for prefix, fit in (
+        ("consult_fit", result["fit"]),
+        ("consult_demand_fit", result["demand_fit"]),
+    ):
         if fit is None:
             figures[f"{prefix}_points"] = 0
             continue
-        figures.update({
-            f"{prefix}_points": fit["points"],
-            f"{prefix}_slope_nm_per_raw": round(fit["slope"], 5),
-            f"{prefix}_intercept_nm": round(fit["intercept"], 2),
-            f"{prefix}_residual_max_nm": round(fit["residual_max"], 2),
-            f"{prefix}_origin_slope_nm_per_raw": round(fit["origin_slope"], 5),
-            f"{prefix}_candidate_residual_max_nm": [
-                round(value, 2) for value in fit["candidate_residual_max"]
-            ],
-        })
+        figures.update(
+            {
+                f"{prefix}_points": fit["points"],
+                f"{prefix}_slope_nm_per_raw": round(fit["slope"], 5),
+                f"{prefix}_intercept_nm": round(fit["intercept"], 2),
+                f"{prefix}_residual_max_nm": round(fit["residual_max"], 2),
+                f"{prefix}_origin_slope_nm_per_raw": round(fit["origin_slope"], 5),
+                f"{prefix}_candidate_residual_max_nm": [
+                    round(value, 2) for value in fit["candidate_residual_max"]
+                ],
+            }
+        )
     return [f"{key} = {mlg_relation_audit.format_value(value)}" for key, value in figures.items()]

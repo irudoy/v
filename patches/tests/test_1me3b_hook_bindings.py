@@ -8,7 +8,9 @@ from tools import rom_homology
 
 
 MISSING_EARLIER_HOOKS = (
-    "ignition_lookup_3", "ignition_lookup_4", "ignition_lookup_5",
+    "ignition_lookup_3",
+    "ignition_lookup_4",
+    "ignition_lookup_5",
     "ignition_state_lookup_earlier",
 )
 
@@ -24,7 +26,8 @@ def test_1me3b_profile_binds_every_declared_lookup_literal():
     adapter = target.map_layout.code_region_by_key["ignition_adapter"].entry
     ignition_literal_consumers.require_hooks(profile, adapter)
     ignition_literal_consumers.require_state_hooks(
-        profile, profile.ignition_state_storage.adapter.start)
+        profile, profile.ignition_state_storage.adapter.start
+    )
     data = rom_homology.load_images()["1ME3B"].data
     rom_address_profiles.validate_stock_profile(profile, data)
 

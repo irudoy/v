@@ -121,9 +121,7 @@ def audit_trace(
         recording = mlg_relation_audit.read_recording(source)
         if recording.sha256 != source_sha256:
             raise ValueError(f"{source}: capture changed while it was being parsed")
-        complete_snapshots, bridge_records, samples = _recording_samples(
-            recording, profile
-        )
+        complete_snapshots, bridge_records, samples = _recording_samples(recording, profile)
         source_format = "mlg"
         source_frames = None
         source_records = recording.record_count
@@ -176,9 +174,7 @@ def audit_trace(
             max(sample.coolant_raw for sample in samples),
         ),
         coolant_age_max_ms=(
-            None
-            if source_format == "mlg"
-            else max(sample.coolant_age_ms for sample in samples)
+            None if source_format == "mlg" else max(sample.coolant_age_ms for sample in samples)
         ),
         reference_a_raw_range=(
             min(sample.reference_a_raw for sample in samples),
@@ -206,9 +202,7 @@ def _format_errors(label: str, summary: ErrorSummary | None) -> str:
     exact = 100 * summary.exact / summary.comparisons
     within_one = 100 * summary.within_one / summary.comparisons
     within_two = 100 * summary.within_two / summary.comparisons
-    common = ",".join(
-        f"{error:+d}:{count}" for error, count in summary.common_signed_errors
-    )
+    common = ",".join(f"{error:+d}:{count}" for error, count in summary.common_signed_errors)
     return (
         f"    {label}: exact={summary.exact}/{summary.comparisons} "
         f"({exact:.3f}%), within1={summary.within_one} ({within_one:.3f}%), "
@@ -227,9 +221,7 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="exact full ROM image whose CVTC calibration should be replayed",
     )
-    parser.add_argument(
-        "--can-id", type=lambda value: int(value, 0), default=0x6F0
-    )
+    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
     parser.add_argument("--tick-divisor", type=int, default=1)
     parser.add_argument(
         "--target",
@@ -286,10 +278,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"sha256={result.calibration_image_sha256}"
             )
             if result.source_format == "mlg":
-                source_counts = (
-                    f"records={result.source_records}, "
-                    f"bridge={result.bridge_records}"
-                )
+                source_counts = f"records={result.source_records}, bridge={result.bridge_records}"
                 context_age = "n/a"
             else:
                 source_counts = f"frames={result.source_frames}"
@@ -320,10 +309,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"{result.intake_actual_b2_raw_range[1]}"
             )
             for alignment in result.alignments:
-                bands = ",".join(
-                    f"{name}:{count}"
-                    for name, count in alignment.coolant_band_counts
-                )
+                bands = ",".join(f"{name}:{count}" for name, count in alignment.coolant_band_counts)
                 print(
                     f"  source_lag={alignment.source_lag}: "
                     f"n={alignment.comparisons}, selected_raw="
@@ -395,8 +381,7 @@ def main(argv: list[str] | None = None) -> int:
                 for stable in alignment.stable_active:
                     print(
                         _format_errors(
-                            "active_unchanged_"
-                            f"{stable.unchanged_source_cycles}_cycles",
+                            f"active_unchanged_{stable.unchanged_source_cycles}_cycles",
                             stable.errors,
                         )
                     )

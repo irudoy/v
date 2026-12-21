@@ -216,9 +216,7 @@ def parse_registry(document, source):
         if rom in profiles:
             return profiles[rom]
         if rom not in rows:
-            raise AddressProfileError(
-                f"{source}: inherited profile {rom!r} does not exist"
-            )
+            raise AddressProfileError(f"{source}: inherited profile {rom!r} does not exist")
         if rom in stack:
             chain = " -> ".join((*stack, rom))
             raise AddressProfileError(f"{source}: profile inheritance cycle {chain}")
@@ -227,17 +225,17 @@ def parse_registry(document, source):
         if isinstance(row, dict) and "inherits" in row and set(row) <= {"inherits", "can_symbols"}:
             base_rom = row["inherits"]
             if not isinstance(base_rom, str) or not base_rom:
-                raise AddressProfileError(
-                    f"{context}.inherits: expected a ROM label"
-                )
+                raise AddressProfileError(f"{context}.inherits: expected a ROM label")
             base_profile = resolve(base_rom, (*stack, rom))
             if "can_symbols" in row:
-                override_keys = frozenset({
-                    "mailbox_data",
-                    "mailbox_index",
-                    "mailbox_mask",
-                    "mailbox_record_address",
-                })
+                override_keys = frozenset(
+                    {
+                        "mailbox_data",
+                        "mailbox_index",
+                        "mailbox_mask",
+                        "mailbox_record_address",
+                    }
+                )
                 overrides = dict(
                     _address_table(
                         row["can_symbols"],
@@ -246,8 +244,7 @@ def parse_registry(document, source):
                     )
                 )
                 merged_can = tuple(
-                    (key, overrides.get(key, value))
-                    for key, value in base_profile.can_symbols
+                    (key, overrides.get(key, value)) for key, value in base_profile.can_symbols
                 )
                 profile = replace(base_profile, rom=rom, can_symbols=merged_can)
                 _validate_structure(profile)
@@ -271,9 +268,7 @@ def profile_for_rom(rom, path=DEFAULT_REGISTRY):
     try:
         return profiles[rom.upper()]
     except KeyError as error:
-        raise AddressProfileError(
-            f"no runtime address profile is registered for {rom}"
-        ) from error
+        raise AddressProfileError(f"no runtime address profile is registered for {rom}") from error
 
 
 def validate_all_stock_profiles(path=DEFAULT_REGISTRY):
@@ -282,11 +277,7 @@ def validate_all_stock_profiles(path=DEFAULT_REGISTRY):
     images = rom_homology.load_images()
     _settings, families, _relationships = rom_homology.load_homology()
     rom_homology.validate_families(images, families)
-    family_by_rom = {
-        rom: key
-        for key, row in families.items()
-        for rom in row["members"]
-    }
+    family_by_rom = {rom: key for key, row in families.items() for rom in row["members"]}
     for rom, profile in profiles.items():
         if rom not in images:
             raise AddressProfileError(f"{rom}: stock image is not registered")

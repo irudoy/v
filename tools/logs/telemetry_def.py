@@ -21,21 +21,23 @@ DEFAULT_TELEMETRY_DEF = ROOT / "defs" / "telemetry" / "vq-telemetry-def.json"
 # telemetry_model.py and telemetry_recording.py (excludes primary context keys
 # rpm, stock_rpm, vehicle_speed_kmh, gear, tcm_gear, ascd_button, dashboard_state
 # which telemetry_model manages with dedicated raw/enum accessors).
-_PRIMARY_CONTEXT_KEYS = frozenset({
-    "rpm",
-    "stock_rpm",
-    "vehicle_speed_kmh",
-    "coolant",
-    "gear",
-    "gear_raw",
-    "tcm_gear",
-    "ascd_button",
-    "ascd_button_raw",
-    "dashboard_state",
-    "dashboard_state_raw",
-    "tcm_shift_flag",
-    "tcm_shift_raw",
-})
+_PRIMARY_CONTEXT_KEYS = frozenset(
+    {
+        "rpm",
+        "stock_rpm",
+        "vehicle_speed_kmh",
+        "coolant",
+        "gear",
+        "gear_raw",
+        "tcm_gear",
+        "ascd_button",
+        "ascd_button_raw",
+        "dashboard_state",
+        "dashboard_state_raw",
+        "tcm_shift_flag",
+        "tcm_shift_raw",
+    }
+)
 
 
 @dataclass(frozen=True)

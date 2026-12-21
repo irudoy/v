@@ -9,15 +9,36 @@ from tools.maps import build_tracker
 
 
 def test_report_names_unaccessed_maps_with_their_retained_disposition(capsys):
-    rows = [dict(table="00000100", confidence="code", family="direct-row-major",
-                 role="dead", semantics="", via="", accessors="", diagnostic_context="",
-                 note="Retained unreferenced calibration data."),
-            dict(table="00000200", confidence="candidate", family="direct-row-major",
-                 role="table", semantics="", via="", accessors="", diagnostic_context="", note="")]
+    rows = [
+        dict(
+            table="00000100",
+            confidence="code",
+            family="direct-row-major",
+            role="dead",
+            semantics="",
+            via="",
+            accessors="",
+            diagnostic_context="",
+            note="Retained unreferenced calibration data.",
+        ),
+        dict(
+            table="00000200",
+            confidence="candidate",
+            family="direct-row-major",
+            role="table",
+            semantics="",
+            via="",
+            accessors="",
+            diagnostic_context="",
+            note="",
+        ),
+    ]
     build_tracker.report(rows, "defs/EXAMPLE.maps.csv")
     output = capsys.readouterr().out
     assert "00000100: role=dead, confidence=code; Retained unreferenced calibration data." in output
-    assert "00000200: role=table, confidence=candidate; Review required: no reason recorded." in output
+    assert (
+        "00000200: role=table, confidence=candidate; Review required: no reason recorded." in output
+    )
     assert "orphan graph nodes" not in output
 
 
@@ -41,9 +62,7 @@ def test_emit_all_generates_every_canonical_source():
         sources = definition_targets.registered_sources()
         assert [call.args[0] for call in emitter.call_args_list] == list(sources)
         for rom in sources:
-            assert (output_dir / f"{rom}.maps.csv").read_text() == (
-                f"ledger {rom}\n"
-            )
+            assert (output_dir / f"{rom}.maps.csv").read_text() == (f"ledger {rom}\n")
 
 
 def test_emit_all_keeps_existing_ledgers_when_one_source_fails():
@@ -53,14 +72,17 @@ def test_emit_all_keeps_existing_ledgers_when_one_source_fails():
         for rom in sources:
             (output_dir / f"{rom}.maps.csv").write_text("old ledger\n")
 
-        with mock.patch.object(
-            definition_targets,
-            "registered_sources",
-            return_value=("JK08A", "BROKEN"),
-        ), mock.patch.object(
-            build_tracker,
-            "emit_tracker",
-            side_effect=_fake_emitter(failing_rom="BROKEN"),
+        with (
+            mock.patch.object(
+                definition_targets,
+                "registered_sources",
+                return_value=("JK08A", "BROKEN"),
+            ),
+            mock.patch.object(
+                build_tracker,
+                "emit_tracker",
+                side_effect=_fake_emitter(failing_rom="BROKEN"),
+            ),
         ):
             with pytest.raises(RuntimeError, match="failed BROKEN"):
                 build_tracker.emit_all(output_dir)

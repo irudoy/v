@@ -27,9 +27,7 @@ def rom_names():
             if rom not in runtime_targets.SUPPORTED_ROMS:
                 continue
             own = [key for key, owner in layouts.items() if owner == rom]
-            names[rom] = frozenset(
-                name.casefold() for name in (rom, family, *(own or layouts))
-            )
+            names[rom] = frozenset(name.casefold() for name in (rom, family, *(own or layouts)))
     return names
 
 

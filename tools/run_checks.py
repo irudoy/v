@@ -87,7 +87,10 @@ def build_lanes(python_cmd, uv_cmd, node_cmd, romviz_output):
         ("definition-projections", [*py, "tools/mapkit/definition_projections.py", "--check"]),
         ("presentation-audit", [*py, "tools/mapkit/presentation_audit.py", "--check"]),
         ("census-homology-1me3b", [*py, "tools/census_homology.py", "--check"]),
-        ("census-homology-1ek7a", [*py, "tools/census_homology.py", "--source", "1ME3B", "--target", "1EK7A", "--check"]),
+        (
+            "census-homology-1ek7a",
+            [*py, "tools/census_homology.py", "--source", "1ME3B", "--target", "1EK7A", "--check"],
+        ),
         ("rom-homology", [*py, "tools/rom_homology.py", "--check"]),
         ("can-telemetry-profile", [*py, "patches/can_telemetry_profile.py", "--check"]),
         ("telemetry-def", [*py, "tools/logs/build_telemetry_def.py", "--check"]),
@@ -116,9 +119,7 @@ def main(argv=None):
     with ThreadPoolExecutor(max_workers=6) as pool:
         graph_future = pool.submit(_run_sequence, graph_lane)
         docker_future = pool.submit(_run_sequence, docker_lane)
-        offline_futures = [
-            pool.submit(_run_command, label, cmd) for label, cmd in offline_checks
-        ]
+        offline_futures = [pool.submit(_run_command, label, cmd) for label, cmd in offline_checks]
 
         outcomes = []
         outcomes.extend(future.result() for future in offline_futures)

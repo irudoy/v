@@ -88,47 +88,111 @@ TABLES = Path("defs/registries/vq37-native-tables.toml")
 FUEL_CUT = Path("defs/registries/vq37-native-fuel-cut.toml")
 SCHEMA_VERSIONS = {TABLES: 4, FUEL_CUT: 1}
 KINDS = {"table": "tbl", "axis": "axis"}
-EDITOR = ("name", "category", "order", "format", "fine", "coarse", "mask", "constant_content",
-          "static_axis", "static_axis_name", "static_axis_x", "static_axis_x_name",
-          "static_axis_y", "static_axis_y_name")
+EDITOR = (
+    "name",
+    "category",
+    "order",
+    "format",
+    "fine",
+    "coarse",
+    "mask",
+    "constant_content",
+    "static_axis",
+    "static_axis_name",
+    "static_axis_x",
+    "static_axis_x_name",
+    "static_axis_y",
+    "static_axis_y_name",
+)
 # Symbol keys and the entry keys that state them.
-GEOMETRY = {"tbl": (("cols", "width"), ("rows", "height")),
-            "axis": (("points", "length"), ("quantity", "kind"))}
-KEYS = (("unit", "units"), ("scale", "scale_expr"), ("to_raw", "to_byte"),
-        ("scale_level", "scale_conf"), ("level", "confidence"), ("summary", "semantics"))
+GEOMETRY = {
+    "tbl": (("cols", "width"), ("rows", "height")),
+    "axis": (("points", "length"), ("quantity", "kind")),
+}
+KEYS = (
+    ("unit", "units"),
+    ("scale", "scale_expr"),
+    ("to_raw", "to_byte"),
+    ("scale_level", "scale_conf"),
+    ("level", "confidence"),
+    ("summary", "semantics"),
+)
 # The axis entries of the registry state no semantics; the meaning keeps its
 # summary.
 SYMBOL_KEYS = {"tbl": KEYS, "axis": tuple(pair for pair in KEYS if pair[0] != "summary")}
-ENTRY_KEYS = frozenset({"id", "address", "width", "height", "length", "kind", "storagetype",
-                        "values_sha256", "pointer_bindings", "axis_x", "axis_y", "note",
-                        *EDITOR, *(source for _, source in KEYS)})
+ENTRY_KEYS = frozenset(
+    {
+        "id",
+        "address",
+        "width",
+        "height",
+        "length",
+        "kind",
+        "storagetype",
+        "values_sha256",
+        "pointer_bindings",
+        "axis_x",
+        "axis_y",
+        "note",
+        *EDITOR,
+        *(source for _, source in KEYS),
+    }
+)
 TARGET_KEYS = frozenset({"stock_sha256", *KINDS, "absent"})
 INHERITED_TABLE_KEYS = frozenset({"inherits", "stock_sha256", "values_sha256"})
-FUEL_CUT_VALUE_KEYS = frozenset({
-    "delay_calibration_value", "axis_values", "caps_values", "curve_values",
-})
+FUEL_CUT_VALUE_KEYS = frozenset(
+    {
+        "delay_calibration_value",
+        "axis_values",
+        "caps_values",
+        "curve_values",
+    }
+)
 FUNCTION = re.compile(r"\bFUN_([0-9A-Fa-f]{8})\b")
 # Fuel-cut keys that give symbols, with their kind; None takes the kind of the
 # address space.
-FUEL_CUT_SYMBOLS = (("function_address", "fn"), ("coordinator_address", "fn"),
-                    ("selector_address", None), ("rpm_address", None),
-                    ("state_address", None), ("delay_address", None),
-                    ("delay_calibration_address", "tbl"), ("caps_address", "tbl"),
-                    ("curves_address", "tbl"), ("axis_address", "axis"))
+FUEL_CUT_SYMBOLS = (
+    ("function_address", "fn"),
+    ("coordinator_address", "fn"),
+    ("selector_address", None),
+    ("rpm_address", None),
+    ("state_address", None),
+    ("delay_address", None),
+    ("delay_calibration_address", "tbl"),
+    ("caps_address", "tbl"),
+    ("curves_address", "tbl"),
+    ("axis_address", "axis"),
+)
 BITS = (("state_armed_mask", "armed"), ("state_active_mask", "active"))
 # Fuel-cut data with the key of its values and their storage.
-FUEL_CUT_DATA = (("axis_address", "axis_values", "uint16"),
-                 ("caps_address", "caps_values", "uint16"),
-                 ("curves_address", "curve_values", "uint16"),
-                 ("delay_calibration_address", "delay_calibration_value", "uint8"))
+FUEL_CUT_DATA = (
+    ("axis_address", "axis_values", "uint16"),
+    ("caps_address", "caps_values", "uint16"),
+    ("curves_address", "curve_values", "uint16"),
+    ("delay_calibration_address", "delay_calibration_value", "uint8"),
+)
 BINDINGS = {"pointer_bindings": ("tbl", "axis", "const"), "ram_pointer_bindings": ("ram", "reg")}
-FUEL_CUT_KEYS = frozenset({
-    "inherits",
-    "stock_sha256", "function_size", "function_sha256", "coordinator_pointer_site",
-    "coordinator_predicate_ordinal", "predicate_call_site", "predicate_instruction_ordinal",
-    "delay_calibration_value", "axis_values", "caps_values", "curve_values", "evidence",
-    "state_armed_address",
-    *(name for name, _ in FUEL_CUT_SYMBOLS), *(name for name, _ in BITS), *BINDINGS})
+FUEL_CUT_KEYS = frozenset(
+    {
+        "inherits",
+        "stock_sha256",
+        "function_size",
+        "function_sha256",
+        "coordinator_pointer_site",
+        "coordinator_predicate_ordinal",
+        "predicate_call_site",
+        "predicate_instruction_ordinal",
+        "delay_calibration_value",
+        "axis_values",
+        "caps_values",
+        "curve_values",
+        "evidence",
+        "state_armed_address",
+        *(name for name, _ in FUEL_CUT_SYMBOLS),
+        *(name for name, _ in BITS),
+        *BINDINGS,
+    }
+)
 
 
 def inputs(root):
@@ -145,8 +209,12 @@ def _document(b, root, path):
     document = tomllib.loads((root / path).read_text(encoding="utf-8"))
     version = document.get("schema_version")
     if version != SCHEMA_VERSIONS[path]:
-        b.issue("schema", path.as_posix(), "schema_version",
-                f"schema_version {version!r}; the adapter reads {SCHEMA_VERSIONS[path]}")
+        b.issue(
+            "schema",
+            path.as_posix(),
+            "schema_version",
+            f"schema_version {version!r}; the adapter reads {SCHEMA_VERSIONS[path]}",
+        )
     return document
 
 
@@ -162,8 +230,10 @@ def _image(path):
 def _values(data, address, storage, count):
     """`count` unsigned big-endian elements of `storage` at an address."""
     width = match.STORAGE_BYTES[storage]
-    return [int.from_bytes(data[address + width * index:address + width * (index + 1)], "big")
-            for index in range(count)]
+    return [
+        int.from_bytes(data[address + width * index : address + width * (index + 1)], "big")
+        for index in range(count)
+    ]
 
 
 # Operand columns of the accessor census.
@@ -178,8 +248,13 @@ def census(layout, root=repo.ROOT):
     calls = []
     for kernel in l0.census(layout, root).kernels:
         for row in derive.read_rows(base / l0.Census.file(kernel)):
-            calls.append((int(row["callsite"], 16), int(row["accessor"], 16),
-                          frozenset(int(row[column], 16) for column in OPERANDS if row[column])))
+            calls.append(
+                (
+                    int(row["callsite"], 16),
+                    int(row["accessor"], 16),
+                    frozenset(int(row[column], 16) for column in OPERANDS if row[column]),
+                )
+            )
     return tuple(sorted(calls))
 
 
@@ -212,6 +287,7 @@ def _targets(b, src, document, catalog, known):
 
 # Native tables -------------------------------------------------------------
 
+
 def _expand_table_targets(b, src, document):
     """Resolve single-hop `inherits` table targets against their standalone base."""
     raw = document.get("target", {})
@@ -226,8 +302,9 @@ def _expand_table_targets(b, src, document):
         base_rom = target.get("inherits")
         base = raw.get(base_rom)
         if base_rom == rom or not isinstance(base, dict) or "inherits" in base:
-            b.issue("schema", src, f"{subject}.inherits",
-                    f"invalid single-hop base target {base_rom!r}")
+            b.issue(
+                "schema", src, f"{subject}.inherits", f"invalid single-hop base target {base_rom!r}"
+            )
             continue
         overrides = target.get("values_sha256") or {}
         merged = {"stock_sha256": target.get("stock_sha256")}
@@ -257,8 +334,9 @@ def _expand_fuel_cut_targets(b, src, document):
         base_rom = target.get("inherits")
         base = raw.get(base_rom)
         if base_rom == rom or not isinstance(base, dict) or "inherits" in base:
-            b.issue("schema", src, f"{subject}.inherits",
-                    f"invalid single-hop base target {base_rom!r}")
+            b.issue(
+                "schema", src, f"{subject}.inherits", f"invalid single-hop base target {base_rom!r}"
+            )
             continue
         expanded[rom] = {
             **base,
@@ -288,8 +366,9 @@ def declare_tables(b, document, src, catalog):
         for name, text in target.get("absent", {}).items():
             subject = f"target.{rom}.absent.{name}"
             if len(kinds.get(name, ())) != 1:
-                b.issue("schema", src, subject, "no single table or axis of a target carries "
-                        "the id")
+                b.issue(
+                    "schema", src, subject, "no single table or axis of a target carries the id"
+                )
                 continue
             _declare_absent(b, src, subject, (*kinds[name], "native", name), layout, text)
 
@@ -305,8 +384,12 @@ def _declare_id(b, src, kind, name, entries, pending, catalog):
     for (layout, address), images in carried.items():
         own = [rom for rom, _ in images]
         if len({entry.get("semantics") for _, entry in images}) > 1:
-            b.issue("schema", src, f"{name}@{layout}", "the images of one layout state "
-                    "different semantics")
+            b.issue(
+                "schema",
+                src,
+                f"{name}@{layout}",
+                "the images of one layout state different semantics",
+            )
         notes = _notes(images)
         props = {"note": notes} if notes else {}
         if set(own) != set(b.layouts[layout].images):
@@ -314,10 +397,16 @@ def _declare_id(b, src, kind, name, entries, pending, catalog):
         key = b.symbol(layout, kind, address, src, group=group, props=props, strength="native")
         for rom, entry in images:
             b.keys(key, _keys(kind, entry), src)
-            if ("values_sha256" in entry
-                    and _digest(kind, entry, catalog.get(rom)) != entry["values_sha256"]):
-                b.issue("audit", src, f"target.{rom}.{name}", "values_sha256 differs from the "
-                        "digest of the image block")
+            if (
+                "values_sha256" in entry
+                and _digest(kind, entry, catalog.get(rom)) != entry["values_sha256"]
+            ):
+                b.issue(
+                    "audit",
+                    src,
+                    f"target.{rom}.{name}",
+                    "values_sha256 differs from the digest of the image block",
+                )
             for binding in entry.get("pointer_bindings", ()):
                 item = _binding(layout, binding)
                 b.symbol(layout, kind, address, src, evidence=[item])
@@ -340,13 +429,17 @@ def _digest(kind, entry, image):
     """The digest of the image block of an entry, or None without the image or
     the geometry."""
     storage = vocab.storage(entry.get("storagetype"))
-    count = entry.get("length") if kind == "axis" else (
-        entry.get("width") or 0) * (entry.get("height") or 0)
+    count = (
+        entry.get("length")
+        if kind == "axis"
+        else (entry.get("width") or 0) * (entry.get("height") or 0)
+    )
     if image is None or storage not in match.STORAGE_BYTES or not count:
         return None
     start = entry["address"]
     return hashlib.sha256(
-        _image(image.path)[start:start + count * match.STORAGE_BYTES[storage]]).hexdigest()
+        _image(image.path)[start : start + count * match.STORAGE_BYTES[storage]]
+    ).hexdigest()
 
 
 def _notes(images):
@@ -363,8 +456,13 @@ def _binding(layout, binding):
     entry, or a base that the accessor displaces by `offset`."""
     at = _location(layout, binding["site"])
     if binding.get("offset"):
-        return {"kind": "indirect", "supports": "identity", "at": at, "mode": "base",
-                "value": binding["offset"]}
+        return {
+            "kind": "indirect",
+            "supports": "identity",
+            "at": at,
+            "mode": "base",
+            "value": binding["offset"],
+        }
     return {"kind": "l0", "supports": "identity", "at": at}
 
 
@@ -373,17 +471,23 @@ def _declare_absent(b, src, subject, group, layout, text):
     for match in dict.fromkeys(FUNCTION.findall(text)):
         address = int(match, 16)
         if b.is_function(layout, address):
-            evidence.append({"kind": "l0", "supports": "identity",
-                             "at": _location(layout, address)})
+            evidence.append(
+                {"kind": "l0", "supports": "identity", "at": _location(layout, address)}
+            )
         else:
-            b.issue("references", src, subject, f"FUN_{match} is no function entry of "
-                    f"l0/{layout}/funcs.csv")
+            b.issue(
+                "references",
+                src,
+                subject,
+                f"FUN_{match} is no function entry of l0/{layout}/funcs.csv",
+            )
     if not evidence:
         evidence = [{"kind": "registry", "supports": "identity", "path": src, "key": subject}]
     b.status(group, layout, "absent", src, props={"note": text}, evidence=evidence)
 
 
 # Fuel cut ------------------------------------------------------------------
+
 
 def declare_fuel_cut(b, root, document, src, catalog):
     pending = b.stash.setdefault(__name__, [])
@@ -393,15 +497,23 @@ def declare_fuel_cut(b, root, document, src, catalog):
     for rom, layout, target in _targets(b, src, document, catalog, FUEL_CUT_KEYS):
         subject = f"target.{rom}"
         if evidence.setdefault(layout, target["evidence"]) != target["evidence"]:
-            b.issue("schema", src, f"{subject}.evidence", "the targets of one layout state "
-                    "different evidence texts")
+            b.issue(
+                "schema",
+                src,
+                f"{subject}.evidence",
+                "the targets of one layout state different evidence texts",
+            )
         keys = {}
         for name, kind in FUEL_CUT_SYMBOLS:
             address = target[name]
             kind = kind or b.data_kind(layout, address)
             if kind is None:
-                b.issue("symbols", src, f"{subject}.{name}", "an address outside RAM and the "
-                        "peripherals")
+                b.issue(
+                    "symbols",
+                    src,
+                    f"{subject}.{name}",
+                    "an address outside RAM and the peripherals",
+                )
                 continue
             keys[name] = b.symbol(layout, kind, address, src, group=(kind, "fuel-cut", name))
         has_l0 = repo.has_l0(b.layouts.get(layout))
@@ -410,18 +522,31 @@ def declare_fuel_cut(b, root, document, src, catalog):
                 signatures[layout] = repo.signatures(layout, root)
             stated = (target["function_size"], target["function_sha256"])
             if signatures[layout].get(target["function_address"]) != stated:
-                b.issue("audit", src, subject, "function_size and function_sha256 disagree with "
-                        f"l0/{layout}/function_signatures.csv")
+                b.issue(
+                    "audit",
+                    src,
+                    subject,
+                    "function_size and function_sha256 disagree with "
+                    f"l0/{layout}/function_signatures.csv",
+                )
         else:
             image = catalog.get(rom)
             if image is not None:
                 data = _image(image.path)
                 fn_start = target["function_address"]
                 fn_end = fn_start + target["function_size"]
-                if (fn_end > len(data)
-                        or hashlib.sha256(data[fn_start:fn_end]).hexdigest() != target["function_sha256"]):
-                    b.issue("audit", src, subject, "function_size and function_sha256 disagree with "
-                            f"the stock binary of {rom}")
+                if (
+                    fn_end > len(data)
+                    or hashlib.sha256(data[fn_start:fn_end]).hexdigest()
+                    != target["function_sha256"]
+                ):
+                    b.issue(
+                        "audit",
+                        src,
+                        subject,
+                        "function_size and function_sha256 disagree with "
+                        f"the stock binary of {rom}",
+                    )
         bits = []
         for name, bit in BITS:
             mask = target[name]
@@ -433,20 +558,46 @@ def declare_fuel_cut(b, root, document, src, catalog):
                 entry["offset"] = target["state_armed_address"] - target["state_address"]
             bits.append(entry)
         if "state_address" in keys and bits:
-            b.keys(keys["state_address"], {"bit": sorted(bits, key=lambda item: item["bit"])},
-                   src)
+            b.keys(keys["state_address"], {"bit": sorted(bits, key=lambda item: item["bit"])}, src)
         function = keys["function_address"]
         site = target["predicate_call_site"]
         if site != target["coordinator_address"] + 2 * target["predicate_instruction_ordinal"]:
-            b.issue("schema", src, f"{subject}.predicate_call_site", "the call site is not "
-                    "predicate_instruction_ordinal instructions from the coordinator entry")
-        b.symbol(layout, "fn", function.address, src, evidence=[{
-            "kind": "l0", "supports": "identity", "at": _location(layout, site),
-            "value": target["coordinator_predicate_ordinal"], "note": target["evidence"]}])
-        b.symbol(layout, "fn", target["coordinator_address"], src, evidence=[{
-            "kind": "rom-bytes", "supports": "identity",
-            "at": _location(layout, target["coordinator_pointer_site"]),
-            "value": f"{target['coordinator_address']:08x}"}])
+            b.issue(
+                "schema",
+                src,
+                f"{subject}.predicate_call_site",
+                "the call site is not "
+                "predicate_instruction_ordinal instructions from the coordinator entry",
+            )
+        b.symbol(
+            layout,
+            "fn",
+            function.address,
+            src,
+            evidence=[
+                {
+                    "kind": "l0",
+                    "supports": "identity",
+                    "at": _location(layout, site),
+                    "value": target["coordinator_predicate_ordinal"],
+                    "note": target["evidence"],
+                }
+            ],
+        )
+        b.symbol(
+            layout,
+            "fn",
+            target["coordinator_address"],
+            src,
+            evidence=[
+                {
+                    "kind": "rom-bytes",
+                    "supports": "identity",
+                    "at": _location(layout, target["coordinator_pointer_site"]),
+                    "value": f"{target['coordinator_address']:08x}",
+                }
+            ],
+        )
         _declare_data(b, src, subject, rom, target, keys, catalog)
         if has_l0:
             body = sites.bodies(layout, root).get(function.address, ())
@@ -454,27 +605,47 @@ def declare_fuel_cut(b, root, document, src, catalog):
             for name, key in keys.items():
                 if key.kind == "fn":
                     continue
-                reference = next((site for site in body if key.address in found.get(site, ())), None)
+                reference = next(
+                    (site for site in body if key.address in found.get(site, ())), None
+                )
                 if reference is None:
-                    b.issue("references", src, f"{subject}.{name}", "the function body holds no "
-                            f"reference to {key.address:08x}")
+                    b.issue(
+                        "references",
+                        src,
+                        f"{subject}.{name}",
+                        f"the function body holds no reference to {key.address:08x}",
+                    )
                     continue
-                b.symbol(layout, key.kind, key.address, src, evidence=[{
-                    "kind": "l0", "supports": "identity", "at": _location(layout, reference)}])
+                b.symbol(
+                    layout,
+                    key.kind,
+                    key.address,
+                    src,
+                    evidence=[
+                        {"kind": "l0", "supports": "identity", "at": _location(layout, reference)}
+                    ],
+                )
         if "curves_address" in keys and "axis_address" in keys:
             curves, axis = keys["curves_address"], keys["axis_address"]
             item = census_call(layout, root, {curves.address, axis.address}) if has_l0 else None
             if has_l0 and item is None:
-                b.issue("references", src, f"{subject}.axis_address", "no census call of "
-                        f"{layout} passes the curves and the axis")
-            b.link(curves, "axis", axis, src, props={"slot": "x"},
-                   evidence=[item] if item else None)
+                b.issue(
+                    "references",
+                    src,
+                    f"{subject}.axis_address",
+                    f"no census call of {layout} passes the curves and the axis",
+                )
+            b.link(
+                curves, "axis", axis, src, props={"slot": "x"}, evidence=[item] if item else None
+            )
         for name, kinds in BINDINGS.items():
             for binding in target.get(name, ()):
-                item = {"kind": "l0", "supports": "identity",
-                        "at": _location(layout, binding["site"])}
-                pending.append(("binding", layout, binding["target"], kinds, function, item,
-                                src))
+                item = {
+                    "kind": "l0",
+                    "supports": "identity",
+                    "at": _location(layout, binding["site"]),
+                }
+                pending.append(("binding", layout, binding["target"], kinds, function, item, src))
 
 
 def _declare_data(b, src, subject, rom, target, keys, catalog):
@@ -482,24 +653,33 @@ def _declare_data(b, src, subject, rom, target, keys, catalog):
     which must equal the image bytes."""
     points = len(target["axis_values"])
     if not points or len(target["curve_values"]) % points:
-        b.issue("schema", src, f"{subject}.curve_values", "the curve values fill no whole "
-                "number of rows over the axis")
+        b.issue(
+            "schema",
+            src,
+            f"{subject}.curve_values",
+            "the curve values fill no whole number of rows over the axis",
+        )
         return
-    geometry = {"axis_address": {"points": points},
-                "caps_address": {"cols": len(target["caps_values"]), "rows": 1},
-                "curves_address": {"cols": points, "rows": len(target["curve_values"]) // points},
-                "delay_calibration_address": {"cols": 1, "rows": 1}}
+    geometry = {
+        "axis_address": {"points": points},
+        "caps_address": {"cols": len(target["caps_values"]), "rows": 1},
+        "curves_address": {"cols": points, "rows": len(target["curve_values"]) // points},
+        "delay_calibration_address": {"cols": 1, "rows": 1},
+    }
     image = catalog.get(rom)
     for name, values, storage in FUEL_CUT_DATA:
         stated = target[values] if isinstance(target[values], list) else [target[values]]
-        if image is not None and _values(_image(image.path), target[name], storage,
-                                         len(stated)) != stated:
+        if (
+            image is not None
+            and _values(_image(image.path), target[name], storage, len(stated)) != stated
+        ):
             b.issue("audit", src, f"{subject}.{values}", "differs from the image bytes")
         if name in keys:
             b.keys(keys[name], {**geometry[name], "storage": storage}, src)
 
 
 # Relations -----------------------------------------------------------------
+
 
 def relate(b, root):
     pending = b.stash.get(__name__, ())
@@ -516,13 +696,16 @@ def relate(b, root):
                 continue
             to = b.resolve(key.layout, accessor, ("fn",), src)
             if to is None:
-                b.issue("references", src, key.key, f"accessor {accessor:08x} is no function "
-                        "entry")
+                b.issue("references", src, key.key, f"accessor {accessor:08x} is no function entry")
                 continue
             call = census_call(key.layout, root, bound[(key.layout, accessor)], accessor)
             if call is None:
-                b.issue("references", src, to.key, "no census call of the accessor passes an "
-                        "entry bound to it")
+                b.issue(
+                    "references",
+                    src,
+                    to.key,
+                    "no census call of the accessor passes an entry bound to it",
+                )
             b.symbol(key.layout, "fn", accessor, src, evidence=[call] if call else None)
             b.link(key, "reader", to, src, props={"role": "accessor"}, evidence=[item])
         elif entry[0] == "axis":
@@ -534,15 +717,23 @@ def relate(b, root):
             has_l0 = repo.has_l0(b.layouts.get(key.layout))
             call = census_call(key.layout, root, {key.address, address}) if has_l0 else None
             if has_l0 and call is None:
-                b.issue("references", src, key.key, f"no census call of {key.layout} passes "
-                        f"it with axis_{slot} {address:08x}")
+                b.issue(
+                    "references",
+                    src,
+                    key.key,
+                    f"no census call of {key.layout} passes it with axis_{slot} {address:08x}",
+                )
             b.link(key, "axis", to, src, props={"slot": slot}, evidence=[call] if call else None)
         else:
             _, layout, address, kinds, function, item, src = entry
             datum = b.resolve(layout, address, kinds, src)
             if datum is None:
-                b.issue("references", src, _location(layout, address),
-                        f"a pointer binding of {function.key} names no {'/'.join(kinds)}")
+                b.issue(
+                    "references",
+                    src,
+                    _location(layout, address),
+                    f"a pointer binding of {function.key} names no {'/'.join(kinds)}",
+                )
                 continue
             b.symbol(layout, datum.kind, datum.address, src, evidence=[item])
             b.link(datum, "reader", function, src, evidence=[item])

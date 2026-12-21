@@ -26,12 +26,8 @@ from patches import runtime_targets
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = 1
-ROOT_KEYS = frozenset(
-    ("schema_version", "rom", "stock_sha256", "source", "settings", "element")
-)
-SOURCE_KEYS = frozenset(
-    ("sha256", "map_switching", "rolling_launch", "can_telemetry")
-)
+ROOT_KEYS = frozenset(("schema_version", "rom", "stock_sha256", "source", "settings", "element"))
+SOURCE_KEYS = frozenset(("sha256", "map_switching", "rolling_launch", "can_telemetry"))
 SETTING_COMPONENTS = ("rolling_launch", "can_telemetry")
 ELEMENT_KEYS = frozenset(("address", "size", "data"))
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -66,8 +62,7 @@ def require_local_path(path):
     if not path.is_relative_to(ROOT):
         return path
     result = subprocess.run(
-        ["git", "-C", str(ROOT), "check-ignore", "-q", "--",
-         str(path.relative_to(ROOT))],
+        ["git", "-C", str(ROOT), "check-ignore", "-q", "--", str(path.relative_to(ROOT))],
         check=False,
         capture_output=True,
     )
@@ -113,9 +108,7 @@ def _require_keys(table, expected, context, optional=frozenset()):
     missing = sorted(set(expected) - optional - set(table))
     extra = sorted(set(table) - set(expected))
     if missing or extra:
-        raise CalibrationFileError(
-            f"{context}: fields differ; missing={missing}; extra={extra}"
-        )
+        raise CalibrationFileError(f"{context}: fields differ; missing={missing}; extra={extra}")
 
 
 def _require_sha256(value, context):
@@ -175,15 +168,12 @@ def loads(text, context):
         except ValueError:
             data = None
         if data is None or len(data) != size:
-            raise CalibrationFileError(
-                f"{label}: data must be {size} bytes of hexadecimal text"
-            )
+            raise CalibrationFileError(f"{label}: data must be {size} bytes of hexadecimal text")
         element = Element(address, data)
         container = ranges.containing(address)
         if container is None or element.end > container.end:
             raise CalibrationFileError(
-                f"{label} at {address:#x} is outside the calibration ranges "
-                f"of {rom}"
+                f"{label} at {address:#x} is outside the calibration ranges of {rom}"
             )
         if elements and element.address < elements[-1].end:
             raise CalibrationFileError(

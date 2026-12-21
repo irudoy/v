@@ -34,8 +34,12 @@ class CatalogError(ValueError):
 
 
 def require_pinned_snapshot(
-    source_root: Path, revision: str, source_url: str, paths: Sequence[str],
-    *, expected_license: str,
+    source_root: Path,
+    revision: str,
+    source_url: str,
+    paths: Sequence[str],
+    *,
+    expected_license: str,
 ) -> None:
     """Validate the manifest and retained files of a repository snapshot."""
     manifest_path = source_root / "source.toml"
@@ -83,9 +87,7 @@ def require_pinned_snapshot(
             raise CatalogError(f"{source_path}: SHA-256 does not match the source manifest")
 
 
-def require_pinned_git_tree(
-    source_root: Path, revision: str, paths: Sequence[str]
-) -> None:
+def require_pinned_git_tree(source_root: Path, revision: str, paths: Sequence[str]) -> None:
     """Require the selected source files to match a pinned Git revision."""
     try:
         head = subprocess.run(
@@ -97,9 +99,7 @@ def require_pinned_git_tree(
         ).stdout.strip()
     except (FileNotFoundError, subprocess.CalledProcessError) as error:
         detail = getattr(error, "stderr", "") or str(error)
-        raise CatalogError(
-            f"{source_root}: cannot read git revision: {detail}"
-        ) from error
+        raise CatalogError(f"{source_root}: cannot read git revision: {detail}") from error
     if head != revision:
         raise CatalogError(f"{source_root}: revision {head}, expected {revision}")
 
@@ -124,14 +124,10 @@ def require_pinned_git_tree(
     except FileNotFoundError as error:
         raise CatalogError(f"{source_root}: git command is unavailable") from error
     if difference.returncode == 1:
-        raise CatalogError(
-            f"{source_root}: pinned source files differ from revision {revision}"
-        )
+        raise CatalogError(f"{source_root}: pinned source files differ from revision {revision}")
     if difference.returncode != 0:
         detail = difference.stderr.strip() or f"exit status {difference.returncode}"
-        raise CatalogError(
-            f"{source_root}: cannot compare pinned source files: {detail}"
-        )
+        raise CatalogError(f"{source_root}: cannot compare pinned source files: {detail}")
 
 
 def sha256_file(path: Path) -> str:
@@ -213,9 +209,7 @@ def write_jsonl(path: Path, rows: Iterable[Mapping[str, object]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8") as destination:
         for row in rows:
-            destination.write(
-                json.dumps(dict(row), ensure_ascii=False, sort_keys=True) + "\n"
-            )
+            destination.write(json.dumps(dict(row), ensure_ascii=False, sort_keys=True) + "\n")
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -251,7 +245,5 @@ def require_unique(rows: Iterable[Mapping[str, object]], fields: Sequence[str]) 
     for number, row in enumerate(rows, 2):
         key = tuple(row.get(field) for field in fields)
         if key in seen:
-            raise CatalogError(
-                f"duplicate key {fields}={key!r} at rows {seen[key]} and {number}"
-            )
+            raise CatalogError(f"duplicate key {fields}={key!r} at rows {seen[key]} and {number}")
         seen[key] = number

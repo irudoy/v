@@ -192,8 +192,11 @@ class Target:
         for key in NEEDED_TABLES:
             found += self.props.get(key, {}).values()
         for key, name in NEEDED_ENTRIES.items():
-            found += [entry[name] for entry in self.props.get(key, {}).values()
-                      if isinstance(entry, dict) and name in entry]
+            found += [
+                entry[name]
+                for entry in self.props.get(key, {}).values()
+                if isinstance(entry, dict) and name in entry
+            ]
         return found + list(self.props.get("requires", ()))
 
 
@@ -294,8 +297,9 @@ class Resolver:
             found = self.by_node.get(self.generated[(kind, name)])
         if found is None and (kind, name) in self.formers:
             found = self.formers[(kind, name)]
-            self.builder.issue("references", ref.src, ref.text,
-                               f"{name} is a former name of {found.key}")
+            self.builder.issue(
+                "references", ref.src, ref.text, f"{name} is a former name of {found.key}"
+            )
         return found
 
     def meaning(self, ref):
@@ -311,10 +315,13 @@ class Resolver:
     def _symbol(self, ref):
         match = SYMBOL_REF.fullmatch(ref.text)
         if match:
-            if ref.strict and match.group('layout') != ref.layout:
-                self.builder.issue('references', ref.src, ref.text,
-                                   f'architecture reference lies on {match.group("layout")}, '
-                                   f'not on {ref.layout}')
+            if ref.strict and match.group("layout") != ref.layout:
+                self.builder.issue(
+                    "references",
+                    ref.src,
+                    ref.text,
+                    f"architecture reference lies on {match.group('layout')}, not on {ref.layout}",
+                )
                 return ref.text
             found = self._meaning(ref, match.group("kind"), match.group("name"))
             symbol = found.symbols.get(match.group("layout")) if found else None
@@ -337,8 +344,11 @@ class Resolver:
             if symbol is None and not ref.strict:
                 symbol = found.symbols.get(home) if home else found.home_symbol
         if symbol is None:
-            message = (f'has no symbol on {ref.layout}' if found is not None and ref.strict
-                       else 'names no meaning')
+            message = (
+                f"has no symbol on {ref.layout}"
+                if found is not None and ref.strict
+                else "names no meaning"
+            )
             self.builder.issue("references", ref.src, ref.text, message)
             return ref.text
         return symbol.key
@@ -425,8 +435,11 @@ class Model:
         for (kind, slug), entity in sorted(self.entities.items()):
             if kind != "feature":
                 continue
-            layouts = (sorted(set(targeted[slug]) | l0_layouts)
-                       if entity.props.get("catalog") else targeted[slug])
+            layouts = (
+                sorted(set(targeted[slug]) | l0_layouts)
+                if entity.props.get("catalog")
+                else targeted[slug]
+            )
             for ref in entity.refs.get("requires", ()):
                 if isinstance(ref, tuple):
                     field = self.entities.get(ref)

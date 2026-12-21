@@ -108,25 +108,58 @@ def test_parse_registry_accepts_int_and_hex_string_key32_and_exports_json(stock_
         (lambda d: d["supersede"]["EY00C"].update({"required_key32": []}), "required_key32"),
         (lambda d: d["supersede"]["EY00C"].update({"required_key32": [True]}), "required_key32"),
         (lambda d: d["supersede"]["EY00C"].update({"required_key32": ["not-hex"]}), "invalid hex"),
-        (lambda d: d["supersede"]["EY00C"].update({"required_key32": [0xF8F6B875, "0xf8f6b875"]}), "duplicate key32"),
-        (lambda d: d["supersede"]["EY00C"].update({"required_key32": [0x00000000]}), "sentinel key32"),
-        (lambda d: d["supersede"]["EY00C"].update({"required_key32": ["0xFFFFFFFF"]}), "sentinel key32"),
-        (lambda d: d["supersede"]["EY00C"].update({"allowed_bootloader_sha256": []}), "allowed_bootloader_sha256"),
-        (lambda d: d["supersede"]["EY00C"].update({"allowed_bootloader_sha256": ["A" * 64]}), "lowercase 64-hex"),
-        (lambda d: d["supersede"]["EY00C"].update({"allowed_bootloader_sha256": ["a" * 64, "a" * 64]}), "duplicate bootloader"),
         (
             lambda d: d["supersede"]["EY00C"].update(
-                {"allowed_bootloader_sha256": [sorted(rom_supersessions.SENTINEL_BOOTLOADER_SHA256)[0]]}
+                {"required_key32": [0xF8F6B875, "0xf8f6b875"]}
+            ),
+            "duplicate key32",
+        ),
+        (
+            lambda d: d["supersede"]["EY00C"].update({"required_key32": [0x00000000]}),
+            "sentinel key32",
+        ),
+        (
+            lambda d: d["supersede"]["EY00C"].update({"required_key32": ["0xFFFFFFFF"]}),
+            "sentinel key32",
+        ),
+        (
+            lambda d: d["supersede"]["EY00C"].update({"allowed_bootloader_sha256": []}),
+            "allowed_bootloader_sha256",
+        ),
+        (
+            lambda d: d["supersede"]["EY00C"].update({"allowed_bootloader_sha256": ["A" * 64]}),
+            "lowercase 64-hex",
+        ),
+        (
+            lambda d: d["supersede"]["EY00C"].update(
+                {"allowed_bootloader_sha256": ["a" * 64, "a" * 64]}
+            ),
+            "duplicate bootloader",
+        ),
+        (
+            lambda d: d["supersede"]["EY00C"].update(
+                {
+                    "allowed_bootloader_sha256": [
+                        sorted(rom_supersessions.SENTINEL_BOOTLOADER_SHA256)[0]
+                    ]
+                }
             ),
             "sentinel blank/erased bootloader",
         ),
         (
             lambda d: d["supersede"]["EY00C"].update(
-                {"allowed_bootloader_sha256": [sorted(rom_supersessions.SENTINEL_BOOTLOADER_SHA256)[1]]}
+                {
+                    "allowed_bootloader_sha256": [
+                        sorted(rom_supersessions.SENTINEL_BOOTLOADER_SHA256)[1]
+                    ]
+                }
             ),
             "sentinel blank/erased bootloader",
         ),
-        (lambda d: d["supersede"]["EY00C"].update({"requires_full_write": False}), "requires_full_write"),
+        (
+            lambda d: d["supersede"]["EY00C"].update({"requires_full_write": False}),
+            "requires_full_write",
+        ),
         (lambda d: d["supersede"]["EY00C"].update({"trim_scope": "   "}), "trim_scope"),
         (lambda d: d["supersede"]["EY00C"].update({"evidence": ""}), "evidence"),
         (lambda d: d["supersede"]["EY00C"].update({"kind": "exact-code"}), "unsupported kind"),
@@ -186,7 +219,11 @@ def test_disjointness_with_rom_inheritance_and_active_target_enforcement(stock_i
     jk_bl = rom_supersessions.bootloader_sha256(jk08a)
 
     # Source colliding with exact-code family member (JK00A) or canonical base (JK08A) must fail.
-    for colliding_source, target_rom in (("JK00A", "JK08A"), ("JK08A", "JK00D"), ("1PN5A", "1PN5B")):
+    for colliding_source, target_rom in (
+        ("JK00A", "JK08A"),
+        ("JK08A", "JK00D"),
+        ("1PN5A", "1PN5B"),
+    ):
         collide = rom_supersessions.parse_registry(
             _valid_entry(
                 colliding_source,
@@ -368,7 +405,9 @@ def test_blank_erased_target_or_source_bootloader_fails_closed(stock_images):
     )
     for fill in (0x00, 0xFF):
         blank_low = bytearray(jk08a)
-        blank_low[: rom_supersessions.BOOTLOADER_HASH_END] = bytes([fill]) * rom_supersessions.BOOTLOADER_HASH_END
+        blank_low[: rom_supersessions.BOOTLOADER_HASH_END] = (
+            bytes([fill]) * rom_supersessions.BOOTLOADER_HASH_END
+        )
         with pytest.raises(rom_supersessions.SupersessionError, match="blank/erased low-ROM"):
             rom_supersessions.validate_registry(entries, image_bytes={"JK08A": bytes(blank_low)})
         with pytest.raises(rom_supersessions.SupersessionError, match="blank/erased low-ROM"):

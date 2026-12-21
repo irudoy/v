@@ -20,8 +20,8 @@ def table(heading, root=repo.ROOT):
     except KeyError as error:
         raise KbError(f"{PATH}: missing contract {heading!r}", code=2) from error
     if not isinstance(rows, list) or not all(
-            isinstance(row, list) and all(isinstance(cell, str) for cell in row)
-            for row in rows):
+        isinstance(row, list) and all(isinstance(cell, str) for cell in row) for row in rows
+    ):
         raise KbError(f"{PATH}: {heading!r} requires string-cell rows", code=2)
     return rows
 
@@ -32,15 +32,19 @@ def plain(cell):
 
 # The capabilities beyond the synchronized graph that a benchmark question may
 # require. `kb bench --check` answers only the questions that require none.
-NEEDS = {"ghidra": "the pinned Ghidra installation and the project or verified "
-                   "decompilation cache of the image"}
+NEEDS = {
+    "ghidra": "the pinned Ghidra installation and the project or verified "
+    "decompilation cache of the image"
+}
 
 
 def questions(root=repo.ROOT):
     """The benchmark owner supplies question identities and budgets."""
     keys = ("id", "question", "command", "budget")
-    return [{key: item[key] for key in keys} for item in
-            tomllib.loads((root / BENCH).read_text(encoding="utf-8"))["question"]]
+    return [
+        {key: item[key] for key in keys}
+        for item in tomllib.loads((root / BENCH).read_text(encoding="utf-8"))["question"]
+    ]
 
 
 def expectations(question):
@@ -68,9 +72,14 @@ def needs(question):
     """The capabilities of `NEEDS` that a benchmark question requires besides
     the synchronized graph; none when the question states no `needs`."""
     stated = question.get("needs", [])
-    if (not isinstance(stated, list)
-            or not all(isinstance(item, str) and item in NEEDS for item in stated)
-            or len(set(stated)) != len(stated)):
-        raise KbError(f"question {question.get('id', '?')}: needs lists distinct "
-                      f"capabilities of {sorted(NEEDS)}", code=2)
+    if (
+        not isinstance(stated, list)
+        or not all(isinstance(item, str) and item in NEEDS for item in stated)
+        or len(set(stated)) != len(stated)
+    ):
+        raise KbError(
+            f"question {question.get('id', '?')}: needs lists distinct "
+            f"capabilities of {sorted(NEEDS)}",
+            code=2,
+        )
     return tuple(stated)

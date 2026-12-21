@@ -61,9 +61,20 @@ CALL_REFERENCES = ("unconditional_call", "computed_call")
 HASHES = ("exact", "mnemonic", "shape")
 STORES = frozenset({"store", "update"})
 STORAGE_BYTES = {**sites.STORAGE_BYTES, "float32": 4}
-HOMOLOGY_KINDS = frozenset({"masked-match", "literal-pool", "bin-reader", "function-match",
-                            "call-ordinal", "interp-contract", "did-table", "byte-identical",
-                            "l0", "manual"})
+HOMOLOGY_KINDS = frozenset(
+    {
+        "masked-match",
+        "literal-pool",
+        "bin-reader",
+        "function-match",
+        "call-ordinal",
+        "interp-contract",
+        "did-table",
+        "byte-identical",
+        "l0",
+        "manual",
+    }
+)
 # The repository files that the verifiers have read beyond the inputs of the
 # compiler, such as the Python files of `test` items.
 READ = set()
@@ -97,8 +108,16 @@ def record_input(root, path):
 
 def reset_indexes():
     """Start a write plan with indexes of the current source files."""
-    for index in (_code, _image, _named, sites.references, sites.referenced,
-                  sites.bodies, sites.owners, sites.linkers):
+    for index in (
+        _code,
+        _image,
+        _named,
+        sites.references,
+        sites.referenced,
+        sites.bodies,
+        sites.owners,
+        sites.linkers,
+    ):
         index.cache_clear()
 
 
@@ -120,7 +139,9 @@ def shape(word):
     if top in (0x2, 0x3, 0x6):
         return word & 0xF00F
     if top == 0x0:
-        return word & 0xF00F if (word & 0x000F) in (0x4, 0x5, 0x6, 0x7, 0xC, 0xD, 0xE, 0xF) else word
+        return (
+            word & 0xF00F if (word & 0x000F) in (0x4, 0x5, 0x6, 0x7, 0xC, 0xD, 0xE, 0xF) else word
+        )
     if top == 0x4:
         return word & 0xF0FF
     if top in (0x8, 0xC):
@@ -194,7 +215,11 @@ class _OwnerMap(collections.abc.Mapping):
         if not isinstance(address, int):
             raise KeyError(address)
         index = bisect.bisect_right(self._starts, address) - 1
-        if index >= 0 and address < self._ends[index] and ((address - self._starts[index]) & 1) == 0:
+        if (
+            index >= 0
+            and address < self._ends[index]
+            and ((address - self._starts[index]) & 1) == 0
+        ):
             return self._funcs[index]
         raise KeyError(address)
 
@@ -202,7 +227,11 @@ class _OwnerMap(collections.abc.Mapping):
         if not isinstance(address, int):
             return default
         index = bisect.bisect_right(self._starts, address) - 1
-        if index >= 0 and address < self._ends[index] and ((address - self._starts[index]) & 1) == 0:
+        if (
+            index >= 0
+            and address < self._ends[index]
+            and ((address - self._starts[index]) & 1) == 0
+        ):
             return self._funcs[index]
         return default
 
@@ -210,7 +239,11 @@ class _OwnerMap(collections.abc.Mapping):
         if not isinstance(address, int):
             return False
         index = bisect.bisect_right(self._starts, address) - 1
-        return index >= 0 and address < self._ends[index] and ((address - self._starts[index]) & 1) == 0
+        return (
+            index >= 0
+            and address < self._ends[index]
+            and ((address - self._starts[index]) & 1) == 0
+        )
 
     def __len__(self):
         return self._len
@@ -224,15 +257,28 @@ class Code:
     """The L0 code of one layout for matching: `touch` maps an instruction to
     the (address, relation) pairs it touches, and `touched` the reverse."""
 
-    def __init__(self, layout, data, bodies, functions, calls, pairs, operands, gram,
-                 *, root=None, image_path=None):
+    def __init__(
+        self,
+        layout,
+        data,
+        bodies,
+        functions,
+        calls,
+        pairs,
+        operands,
+        gram,
+        *,
+        root=None,
+        image_path=None,
+    ):
         self.layout = layout
         self.gram = gram
         self._root = root
         self._image_path = image_path
         self._data = data if image_path is None else None
-        self._bodies = ({func: tuple(addresses) for func, addresses in bodies.items()}
-                        if root is None else None)
+        self._bodies = (
+            {func: tuple(addresses) for func, addresses in bodies.items()} if root is None else None
+        )
         self.functions = functions
         owner_raw = {}
         for func, addresses in sorted(bodies.items()):
@@ -292,8 +338,10 @@ class Code:
         self.touch = {k: tuple(sorted(v)) for k, v in touch.items()}
         self.touched = {k: tuple(sorted(v)) for k, v in touched.items()}
         self.pooled = {k: tuple(sorted(v)) for k, v in pooled.items()}
-        self.hashed = {name: Counter(function.hashes[index] for function in functions.values())
-                       for index, name in enumerate(HASHES)}
+        self.hashed = {
+            name: Counter(function.hashes[index] for function in functions.values())
+            for index, name in enumerate(HASHES)
+        }
         self._found = {}
 
     def __getstate__(self):
@@ -356,7 +404,7 @@ class Code:
                 run_end = offsets[number + 1]
                 limit = run_end - gram + 1
                 for flat_pos in range(run_start, limit):
-                    key = wb[2 * flat_pos:2 * flat_pos + span]
+                    key = wb[2 * flat_pos : 2 * flat_pos + span]
                     existing = index.get(key)
                     if existing is None:
                         index[key] = flat_pos
@@ -389,24 +437,43 @@ class Code:
         functions = {}
         for row in derive.read_rows(base / "function_signatures.csv"):
             entry = int(row["addr"], 16)
-            functions[entry] = Function(entry, int(row["size"]), int(row["instructions"]),
-                                        (row["exact_sha256"], row["mnemonic_sha256"],
-                                         row["shape_sha256"]))
-        calls = [(int(ref.ins_addr, 16), int(ref.ref_addr, 16))
-                 for ref in l0_store.iter_references(
-                     layout_id, root, data=data, need_ordinal=False,
-                     include_pool_reads=False, include_flow_refs=True,
-                 )
-                 if ref.ref_type in CALL_REFERENCES]
+            functions[entry] = Function(
+                entry,
+                int(row["size"]),
+                int(row["instructions"]),
+                (row["exact_sha256"], row["mnemonic_sha256"], row["shape_sha256"]),
+            )
+        calls = [
+            (int(ref.ins_addr, 16), int(ref.ref_addr, 16))
+            for ref in l0_store.iter_references(
+                layout_id,
+                root,
+                data=data,
+                need_ordinal=False,
+                include_pool_reads=False,
+                include_flow_refs=True,
+            )
+            if ref.ref_type in CALL_REFERENCES
+        ]
         operands = []
         for kernel in l0.census(layout_id, root).kernels:
             for row in derive.read_rows(base / l0.Census.file(kernel)):
                 site = int(row["callsite"], 16)
-                operands.extend((site, column, address)
-                                for column, address in sites.census_operands(row, data))
-        return cls(layout_id, data, sites.bodies(layout_id, root),
-                   functions, calls, derive.literal_pairs(layout_id, root), operands, gram,
-                   root=root, image_path=image_path)
+                operands.extend(
+                    (site, column, address) for column, address in sites.census_operands(row, data)
+                )
+        return cls(
+            layout_id,
+            data,
+            sites.bodies(layout_id, root),
+            functions,
+            calls,
+            derive.literal_pairs(layout_id, root),
+            operands,
+            gram,
+            root=root,
+            image_path=image_path,
+        )
 
     def raw(self, address):
         return derive._word(self.data, address)
@@ -433,7 +500,7 @@ class Code:
         if words < 0 or run_start + position + words > run_end:
             return None
         off = run_start + position
-        return self._wbytes[2 * off:2 * (off + words)]
+        return self._wbytes[2 * off : 2 * (off + words)]
 
     def find(self, pattern):
         """Start addresses of every occurrence of a pattern of at least `gram` words."""
@@ -443,7 +510,7 @@ class Code:
             n_words = len(key_bytes) // 2
             if (len(key_bytes) & 1) or n_words < self.gram:
                 return []
-            hits = self.index.get(key_bytes[:2 * self.gram])
+            hits = self.index.get(key_bytes[: 2 * self.gram])
             if hits is None:
                 found = []
             else:
@@ -460,7 +527,7 @@ class Code:
                     run_end = offsets[number + 1]
                     if n_words == self.gram or (
                         flat_pos + n_words <= run_end
-                        and wb[2 * flat_pos:2 * flat_pos + span] == key_bytes
+                        and wb[2 * flat_pos : 2 * flat_pos + span] == key_bytes
                     ):
                         found.append(starts[number] + 2 * (flat_pos - run_start))
             self._found[key_bytes] = found
@@ -508,7 +575,7 @@ class Code:
         aligned = set()
         for start in range(max(0, position - gram + 1), min(position, run_len - gram) + 1):
             off = run_start + start
-            hits = other_index.get(wb[2 * off:2 * (off + gram)])
+            hits = other_index.get(wb[2 * off : 2 * (off + gram)])
             if hits is None:
                 continue
             delta = position - start
@@ -529,20 +596,34 @@ class Code:
             o_pos = other_flat - o_start
             o_len = o_end - o_start
             left = 0
-            while (position - left > 0 and o_pos - left > 0
-                   and words[run_start + position - left - 1] == other_words[o_start + o_pos - left - 1]):
+            while (
+                position - left > 0
+                and o_pos - left > 0
+                and words[run_start + position - left - 1]
+                == other_words[o_start + o_pos - left - 1]
+            ):
                 left += 1
             right = 0
-            while (position + right + 1 < run_len and o_pos + right + 1 < o_len
-                   and words[run_start + position + right + 1] == other_words[o_start + o_pos + right + 1]):
+            while (
+                position + right + 1 < run_len
+                and o_pos + right + 1 < o_len
+                and words[run_start + position + right + 1]
+                == other_words[o_start + o_pos + right + 1]
+            ):
                 right += 1
             size = left + right + 1
             p_start = run_start + position - left
-            pattern = wb[2 * p_start:2 * (p_start + size)]
-            regions.append(Region(
-                self.starts[number] + 2 * (position - left),
-                other_starts[other_number] + 2 * (o_pos - left),
-                size, left, len(self.find(pattern)), len(other.find(pattern))))
+            pattern = wb[2 * p_start : 2 * (p_start + size)]
+            regions.append(
+                Region(
+                    self.starts[number] + 2 * (position - left),
+                    other_starts[other_number] + 2 * (o_pos - left),
+                    size,
+                    left,
+                    len(self.find(pattern)),
+                    len(other.find(pattern)),
+                )
+            )
         return sorted(regions, key=lambda region: (-region.words, region.match))
 
     def aligned(self, site, other):
@@ -562,16 +643,20 @@ def _cache_key(layout, root, gram):
     plan = l0.census(layout.id, root)
     base = repo.L0 / layout.id
     image = repo.images(root)[layout.image]
-    names = ("function_signatures.csv", "function_references.csv",
-             "function_ranges.csv",
-             *(l0.Census.file(kernel) for kernel in plan.kernels))
+    names = (
+        "function_signatures.csv",
+        "function_references.csv",
+        "function_ranges.csv",
+        *(l0.Census.file(kernel) for kernel in plan.kernels),
+    )
     paths = (image.path.relative_to(root), Path(plan.interp), *(base / name for name in names))
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
     hashes.save()
-    return fingerprint.digest([*pairs, ("words", str(gram)), ("image", image.sha256),
-                               ("code_format", "v2")])
+    return fingerprint.digest(
+        [*pairs, ("words", str(gram)), ("image", image.sha256), ("code_format", "v2")]
+    )
 
 
 def _attach_runtime(found, layout, root):
@@ -599,6 +684,7 @@ def _code(layout_id, root):
     # Pause automatic collection while the index allocates. Restore the
     # caller's mode after successful and failed loads.
     from kb import lock
+
     collecting = gc.isenabled()
     gc.disable()
     try:
@@ -620,28 +706,103 @@ def _code(layout_id, root):
 
 
 from kb._match_search import (  # noqa: E402, F401
-    TYPED, Candidate, Contradiction, Search, _anchor, _base_item, _byte_identical,
-    _call_ordinals, _complete, _function_pairs, _grounding_node, _literal_pools,
-    _named, _typed_order, base_item, grounded, homology_items, loads, rank,
-    referencing, search, touching, typed, vector_bases, vector_item, writers,
+    TYPED,
+    Candidate,
+    Contradiction,
+    Search,
+    _anchor,
+    _base_item,
+    _byte_identical,
+    _call_ordinals,
+    _complete,
+    _function_pairs,
+    _grounding_node,
+    _literal_pools,
+    _named,
+    _typed_order,
+    base_item,
+    grounded,
+    homology_items,
+    loads,
+    rank,
+    referencing,
+    search,
+    touching,
+    typed,
+    vector_bases,
+    vector_item,
+    writers,
 )
 from kb._match_verifiers import (  # noqa: E402, F401
-    _BIN_READER_CALL_BACKTRACK, _BIN_READER_MAX_OFFSET, _BIN_READER_MAX_SPAN,
-    _BIN_READER_OPTIONAL, _BIN_READER_REQUIRED, _TEST_AST_PARSE, _TEST_AST_WALK,
-    _TEST_FUNCTION_CACHE_ENTRIES, _TEST_FUNCTION_SOURCE_BYTES, _WRAPPERS,
-    VERIFIERS, _bin_hex_addr, _calls_kernel, _count_donor_pattern_matches,
-    _decode_pool4, _functions_from_source, _functions_of, _masked_bin_span,
-    _read_function_names, _resolve_bin_call, _verify_bin_reader,
-    _verify_call_ordinal, _verify_indirect, _verify_interp_contract,
-    _verify_literal_pool, _verify_manual, _verify_masked_match, _verify_test,
-    _wrappers, homologous, interp_entry, kernel_calls, mcu_manual,
+    _BIN_READER_CALL_BACKTRACK,
+    _BIN_READER_MAX_OFFSET,
+    _BIN_READER_MAX_SPAN,
+    _BIN_READER_OPTIONAL,
+    _BIN_READER_REQUIRED,
+    _TEST_AST_PARSE,
+    _TEST_AST_WALK,
+    _TEST_FUNCTION_CACHE_ENTRIES,
+    _TEST_FUNCTION_SOURCE_BYTES,
+    _WRAPPERS,
+    VERIFIERS,
+    _bin_hex_addr,
+    _calls_kernel,
+    _count_donor_pattern_matches,
+    _decode_pool4,
+    _functions_from_source,
+    _functions_of,
+    _masked_bin_span,
+    _read_function_names,
+    _resolve_bin_call,
+    _verify_bin_reader,
+    _verify_call_ordinal,
+    _verify_indirect,
+    _verify_interp_contract,
+    _verify_literal_pool,
+    _verify_manual,
+    _verify_masked_match,
+    _verify_test,
+    _wrappers,
+    homologous,
+    interp_entry,
+    kernel_calls,
+    mcu_manual,
 )
 from kb._match_verify import (  # noqa: E402, F401
-    Context, _compared, _counterpart, _freeze_value, _functions, _hex_bytes,
-    _image, _image_reference, _images_of, _int, _own, _owned_data, _relation,
-    _requires_l0, _rom_range, _span, _stated_count, _verify_byte_identical,
-    _verify_did_table, _verify_function_match, _verify_l0, _verify_l0_context,
-    _verify_rom_bytes, _verify_uncached, archived, context, images, l0_digest,
-    layout_image_bytes, location, passive, search_digest, storage_size,
-    verification_cache, verify, verify_status,
+    Context,
+    _compared,
+    _counterpart,
+    _freeze_value,
+    _functions,
+    _hex_bytes,
+    _image,
+    _image_reference,
+    _images_of,
+    _int,
+    _own,
+    _owned_data,
+    _relation,
+    _requires_l0,
+    _rom_range,
+    _span,
+    _stated_count,
+    _verify_byte_identical,
+    _verify_did_table,
+    _verify_function_match,
+    _verify_l0,
+    _verify_l0_context,
+    _verify_rom_bytes,
+    _verify_uncached,
+    archived,
+    context,
+    images,
+    l0_digest,
+    layout_image_bytes,
+    location,
+    passive,
+    search_digest,
+    storage_size,
+    verification_cache,
+    verify,
+    verify_status,
 )

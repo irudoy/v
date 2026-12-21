@@ -15,18 +15,20 @@ class ExportValidationTest(unittest.TestCase):
         return {
             "funcs.csv": [
                 {
-                    "addr": "00000010", "size": "2",
-                    "is_thunk": "false", "is_external": "false",
+                    "addr": "00000010",
+                    "size": "2",
+                    "is_thunk": "false",
+                    "is_external": "false",
                 },
                 {
-                    "addr": "00000020", "size": "4",
-                    "is_thunk": "true", "is_external": "false",
+                    "addr": "00000020",
+                    "size": "4",
+                    "is_thunk": "true",
+                    "is_external": "false",
                 },
             ],
             "calls.csv": [{"src": "00000010", "dst": "00000020"}],
-            "xrefs.csv": [
-                {"func_addr": "00000010", "periph_addr": "ffff1000", "kind": "R"}
-            ],
+            "xrefs.csv": [{"func_addr": "00000010", "periph_addr": "ffff1000", "kind": "R"}],
         }
 
     def test_headers_are_the_l0_columns(self):
@@ -63,7 +65,7 @@ class ExportValidationTest(unittest.TestCase):
             ingest.STABLE_PYTHON,
         )
         self.assertEqual(
-            shown[len(ingest.STABLE_PYTHON):],
+            shown[len(ingest.STABLE_PYTHON) :],
             ["/repo/load.py", "JK03A"],
         )
 
@@ -123,25 +125,33 @@ class SourceProjectionTest(unittest.TestCase):
             load_code.require_no_gaps(["Func:00000010.confidence from_map:00001000"])
 
     def test_missing_source_node_is_rejected(self):
-        rows = [{
-            "addr": "00000010", "scale_conf": "candidate", "scale_evidence": "",
-        }]
+        rows = [
+            {
+                "addr": "00000010",
+                "scale_conf": "candidate",
+                "scale_evidence": "",
+            }
+        ]
         with self.assertRaisesRegex(load_code.LoadError, "missing nodes"):
-            load_code.check_source_claim_properties(
-                FakeTransaction([]), "TEST", "Axis", rows
-            )
+            load_code.check_source_claim_properties(FakeTransaction([]), "TEST", "Axis", rows)
 
     def test_stale_source_property_is_rejected(self):
-        rows = [{
-            "addr": "00000010", "scale_conf": "candidate", "scale_evidence": "",
-        }]
-        graph = [{
-            "addr": "00000010", "scale_conf": "pattern", "scale_evidence": "",
-        }]
+        rows = [
+            {
+                "addr": "00000010",
+                "scale_conf": "candidate",
+                "scale_evidence": "",
+            }
+        ]
+        graph = [
+            {
+                "addr": "00000010",
+                "scale_conf": "pattern",
+                "scale_evidence": "",
+            }
+        ]
         with self.assertRaisesRegex(load_code.LoadError, "scale_conf"):
-            load_code.check_source_claim_properties(
-                FakeTransaction(graph), "TEST", "Axis", rows
-            )
+            load_code.check_source_claim_properties(FakeTransaction(graph), "TEST", "Axis", rows)
 
 
 class SourceEvidenceGateTest(unittest.TestCase):
@@ -187,9 +197,7 @@ class SourceEvidenceGateTest(unittest.TestCase):
         with self.assertRaisesRegex(load_code.LoadError, "without evidence"):
             self.claims(
                 "Map",
-                self.map_row(
-                    confidence="code", evidence="wave:backfill;arg:00000010"
-                ),
+                self.map_row(confidence="code", evidence="wave:backfill;arg:00000010"),
             )
 
     def test_factual_terminal_passes_local_gate(self):

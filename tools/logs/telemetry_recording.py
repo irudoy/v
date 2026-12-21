@@ -99,8 +99,11 @@ def recover_recording(source: Path, output: Path) -> RecoverySummary:
             LOG.warning("incomplete recovery copy retained at %s: %s", temporary, error)
         raise
     return RecoverySummary(
-        source=source, output=output, validation=validation,
-        excluded_bytes=source_size-prefix.valid_bytes, tail_error=prefix.tail_error,
+        source=source,
+        output=output,
+        validation=validation,
+        excluded_bytes=source_size - prefix.valid_bytes,
+        tail_error=prefix.tail_error,
     )
 
 
@@ -211,9 +214,7 @@ def build_bindings(
             "synthetic",
         ),
         FieldBinding(
-            mlvlg.FieldSpec(
-                "Elapsed", "s", "Time", mlvlg.MLG_F32, digits=4
-            ),
+            mlvlg.FieldSpec("Elapsed", "s", "Time", mlvlg.MLG_F32, digits=4),
             "elapsed",
             "synthetic",
         ),
@@ -257,9 +258,7 @@ def build_bindings(
                 "attribute",
             ),
             FieldBinding(
-                mlvlg.FieldSpec(
-                    "Stock CAN RPM", "rpm", "Context", mlvlg.MLG_F32, digits=0
-                ),
+                mlvlg.FieldSpec("Stock CAN RPM", "rpm", "Context", mlvlg.MLG_F32, digits=0),
                 "stock_rpm",
                 "attribute",
             ),
@@ -275,23 +274,17 @@ def build_bindings(
                 "attribute",
             ),
             FieldBinding(
-                mlvlg.FieldSpec(
-                    "Selector code", "raw", "Context", mlvlg.MLG_F32, digits=0
-                ),
+                mlvlg.FieldSpec("Selector code", "raw", "Context", mlvlg.MLG_F32, digits=0),
                 "gear_raw",
                 "attribute",
             ),
             FieldBinding(
-                mlvlg.FieldSpec(
-                    "Gear", "gear", "Context", mlvlg.MLG_F32, digits=0
-                ),
+                mlvlg.FieldSpec("Gear", "gear", "Context", mlvlg.MLG_F32, digits=0),
                 "tcm_gear",
                 "attribute",
             ),
             FieldBinding(
-                mlvlg.FieldSpec(
-                    "ASCD input code", "raw", "Context", mlvlg.MLG_F32, digits=0
-                ),
+                mlvlg.FieldSpec("ASCD input code", "raw", "Context", mlvlg.MLG_F32, digits=0),
                 "ascd_button_raw",
                 "attribute",
             ),
@@ -321,8 +314,7 @@ def build_bindings(
     if watch_session is not None:
         watch_cals = can_telemetry.watch_calibrations(watch_session)
         bindings.extend(
-            _watch_slot_binding(slot, watch_cals.get(slot.name))
-            for slot in watch_session.slots
+            _watch_slot_binding(slot, watch_cals.get(slot.name)) for slot in watch_session.slots
         )
     seen_ext_names: set[str] = {b.spec.name for b in bindings}
     seen_ext_keys: set[str] = set()
@@ -349,7 +341,10 @@ def build_bindings(
             suffix += 1
         seen_ext_names.add(name)
         unit = _fit_mlg(ch.unit or "", mlvlg.MLG_FIELD_UNITS_SIZE - 1)
-        group = _fit_mlg(ch.group or "External Sensors", mlvlg.MLG_FIELD_CATEGORY_SIZE - 1) or "External"
+        group = (
+            _fit_mlg(ch.group or "External Sensors", mlvlg.MLG_FIELD_CATEGORY_SIZE - 1)
+            or "External"
+        )
         bindings.append(
             FieldBinding(
                 mlvlg.FieldSpec(
@@ -376,9 +371,9 @@ def build_bindings(
                 return ascii_val
             return ascii_val[:max_bytes].rstrip()
 
-        base_name = _fit_proto(getattr(ch, "label", "") or p_key, mlvlg.MLG_FIELD_NAME_SIZE - 1) or _fit_proto(
-            p_key, mlvlg.MLG_FIELD_NAME_SIZE - 1
-        )
+        base_name = _fit_proto(
+            getattr(ch, "label", "") or p_key, mlvlg.MLG_FIELD_NAME_SIZE - 1
+        ) or _fit_proto(p_key, mlvlg.MLG_FIELD_NAME_SIZE - 1)
         name = base_name
         suffix = 2
         while name in seen_ext_names:
@@ -387,7 +382,10 @@ def build_bindings(
             suffix += 1
         seen_ext_names.add(name)
         unit = _fit_proto(getattr(ch, "unit", "") or "", mlvlg.MLG_FIELD_UNITS_SIZE - 1)
-        group = _fit_proto(getattr(ch, "group", "") or "Diagnostics", mlvlg.MLG_FIELD_CATEGORY_SIZE - 1) or "Diagnostics"
+        group = (
+            _fit_proto(getattr(ch, "group", "") or "Diagnostics", mlvlg.MLG_FIELD_CATEGORY_SIZE - 1)
+            or "Diagnostics"
+        )
         bindings.append(
             FieldBinding(
                 mlvlg.FieldSpec(
@@ -425,9 +423,7 @@ def capture_row_values(
             if value is None:
                 value = math.nan
         elif binding.source_kind == "watch":
-            value = model.watch_raw.get(
-                binding.source.removeprefix("watch:"), math.nan
-            )
+            value = model.watch_raw.get(binding.source.removeprefix("watch:"), math.nan)
         elif binding.source_kind == "external":
             ext_vals = getattr(model, "external_values", None)
             value = ext_vals.get(binding.source, math.nan) if ext_vals is not None else math.nan
@@ -527,9 +523,7 @@ class TelemetryMlgRecorder:
             if self._last_elapsed is not None and self._last_values is not None:
                 bridge_elapsed = self._last_elapsed + MAX_GAP_SECONDS
                 while bridge_elapsed < effective - 1e-12:
-                    self._writer.write(
-                        self._bridge_values(bridge_elapsed), bridge_elapsed
-                    )
+                    self._writer.write(self._bridge_values(bridge_elapsed), bridge_elapsed)
                     self.bridge_records += 1
                     bridge_elapsed += MAX_GAP_SECONDS
             self._writer.write_marker(message, effective)
@@ -550,9 +544,7 @@ class TelemetryMlgRecorder:
         if not math.isfinite(elapsed) or elapsed < 0:
             raise ValueError(f"invalid recording elapsed time: {elapsed!r}")
         if self._last_elapsed is not None and elapsed < self._last_elapsed:
-            raise ValueError(
-                f"recording time decreased from {self._last_elapsed} to {elapsed}"
-            )
+            raise ValueError(f"recording time decreased from {self._last_elapsed} to {elapsed}")
         try:
             self._append_values(values, elapsed)
         except (OSError, ValueError):
@@ -567,9 +559,7 @@ class TelemetryMlgRecorder:
         if self._last_elapsed is not None and self._last_values is not None:
             bridge_elapsed = self._last_elapsed + MAX_GAP_SECONDS
             while bridge_elapsed < elapsed - 1e-12:
-                self._writer.write(
-                    self._bridge_values(bridge_elapsed), bridge_elapsed
-                )
+                self._writer.write(self._bridge_values(bridge_elapsed), bridge_elapsed)
                 self.bridge_records += 1
                 bridge_elapsed += MAX_GAP_SECONDS
 
@@ -603,32 +593,20 @@ class TelemetryMlgRecorder:
                 event_records=0,
                 bridge_records=0,
                 record_length=self._writer.record_length,
-                output_size=(
-                    self.output.stat().st_size
-                    if self.output.exists()
-                    else 0
-                ),
+                output_size=(self.output.stat().st_size if self.output.exists() else 0),
                 marker_records=0,
             )
 
         try:
             validation = mlvlg.validate_mlg(self.temporary)
             if validation.fields != len(self.fields):
-                raise mlvlg.MlvlgError(
-                    "validated MLVLG field count differs from the writer"
-                )
+                raise mlvlg.MlvlgError("validated MLVLG field count differs from the writer")
             if validation.record_length != self._writer.record_length:
-                raise mlvlg.MlvlgError(
-                    "validated MLVLG record length differs from the writer"
-                )
+                raise mlvlg.MlvlgError("validated MLVLG record length differs from the writer")
             if validation.data_records != self._writer.data_records:
-                raise mlvlg.MlvlgError(
-                    "validated MLVLG record count differs from the writer"
-                )
+                raise mlvlg.MlvlgError("validated MLVLG record count differs from the writer")
             if validation.marker_records != self._writer.marker_records:
-                raise mlvlg.MlvlgError(
-                    "validated MLVLG marker count differs from the writer"
-                )
+                raise mlvlg.MlvlgError("validated MLVLG marker count differs from the writer")
             _publish_recording(self.temporary, self.output, force=self.force)
             self.retained_path = self.output.absolute()
             if self.watch_session is not None:

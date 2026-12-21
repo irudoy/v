@@ -45,9 +45,9 @@ def _build_synthetic_pair(tmp_path: Path):
     body_insns = [
         0x2F86,  # +0: mov.l r8,@-r15
         0x4F22,  # +2: sts.l pr,@-r15
-        None,    # +4: mov.l @(pool), r4  <-- table load site
+        None,  # +4: mov.l @(pool), r4  <-- table load site
         0x6543,  # +6: mov r4, r5
-        None,    # +8: bsr wrapper        <-- call site
+        None,  # +8: bsr wrapper        <-- call site
         0x0009,  # +10: nop
         0x6003,  # +12: mov r0, r0
         0x7001,  # +14: add #1, r0
@@ -75,8 +75,8 @@ def _build_synthetic_pair(tmp_path: Path):
     r2_insns = [
         0x2F86,  # +0
         0x4F22,  # +2
-        None,    # +4: mov.l @(pool), r4
-        None,    # +6: mov.l @(pool), r12
+        None,  # +4: mov.l @(pool), r4
+        None,  # +6: mov.l @(pool), r12
         0x7410,  # +8: add #16, r4
         0x4C0B,  # +10: jsr @r12
         0x0009,  # +12: nop
@@ -178,10 +178,7 @@ def _build_synthetic_pair(tmp_path: Path):
         encoding="utf-8",
     )
     (l0_donor / "function_ranges.csv").write_text(
-        "func_addr,start,len\n"
-        "00002000,00002000,26\n"
-        "00002400,00002400,26\n"
-        "00002800,00002800,40\n",
+        "func_addr,start,len\n00002000,00002000,26\n00002400,00002400,26\n00002800,00002800,40\n",
         encoding="utf-8",
     )
     (l0_donor / "manifest.toml").write_text('layout = "donor"\nimage = "DONOR"\n', encoding="utf-8")
@@ -198,7 +195,9 @@ def _build_synthetic_pair(tmp_path: Path):
 def _make_model(root: Path, layouts, donor_addr: int, target_addr: int, evidence: list[dict]):
     meaning = Meaning(kind="tbl", name="test_table")
     donor_sym = Symbol(key=SymbolKey("donor", "tbl", donor_addr), meaning=meaning)
-    target_sym = Symbol(key=SymbolKey("lite", "tbl", target_addr), meaning=meaning, evidence=evidence)
+    target_sym = Symbol(
+        key=SymbolKey("lite", "tbl", target_addr), meaning=meaning, evidence=evidence
+    )
     meaning.symbols["donor"] = donor_sym
     meaning.symbols["lite"] = target_sym
     model = SimpleNamespace(
@@ -362,7 +361,7 @@ def test_byte_identical_non_l0_function_against_l0_donor(tmp_path):
     digest = hashlib.sha256(fn_bytes).hexdigest()
     (root / "l0" / "donor" / "function_signatures.csv").write_text(
         "addr,size,instructions,exact_sha256,mnemonic_sha256,shape_sha256\n"
-        f"00003000,{len(fn_bytes)},{len(fn_bytes)//2},{digest},{digest},{digest}\n",
+        f"00003000,{len(fn_bytes)},{len(fn_bytes) // 2},{digest},{digest},{digest}\n",
         encoding="utf-8",
     )
     meaning = Meaning(kind="fn", name="test_fn")
@@ -402,7 +401,7 @@ def test_masked_match_non_l0_function_against_l0_donor(tmp_path):
     # with different literal-pool / branch displacements and an extra trailing bitmask word.
     donor_buf = bytearray(donor_bin.read_bytes())
     target_buf = bytearray(target_bin.read_bytes())
-    _put_u16(donor_buf, 0x201A, 0xC808)   # tst #0x08, r0
+    _put_u16(donor_buf, 0x201A, 0xC808)  # tst #0x08, r0
     _put_u16(target_buf, 0x221A, 0xC804)  # tst #0x04, r0
     donor_bin.write_bytes(donor_buf)
     target_bin.write_bytes(target_buf)

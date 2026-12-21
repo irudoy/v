@@ -55,11 +55,7 @@ def crc16_ccitt_false(data):
     for byte in bytes(data):
         value ^= byte << 8
         for _ in range(8):
-            value = (
-                ((value << 1) ^ 0x1021) & 0xFFFF
-                if value & 0x8000
-                else (value << 1) & 0xFFFF
-            )
+            value = ((value << 1) ^ 0x1021) & 0xFFFF if value & 0x8000 else (value << 1) & 0xFFFF
     return value
 
 
@@ -102,9 +98,7 @@ def canonical_schema(document):
 
 def schema_crc16(document):
     canonical = canonical_schema(document)
-    encoded = json.dumps(
-        canonical, sort_keys=True, separators=(",", ":")
-    ).encode("utf-8")
+    encoded = json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return crc16_ccitt_false(encoded)
 
 
@@ -151,22 +145,16 @@ def control_frame(document, base_can_id, command):
     ):
         raise ValueError("telemetry control transport contract differs")
     if base_can_id > maximum:
-        raise ValueError(
-            f"base CAN ID must be in 0x001..0x{maximum:03X} for control"
-        )
+        raise ValueError(f"base CAN ID must be in 0x001..0x{maximum:03X} for control")
     encoded = commands.get(command)
     if not isinstance(encoded, str):
         raise ValueError(f"telemetry control command {command!r} is undefined")
     try:
         payload = bytes.fromhex(encoded)
     except ValueError as error:
-        raise ValueError(
-            f"telemetry control command {command!r} is not hexadecimal"
-        ) from error
+        raise ValueError(f"telemetry control command {command!r} is not hexadecimal") from error
     if not verify_control_payload(payload):
-        raise ValueError(
-            f"telemetry control command {command!r} has an invalid payload"
-        )
+        raise ValueError(f"telemetry control command {command!r} has an invalid payload")
     return base_can_id + CONTROL_CAN_ID_OFFSET, payload
 
 
@@ -204,9 +192,7 @@ def pack_watch_slots(slots):
                 f"{slot.name}: address 0x{slot.address:08X} is not aligned to {slot.width}"
             )
         if not 0xFF000000 <= slot.address <= 0xFFFFFFFF:
-            raise ValueError(
-                f"{slot.name}: address 0x{slot.address:08X} is outside 0xFFxxxxxx"
-            )
+            raise ValueError(f"{slot.name}: address 0x{slot.address:08X} is outside 0xFFxxxxxx")
         if slot.name in seen:
             raise ValueError(f"duplicate watch slot name {slot.name!r}")
         seen.add(slot.name)
@@ -262,13 +248,9 @@ def watch_commands(base_can_id, generation, groups, divider=1):
             if slot.width not in WATCH_ALLOWED_WIDTHS:
                 raise ValueError(f"{slot.name}: invalid watch width {slot.width}")
             if slot.address % slot.width:
-                raise ValueError(
-                    f"{slot.name}: address 0x{slot.address:08X} is unaligned"
-                )
+                raise ValueError(f"{slot.name}: address 0x{slot.address:08X} is unaligned")
             if not 0xFF000000 <= slot.address <= 0xFFFFFFFF:
-                raise ValueError(
-                    f"{slot.name}: address 0x{slot.address:08X} is outside 0xFFxxxxxx"
-                )
+                raise ValueError(f"{slot.name}: address 0x{slot.address:08X} is outside 0xFFxxxxxx")
             total_bytes += slot.width
             desc = (grp_idx << 6) | (slot_idx << 3) | slot.width
             addr24 = slot.address & 0xFFFFFF
@@ -291,9 +273,7 @@ def watch_commands(base_can_id, generation, groups, divider=1):
     rate_grp = (div_pow2 << 4) | len(groups)
     n0_n1 = (counts[0] << 4) | counts[1]
     n2_n3 = (counts[2] << 4) | counts[3]
-    commit = build_control_payload(
-        OPCODE_WATCH_COMMIT, generation, rate_grp, n0_n1, n2_n3, 0
-    )
+    commit = build_control_payload(OPCODE_WATCH_COMMIT, generation, rate_grp, n0_n1, n2_n3, 0)
     frames.append(("watch_commit", commit))
     return base_can_id + CONTROL_CAN_ID_OFFSET, tuple(frames)
 
@@ -305,29 +285,20 @@ def scale_terms(scale):
         low, high = int(packed[1]), int(packed[2])
         value = scale_terms(packed[3])
         bits = scale_terms(packed[4])["bits"]
-        if not 0 <= low <= high < PACKED_BITS or not (
-            "conversion" in value or "values" in value
-        ):
+        if not 0 <= low <= high < PACKED_BITS or not ("conversion" in value or "values" in value):
             raise ValueError(f"scale {scale!r}: the field states no value")
-        if any(
-            item["value"] >> (high - low + 1) for item in value.get("values", ())
-        ):
+        if any(item["value"] >> (high - low + 1) for item in value.get("values", ())):
             raise ValueError(f"scale {scale!r}: a named value exceeds the field")
-        if any(
-            not 0 <= item["bit"] < PACKED_BITS or low <= item["bit"] <= high
-            for item in bits
-        ):
+        if any(not 0 <= item["bit"] < PACKED_BITS or low <= item["bit"] <= high for item in bits):
             raise ValueError(f"scale {scale!r}: a named bit meets the field")
         return {"field": {"low": low, "high": high, **value}, "bits": bits}
     for prefix, key, number in NAMED_SCALES:
         if scale.startswith(prefix):
             entries = []
-            for item in scale[len(prefix):].split(", "):
+            for item in scale[len(prefix) :].split(", "):
                 match = NAMED_ENTRY.fullmatch(item)
                 if match is None:
-                    raise ValueError(
-                        f"scale {scale!r}: {item!r} is not <n> <NAME>"
-                    )
+                    raise ValueError(f"scale {scale!r}: {item!r} is not <n> <NAME>")
                 entries.append({number: int(match[1]), "name": match[2]})
             if len({item[number] for item in entries}) != len(entries) or len(
                 {item["name"] for item in entries}
@@ -338,7 +309,7 @@ def scale_terms(scale):
         return {}
     head = scale.split(";", 1)[0]
     candidate = head.startswith(CANDIDATE)
-    words = (head[len(CANDIDATE):] if candidate else head).split()
+    words = (head[len(CANDIDATE) :] if candidate else head).split()
     count = 0
     while count < len(words) and SCALE_TERM.fullmatch(words[count]):
         count += 1

@@ -44,7 +44,11 @@ def load_default_eep_kernel_image() -> bytes:
     """Return the built-in sh-elf-run verified 0xFFFF8500 Serial EEPROM RAM-kernel image."""
     raw = bytes(EEP_KERNEL_10FA_BYTES)
     ok, entry = verify_ram_kernel_image(raw)
-    if not ok or entry != EEP_KERNEL_10FA_ENTRY or hashlib.sha256(raw).hexdigest() != EEP_KERNEL_10FA_SHA256:
+    if (
+        not ok
+        or entry != EEP_KERNEL_10FA_ENTRY
+        or hashlib.sha256(raw).hexdigest() != EEP_KERNEL_10FA_SHA256
+    ):
         raise EepKernelError("built-in EEPROM RAM-kernel payload failed integrity verification")
     return raw
 
@@ -170,7 +174,9 @@ def _open_eep_kernel_session(
             # RAM-kernel (e.g. dropped 71 82 02 frame): probe PING briefly and reboot
             # cleanly if the kernel is running so the ECU is never stranded.
             if not (isinstance(exc, FlashNegativeResponseError) and exc.sid in (0x10, 0x27, 0x34)):
-                probe = EepKernelClient(flasher.transport, timeout_s=0.15, max_retries=0, clock=eff_clock)
+                probe = EepKernelClient(
+                    flasher.transport, timeout_s=0.15, max_retries=0, clock=eff_clock
+                )
                 probe.flush()
                 try:
                     probe.ping(timeout_s=0.15)
@@ -214,11 +220,15 @@ def _open_eep_kernel_session(
         disconnected = True
         raise
     finally:
-        should_reboot = auto_reboot and not disconnected and (
-            completed_ok
-            or (cancelled_cleanly and reboot_on_cancel)
-            or reboot_on_unavailable
-            or (reboot_on_error and not completed_ok and not cancelled_cleanly)
+        should_reboot = (
+            auto_reboot
+            and not disconnected
+            and (
+                completed_ok
+                or (cancelled_cleanly and reboot_on_cancel)
+                or reboot_on_unavailable
+                or (reboot_on_error and not completed_ok and not cancelled_cleanly)
+            )
         )
         if should_reboot:
             if on_reboot_stage is not None:
@@ -334,8 +344,10 @@ def run_flash_kernel_read(
     sleep: Callable[[float], None] | None = None,
 ) -> FlashReadReport:
     """Attach/upload the 10 FA RAM-kernel v1.1, fast-read & CRC-verify internal ROM, and reboot."""
-    eff_total = rom_size if (rom_size is not None and rom_size > 0) else (
-        ident.rom_size if (ident is not None and ident.rom_size > 0) else 0x100000
+    eff_total = (
+        rom_size
+        if (rom_size is not None and rom_size > 0)
+        else (ident.rom_size if (ident is not None and ident.rom_size > 0) else 0x100000)
     )
     with _open_eep_kernel_session(
         flasher,
@@ -365,9 +377,7 @@ def run_flash_kernel_read(
             if pre_ident is not None and pre_ident.rom_size > 0:
                 target_size = pre_ident.rom_size
             else:
-                raise EepKernelError(
-                    "rom_size could not be determined for RAM-kernel flash read"
-                )
+                raise EepKernelError("rom_size could not be determined for RAM-kernel flash read")
         return client.read_flash(
             target_size,
             chunk_size=chunk_size,

@@ -55,7 +55,9 @@ class EepKernelSimulator:
         rx_id: int = DEFAULT_RX_ID,
     ) -> None:
         self.eeprom = bytearray(
-            initial if initial is not None else bytes((i * 19 + 7) & 0xFF for i in range(EEP_TOTAL_SIZE))
+            initial
+            if initial is not None
+            else bytes((i * 19 + 7) & 0xFF for i in range(EEP_TOTAL_SIZE))
         )
         assert len(self.eeprom) == EEP_TOTAL_SIZE
         self.flash = (
@@ -138,7 +140,9 @@ class EepKernelSimulator:
             if self.advertise_mem_read_mf:
                 flags |= EEP_FLAG_MEM_READ_MF
             ver = 0x11 if self.advertise_mem_read_mf else 0x10
-            self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, ord("E"), ord("E"), ord("P"), ver, flags)))
+            self._reply_sf(
+                bytes((cmd | EEP_RESP_OFFSET, 0, ord("E"), ord("E"), ord("P"), ver, flags))
+            )
             return
         if cmd == EEP_CMD_READ_SR:
             sr = (self.bp & 3) << 2
@@ -184,7 +188,7 @@ class EepKernelSimulator:
                 self.staged = [False] * EEP_PAGE_SIZE
                 self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, 0)))
                 return
-            if d[1] == 1 and len(d) == 7 and d[2:7] == b"WREN\x5A":
+            if d[1] == 1 and len(d) == 7 and d[2:7] == b"WREN\x5a":
                 self.write_armed = True
                 self.staged = [False] * EEP_PAGE_SIZE
                 self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, 1)))
@@ -245,7 +249,7 @@ class EepKernelSimulator:
             self._reply_sf(bytes((cmd | EEP_RESP_OFFSET, 0, echo_hi, d[3], length, 0)))
             return
         if cmd == EEP_CMD_REBOOT:
-            if len(d) < 3 or d[1:3] != b"\x5A\xA5":
+            if len(d) < 3 or d[1:3] != b"\x5a\xa5":
                 self._nrc(cmd, 0x04)
                 return
             self.write_armed = False
@@ -269,7 +273,9 @@ class EepKernelSimulator:
             ):
                 self._nrc(cmd, 0x02)
                 return
-            self._reply_pdu(bytes((cmd | EEP_RESP_OFFSET, 0)) + bytes(self.flash[addr : addr + length]))
+            self._reply_pdu(
+                bytes((cmd | EEP_RESP_OFFSET, 0)) + bytes(self.flash[addr : addr + length])
+            )
             return
         if cmd == EEP_CMD_CRC16_MEM:
             if len(d) < 7:

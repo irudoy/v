@@ -39,6 +39,7 @@ def test_hygiene_gate_rejects_reverse_engineering_proof_tokens(bad_text, expecte
 
 def test_every_json_table_parameter_and_axis_has_clean_calibrator_description():
     from tools.mapkit import rom_defs_pack
+
     pack = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
     roms = list(pack.values())
     assert len(roms) > 0
@@ -56,10 +57,6 @@ def test_every_json_table_parameter_and_axis_has_clean_calibrator_description():
                     continue
                 aname = ax["name"]
                 adesc = ax.get("description") or ""
-                assert adesc.strip(), (
-                    f"{rid}: {tname} {axis_name} ({aname}) has empty description"
-                )
+                assert adesc.strip(), f"{rid}: {tname} {axis_name} ({aname}) has empty description"
                 ax_violations = calibrator_descriptions.find_hygiene_violations(adesc)
-                assert not ax_violations, (
-                    f"{rid}: {tname} {axis_name} ({aname}): {ax_violations}"
-                )
+                assert not ax_violations, f"{rid}: {tname} {axis_name} ({aname}): {ax_violations}"

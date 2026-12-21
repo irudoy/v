@@ -42,61 +42,109 @@ class Control:
 
 CONTROLS = (
     Control(
-        "q_max", 0x06, "uint8",
+        "q_max",
+        0x06,
+        "uint8",
         "Engineering parameter: global upper limit on rotating cylinder fuel-cut fraction",
-        "%", "x*100/256", "x*256/100",
+        "%",
+        "x*100/256",
+        "x*256/100",
         "Applies to all 5 maps. Caps how many cylinders on average the PI "
         "controller may skip per 6-event cycle (default 75.0% = 192/256). "
         "Valid range: 0..217 raw counts (0..84.8%), guaranteeing at least one "
         "fired cylinder per 6-event cycle.",
         "Rotational Idle Maximum Cut Fraction (Engineering)",
-        "Rotational Idle / Engineering", 910900, "Max cut fraction (engineering)",
-        "0.0", 0.390625, 3.90625,
+        "Rotational Idle / Engineering",
+        910900,
+        "Max cut fraction (engineering)",
+        "0.0",
+        0.390625,
+        3.90625,
     ),
     Control(
-        "kp_q8", 0x08, "uint16",
+        "kp_q8",
+        0x08,
+        "uint16",
         "Engineering parameter: PI controller proportional gain on native RPM error",
-        "raw", "x", "x",
+        "raw",
+        "x",
+        "x",
         "Controls immediate fuel-cut response to RPM overshoot above target. "
         "Proportional cut term is (error_counts * kp_q8) >> 4 in 1/256 cut "
         "fraction units (default 32). Valid range: 0..1024.",
         "Rotational Idle PI Proportional Gain (Engineering)",
-        "Rotational Idle / Engineering", 910910, "PI proportional gain (engineering)",
-        "0", 1, 8,
+        "Rotational Idle / Engineering",
+        910910,
+        "PI proportional gain (engineering)",
+        "0",
+        1,
+        8,
     ),
     Control(
-        "ki_q8", 0x0A, "uint16",
+        "ki_q8",
+        0x0A,
+        "uint16",
         "Engineering parameter: PI controller integral gain on native RPM error",
-        "raw", "x", "x",
+        "raw",
+        "x",
+        "x",
         "Eliminates steady-state RPM offset by integrating (error_counts * ki_q8) "
         "every 10.24 ms and adding (i_acc >> 8) to cut fraction with anti-windup "
         "clamping (default 8). Valid range: 0..1024.",
         "Rotational Idle PI Integral Gain (Engineering)",
-        "Rotational Idle / Engineering", 910911, "PI integral gain (engineering)",
-        "0", 1, 4,
+        "Rotational Idle / Engineering",
+        910911,
+        "PI integral gain (engineering)",
+        "0",
+        1,
+        4,
     ),
 )
 
 SLOT_FIELDS = (
     (
-        "target_rpm_native", 0x00, "uint16", "Target RPM", "RPM",
-        "x*12.5", "x/12.5", "0", 12.5, 50,
+        "target_rpm_native",
+        0x00,
+        "uint16",
+        "Target RPM",
+        "RPM",
+        "x*12.5",
+        "x/12.5",
+        "0",
+        12.5,
+        50,
         "Target idle engine speed held by rotating cylinder fuel cuts on this "
         "map slot. Valid range: 400..3000 RPM (32..240 native counts). Lower "
         "targets give a slower chop; higher targets (e.g. 1050..1200 RPM) give "
         "higher coolant/oil flow for stationary cooldown.",
     ),
     (
-        "air_add_native", 0x02, "uint16", "Air Addition", "raw",
-        "x", "x", "0", 1, 20,
+        "air_add_native",
+        0x02,
+        "uint16",
+        "Air Addition",
+        "raw",
+        "x",
+        "x",
+        "0",
+        1,
+        20,
         "Extra idle throttle airflow added to 0xFFFF122A on this map slot. "
         "Directly controls how hard the PI controller cuts cylinders to hold "
         "Target RPM (higher air_add = deeper chop and stronger fresh-air "
         "scavenging). Valid range: 0..500 raw counts.",
     ),
     (
-        "fixed_ign_cmd", 0x04, "uint8", "Fixed Ignition Timing", "deg BTDC",
-        "110-x", "110-x", "0", 1, 5,
+        "fixed_ign_cmd",
+        0x04,
+        "uint8",
+        "Fixed Ignition Timing",
+        "deg BTDC",
+        "110-x",
+        "110-x",
+        "0",
+        1,
+        5,
         "Absolute fixed ignition timing applied while Rotational Idle is active "
         "on this map slot, disabling stock idle-ignition closed-loop fighting. "
         "Higher timing (+12..+15 deg) yields crisper torque per fired stroke; "
@@ -112,19 +160,37 @@ def _slot_controls():
         slot = index + 1
         base = contract.SLOTS_OFFSET + index * contract.SLOT_SIZE
         for field_index, (
-            key, relative, storage, label, units, expr, inverse,
-            fmt, fine, coarse, note,
+            key,
+            relative,
+            storage,
+            label,
+            units,
+            expr,
+            inverse,
+            fmt,
+            fine,
+            coarse,
+            note,
         ) in enumerate(SLOT_FIELDS):
-            controls.append(Control(
-                f"map_{slot}_{key}", base + relative, storage,
-                f"Map {slot} Rotational Idle {label.lower()}",
-                units, expr, inverse, note,
-                f"Rotational Idle Map {slot} {label}",
-                f"Rotational Idle / Map {slot}",
-                910200 + index * 20 + field_index,
-                f"Map {slot} {label.lower()}",
-                fmt, fine, coarse,
-            ))
+            controls.append(
+                Control(
+                    f"map_{slot}_{key}",
+                    base + relative,
+                    storage,
+                    f"Map {slot} Rotational Idle {label.lower()}",
+                    units,
+                    expr,
+                    inverse,
+                    note,
+                    f"Rotational Idle Map {slot} {label}",
+                    f"Rotational Idle / Map {slot}",
+                    910200 + index * 20 + field_index,
+                    f"Map {slot} {label.lower()}",
+                    fmt,
+                    fine,
+                    coarse,
+                )
+            )
     return tuple(controls)
 
 
@@ -264,27 +330,20 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
     for address, model, presentation in tables:
         key = address_key(address)
         if key in projected_maps or key in table_overrides:
-            raise ValueError(
-                f"Rotational Idle calibration address {key} collides"
-            )
+            raise ValueError(f"Rotational Idle calibration address {key} collides")
         projected_maps[key] = model
         table_overrides[key] = presentation
 
     bitwise_switches = _override_entries(projected_overrides, "bitwise_switch")
-    existing_addrs = {
-        int(str(entry.get("address", "-1")), 0)
-        for entry in bitwise_switches
-    }
+    existing_addrs = {int(str(entry.get("address", "-1")), 0) for entry in bitwise_switches}
     if enable_mask_address in existing_addrs:
         raise ValueError(
-            "Rotational Idle bitwise-switch address "
-            f"{address_key(enable_mask_address)} collides"
+            f"Rotational Idle bitwise-switch address {address_key(enable_mask_address)} collides"
         )
 
-    projected_overrides["bitwise_switch"] = (
-        deepcopy(bitwise_switches)
-        + [_enable_switch(enable_mask_address, target_rom)]
-    )
+    projected_overrides["bitwise_switch"] = deepcopy(bitwise_switches) + [
+        _enable_switch(enable_mask_address, target_rom)
+    ]
 
     projection = DefinitionProjection(
         maps=projected_maps,
@@ -299,15 +358,11 @@ def project_definition_model(maps, overrides, layout=None, target_rom=None):
         bitwise_switch_count=1,
         enable_bit_count=contract.SLOT_COUNT,
     )
-    validate_projection(
-        projection, maps, overrides, layout, target_rom=target_rom
-    )
+    validate_projection(projection, maps, overrides, layout, target_rom=target_rom)
     return projection
 
 
-def validate_projection(
-    projection, source_maps, source_overrides, layout=None, target_rom=None
-):
+def validate_projection(projection, source_maps, source_overrides, layout=None, target_rom=None):
     """Validate controls, bitwise switch, and source preservation."""
     layout = layout or load_layout()
     target_rom = target_rom or layout.rom
@@ -323,33 +378,21 @@ def validate_projection(
     ):
         raise ValueError("Rotational Idle control addresses differ")
     if projection.table_count != len(ALL_CONTROLS):
-        raise ValueError(
-            "Rotational Idle projection must contain one table per control"
-        )
+        raise ValueError("Rotational Idle projection must contain one table per control")
     if projection.bitwise_switch_count != 1:
-        raise ValueError(
-            "Rotational Idle projection must contain one bitwise switch"
-        )
+        raise ValueError("Rotational Idle projection must contain one bitwise switch")
     if projection.enable_bit_count != contract.SLOT_COUNT:
-        raise ValueError(
-            "Rotational Idle enable switch must contain five bits"
-        )
-    for address, model, presentation in _configuration_tables(
-        configuration_address
-    ):
+        raise ValueError("Rotational Idle enable switch must contain five bits")
+    for address, model, presentation in _configuration_tables(configuration_address):
         key = address_key(address)
         if projection.maps.get(key) != model:
             raise ValueError(f"Rotational Idle calibration model {key} differs")
         if projection.overrides["table"].get(key) != presentation:
-            raise ValueError(
-                f"Rotational Idle calibration presentation {key} differs"
-            )
+            raise ValueError(f"Rotational Idle calibration presentation {key} differs")
     expected = _enable_switch(enable_mask_address, target_rom)
     actual = [
         entry
-        for entry in _override_entries(
-            projection.overrides, "bitwise_switch"
-        )
+        for entry in _override_entries(projection.overrides, "bitwise_switch")
         if int(str(entry.get("address", "-1")), 0) == enable_mask_address
     ]
     if actual != [expected]:
@@ -358,9 +401,7 @@ def validate_projection(
         )
     for address, model in source_maps.items():
         if projection.maps.get(address) != model:
-            raise ValueError(
-                f"source map {address} changed during Rotational Idle projection"
-            )
+            raise ValueError(f"source map {address} changed during Rotational Idle projection")
     for address, presentation in source_overrides.get("table", {}).items():
         if projection.overrides["table"].get(address) != presentation:
             raise ValueError(

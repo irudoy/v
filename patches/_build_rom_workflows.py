@@ -40,11 +40,7 @@ from tools.hitachi_flasher import crypto as flasher_crypto
 def _scan_runtime_magics(data):
     """Return any known runtime configuration magic headers found at or above 0x8200."""
     body = data[rom_supersessions.LOW_ROM_END :]
-    return tuple(
-        magic.decode("ascii")
-        for magic in RUNTIME_MAGIC_HEADERS
-        if magic in body
-    )
+    return tuple(magic.decode("ascii") for magic in RUNTIME_MAGIC_HEADERS if magic in body)
 
 
 def _facade_build_image():
@@ -63,14 +59,8 @@ def build_superseded_image(
     """Build a complete runtime image on declared target v3 and splice source v2 low-ROM."""
     source = bytes(source)
     try:
-        registry = (
-            rom_supersessions.load_registry()
-            if supersessions is None
-            else supersessions
-        )
-        rom_supersessions.check_single_hop_acyclic(
-            registry, source_name=source_name
-        )
+        registry = rom_supersessions.load_registry() if supersessions is None else supersessions
+        rom_supersessions.check_single_hop_acyclic(registry, source_name=source_name)
         source_rom_id = rom_supersessions.extract_embedded_rom_id(source)
     except rom_supersessions.SupersessionError as error:
         raise BuildError(f"{source_name}: {error}") from error
@@ -136,10 +126,7 @@ def build_superseded_image(
     splice_offset = rom_supersessions.LOW_ROM_END
     if source_rom_id in registered_images:
         stock_v2 = registered_images[source_rom_id].data
-        if (
-            source[splice_offset:] != stock_v2[splice_offset:]
-            and not discard_source_calibrations
-        ):
+        if source[splice_offset:] != stock_v2[splice_offset:] and not discard_source_calibrations:
             raise BuildError(
                 f"{source_name}: source {source_rom_id} differs from registered stock "
                 "above 0x8200; pass --discard-source-calibrations to explicitly "
@@ -181,9 +168,7 @@ def build_superseded_image(
             f"target size {len(built_v3.data):#x}"
         )
     if spliced[:splice_offset] != source[:splice_offset]:
-        raise BuildError(
-            f"{source_name}: spliced low-ROM [0x0000..0x8200) differs from source"
-        )
+        raise BuildError(f"{source_name}: spliced low-ROM [0x0000..0x8200) differs from source")
     if spliced[splice_offset:] != built_v3.data[splice_offset:]:
         raise BuildError(
             f"{source_name}: spliced application [0x8200..end) differs from built {target_rom}"
@@ -301,35 +286,31 @@ def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None)
                     "with an explicit profile or with Rolling Launch disabled"
                 )
             calibration = extraction.rolling
-            name, scope, origin, digest = (
-                "Preserved input settings", selected, source_name, None
-            )
+            name, scope, origin, digest = ("Preserved input settings", selected, source_name, None)
         else:
             if not isinstance(profile, Profile):
                 raise BuildError("profile must be a build_rom.Profile")
             calibration = profile.calibration
             # The build refuses a profile of another ROM scope.
             name, scope, origin, digest = (
-                profile.name, profile.rom, profile.source, profile.sha256
+                profile.name,
+                profile.rom,
+                profile.source,
+                profile.sha256,
             )
         target = runtime_targets.load_runtime_target(selected)
         default_cf = map_switching_cruise_free.CruiseFreeConfig()
         default_ee = map_switching_eeprom.EepromPersistenceConfig()
         ms_cfg = (
             profile.map_switching
-            if explicit
-            and (
-                profile.map_switching_explicit
-                or profile.map_switching != default_cf
-            )
+            if explicit and (profile.map_switching_explicit or profile.map_switching != default_cf)
             else extraction.map_switching or default_cf
         )
         ee_cfg = (
             profile.map_switching_eeprom
             if explicit
             and (
-                profile.map_switching_eeprom_explicit
-                or profile.map_switching_eeprom != default_ee
+                profile.map_switching_eeprom_explicit or profile.map_switching_eeprom != default_ee
             )
             else extraction.map_switching_eeprom or default_ee
         )
@@ -337,30 +318,31 @@ def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None)
         ri_cfg = (
             profile.rotational_idle
             if explicit
-            and (
-                profile.rotational_idle_explicit
-                or profile.rotational_idle != default_ri
-            )
+            and (profile.rotational_idle_explicit or profile.rotational_idle != default_ri)
             else extraction.rotational_idle or default_ri
         )
         default_lt = _default_live_tuning_for_scope(selected)
         lt_overridden = explicit and (
-            profile.live_tuning_explicit
-            or profile.live_tuning != default_lt
+            profile.live_tuning_explicit or profile.live_tuning != default_lt
         )
-        lt_cfg = (
-            profile.live_tuning
-            if lt_overridden
-            else extraction.live_tuning or default_lt
+        lt_cfg = profile.live_tuning if lt_overridden else extraction.live_tuning or default_lt
+        profile = Profile(
+            name=name,
+            rom=scope,
+            calibration=calibration,
+            telemetry=extraction.telemetry or can_telemetry.default_configuration(),
+            source=origin,
+            sha256=digest,
+            map_switching=ms_cfg,
+            map_switching_eeprom=ee_cfg,
+            rotational_idle=ri_cfg,
+            live_tuning=lt_cfg,
+            live_tuning_explicit=lt_overridden,
         )
-        profile = Profile(name=name, rom=scope, calibration=calibration,
-                          telemetry=extraction.telemetry or can_telemetry.default_configuration(),
-                          source=origin, sha256=digest, map_switching=ms_cfg,
-                          map_switching_eeprom=ee_cfg, rotational_idle=ri_cfg,
-                          live_tuning=lt_cfg,
-                          live_tuning_explicit=lt_overridden)
         fresh = _facade_build_image()(
-            target.stock_image.data, rom=selected, profile=profile,
+            target.stock_image.data,
+            rom=selected,
+            profile=profile,
             source_name=f"{selected} stock",
         )
         application = apply_calibration.apply(
@@ -369,20 +351,26 @@ def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None)
         # calibration_file v1 pins [settings] to ("rolling_launch", "can_telemetry");
         # map_switching, EEPROM, rotational_idle, and live_tuning travel via Profile.
         if any(
-            state != "matched"
-            and not (explicit and component == "rolling_launch")
+            state != "matched" and not (explicit and component == "rolling_launch")
             for component, state in application.settings
         ):
             raise BuildError("upgrade settings do not match the extracted source")
         # The fresh build replaces a historical endpoint, whose writes may lie
         # outside the current component write sets.
         changed, permitted, checksum_changed = _validate_preservation(
-            source, application.data,
-            _component_offsets(target.map_layout, target.rolling_layout, target.telemetry_layout,
-                               target.checksum_layout, ri_layout=target.rotational_idle_layout,
-                               lt_layout=target.live_tuning_layout)
+            source,
+            application.data,
+            _component_offsets(
+                target.map_layout,
+                target.rolling_layout,
+                target.telemetry_layout,
+                target.checksum_layout,
+                ri_layout=target.rotational_idle_layout,
+                lt_layout=target.live_tuning_layout,
+            )
             | runtime_endpoints.historical_write_offsets(selected),
-            target.checksum_layout)
+            target.checksum_layout,
+        )
         checksums = rom_checksums.require_valid(source, target.checksum_layout, source_name)
     except (ValueError, runtime_targets.RuntimeTargetError) as error:
         raise BuildError(str(error)) from error
@@ -391,19 +379,25 @@ def upgrade_image(source, *, rom=AUTO_ROM, source_name="<memory>", profile=None)
         # The application derives E again from the transferred F table.
         span = target.rolling_layout.efficiency
         efficiency = bytes(application.data[span.start : span.end])
-    return replace(fresh, data=application.data, source_sha256=sha256(source),
-                   rolling_efficiency=efficiency,
-                   source_checksums=checksums.stored,
-                   output_sha256=sha256(application.data), output_md5=md5(application.data),
-                   output_checksums=application.output_checksums,
-                   changed_bytes=changed, permitted_write_bytes=permitted,
-                   checksum_changed_bytes=checksum_changed,
-                   calibration_transfer={
-                       "source_runtime": dict(extraction.calibration.source[1:]),
-                       "settings": dict(application.settings),
-                       "elements": len(extraction.calibration.elements),
-                       "fresh_build_sha256": fresh.output_sha256,
-                   })
+    return replace(
+        fresh,
+        data=application.data,
+        source_sha256=sha256(source),
+        rolling_efficiency=efficiency,
+        source_checksums=checksums.stored,
+        output_sha256=sha256(application.data),
+        output_md5=md5(application.data),
+        output_checksums=application.output_checksums,
+        changed_bytes=changed,
+        permitted_write_bytes=permitted,
+        checksum_changed_bytes=checksum_changed,
+        calibration_transfer={
+            "source_runtime": dict(extraction.calibration.source[1:]),
+            "settings": dict(application.settings),
+            "elements": len(extraction.calibration.elements),
+            "fresh_build_sha256": fresh.output_sha256,
+        },
+    )
 
 
 def default_output_path(source):
@@ -507,14 +501,11 @@ def manifest_data(result, input_path, output_path):
         "stages": {
             "map_switching_sha256": result.map_stage_sha256,
             "rolling_launch_sha256": result.rolling_stage_sha256,
-            "can_telemetry_sha256": (
-                result.telemetry_stage_sha256 or result.output_sha256
-            ),
+            "can_telemetry_sha256": (result.telemetry_stage_sha256 or result.output_sha256),
             **(
                 {
                     "rotational_idle_sha256": (
-                        result.rotational_idle_stage_sha256
-                        or result.output_sha256
+                        result.rotational_idle_stage_sha256 or result.output_sha256
                     )
                 }
                 if result.rotational_idle_instruction_count > 0
@@ -548,36 +539,22 @@ def manifest_data(result, input_path, output_path):
             "map_instruction_count": result.map_instruction_count,
             "rolling_instruction_count": result.rolling_instruction_count,
             "rolling_code_entry_count": result.rolling_code_entry_count,
-            "telemetry_instruction_count": (
-                result.telemetry_instruction_count
-            ),
-            "telemetry_code_entry_count": (
-                result.telemetry_code_entry_count
-            ),
+            "telemetry_instruction_count": (result.telemetry_instruction_count),
+            "telemetry_code_entry_count": (result.telemetry_code_entry_count),
             "diagnostic_count": result.diagnostic_count,
             **(
                 {
-                    "rotational_idle_instruction_count": (
-                        result.rotational_idle_instruction_count
-                    ),
-                    "rotational_idle_code_entry_count": (
-                        result.rotational_idle_code_entry_count
-                    ),
-                    "rotational_idle_diagnostic_count": (
-                        result.rotational_idle_diagnostic_count
-                    ),
+                    "rotational_idle_instruction_count": (result.rotational_idle_instruction_count),
+                    "rotational_idle_code_entry_count": (result.rotational_idle_code_entry_count),
+                    "rotational_idle_diagnostic_count": (result.rotational_idle_diagnostic_count),
                 }
                 if result.rotational_idle_instruction_count > 0
                 else {}
             ),
             **(
                 {
-                    "live_tuning_instruction_count": (
-                        result.live_tuning_instruction_count
-                    ),
-                    "live_tuning_code_entry_count": (
-                        result.live_tuning_code_entry_count
-                    ),
+                    "live_tuning_instruction_count": (result.live_tuning_instruction_count),
+                    "live_tuning_code_entry_count": (result.live_tuning_code_entry_count),
                 }
                 if result.live_tuning_instruction_count > 0
                 else {}
@@ -587,25 +564,32 @@ def manifest_data(result, input_path, output_path):
     if result.calibration_transfer is not None:
         document["calibration_transfer"] = result.calibration_transfer
         if result.live_tuning_instruction_count > 0:
-            document["stages"]["live_tuning_sha256"] = result.calibration_transfer["fresh_build_sha256"]
+            document["stages"]["live_tuning_sha256"] = result.calibration_transfer[
+                "fresh_build_sha256"
+            ]
         elif result.rotational_idle_instruction_count > 0:
-            document["stages"]["rotational_idle_sha256"] = result.calibration_transfer["fresh_build_sha256"]
+            document["stages"]["rotational_idle_sha256"] = result.calibration_transfer[
+                "fresh_build_sha256"
+            ]
         else:
-            document["stages"]["can_telemetry_sha256"] = result.calibration_transfer["fresh_build_sha256"]
+            document["stages"]["can_telemetry_sha256"] = result.calibration_transfer[
+                "fresh_build_sha256"
+            ]
         document["stages"]["calibration_sha256"] = result.output_sha256
     if result.supersession is not None:
         document["supersession"] = result.supersession
         if result.live_tuning_instruction_count > 0:
             document["stages"]["live_tuning_sha256"] = result.supersession["target_built_sha256"]
         elif result.rotational_idle_instruction_count > 0:
-            document["stages"]["rotational_idle_sha256"] = result.supersession["target_built_sha256"]
+            document["stages"]["rotational_idle_sha256"] = result.supersession[
+                "target_built_sha256"
+            ]
         else:
             document["stages"]["can_telemetry_sha256"] = result.supersession["target_built_sha256"]
         document["stages"]["supersession_splice_sha256"] = result.output_sha256
     if result.retained_checksum_calculations:
         document["audit"]["retained_checksums"] = {
-            field: {"stored": getattr(result.output_checksums, field),
-                    "calculated": calculated}
+            field: {"stored": getattr(result.output_checksums, field), "calculated": calculated}
             for field, calculated in result.retained_checksum_calculations
         }
     return document
@@ -616,19 +600,18 @@ def artifact_contents(result, input_path, output_path):
     sha_path = output_path.with_name(f"{output_path.name}.sha256")
     md5_path = output_path.with_name(f"{output_path.name}.md5")
     manifest_path = output_path.with_name(f"{output_path.name}.manifest.json")
-    manifest = json.dumps(
-        manifest_data(result, input_path, output_path),
-        indent=2,
-        sort_keys=True,
-    ) + "\n"
+    manifest = (
+        json.dumps(
+            manifest_data(result, input_path, output_path),
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n"
+    )
     return {
         output_path: result.data,
-        sha_path: (
-            f"{result.output_sha256} *{output_path.name}\n".encode("ascii")
-        ),
-        md5_path: (
-            f"{result.output_md5} *{output_path.name}\n".encode("ascii")
-        ),
+        sha_path: (f"{result.output_sha256} *{output_path.name}\n".encode("ascii")),
+        md5_path: (f"{result.output_md5} *{output_path.name}\n".encode("ascii")),
         manifest_path: manifest.encode("utf-8"),
     }
 
@@ -637,9 +620,7 @@ def write_artifacts(result, input_path, output_path):
     """Create all output artifacts exclusively or accept an identical set."""
     artifacts = artifact_contents(result, input_path, output_path)
     try:
-        return apply_map_switching._publish_artifacts(
-            artifacts, Path(output_path)
-        )
+        return apply_map_switching._publish_artifacts(artifacts, Path(output_path))
     except apply_map_switching.PatchError as error:
         raise BuildError(str(error)) from error
 

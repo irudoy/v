@@ -71,9 +71,7 @@ def test_changed_unit_derives_locks_that_the_strict_path_accepts():
     changed, counted, blobs, locks = changed_table()
     tables = changed.assembly_unit_by_key["tables"]
     assert counted.assembly_unit_by_key["tables"].data_bytes == tables.data_bytes + 1
-    assert [field for field, _before, _after in can_telemetry_locks.changes(
-        changed, locks
-    )] == [
+    assert [field for field, _before, _after in can_telemetry_locks.changes(changed, locks)] == [
         "tables.expected_sha256",
         "tables.data_bytes",
         "expected_composition_sha256",
@@ -83,9 +81,7 @@ def test_changed_unit_derives_locks_that_the_strict_path_accepts():
     assert result.sha256 == locks.expected_composition_sha256
     with pytest.raises(ValueError, match="tables: blob SHA-256 is"):
         can_telemetry_compose.compose(layout=counted, blobs=blobs)
-    stale = replace(
-        locked, expected_composition_sha256=changed.expected_composition_sha256
-    )
+    stale = replace(locked, expected_composition_sha256=changed.expected_composition_sha256)
     with pytest.raises(ValueError, match="default telemetry composition SHA-256"):
         can_telemetry_compose.compose(layout=stale, blobs=blobs)
 
@@ -97,17 +93,13 @@ def test_rendered_layout_differs_in_the_changed_lock_lines_alone():
     before = text.splitlines(keepends=True)
     after = rendered.splitlines(keepends=True)
     assert len(before) == len(after)
-    differing = [
-        (old, new) for old, new in zip(before, after) if old != new
-    ]
+    differing = [(old, new) for old, new in zip(before, after) if old != new]
     assert [old.split("=")[0].strip() for old, _new in differing] == [
         "expected_composition_sha256",
         "expected_sha256",
         "data_bytes",
     ]
-    assert can_telemetry_locks.load_text(rendered) == can_telemetry_locks.apply(
-        layout, locks
-    )
+    assert can_telemetry_locks.load_text(rendered) == can_telemetry_locks.apply(layout, locks)
 
 
 @pytest.mark.parametrize(
@@ -118,9 +110,7 @@ def test_rendered_layout_differs_in_the_changed_lock_lines_alone():
             r"unit 'wrappers' lacks \['instruction_count'\]",
         ),
         (
-            lambda text: text.replace(
-                "data_bytes = 42\n", "data_bytes = 42\ndata_bytes = 42\n", 1
-            ),
+            lambda text: text.replace("data_bytes = 42\n", "data_bytes = 42\ndata_bytes = 42\n", 1),
             "wrappers.data_bytes is declared twice",
         ),
         (
@@ -142,9 +132,7 @@ def test_rendered_layout_differs_in_the_changed_lock_lines_alone():
             "data_bytes precedes the unit key",
         ),
         (
-            lambda text: re.sub(
-                r'expected_composition_sha256 = "[0-9a-f]{64}"\n', "", text
-            ),
+            lambda text: re.sub(r'expected_composition_sha256 = "[0-9a-f]{64}"\n', "", text),
             "expected_composition_sha256 is not declared",
         ),
     ),
@@ -182,6 +170,4 @@ def test_derivation_refuses_incomplete_or_resized_blobs():
     with pytest.raises(
         can_telemetry_locks.LockError, match="tables: blob has 511 bytes, expected 512"
     ):
-        can_telemetry_locks.derive(
-            layout, parsed, {**blobs, "tables": blobs["tables"][:-1]}
-        )
+        can_telemetry_locks.derive(layout, parsed, {**blobs, "tables": blobs["tables"][:-1]})

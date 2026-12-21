@@ -37,10 +37,7 @@ FLAG_CRUISE_FREE_ENABLED = 0x02
 FLAG_TACH_ALLOWED = 0x04
 FLAG_MIL_ENABLED = 0x08
 VALID_FLAGS_MASK = (
-    FLAG_ASCD_ENABLED
-    | FLAG_CRUISE_FREE_ENABLED
-    | FLAG_TACH_ALLOWED
-    | FLAG_MIL_ENABLED
+    FLAG_ASCD_ENABLED | FLAG_CRUISE_FREE_ENABLED | FLAG_TACH_ALLOWED | FLAG_MIL_ENABLED
 )
 
 MIL_MASK = 0x20
@@ -119,9 +116,7 @@ class CruiseFreeConfig:
             < self.app_press_min
             <= min(self.app1_max_valid, self.app2_max_valid)
         ):
-            raise ValueError(
-                "app_release_max < app_press_min must lie within valid APP bounds"
-            )
+            raise ValueError("app_release_max < app_press_min must lie within valid APP bounds")
         if not 1 <= self.menu_timeout_ticks <= 0xFFFF:
             raise ValueError("menu_timeout_ticks must lie in 1..65535")
         if not 1 <= self.debounce_ticks <= 255:
@@ -158,9 +153,7 @@ class CruiseFreeConfig:
     @classmethod
     def from_bytes(cls, data: bytes) -> CruiseFreeConfig:
         if len(data) != CONFIG_SIZE:
-            raise ValueError(
-                f"cruise-free configuration must be {CONFIG_SIZE} bytes"
-            )
+            raise ValueError(f"cruise-free configuration must be {CONFIG_SIZE} bytes")
         (
             magic,
             version,
@@ -282,11 +275,7 @@ def advance_stationary(
 
     age = min(0xFF, state.age + 1)
     observed = bool(state.flags & STATIONARY_OBSERVED_BIT)
-    if (
-        observed
-        and state.last_raw_speed == 0
-        and age <= config.age_limit_ticks
-    ):
+    if observed and state.last_raw_speed == 0 and age <= config.age_limit_ticks:
         return StationaryState(
             flags=STATIONARY_OBSERVED_BIT | STATIONARY_VALID_BIT,
             age=age,
@@ -347,9 +336,7 @@ def _clear_cf_transient(
     )
 
 
-def _clear_menu_transient(
-    state: CruiseFreeState, *, clear_tach: bool = True
-) -> CruiseFreeState:
+def _clear_menu_transient(state: CruiseFreeState, *, clear_tach: bool = True) -> CruiseFreeState:
     tach_mode = TachMode.OFF if clear_tach else state.tach_mode
     tach_slot = 0 if clear_tach else state.tach_slot
     return replace(
@@ -370,9 +357,7 @@ def _wipe_invalid_state(
         debounce=0,
         tach_mode=TachMode.OFF,
         tach_slot=0,
-        last_reason=(
-            int(last_reason) if last_reason is not None else state.last_reason
-        ),
+        last_reason=(int(last_reason) if last_reason is not None else state.last_reason),
         active_source=state.active_source,
         menu_phase=MenuPhase.IDLE,
         menu_slot=0,

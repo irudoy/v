@@ -2,6 +2,7 @@
 """Static source parser, SH-2E mnemonic auditor, and payload manifest helpers
 for JK08A Launch Control (LCCF v1).
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -127,7 +128,9 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedUnit]:
             region = layout.code_region_by_key[rkey]
             actual = pu.labels.get(label)
             if actual != region.entry:
-                raise ValueError(f"{unit.key}: label {label} at {actual}, expected {region.entry:#010x}")
+                raise ValueError(
+                    f"{unit.key}: label {label} at {actual}, expected {region.entry:#010x}"
+                )
         ic = sum(1 for st in pu.statements if st.kind == "instruction")
         db = sum(st.size for st in pu.statements if st.kind != "instruction")
         if ic != unit.instruction_count or db != unit.data_bytes:
@@ -150,7 +153,9 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedUnit]:
             )
 
     # Verify every cross-layer literal against Map Switching layout entries.
-    ms_regions = {region.key: region.entry for region in base_layout_model.load_layout().code_regions}
+    ms_regions = {
+        region.key: region.entry for region in base_layout_model.load_layout().code_regions
+    }
     for src_unit, lit_label, ms_region_key in EXTERNAL_MAP_SWITCHING_ENTRIES:
         src_pu = parsed[src_unit]
         lit_addr = src_pu.labels[lit_label]

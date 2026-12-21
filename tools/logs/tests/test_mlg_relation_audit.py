@@ -14,12 +14,8 @@ def synthetic_values(calibration, index):
     rpm = 60 + step % 200
     maf_b1 = 100 + (step * 37) % 600
     maf_b2 = maf_b1 + 2
-    output_a, output_b, total = mlg_relation_audit.maf_total_raw(
-        calibration, maf_b1, maf_b2
-    )
-    bfs = mlg_relation_audit.bfs_reference_raw(
-        calibration, output_a + output_b, 2 * rpm
-    )
+    output_a, output_b, total = mlg_relation_audit.maf_total_raw(calibration, maf_b1, maf_b2)
+    bfs = mlg_relation_audit.bfs_reference_raw(calibration, output_a + output_b, 2 * rpm)
     duty = 20 + index % 150
     final = 12 + index % 30
     knock = -307 if 100 <= index < 110 else 0
@@ -34,9 +30,7 @@ def synthetic_values(calibration, index):
         "maf_b2_raw": maf_b2,
         "maf_total_raw": total,
         "bfs_raw": bfs,
-        "calculated_load_raw": calculated_load_raw(
-            bfs, rpm, calibration.calculated_load_reference
-        ),
+        "calculated_load_raw": calculated_load_raw(bfs, rpm, calibration.calculated_load_reference),
         "af_state_factor_raw": 0x4000,
         "fuel_inhibit_mask": 0x3F if 200 <= index < 205 else 0,
         "stft_b1_raw": 0x6400,
@@ -115,19 +109,23 @@ def write_synthetic_log(
         for bank in (1, 2):
             source = f"intake_cvtc_duty_command_b{bank}_raw"
             if source not in present:
-                bindings.append(recording.FieldBinding(
-                    mlvlg.FieldSpec(f"Intake CVTC duty command B{bank}", "%", "CVTC"),
-                    source,
-                ))
+                bindings.append(
+                    recording.FieldBinding(
+                        mlvlg.FieldSpec(f"Intake CVTC duty command B{bank}", "%", "CVTC"),
+                        source,
+                    )
+                )
         for source, name, unit, cat in (
             ("calculated_load_raw", "Calculated load", "%", "Air & Load"),
             ("coolant_raw", "Coolant temp raw", "raw", "Temperatures"),
         ):
             if source not in present:
-                bindings.append(recording.FieldBinding(
-                    mlvlg.FieldSpec(name, unit, cat),
-                    source,
-                ))
+                bindings.append(
+                    recording.FieldBinding(
+                        mlvlg.FieldSpec(name, unit, cat),
+                        source,
+                    )
+                )
     specs = [binding.spec for binding in bindings]
     with path.open("wb") as stream:
         writer = mlvlg.StreamWriter(stream, specs, 1_789_600_000)
@@ -164,22 +162,14 @@ class MlgRelationAuditTest(unittest.TestCase):
         self.assertEqual(calibration.load_scaler, 0x6A5A)
 
     def test_maf_total_and_bfs_reference_follow_the_exact_formulas(self):
-        output_a, output_b, total = mlg_relation_audit.maf_total_raw(
-            self.calibration, 0, 0
-        )
+        output_a, output_b, total = mlg_relation_audit.maf_total_raw(self.calibration, 0, 0)
         self.assertEqual((output_a, output_b), (211, 222))
         self.assertEqual(total, 105 * 433 // 256)
-        self.assertEqual(
-            mlg_relation_audit.bfs_reference_raw(self.calibration, 0, 100), 0
-        )
-        reference = mlg_relation_audit.bfs_reference_raw(
-            self.calibration, 20000, 400
-        )
+        self.assertEqual(mlg_relation_audit.bfs_reference_raw(self.calibration, 0, 100), 0)
+        reference = mlg_relation_audit.bfs_reference_raw(self.calibration, 20000, 400)
         fixed = min((109 * 26806 * 20000 // 256) // (3 * 400), 0x726F9)
         self.assertEqual(reference, fixed * 9163 // 65536)
-        floored = mlg_relation_audit.bfs_reference_raw(
-            self.calibration, 20000, 10
-        )
+        floored = mlg_relation_audit.bfs_reference_raw(self.calibration, 20000, 10)
         self.assertEqual(
             floored,
             mlg_relation_audit.bfs_reference_raw(self.calibration, 20000, 64),
@@ -206,22 +196,16 @@ class MlgRelationAuditTest(unittest.TestCase):
         self.assertAlmostEqual(result["intake_duty_b1_correlation"], 1.0)
         self.assertEqual(result["intake_duty_b2_monitor_minus_command_mean"], 1)
 
-        self.assertEqual(
-            result["intake_cvtc_b1_steady_target_sample_count"], 280
-        )
+        self.assertEqual(result["intake_cvtc_b1_steady_target_sample_count"], 280)
         self.assertEqual(result["intake_cvtc_b1_steady_target_within_two_share"], 1.0)
         self.assertEqual(result["intake_cvtc_b2_steady_target_error_p5"], -1)
-        self.assertEqual(
-            result["exhaust_cvtc_b1_steady_target_sample_count"], 260
-        )
+        self.assertEqual(result["exhaust_cvtc_b1_steady_target_sample_count"], 260)
         self.assertEqual(result["exhaust_cvtc_b2_steady_target_error_p95"], 2)
 
         self.assertGreater(result["maf_chain_steady_sample_count"], 0)
         self.assertEqual(result["maf_chain_exact_share"], 1.0)
         self.assertEqual(result["maf_chain_within_one_share"], 1.0)
-        self.assertAlmostEqual(
-            result["maf_total_over_transfer_sum_median"], 105 / 256, places=3
-        )
+        self.assertAlmostEqual(result["maf_total_over_transfer_sum_median"], 105 / 256, places=3)
 
         self.assertEqual(result["calculated_load_same_record_exact_share"], 1.0)
         self.assertLess(result["calculated_load_prior_record_exact_share"], 1.0)
@@ -231,9 +215,7 @@ class MlgRelationAuditTest(unittest.TestCase):
 
         self.assertEqual(result["injection_b1_closed_loop_sample_count"], 295)
         self.assertAlmostEqual(result["injection_b1_closed_loop_slope"], 0.885, places=2)
-        self.assertAlmostEqual(
-            result["injection_b1_closed_loop_intercept_raw"], 45, delta=1
-        )
+        self.assertAlmostEqual(result["injection_b1_closed_loop_intercept_raw"], 45, delta=1)
         self.assertAlmostEqual(result["injection_b2_closed_loop_slope"], 0.885, places=2)
         self.assertGreater(result["injection_b2_closed_loop_correlation"], 0.999)
 
@@ -355,10 +337,7 @@ class MlgRelationAuditTest(unittest.TestCase):
             log = Path(directory) / "earlier.mlg"
             specs = [
                 mlvlg.FieldSpec("Date", "sec", "Time", mlvlg.MLG_U32, mlvlg.MLG_DATE),
-                *(
-                    mlvlg.FieldSpec(name, "Nm*", "Engine", scale=0.1)
-                    for name in values
-                ),
+                *(mlvlg.FieldSpec(name, "Nm*", "Engine", scale=0.1) for name in values),
             ]
             with log.open("wb") as stream:
                 writer = mlvlg.StreamWriter(stream, specs, 1_789_600_000)
@@ -376,18 +355,25 @@ class MlgRelationAuditTest(unittest.TestCase):
 
     def test_a_missing_channel_names_the_channel_it_expects(self):
         source = mlg_relation_audit.Recording(
-            Path("bare.mlg"), "0" * 64, (), {"tick16": [1.0]}, 1,
+            Path("bare.mlg"),
+            "0" * 64,
+            (),
+            {"tick16": [1.0]},
+            1,
         )
         self.assertEqual(
             mlg_relation_audit.missing_channels(
                 source,
-                ("tick16", "engine_torque_state_raw",
-                 "intake_cvtc_duty_command_b1_raw", "unknown_raw"),
+                (
+                    "tick16",
+                    "engine_torque_state_raw",
+                    "intake_cvtc_duty_command_b1_raw",
+                    "unknown_raw",
+                ),
             ),
             [
                 'engine_torque_state_raw (channel "Gross torque-model count")',
-                'intake_cvtc_duty_command_b1_raw '
-                '(channel "Intake CVTC duty command B1")',
+                'intake_cvtc_duty_command_b1_raw (channel "Intake CVTC duty command B1")',
                 "unknown_raw",
             ],
         )
@@ -410,21 +396,15 @@ class MlgRelationAuditTest(unittest.TestCase):
             log = Path(directory) / "sparse.mlg"
             write_synthetic_log(log, self.calibration, producer=sparse_values)
             decoded = mlg_relation_audit.read_recording(log)
-        self.assertTrue(
-            math.isnan(decoded.columns["exhaust_cvtc_actual_b1_raw"][50])
-        )
+        self.assertTrue(math.isnan(decoded.columns["exhaust_cvtc_actual_b1_raw"][50]))
         result = mlg_relation_audit.audit_recording(
             decoded, self.calibration, hold=6, target_hold=20
         )
 
         self.assertEqual(result["record_count"], 300)
         self.assertEqual(result["intake_duty_b1_nonzero_pair_count"], 290)
-        self.assertEqual(
-            result["exhaust_cvtc_b2_steady_target_sample_count"], 250
-        )
-        self.assertEqual(
-            result["exhaust_cvtc_b1_steady_target_sample_count"], 180
-        )
+        self.assertEqual(result["exhaust_cvtc_b2_steady_target_sample_count"], 250)
+        self.assertEqual(result["exhaust_cvtc_b1_steady_target_sample_count"], 180)
         self.assertEqual(result["exhaust_cvtc_b1_steady_target_within_two_share"], 1.0)
         self.assertEqual(result["maf_chain_exact_share"], 1.0)
         self.assertEqual(result["calculated_load_same_record_comparison_count"], 290)
@@ -441,25 +421,38 @@ class MlgRelationAuditTest(unittest.TestCase):
 
     def test_a_channel_without_any_value_is_absent(self):
         source = mlg_relation_audit.Recording(
-            Path("absent.mlg"), "0" * 64, (),
-            {"final_timing_raw": [math.nan] * 3, "apc_command_raw": [98.0] * 3}, 3,
+            Path("absent.mlg"),
+            "0" * 64,
+            (),
+            {"final_timing_raw": [math.nan] * 3, "apc_command_raw": [98.0] * 3},
+            3,
         )
         self.assertEqual(mlg_relation_audit.audit_timing_command(source), {})
 
     def test_live_only_recording_reports_unavailable_latch_comparison(self):
         source = mlg_relation_audit.Recording(
-            Path("live.mlg"), "0" * 64, (),
-            {"intake_cvtc_duty_b1_raw": [20.0], "intake_cvtc_duty_b2_raw": [30.0]}, 1,
+            Path("live.mlg"),
+            "0" * 64,
+            (),
+            {"intake_cvtc_duty_b1_raw": [20.0], "intake_cvtc_duty_b2_raw": [30.0]},
+            1,
         )
         result = mlg_relation_audit.audit_duty_pairs(source)
-        self.assertEqual(result, {"intake_duty_b1_pair_available": False,
-                                  "intake_duty_b2_pair_available": False})
+        self.assertEqual(
+            result, {"intake_duty_b1_pair_available": False, "intake_duty_b2_pair_available": False}
+        )
 
     def test_rotating_injection_angle_reports_only_observed_range(self):
-        source = mlg_relation_audit.Recording(Path("rotating.mlg"), "0" * 64, (),
-            {"injection_end_angle_raw": [float("nan"), 300.0, 300.0, 330.0]}, 4)
-        self.assertEqual(mlg_relation_audit.audit_states(source),
-                         {"injection_end_angle_raw_range": [300, 330]})
+        source = mlg_relation_audit.Recording(
+            Path("rotating.mlg"),
+            "0" * 64,
+            (),
+            {"injection_end_angle_raw": [float("nan"), 300.0, 300.0, 330.0]},
+            4,
+        )
+        self.assertEqual(
+            mlg_relation_audit.audit_states(source), {"injection_end_angle_raw_range": [300, 330]}
+        )
 
     def test_toml_value_formatting(self):
         self.assertEqual(mlg_relation_audit.format_value(3), "3")

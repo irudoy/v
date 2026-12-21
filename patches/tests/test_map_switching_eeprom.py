@@ -18,9 +18,7 @@ class RecordAndRecoveryTest(unittest.TestCase):
             flags=0, write_delay_ticks=75, wip_timeout_ticks=8, max_retries_per_slot=3
         )
         self.assertFalse(disabled.enabled)
-        self.assertEqual(
-            ee.EepromPersistenceConfig.from_bytes(disabled.to_bytes()), disabled
-        )
+        self.assertEqual(ee.EepromPersistenceConfig.from_bytes(disabled.to_bytes()), disabled)
         for bad in (
             b"XXXX" + raw[4:],
             raw[:4] + b"\x02" + raw[5:],
@@ -69,19 +67,19 @@ class RecordAndRecoveryTest(unittest.TestCase):
 
     def test_upper_page_bytes_16_to_31_preserved(self):
         dev = ee.M95320Device()
-        dev.memory[ee.PAGE_A_ADDRESS + 16:ee.PAGE_A_ADDRESS + 32] = bytes(range(16, 32))
-        dev.memory[ee.PAGE_B_ADDRESS + 16:ee.PAGE_B_ADDRESS + 32] = bytes(range(32, 48))
+        dev.memory[ee.PAGE_A_ADDRESS + 16 : ee.PAGE_A_ADDRESS + 32] = bytes(range(16, 32))
+        dev.memory[ee.PAGE_B_ADDRESS + 16 : ee.PAGE_B_ADDRESS + 32] = bytes(range(32, 48))
         state = ee.PersistenceState()
         self.assertEqual(ee.boot_restore(dev, state), 0)
         for _ in range(30):
             ee.step_persistence(dev, state, active_slot_index=2, write_delay_ticks=3)
         self.assertEqual(state.committed_slot, 3)
         self.assertEqual(
-            bytes(dev.memory[ee.PAGE_A_ADDRESS + 16:ee.PAGE_A_ADDRESS + 32]),
+            bytes(dev.memory[ee.PAGE_A_ADDRESS + 16 : ee.PAGE_A_ADDRESS + 32]),
             bytes(range(16, 32)),
         )
         self.assertEqual(
-            bytes(dev.memory[ee.PAGE_B_ADDRESS + 16:ee.PAGE_B_ADDRESS + 32]),
+            bytes(dev.memory[ee.PAGE_B_ADDRESS + 16 : ee.PAGE_B_ADDRESS + 32]),
             bytes(range(32, 48)),
         )
 
@@ -156,8 +154,12 @@ class SteppedWriterTest(unittest.TestCase):
 
         # Stock busy or inhibit blocks starting a write.
         for _ in range(10):
-            ee.step_persistence(dev, state, active_slot_index=2, stock_busy=True, write_delay_ticks=1)
-            ee.step_persistence(dev, state, active_slot_index=2, inhibited=True, write_delay_ticks=1)
+            ee.step_persistence(
+                dev, state, active_slot_index=2, stock_busy=True, write_delay_ticks=1
+            )
+            ee.step_persistence(
+                dev, state, active_slot_index=2, inhibited=True, write_delay_ticks=1
+            )
         self.assertEqual(state.phase, ee.PHASE_IDLE)
         self.assertEqual(state.retry_count, 0)
 
@@ -193,8 +195,12 @@ class SteppedWriterTest(unittest.TestCase):
 
         # Equal generation ambiguity falls back to Map 1 and inhibits all writes.
         ambig_dev = ee.M95320Device()
-        ambig_dev.memory[ee.PAGE_A_ADDRESS:ee.PAGE_A_ADDRESS + 32] = ee.PersistenceRecord(2, 5).page_bytes()
-        ambig_dev.memory[ee.PAGE_B_ADDRESS:ee.PAGE_B_ADDRESS + 32] = ee.PersistenceRecord(4, 5).page_bytes()
+        ambig_dev.memory[ee.PAGE_A_ADDRESS : ee.PAGE_A_ADDRESS + 32] = ee.PersistenceRecord(
+            2, 5
+        ).page_bytes()
+        ambig_dev.memory[ee.PAGE_B_ADDRESS : ee.PAGE_B_ADDRESS + 32] = ee.PersistenceRecord(
+            4, 5
+        ).page_bytes()
         ambig_state = ee.PersistenceState()
         self.assertEqual(ee.boot_restore(ambig_dev, ambig_state), 0)
         self.assertTrue(ambig_state.boot_ambiguous)
@@ -206,7 +212,7 @@ class SteppedWriterTest(unittest.TestCase):
     def test_v1_backward_compat_and_v2_telemetry_autostart_round_trip(self):
         dev = ee.M95320Device(wip_polls_per_write=1)
         # Legacy v1 record boots with autostart disabled and saved=True.
-        dev.memory[ee.PAGE_A_ADDRESS:ee.PAGE_A_ADDRESS + 32] = ee.PersistenceRecord(
+        dev.memory[ee.PAGE_A_ADDRESS : ee.PAGE_A_ADDRESS + 32] = ee.PersistenceRecord(
             3, 7, version=1
         ).page_bytes()
         state = ee.PersistenceState()

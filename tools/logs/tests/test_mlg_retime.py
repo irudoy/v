@@ -106,9 +106,7 @@ class MlgRetimeTest(unittest.TestCase):
             collapsed_log(source)
             before, before_stamps = channels(source)
 
-            summary = mlg_retime.retime(
-                source, output, period_seconds=PERIOD
-            )
+            summary = mlg_retime.retime(source, output, period_seconds=PERIOD)
 
             self.assertTrue(summary.written)
             self.assertEqual(summary.records, len(before))
@@ -118,10 +116,7 @@ class MlgRetimeTest(unittest.TestCase):
 
             after, stamps = channels(output)
             self.assertEqual(len(set(stamps)), len(stamps))
-            steps = [
-                round((b["Elapsed"] - a["Elapsed"]) * 1e6)
-                for a, b in zip(after, after[1:])
-            ]
+            steps = [round((b["Elapsed"] - a["Elapsed"]) * 1e6) for a, b in zip(after, after[1:])]
             self.assertEqual(set(steps), {round(PERIOD * 1e6)})
             for index, (a, b) in enumerate(zip(before, after)):
                 with self.subTest(record=index):
@@ -141,9 +136,7 @@ class MlgRetimeTest(unittest.TestCase):
             self.assertEqual(stamps[0], round(0.02 * 100_000))
             for index, row in enumerate(after):
                 with self.subTest(record=index):
-                    self.assertEqual(
-                        row["Date"], int(START_EPOCH + row["Elapsed"])
-                    )
+                    self.assertEqual(row["Date"], int(START_EPOCH + row["Elapsed"]))
                     stored = round(row["Elapsed"] * 100_000) & 0xFFFF
                     self.assertLessEqual(
                         min(
@@ -166,9 +159,7 @@ class MlgRetimeTest(unittest.TestCase):
                 (times[-1] - times[0]) / 63,
                 places=9,
             )
-            self.assertAlmostEqual(
-                summary.span_seconds, times[-1] - times[0], places=6
-            )
+            self.assertAlmostEqual(summary.span_seconds, times[-1] - times[0], places=6)
 
     def test_a_stream_pause_keeps_its_recorded_duration(self):
         for period in (None, PERIOD):
@@ -185,9 +176,7 @@ class MlgRetimeTest(unittest.TestCase):
                 self.assertAlmostEqual(summary.pause_seconds, 5.0, places=5)
                 after, _stamps = channels(output)
                 self.assertAlmostEqual(after[0]["Elapsed"], before[0]["Elapsed"])
-                self.assertAlmostEqual(
-                    after[-1]["Elapsed"], before[-1]["Elapsed"], places=5
-                )
+                self.assertAlmostEqual(after[-1]["Elapsed"], before[-1]["Elapsed"], places=5)
                 for index, step in enumerate(steps(after)):
                     with self.subTest(step=index):
                         expected = PERIOD + (5.0 if index == 299 else 0.0)
@@ -218,9 +207,7 @@ class MlgRetimeTest(unittest.TestCase):
             with source.open("wb") as stream:
                 writer = mlvlg.StreamWriter(stream, SPECS, START_EPOCH)
                 for index, tick in enumerate((1.0, 2.0, 2.0, 3.0)):
-                    writer.write(
-                        (START_EPOCH, index * 0.01, tick, 900.0), index * 0.01
-                    )
+                    writer.write((START_EPOCH, index * 0.01, tick, 900.0), index * 0.01)
             mlvlg.validate_mlg(source)
 
             with self.assertRaises(mlvlg.MlvlgError) as error:
@@ -236,22 +223,16 @@ class MlgRetimeTest(unittest.TestCase):
         )
         for ticks in ((0x2820, 0x2821, 0x0300), (0x9000, 0x9001, 0x0300)):
             with self.subTest(ticks=ticks):
-                with self.assertRaisesRegex(
-                    mlvlg.MlvlgError, "more than one producer run"
-                ):
+                with self.assertRaisesRegex(mlvlg.MlvlgError, "more than one producer run"):
                     mlg_retime.unwrap_ticks(ticks, [10.0, 10.01, 11.0])
 
     def test_unwrap_times_a_step_from_the_first_record_of_a_tick(self):
         # The bridge record repeats tick 0x2821 with a later time; the step
         # back after it counts from the record that carried the tick first.
         with self.assertRaisesRegex(mlvlg.MlvlgError, "more than one producer run"):
-            mlg_retime.unwrap_ticks(
-                [0x2820, 0x2821, 0x2821, 0x2810], [10.0, 10.01, 10.5, 10.52]
-            )
+            mlg_retime.unwrap_ticks([0x2820, 0x2821, 0x2821, 0x2810], [10.0, 10.01, 10.5, 10.52])
         self.assertEqual(
-            mlg_retime.unwrap_ticks(
-                [0xFFFF, 0xFFFF, 0x0000, 0x0001], [10.0, 70.0, 70.01, 70.02]
-            ),
+            mlg_retime.unwrap_ticks([0xFFFF, 0xFFFF, 0x0000, 0x0001], [10.0, 70.0, 70.01, 70.02]),
             [0xFFFF, 0xFFFF, 0x10000, 0x10001],
         )
 

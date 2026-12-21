@@ -32,9 +32,20 @@ def load(path=DEFAULT_BINDINGS):
             found = tomllib.load(source)
     except (OSError, tomllib.TOMLDecodeError) as error:
         raise RuntimeBindingsError(f"runtime bindings cannot be loaded: {path}: {error}") from error
-    expected = {"schema_version", "canonical_layout", "images", "canonical_symbols",
-                "map_hook_keys", "ignition_state_template", "layouts"}
-    if set(found) != expected or type(found.get("schema_version")) is not int or found["schema_version"] != 1:
+    expected = {
+        "schema_version",
+        "canonical_layout",
+        "images",
+        "canonical_symbols",
+        "map_hook_keys",
+        "ignition_state_template",
+        "layouts",
+    }
+    if (
+        set(found) != expected
+        or type(found.get("schema_version")) is not int
+        or found["schema_version"] != 1
+    ):
         raise RuntimeBindingsError(f"{path}: unsupported runtime binding schema")
     if found["canonical_layout"] != CANONICAL:
         raise RuntimeBindingsError(f"{path}: canonical layout differs from {CANONICAL}")
@@ -46,8 +57,11 @@ def load(path=DEFAULT_BINDINGS):
     for name, row in layouts.items():
         _table(row, f"layouts.{name}")
         extra = set(row) - required
-        if (not required <= set(row) or extra - fuel_cut - {"fuel_inhibit_mask"}
-                or (extra and not fuel_cut <= extra)):
+        if (
+            not required <= set(row)
+            or extra - fuel_cut - {"fuel_inhibit_mask"}
+            or (extra and not fuel_cut <= extra)
+        ):
             raise RuntimeBindingsError(f"layouts.{name}: runtime fields differ")
         for key, value in row.items():
             if key != "field_bits":
@@ -76,12 +90,18 @@ def load(path=DEFAULT_BINDINGS):
         if not isinstance(hooks, dict):
             raise RuntimeBindingsError(f"map_hook_keys.{layout_id}: expected a table")
         for address, key in hooks.items():
-            if (len(address) != 8 or any(char not in "0123456789abcdef" for char in address)
-                    or not isinstance(key, str) or not key):
+            if (
+                len(address) != 8
+                or any(char not in "0123456789abcdef" for char in address)
+                or not isinstance(key, str)
+                or not key
+            ):
                 raise RuntimeBindingsError(f"map_hook_keys.{layout_id}: invalid hook binding")
     for key, pair in _table(found["ignition_state_template"], "ignition_state_template").items():
         if not isinstance(pair, list) or len(pair) != 2:
-            raise RuntimeBindingsError(f"ignition_state_template.{key}: expected table and pointer addresses")
+            raise RuntimeBindingsError(
+                f"ignition_state_template.{key}: expected table and pointer addresses"
+            )
         for value in pair:
             _integer(value, f"ignition_state_template.{key}")
     return found
@@ -111,8 +131,9 @@ def canonical_symbols(feature):
 
 
 def map_hook_keys(image):
-    return {int(address, 16): key for address, key in
-            load()["map_hook_keys"][layout_of(image)].items()}
+    return {
+        int(address, 16): key for address, key in load()["map_hook_keys"][layout_of(image)].items()
+    }
 
 
 def ignition_state_template():

@@ -129,9 +129,7 @@ def measure_period(ticks, recorded) -> float:
     period = BASE_TICK_SECONDS
     for _ in range(PERIOD_ITERATIONS):
         pauses = can_telemetry.stream_pauses(ticks, recorded, period)
-        measured = (recorded[-1] - recorded[0] - sum(pauses)) / (
-            ticks[-1] - ticks[0]
-        )
+        measured = (recorded[-1] - recorded[0] - sum(pauses)) / (ticks[-1] - ticks[0])
         settled = measured == period
         period = measured
         if settled:
@@ -183,9 +181,7 @@ def retime(
     offset = data_begin
     while offset + block <= len(data):
         if data[offset] != 0x00:
-            raise mlvlg.MlvlgError(
-                f"{path}: only field-data blocks can be retimed"
-            )
+            raise mlvlg.MlvlgError(f"{path}: only field-data blocks can be retimed")
         starts.append(offset + 4)
         offset += block
     if len(starts) < 2:
@@ -200,17 +196,13 @@ def retime(
         recorded,
         modulus=tick_modulus,
     )
-    repeats = sum(
-        1 for before, after in zip(ticks, ticks[1:]) if after <= before
-    )
+    repeats = sum(1 for before, after in zip(ticks, ticks[1:]) if after <= before)
     if repeats:
         raise mlvlg.MlvlgError(
             f"{path}: {repeats} records repeat a telemetry tick, so the tick "
             "index cannot order them"
         )
-    collapsed_before = sum(
-        1 for before, after in zip(recorded, recorded[1:]) if after == before
-    )
+    collapsed_before = sum(1 for before, after in zip(recorded, recorded[1:]) if after == before)
 
     if period_seconds is None:
         period_seconds = measure_period(ticks, recorded)
@@ -231,9 +223,7 @@ def retime(
 
     if not dry_run:
         for base, value in zip(starts, times):
-            struct.pack_into(
-                elapsed.format, data, base + elapsed.offset, value
-            )
+            struct.pack_into(elapsed.format, data, base + elapsed.offset, value)
             struct.pack_into(
                 date.format,
                 data,

@@ -175,14 +175,12 @@ def _load_layout_cached(path, _mtime_ns, _size):
         ),
         fuel_cut_shadow=AddressRange(
             ram_raw["fuel_cut_shadow_start"],
-            ram_raw["fuel_cut_shadow_start"]
-            + ram_raw["fuel_cut_shadow_size"],
+            ram_raw["fuel_cut_shadow_start"] + ram_raw["fuel_cut_shadow_size"],
             "ram.fuel_cut_shadow",
         ),
         throttle_shadow=AddressRange(
             ram_raw["throttle_shadow_start"],
-            ram_raw["throttle_shadow_start"]
-            + ram_raw["throttle_shadow_size"],
+            ram_raw["throttle_shadow_start"] + ram_raw["throttle_shadow_size"],
             "ram.throttle_shadow",
         ),
         throttle_selected_offset=ram_raw["throttle_selected_offset"],
@@ -233,13 +231,9 @@ def _load_layout_cached(path, _mtime_ns, _size):
             f"{path.name} [cruise_free]",
         )
         try:
-            default_cfg = bytes.fromhex(
-                "".join(cf_raw["default_configuration"].split())
-            )
+            default_cfg = bytes.fromhex("".join(cf_raw["default_configuration"].split()))
         except (AttributeError, ValueError) as error:
-            raise ValueError(
-                "cruise_free.default_configuration is not hexadecimal"
-            ) from error
+            raise ValueError("cruise_free.default_configuration is not hexadecimal") from error
         cruise_free = CruiseFreeLayout(
             config=AddressRange(
                 cf_raw["config_address"],
@@ -302,9 +296,7 @@ def _load_layout_cached(path, _mtime_ns, _size):
             f"{path.name} [eeprom_persistence]",
         )
         try:
-            default_ee_cfg = bytes.fromhex(
-                "".join(ee_raw["default_configuration"].split())
-            )
+            default_ee_cfg = bytes.fromhex("".join(ee_raw["default_configuration"].split()))
         except (AttributeError, ValueError) as error:
             raise ValueError(
                 "eeprom_persistence.default_configuration is not hexadecimal"
@@ -337,9 +329,7 @@ def _load_layout_cached(path, _mtime_ns, _size):
             reinit_mode_address=ee_raw["reinit_mode_address"],
             vbat_address=ee_raw["vbat_address"],
             vbat_min_raw=ee_raw["vbat_min_raw"],
-            telemetry_status_address=ee_raw.get(
-                "telemetry_status_address", 0xFFFF5E07
-            ),
+            telemetry_status_address=ee_raw.get("telemetry_status_address", 0xFFFF5E07),
         )
 
     feedback_raw = raw["feedback"]
@@ -461,10 +451,7 @@ def _load_layout_cached(path, _mtime_ns, _size):
         canonical = item["canonical_address"]
         element_size = STORAGE_BYTES.get(item["storage_type"])
         if element_size is None:
-            raise ValueError(
-                f"{item['key']}: unsupported storage_type "
-                f"{item['storage_type']!r}"
-            )
+            raise ValueError(f"{item['key']}: unsupported storage_type {item['storage_type']!r}")
         byte_length = item["width"] * item["height"] * element_size
         families.append(
             Family(
@@ -480,12 +467,8 @@ def _load_layout_cached(path, _mtime_ns, _size):
                 copy_alignment=item["copy_alignment"],
                 copies=tuple(item["copies"]),
                 pointer_table=item["pointer_table"],
-                stock_container_start=item.get(
-                    "stock_container_start", canonical
-                ),
-                stock_container_size=item.get(
-                    "stock_container_size", byte_length
-                ),
+                stock_container_start=item.get("stock_container_start", canonical),
+                stock_container_size=item.get("stock_container_size", byte_length),
                 selected_offset=item.get("selected_offset", 0),
                 shadow_start=item.get("shadow_start"),
                 runtime_shadow_address=item.get("runtime_shadow_address"),
@@ -498,9 +481,7 @@ def _load_layout_cached(path, _mtime_ns, _size):
         source_sha256=raw["source_sha256"],
         slot_count=raw["slot_count"],
         byte_order=raw["byte_order"],
-        free_rom=AddressRange(
-            raw["free_rom_start"], raw["free_rom_end"], "free_rom"
-        ),
+        free_rom=AddressRange(raw["free_rom_start"], raw["free_rom_end"], "free_rom"),
         claimed_rom=AddressRange(
             raw["claimed_rom_start"],
             raw["claimed_rom_end"],
@@ -523,9 +504,7 @@ def _load_layout_cached(path, _mtime_ns, _size):
 
 def validate_image(layout=None, image=None):
     """Validate the layout against the exact stock image and return the image."""
-    return _validate_image_impl(
-        layout, image, load_default_layout=load_layout
-    )
+    return _validate_image_impl(layout, image, load_default_layout=load_layout)
 
 
 def validate_compatible_image(layout=None, image=None, stock_image=None):
@@ -579,8 +558,7 @@ def main():
         f"{layout.ram.reservation.size} bytes reserved"
     )
     assembly_status = (
-        "pending: "
-        + ", ".join(sorted(layout.unassembled_region_keys))
+        "pending: " + ", ".join(sorted(layout.unassembled_region_keys))
         if layout.unassembled_region_keys
         else "complete"
     )

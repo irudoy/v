@@ -113,21 +113,17 @@ def _partition(band, rows, samples, points, states, rises, unresolved):
         ):
             map_active.append(index)
     predicted_neutral = [
-        index
-        for index in rows
-        if index not in unresolved and not states[index - 1].operating_bit
+        index for index in rows if index not in unresolved and not states[index - 1].operating_bit
     ]
     cold_dependent = [
         index
         for index in map_active
-        if points[index - 1].coolant_selected_raw
-        != points[index - 1].main_selected_raw
+        if points[index - 1].coolant_selected_raw != points[index - 1].main_selected_raw
     ]
     neutralized = [
         index
         for index in rows
-        if points[index - 1].coolant_selected_raw != 0x80
-        and samples[index].reference_a_raw == 0x80
+        if points[index - 1].coolant_selected_raw != 0x80 and samples[index].reference_a_raw == 0x80
     ]
 
     def equal(indices, attribute):
@@ -146,29 +142,20 @@ def _partition(band, rows, samples, points, states, rises, unresolved):
         ),
         map_active=len(map_active),
         map_active_exact=equal(map_active, "coolant_selected_raw"),
-        map_active_target_0x80=sum(
-            samples[index].reference_a_raw == 0x80 for index in map_active
-        ),
+        map_active_target_0x80=sum(samples[index].reference_a_raw == 0x80 for index in map_active),
         map_cold_dependent=len(cold_dependent),
         map_cold_dependent_exact=equal(cold_dependent, "coolant_selected_raw"),
         map_cold_dependent_main_exact=equal(cold_dependent, "main_selected_raw"),
-        map_cold_dependent_alternate_exact=equal(
-            cold_dependent, "alternate_source_raw"
-        ),
+        map_cold_dependent_alternate_exact=equal(cold_dependent, "alternate_source_raw"),
         audit_neutralization=len(neutralized),
         audit_neutralization_predicted=sum(
-            index not in unresolved and not states[index - 1].operating_bit
-            for index in neutralized
+            index not in unresolved and not states[index - 1].operating_bit for index in neutralized
         ),
         neutral_idle_blockers=tuple(blockers.most_common()),
         differ_from_alternate=tuple(
-            (name, differ_alternate[name])
-            for name in CLASSES
-            if differ_alternate[name]
+            (name, differ_alternate[name]) for name in CLASSES if differ_alternate[name]
         ),
-        differ_from_both=tuple(
-            (name, differ[name]) for name in CLASSES if differ[name]
-        ),
+        differ_from_both=tuple((name, differ[name]) for name in CLASSES if differ[name]),
     )
 
 
@@ -187,9 +174,7 @@ def _band_span(band, rows, samples, inputs) -> BandSpan:
             min(samples[index].coolant_raw for index in sources),
             max(samples[index].coolant_raw for index in sources),
         ),
-        vehicle_speed_kmh_max=max(
-            inputs[index].vehicle_speed_kmh for index in sources
-        ),
+        vehicle_speed_kmh_max=max(inputs[index].vehicle_speed_kmh for index in sources),
     )
 
 
@@ -247,12 +232,8 @@ def _state_inputs(recording, samples) -> list[StateInput]:
         index = sample.record_index
         values = {name: columns[name][index] for name in STATE_FIELDS}
         for name, value in values.items():
-            if not math.isfinite(value) or (
-                name != "vehicle_speed_kmh" and not value.is_integer()
-            ):
-                raise ValueError(
-                    f"{recording.path}: record {index} carries {name}={value!r}"
-                )
+            if not math.isfinite(value) or (name != "vehicle_speed_kmh" and not value.is_integer()):
+                raise ValueError(f"{recording.path}: record {index} carries {name}={value!r}")
         inputs.append(
             StateInput(
                 run=sample.run,
@@ -285,8 +266,7 @@ def audit_recording(
         raise ValueError(f"{source}: the state replay needs a dashboard MLG")
     if any(band not in cvtc_target_audit.COOLANT_BANDS for band in coolant_bands):
         raise ValueError(
-            "coolant bands must be drawn from "
-            f"{','.join(cvtc_target_audit.COOLANT_BANDS)}"
+            f"coolant bands must be drawn from {','.join(cvtc_target_audit.COOLANT_BANDS)}"
         )
     if any(state not in LATCH_STATES for state in latch_initial):
         raise ValueError(f"latch states must be drawn from {','.join(LATCH_STATES)}")
@@ -296,9 +276,7 @@ def audit_recording(
     recording = mlg_relation_audit.read_recording(source)
     if recording.sha256 != source_sha256:
         raise ValueError(f"{source}: capture changed while it was being parsed")
-    _events, bridge_records, samples = cvtc_target_audit._recording_samples(
-        recording, "tuning"
-    )
+    _events, bridge_records, samples = cvtc_target_audit._recording_samples(recording, "tuning")
     if len(samples) < 3:
         raise ValueError(f"{source}: fewer than three verified CVTC snapshots")
     replay = cvtc_target_audit.load_calibration(rom, calibration_image, "intake")
@@ -306,12 +284,8 @@ def audit_recording(
     points = [cvtc_target_audit.replay_point(replay, sample) for sample in samples]
     inputs = _state_inputs(recording, samples)
     rises = rise_indices(samples, calibration.rise_period)
-    rows_by_band = {
-        band: comparison_indices(samples, (band,), points) for band in coolant_bands
-    }
-    bands = tuple(
-        _band_span(band, rows, samples, inputs) for band, rows in rows_by_band.items()
-    )
+    rows_by_band = {band: comparison_indices(samples, (band,), points) for band in coolant_bands}
+    bands = tuple(_band_span(band, rows, samples, inputs) for band, rows in rows_by_band.items())
     cells = frozenset(value for row in replay.cold.table for value in row)
     discrimination = tuple(
         _discrimination(band, rows, samples, points, inputs, app1_released_max, cells)
@@ -429,17 +403,9 @@ def main(argv: list[str] | None = None) -> int:
                 f"bfs_min=0x{cal.idle_bfs_min:04X}, coolant="
                 f"{cal.idle_coolant_min + 1}..{cal.idle_coolant_max}, "
                 "oil="
-                + (
-                    f"{cal.idle_oil_min + 1}..{cal.idle_oil_max}"
-                    if cal.idle_oil_enabled
-                    else "off"
-                )
+                + (f"{cal.idle_oil_min + 1}..{cal.idle_oil_max}" if cal.idle_oil_enabled else "off")
                 + ", iat="
-                + (
-                    f"{cal.idle_iat_min}..{cal.idle_iat_max - 1}"
-                    if cal.idle_iat_enabled
-                    else "off"
-                )
+                + (f"{cal.idle_iat_min}..{cal.idle_iat_max - 1}" if cal.idle_iat_enabled else "off")
                 + f", speed_byte_max={cal.idle_speed_byte_max}, "
                 f"battery={cal.battery_min_exclusive + 1}..{cal.battery_max}, "
                 f"rearm_reload={cal.idle_rearm_reload}"
@@ -519,8 +485,7 @@ def main(argv: list[str] | None = None) -> int:
                     ):
                         print(
                             f"      {label}: "
-                            f"n={sum(count for _name, count in pairs)}"
-                            + _tail(pairs)
+                            f"n={sum(count for _name, count in pairs)}" + _tail(pairs)
                         )
     except (OSError, ValueError) as error:
         parser.error(str(error))

@@ -23,7 +23,9 @@ from tools.hitachi_flasher.simulator import FaultScript, HitachiEcuSimulator, bu
 
 
 class _ScriptedBus:
-    def __init__(self, responses: list[CanFrame] | None = None, *, disconnect_on_send: bool = False) -> None:
+    def __init__(
+        self, responses: list[CanFrame] | None = None, *, disconnect_on_send: bool = False
+    ) -> None:
         self.sent: list[CanFrame] = []
         self.responses: deque[CanFrame] = deque(responses or [])
         self.disconnect_on_send = disconnect_on_send
@@ -67,13 +69,13 @@ def test_isotp_bs1_multiframe_tx_and_rx_against_simulator() -> None:
 
     tp = IsoTpTransport(sim, clock=_fast_clock(), sleep=lambda _s: None)
     # 136-byte PDU -> FF + 19 CFs, each gated by ECU FC 30 01 00.
-    resp = tp.request(b"\x10\xFA")
-    assert resp == b"\x50\xFA"
+    resp = tp.request(b"\x10\xfa")
+    assert resp == b"\x50\xfa"
 
     # Also test multi-frame RX (64-byte 0x63 response in app mode)
     sim.power_on_reset()
-    assert tp.request(b"\x10\xFB") == b"\x50\xFB"
-    mem = tp.request(b"\x23\x00\x00\x00\x00\x00\x3F")
+    assert tp.request(b"\x10\xfb") == b"\x50\xfb"
+    mem = tp.request(b"\x23\x00\x00\x00\x00\x00\x3f")
     assert len(mem) == 64
     assert mem[0] == 0x63
     assert mem[1:] == rom[:63]
@@ -86,7 +88,7 @@ def test_isotp_handles_fc_wait_and_nrc78() -> None:
     tp = IsoTpTransport(sim, clock=_fast_clock(), sleep=lambda _s: None)
 
     # NRC 0x78 before 50 FB
-    assert tp.request(b"\x10\xFB") == b"\x50\xFB"
+    assert tp.request(b"\x10\xfb") == b"\x50\xfb"
     assert 0x10 not in faults.nrc78_once_on_sids
 
     # FC WAIT x2 before CTS on a multi-frame send in bootloader
@@ -111,7 +113,9 @@ def test_isotp_fc_overflow_and_cf_sn_mismatch_and_timeout() -> None:
     bus = _ScriptedBus(
         [
             CanFrame(DEFAULT_RX_ID, pad_frame(b"\x10\x10\x61\x10\x01\x02\x03\x04")),
-            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x22\x05\x06\x07\x08\x09\x0A\x0B")),  # SN=2 instead of 1
+            CanFrame(
+                DEFAULT_RX_ID, pad_frame(b"\x22\x05\x06\x07\x08\x09\x0a\x0b")
+            ),  # SN=2 instead of 1
         ]
     )
     tp_bad_sn = IsoTpTransport(bus, clock=_fast_clock(), sleep=lambda _s: None)
@@ -122,13 +126,13 @@ def test_isotp_fc_overflow_and_cf_sn_mismatch_and_timeout() -> None:
     empty_bus = _ScriptedBus([])
     tp_to = IsoTpTransport(empty_bus, clock=_fast_clock(), sleep=lambda _s: None)
     with pytest.raises(TransportTimeoutError):
-        tp_to.request(b"\x10\xC0", timeout_s=0.5)
+        tp_to.request(b"\x10\xc0", timeout_s=0.5)
 
     # Bus disconnect propagates as TransportDisconnectedError
     disc_bus = _ScriptedBus([], disconnect_on_send=True)
     tp_disc = IsoTpTransport(disc_bus, clock=_fast_clock(), sleep=lambda _s: None)
     with pytest.raises(TransportDisconnectedError):
-        tp_disc.request(b"\x10\xC0")
+        tp_disc.request(b"\x10\xc0")
 
     # FC WAIT limit exceeded
     wait_bus = _ScriptedBus([CanFrame(DEFAULT_RX_ID, encode_fc(fs=FS_WAIT))] * 5)
@@ -147,7 +151,7 @@ def test_isotp_ignores_stale_non_fc_extended_id_and_rejects_truncated_frames() -
         ]
     )
     tp_fc = IsoTpTransport(fc_bus, n_bs_timeout_s=5.0, clock=_fast_clock(), sleep=lambda _s: None)
-    tp_fc.send_pdu(b"\x34\x82" + (b"\xAA" * 16))
+    tp_fc.send_pdu(b"\x34\x82" + (b"\xaa" * 16))
     assert len(fc_bus.sent) == 3  # FF (6B) + CF1 (7B) + CF2 (5B)
 
     # Truncated FF (< 8 bytes) rejected
@@ -172,9 +176,11 @@ def test_isotp_recv_ignores_stale_cf_fc_and_caps_nrc78_deadline() -> None:
     # Stale CF and FC before a valid SF, and stray FC mid-multi-frame RX are ignored per ISO 15765-2.
     stale_bus = _ScriptedBus(
         [
-            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x21\xAA\xBB\xCC\xDD\xEE\xFF\x00")),  # stale CF
+            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x21\xaa\xbb\xcc\xdd\xee\xff\x00")),  # stale CF
             CanFrame(DEFAULT_RX_ID, encode_fc(block_size=1, st_min=0)),  # stale FC
-            CanFrame(DEFAULT_RX_ID, pad_frame(b"\x10\x0A\x61\x10\x01\x02\x03\x04")),  # valid FF (10 B)
+            CanFrame(
+                DEFAULT_RX_ID, pad_frame(b"\x10\x0a\x61\x10\x01\x02\x03\x04")
+            ),  # valid FF (10 B)
             CanFrame(DEFAULT_RX_ID, encode_fc(block_size=1, st_min=0)),  # stray FC mid-RX
             CanFrame(DEFAULT_RX_ID, pad_frame(b"\x21\x05\x06\x07\x08\x00\x00\x00")),  # CF1 (4 B)
         ]
@@ -183,7 +189,7 @@ def test_isotp_recv_ignores_stale_cf_fc_and_caps_nrc78_deadline() -> None:
     assert tp.recv_pdu(timeout_s=5.0) == b"\x61\x10\x01\x02\x03\x04\x05\x06\x07\x08"
 
     # NRC 0x78 deadline must bound recv_pdu timeout and terminate once max_pending_s expires.
-    nrc_bus = _ScriptedBus([CanFrame(DEFAULT_RX_ID, pad_frame(b"\x03\x7F\x10\x78"))] * 20)
+    nrc_bus = _ScriptedBus([CanFrame(DEFAULT_RX_ID, pad_frame(b"\x03\x7f\x10\x78"))] * 20)
     t_nrc = [0.0]
 
     def _small_step_clock() -> float:
@@ -212,12 +218,14 @@ def test_isotp_bs_boundary_does_not_sleep_before_next_fc() -> None:
         ]
     )
     tp = IsoTpTransport(bus, n_bs_timeout_s=5.0, clock=_fast_clock(), sleep=sleeps.append)
-    tp.send_pdu(b"\x34\x82" + (b"\xAA" * 16))  # FF (6B) + CF1 (7B) + CF2 (5B)
+    tp.send_pdu(b"\x34\x82" + (b"\xaa" * 16))  # FF (6B) + CF1 (7B) + CF2 (5B)
     assert len(bus.sent) == 3
     assert sleeps == []
 
 
-def test_open_python_can_transport_wraps_backend_init_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_open_python_can_transport_wraps_backend_init_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Backend initialization errors must be wrapped in TransportError so CLI exits cleanly."""
     import sys
     import types

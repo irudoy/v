@@ -42,7 +42,9 @@ class _HitachiBootloaderMixin:
                     saved = list(self._rx_queue)
                     self.power_on_reset()
                     self._rx_queue.extend(saved)
-                    self._wdt_silence_remaining = max(0, int(self.faults.wdt_reset_silence_requests))
+                    self._wdt_silence_remaining = max(
+                        0, int(self.faults.wdt_reset_silence_requests)
+                    )
                 else:
                     self.session = sub
                 return
@@ -50,7 +52,7 @@ class _HitachiBootloaderMixin:
             return
 
         if sid == 0x3E:
-            self._enqueue_response(b"\x7E")
+            self._enqueue_response(b"\x7e")
             return
 
         if sid == 0x21 and len(pdu) == 2:
@@ -114,7 +116,8 @@ class _HitachiBootloaderMixin:
                     if (
                         self.ram_kernel_status == 0x02
                         and self.launched_ram_kernel_entry is not None
-                        and bytes(self.ram_kernel[: len(EEP_KERNEL_10FA_BYTES)]) == EEP_KERNEL_10FA_BYTES
+                        and bytes(self.ram_kernel[: len(EEP_KERNEL_10FA_BYTES)])
+                        == EEP_KERNEL_10FA_BYTES
                     ):
                         kbus = EepKernelSimulator(
                             self.eeprom,
@@ -129,7 +132,7 @@ class _HitachiBootloaderMixin:
 
             # 10 85 NERS erase (31 81 81/82 F0 5A + poll 31 81 01)
             if pdu[1] == 0x81:
-                if len(pdu) == 5 and pdu[2] in (0x81, 0x82) and pdu[3:5] == b"\xF0\x5A":
+                if len(pdu) == 5 and pdu[2] in (0x81, 0x82) and pdu[3:5] == b"\xf0\x5a":
                     if not self.sec_unlocked_ners:
                         self._nrc(sid, 0x33)
                         return
@@ -140,7 +143,7 @@ class _HitachiBootloaderMixin:
                     self.sum16_verified = False
                     # Actually erase flash region to 0xFF (leaving low-ROM 0x0000..0x81FF intact!).
                     erase_end = CAL_END if self.erase_mode == 0x81 else self.rom_size
-                    self.flash[LOW_ROM_END:erase_end] = b"\xFF" * (erase_end - LOW_ROM_END)
+                    self.flash[LOW_ROM_END:erase_end] = b"\xff" * (erase_end - LOW_ROM_END)
                     if self.erase_polls_left == 0:
                         self.erase_complete_mask = 0x10 if self.erase_mode == 0x81 else 0x08
                         self._enqueue_response(b"\x71\x81\x02")
@@ -201,11 +204,15 @@ class _HitachiBootloaderMixin:
                     self._nrc(sid, 0x33)
                     return
                 if not verify_crc16_f0b8(pdu):
-                    self._enqueue_response(b"\x74\x0A")
+                    self._enqueue_response(b"\x74\x0a")
                     return
                 addr = 0xFF000000 | (pdu[2] << 16) | (pdu[3] << 8) | pdu[4]
                 dlen = pdu[5]
-                if len(pdu) != 6 + dlen + 2 or addr < RAM_KERNEL_BASE or addr + dlen > RAM_KERNEL_END:
+                if (
+                    len(pdu) != 6 + dlen + 2
+                    or addr < RAM_KERNEL_BASE
+                    or addr + dlen > RAM_KERNEL_END
+                ):
                     self._nrc(sid, 0x12)
                     return
                 off = addr - RAM_KERNEL_BASE
@@ -218,7 +225,7 @@ class _HitachiBootloaderMixin:
                 self._nrc(sid, 0x33)
                 return
             if not verify_crc16_f0b8(pdu):
-                self._enqueue_response(b"\x74\x0A")
+                self._enqueue_response(b"\x74\x0a")
                 return
             addr = (pdu[2] << 16) | (pdu[3] << 8) | pdu[4]
             dlen = pdu[5]
@@ -233,7 +240,7 @@ class _HitachiBootloaderMixin:
                     return
                 if self.faults.crc_error_34_83_count > 0:
                     self.faults.crc_error_34_83_count -= 1
-                    self._enqueue_response(b"\x74\x0A")
+                    self._enqueue_response(b"\x74\x0a")
                     return
                 self.history_writes.append(payload)
                 self._enqueue_response(b"\x74\x02")
@@ -262,7 +269,7 @@ class _HitachiBootloaderMixin:
                 rem_crc = self.faults.crc_error_74_0a_addresses.get(addr, 0)
                 if rem_crc > 0:
                     self.faults.crc_error_74_0a_addresses[addr] = rem_crc - 1
-                    self._enqueue_response(b"\x74\x0A")
+                    self._enqueue_response(b"\x74\x0a")
                     return
                 if self.faults.write_error_74_04_address == addr:
                     self.faults.write_error_74_04_address = None

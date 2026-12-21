@@ -109,8 +109,9 @@ def _git(root, *arguments, timeout=30):
             raise TimeoutError(message) from error
         return
     deadline = time.monotonic() + timeout
-    restored_signals = [getattr(signal, name) for name in ("SIGPIPE", "SIGXFZ", "SIGXFSZ")
-                        if hasattr(signal, name)]
+    restored_signals = [
+        getattr(signal, name) for name in ("SIGPIPE", "SIGXFZ", "SIGXFSZ") if hasattr(signal, name)
+    ]
     child = spawn(executable, command, dict(os.environ), setsigdef=restored_signals)
     try:
         while time.monotonic() < deadline:
@@ -164,8 +165,16 @@ class PathTest(unittest.TestCase):
         self.assertFalse(project.matches("defs/*.xml", "defs/old/JK08A.xml"))
         self.assertFalse(project.matches("defs/*.xml", "JK08A.xml"))
         self.assertTrue(project.matches("defs/*.{xml,xdf}", "defs/JK08A.xdf"))
-        self.assertTrue(project.matches("defs/registries/{JK00C,1ND0A}.dtc.csv", "defs/registries/1ND0A.dtc.csv"))
-        self.assertFalse(project.matches("defs/registries/{JK00C,1ND0A}.dtc.csv", "defs/registries/JK08A.dtc.csv"))
+        self.assertTrue(
+            project.matches(
+                "defs/registries/{JK00C,1ND0A}.dtc.csv", "defs/registries/1ND0A.dtc.csv"
+            )
+        )
+        self.assertFalse(
+            project.matches(
+                "defs/registries/{JK00C,1ND0A}.dtc.csv", "defs/registries/JK08A.dtc.csv"
+            )
+        )
         self.assertEqual(project.hook.expand("a/{b,c}/{d,e}"), ["a/b/d", "a/b/e", "a/c/d", "a/c/e"])
         self.assertEqual(project.split("AGENTS.md#kb"), ("AGENTS.md", "kb"))
         self.assertEqual(project.split("defs/JK08A.xml"), ("defs/JK08A.xml", None))
@@ -193,14 +202,18 @@ class RepoCase(unittest.TestCase):
 class GitFixtureTest(RepoCase):
     @unittest.skipUnless(hasattr(os, "posix_spawn"), "native POSIX spawn is unavailable")
     def test_repository_setup_avoids_the_popen_error_pipe(self):
-        with mock.patch.object(subprocess, "run", side_effect=AssertionError("unexpected Popen path")):
+        with mock.patch.object(
+            subprocess, "run", side_effect=AssertionError("unexpected Popen path")
+        ):
             root = make_repo(self.base / "repository with spaces")
         self.assertTrue((root / ".git" / "index").is_file())
 
     def executable(self, body):
         path = self.base / "git"
-        path.write_text("#!/bin/sh\nexec " + shlex.quote(sys.executable) + " -c " + shlex.quote(body) + "\n",
-                        encoding="utf-8")
+        path.write_text(
+            "#!/bin/sh\nexec " + shlex.quote(sys.executable) + " -c " + shlex.quote(body) + "\n",
+            encoding="utf-8",
+        )
         path.chmod(0o755)
         return path
 
@@ -216,14 +229,18 @@ class GitFixtureTest(RepoCase):
             return child
 
         started = time.monotonic()
-        with mock.patch.object(shutil, "which", return_value=str(executable)), \
-                mock.patch.object(os, "posix_spawn", side_effect=remember):
+        with (
+            mock.patch.object(shutil, "which", return_value=str(executable)),
+            mock.patch.object(os, "posix_spawn", side_effect=remember),
+        ):
             with self.assertRaises(TimeoutError) as caught:
                 _git(self.base, "add", "-A", "-f", timeout=2)
         self.assertLess(time.monotonic() - started, 10)
         self.assertIn("make_repo: git timed out after 2 seconds", str(caught.exception))
-        self.assertIn(shlex.join([str(executable), "-C", str(self.base), "add", "-A", "-f"]),
-                      str(caught.exception))
+        self.assertIn(
+            shlex.join([str(executable), "-C", str(self.base), "add", "-A", "-f"]),
+            str(caught.exception),
+        )
         self.assertEqual(len(children), 1)
         with self.assertRaises(ChildProcessError):
             os.waitpid(children[0], os.WNOHANG)
@@ -235,12 +252,16 @@ class GitFixtureTest(RepoCase):
             with self.assertRaises(subprocess.CalledProcessError) as caught:
                 _git(self.base, "init", "-q")
         self.assertEqual(caught.exception.returncode, 7)
-        self.assertEqual(caught.exception.cmd, [str(executable), "-C", str(self.base), "init", "-q"])
+        self.assertEqual(
+            caught.exception.cmd, [str(executable), "-C", str(self.base), "init", "-q"]
+        )
 
     def test_the_non_posix_timeout_names_the_command(self):
         command = ["git", "-C", str(self.base), "init", "-q"]
-        with mock.patch.object(os, "posix_spawn", None, create=True), \
-                mock.patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired(command, 2)):
+        with (
+            mock.patch.object(os, "posix_spawn", None, create=True),
+            mock.patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired(command, 2)),
+        ):
             with self.assertRaises(TimeoutError) as caught:
                 _git(self.base, "init", "-q", timeout=2)
         self.assertIn("git timed out after 2 seconds", str(caught.exception))
@@ -279,8 +300,10 @@ class WriteTest(RepoCase):
             held.append(where)
             yield
 
-        with mock.patch.object(cli.lock, "held", lock), \
-                contextlib.redirect_stdout(io.StringIO()) as out:
+        with (
+            mock.patch.object(cli.lock, "held", lock),
+            contextlib.redirect_stdout(io.StringIO()) as out,
+        ):
             self.assertEqual(cli.command_project(Namespace(check=False, paths=[]), root), 0)
         self.assertEqual((held, out.getvalue()), ([root], "AGENTS.md#kb: written\n"))
         with contextlib.redirect_stdout(io.StringIO()) as out:
@@ -305,10 +328,13 @@ class WriteTest(RepoCase):
         self.assertTrue(text.endswith("|\n\n"))
 
     def test_ignore_renders_guarded_trees_and_projections(self):
-        root = self.repo("ignore", {
-            "tools/kb/projections.toml": PROJECTIONS + PATTERN,
-            "defs/registries/A.interp.csv": "a\n",
-        })
+        root = self.repo(
+            "ignore",
+            {
+                "tools/kb/projections.toml": PROJECTIONS + PATTERN,
+                "defs/registries/A.interp.csv": "a\n",
+            },
+        )
         text = project.ignore(root)
         lines = [line for line in text.splitlines() if line and not line.startswith("#")]
         self.assertEqual(lines, ["/kb/", "/l0/", "/defs/registries/*.interp.csv"])
@@ -324,16 +350,27 @@ class PatternTest(RepoCase):
     def setUp(self):
         super().setUp()
         original = project.generator
-        patcher = mock.patch.object(project, "generator", lambda entry: _interp
-                                    if entry["path"] == "defs/registries/*.interp.csv" else original(entry))
+        patcher = mock.patch.object(
+            project,
+            "generator",
+            lambda entry: (
+                _interp if entry["path"] == "defs/registries/*.interp.csv" else original(entry)
+            ),
+        )
         patcher.start()
         self.addCleanup(patcher.stop)
 
     def repo(self, name, files=None):
-        return super().repo(name, {
-            "tools/kb/projections.toml": PROJECTIONS + PATTERN,
-            "tools/kb/bench.toml": BENCH,
-            "defs/registries/A.interp.csv": "a\n", "defs/registries/B.interp.csv": "old\n", **(files or {})})
+        return super().repo(
+            name,
+            {
+                "tools/kb/projections.toml": PROJECTIONS + PATTERN,
+                "tools/kb/bench.toml": BENCH,
+                "defs/registries/A.interp.csv": "a\n",
+                "defs/registries/B.interp.csv": "old\n",
+                **(files or {}),
+            },
+        )
 
     def test_kb_writes_each_file_of_the_pattern(self):
         root = self.repo("write")
@@ -351,31 +388,50 @@ class PatternTest(RepoCase):
         root = self.repo("compare", {"defs/registries/C.interp.csv": "c\n"})
         project.write(root)
         (root / "defs/registries/A.interp.csv").write_text("x\n")
-        self.assertEqual(project.check(root), [
-            "defs/registries/C.interp.csv: matches defs/registries/*.interp.csv and is no file of its rendering "
-            "(fix: git rm defs/registries/C.interp.csv)",
-            "defs/registries/A.interp.csv: file: differs from its rendering "
-            "(fix: uv run kb project 'defs/registries/*.interp.csv')"])
+        self.assertEqual(
+            project.check(root),
+            [
+                "defs/registries/C.interp.csv: matches defs/registries/*.interp.csv and is no file of its rendering "
+                "(fix: git rm defs/registries/C.interp.csv)",
+                "defs/registries/A.interp.csv: file: differs from its rendering "
+                "(fix: uv run kb project 'defs/registries/*.interp.csv')",
+            ],
+        )
 
     def test_a_rendered_file_that_git_does_not_track_fails(self):
         root = self.repo("untracked", {"defs/registries/B.interp.csv": None})
         project.write(root)
-        self.assertEqual(project.check(root), [
-            "defs/registries/B.interp.csv: not tracked (fix: git add defs/registries/B.interp.csv)"])
+        self.assertEqual(
+            project.check(root),
+            [
+                "defs/registries/B.interp.csv: not tracked (fix: git add defs/registries/B.interp.csv)"
+            ],
+        )
 
     def test_printed_pattern_fixes_render_unchanged_through_a_posix_shell(self):
-        for index, pattern in enumerate(("defs/registries/*.interp.csv", "defs/registries/{A,B}.interp.csv",
-                                         "defs/owner's {A,B}.interp.csv")):
+        for index, pattern in enumerate(
+            (
+                "defs/registries/*.interp.csv",
+                "defs/registries/{A,B}.interp.csv",
+                "defs/owner's {A,B}.interp.csv",
+            )
+        ):
             with self.subTest(pattern=pattern):
-                names = ("defs/registries/A.interp.csv", "defs/registries/B.interp.csv") if index < 2 else (
-                    "defs/owner's A.interp.csv", "defs/owner's B.interp.csv")
+                names = (
+                    ("defs/registries/A.interp.csv", "defs/registries/B.interp.csv")
+                    if index < 2
+                    else ("defs/owner's A.interp.csv", "defs/owner's B.interp.csv")
+                )
                 rendered = dict(zip(names, ("a\n", "b\n")))
-                root = self.repo(f"shell {index}", {
-                    "tools/kb/config.toml": CONFIG + "\n[lock]\ntimeout = 2\n",
-                    "tools/kb/projections.toml": PROJECTIONS + PATTERN.replace(
-                        '"defs/registries/*.interp.csv"', json.dumps(pattern)),
-                    **{name: "old\n" for name in names},
-                })
+                root = self.repo(
+                    f"shell {index}",
+                    {
+                        "tools/kb/config.toml": CONFIG + "\n[lock]\ntimeout = 2\n",
+                        "tools/kb/projections.toml": PROJECTIONS
+                        + PATTERN.replace('"defs/registries/*.interp.csv"', json.dumps(pattern)),
+                        **{name: "old\n" for name in names},
+                    },
+                )
                 entry = next(row for row in project.load(root) if row["path"] == pattern)
                 with mock.patch.object(project, "renderings", return_value=rendered):
                     line = project._compare(root, entry, names)[0]
@@ -394,9 +450,14 @@ class PatternTest(RepoCase):
                     encoding="utf-8",
                 )
                 uv.chmod(0o755)
-                result = subprocess.run(["/bin/sh", "-c", command], cwd=root,
+                result = subprocess.run(
+                    ["/bin/sh", "-c", command],
+                    cwd=root,
                     env={**os.environ, "PATH": str(bin_dir) + os.pathsep + os.environ["PATH"]},
-                    capture_output=True, text=True, timeout=10)
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 for name, expected in rendered.items():
                     self.assertEqual((root / name).read_text(), expected)
@@ -405,20 +466,28 @@ class PatternTest(RepoCase):
 class CheckTest(RepoCase):
     def test_rendered_projections_pass(self):
         root = self.repo("pass")
-        self.assertEqual(project.check(root), [
-            "AGENTS.md: kb: differs from its rendering (fix: uv run kb project 'AGENTS.md#kb')"])
+        self.assertEqual(
+            project.check(root),
+            ["AGENTS.md: kb: differs from its rendering (fix: uv run kb project 'AGENTS.md#kb')"],
+        )
         project.write(root)
         self.assertEqual(project.check(root), [])
 
     def test_a_generated_file_without_a_projection_fails(self):
         root = self.repo("unregistered", {"tools/defs/table.csv": "# Do not edit\n"})
         project.write(root)
-        self.assertEqual(project.check(root), [
-            "tools/defs/table.csv: declares itself generated and no projection registers it "
-            "(fix: edit tools/kb/projections.toml)"])
+        self.assertEqual(
+            project.check(root),
+            [
+                "tools/defs/table.csv: declares itself generated and no projection registers it "
+                "(fix: edit tools/kb/projections.toml)"
+            ],
+        )
 
     def test_entries_name_existing_paths_and_known_keys(self):
-        entries = PROJECTIONS + """
+        entries = (
+            PROJECTIONS
+            + """
 [[projection]]
 path = "defs/*.xdf"
 generator = "tools/defs/missing.py"
@@ -434,21 +503,27 @@ consumers = []
 read = "open"
 owner = "x"
 """
+        )
         root = self.repo("entries", {"tools/kb/projections.toml": entries})
         project.write(root)
         where = "tools/kb/projections.toml: projection"
         fix = "(fix: edit tools/kb/projections.toml)"
-        self.assertEqual(project.check(root), [
-            f"{where} defs/*.xdf: read 'hidden' is none of guarded, open {fix}",
-            f"{where} defs/*.xdf: path matches no tracked file {fix}",
-            f"{where} defs/*.xdf: inputs defs/missing.toml does not exist {fix}",
-            f"{where} defs/*.xdf: generator names tools/defs/missing.py, which does not exist "
-            f"{fix}",
-            f"{where} defs/JK08A.xml: keys ['owner'] unknown, [] missing {fix}",
-        ])
+        self.assertEqual(
+            project.check(root),
+            [
+                f"{where} defs/*.xdf: read 'hidden' is none of guarded, open {fix}",
+                f"{where} defs/*.xdf: path matches no tracked file {fix}",
+                f"{where} defs/*.xdf: inputs defs/missing.toml does not exist {fix}",
+                f"{where} defs/*.xdf: generator names tools/defs/missing.py, which does not exist "
+                f"{fix}",
+                f"{where} defs/JK08A.xml: keys ['owner'] unknown, [] missing {fix}",
+            ],
+        )
 
     def test_a_file_belongs_to_one_projection(self):
-        entries = PROJECTIONS + """
+        entries = (
+            PROJECTIONS
+            + """
 [[projection]]
 path = "defs/JK08A.xml"
 generator = "tools/defs/build.py"
@@ -456,11 +531,16 @@ inputs = []
 consumers = []
 read = "open"
 """
+        )
         root = self.repo("twice", {"tools/kb/projections.toml": entries})
         project.write(root)
-        self.assertEqual(project.check(root), [
-            "tools/kb/projections.toml: projection defs/JK08A.xml: defs/JK08A.xml is also a "
-            "file of projection defs/*.xml (fix: edit tools/kb/projections.toml)"])
+        self.assertEqual(
+            project.check(root),
+            [
+                "tools/kb/projections.toml: projection defs/JK08A.xml: defs/JK08A.xml is also a "
+                "file of projection defs/*.xml (fix: edit tools/kb/projections.toml)"
+            ],
+        )
 
 
 if __name__ == "__main__":

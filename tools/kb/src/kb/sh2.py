@@ -86,8 +86,13 @@ def _group2(word, n, m, low):
         return Insn(word, access=Access(n, 0, 1 << low, "store"))
     if low in (0x4, 0x5, 0x6):
         size = 1 << (low - 0x4)
-        return Insn(word, writes=frozenset({n}), dest=n, value=("addi", -size),
-                    access=Access(n, -size, size, "store"))
+        return Insn(
+            word,
+            writes=frozenset({n}),
+            dest=n,
+            value=("addi", -size),
+            access=Access(n, -size, size, "store"),
+        )
     if low in (0x9, 0xA, 0xB, 0xD):
         return Insn(word, **_set(n))
     return Insn(word)
@@ -104,15 +109,37 @@ def _group3(word, n, m, low):
 
 
 # Register-only forms of group 4: low nibble and m field.
-_G4_SET = {(0x0, 0x0), (0x1, 0x0), (0x4, 0x0), (0x5, 0x0), (0x8, 0x0),
-           (0x9, 0x0), (0x0, 0x1), (0x8, 0x1), (0x9, 0x1), (0x0, 0x2),
-           (0x1, 0x2), (0x4, 0x2), (0x5, 0x2), (0x8, 0x2), (0x9, 0x2)}
+_G4_SET = {
+    (0x0, 0x0),
+    (0x1, 0x0),
+    (0x4, 0x0),
+    (0x5, 0x0),
+    (0x8, 0x0),
+    (0x9, 0x0),
+    (0x0, 0x1),
+    (0x8, 0x1),
+    (0x9, 0x1),
+    (0x0, 0x2),
+    (0x1, 0x2),
+    (0x4, 0x2),
+    (0x5, 0x2),
+    (0x8, 0x2),
+    (0x9, 0x2),
+}
 # The shifts among them: shll, shal, shll2, shll8, shll16, shlr, shlr2,
 # shlr8, shlr16, and shar.
-_G4_SHIFTS = {(0x0, 0x0): ("shl", 1), (0x0, 0x2): ("shl", 1), (0x8, 0x0): ("shl", 2),
-              (0x8, 0x1): ("shl", 8), (0x8, 0x2): ("shl", 16), (0x1, 0x0): ("shr", 1),
-              (0x9, 0x0): ("shr", 2), (0x9, 0x1): ("shr", 8), (0x9, 0x2): ("shr", 16),
-              (0x1, 0x2): ("sar", 1)}
+_G4_SHIFTS = {
+    (0x0, 0x0): ("shl", 1),
+    (0x0, 0x2): ("shl", 1),
+    (0x8, 0x0): ("shl", 2),
+    (0x8, 0x1): ("shl", 8),
+    (0x8, 0x2): ("shl", 16),
+    (0x1, 0x0): ("shr", 1),
+    (0x9, 0x0): ("shr", 2),
+    (0x9, 0x1): ("shr", 8),
+    (0x9, 0x2): ("shr", 16),
+    (0x1, 0x2): ("sar", 1),
+}
 
 
 def _group4(word, n, m, low):
@@ -127,12 +154,22 @@ def _group4(word, n, m, low):
     if low == 0xE and m == 0x1:
         return Insn(word, gbr=("copy", n))
     if low in (0x2, 0x3):
-        return Insn(word, writes=frozenset({n}), dest=n, value=("addi", -4),
-                    access=Access(n, -4, 4, "store"))
+        return Insn(
+            word,
+            writes=frozenset({n}),
+            dest=n,
+            value=("addi", -4),
+            access=Access(n, -4, 4, "store"),
+        )
     if low in (0x6, 0x7):
-        return Insn(word, writes=frozenset({n}), dest=n, value=("addi", 4),
-                    access=Access(n, 0, 4, "load"),
-                    gbr=("unknown",) if (low, m) == (0x7, 0x1) else None)
+        return Insn(
+            word,
+            writes=frozenset({n}),
+            dest=n,
+            value=("addi", 4),
+            access=Access(n, 0, 4, "load"),
+            gbr=("unknown",) if (low, m) == (0x7, 0x1) else None,
+        )
     if low == 0xF:
         return Insn(word, writes=frozenset({n, m}), access=Access(m, 0, 2, "load"))
     if (low, m) in _G4_SET:
@@ -147,8 +184,7 @@ def _group6(word, n, m, low):
         return Insn(word, **_set(n, ("copy", m)))
     if low in (0x4, 0x5, 0x6):
         size = 1 << (low - 0x4)
-        return Insn(word, writes=frozenset({n, m}), dest=n,
-                    access=Access(m, 0, size, "load"))
+        return Insn(word, writes=frozenset({n, m}), dest=n, access=Access(m, 0, size, "load"))
     if low in (0xC, 0xD):
         return Insn(word, **_set(n, ("extu", 8 if low == 0xC else 16, m)))
     if low in (0xE, 0xF):
@@ -164,8 +200,12 @@ def _group8(word, pc, n, m, low):
         size = 1 << (n - 0x4)
         return Insn(word, access=Access(m, low * size, size, "load"), **_set(0))
     if n in (0x9, 0xB, 0xD, 0xF):
-        return Insn(word, flow="cbranch", target=(pc + 4 + sext(word & 0xFF, 8) * 2) & MASK,
-                    delayed=n in (0xD, 0xF))
+        return Insn(
+            word,
+            flow="cbranch",
+            target=(pc + 4 + sext(word & 0xFF, 8) * 2) & MASK,
+            delayed=n in (0xD, 0xF),
+        )
     return Insn(word)
 
 
@@ -196,13 +236,19 @@ def _group15(word, n, m, low):
     if low == 0x8:
         return Insn(word, access=Access(m, 0, 4, "load"))
     if low == 0x9:
-        return Insn(word, writes=frozenset({m}), dest=m, value=("addi", 4),
-                    access=Access(m, 0, 4, "load"))
+        return Insn(
+            word, writes=frozenset({m}), dest=m, value=("addi", 4), access=Access(m, 0, 4, "load")
+        )
     if low == 0xA:
         return Insn(word, access=Access(n, 0, 4, "store"))
     if low == 0xB:
-        return Insn(word, writes=frozenset({n}), dest=n, value=("addi", -4),
-                    access=Access(n, -4, 4, "store"))
+        return Insn(
+            word,
+            writes=frozenset({n}),
+            dest=n,
+            value=("addi", -4),
+            access=Access(n, -4, 4, "store"),
+        )
     return Insn(word)
 
 
@@ -233,8 +279,12 @@ def decode(word, pc):
     if top == 0x9:
         return Insn(word, **_set(n, ("pool", (pc + 4 + (word & 0xFF) * 2) & MASK, 2)))
     if top in (0xA, 0xB):
-        return Insn(word, flow="branch" if top == 0xA else "call",
-                    target=(pc + 4 + sext(word & 0xFFF, 12) * 2) & MASK, delayed=True)
+        return Insn(
+            word,
+            flow="branch" if top == 0xA else "call",
+            target=(pc + 4 + sext(word & 0xFFF, 12) * 2) & MASK,
+            delayed=True,
+        )
     if top == 0xC:
         return _group12(word, pc, n)
     if top == 0xD:
@@ -330,10 +380,22 @@ _G4_UNARY = {
     (0x9, 0x2): "shlr16",
 }
 _G6_LOW = (
-    "mov.b", "mov.w", "mov.l", "mov",
-    "mov.b", "mov.w", "mov.l", "not",
-    "swap.b", "swap.w", "negc", "neg",
-    "extu.b", "extu.w", "exts.b", "exts.w",
+    "mov.b",
+    "mov.w",
+    "mov.l",
+    "mov",
+    "mov.b",
+    "mov.w",
+    "mov.l",
+    "not",
+    "swap.b",
+    "swap.w",
+    "negc",
+    "neg",
+    "extu.b",
+    "extu.w",
+    "exts.b",
+    "exts.w",
 )
 _G8_BRANCH = {0x9: "bt", 0xB: "bf", 0xD: "bt/s", 0xF: "bf/s"}
 _GC_IMM = {0x8: "tst", 0x9: "and", 0xA: "xor", 0xB: "or"}
@@ -541,9 +603,7 @@ def _fmt_hex(value: int, *, signed: bool = False) -> str:
     return f"0x{value:x}"
 
 
-def _format_insn(
-    word: int, pc: int, *, normalized: bool, next_word: int | None = None
-) -> str:
+def _format_insn(word: int, pc: int, *, normalized: bool, next_word: int | None = None) -> str:
     word &= 0xFFFF
     top = word >> 12
     n = (word >> 8) & 0xF

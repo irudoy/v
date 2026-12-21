@@ -33,9 +33,7 @@ PROFILE_BASE_FIELDS = frozenset(
     }
 )
 
-CAPABILITY_KEYS = frozenset(
-    {"map_switching", "rolling_launch", "can_telemetry"}
-)
+CAPABILITY_KEYS = frozenset({"map_switching", "rolling_launch", "can_telemetry"})
 
 DUAL_CVTC_MAP_FAMILY_KEYS = frozenset(
     {
@@ -86,9 +84,7 @@ VQ37_MAP_FAMILY_KEYS = frozenset(
 IGNITION_STATE_FAMILY_KEYS = map_switching_layout.IGNITION_STATE_FAMILY_KEYS
 IGNITION_STATE_FAMILY_BYTES = 64
 
-VQ37_1ND_MAP_FAMILY_KEYS = VQ37_MAP_FAMILY_KEYS | frozenset(
-    IGNITION_STATE_FAMILY_KEYS
-)
+VQ37_1ND_MAP_FAMILY_KEYS = VQ37_MAP_FAMILY_KEYS | frozenset(IGNITION_STATE_FAMILY_KEYS)
 
 MAP_FAMILY_KEYS_BY_VARIANT = {
     "dual-cvtc": DUAL_CVTC_MAP_FAMILY_KEYS,
@@ -385,13 +381,9 @@ CAN_SYMBOL_KEYS_BY_VARIANT = {
     "sh7058-jk78": CAN_SYMBOL_KEYS_COMMON,
 }
 
-EVIDENCE_KEYS = frozenset(
-    {"free_rom", "free_ram", "maps", "rolling", "can", "telemetry"}
-)
+EVIDENCE_KEYS = frozenset({"free_rom", "free_ram", "maps", "rolling", "can", "telemetry"})
 
-EXTRA_STORAGE_KEYS = frozenset(
-    {"adapter_start", "adapter_end", "pointer_table", "copies"}
-)
+EXTRA_STORAGE_KEYS = frozenset({"adapter_start", "adapter_end", "pointer_table", "copies"})
 
 IGNITION_STATE_STORAGE_KEYS = frozenset(
     {"adapter_start", "adapter_end", *IGNITION_STATE_FAMILY_KEYS}
@@ -452,9 +444,7 @@ class AddressRange:
 
     def __post_init__(self):
         if self.start < 0 or self.end <= self.start:
-            raise AddressProfileError(
-                f"invalid half-open range [{self.start:#x}, {self.end:#x})"
-            )
+            raise AddressProfileError(f"invalid half-open range [{self.start:#x}, {self.end:#x})")
 
     @property
     def size(self):
@@ -512,9 +502,7 @@ class IgnitionStateStorage:
     def ranges(self):
         result = [self.adapter]
         for item in self.families:
-            result.append(
-                AddressRange(item.pointer_table, item.pointer_table + 20)
-            )
+            result.append(AddressRange(item.pointer_table, item.pointer_table + 20))
             result.extend(
                 AddressRange(address, address + IGNITION_STATE_FAMILY_BYTES)
                 for address in item.copies
@@ -631,8 +619,4 @@ class AddressProfile:
 
     @property
     def enabled_capabilities(self):
-        return frozenset(
-            key
-            for key in CAPABILITY_KEYS
-            if getattr(self.capabilities, key)
-        )
+        return frozenset(key for key in CAPABILITY_KEYS if getattr(self.capabilities, key))

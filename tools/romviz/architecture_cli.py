@@ -37,9 +37,7 @@ def _print_check(architecture):
         f"maps attributed: {owned['map']}/{kinds['map']}; "
         f"signals attributed: {owned['signal']}/{kinds['signal']}"
     )
-    pending = {
-        block.id for block in architecture.blocks if block.stage == UNATTRIBUTED_STAGE
-    }
+    pending = {block.id for block in architecture.blocks if block.stage == UNATTRIBUTED_STAGE}
     maps = [node for node in architecture.nodes.values() if node.kind == "map"]
     open_maps = [node for node in maps if node.block in pending]
     unowned = [node for node in maps if node.block is None]
@@ -107,9 +105,15 @@ def _command_block(architecture, args):
         if source == block.id
     )
     if inbound:
-        print("  inputs from: " + ", ".join(f"{name} ({weight})" for weight, name in reversed(inbound)))
+        print(
+            "  inputs from: "
+            + ", ".join(f"{name} ({weight})" for weight, name in reversed(inbound))
+        )
     if outbound:
-        print("  outputs to: " + ", ".join(f"{name} ({weight})" for weight, name in reversed(outbound)))
+        print(
+            "  outputs to: "
+            + ", ".join(f"{name} ({weight})" for weight, name in reversed(outbound))
+        )
     return 0
 
 
@@ -143,7 +147,9 @@ def _command_node(architecture, args):
         if edges:
             print(f"  {title}:")
             for edge in sorted(edges, key=lambda edge: (edge.kind, pick(edge))):
-                print(f"    {edge.kind:7} {'+'.join(sorted(edge.roles)):18} {_describe(architecture, pick(edge))}")
+                print(
+                    f"    {edge.kind:7} {'+'.join(sorted(edge.roles)):18} {_describe(architecture, pick(edge))}"
+                )
     return 0
 
 
@@ -154,9 +160,7 @@ def _command_impact(architecture, args):
     print(_describe(architecture, node_id))
     found = False
     for chain in architecture.chains:
-        members = {
-            node for step in chain.steps for node in (step.source, step.target, *step.via)
-        }
+        members = {node for step in chain.steps for node in (step.source, step.target, *step.via)}
         if node_id not in members:
             continue
         found = True
@@ -171,7 +175,11 @@ def _command_impact(architecture, args):
         print(f"  chain {chain.id} ({chain.quantity}): {impact['sign']}")
         for index in impact["steps"]:
             step = chain.steps[index]
-            via = f" via {', '.join(architecture.nodes[node].addr for node in step.via)}" if step.via else ""
+            via = (
+                f" via {', '.join(architecture.nodes[node].addr for node in step.via)}"
+                if step.via
+                else ""
+            )
             print(
                 f"    {architecture.nodes[step.source].addr} -{step.effect}/{step.sign}-> "
                 f"{architecture.nodes[step.target].addr}{via}"
@@ -207,7 +215,9 @@ def _command_path(architecture, args):
         return 1
     print(_describe(architecture, source))
     for edge in steps:
-        print(f"  -{edge.kind}/{'+'.join(sorted(edge.roles))}-> {_describe(architecture, edge.target)}")
+        print(
+            f"  -{edge.kind}/{'+'.join(sorted(edge.roles))}-> {_describe(architecture, edge.target)}"
+        )
     return 0
 
 
@@ -215,11 +225,17 @@ def _command_chains(architecture, args):
     for chain in architecture.chains:
         if args.chain and chain.id != args.chain:
             continue
-        print(f"{chain.id}: {chain.name} -> {chain.quantity} at {architecture.nodes[chain.output].addr}")
+        print(
+            f"{chain.id}: {chain.name} -> {chain.quantity} at {architecture.nodes[chain.output].addr}"
+        )
         if args.chain:
             print(f"  {chain.summary}")
             for number, step in enumerate(chain.steps, 1):
-                via = f" via {', '.join(architecture.nodes[node].addr for node in step.via)}" if step.via else ""
+                via = (
+                    f" via {', '.join(architecture.nodes[node].addr for node in step.via)}"
+                    if step.via
+                    else ""
+                )
                 print(
                     f"  {number:2}. {_describe(architecture, step.source)}\n"
                     f"      -{step.effect}/{step.sign} [{step.support}]{via}-> "
@@ -277,7 +293,9 @@ def run_cli(architecture_cls, argv=None, default_source=DEFAULT_SOURCE):
     block.add_argument("block")
     node = commands.add_parser("node", help="show one node and its relations")
     node.add_argument("address")
-    impact = commands.add_parser("impact", help="show the chain impact and downstream reach of a node")
+    impact = commands.add_parser(
+        "impact", help="show the chain impact and downstream reach of a node"
+    )
     impact.add_argument("address")
     path = commands.add_parser("path", help="shortest data or control path between two nodes")
     path.add_argument("start", metavar="FROM")

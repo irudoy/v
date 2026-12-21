@@ -344,7 +344,9 @@ class NativeGsUsbBus:
             self._inner = _inner
         else:
             if usb_dev is None:
-                raise TransportError("usb_dev is required when constructing NativeGsUsbBus directly")
+                raise TransportError(
+                    "usb_dev is required when constructing NativeGsUsbBus directly"
+                )
             try:
                 self._inner = _gs.NativeGsUsbBus(
                     channel=channel,

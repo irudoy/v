@@ -54,17 +54,13 @@ def _require_table(row, expected, context):
 
 def _uint(value, context, *, maximum=0xFFFFFFFF):
     if type(value) is not int or not 0 <= value <= maximum:
-        raise AddressProfileError(
-            f"{context}: expected an integer in 0x0..{maximum:x}"
-        )
+        raise AddressProfileError(f"{context}: expected an integer in 0x0..{maximum:x}")
     return value
 
 
 def _sint(value, context, *, minimum=-0xFFFFFFFF, maximum=0xFFFFFFFF):
     if type(value) is not int or not minimum <= value <= maximum:
-        raise AddressProfileError(
-            f"{context}: expected an integer in {minimum}..{maximum}"
-        )
+        raise AddressProfileError(f"{context}: expected an integer in {minimum}..{maximum}")
     return value
 
 
@@ -74,9 +70,7 @@ def _capabilities(row, context):
         raise AddressProfileError(f"{context}: capability values must be booleans")
     result = Capabilities(**row)
     if not result.map_switching and result.rolling_launch:
-        raise AddressProfileError(
-            f"{context}: Rolling Launch requires Map Switching"
-        )
+        raise AddressProfileError(f"{context}: Rolling Launch requires Map Switching")
     if not result.map_switching and not result.can_telemetry:
         raise AddressProfileError(f"{context}: profile enables no runtime component")
     return result
@@ -84,10 +78,7 @@ def _capabilities(row, context):
 
 def _address_table(row, expected, context):
     _require_table(row, expected, context)
-    return tuple(
-        (key, _uint(row[key], f"{context}.{key}"))
-        for key in sorted(expected)
-    )
+    return tuple((key, _uint(row[key], f"{context}.{key}")) for key in sorted(expected))
 
 
 def _hooks(row, expected, context, *, chained):
@@ -97,12 +88,9 @@ def _hooks(row, expected, context, *, chained):
     for key in sorted(expected):
         values = row[key]
         if not isinstance(values, list) or len(values) != length:
-            raise AddressProfileError(
-                f"{context}.{key}: expected {length} integers"
-            )
+            raise AddressProfileError(f"{context}.{key}: expected {length} integers")
         values = tuple(
-            _uint(value, f"{context}.{key}[{index}]")
-            for index, value in enumerate(values)
+            _uint(value, f"{context}.{key}[{index}]") for index, value in enumerate(values)
         )
         if chained:
             address, stock, base, replacement = values
@@ -114,12 +102,8 @@ def _hooks(row, expected, context, *, chained):
         bindings.append(HookBinding(key, address, stock, base, replacement))
     addresses = [item.address for item in bindings]
     if len(addresses) != len(set(addresses)):
-        duplicates = sorted(
-            address for address in set(addresses) if addresses.count(address) > 1
-        )
-        raise AddressProfileError(
-            f"{context}: duplicate hook addresses {duplicates}"
-        )
+        duplicates = sorted(address for address in set(addresses) if addresses.count(address) > 1)
+        raise AddressProfileError(f"{context}: duplicate hook addresses {duplicates}")
     return tuple(bindings)
 
 
@@ -129,12 +113,9 @@ def _diagnostics(row, context):
     for key in sorted(ROLLING_DIAGNOSTIC_KEYS):
         values = row[key]
         if not isinstance(values, list) or len(values) != 4:
-            raise AddressProfileError(
-                f"{context}.{key}: expected DID, pointer, target, and width"
-            )
+            raise AddressProfileError(f"{context}.{key}: expected DID, pointer, target, and width")
         did, pointer, target, width = (
-            _uint(value, f"{context}.{key}[{index}]")
-            for index, value in enumerate(values)
+            _uint(value, f"{context}.{key}[{index}]") for index, value in enumerate(values)
         )
         if width != 2 or pointer % 4 or not 0x1000 <= did <= 0xFFFF:
             raise AddressProfileError(f"{context}.{key}: invalid DID binding")
@@ -149,11 +130,7 @@ def _diagnostics(row, context):
 def _extra_storage(row, context):
     _require_table(row, EXTRA_STORAGE_KEYS, context)
     copies = row["copies"]
-    if (
-        not isinstance(copies, list)
-        or len(copies) != 4
-        or len(set(copies)) != len(copies)
-    ):
+    if not isinstance(copies, list) or len(copies) != 4 or len(set(copies)) != len(copies):
         raise AddressProfileError(f"{context}.copies: expected four addresses")
     result = ExtraCvtcStorage(
         adapter=AddressRange(
@@ -162,8 +139,7 @@ def _extra_storage(row, context):
         ),
         pointer_table=_uint(row["pointer_table"], f"{context}.pointer_table"),
         copies=tuple(
-            _uint(value, f"{context}.copies[{index}]")
-            for index, value in enumerate(copies)
+            _uint(value, f"{context}.copies[{index}]") for index, value in enumerate(copies)
         ),
     )
     if result.adapter.size != 0x40 or result.pointer_table % 4:
@@ -190,28 +166,20 @@ def _ignition_state_storage(row, context):
     for key in IGNITION_STATE_FAMILY_KEYS:
         family_context = f"{context}.{key}"
         family_row = row[key]
-        _require_table(
-            family_row, IGNITION_STATE_FAMILY_STORAGE_KEYS, family_context
-        )
+        _require_table(family_row, IGNITION_STATE_FAMILY_STORAGE_KEYS, family_context)
         copies = family_row["copies"]
-        if (
-            not isinstance(copies, list)
-            or len(copies) != 4
-            or len(set(copies)) != len(copies)
-        ):
-            raise AddressProfileError(
-                f"{family_context}.copies: expected four addresses"
+        if not isinstance(copies, list) or len(copies) != 4 or len(set(copies)) != len(copies):
+            raise AddressProfileError(f"{family_context}.copies: expected four addresses")
+        families.append(
+            FamilyStorage(
+                key=key,
+                pointer_table=_uint(family_row["pointer_table"], f"{family_context}.pointer_table"),
+                copies=tuple(
+                    _uint(value, f"{family_context}.copies[{index}]")
+                    for index, value in enumerate(copies)
+                ),
             )
-        families.append(FamilyStorage(
-            key=key,
-            pointer_table=_uint(
-                family_row["pointer_table"], f"{family_context}.pointer_table"
-            ),
-            copies=tuple(
-                _uint(value, f"{family_context}.copies[{index}]")
-                for index, value in enumerate(copies)
-            ),
-        ))
+        )
     result = IgnitionStateStorage(
         adapter=AddressRange(
             _uint(row["adapter_start"], f"{context}.adapter_start"),
@@ -226,12 +194,8 @@ def _ignition_state_storage(row, context):
             raise AddressProfileError(
                 f"{context}.{item.key}: pointer table is not four-byte aligned"
             )
-        if any(
-            address % IGNITION_STATE_FAMILY_BYTES for address in item.copies
-        ):
-            raise AddressProfileError(
-                f"{context}.{item.key}: copies must be 64-byte aligned"
-            )
+        if any(address % IGNITION_STATE_FAMILY_BYTES for address in item.copies):
+            raise AddressProfileError(f"{context}.{item.key}: copies must be 64-byte aligned")
     return result
 
 
@@ -262,12 +226,8 @@ def _cruise_free_profile(row, context):
             ),
         ),
         brake_mask=_uint(row["brake_mask"], f"{context}.brake_mask", maximum=0xFF),
-        port_ready_mask=_uint(
-            row["port_ready_mask"], f"{context}.port_ready_mask", maximum=0xFF
-        ),
-        hcan1_init_mask=_uint(
-            row["hcan1_init_mask"], f"{context}.hcan1_init_mask", maximum=0xFF
-        ),
+        port_ready_mask=_uint(row["port_ready_mask"], f"{context}.port_ready_mask", maximum=0xFF),
+        hcan1_init_mask=_uint(row["hcan1_init_mask"], f"{context}.hcan1_init_mask", maximum=0xFF),
         rx_new_frame_mask=_uint(
             row["rx_new_frame_mask"], f"{context}.rx_new_frame_mask", maximum=0xFF
         ),
@@ -287,9 +247,7 @@ def _cruise_free_profile(row, context):
         or result.startup_wrapper.size < 0x100
         or result.startup_wrapper.start % 4
     ):
-        raise AddressProfileError(
-            f"{context}: invalid startup_wrapper slot inside cruise_free ROM"
-        )
+        raise AddressProfileError(f"{context}: invalid startup_wrapper slot inside cruise_free ROM")
     return result
 
 
@@ -297,9 +255,7 @@ def _eeprom_persistence_profile(row, context):
     _require_table(row, EEPROM_PERSISTENCE_PROFILE_KEYS, context)
     shared = row["startup_shared_pointer"]
     if type(shared) is not bool:
-        raise AddressProfileError(
-            f"{context}.startup_shared_pointer: expected a boolean"
-        )
+        raise AddressProfileError(f"{context}.startup_shared_pointer: expected a boolean")
     result = EepromPersistenceProfile(
         rom=AddressRange(
             _uint(row["rom_start"], f"{context}.rom_start"),
@@ -309,26 +265,16 @@ def _eeprom_persistence_profile(row, context):
             _uint(row["ram_start"], f"{context}.ram_start"),
             _uint(row["ram_end"], f"{context}.ram_end"),
         ),
-        page_a_address=_uint(
-            row["page_a_address"], f"{context}.page_a_address", maximum=0xFFFF
-        ),
-        page_b_address=_uint(
-            row["page_b_address"], f"{context}.page_b_address", maximum=0xFFFF
-        ),
-        pcdr_cs_mask=_uint(
-            row["pcdr_cs_mask"], f"{context}.pcdr_cs_mask", maximum=0xFFFF
-        ),
-        pldr_ig_mask=_uint(
-            row["pldr_ig_mask"], f"{context}.pldr_ig_mask", maximum=0xFFFF
-        ),
+        page_a_address=_uint(row["page_a_address"], f"{context}.page_a_address", maximum=0xFFFF),
+        page_b_address=_uint(row["page_b_address"], f"{context}.page_b_address", maximum=0xFFFF),
+        pcdr_cs_mask=_uint(row["pcdr_cs_mask"], f"{context}.pcdr_cs_mask", maximum=0xFFFF),
+        pldr_ig_mask=_uint(row["pldr_ig_mask"], f"{context}.pldr_ig_mask", maximum=0xFFFF),
         ig_on_mask=_uint(row["ig_on_mask"], f"{context}.ig_on_mask", maximum=0xFF),
         start_mask=_uint(row["start_mask"], f"{context}.start_mask", maximum=0xFF),
         shutdown_req_mask=_uint(
             row["shutdown_req_mask"], f"{context}.shutdown_req_mask", maximum=0xFF
         ),
-        vbat_min_raw=_uint(
-            row["vbat_min_raw"], f"{context}.vbat_min_raw", maximum=0xFF
-        ),
+        vbat_min_raw=_uint(row["vbat_min_raw"], f"{context}.vbat_min_raw", maximum=0xFF),
         startup_cold_return_pc=_uint(
             row["startup_cold_return_pc"], f"{context}.startup_cold_return_pc"
         ),
@@ -348,13 +294,9 @@ def _eeprom_persistence_profile(row, context):
         ),
     )
     if result.pcdr_cs_mask != 0x0010:
-        raise AddressProfileError(
-            f"{context}.pcdr_cs_mask: expected 0x0010 (PC4)"
-        )
+        raise AddressProfileError(f"{context}.pcdr_cs_mask: expected 0x0010 (PC4)")
     if not 0 < result.pldr_ig_mask <= 0xFF:
-        raise AddressProfileError(
-            f"{context}.pldr_ig_mask: must fit 8-bit tst immediate"
-        )
+        raise AddressProfileError(f"{context}.pldr_ig_mask: must fit 8-bit tst immediate")
     if result.startup_cold_return_pc == result.startup_warm_return_pc:
         raise AddressProfileError(
             f"{context}: startup_cold_return_pc must differ from startup_warm_return_pc"
@@ -379,9 +321,7 @@ def _profile_fields(capabilities, map_variant, telemetry_unavailable, row=None):
             }
         )
     if capabilities.rolling_launch:
-        expected.update(
-            {"rolling_hooks", "rolling_diagnostics", "rolling_symbols"}
-        )
+        expected.update({"rolling_hooks", "rolling_diagnostics", "rolling_symbols"})
     if capabilities.map_switching or capabilities.can_telemetry:
         expected.add("can_symbols")
     if capabilities.can_telemetry or (row is not None and "can_hooks" in row):
@@ -405,14 +345,10 @@ def _telemetry_unavailable(value, expected, context):
         or any(not isinstance(item, str) or not item for item in value)
         or len(value) != len(set(value))
     ):
-        raise AddressProfileError(
-            f"{context}: expected a list of unique telemetry field names"
-        )
+        raise AddressProfileError(f"{context}: expected a list of unique telemetry field names")
     unknown = set(value) - set(expected)
     if unknown:
-        raise AddressProfileError(
-            f"{context}: unknown telemetry fields {sorted(unknown)}"
-        )
+        raise AddressProfileError(f"{context}: unknown telemetry fields {sorted(unknown)}")
     return tuple(sorted(value))
 
 
@@ -421,12 +357,8 @@ def _parse_profile(rom, row, context):
         raise AddressProfileError(f"{context}: expected a TOML table")
     missing = PROFILE_BASE_FIELDS - set(row)
     if missing:
-        raise AddressProfileError(
-            f"{context}: fields differ; missing={sorted(missing)}; extra=[]"
-        )
-    capabilities = _capabilities(
-        row["capabilities"], f"{context}.capabilities"
-    )
+        raise AddressProfileError(f"{context}: fields differ; missing={sorted(missing)}; extra=[]")
+    capabilities = _capabilities(row["capabilities"], f"{context}.capabilities")
     telemetry_keys = _telemetry_source_keys()
     unavailable = _telemetry_unavailable(
         row["telemetry_unavailable"],
@@ -435,14 +367,11 @@ def _parse_profile(rom, row, context):
     )
     map_variant = row["map_variant"]
     if map_variant not in MAP_FAMILY_KEYS_BY_VARIANT:
-        raise AddressProfileError(
-            f"{context}.map_variant: unsupported value {map_variant!r}"
-        )
+        raise AddressProfileError(f"{context}.map_variant: unsupported value {map_variant!r}")
     completion_variant = row["telemetry_completion_variant"]
     if completion_variant not in CAN_COMPLETION_VARIANTS:
         raise AddressProfileError(
-            f"{context}.telemetry_completion_variant: unsupported value "
-            f"{completion_variant!r}"
+            f"{context}.telemetry_completion_variant: unsupported value {completion_variant!r}"
         )
     _require_table(
         row,
@@ -463,12 +392,8 @@ def _parse_profile(rom, row, context):
             "injected_ram_end",
         )
     }
-    scalar_ints["rom_delta"] = _sint(
-        row["rom_delta"], f"{context}.rom_delta"
-    )
-    scalar_ints["ram_delta"] = _sint(
-        row["ram_delta"], f"{context}.ram_delta"
-    )
+    scalar_ints["rom_delta"] = _sint(row["rom_delta"], f"{context}.rom_delta")
+    scalar_ints["ram_delta"] = _sint(row["ram_delta"], f"{context}.ram_delta")
     for key in (
         "family",
         "layout_source",
@@ -479,17 +404,11 @@ def _parse_profile(rom, row, context):
             raise AddressProfileError(f"{context}.{key}: expected nonempty text")
 
     evidence = row["evidence"]
-    evidence_keys = (
-        EVIDENCE_KEYS
-        if capabilities.rolling_launch
-        else EVIDENCE_KEYS - {"rolling"}
-    )
+    evidence_keys = EVIDENCE_KEYS if capabilities.rolling_launch else EVIDENCE_KEYS - {"rolling"}
     _require_table(evidence, evidence_keys, f"{context}.evidence")
     for key, value in evidence.items():
         if not isinstance(value, str) or not value.strip():
-            raise AddressProfileError(
-                f"{context}.evidence.{key}: expected nonempty text"
-            )
+            raise AddressProfileError(f"{context}.evidence.{key}: expected nonempty text")
 
     profile = AddressProfile(
         rom=rom,
@@ -498,16 +417,12 @@ def _parse_profile(rom, row, context):
         rom_size=scalar_ints["rom_size"],
         rom_delta=scalar_ints["rom_delta"],
         ram_delta=scalar_ints["ram_delta"],
-        free_rom=AddressRange(
-            scalar_ints["free_rom_start"], scalar_ints["free_rom_end"]
-        ),
+        free_rom=AddressRange(scalar_ints["free_rom_start"], scalar_ints["free_rom_end"]),
         injected_rom=AddressRange(
             scalar_ints["injected_rom_start"],
             scalar_ints["injected_rom_end"],
         ),
-        free_ram=AddressRange(
-            scalar_ints["free_ram_start"], scalar_ints["free_ram_end"]
-        ),
+        free_ram=AddressRange(scalar_ints["free_ram_start"], scalar_ints["free_ram_end"]),
         injected_ram=AddressRange(
             scalar_ints["injected_ram_start"],
             scalar_ints["injected_ram_end"],

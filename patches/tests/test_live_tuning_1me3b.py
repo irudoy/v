@@ -52,8 +52,7 @@ def _make_1me3b_model(
     cfg = lt.default_1me3b_config(mscf_present=mscf_present)
     caps = tuple(struct.pack(">2H", 7400 + i * 50, 7500 + i * 50) for i in range(5))
     curves = tuple(
-        struct.pack(">16H", *(7000 + i * 50 + j * 10 for j in range(16)))
-        for i in range(5)
+        struct.pack(">16H", *(7000 + i * 50 + j * 10 for j in range(16))) for i in range(5)
     )
     throttle_vals = (7200, 7250, 7300, 7350, 7400)
     model = lt.LiveTuningModel(
@@ -74,9 +73,9 @@ def _make_1me3b_model(
     model.set_rom_bytes(0x0000A344, bytes(range(16)))
     model.set_rom_bytes(0x0013B410, b"\x11\x22\x33\x44")
     model.set_rom_bytes(0x0013B520, b"\x55\x66\x77\x88")
-    model.set_rom_bytes(0x0013CF90, b"\x99\xAA\xBB\xCC")
-    model.set_rom_bytes(0x0013D090, b"\xDD\xEE\xFF\x00")
-    model.set_rom_bytes(0x0013E190, b"\xA1\xB2\xC3\xD4")
+    model.set_rom_bytes(0x0013CF90, b"\x99\xaa\xbb\xcc")
+    model.set_rom_bytes(0x0013D090, b"\xdd\xee\xff\x00")
+    model.set_rom_bytes(0x0013E190, b"\xa1\xb2\xc3\xd4")
     model.startup_reset()
     return model
 
@@ -249,9 +248,7 @@ def test_1me3b_config_scalar_table_and_rom_helpers():
     with pytest.raises(ValueError, match="pool_size"):
         lt.require_1me3b_structural_config(replace(cfg, pool_size=3008))
     with pytest.raises(ValueError, match="allowed_windows"):
-        lt.require_1me3b_structural_config(
-            replace(cfg, allowed_windows=lt.JK08A_ALLOWED_WINDOWS)
-        )
+        lt.require_1me3b_structural_config(replace(cfg, allowed_windows=lt.JK08A_ALLOWED_WINDOWS))
     with pytest.raises(ValueError, match="unsupported Live Tuning ROM"):
         lt.default_config_for_rom("UNKNOWN")
 
@@ -306,9 +303,9 @@ def test_1me3b_model_16k_pool_6_windows_and_10_scalars():
         (0, 0x0000A344, 0x0000, 16, bytes(range(16))),
         (1, 0x0013B410, 0x0100, 4, b"\x11\x22\x33\x44"),
         (2, 0x0013B520, 0x1000, 4, b"\x55\x66\x77\x88"),
-        (3, 0x0013CF90, 0x2000, 4, b"\x99\xAA\xBB\xCC"),
-        (4, 0x0013D090, 0x3000, 4, b"\xDD\xEE\xFF\x00"),
-        (5, 0x0013E190, 0x3C00, 4, b"\xA1\xB2\xC3\xD4"),
+        (3, 0x0013CF90, 0x2000, 4, b"\x99\xaa\xbb\xcc"),
+        (4, 0x0013D090, 0x3000, 4, b"\xdd\xee\xff\x00"),
+        (5, 0x0013E190, 0x3C00, 4, b"\xa1\xb2\xc3\xd4"),
     )
     for slot, rom_addr, pool_off, length, expected in samples:
         assert (
@@ -320,7 +317,10 @@ def test_1me3b_model_16k_pool_6_windows_and_10_scalars():
         assert model.lookup_redirect(rom_addr) == lt.ME3B_POOL_BASE + pool_off
 
     # Out-of-window range (e.g. code between MS copies) is rejected.
-    assert _reply(model, proto.build_map_prep(6, 0x0013C660, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(6, 0x0013C660, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(6, 0x3D00, 4))[1] == proto.Status.ERR_BOUNDS
 
     # Zero-divisor guards on direct scalars 0, 1, 2.
@@ -331,29 +331,31 @@ def test_1me3b_model_16k_pool_6_windows_and_10_scalars():
     # Scalar 7 (fuel-cut caps, 4 B at +0x00): sub_off in {0, 2}; reject sub_off=4.
     assert _reply(model, proto.build_scalar_set(7, 4, 0x1111, width=2))[1] == proto.Status.ERR_ARG
     assert _reply(model, proto.build_scalar_set(7, 2, 0x1D4C, width=2, seq=3))[1] == proto.Status.OK
-    assert model.ms_limiter_shadow[2:4] == b"\x1D\x4C"
+    assert model.ms_limiter_shadow[2:4] == b"\x1d\x4c"
 
     # Scalar 8 (throttle cut, 2 B at +0x28): sub_off==0, rejects sub_off=8, no secondary mirror.
     assert _reply(model, proto.build_scalar_set(8, 8, 0x1C20, width=2))[1] == proto.Status.ERR_ARG
     assert _reply(model, proto.build_scalar_set(8, 0, 0x1C20, width=2, seq=4))[1] == proto.Status.OK
-    assert model.ms_limiter_shadow[40:42] == b"\x1C\x20"
+    assert model.ms_limiter_shadow[40:42] == b"\x1c\x20"
     assert bytes(model.throttle_runtime_mirror) == b"\x00\x00"
 
     # Scalar 9 (fuel-cut curves, 32 B at +0x04): sub_off in 0..30 step 2; reject odd/out-of-range.
     assert _reply(model, proto.build_scalar_set(9, 1, 0x1B58, width=2))[1] == proto.Status.ERR_ARG
     assert _reply(model, proto.build_scalar_set(9, 32, 0x1B58, width=2))[1] == proto.Status.ERR_ARG
-    assert _reply(model, proto.build_scalar_set(9, 30, 0x1E00, width=2, seq=5))[1] == proto.Status.OK
-    assert model.ms_limiter_shadow[34:36] == b"\x1E\x00"
+    assert (
+        _reply(model, proto.build_scalar_set(9, 30, 0x1E00, width=2, seq=5))[1] == proto.Status.OK
+    )
+    assert model.ms_limiter_shadow[34:36] == b"\x1e\x00"
 
     # Isolated reverts restore only the targeted limiter.
     assert _reply(model, proto.build_scalar_revert(7))[1] == proto.Status.OK
     assert model.ms_limiter_shadow[0:4] == model.ms_fuel_cut_caps[2]
-    assert model.ms_limiter_shadow[34:36] == b"\x1E\x00"
-    assert model.ms_limiter_shadow[40:42] == b"\x1C\x20"
+    assert model.ms_limiter_shadow[34:36] == b"\x1e\x00"
+    assert model.ms_limiter_shadow[40:42] == b"\x1c\x20"
 
     assert _reply(model, proto.build_scalar_revert(9))[1] == proto.Status.OK
     assert model.ms_limiter_shadow[4:36] == model.ms_fuel_cut_curves[2]
-    assert model.ms_limiter_shadow[40:42] == b"\x1C\x20"
+    assert model.ms_limiter_shadow[40:42] == b"\x1c\x20"
 
     # Slot clamp >= 5 -> slot 0 on scalar_id 8 revert.
     model.active_map_slot = 7
@@ -369,11 +371,23 @@ def test_1me3b_model_16k_pool_6_windows_and_10_scalars():
     # Without MSCF, scalar_id 7, 8, 9 and Region 2 return ERR_UNAVAILABLE.
     no_mscf = _make_1me3b_model(mscf_present=False)
     _unlock(no_mscf)
-    assert _reply(no_mscf, proto.build_scalar_set(7, 0, 7400, width=2))[1] == proto.Status.ERR_UNAVAILABLE
-    assert _reply(no_mscf, proto.build_scalar_set(8, 0, 7200, width=2))[1] == proto.Status.ERR_UNAVAILABLE
-    assert _reply(no_mscf, proto.build_scalar_set(9, 0, 7000, width=2))[1] == proto.Status.ERR_UNAVAILABLE
+    assert (
+        _reply(no_mscf, proto.build_scalar_set(7, 0, 7400, width=2))[1]
+        == proto.Status.ERR_UNAVAILABLE
+    )
+    assert (
+        _reply(no_mscf, proto.build_scalar_set(8, 0, 7200, width=2))[1]
+        == proto.Status.ERR_UNAVAILABLE
+    )
+    assert (
+        _reply(no_mscf, proto.build_scalar_set(9, 0, 7000, width=2))[1]
+        == proto.Status.ERR_UNAVAILABLE
+    )
     assert _reply(no_mscf, proto.build_scalar_revert(9))[1] == proto.Status.ERR_UNAVAILABLE
-    assert _reply(no_mscf, proto.build_read(proto.READ_REGION_MS_LIMITERS, 0, 4))[1] == proto.Status.ERR_UNAVAILABLE
+    assert (
+        _reply(no_mscf, proto.build_read(proto.READ_REGION_MS_LIMITERS, 0, 4))[1]
+        == proto.Status.ERR_UNAVAILABLE
+    )
 
 
 def test_1me3b_model_16k_pool_bounds_limiter_edge_cases_and_reverts():
@@ -381,26 +395,51 @@ def test_1me3b_model_16k_pool_bounds_limiter_edge_cases_and_reverts():
     _unlock(model)
 
     # 16 KiB pool upper bounds for LT_WRITE_SMALL.
-    assert _reply(model, proto.build_write_small(0x3FFE, 0xCAFE, width=2, seq=1))[1] == proto.Status.OK
-    assert model.pool[0x3FFE:0x4000] == b"\xCA\xFE"
-    assert _reply(model, proto.build_write_small(0x3FFF, 0x5A, width=1, seq=2))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_write_small(0x3FFE, 0xCAFE, width=2, seq=1))[1] == proto.Status.OK
+    )
+    assert model.pool[0x3FFE:0x4000] == b"\xca\xfe"
+    assert (
+        _reply(model, proto.build_write_small(0x3FFF, 0x5A, width=1, seq=2))[1] == proto.Status.OK
+    )
     assert model.pool[0x3FFF] == 0x5A
-    assert _reply(model, proto.build_write_small(0x3FFF, 0x1234, width=2))[1] == proto.Status.ERR_ARG
-    assert _reply(model, proto.build_write_small(0x4000, 0x01, width=1))[1] == proto.Status.ERR_BOUNDS
-    assert _reply(model, proto.build_write_small(0x4000, 0x0102, width=2))[1] == proto.Status.ERR_BOUNDS
-    assert _reply(model, proto.build_write_small(0x7FFE, 0x01, width=1))[1] == proto.Status.ERR_BOUNDS
-    assert _reply(model, proto.build_write_small(0x7FFE, 0x0102, width=2))[1] == proto.Status.ERR_BOUNDS
+    assert (
+        _reply(model, proto.build_write_small(0x3FFF, 0x1234, width=2))[1] == proto.Status.ERR_ARG
+    )
+    assert (
+        _reply(model, proto.build_write_small(0x4000, 0x01, width=1))[1] == proto.Status.ERR_BOUNDS
+    )
+    assert (
+        _reply(model, proto.build_write_small(0x4000, 0x0102, width=2))[1]
+        == proto.Status.ERR_BOUNDS
+    )
+    assert (
+        _reply(model, proto.build_write_small(0x7FFE, 0x01, width=1))[1] == proto.Status.ERR_BOUNDS
+    )
+    assert (
+        _reply(model, proto.build_write_small(0x7FFE, 0x0102, width=2))[1]
+        == proto.Status.ERR_BOUNDS
+    )
 
     # 16 KiB pool upper bounds for LT_READ(region=0).
     _, st_r0_ok, d_r0_ok = _reply(model, proto.build_read(proto.READ_REGION_POOL, 0x3FFE, 2))
-    assert st_r0_ok == proto.Status.OK and d_r0_ok == b"\xCA\x5A\x00\x00"
-    assert _reply(model, proto.build_read(proto.READ_REGION_POOL, 0x3FFE, 3))[1] == proto.Status.ERR_BOUNDS
+    assert st_r0_ok == proto.Status.OK and d_r0_ok == b"\xca\x5a\x00\x00"
+    assert (
+        _reply(model, proto.build_read(proto.READ_REGION_POOL, 0x3FFE, 3))[1]
+        == proto.Status.ERR_BOUNDS
+    )
 
     # 16 KiB pool upper bounds for LT_MAP_COMMIT (1024 B max slot at 0x3C00 vs 0x3C04).
     model.set_rom_bytes(0x0000A400, bytes((i & 0xFF) for i in range(1024)))
-    assert _reply(model, proto.build_map_prep(0, 0x0000A400, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A400, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x3C04, 1024))[1] == proto.Status.ERR_BOUNDS
-    assert _reply(model, proto.build_map_prep(0, 0x0000A400, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A400, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x3C00, 1024))[1] == proto.Status.OK
     assert model.lookup_redirect(0x0000A400) == lt.ME3B_POOL_BASE + 0x3C00
 
@@ -445,16 +484,32 @@ def test_1me3b_model_16k_pool_bounds_limiter_edge_cases_and_reverts():
     # LT_READ(region=2) bounds (44 B MSCF limiter shadow) and LT_READ(region=3) bounds (192 B).
     _, st_r2_ok, d_r2_ok = _reply(model, proto.build_read(proto.READ_REGION_MS_LIMITERS, 42, 2))
     assert st_r2_ok == proto.Status.OK and d_r2_ok == b"\x00\x00\x00\x00"
-    assert _reply(model, proto.build_read(proto.READ_REGION_MS_LIMITERS, 42, 3))[1] == proto.Status.ERR_BOUNDS
-    assert _reply(model, proto.build_read(proto.READ_REGION_MS_LIMITERS, 44, 1))[1] == proto.Status.ERR_BOUNDS
+    assert (
+        _reply(model, proto.build_read(proto.READ_REGION_MS_LIMITERS, 42, 3))[1]
+        == proto.Status.ERR_BOUNDS
+    )
+    assert (
+        _reply(model, proto.build_read(proto.READ_REGION_MS_LIMITERS, 44, 1))[1]
+        == proto.Status.ERR_BOUNDS
+    )
 
-    _, st_r3_meta0, d_r3_meta0 = _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 128, 4))
+    _, st_r3_meta0, d_r3_meta0 = _reply(
+        model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 128, 4)
+    )
     assert st_r3_meta0 == proto.Status.OK
     assert proto.parse_redirect_meta(d_r3_meta0) == (1024, proto.MAP_FLAG_COPY_FLASH, 1)
-    _, st_r3_last, d_r3_last = _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 188, 4))
+    _, st_r3_last, d_r3_last = _reply(
+        model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 188, 4)
+    )
     assert st_r3_last == proto.Status.OK and proto.parse_redirect_meta(d_r3_last) == (0, 0, 0)
-    assert _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 190, 4))[1] == proto.Status.ERR_BOUNDS
-    assert _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 192, 1))[1] == proto.Status.ERR_BOUNDS
+    assert (
+        _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 190, 4))[1]
+        == proto.Status.ERR_BOUNDS
+    )
+    assert (
+        _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 192, 1))[1]
+        == proto.Status.ERR_BOUNDS
+    )
 
     # LT_REVERT_ALL on 1ME3B clears redirects, restores scalars + MSCF limiters, and relocks.
     assert _reply(model, proto.build_scalar_set(0, 0, 0x7777, width=2))[1] == proto.Status.OK
@@ -483,14 +538,12 @@ def test_1me3b_compose_apply_can_collision_and_mailbox_guards(
         composed.data[layout_1me3b.reserved_rom.start : layout_1me3b.reserved_rom.end]
         == bytes([0xFF]) * layout_1me3b.reserved_rom.size
     )
-    assert (
-        composed.data[layout_1me3b.configuration.start : layout_1me3b.configuration.end]
-        == lt.encode_config(lt.default_1me3b_config())
-    )
-    assert (
-        composed.data[layout_1me3b.scalar_table.start : layout_1me3b.scalar_table.end]
-        == lt.encode_scalar_table(lt.static_scalars_for_rom("1ME3B"))
-    )
+    assert composed.data[
+        layout_1me3b.configuration.start : layout_1me3b.configuration.end
+    ] == lt.encode_config(lt.default_1me3b_config())
+    assert composed.data[
+        layout_1me3b.scalar_table.start : layout_1me3b.scalar_table.end
+    ] == lt.encode_scalar_table(lt.static_scalars_for_rom("1ME3B"))
 
     # Tampered scalar_table blobs must fail closed on 1ME3B.
     base_tbl = bytearray(lt.encode_scalar_table(lt.static_scalars_for_rom("1ME3B")))
@@ -532,9 +585,7 @@ def test_1me3b_compose_apply_can_collision_and_mailbox_guards(
     with pytest.raises(ValueError, match="lt_init_ctrl0_rx"):
         live_tuning_assembly.validate_assembly_sources(mismatched_can_layout)
     with pytest.raises(ValueError, match="lt_init_ctrl0_rx"):
-        live_tuning_compose.compose(
-            base=composed_base_1me3b, layout=mismatched_can_layout
-        )
+        live_tuning_compose.compose(base=composed_base_1me3b, layout=mismatched_can_layout)
 
     # Reject active/non-inactive MB22 or MB26 ROM records.
     for mb_addr in (

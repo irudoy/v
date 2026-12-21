@@ -132,8 +132,7 @@ def _source_target(parsed, statement):
         return _number(operand)
     except ValueError as error:
         raise ValueError(
-            f"{parsed.path}:{statement.line_number}: unresolved control-flow "
-            f"target {operand!r}"
+            f"{parsed.path}:{statement.line_number}: unresolved control-flow target {operand!r}"
         ) from error
 
 
@@ -141,10 +140,7 @@ def _validate_delay_slots(parsed, *, allow_tail_restore=False):
     """Require an audited instruction after every delayed SH-2E transfer."""
     statements = parsed.statement_by_address
     for statement in parsed.statements:
-        if (
-            statement.kind != "instruction"
-            or _mnemonic(statement) not in DELAYED_CONTROL_MNEMONICS
-        ):
+        if statement.kind != "instruction" or _mnemonic(statement) not in DELAYED_CONTROL_MNEMONICS:
             continue
         slot = statements.get(statement.address + 2)
         safe_tail_restore = (
@@ -239,8 +235,7 @@ def _validate_pc_relative_encoding(parsed, statement, word):
     label = match.group("label")
     if label not in parsed.labels:
         raise ValueError(
-            f"{parsed.path}:{statement.line_number}: unresolved PC-relative "
-            f"label {label!r}"
+            f"{parsed.path}:{statement.line_number}: unresolved PC-relative label {label!r}"
         )
     mnemonic = _mnemonic(statement)
     register = int(match.group("register")[1:])
@@ -276,38 +271,36 @@ def _validate_pc_relative_encoding(parsed, statement, word):
             f"resolves to {actual:#x}, expected {expected:#x}"
         )
     target = parsed.statement_by_address.get(expected)
-    if expected_kind is not None and (
-        target is None or target.kind != expected_kind
-    ):
+    if expected_kind is not None and (target is None or target.kind != expected_kind):
         raise ValueError(
             f"{parsed.path}:{statement.line_number}: PC-relative {mnemonic} "
             f"target {label!r} is not .{expected_kind} data"
         )
     if expected_kind == "long" and expected & 3:
         raise ValueError(
-            f"{parsed.path}:{statement.line_number}: MOV.L literal is not "
-            "four-byte aligned"
+            f"{parsed.path}:{statement.line_number}: MOV.L literal is not four-byte aligned"
         )
     if expected_kind == "word" and expected & 1:
         raise ValueError(
-            f"{parsed.path}:{statement.line_number}: MOV.W literal is not "
-            "two-byte aligned"
+            f"{parsed.path}:{statement.line_number}: MOV.W literal is not two-byte aligned"
         )
     return True
 
 
 def validate_source_blob(
-    parsed, blob, start, valid_instruction_addresses=None,
-    *, allow_tail_restore=False,
+    parsed,
+    blob,
+    start,
+    valid_instruction_addresses=None,
+    *,
+    allow_tail_restore=False,
 ):
     """Independently audit control flow and PC-relative machine encodings."""
     blob = bytes(blob)
     _validate_sh7058s_instruction_subset(parsed)
     _validate_delay_slots(parsed, allow_tail_restore=allow_tail_restore)
     instruction_addresses = {
-        statement.address
-        for statement in parsed.statements
-        if statement.kind == "instruction"
+        statement.address for statement in parsed.statements if statement.kind == "instruction"
     }
     valid_targets = (
         instruction_addresses
@@ -341,12 +334,8 @@ def validate_source_blob(
                 and slot.text.lower() == "mov.l @r15+,r0"
                 and blob[slot_offset : slot_offset + 2] == b"\x60\xf6"
             )
-            if (
-                slot_offset + 2 > len(blob)
-                or (
-                    blob[slot_offset : slot_offset + 2] != b"\x00\x09"
-                    and not safe_tail_restore
-                )
+            if slot_offset + 2 > len(blob) or (
+                blob[slot_offset : slot_offset + 2] != b"\x00\x09" and not safe_tail_restore
             ):
                 raise ValueError(
                     f"{parsed.path}:{statement.line_number}: binary "
@@ -396,9 +385,7 @@ def validate_instruction_semantics(layout, parsed_by_unit, blobs):
     return InstructionAudit(
         instructions=sum(item.instructions for item in audits),
         delayed_transfers=sum(item.delayed_transfers for item in audits),
-        pc_relative_references=sum(
-            item.pc_relative_references for item in audits
-        ),
+        pc_relative_references=sum(item.pc_relative_references for item in audits),
         direct_branches=sum(item.direct_branches for item in audits),
         indirect_transfers=sum(item.indirect_transfers for item in audits),
     )
@@ -410,11 +397,7 @@ def validate_assembly_sources(layout=None):
     source_dir = DEFAULT_MANIFEST.parent
     literal_by_unit = layout.source_literal_by_unit
     expected_literals = (
-        {
-            key: value
-            for values in literal_by_unit.values()
-            for key, value in values.items()
-        }
+        {key: value for values in literal_by_unit.values() for key, value in values.items()}
         if literal_by_unit
         else _expected_long_literals(layout)
     )
@@ -423,6 +406,7 @@ def validate_assembly_sources(layout=None):
     source_texts = layout.source_text_by_unit
 
     from patches import target_symbols
+
     rom_symbols = target_symbols.symbols_for_rom(layout.rom)
 
     for unit in layout.assembly_units:
@@ -436,9 +420,7 @@ def validate_assembly_sources(layout=None):
                 symbols=rom_symbols,
             )
         else:
-            parsed = parse_source(
-                source_path, unit.span.start, unit.span.end, symbols=rom_symbols
-            )
+            parsed = parse_source(source_path, unit.span.start, unit.span.end, symbols=rom_symbols)
         parsed_by_unit[unit.key] = parsed
         _validate_sh7058s_instruction_subset(parsed)
         _validate_delay_slots(parsed)
@@ -449,16 +431,12 @@ def validate_assembly_sources(layout=None):
             )
         if parsed.data_bytes != unit.data_bytes:
             raise ValueError(
-                f"{unit.key}: source has {parsed.data_bytes} data bytes, "
-                f"expected {unit.data_bytes}"
+                f"{unit.key}: source has {parsed.data_bytes} data bytes, expected {unit.data_bytes}"
             )
         for key in unit.code_regions:
             entry = layout.code_region_by_key[key].entry
             if parsed.labels.get(key) != entry:
-                raise ValueError(
-                    f"{unit.key}: label {key} does not match "
-                    f"entry {entry:#x}"
-                )
+                raise ValueError(f"{unit.key}: label {key} does not match entry {entry:#x}")
         if unit.key == "selector_host":
             _validate_selector_host(parsed, layout)
         elif unit.key == "cruise_feedback_wrapper":
@@ -483,9 +461,7 @@ def validate_assembly_sources(layout=None):
                 parsed,
                 layout.code_region_by_key["adapter_select_helper"].entry,
                 allowed_jump_registers=(
-                    ("r0", "r3")
-                    if unit.key == "idle_ignition_adapter"
-                    else ("r3",)
+                    ("r0", "r3") if unit.key == "idle_ignition_adapter" else ("r3",)
                 ),
             )
         elif unit.key == "limiter_commit":
@@ -497,15 +473,10 @@ def validate_assembly_sources(layout=None):
         elif unit.key == "ignition_state_adapter":
             _validate_ignition_state_adapter(parsed)
         else:
-            raise ValueError(
-                f"{unit.key}: no source-level ABI validator is registered"
-            )
+            raise ValueError(f"{unit.key}: no source-level ABI validator is registered")
         overlap = actual_literals.keys() & _long_literals(parsed).keys()
         if overlap:
-            raise ValueError(
-                "assembly literal labels repeat: "
-                + ", ".join(sorted(overlap))
-            )
+            raise ValueError("assembly literal labels repeat: " + ", ".join(sorted(overlap)))
         actual_literals.update(_long_literals(parsed))
 
     if actual_literals != expected_literals:
@@ -569,9 +540,7 @@ def main(argv=None):
         blobs[key] = blob
         seen.add(key)
     audit = (
-        validate_instruction_semantics(layout, parsed, blobs)
-        if seen == set(unit_by_key)
-        else None
+        validate_instruction_semantics(layout, parsed, blobs) if seen == set(unit_by_key) else None
     )
     print(
         "status=PASS"

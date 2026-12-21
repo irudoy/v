@@ -194,9 +194,9 @@ def _find_runtime_b_end(data: bytes) -> int | None:
 def read_identity(data: bytes) -> tuple[str, tuple[str, ...]]:
     """Return the calibration string and the software string of each block."""
 
-    calibration = data[
-        CALIBRATION_OFFSET : CALIBRATION_OFFSET + IDENTITY_WIDTH
-    ].decode("ascii", "replace")
+    calibration = data[CALIBRATION_OFFSET : CALIBRATION_OFFSET + IDENTITY_WIDTH].decode(
+        "ascii", "replace"
+    )
     blocks = []
     for marker_offset, marker, offset in IDENTITY_BLOCKS:
         header = data[marker_offset:offset]
@@ -218,10 +218,7 @@ def extract_software_ids(data: bytes) -> tuple[str, ...]:
     for off in (0x6F09, 0x7009):
         if off + 11 <= len(data):
             token = (
-                data[off : off + 11]
-                .split(b"\x00", 1)[0]
-                .decode("ascii", errors="ignore")
-                .strip()
+                data[off : off + 11].split(b"\x00", 1)[0].decode("ascii", errors="ignore").strip()
             )
             if SWID_RE.fullmatch(token):
                 fallback.append(token)
@@ -341,9 +338,7 @@ def _offset_metrics(left: bytes, right: bytes, page_size: int):
             same += page_size
             exact_pages += 1
             continue
-        for offset, (left_byte, right_byte) in enumerate(
-            zip(left_slice, right_slice), start
-        ):
+        for offset, (left_byte, right_byte) in enumerate(zip(left_slice, right_slice), start):
             if left_byte == right_byte:
                 same += 1
                 continue
@@ -384,11 +379,7 @@ def select_pairs(
     """Select deterministic comparison pairs: O(K^2) anchor pairs plus O(N*K) same-size anchor pairs."""
     labels = sorted(images)
     if anchors is None:
-        return [
-            (left, right)
-            for idx, left in enumerate(labels)
-            for right in labels[idx + 1 :]
-        ]
+        return [(left, right) for idx, left in enumerate(labels) for right in labels[idx + 1 :]]
     anchor_list = sorted(set(anchors) & set(images))
     anchor_set = set(anchor_list)
     exact_canonical: dict[str, str] = {}
@@ -432,10 +423,7 @@ def measure_pairs(
         partners.setdefault(right_label, set()).add(left_label)
 
     involved = sorted(partners)
-    source = {
-        label: source_windows(images[label].data, settings)
-        for label in involved
-    }
+    source = {label: source_windows(images[label].data, settings) for label in involved}
     directional = {}
     for target_label in involved:
         index = target_window_index(images[target_label].data, settings)
@@ -495,12 +483,8 @@ def render_csv(rows: list[PairMetrics]) -> str:
     writer = csv.DictWriter(output, fieldnames=CSV_FIELDS, lineterminator="\n")
     writer.writeheader()
     for row in rows:
-        left_ratio = _ratio(
-            row.left_windows_found_in_right, row.left_code_windows
-        )
-        right_ratio = _ratio(
-            row.right_windows_found_in_left, row.right_code_windows
-        )
+        left_ratio = _ratio(row.left_windows_found_in_right, row.left_code_windows)
+        right_ratio = _ratio(row.right_windows_found_in_left, row.right_code_windows)
         writer.writerow(
             {
                 "left": row.left,

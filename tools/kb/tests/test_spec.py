@@ -18,13 +18,19 @@ WRITE = "### 12.3 Write commands"
 CODES = "### 12.5 Exit codes"
 READ_OPTIONS = "<read options>"
 PACKAGE = "tools/kb/src/kb"
-TOKEN = re.compile(r"\[|\]|\.\.\.|--[a-z][a-z0-9-]*|(?:<[^>]+>[:=]?)+|"
-                   r"[a-z]+(?:-[a-z]+)*(?:\|[a-z]+(?:-[a-z]+)*)*")
+TOKEN = re.compile(
+    r"\[|\]|\.\.\.|--[a-z][a-z0-9-]*|(?:<[^>]+>[:=]?)+|"
+    r"[a-z]+(?:-[a-z]+)*(?:\|[a-z]+(?:-[a-z]+)*)*"
+)
 WORD = re.compile(r"[a-z]+(?:-[a-z]+)*")
 NUMBER = r"\d+(?:\.\d+)*"
 SECTION_REFERENCE = re.compile(
-    r"(?:(?P<document>\([^()\n]+),\s*)?\bsections?\s+(?P<numbers>" + NUMBER +
-    r"(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+to\s+)" + NUMBER + r")*)")
+    r"(?:(?P<document>\([^()\n]+),\s*)?\bsections?\s+(?P<numbers>"
+    + NUMBER
+    + r"(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s+to\s+)"
+    + NUMBER
+    + r")*)"
+)
 
 
 def outside_fences(text):
@@ -33,8 +39,12 @@ def outside_fences(text):
     for line in text.splitlines():
         marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
         if fence:
-            if (marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence)
-                    and not marker[2].strip()):
+            if (
+                marker
+                and marker[1][0] == fence[0]
+                and len(marker[1]) >= len(fence)
+                and not marker[2].strip()
+            ):
                 fence = None
         elif marker:
             fence = marker[1]
@@ -67,8 +77,9 @@ def section_references(source):
         document = reference["document"]
         if document and "SPEC.md" not in document:
             continue
-        for item in re.finditer(r"(" + NUMBER + r")(?:\s+to\s+(" + NUMBER + r"))?",
-                                reference["numbers"]):
+        for item in re.finditer(
+            r"(" + NUMBER + r")(?:\s+to\s+(" + NUMBER + r"))?", reference["numbers"]
+        ):
             start, end = item.groups()
             if end is None:
                 found.add(start)
@@ -77,16 +88,20 @@ def section_references(source):
             other, _, last = end.rpartition(".")
             if prefix != other or int(first) > int(last):
                 raise ValueError(f"unsupported specification range {start} to {end}")
-            found.update(f"{prefix}.{number}" if prefix else str(number)
-                         for number in range(int(first), int(last) + 1))
+            found.update(
+                f"{prefix}.{number}" if prefix else str(number)
+                for number in range(int(first), int(last) + 1)
+            )
     return found
 
 
 def link_destinations(text):
     """Destinations of inline and reference links outside code fences."""
     prose = "\n".join(outside_fences(text))
-    return set(re.findall(r"\]\(\s*([^\s)]+)\s*\)", prose) +
-               re.findall(r"(?m)^\s*\[[^\]]+\]:\s*(\S+)", prose))
+    return set(
+        re.findall(r"\]\(\s*([^\s)]+)\s*\)", prose)
+        + re.findall(r"(?m)^\s*\[[^\]]+\]:\s*(\S+)", prose)
+    )
 
 
 def internal_anchors(text):
@@ -199,8 +214,9 @@ def leaves(parser, prefix=()):
     """{command words: parser} of every command of `kb` without subcommands."""
     found = {}
     for name, sub in mcp._subparsers(parser).choices.items():
-        nested = [action for action in sub._actions
-                  if isinstance(action, argparse._SubParsersAction)]
+        nested = [
+            action for action in sub._actions if isinstance(action, argparse._SubParsersAction)
+        ]
         if nested:
             found.update(leaves(sub, prefix + (name,)))
         else:
@@ -210,8 +226,11 @@ def leaves(parser, prefix=()):
 
 def options(parser):
     """{long option: action} of a command, without help."""
-    return {max(action.option_strings, key=len): action for action in parser._actions
-            if action.option_strings and not isinstance(action, argparse._HelpAction)}
+    return {
+        max(action.option_strings, key=len): action
+        for action in parser._actions
+        if action.option_strings and not isinstance(action, argparse._HelpAction)
+    }
 
 
 def positionals(parser):
@@ -259,16 +278,13 @@ class CommandTableTest(unittest.TestCase):
     def forms(self, command):
         return [syntax for syntax in self.rows if syntax.command == command]
 
-
     def test_every_declared_row_names_a_command_of_the_parser(self):
         for syntax in self.rows:
-            self.assertIn(syntax.command, self.commands,
-                          f"`{syntax.text}` names no command of kb")
+            self.assertIn(syntax.command, self.commands, f"`{syntax.text}` names no command of kb")
 
     def test_every_command_of_the_parser_has_a_declared_row(self):
         for command in self.commands:
-            self.assertTrue(self.forms(command),
-                            f"kb {command} has no declared command row")
+            self.assertTrue(self.forms(command), f"kb {command} has no declared command row")
 
     def test_the_options_agree(self):
         for command, parser in self.commands.items():
@@ -284,18 +300,21 @@ class CommandTableTest(unittest.TestCase):
                 self.assertEqual(sorted(stated), sorted(actions))
                 for name, action in actions.items():
                     found = stated[name]
-                    self.assertEqual({option.value for option in found}, {action.nargs != 0},
-                                     f"{name} takes a value")
-                    self.assertEqual({option.repeat for option in found},
-                                     {isinstance(action, argparse._AppendAction)},
-                                     f"{name} repeats")
-                    required = len(found) == len(forms) and all(option.required
-                                                                for option in found)
+                    self.assertEqual(
+                        {option.value for option in found},
+                        {action.nargs != 0},
+                        f"{name} takes a value",
+                    )
+                    self.assertEqual(
+                        {option.repeat for option in found},
+                        {isinstance(action, argparse._AppendAction)},
+                        f"{name} repeats",
+                    )
+                    required = len(found) == len(forms) and all(option.required for option in found)
                     self.assertEqual(required, bool(action.required), f"{name} is required")
 
     def test_the_positionals_agree(self):
-        arity = {None: (True, False), "+": (True, True), "*": (False, True),
-                 "?": (False, False)}
+        arity = {None: (True, False), "+": (True, True), "*": (False, True), "?": (False, False)}
         for command, parser in self.commands.items():
             forms = self.forms(command)
             if len(forms) != 1:
@@ -305,10 +324,12 @@ class CommandTableTest(unittest.TestCase):
                 stated = forms[0].positionals
                 self.assertEqual(len(stated), len(actions))
                 for positional, action in zip(stated, actions):
-                    self.assertEqual((positional.required, positional.variadic),
-                                     arity[action.nargs], action.dest)
-                    self.assertEqual(set(positional.choices), set(action.choices or ()),
-                                     action.dest)
+                    self.assertEqual(
+                        (positional.required, positional.variadic), arity[action.nargs], action.dest
+                    )
+                    self.assertEqual(
+                        set(positional.choices), set(action.choices or ()), action.dest
+                    )
 
     def test_every_declared_row_parses(self):
         for syntax in self.rows:
@@ -334,21 +355,26 @@ class CommandTableTest(unittest.TestCase):
         table = {int(cells[0]) for cells in spec.table(CODES)}
         used = set()
         for path in (repo.ROOT / PACKAGE).rglob("*.py"):
-            used.update(int(code) for code in
-                        re.findall(r"\bcode=(\d+)", path.read_text(encoding="utf-8")))
+            used.update(
+                int(code) for code in re.findall(r"\bcode=(\d+)", path.read_text(encoding="utf-8"))
+            )
         self.assertEqual(used | {0}, table)
 
 
 class SpecificationReferencesTest(unittest.TestCase):
     def assert_sections(self, document, source):
         sections, _ = specification_targets(document)
-        self.assertFalse(section_references(source) - sections,
-                         f"missing SPEC.md sections: {section_references(source) - sections}")
+        self.assertFalse(
+            section_references(source) - sections,
+            f"missing SPEC.md sections: {section_references(source) - sections}",
+        )
 
     def assert_anchors(self, document):
         _, anchors = specification_targets(document)
-        self.assertFalse(internal_anchors(document) - anchors,
-                         f"missing SPEC.md anchors: {internal_anchors(document) - anchors}")
+        self.assertFalse(
+            internal_anchors(document) - anchors,
+            f"missing SPEC.md anchors: {internal_anchors(document) - anchors}",
+        )
 
     def assert_files(self, document, directory):
         missing = {path for path in relative_files(document) if not (directory / path).is_file()}
@@ -386,39 +412,54 @@ class SpecificationReferencesTest(unittest.TestCase):
     def test_bare_section_citations_are_checked_without_checking_other_documents(self):
         document = "## 7. Entities\n### 7.3 Symbols\n"
         self.assert_sections(document, "the rules of section 7.3; (section 7)")
-        for source in ("(section 20.7)", "by the table of section 20.7",
-                       "(tools/kb/SPEC.md, section 20.7)"):
+        for source in (
+            "(section 20.7)",
+            "by the table of section 20.7",
+            "(tools/kb/SPEC.md, section 20.7)",
+        ):
             with self.subTest(source=source), self.assertRaisesRegex(AssertionError, "20.7"):
                 self.assert_sections(document, source)
-        self.assertEqual(section_references(
-            "(SH7059/SH7058S hardware manual, section 7.2.6); "
-            "(other.md, section 20.7); (section 7.3)"), {"7.3"})
+        self.assertEqual(
+            section_references(
+                "(SH7059/SH7058S hardware manual, section 7.2.6); "
+                "(other.md, section 20.7); (section 7.3)"
+            ),
+            {"7.3"},
+        )
 
     def test_relative_file_links_require_existing_files_and_ignore_remote_links(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "owner.toml").touch()
-            self.assert_files("[Owner](owner.toml?view=raw#record)\n"
-                              "[Remote](https://example.com/missing)\n[Local](#heading)", root)
+            self.assert_files(
+                "[Owner](owner.toml?view=raw#record)\n"
+                "[Remote](https://example.com/missing)\n[Local](#heading)",
+                root,
+            )
             with self.assertRaisesRegex(AssertionError, "missing.py"):
                 self.assert_files("[Code](src/missing.py)", root)
 
     def test_missing_inline_and_reference_anchors_are_rejected(self):
-        for link in ("[Evidence](#207-evidence-tokens)",
-                     "[evidence]: #207-evidence-tokens"):
+        for link in ("[Evidence](#207-evidence-tokens)", "[evidence]: #207-evidence-tokens"):
             with self.subTest(link=link), self.assertRaisesRegex(AssertionError, "207"):
                 self.assert_anchors("## 7. Entities\n" + link)
 
     def test_heading_anchors_ignore_formatting_and_number_duplicates(self):
-        document = ("## 7. Entities\n### `Scale`: values!\n### `Scale`: values!\n"
-                    "[One](#scale-values)\n[Two](#scale-values-1)\n")
-        self.assertEqual(specification_targets(document),
-                         ({"7"}, {"7-entities", "scale-values", "scale-values-1"}))
+        document = (
+            "## 7. Entities\n### `Scale`: values!\n### `Scale`: values!\n"
+            "[One](#scale-values)\n[Two](#scale-values-1)\n"
+        )
+        self.assertEqual(
+            specification_targets(document),
+            ({"7"}, {"7-entities", "scale-values", "scale-values-1"}),
+        )
         self.assert_anchors(document)
 
     def test_code_fences_define_neither_headings_nor_links(self):
-        document = ("## 7. Entities\n```text\n## 20. Removed\n[Old](#removed)\n```\n"
-                    "~~~markdown\n## 21. Removed\n[Other](#other)\n~~~\n")
+        document = (
+            "## 7. Entities\n```text\n## 20. Removed\n[Old](#removed)\n```\n"
+            "~~~markdown\n## 21. Removed\n[Other](#other)\n~~~\n"
+        )
         self.assertEqual(specification_targets(document), ({"7"}, {"7-entities"}))
         self.assertEqual(internal_anchors(document), set())
         with self.assertRaisesRegex(AssertionError, "20"):
@@ -427,14 +468,23 @@ class SpecificationReferencesTest(unittest.TestCase):
 
 class SyntaxTest(unittest.TestCase):
     def test_a_hyphenated_command_keeps_its_options_and_positionals(self):
-        syntax = parse("kb set-link <from> <type> <to> <key>=<value>... "
-                       "[--offset <offset>] [--slot <slot>] [--dry-run]", WRITE)
+        syntax = parse(
+            "kb set-link <from> <type> <to> <key>=<value>... "
+            "[--offset <offset>] [--slot <slot>] [--dry-run]",
+            WRITE,
+        )
         self.assertEqual(syntax.command, "set-link")
-        self.assertEqual(syntax.positionals, [Positional(True, False)] * 3 +
-                         [Positional(True, True)])
-        self.assertEqual(syntax.options, {"--offset": Option(True, False, False),
-                                         "--slot": Option(True, False, False),
-                                         "--dry-run": Option(False, False, False)})
+        self.assertEqual(
+            syntax.positionals, [Positional(True, False)] * 3 + [Positional(True, True)]
+        )
+        self.assertEqual(
+            syntax.options,
+            {
+                "--offset": Option(True, False, False),
+                "--slot": Option(True, False, False),
+                "--dry-run": Option(False, False, False),
+            },
+        )
         for text in ("kb set-link- <from>", "kb -link <from>", "kb set-link! <from>"):
             with self.subTest(text=text), self.assertRaises(ValueError):
                 parse(text, WRITE)
@@ -448,14 +498,24 @@ class SyntaxTest(unittest.TestCase):
 
     def test_a_syntax_gives_its_positionals_and_options(self):
         common = {"--full": Option(False, False, False)}
-        syntax = parse("kb unresolved <meaning> --layout <l> [--method <kind> --count <n>] "
-                       "[--evidence <item>]... [<path>...] [<read options>]", READ, common)
+        syntax = parse(
+            "kb unresolved <meaning> --layout <l> [--method <kind> --count <n>] "
+            "[--evidence <item>]... [<path>...] [<read options>]",
+            READ,
+            common,
+        )
         self.assertEqual(syntax.command, "unresolved")
         self.assertEqual(syntax.positionals, [Positional(True, False), Positional(False, True)])
-        self.assertEqual(syntax.options, {
-            "--layout": Option(True, True, False), "--method": Option(True, False, False),
-            "--count": Option(True, False, False), "--evidence": Option(True, False, True),
-            "--full": Option(False, False, False)})
+        self.assertEqual(
+            syntax.options,
+            {
+                "--layout": Option(True, True, False),
+                "--method": Option(True, False, False),
+                "--count": Option(True, False, False),
+                "--evidence": Option(True, False, True),
+                "--full": Option(False, False, False),
+            },
+        )
 
     def test_a_required_option_repeats_with_dots_after_its_value(self):
         syntax = parse("kb absent <meaning> --evidence <item>...", WRITE)
@@ -465,8 +525,9 @@ class SyntaxTest(unittest.TestCase):
         self.assertEqual(parse("kb family new", WRITE).command, "family new")
         syntax = parse("kb instance up|down|status|prune", WRITE)
         self.assertEqual(syntax.command, "instance")
-        self.assertEqual(syntax.positionals, [Positional(True, False, ("up", "down", "status",
-                                                                         "prune"))])
+        self.assertEqual(
+            syntax.positionals, [Positional(True, False, ("up", "down", "status", "prune"))]
+        )
 
     def test_a_location_and_an_assignment_are_one_positional(self):
         syntax = parse("kb set <ref> <key>=<value>... --where <layout>:<address>", WRITE)
@@ -481,8 +542,9 @@ class SyntaxTest(unittest.TestCase):
 
     def test_an_escaped_bar_stays_in_its_cell(self):
         cells = [cells for cells in spec.table(WRITE) if cells[0].startswith("`kb instance")]
-        self.assertEqual(cells, [["`kb instance up|down|status|prune`",
-                                  "[Instances](#11-instances)"]])
+        self.assertEqual(
+            cells, [["`kb instance up|down|status|prune`", "[Instances](#11-instances)"]]
+        )
 
 
 if __name__ == "__main__":

@@ -20,16 +20,23 @@ class TargetsTest(unittest.TestCase):
             with self.subTest(feature=feature):
                 props = m.targets[(feature, "7mfk")].props
                 found = targets.canonical_symbols(feature)
-                self.assertEqual({key: found[key] for key in props["symbols"]},
-                                 {key: symbol.address for key, symbol in props["symbols"].items()})
-                self.assertEqual({key: found[key] for key in targets.NUMBERS if key in found},
-                                 {key: props[key] for key in targets.NUMBERS if key in props})
+                self.assertEqual(
+                    {key: found[key] for key in props["symbols"]},
+                    {key: symbol.address for key, symbol in props["symbols"].items()},
+                )
+                self.assertEqual(
+                    {key: found[key] for key in targets.NUMBERS if key in found},
+                    {key: props[key] for key in targets.NUMBERS if key in props},
+                )
         can = targets.canonical_symbols("can_telemetry")
         symbols = m.targets[("can_telemetry", "7mfk")].props["symbols"]
         for key, record in targets.RECORD_WORDS.items():
             with self.subTest(record=record):
-                words = {item["value"] for item in m.symbols[symbols[record]].evidence
-                         if item.get("kind") == "rom-bytes"}
+                words = {
+                    item["value"]
+                    for item in m.symbols[symbols[record]].evidence
+                    if item.get("kind") == "rom-bytes"
+                }
                 self.assertEqual(words, {f"{can[key]:08x}"})
 
     def test_the_hook_keys_of_a_target_follow_the_7mfk_words_of_their_meanings(self):
@@ -45,26 +52,29 @@ class TargetsTest(unittest.TestCase):
                 self.assertEqual(targets.hook_keys("map_switching", layout), expected)
         # The dual-CVTC layouts redirect the canonical exhaust-target lookup as
         # their intake-target lookup.
-        self.assertEqual(targets.hook_keys("map_switching", "jk00c")[
-            targets.address("exhaust_cvtc_target_lookup/hook", "7mfk")],
-            "intake_cvtc_target_lookup")
+        self.assertEqual(
+            targets.hook_keys("map_switching", "jk00c")[
+                targets.address("exhaust_cvtc_target_lookup/hook", "7mfk")
+            ],
+            "intake_cvtc_target_lookup",
+        )
 
     def test_the_meaning_of_a_key_is_that_of_its_symbol_or_its_role(self):
         m = model()
-        layouts = sorted(layout for feature, layout in m.targets
-                         if feature == "rolling_launch")
+        layouts = sorted(layout for feature, layout in m.targets if feature == "rolling_launch")
         self.assertEqual(layouts, ["1ek7a", "1me3b", "1nd", "7mfk", "jk00c", "jk00d", "jk78c"])
         for layout in layouts:
             props = m.targets[("rolling_launch", layout)].props
             held = dict(props.get("symbols", {}))
-            held.update((key, role["symbol"])
-                        for key, role in props.get("roles", {}).items())
+            held.update((key, role["symbol"]) for key, role in props.get("roles", {}).items())
             for key, symbol in held.items():
                 with self.subTest(layout=layout, key=key):
-                    self.assertEqual(targets.meaning("rolling_launch", layout, key),
-                                     m.meaning_of(symbol).key)
-        self.assertEqual(targets.meaning("rolling_launch", "7mfk", "fuel_inhibit"),
-                         "fuel_inhibit/ram")
+                    self.assertEqual(
+                        targets.meaning("rolling_launch", layout, key), m.meaning_of(symbol).key
+                    )
+        self.assertEqual(
+            targets.meaning("rolling_launch", "7mfk", "fuel_inhibit"), "fuel_inhibit/ram"
+        )
         # A planned target names no key until its runtime is ported.
         for layout in ("1ek7a", "1me3b", "1nd", "jk00c", "jk00d", "jk78c"):
             with self.subTest(layout=layout):
@@ -82,13 +92,15 @@ class TargetsTest(unittest.TestCase):
         role = targets.target("can_telemetry", "jk78c")["roles"][source]["symbol"]
         self.assertEqual(role, "fuel_compensation_column_coordinate_snapshot/ram")
         self.assertEqual(targets.field_meaning("can_telemetry", source, "jk78c"), role)
-        self.assertEqual(targets.field_meaning("can_telemetry", source, "7mfk"),
-                         targets.field_meaning("can_telemetry", source, "jk00c"))
+        self.assertEqual(
+            targets.field_meaning("can_telemetry", source, "7mfk"),
+            targets.field_meaning("can_telemetry", source, "jk00c"),
+        )
         # A source without a symbol on the layout reads nothing there.
-        self.assertIsNone(targets.field_meaning(
-            "can_telemetry", "exhaust_cvtc_actual_b1_raw", "1me3b"))
-        self.assertIsNone(targets.field_meaning(
-            "can_telemetry", "knock_timing_state_raw", "1me3b"))
+        self.assertIsNone(
+            targets.field_meaning("can_telemetry", "exhaust_cvtc_actual_b1_raw", "1me3b")
+        )
+        self.assertIsNone(targets.field_meaning("can_telemetry", "knock_timing_state_raw", "1me3b"))
 
     def test_an_image_has_the_layout_of_its_family(self):
         self.assertEqual(targets.layout_of("1ND3B"), "1nd")

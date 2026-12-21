@@ -144,9 +144,15 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, arc
 
 @pytest.mark.slow
 @pytest.mark.graph
-def test_rom_without_patch_profile_exposes_only_stock_profile(tmp_path, monkeypatch, architecture_cache):
+def test_rom_without_patch_profile_exposes_only_stock_profile(
+    tmp_path, monkeypatch, architecture_cache
+):
     source = model.resolve_manifest("1EK7A").read_text(encoding="utf-8")
-    stripped = source.split("[[patch]]", 1)[0].rstrip() + "\n\n[metadata]\n" + source.split("[metadata]\n", 1)[1]
+    stripped = (
+        source.split("[[patch]]", 1)[0].rstrip()
+        + "\n\n[metadata]\n"
+        + source.split("[metadata]\n", 1)[1]
+    )
     manifest = tmp_path / "1EK7A.toml"
     manifest.write_text(stripped, encoding="utf-8")
     monkeypatch.setattr(
@@ -173,7 +179,11 @@ def test_rom_without_patch_profile_exposes_only_stock_profile(tmp_path, monkeypa
 @pytest.mark.graph
 def test_omitted_manifest_patch_is_auto_discovered(tmp_path, architecture_cache):
     source = model.resolve_manifest("1EK7A").read_text(encoding="utf-8")
-    stripped = source.split("[[patch]]", 1)[0].rstrip() + "\n\n[metadata]\n" + source.split("[metadata]\n", 1)[1]
+    stripped = (
+        source.split("[[patch]]", 1)[0].rstrip()
+        + "\n\n[metadata]\n"
+        + source.split("[metadata]\n", 1)[1]
+    )
     manifest = tmp_path / "1EK7A.toml"
     manifest.write_text(stripped, encoding="utf-8")
 
@@ -222,6 +232,4 @@ def test_address_profile_rom_builds_full_projected_patch_layer(
 
     assert any(edge["role"] == "bank-copy-of" for edge in layer["edges"])
     assert any(edge["role"] == "indexes-copy" for edge in layer["edges"])
-    assert not any(
-        node["patch"] == "can-telemetry" for node in layer["nodes"]
-    )
+    assert not any(node["patch"] == "can-telemetry" for node in layer["nodes"])

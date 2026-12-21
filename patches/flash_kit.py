@@ -82,11 +82,18 @@ def _download_studio_assets(
     dashboard_dir.mkdir(parents=True, exist_ok=True)
     studio_tag_args = [] if studio_release == "latest" else [studio_release]
     studio_cmd = [
-        "gh", "release", "download", *studio_tag_args,
-        "--repo", studio_repo,
-        "--pattern", "nulz-v*-windows-x64-setup.exe",
-        "--pattern", "nulz-v*-macos-arm64.zip",
-        "--dir", str(dashboard_dir),
+        "gh",
+        "release",
+        "download",
+        *studio_tag_args,
+        "--repo",
+        studio_repo,
+        "--pattern",
+        "nulz-v*-windows-x64-setup.exe",
+        "--pattern",
+        "nulz-v*-macos-arm64.zip",
+        "--dir",
+        str(dashboard_dir),
         "--clobber",
     ]
     res = runner(studio_cmd, cwd=ROOT, capture_output=True, text=True, check=False)
@@ -114,10 +121,16 @@ def _download_release_assets(
     tag_args = [] if release == "latest" else [release]
 
     plugin_cmd = [
-        "gh", "release", "download", *tag_args,
-        "--repo", repo,
-        "--pattern", "nulz-plugin-vq-v*.zip",
-        "--dir", str(dashboard_dir),
+        "gh",
+        "release",
+        "download",
+        *tag_args,
+        "--repo",
+        repo,
+        "--pattern",
+        "nulz-plugin-vq-v*.zip",
+        "--dir",
+        str(dashboard_dir),
         "--clobber",
     ]
     res = runner(plugin_cmd, cwd=ROOT, capture_output=True, text=True, check=False)
@@ -135,10 +148,16 @@ def _download_release_assets(
     with tempfile.TemporaryDirectory(prefix="vq-defs-") as tmp:
         tmp_dir = Path(tmp)
         defs_cmd = [
-            "gh", "release", "download", *tag_args,
-            "--repo", repo,
-            "--pattern", "vq-defs-*.zip",
-            "--dir", str(tmp_dir),
+            "gh",
+            "release",
+            "download",
+            *tag_args,
+            "--repo",
+            repo,
+            "--pattern",
+            "vq-defs-*.zip",
+            "--dir",
+            str(tmp_dir),
             "--clobber",
         ]
         res = runner(defs_cmd, cwd=ROOT, capture_output=True, text=True, check=False)
@@ -176,9 +195,7 @@ def _download_release_assets(
             for fname in needed:
                 member = f"defs/rom-defs/{fname}"
                 if member not in names:
-                    raise FlashKitError(
-                        f"release archive {archives[0].name} is missing {member}"
-                    )
+                    raise FlashKitError(f"release archive {archives[0].name} is missing {member}")
                 (rom_defs_out / fname).write_bytes(zf.read(member))
 
 
@@ -272,9 +289,7 @@ def build_flash_kit(
         if profile_path is not None:
             profile = build_rom.load_profile(profile_path)
             if profile.rom != rom:
-                raise FlashKitError(
-                    f"profile {profile_path} targets {profile.rom}, not {rom}"
-                )
+                raise FlashKitError(f"profile {profile_path} targets {profile.rom}, not {rom}")
         else:
             profile = build_rom.builtin_profile(rom)
     except (build_rom.BuildError, OSError) as error:
@@ -345,9 +360,7 @@ def build_flash_kit(
     if profile_path is not None:
         _copy_if_distinct(profile_path, firmware_dir / f"{image_stem}.toml")
     if cal_text is not None:
-        (firmware_dir / f"{image_stem}.calibration.toml").write_text(
-            cal_text, encoding="utf-8"
-        )
+        (firmware_dir / f"{image_stem}.calibration.toml").write_text(cal_text, encoding="utf-8")
 
     _copy_if_distinct(stock_path, firmware_dir / stock_path.name)
 
@@ -429,8 +442,12 @@ def main(argv=None, runner=subprocess.run) -> int:
         action="store_true",
         help="do not automatically copy --from-image into firmware/",
     )
-    parser.add_argument("--session", type=Path, help="dashboard session JSON to include in dashboard/")
-    parser.add_argument("--guide", type=Path, help="rollout/acceptance guide Markdown to include at kit root")
+    parser.add_argument(
+        "--session", type=Path, help="dashboard session JSON to include in dashboard/"
+    )
+    parser.add_argument(
+        "--guide", type=Path, help="rollout/acceptance guide Markdown to include at kit root"
+    )
     defs_group = parser.add_mutually_exclusive_group()
     defs_group.add_argument(
         "--release",

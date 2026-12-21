@@ -58,7 +58,7 @@ def _word(data, address):
 
 
 def _long(data, address):
-    return int.from_bytes(data[address:address + 4], "big")
+    return int.from_bytes(data[address : address + 4], "big")
 
 
 def _successors(address, insns, body):
@@ -158,21 +158,25 @@ def function_pairs(func, addresses, data):
     body = set(addresses)
     insns = {address: sh2.decode(_word(data, address), address) for address in addresses}
     # A delay slot inherits the transfer of the instruction before it.
-    owner = {address + 2: address for address, insn in insns.items()
-             if insn.delayed and address + 2 in body}
+    owner = {
+        address + 2: address
+        for address, insn in insns.items()
+        if insn.delayed and address + 2 in body
+    }
     edges = {}
     for address in addresses:
         if address in owner:
             branch = insns[owner[address]]
-            edges[address] = [(target, branch.flow == "call")
-                              for target in _after(owner[address], branch, body, address)]
+            edges[address] = [
+                (target, branch.flow == "call")
+                for target in _after(owner[address], branch, body, address)
+            ]
         else:
             edges[address] = [(target, False) for target in _successors(address, insns, body)]
     # The entry, and code that no edge reaches (a jump-table case, a body
     # fragment), start with every register unknown.
     reached = {target for targets in edges.values() for target, _ in targets}
-    entering = {address: {} for address in addresses
-                if address == func or address not in reached}
+    entering = {address: {} for address in addresses if address == func or address not in reached}
     work = list(entering)
     while work:
         address = work.pop()
@@ -199,8 +203,9 @@ def function_pairs(func, addresses, data):
             # which passes it on, for example as the source of a block copy.
             held = state.get("gbr")
             if held is not None and held[1] is not None:
-                pairs.append(Pair(func, address, held[0], held[2], held[1], "gbr",
-                                  "literal", 4, False))
+                pairs.append(
+                    Pair(func, address, held[0], held[2], held[1], "gbr", "literal", 4, False)
+                )
             continue
         if access is None:
             continue
@@ -213,9 +218,19 @@ def function_pairs(func, addresses, data):
             if index is not None:
                 accessed = (accessed + index[0]) & sh2.MASK
         name = "gbr" if access.base == "gbr" else f"r{access.base}"
-        pairs.append(Pair(func, address, accessed, base[2], base[1], name,
-                          access.mode, access.size,
-                          access.indexed and state.get(0) is None))
+        pairs.append(
+            Pair(
+                func,
+                address,
+                accessed,
+                base[2],
+                base[1],
+                name,
+                access.mode,
+                access.size,
+                access.indexed and state.get(0) is None,
+            )
+        )
     return pairs
 
 
@@ -226,6 +241,7 @@ _DEFAULT_FUNCTION_PAIRS = function_pairs
 def _literal_pairs(layout_id, root, digest):
     """Every literal pair of a layout, sorted."""
     from kb import lock
+
     disk = function_pairs is _DEFAULT_FUNCTION_PAIRS
     cache_path = root / CACHE / f"{layout_id}.pairs.pickle"
     if disk:
@@ -242,7 +258,7 @@ def _literal_pairs(layout_id, root, digest):
             for func, addresses in bodies(layout_id, root, image_data=data).items():
                 pairs.extend(function_pairs(func, addresses, data))
             if _pair_digest(layout_id, root) != digest:
-                raise repo.KbError('literal-pair inputs change during derivation', code=3)
+                raise repo.KbError("literal-pair inputs change during derivation", code=3)
             result = tuple(sorted(pairs))
             repo.save_cache(cache_path, digest, result)
             return result
@@ -252,25 +268,32 @@ def _literal_pairs(layout_id, root, digest):
     for func, addresses in bodies(layout_id, root, image_data=data).items():
         pairs.extend(function_pairs(func, addresses, data))
     if _pair_digest(layout_id, root) != digest:
-        raise repo.KbError('literal-pair inputs change during derivation', code=3)
+        raise repo.KbError("literal-pair inputs change during derivation", code=3)
     return tuple(sorted(pairs))
 
 
 def _pair_digest(layout_id, root):
     """Bind the exact dependencies of literal-pair derivation."""
     from kb import fingerprint
+
     layout = repo.layout(layout_id, root)
     image = repo.images(root)[layout.image]
     body_file = repo.L0 / layout_id / "function_ranges.csv"
-    paths = (repo.CONFIG, repo.HOMOLOGY, repo.CATALOG,
-             body_file,
-             image.path.relative_to(root),
-             Path('tools/kb/src/kb/derive.py'), Path('tools/kb/src/kb/l0_store.py'),
-             Path('tools/kb/src/kb/sh2.py'), Path('tools/kb/src/kb/repo.py'))
+    paths = (
+        repo.CONFIG,
+        repo.HOMOLOGY,
+        repo.CATALOG,
+        body_file,
+        image.path.relative_to(root),
+        Path("tools/kb/src/kb/derive.py"),
+        Path("tools/kb/src/kb/l0_store.py"),
+        Path("tools/kb/src/kb/sh2.py"),
+        Path("tools/kb/src/kb/repo.py"),
+    )
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
-    pairs.append(('image', image.sha256))
-    pairs.append(('pairs_format', 'v2'))
+    pairs.append(("image", image.sha256))
+    pairs.append(("pairs_format", "v2"))
     digest = fingerprint.digest(pairs)
     hashes.save()
     return digest

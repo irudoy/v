@@ -17,9 +17,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rom_sources  # noqa: E402
 
 
-CAN_OFFS = {0x00: "MCR", 0x02: "GSR", 0x04: "BCR1", 0x06: "BCR0", 0x08: "IRR",
-            0x0A: "IMR", 0x20: "TXPR", 0x28: "TXCR", 0x30: "TXACK", 0x38: "ABACK",
-            0x40: "RXPR", 0x48: "RFPR", 0x50: "MBIMR", 0x58: "UMSR", 0x80: "TCNTR"}
+CAN_OFFS = {
+    0x00: "MCR",
+    0x02: "GSR",
+    0x04: "BCR1",
+    0x06: "BCR0",
+    0x08: "IRR",
+    0x0A: "IMR",
+    0x20: "TXPR",
+    0x28: "TXCR",
+    0x30: "TXACK",
+    0x38: "ABACK",
+    0x40: "RXPR",
+    0x48: "RFPR",
+    0x50: "MBIMR",
+    0x58: "UMSR",
+    0x80: "TCNTR",
+}
 SCI_OFFS = {0: "SMR", 1: "BRR", 2: "SCR", 3: "TDR", 4: "SSR", 5: "RDR", 6: "SDCR"}
 
 
@@ -37,7 +51,7 @@ def classify(addr):
         return "SCI", f"SCI{ch}_" + SCI_OFFS.get(off, f"{off}")
     if 0xFFFFF720 <= addr <= 0xFFFFF77F:
         return "PORT", f"PORT_{addr:08x}"
-    if 0xFFFE8000 <= addr <= 0xFFFF3FFF:            # on-chip RAM SH7059 (48 KB)
+    if 0xFFFE8000 <= addr <= 0xFFFF3FFF:  # on-chip RAM SH7059 (48 KB)
         return "RAM", f"RAM_{addr:08x}"
     if 0xFFFFC000 <= addr <= 0xFFFFFFFF:
         return "REG", f"REG_{addr:08x}"
@@ -51,7 +65,7 @@ def read_csv(path):
 
 def _chunks(rows, size=5000):
     for start in range(0, len(rows), size):
-        yield rows[start:start + size]
+        yield rows[start : start + size]
 
 
 def load(driver, rom, outdir):
@@ -134,8 +148,10 @@ def load(driver, rom, outdir):
         )
         for r in rows:
             flag = " <-RX" if r["rxpr"] else ""
-            print(f"  {r['addr']}  can={r['can_regs']:>2} rxpr={r['rxpr']}{flag}  "
-                  f"{', '.join(r['regs'])}")
+            print(
+                f"  {r['addr']}  can={r['can_regs']:>2} rxpr={r['rxpr']}{flag}  "
+                f"{', '.join(r['regs'])}"
+            )
 
         print("\n=== functions using BOTH CAN and SCI (protocol bridges) ===")
         rows = s.run(
@@ -149,7 +165,6 @@ def load(driver, rom, outdir):
         )
         for r in rows:
             print(f"  {r['addr']}  can={r['can']} sci={r['sci']}")
-
 
 
 def main():

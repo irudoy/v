@@ -79,9 +79,7 @@ class StateCalibrationTest(unittest.TestCase):
         self.assertEqual(cal.idle_oil_max, 255)
         self.assertTrue(cal.idle_oil_enabled)
         self.assertTrue(cal.idle_iat_enabled)
-        self.assertEqual(
-            (cal.idle_speed_byte_max, cal.idle_rearm_reload), (2, 100)
-        )
+        self.assertEqual((cal.idle_speed_byte_max, cal.idle_rearm_reload), (2, 100))
         self.assertEqual((cal.battery_min_exclusive, cal.battery_max), (125, 200))
         self.assertTrue(cal.closed_throttle_clears_operating)
         self.assertEqual(
@@ -131,9 +129,7 @@ class StateReplayTest(unittest.TestCase):
         ]
         states = replay(inputs, latch=True)
         # The flag sets above 70 and holds down to 68 with its offset of 3.
-        self.assertEqual(
-            [item.operating_bit for item in states], [False, True, True, False]
-        )
+        self.assertEqual([item.operating_bit for item in states], [False, True, True, False])
 
     def test_latch_sets_at_125_and_clears_below_65(self):
         states = replay(
@@ -156,9 +152,7 @@ class StateReplayTest(unittest.TestCase):
                 state_input(3, app1_raw=300, vehicle_speed_kmh=20.0, rpm_raw=55),
             ]
         )
-        self.assertEqual(
-            [item.operating_bit for item in states], [False, True, True, False]
-        )
+        self.assertEqual([item.operating_bit for item in states], [False, True, True, False])
 
     def test_engine_speed_term_sets_at_120_and_holds_to_112(self):
         states = replay(
@@ -216,9 +210,7 @@ class StateReplayTest(unittest.TestCase):
             rearm_snapshots=0,
             latch_initial=True,
         )
-        self.assertEqual(
-            [item.idle_bit for item in states], [False, True, True, False]
-        )
+        self.assertEqual([item.idle_bit for item in states], [False, True, True, False])
         self.assertEqual(states[3].failing_idle_terms, ("oil",))
 
     def test_rearm_wait_follows_the_last_failing_pass(self):
@@ -231,9 +223,7 @@ class StateReplayTest(unittest.TestCase):
         states = replay(inputs)
         # The first activation does not wait for an earlier failure.
         self.assertEqual([item.idle_bit for item in states[:3]], [False, True, False])
-        self.assertEqual(
-            [item.idle_bit for item in states[3:]], [False] * REARM + [True]
-        )
+        self.assertEqual([item.idle_bit for item in states[3:]], [False] * REARM + [True])
         self.assertEqual(states[3].failing_idle_terms, ("rearm_wait",))
 
     def test_restart_clears_the_activation(self):
@@ -253,18 +243,14 @@ class StateReplayTest(unittest.TestCase):
             state_input(3, tick=102 + REARM),
         ]
         states = replay(inputs)
-        self.assertEqual(
-            [item.idle_bit for item in states], [True, False, False, True]
-        )
+        self.assertEqual([item.idle_bit for item in states], [True, False, False, True])
 
 
 class PartitionTest(unittest.TestCase):
     def test_rise_requires_three_steps_one_period_apart(self):
         targets = [128] * 6 + [129, 129, 129, 129, 129, 130, 130, 130, 130, 130, 131]
         samples = [sample(index, target) for index, target in enumerate(targets)]
-        self.assertEqual(
-            audit.rise_indices(samples, 5), set(range(1, len(targets)))
-        )
+        self.assertEqual(audit.rise_indices(samples, 5), set(range(1, len(targets))))
         short = [sample(index, target) for index, target in enumerate(targets[:12])]
         self.assertEqual(audit.rise_indices(short, 5), set())
         self.assertEqual(audit.rise_indices(samples, 4), set())
@@ -272,9 +258,7 @@ class PartitionTest(unittest.TestCase):
     def test_leading_idle_hold_before_the_first_rise_is_unresolved(self):
         samples = [sample(index, 0x80) for index in range(8)]
         states = [state(idle=True, operating=True)] * 8
-        self.assertEqual(
-            audit.start_unresolved(samples, states, {5, 6, 7}), {1, 2, 3, 4}
-        )
+        self.assertEqual(audit.start_unresolved(samples, states, {5, 6, 7}), {1, 2, 3, 4})
         states = [state()] + [state(idle=True, operating=True)] * 7
         self.assertEqual(audit.start_unresolved(samples, states, {5, 6, 7}), set())
         self.assertEqual(audit.start_unresolved(samples, states, set()), set())
@@ -295,9 +279,7 @@ class PartitionTest(unittest.TestCase):
             with self.subTest(expected=expected):
                 samples = [sample(0, 0x80), sample(1, target)]
                 self.assertEqual(
-                    audit.classify(
-                        1, samples, [replayed, replayed], [item, item], set(), set()
-                    ),
+                    audit.classify(1, samples, [replayed, replayed], [item, item], set(), set()),
                     expected,
                 )
         samples = [sample(0, 0x80), sample(1, 155)]
@@ -313,13 +295,9 @@ class PartitionTest(unittest.TestCase):
 
     def test_band_span_uses_the_source_snapshot(self):
         samples = [
-            SimpleNamespace(timestamp=0.5 * index, coolant_raw=100 + index)
-            for index in range(5)
+            SimpleNamespace(timestamp=0.5 * index, coolant_raw=100 + index) for index in range(5)
         ]
-        inputs = [
-            state_input(index, vehicle_speed_kmh=float(10 * index))
-            for index in range(5)
-        ]
+        inputs = [state_input(index, vehicle_speed_kmh=float(10 * index)) for index in range(5)]
         span = audit._band_span("cold", [2, 4], samples, inputs)
         self.assertEqual(span.comparisons, 2)
         self.assertEqual(span.elapsed_range, (0.5, 1.5))
@@ -380,12 +358,8 @@ class RecordIndexTest(unittest.TestCase):
             "iat_raw": [70.0] * 4,
             "battery_voltage_raw": [170.0] * 4,
         }
-        recording = SimpleNamespace(
-            path=Path("synthetic.mlg"), columns=columns, record_count=4
-        )
-        _events, bridges, samples = cvtc_target_audit._recording_samples(
-            recording, "tuning"
-        )
+        recording = SimpleNamespace(path=Path("synthetic.mlg"), columns=columns, record_count=4)
+        _events, bridges, samples = cvtc_target_audit._recording_samples(recording, "tuning")
         self.assertEqual(bridges, 1)
         self.assertEqual([item.record_index for item in samples], [0, 2, 3])
         inputs = audit._state_inputs(recording, samples)

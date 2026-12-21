@@ -74,16 +74,15 @@ def declare(b, root):
         except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
             b.issue("schema", src, f"{name}/{kind}", f"no TOML: {error}")
             continue
-        if 'retired' in document and type(document['retired']) is not bool:
-            b.issue('schema', src, f'{name}/{kind}', 'retired must be boolean')
-        if document.get('retired') is True:
-            b.stash.setdefault('retired', []).append((kind, name, document, src))
+        if "retired" in document and type(document["retired"]) is not bool:
+            b.issue("schema", src, f"{name}/{kind}", "retired must be boolean")
+        if document.get("retired") is True:
+            b.stash.setdefault("retired", []).append((kind, name, document, src))
             continue
         if kind in vocab.MEANING_KINDS:
             _unknown(b, src, f"{name}/{kind}", document, store.schema(kind))
             keys = _meaning(b, kind, name, document, src)
-            owns_unit = "unit" in document or not any(
-                key in document for key in ("value", "bit"))
+            owns_unit = "unit" in document or not any(key in document for key in ("value", "bit"))
             meanings[(kind, name)] = (keys, owns_unit)
         elif kind == "feature":
             _feature(b, name, document, src)
@@ -100,11 +99,19 @@ def declare(b, root):
             _unknown(b, src, f"{name}/{kind}", document, store.schema(kind))
             _architecture(b, kind, name, document, src)
         else:
-            b.issue("schema", src, f"{name}/{kind}",
-                    f"the store holds no {kind} entities before their conversion stage")
+            b.issue(
+                "schema",
+                src,
+                f"{name}/{kind}",
+                f"the store holds no {kind} entities before their conversion stage",
+            )
     if fields:
-        b.entity("feature", TELEMETRY, store.path_of("feature", TELEMETRY).as_posix(),
-                 refs={"requires": fields})
+        b.entity(
+            "feature",
+            TELEMETRY,
+            store.path_of("feature", TELEMETRY).as_posix(),
+            refs={"requires": fields},
+        )
     units = b.stash.setdefault("telemetry_units", set())
     for text in sources:
         found = MEANING_REF.fullmatch(text)
@@ -120,8 +127,12 @@ def relate(b, root):
             feature, _, name = reference.partition(".")
             target = b.targets.get((feature, TELEMETRY_LAYOUT))
             if target is None or name not in target.props.get("allocations", {}):
-                b.issue("references", src, f"{slug}/signal", f"{reference} is no allocation "
-                        f"of a {TELEMETRY_LAYOUT} target")
+                b.issue(
+                    "references",
+                    src,
+                    f"{slug}/signal",
+                    f"{reference} is no allocation of a {TELEMETRY_LAYOUT} target",
+                )
 
 
 def _unknown(b, src, subject, document, table, path=""):
@@ -146,8 +157,12 @@ def _address(b, src, subject, entry):
         b.issue("schema", src, subject, f"layout {layout!r}")
         return None
     if not isinstance(text, str) or not vocab.ADDRESS.fullmatch(text):
-        b.issue("schema", src, subject, f"address {text!r} of {layout} is not eight lowercase "
-                "hexadecimal digits")
+        b.issue(
+            "schema",
+            src,
+            subject,
+            f"address {text!r} of {layout} is not eight lowercase hexadecimal digits",
+        )
         return None
     return layout, int(text, 16)
 
@@ -173,12 +188,16 @@ def _keys(props, src, layout=None):
     """Keys of a meaning or a symbol with their references."""
     found = dict(props)
     if isinstance(found.get("interp"), dict) and "kernel" in found["interp"]:
-        found["interp"] = {**found["interp"],
-                           "kernel": _refs(found["interp"]["kernel"], src, layout)}
+        found["interp"] = {
+            **found["interp"],
+            "kernel": _refs(found["interp"]["kernel"], src, layout),
+        }
     editor = found.get("editor")
     if isinstance(editor, dict) and "static_axis_operand" in editor:
-        found["editor"] = {**editor, "static_axis_operand": _refs(
-            editor["static_axis_operand"], src, layout)}
+        found["editor"] = {
+            **editor,
+            "static_axis_operand": _refs(editor["static_axis_operand"], src, layout),
+        }
     return found
 
 
@@ -195,38 +214,57 @@ def _meaning(b, kind, name, document, src):
         b.issue("names", src, subject, "a file name is a semantic or a generated name")
     for former in document.get("former", ()):
         b.name(group, former, "former", src)
-    props = {key: value for key, value in document.items()
-             if key not in MEANING_ARRAYS + TABLE_KEYS + ("former",)}
+    props = {
+        key: value
+        for key, value in document.items()
+        if key not in MEANING_ARRAYS + TABLE_KEYS + ("former",)
+    }
     for key in ("editor", "channel"):
         if key in document:
             props[key] = document[key]
     b.props(group, _keys(props, src), src)
     if document.get("ledger"):
         b.stash.setdefault("ledger_rows", []).append((kind, name, document["ledger"], src))
-    for item in document.get('source', ()):
-        b.table(group, 'source', item, src)
+    for item in document.get("source", ()):
+        b.table(group, "source", item, src)
     for binding in document.get("diagnostic", ()):
-        b.table(group, "diagnostic", {**binding, "evidence": _evidence(
-            binding.get("evidence", ()), src)}, src)
-    for entry in document.get('analog', ()):
-        to, note = entry.get('to'), entry.get('note')
-        if (not isinstance(to, str) or not MEANING_REF.fullmatch(to)
-                or to.rsplit('/', 1)[1] not in vocab.MEANING_KINDS):
-            b.issue('schema', src, subject, 'an analog must name a meaning')
+        b.table(
+            group,
+            "diagnostic",
+            {**binding, "evidence": _evidence(binding.get("evidence", ()), src)},
+            src,
+        )
+    for entry in document.get("analog", ()):
+        to, note = entry.get("to"), entry.get("note")
+        if (
+            not isinstance(to, str)
+            or not MEANING_REF.fullmatch(to)
+            or to.rsplit("/", 1)[1] not in vocab.MEANING_KINDS
+        ):
+            b.issue("schema", src, subject, "an analog must name a meaning")
             continue
         if not isinstance(note, str) or not note.strip():
-            b.issue('schema', src, subject, 'an analog needs a note about similarities and differences')
+            b.issue(
+                "schema", src, subject, "an analog needs a note about similarities and differences"
+            )
             continue
-        b.table(group, 'analog', {'to': Ref(to, src, meaning_only=True), 'note': note}, src)
+        b.table(group, "analog", {"to": Ref(to, src, meaning_only=True), "note": note}, src)
     for index, entry in enumerate(document.get("symbol", ())):
         place = _address(b, src, f"{subject} symbol {index}", entry)
         if place is None:
             continue
         layout, address = place
         props = {key: value for key, value in entry.items() if key not in ADDRESS_KEYS}
-        key = b.symbol(layout, kind, address, src, group=group, strength="file",
-                       props=_keys(props, src, layout),
-                       evidence=_evidence(entry.get("evidence", ()), src))
+        key = b.symbol(
+            layout,
+            kind,
+            address,
+            src,
+            group=group,
+            strength="file",
+            props=_keys(props, src, layout),
+            evidence=_evidence(entry.get("evidence", ()), src),
+        )
         keys.setdefault(layout, key)
         if entry.get("evidence"):
             b.file_evidence.add(key)
@@ -234,8 +272,9 @@ def _meaning(b, kind, name, document, src):
         if semantic and generated:
             b.issue("names", src, key.key, "a symbol of a named meaning carries a generated name")
         if not semantic and not generated:
-            b.issue("names", src, key.key, "a symbol of an unnamed meaning lacks its generated "
-                    "name")
+            b.issue(
+                "names", src, key.key, "a symbol of an unnamed meaning lacks its generated name"
+            )
         former = tuple(_former_name(text) for text in entry.get("former", ()))
         b.file_names[key] = (generated if not semantic else None, former, src)
         if generated and not semantic:
@@ -248,21 +287,36 @@ def _meaning(b, kind, name, document, src):
         if entry.get("state") not in vocab.STATUS_STATES:
             b.issue("schema", src, subject, f"status state {entry.get('state')!r} on {layout}")
             continue
-        props = {key: value for key, value in entry.items()
-                 if key not in ("layout", "state", "evidence")}
-        b.status(group, layout, entry["state"], src, props=props,
-                 evidence=_evidence(entry.get("evidence", ()), src))
+        props = {
+            key: value for key, value in entry.items() if key not in ("layout", "state", "evidence")
+        }
+        b.status(
+            group,
+            layout,
+            entry["state"],
+            src,
+            props=props,
+            evidence=_evidence(entry.get("evidence", ()), src),
+        )
     for entry in document.get("link", ()):
         if not isinstance(entry.get("to"), str) or "type" not in entry:
             b.issue("schema", src, subject, "a link without type or to")
             continue
-        props = {key: value for key, value in entry.items()
-                 if key not in ("type", "to", "evidence")}
+        props = {
+            key: value for key, value in entry.items() if key not in ("type", "to", "evidence")
+        }
         if "via" in props:
             props["via"] = [_refs(item, src) for item in props["via"]]
         evidence = _evidence(entry.get("evidence", ()), src)
-        b.link(group, entry["type"], Ref(entry["to"], src), src, props=props,
-               evidence=evidence, layouts=store.link_layouts(entry) or None)
+        b.link(
+            group,
+            entry["type"],
+            Ref(entry["to"], src),
+            src,
+            props=props,
+            evidence=evidence,
+            layouts=store.link_layouts(entry) or None,
+        )
     return keys
 
 
@@ -299,52 +353,63 @@ def _signal(b, slug, document, src):
     if allocated:
         props["observes"] = allocated
         b.stash.setdefault(__name__, []).append((slug, src, allocated))
-    refs = [Ref(item, src, TELEMETRY_LAYOUT) if MEANING_REF.fullmatch(item) else item
-            for item in observes]
+    refs = [
+        Ref(item, src, TELEMETRY_LAYOUT) if MEANING_REF.fullmatch(item) else item
+        for item in observes
+    ]
     b.entity("signal", slug, src, props=props, refs={"observes": refs} if refs else None)
 
 
 def _architecture(b, kind, slug, document, src):
     """Architecture references resolve on the entity's home layout."""
-    fields = {'block': ('stage',), 'endpoint': ('block', 'registers', 'functions'),
-              'chain': ('output',)}.get(kind, ())
-    props = {key: value for key, value in document.items() if key not in (*fields, 'step')}
-    home = document.get('home', '7mfk')
+    fields = {
+        "block": ("stage",),
+        "endpoint": ("block", "registers", "functions"),
+        "chain": ("output",),
+    }.get(kind, ())
+    props = {key: value for key, value in document.items() if key not in (*fields, "step")}
+    home = document.get("home", "7mfk")
     if not isinstance(home, str) or home not in b.layouts:
-        b.issue('schema', src, f'{slug}/{kind}', 'home must name a declared layout')
+        b.issue("schema", src, f"{slug}/{kind}", "home must name a declared layout")
         return
     references = {}
     for field in fields:
         value = document.get(field)
         if value is None:
             continue
-        listed = [value] if field in ('stage', 'block', 'output') else value
+        listed = [value] if field in ("stage", "block", "output") else value
         if not isinstance(listed, list) or any(not isinstance(ref, str) for ref in listed):
-            b.issue('schema', src, f'{slug}/{kind}', f'{field} is no array of references')
+            b.issue("schema", src, f"{slug}/{kind}", f"{field} is no array of references")
             continue
         references[field] = [Ref(ref, src, home, strict=True) for ref in listed]
     entity = b.entity(kind, slug, src, props=props, refs=references)
-    if kind != 'chain':
+    if kind != "chain":
         return
-    steps = document.get('step', [])
+    steps = document.get("step", [])
     if not isinstance(steps, list) or any(not isinstance(step, dict) for step in steps):
-        b.issue('schema', src, f'{slug}/chain', 'step is no array of tables')
+        b.issue("schema", src, f"{slug}/chain", "step is no array of tables")
         return
     for index, step in enumerate(steps, 1):
-        if any(not isinstance(step.get(field), str) for field in ('from', 'to')):
-            b.issue('schema', src, f'{slug}/chain#{index}', 'from and to must be references')
+        if any(not isinstance(step.get(field), str) for field in ("from", "to")):
+            b.issue("schema", src, f"{slug}/chain#{index}", "from and to must be references")
             continue
-        via = step.get('via', [])
+        via = step.get("via", [])
         if not isinstance(via, list) or any(not isinstance(ref, str) for ref in via):
-            b.issue('schema', src, f'{slug}/chain#{index}', 'via is no array of references')
+            b.issue("schema", src, f"{slug}/chain#{index}", "via is no array of references")
             continue
-        entity.steps.append({'from': Ref(step['from'], src, home, strict=True),
-                             'to': Ref(step['to'], src, home, strict=True),
-                             'effect': step.get('effect'), 'sign': step.get('sign'),
-                             'via': [Ref(ref, src, home, strict=True) for ref in via],
-                             'note': step.get('note'), 'specs': step.get('specs')})
-        if 'research' in step:
-            entity.steps[-1]['research'] = step['research']
+        entity.steps.append(
+            {
+                "from": Ref(step["from"], src, home, strict=True),
+                "to": Ref(step["to"], src, home, strict=True),
+                "effect": step.get("effect"),
+                "sign": step.get("sign"),
+                "via": [Ref(ref, src, home, strict=True) for ref in via],
+                "note": step.get("note"),
+                "specs": step.get("specs"),
+            }
+        )
+        if "research" in step:
+            entity.steps[-1]["research"] = step["research"]
 
 
 def _feature(b, slug, document, src):
@@ -362,24 +427,34 @@ def _feature(b, slug, document, src):
         if layout not in b.layouts:
             b.issue("schema", src, f"{slug}/feature", f"target layout {layout!r}")
             continue
-        props = {key: value for key, value in entry.items()
-                 if key not in ("layout", "status")}
+        props = {key: value for key, value in entry.items() if key not in ("layout", "status")}
         for key, field in TARGET_REFS.items():
             if isinstance(props.get(key), dict):
-                props[key] = {name: ({**item, field: Ref(item[field], src, layout)}
-                                     if isinstance(item, dict) and field in item else item)
-                              for name, item in props[key].items()}
+                props[key] = {
+                    name: (
+                        {**item, field: Ref(item[field], src, layout)}
+                        if isinstance(item, dict) and field in item
+                        else item
+                    )
+                    for name, item in props[key].items()
+                }
         for key, field in TARGET_ARRAYS.items():
             if isinstance(props.get(key), list):
-                props[key] = [{**item, field: Ref(item[field], src, layout)}
-                              if isinstance(item, dict) and field in item else item
-                              for item in props[key]]
+                props[key] = [
+                    {**item, field: Ref(item[field], src, layout)}
+                    if isinstance(item, dict) and field in item
+                    else item
+                    for item in props[key]
+                ]
         for key in TARGET_TABLES:
             if isinstance(props.get(key), dict):
-                props[key] = {name: Ref(item, src, layout) if isinstance(item, str) else item
-                              for name, item in props[key].items()}
+                props[key] = {
+                    name: Ref(item, src, layout) if isinstance(item, str) else item
+                    for name, item in props[key].items()
+                }
         for key in TARGET_LISTS:
             if isinstance(props.get(key), list):
-                props[key] = [Ref(item, src) if isinstance(item, str) else item
-                              for item in props[key]]
+                props[key] = [
+                    Ref(item, src) if isinstance(item, str) else item for item in props[key]
+                ]
         b.target(slug, layout, src, status=entry.get("status"), props=props)

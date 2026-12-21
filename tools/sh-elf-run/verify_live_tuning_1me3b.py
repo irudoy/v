@@ -115,19 +115,13 @@ def assemble_all_units(
         blob = base_verifier.assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
         digest = hashlib.sha256(blob).hexdigest()
         if blob != tracked[unit.key]:
-            first = next(
-                idx
-                for idx, (a, b) in enumerate(zip(blob, tracked[unit.key]))
-                if a != b
-            )
+            first = next(idx for idx, (a, b) in enumerate(zip(blob, tracked[unit.key])) if a != b)
             raise VerificationError(
                 f"{unit.key}: GNU sh-elf-as output differs from tracked payload at "
                 f"{unit.span.start + first:#010x}"
             )
         if digest != unit.expected_sha256:
-            raise VerificationError(
-                f"{unit.key}: GNU SHA-256 {digest} != {unit.expected_sha256}"
-            )
+            raise VerificationError(f"{unit.key}: GNU SHA-256 {digest} != {unit.expected_sha256}")
         assembled[unit.key] = blob
         if verbose:
             print(f"assembled 1ME3B {unit.key}: {len(blob)} bytes sha256={digest}")
@@ -168,32 +162,48 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
         fixture_path = build_dir / "live-tuning-1me3b.sim-fixture"
         rom_obj = build_dir / "live-tuning-1me3b-rom.o"
         fixture_path.write_bytes(fixture_bytes)
-        base_verifier.run_command([
-            base_verifier.OBJCOPY,
-            "-I", "binary",
-            "-O", "elf32-sh",
-            "-B", "sh",
-            "--rename-section", ".data=.rom,alloc,load,code,data,contents",
-            str(fixture_path),
-            str(rom_obj),
-        ])
+        base_verifier.run_command(
+            [
+                base_verifier.OBJCOPY,
+                "-I",
+                "binary",
+                "-O",
+                "elf32-sh",
+                "-B",
+                "sh",
+                "--rename-section",
+                ".data=.rom,alloc,load,code,data,contents",
+                str(fixture_path),
+                str(rom_obj),
+            ]
+        )
 
         helpers_src = build_dir / "lt_1me3b_helpers.s"
         helpers_obj = build_dir / "lt_1me3b_helpers.o"
         helpers_src.write_text(LT_1ME3B_HELPERS_ASM, encoding="utf-8")
-        base_verifier.run_command([
-            base_verifier.AS, "--big", "--isa=sh2e",
-            "-o", str(helpers_obj), str(helpers_src),
-        ])
-
-        driver_text_base = max(
-            base_verifier.DRIVER_TEXT_BASE, len(composition.data) + 0x10000
+        base_verifier.run_command(
+            [
+                base_verifier.AS,
+                "--big",
+                "--isa=sh2e",
+                "-o",
+                str(helpers_obj),
+                str(helpers_src),
+            ]
         )
+
+        driver_text_base = max(base_verifier.DRIVER_TEXT_BASE, len(composition.data) + 0x10000)
         elf_path = build_dir / "live_tuning_1me3b_harness.elf"
         irq_elf_path = build_dir / "live_tuning_1me3b_irq_atom.elf"
         common_gcc = [
             base_verifier.GCC,
-            "-m2e", "-mb", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+            "-m2e",
+            "-mb",
+            "-std=c11",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
             f"-Wl,-Ttext-segment={driver_text_base:#x}",
             "-Wl,--section-start=.rom=0",
         ]
@@ -203,8 +213,13 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
         )
         base_verifier.run_command(
             [
-                *common_gcc, "-DLT_IRQ_ATOM_TEST",
-                "-o", str(irq_elf_path), str(HARNESS_SOURCE), str(helpers_obj), str(rom_obj),
+                *common_gcc,
+                "-DLT_IRQ_ATOM_TEST",
+                "-o",
+                str(irq_elf_path),
+                str(HARNESS_SOURCE),
+                str(helpers_obj),
+                str(rom_obj),
             ],
             timeout=120,
         )
@@ -221,13 +236,15 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
         # Trace all 3 Live Tuning units, non-exec data/reserved ROM
         # (0x00142300..0x00142800), and real MSCF startup_wrapper + EEPROM/limiter entries.
         trace_path = build_dir / "live_tuning_1me3b.pc-trace"
-        trace_ranges = ",".join((
-            f"{layout.owned_rom.start:x}:{layout.configuration.start:x}",
-            f"{layout.configuration.start:x}:{layout.owned_rom.end:x}",
-            "13f5c0:13f620",
-            "13f810:13f9a0",
-            "13c660:13c6e0",
-        ))
+        trace_ranges = ",".join(
+            (
+                f"{layout.owned_rom.start:x}:{layout.configuration.start:x}",
+                f"{layout.configuration.start:x}:{layout.owned_rom.end:x}",
+                "13f5c0:13f620",
+                "13f810:13f9a0",
+                "13c660:13c6e0",
+            )
+        )
         env = _base_sim_env(
             VQ_SH_PC_TRACE_FILE=str(trace_path),
             VQ_SH_PC_TRACE_FORMAT="v1",
@@ -284,22 +301,17 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
                             conditional_delayed_branches[st.address] = target
                     elif mnem in common.DELAYED_CONTROL_MNEMONICS:
                         unconditional_delayed_transfers.add(st.address)
-        unconditional_delay_slot_pcs = {
-            pc + 2 for pc in unconditional_delayed_transfers
-        }
+        unconditional_delay_slot_pcs = {pc + 2 for pc in unconditional_delayed_transfers}
 
         trace_records = base_verifier.read_pc_trace(trace_path)
         executed_pcs: set[int] = set()
-        branch_outcomes: dict[int, set[str]] = {
-            pc: set() for pc in conditional_branches
-        }
+        branch_outcomes: dict[int, set[str]] = {pc: set() for pc in conditional_branches}
         for idx, (pc, opcode, delay) in enumerate(trace_records):
             if 0 <= pc < len(composition.data) - 1:
                 expected_op = int.from_bytes(composition.data[pc : pc + 2], "big")
                 if opcode != expected_op:
                     raise VerificationError(
-                        f"opcode mismatch at {pc:#010x}: "
-                        f"sim={opcode:#06x} rom={expected_op:#06x}"
+                        f"opcode mismatch at {pc:#010x}: sim={opcode:#06x} rom={expected_op:#06x}"
                     )
             if layout.configuration.start <= pc < layout.owned_rom.end:
                 raise VerificationError(
@@ -446,9 +458,7 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
             verbose=verbose,
         )
 
-        irq_passes = _run_irq_atomicity_passes(
-            irq_elf_path, parsed, build_dir, verbose=verbose
-        )
+        irq_passes = _run_irq_atomicity_passes(irq_elf_path, parsed, build_dir, verbose=verbose)
 
         return {
             "composition_sha256": composition.sha256,

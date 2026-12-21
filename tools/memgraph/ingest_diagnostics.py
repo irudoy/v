@@ -119,15 +119,12 @@ def merge_nodes(tx: Any, label: str, key: str, rows: list[dict[str, Any]]) -> No
         ).consume()
 
 
-def merge_claim_nodes(
-    tx: Any, label: str, rows: list[dict[str, Any]]
-) -> None:
+def merge_claim_nodes(tx: Any, label: str, rows: list[dict[str, Any]]) -> None:
     if not rows:
         return
     for batch in chunks(rows):
         tx.run(
-            f"UNWIND $rows AS r "
-            f"MERGE (n:{label}:Claim {{id:r.id}}) SET n += r",
+            f"UNWIND $rows AS r MERGE (n:{label}:Claim {{id:r.id}}) SET n += r",
             rows=batch,
         ).consume()
 
@@ -173,9 +170,7 @@ def delete_graph_scope_claims(tx: Any) -> None:
     # ingest recreates it after this global loader completes.
     tx.run("MATCH (b:DiagnosticBinding) DETACH DELETE b").consume()
     tx.run(
-        "MATCH (n) "
-        "WHERE n.graph_scope = $scope AND n.dataset_id IS NOT NULL "
-        "DETACH DELETE n",
+        "MATCH (n) WHERE n.graph_scope = $scope AND n.dataset_id IS NOT NULL DETACH DELETE n",
         scope=GRAPH_SCOPE,
     ).consume()
     tx.run(
@@ -208,9 +203,7 @@ def write_projection(tx: Any, projection: dict[str, Any]) -> None:
     ):
         merge_claim_nodes(tx, label, projection[label])
 
-    merge_edges(
-        tx, "SourceDocument", "SourcePack", "IN_PACK", projection["document_pack"]
-    )
+    merge_edges(tx, "SourceDocument", "SourcePack", "IN_PACK", projection["document_pack"])
     merge_edges(
         tx,
         "SourceFragment",
@@ -280,8 +273,7 @@ def write_projection(tx: Any, projection: dict[str, Any]) -> None:
         "RETURNS",
         projection["request_output_parameter"],
         properties_expr=(
-            "{first_byte:r.first_byte, bit_offset:r.bit_offset, "
-            "byte_order:r.byte_order}"
+            "{first_byte:r.first_byte, bit_offset:r.bit_offset, byte_order:r.byte_order}"
         ),
     )
     merge_edges(
@@ -291,8 +283,7 @@ def write_projection(tx: Any, projection: dict[str, Any]) -> None:
         "SENDS",
         projection["request_input_parameter"],
         properties_expr=(
-            "{first_byte:r.first_byte, bit_offset:r.bit_offset, "
-            "byte_order:r.byte_order}"
+            "{first_byte:r.first_byte, bit_offset:r.bit_offset, byte_order:r.byte_order}"
         ),
     )
     merge_edges(
@@ -385,10 +376,8 @@ def cleanup_orphans(tx: Any) -> None:
         "WHERE NOT ()-[:DEFINES|BINDS_SIGNAL]->(n) DETACH DELETE n",
         "MATCH (n:CanFrame {graph_scope:$scope}) "
         "WHERE NOT ()-[:DEFINES|BINDS_FRAME]->(n) DETACH DELETE n",
-        "MATCH (n:Ecu {graph_scope:$scope}) "
-        "WHERE NOT (n)--() DETACH DELETE n",
-        "MATCH (n:VehicleVariant {graph_scope:$scope}) "
-        "WHERE NOT (n)--() DETACH DELETE n",
+        "MATCH (n:Ecu {graph_scope:$scope}) WHERE NOT (n)--() DETACH DELETE n",
+        "MATCH (n:VehicleVariant {graph_scope:$scope}) WHERE NOT (n)--() DETACH DELETE n",
     )
     for statement in statements:
         tx.run(statement, scope=GRAPH_SCOPE).consume()
@@ -431,9 +420,7 @@ def audit(runner: Any, expected: dict[str, int]) -> None:
         raise CatalogError("Memgraph audit failed: " + "; ".join(mismatches))
 
 
-def replace_projection(
-    tx: Any, projection: dict[str, Any], counts: dict[str, int]
-) -> None:
+def replace_projection(tx: Any, projection: dict[str, Any], counts: dict[str, int]) -> None:
     delete_graph_scope_claims(tx)
     write_projection(tx, projection)
     cleanup_orphans(tx)
@@ -478,10 +465,7 @@ def main() -> int:
         print(error, file=sys.stderr)
         return 1
     counts = projection_counts(projection)
-    print(
-        f"Preflight: datasets={len(catalog.datasets)} "
-        f"({', '.join(catalog.dataset_ids)})"
-    )
+    print(f"Preflight: datasets={len(catalog.datasets)} ({', '.join(catalog.dataset_ids)})")
     print("Projection: " + format_counts(counts))
     return 0
 

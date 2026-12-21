@@ -57,9 +57,7 @@ class DefinitionTargetsTest(unittest.TestCase):
         with (DEFS / "JK08A.overrides.toml").open("rb") as source:
             canonical = tomllib.load(source)
         target = definition_targets.load_target("JK00A")
-        materialized = definition_targets.materialize_overrides(
-            target, canonical
-        )
+        materialized = definition_targets.materialize_overrides(target, canonical)
 
         self.assertNotIn("xmlid", canonical["rom"])
         self.assertEqual(materialized["rom"]["xmlid"], "JK00A")

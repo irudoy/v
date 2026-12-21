@@ -85,9 +85,7 @@ def _source_date(path: Path, override: date | None) -> date:
         return override
     match = DATE_PREFIX.match(path.name)
     if match is None:
-        raise ConversionError(
-            f"{path}: filename does not start with YYYY-MM-DD; use --date"
-        )
+        raise ConversionError(f"{path}: filename does not start with YYYY-MM-DD; use --date")
     try:
         return date.fromisoformat(match.group("date"))
     except ValueError as exc:
@@ -130,9 +128,7 @@ def _record_data(
 ) -> bytes:
     unix_seconds = math.floor(midnight_epoch + seconds + 1e-9)
     if not 0 <= unix_seconds <= 0xFFFFFFFF:
-        raise ConversionError(
-            f"Unix timestamp is outside the MLG U32 range: {unix_seconds}"
-        )
+        raise ConversionError(f"Unix timestamp is outside the MLG U32 range: {unix_seconds}")
 
     parts = [struct.pack(">I", unix_seconds)]
     for field in fields[1:]:
@@ -202,15 +198,12 @@ def convert_csv(
 ) -> ConversionSummary:
     if not 0 < max_gap_seconds <= MAX_SAFE_GAP_SECONDS:
         raise ConversionError(
-            f"max gap must be greater than 0 and no more than "
-            f"{MAX_SAFE_GAP_SECONDS} seconds"
+            f"max gap must be greater than 0 and no more than {MAX_SAFE_GAP_SECONDS} seconds"
         )
     if not source.is_file():
         raise ConversionError(f"{source}: source file does not exist")
     if output.exists() and not force:
-        raise ConversionError(
-            f"{output}: output already exists; use --force to replace it"
-        )
+        raise ConversionError(f"{output}: output already exists; use --force to replace it")
     try:
         zone = ZoneInfo(timezone_name)
     except ZoneInfoNotFoundError as exc:
@@ -220,9 +213,7 @@ def convert_csv(
     fields = build_field_specs(scan)
     record_length = sum(field.data_size for field in fields)
     if record_length > 0xFFFF:
-        raise ConversionError(
-            f"MLG record is too large: {record_length} bytes"
-        )
+        raise ConversionError(f"MLG record is too large: {record_length} bytes")
     if len(fields) > 0xFFFF:
         raise ConversionError(f"too many MLG fields: {len(fields)}")
 
@@ -246,11 +237,7 @@ def convert_csv(
     os.close(descriptor)
     temporary = Path(temporary_name)
 
-    current = {
-        field.source_name: math.nan
-        for field in fields
-        if field.source_name is not None
-    }
+    current = {field.source_name: math.nan for field in fields if field.source_name is not None}
     latitude = math.nan
     longitude = math.nan
     event_records = 0
@@ -286,9 +273,7 @@ def convert_csv(
                 for row in rows:
                     line_number = int(row["_line_number"])
                     source_name = row["PID"].strip()
-                    current[source_name] = _parse_number(
-                        row["VALUE"], "VALUE", line_number
-                    )
+                    current[source_name] = _parse_number(row["VALUE"], "VALUE", line_number)
                     row_latitude = _optional_coordinate(
                         row["LATITUDE"],
                         "LATITUDE",
@@ -334,9 +319,7 @@ def convert_csv(
         if validated.records != record_index:
             raise AssertionError("validated MLG record count changed")
         if output.exists() and not force:
-            raise ConversionError(
-                f"{output}: output appeared during conversion; use --force"
-            )
+            raise ConversionError(f"{output}: output appeared during conversion; use --force")
         output_mode = source.stat().st_mode & 0o666
         os.chmod(temporary, output_mode or 0o600)
         os.replace(temporary, output)
@@ -361,9 +344,7 @@ def _parse_date(value: str) -> date:
     try:
         return date.fromisoformat(value)
     except ValueError as exc:
-        raise argparse.ArgumentTypeError(
-            "date must use YYYY-MM-DD format"
-        ) from exc
+        raise argparse.ArgumentTypeError("date must use YYYY-MM-DD format") from exc
 
 
 def _output_path(

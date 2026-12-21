@@ -25,9 +25,7 @@ def _validate_unreferenced_routine(profile, data):
     occupied = data[: profile.free_rom.start]
     high = routine.start >> 16
     if routine.end - 1 >> 16 != high:
-        raise AddressProfileError(
-            f"{profile.rom}: unreferenced routine crosses a 64 KiB boundary"
-        )
+        raise AddressProfileError(f"{profile.rom}: unreferenced routine crosses a 64 KiB boundary")
     prefix = high.to_bytes(2, "big")
     position = occupied.find(prefix)
     while position != -1:
@@ -38,9 +36,7 @@ def _validate_unreferenced_routine(profile, data):
                 "unreferenced ignition routine"
             )
         position = occupied.find(prefix, position + 1)
-    for address in range(
-        max(0, routine.start - 0x1004), routine.end + 0x1000, 2
-    ):
+    for address in range(max(0, routine.start - 0x1004), routine.end + 0x1000, 2):
         if routine.start <= address < routine.end:
             continue
         word = int.from_bytes(occupied[address : address + 2], "big")
@@ -56,8 +52,7 @@ def _validate_unreferenced_routine(profile, data):
             continue
         if address + 4 + displacement * 2 == routine.start:
             raise AddressProfileError(
-                f"{profile.rom}: branch at {address:#x} enters the "
-                "unreferenced ignition routine"
+                f"{profile.rom}: branch at {address:#x} enters the unreferenced ignition routine"
             )
 
 
@@ -72,8 +67,7 @@ def validate_stock_profile(profile, image):
     if free != bytes([0xFF]) * profile.free_rom.size:
         first = next(index for index, value in enumerate(free) if value != 0xFF)
         raise AddressProfileError(
-            f"{profile.rom}: audited free ROM is occupied at "
-            f"{profile.free_rom.start + first:#x}"
+            f"{profile.rom}: audited free ROM is occupied at {profile.free_rom.start + first:#x}"
         )
 
     hooks = profile.map_hooks + profile.rolling_hooks + profile.can_hooks
@@ -82,23 +76,16 @@ def validate_stock_profile(profile, image):
         actual = _read_u32(data, hook.address, f"{profile.rom}.{hook.key}")
         if actual != hook.stock:
             raise AddressProfileError(
-                f"{profile.rom}.{hook.key}: stock is {actual:#010x}, "
-                f"expected {hook.stock:#010x}"
+                f"{profile.rom}.{hook.key}: stock is {actual:#010x}, expected {hook.stock:#010x}"
             )
         previous = checked.setdefault(hook.address, hook.stock)
         if previous != hook.stock:
-            raise AddressProfileError(
-                f"{profile.rom}: conflicting stock hook at {hook.address:#x}"
-            )
+            raise AddressProfileError(f"{profile.rom}: conflicting stock hook at {hook.address:#x}")
 
     for item in profile.rolling_diagnostics:
-        actual = _read_u32(
-            data, item.pointer_address, f"{profile.rom}.{item.key}"
-        )
+        actual = _read_u32(data, item.pointer_address, f"{profile.rom}.{item.key}")
         if actual != 0xFFFFFFFF:
-            raise AddressProfileError(
-                f"{profile.rom}.{item.key}: diagnostic pointer is occupied"
-            )
+            raise AddressProfileError(f"{profile.rom}.{item.key}: diagnostic pointer is occupied")
 
     can = profile.can_symbol_by_key
     if can:
@@ -109,15 +96,12 @@ def validate_stock_profile(profile, image):
         ):
             address = can[f"{key}_address"]
             expected = (
-                can[f"{key}_value"]
-                if key == "feedback_config_record"
-                else can[f"{key}_stock"]
+                can[f"{key}_value"] if key == "feedback_config_record" else can[f"{key}_stock"]
             )
             actual = _read_u32(data, address, f"{profile.rom}.{key}")
             if actual != expected:
                 raise AddressProfileError(
-                    f"{profile.rom}.{key}: stock is {actual:#010x}, "
-                    f"expected {expected:#010x}"
+                    f"{profile.rom}.{key}: stock is {actual:#010x}, expected {expected:#010x}"
                 )
 
         actual_payload_base = _read_u32(
@@ -146,8 +130,7 @@ def validate_stock_profile(profile, image):
         if cf_bytes != bytes([0xFF]) * cf_span.size:
             first = next(i for i, v in enumerate(cf_bytes) if v != 0xFF)
             raise AddressProfileError(
-                f"{profile.rom}: cruise_free ROM is occupied at "
-                f"{cf_span.start + first:#x}"
+                f"{profile.rom}: cruise_free ROM is occupied at {cf_span.start + first:#x}"
             )
         symbols = profile.map_symbol_by_key
         for key in (
@@ -168,8 +151,7 @@ def validate_stock_profile(profile, image):
         if ee_bytes != bytes([0xFF]) * ee_span.size:
             first = next(i for i, v in enumerate(ee_bytes) if v != 0xFF)
             raise AddressProfileError(
-                f"{profile.rom}: eeprom_persistence ROM is occupied at "
-                f"{ee_span.start + first:#x}"
+                f"{profile.rom}: eeprom_persistence ROM is occupied at {ee_span.start + first:#x}"
             )
         symbols = profile.map_symbol_by_key
         for sym_key, expected_word in (
@@ -185,14 +167,12 @@ def validate_stock_profile(profile, image):
                 )
         if ee.startup_cold_return_pc == ee.startup_warm_return_pc:
             raise AddressProfileError(
-                f"{profile.rom}: startup_cold_return_pc must differ from "
-                "startup_warm_return_pc"
+                f"{profile.rom}: startup_cold_return_pc must differ from startup_warm_return_pc"
             )
         cold_call = ee.startup_cold_return_pc - 4
         if cold_call < 0 or cold_call + 4 > len(data) or cold_call % 2:
             raise AddressProfileError(
-                f"{profile.rom}: invalid startup_cold_return_pc "
-                f"{ee.startup_cold_return_pc:#x}"
+                f"{profile.rom}: invalid startup_cold_return_pc {ee.startup_cold_return_pc:#x}"
             )
         bsr_word = int.from_bytes(data[cold_call : cold_call + 2], "big")
         slot_word = int.from_bytes(data[cold_call + 2 : cold_call + 4], "big")

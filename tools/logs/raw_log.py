@@ -104,7 +104,9 @@ class RawLogWriter:
     def status(self):
         if self.error is not None:
             return f"TRC incomplete: {self.output}: {self.error}"
-        state = "saved" if self.done.is_set() else "saving" if self.finishing.is_set() else "recording"
+        state = (
+            "saved" if self.done.is_set() else "saving" if self.finishing.is_set() else "recording"
+        )
         return f"TRC: {state} {self.output.name}, {self.frames} frames"
 
     def _take_batch(self):
@@ -121,7 +123,9 @@ class RawLogWriter:
 
     def _run(self):
         try:
-            with self.output.open("x", encoding="ascii", newline="", buffering=IO_BUFFER_BYTES) as stream:
+            with self.output.open(
+                "x", encoding="ascii", newline="", buffering=IO_BUFFER_BYTES
+            ) as stream:
                 stream.write(header(self.start_epoch))
                 stream.flush()
                 since_flush = 0
@@ -173,9 +177,9 @@ class BusRecording:
                 self.retiring.append(self.writer)
                 if len(self.retiring) > 2:
                     # Keep only the most recent retiring writers so old failures do not leak.
-                    self.retiring = [
-                        w for w in self.retiring if not w.done.is_set()
-                    ] + [w for w in self.retiring if w.done.is_set()][-2:]
+                    self.retiring = [w for w in self.retiring if not w.done.is_set()] + [
+                        w for w in self.retiring if w.done.is_set()
+                    ][-2:]
             self.clock = FrameClock(started)
             self.writer = RawLogWriter(output, start_epoch, on_complete=on_complete)
             return self.clock
@@ -227,7 +231,10 @@ class BusRecording:
         # A previous recording can still be draining when the next one starts.
         # Keep its failure visible alongside the current recording's state.
         with self._lock:
-            self.retiring = [writer for writer in self.retiring
-                             if not writer.done.is_set() or writer.error is not None]
+            self.retiring = [
+                writer
+                for writer in self.retiring
+                if not writer.done.is_set() or writer.error is not None
+            ]
             writers = [*self.retiring, *([self.writer] if self.writer else [])]
             return " | ".join(writer.status() for writer in writers)

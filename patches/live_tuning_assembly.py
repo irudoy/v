@@ -139,7 +139,9 @@ def load_payloads(layout=None, path=None) -> dict[str, bytes]:
         document = tomllib.load(source)
     keys = set(document)
     if not ({"schema_version", "units"} <= keys <= {"schema_version", "payloads_ready", "units"}):
-        raise ValueError(f"{path}: expected only schema_version, optional payloads_ready, and units")
+        raise ValueError(
+            f"{path}: expected only schema_version, optional payloads_ready, and units"
+        )
     if document["schema_version"] != 1:
         raise ValueError(f"{path}: unsupported schema_version")
     doc_ready = document.get("payloads_ready", True)
@@ -182,10 +184,7 @@ def render_payloads(layout, blobs: dict[str, bytes]) -> str:
         )
         encoded = blob.hex()
         lines.append(f'{unit.key} = """')
-        lines.extend(
-            encoded[index : index + 64]
-            for index in range(0, len(encoded), 64)
-        )
+        lines.extend(encoded[index : index + 64] for index in range(0, len(encoded), 64))
         lines.append('"""')
     return "\n".join(lines) + "\n"
 
@@ -277,9 +276,7 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedSource]:
         if unit.data_bytes:
             actual_db = parsed_unit.data_bytes
             if actual_db != unit.data_bytes:
-                raise ValueError(
-                    f"{unit.key}: data_bytes={actual_db}, expected {unit.data_bytes}"
-                )
+                raise ValueError(f"{unit.key}: data_bytes={actual_db}, expected {unit.data_bytes}")
         parsed[unit.key] = parsed_unit
     if layout.standalone_can:
         validate_standalone_can_literals(layout, parsed["wrappers"])
@@ -315,9 +312,7 @@ def validate_instruction_semantics(
             )
         )
     if layout.standalone_can:
-        validate_standalone_can_literals(
-            layout, parsed_by_unit["wrappers"], blobs["wrappers"]
-        )
+        validate_standalone_can_literals(layout, parsed_by_unit["wrappers"], blobs["wrappers"])
     return common.InstructionAudit(
         instructions=sum(item.instructions for item in audits),
         delayed_transfers=sum(item.delayed_transfers for item in audits),

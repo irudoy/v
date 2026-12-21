@@ -110,9 +110,7 @@ EXPECTED = {
 class RomChecksumsTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.stocks = {
-            rom: path.read_bytes() for rom, path in STOCKS.items()
-        }
+        cls.stocks = {rom: path.read_bytes() for rom, path in STOCKS.items()}
 
     def test_registered_stock_values_match_firmware_contracts(self):
         for rom, stock in self.stocks.items():
@@ -178,15 +176,21 @@ class RomChecksumsTest(unittest.TestCase):
         with self.assertRaisesRegex(rom_checksums.ChecksumError, "vector_sum16"):
             rom_checksums.require_valid(stock, layout)
         fixed = rom_checksums.recalculate(stock, layout)
-        self.assertEqual(fixed, stock[:0x6EFE] + b"\x73\xDA" + stock[0x6F00:])
+        self.assertEqual(fixed, stock[:0x6EFE] + b"\x73\xda" + stock[0x6F00:])
         self.assertTrue(rom_checksums.verify(fixed, layout).valid)
 
         edited = bytearray(stock)
         edited[0x9000] ^= 1
         result = rom_checksums.verify(edited, layout)
-        self.assertEqual(set(result.mismatches), {
-            "sum16_a", "runtime_a_xor", "runtime_a_sum", "vector_sum16",
-        })
+        self.assertEqual(
+            set(result.mismatches),
+            {
+                "sum16_a",
+                "runtime_a_xor",
+                "runtime_a_sum",
+                "vector_sum16",
+            },
+        )
         fixed = rom_checksums.recalculate(edited, layout)
         self.assertTrue(rom_checksums.verify(fixed, layout).valid)
         self.assertEqual(fixed[0x9000], edited[0x9000])
@@ -219,12 +223,39 @@ class RomChecksumsTest(unittest.TestCase):
 
     def test_1pn5a_cluster_reproduces_checksums_and_stock_prefixes(self):
         cases = (
-            ("1PN5A", "rom-images/23710-1PN5A/11PN5A-20261129-stock.bin",
-             0x725F, 0x620F, 0x93D6, 0xF0D0F622, 0xB06EDDDA, 0x7C56, 0x85AD),
-            ("1PN5B", "rom-images/23710-1PN5B/11PN5B-20261129-stock.bin",
-             0xFBAF, 0x620F, 0x93D6, 0x7F78ED7D, 0x3875D779, 0x7C56, 0xAFF1),
-            ("1PP9A", "rom-images/23710-1PP9A/11PP9A-20261129-stock.bin",
-             0x3A31, 0x620F, 0x93D6, 0xED7B9C93, 0x04F91BB7, 0x7C56, 0xAB92),
+            (
+                "1PN5A",
+                "rom-images/23710-1PN5A/11PN5A-20261129-stock.bin",
+                0x725F,
+                0x620F,
+                0x93D6,
+                0xF0D0F622,
+                0xB06EDDDA,
+                0x7C56,
+                0x85AD,
+            ),
+            (
+                "1PN5B",
+                "rom-images/23710-1PN5B/11PN5B-20261129-stock.bin",
+                0xFBAF,
+                0x620F,
+                0x93D6,
+                0x7F78ED7D,
+                0x3875D779,
+                0x7C56,
+                0xAFF1,
+            ),
+            (
+                "1PP9A",
+                "rom-images/23710-1PP9A/11PP9A-20261129-stock.bin",
+                0x3A31,
+                0x620F,
+                0x93D6,
+                0xED7B9C93,
+                0x04F91BB7,
+                0x7C56,
+                0xAB92,
+            ),
         )
         for rom, rel, s_a, s_b, boot, rxor, rsum, v_st, v_calc in cases:
             with self.subTest(rom=rom):
@@ -253,16 +284,56 @@ class RomChecksumsTest(unittest.TestCase):
 
     def test_1bu4a_cluster_reproduces_all_five_checksum_domains(self):
         cases = (
-            ("1BU4A", "rom-images/23710-1BU4A/11BU4A-20261129-stock.bin",
-             0x51E2, 0x1C34, 0x0B3C, 0x39F4, 0x1A70ED40, 0xA4C0C824),
-            ("1BU5A", "rom-images/23710-1BU5A/11BU5A-20261129-stock.bin",
-             0x670D, 0x1C34, 0x0B3C, 0x39F4, 0x51191D59, 0x326291B7),
-            ("1WW2A", "rom-images/23710-1WW2A/11WW2A-20261129-stock.bin",
-             0x2D18, 0x1C34, 0x0B3C, 0x39F4, 0x69479014, 0x1A14C794),
-            ("1WW3A", "rom-images/23710-1WW3A/11WW3A-20261129-stock.bin",
-             0x20FB, 0x1C34, 0x0B3C, 0x39F4, 0x1CA0CA71, 0x8D4C5773),
-            ("1MH2A", "rom-images/23710-1MH2A/11MH2A-20261129-stock.bin",
-             0xE3F6, 0x4BA1, 0xB1F7, 0x18F7, 0x6983EEC9, 0xEEB6B35D),
+            (
+                "1BU4A",
+                "rom-images/23710-1BU4A/11BU4A-20261129-stock.bin",
+                0x51E2,
+                0x1C34,
+                0x0B3C,
+                0x39F4,
+                0x1A70ED40,
+                0xA4C0C824,
+            ),
+            (
+                "1BU5A",
+                "rom-images/23710-1BU5A/11BU5A-20261129-stock.bin",
+                0x670D,
+                0x1C34,
+                0x0B3C,
+                0x39F4,
+                0x51191D59,
+                0x326291B7,
+            ),
+            (
+                "1WW2A",
+                "rom-images/23710-1WW2A/11WW2A-20261129-stock.bin",
+                0x2D18,
+                0x1C34,
+                0x0B3C,
+                0x39F4,
+                0x69479014,
+                0x1A14C794,
+            ),
+            (
+                "1WW3A",
+                "rom-images/23710-1WW3A/11WW3A-20261129-stock.bin",
+                0x20FB,
+                0x1C34,
+                0x0B3C,
+                0x39F4,
+                0x1CA0CA71,
+                0x8D4C5773,
+            ),
+            (
+                "1MH2A",
+                "rom-images/23710-1MH2A/11MH2A-20261129-stock.bin",
+                0xE3F6,
+                0x4BA1,
+                0xB1F7,
+                0x18F7,
+                0x6983EEC9,
+                0xEEB6B35D,
+            ),
         )
         for rom, rel, s_a, s_b, boot, vec, rxor, rsum in cases:
             with self.subTest(rom=rom):
@@ -286,18 +357,72 @@ class RomChecksumsTest(unittest.TestCase):
 
     def test_1ww3b_and_1my2a_clusters_reproduce_checksums_and_stock_prefixes(self):
         cases = (
-            ("1WW3B", "rom-images/23710-1WW3B/11WW3B-20261129-stock.bin",
-             0x2D36, 0x1F70, 0x93D6, 0xF7196818, 0x4D6E603E, 0x7C56, 0xD88E),
-            ("3EV2A", "rom-images/23710-3EV2A/13EV2A-20261129-stock.bin",
-             0x036D, 0x1F70, 0x93D6, 0x357C845A, 0x66338542, 0x7C56, 0x2C15),
-            ("3EV3A", "rom-images/23710-3EV3A/13EV3A-20261129-stock.bin",
-             0x2F1D, 0x1F70, 0x93D6, 0xB6DB287F, 0x4F2A9F61, 0x7C56, 0xF81F),
-            ("1MY2A", "rom-images/23710-1MY2A/11MY2A-20261129-stock.bin",
-             0xC57A, 0x7FB1, 0x93D6, 0xEAA2E809, 0x87145199, 0x7C56, 0x85F7),
-            ("1MY3A", "rom-images/23710-1MY3A/11MY3A-20261129-stock.bin",
-             0xC0FE, 0x7FB1, 0x93D6, 0x4838FE24, 0xB14D6B56, 0x7C56, 0x95CA),
-            ("1NK6A", "rom-images/23710-1NK6A/11NK6A-20261129-stock.bin",
-             0x7C17, 0xD9C9, 0x93D6, 0xE772BD83, 0x629F2C77, 0x7C56, 0x6C5A),
+            (
+                "1WW3B",
+                "rom-images/23710-1WW3B/11WW3B-20261129-stock.bin",
+                0x2D36,
+                0x1F70,
+                0x93D6,
+                0xF7196818,
+                0x4D6E603E,
+                0x7C56,
+                0xD88E,
+            ),
+            (
+                "3EV2A",
+                "rom-images/23710-3EV2A/13EV2A-20261129-stock.bin",
+                0x036D,
+                0x1F70,
+                0x93D6,
+                0x357C845A,
+                0x66338542,
+                0x7C56,
+                0x2C15,
+            ),
+            (
+                "3EV3A",
+                "rom-images/23710-3EV3A/13EV3A-20261129-stock.bin",
+                0x2F1D,
+                0x1F70,
+                0x93D6,
+                0xB6DB287F,
+                0x4F2A9F61,
+                0x7C56,
+                0xF81F,
+            ),
+            (
+                "1MY2A",
+                "rom-images/23710-1MY2A/11MY2A-20261129-stock.bin",
+                0xC57A,
+                0x7FB1,
+                0x93D6,
+                0xEAA2E809,
+                0x87145199,
+                0x7C56,
+                0x85F7,
+            ),
+            (
+                "1MY3A",
+                "rom-images/23710-1MY3A/11MY3A-20261129-stock.bin",
+                0xC0FE,
+                0x7FB1,
+                0x93D6,
+                0x4838FE24,
+                0xB14D6B56,
+                0x7C56,
+                0x95CA,
+            ),
+            (
+                "1NK6A",
+                "rom-images/23710-1NK6A/11NK6A-20261129-stock.bin",
+                0x7C17,
+                0xD9C9,
+                0x93D6,
+                0xE772BD83,
+                0x629F2C77,
+                0x7C56,
+                0x6C5A,
+            ),
         )
         for rom, rel, s_a, s_b, boot, rxor, rsum, v_st, v_calc in cases:
             with self.subTest(rom=rom):
@@ -326,46 +451,206 @@ class RomChecksumsTest(unittest.TestCase):
 
     def test_1ca4a_cluster_reproduces_all_four_checksum_domains(self):
         cases = (
-            ("1CA4A", "rom-images/23710-1CA4A/11CA4A-20261129-stock.bin",
-             0x3A83, 0xD72D, 0x2B7DC69B, 0x9605E1DB, 0x0AF7562F, 0xB4420D25),
-            ("1CA5A", "rom-images/23710-1CA5A/11CA5A-20261129-stock.bin",
-             0x663B, 0xD72D, 0xD175206A, 0x841689C2, 0x0AF7562F, 0xB4420D25),
-            ("1CJ0A", "rom-images/23710-1CJ0A/11CJ0A-20261129-stock.bin",
-             0x5C53, 0xD72D, 0xE2703796, 0xEF3A05A4, 0x0AF7562F, 0xB4420D25),
-            ("1CJ1A", "rom-images/23710-1CJ1A/11CJ1A-20261129-stock.bin",
-             0xF566, 0xD72D, 0x651D1AF2, 0x702B1E38, 0x0AF7562F, 0xB4420D25),
-            ("1CL0A", "rom-images/23710-1CL0A/11CL0A-20261129-stock.bin",
-             0x4E4A, 0xD72D, 0xAC7D887E, 0xC50F1B4A, 0x0AF7562F, 0xB4420D25),
-            ("1NB0A", "rom-images/23710-1NB0A/11NB0A-20261129-stock.bin",
-             0xF27E, 0x8961, 0x7570BE3C, 0x854F172E, 0x5D64C744, 0x0A6828D2),
-            ("1NB0B", "rom-images/23710-1NB0B/11NB0B-20261129-stock.bin",
-             0xF6BC, 0x8961, 0xE8ADD291, 0xEB306FA3, 0x5D64C744, 0x0A6828D2),
-            ("1BF0A", "rom-images/23710-1BF0A/11BF0A-20261129-stock.bin",
-             0x3542, 0xDA4F, 0xAE7694FD, 0x68A86F29, 0x75C9907D, 0x76A8F083),
-            ("1BF2A", "rom-images/23710-1BF2A/11BF2A-20261129-stock.bin",
-             0xB9BE, 0xDA4F, 0x4913CE34, 0x81892E9C, 0x75C9907D, 0x76A8F083),
-            ("1BA0A", "rom-images/23710-1BA0A/11BA0A-20261129-stock.bin",
-             0x366E, 0x993D, 0x37390FB2, 0x8D952914, 0x9F2B773F, 0x2CAC8325),
-            ("1CJ0C", "rom-images/23710-1CJ0C/11CJ0C-20261129-stock.bin",
-             0x4331, 0x5D0D, 0x549B3F4C, 0x50341DB8, 0x0AFA1F46, 0xB440CC3C),
-            ("1CJ1B", "rom-images/23710-1CJ1B/11CJ1B-20261129-stock.bin",
-             0x7AC6, 0x5CE0, 0xC6F1DA1C, 0xE4DC1E52, 0x0AF9FF56, 0xB440A824),
-            ("JK71B", "rom-images/23710-JK71B/1JK71B-20261129-stock.bin",
-             0x85B7, 0x754A, 0xD544B7D6, 0xC6055188, 0x0603EC0B, 0x1B7E01B3),
-            ("JK75C", "rom-images/23710-JK75C/1JK75C-20261129-stock.bin",
-             0xD353, 0x2166, 0x8D84C4EF, 0x1CCA9409, 0x5E31CE66, 0x3B6A82D4),
-            ("1NH0C", "rom-images/23710-1NH0C/11NH0C-20261129-stock.bin",
-             0xF6D2, 0xF259, 0xD839974B, 0xD97C62D3, 0xD7DFFA04, 0xB4ED4468),
-            ("1NH1C", "rom-images/23710-1NH1C/11NH1C-20261129-stock.bin",
-             0x3FD7, 0xF259, 0x3E501164, 0x3A1E369C, 0xD7DFFA04, 0xB4ED4468),
-            ("1UV1B", "rom-images/23710-1UV1B/11UV1B-20261129-stock.bin",
-             0xC333, 0xF259, 0x550E4A3C, 0xB150D950, 0xD7DFFA04, 0xB4ED4468),
-            ("1NH0D", "rom-images/23710-1NH0D/11NH0D-20261129-stock.bin",
-             0xB56B, 0x65D2, 0x0CCE6125, 0x036E5209, 0xD7E40572, 0xB4E8142A),
-            ("1NF2D", "rom-images/23710-1NF2D/11NF2D-20261129-stock.bin",
-             0xB701, 0xA097, 0x2F72E174, 0x0B08970E, 0xD7E1655A, 0xB4EE9AD6),
-            ("1MB6A", "rom-images/23710-1MB6A/11MB6A-20261129-stock.bin",
-             0x24D3, 0x6D35, 0xF9B86AC2, 0xF38EA352, 0xD7C3CA24, 0xB4C4A9C8),
+            (
+                "1CA4A",
+                "rom-images/23710-1CA4A/11CA4A-20261129-stock.bin",
+                0x3A83,
+                0xD72D,
+                0x2B7DC69B,
+                0x9605E1DB,
+                0x0AF7562F,
+                0xB4420D25,
+            ),
+            (
+                "1CA5A",
+                "rom-images/23710-1CA5A/11CA5A-20261129-stock.bin",
+                0x663B,
+                0xD72D,
+                0xD175206A,
+                0x841689C2,
+                0x0AF7562F,
+                0xB4420D25,
+            ),
+            (
+                "1CJ0A",
+                "rom-images/23710-1CJ0A/11CJ0A-20261129-stock.bin",
+                0x5C53,
+                0xD72D,
+                0xE2703796,
+                0xEF3A05A4,
+                0x0AF7562F,
+                0xB4420D25,
+            ),
+            (
+                "1CJ1A",
+                "rom-images/23710-1CJ1A/11CJ1A-20261129-stock.bin",
+                0xF566,
+                0xD72D,
+                0x651D1AF2,
+                0x702B1E38,
+                0x0AF7562F,
+                0xB4420D25,
+            ),
+            (
+                "1CL0A",
+                "rom-images/23710-1CL0A/11CL0A-20261129-stock.bin",
+                0x4E4A,
+                0xD72D,
+                0xAC7D887E,
+                0xC50F1B4A,
+                0x0AF7562F,
+                0xB4420D25,
+            ),
+            (
+                "1NB0A",
+                "rom-images/23710-1NB0A/11NB0A-20261129-stock.bin",
+                0xF27E,
+                0x8961,
+                0x7570BE3C,
+                0x854F172E,
+                0x5D64C744,
+                0x0A6828D2,
+            ),
+            (
+                "1NB0B",
+                "rom-images/23710-1NB0B/11NB0B-20261129-stock.bin",
+                0xF6BC,
+                0x8961,
+                0xE8ADD291,
+                0xEB306FA3,
+                0x5D64C744,
+                0x0A6828D2,
+            ),
+            (
+                "1BF0A",
+                "rom-images/23710-1BF0A/11BF0A-20261129-stock.bin",
+                0x3542,
+                0xDA4F,
+                0xAE7694FD,
+                0x68A86F29,
+                0x75C9907D,
+                0x76A8F083,
+            ),
+            (
+                "1BF2A",
+                "rom-images/23710-1BF2A/11BF2A-20261129-stock.bin",
+                0xB9BE,
+                0xDA4F,
+                0x4913CE34,
+                0x81892E9C,
+                0x75C9907D,
+                0x76A8F083,
+            ),
+            (
+                "1BA0A",
+                "rom-images/23710-1BA0A/11BA0A-20261129-stock.bin",
+                0x366E,
+                0x993D,
+                0x37390FB2,
+                0x8D952914,
+                0x9F2B773F,
+                0x2CAC8325,
+            ),
+            (
+                "1CJ0C",
+                "rom-images/23710-1CJ0C/11CJ0C-20261129-stock.bin",
+                0x4331,
+                0x5D0D,
+                0x549B3F4C,
+                0x50341DB8,
+                0x0AFA1F46,
+                0xB440CC3C,
+            ),
+            (
+                "1CJ1B",
+                "rom-images/23710-1CJ1B/11CJ1B-20261129-stock.bin",
+                0x7AC6,
+                0x5CE0,
+                0xC6F1DA1C,
+                0xE4DC1E52,
+                0x0AF9FF56,
+                0xB440A824,
+            ),
+            (
+                "JK71B",
+                "rom-images/23710-JK71B/1JK71B-20261129-stock.bin",
+                0x85B7,
+                0x754A,
+                0xD544B7D6,
+                0xC6055188,
+                0x0603EC0B,
+                0x1B7E01B3,
+            ),
+            (
+                "JK75C",
+                "rom-images/23710-JK75C/1JK75C-20261129-stock.bin",
+                0xD353,
+                0x2166,
+                0x8D84C4EF,
+                0x1CCA9409,
+                0x5E31CE66,
+                0x3B6A82D4,
+            ),
+            (
+                "1NH0C",
+                "rom-images/23710-1NH0C/11NH0C-20261129-stock.bin",
+                0xF6D2,
+                0xF259,
+                0xD839974B,
+                0xD97C62D3,
+                0xD7DFFA04,
+                0xB4ED4468,
+            ),
+            (
+                "1NH1C",
+                "rom-images/23710-1NH1C/11NH1C-20261129-stock.bin",
+                0x3FD7,
+                0xF259,
+                0x3E501164,
+                0x3A1E369C,
+                0xD7DFFA04,
+                0xB4ED4468,
+            ),
+            (
+                "1UV1B",
+                "rom-images/23710-1UV1B/11UV1B-20261129-stock.bin",
+                0xC333,
+                0xF259,
+                0x550E4A3C,
+                0xB150D950,
+                0xD7DFFA04,
+                0xB4ED4468,
+            ),
+            (
+                "1NH0D",
+                "rom-images/23710-1NH0D/11NH0D-20261129-stock.bin",
+                0xB56B,
+                0x65D2,
+                0x0CCE6125,
+                0x036E5209,
+                0xD7E40572,
+                0xB4E8142A,
+            ),
+            (
+                "1NF2D",
+                "rom-images/23710-1NF2D/11NF2D-20261129-stock.bin",
+                0xB701,
+                0xA097,
+                0x2F72E174,
+                0x0B08970E,
+                0xD7E1655A,
+                0xB4EE9AD6,
+            ),
+            (
+                "1MB6A",
+                "rom-images/23710-1MB6A/11MB6A-20261129-stock.bin",
+                0x24D3,
+                0x6D35,
+                0xF9B86AC2,
+                0xF38EA352,
+                0xD7C3CA24,
+                0xB4C4A9C8,
+            ),
         )
         for rom, rel, s_a, s_b, rxor, rsum, rbsum, rbxor in cases:
             with self.subTest(rom=rom):
@@ -408,9 +693,7 @@ class RomChecksumsTest(unittest.TestCase):
                     self.assertEqual(fixed[offset], changed[offset])
 
     def test_unknown_rom_is_rejected(self):
-        with self.assertRaisesRegex(
-            rom_checksums.ChecksumError, "no checksum layout"
-        ):
+        with self.assertRaisesRegex(rom_checksums.ChecksumError, "no checksum layout"):
             rom_checksums.layout_for_rom("UNKNOWN")
 
 

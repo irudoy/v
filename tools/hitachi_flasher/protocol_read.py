@@ -64,7 +64,13 @@ class _HitachiReadMixin:
         if length <= 0:
             raise ValueError(f"read length must be positive, got {length}")
         chunk_max = max(1, min(MAX_READ_CHUNK_SIZE, int(self.config.read_chunk_size)))
-        log.info("Starting memory read: 0x%08X..0x%08X (%d B, chunk=%d)", start_address, start_address + length, length, chunk_max)
+        log.info(
+            "Starting memory read: 0x%08X..0x%08X (%d B, chunk=%d)",
+            start_address,
+            start_address + length,
+            length,
+            chunk_max,
+        )
         self.transport.flush()
         self._enter_session(SESSION_ENGINEERING)
 
@@ -181,7 +187,9 @@ class _HitachiReadMixin:
                 )
             if target_size is None or target_size <= 0:
                 if ident.rom_size <= 0:
-                    raise FlashProtocolError("unable to auto-detect ECU ROM size via NHU\\xF9 tail signature")
+                    raise FlashProtocolError(
+                        "unable to auto-detect ECU ROM size via NHU\\xF9 tail signature"
+                    )
                 target_size = ident.rom_size
         else:
             self._check_engine_off(
@@ -217,7 +225,9 @@ class _HitachiReadMixin:
                     self._sleep(self.config.post_reset_delay_s)
                 self.transport.flush()
 
-        return self.read_memory(0x00000000, target_size, on_progress=on_progress, cancel_check=cancel_check)
+        return self.read_memory(
+            0x00000000, target_size, on_progress=on_progress, cancel_check=cancel_check
+        )
 
     def read_eeprom(
         self,
@@ -340,7 +350,9 @@ class _HitachiReadMixin:
         ]
 
         def _is_covered(addr: int, length: int, regions: list[tuple[int, int, str]]) -> bool:
-            return any(p_addr <= addr and addr + length <= p_addr + p_len for p_addr, p_len, _ in regions)
+            return any(
+                p_addr <= addr and addr + length <= p_addr + p_len for p_addr, p_len, _ in regions
+            )
 
         # Dynamically scan target_image[CAL_END:] at 16-byte aligned offsets for patch config magics.
         scanned_probes: list[tuple[int, int, str]] = []
@@ -399,9 +411,7 @@ class _HitachiReadMixin:
                     ):
                         code_probes.append((addr, 4, field_label))
 
-        cal_hdr_probe_len = max(
-            CODE_FINGERPRINT_PROBE_LEN, EMBEDDED_ROM_ID_BLOCK_END - CAL_START
-        )
+        cal_hdr_probe_len = max(CODE_FINGERPRINT_PROBE_LEN, EMBEDDED_ROM_ID_BLOCK_END - CAL_START)
         total_bytes = sum(length for _addr, length, _label in code_probes) + cal_hdr_probe_len
 
         entered = False

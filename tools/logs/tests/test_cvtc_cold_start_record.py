@@ -33,9 +33,7 @@ class CvtcColdStartRecordTest(unittest.TestCase):
         section, name = KEY.split(".")
         cls.result = cls.registry[section][name]
         cls.session = cls.registry[section][SESSION]
-        cls.captures = {
-            row["capture_name"]: row for row in cls.registry[section][CAPTURES]
-        }
+        cls.captures = {row["capture_name"]: row for row in cls.registry[section][CAPTURES]}
 
     def test_record_belongs_to_the_registered_drive(self):
         result = self.result
@@ -65,9 +63,7 @@ class CvtcColdStartRecordTest(unittest.TestCase):
             + result["mlg_equivalence_bridge_record_count"],
             result["mlg_equivalence_record_count"],
         )
-        self.assertLessEqual(
-            set(result["warm_trc_intake_captures"]), trc
-        )
+        self.assertLessEqual(set(result["warm_trc_intake_captures"]), trc)
         self.assertIn(result["warm_trc_exhaust_map_1_capture"], trc)
         self.assertIn("map-1", result["warm_trc_exhaust_map_1_capture"])
 
@@ -82,20 +78,14 @@ class CvtcColdStartRecordTest(unittest.TestCase):
             [cold_threshold + 1, warm_threshold],
         )
         self.assertEqual(result["warm_band_coolant_raw"], [warm_threshold + 1, high])
-        spans = [
-            result[f"{band}_band_elapsed_seconds"]
-            for band in cvtc_target_audit.COOLANT_BANDS
-        ]
+        spans = [result[f"{band}_band_elapsed_seconds"] for band in cvtc_target_audit.COOLANT_BANDS]
         for (start, end), (next_start, _next_end) in zip(spans, spans[1:]):
             self.assertLessEqual(start, end)
             self.assertLess(end, next_start)
         compared = sum(
-            result[f"{band}_comparison_count"]
-            for band in cvtc_target_audit.COOLANT_BANDS
+            result[f"{band}_comparison_count"] for band in cvtc_target_audit.COOLANT_BANDS
         )
-        self.assertLessEqual(
-            compared, result["analyzed_snapshot_count"] - result["source_lag"]
-        )
+        self.assertLessEqual(compared, result["analyzed_snapshot_count"] - result["source_lag"])
         self.assertEqual(result["cold_band_vehicle_speed_kmh_max"], 0.0)
         self.assertEqual(result["correction_active_count"], 0)
 
@@ -156,9 +146,7 @@ class CvtcColdStartRecordTest(unittest.TestCase):
             result["intake_blend_cold_dependent_within_one_count"],
         )
         # The exhaust target is 0x80 wherever the blend prediction is not.
-        self.assertEqual(
-            result["exhaust_cold_exact_count"], result["cold_comparison_count"]
-        )
+        self.assertEqual(result["exhaust_cold_exact_count"], result["cold_comparison_count"])
         self.assertEqual(result["exhaust_blend_active_comparison_count"], 0)
         self.assertEqual(
             result["exhaust_blend_neutralization_sample_count"]
@@ -181,8 +169,7 @@ class CvtcColdStartRecordTest(unittest.TestCase):
         counts = dict(result)
         # Downstream neutralization removes exactly the neutralized samples.
         counts["exhaust_blend_without_neutralization_comparison_count"] = (
-            result["blend_comparison_count"]
-            - result["exhaust_blend_neutralization_sample_count"]
+            result["blend_comparison_count"] - result["exhaust_blend_neutralization_sample_count"]
         )
 
         trc_shares = [
@@ -206,48 +193,33 @@ class CvtcColdStartRecordTest(unittest.TestCase):
             result["warm_trc_exhaust_stable_active_16_exact_count"],
             result["warm_trc_exhaust_stable_active_16_comparison_count"],
         )
-        self.assertLess(
-            float(exhaust_share.split()[0]), float(trc_exhaust_share.split()[0])
-        )
+        self.assertLess(float(exhaust_share.split()[0]), float(trc_exhaust_share.split()[0]))
 
     def test_state_replay_places_the_cold_band(self):
         result = self.result
         self.assertTrue((ROOT / result["state_tool"]).is_file())
         self.assertEqual(result["state_class_names"], list(state_audit.CLASSES))
-        classes = dict(
-            zip(result["state_class_names"], result["cold_state_class_counts"])
-        )
+        classes = dict(zip(result["state_class_names"], result["cold_state_class_counts"]))
         named = ("neutral_target_0x80", "idle_exact", "idle_rise", "idle_other")
-        self.assertEqual(
-            sum(classes[name] for name in named), result["cold_comparison_count"]
-        )
+        self.assertEqual(sum(classes[name] for name in named), result["cold_comparison_count"])
         self.assertEqual(sum(classes.values()), result["cold_comparison_count"])
         self.assertTrue(result["cold_state_latch_independent"])
         # A neutral target differs from the replayed byte only while that byte
         # is active, and each such target lists the failing idle-source terms.
         self.assertEqual(result["cold_state_neutral_idle_blocker_names"], ["rpm"])
         (blocked,) = result["cold_state_neutral_idle_blocker_counts"]
-        differ = (
-            result["cold_comparison_count"]
-            - result["intake_cold_alternate_exact_count"]
-        )
-        self.assertEqual(
-            differ, blocked + classes["idle_rise"] + classes["idle_other"]
-        )
+        differ = result["cold_comparison_count"] - result["intake_cold_alternate_exact_count"]
+        self.assertEqual(differ, blocked + classes["idle_rise"] + classes["idle_other"])
 
         fields = ("selected", "neutral", "alternate", "main", "other")
-        counts = {
-            field: result[f"cold_discriminating_{field}_count"] for field in fields
-        }
+        counts = {field: result[f"cold_discriminating_{field}_count"] for field in fields}
         comparisons = result["cold_discriminating_comparison_count"]
         self.assertEqual(sum(counts.values()), comparisons)
         self.assertLessEqual(comparisons, result["cold_comparison_count"])
         self.assertEqual(result["cold_discriminating_selected_moving_count"], 0)
 
     @pytest.mark.slow
-    @unittest.skipUnless(
-        LOGS.is_dir() and IMAGE.is_file(), "road captures are local and untracked"
-    )
+    @unittest.skipUnless(LOGS.is_dir() and IMAGE.is_file(), "road captures are local and untracked")
     def test_state_audit_reproduces_the_cold_band(self):
         result = self.result
         source = LOGS / result["capture_name"]
@@ -266,9 +238,7 @@ class CvtcColdStartRecordTest(unittest.TestCase):
         self.assertEqual(output.records, result["record_count"])
         (band,) = output.bands
         self.assertEqual(band.comparisons, result["cold_comparison_count"])
-        self.assertEqual(
-            list(band.coolant_raw_range), result["cold_band_coolant_raw"]
-        )
+        self.assertEqual(list(band.coolant_raw_range), result["cold_band_coolant_raw"])
         self.assertEqual(
             [replay.latch_initial for replay in output.replays],
             list(state_audit.LATCH_STATES),
@@ -399,18 +369,14 @@ class IntakeIdleSourceCodeTest(unittest.TestCase):
         self.assertEqual(_u16(rom, 0xBDB70), 0xE012)
         self.assertEqual(_u16(rom, 0xBDB74), 0x076C)
         table = _mov_l_literal(rom, 0xBDB72)
-        self.assertEqual(
-            table, cvtc_target_audit.INTAKE_ALTERNATE_TABLE_ADDRESS
-        )
+        self.assertEqual(table, cvtc_target_audit.INTAKE_ALTERNATE_TABLE_ADDRESS)
         self.assertEqual(
             _mov_l_literal(rom, 0xBDB76),
             cvtc_target_audit.INTAKE_ALTERNATE_AXIS_ADDRESS,
         )
         # add #8,r14 in the delay slot selects the weight table.
         self.assertEqual(_u16(rom, 0xBDB82), 0x7E08)
-        self.assertEqual(
-            table + 8, cvtc_target_audit.INTAKE_ALTERNATE_WEIGHT_ADDRESS
-        )
+        self.assertEqual(table + 8, cvtc_target_audit.INTAKE_ALTERNATE_WEIGHT_ADDRESS)
         # mov.b @(5,r7),r0 reads coolant index 0xFFFF106F.
         self.assertEqual(_mov_l_literal(rom, 0xBDB88) + 5, 0xFFFF106F)
         self.assertEqual(_u16(rom, 0xBDB8E), 0x8475)
@@ -523,16 +489,12 @@ class IntakeIdleSourceCodeTest(unittest.TestCase):
             (0xFFFF248B, 0xFFFF248F, 0xFFFF2490, 0xFFFF245C),
         )
         self.assertEqual(_mov_l_literal(rom, 0xBD904) + 4, 0xFFFF4250)
-        self.assertEqual(
-            _mov_l_literal(rom, 0xBD946) + _mov_w_literal(rom, 0xBD948), 0xFFFF2F64
-        )
+        self.assertEqual(_mov_l_literal(rom, 0xBD946) + _mov_w_literal(rom, 0xBD948), 0xFFFF2F64)
         self.assertEqual(RAM_WINDOW + _mov_w_literal(rom, 0xBD956), 0xFFFF14B8)
-        for branch in (0xBD910, 0xBD916, 0xBD930, 0xBD94E, 0xBD952, 0xBD95C,
-                       0xBD960, 0xBD96E):
+        for branch in (0xBD910, 0xBD916, 0xBD930, 0xBD94E, 0xBD952, 0xBD95C, 0xBD960, 0xBD96E):
             with self.subTest(branch=hex(branch)):
                 self.assertEqual(_conditional_target(rom, branch), 0xBD9C2)
-        for escape in (0xBD686, 0xBD6B8, 0xBD6C2, 0xBD708, 0xBD712, 0xBD8A8,
-                       0xBD8B2):
+        for escape in (0xBD686, 0xBD6B8, 0xBD6C2, 0xBD708, 0xBD712, 0xBD8A8, 0xBD8B2):
             with self.subTest(escape=hex(escape)):
                 self.assertEqual(_bra_target(rom, escape), 0xBD9C2)
         # 0xFFFF41D1 bit 7, 0xFFFF41D0 bit 0, 0xFFFF41BE bit 6 clear.
@@ -576,8 +538,7 @@ class IntakeIdleSourceCodeTest(unittest.TestCase):
         self.assertEqual(oil_records, [0xDD, 0xDE, 0xE4])
         self.assertEqual(
             sorted(records),
-            [*range(0x8D, 0x97), *range(0xFC, 0x100), 0x127, 0x128,
-             *range(0x153, 0x157)],
+            [*range(0x8D, 0x97), *range(0xFC, 0x100), 0x127, 0x128, *range(0x153, 0x157)],
         )
         self.assertEqual(iat_records, [0x12E])
         self.assertEqual(option_records, [-1] * 6)
@@ -705,9 +666,7 @@ class IntakeIdleSourceCodeTest(unittest.TestCase):
         self.assertEqual(gbr + 3, 0xFFFF244F)
         self.assertEqual(_u16(rom, 0xBD40A), 0xC403)
         self.assertEqual(_u16(rom, 0xBD40C), 0xC820)
-        self.assertEqual(
-            _mov_l_literal(rom, 0xBD410) + _mov_w_literal(rom, 0xBD412), 0xFFFF3622
-        )
+        self.assertEqual(_mov_l_literal(rom, 0xBD410) + _mov_w_literal(rom, 0xBD412), 0xFFFF3622)
         self.assertEqual(_u16(rom, 0xBD416), 0xC801)
         self.assertEqual(_u16(rom, 0xBD41A), 0xC802)
         for branch, opcode in (
@@ -791,9 +750,7 @@ class IntakeIdleSourceCodeTest(unittest.TestCase):
         self.assertEqual(set(rom[0x12A8A : 0x12A8A + 8]), {30})
         opcode = _u16(rom, 0xBD39C)
         self.assertEqual(opcode >> 8, 0x96)
-        self.assertEqual(
-            0xFFFF0000 | _u16(rom, 0xBD39C + 4 + (opcode & 0xFF) * 2), 0xFFFF84C3
-        )
+        self.assertEqual(0xFFFF0000 | _u16(rom, 0xBD39C + 4 + (opcode & 0xFF) * 2), 0xFFFF84C3)
         self.assertEqual(_u16(rom, 0xBD3A0), 0xC880)
         self.assertEqual(_conditional_target(rom, 0xBD3A2), 0xBD3BA)
         self.assertEqual(_u16(rom, 0xBD3A6), 0xE5FF)
@@ -828,9 +785,7 @@ class IntakeIdleSourceCodeTest(unittest.TestCase):
         self.assertEqual(_u16(rom, 0xBD2C2), 0x8452)
         self.assertEqual(_u16(rom, 0xBD2C4), 0xCB40)
         self.assertEqual(_u16(rom, 0xBD2C6), 0x8052)
-        self.assertEqual(
-            _u16(rom, 0xBD2C8), 0xE600 | state_audit.LATCH_CLEAR_COOLANT
-        )
+        self.assertEqual(_u16(rom, 0xBD2C8), 0xE600 | state_audit.LATCH_CLEAR_COOLANT)
         self.assertEqual(_u16(rom, 0xBD2CA), 0x3263)  # cmp/ge r6,r2
         self.assertEqual(_u16(rom, 0xBD2CC) >> 8, 0x89)
         self.assertEqual(_conditional_target(rom, 0xBD2CC), 0xBD2D6)
@@ -867,17 +822,13 @@ class IntakeIdleSourceCodeTest(unittest.TestCase):
         self.assertEqual(_u16(rom, 0xBDECA), 0x8052)
 
     def test_stock_tables_match_the_published_values(self):
-        source = cvtc_target_audit.load_calibration(
-            target="intake"
-        ).alternate_source
+        source = cvtc_target_audit.load_calibration(target="intake").alternate_source
         rpm = [50 * point for point in source.speed_axis]
         self.assertEqual(rpm, list(range(800, 2201, 200)))
         speed = dict(zip(rpm, source.speed_table))
         self.assertEqual({speed[value] for value in rpm if value <= 1200}, {128})
         self.assertEqual(speed[1400], 148)
-        self.assertEqual(
-            {speed[value] for value in rpm if 1600 <= value <= 2000}, {168}
-        )
+        self.assertEqual({speed[value] for value in rpm if 1600 <= value <= 2000}, {168})
         self.assertEqual({speed[value] for value in rpm if value >= 2200}, {128})
         step = cvtc_target_audit.INTAKE_ALTERNATE_WEIGHT_STEP
         weight = dict(zip(range(0, 256, step), source.coolant_weight))
@@ -887,21 +838,15 @@ class IntakeIdleSourceCodeTest(unittest.TestCase):
             {0},
         )
         index = cvtc_target_audit.coolant_index
-        self.assertEqual(
-            [index(raw) for raw in (60, 70, 90, 100)], [80, 96, 128, 144]
-        )
+        self.assertEqual([index(raw) for raw in (60, 70, 90, 100)], [80, 96, 128, 144])
         for coolant in (*range(0, 61), *range(100, 256)):
             for rpm50 in range(256):
                 self.assertEqual(
-                    cvtc_target_audit.intake_alternate_target(
-                        source, rpm50, coolant
-                    ),
+                    cvtc_target_audit.intake_alternate_target(source, rpm50, coolant),
                     0x80,
                 )
         exhaust = cvtc_target_audit.load_calibration(target="exhaust").cold
-        self.assertEqual(
-            exhaust.address, cvtc_target_audit.EXHAUST_CVTC_COLD_MAP_ADDRESS
-        )
+        self.assertEqual(exhaust.address, cvtc_target_audit.EXHAUST_CVTC_COLD_MAP_ADDRESS)
         self.assertEqual({value for row in exhaust.table for value in row}, {0x80})
 
 

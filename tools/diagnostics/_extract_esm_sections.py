@@ -49,16 +49,12 @@ def structured_section(text: str, kind: str) -> str:
     if starts:
         start = starts[0]
         marker_indexes = [
-            index
-            for index, line in enumerate(lines[start:], start)
-            if marker.search(line)
+            index for index, line in enumerate(lines[start:], start) if marker.search(line)
         ]
         if marker_indexes:
             start = marker_indexes[0]
     else:
-        marker_indexes = [
-            index for index, line in enumerate(lines) if marker.search(line)
-        ]
+        marker_indexes = [index for index, line in enumerate(lines) if marker.search(line)]
         if not marker_indexes:
             return ""
         start = 0
@@ -80,11 +76,7 @@ def structured_section(text: str, kind: str) -> str:
 def leading_table_kind(text: str, previous_kind: str) -> str:
     lines = text.splitlines()
     first_mode = next(
-        (
-            index
-            for index, line in enumerate(lines)
-            if MODE_HEADING_RE.match(line)
-        ),
+        (index for index, line in enumerate(lines) if MODE_HEADING_RE.match(line)),
         len(lines),
     )
     prefix = "\n".join(lines[:first_mode])
@@ -103,18 +95,13 @@ def leading_table_kind(text: str, previous_kind: str) -> str:
         return "work_support"
     if re.search(r"(?im)^\s*Test item\b", prefix):
         header = "\n".join(
-            line
-            for line in lines[: min(first_mode, 12)]
-            if re.search(r"(?i)\bTest item\b", line)
+            line for line in lines[: min(first_mode, 12)] if re.search(r"(?i)\bTest item\b", line)
         )
         if not re.search(r"(?i)\bDiagnosis mode\b", header):
             return "active_test"
-    if (
-        not re.search(r"(?i)Cause of Auto-Cancel Display Item List", prefix)
-        and re.search(
-            r"(?im)^\s*(?:Monitor(?:ed)?|Display) item\b",
-            prefix,
-        )
+    if not re.search(r"(?i)Cause of Auto-Cancel Display Item List", prefix) and re.search(
+        r"(?im)^\s*(?:Monitor(?:ed)?|Display) item\b",
+        prefix,
     ):
         return "data_monitor"
     return ""
@@ -123,11 +110,7 @@ def leading_table_kind(text: str, previous_kind: str) -> str:
 def leading_structured_section(text: str) -> str:
     lines = text.splitlines()
     first_mode = next(
-        (
-            index
-            for index, line in enumerate(lines)
-            if MODE_HEADING_RE.match(line)
-        ),
+        (index for index, line in enumerate(lines) if MODE_HEADING_RE.match(line)),
         len(lines),
     )
     return "\n".join(lines[:first_mode])
@@ -152,10 +135,7 @@ def structured_sections(
 def service_setting_rows(text: str) -> list[dict[str, str]]:
     lines = text.splitlines()
     sidebar_start = page_sidebar_start(lines)
-    lines = [
-        strip_page_sidebar(line, sidebar_start)
-        for line in lines
-    ]
+    lines = [strip_page_sidebar(line, sidebar_start) for line in lines]
     text = "\n".join(lines)
     header_index = next(
         (
@@ -185,19 +165,14 @@ def service_setting_rows(text: str) -> list[dict[str, str]]:
     if len(group_starts) != len(names):
         return []
     result = []
-    for group_index, (start, row) in enumerate(
-        zip(group_starts, names)
-    ):
+    for group_index, (start, row) in enumerate(zip(group_starts, names)):
         end = (
             group_starts[group_index + 1]
             if group_index + 1 < len(group_starts)
             else semantic_table_end(lines, names)
         )
         description = join_table_text(
-            clean_semantic_value(
-                line[setting_start:]
-            )
-            for line in lines[start:end]
+            clean_semantic_value(line[setting_start:]) for line in lines[start:end]
         )
         description = re.sub(
             r"\bWithout the funcMODE 2 tion\b",
@@ -277,21 +252,14 @@ def diagnostic_operations(fragment: dict[str, object]) -> list[dict[str, object]
     parsed_by_name = {}
     names = []
     for section in sections:
-        parsed_rows = (
-            service_setting_rows(section)
-            if kind == "work_support"
-            else []
-        )
+        parsed_rows = service_setting_rows(section) if kind == "work_support" else []
         if not parsed_rows:
             parsed_rows = semantic_table_rows(section, kind, 34)
         for parsed in parsed_rows:
             parsed_by_name.setdefault(parsed["name"], parsed)
         section_lines = section.splitlines()
         sidebar_start = page_sidebar_start(section_lines)
-        section_lines = [
-            strip_page_sidebar(line, sidebar_start)
-            for line in section_lines
-        ]
+        section_lines = [strip_page_sidebar(line, sidebar_start) for line in section_lines]
         standalone_items = (
             standalone_active_test_items(section_lines)
             if kind == "active_test"
@@ -316,21 +284,13 @@ def diagnostic_operations(fragment: dict[str, object]) -> list[dict[str, object]
         ]
         if footnotes:
             for name, parsed in parsed_by_name.items():
-                if (
-                    name.endswith("*")
-                    and not any(
-                        parsed.get(field, "")
-                        for field in ("description", "conditions", "usage")
-                    )
+                if name.endswith("*") and not any(
+                    parsed.get(field, "") for field in ("description", "conditions", "usage")
                 ):
                     parsed["description"] = footnotes[0]
         names.extend(parsed_by_name)
         for quoted, mode in QUOTED_OPERATION_RE.findall(section):
-            expected = (
-                "work_support"
-                if mode.upper() == "WORK SUPPORT"
-                else "active_test"
-            )
+            expected = "work_support" if mode.upper() == "WORK SUPPORT" else "active_test"
             if expected == kind and valid_item_name(quoted):
                 names.append(re.sub(r"\s+", " ", quoted).strip())
     rows = []

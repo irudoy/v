@@ -82,11 +82,13 @@ class Levels:
         A retained assertion without grounding remains a candidate, bounded
         by any lower declared level or unresolved structural dependency.
         """
-        return vocab.LEVELS[min(self.effective[id(claim)],
-                                max(CANDIDATE, self.grounded[id(claim)]))]
+        return vocab.LEVELS[
+            min(self.effective[id(claim)], max(CANDIDATE, self.grounded[id(claim)]))
+        ]
 
 
 # Arithmetic.
+
 
 def evaluate(text):
     """The exact value of an expression of numbers, `+`, `-`, `*`, `/`, `^`
@@ -178,12 +180,13 @@ def equation(value):
     except ValueError as error:
         return f"does not evaluate: {error}"
     places = len(right.partition(".")[2])
-    if abs(found - Fraction(right)) * 2 * 10 ** places > 1:
+    if abs(found - Fraction(right)) * 2 * 10**places > 1:
         return f"does not hold: the left side is {float(found):.12g}"
     return None
 
 
 # Hardware records.
+
 
 def hardware(root):
     with (root / HARDWARE).open("rb") as source:
@@ -214,8 +217,10 @@ def item_failure(item, records):
         if found is None:
             return f"hardware evidence names {item.get('key')}, which is no record of {HARDWARE}"
         if found.get("hardware_status") != "pass":
-            return (f"hardware evidence names {item.get('key')}, whose hardware_status is "
-                    f"{found.get('hardware_status')!r}, not 'pass'")
+            return (
+                f"hardware evidence names {item.get('key')}, whose hardware_status is "
+                f"{found.get('hardware_status')!r}, not 'pass'"
+            )
     elif kind == "arithmetic":
         failure = equation(item.get("value"))
         if failure:
@@ -224,6 +229,7 @@ def item_failure(item, records):
 
 
 # The program.
+
 
 def entries(model):
     """The keys of the symbols that a DID table entry of the images names:
@@ -238,8 +244,11 @@ def entries(model):
                 continue
             for layout in checks._claimed(link):
                 symbol, to = meaning.symbols[layout], link.to.symbols[layout]
-                typed = [item for item in symbol.evidence
-                         if item.get("kind") == "did-table" and "legacy" not in item]
+                typed = [
+                    item
+                    for item in symbol.evidence
+                    if item.get("kind") == "did-table" and "legacy" not in item
+                ]
                 if typed and not any(checks._did_sources("", symbol, to, link.offset)):
                     found.add(to.key)
     return found
@@ -256,10 +265,14 @@ def held(model, symbol, pointed=frozenset()):
         return symbol.address in model.functions.get(symbol.layout, ())
     if symbol.key in pointed:
         return True
-    if any(item.get("kind") == "indirect" and "legacy" not in item
-           and item.get("mode") == "base" and not match.passive(item)
-           and match.verify(model, symbol, item) is None
-           for item in symbol.evidence):
+    if any(
+        item.get("kind") == "indirect"
+        and "legacy" not in item
+        and item.get("mode") == "base"
+        and not match.passive(item)
+        and match.verify(model, symbol, item) is None
+        for item in symbol.evidence
+    ):
         return True
     referenced = sites.referenced(symbol.layout, model.root)
     span = match.storage_size(symbol) or 1
@@ -267,6 +280,7 @@ def held(model, symbol, pointed=frozenset()):
 
 
 # Claims.
+
 
 def _supports(value):
     if value is None:
@@ -277,8 +291,7 @@ def _supports(value):
 class _Collector:
     def __init__(self, model):
         self.model = model
-        self.owned = {key for key, symbol in model.symbols.items()
-                      if store.owns(model, symbol)}
+        self.owned = {key for key, symbol in model.symbols.items() if store.owns(model, symbol)}
         self.pointed = entries(model)
         self.claims, self.meanings, self.symbols = [], {}, {}
 
@@ -300,11 +313,18 @@ class _Collector:
 
     def depend(self, claim, relies, via, meaning, symbol, to, *, grounding=True):
         found, lacks = self.target(relies, meaning, symbol)
-        claim.deps.append(Dependency(
-            relies, via, to, found,
-            False, lacks,
-            grounding=grounding,
-            symbol=symbol if relies == "structure" else None))
+        claim.deps.append(
+            Dependency(
+                relies,
+                via,
+                to,
+                found,
+                False,
+                lacks,
+                grounding=grounding,
+                symbol=symbol if relies == "structure" else None,
+            )
+        )
 
     def trace(self, claim, item):
         """The dependency of a `trace` item, whose `to` names a symbol."""
@@ -312,15 +332,21 @@ class _Collector:
         symbol = self.model.symbols.get(to) if isinstance(to, SymbolKey) else None
         shown = to.key if isinstance(to, SymbolKey) else str(to)
         if symbol is None:
-            claim.deps.append(Dependency(item.get("relies"), "trace evidence", shown,
-                                         lacks="which no registry holds"))
+            claim.deps.append(
+                Dependency(
+                    item.get("relies"), "trace evidence", shown, lacks="which no registry holds"
+                )
+            )
             return
         self.depend(claim, item.get("relies"), "trace evidence", symbol.meaning, symbol, shown)
 
     def evidence(self, claim, symbol, items):
         for item in items or ():
-            if (item.get("kind") == "trace" and item.get("relies") in vocab.RELIES
-                    and not match.passive(item)):
+            if (
+                item.get("kind") == "trace"
+                and item.get("relies") in vocab.RELIES
+                and not match.passive(item)
+            ):
                 self.trace(claim, item)
             else:
                 claim.items.append((symbol, item))
@@ -331,8 +357,11 @@ class _Collector:
             path, subject = checks._sources(meaning), checks._subject(meaning)
             for name, key in KEYS.items():
                 if meaning.props.get(key) in vocab.LEVEL_RANK:
-                    self.add(Claim(path, subject, name, meaning.props[key]), self.meanings,
-                             (id(meaning), name))
+                    self.add(
+                        Claim(path, subject, name, meaning.props[key]),
+                        self.meanings,
+                        (id(meaning), name),
+                    )
             for layout, symbol in sorted(meaning.symbols.items()):
                 self._symbol_claims(meaning, layout, symbol)
         for meaning in model.meanings:
@@ -346,15 +375,18 @@ class _Collector:
         for name in ("identity", "scale"):
             level = symbol.props.get(KEYS[name])
             if level not in vocab.LEVEL_RANK:
-                if (name != "identity" or symbol.key not in self.owned
-                        or layout == meaning.home):
+                if name != "identity" or symbol.key not in self.owned or layout == meaning.home:
                     continue
                 level = meaning.props.get("level")
                 if level not in vocab.LEVEL_RANK:
                     continue
-            self.add(Claim(path, symbol.key.key, name, level,
-                           symbol=symbol if name == "identity" else None),
-                     self.symbols, (symbol.key, name))
+            self.add(
+                Claim(
+                    path, symbol.key.key, name, level, symbol=symbol if name == "identity" else None
+                ),
+                self.symbols,
+                (symbol.key, name),
+            )
 
     def _meaning_evidence(self, meaning):
         path, subject = checks._sources(meaning), checks._subject(meaning)
@@ -372,28 +404,43 @@ class _Collector:
                     if claim is not None:
                         self.evidence(claim, symbol, [item])
         owners = [(subject, meaning.props, meaning.home_symbol)]
-        owners += [(symbol.key.key, symbol.props, symbol)
-                   for _, symbol in sorted(meaning.symbols.items())]
+        owners += [
+            (symbol.key.key, symbol.props, symbol) for _, symbol in sorted(meaning.symbols.items())
+        ]
         for owner, props, symbol in owners:
             for table in ("bit", "value"):
                 listed = props.get(table)
                 for entry in listed if isinstance(listed, list) else ():
                     if not isinstance(entry, dict) or entry.get("level") not in vocab.LEVEL_RANK:
                         continue
-                    claim = self.add(Claim(path, f"{owner} {table} {entry.get('name')}", table,
-                                           entry["level"]))
+                    claim = self.add(
+                        Claim(path, f"{owner} {table} {entry.get('name')}", table, entry["level"])
+                    )
                     self.evidence(claim, symbol, entry.get("evidence"))
         for binding in meaning.tables.get("diagnostic", ()):
             if binding.get("level") in vocab.LEVEL_RANK:
-                claim = self.add(Claim(path, f"{subject} diagnostic {binding.get('id')}",
-                                       "diagnostic", binding["level"]))
+                claim = self.add(
+                    Claim(
+                        path,
+                        f"{subject} diagnostic {binding.get('id')}",
+                        "diagnostic",
+                        binding["level"],
+                    )
+                )
                 self.evidence(claim, meaning.home_symbol, binding.get("evidence"))
 
     def _link(self, link):
         passive = any(match.passive(item) or item.get("kind") == "test" for item in link.evidence)
-        ends = (("relies", "supports", link.owner, link.to, link.type),
-                ("reverse_relies", "reverse_supports", link.to, link.owner,
-                 f"{link.type} link of {checks._subject(link.owner)}"))
+        ends = (
+            ("relies", "supports", link.owner, link.to, link.type),
+            (
+                "reverse_relies",
+                "reverse_supports",
+                link.to,
+                link.owner,
+                f"{link.type} link of {checks._subject(link.owner)}",
+            ),
+        )
         for relies_key, supports_key, owner, to, via in ends:
             relies = link.props.get(relies_key)
             if relies not in vocab.RELIES:
@@ -403,8 +450,15 @@ class _Collector:
             for name in _supports(link.props.get(supports_key)):
                 claim = self.meanings.get((id(owner), name))
                 if claim is not None:
-                    self.depend(claim, relies, via if relies_key == "reverse_relies"
-                                else f"{via} link", to, symbol, shown, grounding=not passive)
+                    self.depend(
+                        claim,
+                        relies,
+                        via if relies_key == "reverse_relies" else f"{via} link",
+                        to,
+                        symbol,
+                        shown,
+                        grounding=not passive,
+                    )
                     if passive and relies_key == "relies":
                         # Retained optional evidence cannot borrow the function's
                         # existence as proof of an access. Independent items on
@@ -479,8 +533,9 @@ def analyze(model, *, subjects=None):
                     effective[id(claim)] = value
                     causes[id(claim)] = dep
                     changed = True
-    ranks = match.grounded(model, sorted({claim.symbol.key for claim in claims
-                                          if claim.symbol is not None}))
+    ranks = match.grounded(
+        model, sorted({claim.symbol.key for claim in claims if claim.symbol is not None})
+    )
     grounded = {}
     for claim in claims:
         best = ranks[claim.symbol.key][0] if claim.symbol is not None else -1
@@ -535,6 +590,7 @@ def _all_items(model):
 
 # The report.
 
+
 def _end(dep):
     if dep.lacks:
         return f"the {dep.relies} of {dep.to}, {dep.lacks} ({dep.via})"
@@ -578,14 +634,28 @@ def check(model, *, subjects=None):
         effective = found.effective[id(claim)]
         what = f"the {claim.name} level {claim.declared}"
         if effective < declared:
-            issues.append(Issue("levels", claim.path, claim.subject,
-                                f"{what} exceeds its effective level {vocab.LEVELS[effective]}: "
-                                f"{_explain(claim, found)}"))
+            issues.append(
+                Issue(
+                    "levels",
+                    claim.path,
+                    claim.subject,
+                    f"{what} exceeds its effective level {vocab.LEVELS[effective]}: "
+                    f"{_explain(claim, found)}",
+                )
+            )
         if declared == CANDIDATE and not (claim.items or claim.deps):
             issues.append(Issue("levels", claim.path, claim.subject, f"{what} lacks evidence"))
         elif declared >= CODE and found.grounded[id(claim)] < declared:
-            issues.append(Issue("levels", claim.path, claim.subject,
-                                f"{what} lacks grounding: its evidence "
-                                f"{_grounds(found.grounded[id(claim)])}"))
-    return sorted(set(issues)) if subjects is None else sorted(
-        {issue for issue in issues if issue.subject in subjects})
+            issues.append(
+                Issue(
+                    "levels",
+                    claim.path,
+                    claim.subject,
+                    f"{what} lacks grounding: its evidence {_grounds(found.grounded[id(claim)])}",
+                )
+            )
+    return (
+        sorted(set(issues))
+        if subjects is None
+        else sorted({issue for issue in issues if issue.subject in subjects})
+    )

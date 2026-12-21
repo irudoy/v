@@ -502,14 +502,10 @@ def add_projected_address_profile(
             builder.ram_ranges_by_patch[can_id].append((span.start, span.end, ram_id))
 
     # 3. Hooks (preserving exact Address map hook object IDs)
-    hook_purposes = {
-        ("map", item.key): item.purpose for item in map_layout.hooks
-    }
+    hook_purposes = {("map", item.key): item.purpose for item in map_layout.hooks}
     hook_groups = [("map", ms_id, ms_label, profile.map_hooks)]
     if telemetry_layout is not None:
-        hook_purposes.update(
-            {("can", item.key): item.purpose for item in telemetry_layout.hooks}
-        )
+        hook_purposes.update({("can", item.key): item.purpose for item in telemetry_layout.hooks})
         hook_groups.append(("can", can_id, can_label, profile.can_hooks))
     for group, target_patch_id, target_patch_label, hooks in hook_groups:
         for hook in hooks:

@@ -288,11 +288,7 @@ def endpoint_calibration(record: bytes, state: str, table: bytes | None = None) 
             calibration = rolling_launch.Calibration.from_bytes(record)
         except ValueError:
             calibration = None
-        if (
-            calibration is None
-            or not calibration.is_valid()
-            or calibration.to_bytes() != record
-        ):
+        if calibration is None or not calibration.is_valid() or calibration.to_bytes() != record:
             raise ValueError("the current Rolling Launch record is invalid")
         try:
             efficiency = rolling_launch.EfficiencyTable.from_bytes(table or b"")
@@ -315,14 +311,10 @@ def endpoint_calibration(record: bytes, state: str, table: bytes | None = None) 
         )
     schema = runtime_endpoints.historical_endpoint(state).configuration_schema_version
     if schema not in runtime_endpoints.SPEED_HOLD_SCHEMA_FORMATS:
-        raise ValueError(
-            f"the schema {schema} record of endpoint {state!r} has no speed hold"
-        )
+        raise ValueError(f"the schema {schema} record of endpoint {state!r} has no speed hold")
     fields = runtime_endpoints.historical_configuration_fields(record, schema)
     if schema == 4:
-        slots = (HoldSlot(fields["integral_gain"]),) * (
-            runtime_endpoints.SPEED_HOLD_SLOT_COUNT
-        )
+        slots = (HoldSlot(fields["integral_gain"]),) * (runtime_endpoints.SPEED_HOLD_SLOT_COUNT)
     else:
         slots = tuple(HoldSlot(**slot) for slot in fields["slots"])
     return HoldCalibration(
@@ -353,23 +345,14 @@ def read_calibration(image: Path) -> HoldCalibration:
         raise ValueError(f"{image}: {rom} has no Rolling Launch runtime")
     stock = target.stock_image.data
     if len(data) != len(stock):
-        raise ValueError(
-            f"{image}: image has {len(data)} bytes, expected {len(stock)}"
-        )
-    if all(
-        data[offset] == stock[offset]
-        for offset in calibration_ranges.load(rom).write_offsets
-    ):
+        raise ValueError(f"{image}: image has {len(data)} bytes, expected {len(stock)}")
+    if all(data[offset] == stock[offset] for offset in calibration_ranges.load(rom).write_offsets):
         state = "absent"
     else:
-        state = runtime_endpoints.classify_runtime(
-            data, target, str(image)
-        ).rolling
+        state = runtime_endpoints.classify_runtime(data, target, str(image)).rolling
     if state == "absent":
         raise ValueError(f"{image}: the image carries no Rolling Launch runtime")
-    record = runtime_endpoints.configuration_record(
-        data, target.rolling_layout, state
-    )
+    record = runtime_endpoints.configuration_record(data, target.rolling_layout, state)
     table = None
     if state == "current":
         span = target.rolling_layout.efficiency
@@ -388,9 +371,7 @@ def run_slot(samples, start, end, calibration):
         return calibration.slots[0]
     first = max(0, start - _context_refresh_snapshots(samples, start))
     indices = {
-        sample.map_index
-        for sample in samples[first : end + 1]
-        if sample.map_index is not None
+        sample.map_index for sample in samples[first : end + 1] if sample.map_index is not None
     }
     if len(indices) != 1 or not 0 <= min(indices) < len(calibration.slots):
         raise ValueError(
@@ -422,19 +403,14 @@ def veto_check(samples, start, end, calibration) -> VetoCheck | None:
     if not calibration.hold:
         return None
     current = calibration.table is not None
-    configurations = (
-        CURRENT_VETO_CONFIGURATIONS if current else HISTORICAL_VETO_CONFIGURATIONS
-    )
+    configurations = CURRENT_VETO_CONFIGURATIONS if current else HISTORICAL_VETO_CONFIGURATIONS
     slot = None if current else run_slot(samples, start, end, calibration)
 
     def covered(sample):
         if sample.configuration is None:
             return current and (
                 sample.dwell is not None
-                or (
-                    sample.effective_command is not None
-                    and sample.stock_command is not None
-                )
+                or (sample.effective_command is not None and sample.stock_command is not None)
             )
         return sample.configuration & CONFIGURATION_ID_MASK in configurations
 
@@ -451,8 +427,7 @@ def veto_check(samples, start, end, calibration) -> VetoCheck | None:
             return sample.effective_command, sample.effective_command, sample.stock_command, rpm
         stock = stock_apc_command(sample.final_timing_raw)
         primary = (
-            max(stock, min(stock + slot.max_trim, slot.floor_command))
-            if slot.max_trim else stock
+            max(stock, min(stock + slot.max_trim, slot.floor_command)) if slot.max_trim else stock
         )
         # The adapter of a historical endpoint changes the primary command
         # alone; the reset builder reads the stock byte at 0xFFFF2022.
@@ -499,10 +474,7 @@ def veto_check(samples, start, end, calibration) -> VetoCheck | None:
             counts["missing"] += 1
             continue
         point = min(points, key=lambda item: item.margin)
-        name = (
-            "late" if point.margin < 0
-            else "coincident" if point.margin == 0 else "on_time"
-        )
+        name = "late" if point.margin < 0 else "coincident" if point.margin == 0 else "on_time"
         classes[index] = name
         counts[name] += 1
         if name != "on_time":
@@ -514,10 +486,7 @@ def veto_check(samples, start, end, calibration) -> VetoCheck | None:
         counters = [sample.cut_requests for sample in samples[start - 1 : end + 2]]
         if None not in counters:
             requests = dict.fromkeys((*counts, "unchecked"), 0)
-            deltas = [
-                (after - before) & 0xFF
-                for before, after in zip(counters, counters[1:])
-            ]
+            deltas = [(after - before) & 0xFF for before, after in zip(counters, counters[1:])]
             # The requests up to the first inactive snapshot follow the
             # geometry of the last ACTIVE one.
             exit_delta = deltas.pop()
@@ -536,8 +505,7 @@ def veto_check(samples, start, end, calibration) -> VetoCheck | None:
         shared_command=current,
         classified_ticks=frozenset(classified),
         classified_rpm=(
-            (min(classified.values()), max(classified.values()))
-            if classified else None
+            (min(classified.values()), max(classified.values())) if classified else None
         ),
     )
 
@@ -578,13 +546,10 @@ def run_regulation(samples, start, end, kind, target, classified_ticks):
     return {
         name: Regulation(
             ticks=len(members),
-            error=_statistics([
-                value for value in map(error, members) if value is not None
-            ]),
-            q=_statistics([
-                member.cut_fraction for member in members
-                if member.cut_fraction is not None
-            ]),
+            error=_statistics([value for value in map(error, members) if value is not None]),
+            q=_statistics(
+                [member.cut_fraction for member in members if member.cut_fraction is not None]
+            ),
         )
         for name, members in groups.items()
     }

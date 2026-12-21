@@ -69,7 +69,7 @@ class Answer:
         for _, section in order:
             lines = kept[id(section)]
             # The first line of an answer states its subject and stays.
-            while lines[1 if section is first else 0:] and used > limit:
+            while lines[1 if section is first else 0 :] and used > limit:
                 used -= _size(lines.pop())
                 if not lines and section.title:
                     used -= _size(section.title)

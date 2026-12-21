@@ -91,9 +91,7 @@ class _VqLiveTuningLifecycleMixin:
             raise LiveTuningError(self._last_error)
 
         req_fp = (
-            expected_fingerprint
-            if expected_fingerprint is not None
-            else self._expected_fingerprint
+            expected_fingerprint if expected_fingerprint is not None else self._expected_fingerprint
         )
         if req_fp is None:
             req_fp = _extract_rom_ltcf_fingerprint(
@@ -212,9 +210,7 @@ class _VqLiveTuningLifecycleMixin:
         for alloc in self.active_slots:
             expected = bytes(work[alloc.rom_addr : alloc.rom_addr + alloc.length])
             stock_slice = bytes(stock[alloc.rom_addr : alloc.rom_addr + alloc.length])
-            actual = self._provider.read_bytes(
-                ltp.READ_REGION_POOL, alloc.pool_off, alloc.length
-            )
+            actual = self._provider.read_bytes(ltp.READ_REGION_POOL, alloc.pool_off, alloc.length)
             if actual != expected:
                 diverged = True
                 for i in range(alloc.length):
@@ -261,9 +257,7 @@ class _VqLiveTuningLifecycleMixin:
         # 3) Recover Region 2 (44 B) Map Switching limiter shadow overrides when MSCF present.
         if self._cap_flags & ltp.CAP_MSCF_PRESENT:
             ms_buf = self._provider.read_bytes(ltp.READ_REGION_MS_LIMITERS, 0, 44)
-            target_slot = (
-                self._active_map_slot if self._active_map_slot is not None else 0
-            )
+            target_slot = self._active_map_slot if self._active_map_slot is not None else 0
             for spec in self._all_scalar_specs():
                 if not spec.requires_mscf:
                     continue
@@ -337,9 +331,7 @@ class _VqLiveTuningLifecycleMixin:
                     self._locked_keep_ram = True
                 else:
                     self._locked_keep_ram = False
-                    self._last_error = (
-                        f"LOCK_KEEP_RAM failed with {_status_name(ltp, st)}."
-                    )
+                    self._last_error = f"LOCK_KEEP_RAM failed with {_status_name(ltp, st)}."
         else:
             self._locked_keep_ram = False
         self._notify_state_listeners()
@@ -403,8 +395,7 @@ class _VqLiveTuningLifecycleMixin:
             # Also catch reverse linked/mirror references if asymmetric.
             for other_addr, other_reg in self._region_by_rom_addr.items():
                 if other_addr not in visited and (
-                    addr in other_reg.linked_addresses
-                    or addr in other_reg.mirror_addresses
+                    addr in other_reg.linked_addresses or addr in other_reg.mirror_addresses
                 ):
                     visited.add(other_addr)
                     queue_addrs.append(other_addr)
@@ -539,9 +530,7 @@ class _VqLiveTuningLifecycleMixin:
         else:
             self._cell_states.clear()
         self._recompute_ram_diverged()
-        self._last_error = (
-            "ECU reset detected; live RAM overlays were cleared by ECU startup."
-        )
+        self._last_error = "ECU reset detected; live RAM overlays were cleared by ECU startup."
         self._notify_state_listeners()
 
     def on_active_map_slot_changed(self, slot: int | None) -> None:

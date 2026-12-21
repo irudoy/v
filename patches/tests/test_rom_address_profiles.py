@@ -5,15 +5,14 @@ import pytest
 from patches import can_telemetry_profile, rom_address_profiles
 from tools import rom_homology
 
+
 @pytest.fixture(scope="module")
 def profiles():
     return rom_address_profiles.validate_all_stock_profiles()
 
 
 def test_registry_has_only_explicit_exact_profiles(profiles):
-    assert set(profiles) == {
-        "JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A"
-    }
+    assert set(profiles) == {"JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A"}
     assert rom_address_profiles.profile_for_rom("jk00c") is profiles["JK00C"]
     assert rom_address_profiles.profile_for_rom("jk78c") is profiles["JK78C"]
     with pytest.raises(
@@ -33,18 +32,10 @@ def test_common_rebase_preserves_full_runtime_alignment(profiles):
         profile = profiles[rom]
         assert profile.rom_delta == 0xC700
         assert profile.ram_delta == 0x300
-        assert profile.free_rom == rom_address_profiles.AddressRange(
-            0xDE800, 0xE2700
-        )
-        assert profile.injected_rom == rom_address_profiles.AddressRange(
-            0xDE808, 0xE2700
-        )
-        assert profile.free_ram == rom_address_profiles.AddressRange(
-            0xFFFF6000, 0xFFFF6600
-        )
-        assert profile.injected_ram == rom_address_profiles.AddressRange(
-            0xFFFF6000, 0xFFFF6300
-        )
+        assert profile.free_rom == rom_address_profiles.AddressRange(0xDE800, 0xE2700)
+        assert profile.injected_rom == rom_address_profiles.AddressRange(0xDE808, 0xE2700)
+        assert profile.free_ram == rom_address_profiles.AddressRange(0xFFFF6000, 0xFFFF6600)
+        assert profile.injected_ram == rom_address_profiles.AddressRange(0xFFFF6000, 0xFFFF6300)
 
 
 def test_dual_cvtc_and_nonuniform_telemetry_bindings_are_explicit(profiles):
@@ -55,25 +46,13 @@ def test_dual_cvtc_and_nonuniform_telemetry_bindings_are_explicit(profiles):
     assert jk00d.map_family_by_key["exhaust_cvtc_target"] == 0xB6CE
     assert jk00c.map_family_by_key["intake_cvtc_target"] == 0xB7BE
     assert jk00c.map_family_by_key["exhaust_cvtc_target"] == 0xB6BE
-    assert (
-        jk00d.map_hook_by_key["exhaust_cvtc_target_lookup"].replacement
-        == 0xE1700
-    )
-    assert (
-        jk00c.map_hook_by_key["exhaust_cvtc_target_lookup"].replacement
-        == 0xE1700
-    )
+    assert jk00d.map_hook_by_key["exhaust_cvtc_target_lookup"].replacement == 0xE1700
+    assert jk00c.map_hook_by_key["exhaust_cvtc_target_lookup"].replacement == 0xE1700
 
     assert jk00d.telemetry_source_by_name["iat_raw"] == 0xFFFF28EA
     assert jk00c.telemetry_source_by_name["iat_raw"] == 0xFFFF28D6
-    assert (
-        jk00d.telemetry_source_by_name["throttle_target_channel_0_raw"]
-        == 0xFFFF423E
-    )
-    assert (
-        jk00c.telemetry_source_by_name["throttle_target_channel_0_raw"]
-        == 0xFFFF422A
-    )
+    assert jk00d.telemetry_source_by_name["throttle_target_channel_0_raw"] == 0xFFFF423E
+    assert jk00c.telemetry_source_by_name["throttle_target_channel_0_raw"] == 0xFFFF422A
 
 
 def test_mailbox_26_is_selected_and_occupied_mailbox_28_is_preserved(profiles):
@@ -87,10 +66,7 @@ def test_mailbox_26_is_selected_and_occupied_mailbox_28_is_preserved(profiles):
         assert symbols["occupied_mailbox_record_stock"] == 0x04000000
         # Record i of the stock table configures mailbox i + 1: records 25
         # and 27 are the four-byte records of mailboxes 26 and 28.
-        assert (
-            symbols["occupied_mailbox_record_address"]
-            - symbols["mailbox_record_address"]
-        ) == 8
+        assert (symbols["occupied_mailbox_record_address"] - symbols["mailbox_record_address"]) == 8
         assert profile.telemetry_completion_variant == "mailbox26-tail-chain"
 
 
@@ -103,12 +79,8 @@ def test_1nd_profiles_share_exact_code_and_relocated_runtime_capabilities(profil
     assert one.rom_size == 0x180000
     assert one.rom_delta == 0x60000
     assert one.ram_delta == -0x5100
-    assert one.injected_rom == rom_address_profiles.AddressRange(
-        0x132108, 0x136000
-    )
-    assert one.injected_ram == rom_address_profiles.AddressRange(
-        0xFFFF0C00, 0xFFFF0F00
-    )
+    assert one.injected_rom == rom_address_profiles.AddressRange(0x132108, 0x136000)
+    assert one.injected_ram == rom_address_profiles.AddressRange(0xFFFF0C00, 0xFFFF0F00)
     assert one.enabled_capabilities == {"map_switching"}
     assert one.rolling_hooks == ()
     assert one.rolling_diagnostics == ()
@@ -189,22 +161,28 @@ def test_1nd_ignition_state_storage_has_one_adapter_and_four_families(profiles):
 
     assert profiles["JK78C"].ignition_state_storage is None
     assert "ignition_state_lookup" not in profiles["JK78C"].map_hook_by_key
-    assert storage.adapter == rom_address_profiles.AddressRange(
-        0x135080, 0x135100
-    )
+    assert storage.adapter == rom_address_profiles.AddressRange(0x135080, 0x135100)
     assert tuple(item.key for item in storage.families) == (
         rom_address_profiles.IGNITION_STATE_FAMILY_KEYS
     )
     assert [item.pointer_table for item in storage.families] == [
-        0x135100, 0x135114, 0x135128, 0x13513C
+        0x135100,
+        0x135114,
+        0x135128,
+        0x13513C,
     ]
     assert storage.family_by_key["ignition_surface_state_3"].copies == (
-        0x135180, 0x1351C0, 0x135200, 0x135240
+        0x135180,
+        0x1351C0,
+        0x135200,
+        0x135240,
     )
     assert max(item.end for item in storage.ranges) == 0x135580
     hook = one.map_hook_by_key["ignition_state_lookup"]
     assert (hook.address, hook.stock, hook.replacement) == (
-        0x00074FB0, 0x000285B4, storage.adapter.start
+        0x00074FB0,
+        0x000285B4,
+        storage.adapter.start,
     )
 
 
@@ -228,16 +206,12 @@ def test_1nd_ignition_state_storage_has_one_adapter_and_four_families(profiles):
         ),
     ),
 )
-def test_1nd_ignition_state_storage_mutation_is_rejected(
-    tmp_path, old, new, message
-):
+def test_1nd_ignition_state_storage_mutation_is_rejected(tmp_path, old, new, message):
     source = rom_address_profiles.DEFAULT_REGISTRY.read_text(encoding="utf-8")
     assert source.count(old) == 1
     registry = tmp_path / "profiles.toml"
     registry.write_text(source.replace(old, new), encoding="utf-8")
-    with pytest.raises(
-        rom_address_profiles.AddressProfileError, match=message
-    ):
+    with pytest.raises(rom_address_profiles.AddressProfileError, match=message):
         rom_address_profiles.load_registry(registry)
 
 
@@ -267,11 +241,15 @@ def test_1me3b_unreferenced_ignition_routine_is_bound_to_the_image(profiles):
         rom_address_profiles.validate_stock_profile(profile, branched)
 
 
-@pytest.mark.parametrize('profiles,reason', (
-    ({'A': {'inherits': 'missing'}}, 'inherited profile'),
-    ({'A': {'inherits': 'B'}, 'B': {'inherits': 'A'}}, 'inheritance cycle'),
-))
+@pytest.mark.parametrize(
+    "profiles,reason",
+    (
+        ({"A": {"inherits": "missing"}}, "inherited profile"),
+        ({"A": {"inherits": "B"}, "B": {"inherits": "A"}}, "inheritance cycle"),
+    ),
+)
 def test_current_projection_parser_preserves_inheritance_errors(profiles, reason):
     with pytest.raises(rom_address_profiles.AddressProfileError, match=reason):
-        rom_address_profiles.parse_registry({'schema_version': 2, 'profile': profiles},
-                                           'controlled current projection')
+        rom_address_profiles.parse_registry(
+            {"schema_version": 2, "profile": profiles}, "controlled current projection"
+        )

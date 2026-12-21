@@ -23,17 +23,12 @@ class MapSwitchingLayoutTest(unittest.TestCase):
         self.assertEqual(len(self.layout.families), 12)
         self.assertEqual(
             self.layout.source_sha256,
-            "ab60f18793fb121e4f55f626246117a6c"
-            "69d9a900c0307ab1f4fc5f6ac718b23",
+            "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23",
         )
 
     def test_claimed_rom_is_inside_the_audited_erased_region(self):
-        self.assertTrue(
-            self.layout.free_rom.contains(self.layout.claimed_rom)
-        )
-        claimed = self.image.data[
-            self.layout.claimed_rom.start : self.layout.claimed_rom.end
-        ]
+        self.assertTrue(self.layout.free_rom.contains(self.layout.claimed_rom))
+        claimed = self.image.data[self.layout.claimed_rom.start : self.layout.claimed_rom.end]
         self.assertEqual(claimed, bytes([0xFF]) * len(claimed))
 
     def test_reserved_rom_ranges_are_non_overlapping(self):
@@ -49,18 +44,14 @@ class MapSwitchingLayoutTest(unittest.TestCase):
         for hook in self.layout.hooks:
             with self.subTest(hook=hook.key):
                 actual = int.from_bytes(
-                    self.image.data[
-                        hook.address : hook.address + hook.width
-                    ],
+                    self.image.data[hook.address : hook.address + hook.width],
                     self.layout.byte_order,
                 )
                 self.assertEqual(actual, hook.stock)
 
     def test_fallback_zero_fill_literal_is_a_read_only_stock_anchor(self):
         anchor = next(
-            item
-            for item in self.layout.anchors
-            if item.key == "startup_clear_start_stock"
+            item for item in self.layout.anchors if item.key == "startup_clear_start_stock"
         )
         self.assertEqual(anchor.address, 0x000029CC)
         self.assertEqual(anchor.width, 4)
@@ -70,9 +61,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
             {hook.address for hook in self.layout.hooks},
         )
         actual = int.from_bytes(
-            self.image.data[
-                anchor.address : anchor.address + anchor.width
-            ],
+            self.image.data[anchor.address : anchor.address + anchor.width],
             self.layout.byte_order,
         )
         self.assertEqual(actual, anchor.value)
@@ -87,9 +76,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
             self.layout,
             hooks=(overlapping,) + self.layout.hooks[1:],
         )
-        with self.assertRaisesRegex(
-            ValueError, "read-only anchor overlaps writable range"
-        ):
+        with self.assertRaisesRegex(ValueError, "read-only anchor overlaps writable range"):
             layout_model.validate_structure(layout)
 
     def test_feedback_contract_matches_exact_can_551_serializer(self):
@@ -99,10 +86,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
         self.assertEqual(feedback.frame_id, 0x551)
         self.assertEqual(feedback.dlc, 8)
         self.assertEqual(
-            self.image.data[
-                feedback.config_record_address :
-                feedback.config_record_address + 4
-            ],
+            self.image.data[feedback.config_record_address : feedback.config_record_address + 4],
             bytes.fromhex("03 08 aa 20"),
         )
         self.assertEqual(feedback.serializer, 0x000C5372)
@@ -119,13 +103,10 @@ class MapSwitchingLayoutTest(unittest.TestCase):
         self.assertEqual(feedback.default_off_frames, 20)
 
     def test_all_slot_copies_and_pointer_tables_share_one_manifest(self):
-        materialized = layout_model.materialize_calibration_copies(
-            self.layout, self.image
-        )
+        materialized = layout_model.materialize_calibration_copies(self.layout, self.image)
         for family in self.layout.families:
             source = materialized[
-                family.canonical_address :
-                family.canonical_address + family.byte_length
+                family.canonical_address : family.canonical_address + family.byte_length
             ]
             with self.subTest(family=family.key):
                 self.assertEqual(len(family.all_slot_addresses), 5)
@@ -141,17 +122,14 @@ class MapSwitchingLayoutTest(unittest.TestCase):
                     )
                     for address in range(
                         family.pointer_table,
-                        family.pointer_table
-                        + self.layout.pointer_table_size,
+                        family.pointer_table + self.layout.pointer_table_size,
                         4,
                     )
                 )
                 self.assertEqual(pointers, family.all_slot_addresses)
 
     def test_implemented_assembly_sources_match_layout_and_adapter_abi(self):
-        parsed = map_switching_assembly.validate_assembly_sources(
-            self.layout
-        )
+        parsed = map_switching_assembly.validate_assembly_sources(self.layout)
         self.assertEqual(
             set(parsed),
             {
@@ -200,10 +178,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
             },
         )
         self.assertEqual(
-            sum(
-                unit.instruction_count
-                for unit in self.layout.assembly_units
-            ),
+            sum(unit.instruction_count for unit in self.layout.assembly_units),
             2205,
         )
         self.assertEqual(
@@ -221,21 +196,15 @@ class MapSwitchingLayoutTest(unittest.TestCase):
                 ),
             ),
         )
-        with self.assertRaisesRegex(
-            ValueError, "outside the audited SH7058S SH-2E subset"
-        ):
-            map_switching_assembly._validate_sh7058s_instruction_subset(
-                parsed
-            )
+        with self.assertRaisesRegex(ValueError, "outside the audited SH7058S SH-2E subset"):
+            map_switching_assembly._validate_sh7058s_instruction_subset(parsed)
 
     def test_adapter_rejects_pc_relative_load_in_bra_delay_slot(self):
         parsed = map_switching_assembly.ParsedSource(
             Path("synthetic-delay-slot.s"),
             {},
             (
-                map_switching_assembly.SourceStatement(
-                    1, 0xD2300, "instruction", "bra 0xD2270", 2
-                ),
+                map_switching_assembly.SourceStatement(1, 0xD2300, "instruction", "bra 0xD2270", 2),
                 map_switching_assembly.SourceStatement(
                     2,
                     0xD2302,
@@ -246,14 +215,10 @@ class MapSwitchingLayoutTest(unittest.TestCase):
             ),
         )
         with self.assertRaisesRegex(ValueError, "BRA delay slot is not NOP"):
-            map_switching_assembly._validate_registers_and_control_flow(
-                parsed, 0xD2270
-            )
+            map_switching_assembly._validate_registers_and_control_flow(parsed, 0xD2270)
 
     def test_all_machine_control_flow_and_pc_relative_literals_are_audited(self):
-        parsed = map_switching_assembly.validate_assembly_sources(
-            self.layout
-        )
+        parsed = map_switching_assembly.validate_assembly_sources(self.layout)
         audit = map_switching_assembly.validate_instruction_semantics(
             self.layout,
             parsed,
@@ -270,9 +235,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
             Path("synthetic-jsr-delay-slot.s"),
             {"literal": 0x1008},
             (
-                map_switching_assembly.SourceStatement(
-                    1, 0x1000, "instruction", "jsr @r0", 2
-                ),
+                map_switching_assembly.SourceStatement(1, 0x1000, "instruction", "jsr @r0", 2),
                 map_switching_assembly.SourceStatement(
                     2,
                     0x1002,
@@ -280,35 +243,23 @@ class MapSwitchingLayoutTest(unittest.TestCase):
                     "mov.l @(literal,pc),r1",
                     2,
                 ),
-                map_switching_assembly.SourceStatement(
-                    3, 0x1008, "long", "0x12345678", 4
-                ),
+                map_switching_assembly.SourceStatement(3, 0x1008, "long", "0x12345678", 4),
             ),
         )
         with self.assertRaisesRegex(ValueError, "JSR delay slot is not NOP"):
-            map_switching_assembly.validate_source_blob(
-                parsed, bytes(12), 0x1000
-            )
+            map_switching_assembly.validate_source_blob(parsed, bytes(12), 0x1000)
 
     def test_binary_delay_slot_gate_rejects_non_nop_word(self):
         parsed = map_switching_assembly.ParsedSource(
             Path("synthetic-binary-delay-slot.s"),
             {},
             (
-                map_switching_assembly.SourceStatement(
-                    1, 0x1000, "instruction", "jsr @r0", 2
-                ),
-                map_switching_assembly.SourceStatement(
-                    2, 0x1002, "instruction", "nop", 2
-                ),
+                map_switching_assembly.SourceStatement(1, 0x1000, "instruction", "jsr @r0", 2),
+                map_switching_assembly.SourceStatement(2, 0x1002, "instruction", "nop", 2),
             ),
         )
-        with self.assertRaisesRegex(
-            ValueError, "binary JSR delay slot is not NOP"
-        ):
-            map_switching_assembly.validate_source_blob(
-                parsed, bytes.fromhex("400b0008"), 0x1000
-            )
+        with self.assertRaisesRegex(ValueError, "binary JSR delay slot is not NOP"):
+            map_switching_assembly.validate_source_blob(parsed, bytes.fromhex("400b0008"), 0x1000)
 
     def test_pc_relative_gate_rejects_wrong_encoded_literal_target(self):
         parsed = map_switching_assembly.ParsedSource(
@@ -322,14 +273,10 @@ class MapSwitchingLayoutTest(unittest.TestCase):
                     "mov.l @(literal,pc),r0",
                     2,
                 ),
-                map_switching_assembly.SourceStatement(
-                    2, 0x1008, "long", "0x12345678", 4
-                ),
+                map_switching_assembly.SourceStatement(2, 0x1008, "long", "0x12345678", 4),
             ),
         )
-        with self.assertRaisesRegex(
-            ValueError, "resolves to 0x1004, expected 0x1008"
-        ):
+        with self.assertRaisesRegex(ValueError, "resolves to 0x1004, expected 0x1008"):
             map_switching_assembly.validate_source_blob(
                 parsed,
                 bytes.fromhex("d000ffffffffffff12345678"),
@@ -337,17 +284,13 @@ class MapSwitchingLayoutTest(unittest.TestCase):
             )
 
     def test_startup_wrapper_forces_map_1_on_both_sides_of_initializer(self):
-        parsed = map_switching_assembly.validate_assembly_sources(
-            self.layout
-        )["startup_wrapper"]
+        parsed = map_switching_assembly.validate_assembly_sources(self.layout)["startup_wrapper"]
         texts = [
             statement.text.lower()
             for statement in parsed.statements
             if statement.kind == "instruction"
         ]
-        jsr_indexes = [
-            index for index, text in enumerate(texts) if text == "jsr @r0"
-        ]
+        jsr_indexes = [index for index, text in enumerate(texts) if text == "jsr @r0"]
         preinitializer_zero = texts.index("mov #0x0,r0")
         store_index = texts.index("mov.b r0,@r1")
         self.assertEqual(len(jsr_indexes), 5)
@@ -361,26 +304,18 @@ class MapSwitchingLayoutTest(unittest.TestCase):
         self.assertIn("startup_do_commit", parsed.labels)
 
     def test_assembly_blob_lock_rejects_wrong_length_and_hash(self):
-        unit = self.layout.assembly_unit_by_key[
-            "adapter_select_helper"
-        ]
+        unit = self.layout.assembly_unit_by_key["adapter_select_helper"]
         with self.assertRaisesRegex(ValueError, "blob has"):
             layout_model.validate_assembled_blob(unit, b"")
         with self.assertRaisesRegex(ValueError, "blob SHA-256"):
-            layout_model.validate_assembled_blob(
-                unit, bytes([unit.fill]) * unit.span.size
-            )
+            layout_model.validate_assembled_blob(unit, bytes([unit.fill]) * unit.span.size)
 
     def test_materialization_changes_only_copy_and_pointer_storage(self):
-        materialized = layout_model.materialize_calibration_copies(
-            self.layout, self.image
-        )
+        materialized = layout_model.materialize_calibration_copies(self.layout, self.image)
         permitted = set()
         for family in self.layout.families:
             for address in family.copies:
-                permitted.update(
-                    range(address, address + family.byte_length)
-                )
+                permitted.update(range(address, address + family.byte_length))
             permitted.update(
                 range(
                     family.pointer_table,
@@ -389,9 +324,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
             )
         changed = {
             index
-            for index, (stock, projected) in enumerate(
-                zip(self.image.data, materialized)
-            )
+            for index, (stock, projected) in enumerate(zip(self.image.data, materialized))
             if stock != projected
         }
         self.assertTrue(changed)
@@ -402,15 +335,14 @@ class MapSwitchingLayoutTest(unittest.TestCase):
         throttle = self.layout.family_by_key["rev_limit_throttle_cut"]
         self.assertEqual(
             self.image.data[
-                fuel_cut.stock_container_start :
-                fuel_cut.stock_container_start + fuel_cut.stock_container_size
+                fuel_cut.stock_container_start : fuel_cut.stock_container_start
+                + fuel_cut.stock_container_size
             ],
             bytes.fromhex("02 64 02 54 02 54 01 70 00 00 00 00"),
         )
         self.assertEqual(
             self.image.data[
-                throttle.stock_container_start :
-                throttle.stock_container_start
+                throttle.stock_container_start : throttle.stock_container_start
                 + throttle.stock_container_size
             ],
             bytes.fromhex(
@@ -430,23 +362,18 @@ class MapSwitchingLayoutTest(unittest.TestCase):
         )
         layout = replace(
             self.layout,
-            families=(self.layout.families[0], corrupted)
-            + self.layout.families[2:],
+            families=(self.layout.families[0], corrupted) + self.layout.families[2:],
         )
         with self.assertRaisesRegex(ValueError, "ROM allocations overlap"):
             layout_model.validate_structure(layout)
 
     def test_structural_validator_rejects_an_undeclared_hook_target(self):
-        corrupted = replace(
-            self.layout.hooks[0], replacement=0x00123456
-        )
+        corrupted = replace(self.layout.hooks[0], replacement=0x00123456)
         layout = replace(
             self.layout,
             hooks=(corrupted,) + self.layout.hooks[1:],
         )
-        with self.assertRaisesRegex(
-            ValueError, "neither a code entry nor reserved RAM"
-        ):
+        with self.assertRaisesRegex(ValueError, "neither a code entry nor reserved RAM"):
             layout_model.validate_structure(layout)
 
     def test_structural_validator_rejects_misaligned_feedback_status(self):
@@ -457,9 +384,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
                 status_byte_address=0xFFFF3ADB,
             ),
         )
-        with self.assertRaisesRegex(
-            ValueError, "differs from its payload byte index"
-        ):
+        with self.assertRaisesRegex(ValueError, "differs from its payload byte index"):
             layout_model.validate_structure(layout)
 
 

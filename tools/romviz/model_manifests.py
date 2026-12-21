@@ -137,11 +137,7 @@ def _dimension(value):
 
 
 def _address_list(value, context="address list"):
-    return [
-        _parse_address(item, context)
-        for item in (value or "").split(";")
-        if item.strip()
-    ]
+    return [_parse_address(item, context) for item in (value or "").split(";") if item.strip()]
 
 
 def _first_sentence(value, fallback, limit=88):
@@ -221,9 +217,7 @@ def _load_manifest(path):
     missing = sorted(required - set(raw))
     extra = sorted(set(raw) - MANIFEST_FIELDS)
     if raw.get("schema_version") != 2 or missing or extra:
-        raise ModelError(
-            f"{path}: unsupported manifest; missing={missing}; extra={extra}"
-        )
+        raise ModelError(f"{path}: unsupported manifest; missing={missing}; extra={extra}")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", raw["rom"]):
         raise ModelError(f"{path}: invalid ROM label")
     source_fields = {"map_ledger", "axes", "interpolation"}
@@ -261,9 +255,7 @@ def _check_architecture_table(path, table):
     missing = sorted(ARCHITECTURE_FIELDS - set(table))
     extra = sorted(set(table) - ARCHITECTURE_FIELDS)
     if missing or extra:
-        raise ModelError(
-            f"{path}: architecture fields differ; missing={missing}; extra={extra}"
-        )
+        raise ModelError(f"{path}: architecture fields differ; missing={missing}; extra={extra}")
     if not isinstance(table["layout"], str) or not re.fullmatch("[0-9a-z]+", table["layout"]):
         raise ModelError(f"{path}: architecture.layout must name a layout")
 
@@ -280,8 +272,7 @@ def registered_roms(registry=DEFAULT_IMAGE_REGISTRY):
     roms = tuple(
         row.get("rom", "").strip()
         for row in _read_csv(registry)
-        if row.get("rom", "").strip()
-        and (row.get("stage", "").strip() or "active") != "parked"
+        if row.get("rom", "").strip() and (row.get("stage", "").strip() or "active") != "parked"
     )
     if len(roms) != len(set(roms)):
         raise ModelError(f"{registry}: duplicate ROM labels")
@@ -305,7 +296,9 @@ def validate_manifest_completeness(manifest_paths=None, registry=DEFAULT_IMAGE_R
     """Ensure every ROM manifest declares every tracked registry source available for it."""
     paths = tuple(
         Path(path).resolve()
-        for path in (manifest_paths if manifest_paths is not None else registered_manifests(registry))
+        for path in (
+            manifest_paths if manifest_paths is not None else registered_manifests(registry)
+        )
     )
     manifests = {}
     for path in paths:
@@ -352,9 +345,7 @@ def validate_manifest_completeness(manifest_paths=None, registry=DEFAULT_IMAGE_R
                 )
         dtc_candidate = root / "defs" / "registries" / f"{rom}.dtc.csv"
         if dtc_candidate.is_file() and "dtc" not in manifest:
-            errors.append(
-                f"{rel}: defs/registries/{rom}.dtc.csv exists but dtc is not declared"
-            )
+            errors.append(f"{rel}: defs/registries/{rom}.dtc.csv exists but dtc is not declared")
         if rom in identities and "identity_registry" not in manifest:
             errors.append(
                 f"{rel}: {rom} is registered in defs/rom-identities.toml but identity_registry is not declared"
@@ -405,9 +396,7 @@ def validate_manifest_completeness(manifest_paths=None, registry=DEFAULT_IMAGE_R
                 )
 
     if errors:
-        raise ModelError(
-            "romviz manifest completeness check failed:\n- " + "\n- ".join(errors)
-        )
+        raise ModelError("romviz manifest completeness check failed:\n- " + "\n- ".join(errors))
     return tuple(sorted(manifests))
 
 
@@ -415,9 +404,7 @@ def expand_manifest_values(values):
     """Expand an empty selection or the explicit all token to the registry."""
     values = list(values or [])
     all_indexes = [
-        index
-        for index, value in enumerate(values)
-        if str(value).strip().lower() == "all"
+        index for index, value in enumerate(values) if str(value).strip().lower() == "all"
     ]
     if not values or all_indexes == [0] and len(values) == 1:
         return list(registered_manifests())
@@ -428,11 +415,7 @@ def expand_manifest_values(values):
 
 def _registry_image(manifest):
     registry = _repo_path(manifest["image_registry"])
-    matches = [
-        row
-        for row in _read_csv(registry)
-        if row.get("rom", "").strip() == manifest["rom"]
-    ]
+    matches = [row for row in _read_csv(registry) if row.get("rom", "").strip() == manifest["rom"]]
     if len(matches) != 1:
         raise ModelError(
             f"{registry}: expected one image for {manifest['rom']}, found {len(matches)}"
@@ -442,9 +425,7 @@ def _registry_image(manifest):
     data = image_path.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
     if digest != row["sha256"]:
-        raise ModelError(
-            f"{image_path}: SHA-256 is {digest}, expected {row['sha256']}"
-        )
+        raise ModelError(f"{image_path}: SHA-256 is {digest}, expected {row['sha256']}")
     return image_path, data, digest, row
 
 
@@ -460,10 +441,12 @@ def _page_metrics(data, page_size=256):
             if count:
                 probability = count / len(page)
                 entropy -= probability * math.log2(probability)
-        pages.append({
-            "entropy": round(entropy / 8, 4),
-            "erased": round(counts[0xFF] / len(page), 4),
-        })
+        pages.append(
+            {
+                "entropy": round(entropy / 8, 4),
+                "erased": round(counts[0xFF] / len(page), 4),
+            }
+        )
     return {"pageSize": page_size, "pages": pages}
 
 
@@ -474,10 +457,7 @@ def _materialize_tokens(value, target_rom):
     if isinstance(value, list):
         return [_materialize_tokens(item, target_rom) for item in value]
     if isinstance(value, dict):
-        return {
-            key: _materialize_tokens(item, target_rom)
-            for key, item in value.items()
-        }
+        return {key: _materialize_tokens(item, target_rom) for key, item in value.items()}
     return value
 
 
@@ -485,10 +465,7 @@ def _presentation(path, target_rom):
     path = Path(path)
     with path.open("rb") as source:
         raw = _materialize_tokens(tomllib.load(source), target_rom)
-    return raw, {
-        _parse_address(key): value
-        for key, value in raw.get("table", {}).items()
-    }
+    return raw, {_parse_address(key): value for key, value in raw.get("table", {}).items()}
 
 
 def _identity(manifest):
@@ -500,9 +477,7 @@ def _identity(manifest):
     try:
         identity = document["rom"][manifest["rom"]]
     except (KeyError, TypeError) as error:
-        raise ModelError(
-            f"{path}: identity for {manifest['rom']} is unavailable"
-        ) from error
+        raise ModelError(f"{path}: identity for {manifest['rom']} is unavailable") from error
     if not isinstance(identity, dict):
         raise ModelError(f"{path}: identity for {manifest['rom']} is not a table")
     return identity
@@ -523,8 +498,10 @@ def _family(rom):
         left, right = (relationship.get(side) for side in sides)
         if key not in (left, right):
             continue
-        related.append({
-            "family": right if left == key else left,
-            **{name: value for name, value in relationship.items() if name not in sides},
-        })
+        related.append(
+            {
+                "family": right if left == key else left,
+                **{name: value for name, value in relationship.items() if name not in sides},
+            }
+        )
     return {"key": key, "fields": dict(families[key]), "relationships": related}

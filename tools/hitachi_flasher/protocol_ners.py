@@ -50,7 +50,9 @@ class _HitachiNersMixin:
         on_progress: ProgressCallback | None = None,
     ) -> int:
         erase_sub = 0x81 if cal_only else 0x82
-        log.info("Starting flash erase: 31 81 %02X (%s)", erase_sub, "Cal-Only" if cal_only else "Full")
+        log.info(
+            "Starting flash erase: 31 81 %02X (%s)", erase_sub, "Cal-Only" if cal_only else "Full"
+        )
         try:
             start_resp = self._req(
                 bytes((SID_ROUTINE, 0x81, erase_sub, 0xF0, 0x5A)),
@@ -110,7 +112,12 @@ class _HitachiNersMixin:
                 ) from exc
             except TransportTimeoutError as exc:
                 consecutive_timeouts += 1
-                log.warning("Erase poll timeout (%d/%d): %s", consecutive_timeouts, self.config.max_erase_poll_timeouts, exc)
+                log.warning(
+                    "Erase poll timeout (%d/%d): %s",
+                    consecutive_timeouts,
+                    self.config.max_erase_poll_timeouts,
+                    exc,
+                )
                 if consecutive_timeouts > self.config.max_erase_poll_timeouts:
                     raise FlashWriteInterruptedError(
                         f"erase poll lost contact after {consecutive_timeouts} timeouts: {exc}",
@@ -358,7 +365,9 @@ class _HitachiNersMixin:
     def _write_history_noop(self, *, bytes_written: int) -> bool:
         if not self.config.write_history_log:
             return False
-        pdu = append_crc16_f0b8(bytes((SID_DOWNLOAD, 0x83, 0x00, 0x00, 0x00, 0x30)) + (b"\xFF" * 48))
+        pdu = append_crc16_f0b8(
+            bytes((SID_DOWNLOAD, 0x83, 0x00, 0x00, 0x00, 0x30)) + (b"\xff" * 48)
+        )
         last_err: Exception | None = None
         for attempt in range(self.config.max_block_retries + 1):
             try:

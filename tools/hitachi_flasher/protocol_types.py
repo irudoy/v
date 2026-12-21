@@ -160,7 +160,9 @@ class HitachiFlasherConfig:
     voltage_poll_interval_s: float = 10.0  # periodic VBAT poll during long read/write (0 disables)
     check_engine_off: bool = True  # fail-closed KOEO (RPM == 0) check before read/write/kernel
     engine_off_sniff_s: float = 0.10  # passive CAN 0x180 sniff window (0 disables passive sniff)
-    fast_read_ram_kernel: bool = True  # use 10 FA RAM-kernel ISO-TP MF read (fallback to 10 FB -> 0x23 if rejected)
+    fast_read_ram_kernel: bool = (
+        True  # use 10 FA RAM-kernel ISO-TP MF read (fallback to 10 FB -> 0x23 if rejected)
+    )
 
 
 @dataclass(frozen=True)
@@ -261,7 +263,9 @@ def save_atomic_backup(
     if not overwrite and (target.exists() or target.is_symlink()):
         raise FileExistsError(f"backup destination already exists: {target}")
     target.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent))
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent)
+    )
     tmp_path = Path(tmp_name)
     fd_owned = True
     try:

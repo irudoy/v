@@ -109,9 +109,7 @@ def _require_launch_base(source, layout: launch_control_layout.Layout, context: 
         erased = bytes([0xFF]) * span.size
         actual = source[span.start : span.end]
         if actual != erased:
-            raise PatchError(
-                f"{context}: Launch Control ROM allocation is occupied ({span.key})"
-            )
+            raise PatchError(f"{context}: Launch Control ROM allocation is occupied ({span.key})")
     for hook in layout.hooks:
         value = _read_integer(source, hook.address, hook.width, layout.byte_order)
         if value != hook.stock:
@@ -147,9 +145,7 @@ def _final_write_offsets(layout: launch_control_layout.Layout, checksum_layout=N
     checksum = set(rom_checksums.checksum_byte_offsets(checksum_layout))
     overlap = composition & checksum
     if overlap:
-        raise PatchError(
-            f"checksum field overlaps Launch Control write set at {min(overlap):#x}"
-        )
+        raise PatchError(f"checksum field overlaps Launch Control write set at {min(overlap):#x}")
     return composition | checksum, checksum
 
 

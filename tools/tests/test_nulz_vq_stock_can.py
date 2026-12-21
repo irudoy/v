@@ -62,7 +62,7 @@ def test_0x180_rpm_uses_raw_div_8_scale_matching_telemetry_model(
     assert high["rpm"] == 7500.0
     assert high["stock_rpm"] == 7500.0
 
-    invalid = protocols.decode_stock_nissan_frame(0x180, b"\xFF\xFF\xFF\xFF\xFF\x00\x00\x00")
+    invalid = protocols.decode_stock_nissan_frame(0x180, b"\xff\xff\xff\xff\xff\x00\x00\x00")
     assert invalid["rpm"] is None
     assert invalid["stock_rpm"] is None
     assert invalid["can_actual_torque"] is None

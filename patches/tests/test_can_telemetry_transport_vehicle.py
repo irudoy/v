@@ -78,8 +78,7 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
         self.assertEqual(result["image_sha256"], self.session["image_sha256"])
         self.assertTrue((ROOT / result["audit_tool"]).is_file())
         traces = [
-            row["capture_name"] for row in self.captures
-            if row["capture_name"].endswith(".trc")
+            row["capture_name"] for row in self.captures if row["capture_name"].endswith(".trc")
         ]
         self.assertEqual([row["capture_name"] for row in result["captures"]], traces)
         pages = result["page_count"]
@@ -90,8 +89,7 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
                 self.assertLess(row["truncated_final_group_page_count"], pages)
                 self.assertEqual(
                     row["telemetry_frame_count"],
-                    row["complete_group_count"] * pages
-                    + row["truncated_final_group_page_count"],
+                    row["complete_group_count"] * pages + row["truncated_final_group_page_count"],
                 )
                 self.assertEqual(row["tick_step_values"], [1])
                 for name in (
@@ -102,16 +100,17 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
                     "extended_id_count",
                 ):
                     self.assertEqual(row[name], 0)
-                self.assertEqual(
-                    row["standard_id_count"], result["stock_identifier_count"] + 1
-                )
+                self.assertEqual(row["standard_id_count"], result["stock_identifier_count"] + 1)
         self.assertEqual(self.session["trc_error_count"], 0)
 
     def test_planning_bounds_follow_the_frame_length_and_page_count(self):
         result = self.result
         frame = peak_trc_audit.Frame(
-            number=1, offset_ms=0.0, direction="Rx",
-            can_id=result["candidate_id"], data=bytes(8),
+            number=1,
+            offset_ms=0.0,
+            direction="Rx",
+            can_id=result["candidate_id"],
+            data=bytes(8),
         )
         frames_per_second = result["page_count"] * SNAPSHOT_RATE_HZ
         theory = [
@@ -124,7 +123,10 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
         self.assertLessEqual(set(result["period_baseline_captures"]), passive)
         for baseline, planned in (
             ("planning_baseline_average_bus_load_percent", "planning_average_bus_load_percent"),
-            ("planning_baseline_peak_100ms_bus_load_percent", "planning_peak_100ms_bus_load_percent"),
+            (
+                "planning_baseline_peak_100ms_bus_load_percent",
+                "planning_peak_100ms_bus_load_percent",
+            ),
         ):
             self.assertEqual(
                 [round(a + b, 3) for a, b in zip(result[baseline], theory)],

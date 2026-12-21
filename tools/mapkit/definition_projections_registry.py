@@ -49,9 +49,7 @@ SWITCH_NAMES = {
     "cruise_control_switch": "Cruise Control Switch",
 }
 # The switches whose first state is the stock bytes of every relocated target.
-STOCK_FIRST_STATE_SWITCHES = frozenset(
-    {"developer_immobilizer", "cruise_control_switch"}
-)
+STOCK_FIRST_STATE_SWITCHES = frozenset({"developer_immobilizer", "cruise_control_switch"})
 
 
 class DefinitionProjectionError(ValueError):
@@ -98,8 +96,7 @@ class DefinitionProjection:
         return frozenset(
             binding.source
             for binding in self.bindings
-            if binding.entity == "Map"
-            and binding.status == STATUS_UNSUPPORTED
+            if binding.entity == "Map" and binding.status == STATUS_UNSUPPORTED
         )
 
 
@@ -145,9 +142,7 @@ def _read_addresses_cached(path, _mtime_ns, _size):
     for row_number, row in enumerate(raw_rows, 2):
         context = f"{path}:{row_number}"
         if None in row or any(value is None for value in row.values()):
-            raise DefinitionProjectionError(
-                f"{context}: field count differs from the header"
-            )
+            raise DefinitionProjectionError(f"{context}: field count differs from the header")
         entity = row["entity"]
         source_address = row["source"]
         target_address = row["target"]
@@ -155,33 +150,23 @@ def _read_addresses_cached(path, _mtime_ns, _size):
         if entity not in ENTITIES:
             raise DefinitionProjectionError(f"{context}: invalid entity")
         if not ADDRESS_RE.fullmatch(source_address):
-            raise DefinitionProjectionError(
-                f"{context}: invalid source address {source_address!r}"
-            )
+            raise DefinitionProjectionError(f"{context}: invalid source address {source_address!r}")
         if status == STATUS_UNSUPPORTED:
             if entity != "Map" or target_address or row["variant"]:
-                raise DefinitionProjectionError(
-                    f"{context}: only a source Map may be unsupported"
-                )
+                raise DefinitionProjectionError(f"{context}: only a source Map may be unsupported")
         elif status in MAPPED_STATUSES:
             if not ADDRESS_RE.fullmatch(target_address):
                 raise DefinitionProjectionError(
                     f"{context}: invalid target address {target_address!r}"
                 )
         else:
-            raise DefinitionProjectionError(
-                f"{context}: unsupported status {status!r}"
-            )
+            raise DefinitionProjectionError(f"{context}: unsupported status {status!r}")
         try:
             sites = int(row["sites"])
         except ValueError as error:
-            raise DefinitionProjectionError(
-                f"{context}: sites must be decimal"
-            ) from error
+            raise DefinitionProjectionError(f"{context}: sites must be decimal") from error
         if sites < 0 or not row["evidence"].strip():
-            raise DefinitionProjectionError(
-                f"{context}: sites or evidence is invalid"
-            )
+            raise DefinitionProjectionError(f"{context}: sites or evidence is invalid")
 
         binding = AddressBinding(
             entity=entity,
@@ -217,8 +202,7 @@ def _read_addresses_cached(path, _mtime_ns, _size):
             variants = [row.variant for row in mapped]
             if not all(variants) or len(set(variants)) != len(variants):
                 raise DefinitionProjectionError(
-                    f"{path}: duplicate source {key[0]} {key[1]} needs "
-                    "unique variants"
+                    f"{path}: duplicate source {key[0]} {key[1]} needs unique variants"
                 )
     return tuple(bindings)
 
@@ -230,8 +214,7 @@ def _parse_projection(target, row, path):
     extra = actual - PROJECTION_FIELDS - {"switch"}
     if missing or extra:
         raise DefinitionProjectionError(
-            f"{context}: fields differ; "
-            f"missing={sorted(missing)}; extra={sorted(extra)}"
+            f"{context}: fields differ; missing={sorted(missing)}; extra={sorted(extra)}"
         )
     source = row["source"]
     if not isinstance(source, str) or not source or source == target:
@@ -266,9 +249,7 @@ def _parse_projection(target, row, path):
     switch_addresses = []
     for key, address in switches.items():
         if type(address) is not int or not 0 <= address < 0x180000:
-            raise DefinitionProjectionError(
-                f"{context}.switch.{key} is not a ROM address"
-            )
+            raise DefinitionProjectionError(f"{context}.switch.{key} is not a ROM address")
         switch_addresses.append((key, address))
     for key in ("comment", "evidence"):
         if not isinstance(row[key], str) or not row[key].strip():
@@ -300,9 +281,7 @@ def _load_registry_document(path, _mtime_ns, _size):
             f"definition projection registry cannot be loaded: {path}: {error}"
         ) from error
     if set(document) != {"schema_version", "projection"}:
-        raise DefinitionProjectionError(
-            f"{path}: expected only schema_version and projection"
-        )
+        raise DefinitionProjectionError(f"{path}: expected only schema_version and projection")
     if document["schema_version"] != 3:
         raise DefinitionProjectionError(f"{path}: unsupported schema_version")
     rows = document["projection"]
@@ -321,10 +300,7 @@ def load_registry(path=DEFAULT_REGISTRY):
         ) from error
     resolved = path.resolve()
     rows = _load_registry_document(resolved, st.st_mtime_ns, st.st_size)
-    return {
-        target: _parse_projection(target, row, path)
-        for target, row in rows.items()
-    }
+    return {target: _parse_projection(target, row, path) for target, row in rows.items()}
 
 
 def projection_for_rom(rom, path=DEFAULT_REGISTRY):
@@ -342,6 +318,5 @@ def verify_image_binding(projection):
         actual = hashlib.sha256(image.data).hexdigest()
         if actual != expected:
             raise DefinitionProjectionError(
-                f"{rom}: definition projection SHA-256 is {expected}, "
-                f"stock image is {actual}"
+                f"{rom}: definition projection SHA-256 is {expected}, stock image is {actual}"
             )

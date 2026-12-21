@@ -36,8 +36,9 @@ def model(root=repo.ROOT):
     """The files that a model check reads before its evidence names others:
     the inputs of the fingerprint and the census registries of L0."""
     config = repo.config(root)
-    return (set(fingerprint.inputs(root))
-            | {settings["interp"] for settings in config["l0"].get("census", {}).values()})
+    return set(fingerprint.inputs(root)) | {
+        settings["interp"] for settings in config["l0"].get("census", {}).values()
+    }
 
 
 def _projections(root):
@@ -62,8 +63,11 @@ INPUTS = {
 def common(root=repo.ROOT):
     """The source and configuration of `kb`, which every check reads."""
     base = root / KB
-    return {path.relative_to(root).as_posix() for path in base.rglob("*")
-            if path.is_file() and not UNREAD & set(path.relative_to(base).parts)}
+    return {
+        path.relative_to(root).as_posix()
+        for path in base.rglob("*")
+        if path.is_file() and not UNREAD & set(path.relative_to(base).parts)
+    }
 
 
 class Passes:
@@ -138,6 +142,7 @@ class Passes:
 
     def save(self):
         from kb import lock
+
         self.hashes.save()
         if not self._dirty and self.path.is_file():
             return
@@ -170,8 +175,9 @@ def sources(root=repo.ROOT, read=()):
     """The digest of the stated inputs of the model checks and the files
     `read` beyond them."""
     record = Passes(root)
-    found = fingerprint.digest((path, record.value(path))
-                               for path in _model_inputs(record) | set(read))
+    found = fingerprint.digest(
+        (path, record.value(path)) for path in _model_inputs(record) | set(read)
+    )
     record.hashes.save()
     return found
 
@@ -186,17 +192,21 @@ def registry_sources(record):
     """
     root = record.root
     paths = _model_inputs(record)
-    census_outputs = {path for path in paths if path.startswith(f"{repo.L0}/")
-                      and (Path(path).name == l0.MANIFEST
-                           or Path(path).name.startswith("accessors."))}
+    census_outputs = {
+        path
+        for path in paths
+        if path.startswith(f"{repo.L0}/")
+        and (Path(path).name == l0.MANIFEST or Path(path).name.startswith("accessors."))
+    }
     paths -= census_outputs
     layouts = repo.layouts(root)
     for layout in repo.config(root)["l0"].get("census", {}):
         if layout not in layouts:
             continue
         plan = l0.census(layout, root)
-        paths.update((repo.L0 / layout / l0.Census.file(kernel)).as_posix()
-                     for kernel in plan.kernels)
+        paths.update(
+            (repo.L0 / layout / l0.Census.file(kernel)).as_posix() for kernel in plan.kernels
+        )
     return {path: record.value(path) for path in paths}
 
 
@@ -205,8 +215,11 @@ def _issue_record(root):
         found = json.loads((root / ISSUES).read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return {}
-    valid = (isinstance(found, dict) and isinstance(found.get("read"), list)
-             and isinstance(found.get("issues"), list))
+    valid = (
+        isinstance(found, dict)
+        and isinstance(found.get("read"), list)
+        and isinstance(found.get("issues"), list)
+    )
     return found if valid else {}
 
 
@@ -237,9 +250,13 @@ def issues(model, digest, compute):
         match.READ.update(held)
     if sources(root, record.get("read", ())) == digest:
         entry = {
-            "digest": sources(root, read), "read": read,
-            "issues": [[list(key), [issue.check, issue.path, issue.subject, issue.message]]
-                       for key, issue in sorted(found.items())]}
+            "digest": sources(root, read),
+            "read": read,
+            "issues": [
+                [list(key), [issue.check, issue.path, issue.subject, issue.message]]
+                for key, issue in sorted(found.items())
+            ],
+        }
         with repo.cache_output(root / ISSUES) as output:
             output.write(json.dumps(entry, indent=1) + "\n")
     return found

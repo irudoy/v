@@ -110,15 +110,12 @@ def clean_optional_evidence(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 row[field] = [
                     value
                     for value in values
-                    if isinstance(value, dict)
-                    and any(item is not None for item in value.values())
+                    if isinstance(value, dict) and any(item is not None for item in value.values())
                 ]
     return rows
 
 
-def prepare_dtc_rows(
-    rows: list[dict[str, Any]], include_detail_text: bool
-) -> list[dict[str, Any]]:
+def prepare_dtc_rows(rows: list[dict[str, Any]], include_detail_text: bool) -> list[dict[str, Any]]:
     clean_optional_evidence(rows)
     if include_detail_text:
         return rows
@@ -127,12 +124,14 @@ def prepare_dtc_rows(
         if isinstance(details, list):
             details.sort(
                 key=lambda detail: (
-                    not bool(detail.get("primary")),
-                    str(detail.get("document_id") or ""),
-                    int(detail.get("pdf_page") or 0),
+                    (
+                        not bool(detail.get("primary")),
+                        str(detail.get("document_id") or ""),
+                        int(detail.get("pdf_page") or 0),
+                    )
+                    if isinstance(detail, dict)
+                    else (True, "", 0)
                 )
-                if isinstance(detail, dict)
-                else (True, "", 0)
             )
         for detail in row.get("details", []):
             if isinstance(detail, dict):
@@ -365,17 +364,13 @@ def interpretation_key(
     return None
 
 
-def conflicting_interpretations(
-    rows: list[dict[str, Any]], limit: int
-) -> list[dict[str, Any]]:
+def conflicting_interpretations(rows: list[dict[str, Any]], limit: int) -> list[dict[str, Any]]:
     if limit == 0:
         return []
     result = []
     for row in rows:
         definitions = [
-            definition
-            for definition in row.get("definitions", [])
-            if isinstance(definition, dict)
+            definition for definition in row.get("definitions", []) if isinstance(definition, dict)
         ]
         keyed = []
         for definition in definitions:
@@ -383,10 +378,7 @@ def conflicting_interpretations(
             if key is not None:
                 keyed.append((str(definition.get("dataset_id") or ""), key))
         cross_source_conflict = any(
-            left_source
-            and right_source
-            and left_source != right_source
-            and left_key != right_key
+            left_source and right_source and left_source != right_source and left_key != right_key
             for left_index, (left_source, left_key) in enumerate(keyed)
             for right_source, right_key in keyed[left_index + 1 :]
         )

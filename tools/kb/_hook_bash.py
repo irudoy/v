@@ -7,13 +7,35 @@ from pathlib import Path
 import re
 
 from _hook_commands import (
-    SEARCHERS, diagnostic_files, editor_file_actions, editor_inputs,
-    file_operands, filesystem_operations, link_targets, make_operands,
+    SEARCHERS,
+    diagnostic_files,
+    editor_file_actions,
+    editor_inputs,
+    file_operands,
+    filesystem_operations,
+    link_targets,
+    make_operands,
 )
 from _hook_shell import (
-    DYNAMIC, PATHLIKE, SEQUENCE, WRAPPERS, _assignment, _unwrap, _uv_run,
-    _wrapped, api_files, candidates, commands, executed, expand, literal_loops,
-    messaging_script, option_files, redirections, shell_value, split,
+    DYNAMIC,
+    PATHLIKE,
+    SEQUENCE,
+    WRAPPERS,
+    _assignment,
+    _unwrap,
+    _uv_run,
+    _wrapped,
+    api_files,
+    candidates,
+    commands,
+    executed,
+    expand,
+    literal_loops,
+    messaging_script,
+    option_files,
+    redirections,
+    shell_value,
+    split,
     xargs_command,
 )
 
@@ -53,8 +75,9 @@ class _GuardBashMixin:
                     break
             # Wrapper option values such as `time -o FILE` and `env -C DIR`
             # may name paths.
-            reason = self.shell_paths([shell_value(value, variables) for value in wrapper_values],
-                                      "unknown", cwd)
+            reason = self.shell_paths(
+                [shell_value(value, variables) for value in wrapper_values], "unknown", cwd
+            )
             if reason:
                 return reason
             extra_refs = [value for name, value in local.items() if inherited.get(name) != value]
@@ -76,8 +99,11 @@ class _GuardBashMixin:
                     if reason:
                         return reason
                     continue
-                reason = self.shell_paths([shell_value(value, variables)],
-                    "read" if operator in {"<", "<&"} else "edit", cwd)
+                reason = self.shell_paths(
+                    [shell_value(value, variables)],
+                    "read" if operator in {"<", "<&"} else "edit",
+                    cwd,
+                )
                 if reason:
                     return reason
             if not clean:
@@ -96,24 +122,34 @@ class _GuardBashMixin:
                     cwd = Path(os.path.normpath(cwd / os.path.expanduser(value)))
                 continue
             if program == "git":
-                reason = self.git_operation([shell_value(word, variables) for word in clean[1:]], cwd, local)
+                reason = self.git_operation(
+                    [shell_value(word, variables) for word in clean[1:]], cwd, local
+                )
                 if reason:
                     return reason
                 continue
-            if (program == "gh" and len(clean) > 2 and clean[1] in {"issue", "pr"}
-                    and clean[2] in {"create", "comment", "close", "edit", "reopen", "view"}):
+            if (
+                program == "gh"
+                and len(clean) > 2
+                and clean[1] in {"issue", "pr"}
+                and clean[2] in {"create", "comment", "close", "edit", "reopen", "view"}
+            ):
                 # Numbers, URLs, branches, and text options are data; only
                 # the file options read files.
                 files = {"--body-file", "-F", "--template", "-T", "--recover"}
-                reason = self.shell_paths([shell_value(value, variables)
-                    for value in option_files(clean[3:], files)], "read", cwd)
+                reason = self.shell_paths(
+                    [shell_value(value, variables) for value in option_files(clean[3:], files)],
+                    "read",
+                    cwd,
+                )
                 if reason:
                     return reason
                 continue
             if program == "gh" and clean[1:2] == ["api"]:
                 # The endpoint and the field values are request data.
-                reason = self.shell_paths(api_files([shell_value(word, variables)
-                    for word in clean[2:]]), "read", cwd)
+                reason = self.shell_paths(
+                    api_files([shell_value(word, variables) for word in clean[2:]]), "read", cwd
+                )
                 if reason:
                     return reason
                 continue
@@ -121,35 +157,63 @@ class _GuardBashMixin:
                 # A for-list holds data, and its variable stays unknown in the
                 # loop body; only a pattern in it lists files.
                 values = [shell_value(word, variables) for word in clean[3:]]
-                reason = self.shell_paths([value for value in values
-                    if glob.has_magic(DYNAMIC.sub("", value))], "read", cwd)
+                reason = self.shell_paths(
+                    [value for value in values if glob.has_magic(DYNAMIC.sub("", value))],
+                    "read",
+                    cwd,
+                )
                 if reason:
                     return reason
                 continue
             if INTERPRETER.match(program) and program.startswith("python"):
                 python_args = clean[1:]
-                while python_args and python_args[0].startswith("-") and python_args[0] not in {"-", "-c", "-m"}:
-                    python_args = python_args[2:] if python_args[0] in {"-W", "-X"} else python_args[1:]
+                while (
+                    python_args
+                    and python_args[0].startswith("-")
+                    and python_args[0] not in {"-", "-c", "-m"}
+                ):
+                    python_args = (
+                        python_args[2:] if python_args[0] in {"-W", "-X"} else python_args[1:]
+                    )
                 stdin = documents and (not python_args or python_args[0] == "-")
                 if "-c" in clean or stdin:
-                    arguments = (clean[clean.index("-c") + 2:] if "-c" in clean
-                                 else clean[clean.index("-") + 1:] if "-" in clean else [])
-                    reason = self.shell_paths([part for word in arguments
-                        for part in candidates(shell_value(word, variables))], "unknown", cwd)
+                    arguments = (
+                        clean[clean.index("-c") + 2 :]
+                        if "-c" in clean
+                        else clean[clean.index("-") + 1 :]
+                        if "-" in clean
+                        else []
+                    )
+                    reason = self.shell_paths(
+                        [
+                            part
+                            for word in arguments
+                            for part in candidates(shell_value(word, variables))
+                        ],
+                        "unknown",
+                        cwd,
+                    )
                     if reason:
                         return reason
-                    source = (clean[clean.index("-c") + 1] if "-c" in clean
-                              else "\n".join(item[0] for item in documents))
+                    source = (
+                        clean[clean.index("-c") + 1]
+                        if "-c" in clean
+                        else "\n".join(item[0] for item in documents)
+                    )
                     reason = self.python_operations(source, cwd, extra_refs)
                     if reason:
                         return reason
                     continue
                 if len(clean) > 1 and messaging_script(clean[1]):
-                    reason = self.shell_paths([part for value in extra_refs for part in candidates(value)], "unknown", cwd)
+                    reason = self.shell_paths(
+                        [part for value in extra_refs for part in candidates(value)], "unknown", cwd
+                    )
                     if reason:
                         return reason
                     values = option_files(clean[2:], {"--file"})
-                    reason = self.shell_paths([shell_value(value, variables) for value in values], "read", cwd)
+                    reason = self.shell_paths(
+                        [shell_value(value, variables) for value in values], "read", cwd
+                    )
                     if reason:
                         return reason
                     continue
@@ -170,16 +234,21 @@ class _GuardBashMixin:
                     if direct in WRAPPERS or direct == "uv" or INTERPRETER.match(direct):
                         return "cannot inspect wrapped xargs execution; use a direct command."
                     trusted = direct == "kb" or (
-                        direct not in {"git", *DIRECTORY} and "/" in executable
-                        and (self.relative(executable, cwd) or "").startswith(RUNNERS))
+                        direct not in {"git", *DIRECTORY}
+                        and "/" in executable
+                        and (self.relative(executable, cwd) or "").startswith(RUNNERS)
+                    )
                     if direct not in {"printf", "echo", "true", "false", ":"} and not trusted:
                         return "cannot bound filesystem operands supplied by xargs; use explicit paths."
                 continue
             if self.passes(clean, cwd):
                 continue
             if program in {"sh", "bash", "zsh"} and (documents or "-c" in clean):
-                text = (clean[clean.index("-c") + 1] if "-c" in clean
-                        else "\n".join(item[0] for item in documents))
+                text = (
+                    clean[clean.index("-c") + 1]
+                    if "-c" in clean
+                    else "\n".join(item[0] for item in documents)
+                )
                 reason = self.bash(text, cwd)
                 if reason:
                     return reason
@@ -188,9 +257,13 @@ class _GuardBashMixin:
             if program in {"printf", "echo", "true", "false", ":", "exit", "return"}:
                 continue
             if program in {"test", "[", "[["} and not any(
-                    word in {"-e", "-f", "-d", "-r", "-w", "-x", "-s", "-L", "-h", "-nt", "-ot", "-ef"} for word in clean):
+                word in {"-e", "-f", "-d", "-r", "-w", "-x", "-s", "-L", "-h", "-nt", "-ot", "-ef"}
+                for word in clean
+            ):
                 continue
-            reason = self.shell_paths([part for value in extra_refs for part in candidates(value)], "unknown", cwd)
+            reason = self.shell_paths(
+                [part for value in extra_refs for part in candidates(value)], "unknown", cwd
+            )
             if reason:
                 return reason
             if program == "jq":
@@ -199,28 +272,44 @@ class _GuardBashMixin:
                     return reason
                 continue
             if program == "ln":
-                reason = self.shell_paths(link_targets([shell_value(word, variables)
-                    for word in clean[1:]], cwd), "unknown", cwd)
+                reason = self.shell_paths(
+                    link_targets([shell_value(word, variables) for word in clean[1:]], cwd),
+                    "unknown",
+                    cwd,
+                )
                 if reason:
                     return reason
             if program in {"sed", "awk", "gawk"}:
                 try:
                     mode, files, sources = editor_inputs(clean)
                 except ValueError as error:
-                    return f"cannot inspect editor operands: {error}; use supported literal options."
-                reason = self.shell_paths([shell_value(value, variables) for value in files], mode, cwd)
+                    return (
+                        f"cannot inspect editor operands: {error}; use supported literal options."
+                    )
+                reason = self.shell_paths(
+                    [shell_value(value, variables) for value in files], mode, cwd
+                )
                 if reason:
                     return reason
-                reason = self.shell_paths([part for source in sources
-                    if editor_file_actions(source, program)
-                    for part in PATHLIKE.findall(shell_value(source, variables))], "unknown", cwd)
+                reason = self.shell_paths(
+                    [
+                        part
+                        for source in sources
+                        if editor_file_actions(source, program)
+                        for part in PATHLIKE.findall(shell_value(source, variables))
+                    ],
+                    "unknown",
+                    cwd,
+                )
                 if reason:
                     return reason
                 continue
             try:
                 diagnostic = diagnostic_files(clean)
             except ValueError as error:
-                return f"cannot inspect process diagnostic: {error}; use literal supported arguments."
+                return (
+                    f"cannot inspect process diagnostic: {error}; use literal supported arguments."
+                )
             if diagnostic is not None:
                 reason = self.shell_paths([clean[0], *diagnostic], "unknown", cwd)
                 if reason:
@@ -229,7 +318,9 @@ class _GuardBashMixin:
             try:
                 filesystem = filesystem_operations(clean, variables, cwd, local)
             except ValueError as error:
-                return f"cannot inspect filesystem command: {error}; use supported literal operands."
+                return (
+                    f"cannot inspect filesystem command: {error}; use supported literal operands."
+                )
             if filesystem is not None:
                 for mode, values in filesystem:
                     if mode == "edit_scope":
@@ -254,7 +345,9 @@ class _GuardBashMixin:
             if reason:
                 return reason
             if search_scopes:
-                reason = self.search_scopes([shell_value(value, variables) for value in search_scopes], cwd)
+                reason = self.search_scopes(
+                    [shell_value(value, variables) for value in search_scopes], cwd
+                )
                 if reason:
                     return reason
         return None
@@ -265,7 +358,9 @@ class _GuardBashMixin:
             return None
         pattern = re.compile(r"\$\(([^()]*)\)|`([^`]*)`", re.DOTALL)
         for match in pattern.finditer(text):
-            reason = self.bash(match.group(1) if match.group(1) is not None else match.group(2), cwd)
+            reason = self.bash(
+                match.group(1) if match.group(1) is not None else match.group(2), cwd
+            )
             if reason:
                 return reason
         if "$(" in pattern.sub("", text) or "`" in pattern.sub("", text):
@@ -280,12 +375,17 @@ class _GuardBashMixin:
                 continue
             dynamic = re.search(r"[$`]", value)
             if dynamic:
-                prefix = value[:dynamic.start()]
+                prefix = value[: dynamic.start()]
                 base = Path(prefix) if prefix.endswith("/") else Path(prefix).parent
-                if (os.path.isabs(prefix) and not self.root.is_relative_to(base.resolve())
-                        and not base.resolve().is_relative_to(self.root)):
+                if (
+                    os.path.isabs(prefix)
+                    and not self.root.is_relative_to(base.resolve())
+                    and not base.resolve().is_relative_to(self.root)
+                ):
                     continue
-                return "cannot inspect a dynamic file operand; use an explicit path or the KB command."
+                return (
+                    "cannot inspect a dynamic file operand; use an explicit path or the KB command."
+                )
             # Text with whitespace is a quoted or document value, which no
             # shell or Python call brace-expands; its path-like parts are
             # separate candidates. A shell word with an unquoted brace
@@ -302,14 +402,23 @@ class _GuardBashMixin:
                 if not os.path.isabs(absolute):
                     absolute = str(cwd / absolute)
                 if "**" in absolute:
-                    first = next((index for index, char in enumerate(absolute) if char in "*?["), len(absolute))
-                    prefix = Path(absolute[:first]).parent if not absolute[:first].endswith("/") else Path(absolute[:first])
+                    first = next(
+                        (index for index, char in enumerate(absolute) if char in "*?["),
+                        len(absolute),
+                    )
+                    prefix = (
+                        Path(absolute[:first]).parent
+                        if not absolute[:first].endswith("/")
+                        else Path(absolute[:first])
+                    )
                     if self.root.is_relative_to(prefix.resolve()):
                         return "a recursive file pattern can enter protected paths; use explicit KB references."
                 matched = False
                 # A pattern yields its matches lazily, so the path budget
                 # ends a large match before the pattern lists it.
-                for path in glob.iglob(absolute, recursive=True) if glob.has_magic(absolute) else ():
+                for path in (
+                    glob.iglob(absolute, recursive=True) if glob.has_magic(absolute) else ()
+                ):
                     matched = True
                     reason = self.path_check(path, mode)
                     if reason:
@@ -330,9 +439,12 @@ class _GuardBashMixin:
         if reason:
             return reason
         protected = [tree.split("/") for tree in self.trees]
-        protected += [pattern.split("/") for entry in self.projections
-                      if entry.get("read") == "guarded" and "#" not in entry["path"]
-                      for pattern in expand(entry["path"])]
+        protected += [
+            pattern.split("/")
+            for entry in self.projections
+            if entry.get("read") == "guarded" and "#" not in entry["path"]
+            for pattern in expand(entry["path"])
+        ]
         for value in values:
             if value.startswith(":"):
                 return "cannot inspect Git pathspec magic; use rg or `uv run kb find <words>`."
@@ -351,10 +463,14 @@ class _GuardBashMixin:
                     continue
                 for boundary in protected:
                     self.overdue()
-                    if (len(relative) <= len(boundary) and all(fnmatch.fnmatchcase(part, pattern)
-                            for part, pattern in zip(relative, boundary))):
-                        return ("the recursive search scope contains protected knowledge; "
-                                "use rg for ordinary sources or `uv run kb find <words>`.")
+                    if len(relative) <= len(boundary) and all(
+                        fnmatch.fnmatchcase(part, pattern)
+                        for part, pattern in zip(relative, boundary)
+                    ):
+                        return (
+                            "the recursive search scope contains protected knowledge; "
+                            "use rg for ordinary sources or `uv run kb find <words>`."
+                        )
         return None
 
     def edit_scopes(self, values, cwd):
@@ -368,8 +484,11 @@ class _GuardBashMixin:
         if reason:
             return reason
         protected = [tree.split("/") for tree in self.trees]
-        protected += [pattern.split("/") for entry in self.projections
-                      for pattern in expand(split(entry["path"])[0])]
+        protected += [
+            pattern.split("/")
+            for entry in self.projections
+            for pattern in expand(split(entry["path"])[0])
+        ]
         for value in values:
             if not value or value == "-":
                 continue
@@ -391,10 +510,14 @@ class _GuardBashMixin:
                         continue
                     for boundary in protected:
                         self.overdue()
-                        if (len(relative) <= len(boundary) and all(fnmatch.fnmatchcase(part, pattern)
-                                for part, pattern in zip(relative, boundary))):
-                            return ("the directory mutation scope contains protected knowledge or "
-                                    "projections; use explicit non-protected file paths or the KB command.")
+                        if len(relative) <= len(boundary) and all(
+                            fnmatch.fnmatchcase(part, pattern)
+                            for part, pattern in zip(relative, boundary)
+                        ):
+                            return (
+                                "the directory mutation scope contains protected knowledge or "
+                                "projections; use explicit non-protected file paths or the KB command."
+                            )
         return None
 
     def copy_directory_targets(self, pairs, cwd):

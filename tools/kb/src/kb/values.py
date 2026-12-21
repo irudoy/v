@@ -9,8 +9,11 @@ def value(item):
     if isinstance(item, SymbolKey):
         return item.key
     if isinstance(item, dict):
-        return {str(key): value(entry) for key, entry in item.items()
-                if entry is not None and entry != [] and entry != ()}
+        return {
+            str(key): value(entry)
+            for key, entry in item.items()
+            if entry is not None and entry != [] and entry != ()
+        }
     if isinstance(item, (set, frozenset)):
         return sorted(value(entry) for entry in item)
     if isinstance(item, (list, tuple)):

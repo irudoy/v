@@ -28,8 +28,14 @@ IMAGES = {
         "read_ops": "52f1 8526 600d c802 60a3 8d01 c9bf cb40 d34e 6a0e c001",
         "bit": 6,
         "frame_ops": {
-            0x3BDA2: 0x2FC0, 0x3BDB2: 0x80F8, 0x3BDB6: 0x80FC, 0x3BDC0: 0x0F24,
-            0x3BDC8: 0x0F24, 0x3BDD0: 0x0F24, 0x3BDD8: 0x0F24, 0x3BE06: 0x1F68,
+            0x3BDA2: 0x2FC0,
+            0x3BDB2: 0x80F8,
+            0x3BDB6: 0x80FC,
+            0x3BDC0: 0x0F24,
+            0x3BDC8: 0x0F24,
+            0x3BDD0: 0x0F24,
+            0x3BDD8: 0x0F24,
+            0x3BE06: 0x1F68,
             0x3BE10: 0x1F68,
         },
         "indexed": {0x3BDC0: 0x3BDBE, 0x3BDC8: 0x3BDC6, 0x3BDD0: 0x3BDCE, 0x3BDD8: 0x3BDD6},
@@ -52,9 +58,17 @@ IMAGES = {
         "read_ops": "52f1 8522 600d c802 60d3 8d01 c97f cb80 d356 660e c001",
         "bit": 7,
         "frame_ops": {
-            0x38668: 0x1F62, 0x3866E: 0x56F2, 0x38674: 0x1F62, 0x3867A: 0x56F2,
-            0x38698: 0x80FC, 0x386A0: 0x84FC, 0x386A8: 0x84FC, 0x386E6: 0x0F64,
-            0x386EE: 0x0F64, 0x386F6: 0x0F24, 0x38700: 0x0F64,
+            0x38668: 0x1F62,
+            0x3866E: 0x56F2,
+            0x38674: 0x1F62,
+            0x3867A: 0x56F2,
+            0x38698: 0x80FC,
+            0x386A0: 0x84FC,
+            0x386A8: 0x84FC,
+            0x386E6: 0x0F64,
+            0x386EE: 0x0F64,
+            0x386F6: 0x0F24,
+            0x38700: 0x0F64,
         },
         "indexed": {0x386E6: 0x386E4, 0x386EE: 0x386EC, 0x386F6: 0x386F4, 0x38700: 0x386FC},
         "calls": (0x3868C,),
@@ -104,7 +118,11 @@ def _names_r15(opcode: int) -> bool:
 
 def _writes_gbr_or_calls(opcode: int) -> bool:
     top, low8 = opcode >> 12, opcode & 0xFF
-    return top == 0xB or (top == 0x4 and low8 in (0x0B, 0x2B, 0x1E, 0x17)) or (top == 0x0 and low8 in (0x03, 0x23))
+    return (
+        top == 0xB
+        or (top == 0x4 and low8 in (0x0B, 0x2B, 0x1E, 0x17))
+        or (top == 0x0 and low8 in (0x03, 0x23))
+    )
 
 
 def test_ph1_input_is_copied_directly_in_both_images() -> None:
@@ -122,7 +140,9 @@ def test_ph1_input_is_copied_directly_in_both_images() -> None:
         # the or that sets the target bit, so the bit is set while PH1 reads high; mov.b r0,@(1,gbr).
         ops = [int(op, 16) for op in image["read_ops"].split()]
         assert _ops(data, image["read"], 11) == image["read_ops"], name
-        assert ops[0] == 0x52F1 and ops[1] >> 8 == 0x85 and image["base"] + (ops[1] & 0xF) * 2 == PHDR, name
+        assert (
+            ops[0] == 0x52F1 and ops[1] >> 8 == 0x85 and image["base"] + (ops[1] & 0xF) * 2 == PHDR
+        ), name
         assert ops[3] == 0xC802 and ops[5] == 0x8D01 and ops[10] == 0xC001, name
         bit = 1 << image["bit"]
         assert ops[6] == 0xC900 | (0xFF ^ bit) and ops[7] == 0xCB00 | bit, name
@@ -141,10 +161,19 @@ def test_ph1_input_is_copied_directly_in_both_images() -> None:
             elif top == 0x0:  # mov.x Rm,@(r0,r15) with r0 = #imm >= 8
                 assert n == 15 and low in (0x4, 0x5, 0x6), (name, hex(address))
                 load = image["indexed"][address]
-                assert _u16(data, load) >> 8 == 0xE0 and _u16(data, load) & 0xFF >= 8, (name, hex(address))
-                assert all(_u16(data, a) >> 8 in (0x89, 0x8B, 0x8D, 0x8F) for a in range(load + 2, address, 2))
+                assert _u16(data, load) >> 8 == 0xE0 and _u16(data, load) & 0xFF >= 8, (
+                    name,
+                    hex(address),
+                )
+                assert all(
+                    _u16(data, a) >> 8 in (0x89, 0x8B, 0x8D, 0x8F)
+                    for a in range(load + 2, address, 2)
+                )
             else:  # loads from the frame
-                assert (top == 0x5 and m == 15) or (top == 0x8 and n in (0x4, 0x5)), (name, hex(address))
+                assert (top == 0x5 and m == 15) or (top == 0x8 and n in (0x4, 0x5)), (
+                    name,
+                    hex(address),
+                )
         # Calls in the window follow the save-and-restore convention of this function's own prologue.
         calls = tuple(a for a in body if _writes_gbr_or_calls(_u16(data, a)))
         assert calls == image["calls"], name
@@ -164,5 +193,3 @@ def test_did_1305_binds_the_status_bytes() -> None:
 
 
 # (year, page label, section tag, normalized phrases) from the tracked fragment packs.
-
-

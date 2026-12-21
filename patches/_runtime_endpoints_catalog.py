@@ -45,10 +45,7 @@ def _erased(source, span):
 
 
 def _expected_pointer_table(layout, family):
-    return b"".join(
-        address.to_bytes(4, layout.byte_order)
-        for address in family.all_slot_addresses
-    )
+    return b"".join(address.to_bytes(4, layout.byte_order) for address in family.all_slot_addresses)
 
 
 @dataclass(frozen=True)
@@ -159,25 +156,16 @@ class RollingEndpointSignature:
     @property
     def units(self):
         spans = {key: (start, end) for key, start, end in self.addresses.unit_spans}
-        return tuple(
-            EndpointUnit(key, *spans[key], digest)
-            for key, digest in self.unit_sha256
-        )
+        return tuple(EndpointUnit(key, *spans[key], digest) for key, digest in self.unit_sha256)
 
     @property
     def hooks(self):
         words = {key: (address, width) for key, address, width in self.addresses.hook_words}
-        return tuple(
-            EndpointHook(key, *words[key], value)
-            for key, value in self.hook_values
-        )
+        return tuple(EndpointHook(key, *words[key], value) for key, value in self.hook_values)
 
     @property
     def dids(self):
-        published = (
-            HISTORICAL_ROLLING_DIDS if self.published_dids is None
-            else self.published_dids
-        )
+        published = HISTORICAL_ROLLING_DIDS if self.published_dids is None else self.published_dids
         return tuple(
             EndpointDid(did, pointer, target)
             for did, pointer, target in self.addresses.did_slots
@@ -193,8 +181,7 @@ class RollingEndpointSignature:
                     start, start + size, f"{self.key}.configuration"
                 )
         raise EndpointError(
-            f"internal historical Rolling Launch endpoint {self.key!r} "
-            "has no record span"
+            f"internal historical Rolling Launch endpoint {self.key!r} has no record span"
         )
 
     def write_ranges(self):
@@ -220,9 +207,7 @@ class RollingEndpointSignature:
 
     def write_offsets(self):
         return frozenset(
-            offset
-            for item in self.write_ranges()
-            for offset in range(item.start, item.end)
+            offset for item in self.write_ranges() for offset in range(item.start, item.end)
         )
 
 
@@ -258,27 +243,17 @@ FUEL_CUT_WRAPPER_ROLLING_HOOK_VALUES = (
     ("fuel_cut_coordinator", 0x000D6000),
     ("spark_handler", 0x0002AB24),
 )
-ERASED_FEEDBACK_ARBITER_SHA256 = (
-    "0052516839b94ee314a4e3b398c8036de3790d672194987a394ee60323848539"
-)
-ERASED_FUEL_CUT_WRAPPER_SHA256 = (
-    "8667e718294e9e0df1d30600ba3eeb201f764aad2dad72748643e4a285e1d1f7"
-)
+ERASED_FEEDBACK_ARBITER_SHA256 = "0052516839b94ee314a4e3b398c8036de3790d672194987a394ee60323848539"
+ERASED_FUEL_CUT_WRAPPER_SHA256 = "8667e718294e9e0df1d30600ba3eeb201f764aad2dad72748643e4a285e1d1f7"
 # Every historical endpoint leaves the RPM-ceiling span 0xD6068..0xD60C0
 # erased: 88 bytes of 0xFF.
-ERASED_RPM_CEILING_SHA256 = (
-    "fc351643198ac4ec4e78649c99ad06b4cd45b554005990cdc70e520b49dd9bf0"
-)
+ERASED_RPM_CEILING_SHA256 = "fc351643198ac4ec4e78649c99ad06b4cd45b554005990cdc70e520b49dd9bf0"
 # Every historical endpoint leaves the spark-cut span 0xD60C0..0xD6220
 # erased: 352 bytes of 0xFF.
-ERASED_SPARK_CUT_SHA256 = (
-    "a8aa961e3bbac0826d6d3fabce5dee4889e5c218e4b1216908e66bc53264d89a"
-)
+ERASED_SPARK_CUT_SHA256 = "a8aa961e3bbac0826d6d3fabce5dee4889e5c218e4b1216908e66bc53264d89a"
 # Every historical endpoint leaves the trim span 0xD6268..0xD6320 erased:
 # 184 bytes of 0xFF.
-ERASED_TRIM_SHA256 = (
-    "ba151f705f188cd9fcab95d6d24c0da135a4f334778b139684f38b8b4fbe728f"
-)
+ERASED_TRIM_SHA256 = "ba151f705f188cd9fcab95d6d24c0da135a4f334778b139684f38b8b4fbe728f"
 # The hooks of the schema 4 endpoint, which installs every current hook.
 SPARK_CUT_ROLLING_HOOK_VALUES = (
     ("displaced_periodic_task", 0x000D3860),
@@ -293,38 +268,44 @@ SPARK_CUT_ROLLING_HOOK_VALUES = (
 # controller span 0xD40C0..0xD4140 and the former threshold-helper span
 # 0xD4140..0xD41E0, so each historical digest covers both former units.
 # Erased controller and helper: 288 bytes of 0xFF.
-ERASED_SPEED_CONTROLLER_SHA256 = (
-    "c49fd3b652e068233b78f7300696e2201ddf3932072b8b303de297e7d0354827"
-)
+ERASED_SPEED_CONTROLLER_SHA256 = "c49fd3b652e068233b78f7300696e2201ddf3932072b8b303de297e7d0354827"
 # The schema-2 band controller with an erased helper.
 SCHEMA_2_SPEED_CONTROLLER_SHA256 = (
     "60ddce862b8f857b382d55ccb64a492d48321a81cf4de834af78b60c591106d9"
 )
 # The guarded schema-3 controller with the threshold helper.
-GUARDED_SPEED_CONTROLLER_SHA256 = (
-    "c66f18ba5f3f26bece4ba2ce3973292e1b613c26e1ba465abb301dd0c14203f8"
-)
+GUARDED_SPEED_CONTROLLER_SHA256 = "c66f18ba5f3f26bece4ba2ce3973292e1b613c26e1ba465abb301dd0c14203f8"
 # The bounded schema-3 controller with the threshold helper.
-BOUNDED_SPEED_CONTROLLER_SHA256 = (
-    "0b0cede4221a03624990ba79d9df1ca827b947f29da705f14c3b702158a5a9b3"
-)
+BOUNDED_SPEED_CONTROLLER_SHA256 = "0b0cede4221a03624990ba79d9df1ca827b947f29da705f14c3b702158a5a9b3"
 # Every endpoint before the RPM ceiling publishes these nine DIDs and leaves
 # the later Rolling Launch DID slots stock.
 HISTORICAL_ROLLING_DIDS = frozenset(
     {0x1211, 0x1212, 0x1213, 0x1216, 0x1217, 0x1224, 0x1227, 0x1228, 0x1229}
 )
 # The fourteen DIDs of the spark-cut endpoints.
-SPARK_CUT_ROLLING_DIDS = frozenset({
-    0x1211, 0x1212, 0x1213, 0x1216, 0x1217, 0x1224, 0x1227, 0x1228,
-    0x1229, 0x121D, 0x121E, 0x121F, 0x1231, 0x1232,
-})
+SPARK_CUT_ROLLING_DIDS = frozenset(
+    {
+        0x1211,
+        0x1212,
+        0x1213,
+        0x1216,
+        0x1217,
+        0x1224,
+        0x1227,
+        0x1228,
+        0x1229,
+        0x121D,
+        0x121E,
+        0x121F,
+        0x1231,
+        0x1232,
+    }
+)
 # Mode names of configuration schemas 1 to 3.
 HISTORICAL_MODE_NAMES = ("observe", "rpm_hold", "rpm_hold_retard")
 # Wrapper and engine bytes of every endpoint that holds RPM through the
 # fuel-cut shadow and clears a 20-byte state.
-FUEL_SHADOW_WRAPPERS_SHA256 = (
-    "7e650ae06bbfdd33f9da9b99488de8202de64160440bced19719a07c74881e45"
-)
+FUEL_SHADOW_WRAPPERS_SHA256 = "7e650ae06bbfdd33f9da9b99488de8202de64160440bced19719a07c74881e45"
 
 
 # Exact code fingerprints of registered historical Rolling Launch endpoints.
@@ -461,9 +442,15 @@ HISTORICAL_ROLLING_ENDPOINTS = (
         unit_sha256=(
             ("wrappers", FUEL_SHADOW_WRAPPERS_SHA256),
             ("engine", "6420e4f75b36a1ac86691f2d16952c235862db62b57d297a51b8efc0f3379729"),
-            ("ignition_adapter", "ed76618204bb4f3838f806e090d45882409ad1fb0aa9462ae91d531806d9ca7b"),
+            (
+                "ignition_adapter",
+                "ed76618204bb4f3838f806e090d45882409ad1fb0aa9462ae91d531806d9ca7b",
+            ),
             ("speed_controller", GUARDED_SPEED_CONTROLLER_SHA256),
-            ("feedback_arbiter", "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6"),
+            (
+                "feedback_arbiter",
+                "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6",
+            ),
             ("fuel_cut_wrapper", ERASED_FUEL_CUT_WRAPPER_SHA256),
             ("rpm_ceiling", ERASED_RPM_CEILING_SHA256),
             ("spark_cut", ERASED_SPARK_CUT_SHA256),
@@ -481,9 +468,15 @@ HISTORICAL_ROLLING_ENDPOINTS = (
         unit_sha256=(
             ("wrappers", FUEL_SHADOW_WRAPPERS_SHA256),
             ("engine", "6420e4f75b36a1ac86691f2d16952c235862db62b57d297a51b8efc0f3379729"),
-            ("ignition_adapter", "ed76618204bb4f3838f806e090d45882409ad1fb0aa9462ae91d531806d9ca7b"),
+            (
+                "ignition_adapter",
+                "ed76618204bb4f3838f806e090d45882409ad1fb0aa9462ae91d531806d9ca7b",
+            ),
             ("speed_controller", BOUNDED_SPEED_CONTROLLER_SHA256),
-            ("feedback_arbiter", "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6"),
+            (
+                "feedback_arbiter",
+                "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6",
+            ),
             ("fuel_cut_wrapper", ERASED_FUEL_CUT_WRAPPER_SHA256),
             ("rpm_ceiling", ERASED_RPM_CEILING_SHA256),
             ("spark_cut", ERASED_SPARK_CUT_SHA256),
@@ -501,10 +494,19 @@ HISTORICAL_ROLLING_ENDPOINTS = (
         unit_sha256=(
             ("wrappers", "348049909aac6c5370fc7c91558cc1319e3b9edd4840927e82833aaeaa594155"),
             ("engine", "c5cf1751362ee50a8e3962ee0d70041a776659e17b8c2bc1c230d1bc1c922db6"),
-            ("ignition_adapter", "ed76618204bb4f3838f806e090d45882409ad1fb0aa9462ae91d531806d9ca7b"),
+            (
+                "ignition_adapter",
+                "ed76618204bb4f3838f806e090d45882409ad1fb0aa9462ae91d531806d9ca7b",
+            ),
             ("speed_controller", BOUNDED_SPEED_CONTROLLER_SHA256),
-            ("feedback_arbiter", "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6"),
-            ("fuel_cut_wrapper", "7f0911a9b534511fbf5dfc3957cfba5fb5cab04a5daaa8fa0832deffb7e86abd"),
+            (
+                "feedback_arbiter",
+                "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6",
+            ),
+            (
+                "fuel_cut_wrapper",
+                "7f0911a9b534511fbf5dfc3957cfba5fb5cab04a5daaa8fa0832deffb7e86abd",
+            ),
             ("rpm_ceiling", ERASED_RPM_CEILING_SHA256),
             ("spark_cut", ERASED_SPARK_CUT_SHA256),
             ("trim", ERASED_TRIM_SHA256),
@@ -521,10 +523,22 @@ HISTORICAL_ROLLING_ENDPOINTS = (
         unit_sha256=(
             ("wrappers", "11232a674dcb39fcbe03354e2e6e3ae91e23bed27706c6b48db6e52ce95b3cf8"),
             ("engine", "7108080044c54a4eded9313657ce39af4729f5924beb3baa2380322274dd5e76"),
-            ("ignition_adapter", "66b1f07d71af484080746829ccb0f8a2a3b6513b6e4f1a87b1dc38c3c3d44c8a"),
-            ("speed_controller", "52d1a9ef8a671b731ff5c8fa3c86ae42a9ccf2d898e9a8d286e567dfb9793ef8"),
-            ("feedback_arbiter", "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6"),
-            ("fuel_cut_wrapper", "7f0911a9b534511fbf5dfc3957cfba5fb5cab04a5daaa8fa0832deffb7e86abd"),
+            (
+                "ignition_adapter",
+                "66b1f07d71af484080746829ccb0f8a2a3b6513b6e4f1a87b1dc38c3c3d44c8a",
+            ),
+            (
+                "speed_controller",
+                "52d1a9ef8a671b731ff5c8fa3c86ae42a9ccf2d898e9a8d286e567dfb9793ef8",
+            ),
+            (
+                "feedback_arbiter",
+                "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6",
+            ),
+            (
+                "fuel_cut_wrapper",
+                "7f0911a9b534511fbf5dfc3957cfba5fb5cab04a5daaa8fa0832deffb7e86abd",
+            ),
             ("rpm_ceiling", "5de36173709c7fd3880724eb9f13474f1b515ba725869205a7f48eeeb4c2c2dd"),
             ("spark_cut", "94127a113032ff40012973e8ddd3bb368bf36029ba806460b328848c2ef19743"),
             ("trim", ERASED_TRIM_SHA256),
@@ -543,10 +557,22 @@ HISTORICAL_ROLLING_ENDPOINTS = (
         unit_sha256=(
             ("wrappers", "11232a674dcb39fcbe03354e2e6e3ae91e23bed27706c6b48db6e52ce95b3cf8"),
             ("engine", "3c5a576220a3ca2695ee0d4655044f2e5373a56cf01a5539e121242e666df399"),
-            ("ignition_adapter", "da55e2ccb8801d14dba33e4d7ea17e2a13eb1b2f4fe229ef62caffbe2770d1f6"),
-            ("speed_controller", "7e08454cb05803d5c18ee4d69a501bc43bde0ae8b60164a97cdfd4d83cacecb5"),
-            ("feedback_arbiter", "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6"),
-            ("fuel_cut_wrapper", "7f0911a9b534511fbf5dfc3957cfba5fb5cab04a5daaa8fa0832deffb7e86abd"),
+            (
+                "ignition_adapter",
+                "da55e2ccb8801d14dba33e4d7ea17e2a13eb1b2f4fe229ef62caffbe2770d1f6",
+            ),
+            (
+                "speed_controller",
+                "7e08454cb05803d5c18ee4d69a501bc43bde0ae8b60164a97cdfd4d83cacecb5",
+            ),
+            (
+                "feedback_arbiter",
+                "1e1a884eee649ec5cfea48af0c2129c8290628401d11118253c5265e965b0da6",
+            ),
+            (
+                "fuel_cut_wrapper",
+                "7f0911a9b534511fbf5dfc3957cfba5fb5cab04a5daaa8fa0832deffb7e86abd",
+            ),
             ("rpm_ceiling", "5de36173709c7fd3880724eb9f13474f1b515ba725869205a7f48eeeb4c2c2dd"),
             ("spark_cut", "30e69c6ac042bc21354fbf0f83a6ce7231bb58aab75fd5d654076e7f44ad181e"),
             ("trim", "e01b86a6a7aea6d8f359e1c92caf342466faf821b714998de49659c33e3d823d"),
@@ -564,6 +590,7 @@ TELEMETRY_LOWER_ROLLING_STATES = frozenset(
         if endpoint.carries_current_telemetry
     }
 )
+
 
 @dataclass(frozen=True)
 class Classification:
@@ -593,10 +620,7 @@ def historical_endpoint(key):
 
 def historical_endpoints(rom):
     """Return the registered historical Rolling Launch endpoints of a ROM."""
-    return tuple(
-        endpoint for endpoint in _active_rolling_endpoints()
-        if rom in endpoint.roms
-    )
+    return tuple(endpoint for endpoint in _active_rolling_endpoints() if rom in endpoint.roms)
 
 
 def _historical_rolling_offsets(rom):

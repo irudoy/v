@@ -35,18 +35,33 @@ def parse(value):
     if len(parts) != 3:
         raise ValueError("archive evidence requires git:<tag>:<repository-path>")
     _, tag, body = parts
-    if (not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", tag)
-            or ".." in tag or any(not part or part.startswith(".")
-                                  or part.endswith((".", ".lock")) for part in tag.split("/"))):
+    if (
+        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", tag)
+        or ".." in tag
+        or any(
+            not part or part.startswith(".") or part.endswith((".", ".lock"))
+            for part in tag.split("/")
+        )
+    ):
         raise ValueError("archive evidence has an invalid Git tag name")
     path, separator, fragment = body.partition("#")
     parsed = PurePosixPath(path)
-    if (not path or path == "." or parsed.is_absolute() or ".." in parsed.parts
-            or str(parsed) != path or "\\" in path or ":" in path
-            or any(ord(char) < 32 or ord(char) == 127 for char in path)):
+    if (
+        not path
+        or path == "."
+        or parsed.is_absolute()
+        or ".." in parsed.parts
+        or str(parsed) != path
+        or "\\" in path
+        or ":" in path
+        or any(ord(char) < 32 or ord(char) == 127 for char in path)
+    ):
         raise ValueError("archive evidence requires a canonical repository-relative path")
-    if separator and (not fragment or "#" in fragment
-                      or any(char.isspace() or ord(char) < 32 for char in fragment)):
+    if separator and (
+        not fragment
+        or "#" in fragment
+        or any(char.isspace() or ord(char) < 32 for char in fragment)
+    ):
         raise ValueError("archive evidence has an invalid fragment")
     return ArchiveRef(tag, path, fragment if separator else None)
 
@@ -55,11 +70,13 @@ def _exact(before, after):
     if type(before) is not type(after):
         return False
     if isinstance(before, dict):
-        return before.keys() == after.keys() and all(_exact(value, after[key])
-                                                     for key, value in before.items())
+        return before.keys() == after.keys() and all(
+            _exact(value, after[key]) for key, value in before.items()
+        )
     if isinstance(before, (list, tuple)):
-        return len(before) == len(after) and all(_exact(old, new)
-                                                for old, new in zip(before, after))
+        return len(before) == len(after) and all(
+            _exact(old, new) for old, new in zip(before, after)
+        )
     return before == after
 
 
@@ -82,8 +99,11 @@ def archive_equivalent(before, after):
         for key in ("path", "key"):
             if previous.get(key) != current.get(key):
                 ref = previous.get(key)
-                if (not isinstance(ref, str) or ref.startswith("git:")
-                        or current.get(key) != f"git:{STOCK_ARCHIVE}:{ref}"):
+                if (
+                    not isinstance(ref, str)
+                    or ref.startswith("git:")
+                    or current.get(key) != f"git:{STOCK_ARCHIVE}:{ref}"
+                ):
                     return False
                 try:
                     parse(current[key])

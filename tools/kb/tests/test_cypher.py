@@ -8,9 +8,11 @@ import pytest
 from kb import cli, graph, reader
 
 
-META_QUERY = ("MATCH (m:Kb:Meta) RETURN m.commit AS commit, m.dirty AS dirty, "
-              "m.fingerprint AS fingerprint, m.copy_proof_state AS copy_proof_state, "
-              "m.loaded_at AS loaded_at")
+META_QUERY = (
+    "MATCH (m:Kb:Meta) RETURN m.commit AS commit, m.dirty AS dirty, "
+    "m.fingerprint AS fingerprint, m.copy_proof_state AS copy_proof_state, "
+    "m.loaded_at AS loaded_at"
+)
 
 READS = [
     META_QUERY,
@@ -29,13 +31,28 @@ READS = [
 ]
 
 WRITES = [
-    "CREATE (n)", "MERGE (n)", "MATCH (n) DELETE n", "MATCH (n) DETACH DELETE n",
-    "MATCH (n) SET n.x=1", "MATCH (n) REMOVE n.x", "DROP INDEX ON :X(y)",
-    "FOREACH (n IN [] | CREATE (m))", "LOAD CSV FROM '/x' AS row RETURN row",
-    "FREE /* comment */ MEMORY", "STORAGE MODE IN_MEMORY_ANALYTICAL",
-    "ANALYZE GRAPH", "LOCK DATA", "UNLOCK DATA", "GRANT ROLE x TO y",
-    "REVOKE ROLE x FROM y", "DENY READ TO x", "BEGIN", "COMMIT", "ROLLBACK",
-    "RETURN 1 AS commit; COMMIT", "WITH 1 AS create CREATE (n)",
+    "CREATE (n)",
+    "MERGE (n)",
+    "MATCH (n) DELETE n",
+    "MATCH (n) DETACH DELETE n",
+    "MATCH (n) SET n.x=1",
+    "MATCH (n) REMOVE n.x",
+    "DROP INDEX ON :X(y)",
+    "FOREACH (n IN [] | CREATE (m))",
+    "LOAD CSV FROM '/x' AS row RETURN row",
+    "FREE /* comment */ MEMORY",
+    "STORAGE MODE IN_MEMORY_ANALYTICAL",
+    "ANALYZE GRAPH",
+    "LOCK DATA",
+    "UNLOCK DATA",
+    "GRANT ROLE x TO y",
+    "REVOKE ROLE x FROM y",
+    "DENY READ TO x",
+    "BEGIN",
+    "COMMIT",
+    "ROLLBACK",
+    "RETURN 1 AS commit; COMMIT",
+    "WITH 1 AS create CREATE (n)",
     "WITH 1 AS set MATCH (n) SET n.x=1 RETURN set",
     "MATCH (n) RETURN n; /* read finished */ CREATE (m)",
     "CALL { WITH 1 AS create CREATE (n) RETURN n } RETURN n",
@@ -53,17 +70,20 @@ def test_real_write_commands_remain_refused(query):
     assert "the query writes" in graph.refusal(query)
 
 
-@pytest.mark.parametrize("query,name", [
-    ("CALL mutate.write()", "mutate.write"),
-    ("CALL `mutate` /* gap */ . `write` ()", "mutate.write"),
-    ("CALL `mutate.write`()", "mutate.write"),
-    ("CALL `mutate``.write`()", "mutate`.write"),
-    ("CALL `mutate.write```()", "mutate.write`"),
-    ("WITH 1 AS call CALL mutate.write() YIELD value RETURN value", "mutate.write"),
-    ("CALL create()", "create"),
-    ("CALL periodic.iterate('RETURN 1', 'CREATE (n)', {})", ""),
-    ("CALL `periodic`.`iterate`('RETURN 1', 'CREATE (n)', {})", ""),
-])
+@pytest.mark.parametrize(
+    "query,name",
+    [
+        ("CALL mutate.write()", "mutate.write"),
+        ("CALL `mutate` /* gap */ . `write` ()", "mutate.write"),
+        ("CALL `mutate.write`()", "mutate.write"),
+        ("CALL `mutate``.write`()", "mutate`.write"),
+        ("CALL `mutate.write```()", "mutate.write`"),
+        ("WITH 1 AS call CALL mutate.write() YIELD value RETURN value", "mutate.write"),
+        ("CALL create()", "create"),
+        ("CALL periodic.iterate('RETURN 1', 'CREATE (n)', {})", ""),
+        ("CALL `periodic`.`iterate`('RETURN 1', 'CREATE (n)', {})", ""),
+    ],
+)
 def test_write_and_nested_query_procedures_keep_their_call_identity(query, name):
     assert "procedure" in graph.refusal(query, {name} if name else set())
 
@@ -95,12 +115,18 @@ def expose(monkeypatch, transaction, writers=()):
     @contextmanager
     def session(*args, **kwargs):
         yield reader.ReadTransaction(transaction, writers)
+
     monkeypatch.setattr(cli.reader, "session", session)
 
 
 def test_observed_projection_reaches_the_primary_cli_and_driver_unchanged(monkeypatch, capsys):
-    expected = dict(commit="source", dirty=False, fingerprint="current",
-                    copy_proof_state=None, loaded_at="loaded")
+    expected = dict(
+        commit="source",
+        dirty=False,
+        fingerprint="current",
+        copy_proof_state=None,
+        loaded_at="loaded",
+    )
     transaction = Transaction(Result([expected]))
     expose(monkeypatch, transaction)
     assert cli.main(["cypher", META_QUERY, "--json", "--no-sync"]) == 0
@@ -120,8 +146,12 @@ def test_primary_cli_never_executes_a_real_write(monkeypatch, capsys, query):
 
 def test_backend_syntax_validity_is_not_inferred_from_classifier_acceptance(monkeypatch, capsys):
     from neo4j.exceptions import Neo4jError
-    transaction = Transaction(error=Neo4jError._hydrate_neo4j(
-        code="Neo.ClientError.Statement.SyntaxError", message="expected an expression"))
+
+    transaction = Transaction(
+        error=Neo4jError._hydrate_neo4j(
+            code="Neo.ClientError.Statement.SyntaxError", message="expected an expression"
+        )
+    )
     expose(monkeypatch, transaction)
     assert graph.refusal("RETURN (") is None
     assert cli.main(["cypher", "RETURN ("]) == 2

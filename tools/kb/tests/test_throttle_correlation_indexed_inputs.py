@@ -16,7 +16,8 @@ BYTE_KEY = "test_throttle_correlation_input_byte_placement"
 # The sensor differences before a77a0, all helper bodies and returns, and the
 # monitor acceptance predicates after a77d0 are outside the byte fixture.
 BYTE_SPANS = (
-    (0xA7744, "d03c401e"), (0xA7750, "6d4c"),
+    (0xA7744, "d03c401e"),
+    (0xA7750, "6d4c"),
     (0xA77A0, "dc1f60c0c98020088f026203a0880009"),
     (0xA77B0, "e2d560d3662c0212326c052c762a655c4500655d35678b00e5ffd41cd21c420b655c"),
     (0xA7820, "ffff4184"),
@@ -27,17 +28,20 @@ BYTE_SPANS = (
 
 def _evidence(address, site, key):
     return [
-        {"kind": "rom-bytes", "supports": "identity", "at": "7mfk:000a7838",
-         "value": "ffff267a"},
-        {"kind": "l0-context", "supports": "identity", "at": f"7mfk:{site:08x}",
-         "key": "reference", "value": {"span": 1, "named": [
-             "000a773a", "000a7838", "ffff267a", f"{address:08x}"]}},
+        {"kind": "rom-bytes", "supports": "identity", "at": "7mfk:000a7838", "value": "ffff267a"},
+        {
+            "kind": "l0-context",
+            "supports": "identity",
+            "at": f"7mfk:{site:08x}",
+            "key": "reference",
+            "value": {"span": 1, "named": ["000a773a", "000a7838", "ffff267a", f"{address:08x}"]},
+        },
         {"kind": "test", "supports": "identity", "path": PATH, "key": key},
     ]
 
 
 def _insn(data, pc):
-    raw = data[pc:pc + 2]
+    raw = data[pc : pc + 2]
     assert len(raw) == 2
     return sh2.decode(int.from_bytes(raw, "big"), pc)
 
@@ -54,7 +58,7 @@ def _values(data, r, *pcs):
         op, *args = ins.value
         if op == "pool":
             pool, size = args
-            raw = data[pool:pool + size]
+            raw = data[pool : pool + size]
             assert len(raw) == size
             value = int.from_bytes(raw, "big")
             if size == 2:
@@ -124,7 +128,7 @@ def _read(data, pc, r, memory, size):
 def _spans(data, spans):
     for pc, expected in spans:
         raw = bytes.fromhex(expected)
-        assert data[pc:pc + len(raw)] == raw, f"stock slice at {pc:08x} differs"
+        assert data[pc : pc + len(raw)] == raw, f"stock slice at {pc:08x} differs"
 
 
 def _caller_indices(data):
@@ -143,7 +147,12 @@ def _caller_indices(data):
     slot = _insn(data, 0xA7940)
     assert slot.word == 0x4F26  # LDS.L @R15+,PR in the tail BRA delay slot
     assert (slot.dest, slot.value) == (15, ("addi", 4))
-    assert (slot.access.base, slot.access.disp, slot.access.size, slot.access.mode) == (15, 0, 4, "load")
+    assert (slot.access.base, slot.access.disp, slot.access.size, slot.access.mode) == (
+        15,
+        0,
+        4,
+        "load",
+    )
     memory = _Memory()
     memory.put(r[15], bytes.fromhex("00012346"))
     r["pr"] = memory.read(r[15], 4)
@@ -209,7 +218,9 @@ def verify_input_byte(data, symbol):
     _spans(data, BYTE_SPANS)
     assert _caller_indices(data) == (0, 1)
     boundaries = {0: 0, 1: 2, 127: 254, 128: 255, 255: 255}
-    for index, flags, value in product((0, 1, 0x100, 0x101), (0, 0x40, 0x7F, 0x80, 0xC0, 0xFF), boundaries):
+    for index, flags, value in product(
+        (0, 1, 0x100, 0x101), (0, 0x40, 0x7F, 0x80, 0xC0, 0xFF), boundaries
+    ):
         argument = _byte_scenario(data, symbol, index, flags, value)
         assert argument == (boundaries[value] if flags & 0x80 else None)
 
@@ -227,7 +238,9 @@ def _compiled_symbol(model, address, site, key):
     assert symbol.sources == {store.path_of("ram", symbol.meaning.name).as_posix()}
     assert symbol.value("unit") == "raw" and symbol.value("level") == "code"
     expected = _evidence(address, site, key)
-    assert len(symbol.evidence) == len(expected) and all(item in symbol.evidence for item in expected)
+    assert len(symbol.evidence) == len(expected) and all(
+        item in symbol.evidence for item in expected
+    )
     assert checks._owned(model, symbol)
     assert levels.held(model, symbol)
     references = sites.references("7mfk", model.root)
@@ -235,11 +248,15 @@ def _compiled_symbol(model, address, site, key):
     assert address in references[site]
     for item in symbol.evidence:
         assert match.verify(model, symbol, item) is None
-    assert any(link.type == "reader" and link.owner is symbol.meaning
-               and link.to.symbols["7mfk"].address == 0xA773A
-               for link in symbol.meaning.links)
-    assert not any(link.type == "writer" and link.owner is symbol.meaning
-                   for link in symbol.meaning.links)
+    assert any(
+        link.type == "reader"
+        and link.owner is symbol.meaning
+        and link.to.symbols["7mfk"].address == 0xA773A
+        for link in symbol.meaning.links
+    )
+    assert not any(
+        link.type == "writer" and link.owner is symbol.meaning for link in symbol.meaning.links
+    )
     return symbol
 
 
@@ -247,7 +264,8 @@ def _compiled_symbol(model, address, site, key):
 WORD_2752_SPANS = (
     (0xA7744, "d03c401e"),
     (0xA774A, "e2d8662c02126d4c67d34700326c6073052d"),
-    (0xA7838, "ffff267a"), (0xA7938, "beffe400e401aefc4f26"),
+    (0xA7838, "ffff267a"),
+    (0xA7938, "beffe400e401aefc4f26"),
 )
 WORD_2752_KEY = "test_throttle_correlation_2752_word_placement"
 
@@ -261,11 +279,27 @@ def _word_memory(address, index, value):
 
 
 def _first_word(data, r, memory):
-    _values(data, r, 0xA7744, 0xA7746, 0xA774A, 0xA774C, 0xA774E,
-            0xA7750, 0xA7752, 0xA7754, 0xA7756, 0xA7758)
+    _values(
+        data,
+        r,
+        0xA7744,
+        0xA7746,
+        0xA774A,
+        0xA774C,
+        0xA774E,
+        0xA7750,
+        0xA7752,
+        0xA7754,
+        0xA7756,
+        0xA7758,
+    )
     assert (r["gbr"], r[13], r[7], r[0], r[2], r[6]) == (
-        0xFFFF267A, r[4] & 0xFF, 2 * (r[4] & 0xFF),
-        2 * (r[4] & 0xFF), 0xFFFF2752, 0xD8,
+        0xFFFF267A,
+        r[4] & 0xFF,
+        2 * (r[4] & 0xFF),
+        2 * (r[4] & 0xFF),
+        0xFFFF2752,
+        0xD8,
     )
     return _read(data, 0xA775A, r, memory, 2)
 
@@ -307,8 +341,10 @@ def verify_275a_word(data, symbol):
         assert (r[2], r[0], r[6]) == (0xFFFF267A + 0xE0, 2 * normalized, 0xE0)
         assert _read(data, 0xA7762, r, memory, 2) == symbol.address + 2 * normalized
         assert r[6] == sh2.sext(value, 16) & sh2.MASK
-        assert memory.reads == [(0xFFFF2752 + 2 * normalized, 2),
-                                (symbol.address + 2 * normalized, 2)]
+        assert memory.reads == [
+            (0xFFFF2752 + 2 * normalized, 2),
+            (symbol.address + 2 * normalized, 2),
+        ]
         assert memory.cells == before
 
 
@@ -324,8 +360,7 @@ def verify_274a_word(data, symbol):
     assert (symbol.layout, symbol.kind, symbol.address) == ("7mfk", "ram", 0xFFFF274A)
     _spans(data, WORD_274A_SPANS)
     assert _caller_indices(data) == (0, 1)
-    pairs = ((0, 1), (1, 0), (0xFFFF, 0), (0x7FFF, 0x8000),
-             (0x8000, 0x7FFF), (0x8000, 0x8000))
+    pairs = ((0, 1), (1, 0), (0xFFFF, 0), (0x7FFF, 0x8000), (0x8000, 0x7FFF), (0x8000, 0x8000))
     for index, value, pair in product((0, 1, 0x100, 0x101), (0, 1, 0x7FFF, 0x8000, 0xFFFF), pairs):
         r = {4: index}
         normalized = index & 0xFF
@@ -339,8 +374,7 @@ def verify_274a_word(data, symbol):
         assert _first_word(data, r, memory) == 0xFFFF2752 + 2 * normalized
         _values(data, r, 0xA775C, 0xA775E, 0xA7760)
         assert _read(data, 0xA7762, r, memory, 2) == 0xFFFF275A + 2 * normalized
-        assert (r[5], r[6]) == (sh2.sext(first, 16) & sh2.MASK,
-                               sh2.sext(second, 16) & sh2.MASK)
+        assert (r[5], r[6]) == (sh2.sext(first, 16) & sh2.MASK, sh2.sext(second, 16) & sh2.MASK)
         assert _insn(data, 0xA7764).word == 0x3563  # signed CMP/GE R6,R5
         next_pc = _branch(data, 0xA7766, sh2.sext(r[5], 32) >= sh2.sext(r[6], 32), 0xA776E)
         if next_pc == 0xA7768:
@@ -362,10 +396,12 @@ def verify_274a_word(data, symbol):
         assert r[5] == sh2.sext(value, 16) & sh2.MASK
         _values(data, r, 0xA7788, 0xA778A)
         assert (r[6], r[5]) == (0xA5A5, value)
-        assert memory.reads == [(0xFFFF2752 + 2 * normalized, 2),
-                                (0xFFFF275A + 2 * normalized, 2),
-                                (0xFFFF2746 + 2 * normalized, 2),
-                                (symbol.address + 2 * normalized, 2)]
+        assert memory.reads == [
+            (0xFFFF2752 + 2 * normalized, 2),
+            (0xFFFF275A + 2 * normalized, 2),
+            (0xFFFF2746 + 2 * normalized, 2),
+            (symbol.address + 2 * normalized, 2),
+        ]
         assert memory.cells == before
 
 
@@ -373,7 +409,7 @@ def _mutations(data, symbol, verifier, mutations):
     for pc, raw in mutations:
         changed = bytearray(data)
         replacement = bytes.fromhex(raw)
-        changed[pc:pc + len(replacement)] = replacement
+        changed[pc : pc + len(replacement)] = replacement
         assert changed != data
         with pytest.raises(AssertionError):
             verifier(bytes(changed), symbol)
@@ -387,20 +423,46 @@ def test_throttle_correlation_input_byte_placement(compiled_placements, rom):
     symbol = _compiled_symbol(model, ADDRESS, 0xA77BA, BYTE_KEY)
     data = images[rom]
     verify_input_byte(data, symbol)
-    _mutations(data, symbol, verify_input_byte, (
-        (0xA7838, "ffff267b"), (0xA7744, "d03b"), (0xA7746, "401f"),
-        (0xA7750, "6d4d"), (0xA77B0, "e2d6"), (0xA77B2, "60c3"),
-        (0xA77B4, "662d"), (0xA77B6, "0312"), (0xA77B8, "325c"),
-        (0xA77BA, "052d"), (0xA77BA, "062c"), (0xA77A4, "c940"),
-        (0xA77A8, "8d02"), (0xA77A8, "8f03"), (0xA77AA, "6303"),
-        (0xA77AC, "a087"), (0xA77AE, "e200"), (0xA77BC, "7629"),
-        (0xA77BE, "655d"), (0xA77C0, "4508"), (0xA77C2, "655c"),
-        (0xA77C4, "3563"), (0xA77C6, "8900"), (0xA77C8, "e5fe"),
-        (0xA783C, "00023ddd"), (0xA7840, "00026372"),
-        (0xA77CE, "430b"), (0xA77D0, "655d"),
-        (0xA7938, "befe"), (0xA793A, "e401"), (0xA793C, "e400"),
-        (0xA793E, "aefd"), (0xA7940, "4f22"),
-    ))
+    _mutations(
+        data,
+        symbol,
+        verify_input_byte,
+        (
+            (0xA7838, "ffff267b"),
+            (0xA7744, "d03b"),
+            (0xA7746, "401f"),
+            (0xA7750, "6d4d"),
+            (0xA77B0, "e2d6"),
+            (0xA77B2, "60c3"),
+            (0xA77B4, "662d"),
+            (0xA77B6, "0312"),
+            (0xA77B8, "325c"),
+            (0xA77BA, "052d"),
+            (0xA77BA, "062c"),
+            (0xA77A4, "c940"),
+            (0xA77A8, "8d02"),
+            (0xA77A8, "8f03"),
+            (0xA77AA, "6303"),
+            (0xA77AC, "a087"),
+            (0xA77AE, "e200"),
+            (0xA77BC, "7629"),
+            (0xA77BE, "655d"),
+            (0xA77C0, "4508"),
+            (0xA77C2, "655c"),
+            (0xA77C4, "3563"),
+            (0xA77C6, "8900"),
+            (0xA77C8, "e5fe"),
+            (0xA783C, "00023ddd"),
+            (0xA7840, "00026372"),
+            (0xA77CE, "430b"),
+            (0xA77D0, "655d"),
+            (0xA7938, "befe"),
+            (0xA793A, "e401"),
+            (0xA793C, "e400"),
+            (0xA793E, "aefd"),
+            (0xA7940, "4f22"),
+        ),
+    )
 
 
 @pytest.mark.parametrize("rom", IMAGES)
@@ -409,15 +471,32 @@ def test_throttle_correlation_2752_word_placement(compiled_placements, rom):
     symbol = _compiled_symbol(model, 0xFFFF2752, 0xA775A, WORD_2752_KEY)
     data = images[rom]
     verify_2752_word(data, symbol)
-    _mutations(data, symbol, verify_2752_word, (
-        (0xA7838, "ffff267b"), (0xA7744, "d03b"), (0xA7746, "401f"),
-        (0xA774A, "e2d9"), (0xA774C, "662d"), (0xA774E, "0312"),
-        (0xA7750, "6d4d"), (0xA7752, "67c3"), (0xA7754, "4708"),
-        (0xA7756, "325c"), (0xA7758, "60d3"), (0xA775A, "052c"),
-        (0xA775A, "052e"), (0xA775A, "062d"),
-        (0xA7938, "befe"), (0xA793A, "e401"), (0xA793C, "e400"),
-        (0xA793E, "aefd"), (0xA7940, "4f22"),
-    ))
+    _mutations(
+        data,
+        symbol,
+        verify_2752_word,
+        (
+            (0xA7838, "ffff267b"),
+            (0xA7744, "d03b"),
+            (0xA7746, "401f"),
+            (0xA774A, "e2d9"),
+            (0xA774C, "662d"),
+            (0xA774E, "0312"),
+            (0xA7750, "6d4d"),
+            (0xA7752, "67c3"),
+            (0xA7754, "4708"),
+            (0xA7756, "325c"),
+            (0xA7758, "60d3"),
+            (0xA775A, "052c"),
+            (0xA775A, "052e"),
+            (0xA775A, "062d"),
+            (0xA7938, "befe"),
+            (0xA793A, "e401"),
+            (0xA793C, "e400"),
+            (0xA793E, "aefd"),
+            (0xA7940, "4f22"),
+        ),
+    )
 
 
 @pytest.mark.parametrize("rom", IMAGES)
@@ -426,16 +505,36 @@ def test_throttle_correlation_275a_word_placement(compiled_placements, rom):
     symbol = _compiled_symbol(model, 0xFFFF275A, 0xA7762, WORD_275A_KEY)
     data = images[rom]
     verify_275a_word(data, symbol)
-    _mutations(data, symbol, verify_275a_word, (
-        (0xA7838, "ffff267b"), (0xA7744, "d03b"), (0xA7746, "401f"),
-        (0xA774A, "e2d9"), (0xA774C, "662d"), (0xA774E, "0312"),
-        (0xA7750, "6d4d"), (0xA7752, "67c3"), (0xA7754, "4708"),
-        (0xA7756, "325c"), (0xA7758, "60d3"), (0xA775A, "052c"),
-        (0xA775C, "7609"), (0xA775E, "0312"), (0xA7760, "325c"),
-        (0xA7762, "062c"), (0xA7762, "062e"), (0xA7762, "052d"),
-        (0xA7938, "befe"), (0xA793A, "e401"), (0xA793C, "e400"),
-        (0xA793E, "aefd"), (0xA7940, "4f22"),
-    ))
+    _mutations(
+        data,
+        symbol,
+        verify_275a_word,
+        (
+            (0xA7838, "ffff267b"),
+            (0xA7744, "d03b"),
+            (0xA7746, "401f"),
+            (0xA774A, "e2d9"),
+            (0xA774C, "662d"),
+            (0xA774E, "0312"),
+            (0xA7750, "6d4d"),
+            (0xA7752, "67c3"),
+            (0xA7754, "4708"),
+            (0xA7756, "325c"),
+            (0xA7758, "60d3"),
+            (0xA775A, "052c"),
+            (0xA775C, "7609"),
+            (0xA775E, "0312"),
+            (0xA7760, "325c"),
+            (0xA7762, "062c"),
+            (0xA7762, "062e"),
+            (0xA7762, "052d"),
+            (0xA7938, "befe"),
+            (0xA793A, "e401"),
+            (0xA793C, "e400"),
+            (0xA793E, "aefd"),
+            (0xA7940, "4f22"),
+        ),
+    )
 
 
 @pytest.mark.parametrize("rom", IMAGES)
@@ -444,18 +543,48 @@ def test_throttle_correlation_274a_word_placement(compiled_placements, rom):
     symbol = _compiled_symbol(model, 0xFFFF274A, 0xA7786, WORD_274A_KEY)
     data = images[rom]
     verify_274a_word(data, symbol)
-    _mutations(data, symbol, verify_274a_word, (
-        (0xA7838, "ffff267b"), (0xA7744, "d03b"), (0xA7746, "401f"),
-        (0xA774A, "e2d9"), (0xA7750, "6d4d"), (0xA7754, "4708"),
-        (0xA7758, "60d3"), (0xA775A, "052c"), (0xA775C, "7609"),
-        (0xA7762, "062c"), (0xA7764, "3562"), (0xA7766, "8902"),
-        (0xA7766, "8b03"), (0xA7768, "356c"), (0xA776A, "a003"),
-        (0xA776C, "6e63"), (0xA776E, "365c"), (0xA7770, "6e53"),
-        (0xA7772, "e2cd"), (0xA7774, "60d3"), (0xA7776, "652d"),
-        (0xA7778, "0312"), (0xA777A, "326c"), (0xA777C, "062c"),
-        (0xA777E, "7505"), (0xA7780, "0312"), (0xA7782, "326c"),
-        (0xA7784, "60d3"), (0xA7786, "052c"), (0xA7786, "052e"),
-        (0xA7786, "062d"), (0xA7788, "666c"), (0xA778A, "655c"),
-        (0xA7938, "befe"), (0xA793A, "e401"), (0xA793C, "e400"),
-        (0xA793E, "aefd"), (0xA7940, "4f22"),
-    ))
+    _mutations(
+        data,
+        symbol,
+        verify_274a_word,
+        (
+            (0xA7838, "ffff267b"),
+            (0xA7744, "d03b"),
+            (0xA7746, "401f"),
+            (0xA774A, "e2d9"),
+            (0xA7750, "6d4d"),
+            (0xA7754, "4708"),
+            (0xA7758, "60d3"),
+            (0xA775A, "052c"),
+            (0xA775C, "7609"),
+            (0xA7762, "062c"),
+            (0xA7764, "3562"),
+            (0xA7766, "8902"),
+            (0xA7766, "8b03"),
+            (0xA7768, "356c"),
+            (0xA776A, "a003"),
+            (0xA776C, "6e63"),
+            (0xA776E, "365c"),
+            (0xA7770, "6e53"),
+            (0xA7772, "e2cd"),
+            (0xA7774, "60d3"),
+            (0xA7776, "652d"),
+            (0xA7778, "0312"),
+            (0xA777A, "326c"),
+            (0xA777C, "062c"),
+            (0xA777E, "7505"),
+            (0xA7780, "0312"),
+            (0xA7782, "326c"),
+            (0xA7784, "60d3"),
+            (0xA7786, "052c"),
+            (0xA7786, "052e"),
+            (0xA7786, "062d"),
+            (0xA7788, "666c"),
+            (0xA778A, "655c"),
+            (0xA7938, "befe"),
+            (0xA793A, "e401"),
+            (0xA793C, "e400"),
+            (0xA793E, "aefd"),
+            (0xA7940, "4f22"),
+        ),
+    )

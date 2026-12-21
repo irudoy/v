@@ -48,9 +48,7 @@ def semantic_table_end(lines: list[str], rows: list[dict[str, object]]) -> int:
     return len(lines)
 
 
-def first_following_cell_positions(
-    lines: list[str], rows: list[dict[str, object]]
-) -> list[int]:
+def first_following_cell_positions(lines: list[str], rows: list[dict[str, object]]) -> list[int]:
     positions = []
     for row in rows:
         line = strip_page_sidebar(lines[int(row["start_line"])])
@@ -68,9 +66,7 @@ def first_following_cell_positions(
             if markers:
                 following = re.search(r"[A-Za-z0-9•]", tail[markers.end() :])
                 if following:
-                    positions.append(
-                        cell_start + markers.end() + following.start()
-                    )
+                    positions.append(cell_start + markers.end() + following.start())
                 continue
             positions.append(cell_start)
     return positions
@@ -126,9 +122,7 @@ def semantic_only_cell_positions(
                     content[markers.end() :],
                 )
                 if following:
-                    positions.append(
-                        indentation + markers.end() + following.start()
-                    )
+                    positions.append(indentation + markers.end() + following.start())
                 continue
             positions.append(indentation)
     return positions
@@ -151,10 +145,7 @@ def bullet_column_positions(
             clusters[-1].append(position)
         else:
             clusters.append([position])
-    return [
-        sorted(cluster)[len(cluster) // 2]
-        for cluster in clusters
-    ]
+    return [sorted(cluster)[len(cluster) // 2] for cluster in clusters]
 
 
 def semantic_content_column_positions(
@@ -166,11 +157,7 @@ def semantic_content_column_positions(
     first_anchor = int(rows[0]["start_line"])
     last_line = semantic_table_end(lines, rows)
     positions = []
-    content_start = (
-        first_line
-        if first_line is not None
-        else max(0, first_anchor - 8)
-    )
+    content_start = first_line if first_line is not None else max(0, first_anchor - 8)
     for line in lines[content_start:last_line]:
         first = re.search(r"\S", line)
         candidates = [first.start()] if first else []
@@ -181,22 +168,14 @@ def semantic_content_column_positions(
                 line,
             )
         )
-        positions.extend(
-            position
-            for position in candidates
-            if position >= max(15, width // 2)
-        )
+        positions.extend(position for position in candidates if position >= max(15, width // 2))
     clusters: list[list[int]] = []
     for position in sorted(positions):
         if clusters and position - clusters[-1][-1] <= 4:
             clusters[-1].append(position)
         else:
             clusters.append([position])
-    return [
-        min(cluster)
-        for cluster in clusters
-        if len(cluster) >= 2
-    ]
+    return [min(cluster) for cluster in clusters if len(cluster) >= 2]
 
 
 def table_layout(
@@ -217,9 +196,7 @@ def table_layout(
             line,
             re.IGNORECASE,
         ):
-            columns = [
-                column for column in columns if column[0] != "unit"
-            ]
+            columns = [column for column in columns if column[0] != "unit"]
         return sorted(columns, key=lambda column: column[1])
 
     best_index = 0
@@ -272,9 +249,7 @@ def table_layout(
         re.fullmatch(r"\s*\[\s*UNIT\s*\]\s*", line, re.IGNORECASE)
         for line in lines[best_index:first_anchor]
     ):
-        best_columns = [
-            column for column in best_columns if column[0] != "unit"
-        ]
+        best_columns = [column for column in best_columns if column[0] != "unit"]
 
     if len(best_columns) < 2:
         positions = first_following_cell_positions(lines, rows)
@@ -286,11 +261,7 @@ def table_layout(
         boundary = (
             min(positions)
             if positions
-            else (
-                min(bullet_starts)
-                if bullet_starts
-                else max(1, width - 2)
-            )
+            else (min(bullet_starts) if bullet_starts else max(1, width - 2))
         )
         fallback_field = "description"
         return best_index, [
@@ -342,10 +313,7 @@ def table_layout(
                 position
                 for position in content_positions
                 if position not in used_positions
-                and (
-                    field_index == 0
-                    or position > starts[field_index - 1]
-                )
+                and (field_index == 0 or position > starts[field_index - 1])
             ]
             if not candidates:
                 continue
@@ -356,9 +324,7 @@ def table_layout(
             starts[field_index] = selected
             used_positions.add(selected)
     semantic_indexes = [
-        index
-        for index, field in enumerate(fields)
-        if field in {"description", "remarks"}
+        index for index, field in enumerate(fields) if field in {"description", "remarks"}
     ]
     if kind == "data_monitor" and semantic_indexes:
         bullet_positions = bullet_column_positions(
@@ -379,16 +345,8 @@ def table_layout(
             ):
                 starts[field_index] = position
             dropped = set(semantic_indexes[len(bullet_positions) :])
-            fields = [
-                field
-                for index, field in enumerate(fields)
-                if index not in dropped
-            ]
-            starts = [
-                start
-                for index, start in enumerate(starts)
-                if index not in dropped
-            ]
+            fields = [field for index, field in enumerate(fields) if index not in dropped]
+            starts = [start for index, start in enumerate(starts) if index not in dropped]
     if kind == "data_monitor" and "remarks" in fields:
         remarks_index = fields.index("remarks")
         reference_starts = [
@@ -424,11 +382,7 @@ def semantic_cell_text(
     if field == "description" and end is not None:
         segment = line[start:end]
         first = re.search(r"\S", segment)
-        if (
-            first
-            and start + first.start() >= end - 8
-            and line[end:].strip()
-        ):
+        if first and start + first.start() >= end - 8 and line[end:].strip():
             return ""
         following_bullet = line.find("•", start + 1, end)
         if following_bullet >= end - 8 and line[end:].strip():
@@ -439,12 +393,7 @@ def semantic_cell_text(
         right_start = start + right_match.start() if right_match else start
         if left_end > 0 and right_start - left_end < 2:
             return ""
-    if (
-        end is not None
-        and end < len(line)
-        and line[start:end].strip()
-        and line[end:].strip()
-    ):
+    if end is not None and end < len(line) and line[start:end].strip() and line[end:].strip():
         left_end = len(line[:end].rstrip())
         right_match = re.search(r"\S", line[end:])
         right_start = end + right_match.start() if right_match else end
@@ -453,11 +402,7 @@ def semantic_cell_text(
                 r"\s{2,}(?=\S)",
                 line[right_start:],
             )
-            end = (
-                right_start + following_separator.start()
-                if following_separator
-                else None
-            )
+            end = right_start + following_separator.start() if following_separator else None
     if field == "remarks":
         early_start = max(0, start - 8)
         prefix = line[early_start:start]
@@ -524,11 +469,7 @@ def semantic_table_data_start(
             strip_page_sidebar(lines[index]).strip(),
         ).upper()
         header_words = set(value.replace("-", " ").split())
-        if (
-            not value
-            or value in header_continuations
-            or header_words <= repeatable_header_words
-        ):
+        if not value or value in header_continuations or header_words <= repeatable_header_words:
             start = index + 1
             continue
         break

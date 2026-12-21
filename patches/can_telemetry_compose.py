@@ -48,11 +48,13 @@ def composition_write_ranges(layout):
         for unit in layout.assembly_units
     ]
     ranges.append(layout.configuration)
-    ranges.append(common.AddressRange(
-        layout.mailbox_record_address,
-        layout.mailbox_record_address + 4,
-        "mailbox_record",
-    ))
+    ranges.append(
+        common.AddressRange(
+            layout.mailbox_record_address,
+            layout.mailbox_record_address + 4,
+            "mailbox_record",
+        )
+    )
     ranges.extend(
         common.AddressRange(hook.address, hook.address + hook.width, f"hook.{hook.key}")
         for hook in layout.hooks
@@ -78,9 +80,9 @@ def _validated_blobs(layout, blobs):
 
 
 def _validate_can_ids(layout, base, model):
-    identifiers = [
-        (f"frame{offset}", model.can_id + offset) for offset in range(10)
-    ] + [("control", model.control_can_id)]
+    identifiers = [(f"frame{offset}", model.can_id + offset) for offset in range(10)] + [
+        ("control", model.control_can_id)
+    ]
     for role, identifier in identifiers:
         if identifier >= 0x700:
             raise ValueError(
@@ -119,7 +121,7 @@ def _validate_can_ids(layout, base, model):
                 f"{layout.rom}: unreviewed stock HCAN1 record type "
                 f"{kind:#04x} at {address:#x}; telemetry is unavailable"
             )
-        stock_id = int.from_bytes(base[address + 2:address + 4], layout.byte_order) >> 5
+        stock_id = int.from_bytes(base[address + 2 : address + 4], layout.byte_order) >> 5
         mailbox = 1 if kind & 0xF0 or index > 30 else index + 1
         for role, identifier in identifiers:
             if identifier == stock_id:
@@ -182,7 +184,10 @@ def _validate_instruction_placement(layout, composed, blobs):
             if item.kind != "instruction":
                 continue
             offset = item.address - unit.span.start
-            if composed[item.address : item.address + item.size] != blobs[unit.key][offset : offset + item.size]:
+            if (
+                composed[item.address : item.address + item.size]
+                != blobs[unit.key][offset : offset + item.size]
+            ):
                 raise ValueError(f"{unit.key}: instruction bytes differ at {item.address:#x}")
             instructions += 1
         for key in unit.code_regions:
@@ -205,13 +210,18 @@ def _validate_composed(layout, base, composed, blobs, configuration, mailbox_rec
         first = byte_diff.first_diff_offset(composed, expected)
         raise ValueError(f"telemetry composition differs at {first:#x}")
     for hook in layout.hooks:
-        actual = int.from_bytes(composed[hook.address : hook.address + hook.width], layout.byte_order)
+        actual = int.from_bytes(
+            composed[hook.address : hook.address + hook.width], layout.byte_order
+        )
         if actual != hook.replacement:
             raise ValueError(f"{hook.key}: composed hook differs")
     start = layout.mailbox_record_address
     if composed[start : start + 4] != mailbox_record:
         raise ValueError(f"mailbox-{layout.mailbox_index} record differs")
-    if composed[layout.reserved_rom.start : layout.reserved_rom.end] != bytes([0xFF]) * layout.reserved_rom.size:
+    if (
+        composed[layout.reserved_rom.start : layout.reserved_rom.end]
+        != bytes([0xFF]) * layout.reserved_rom.size
+    ):
         raise ValueError("telemetry future ROM reserve is not erased")
     instructions, entries = _validate_instruction_placement(layout, composed, blobs)
     changed, permitted = _validate_write_set(base, composed, composition_write_ranges(layout))
@@ -256,7 +266,9 @@ def main(argv=None):
     parser.add_argument("--payloads", type=Path, default=can_telemetry_assembly.DEFAULT_PAYLOADS)
     args = parser.parse_args(argv)
     layout = can_telemetry_layout.load_layout()
-    result = compose(layout=layout, blobs=can_telemetry_assembly.load_payloads(layout, args.payloads))
+    result = compose(
+        layout=layout, blobs=can_telemetry_assembly.load_payloads(layout, args.payloads)
+    )
     print(
         "status=PASS"
         f" rom={layout.rom}"

@@ -132,8 +132,7 @@ class _VqLiveTuningTxMixin:
         # addresses (owner is None) and mixed live+flash_only transactions still
         # enter Phase 1 and fail closed.
         if all(
-            (owner := self._find_owner(pos)) is not None
-            and owner.capability == "flash_only"
+            (owner := self._find_owner(pos)) is not None and owner.capability == "flash_only"
             for pos in active_offsets
         ):
             for pos in active_offsets:
@@ -156,16 +155,13 @@ class _VqLiveTuningTxMixin:
                 label = owner.table_name if owner is not None else "unknown ROM range"
                 self._reject_transaction(
                     active_offsets,
-                    f"Refused live edit on flash_only / unmapped region: "
-                    f"{label} (0x{pos:05X}).",
+                    f"Refused live edit on flash_only / unmapped region: {label} (0x{pos:05X}).",
                 )
                 return
             if owner.capability in _POOL_CAPABILITIES:
                 if (
                     self._rom_meta is None
-                    or not self._rom_meta.contains_rom_range(
-                        owner.rom_addr, owner.byte_length
-                    )
+                    or not self._rom_meta.contains_rom_range(owner.rom_addr, owner.byte_length)
                     or owner.byte_length > self._max_slot_length
                 ):
                     self._reject_transaction(
@@ -198,9 +194,7 @@ class _VqLiveTuningTxMixin:
         for owner, offsets in grouped.values():
             if owner.capability == "explicit_axis":
                 axis_bytes = bytes(
-                    self._session.working[
-                        owner.rom_addr : owner.rom_addr + owner.byte_length
-                    ]
+                    self._session.working[owner.rom_addr : owner.rom_addr + owner.byte_length]
                 )
                 if not _is_axis_monotonic(axis_bytes, owner.axis_mono):
                     self._reject_transaction(
@@ -211,14 +205,8 @@ class _VqLiveTuningTxMixin:
                     return
             elif owner.capability in _SCALAR_CAPABILITIES:
                 assert owner.scalar_id is not None
-                if (
-                    owner.capability == "ms_limiter_shadow"
-                    and owner.map_slot is not None
-                ):
-                    if (
-                        self._active_map_slot is None
-                        or self._active_map_slot != owner.map_slot
-                    ):
+                if owner.capability == "ms_limiter_shadow" and owner.map_slot is not None:
+                    if self._active_map_slot is None or self._active_map_slot != owner.map_slot:
                         active_desc = (
                             f"Map {self._active_map_slot + 1}"
                             if self._active_map_slot is not None

@@ -22,7 +22,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from mapkit import rom as romkit          # noqa: E402 - adjacent, uninstalled package
+from mapkit import rom as romkit  # noqa: E402 - adjacent, uninstalled package
 
 
 def main():
@@ -33,8 +33,10 @@ def main():
         sys.exit(str(e))
     rom = args.pop(0) if args and args[0] in known else "JK08A"
     if not args:
-        sys.exit(f"address required: ptrscan.py [<rom>] <addr> [<addr_hi>]; ROM labels: "
-                 f"{', '.join(sorted(known))}")
+        sys.exit(
+            f"address required: ptrscan.py [<rom>] <addr> [<addr_hi>]; ROM labels: "
+            f"{', '.join(sorted(known))}"
+        )
     lo = int(args[0], 16)
     hi = int(args[1], 16) if len(args) > 1 else lo
     if hi < lo:
@@ -46,8 +48,7 @@ def main():
 
     hits = img.scan(lo, hi)
     span = "" if lo == hi else f"..{hi:#07x}"
-    print(f"{rom} ({os.path.basename(img.path)}): {lo:#07x}{span} - "
-          f"{len(hits)} candidates")
+    print(f"{rom} ({os.path.basename(img.path)}): {lo:#07x}{span} - {len(hits)} candidates")
     by_kind = {}
     for h in hits:
         by_kind[h["kind"]] = by_kind.get(h["kind"], 0) + 1
@@ -57,8 +58,10 @@ def main():
     for h in hits:
         print(f"  {h['at']:#08x}  {h['kind']:<5} -> {h['value']:#07x}")
     if by_kind.get("mov.w"):
-        print("16-bit hits are candidates, not references: many image words share "
-              "the value. Inspect each site with ghidra/DumpListing.java.")
+        print(
+            "16-bit hits are candidates, not references: many image words share "
+            "the value. Inspect each site with ghidra/DumpListing.java."
+        )
 
 
 if __name__ == "__main__":

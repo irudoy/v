@@ -39,9 +39,7 @@ class EsmCatalogTest(unittest.TestCase):
         parameters = read_csv("diagnostic_parameters.csv")
         operations = read_csv("diagnostic_operations.csv")
         signals = read_csv("can_signals.csv")
-        ecm_codes = {
-            row["code"] for row in definitions if row["ecu_id"].endswith(":ecm")
-        }
+        ecm_codes = {row["code"] for row in definitions if row["ecu_id"].endswith(":ecm")}
         self.assertEqual(29, len(documents))
         self.assertEqual(1635, len(definitions))
         self.assertEqual(169, len(ecm_codes))
@@ -50,9 +48,7 @@ class EsmCatalogTest(unittest.TestCase):
         self.assertEqual(316, len(operations))
         self.assertEqual(106, len(signals))
         p0605 = next(
-            row
-            for row in definitions
-            if row["code"] == "P0605" and row["ecu_id"].endswith(":ecm")
+            row for row in definitions if row["code"] == "P0605" and row["ecu_id"].endswith(":ecm")
         )
         self.assertEqual("ECM", p0605["title"])
 
@@ -63,11 +59,7 @@ class EsmCatalogTest(unittest.TestCase):
         self.assertEqual(31, len(documents))
         self.assertEqual(842, len(definitions))
         self.assertEqual(1165, len(parameters))
-        ecm = {
-            row["code"]: row["title"]
-            for row in definitions
-            if row["ecu_id"].endswith(":ecm")
-        }
+        ecm = {row["code"]: row["title"] for row in definitions if row["ecu_id"].endswith(":ecm")}
         self.assertEqual(202, len(ecm))
         self.assertEqual(
             {
@@ -116,23 +108,11 @@ class EsmCatalogTest(unittest.TestCase):
 
     def test_ecm_manual_codes_are_in_jk08a(self) -> None:
         manual = {
-            row["code"]
-            for row in read_csv("dtc_definitions.csv")
-            if row["ecu_id"].endswith(":ecm")
+            row["code"] for row in read_csv("dtc_definitions.csv") if row["ecu_id"].endswith(":ecm")
         }
-        rom_path = (
-            ROOT
-            / "refs"
-            / "diagnostics"
-            / "rom-dtc"
-            / "rom_dtc_descriptors.csv"
-        )
+        rom_path = ROOT / "refs" / "diagnostics" / "rom-dtc" / "rom_dtc_descriptors.csv"
         with rom_path.open(newline="", encoding="utf-8") as source:
-            rom = {
-                row["code"]
-                for row in csv.DictReader(source)
-                if row["rom"] == "JK08A"
-            }
+            rom = {row["code"] for row in csv.DictReader(source) if row["rom"] == "JK08A"}
         self.assertEqual(set(), manual - rom)
 
     def test_operations_are_definitions_only(self) -> None:
@@ -252,9 +232,7 @@ class EsmCatalogTest(unittest.TestCase):
     def test_hyphenated_semantic_text_ignores_footnote_marker(self) -> None:
         self.assertEqual(
             "the swivel position sensor",
-            extract_esm.join_table_text(
-                ("the swiv-", " * el position sensor")
-            ),
+            extract_esm.join_table_text(("the swiv-", " * el position sensor")),
         )
 
     def test_semantic_table_rows_extracts_active_test_columns(self) -> None:
@@ -292,8 +270,7 @@ class EsmCatalogTest(unittest.TestCase):
         self.assertEqual("ENGINE SPEED", rows[0]["name"])
         self.assertEqual("rpm", rows[0]["unit"])
         self.assertEqual(
-            "The engine speed signal from ECM is indicated with CAN "
-            "communication line.",
+            "The engine speed signal from ECM is indicated with CAN communication line.",
             rows[0]["remarks"],
         )
 
@@ -301,8 +278,7 @@ class EsmCatalogTest(unittest.TestCase):
         rows = extract_esm.semantic_table_rows(
             "\n".join(
                 (
-                    f" {'Monitored item':<25}{'Unit':<14}"
-                    f"{'Description':<50}Remarks",
+                    f" {'Monitored item':<25}{'Unit':<14}{'Description':<50}Remarks",
                     f" {'PAIR SEN-B1':<39}"
                     f"{'• Shared sensor description is dis-':<50}"
                     "• Shared remark.",
@@ -363,36 +339,26 @@ class EsmCatalogTest(unittest.TestCase):
         speed = next(
             row
             for row in parameters
-            if row["source_fragment_id"].endswith(
-                "body-control-system:p0015:data_monitor"
-            )
+            if row["source_fragment_id"].endswith("body-control-system:p0015:data_monitor")
             and row["name"] == "VEH SPEED 1"
         )
         self.assertEqual("Km/h", speed["unit"])
         described_parameters = [
-            row
-            for row in parameters
-            if row["description"] or row["conditions"] or row["remarks"]
+            row for row in parameters if row["description"] or row["conditions"] or row["remarks"]
         ]
         described_operations = [
-            row
-            for row in operations
-            if row["description"] or row["conditions"] or row["usage"]
+            row for row in operations if row["description"] or row["conditions"] or row["usage"]
         ]
         self.assertGreaterEqual(len(described_parameters), 940)
         self.assertGreaterEqual(len(described_operations), 295)
-        self.assertFalse(
-            any(row["name"] == "TRUNK/GLASS HATCH" for row in parameters)
-        )
+        self.assertFalse(any(row["name"] == "TRUNK/GLASS HATCH" for row in parameters))
         names = {row["name"] for row in operations}
         self.assertIn("POWER BALANCE", names)
         self.assertIn("FUEL INJECTION", names)
         self.assertNotIn("ANCE", names)
         self.assertNotIn("ING", names)
         self.assertNotIn("LAY", names)
-        power_balance = next(
-            row for row in operations if row["name"] == "POWER BALANCE"
-        )
+        power_balance = next(row for row in operations if row["name"] == "POWER BALANCE")
         self.assertEqual(
             "Engine runs rough or dies.",
             power_balance["description"],
@@ -403,9 +369,7 @@ class EsmCatalogTest(unittest.TestCase):
             row
             for row in parameters
             if row["name"] in {"A/F ALPHA-B1", "A/F ALPHA-B2"}
-            and row["source_fragment_id"].endswith(
-                "engine-control-system:p0117:data_monitor"
-            )
+            and row["source_fragment_id"].endswith("engine-control-system:p0117:data_monitor")
         ]
         self.assertEqual(2, len(alpha_rows))
         self.assertEqual({"%"}, {row["unit"] for row in alpha_rows})
@@ -420,9 +384,7 @@ class EsmCatalogTest(unittest.TestCase):
             row
             for row in parameters
             if row["name"] == "IGN TIMING"
-            and row["source_fragment_id"].endswith(
-                "engine-control-system:p0118:data_monitor"
-            )
+            and row["source_fragment_id"].endswith("engine-control-system:p0118:data_monitor")
         )
         self.assertEqual("BTDC", ignition_timing["unit"])
         self.assertIn(
@@ -432,9 +394,7 @@ class EsmCatalogTest(unittest.TestCase):
         door_lock = next(
             row
             for row in operations
-            if row["source_fragment_id"].endswith(
-                "body-control-system:p0014:work_support"
-            )
+            if row["source_fragment_id"].endswith("body-control-system:p0014:work_support")
             and row["name"] == "DOOR LOCK-UNLOCK SET"
         )
         self.assertIn("Selective unlock function", door_lock["description"])
@@ -444,16 +404,12 @@ class EsmCatalogTest(unittest.TestCase):
         body_work = {
             row["name"]
             for row in operations
-            if row["source_fragment_id"].endswith(
-                "body-control-system:p0014:work_support"
-            )
+            if row["source_fragment_id"].endswith("body-control-system:p0014:work_support")
         }
         transmission_work = {
             row["name"]
             for row in operations
-            if row["source_fragment_id"].endswith(
-                "transaxle-transmission:p0119:work_support"
-            )
+            if row["source_fragment_id"].endswith("transaxle-transmission:p0119:work_support")
         }
         self.assertEqual(
             {"D/LOCK VHCL SPD AJT", "DOOR LOCK-UNLOCK SET"},
@@ -479,8 +435,7 @@ class EsmCatalogTest(unittest.TestCase):
             for page in ("p0166", "p0167")
             for row in extract_esm.dtc_definitions(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    f"steering-control-system:{page}:dtc_index"
+                    f"nissan-esm-2007-g35-sedan-v1:steering-control-system:{page}:dtc_index"
                 )
             )
         }
@@ -491,16 +446,13 @@ class EsmCatalogTest(unittest.TestCase):
 
     def test_ecu_attribution_uses_the_page_heading(self) -> None:
         shared_bcm = read_fragment(
-            "nissan-esm-2007-g35-sedan-v1:"
-            "automatic-drive-positioner:p0210:dtc_index"
+            "nissan-esm-2007-g35-sedan-v1:automatic-drive-positioner:p0210:dtc_index"
         )
         engine = read_fragment(
-            "nissan-esm-2007-g35-sedan-v1:"
-            "engine-control-system:p0325:dtc_detail"
+            "nissan-esm-2007-g35-sedan-v1:engine-control-system:p0325:dtc_detail"
         )
         steering = read_fragment(
-            "nissan-esm-2007-g35-sedan-v1:"
-            "steering-control-system:p0078:dtc_detail"
+            "nissan-esm-2007-g35-sedan-v1:steering-control-system:p0078:dtc_detail"
         )
         self.assertEqual(
             f"{extract_esm.VEHICLE_ID}:bcm",
@@ -555,9 +507,7 @@ class EsmCatalogTest(unittest.TestCase):
 
         single = extract_esm.load_pack(extract_esm.DEFAULT_PACK)
         self.assertEqual((), single.engine_sections)
-        self.assertEqual(
-            extract_esm.VEHICLE_ID, vehicle(page("[VQ25HR]"), single, "p")
-        )
+        self.assertEqual(extract_esm.VEHICLE_ID, vehicle(page("[VQ25HR]"), single, "p"))
 
     def test_vq37_corpus_attributes_each_engine_section_to_its_vehicle(
         self,
@@ -570,11 +520,7 @@ class EsmCatalogTest(unittest.TestCase):
                 header = "\n".join(
                     row for row in str(fragment["text"]).splitlines() if row.strip()
                 ).splitlines()[:4]
-                tags = {
-                    tag
-                    for row in header
-                    for tag in re.findall(r"\[(VQ25HR|VQ37VHR)\]", row)
-                }
+                tags = {tag for row in header for tag in re.findall(r"\[(VQ25HR|VQ37VHR)\]", row)}
                 expected = sections[tags.pop()] if tags else VQ37_VEHICLE
                 self.assertEqual(expected, fragment["vehicle_id"], fragment["id"])
                 self.assertTrue(
@@ -589,11 +535,7 @@ class EsmCatalogTest(unittest.TestCase):
         definitions = read_csv("dtc_definitions.csv", VQ37_DIAGNOSTICS)
         parameters = read_csv("diagnostic_parameters.csv", VQ37_DIAGNOSTICS)
         codes = {
-            vehicle: {
-                row["code"]
-                for row in definitions
-                if row["ecu_id"] == f"{vehicle}:ecm"
-            }
+            vehicle: {row["code"] for row in definitions if row["ecu_id"] == f"{vehicle}:ecm"}
             for vehicle in (VQ25_VEHICLE, VQ37_VEHICLE)
         }
         self.assertEqual(195, len(codes[VQ37_VEHICLE]))
@@ -643,17 +585,12 @@ class EsmCatalogTest(unittest.TestCase):
                 self.assertEqual(title, by_code[code]["title"])
         rear_camera = extract_esm.dtc_definitions(
             read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "audio-visual-navigation-system:p0430:dtc_index"
+                "nissan-esm-2007-g35-sedan-v1:audio-visual-navigation-system:p0430:dtc_index"
             )
         )
         self.assertEqual(
             "REAR CAMERA LAN CONN",
-            next(
-                row["title"]
-                for row in rear_camera
-                if row["code"] == "U1252"
-            ),
+            next(row["title"] for row in rear_camera if row["code"] == "U1252"),
         )
 
     def test_srs_range_and_qualifier_titles_are_reconstructed(self) -> None:
@@ -661,8 +598,7 @@ class EsmCatalogTest(unittest.TestCase):
             row["code"]: row["title"]
             for row in extract_esm.dtc_definitions(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "srs-airbag-control-system:p0182:dtc_index"
+                    "nissan-esm-2007-g35-sedan-v1:srs-airbag-control-system:p0182:dtc_index"
                 )
             )
         }
@@ -670,8 +606,7 @@ class EsmCatalogTest(unittest.TestCase):
             row["code"]: row["title"]
             for row in extract_esm.dtc_definitions(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "srs-airbag-control-system:p0184:dtc_index"
+                    "nissan-esm-2007-g35-sedan-v1:srs-airbag-control-system:p0184:dtc_index"
                 )
             )
         }
@@ -679,8 +614,7 @@ class EsmCatalogTest(unittest.TestCase):
             row["code"]: row["title"]
             for row in extract_esm.dtc_definitions(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "srs-airbag-control-system:p0185:dtc_index"
+                    "nissan-esm-2007-g35-sedan-v1:srs-airbag-control-system:p0185:dtc_index"
                 )
             )
         }
@@ -719,8 +653,7 @@ class EsmCatalogTest(unittest.TestCase):
                 )
         self.assertFalse(
             any(
-                title.startswith(("[", "("))
-                or title.startswith("ULE ")
+                title.startswith(("[", "(")) or title.startswith("ULE ")
                 for title in preceding_page.values()
             )
         )
@@ -730,8 +663,7 @@ class EsmCatalogTest(unittest.TestCase):
             row["name"]: row
             for row in extract_esm.diagnostic_parameters(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "engine-control-system:p0117:data_monitor"
+                    "nissan-esm-2007-g35-sedan-v1:engine-control-system:p0117:data_monitor"
                 )
             )
         }
@@ -739,8 +671,7 @@ class EsmCatalogTest(unittest.TestCase):
             row["name"]: row
             for row in extract_esm.diagnostic_parameters(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "engine-control-system:p0119:data_monitor"
+                    "nissan-esm-2007-g35-sedan-v1:engine-control-system:p0119:data_monitor"
                 )
             )
         }
@@ -768,14 +699,12 @@ class EsmCatalogTest(unittest.TestCase):
             row["name"]: row
             for row in extract_esm.diagnostic_parameters(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "audio-visual-navigation-system:p0349:data_monitor"
+                    "nissan-esm-2007-g35-sedan-v1:audio-visual-navigation-system:p0349:data_monitor"
                 )
             )
         }
         self.assertEqual(
-            "Vehicle speed >0 km/h (0 MPH) "
-            "Vehicle speed =0 km/h (0 MPH)",
+            "Vehicle speed >0 km/h (0 MPH) Vehicle speed =0 km/h (0 MPH)",
             av["VHCL SPD SIG"]["description"],
         )
         self.assertEqual(
@@ -784,8 +713,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
         self.assertNotIn("Selector lever", av["IGN SIG"]["description"])
         self.assertEqual(
-            "Selector lever in R position "
-            "Selector lever in any position other than R",
+            "Selector lever in R position Selector lever in any position other than R",
             av["REV SIG"]["description"],
         )
 
@@ -793,22 +721,16 @@ class EsmCatalogTest(unittest.TestCase):
             row["name"]: row
             for row in extract_esm.diagnostic_parameters(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "exterior-lighting-system:p0040:data_monitor"
+                    "nissan-esm-2007-g35-sedan-v1:exterior-lighting-system:p0040:data_monitor"
                 )
             )
         }
-        self.assertFalse(
-            afs["STR ANGLS SIG"]["description"].startswith("[Unit]")
-        )
+        self.assertFalse(afs["STR ANGLS SIG"]["description"].startswith("[Unit]"))
 
         body = {
             row["name"]: row
             for row in extract_esm.diagnostic_parameters(
-                read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "body-control-system:p0015:data_monitor"
-                )
+                read_fragment("nissan-esm-2007-g35-sedan-v1:body-control-system:p0015:data_monitor")
             )
         }
         self.assertEqual(
@@ -824,8 +746,7 @@ class EsmCatalogTest(unittest.TestCase):
             row["name"]: row
             for row in extract_esm.diagnostic_parameters(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "brake-control-system:p0077:data_monitor"
+                    "nissan-esm-2007-g35-sedan-v1:brake-control-system:p0077:data_monitor"
                 )
             )
         }
@@ -848,8 +769,7 @@ class EsmCatalogTest(unittest.TestCase):
             row["name"]: row
             for row in extract_esm.diagnostic_parameters(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "steering-control-system:p0041:data_monitor"
+                    "nissan-esm-2007-g35-sedan-v1:steering-control-system:p0041:data_monitor"
                 )
             )
         }
@@ -867,35 +787,22 @@ class EsmCatalogTest(unittest.TestCase):
                     1,
                     remarks.count("4WAS system protection function mode"),
                 )
-                self.assertTrue(
-                    remarks.endswith(
-                        "• 4WAS system protection function mode"
-                    )
-                )
+                self.assertTrue(remarks.endswith("• 4WAS system protection function mode"))
 
     def test_standalone_work_support_items_are_extracted(self) -> None:
         for fragment_id in (
-            "nissan-esm-2007-g35-sedan-v1:"
-            "body-control-system:p0031:work_support",
-            "nissan-esm-2007-g35-sedan-v1:"
-            "road-wheels-tires:p0012:work_support",
+            "nissan-esm-2007-g35-sedan-v1:body-control-system:p0031:work_support",
+            "nissan-esm-2007-g35-sedan-v1:road-wheels-tires:p0012:work_support",
         ):
             with self.subTest(fragment_id=fragment_id):
-                rows = extract_esm.diagnostic_operations(
-                    read_fragment(fragment_id)
-                )
+                rows = extract_esm.diagnostic_operations(read_fragment(fragment_id))
                 self.assertEqual(
                     {
-                        "ID Read":
-                            "The registered ID number is displayed.",
-                        "ID Regist":
-                            "Refer to WT-5, \"ID REGISTRATION PROCEDURE : "
-                            "Special Repair Requirement\".",
+                        "ID Read": "The registered ID number is displayed.",
+                        "ID Regist": 'Refer to WT-5, "ID REGISTRATION PROCEDURE : '
+                        'Special Repair Requirement".',
                     },
-                    {
-                        row["name"]: row["description"]
-                        for row in rows
-                    },
+                    {row["name"]: row["description"] for row in rows},
                 )
 
     def test_can_matrix_starts_after_its_header(self) -> None:
@@ -903,9 +810,7 @@ class EsmCatalogTest(unittest.TestCase):
         first = next(
             row
             for row in signals
-            if row["source_fragment_id"].endswith(
-                "lan-system:p0028:can_signal_matrix"
-            )
+            if row["source_fragment_id"].endswith("lan-system:p0028:can_signal_matrix")
             and row["name"] == "A/C compressor request signal"
         )
         self.assertEqual("ECM", first["transmitters"])
@@ -931,8 +836,7 @@ class EsmCatalogTest(unittest.TestCase):
             row["code"]: row["title"]
             for row in extract_esm.dtc_definitions(
                 read_fragment(
-                    "nissan-esm-2007-g35-sedan-v1:"
-                    "exterior-lighting-system:p0174:dtc_index"
+                    "nissan-esm-2007-g35-sedan-v1:exterior-lighting-system:p0174:dtc_index"
                 )
             )
         }
@@ -946,16 +850,11 @@ class EsmCatalogTest(unittest.TestCase):
         )
         self.assertEqual("HI SEN UNUSUAL [RR]", rows["B2514"])
         self.assertEqual("SHIFT SIG [P, R]", rows["B2516"])
-        self.assertFalse(
-            any(title.count("[") != title.count("]") for title in rows.values())
-        )
+        self.assertFalse(any(title.count("[") != title.count("]") for title in rows.values()))
 
     def test_real_monitor_tables_preserve_units_and_columns(self) -> None:
         tcm = extract_esm.diagnostic_parameters(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "transaxle-transmission:p0116:data_monitor"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:transaxle-transmission:p0116:data_monitor")
         )
         tcm_by_name = {row["name"]: row for row in tcm}
         self.assertEqual(28, len(tcm))
@@ -967,10 +866,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
         probes = extract_esm.diagnostic_parameters(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "transaxle-transmission:p0119:data_monitor"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:transaxle-transmission:p0119:data_monitor")
         )
         self.assertEqual(
             {
@@ -986,10 +882,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
         abs_rows = extract_esm.diagnostic_parameters(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "brake-control-system:p0077:data_monitor"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:brake-control-system:p0077:data_monitor")
         )
         abs_by_name = {row["name"]: row for row in abs_rows}
         for name in (
@@ -1014,8 +907,7 @@ class EsmCatalogTest(unittest.TestCase):
 
         meter = extract_esm.diagnostic_parameters(
             read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "meter-warning-lamp-indicator:p0037:data_monitor"
+                "nissan-esm-2007-g35-sedan-v1:meter-warning-lamp-indicator:p0037:data_monitor"
             )
         )
         meter_by_name = {row["name"]: row for row in meter}
@@ -1031,10 +923,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
         continued = extract_esm.diagnostic_parameters(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "body-control-system:p0019:data_monitor"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:body-control-system:p0019:data_monitor")
         )
         continued_by_name = {row["name"]: row for row in continued}
         self.assertEqual(
@@ -1042,16 +931,12 @@ class EsmCatalogTest(unittest.TestCase):
             continued_by_name["DOOR SW-RR"]["unit"],
         )
         self.assertEqual(
-            "The value of exterior brightness voltage input from the "
-            "optical sensor",
+            "The value of exterior brightness voltage input from the optical sensor",
             continued_by_name["OPTICAL SENSOR"]["description"],
         )
 
         repeated = extract_esm.diagnostic_parameters(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "body-control-system:p0020:data_monitor"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:body-control-system:p0020:data_monitor")
         )
         repeated_by_name = {row["name"]: row for row in repeated}
         self.assertEqual("ON/OFF", repeated_by_name["PUSH SW"]["unit"])
@@ -1059,10 +944,7 @@ class EsmCatalogTest(unittest.TestCase):
 
     def test_real_operation_tables_keep_row_boundaries(self) -> None:
         engine = extract_esm.diagnostic_operations(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "engine-control-system:p0122:active_test"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:engine-control-system:p0122:active_test")
         )
         engine_by_name = {row["name"]: row for row in engine}
         self.assertEqual(
@@ -1085,10 +967,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
         door = extract_esm.diagnostic_operations(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "door-lock:p0052:work_support"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:door-lock:p0052:work_support")
         )
         door_by_name = {row["name"]: row for row in door}
         self.assertIn(
@@ -1109,10 +988,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
         lighting = extract_esm.diagnostic_operations(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "exterior-lighting-system:p0039:active_test"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:exterior-lighting-system:p0039:active_test")
         )
         lighting_by_name = {row["name"]: row for row in lighting}
         self.assertEqual(
@@ -1133,10 +1009,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
         continued_active = extract_esm.diagnostic_operations(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "body-control-system:p0015:active_test"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:body-control-system:p0015:active_test")
         )
         self.assertIn(
             "REAR DEFOGGER",
@@ -1144,14 +1017,9 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
         continued_work = extract_esm.diagnostic_operations(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "body-control-system:p0018:work_support"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:body-control-system:p0018:work_support")
         )
-        continued_work_by_name = {
-            row["name"]: row for row in continued_work
-        }
+        continued_work_by_name = {row["name"]: row for row in continued_work}
         self.assertIn(
             "MODE 8 180 sec.",
             continued_work_by_name["ILL DELAY SET"]["description"],
@@ -1162,10 +1030,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
         intelligent_key = extract_esm.diagnostic_operations(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "body-control-system:p0022:work_support"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:body-control-system:p0022:work_support")
         )
         self.assertEqual(9, len(intelligent_key))
         self.assertIn(
@@ -1179,10 +1044,7 @@ class EsmCatalogTest(unittest.TestCase):
 
     def test_real_tables_do_not_mix_neighboring_columns(self) -> None:
         injection = extract_esm.diagnostic_parameters(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "engine-control-system:p0118:data_monitor"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:engine-control-system:p0118:data_monitor")
         )
         injection_by_name = {row["name"]: row for row in injection}
         pulse = injection_by_name["INJ PULSE-B1"]
@@ -1192,16 +1054,12 @@ class EsmCatalogTest(unittest.TestCase):
             pulse["description"],
         )
         self.assertEqual(
-            "• When the engine is stopped, a certain computed value is "
-            "indicated.",
+            "• When the engine is stopped, a certain computed value is indicated.",
             pulse["remarks"],
         )
 
         steering = extract_esm.diagnostic_parameters(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "steering-control-system:p0045:data_monitor"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:steering-control-system:p0045:data_monitor")
         )
         steering_by_name = {row["name"]: row for row in steering}
         self.assertEqual(
@@ -1217,10 +1075,7 @@ class EsmCatalogTest(unittest.TestCase):
 
     def test_active_test_sections_exclude_following_reference_tables(self) -> None:
         steering = extract_esm.diagnostic_operations(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "steering-control-system:p0046:active_test"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:steering-control-system:p0046:active_test")
         )
         self.assertEqual(
             ["SELF DIAGNOSTIC MODE"],
@@ -1232,10 +1087,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
         cruise = extract_esm.diagnostic_operations(
-            read_fragment(
-                "nissan-esm-2007-g35-sedan-v1:"
-                "cruise-control-system:p0027:active_test"
-            )
+            read_fragment("nissan-esm-2007-g35-sedan-v1:cruise-control-system:p0027:active_test")
         )
         self.assertNotIn(
             "ECU IDENTIFICATION",

@@ -22,12 +22,20 @@ WIDTH = {"b": 1, "w": 2, "l": 4}
 SUFFIX = re.compile(r"\.([bwl])$")
 DERIVED_SRC = "literal-pairs"
 CENSUS_SRC = "census-copies"
-RAM_ACCESS_MODES = frozenset({'read', 'write', 'read_write', 'load', 'store', 'update'})
+RAM_ACCESS_MODES = frozenset({"read", "write", "read_write", "load", "store", "update"})
 FUNCTION_OMIT = frozenset({"exact_sha256", "mnemonic_sha256", "shape_sha256"})
 ACCESS_OMIT = frozenset({"sites", "src"})
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
-ACCESS_SITES_SOURCES = ("l0graph.py", "derive.py", "sites.py", "sh2.py", "l0.py", "l0_store.py", "repo.py")
+ACCESS_SITES_SOURCES = (
+    "l0graph.py",
+    "derive.py",
+    "sites.py",
+    "sh2.py",
+    "l0.py",
+    "l0_store.py",
+    "repo.py",
+)
 
 
 def _read(path):
@@ -81,16 +89,17 @@ def _access_sites_key(layout, spaces, root):
     )
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
-    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes()))
-                 for name in ACCESS_SITES_SOURCES)
-    bounds = ",".join(
-        f"{name}={start:x}:{end:x}" for name, (start, end) in sorted(spaces.items())
+    pairs.extend(
+        (name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in ACCESS_SITES_SOURCES
     )
-    pairs.extend((
-        ("image", image.sha256),
-        ("spaces", bounds),
-        ("access_sites", "v1"),
-    ))
+    bounds = ",".join(f"{name}={start:x}:{end:x}" for name, (start, end) in sorted(spaces.items()))
+    pairs.extend(
+        (
+            ("image", image.sha256),
+            ("spaces", bounds),
+            ("access_sites", "v1"),
+        )
+    )
     hashes.save()
     return fingerprint.digest(pairs)
 
@@ -113,13 +122,21 @@ def census_copies(layout, spaces, root=repo.ROOT):
         for row in _read(base / l0.Census.file(kernel)):
             site = int(row["callsite"], 16)
             for column, address in sites.census_operands(row, data):
-                if row[f"k{column[-1]}"] not in {"copy", "shared_copy"} \
-                        or space_of(spaces, address) != "rom":
+                if (
+                    row[f"k{column[-1]}"] not in {"copy", "shared_copy"}
+                    or space_of(spaces, address) != "rom"
+                ):
                     continue
                 for func in owned.get(site, ()):
-                    found[(func, address)].append({
-                        "site": site, "mode": "copy", "operand": column[-2:],
-                        "kernel": int(row["kernel"], 16), "wrapper": int(row["wrapper"], 16)})
+                    found[(func, address)].append(
+                        {
+                            "site": site,
+                            "mode": "copy",
+                            "operand": column[-2:],
+                            "kernel": int(row["kernel"], 16),
+                            "wrapper": int(row["wrapper"], 16),
+                        }
+                    )
     return found
 
 
@@ -147,8 +164,11 @@ def _sites_from_accesses(accesses):
 def _build_access_sites(layout, spaces, root):
     by_loc = defaultdict(lambda: defaultdict(set))
     for ref in l0_store.iter_references(
-        layout.id, root, need_ordinal=False,
-        include_pool_reads=True, include_flow_refs=True,
+        layout.id,
+        root,
+        need_ordinal=False,
+        include_pool_reads=True,
+        include_flow_refs=True,
     ):
         kind = ref.ref_type
         if kind in CALL_REFERENCES:
@@ -201,7 +221,13 @@ def access_sites(layout_id, root=repo.ROOT):
     if not repo.has_l0(layout):
         return {}
     spaces = compile.spaces(repo.config(root))[layout.mcu]
-    if (derive.literal_pairs, census_copies, repo.layout, repo.images, repo.config) != _DEFAULT_DEPS:
+    if (
+        derive.literal_pairs,
+        census_copies,
+        repo.layout,
+        repo.images,
+        repo.config,
+    ) != _DEFAULT_DEPS:
         return _build_access_sites(layout, spaces, root)
     key = _access_sites_key(layout, spaces, root)
     return _load_access_sites(layout.id, root, key)
@@ -238,31 +264,45 @@ def l0_rows(layout, spaces, root=repo.ROOT):
     - `Location` at every accessed address inside the spaces of the MCU.
     """
     base = root / repo.L0 / layout.id
-    src = {name: (repo.L0 / layout.id / name).as_posix()
-           for name in ("funcs.csv", "calls.csv", "function_references.csv")}
+    src = {
+        name: (repo.L0 / layout.id / name).as_posix()
+        for name in ("funcs.csv", "calls.csv", "function_references.csv")
+    }
     key = lambda address: f"{layout.id}:{address:08x}"
     signatures = {row["addr"]: row for row in _read(base / "function_signatures.csv")}
     functions = []
     for row in _read(base / "funcs.csv"):
         address = int(row["addr"], 16)
         signature = signatures.get(row["addr"], {})
-        functions.append(properties({
-            "key": key(address), "layout": layout.id, "address": address,
-            "size": int(row["size"]), "thunk": row["is_thunk"] == "true",
-            "external": row["is_external"] == "true",
-            "instructions": int(signature["instructions"]) if signature else None,
-            "exact_sha256": signature.get("exact_sha256"),
-            "mnemonic_sha256": signature.get("mnemonic_sha256"),
-            "shape_sha256": signature.get("shape_sha256"),
-            "producer": "l0", "src": src["funcs.csv"],
-        }))
+        functions.append(
+            properties(
+                {
+                    "key": key(address),
+                    "layout": layout.id,
+                    "address": address,
+                    "size": int(row["size"]),
+                    "thunk": row["is_thunk"] == "true",
+                    "external": row["is_external"] == "true",
+                    "instructions": int(signature["instructions"]) if signature else None,
+                    "exact_sha256": signature.get("exact_sha256"),
+                    "mnemonic_sha256": signature.get("mnemonic_sha256"),
+                    "shape_sha256": signature.get("shape_sha256"),
+                    "producer": "l0",
+                    "src": src["funcs.csv"],
+                }
+            )
+        )
     call_sites = defaultdict(set)
     direct = defaultdict(list)
     outside = Counter()
     data = derive.image_bytes(layout, root)
     for ref in l0_store.iter_references(
-        layout.id, root, data=data, need_ordinal=False,
-        include_pool_reads=True, include_flow_refs=True,
+        layout.id,
+        root,
+        data=data,
+        need_ordinal=False,
+        include_pool_reads=True,
+        include_flow_refs=True,
     ):
         func, site = int(ref.func_addr, 16), int(ref.ins_addr, 16)
         target, kind = int(ref.ref_addr, 16), ref.ref_type
@@ -272,27 +312,44 @@ def l0_rows(layout, spaces, root=repo.ROOT):
         space = space_of(spaces, target)
         if space in ("ram", "io"):
             direct[(func, target)].append(
-                {"site": site, "mode": kind, "width": width_of(ref.mnemonic)})
+                {"site": site, "mode": kind, "width": width_of(ref.mnemonic)}
+            )
         elif space == "rom" and kind in POINTER_REFERENCES:
             direct[(func, target)].append({"site": site, "mode": kind})
         if kind == "read" and ref.width == 4 and ref.value_hex:
             literal = int(ref.value_hex, 16)
             if space_of(spaces, literal) in ("ram", "io"):
-                direct[(func, literal)].append({"site": site, "mode": "literal",
-                                                "pool": target})
+                direct[(func, literal)].append({"site": site, "mode": "literal", "pool": target})
     calls = []
     for row in _read(base / "calls.csv"):
         caller, callee = int(row["src"], 16), int(row["dst"], 16)
-        calls.append({"from": key(caller), "to": key(callee), "props": properties({
-            "sites": sorted(call_sites.get((caller, callee), ())),
-            "weight": 1, "producer": "l0", "src": src["calls.csv"]})})
+        calls.append(
+            {
+                "from": key(caller),
+                "to": key(callee),
+                "props": properties(
+                    {
+                        "sites": sorted(call_sites.get((caller, callee), ())),
+                        "weight": 1,
+                        "producer": "l0",
+                        "src": src["calls.csv"],
+                    }
+                ),
+            }
+        )
     derived = defaultdict(list)
     for pair in derive.literal_pairs(layout.id, root):
         if space_of(spaces, pair.address) is None:
             outside["derived"] += 1
             continue
-        site = {"site": pair.ins, "mode": pair.mode, "width": pair.size,
-                "literal": pair.literal, "pool": pair.pool, "base": pair.base}
+        site = {
+            "site": pair.ins,
+            "mode": pair.mode,
+            "width": pair.size,
+            "literal": pair.literal,
+            "pool": pair.pool,
+            "base": pair.base,
+        }
         if pair.indexed:
             site["indexed"] = True
         derived[(pair.func, pair.address)].append(site)
@@ -309,23 +366,32 @@ def l0_rows(layout, spaces, root=repo.ROOT):
             if rw_sites:
                 byte_ram_sites[(func, address)].extend(rw_sites)
     ram_masks = (
-        bitmasks.extract_layout_bitmasks(layout.id, byte_ram_sites, root)
-        if byte_ram_sites
-        else {}
+        bitmasks.extract_layout_bitmasks(layout.id, byte_ram_sites, root) if byte_ram_sites else {}
     )
     locations = {}
     accesses = []
-    for producer, found, origin in (("l0", direct, src["function_references.csv"]),
-                                    ("derived", derived, DERIVED_SRC),
-                                    ("census", census_copies(layout, spaces, root),
-                                     CENSUS_SRC)):
+    for producer, found, origin in (
+        ("l0", direct, src["function_references.csv"]),
+        ("derived", derived, DERIVED_SRC),
+        ("census", census_copies(layout, spaces, root), CENSUS_SRC),
+    ):
         for (func, address), sites in sorted(found.items()):
-            if address not in locations or producer == "l0" and \
-                    locations[address]["producer"] != "l0":
+            if (
+                address not in locations
+                or producer == "l0"
+                and locations[address]["producer"] != "l0"
+            ):
                 locations[address] = {
-                    "key": key(address), "layout": layout.id, "address": address,
-                    "space": space_of(spaces, address), "producer": producer, "src": origin}
-            sites = sorted((properties(site) for site in sites), key=lambda s: (s["site"], s["mode"]))
+                    "key": key(address),
+                    "layout": layout.id,
+                    "address": address,
+                    "space": space_of(spaces, address),
+                    "producer": producer,
+                    "src": origin,
+                }
+            sites = sorted(
+                (properties(site) for site in sites), key=lambda s: (s["site"], s["mode"])
+            )
             modes = sorted({site["mode"] for site in sites})
             acc_props = {"modes": modes, "sites": sites, "producer": producer, "src": origin}
             if (func, address) in ram_masks and RAM_ACCESS_MODES.intersection(modes):

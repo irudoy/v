@@ -33,7 +33,9 @@ PYTHON = set(_tracked("patches/*.py", "tools/*.py"))
 
 
 def test_every_test_directory_is_reachable():
-    directories = {_test_directory(path) for path in _tracked("patches", "tools") if "/tests/" in path}
+    directories = {
+        _test_directory(path) for path in _tracked("patches", "tools") if "/tests/" in path
+    }
     assert directories == _testpaths() | {JS_TESTS}
     assert {directory for subsystem in SUBSYSTEMS for directory in subsystem.pytest} == _testpaths()
     for directory in _testpaths():
@@ -97,9 +99,13 @@ def test_runtime_data_selects_the_complete_fast_contract():
 
 
 def test_patterns_keep_single_star_within_a_segment():
-    assert changed_tests.glob_pattern("tools/kb/src/**/*.py").fullmatch("tools/kb/src/kb/adapters/files.py")
+    assert changed_tests.glob_pattern("tools/kb/src/**/*.py").fullmatch(
+        "tools/kb/src/kb/adapters/files.py"
+    )
     assert changed_tests.glob_pattern("tools/kb/src/**/*.py").fullmatch("tools/kb/src/top.py")
-    assert not changed_tests.glob_pattern("tools/mapkit/*.py").fullmatch("tools/mapkit/tests/test_rom.py")
+    assert not changed_tests.glob_pattern("tools/mapkit/*.py").fullmatch(
+        "tools/mapkit/tests/test_rom.py"
+    )
     assert changed_tests.glob_pattern("patches/tests/**").fullmatch("patches/tests/fixtures/a.bin")
 
 
@@ -129,7 +135,9 @@ class _Calls:
 
 def test_unmapped_path_is_named_and_falls_back_to_make_test(monkeypatch, capsys):
     monkeypatch.setattr(
-        changed_tests, "changed_paths", lambda base: ("pyproject.toml", "tools/diagnostics/catalog.py")
+        changed_tests,
+        "changed_paths",
+        lambda base: ("pyproject.toml", "tools/diagnostics/catalog.py"),
     )
     calls = _Calls(capsys)
     monkeypatch.setattr(changed_tests.subprocess, "call", calls)
@@ -157,8 +165,7 @@ def test_file_level_narrowing_selects_only_importing_test_files():
     )
     assert "tools/tests/test_vendor_catalog.py" in vendor_targets
     assert all(
-        target.startswith("tools/tests/") and target.endswith(".py")
-        for target in vendor_targets
+        target.startswith("tools/tests/") and target.endswith(".py") for target in vendor_targets
     )
     assert "/".join(("tools", "tests", "test_rom_triage.py")) not in vendor_targets
 
@@ -178,7 +185,9 @@ def test_file_level_narrowing_selects_only_importing_test_files():
 
 def test_selected_targets_are_printed_before_they_run(monkeypatch, capsys):
     monkeypatch.setattr(
-        changed_tests, "changed_paths", lambda base: ("tools/vendor/build_catalog.py", "tools/pin-tracer/model.js")
+        changed_tests,
+        "changed_paths",
+        lambda base: ("tools/vendor/build_catalog.py", "tools/pin-tracer/model.js"),
     )
     calls = _Calls(capsys)
     monkeypatch.setattr(changed_tests.subprocess, "call", calls)
@@ -203,16 +212,32 @@ def test_directory_selection_uses_xdist_and_single_file_skips_xdist():
     )
     directory_cmd = changed_tests._pytest_command("uv run pytest", ("tools/tests",))
     assert directory_cmd[:7] == [
-        "uv", "run", "pytest", "-q", "-n", "auto", "--dist",
+        "uv",
+        "run",
+        "pytest",
+        "-q",
+        "-n",
+        "auto",
+        "--dist",
     ]
 
 
 def _repository(path):
     def git(*arguments):
         subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid",
-             "-c", "commit.gpgsign=false", *arguments],
-            cwd=path, check=True, capture_output=True,
+            [
+                "git",
+                "-c",
+                "user.name=t",
+                "-c",
+                "user.email=t@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                *arguments,
+            ],
+            cwd=path,
+            check=True,
+            capture_output=True,
         )
 
     git("init", "-q")
@@ -235,7 +260,10 @@ def test_changed_paths_join_commits_index_worktree_and_untracked(tmp_path):
     (tmp_path / "untracked.txt").write_text("u\n", encoding="utf-8")
     (tmp_path / "ignored.log").write_text("i\n", encoding="utf-8")
     assert changed_tests.changed_paths(root=tmp_path) == (
-        "base.txt", "committed.txt", "staged.txt", "untracked.txt",
+        "base.txt",
+        "committed.txt",
+        "staged.txt",
+        "untracked.txt",
     )
 
 

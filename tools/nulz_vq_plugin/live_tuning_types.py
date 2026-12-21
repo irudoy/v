@@ -131,9 +131,7 @@ def _parse_vq_direct_scalars(
                 width=width,
                 total_bytes=int(total_raw) if total_raw is not None else width,
                 allowed_sub_offs=(
-                    tuple(int(off) for off in allowed_raw)
-                    if allowed_raw is not None
-                    else (0,)
+                    tuple(int(off) for off in allowed_raw) if allowed_raw is not None else (0,)
                 ),
                 reject_zero=bool(item.get("reject_zero", False)),
                 requires_mscf=bool(item.get("requires_mscf", False)),
@@ -427,9 +425,7 @@ def default_session_key_for_fingerprint(fingerprint: int) -> int:
     """Derive the deterministic non-zero 32-bit session key from a build fingerprint."""
     if type(fingerprint) is not int or not (0 <= fingerprint <= 0xFFFFFFFF):
         raise ValueError(f"build fingerprint must be u32, got {fingerprint!r}")
-    digest = hashlib.sha256(
-        b"VQ-LIVE-TUNING-KEY-V1:" + struct.pack(">I", fingerprint)
-    ).digest()
+    digest = hashlib.sha256(b"VQ-LIVE-TUNING-KEY-V1:" + struct.pack(">I", fingerprint)).digest()
     key = int.from_bytes(digest[:4], "big")
     return key if key != 0 else 0xA55A5AA5
 
@@ -438,14 +434,11 @@ def default_session_key_for_fingerprint(fingerprint: int) -> int:
 class LiveTuningTransportProvider(Protocol):
     """Protocol implemented by CAN or simulated ``vq_ramtune_v1`` transports."""
 
-    def hello(self, page: int) -> Any:
-        ...
+    def hello(self, page: int) -> Any: ...
 
-    def unlock(self, key: int, mode: int = _DEFAULT_UNLOCK_MODE_UNLOCK) -> int:
-        ...
+    def unlock(self, key: int, mode: int = _DEFAULT_UNLOCK_MODE_UNLOCK) -> int: ...
 
-    def revert_all(self) -> int:
-        ...
+    def revert_all(self) -> int: ...
 
     def map_slot(
         self,
@@ -455,20 +448,15 @@ class LiveTuningTransportProvider(Protocol):
         length: int,
         flags: int,
         initial_bytes: bytes | None = None,
-    ) -> int:
-        ...
+    ) -> int: ...
 
-    def unmap_slot(self, slot: int) -> int:
-        ...
+    def unmap_slot(self, slot: int) -> int: ...
 
-    def write_small(self, pool_off: int, data: bytes, seq: int) -> int:
-        ...
+    def write_small(self, pool_off: int, data: bytes, seq: int) -> int: ...
 
-    def write_staging(self, slot: int, pool_off: int, data: bytes) -> int:
-        ...
+    def write_staging(self, slot: int, pool_off: int, data: bytes) -> int: ...
 
-    def write_ping_pong(self, slot: int, new_pool_off: int, data: bytes) -> int:
-        ...
+    def write_ping_pong(self, slot: int, new_pool_off: int, data: bytes) -> int: ...
 
     def scalar_set(
         self,
@@ -476,20 +464,15 @@ class LiveTuningTransportProvider(Protocol):
         sub_off: int,
         data: bytes,
         seq: int,
-    ) -> int:
-        ...
+    ) -> int: ...
 
-    def scalar_revert(self, scalar_id: int) -> int:
-        ...
+    def scalar_revert(self, scalar_id: int) -> int: ...
 
-    def read_bytes(self, region: int, offset: int, length: int) -> bytes:
-        ...
+    def read_bytes(self, region: int, offset: int, length: int) -> bytes: ...
 
-    def discover_slots(self) -> list[tuple[int, int, int, int, int, int]]:
-        ...
+    def discover_slots(self) -> list[tuple[int, int, int, int, int, int]]: ...
 
-    def default_session_key_for_fingerprint(self, fingerprint: int) -> int:
-        ...
+    def default_session_key_for_fingerprint(self, fingerprint: int) -> int: ...
 
 
 @dataclass(frozen=True)

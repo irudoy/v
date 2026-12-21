@@ -47,8 +47,21 @@ CANONICAL = "7mfk"
 FEATURE = "can_telemetry"
 FEATURE_KEYS = ("telemetry_profile", "full_rate_hz", "rotating_divisor")
 DOCUMENT_KEYS = frozenset({"schema_version", "rom", "signal", *FEATURE_KEYS})
-SIGNAL_KEYS = frozenset({"id", "domain", "label", "priority", "coverage", "current_fields",
-                         "sources", "widths", "dids", "evidence", "note"})
+SIGNAL_KEYS = frozenset(
+    {
+        "id",
+        "domain",
+        "label",
+        "priority",
+        "coverage",
+        "current_fields",
+        "sources",
+        "widths",
+        "dids",
+        "evidence",
+        "note",
+    }
+)
 SOURCE_KINDS = ("ram", "reg")
 
 
@@ -61,29 +74,43 @@ def _dids(numbers):
 
 
 def declare(b, root):
-    declare_signals(b, tomllib.loads((root / SIGNALS).read_text(encoding="utf-8")),
-                    SIGNALS.as_posix())
+    declare_signals(
+        b, tomllib.loads((root / SIGNALS).read_text(encoding="utf-8")), SIGNALS.as_posix()
+    )
 
 
 def declare_signals(b, document, src):
     if document.get("schema_version") != SCHEMA_VERSION:
-        b.issue("schema", src, "schema_version",
-                f"schema_version {document.get('schema_version')!r}; the adapter reads "
-                f"{SCHEMA_VERSION}")
+        b.issue(
+            "schema",
+            src,
+            "schema_version",
+            f"schema_version {document.get('schema_version')!r}; the adapter reads "
+            f"{SCHEMA_VERSION}",
+        )
         return
     for name in sorted(set(document) - DOCUMENT_KEYS):
         b.issue("schema", src, name, "unknown key")
     if document.get("rom") not in b.layouts[CANONICAL].images:
         b.issue("schema", src, "rom", f"{document.get('rom')!r} is no image of {CANONICAL}")
         return
-    b.entity("feature", FEATURE, src,
-             props={name: document[name] for name in FEATURE_KEYS if name in document})
+    b.entity(
+        "feature",
+        FEATURE,
+        src,
+        props={name: document[name] for name in FEATURE_KEYS if name in document},
+    )
     pending, owners = [], {}
     for index, item in enumerate(document.get("signal", ())):
         subject = f"signal.{item.get('id', index)}"
         if set(item) != SIGNAL_KEYS:
-            b.issue("schema", src, subject, f"missing {sorted(SIGNAL_KEYS - set(item))}; "
-                    f"unknown {sorted(set(item) - SIGNAL_KEYS)}")
+            b.issue(
+                "schema",
+                src,
+                subject,
+                f"missing {sorted(SIGNAL_KEYS - set(item))}; "
+                f"unknown {sorted(set(item) - SIGNAL_KEYS)}",
+            )
             continue
         if ("signal", item["id"]) in b.entities:
             b.issue("schema", src, subject, "a second signal of the id")
@@ -91,17 +118,37 @@ def declare_signals(b, document, src):
         if len(item["sources"]) != len(item["widths"]):
             b.issue("schema", src, subject, "sources and widths differ in length")
             continue
-        b.entity("signal", item["id"], src, props={
-            "title": item["label"], "domain": item["domain"], "priority": item["priority"],
-            "coverage": item["coverage"], "basis": item["evidence"], "note": item["note"]})
+        b.entity(
+            "signal",
+            item["id"],
+            src,
+            props={
+                "title": item["label"],
+                "domain": item["domain"],
+                "priority": item["priority"],
+                "coverage": item["coverage"],
+                "basis": item["evidence"],
+                "note": item["note"],
+            },
+        )
         for name in item["current_fields"]:
             if name in owners:
-                b.issue("schema", src, subject,
-                        f"field {name} belongs to both {owners[name]} and {item['id']}")
+                b.issue(
+                    "schema",
+                    src,
+                    subject,
+                    f"field {name} belongs to both {owners[name]} and {item['id']}",
+                )
                 continue
             owners[name] = item["id"]
-        pending.append((item["id"], tuple(zip(item["sources"], item["widths"])),
-                        frozenset(item["dids"]), frozenset(item["current_fields"])))
+        pending.append(
+            (
+                item["id"],
+                tuple(zip(item["sources"], item["widths"])),
+                frozenset(item["dids"]),
+                frozenset(item["current_fields"]),
+            )
+        )
     b.stash["signals"] = (src, pending)
     b.stash["signal_fields"] = owners
 
@@ -149,36 +196,61 @@ def relate_signals(b, held, serving):
         subject = f"signal.{slug}"
         observed, allocated, order = [], [], []
         for address, width in sources:
-            owner = next((feature for start, end, feature in feature_ram
-                          if start <= address < end), None)
+            owner = next(
+                (feature for start, end, feature in feature_ram if start <= address < end), None
+            )
             if owner is not None:
                 found = [ref for ref, size in held.get(address, ()) if size == width]
                 if not found:
-                    b.issue("references", src, subject, f"source {address:08x} lies in the "
-                            f"RAM of {owner} and names none of its allocations of {width} "
-                            f"bytes")
+                    b.issue(
+                        "references",
+                        src,
+                        subject,
+                        f"source {address:08x} lies in the "
+                        f"RAM of {owner} and names none of its allocations of {width} "
+                        f"bytes",
+                    )
                     continue
                 allocated.append(found[0])
                 order.append(found[0])
                 continue
             key = b.resolve(CANONICAL, address, SOURCE_KINDS, src)
             if key is None:
-                b.issue("references", src, subject,
-                        f"source {address:08x} is no RAM or register address of {CANONICAL}")
+                b.issue(
+                    "references",
+                    src,
+                    subject,
+                    f"source {address:08x} is no RAM or register address of {CANONICAL}",
+                )
                 continue
             key = b.symbol(key.layout, key.kind, key.address, src)
             b.keys(key, {"width": 8 * width}, src)
             observed.append(key)
             order.append(key)
-        b.entity("signal", slug, src, props={"observes": allocated} if allocated else None,
-                 refs={"observes": order} if order else None)
+        b.entity(
+            "signal",
+            slug,
+            src,
+            props={"observes": allocated} if allocated else None,
+            refs={"observes": order} if order else None,
+        )
         derived = set().union(*(returned.get(key, ()) for key in observed))
         if derived != dids:
-            b.issue("audit", src, subject, f"dids {_dids(dids)} differ from the DIDs that "
-                    f"return an observed meaning: {_dids(derived)}")
+            b.issue(
+                "audit",
+                src,
+                subject,
+                f"dids {_dids(dids)} differ from the DIDs that "
+                f"return an observed meaning: {_dids(derived)}",
+            )
         if serving[slug] != current:
-            b.issue("audit", src, subject, f"current_fields {sorted(current)} differ from the "
-                    f"fields whose signal it is: {sorted(serving[slug])}")
+            b.issue(
+                "audit",
+                src,
+                subject,
+                f"current_fields {sorted(current)} differ from the "
+                f"fields whose signal it is: {sorted(serving[slug])}",
+            )
 
 
 # Projection ----------------------------------------------------------------
@@ -194,8 +266,19 @@ HEADER = """\
 """
 # The keys of the catalog and of its signals in the order of the file.
 TOP = ("schema_version", "rom", *FEATURE_KEYS)
-SIGNAL_ORDER = ("id", "domain", "label", "priority", "coverage", "current_fields", "sources",
-                "widths", "dids", "evidence", "note")
+SIGNAL_ORDER = (
+    "id",
+    "domain",
+    "label",
+    "priority",
+    "coverage",
+    "current_fields",
+    "sources",
+    "widths",
+    "dids",
+    "evidence",
+    "note",
+)
 # The integer keys that the file writes in hexadecimal.
 HEXADECIMAL = {"sources": "0x{:08X}", "dids": "0x{:04X}"}
 
@@ -205,16 +288,22 @@ def place(entity):
     `core` to `research`, and by slug."""
     ranks = vocab.ENTITY_VOCABULARY["signal"]["priority"]
     priority = entity.props.get("priority")
-    return (entity.props.get("domain", ""),
-            ranks.index(priority) if priority in ranks else len(ranks), entity.slug)
+    return (
+        entity.props.get("domain", ""),
+        ranks.index(priority) if priority in ranks else len(ranks),
+        entity.slug,
+    )
 
 
 def returned(model):
     """{meaning key: the numbers of the DIDs whose `source` is the meaning}."""
     found = defaultdict(set)
     for link in model.links:
-        if link.type == "source" and link.owner.kind == "did" \
-                and isinstance(link.owner.props.get("number"), int):
+        if (
+            link.type == "source"
+            and link.owner.kind == "did"
+            and isinstance(link.owner.props.get("number"), int)
+        ):
             found[link.to.key].add(link.owner.props["number"])
     return found
 
@@ -229,16 +318,25 @@ def observed(model, entity, entries):
         if isinstance(item, SymbolKey):
             symbol = model.symbols.get(item)
             width = symbol.value("width") if symbol is not None else None
-            if (item.layout != CANONICAL or symbol is None or symbol.meaning is None
-                    or not isinstance(width, int) or width % 8):
-                raise KbError(f"{entity.key}: {item.key} is no {CANONICAL} symbol of a meaning "
-                              "with a width in bytes", code=3)
+            if (
+                item.layout != CANONICAL
+                or symbol is None
+                or symbol.meaning is None
+                or not isinstance(width, int)
+                or width % 8
+            ):
+                raise KbError(
+                    f"{entity.key}: {item.key} is no {CANONICAL} symbol of a meaning "
+                    "with a width in bytes",
+                    code=3,
+                )
             found.append((symbol.meaning.key, item.address, width // 8))
             continue
         entry = entries.get(item)
         if entry is None:
-            raise KbError(f"{entity.key}: {item!r} is no allocation of a {CANONICAL} target",
-                          code=3)
+            raise KbError(
+                f"{entity.key}: {item!r} is no allocation of a {CANONICAL} target", code=3
+            )
         found.append((item, int(entry["address"], 16), entry["width"]))
     return found
 
@@ -259,38 +357,58 @@ def catalog_document(model):
     feature = model.entities.get(("feature", FEATURE))
     if feature is None:
         raise KbError(f"the model holds no {FEATURE} feature", code=3)
-    entries = {f"{owner}.{name}": entry
-               for (owner, layout), target in sorted(model.targets.items())
-               if layout == CANONICAL
-               for name, entry in target.props.get("allocations", {}).items()}
+    entries = {
+        f"{owner}.{name}": entry
+        for (owner, layout), target in sorted(model.targets.items())
+        if layout == CANONICAL
+        for name, entry in target.props.get("allocations", {}).items()
+    }
     numbers = returned(model)
     serving = defaultdict(list)
     for field in telemetry.fields(model):
         for ref in field.refs.get("signal", ()):
             if isinstance(ref, tuple) and ref[0] == "signal":
                 serving[ref[1]].append(field)
-    document = {"schema_version": SCHEMA_VERSION, "rom": model.layouts[CANONICAL].image,
-                **{key: feature.props.get(key) for key in FEATURE_KEYS}, "signal": []}
+    document = {
+        "schema_version": SCHEMA_VERSION,
+        "rom": model.layouts[CANONICAL].image,
+        **{key: feature.props.get(key) for key in FEATURE_KEYS},
+        "signal": [],
+    }
     found = [entity for (kind, _), entity in model.entities.items() if kind == "signal"]
     for entity in sorted(found, key=place):
         props = entity.props
         sources = observed(model, entity, entries)
         fields, dids = [], []
         for source, _, _ in sources:
-            fields += [field.slug for field in serving[entity.slug]
-                       if _source(model, field) == source and field.slug not in fields]
+            fields += [
+                field.slug
+                for field in serving[entity.slug]
+                if _source(model, field) == source and field.slug not in fields
+            ]
             dids += [number for number in sorted(numbers.get(source, ())) if number not in dids]
         fields += [field.slug for field in serving[entity.slug] if field.slug not in fields]
         notes = props.get("note") or []
         if len(notes) != 1:
-            raise KbError(f"{entity.key}: the catalog holds one note of a signal, and it has "
-                          f"{len(notes)}", code=3)
-        document["signal"].append({
-            "id": entity.slug, "domain": props.get("domain"), "label": props.get("title"),
-            "priority": props.get("priority"), "coverage": props.get("coverage"),
-            "current_fields": fields, "sources": [address for _, address, _ in sources],
-            "widths": [width for _, _, width in sources], "dids": dids,
-            "evidence": props.get("basis"), "note": notes[0]})
+            raise KbError(
+                f"{entity.key}: the catalog holds one note of a signal, and it has {len(notes)}",
+                code=3,
+            )
+        document["signal"].append(
+            {
+                "id": entity.slug,
+                "domain": props.get("domain"),
+                "label": props.get("title"),
+                "priority": props.get("priority"),
+                "coverage": props.get("coverage"),
+                "current_fields": fields,
+                "sources": [address for _, address, _ in sources],
+                "widths": [width for _, _, width in sources],
+                "dids": dids,
+                "evidence": props.get("basis"),
+                "note": notes[0],
+            }
+        )
     return document
 
 
@@ -314,20 +432,24 @@ def _block(header, item, order, subject):
     missing = [key for key in order if item.get(key) is None]
     if unknown or missing:
         raise KbError(f"{subject}: unknown keys {unknown}, no value of {missing}", code=3)
-    return "\n".join(([header] if header else []) +
-                     [f"{key} = {_toml(key, item[key])}" for key in order])
+    return "\n".join(
+        ([header] if header else []) + [f"{key} = {_toml(key, item[key])}" for key in order]
+    )
 
 
 def render_catalog(document):
     """The text of `defs/registries/JK08A.tuning-signals.toml` from its document."""
     top = {key: value for key, value in document.items() if key != "signal"}
     blocks = [HEADER + "\n" + _block(None, top, TOP, "catalog")]
-    blocks += [_block("[[signal]]", item, SIGNAL_ORDER, f"signal.{item.get('id')}")
-               for item in document.get("signal", ())]
+    blocks += [
+        _block("[[signal]]", item, SIGNAL_ORDER, f"signal.{item.get('id')}")
+        for item in document.get("signal", ())
+    ]
     return "\n\n".join(blocks) + "\n"
 
 
 def catalog(root=repo.ROOT):
     """The text of `defs/registries/JK08A.tuning-signals.toml` from the model."""
     from kb import compile
+
     return render_catalog(catalog_document(compile.cached(root)))

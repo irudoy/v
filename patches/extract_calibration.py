@@ -64,9 +64,7 @@ class Extraction:
     telemetry: can_telemetry.Configuration | None
     unexpressed: tuple[tuple[str, str, int, dict], ...]
     map_switching: map_switching_cruise_free.CruiseFreeConfig | None = None
-    map_switching_eeprom: (
-        map_switching_eeprom.EepromPersistenceConfig | None
-    ) = None
+    map_switching_eeprom: map_switching_eeprom.EepromPersistenceConfig | None = None
     rotational_idle: rotational_idle.Calibration | None = None
     live_tuning: live_tuning.LiveTuningConfig | None = None
 
@@ -84,10 +82,7 @@ def fresh_build_reference(target):
     stock bytes, with each Map 2 through Map 5 slot holding Map 1."""
     data = bytearray(target.stock_image.data)
     for family in target.map_layout.families:
-        table = data[
-            family.canonical_address :
-            family.canonical_address + family.byte_length
-        ]
+        table = data[family.canonical_address : family.canonical_address + family.byte_length]
         for address in family.copies:
             data[address : address + family.byte_length] = table
     return bytes(data)
@@ -102,9 +97,7 @@ def _elements(source, reference, ranges):
             if differs and start is None:
                 start = offset
             elif not differs and start is not None:
-                elements.append(
-                    calibration_file.Element(start, bytes(source[start:offset]))
-                )
+                elements.append(calibration_file.Element(start, bytes(source[start:offset])))
                 start = None
     return tuple(elements)
 
@@ -115,17 +108,13 @@ def _rolling_settings(source, layout, state):
         endpoint = runtime_endpoints.historical_endpoint(state)
         schema = endpoint.configuration_schema_version
         try:
-            fields = runtime_endpoints.historical_configuration_fields(
-                record, schema
-            )
+            fields = runtime_endpoints.historical_configuration_fields(record, schema)
         except runtime_endpoints.EndpointError as error:
             raise ExtractionError(str(error)) from error
         return record, None, (("rolling_launch", state, schema, fields),)
     calibration = launch_control.Calibration.from_bytes(record)
     if not calibration.is_valid() or calibration.to_bytes() != record:
-        raise ExtractionError(
-            f"Launch Control record of endpoint {state!r} does not round trip"
-        )
+        raise ExtractionError(f"Launch Control record of endpoint {state!r} does not round trip")
     return record, calibration, ()
 
 
@@ -140,8 +129,7 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
     stock = target.stock_image.data
     if len(source) != len(stock):
         raise ExtractionError(
-            f"{source_name}: image has {len(source)} bytes, expected "
-            f"{len(stock)} for {selected}"
+            f"{source_name}: image has {len(source)} bytes, expected {len(stock)} for {selected}"
         )
     try:
         rom_checksums.require_valid(source, target.checksum_layout, source_name)
@@ -155,15 +143,10 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         ranges.write_offsets
         | ranges.checksum_offsets
         | runtime_endpoints.historical_write_offsets(selected)
-        | frozenset(
-            offset for item in ranges.window
-            for offset in range(item.start, item.end)
-        )
+        | frozenset(offset for item in ranges.window for offset in range(item.start, item.end))
     )
     outside = [
-        offset
-        for offset in byte_diff.diff_offsets_sorted(source, stock)
-        if offset not in permitted
+        offset for offset in byte_diff.diff_offsets_sorted(source, stock) if offset not in permitted
     ]
     if outside:
         raise ExtractionError(
@@ -176,9 +159,7 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         reference = stock
     else:
         try:
-            classification = runtime_endpoints.classify_runtime(
-                source, target, source_name
-            )
+            classification = runtime_endpoints.classify_runtime(source, target, source_name)
         except runtime_endpoints.EndpointError as error:
             raise ExtractionError(str(error)) from error
         map_state = "current"
@@ -206,9 +187,7 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         record = source[layout.configuration.start : layout.configuration.end]
         telemetry = can_telemetry.Configuration.from_bytes(record)
         if telemetry.to_bytes() != record:
-            raise ExtractionError(
-                f"{source_name}: CAN telemetry record does not round trip"
-            )
+            raise ExtractionError(f"{source_name}: CAN telemetry record does not round trip")
         settings.append(("can_telemetry", sha256(record)))
 
     map_switching_cfg = None
@@ -216,27 +195,16 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         cf_span = target.map_layout.cruise_free.config
         cf_record = bytes(source[cf_span.start : cf_span.end])
         if cf_record != bytes([0xFF]) * cf_span.size:
-            map_switching_cfg = (
-                map_switching_cruise_free.CruiseFreeConfig.from_bytes(
-                    cf_record
-                )
-            )
+            map_switching_cfg = map_switching_cruise_free.CruiseFreeConfig.from_bytes(cf_record)
             if map_switching_cfg.to_bytes() != cf_record:
-                raise ExtractionError(
-                    f"{source_name}: map_switching record does not round trip"
-                )
+                raise ExtractionError(f"{source_name}: map_switching record does not round trip")
     map_switching_ee_cfg = None
-    if (
-        map_state != ABSENT
-        and target.map_layout.eeprom_persistence is not None
-    ):
+    if map_state != ABSENT and target.map_layout.eeprom_persistence is not None:
         ee_span = target.map_layout.eeprom_persistence.config
         ee_record = bytes(source[ee_span.start : ee_span.end])
         if ee_record != bytes([0xFF]) * ee_span.size:
-            map_switching_ee_cfg = (
-                map_switching_eeprom.EepromPersistenceConfig.from_bytes(
-                    ee_record
-                )
+            map_switching_ee_cfg = map_switching_eeprom.EepromPersistenceConfig.from_bytes(
+                ee_record
             )
             if map_switching_ee_cfg.to_bytes() != ee_record:
                 raise ExtractionError(
@@ -248,26 +216,20 @@ def extract(source, *, rom=build_rom.AUTO_ROM, source_name="<memory>"):
         ri_record = bytes(source[ri_span.start : ri_span.end])
         rotational_idle_cfg = rotational_idle.Calibration.from_bytes(ri_record)
         if not rotational_idle_cfg.is_valid() or rotational_idle_cfg.to_bytes() != ri_record:
-            raise ExtractionError(
-                f"{source_name}: Rotational Idle record does not round trip"
-            )
+            raise ExtractionError(f"{source_name}: Rotational Idle record does not round trip")
     live_tuning_cfg = None
     if lt_state != ABSENT and target.live_tuning_layout is not None:
         lt_span = target.live_tuning_layout.configuration
         lt_record = bytes(source[lt_span.start : lt_span.end])
         try:
             live_tuning_cfg = live_tuning.decode_config(lt_record)
-            live_tuning.require_structural_config_for_rom(
-                selected, live_tuning_cfg
-            )
+            live_tuning.require_structural_config_for_rom(selected, live_tuning_cfg)
         except ValueError as error:
             raise ExtractionError(
                 f"{source_name}: Live Tuning record is invalid: {error}"
             ) from error
         if live_tuning.encode_config(live_tuning_cfg) != lt_record:
-            raise ExtractionError(
-                f"{source_name}: Live Tuning record does not round trip"
-            )
+            raise ExtractionError(f"{source_name}: Live Tuning record does not round trip")
     calibration = calibration_file.CalibrationFile(
         rom=selected,
         stock_sha256=sha256(stock),
@@ -306,18 +268,11 @@ def profile_bytes(extraction, name):
     )
     profile = build_rom.parse_profile(text.encode("utf-8"), name)
     telemetry = extraction.telemetry or can_telemetry.default_configuration()
-    expected_ms = (
-        extraction.map_switching
-        or map_switching_cruise_free.CruiseFreeConfig()
-    )
-    expected_ee = (
-        extraction.map_switching_eeprom
-        or map_switching_eeprom.EepromPersistenceConfig()
-    )
+    expected_ms = extraction.map_switching or map_switching_cruise_free.CruiseFreeConfig()
+    expected_ee = extraction.map_switching_eeprom or map_switching_eeprom.EepromPersistenceConfig()
     expected_ri = extraction.rotational_idle or rotational_idle.Calibration()
-    expected_lt = (
-        extraction.live_tuning
-        or build_rom._default_live_tuning_for_scope(extraction.calibration.rom)
+    expected_lt = extraction.live_tuning or build_rom._default_live_tuning_for_scope(
+        extraction.calibration.rom
     )
     if (
         profile.calibration != extraction.rolling
@@ -380,13 +335,9 @@ def main(argv=None):
             parser.error("input, calibration, and profile paths must differ")
         source = args.input.read_bytes()
         extraction = extract(source, rom=args.rom, source_name=str(args.input))
-        artifacts = {
-            paths[1]: calibration_file.dumps(extraction.calibration).encode("utf-8")
-        }
+        artifacts = {paths[1]: calibration_file.dumps(extraction.calibration).encode("utf-8")}
         if extraction.has_profile:
-            artifacts[paths[2]] = profile_bytes(
-                extraction, f"extracted-{args.input.stem}"
-            )
+            artifacts[paths[2]] = profile_bytes(extraction, f"extracted-{args.input.stem}")
         created = apply_map_switching._publish_artifacts(
             artifacts, paths[1], kind="calibration artifact"
         )
@@ -420,10 +371,7 @@ def main(argv=None):
         print("status=PARTIAL profile=not_written")
         return EXIT_SETTINGS_NOT_EXPRESSED
     if not extraction.has_profile:
-        print(
-            "status=PASS profile=not_written reason=source carries no "
-            "Rolling Launch settings"
-        )
+        print("status=PASS profile=not_written reason=source carries no Rolling Launch settings")
         return 0
     print("status=PASS")
     return 0

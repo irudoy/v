@@ -52,7 +52,9 @@ def _build_synthetic_sh7058(xor_off=0x96D4, sum_off=0x96DC, rtb_end=0x20800) -> 
     return data
 
 
-def _build_synthetic_sh7059(xor_off=0x9610, sum_off=0x9618, swid=b"8FZ3TEST1", break_vec=False) -> bytearray:
+def _build_synthetic_sh7059(
+    xor_off=0x9610, sum_off=0x9618, swid=b"8FZ3TEST1", break_vec=False
+) -> bytearray:
     data = bytearray(b"\x55\x66\x77\x88" * (rom_triage.SH7059_SIZE // 4))
     data[0x6F00:0x6F05] = b"12345"
     data[0x6F09 : 0x6F09 + len(swid)] = swid
@@ -117,9 +119,7 @@ class RomTriageUnitTest(unittest.TestCase):
     def test_synthetic_sh7059_runtime_a_16_byte_stride(self):
         for xor_off, sum_off in ((0x9AC4, 0x9AD4), (0x9AD4, 0x9AC4)):
             with self.subTest(xor_off=hex(xor_off), sum_off=hex(sum_off)):
-                data = _build_synthetic_sh7059(
-                    xor_off=xor_off, sum_off=sum_off, swid=b"8VQVC2N3"
-                )
+                data = _build_synthetic_sh7059(xor_off=xor_off, sum_off=sum_off, swid=b"8VQVC2N3")
                 audit = rom_triage.audit_checksums(bytes(data), ("8VQVC2N3",))
                 self.assertTrue(audit.valid, f"unexpected failures: {audit.failures}")
                 self.assertEqual(audit.runtime_a_variant, "sh7059")
@@ -135,12 +135,17 @@ class RomTriageUnitTest(unittest.TestCase):
         self.assertEqual(rom_triage._decode_hieolpg(bytes(buf)), "2011-08-09 06:58")
 
     def test_measure_interp_relocation_finds_relocated_kernel(self):
-        kernel = bytes((i * 37 + 13) & 0xFF for i in range(rom_triage.KERNEL_SPAN + rom_triage.KERNEL_WINDOW_SIZE))
+        kernel = bytes(
+            (i * 37 + 13) & 0xFF
+            for i in range(rom_triage.KERNEL_SPAN + rom_triage.KERNEL_WINDOW_SIZE)
+        )
         windows = tuple(
             kernel[off : off + rom_triage.KERNEL_WINDOW_SIZE]
             for off in range(0, rom_triage.KERNEL_SPAN, rom_triage.KERNEL_STRIDE)
         )
-        prefilter = tuple(kernel[off : off + 16] for off in range(0, rom_triage.KERNEL_SPAN + 16, 16))
+        prefilter = tuple(
+            kernel[off : off + 16] for off in range(0, rom_triage.KERNEL_SPAN + 16, 16)
+        )
         anchor = rom_triage.AnchorEntry(
             rom="SRC",
             layout="src",
@@ -165,37 +170,61 @@ class RomTriageUnitTest(unittest.TestCase):
         self.assertIsNone(empty.kernels[0].candidate_target)
 
     def test_classify_branch_rules(self):
-        ok_cs = rom_triage.ChecksumAudit(True, True, None, None, False, "sh7058", 0x96D4, 0x96DC, 0x2259C, True, ())
-        bad_cs = rom_triage.ChecksumAudit(False, True, None, None, False, None, None, None, None, False, ("sum16_a",))
+        ok_cs = rom_triage.ChecksumAudit(
+            True, True, None, None, False, "sh7058", 0x96D4, 0x96DC, 0x2259C, True, ()
+        )
+        bad_cs = rom_triage.ChecksumAudit(
+            False, True, None, None, False, None, None, None, None, False, ("sum16_a",)
+        )
         ok_dtc = rom_triage.DtcProbe(True, 0x1C000, 200, 40, 10, None)
         bad_dtc = rom_triage.DtcProbe(False, None, None, None, None, "no descriptor table found")
         full_interp = rom_triage.InterpRelocation("JK08A", "7mfk", 13, 13, 80, 128, ())
         no_interp = rom_triage.InterpRelocation("JK08A", "7mfk", 0, 13, 0, 0, ())
 
         self.assertEqual(rom_triage.classify_branch("unknown", ok_cs, None, None, ok_dtc)[0], "E")
-        self.assertEqual(rom_triage.classify_branch("SH7058", bad_cs, None, full_interp, ok_dtc)[0], "E")
-        self.assertEqual(rom_triage.classify_branch("SH7058", ok_cs, None, full_interp, bad_dtc)[0], "E")
+        self.assertEqual(
+            rom_triage.classify_branch("SH7058", bad_cs, None, full_interp, ok_dtc)[0], "E"
+        )
+        self.assertEqual(
+            rom_triage.classify_branch("SH7058", ok_cs, None, full_interp, bad_dtc)[0], "E"
+        )
         self.assertEqual(
             rom_triage.classify_branch(
-                "SH7058", ok_cs, rom_triage.AnchorHomology("JK08A", "7mfk", True, True, 1.0, 1.0, 1.0), full_interp, ok_dtc
+                "SH7058",
+                ok_cs,
+                rom_triage.AnchorHomology("JK08A", "7mfk", True, True, 1.0, 1.0, 1.0),
+                full_interp,
+                ok_dtc,
             )[0],
             "A",
         )
         self.assertEqual(
             rom_triage.classify_branch(
-                "SH7058", ok_cs, rom_triage.AnchorHomology("JK08A", "7mfk", False, False, 0.87, 0.87, 0.87), full_interp, ok_dtc
+                "SH7058",
+                ok_cs,
+                rom_triage.AnchorHomology("JK08A", "7mfk", False, False, 0.87, 0.87, 0.87),
+                full_interp,
+                ok_dtc,
             )[0],
             "B",
         )
         self.assertEqual(
             rom_triage.classify_branch(
-                "SH7058", ok_cs, rom_triage.AnchorHomology("JK08A", "7mfk", False, False, 0.20, 0.20, 0.20), full_interp, ok_dtc
+                "SH7058",
+                ok_cs,
+                rom_triage.AnchorHomology("JK08A", "7mfk", False, False, 0.20, 0.20, 0.20),
+                full_interp,
+                ok_dtc,
             )[0],
             "C",
         )
         self.assertEqual(
             rom_triage.classify_branch(
-                "SH7058", ok_cs, rom_triage.AnchorHomology("JK08A", "7mfk", False, False, 0.01, 0.01, 0.01), no_interp, ok_dtc
+                "SH7058",
+                ok_cs,
+                rom_triage.AnchorHomology("JK08A", "7mfk", False, False, 0.01, 0.01, 0.01),
+                no_interp,
+                ok_dtc,
             )[0],
             "D",
         )

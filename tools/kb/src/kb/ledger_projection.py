@@ -25,15 +25,32 @@ CURATED_HEADER = """# Curated function names of layout 7mfk, whose L0 image is J
 # function plate comment and holds no comma).
 """
 PLACEMENT = ("addr", "record_addr", "index", "attribute_addr", "stock_attribute")
-COLUMNS = {"semantics": "summary", "units": "unit", "confidence": "level",
-           "contract_conf": "contract_level", "family": "access", "width": "cols",
-           "height": "rows", "storagetype": "storage", "kind": "quantity",
-           "scale_expr": "scale", "to_byte": "to_raw", "scale_conf": "scale_level",
-           "dtc": "code", "disabled_attribute": "disabled"}
+COLUMNS = {
+    "semantics": "summary",
+    "units": "unit",
+    "confidence": "level",
+    "contract_conf": "contract_level",
+    "family": "access",
+    "width": "cols",
+    "height": "rows",
+    "storagetype": "storage",
+    "kind": "quantity",
+    "scale_expr": "scale",
+    "to_byte": "to_raw",
+    "scale_conf": "scale_level",
+    "dtc": "code",
+    "disabled_attribute": "disabled",
+}
 LABELS = {"fn": "Func", "ram": "Reg", "reg": "Reg", "tbl": "Map", "axis": "Axis"}
-REGISTRY_KINDS = {"funcs": ("fn",), "vars": ("ram", "reg"), "findings": ("tbl",),
-                  "axes": ("axis",), "dtc": ("dtc",), "curated": ("fn",),
-                  "diagnostic-bindings": tuple(LABELS)}
+REGISTRY_KINDS = {
+    "funcs": ("fn",),
+    "vars": ("ram", "reg"),
+    "findings": ("tbl",),
+    "axes": ("axis",),
+    "dtc": ("dtc",),
+    "curated": ("fn",),
+    "diagnostic-bindings": tuple(LABELS),
+}
 
 
 def subject(model, registry, row):
@@ -41,23 +58,31 @@ def subject(model, registry, row):
     if registry == "diagnostic-bindings":
         address = int(row["firmware_addr"], 16)
         kinds = ledgers.LEGACY_KINDS[row["firmware_label"]]
-        return next(model.symbols[SymbolKey(ledgers.LAYOUT, kind, address)]
-                    for kind in kinds if SymbolKey(ledgers.LAYOUT, kind, address) in model.symbols)
+        return next(
+            model.symbols[SymbolKey(ledgers.LAYOUT, kind, address)]
+            for kind in kinds
+            if SymbolKey(ledgers.LAYOUT, kind, address) in model.symbols
+        )
     kind = {"funcs": "fn", "findings": "tbl", "axes": "axis", "dtc": "dtc"}.get(registry)
     address = int(row["record_addr"] if registry == "dtc" else row["addr"], 16)
     if kind:
         return model.symbols[SymbolKey(ledgers.LAYOUT, kind, address)]
-    return next(model.symbols[SymbolKey(ledgers.LAYOUT, kind, address)] for kind in ("ram", "reg")
-                if SymbolKey(ledgers.LAYOUT, kind, address) in model.symbols)
+    return next(
+        model.symbols[SymbolKey(ledgers.LAYOUT, kind, address)]
+        for kind in ("ram", "reg")
+        if SymbolKey(ledgers.LAYOUT, kind, address) in model.symbols
+    )
 
 
 def _offset(symbol, address, value, text):
     """The selected spelling of a numeric offset, validated against its fact."""
     text = str(value) if text is None else text
-    if (not isinstance(text, str) or not tokens.INDIRECT_BASE.fullmatch(address + "+" + text)
-            or int(text, 16 if text.startswith("0x") else 10) != value):
-        raise KbError(f"{symbol.key.key}: ledger offset spelling disagrees with its value",
-                      code=3)
+    if (
+        not isinstance(text, str)
+        or not tokens.INDIRECT_BASE.fullmatch(address + "+" + text)
+        or int(text, 16 if text.startswith("0x") else 10) != value
+    ):
+        raise KbError(f"{symbol.key.key}: ledger offset spelling disagrees with its value", code=3)
     return text
 
 
@@ -84,7 +109,7 @@ def terminal(model, symbol, item, offset_text=None, meaning_index=None):
     if kind == "indirect":
         if item.get("mode") != "base":
             raise KbError(f"{symbol.key.key}: a ledger indirect token requires mode base", code=3)
-        address = item['at'].split(':')[1]
+        address = item["at"].split(":")[1]
         return f"indirect_base:{address}+{_offset(symbol, address, item['value'], offset_text)}"
     if kind == "test":
         return f"test:{item['path']}#{item['key']}"
@@ -110,33 +135,43 @@ def terminal(model, symbol, item, offset_text=None, meaning_index=None):
 
 def dependency(model, symbol, item, lookup=None):
     """Project a selected claim only while the corresponding link holds."""
-    to = (lookup[0].get(item["to"]) if lookup is not None else
-          next((meaning for meaning in model.meanings if meaning.key == item["to"]), None))
+    to = (
+        lookup[0].get(item["to"])
+        if lookup is not None
+        else next((meaning for meaning in model.meanings if meaning.key == item["to"]), None)
+    )
     if to is None or ledgers.LAYOUT not in to.symbols:
-        raise KbError(f"{symbol.key.key}: ledger dependency {item['to']} has no 7mfk symbol", code=3)
+        raise KbError(
+            f"{symbol.key.key}: ledger dependency {item['to']} has no 7mfk symbol", code=3
+        )
     target, role = to.symbols[ledgers.LAYOUT], item["role"]
-    if (role not in tokens.DEPENDENCY or role == "trace"
-            or item["supports"] not in tokens.SUPPORTS.values()
-            or item["relies"] not in vocab.RELIES
-            or item["end"] not in ("owner", "to") or item["type"] not in vocab.LINK_TYPES):
+    if (
+        role not in tokens.DEPENDENCY
+        or role == "trace"
+        or item["supports"] not in tokens.SUPPORTS.values()
+        or item["relies"] not in vocab.RELIES
+        or item["end"] not in ("owner", "to")
+        or item["type"] not in vocab.LINK_TYPES
+    ):
         raise KbError(f"{symbol.key.key}: invalid ledger dependency end or type", code=3)
     offset = item.get("offset")
-    if offset is not None and (isinstance(offset, bool) or not isinstance(offset, int)
-                               or offset < 0):
+    if offset is not None and (
+        isinstance(offset, bool) or not isinstance(offset, int) or offset < 0
+    ):
         raise KbError(f"{symbol.key.key}: invalid ledger dependency offset", code=3)
     row_tokens = {}
     if role == "from_map" and symbol.kind in ("ram", "reg"):
         if item["type"] in ("index", "lookup"):
             row_tokens[target.layout, target.address] = {
-                ("indexed_by" if item["type"] == "index" else "writes", symbol.address)}
+                ("indexed_by" if item["type"] == "index" else "writes", symbol.address)
+            }
     token = tokens.Token(role, "", target.address, offset, item["relies"])
-    _, type_, _, end, props = ledgers.dependency(symbol.key, target.key, token,
-                                               item["supports"], row_tokens)
+    _, type_, _, end, props = ledgers.dependency(
+        symbol.key, target.key, token, item["supports"], row_tokens
+    )
     if (type_, end, props.get("role")) != (item["type"], item["end"], item.get("link_role")):
-        raise KbError(f"{symbol.key.key}: ledger dependency disagrees with its token role",
-                      code=3)
-    owner, other = ((symbol.meaning, to) if item["end"] == "owner"
-                    else (to, symbol.meaning))
+        raise KbError(f"{symbol.key.key}: ledger dependency disagrees with its token role", code=3)
+    owner, other = (symbol.meaning, to) if item["end"] == "owner" else (to, symbol.meaning)
     prefix = "reverse_" if item["end"] == "to" else ""
     expected_offset = (offset or 0) if item["type"] == "base" else None
 
@@ -144,26 +179,47 @@ def dependency(model, symbol, item, lookup=None):
         relies = props.get(prefix + "relies")
         supports = props.get(prefix + "supports", "identity")
         supports = supports if isinstance(supports, list) else [supports]
-        return (relies in vocab.RELIES and item["relies"] in vocab.RELIES
-                and vocab.RELIES.index(relies) >= vocab.RELIES.index(item["relies"])
-                and item["supports"] in supports
-                and ("link_role" not in item or item["link_role"] in roles))
+        return (
+            relies in vocab.RELIES
+            and item["relies"] in vocab.RELIES
+            and vocab.RELIES.index(relies) >= vocab.RELIES.index(item["relies"])
+            and item["supports"] in supports
+            and ("link_role" not in item or item["link_role"] in roles)
+        )
 
-    candidates = [link for link in (lookup[1].get(id(owner), ()) if lookup is not None
-                                    else model.links)
-                  if link.owner is owner and link.to is other and link.type == item["type"]
-                  and link.offset == expected_offset and ledgers.LAYOUT in link.stated
-                  and claims(link.props, link.roles)]
+    candidates = [
+        link
+        for link in (lookup[1].get(id(owner), ()) if lookup is not None else model.links)
+        if link.owner is owner
+        and link.to is other
+        and link.type == item["type"]
+        and link.offset == expected_offset
+        and ledgers.LAYOUT in link.stated
+        and claims(link.props, link.roles)
+    ]
     self_claim = owner is other and any(
-        model.by_node.get(fact.owner) is owner and fact.type == item["type"]
+        model.by_node.get(fact.owner) is owner
+        and fact.type == item["type"]
         and fact.props.get("offset") == expected_offset
         and ledgers.LAYOUT in (fact.layouts or (getattr(fact.owner, "layout", owner.home),))
-        and claims({("reverse_" + key if fact.stated == "to" and key in ("relies", "supports")
-                     else key): value for key, value in fact.props.items()},
-                   {fact.props.get("role")}) for fact in model.self_links)
+        and claims(
+            {
+                (
+                    "reverse_" + key
+                    if fact.stated == "to" and key in ("relies", "supports")
+                    else key
+                ): value
+                for key, value in fact.props.items()
+            },
+            {fact.props.get("role")},
+        )
+        for fact in model.self_links
+    )
     if not candidates and not self_claim:
-        raise KbError(f"{symbol.key.key}: ledger dependency {item['to']} has no matching "
-                      "link and claim", code=3)
+        raise KbError(
+            f"{symbol.key.key}: ledger dependency {item['to']} has no matching link and claim",
+            code=3,
+        )
     prop = next(key for key, value in tokens.RELIES.items() if value == item["relies"])
     address = f"{target.address:08x}"
     if offset is not None:
@@ -177,9 +233,17 @@ def _notes(value):
 
 def _indices(symbol, selected, values, label):
     """A view selects existing entries with nonnegative, unique integer indices."""
-    if (not isinstance(selected, list) or any(isinstance(index, bool)
-            or not isinstance(index, int) or index < 0 or index >= len(values)
-            for index in selected) or len(set(selected)) != len(selected)):
+    if (
+        not isinstance(selected, list)
+        or any(
+            isinstance(index, bool)
+            or not isinstance(index, int)
+            or index < 0
+            or index >= len(values)
+            for index in selected
+        )
+        or len(set(selected)) != len(selected)
+    ):
         raise KbError(f"{symbol.key.key}: invalid {label} selection", code=3)
     return [values[index] for index in selected]
 
@@ -192,8 +256,13 @@ def _row(model, symbol, document, marker, lookup=None):
         if column not in row:
             raise KbError(f"{symbol.key.key}: unknown {registry} column {column}", code=3)
         if column == "accessor":
-            links = [link for link in symbol.meaning.links if link.owner is symbol.meaning
-                     and link.type == "reader" and "accessor" in link.roles]
+            links = [
+                link
+                for link in symbol.meaning.links
+                if link.owner is symbol.meaning
+                and link.type == "reader"
+                and "accessor" in link.roles
+            ]
             if len(links) != 1:
                 raise KbError(f"{symbol.key.key}: {len(links)} accessor links", code=3)
             value = f"{links[0].to.symbols[ledgers.LAYOUT].address:08x}"
@@ -201,7 +270,9 @@ def _row(model, symbol, document, marker, lookup=None):
             value = marker.get("name", symbol.meaning.name)
             known = {symbol.meaning.name, *(name for name, _, _ in symbol.meaning.other_names)}
             if value not in known:
-                raise KbError(f"{symbol.key.key}: ledger name is neither current nor former", code=3)
+                raise KbError(
+                    f"{symbol.key.key}: ledger name is neither current nor former", code=3
+                )
         elif column == "note" and registry == "dtc":
             value = symbol.value("title")
         elif column == "units" and "storage_description" in marker:
@@ -220,10 +291,15 @@ def _row(model, symbol, document, marker, lookup=None):
     offsets = {}
     for selected in marker.get("offset", ()):
         index = selected["evidence"]
-        if (isinstance(index, bool) or not isinstance(index, int) or index < 0
-                or index >= len(entry.get("evidence", ()))
-                or entry["evidence"][index].get("kind") != "indirect" or index in offsets
-                or not any(index in marker.get(supports, ()) for supports in tokens.SUPPORTS.values())):
+        if (
+            isinstance(index, bool)
+            or not isinstance(index, int)
+            or index < 0
+            or index >= len(entry.get("evidence", ()))
+            or entry["evidence"][index].get("kind") != "indirect"
+            or index in offsets
+            or not any(index in marker.get(supports, ()) for supports in tokens.SUPPORTS.values())
+        ):
             raise KbError(f"{symbol.key.key}: invalid ledger offset selection", code=3)
         offsets[index] = selected["text"]
     for column, supports in tokens.SUPPORTS.items():
@@ -234,33 +310,56 @@ def _row(model, symbol, document, marker, lookup=None):
             items = _indices(symbol, indices, entry.get("evidence", []), column)
             if any(item.get("supports", "identity") != supports for item in items):
                 raise KbError(f"{symbol.key.key}: {column} selects another claim", code=3)
-            selected = [terminal(model, symbol, item, offsets.get(index),
-                                 lookup[2] if lookup is not None else None)
-                        for index, item in zip(indices, items)]
+            selected = [
+                terminal(
+                    model,
+                    symbol,
+                    item,
+                    offsets.get(index),
+                    lookup[2] if lookup is not None else None,
+                )
+                for index, item in zip(indices, items)
+            ]
         except (IndexError, KeyError, TypeError) as error:
             raise KbError(f"{symbol.key.key}: invalid {column} selection", code=3) from error
-        selected += [dependency(model, symbol, item, lookup) for item in marker.get("dependency", ())
-                     if item["supports"] == supports]
+        selected += [
+            dependency(model, symbol, item, lookup)
+            for item in marker.get("dependency", ())
+            if item["supports"] == supports
+        ]
         row[column] = tokens.canonical("; ".join(selected))
     if registry == "dtc":
         row["index"] = str(symbol.value("index"))
         row["attribute_addr"] = str(symbol.value("attribute"))
         address = int(row["attribute_addr"], 16)
         row["stock_attribute"] = match.layout_image_bytes(model, ledgers.LAYOUT)[
-            address:address + 2].hex()
+            address : address + 2
+        ].hex()
     return row
 
 
 def _diagnostic(model, symbol, binding, meaning_index=None):
-    row = {"id": binding["id"], "kind": binding["kind"],
-           "firmware_label": LABELS[symbol.kind], "firmware_addr": f"{symbol.address:08x}",
-           "diagnostic_label": binding["label"], "diagnostic_key": binding["key"],
-           "source_claim_label": binding["claim"]["label"],
-           "source_claim_id": binding["claim"]["id"], "confidence": binding["level"],
-           "applicability": binding["applicability"], "rom_scope": binding["scope"],
-           "priority": str(binding["priority"]), "note": binding["note"]}
-    row["evidence"] = tokens.canonical("; ".join(terminal(model, symbol, item, meaning_index=meaning_index)
-                                                for item in binding["evidence"]))
+    row = {
+        "id": binding["id"],
+        "kind": binding["kind"],
+        "firmware_label": LABELS[symbol.kind],
+        "firmware_addr": f"{symbol.address:08x}",
+        "diagnostic_label": binding["label"],
+        "diagnostic_key": binding["key"],
+        "source_claim_label": binding["claim"]["label"],
+        "source_claim_id": binding["claim"]["id"],
+        "confidence": binding["level"],
+        "applicability": binding["applicability"],
+        "rom_scope": binding["scope"],
+        "priority": str(binding["priority"]),
+        "note": binding["note"],
+    }
+    row["evidence"] = tokens.canonical(
+        "; ".join(
+            terminal(model, symbol, item, meaning_index=meaning_index)
+            for item in binding["evidence"]
+        )
+    )
     return row
 
 
@@ -286,18 +385,29 @@ def render(model):
         document = store.load(model.root, src, model.overlay)
         for marker in markers:
             registry, order = marker.get("registry"), marker.get("order")
-            if (registry not in HEADERS or isinstance(order, bool) or not isinstance(order, int)
-                    or order < 0 or symbol.kind not in REGISTRY_KINDS[registry]
-                    or (order in orders[registry]
-                        if type(order) is int and registry not in unusual_orders
-                        else any(index == order for index, _ in rows[registry]))):
+            if (
+                registry not in HEADERS
+                or isinstance(order, bool)
+                or not isinstance(order, int)
+                or order < 0
+                or symbol.kind not in REGISTRY_KINDS[registry]
+                or (
+                    order in orders[registry]
+                    if type(order) is int and registry not in unusual_orders
+                    else any(index == order for index, _ in rows[registry])
+                )
+            ):
                 raise KbError(f"{symbol.key.key}: invalid or duplicate ledger row selector", code=3)
             if marker["registry"] == "diagnostic-bindings":
-                bindings = [item for item in meaning.tables.get("diagnostic", ())
-                            if item["id"] == marker.get("binding")]
+                bindings = [
+                    item
+                    for item in meaning.tables.get("diagnostic", ())
+                    if item["id"] == marker.get("binding")
+                ]
                 if len(bindings) != 1:
-                    raise KbError(f"{symbol.key.key}: ledger selects no unique diagnostic binding",
-                                  code=3)
+                    raise KbError(
+                        f"{symbol.key.key}: ledger selects no unique diagnostic binding", code=3
+                    )
                 row = _diagnostic(model, symbol, bindings[0], lookup[2])
             else:
                 row = _row(model, symbol, document, marker, lookup)
@@ -325,8 +435,11 @@ def render(model):
 
 def registries(root=repo.ROOT):
     """The six JK08A registries of the current compiler model."""
-    return {path: text for path, text in render(compile.cached(root)).items()
-            if path.startswith("defs/")}
+    return {
+        path: text
+        for path, text in render(compile.cached(root)).items()
+        if path.startswith("defs/")
+    }
 
 
 def curated_names(root=repo.ROOT):
@@ -336,21 +449,30 @@ def curated_names(root=repo.ROOT):
 
 def validate_conversion(path, original, generated):
     """Only process history may leave a canonical CSV; all facts remain."""
+
     def read(text):
-        return list(csv.DictReader(line for line in io.StringIO(text)
-                                   if not line.startswith("#")))
+        return list(csv.DictReader(line for line in io.StringIO(text) if not line.startswith("#")))
+
     old, new = read(original), read(generated)
     for row in old:
         for column in tokens.SUPPORTS:
             if column in row:
-                row[column] = tokens.canonical("; ".join(token.text for token in tokens.parse(
-                    row[column]) if token.role not in tokens.PROCESS))
+                row[column] = tokens.canonical(
+                    "; ".join(
+                        token.text
+                        for token in tokens.parse(row[column])
+                        if token.role not in tokens.PROCESS
+                    )
+                )
     if old != new:
         changed = [row for row in old if row not in new]
         added = [row for row in new if row not in old]
-        raise KbError(f"{path}: conversion changes {len(changed)} source rows and adds "
-                      f"{len(added)} rows; nothing is written\n"
-                      + "\n".join(repr(row) for row in [*changed[:2], *added[:2]]), code=3)
+        raise KbError(
+            f"{path}: conversion changes {len(changed)} source rows and adds "
+            f"{len(added)} rows; nothing is written\n"
+            + "\n".join(repr(row) for row in [*changed[:2], *added[:2]]),
+            code=3,
+        )
 
 
 def normalize(text):

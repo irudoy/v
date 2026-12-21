@@ -45,9 +45,7 @@ class BindingSourceTest(unittest.TestCase):
         self.assertEqual(rows[0]["applicability"], "homologous_community")
 
     def test_every_claim_requires_machine_anchor(self):
-        with self.assertRaisesRegex(
-            bindings.BindingError, "machine-address anchor"
-        ):
+        with self.assertRaisesRegex(bindings.BindingError, "machine-address anchor"):
             bindings.validate_rows(
                 [
                     self.row(
@@ -60,9 +58,7 @@ class BindingSourceTest(unittest.TestCase):
 
     def test_silicon_confidence_is_outside_static_scope(self):
         with self.assertRaisesRegex(bindings.BindingError, "confidence"):
-            bindings.validate_rows(
-                [self.row(confidence="silicon")], "fixture.csv"
-            )
+            bindings.validate_rows([self.row(confidence="silicon")], "fixture.csv")
 
     def test_source_claim_must_match_diagnostic_type(self):
         with self.assertRaisesRegex(bindings.BindingError, "cannot support"):
@@ -72,9 +68,7 @@ class BindingSourceTest(unittest.TestCase):
             )
 
     def test_exact_rom_rows_do_not_inherit(self):
-        model = rom_sources.SourceModel(
-            target="JK03A", source="JK08A", kind="exact-code"
-        )
+        model = rom_sources.SourceModel(target="JK03A", source="JK08A", kind="exact-code")
         rows = bindings.validate_rows(
             [
                 self.row(id="shared"),
@@ -90,29 +84,25 @@ class BindingSourceTest(unittest.TestCase):
             "defs/registries/JK08A.diagnostic-bindings.csv"
         )
         rows = bindings.validate_rows(bindings.read_rows(path), path)
-        inherited = bindings.materialize_rows(
-            rom_sources.resolve("JK03A"), rows
-        )
+        inherited = bindings.materialize_rows(rom_sources.resolve("JK03A"), rows)
         self.assertEqual(len(rows), 205)
         self.assertEqual(len(inherited), 60)
-        self.assertEqual(
-            sum(row["rom_scope"] == "exact-rom" for row in rows), 145
-        )
-        self.assertTrue(
-            any(row["kind"] == "calibration_context" for row in rows)
-        )
+        self.assertEqual(sum(row["rom_scope"] == "exact-rom" for row in rows), 145)
+        self.assertTrue(any(row["kind"] == "calibration_context" for row in rows))
         self.assertEqual(
             {
                 row["id"]
                 for row in rows
-                if row["id"].startswith((
-                    "ignition-timing-did-",
-                    "short-term-fuel-trim-",
-                    "long-term-fuel-trim-",
-                    "injection-pulse-",
-                    "intake-valve-timing-bank-",
-                    "accelerator-pedal-position-",
-                ))
+                if row["id"].startswith(
+                    (
+                        "ignition-timing-did-",
+                        "short-term-fuel-trim-",
+                        "long-term-fuel-trim-",
+                        "injection-pulse-",
+                        "intake-valve-timing-bank-",
+                        "accelerator-pedal-position-",
+                    )
+                )
             },
             {
                 "ignition-timing-did-1107",
@@ -165,8 +155,7 @@ class BindingSourceTest(unittest.TestCase):
         )
         self.assertEqual(
             by_id["power-balance-mask-iolid-0c"]["source_claim_id"],
-            "ecudocs-p32m-997c5a9:data:"
-            "iolid-0ch-power-balance-param-c9761d97",
+            "ecudocs-p32m-997c5a9:data:iolid-0ch-power-balance-param-c9761d97",
         )
         fuel_inhibit_dtc_targets = {
             "engine-overtemperature-inhibit-p1217": (
@@ -207,26 +196,22 @@ class BindingSourceTest(unittest.TestCase):
             self.assertEqual(by_id[binding_id]["applicability"], "exact_rom")
         maf_targets = {
             "mass-airflow-sensor-bank-1-did-1204": (
-                "ffff101c", "diagnostic-parameter:request:221204"
+                "ffff101c",
+                "diagnostic-parameter:request:221204",
             ),
             "mass-airflow-sensor-bank-2-did-1205": (
-                "ffff101e", "diagnostic-parameter:request:221205"
+                "ffff101e",
+                "diagnostic-parameter:request:221205",
             ),
-            "mass-airflow-rate-did-1209": (
-                "ffff3852", "diagnostic-parameter:request:221209"
-            ),
+            "mass-airflow-rate-did-1209": ("ffff3852", "diagnostic-parameter:request:221209"),
         }
         for binding_id, (firmware_addr, diagnostic_key) in maf_targets.items():
             self.assertEqual(by_id[binding_id]["firmware_addr"], firmware_addr)
             self.assertEqual(by_id[binding_id]["diagnostic_key"], diagnostic_key)
             self.assertEqual(by_id[binding_id]["rom_scope"], "exact-code")
             self.assertEqual(by_id[binding_id]["confidence"], "code")
-        self.assertEqual(
-            by_id["maf-transfer-bank-1"]["firmware_addr"], "00014274"
-        )
-        self.assertEqual(
-            by_id["maf-transfer-bank-2"]["firmware_addr"], "000141f4"
-        )
+        self.assertEqual(by_id["maf-transfer-bank-1"]["firmware_addr"], "00014274")
+        self.assertEqual(by_id["maf-transfer-bank-2"]["firmware_addr"], "000141f4")
         misfire_ids = {
             *(f"misfire-result-dispatch-p030{cylinder}" for cylinder in range(7)),
             *(f"misfire-coordinator-p030{cylinder}" for cylinder in range(7)),
@@ -292,18 +277,12 @@ class BindingSourceTest(unittest.TestCase):
             "rear-o2-heater-feedback-low-p0057",
         }
         self.assertEqual(
-            {
-                row["id"]
-                for row in rows
-                if row["id"].startswith(("rear-o2-", "catalyst-"))
-            },
+            {row["id"] for row in rows if row["id"].startswith(("rear-o2-", "catalyst-"))},
             rear_o2_and_catalyst_ids,
         )
         for binding_id in rear_o2_and_catalyst_ids:
             self.assertEqual(by_id[binding_id]["rom_scope"], "exact-rom")
-            self.assertEqual(
-                by_id[binding_id]["applicability"], "exact_rom"
-            )
+            self.assertEqual(by_id[binding_id]["applicability"], "exact_rom")
         self.assertEqual(
             by_id["rear-o2-main-high-a-p0138"]["source_claim_id"],
             "jk08a:00019b4c",
@@ -324,10 +303,7 @@ class BindingSourceTest(unittest.TestCase):
             "ho2s2-heater-bank-1-did-130b",
             "ho2s2-heater-bank-2-did-130b",
         }
-        self.assertTrue(
-            heater_did_ids
-            <= {row["id"] for row in inherited}
-        )
+        self.assertTrue(heater_did_ids <= {row["id"] for row in inherited})
         self.assertEqual(
             by_id["ho2s2-heater-bank-1-did-130b"]["diagnostic_key"],
             "diagnostic-parameter:semantic:cid-130bh-bit1-ho2s2-htr-b1",
@@ -372,11 +348,7 @@ class BindingSourceTest(unittest.TestCase):
             "evap-small-leak-metric-p0442",
         }
         self.assertEqual(
-            {
-                row["id"]
-                for row in rows
-                if row["id"].startswith("evap-")
-            },
+            {row["id"] for row in rows if row["id"].startswith("evap-")},
             evap_ids,
         )
         for binding_id in evap_ids:
@@ -480,11 +452,7 @@ class BindingSourceTest(unittest.TestCase):
                 by_id[binding_id]["evidence"],
             )
         self.assertEqual(
-            {
-                row["id"]
-                for row in inherited
-                if row["id"].startswith("throttle-")
-            },
+            {row["id"] for row in inherited if row["id"].startswith("throttle-")},
             {
                 "throttle-position-sensor-1-bank-1",
                 "throttle-position-sensor-2-bank-1",
@@ -520,12 +488,12 @@ class BindingResolutionTest(unittest.TestCase):
     def test_declared_confidence_cannot_exceed_firmware_target(self):
         row = BindingSourceTest.row()
         validated = bindings.validate_rows([row], "fixture.csv")
-        tx = FakeTransaction([
-            {"confidence": "candidate", "semantics": "", "note": ""},
-        ])
-        with self.assertRaisesRegex(
-            bindings.BindingError, "exceeds firmware target confidence"
-        ):
+        tx = FakeTransaction(
+            [
+                {"confidence": "candidate", "semantics": "", "note": ""},
+            ]
+        )
+        with self.assertRaisesRegex(bindings.BindingError, "exceeds firmware target confidence"):
             bindings.resolve_rows(tx, "TEST", validated)
 
     def test_axis_binding_uses_scale_confidence(self):
@@ -535,20 +503,22 @@ class BindingResolutionTest(unittest.TestCase):
             evidence="site:00000030",
         )
         validated = bindings.validate_rows([row], "fixture.csv")
-        tx = FakeTransaction([
-            {
-                "confidence": "pattern",
-                "scale_conf": "code",
-                "semantics": "",
-                "note": "",
-            },
-            {
-                "name": "Engine speed",
-                "source_applicability": "homologous_vq35hr",
-                "source_verification": "factory_documented",
-                "source_dataset_id": "fixture",
-            },
-        ])
+        tx = FakeTransaction(
+            [
+                {
+                    "confidence": "pattern",
+                    "scale_conf": "code",
+                    "semantics": "",
+                    "note": "",
+                },
+                {
+                    "name": "Engine speed",
+                    "source_applicability": "homologous_vq35hr",
+                    "source_verification": "factory_documented",
+                    "source_dataset_id": "fixture",
+                },
+            ]
+        )
         resolved = bindings.resolve_rows(tx, "TEST", validated)
         self.assertEqual(resolved[0]["firmware_confidence_prop"], "scale_conf")
         self.assertEqual(resolved[0]["firmware_confidence"], "code")

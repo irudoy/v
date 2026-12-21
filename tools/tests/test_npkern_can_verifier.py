@@ -46,7 +46,6 @@ class NpkernCanVerifierTest(unittest.TestCase):
                     (target.boundary - target.origin) & ~0x1F,
                 )
 
-
     def test_build_definitions_are_explicit_and_fail_closed(self):
         read_only = verifier.common_definitions(verifier.TARGETS[0])
         write_enabled = verifier.common_definitions(verifier.TARGETS[2])
@@ -85,20 +84,12 @@ class NpkernCanVerifierTest(unittest.TestCase):
             root = Path(directory)
             legacy_parser = b"locked legacy parser\n"
             (root / "cmd_parser.c").write_bytes(legacy_parser)
-            (root / "transport_hcan.c").write_text(
-                "\n".join(hcan_tokens), encoding="utf-8"
-            )
-            (root / "CMakeLists.txt").write_text(
-                "\n".join(cmake_tokens), encoding="utf-8"
-            )
+            (root / "transport_hcan.c").write_text("\n".join(hcan_tokens), encoding="utf-8")
+            (root / "CMakeLists.txt").write_text("\n".join(cmake_tokens), encoding="utf-8")
             parser_digest = hashlib.sha256(legacy_parser).hexdigest()
-            with mock.patch.object(
-                verifier, "LEGACY_PARSER_SHA256", parser_digest
-            ):
+            with mock.patch.object(verifier, "LEGACY_PARSER_SHA256", parser_digest):
                 verifier.require_source_contract(root)
-                with (root / "transport_hcan.c").open(
-                    "a", encoding="utf-8"
-                ) as stream:
+                with (root / "transport_hcan.c").open("a", encoding="utf-8") as stream:
                     stream.write("\n#define NPK_CAN_RX_ID 0x7E0U\n")
                 with self.assertRaises(verifier.VerificationError):
                     verifier.require_source_contract(root)

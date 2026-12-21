@@ -75,8 +75,7 @@ class CruiseFreeModelTest(unittest.TestCase):
             (0x01, 0x02, 0x04, 0x08),
         )
         raw = bytes.fromhex(
-            "4d534346 02 0f 14 03 003c 03c4 03e8 003c 0104 02bc 024a 02 "
-            "00 00000000 a55a5aa5"
+            "4d534346 02 0f 14 03 003c 03c4 03e8 003c 0104 02bc 024a 02 00 00000000 a55a5aa5"
         )
         self.assertEqual(len(raw), 32)
         self.assertEqual(cf.DEFAULT_CONFIG_BYTES, raw)
@@ -106,7 +105,7 @@ class CruiseFreeModelTest(unittest.TestCase):
         )
         for offset, field in invalid_fields:
             with self.subTest(offset=offset, field=field):
-                bad = raw[:offset] + field + raw[offset + len(field):]
+                bad = raw[:offset] + field + raw[offset + len(field) :]
                 with self.assertRaises(ValueError):
                     cf.CruiseFreeConfig.from_bytes(bad)
                 self.assertIsNone(cf.CruiseFreeConfig.try_from_bytes(bad))
@@ -147,9 +146,7 @@ class CruiseFreeModelTest(unittest.TestCase):
         def receive(runtime, *, raw_speed=0, new_frame=True, **overrides):
             inputs = dict(port_ready=True, hcan1_ready=True, config=cf.DEFAULT_CONFIG)
             inputs.update(overrides)
-            return runtime.step_stationary(
-                raw_speed=raw_speed, new_frame=new_frame, **inputs
-            )
+            return runtime.step_stationary(raw_speed=raw_speed, new_frame=new_frame, **inputs)
 
         self.assertEqual(receive(runtime, new_frame=False), runtime)
         runtime = receive(runtime)
@@ -199,9 +196,7 @@ class CruiseFreeModelTest(unittest.TestCase):
                         self.assertEqual(wire, 2 * 0x1F40)
                     else:
                         self.assertIsNone(decision.commit_index)
-                        self.assertEqual(
-                            decision.state.last_reason, cf.BlockReason.NOT_STATIONARY
-                        )
+                        self.assertEqual(decision.state.last_reason, cf.BlockReason.NOT_STATIONARY)
                         self.assertIsNone(wire)
 
     def test_stationary_menu_cancel_hold_opens_at_active_map(self):
@@ -248,9 +243,7 @@ class CruiseFreeModelTest(unittest.TestCase):
                 self.assertEqual(decision.state, idle)
                 self.assertIsNone(decision.commit_index)
 
-        brake_active = replace(
-            idle, phase=cf.CruiseFreePhase.ACTIVE_RELEASED, selected_slot=2
-        )
+        brake_active = replace(idle, phase=cf.CruiseFreePhase.ACTIVE_RELEASED, selected_slot=2)
         self.assertEqual(menu_step(brake_active).route, 2)
         self.assertEqual(menu_step(brake_active).state, brake_active)
 
@@ -280,9 +273,7 @@ class CruiseFreeModelTest(unittest.TestCase):
             state = replace(active, menu_slot=start, tach_slot=start)
             for slot in expected_slots:
                 with self.subTest(button=button, slot=slot):
-                    edge = menu_step(
-                        state, current_code=button, previous_code=cf.BUTTON_RELEASED
-                    )
+                    edge = menu_step(state, current_code=button, previous_code=cf.BUTTON_RELEASED)
                     self.assertIsNone(edge.commit_index)
                     self.assertEqual(edge.mil_pulses, 0)
                     self.assertEqual(edge.state.menu_slot, slot)
@@ -480,9 +471,7 @@ class CruiseFreeModelTest(unittest.TestCase):
                 self.assertEqual(tach_step(active, **overrides), (None, cleared))
 
     def test_tach_flag_is_independent_and_invalid_tach_state_preserves_selection(self):
-        no_tach = replace(
-            cf.DEFAULT_CONFIG, flags=cf.DEFAULT_CONFIG.flags & ~cf.FLAG_TACH_ALLOWED
-        )
+        no_tach = replace(cf.DEFAULT_CONFIG, flags=cf.DEFAULT_CONFIG.flags & ~cf.FLAG_TACH_ALLOWED)
         menu_config = replace(no_tach, cancel_hold_ticks=1)
         menu = menu_step(cf.CruiseFreeState(), active_index=4, config=menu_config)
         self.assertEqual(menu.mil_pulses, 1)
@@ -491,7 +480,9 @@ class CruiseFreeModelTest(unittest.TestCase):
         self.assertEqual(menu.state.tach_slot, 0)
         brake = brake_app_step(
             cf.CruiseFreeState(phase=cf.CruiseFreePhase.ARMED_ENTER, debounce=1),
-            active_index=4, app=700, config=no_tach,
+            active_index=4,
+            app=700,
+            config=no_tach,
         )
         self.assertEqual(brake.mil_pulses, 1)
         self.assertEqual(brake.state.selected_slot, 5)
@@ -527,21 +518,28 @@ class CruiseFreeModelTest(unittest.TestCase):
         gates = dict(port_ready=True, hcan1_ready=True)
         for bad in (None, replace(cf.DEFAULT_CONFIG, age_limit_ticks=0xFF)):
             with self.subTest(config=bad):
-                rx = seeded.step_stationary(
-                    new_frame=True, raw_speed=0, config=bad, **gates
-                )
+                rx = seeded.step_stationary(new_frame=True, raw_speed=0, config=bad, **gates)
                 menu, menu_decision = seeded.step_menu(
-                    active_index=0, current_code=cf.BUTTON_CANCEL,
-                    previous_code=cf.BUTTON_RELEASED, feedback_active=False,
-                    app1=151, app2=151, config=bad, **gates,
+                    active_index=0,
+                    current_code=cf.BUTTON_CANCEL,
+                    previous_code=cf.BUTTON_RELEASED,
+                    feedback_active=False,
+                    app1=151,
+                    app2=151,
+                    config=bad,
+                    **gates,
                 )
                 selector, commit = seeded.step_selector(
-                    active_index=0, rpm_fine=500, rpm_coarse=10,
-                    brake_held=True, app1=800, app2=800, config=bad, **gates,
+                    active_index=0,
+                    rpm_fine=500,
+                    rpm_coarse=10,
+                    brake_held=True,
+                    app1=800,
+                    app2=800,
+                    config=bad,
+                    **gates,
                 )
-                wire, tx = seeded.step_tach_wire(
-                    rpm_fine=0, rpm_coarse=0, config=bad, **gates
-                )
+                wire, tx = seeded.step_tach_wire(rpm_fine=0, rpm_coarse=0, config=bad, **gates)
                 self.assertIsNone(menu_decision.commit_index)
                 self.assertIsNone(commit)
                 self.assertIsNone(wire)

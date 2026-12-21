@@ -21,10 +21,18 @@ from kb._match_verify import (
 
 # The kinds that type the homology of a symbol toward its counterpart, in the
 # order in which `typed` picks the item.
-TYPED = ("call-ordinal", "literal-pool", "bin-reader", "masked-match", "function-match", "byte-identical")
+TYPED = (
+    "call-ordinal",
+    "literal-pool",
+    "bin-reader",
+    "masked-match",
+    "function-match",
+    "byte-identical",
+)
 
 
 # Grounding.
+
 
 def rank(item, symbol=None, model=None, claim=None, *, origin=None):
     """The level rank that an evidence item of `symbol` grounds: its kind's
@@ -46,18 +54,31 @@ def rank(item, symbol=None, model=None, claim=None, *, origin=None):
     if kind == "test":
         support = item.get("supports")
         name = getattr(claim, "name", claim)
-        if (support not in vocab.SUPPORTS or symbol is None or model is None
-                or name in vocab.SUPPORTS and support != name
-                or match.verify(model, symbol, item) is not None):
+        if (
+            support not in vocab.SUPPORTS
+            or symbol is None
+            or model is None
+            or name in vocab.SUPPORTS
+            and support != name
+            or match.verify(model, symbol, item) is not None
+        ):
             return -1
     if kind == "indirect":
         if item.get("mode") != "base":
             found = min(found, match.CANDIDATE)
-        elif symbol is not None and model is not None and match.verify(model, symbol, item) is not None:
+        elif (
+            symbol is not None
+            and model is not None
+            and match.verify(model, symbol, item) is not None
+        ):
             return -1
-    if (kind == "manual" and symbol is not None and symbol.kind == "reg"
-            and item.get("supports", "identity") == "identity"
-            and mcu_manual(model, item.get("key"))):
+    if (
+        kind == "manual"
+        and symbol is not None
+        and symbol.kind == "reg"
+        and item.get("supports", "identity") == "identity"
+        and mcu_manual(model, item.get("key"))
+    ):
         found = vocab.LEVEL_RANK["code"]
     if kind in match.COUNTED and _int(item.get("count")) != 1:
         found = min(found, match.CANDIDATE)
@@ -92,8 +113,11 @@ def _anchor(model, symbol, failures):
         best = rank(item, symbol, model, "identity")
     meaning = symbol.meaning
     for link in meaning.links if meaning is not None else ():
-        if (link.owner is not meaning or not link.props.get("relies")
-                or link.props.get("supports", "identity") != "identity"):
+        if (
+            link.owner is not meaning
+            or not link.props.get("relies")
+            or link.props.get("supports", "identity") != "identity"
+        ):
             continue
         for item in link.evidence:
             at = location(item.get("at"))
@@ -183,6 +207,7 @@ def grounded(model, keys):
 
 # Search.
 
+
 @dataclass
 class Candidate:
     """A candidate address with its strongest evidence item, the number of
@@ -224,8 +249,10 @@ def _function_pairs(home, other, entry):
         if function is None or home.hashed[name][function.hashes[index]] != 1:
             continue
         for candidate, item in other.functions.items():
-            if item.hashes[index] == function.hashes[index] and \
-                    other.hashed[name][item.hashes[index]] == 1:
+            if (
+                item.hashes[index] == function.hashes[index]
+                and other.hashed[name][item.hashes[index]] == 1
+            ):
                 found.setdefault(candidate, name)
     return found
 
@@ -250,12 +277,22 @@ def search(model, symbol, layout):
 
     if symbol.kind == "fn":
         for address, name in _function_pairs(home, other, symbol.address).items():
-            vote(address, {"kind": "function-match", "supports": "homology",
-                           "at": f"{layout}:{address:08x}", "to": symbol.key.location,
-                           "count": 1, "value": name}, 1 << 20)
-        seeds = [(site, "call") for site, relation in home.sites_of(symbol.address)
-                 if relation == "call"]
-        seeds += [(site, "body") for site in home.bodies.get(symbol.address, ())[::home.gram]]
+            vote(
+                address,
+                {
+                    "kind": "function-match",
+                    "supports": "homology",
+                    "at": f"{layout}:{address:08x}",
+                    "to": symbol.key.location,
+                    "count": 1,
+                    "value": name,
+                },
+                1 << 20,
+            )
+        seeds = [
+            (site, "call") for site, relation in home.sites_of(symbol.address) if relation == "call"
+        ]
+        seeds += [(site, "body") for site in home.bodies.get(symbol.address, ())[:: home.gram]]
     else:
         seeds = sorted(home.sites_of(symbol.address))
     for site, relation in sorted(seeds):
@@ -269,11 +306,18 @@ def search(model, symbol, layout):
         if symbol.kind == "fn":
             found &= set(other.functions)
         for address in found:
-            vote(address, {"kind": "masked-match", "supports": "homology",
-                           "at": f"{layout}:{region.match:08x}",
-                           "to": f"{symbol.layout}:{region.start:08x}",
-                           "count": region.count * region.matches, "value": region.words},
-                 region.words)
+            vote(
+                address,
+                {
+                    "kind": "masked-match",
+                    "supports": "homology",
+                    "at": f"{layout}:{region.match:08x}",
+                    "to": f"{symbol.layout}:{region.start:08x}",
+                    "count": region.count * region.matches,
+                    "value": region.words,
+                },
+                region.words,
+            )
     if symbol.kind != "fn":
         for site, relation in sorted(seeds):
             place = home.ordinal(site)
@@ -286,10 +330,18 @@ def search(model, symbol, layout):
                 mapped = other.bodies[entry][place[1]]
                 for address, kind in other.touches(mapped):
                     if kind == relation:
-                        vote(address, {"kind": "function-match", "supports": "homology",
-                                       "at": f"{layout}:{entry:08x}",
-                                       "to": f"{symbol.layout}:{place[0]:08x}",
-                                       "count": 1, "value": name}, 0)
+                        vote(
+                            address,
+                            {
+                                "kind": "function-match",
+                                "supports": "homology",
+                                "at": f"{layout}:{entry:08x}",
+                                "to": f"{symbol.layout}:{place[0]:08x}",
+                                "count": 1,
+                                "value": name,
+                            },
+                            0,
+                        )
     if best and all(item["kind"] == "function-match" for _, item in best.values()):
         result.method = "function-match"
     for address, (_, item) in best.items():
@@ -298,6 +350,7 @@ def search(model, symbol, layout):
 
 
 # Typing.
+
 
 def touching(model, symbol):
     """Sorted instructions of the symbol's layout that touch an address of its
@@ -313,8 +366,13 @@ def touching(model, symbol):
                     found.add(place[1])
         return sorted(found)
     here = match.code(symbol.layout, model.root)
-    return sorted({site for address in range(symbol.address, symbol.address + _span(symbol))
-                   for site, _ in here.sites_of(address)})
+    return sorted(
+        {
+            site
+            for address in range(symbol.address, symbol.address + _span(symbol))
+            for site, _ in here.sites_of(address)
+        }
+    )
 
 
 @lru_cache(maxsize=16)
@@ -335,8 +393,11 @@ def referencing(model, symbol):
 
     here = match.code(symbol.layout, model.root)
     named = _named(symbol.layout, model.root)
-    found = {site for address in range(symbol.address, symbol.address + _span(symbol))
-             for site in named.get(address, ())}
+    found = {
+        site
+        for address in range(symbol.address, symbol.address + _span(symbol))
+        for site in named.get(address, ())
+    }
     return sorted(found, key=lambda site: (site not in here.owner, site))
 
 
@@ -346,8 +407,13 @@ def loads(model, symbol):
     from kb import match
 
     here = match.code(symbol.layout, model.root)
-    return sorted({site for address in range(symbol.address, symbol.address + _span(symbol))
-                   for site in here.pooled.get(address, ())})
+    return sorted(
+        {
+            site
+            for address in range(symbol.address, symbol.address + _span(symbol))
+            for site in here.pooled.get(address, ())
+        }
+    )
 
 
 def vector_bases(found):
@@ -358,8 +424,11 @@ def vector_bases(found):
     bases = {}
     for site, (_, value) in found.literals.items():
         word = found.raw(site)
-        if (word & 0xF000 == 0xD000 and site + 2 in found.owner
-                and found.raw(site + 2) == match.LDC_VBR | word & 0x0F00):
+        if (
+            word & 0xF000 == 0xD000
+            and site + 2 in found.owner
+            and found.raw(site + 2) == match.LDC_VBR | word & 0x0F00
+        ):
             bases[site] = value
     return bases
 
@@ -392,16 +461,24 @@ def base_item(model, symbol):
     references = sites.references(layout, model.root)
     limit = int(model.config.get("match", {}).get("base", match.DEFAULT_BASE))
     for base in range(symbol.address - 1, max(symbol.address - limit, 0) - 1, -1):
-        held = sorted(site for site, relation in found.sites_of(base)
-                      if relation != "call" and base in references.get(site, ()))
+        held = sorted(
+            site
+            for site, relation in found.sites_of(base)
+            if relation != "call" and base in references.get(site, ())
+        )
         if held:
             return _base_item(layout, held[0], symbol.address - base)
     return None
 
 
 def _base_item(layout, site, offset):
-    return {"kind": "indirect", "supports": "identity", "at": f"{layout}:{site:08x}",
-            "mode": "base", "value": offset}
+    return {
+        "kind": "indirect",
+        "supports": "identity",
+        "at": f"{layout}:{site:08x}",
+        "mode": "base",
+        "value": offset,
+    }
 
 
 def _call_ordinals(model, symbol, other):
@@ -412,18 +489,24 @@ def _call_ordinals(model, symbol, other):
         place = here.call_ordinal(site)
         if place is None:
             continue
-        mine = {relation for address, relation in here.touches(site)
-                if address == symbol.address}
-        for other_site in sorted({site for site, relation in there.sites_of(other.address)
-                                  if relation in mine}):
+        mine = {relation for address, relation in here.touches(site) if address == symbol.address}
+        for other_site in sorted(
+            {site for site, relation in there.sites_of(other.address) if relation in mine}
+        ):
             other_place = there.call_ordinal(other_site)
             if other_place is None or other_place[1] != place[1]:
                 continue
-            count = len({address for address, relation in there.touches(other_site)
-                         if relation in mine})
-            yield {"kind": "call-ordinal", "supports": "homology",
-                   "at": f"{symbol.layout}:{site:08x}", "to": f"{other.layout}:{other_site:08x}",
-                   "count": count, "value": place[1]}
+            count = len(
+                {address for address, relation in there.touches(other_site) if relation in mine}
+            )
+            yield {
+                "kind": "call-ordinal",
+                "supports": "homology",
+                "at": f"{symbol.layout}:{site:08x}",
+                "to": f"{other.layout}:{other_site:08x}",
+                "count": count,
+                "value": place[1],
+            }
 
 
 def _literal_pools(model, symbol, other):
@@ -434,9 +517,13 @@ def _literal_pools(model, symbol, other):
     theirs = sorted({pool for pool, value in there.literals.values() if value == other.address})
     for pool in mine:
         for other_pool in theirs:
-            yield {"kind": "literal-pool", "supports": "homology",
-                   "at": f"{symbol.layout}:{pool:08x}", "to": f"{other.layout}:{other_pool:08x}",
-                   "value": f"{symbol.address:08x}"}
+            yield {
+                "kind": "literal-pool",
+                "supports": "homology",
+                "at": f"{symbol.layout}:{pool:08x}",
+                "to": f"{other.layout}:{other_pool:08x}",
+                "value": f"{symbol.address:08x}",
+            }
 
 
 def _byte_identical(model, symbol, other):
@@ -463,12 +550,15 @@ def _byte_identical(model, symbol, other):
             if not _rom_range(data, owner.address, size):
                 return
             if digest is None:
-                digests.add(hashlib.sha256(data[owner.address:owner.address + size]).hexdigest())
+                digests.add(hashlib.sha256(data[owner.address : owner.address + size]).hexdigest())
     if digest is not None or len(digests) == 1:
-        yield {"kind": "byte-identical", "supports": "homology",
-               "at": f"{symbol.layout}:{symbol.address:08x}",
-               "to": f"{other.layout}:{other.address:08x}",
-               "sha256": digest if digest is not None else digests.pop()}
+        yield {
+            "kind": "byte-identical",
+            "supports": "homology",
+            "at": f"{symbol.layout}:{symbol.address:08x}",
+            "to": f"{other.layout}:{other.address:08x}",
+            "sha256": digest if digest is not None else digests.pop(),
+        }
 
 
 def homology_items(model, symbol, other):
@@ -492,6 +582,7 @@ def typed(model, symbol, other):
     the first item of `homology_items`, by the order of `TYPED` and then by
     `at` and `to`, that verifies and grounds `code`; None when none does."""
     from kb import match
+
     for item in sorted(homology_items(model, symbol, other), key=_typed_order):
         if rank(item) >= vocab.LEVEL_RANK["code"] and match.verify(model, symbol, item) is None:
             return item
@@ -499,6 +590,7 @@ def typed(model, symbol, other):
 
 
 # The writer gate.
+
 
 @dataclass(frozen=True)
 class Contradiction:
@@ -534,13 +626,24 @@ def writers(model):
                     region = left.aligned(site, right)
                     if region is None:
                         continue
-                    stored = {address for address, relation in right.touches(region.site)
-                              if relation in match.STORES}
+                    stored = {
+                        address
+                        for address, relation in right.touches(region.site)
+                        if relation in match.STORES
+                    }
                     if stored and target.address not in stored:
-                        found.append(Contradiction(meaning, symbol, f"{source.layout}:{site:08x}", (
-                            f"the store at {source.layout}:{site:08x} of {source.address:08x} "
-                            f"aligns over {region.words} words with {target.layout}:"
-                            f"{region.site:08x}, which stores "
-                            f"{', '.join(f'{address:08x}' for address in sorted(stored))}, "
-                            f"not {target.address:08x}")))
+                        found.append(
+                            Contradiction(
+                                meaning,
+                                symbol,
+                                f"{source.layout}:{site:08x}",
+                                (
+                                    f"the store at {source.layout}:{site:08x} of {source.address:08x} "
+                                    f"aligns over {region.words} words with {target.layout}:"
+                                    f"{region.site:08x}, which stores "
+                                    f"{', '.join(f'{address:08x}' for address in sorted(stored))}, "
+                                    f"not {target.address:08x}"
+                                ),
+                            )
+                        )
     return found
