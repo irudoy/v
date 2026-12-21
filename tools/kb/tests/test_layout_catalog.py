@@ -3,6 +3,7 @@
 import tomllib
 from copy import deepcopy
 from types import SimpleNamespace
+from typing import Any, ClassVar, cast
 
 import pytest
 from kb.match import Candidate, Search
@@ -25,8 +26,8 @@ def row(name, concept="", vendor="ecutek"):
 
 def model(inventory, layouts=None):
     entities, targets = {}, {}
-    for slug, document in catalog.documents(inventory).items():
-        document = deepcopy(document)
+    for slug, raw_document in catalog.documents(inventory).items():
+        document = deepcopy(raw_document)
         entity = Entity("feature", slug, props=document)
         entities["feature", slug] = entity
     return SimpleNamespace(
@@ -94,7 +95,7 @@ def test_explicit_non_default_targets_pass_check_and_override_implicit_planned()
     )
     assert catalog.check(found, inventory) == []
     answer = catalog.report(found)
-    assert answer.data["features"][0]["targets"] == {
+    assert cast("dict[str, Any]", answer.data)["features"][0]["targets"] == {
         "home": "supported",
         "other": "unsupported",
         "extra": "planned",
@@ -106,7 +107,10 @@ def test_catalog_report_exposes_planned_targets_and_unresolved_requirements():
     found = model([row("Unverified behavior", "shared")])
     answer = catalog.report(found)
     assert answer.data["unresolved_requirements"] == 1
-    assert answer.data["features"][0]["targets"] == {"home": "planned", "other": "planned"}
+    assert cast("dict[str, Any]", answer.data)["features"][0]["targets"] == {
+        "home": "planned",
+        "other": "planned",
+    }
     assert "requirements unresolved" in answer.text()
     assert "acceptance:" in answer.text()
 
@@ -135,7 +139,7 @@ def test_proposed_layout_is_implicitly_planned_without_touching_feature_files(
     assert catalog.plan(found, tmp_path, layout="new") == {}
     assert (tmp_path / path).read_text() == text
     answer = catalog.report(found)
-    assert answer.data["features"][0]["targets"] == {
+    assert cast("dict[str, Any]", answer.data)["features"][0]["targets"] == {
         "home": "supported",
         "other": "planned",
         "new": "planned",
@@ -299,7 +303,7 @@ def test_feature_adapter_populates_requires_refs_for_bound_catalog_feature():
     recorded = {}
 
     class StubBuilder:
-        layouts = {"home": None}
+        layouts: ClassVar[Any] = {"home": None}
 
         def entity(self, kind, slug, src, props=None, refs=None):
             recorded["entity"] = (kind, slug, props, refs)
@@ -317,7 +321,10 @@ def test_feature_adapter_populates_requires_refs_for_bound_catalog_feature():
         "target": [{"layout": "home", "status": "planned"}],
     }
     file_adapter._feature(
-        StubBuilder(), "parity_bfs_multiplier", document, "kb/feature/parity_bfs_multiplier.toml"
+        cast("Any", StubBuilder()),
+        "parity_bfs_multiplier",
+        document,
+        "kb/feature/parity_bfs_multiplier.toml",
     )
     assert "issues" not in recorded
     _, _, props, refs = recorded["entity"]

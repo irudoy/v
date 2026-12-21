@@ -4,6 +4,7 @@ import ast
 import os
 import sys
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
@@ -101,6 +102,7 @@ def test_changed_invalid_source_keeps_errors_and_recovers_without_reset(evidence
         with pytest.raises(error) as refused:
             match._verify_test(context)
         if invalid == "syntax":
+            assert isinstance(refused.value, SyntaxError)
             assert refused.value.filename == str(path)
     path.write_text("def test_fixed():\n    pass\n", encoding="utf-8")
     assert match._verify_test(context) is not None
@@ -141,7 +143,7 @@ def test_stateful_custom_reader_executes_directly_without_hashing(
             return original_walk(source) if self.current else ()
 
     if not hashable:
-        Reader.__hash__ = None
+        cast("Any", Reader).__hash__ = None
     custom = Reader()
     monkeypatch.setattr(ast, reader, custom)
     assert match._verify_test(context) is None

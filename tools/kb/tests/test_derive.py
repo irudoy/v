@@ -1,6 +1,6 @@
 import unittest
 
-from kb import derive, repo, sh2
+from kb import derive, sh2
 
 
 def image(code, pools=(), size=0x200):

@@ -8,9 +8,10 @@ import tempfile
 import unittest
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 from urllib.parse import unquote, urlsplit
 
-from kb import cli, mcp, project, repo, spec
+from kb import cli, mcp, repo, spec
 
 COMMON = "### 12.1 Invocation"
 READ = "### 12.2 Read commands"
@@ -38,7 +39,7 @@ def outside_fences(text):
     fence = None
     for line in text.splitlines():
         marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
-        if fence:
+        if fence is not None:
             if (
                 marker
                 and marker[1][0] == fence[0]
@@ -130,7 +131,7 @@ class Option:
 class Positional:
     required: bool
     variadic: bool
-    choices: tuple = ()
+    choices: tuple[str, ...] = ()
 
 
 @dataclass
@@ -138,8 +139,8 @@ class Syntax:
     text: str
     table: str
     command: str = ""
-    positionals: list = field(default_factory=list)
-    options: dict = field(default_factory=dict)
+    positionals: list[Any] = field(default_factory=list)
+    options: dict[str, Any] = field(default_factory=dict)
 
 
 def _close(tokens, start):
@@ -154,24 +155,24 @@ def _close(tokens, start):
 def _elements(syntax, tokens, start, stop, common, optional=False, repeat=False):
     index = start
     while index < stop:
-        token = tokens[index]
-        if token == "[":
+        item = tokens[index]
+        if item == "[":
             close = _close(tokens, index)
             again = close + 1 < stop and tokens[close + 1] == "..."
             _elements(syntax, tokens, index + 1, close, common, True, repeat or again)
             index = close + (2 if again else 1)
-        elif token == READ_OPTIONS:
+        elif item == READ_OPTIONS:
             syntax.options.update(common)
             index += 1
-        elif token.startswith("--"):
+        elif item.startswith("--"):
             value = index + 1 < stop and tokens[index + 1].startswith("<")
             index += 2 if value else 1
             again = index < stop and tokens[index] == "..."
             index += 1 if again else 0
-            syntax.options[token] = Option(value, not optional, repeat or again)
+            syntax.options[item] = Option(value, not optional, repeat or again)
         else:
             again = index + 1 < stop and tokens[index + 1] == "..."
-            choices = tuple(token.split("|")) if "|" in token else ()
+            choices = tuple(item.split("|")) if "|" in item else ()
             syntax.positionals.append(Positional(not optional, repeat or again, choices))
             index += 2 if again else 1
 
@@ -205,8 +206,9 @@ def rows(root=repo.ROOT):
     found = []
     for heading in (READ, WRITE):
         for cells in spec.table(heading, root):
-            for text in re.findall(r"`([^`]+)`", cells[0]):
-                found.append(parse(text, heading, common))
+            found.extend(
+                parse(text, heading, common) for text in re.findall(r"`([^`]+)`", cells[0])
+            )
     return found
 
 
@@ -218,9 +220,9 @@ def leaves(parser, prefix=()):
             action for action in sub._actions if isinstance(action, argparse._SubParsersAction)
         ]
         if nested:
-            found.update(leaves(sub, prefix + (name,)))
+            found.update(leaves(sub, (*prefix, name)))
         else:
-            found[" ".join(prefix + (name,))] = sub
+            found[" ".join((*prefix, name))] = sub
     return found
 
 
@@ -323,7 +325,7 @@ class CommandTableTest(unittest.TestCase):
                 actions = positionals(parser)
                 stated = forms[0].positionals
                 self.assertEqual(len(stated), len(actions))
-                for positional, action in zip(stated, actions):
+                for positional, action in zip(stated, actions, strict=True):
                     self.assertEqual(
                         (positional.required, positional.variadic), arity[action.nargs], action.dest
                     )

@@ -1,11 +1,13 @@
 """A773A's bounded input placement paths, not a sensor or monitor proof."""
 
 from itertools import product
+from typing import Any
 
 import pytest
 from kb.model import SymbolKey
 
-from kb import checks, compile, levels, match, repo, sh2, sites, store
+from kb import checks, levels, match, repo, sh2, sites, store
+from kb import compile as kb_compile
 
 ADDRESS = 0xFFFF274F
 IMAGES = ("JK00A", "JK03A", "JK03B", "JK08A")
@@ -161,7 +163,7 @@ def _caller_indices(data):
 
 
 def _byte_scenario(data, symbol, index, flags, value):
-    r = {4: index}
+    r: dict[int | str, Any] = {4: index}
     _values(data, r, 0xA7744, 0xA7746, 0xA7750)
     normalized = index & 0xFF
     assert (r["gbr"], r[13]) == (0xFFFF267A, normalized)
@@ -226,7 +228,7 @@ def verify_input_byte(data, symbol):
 
 @pytest.fixture(scope="module")
 def compiled_placements():
-    model = compile.cached(repo.ROOT)
+    model = kb_compile.cached(repo.ROOT)
     images = dict(match.images(model, "7mfk"))
     assert set(images) == set(IMAGES)
     return model, images
@@ -319,7 +321,7 @@ def verify_2752_word(data, symbol):
 
 
 # A7762 reuses the doubled index and advances the D8 offset by eight bytes.
-WORD_275A_SPANS = WORD_2752_SPANS + ((0xA775C, "76080212326c062d"),)
+WORD_275A_SPANS = (*WORD_2752_SPANS, (685916, "76080212326c062d"))
 WORD_275A_KEY = "test_throttle_correlation_275a_word_placement"
 
 
@@ -349,8 +351,9 @@ def verify_275a_word(data, symbol):
 
 # Both arms of the preceding signed difference reach a7772 with the doubled
 # index intact; a7786 reads the word before the bit-7 guard at a77a8.
-WORD_274A_SPANS = WORD_275A_SPANS + (
-    (0xA7764, "35638b023568a0026e5336586e63e2cc6073652c0212325c062d75040212325c6073052d666d655d"),
+WORD_274A_SPANS = (
+    *WORD_275A_SPANS,
+    (685924, "35638b023568a0026e5336586e63e2cc6073652c0212325c062d75040212325c6073052d666d655d"),
 )
 WORD_274A_KEY = "test_throttle_correlation_274a_word_placement"
 

@@ -4,20 +4,32 @@ import contextlib
 import copy
 import io
 from pathlib import Path
+from typing import Any, cast
 from unittest import mock
 
 import pytest
 from kb.adapters import files as file_adapter
 from kb.repo import KbError
 
-from kb import adapters, catalog, cli, compile, convert, evidence_ref, mcp, repo, store, write
+from kb import (
+    adapters,
+    catalog,
+    cli,
+    convert,
+    evidence_ref,
+    mcp,
+    repo,
+    store,
+    write,
+)
+from kb import compile as kb_compile
 from tools.kb.tests import selector_sources
 
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses")
 
 STATE, FUNCTION = selector_sources.STATE, selector_sources.FUNCTION
 SP, FP = selector_sources.STATE_PATH, selector_sources.FUNCTION_PATH
-OP = {
+OP: dict[str, Any] = {
     "cmd": "set-link",
     "meaning": STATE,
     "type": "writer",
@@ -57,7 +69,7 @@ def baseline(tmp_path_factory):
         "dependency"
     ].append({**DEP, "to": STATE, "end": "to"})
     overlay = {path: store.render(path.parent.name, doc) for path, doc in docs.items()}
-    model = compile.build(root, overlay, order=(file_adapter,))
+    model = kb_compile.build(root, overlay, order=cast("Any", (file_adapter,)))
     assert set(write.checks.CHECKS) == {
         "schema",
         "canonical",
@@ -96,7 +108,7 @@ def native_order(request, monkeypatch):
 def plan(baseline, *ops, docs=None):
     model, _ = baseline
     if docs is not None:
-        model = compile.build(
+        model = kb_compile.build(
             model.root,
             {
                 **model.overlay,
@@ -423,7 +435,7 @@ def test_earlier_operations_cannot_replace_identity_or_evidence(baseline):
 
 def test_late_refusal_writes_no_file_or_graph(baseline):
     model, _ = baseline
-    build = compile.build
+    build = kb_compile.build
 
     def current_or_result(root, overlay=None, **kwargs):
         return model if overlay is None else build(root, overlay, **kwargs)
@@ -459,7 +471,7 @@ def test_late_refusal_writes_no_file_or_graph(baseline):
 
 def test_public_apply_dry_run_and_write_use_the_checked_result(baseline):
     model, _ = baseline
-    build = compile.build
+    build = kb_compile.build
 
     def current_or_result(root, overlay=None, **kwargs):
         return model if overlay is None else build(root, overlay, **kwargs)
@@ -629,7 +641,7 @@ def test_no_owned_file_cannot_be_created_by_property_edit(baseline):
 
 @pytest.mark.slow
 def test_full_repository_plan_retains_every_untouched_document():
-    model = compile.build(repo.ROOT)
+    model = kb_compile.build(repo.ROOT)
     operation = {**OP, "keys": {"note": "Controlled existing-link planning contract."}}
     change, texts, result = write.plan([operation], model, write.model_resolver(model))
     _, _, path = change._file_of(STATE)
@@ -654,7 +666,7 @@ def test_actual_owned_file_write_and_dry_run_are_atomic(baseline, tmp_path):
     _, docs = baseline
     write_sources(tmp_path)
     store.write(tmp_path, {path: store.render(path.parent.name, doc) for path, doc in docs.items()})
-    model = compile.build(tmp_path)
+    model = kb_compile.build(tmp_path)
     assert write._issues(model) == {}
 
     def sources():

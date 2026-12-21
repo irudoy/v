@@ -103,7 +103,8 @@ class LiveBitmaskGraphTest(unittest.TestCase):
     def test_known_7mfk_flag_bytes_carry_exact_bitmasks_and_cut_false_edges(self):
         with reader.graph_session() as g:
             rows = g.run("""
-                MATCH (f:Kb:Function {layout: '7mfk'})-[a:ACCESS]->(loc:Kb:Location {layout: '7mfk', space: 'ram'})
+                MATCH (f:Kb:Function {layout: '7mfk'})-[a:ACCESS]->
+                      (loc:Kb:Location {layout: '7mfk', space: 'ram'})
                 WHERE loc.address IN [0xffff4250, 0xffff247c, 0xffff2482, 0xffff2466]
                   AND a.read_mask IS NOT NULL AND a.write_mask IS NOT NULL
                 RETURN loc.address AS ram, f.address AS fn,

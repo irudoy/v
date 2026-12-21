@@ -1,6 +1,7 @@
 """Native registry publication respects the editor policy of each layout."""
 
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from kb.adapters import native
@@ -54,7 +55,7 @@ def test_native_projection_respects_layout_editor_visibility(
         },
     )
 
-    document = native.tables_document(model, notes={})
+    document = cast("dict[str, Any]", native.tables_document(cast("Any", model), notes={}))
     entry_kind = "table" if kind == "tbl" else "axis"
     assert bool(document["target"]["JK78C"].get(entry_kind)) is emitted
     assert len(document["target"]["1ND0A"][entry_kind]) == 1

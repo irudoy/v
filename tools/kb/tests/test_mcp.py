@@ -179,7 +179,9 @@ class ProtocolTest(unittest.TestCase):
             ],
             -32602,
         )
-        self.assertEqual(mcp.handle({"id": 3, "method": "ping"}, {})["error"]["code"], -32600)
+        invalid = mcp.handle({"id": 3, "method": "ping"}, {})
+        assert invalid is not None
+        self.assertEqual(invalid["error"]["code"], -32600)
         self.assertIsNone(mcp.handle({"jsonrpc": "2.0", "method": "notifications/initialized"}, {}))
 
     def test_a_failed_command_is_an_error_result(self):
@@ -228,7 +230,7 @@ class ProtocolTest(unittest.TestCase):
             {"params": {"name": "kb_brief", "arguments": None}},
             {"params": {"name": "kb_at", "arguments": {}}},
         ]
-        for wrong in bad + [[]]:
+        for wrong in [*bad, []]:
             with (
                 self.subTest(message=wrong),
                 mock.patch.object(cli, "main") as command,
@@ -242,25 +244,25 @@ class ProtocolTest(unittest.TestCase):
                 source = io.StringIO(
                     json.dumps(request)
                     + "\n"
-                    + json.dumps(dict(jsonrpc="2.0", id=2, method="ping"))
+                    + json.dumps({"jsonrpc": "2.0", "id": 2, "method": "ping"})
                     + "\n"
                 )
                 sink = io.StringIO()
                 mcp.serve(source, sink)
                 failed, ping = map(json.loads, sink.getvalue().splitlines())
                 self.assertTrue("error" in failed or failed["result"]["isError"])
-                self.assertEqual(ping, dict(jsonrpc="2.0", id=2, result={}))
+                self.assertEqual(ping, {"jsonrpc": "2.0", "id": 2, "result": {}})
                 command.assert_not_called()
 
     def test_unexpected_command_and_protocol_failures_are_contained(self):
         requests = [
-            dict(jsonrpc="2.0", id=1, method="tools/call", params=dict(name="kb_brief")),
-            dict(jsonrpc="2.0", id=2, method="ping"),
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "kb_brief"}},
+            {"jsonrpc": "2.0", "id": 2, "method": "ping"},
         ]
         for target in (cli, mcp):
             attribute = "main" if target is cli else "_version"
             if target is mcp:
-                requests[0] = dict(jsonrpc="2.0", id=1, method="initialize")
+                requests[0] = {"jsonrpc": "2.0", "id": 1, "method": "initialize"}
             with (
                 mock.patch.object(target, attribute, side_effect=RuntimeError("probe failure")),
                 mock.patch.object(mcp, "call", mcp.run),
@@ -300,6 +302,7 @@ class FreshProcessTest(unittest.TestCase):
             stdin=subprocess.DEVNULL,
             capture_output=True,
             text=True,
+            check=False,
         )
         if result.returncode == 0:
             return 0, result.stdout

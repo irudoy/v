@@ -3,6 +3,7 @@ import io
 import json
 import unittest
 from argparse import Namespace
+from typing import Any, ClassVar
 from unittest import mock
 
 from kb.answer import Answer
@@ -67,9 +68,9 @@ class AtCommandTest(unittest.TestCase):
 class CodeTargetTest(unittest.TestCase):
     """`kb code` of a location, of a function symbol, and of a meaning."""
 
-    MEANING = {"key": "demo/fn", "kind": "fn", "home": "7mfk"}
-    SYMBOL = {"name": "demo", "kind": "fn", "layout": "1nd", "address": 0x11363C}
-    HOME = {"name": "demo", "kind": "fn", "layout": "7mfk", "address": 0xC338A}
+    MEANING: ClassVar[Any] = {"key": "demo/fn", "kind": "fn", "home": "7mfk"}
+    SYMBOL: ClassVar[Any] = {"name": "demo", "kind": "fn", "layout": "1nd", "address": 0x11363C}
+    HOME: ClassVar[Any] = {"name": "demo", "kind": "fn", "layout": "7mfk", "address": 0xC338A}
 
     def target(self, text, layout=None, found=None):
         """The target of `kb code <text> [--layout <layout>]` over references
@@ -78,6 +79,7 @@ class CodeTargetTest(unittest.TestCase):
 
         def resolve(session, ref, on, root):
             asked.append((ref, on))
+            assert found is not None
             return found[(ref, on)]
 
         @contextlib.contextmanager
@@ -156,7 +158,7 @@ class CheckCommandTest(unittest.TestCase):
 
 
 class BenchCommandTest(unittest.TestCase):
-    QUESTION = {
+    QUESTION: ClassVar[Any] = {
         "id": 9,
         "command": "kb log apc_output",
         "budget": 100,

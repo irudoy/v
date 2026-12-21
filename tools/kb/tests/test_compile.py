@@ -2,35 +2,32 @@ import copy
 import csv
 import re
 import subprocess
-import textwrap
 import tomllib
 import unittest
 from collections import Counter, defaultdict
 from types import SimpleNamespace
+from typing import Any, ClassVar, cast
 from unittest.mock import patch
 
 import pytest
 from kb.adapters import (
-    architecture,
     curated,
     definitions,
     interp,
     ledgers,
     native,
-    overrides,
     profiles,
-    signals,
-    telemetry,
 )
-from kb.model import Builder, Ref, SymbolKey
+from kb.model import Builder, SymbolKey
 from kb.repo import KbError
 
-from kb import adapters, checks, compile, derive, levels, match, names, repo, tokens, vocab
+from kb import adapters, checks, derive, levels, match, repo, tokens, vocab
+from kb import compile as kb_compile
 from tools.mapkit import dtc_projection
 
 
 def model():
-    return compile.cached(repo.ROOT)
+    return kb_compile.cached(repo.ROOT)
 
 
 class LedgerAdapterTest(unittest.TestCase):
@@ -107,7 +104,7 @@ class ExplicitLedgerTokenTest(unittest.TestCase):
         "wave:3; arg:review; indirect_base:0004ec9e+2; "
         "test:tools/kb/tests/test_tokens.py#test_a_dependency_names_address_offset_and_property"
     )
-    ROWS = {
+    ROWS: ClassVar[Any] = {
         "funcs": {
             "addr": "0004ec9e",
             "role": "accessor",
@@ -167,7 +164,7 @@ class ExplicitLedgerTokenTest(unittest.TestCase):
     }
 
     def declare(self, ledger, column, text):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {}, repo.config())
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {}, repo.config())
         row = {**self.ROWS[ledger], column: text}
         with (
             patch.object(
@@ -205,7 +202,9 @@ class ExplicitLedgerTokenTest(unittest.TestCase):
                     else:
                         items = symbol.evidence
                         expected = [
-                            {"supports": tokens.SUPPORTS[column], **item} if item else None
+                            {"supports": tokens.SUPPORTS[column], **item}
+                            if item is not None
+                            else None
                             for token in parsed
                             for item in [tokens.evidence(token, "7mfk", ())]
                         ]
@@ -218,7 +217,7 @@ class ExplicitLedgerTokenTest(unittest.TestCase):
                                 else {"legacy": token.text}
                             ),
                         }
-                        for token, item in zip(parsed, expected)
+                        for token, item in zip(parsed, expected, strict=False)
                         if item is not None
                     ]
                     self.assertEqual(items, expected)
@@ -251,7 +250,7 @@ class ExplicitLedgerTokenTest(unittest.TestCase):
 class RamStructureEvidenceTest(unittest.TestCase):
     PATH = "tools/kb/tests/test_ram_structure.py"
     # Fixed expectations bind the ledger items, not values inferred from ROM.
-    EXPECTED = {
+    EXPECTED: ClassVar[Any] = {
         0xFFFF5A93: ("7mfk:00097ec2", 0x37B, "test_maf_extension_record_path"),
         0xFFFF1A40: ("7mfk:0003c46e", 2, "test_indexed_word_copy_path"),
         0xFFFF1098: ("7mfk:00020f48", 4, "test_snapshot_destination_path"),
@@ -261,7 +260,7 @@ class RamStructureEvidenceTest(unittest.TestCase):
         0xFFFF1B1D: ("7mfk:000c1dfa", 0x891, "test_indexed_mode_byte_paths"),
         0xFFFF1AA8: ("7mfk:000c1dfa", 0x81C, "test_indexed_state_longword_path"),
     }
-    STRUCTURE_COUNTS = {
+    STRUCTURE_COUNTS: ClassVar[Any] = {
         0xFFFF5A93: 8,
         0xFFFF1A40: 1,
         0xFFFF1098: 3,
@@ -326,7 +325,7 @@ class RamStructureEvidenceTest(unittest.TestCase):
                     self.assert_pair(address, [*changed, independent])
 
     def declare(self, row):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {}, repo.config())
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {}, repo.config())
         with (
             patch.object(
                 ledgers,
@@ -344,7 +343,7 @@ class RamStructureEvidenceTest(unittest.TestCase):
     def test_eight_real_owned_symbols_keep_the_exact_base_and_test_pair(self):
         m = model()
         self.assertEqual(set(self.rows), set(self.EXPECTED))
-        for address, row in self.rows.items():
+        for address in self.rows:
             with self.subTest(address=f"{address:08x}"):
                 symbol = m.symbols[SymbolKey("7mfk", "ram", address)]
                 self.assert_pair(address, symbol.evidence)
@@ -372,7 +371,7 @@ class RamStructureEvidenceTest(unittest.TestCase):
                     )
 
     def test_wrong_offsets_fail_homology_and_structure_grounding(self):
-        m = compile.build()
+        m = kb_compile.build()
         failures = {}
         for address in self.EXPECTED:
             key = SymbolKey("7mfk", "ram", address)
@@ -397,16 +396,21 @@ class RamStructureEvidenceTest(unittest.TestCase):
     def test_removing_eight_base_items_restores_their_structure_findings_without_changing_claims(
         self,
     ):
-        m = compile.build()
+        m = kb_compile.build()
         keys = {SymbolKey("7mfk", "ram", address) for address in self.EXPECTED}
-        snapshot = lambda: {
-            key: (
-                m.symbols[key].meaning.home,
-                copy.deepcopy(m.symbols[key].meaning.props),
-                copy.deepcopy(m.symbols[key].props),
-            )
-            for key in keys
-        }
+
+        def snapshot():
+            result = {}
+            for key in keys:
+                meaning = m.symbols[key].meaning
+                assert meaning is not None
+                result[key] = (
+                    meaning.home,
+                    copy.deepcopy(meaning.props),
+                    copy.deepcopy(m.symbols[key].props),
+                )
+            return result
+
         unchanged = snapshot()
         target_keys = keys | {
             SymbolKey("7mfk", "ram", 0xFFFF1B1A),
@@ -445,6 +449,7 @@ class RamStructureEvidenceTest(unittest.TestCase):
         }
         self.assertIn(word_base, word.evidence)
         self.assertTrue(levels.held(m, word))
+        assert state.meaning is not None
         self.assertFalse([issue for issue in before if issue.subject == state.meaning.key])
         self.assertFalse(
             [issue for issue in before if "the structure of 7mfk-ffff1b1a/ram," in issue.message]
@@ -525,14 +530,14 @@ class RamStructureEvidenceTest(unittest.TestCase):
 
 
 class Ici0aRatioOwnerTest(unittest.TestCase):
-    BASE = {
+    BASE: ClassVar[Any] = {
         "kind": "indirect",
         "supports": "identity",
         "at": "7mfk:00028f06",
         "mode": "base",
         "value": 0x6E0,
     }
-    TEST = {
+    TEST: ClassVar[Any] = {
         "kind": "test",
         "supports": "identity",
         "path": "git:archive/stock-proofs-2026-10-26:tools/mapkit/tests/test_ici0a_ratio_path.py",
@@ -583,9 +588,10 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
     def test_ratio_base_and_direct_references_are_independent_structural_routes(self):
         from kb import sites
 
-        m = compile.build()
+        m = kb_compile.build()
         key = SymbolKey("7mfk", "ram", 0xFFFF196C)
         symbol = m.symbols[key]
+        assert symbol.meaning is not None
         evidence = copy.deepcopy(symbol.evidence)
         referenced = {layout: sites.referenced(layout, m.root) for layout in m.layouts}
         props = copy.deepcopy(symbol.props), copy.deepcopy(symbol.meaning.props)
@@ -657,7 +663,7 @@ class DtcLedgerAdapterTest(unittest.TestCase):
         cls.image = derive.image_bytes(repo.layout("7mfk"))
 
     def declare(self, rows, root=repo.ROOT):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {}, repo.config())
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {}, repo.config())
         with (
             patch.object(
                 ledgers,
@@ -785,6 +791,7 @@ class DtcLedgerAdapterTest(unittest.TestCase):
             capture_output=True,
             text=True,
             timeout=120,
+            check=False,
         )
         self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
         self.assertEqual(completed.stdout, "defs/registries/JK08A.architecture.toml: current\n")
@@ -848,7 +855,7 @@ class ProfileAdapterTest(unittest.TestCase):
         self.assertEqual(link.to.key, "knock_function/fn")
 
     def test_a_join_that_would_hold_two_symbols_of_a_layout_is_refused(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         mask, state = (
             b.symbol("7mfk", "ram", address, "probe.csv") for address in (0xFFFF22E0, 0xFFFF2497)
         )
@@ -860,8 +867,11 @@ class ProfileAdapterTest(unittest.TestCase):
             [(issue.path, issue.subject) for issue in b.issues],
             [("probe.csv:3", "1nd-fffe92e4/ram")],
         )
-        self.assertEqual(m.meaning_of(target).symbols["7mfk"].address, 0xFFFF22E0)
-        self.assertNotIn("1nd", m.meaning_of(state).symbols)
+        target_meaning = m.meaning_of(target)
+        state_meaning = m.meaning_of(state)
+        assert target_meaning is not None and state_meaning is not None
+        self.assertEqual(target_meaning.symbols["7mfk"].address, 0xFFFF22E0)
+        self.assertNotIn("1nd", state_meaning.symbols)
 
     def test_a_key_that_another_meaning_fills_on_a_layout_binds_a_role(self):
         m = model()
@@ -899,7 +909,7 @@ class ProfileAdapterTest(unittest.TestCase):
         )
 
     def test_a_register_at_another_address_fills_a_role(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         rows = [
             ("7mfk", 0xFFFFDC48, "can_symbols", "probe.py"),
             ("jk78c", 0xFFFFDC48, "can_symbols", "probe.toml"),
@@ -909,9 +919,10 @@ class ProfileAdapterTest(unittest.TestCase):
             roles={}, all_words=frozenset(), key_entries=lambda: ({"mailbox_data": rows}, {})
         )
         targets = defaultdict(dict)
-        profiles._declare_keys(b, facts, targets)
+        profiles._declare_keys(b, cast("Any", facts), targets)
         m = b.finish()
         data = m.meaning_of(SymbolKey("7mfk", "reg", 0xFFFFDC48))
+        assert data is not None
         self.assertEqual((data.key, sorted(data.symbols)), ("mailbox_data/reg", ["7mfk", "jk78c"]))
         # The data register of mailbox 24 takes the key on both layouts in
         # its role, one meaning on both.
@@ -944,7 +955,9 @@ class ProfileAdapterTest(unittest.TestCase):
         targets["can_telemetry"] = target
         fields = profiles.telemetry_fields(m)
         stocks = profiles._stocks(m)
-        document = profiles._profile(m, m.layouts["jk78c"], targets, fields, stocks)
+        document = cast(
+            "dict[str, Any]", profiles._profile(m, m.layouts["jk78c"], targets, fields, stocks)
+        )
         self.assertIn("maf_b1_raw", document["telemetry_unavailable"])
         self.assertNotIn("maf_b1_raw", document["telemetry_sources"])
         rows = profiles.correspondence_rows(m, "jk78c", targets, fields, stocks)
@@ -960,7 +973,7 @@ class ProfileAdapterTest(unittest.TestCase):
         stocks = profiles._stocks(m)
         self.assertEqual(stocks[SymbolKey("1nd", "hook", 0x76CAC)], 0x17212)
         self.assertEqual(stocks[SymbolKey("1me3b", "hook", 0x7B334)], 0x172C6)
-        targets = native.fuel_cut_document(m)["target"]
+        targets = cast("dict[str, Any]", native.fuel_cut_document(m)["target"])
         self.assertIn({"site": 0x76CAC, "target": 0x17212}, targets["1ND0A"]["pointer_bindings"])
         self.assertIn({"site": 0x7B334, "target": 0x172C6}, targets["1ME3B"]["pointer_bindings"])
         # A stock word beyond the 32 bytes of the curves binds no owner.
@@ -1008,7 +1021,7 @@ class ProfileAdapterTest(unittest.TestCase):
                 self.assertEqual(match.storage_size(symbol), 4)
 
     def test_untyped_legacy_evidence_goes_to_the_audit_under_its_registry(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         item = {"kind": "rom-bytes", "supports": "identity", "value": 1, "legacy": "rom_const:1"}
         for src in ("one.csv", "two.csv"):
             b.symbol("7mfk", "tbl", 0x9000, src, evidence=[item, {**item, "at": 0x9000}])
@@ -1172,6 +1185,7 @@ class DefinitionAdapterTest(unittest.TestCase):
         m = model()
         symbol = m.symbols[SymbolKey("jk00d", "tbl", 0x000104A2)]
         state, item = definitions.row_item(symbol)
+        assert item is not None
         self.assertEqual(
             (state, item["kind"], item["to"]), (definitions.HOMOLOGOUS, "l0", "7mfk:0000e98e")
         )

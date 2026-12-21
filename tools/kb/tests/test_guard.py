@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any, ClassVar
 
 from kb import guard, project, repo
 
@@ -77,7 +78,9 @@ AGY_SETTINGS = {
 
 def make_repo(root, files=None):
     """A git working tree with the guard inputs and `files`, all tracked."""
-    hook_dir = Path(project.hook.__file__).resolve().parent
+    hook_file = project.hook.__file__
+    assert hook_file is not None
+    hook_dir = Path(hook_file).resolve().parent
     defaults = {
         "tools/kb/config.toml": CONFIG,
         "tools/kb/projections.toml": PROJECTIONS,
@@ -103,7 +106,7 @@ def make_repo(root, files=None):
         path = root / name
         path.parent.mkdir(parents=True, exist_ok=True)
         if isinstance(text, tuple):
-            shutil.copy(text[0], path)
+            shutil.copy(str(text[0]), path)
         else:
             path.write_text(text, encoding="utf-8")
     subprocess.run(["git", "init", "-q"], cwd=root, check=True)
@@ -150,7 +153,7 @@ class ReadTest(GuardCase):
         self.assertIsNone(self.denied("Read", file_path=self.path("GUIDE.md")))
 
     def test_a_symbolic_link_counts_as_its_target(self):
-        os.symlink("l0/7mfk/funcs.csv", self.root / "link.csv")
+        (self.root / "link.csv").symlink_to("l0/7mfk/funcs.csv")
         self.assertIsNotNone(self.denied("Read", file_path=self.path("link.csv")))
 
 
@@ -268,14 +271,16 @@ class PatchTest(GuardCase):
         for body in (
             "*** Delete File: GUIDE.md\n",
             "*** Add File: GUIDE.md\n+# Replaced\n",
-            "*** Update File: GUIDE.md\n*** Move to: moved.md\n@@\n"
-            "-Hand-written text.\n+Other text.\n",
+            (
+                "*** Update File: GUIDE.md\n*** Move to: moved.md\n@@\n"
+                "-Hand-written text.\n+Other text.\n"
+            ),
         ):
             with self.subTest(body=body):
                 self.assertIsNotNone(self.patch(body))
 
     def test_absolute_and_symbolic_link_targets_keep_the_same_boundary(self):
-        os.symlink("kb/names.csv", self.root / "link.csv")
+        (self.root / "link.csv").symlink_to("kb/names.csv")
         for path in (self.path("kb/names.csv"), "link.csv"):
             with self.subTest(path=path):
                 self.assertIsNotNone(self.patch(f"*** Delete File: {path}\n"))
@@ -439,7 +444,7 @@ class AntigravityTest(GuardCase):
 
 
 class BashTest(GuardCase):
-    DENIED = [
+    DENIED: ClassVar[Any] = [
         "cat l0/7mfk/funcs.csv",
         "head -5 kb/names.csv | cut -d, -f1",
         "ls l0/",
@@ -459,7 +464,7 @@ class BashTest(GuardCase):
         "time cat kb/names.csv",
         "awk -F, '{print $1}' --file=l0/7mfk/prog.awk",
     ]
-    PASSED = [
+    PASSED: ClassVar[Any] = [
         "uv run kb at 7mfk:ffff1079",
         "uv run --directory tools/kb kb show kb/names.csv",
         "kb show l0/7mfk",
@@ -540,6 +545,7 @@ class HookProcessTest(unittest.TestCase):
             capture_output=True,
             text=True,
             env={**os.environ, "KB_GUARD": "", **environment},
+            check=False,
         )
         return result.returncode, result.stdout, result.stderr
 
@@ -627,7 +633,7 @@ class HookProcessTest(unittest.TestCase):
             "tool_name": "Bash",
             "tool_input": {"command": "cat ../../kb/names.csv"},
         }
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S602
             command,
             shell=True,
             cwd=root / "tools/kb",
@@ -635,6 +641,7 @@ class HookProcessTest(unittest.TestCase):
             capture_output=True,
             text=True,
             env={**os.environ, "KB_GUARD": ""},
+            check=False,
         )
         self.assertEqual((result.returncode, result.stderr), (0, ""))
         self.assertEqual(
@@ -713,7 +720,7 @@ class HookProcessTest(unittest.TestCase):
                 "args": {"CommandLine": "cat kb/names.csv"},
             },
         }
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S602
             command,
             shell=True,
             cwd=root / ".agents",
@@ -721,6 +728,7 @@ class HookProcessTest(unittest.TestCase):
             capture_output=True,
             text=True,
             env={**os.environ, "KB_GUARD": ""},
+            check=False,
         )
         self.assertEqual((result.returncode, result.stderr), (0, ""))
         self.assertEqual(json.loads(result.stdout)["decision"], "deny")

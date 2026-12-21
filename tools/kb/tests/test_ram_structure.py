@@ -9,6 +9,7 @@ persistent image/model/file mutation is involved. The snapshot copy takes
 
 from hashlib import sha256
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from kb.model import SymbolKey
@@ -348,7 +349,7 @@ def verify_maf_extension_record_path(data, symbol, item):
     """Bind the three-byte record and initialization geometry, not summary ORs."""
     _binding(symbol, item, 0xFFFF5A93)
     _locks(data, MAF)
-    r = {15: 0x1000}
+    r: dict[int | str, Any] = {15: 0x1000}
     _math(data, r, 0x97EC2, 0x97EC4, 0x97ECE, 0x97EDE, 0x97F8E, 0x97F9E, 0x97FA2, 0x97FA6, 0x97FA8)
     _call(data, 0x97FAA, r, 0x22558, 0x97FAC)
     assert (r[1], r[2], r[0]) == (symbol.address, r[15], 3)
@@ -392,7 +393,7 @@ def verify_indexed_word_copy_path(data, symbol, item):
     _call(data, 0x3C3C2, caller, 0x3C45C, 0x3C3C4)
     assert caller[4] == 1
     for bank in (0, caller[4], 0x100, 0x101):
-        r = {4: bank}
+        r: dict[int | str, Any] = {4: bank}
         _math(data, r, 0x3C45C, 0x3C45E, 0x3C460, 0x3C462, 0x3C464)
         assert r[0] == 2 * (bank & 0xFF)
         memory = _Memory()
@@ -622,7 +623,7 @@ def verify_maf_indexed_state_path(data, symbol, item):
     _locks(data, MAF_STATE)
     _maf_callers(data)
     for bank in (0, 1, 0x100, 0x101):
-        r = {4: bank}
+        r: dict[int | str, Any] = {4: bank}
         _math(data, r, 0x3A9AE, 0x3A9B0, 0x3A9B2, 0x3A9B4, 0x3A9B8, 0x3A9BA, 0x3A9BC)
         m = _Memory()
         m.region(0xFFFF1058, bytes.fromhex("3579468a"))
@@ -783,11 +784,11 @@ def stock_images():
 
 @pytest.fixture(scope="module")
 def compiled_bindings():
-    from kb import compile
+    from kb import compile as kb_compile
 
     # Compile once for positive evidence binding. Pure mutation helpers never
     # read the graph, recompile it, or change symbol evidence.
-    model = compile.cached(repo.ROOT)
+    model = kb_compile.cached(repo.ROOT)
     found = {}
     for address, (_, _, key) in BINDINGS.items():
         symbol = model.symbols[SymbolKey("7mfk", "ram", address)]
@@ -920,16 +921,16 @@ def test_snapshot_destination_path(stock_images, compiled_bindings, rom):
         data,
         symbol,
         item,
-        SNAPSHOT_MUTATIONS
-        + (
-            (0xA6DD2, "4008"),
-            (0xA6EFE, "072e"),
-            (0xA6F00, "6561"),
-            (0x23C44, "ffff1099"),
-            (0xA7008, "e405"),
-            (0xA700A, "aeda"),
-            (0xA700C, "0009"),
-            (0xA701C, "00023ac8"),
+        (
+            *SNAPSHOT_MUTATIONS,
+            (683474, "4008"),
+            (683774, "072e"),
+            (683776, "6561"),
+            (146500, "ffff1099"),
+            (684040, "e405"),
+            (684042, "aeda"),
+            (684044, "0009"),
+            (684060, "00023ac8"),
         ),
     )
 
@@ -944,25 +945,25 @@ def test_snapshot_source_and_decoder_path(stock_images, compiled_bindings, rom):
         data,
         symbol,
         item,
-        SNAPSHOT_MUTATIONS
-        + (
-            (0x411BC, "00023294"),
-            (0x4116E, "4208"),
-            (0x4118E, "4000"),
-            (0x41194, "0c8e"),
-            (0x232D8, "ffff111f"),
-            (0x41192, "8922"),
-            (0x411D8, "2c01"),
-            (0x411DC, "2c31"),
-            (0x411D6, "a003"),
-            (0x4117A, "eb0d"),
-            (0x411E8, "7aff"),
-            (0x411EE, "6aad"),
-            (0x411CA, "22a9"),
-            (0x411D0, "602c"),
-            (0x411D4, "61b3"),
-            (0x41218, "0002227e"),
-            (0x411CC, "d513"),
+        (
+            *SNAPSHOT_MUTATIONS,
+            (266684, "00023294"),
+            (266606, "4208"),
+            (266638, "4000"),
+            (266644, "0c8e"),
+            (144088, "ffff111f"),
+            (266642, "8922"),
+            (266712, "2c01"),
+            (266716, "2c31"),
+            (266710, "a003"),
+            (266618, "eb0d"),
+            (266728, "7aff"),
+            (266734, "6aad"),
+            (266698, "22a9"),
+            (266704, "602c"),
+            (266708, "61b3"),
+            (266776, "0002227e"),
+            (266700, "d513"),
         ),
     )
 

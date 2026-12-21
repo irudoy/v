@@ -1,6 +1,7 @@
 import csv
 import importlib.util
 import unittest
+from typing import Any, cast
 
 from kb.adapters import ledgers
 
@@ -58,6 +59,7 @@ INVALID_EXPLICIT = (
 def legacy_provenance():
     path = repo.ROOT / "tools/memgraph/provenance.py"
     spec = importlib.util.spec_from_file_location("legacy_provenance", path)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -72,7 +74,7 @@ class GrammarTest(unittest.TestCase):
             "path": ARCHIVE_PATH,
             "key": "test_749bc_direct_lookup_and_arbitration",
         }
-        text = ledger_projection.terminal(None, None, item)
+        text = ledger_projection.terminal(cast("Any", None), cast("Any", None), item)
         self.assertEqual(text, ARCHIVE_TEST)
         [token] = tokens.parse(text)
         self.assertEqual(tokens.evidence(token, "7mfk", MANUAL), item)
@@ -223,7 +225,7 @@ class LegacyAgreementTest(unittest.TestCase):
         provenance = legacy_provenance()
         props = {v: k for k, v in tokens.RELIES.items()}
         cells = 0
-        for name, path in ledgers.PATHS.items():
+        for path in ledgers.PATHS.values():
             with (repo.ROOT / path).open(newline="", encoding="utf-8") as source:
                 for row in csv.DictReader(source):
                     for column in tokens.SUPPORTS:
@@ -248,7 +250,7 @@ class LegacyAgreementTest(unittest.TestCase):
         self.assertGreater(cells, 2000)
 
     def test_every_spec_equation_is_arithmetic_and_nothing_else_is(self):
-        for name, path in ledgers.PATHS.items():
+        for path in ledgers.PATHS.values():
             with (repo.ROOT / path).open(newline="", encoding="utf-8") as source:
                 for row in csv.DictReader(source):
                     for column in tokens.SUPPORTS:
@@ -256,6 +258,7 @@ class LegacyAgreementTest(unittest.TestCase):
                             if token.role != "spec":
                                 continue
                             item = tokens.evidence(token, "7mfk", MANUAL)
+                            assert item is not None
                             self.assertEqual(
                                 item["kind"] == "arithmetic", "=" in token.value, token.text
                             )

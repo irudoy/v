@@ -2,12 +2,14 @@
 
 import copy
 import tomllib
+from typing import Any, cast
 from unittest import mock
 
 import pytest
 from kb.adapters import files as file_adapter
 
-from kb import adapters, compile, convert, store, write
+from kb import adapters, convert, store, write
+from kb import compile as kb_compile
 from tools.kb.tests import writer_sources
 
 ISOLATED_CASES = {
@@ -94,7 +96,7 @@ def preserved_full_models(reuse_kb_source_parses):
 def isolated_model(reuse_kb_source_parses, tmp_path_factory):
     root = tmp_path_factory.mktemp("generic-writer")
     hashes = writer_sources.write_sources(root)
-    model = compile.build(root, order=(file_adapter,))
+    model = kb_compile.build(root, order=cast("Any", (file_adapter,)))
     assert model.stash["ledger_rows"] and write._issues(model) == {}
     before = convert.dump(model)
     held = store.load(root, RPM_FILE)
@@ -112,8 +114,10 @@ def isolated_feature_model(reuse_kb_source_parses, isolated_model):
             {"layout": "jk00c", "status": "planned", "basis": {"maps": "stock", "timing": "stock"}}
         ],
     }
-    model = compile.build(
-        base.root, {PROBE_FILE: store.render("feature", probe_doc)}, order=(file_adapter,)
+    model = kb_compile.build(
+        base.root,
+        {PROBE_FILE: store.render("feature", probe_doc)},
+        order=cast("Any", (file_adapter,)),
     )
     assert model.stash["ledger_rows"] and write._issues(model) == {}
     before = convert.dump(model)

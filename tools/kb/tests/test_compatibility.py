@@ -1,7 +1,9 @@
 """Bounded refusal contracts for the compiler's retained graph layers."""
 
+import importlib
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from kb.repo import KbError
@@ -36,10 +38,14 @@ def test_freshness_is_published_only_after_complete_exact_construction(monkeypat
     monkeypatch.setattr(fingerprint, "head", lambda root: ("commit", {}))
     if failure:
         with pytest.raises(KbError):
-            graph.publish(source, "model", held, Path("/unused"), {}, True)
+            graph.publish(
+                cast("Any", source), cast("Any", "model"), held, Path("/unused"), {}, True
+            )
         assert events == ["all layers"]
     else:
-        result = graph.publish(source, "model", held, Path("/unused"), {}, True)
+        result = graph.publish(
+            cast("Any", source), cast("Any", "model"), held, Path("/unused"), {}, True
+        )
         assert result["retained"][0] == {"facts": 1}
         assert events[0] == "all layers"
         assert len(events) == 2
@@ -56,7 +62,10 @@ def test_current_graph_reuses_all_layers_without_reconstruction(monkeypatch):
     monkeypatch.setattr(fingerprint, "compute", lambda root: held)
     monkeypatch.setattr(fingerprint, "head", lambda root: ("commit", {}))
     source = SimpleNamespace(run=lambda *args, **kwargs: None)
-    assert graph.publish(source, "model", held, Path("/unused"), {}, False) == {}
+    assert (
+        graph.publish(cast("Any", source), cast("Any", "model"), held, Path("/unused"), {}, False)
+        == {}
+    )
 
 
 def test_publish_passes_structured_progress_to_retained_layers(monkeypatch):
@@ -71,7 +80,15 @@ def test_publish_passes_structured_progress_to_retained_layers(monkeypatch):
     monkeypatch.setattr(fingerprint, "compute", lambda root: held)
     monkeypatch.setattr(fingerprint, "head", lambda root: ("commit", {}))
     source = SimpleNamespace(run=lambda *args, **kwargs: None)
-    graph.publish(source, "model", held, Path("/unused"), {}, True, progress=stages.append)
+    graph.publish(
+        cast("Any", source),
+        cast("Any", "model"),
+        held,
+        Path("/unused"),
+        {},
+        True,
+        progress=stages.append,
+    )
     assert stages == ["fixture accesses", "validating source fingerprint"]
 
 
@@ -134,8 +151,9 @@ def test_load_code_ensure_sources_validates_against_l0_and_merges_structural_stu
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "memgraph"))
-    import load_code
-    from provenance import ClaimKey, parse_evidence
+    load_code = importlib.import_module("load_code")
+    provenance = importlib.import_module("provenance")
+    claim_key, parse_evidence = provenance.ClaimKey, provenance.parse_evidence
 
     l0_dir = tmp_path / "l0"
     l0_dir.mkdir()
@@ -160,7 +178,7 @@ def test_load_code_ensure_sources_validates_against_l0_and_merges_structural_stu
     vars_ = [{"addr": "ffff1000"}]
     claims = [
         {
-            "claim": ClaimKey("TEST", "Func", "00020000", "confidence"),
+            "claim": claim_key("TEST", "Func", "00020000", "confidence"),
             "level": "code",
             "tokens": parse_evidence(
                 "consumer:00020100@structural;writes:ffffd040@structural;"
@@ -200,7 +218,7 @@ def test_load_diagnostic_bindings_merges_validated_structural_stubs_from_l0(tmp_
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "memgraph"))
-    import load_diagnostic_bindings as bindings
+    bindings = importlib.import_module("load_diagnostic_bindings")
 
     l0_dir = tmp_path / "l0"
     l0_dir.mkdir()
@@ -227,14 +245,17 @@ def test_load_diagnostic_bindings_merges_validated_structural_stubs_from_l0(tmp_
                 "applicability": "exact_rom",
                 "rom_scope": "exact-rom",
                 "priority": "50",
-                "evidence": "consumer:00035856@structural;writes:ffff1234@structural;consumer:0003ffff@structural",
+                "evidence": (
+                    "consumer:00035856@structural;writes:ffff1234@structural;"
+                    "consumer:0003ffff@structural"
+                ),
                 "note": "",
             }
         ],
         "fixture.csv",
     )
 
-    class FakeResult(list):
+    class FakeResult(list[Any]):
         def consume(self):
             return None
 

@@ -123,6 +123,7 @@ def test_unserializable_preparation_returns_the_original_successful_parse(monkey
 
 def test_nonstandard_text_retains_parser_behavior():
     class Text(str):
+        __slots__ = ()
         __hash__ = None
 
     parser = mock.Mock(wraps=tomllib.loads)

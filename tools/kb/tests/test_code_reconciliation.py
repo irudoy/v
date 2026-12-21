@@ -112,13 +112,13 @@ def identity_model(tmp_path):
     directory.mkdir(parents=True)
     data = b"addr,size,is_thunk,is_external\n00000200,4,false,false\n"
     (directory / "funcs.csv").write_bytes(data)
-    manifest = dict(
-        layout="7mfk",
-        image="JK08A",
-        image_sha256="a" * 64,
-        preparation={"schema_version": 1, "inputs": {"prepare.sh": "b" * 64}},
-        files={"funcs.csv": {"sha256": hashlib.sha256(data).hexdigest(), "rows": 1}},
-    )
+    manifest = {
+        "layout": "7mfk",
+        "image": "JK08A",
+        "image_sha256": "a" * 64,
+        "preparation": {"schema_version": 1, "inputs": {"prepare.sh": "b" * 64}},
+        "files": {"funcs.csv": {"sha256": hashlib.sha256(data).hexdigest(), "rows": 1}},
+    }
     path = directory / l0.MANIFEST
     path.write_text(tomlkit.dumps(manifest), encoding="utf-8")
     return subject, directory, manifest
@@ -278,14 +278,14 @@ def test_archive_rebase_does_not_accept_changed_width(tmp_path):
 
 def name_model():
     row = names.Row("7mfk", "tbl", 0x100, "active-otter")
-    document = dict(
-        layout="7mfk",
-        kind="tbl",
-        address="00000100",
-        name=row.name,
-        former=[],
-        reason="Permanent reservation of the original registry name.",
-    )
+    document = {
+        "layout": "7mfk",
+        "kind": "tbl",
+        "address": "00000100",
+        "name": row.name,
+        "former": [],
+        "reason": "Permanent reservation of the original registry name.",
+    }
     return SimpleNamespace(
         names=[row], symbols={}, config={"names": {"owners_checked": True, "reserved": [document]}}
     )

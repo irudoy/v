@@ -7,7 +7,8 @@ from unittest import mock
 
 import pytest
 
-from kb import adapters, compile, repo, store, write
+from kb import adapters, repo, store, write
+from kb import compile as kb_compile
 from tools.kb.tests.source_parse_cache import SourceParseCache
 
 
@@ -125,25 +126,25 @@ def test_capacity_eviction_preserves_fresh_values(tmp_path):
 
 def test_patch_scope_restores_original_compiler_readers_and_checks(tmp_path):
     originals = (
-        compile.build,
+        kb_compile.build,
         write._issues,
         store.load,
         store.canonical,
-        compile.tomllib,
+        kb_compile.tomllib,
         repo.tomllib,
         store.tomllib,
     )
     cache = SourceParseCache()
     with pytest.MonkeyPatch.context() as patch:
         cache.install(patch)
-        assert compile.build is not originals[0]
+        assert kb_compile.build is not originals[0]
         assert write._issues is not originals[1]
     assert (
-        compile.build,
+        kb_compile.build,
         write._issues,
         store.load,
         store.canonical,
-        compile.tomllib,
+        kb_compile.tomllib,
         repo.tomllib,
         store.tomllib,
     ) == originals

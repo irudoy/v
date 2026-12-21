@@ -1,7 +1,5 @@
 """Bind the RPM override conditions to the registered 7mfk stock image."""
 
-import pytest
-
 from kb import derive, repo
 
 WORDS = {

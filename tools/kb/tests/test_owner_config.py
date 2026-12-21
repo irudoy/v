@@ -6,7 +6,8 @@ from copy import deepcopy
 import pytest
 import tomlkit
 
-from kb import compile, fingerprint, repo
+from kb import compile as kb_compile
+from kb import fingerprint, repo
 
 EXECUTION = (
     '# Retained execution settings.\n[names]\nwords = 2\n[l0]\nscripts = ["ExportGraph.java"]\n'
@@ -14,11 +15,11 @@ EXECUTION = (
 
 
 def owners():
-    return dict(
-        schema_version=1,
-        names=dict(owners_checked=True, reserved=[]),
-        reconciliation=dict(enabled=True, review=[]),
-    )
+    return {
+        "schema_version": 1,
+        "names": {"owners_checked": True, "reserved": []},
+        "reconciliation": {"enabled": True, "review": []},
+    }
 
 
 def test_owner_overlay_preserves_execution_settings_and_supports_historical_reads(tmp_path):
@@ -31,8 +32,8 @@ def test_owner_overlay_preserves_execution_settings_and_supports_historical_read
 
 
 def test_owner_content_contributes_to_the_compiler_fingerprint(tmp_path, monkeypatch):
-    monkeypatch.setattr(compile.adapters, "inputs", lambda root: [])
-    monkeypatch.setattr(compile.names, "inputs", list)
+    monkeypatch.setattr(kb_compile.adapters, "inputs", lambda root: [])
+    monkeypatch.setattr(kb_compile.names, "inputs", list)
     from kb import compatibility
 
     monkeypatch.setattr(compatibility, "inputs", lambda root: [])

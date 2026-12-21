@@ -4,11 +4,12 @@ stated home is the layout of one of its symbols."""
 import pytest
 from kb.model import Builder
 
-from kb import checks, compile, repo
+from kb import checks, repo
+from kb import compile as kb_compile
 
 
 def model_of(layouts, home=None):
-    builder = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+    builder = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
     first, *others = [builder.symbol(layout, "ram", 0xFFFF1100, "fixture") for layout in layouts]
     for other in others:
         builder.join(first, other, "fixture")

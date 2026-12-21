@@ -99,7 +99,7 @@ def _git(root, *arguments, timeout=30):
     executable = shutil.which("git")
     if executable is None:
         raise FileNotFoundError("make_repo requires the git executable")
-    executable = os.path.abspath(executable)
+    executable = str(Path(executable).resolve())
     command = [executable, "-C", os.fspath(root), *arguments]
     message = f"make_repo: git timed out after {timeout:g} seconds: {shlex.join(command)}"
     spawn = getattr(os, "posix_spawn", None)
@@ -129,10 +129,8 @@ def _git(root, *arguments, timeout=30):
         raise TimeoutError(message)
     finally:
         if child is not None:
-            try:
+            with contextlib.suppress(ProcessLookupError):
                 os.kill(child, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
             os.waitpid(child, 0)
 
 
@@ -182,7 +180,9 @@ class PathTest(unittest.TestCase):
 
     def test_a_section_lies_between_its_markers(self):
         text = "a\n<!-- kb:begin -->\nb\n<!-- kb:end -->\nc\n"
-        start, stop = project.section_span(text, "kb")
+        span = project.section_span(text, "kb")
+        assert span is not None
+        start, stop = span
         self.assertEqual(text[start:stop], "\nb\n")
         self.assertIsNone(project.section_span("<!-- kb:end --><!-- kb:begin -->", "kb"))
         self.assertIsNone(project.section_span(text, "other"))
@@ -233,9 +233,9 @@ class GitFixtureTest(RepoCase):
         with (
             mock.patch.object(shutil, "which", return_value=str(executable)),
             mock.patch.object(os, "posix_spawn", side_effect=remember),
+            self.assertRaises(TimeoutError) as caught,
         ):
-            with self.assertRaises(TimeoutError) as caught:
-                _git(self.base, "add", "-A", "-f", timeout=2)
+            _git(self.base, "add", "-A", "-f", timeout=2)
         self.assertLess(time.monotonic() - started, 10)
         self.assertIn("make_repo: git timed out after 2 seconds", str(caught.exception))
         self.assertIn(
@@ -249,9 +249,11 @@ class GitFixtureTest(RepoCase):
     @unittest.skipUnless(hasattr(os, "posix_spawn"), "native POSIX spawn is unavailable")
     def test_a_failed_git_keeps_its_exit_code_and_command(self):
         executable = self.executable("raise SystemExit(7)")
-        with mock.patch.object(shutil, "which", return_value=str(executable)):
-            with self.assertRaises(subprocess.CalledProcessError) as caught:
-                _git(self.base, "init", "-q")
+        with (
+            mock.patch.object(shutil, "which", return_value=str(executable)),
+            self.assertRaises(subprocess.CalledProcessError) as caught,
+        ):
+            _git(self.base, "init", "-q")
         self.assertEqual(caught.exception.returncode, 7)
         self.assertEqual(
             caught.exception.cmd, [str(executable), "-C", str(self.base), "init", "-q"]
@@ -262,9 +264,9 @@ class GitFixtureTest(RepoCase):
         with (
             mock.patch.object(os, "posix_spawn", None, create=True),
             mock.patch.object(subprocess, "run", side_effect=subprocess.TimeoutExpired(command, 2)),
+            self.assertRaises(TimeoutError) as caught,
         ):
-            with self.assertRaises(TimeoutError) as caught:
-                _git(self.base, "init", "-q", timeout=2)
+            _git(self.base, "init", "-q", timeout=2)
         self.assertIn("git timed out after 2 seconds", str(caught.exception))
         self.assertIn("init -q", str(caught.exception))
 
@@ -392,10 +394,15 @@ class PatternTest(RepoCase):
         self.assertEqual(
             project.check(root),
             [
-                "defs/registries/C.interp.csv: matches defs/registries/*.interp.csv and is no file of its rendering "
-                "(fix: git rm defs/registries/C.interp.csv)",
-                "defs/registries/A.interp.csv: file: differs from its rendering "
-                "(fix: uv run kb project 'defs/registries/*.interp.csv')",
+                (
+                    "defs/registries/C.interp.csv: matches defs/registries/*.interp.csv "
+                    "and is no file of its rendering "
+                    "(fix: git rm defs/registries/C.interp.csv)"
+                ),
+                (
+                    "defs/registries/A.interp.csv: file: differs from its rendering "
+                    "(fix: uv run kb project 'defs/registries/*.interp.csv')"
+                ),
             ],
         )
 
@@ -405,7 +412,10 @@ class PatternTest(RepoCase):
         self.assertEqual(
             project.check(root),
             [
-                "defs/registries/B.interp.csv: not tracked (fix: git add defs/registries/B.interp.csv)"
+                (
+                    "defs/registries/B.interp.csv: not tracked "
+                    "(fix: git add defs/registries/B.interp.csv)"
+                )
             ],
         )
 
@@ -423,7 +433,7 @@ class PatternTest(RepoCase):
                     if index < 2
                     else ("defs/owner's A.interp.csv", "defs/owner's B.interp.csv")
                 )
-                rendered = dict(zip(names, ("a\n", "b\n")))
+                rendered = dict(zip(names, ("a\n", "b\n"), strict=True))
                 root = self.repo(
                     f"shell {index}",
                     {
@@ -435,7 +445,7 @@ class PatternTest(RepoCase):
                 )
                 entry = next(row for row in project.load(root) if row["path"] == pattern)
                 with mock.patch.object(project, "renderings", return_value=rendered):
-                    line = project._compare(root, entry, names)[0]
+                    line = project._compare(root, entry, list(names))[0]
                 command = line.rsplit("(fix: ", 1)[1][:-1]
                 self.assertEqual(shlex.split(command), ["uv", "run", "kb", "project", pattern])
                 bin_dir = root / "bin"
@@ -458,6 +468,7 @@ class PatternTest(RepoCase):
                     capture_output=True,
                     text=True,
                     timeout=10,
+                    check=False,
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 for name, expected in rendered.items():
@@ -480,8 +491,10 @@ class CheckTest(RepoCase):
         self.assertEqual(
             project.check(root),
             [
-                "tools/defs/table.csv: declares itself generated and no projection registers it "
-                "(fix: edit tools/kb/projections.toml)"
+                (
+                    "tools/defs/table.csv: declares itself generated and no projection "
+                    "registers it (fix: edit tools/kb/projections.toml)"
+                )
             ],
         )
 
@@ -515,8 +528,10 @@ owner = "x"
                 f"{where} defs/*.xdf: read 'hidden' is none of guarded, open {fix}",
                 f"{where} defs/*.xdf: path matches no tracked file {fix}",
                 f"{where} defs/*.xdf: inputs defs/missing.toml does not exist {fix}",
-                f"{where} defs/*.xdf: generator names tools/defs/missing.py, which does not exist "
-                f"{fix}",
+                (
+                    f"{where} defs/*.xdf: generator names tools/defs/missing.py, "
+                    f"which does not exist {fix}"
+                ),
                 f"{where} defs/JK08A.xml: keys ['owner'] unknown, [] missing {fix}",
             ],
         )
@@ -538,8 +553,11 @@ read = "open"
         self.assertEqual(
             project.check(root),
             [
-                "tools/kb/projections.toml: projection defs/JK08A.xml: defs/JK08A.xml is also a "
-                "file of projection defs/*.xml (fix: edit tools/kb/projections.toml)"
+                (
+                    "tools/kb/projections.toml: projection defs/JK08A.xml: "
+                    "defs/JK08A.xml is also a file of projection defs/*.xml "
+                    "(fix: edit tools/kb/projections.toml)"
+                )
             ],
         )
 

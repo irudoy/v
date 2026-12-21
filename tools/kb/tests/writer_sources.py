@@ -271,7 +271,8 @@ def write_sources(root):
         target.write_text(text, encoding="utf-8")
         hashes[str(path)] = sha(text.encode())
     for layout in layouts:
-        manifest = "# Controlled instruction-free fixture inputs.\n" + (
+        manifest = (
+            "# Controlled instruction-free fixture inputs.\n"
             f'layout = "{layout}"\nimage_sha256 = "{image_digest}"\n'
         )
         for filename in l0.CORE:

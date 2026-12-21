@@ -1,5 +1,7 @@
 import os
 import unittest
+from pathlib import Path
+from typing import Any, cast
 from unittest import mock
 
 from kb import instance, repo
@@ -15,15 +17,20 @@ class InstanceTest(unittest.TestCase):
         self.assertIsInstance(service.port, int)
 
     def test_a_linked_tree_takes_a_container_name_from_its_path(self):
-        self.assertEqual(instance.container_name("/a/b"), instance.container_name("/a/b"))
-        self.assertNotEqual(instance.container_name("/a/b"), instance.container_name("/a/c"))
-        self.assertRegex(instance.container_name("/a/b"), r"^kb-[0-9a-f]{12}$")
+        self.assertEqual(
+            instance.container_name(Path("/a/b")), instance.container_name(Path("/a/b"))
+        )
+        self.assertNotEqual(
+            instance.container_name(Path("/a/b")), instance.container_name(Path("/a/c"))
+        )
+        self.assertRegex(instance.container_name(Path("/a/b")), r"^kb-[0-9a-f]{12}$")
 
     def test_the_port_range_lies_outside_the_main_instance(self):
-        start, end = instance.settings()["ports"]
+        settings = cast("dict[str, Any]", instance.settings())
+        start, end = settings["ports"]
         self.assertLess(start, end)
         self.assertFalse(start <= instance.compose().port < end)
-        self.assertGreaterEqual(instance.settings()["max_running"], 1)
+        self.assertGreaterEqual(settings["max_running"], 1)
 
     def test_the_main_tree_uses_the_published_port(self):
         if not instance.is_main(repo.ROOT):

@@ -27,7 +27,10 @@ def grammar():
         "to = from ^ ~prev",
         "to = clamp(from, -500, 500)",
         "to = median(from[0], from[1], from[2])",
-        "K = ffff3998; c = floor(floor(K * 335 / 65536) / min(65535, prev + 80)); to = uint16(from - c)",
+        (
+            "K = ffff3998; c = floor(floor(K * 335 / 65536) / min(65535, prev + 80)); "
+            "to = uint16(from - c)"
+        ),
         "to = RAM16[0xffff1024] * 128 / ROM16[0x9534]",
         "to = interpolate(0x0000b43a, from, x)",
         "to = lookup(0x00012302, from) + 2.5",
@@ -92,9 +95,9 @@ def test_configuration_controls_function_arity_and_operator_availability():
     config["chains"]["arithmetic"]["functions"]["lookup"] = 3
     config["chains"]["arithmetic"]["binary"][-1].remove("%")
     grammar = Grammar(config)
-    assert grammar.validate("to = lookup(0x12302, from)")
+    assert grammar.validate("to = lookup(0x12302, from)") is not None
     assert grammar.validate("to = lookup(0x12302, from, x)") is None
-    assert grammar.validate("to = from % 120")
+    assert grammar.validate("to = from % 120") is not None
 
 
 @pytest.mark.parametrize(

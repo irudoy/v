@@ -19,9 +19,8 @@ class LockTest(unittest.TestCase):
             with lock.held(root, timeout=5):
                 self.assertEqual(json.loads((root / lock.PATH).read_text())["pid"], os.getpid())
                 log = io.StringIO()
-                with self.assertRaises(KbError) as refused:
-                    with lock.held(root, timeout=0, log=log):
-                        pass
+                with self.assertRaises(KbError) as refused, lock.held(root, timeout=0, log=log):
+                    pass
                 self.assertEqual(refused.exception.code, 7)
                 self.assertIn("held by pid ", log.getvalue())
             with lock.held(root, timeout=0):
@@ -70,9 +69,11 @@ def test_a_sync_without_new_progress_keeps_the_timeout(tmp_path, monkeypatch, la
                 progress("stalled accesses")
 
         now = virtual_time(monkeypatch, advance)
-        with pytest.raises(KbError, match="stalled accesses") as caught:
-            with lock.held(tmp_path, timeout=3, log=io.StringIO()):
-                pytest.fail("the lock is still held")
+        with (
+            pytest.raises(KbError, match="stalled accesses") as caught,
+            lock.held(tmp_path, timeout=3, log=io.StringIO()),
+        ):
+            pytest.fail("the lock is still held")
         assert caught.value.code == 7
         assert now[0] == expired
 
@@ -85,9 +86,11 @@ def test_incomplete_or_legacy_status_cannot_extend_the_wait(tmp_path, monkeypatc
         else:
             (tmp_path / lock.PATH).write_text(damaged)
         now = virtual_time(monkeypatch)
-        with pytest.raises(KbError) as caught:
-            with lock.held(tmp_path, timeout=3, log=io.StringIO()):
-                pytest.fail("the lock is still held")
+        with (
+            pytest.raises(KbError) as caught,
+            lock.held(tmp_path, timeout=3, log=io.StringIO()),
+        ):
+            pytest.fail("the lock is still held")
         assert caught.value.code == 7
         assert now[0] == 3
 
@@ -101,9 +104,11 @@ def test_progress_of_different_holder_tokens_cannot_extend_the_wait(tmp_path, mo
             path.write_text(json.dumps({**state, "token": f"other-{now}", "progress": now + 10}))
 
         now = virtual_time(monkeypatch, advance)
-        with pytest.raises(KbError) as caught:
-            with lock.held(tmp_path, timeout=3, log=io.StringIO()):
-                pytest.fail("the lock is still held")
+        with (
+            pytest.raises(KbError) as caught,
+            lock.held(tmp_path, timeout=3, log=io.StringIO()),
+        ):
+            pytest.fail("the lock is still held")
         assert caught.value.code == 7
         assert now[0] == 3
 
@@ -121,9 +126,11 @@ def test_an_ordinary_successor_uses_ordinary_timeout_diagnostics(tmp_path, monke
                 ordinary.enter_context(lock.held(tmp_path, timeout=3))
 
         now = virtual_time(monkeypatch, advance)
-        with pytest.raises(KbError, match="gave up after 3 s") as caught:
-            with lock.held(tmp_path, timeout=3, log=io.StringIO()):
-                pytest.fail("the ordinary successor still holds the lock")
+        with (
+            pytest.raises(KbError, match="gave up after 3 s") as caught,
+            lock.held(tmp_path, timeout=3, log=io.StringIO()),
+        ):
+            pytest.fail("the ordinary successor still holds the lock")
         assert caught.value.code == 7
         assert now[0] == 5
         assert "graph-sync progress" not in str(caught.value)
@@ -142,18 +149,23 @@ def test_old_counters_and_ordinary_status_cannot_renew_a_deadline(tmp_path, monk
             path.write_text(json.dumps({**state, **changed}))
 
         now = virtual_time(monkeypatch, advance)
-        with pytest.raises(KbError) as caught:
-            with lock.held(tmp_path, timeout=3, log=io.StringIO()):
-                pytest.fail("the lock is still held")
+        with (
+            pytest.raises(KbError) as caught,
+            lock.held(tmp_path, timeout=3, log=io.StringIO()),
+        ):
+            pytest.fail("the lock is still held")
         assert caught.value.code == 7
         assert now[0] == 3
 
 
 def test_sync_status_and_lock_are_released_after_a_loader_failure(tmp_path):
-    with pytest.raises(ValueError, match="loader failed"), lock.held(tmp_path, timeout=3):
-        with lock.syncing(tmp_path) as progress:
+    def fail_during_sync():
+        with lock.held(tmp_path, timeout=3), lock.syncing(tmp_path) as progress:
             progress("accesses")
             raise ValueError("loader failed")
+
+    with pytest.raises(ValueError, match="loader failed"):
+        fail_during_sync()
     assert (tmp_path / lock.PATH).read_text() == ""
     with lock.held(tmp_path, timeout=0):
         with lock.syncing(tmp_path):
@@ -171,7 +183,7 @@ def test_shared_readers_run_concurrently_without_writing_lock_status(tmp_path):
         try:
             with lock.held(tmp_path, timeout=3, shared=True):
                 barrier.wait()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors.append(exc)
 
     threads = [threading.Thread(target=reader) for _ in range(2)]
@@ -206,7 +218,7 @@ def test_writer_preference_turnstile_blocks_new_readers_and_prevents_starvation(
                 reader1_ready.set()
                 assert release_reader1.wait(5)
                 order.append("r1-exit")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors.append(exc)
 
     def writer():
@@ -216,7 +228,7 @@ def test_writer_preference_turnstile_blocks_new_readers_and_prevents_starvation(
                 order.append("writer-enter")
                 order.append("writer-exit")
             writer_done.set()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors.append(exc)
 
     def reader2():
@@ -224,7 +236,7 @@ def test_writer_preference_turnstile_blocks_new_readers_and_prevents_starvation(
             assert writer_waiting.wait(5)
             with lock.held(tmp_path, timeout=5, shared=True, log=io.StringIO()):
                 order.append("r2-enter")
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors.append(exc)
 
     t1 = threading.Thread(target=reader1)
@@ -263,7 +275,7 @@ def test_nested_shared_lock_reenters_without_turnstile_self_deadlock(tmp_path):
             assert outer_ready.wait(5)
             with lock.held(tmp_path, timeout=5, log=WaitLog()):
                 pass
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             errors.append(exc)
 
     tw = threading.Thread(target=writer)
@@ -280,9 +292,11 @@ def test_nested_shared_lock_reenters_without_turnstile_self_deadlock(tmp_path):
 
 def test_shared_lock_forbids_in_place_upgrade_and_syncing(tmp_path):
     with lock.held(tmp_path, timeout=3, shared=True):
-        with pytest.raises(KbError, match="upgrade") as upgrade:
-            with lock.held(tmp_path, timeout=0, shared=False):
-                pass
+        with (
+            pytest.raises(KbError, match="upgrade") as upgrade,
+            lock.held(tmp_path, timeout=0, shared=False),
+        ):
+            pass
         assert upgrade.value.code == 6
         with pytest.raises(KbError, match="exclusive") as sync_err, lock.syncing(tmp_path):
             pass
@@ -319,9 +333,11 @@ def test_dead_pid_stale_status_cannot_renew_wait_and_reports_active_readers(tmp_
     try:
         assert reader_ready.wait(3)
         output = io.StringIO()
-        with pytest.raises(KbError, match="active reader\\(s\\)") as caught:
-            with lock.held(tmp_path, timeout=0, log=output):
-                pass
+        with (
+            pytest.raises(KbError, match="active reader\\(s\\)") as caught,
+            lock.held(tmp_path, timeout=0, log=output),
+        ):
+            pass
         assert caught.value.code == 7
         assert "active reader(s)" in output.getvalue()
     finally:

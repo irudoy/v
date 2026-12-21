@@ -6,7 +6,8 @@ from unittest import mock
 import pytest
 from kb.model import Status, SymbolKey
 
-from kb import checks, compile, levels, match, repo
+from kb import checks, levels, repo
+from kb import compile as kb_compile
 from tools.kb.tests import test_homology_scope as homology
 from tools.kb.tests.test_levels import DID, ENTRY, L0, RAM, SOURCE, datum, function, model_of
 
@@ -221,7 +222,7 @@ def test_selected_standalone_failure_without_a_claim_remains_visible(place):
 
 @pytest.fixture(scope="module")
 def native_model():
-    return compile.build(repo.ROOT)
+    return kb_compile.build(repo.ROOT)
 
 
 @pytest.mark.slow

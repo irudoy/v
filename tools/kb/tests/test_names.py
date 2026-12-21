@@ -18,7 +18,9 @@ class RuleTest(unittest.TestCase):
         self.domain = {"fuel", "knock"}
 
     def test_the_rules_of_generated_names(self):
-        reject = lambda name: names.rejection(name, self.taken, self.domain)
+        def reject(name):
+            return names.rejection(name, self.taken, self.domain)
+
         self.assertIsNone(reject("brave-otter"))
         self.assertEqual(reject("Brave-otter"), "grammar")
         self.assertEqual(reject("brave_otter"), "grammar")
@@ -30,14 +32,14 @@ class RuleTest(unittest.TestCase):
         self.assertIsNone(reject("fuzzy-bdgrx"))
 
     def test_a_drawn_name_passes_and_is_taken(self):
-        name = names.draw(self.taken, self.domain, 1000, random.Random(7))
+        name = names.draw(self.taken, self.domain, 1000, random.Random(7))  # noqa: S311
         self.assertTrue(vocab.GENERATED_NAME.fullmatch(name))
         self.assertIsNone(names.rejection(name, names.Taken(()), self.domain))
         self.assertEqual(self.taken.near(name), name)
 
     def test_the_attempt_limit_fails_the_draw(self):
         with self.assertRaises(repo.KbError):
-            names.draw(self.taken, self.domain, 0, random.Random(1))
+            names.draw(self.taken, self.domain, 0, random.Random(1))  # noqa: S311
 
 
 class FileTest(unittest.TestCase):
@@ -63,7 +65,7 @@ class FileTest(unittest.TestCase):
 def test_saved_name_compilation_does_not_import_optional_generators(monkeypatch):
     from kb.model import SymbolKey
 
-    from kb import compile
+    from kb import compile as kb_compile
 
     original = builtins.__import__
 
@@ -74,15 +76,18 @@ def test_saved_name_compilation_does_not_import_optional_generators(monkeypatch)
 
     monkeypatch.setattr(builtins, "__import__", importing)
     spec = importlib.util.spec_from_file_location("_controlled_saved_names", names.__file__)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     monkeypatch.setitem(sys.modules, spec.name, module)
     spec.loader.exec_module(module)
-    model = compile.build()
+    model = kb_compile.build()
     module.assign(model, model.names)
     saved = [row for row in model.names if SymbolKey(*row.key) in model.symbols]
     assert len(saved) >= 2
     for row in saved[:2]:
-        assert model.symbols[SymbolKey(*row.key)].meaning.name == row.name
+        meaning = model.symbols[SymbolKey(*row.key)].meaning
+        assert meaning is not None
+        assert meaning.name == row.name
     assert module.Taken({"known"}).near("known") == "known"
     with unittest.TestCase().assertRaises(ModuleNotFoundError):
         module.Taken({"known"}).near("other")

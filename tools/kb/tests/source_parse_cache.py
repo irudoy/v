@@ -14,9 +14,11 @@ from dataclasses import dataclass
 from functools import wraps
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 from weakref import WeakKeyDictionary
 
-from kb import adapters, compile, repo, source_documents, store, write
+from kb import adapters, repo, source_documents, store, write
+from kb import compile as kb_compile
 
 
 @dataclass
@@ -38,7 +40,7 @@ class SourceParseCache:
         self.bytes = 0
         self.hits = self.misses = self.evictions = 0
         self.scope_entries = 0
-        self.context = ContextVar("kb_test_source_context", default=None)
+        self.context: ContextVar[Any] = ContextVar("kb_test_source_context", default=None)
         self.orders = WeakKeyDictionary()
 
     @contextmanager
@@ -93,23 +95,23 @@ class SourceParseCache:
         return document
 
     def stats(self):
-        return dict(
-            hits=self.hits,
-            misses=self.misses,
-            evictions=self.evictions,
-            entries=len(self.entries),
-            bytes=self.bytes,
-            capacity=self.capacity,
-            scope_entries=self.scope_entries,
-        )
+        return {
+            "hits": self.hits,
+            "misses": self.misses,
+            "evictions": self.evictions,
+            "entries": len(self.entries),
+            "bytes": self.bytes,
+            "capacity": self.capacity,
+            "scope_entries": self.scope_entries,
+        }
 
     def install(self, monkeypatch):
         parser = SimpleNamespace(loads=self.loads, TOMLDecodeError=tomllib.TOMLDecodeError)
-        for module in dict.fromkeys((compile, repo, store, *adapters.ORDER)):
+        for module in dict.fromkeys((kb_compile, repo, store, *adapters.ORDER)):
             if getattr(module, "tomllib", None) is tomllib:
                 monkeypatch.setattr(module, "tomllib", parser)
 
-        original_build, original_issues = compile.build, write._issues
+        original_build, original_issues = kb_compile.build, write._issues
 
         @wraps(original_build)
         def build(*args, **kwargs):
@@ -144,7 +146,7 @@ class SourceParseCache:
 
             return read
 
-        monkeypatch.setattr(compile, "build", build)
+        monkeypatch.setattr(kb_compile, "build", build)
         monkeypatch.setattr(write, "_issues", issues)
         for name in ("load", "canonical"):
             monkeypatch.setattr(store, name, rooted(getattr(store, name)))

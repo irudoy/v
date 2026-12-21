@@ -1,7 +1,5 @@
 """Canonical artifact names and historical reads preserve storage boundaries."""
 
-from pathlib import Path
-
 import pytest
 
 from kb import local_paths
@@ -64,7 +62,7 @@ def test_nested_results_links_cannot_escape_even_into_the_checkout(tmp_path, mod
 
 
 def test_unrelated_paths_parent_traversal_and_prefix_lookalikes_are_not_owned(tmp_path):
-    root, physical = layout(tmp_path, "external")
+    root, _physical = layout(tmp_path, "external")
     for path in (
         tmp_path / "data/local-results-other/out.json",
         tmp_path / "unrelated/out.json",

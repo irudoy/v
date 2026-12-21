@@ -2,11 +2,7 @@
 
 import hashlib
 
-import pytest
-from kb.model import SymbolKey
-
-from kb import compile, derive, repo, sh2
-from tools.kb.tests.stock_corruption import byte_span_ids, byte_span_samples
+from kb import derive, repo, sh2
 
 SPANS = (
     (0x26388, 0x2639A, "bd2d19bd68628b952304bac3a270d93ba1472fffda43513acc2567e612a3ee2d"),
@@ -69,5 +65,5 @@ def verify_limit(data):
     assert word(0x3BB32) == 0x6763 and word(0x3BB36) == 0xE700
 
 
-def test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_store_match_stock():
+def test_bfs_limit_signed_correction_byte_interpolation_diagnostic_bypass_and_word_store_match_stock():  # noqa: E501
     verify_limit(derive.image_bytes(repo.layout("7mfk")))

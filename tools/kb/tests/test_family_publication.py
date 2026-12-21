@@ -19,11 +19,28 @@ import pytest
 from kb.adapters import interp
 from kb.repo import KbError
 
-from kb import cli, compile, family, graph, l0, lock, names, project, publication, repo, write
+from kb import (
+    cli,
+    family,
+    graph,
+    l0,
+    lock,
+    names,
+    project,
+    publication,
+    repo,
+    write,
+)
+from kb import compile as kb_compile
 from tools import census_homology, rom_homology
 
 REPORT = Path("rom-images/homology.csv")
-METADATA = dict(kind="distinct-code", mcu="SH7058", flash_size=0x9000, software_ids=["FIXTURE"])
+METADATA = {
+    "kind": "distinct-code",
+    "mcu": "SH7058",
+    "flash_size": 0x9000,
+    "software_ids": ["FIXTURE"],
+}
 CENSUS = family.census
 
 
@@ -103,7 +120,7 @@ def _configure(root, monkeypatch):
         state.synchronized = True
 
     monkeypatch.setattr(l0, "check_layout", check_layout)
-    monkeypatch.setattr(compile, "build", build)
+    monkeypatch.setattr(kb_compile, "build", build)
     monkeypatch.setattr(write, "_issues", lambda model: {})
     monkeypatch.setattr(graph, "sync_held", synchronize)
     return state
@@ -198,7 +215,7 @@ def test_first_layout_exports_from_a_draft_and_publishes_with_its_bindings(
         "--software-id",
         "FIXTURE",
     ]
-    assert cli.command_family(parser.parse_args(args + ["--draft"]), tmp_path) == 0
+    assert cli.command_family(parser.parse_args([*args, "--draft"]), tmp_path) == 0
     draft = tmp_path / "proposal.toml"
     draft.write_text(capsys.readouterr().out)
     stale = tmp_path / "stale.toml"
@@ -238,17 +255,18 @@ def test_first_layout_exports_from_a_draft_and_publishes_with_its_bindings(
     monkeypatch.setattr(interp, "owners", lambda model: {"defs/registries/NEW.interp.csv": "new"})
     generated = {"defs/registries/NEW.interp.csv": text.replace("00000008", "0000000a")}
     monkeypatch.setattr(interp, "render_registries", lambda model: generated)
-    publish = args + [
+    publish = [
+        *args,
         "--census",
         "defs/registries/OLD-NEW.census-correspondence.csv",
         "--batch",
         str(batch),
     ]
     with pytest.raises(KbError, match="family L0 gate fails: .*differs from"):
-        cli.command_family(parser.parse_args(publish + ["--dry-run"]), tmp_path)
+        cli.command_family(parser.parse_args([*publish, "--dry-run"]), tmp_path)
     assert snapshot(tmp_path) == original and not registry.exists()
     generated["defs/registries/NEW.interp.csv"] = text
-    assert cli.command_family(parser.parse_args(publish + ["--dry-run"]), tmp_path) == 0
+    assert cli.command_family(parser.parse_args([*publish, "--dry-run"]), tmp_path) == 0
     assert "b/defs/registries/NEW.interp.csv" in capsys.readouterr().out
     assert snapshot(tmp_path) == original and not registry.exists()
 
@@ -435,6 +453,7 @@ with pytest.MonkeyPatch.context() as patch:
         capture_output=True,
         text=True,
         timeout=20,
+        check=False,
     )
     assert result.returncode == -signal.SIGKILL, result.stderr
     assert publication.pending(sources.root)
@@ -461,6 +480,7 @@ with pytest.MonkeyPatch.context() as patch:
             capture_output=True,
             text=True,
             timeout=20,
+            check=False,
         )
         assert refused.returncode == 6 and "kb recover" in refused.stderr
     restored = subprocess.run(
@@ -470,6 +490,7 @@ with pytest.MonkeyPatch.context() as patch:
         capture_output=True,
         text=True,
         timeout=20,
+        check=False,
     )
     assert restored.returncode == 0, restored.stderr
     assert json.loads(restored.stdout)["id"]

@@ -1,18 +1,18 @@
 """Independent allocation phases preserve caller state and native model lifetimes."""
 
 import gc
-import subprocess
-import sys
 import weakref
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
+from typing import Any, ClassVar
 
 import pytest
 from kb.allocation import allocation_phase
 
-from kb import checks, compile, convert, write
+from kb import checks, write
+from kb import compile as kb_compile
 
 
 @pytest.mark.parametrize("phase", ["compile", "checks"])
@@ -39,7 +39,7 @@ def test_original_phase_callbacks_and_exceptions_restore_caller_state(
     monkeypatch.setattr(gc, "unfreeze", prohibited)
     if phase == "compile":
         callback_target = SimpleNamespace(
-            finish=lambda: SimpleNamespace(),
+            finish=SimpleNamespace,
             config={},
             overlay={},
             generated={},
@@ -51,22 +51,28 @@ def test_original_phase_callbacks_and_exceptions_restore_caller_state(
             callback(root, overlay)
             return callback_target
 
-        monkeypatch.setattr(compile, "builder_of", builder)
-        monkeypatch.setattr(compile.names, "read", lambda root, overlay: [])
-        monkeypatch.setattr(compile.names, "assign", lambda model, rows: None)
-        invoke = lambda: compile.build("fixture-root", {"example": "text"}, ())
+        monkeypatch.setattr(kb_compile, "builder_of", builder)
+        monkeypatch.setattr(kb_compile.names, "read", lambda root, overlay: [])
+        monkeypatch.setattr(kb_compile.names, "assign", lambda model, rows: None)
+
+        def invoke():
+            return kb_compile.build(Path("fixture-root"), {"example": "text"}, ())
+
         expected = [(("fixture-root", {"example": "text"}), {})]
     else:
 
         class Model:
             root = tmp_path
             links = ()
-            symbols = {}
+            symbols: ClassVar[Any] = {}
 
         model = Model()
         monkeypatch.setattr(checks, "CHECKS", {"controlled": lambda model: callback(model) or []})
         monkeypatch.setattr(checks, "audit", lambda model, sections: {})
-        invoke = lambda: write._issues(model)
+
+        def invoke():
+            return write._issues(model)
+
         expected = [((model,), {})]
 
     try:
@@ -89,7 +95,7 @@ def test_nested_phases_restore_each_callers_mode_and_release_temporary_cycles():
     original_mode = gc.isenabled()
 
     class Node:
-        pass
+        self: Any
 
     @allocation_phase
     def inner():

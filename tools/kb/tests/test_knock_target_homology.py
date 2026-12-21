@@ -6,13 +6,14 @@ engineering scale and physical channel identity as unestablished claims.
 
 import hashlib
 import re
-from copy import copy, deepcopy
 from dataclasses import replace
+from typing import Any
 
 import pytest
 from kb.model import SymbolKey
 
-from kb import compile, derive, repo, sh2
+from kb import compile as kb_compile
+from kb import derive, repo, sh2
 
 THIS_TEST = "tools/kb/tests/test_knock_target_homology.py"
 OWNER_TEST = "test_knock_target_homology_owner_contract"
@@ -59,20 +60,24 @@ IMAGES = {
         "11ME3B00000",
     ),
 }
-CONTRACTS = {
-    "7mfk": dict(
-        table=0x1108E,
-        axis=0x15340,
-        mode=0x8B3D,
-        mode_value=0x82,
-        code=(0x49FFC, 0x4A04A, "e32b801d6090a980735d7fbc8767b3930b6ef69bcb0bdcd0e3187c661fed5225"),
-        pools=(
+CONTRACTS: dict[str, dict[str, Any]] = {
+    "7mfk": {
+        "table": 0x1108E,
+        "axis": 0x15340,
+        "mode": 0x8B3D,
+        "mode_value": 0x82,
+        "code": (
+            0x49FFC,
+            0x4A04A,
+            "e32b801d6090a980735d7fbc8767b3930b6ef69bcb0bdcd0e3187c661fed5225",
+        ),
+        "pools": (
             0x4A1FC,
             0x4A218,
             "d2903e51955ccf1a9fbf6a3a6350c188eb868518005b750867d7be548c7a68ad",
         ),
-        table_sha="9a02dafbc2c70c55005cd7dde3f169314d6f2516e1140f944dbbe7dd466bb7f6",
-        loads=(
+        "table_sha": "9a02dafbc2c70c55005cd7dde3f169314d6f2516e1140f944dbbe7dd466bb7f6",
+        "loads": (
             (0x4A000, 6, 0x4A1FC, 0x8B3D),
             (0x4A00A, 2, 0x4A200, 0xFFFF1FF4),
             (0x4A014, 4, 0x4A204, 0x1108E),
@@ -81,28 +86,32 @@ CONTRACTS = {
             (0x4A02A, 2, 0x4A210, 0x264F8),
             (0x4A030, 5, 0x4A214, 0xFFFF2144),
         ),
-        call=0x4A02C,
-        call_register=2,
-        delay=0x667D,
-        coordinate_load=0x4A024,
-        coordinate_base=6,
-        output_store=0x4A03A,
-        output_base=5,
-        caller_call=0x4A2EE,
-    ),
-    "1nd": dict(
-        table=0x122C8,
-        axis=0x16BC2,
-        mode=0x8A2B,
-        mode_value=0xBA,
-        code=(0x6E854, 0x6E8A0, "35767de52abdedb6d70f2391fda1026e60b897a482228a11d46eea9672dca2f6"),
-        pools=(
+        "call": 0x4A02C,
+        "call_register": 2,
+        "delay": 0x667D,
+        "coordinate_load": 0x4A024,
+        "coordinate_base": 6,
+        "output_store": 0x4A03A,
+        "output_base": 5,
+        "caller_call": 0x4A2EE,
+    },
+    "1nd": {
+        "table": 0x122C8,
+        "axis": 0x16BC2,
+        "mode": 0x8A2B,
+        "mode_value": 0xBA,
+        "code": (
+            0x6E854,
+            0x6E8A0,
+            "35767de52abdedb6d70f2391fda1026e60b897a482228a11d46eea9672dca2f6",
+        ),
+        "pools": (
             0x6EA8C,
             0x6EAA8,
             "30770d929c7c9a28a62aa46878744bace087ec132a0882063712d7d96c9e4d7d",
         ),
-        table_sha=TARGET_TABLE_SHA,
-        loads=(
+        "table_sha": TARGET_TABLE_SHA,
+        "loads": (
             (0x6E858, 6, 0x6EA8C, 0x8A2B),
             (0x6E862, 6, 0x6EA90, 0xFFFE8FDC),
             (0x6E86C, 1, 0x6EA94, 0xFFFE81CC),
@@ -111,32 +120,36 @@ CONTRACTS = {
             (0x6E888, 7, 0x6EAA0, 0x2893C),
             (0x6E894, 2, 0x6EAA4, 0xFFFE9138),
         ),
-        call=0x6E88C,
-        call_register=7,
-        delay=0x666D,
-        coordinate_load=0x6E882,
-        coordinate_base=1,
-        output_store=0x6E89E,
-        output_base=2,
-        caller_call=0x6ED2A,
-        caller=0x6EA18,
-        cmp=0x6ED64,
-        coordinate=0xFFFE81EE,
-        output=0xFFFE9138,
-    ),
-    "1me3b": dict(
-        table=0x11DFC,
-        axis=0x16C46,
-        mode=0x8A7C,
-        mode_value=0xBA,
-        code=(0x7275C, 0x727A8, "f4c9d31b1a7b572d89318ab5bf4abdd71f965eda775a2e7ddb467fab42923dfa"),
-        pools=(
+        "call": 0x6E88C,
+        "call_register": 7,
+        "delay": 0x666D,
+        "coordinate_load": 0x6E882,
+        "coordinate_base": 1,
+        "output_store": 0x6E89E,
+        "output_base": 2,
+        "caller_call": 0x6ED2A,
+        "caller": 0x6EA18,
+        "cmp": 0x6ED64,
+        "coordinate": 0xFFFE81EE,
+        "output": 0xFFFE9138,
+    },
+    "1me3b": {
+        "table": 0x11DFC,
+        "axis": 0x16C46,
+        "mode": 0x8A7C,
+        "mode_value": 0xBA,
+        "code": (
+            0x7275C,
+            0x727A8,
+            "f4c9d31b1a7b572d89318ab5bf4abdd71f965eda775a2e7ddb467fab42923dfa",
+        ),
+        "pools": (
             0x72994,
             0x729B0,
             "308a65fbefaddce6f556799e7470207a2745d0c2ceb0c814e81c7192bd38cee2",
         ),
-        table_sha=TARGET_TABLE_SHA,
-        loads=(
+        "table_sha": TARGET_TABLE_SHA,
+        "loads": (
             (0x72760, 6, 0x72994, 0x8A7C),
             (0x7276A, 6, 0x72998, 0xFFFE8F98),
             (0x72774, 1, 0x7299C, 0xFFFE81B4),
@@ -145,19 +158,19 @@ CONTRACTS = {
             (0x72790, 7, 0x729A8, 0x2AF88),
             (0x7279C, 2, 0x729AC, 0xFFFE9100),
         ),
-        call=0x72794,
-        call_register=7,
-        delay=0x666D,
-        coordinate_load=0x7278A,
-        coordinate_base=1,
-        output_store=0x727A6,
-        output_base=2,
-        caller_call=0x72C32,
-        caller=0x72920,
-        cmp=0x72C6C,
-        coordinate=0xFFFE81D6,
-        output=0xFFFE9100,
-    ),
+        "call": 0x72794,
+        "call_register": 7,
+        "delay": 0x666D,
+        "coordinate_load": 0x7278A,
+        "coordinate_base": 1,
+        "output_store": 0x727A6,
+        "output_base": 2,
+        "caller_call": 0x72C32,
+        "caller": 0x72920,
+        "cmp": 0x72C6C,
+        "coordinate": 0xFFFE81D6,
+        "output": 0xFFFE9100,
+    },
 }
 COMPARISONS = {
     "1nd": (
@@ -338,7 +351,8 @@ def _owner_contract(symbol, layout):
     assert "torque" not in note.lower()
     assert not re.search(r"\bequivalent\b", note.lower())
     assert note.endswith(
-        "Target execution, full arithmetic and ABI equivalence, engineering scale and physical channel identity remain unestablished."
+        "Target execution, full arithmetic and ABI equivalence, "
+        "engineering scale and physical channel identity remain unestablished."
     )
     if layout == "1nd":
         assert all(rom in note for rom in ("1ND0A", "1ND3B"))
@@ -352,8 +366,9 @@ def _owner_contract(symbol, layout):
 
 
 def test_knock_target_homology_owner_contract():
-    model = compile.cached(repo.ROOT)
+    model = kb_compile.cached(repo.ROOT)
     owner = model.meaning_of(HOME)
+    assert owner is not None
     assert owner.key == TABLE
     assert owner.symbols["7mfk"].key == HOME
     for layout in ("1nd", "1me3b"):

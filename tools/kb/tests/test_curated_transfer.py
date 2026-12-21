@@ -2,6 +2,7 @@
 
 import tomllib
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from kb.adapters import curated
@@ -27,7 +28,7 @@ def symbol(address, selector, *, name="owned_name", aliases=(), props=None):
 
 
 def render(*symbols):
-    model = SimpleNamespace(symbols={item.key: item for item in symbols})
+    model = cast("Any", SimpleNamespace(symbols={item.key: item for item in symbols}))
     return curated.render(model)["tools/ghidra/symbols/1nd.csv"]
 
 

@@ -1,4 +1,5 @@
 import unittest
+from typing import Any
 
 from kb.repo import KbError
 
@@ -21,8 +22,8 @@ class Store:
     """Symbols and meanings as the queries of `refs` read them."""
 
     def __init__(self, symbols=(), meanings=(), owners=None):
-        self.symbols = list(symbols)
-        self.meanings = list(meanings)
+        self.symbols: list[dict[str, Any]] = list(symbols)
+        self.meanings: list[dict[str, Any]] = list(meanings)
         self.owners = owners or {}
 
     def row(self, node):
@@ -30,55 +31,58 @@ class Store:
 
     def run(self, query, **params):
         kind = "$kind" not in query or None
+        result = []
         if "WHERE s.key = $key" in query:
-            return [self.row(node) for node in self.symbols if node["key"] == params["key"]]
-        if "WHERE s.layout = $layout AND s.kind = $kind AND" in query:
-            return [
+            result = [self.row(node) for node in self.symbols if node["key"] == params["key"]]
+        elif "WHERE s.layout = $layout AND s.kind = $kind AND" in query:
+            layout, sym_kind = params["layout"], params["kind"]
+            result = [
                 self.row(node)
                 for node in self.symbols
-                if (node["layout"], node["kind"]) == (params["layout"], params["kind"])
+                if (node["layout"], node["kind"]) == (layout, sym_kind)
                 and (node["name"] == params["name"] or params["name"] in node["former"])
             ]
-        if "WHERE s.layout = $layout AND s.address = $address" in query:
-            return [
+        elif "WHERE s.layout = $layout AND s.address = $address" in query:
+            layout, addr = params["layout"], params["address"]
+            result = [
                 self.row(node)
                 for node in self.symbols
-                if (node["layout"], node["address"]) == (params["layout"], params["address"])
+                if (node["layout"], node["address"]) == (layout, addr)
             ]
-        if "WHERE m.name = $name" in query:
-            return [
+        elif "WHERE m.name = $name" in query:
+            result = [
                 {"m": node}
                 for node in self.meanings
                 if node["name"] == params["name"] and (kind or node["kind"] == params["kind"])
             ]
-        if "WHERE $name IN m.former" in query:
-            return [
+        elif "WHERE $name IN m.former" in query:
+            result = [
                 {"m": node}
                 for node in self.meanings
                 if params["name"] in node["former"] and (kind or node["kind"] == params["kind"])
             ]
-        if "WHERE $name IN s.former" in query:
-            return [
+        elif "WHERE $name IN s.former" in query:
+            result = [
                 self.row(node)
                 for node in self.symbols
                 if params["name"] in node["former"] and (kind or node["kind"] == params["kind"])
             ]
-        return []
+        return result
 
 
 class ResolveTest(unittest.TestCase):
-    def assertCode(self, code, *args, **kwargs):
+    def assert_code(self, code, *args, **kwargs):
         with self.assertRaises(KbError) as raised:
             refs.resolve(*args, **kwargs)
         self.assertEqual(raised.exception.code, code)
 
     def test_usage_errors_and_unknown_entities_carry_their_exit_codes(self):
         store = Store()
-        self.assertCode(5, store, "zz99:00001000")
-        self.assertCode(2, store, "7mfk:00001000", layout="jk00d")
-        self.assertCode(2, store, "name/bogus/7mfk")
-        self.assertCode(5, store, "00001000")
-        self.assertCode(5, store, "no_such_name")
+        self.assert_code(5, store, "zz99:00001000")
+        self.assert_code(2, store, "7mfk:00001000", layout="jk00d")
+        self.assert_code(2, store, "name/bogus/7mfk")
+        self.assert_code(5, store, "00001000")
+        self.assert_code(5, store, "no_such_name")
 
     def test_a_location_without_a_symbol_resolves_to_the_location(self):
         found = refs.resolve(Store(), "7mfk:0x1000")

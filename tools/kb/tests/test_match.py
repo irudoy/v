@@ -3,12 +3,24 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, ClassVar
 from unittest.mock import patch
 
 from kb.adapters import files
 from kb.model import Builder, SymbolKey
 
-from kb import checks, compile, derive, levels, match, names, repo, store, tokens, vocab
+from kb import (
+    checks,
+    derive,
+    levels,
+    match,
+    names,
+    repo,
+    store,
+    tokens,
+    vocab,
+)
+from kb import compile as kb_compile
 
 APC_7MFK, APC_JK00D, APC_FORMER = 0xFFFF2022, 0xFFFF11F5, 0xFFFF206C
 APC_STORE, APC_REGION, APC_MATCH = 0x4E070, 0x4E066, 0x4F9B0
@@ -70,7 +82,7 @@ EXACT, MNEMONIC = (0x1400, 0x1400), (0x21714, 0x21790)
 def builder():
     return Builder(
         repo.layouts(),
-        compile.spaces(repo.config()),
+        kb_compile.spaces(repo.config()),
         {"7mfk": frozenset({HOOK_TARGET, HOOK_TARGET + 2})},
         {},
     )
@@ -346,7 +358,11 @@ class ByteIdentityRangeTest(unittest.TestCase):
                     for layout in ("7mfk", "jk00d")
                 }
                 with (
-                    patch.object(match, "code", side_effect=lambda layout, root: functions[layout]),
+                    patch.object(
+                        match,
+                        "code",
+                        side_effect=lambda layout, root, funcs=functions: funcs[layout],
+                    ),
                     patch.object(repo, "signatures", return_value={address: (size, digest)}),
                 ):
                     failure, proposed = self.compare(model, digest)
@@ -475,7 +491,7 @@ class InterpContractTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.model = compile.cached(repo.ROOT)
+        cls.model = kb_compile.cached(repo.ROOT)
 
     def verify(self, layout, address, to, key):
         symbol = self.model.symbols[SymbolKey(layout, "fn", address)]
@@ -570,7 +586,12 @@ class IndirectBaseTest(unittest.TestCase):
 
 
 class LedgerContextTest(unittest.TestCase):
-    ITEM = {"kind": "l0-context", "at": "7mfk:0004e070", "key": "reference", "value": {"span": 1}}
+    ITEM: ClassVar[Any] = {
+        "kind": "l0-context",
+        "at": "7mfk:0004e070",
+        "key": "reference",
+        "value": {"span": 1},
+    }
 
     def model(self, item):
         def declare(b):
@@ -622,14 +643,14 @@ class ExplicitTerminalChecksTest(unittest.TestCase):
     """Typed base and test items are checked without converting ledger ownership."""
 
     SOURCES = ("kb/ram/injection_probe.toml", "defs/registries/JK08A.vars.csv")
-    BASE = {
+    BASE: ClassVar[Any] = {
         "kind": "indirect",
         "supports": "identity",
         "at": "7mfk:0004ec9e",
         "mode": "base",
         "value": 2,
     }
-    TEST = {
+    TEST: ClassVar[Any] = {
         "kind": "test",
         "supports": "identity",
         "path": "tools/kb/tests/test_tokens.py",
@@ -719,7 +740,10 @@ class ExplicitTerminalChecksTest(unittest.TestCase):
             "indirect_base:0004ec9e+6; "
             "test:tools/kb/tests/test_tokens.py#test_a_dependency_names_address_offset_and_property"
         )
-        items = [{"supports": "identity", **tokens.evidence(token, "7mfk", ())} for token in parsed]
+        items = [
+            {"supports": "identity", **(tokens.evidence(token, "7mfk", ()) or {})}
+            for token in parsed
+        ]
         [issue] = checks.homology(self.model(self.SOURCES[1], *items))
         self.assertIn("base ffff23c4", issue.message)
 
@@ -921,13 +945,15 @@ class ImageBytesTest(unittest.TestCase):
         self.assertEqual(
             [issue.message for issue in issues],
             [
-                "did-table evidence at 7mfk:000229e8: JK00A holds ffff3346 00011e45 "
-                "at 000229e8, not ffff3347 00011e45"
+                (
+                    "did-table evidence at 7mfk:000229e8: JK00A holds ffff3346 00011e45 "
+                    "at 000229e8, not ffff3347 00011e45"
+                )
             ],
         )
 
     def test_dtc_descriptor_pointer_and_attribute_are_checked_on_every_image(self):
-        symbol = compile.cached(repo.ROOT).symbols[SymbolKey("7mfk", "dtc", 0x1942C)]
+        symbol = kb_compile.cached(repo.ROOT).symbols[SymbolKey("7mfk", "dtc", 0x1942C)]
         m = model_of(
             lambda b: b.symbol("7mfk", "dtc", symbol.address, "test", evidence=symbol.evidence)
         )
@@ -954,7 +980,7 @@ class ImageBytesTest(unittest.TestCase):
                     self.assertIn(f"at {address:08x}", issue.message)
 
     def test_a_changed_dtc_expectation_is_not_replaced_with_live_descriptor_bytes(self):
-        symbol = compile.cached(repo.ROOT).symbols[SymbolKey("7mfk", "dtc", 0x1942C)]
+        symbol = kb_compile.cached(repo.ROOT).symbols[SymbolKey("7mfk", "dtc", 0x1942C)]
         items = [dict(item) for item in symbol.evidence]
         descriptor = next(item for item in items if item["at"] == "7mfk:0001942c")
         changed = bytearray.fromhex(descriptor["value"])
@@ -1064,8 +1090,10 @@ class FileChecksTest(unittest.TestCase):
             messages,
             [
                 "apc_probe/ram on 1me3b: an unresolved status without target, count, l0",
-                "apc_probe/ram on 1nd: count 1 without a candidate; one match states its "
-                "location and why it cannot be bound",
+                (
+                    "apc_probe/ram on 1nd: count 1 without a candidate; one match states its "
+                    "location and why it cannot be bound"
+                ),
                 "apc_probe/ram on jk00c: an absent status without evidence",
             ],
         )
@@ -1137,8 +1165,10 @@ class FileChecksTest(unittest.TestCase):
             messages,
             [
                 "apc_probe/ram on 1me3b: candidate 'jk78c:ffff17a4' is no location on 1me3b",
-                "apc_probe/ram on 1nd: candidate 1nd:ffff17a4 with count 0; a candidate is the one "
-                "match of its search",
+                (
+                    "apc_probe/ram on 1nd: candidate 1nd:ffff17a4 with count 0; "
+                    "a candidate is the one match of its search"
+                ),
                 "apc_probe/ram on jk00c: a candidate without a note of why it cannot be bound",
             ],
         )
@@ -1170,13 +1200,19 @@ class FileChecksTest(unittest.TestCase):
         self.assertEqual(
             messages,
             [
-                "apc_probe/ram on 1me3b: l0 evidence at 1me3b:00119bf7: L0 of 1me3b holds no "
-                "instruction at 00119bf7",
-                "apc_probe/ram on jk00c: l0 evidence at jk78c:000e5942: `at` lies on jk78c, not "
-                "on jk00c",
+                (
+                    "apc_probe/ram on 1me3b: l0 evidence at 1me3b:00119bf7: L0 of 1me3b holds no "
+                    "instruction at 00119bf7"
+                ),
+                (
+                    "apc_probe/ram on jk00c: l0 evidence at jk78c:000e5942: "
+                    "`at` lies on jk78c, not on jk00c"
+                ),
                 "apc_probe/ram on jk00c: rom-bytes evidence at jk00c:0001c0d0: lacks value",
-                "apc_probe/ram on jk78c: rom-bytes evidence at jk78c:0001c0d0: JK78C holds 3702 at "
-                "0001c0d0, not 3803",
+                (
+                    "apc_probe/ram on jk78c: rom-bytes evidence at jk78c:0001c0d0: "
+                    "JK78C holds 3702 at 0001c0d0, not 3803"
+                ),
             ],
         )
         self.assertEqual(
@@ -1230,17 +1266,23 @@ class FileChecksTest(unittest.TestCase):
         self.assertEqual(
             found(checks.homology),
             [
-                "apc_probe/ram bit spare: l0 evidence at 7mfk:0004e072: L0 of 7mfk holds no "
-                "reference to ffff2022 at 0004e072",
-                "apc_probe/ram bit spare: l0 evidence at jk78c:000e5942: `at` lies on no layout of "
-                "a symbol of the meaning",
+                (
+                    "apc_probe/ram bit spare: l0 evidence at 7mfk:0004e072: L0 of 7mfk holds no "
+                    "reference to ffff2022 at 0004e072"
+                ),
+                (
+                    "apc_probe/ram bit spare: l0 evidence at jk78c:000e5942: "
+                    "`at` lies on no layout of a symbol of the meaning"
+                ),
             ],
         )
         self.assertEqual(
             found(checks.image_bytes),
             [
-                "apc_probe/ram bit spare: rom-bytes evidence at 7mfk:0004e070: JK00A holds c02e at "
-                "0004e070, not c02f",
+                (
+                    "apc_probe/ram bit spare: rom-bytes evidence at 7mfk:0004e070: "
+                    "JK00A holds c02e at 0004e070, not c02f"
+                ),
             ],
         )
 
@@ -1303,7 +1345,7 @@ class CompactCacheTest(unittest.TestCase):
         self.assertEqual(code.find(pat_bytes), [0x100])
         self.assertEqual(code.find(pat_bytes + b"\x00"), [])
         self.assertIsNotNone(code._index)
-        restored = pickle.loads(pickle.dumps(code))
+        restored = pickle.loads(pickle.dumps(code))  # noqa: S301
         self.assertIsNone(restored._index)
         self.assertEqual(restored._found, {})
         self.assertEqual(restored.data, code.data)

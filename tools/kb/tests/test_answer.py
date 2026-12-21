@@ -54,7 +54,10 @@ class SectionOrderTest(unittest.TestCase):
                 "".join(
                     line + "\n"
                     for line in [
-                        "TRUNCATED: 99 of 99 lines shown; kb show x --budget <tokens> or --full shows the rest",
+                        (
+                            "TRUNCATED: 99 of 99 lines shown; "
+                            "kb show x --budget <tokens> or --full shows the rest"
+                        ),
                         "identity",
                         "facts",
                         "fact 0",

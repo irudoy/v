@@ -3,6 +3,7 @@
 import tomllib
 from copy import deepcopy
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from kb.model import Meaning, Symbol, SymbolKey
@@ -19,7 +20,7 @@ sign = "none"
 note = "The alternate source is selected while bit 3 is set."
 specs = ["defs/probe.md"]
 """
-STEP = {
+STEP: dict[str, Any] = {
     "from": "input/ram",
     "to": "output/ram",
     "via": ["first/fn", "second/fn", "first/fn"],
@@ -35,7 +36,7 @@ GRAMMAR = SimpleNamespace(validate=lambda text: None if text == "to = from" else
 
 def packet():
     record = research.archive(STEP, SOURCE, COMMIT, PATH, 1)
-    current = {key: deepcopy(value) for key, value in STEP.items() if key != "note"}
+    current: dict[str, Any] = {key: deepcopy(value) for key, value in STEP.items() if key != "note"}
     current["research"] = deepcopy(record)
     return record, current
 
@@ -65,7 +66,10 @@ def test_exact_retained_aliases_preserve_the_immutable_record_and_repeated_calls
     frozen = deepcopy(record)
     current["from"] = "renamed_input/ram"
     current["via"] = ["renamed_first/fn", "second/fn", "renamed_first/fn"]
-    assert research.validate(record, current, SOURCE, GRAMMAR, PATH, 1, model=alias_model()) is None
+    assert (
+        research.validate(record, current, SOURCE, GRAMMAR, PATH, 1, model=alias_model())
+        is not None
+    ) is None
     assert record == frozen and current["research"] == frozen
 
 
@@ -76,10 +80,16 @@ def test_archived_spec_can_follow_its_registered_move():
     current = {key: value for key, value in original.items() if key != "note"}
     current["specs"] = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
     current["research"] = deepcopy(record)
-    assert research.validate(record, current, source, GRAMMAR, PATH, 1, model=alias_model()) is None
+    assert (
+        research.validate(record, current, source, GRAMMAR, PATH, 1, model=alias_model())
+        is not None
+    ) is None
     assert record["original"] == research.exact_step(original)
     current["specs"] = ["defs/analysis/valve-timing/other.md"]
-    assert research.validate(record, current, source, GRAMMAR, PATH, 1, model=alias_model())
+    assert (
+        research.validate(record, current, source, GRAMMAR, PATH, 1, model=alias_model())
+        is not None
+    )
 
 
 @pytest.mark.parametrize(
@@ -100,7 +110,10 @@ def test_aliases_cannot_change_bindings_order_layout_address_kind_or_metadata(ch
     record, current = packet()
     current["from"] = "renamed_input/ram"
     change(current)
-    assert research.validate(record, current, SOURCE, GRAMMAR, PATH, 1, model=alias_model())
+    assert (
+        research.validate(record, current, SOURCE, GRAMMAR, PATH, 1, model=alias_model())
+        is not None
+    )
 
 
 def test_an_ambiguous_former_name_cannot_rebind_an_archived_step():
@@ -112,7 +125,7 @@ def test_an_ambiguous_former_name_cannot_rebind_an_archived_step():
         SymbolKey("7mfk", "ram", 0xFFFF1004), name=owner.name, former=("input",), meaning=owner
     )
     model.symbols[symbol.key] = symbol
-    assert research.validate(record, current, SOURCE, GRAMMAR, PATH, 1, model=model)
+    assert research.validate(record, current, SOURCE, GRAMMAR, PATH, 1, model=model) is not None
 
 
 def test_generic_reference_rewrites_preserve_every_archival_byte():
@@ -187,7 +200,7 @@ def test_source_record_round_trips_through_native_schema_and_architecture_view()
 def test_source_field_loss_and_unsupported_semantic_promotions_are_refused(change):
     record, current = packet()
     change(record, current)
-    assert research.validate(record, current, SOURCE, GRAMMAR, PATH, 1)
+    assert research.validate(record, current, SOURCE, GRAMMAR, PATH, 1) is not None
 
 
 def test_changed_original_with_a_recomputed_digest_is_still_refused_by_the_source():
@@ -196,23 +209,23 @@ def test_changed_original_with_a_recomputed_digest_is_still_refused_by_the_sourc
     altered["note"] = "A different unsupported condition."
     record["original"] = research.exact_step(altered)
     record["step_sha256"] = research.sha256(record["original"].encode())
-    assert "historical source step" in research.validate(record, current, SOURCE, GRAMMAR, PATH, 1)
+    reason = research.validate(record, current, SOURCE, GRAMMAR, PATH, 1)
+    assert reason is not None and "historical source step" in reason
 
 
 def test_existing_arithmetic_cannot_be_relabelled_as_unresolved_prose():
     step = {**STEP, "note": "to = from"}
     source = SOURCE.replace(STEP["note"].encode(), b"to = from")
     record = research.archive(step, source, COMMIT, PATH, 1)
-    current = {key: value for key, value in step.items() if key != "note"}
+    current: dict[str, Any] = {key: value for key, value in step.items() if key != "note"}
     current["research"] = record
-    assert "unresolved original prose" in research.validate(
-        record, current, source, GRAMMAR, PATH, 1
-    )
+    reason = research.validate(record, current, source, GRAMMAR, PATH, 1)
+    assert reason is not None and "unresolved original prose" in reason
 
 
 @pytest.mark.parametrize("replacement", [None, [], [{}]])
 def test_an_existing_record_cannot_be_removed_by_generic_batch_replacement(replacement):
-    record, current = packet()
+    _record, current = packet()
     entity = SimpleNamespace(kind="chain", key="probe/chain", steps=[current])
     before = alias_model()
     before.entities = {("chain", "probe"): entity}
@@ -255,6 +268,7 @@ def test_unchanged_names_cannot_hide_moved_owned_symbols(field, index):
     after = deepcopy(before)
     reference = current[field][index] if index is not None else current[field]
     key = research.reference_binding(reference, after, "7mfk")
+    assert key is not None
     symbol = after.symbols.pop(key)
     symbol.key = SymbolKey(key.layout, key.kind, key.address + 4)
     after.symbols[symbol.key] = symbol
@@ -264,7 +278,7 @@ def test_unchanged_names_cannot_hide_moved_owned_symbols(field, index):
 
 
 def test_explicitly_resolved_step_passes_preservation_while_unlisted_steps_stay_protected():
-    record, current = packet()
+    _record, current = packet()
     second = deepcopy(current)
     before = alias_model()
     before.entities = {
@@ -280,11 +294,12 @@ def test_explicitly_resolved_step_passes_preservation_while_unlisted_steps_stay_
     # Unlisted removal is still refused.
     assert research.preservation(before, after)
     # Explicitly listing step 1 accepts step 1 while still protecting step 2.
-    assert research.preservation(before, after, resolved={("probe/chain", 1)}) == []
+    resolved = frozenset({("probe/chain", 1)})
+    assert research.preservation(before, after, resolved=resolved) == []
     # Dropping step 2 as well without listing it is refused.
     after.entities[("chain", "probe")].steps[1].pop("research")
     after.entities[("chain", "probe")].steps[1]["note"] = "to = from"
-    failures = research.preservation(before, after, resolved={("probe/chain", 1)})
+    failures = research.preservation(before, after, resolved=resolved)
     assert len(failures) == 1 and "step 2" in failures[0]
 
 
@@ -299,21 +314,21 @@ def test_resolved_step_cannot_drop_note_or_change_metadata_or_bindings():
 
     missing_note = deepcopy(before)
     missing_note.entities[("chain", "probe")].steps[0].pop("research")
-    assert research.preservation(before, missing_note, resolved={("probe/chain", 1)})
+    assert research.preservation(before, missing_note, resolved=frozenset({("probe/chain", 1)}))
 
     changed_sign = deepcopy(before)
     step = changed_sign.entities[("chain", "probe")].steps[0]
     step.pop("research")
     step["note"] = "to = from"
     step["sign"] = "positive"
-    assert research.preservation(before, changed_sign, resolved={("probe/chain", 1)})
+    assert research.preservation(before, changed_sign, resolved=frozenset({("probe/chain", 1)}))
 
     changed_binding = deepcopy(before)
     step = changed_binding.entities[("chain", "probe")].steps[0]
     step.pop("research")
     step["note"] = "to = from"
     step["to"] = "renamed_input/ram"
-    assert research.preservation(before, changed_binding, resolved={("probe/chain", 1)})
+    assert research.preservation(before, changed_binding, resolved=frozenset({("probe/chain", 1)}))
 
 
 def test_write_resolve_step_validates_arithmetic_and_step_sha256():

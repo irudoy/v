@@ -8,12 +8,12 @@ reachability, physical meaning, engineering units, or the C1152 writer.
 """
 
 import hashlib
-from dataclasses import replace
 
 import pytest
 from kb.model import SymbolKey
 
-from kb import checks, compile, derive, match, repo, sh2
+from kb import checks, derive, match, repo, sh2
+from kb import compile as kb_compile
 
 KEY = SymbolKey("7mfk", "ram", 0xFFFF1B1A)
 BASE = {
@@ -241,10 +241,11 @@ def verify_indexed_input_word_path(data, symbol, item):
 
 @pytest.fixture(scope="module")
 def compiled_binding():
-    model = compile.cached(repo.ROOT)
+    model = kb_compile.cached(repo.ROOT)
     symbol = model.symbols[KEY]
     assert not symbol.implicit and checks._owned(model, symbol)
     assert "defs/registries/JK08A.vars.csv" not in symbol.sources
+    assert symbol.meaning is not None
     assert symbol.meaning.props["unit"] == "raw"
     assert symbol.meaning.props["level"] == "code"
     assert all("legacy" not in item for item in symbol.evidence)

@@ -4,8 +4,9 @@ import math
 import pickle
 import struct
 import tomllib
-from datetime import UTC, datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
+from typing import Any, cast
 
 from kb import source_documents
 
@@ -17,7 +18,8 @@ def test_native_toml_preserves_order_types_and_fresh_nested_values():
     )
     packed = source_documents.freeze(document, native=True)
     assert packed[:1] != b"\x80"
-    first, second = source_documents.thaw(packed), source_documents.thaw(packed)
+    first = cast("Any", source_documents.thaw(packed))
+    second = cast("Any", source_documents.thaw(packed))
     assert list(first) == list(second) == list(document)
     assert first == second == document
     assert type(second["active"]) is bool and type(second["integer"]) is int
@@ -47,7 +49,8 @@ def test_supplied_documents_keep_custom_types_aliases_and_cycles():
     document = SimpleNamespace(first=shared, second=shared)
     document.cycle = document
     packed = source_documents.freeze(document)
-    first, second = source_documents.thaw(packed), source_documents.thaw(packed)
+    first = cast("Any", source_documents.thaw(packed))
+    second = cast("Any", source_documents.thaw(packed))
     assert first is first.cycle and second is second.cycle
     assert first.first is first.second and second.first is second.second
     assert first.first is not second.first

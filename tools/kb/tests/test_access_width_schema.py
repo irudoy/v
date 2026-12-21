@@ -3,14 +3,15 @@
 import pytest
 from kb.model import Builder
 
-from kb import checks, compile, repo
+from kb import checks, repo
+from kb import compile as kb_compile
 
 
 @pytest.fixture(params=["ram", "reg"])
 def meaning(request):
     kind = request.param
     address = 0xFFFF1100 if kind == "ram" else 0xFFFFF456
-    builder = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+    builder = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
     home = builder.symbol("7mfk", kind, address, "fixture")
     other = builder.symbol("jk00d", kind, address, "fixture")
     builder.join(home, other, "fixture")
@@ -55,7 +56,7 @@ def test_undeclared_access_widths_wait_for_independent_reconciliation(meaning):
 
 
 def test_field_byte_widths_and_other_meaning_widths_keep_their_own_contracts():
-    builder = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+    builder = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
     table = builder.symbol("7mfk", "tbl", 0xA4AA, "fixture")
     builder.props(table, {"width": 4}, "fixture")
     builder.entity("field", "probe", "fixture", props={"width": 2, "origin": "ecu_ram"})

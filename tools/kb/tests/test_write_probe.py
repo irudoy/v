@@ -5,6 +5,7 @@ import tempfile
 import tomllib
 import unittest
 from pathlib import Path
+from typing import Any, cast
 from unittest import mock
 
 import pytest
@@ -12,23 +13,19 @@ from kb.adapters import files as file_adapter
 from kb.model import SymbolKey
 from kb.repo import KbError
 
-from kb import adapters, checks, cli, compile, l0, names, repo, store, write
+from kb import adapters, checks, cli, l0, names, repo, store, write
+from kb import compile as kb_compile
 from tools.kb.tests import writer_sources
 from tools.kb.tests.write_test_support import (
     SPEC,
     assign,
     bind,
-    isolated_feature_model,
-    isolated_model,
     link,
     merge,
     move,
     new,
     planned,
-    preserved_full_models,
     probe,
-    rename,
-    source_order,
     stored,
 )
 
@@ -48,7 +45,7 @@ def native_meaning_model(tmp_path, monkeypatch):
     path = store.path_of("ram", "native_probe")
     (tmp_path / path).write_text(store.render("ram", document), encoding="utf-8")
     monkeypatch.setattr(adapters, "ADAPTERS", (file_adapter,))
-    return compile.build(tmp_path), path
+    return kb_compile.build(tmp_path), path
 
 
 def test_binds_on_later_layouts_keep_the_home_of_a_named_meaning(native_meaning_model):
@@ -77,7 +74,7 @@ def probe_store(tmp_path, monkeypatch):
         for name, document in documents.items():
             path = tmp_path / store.path_of("ram", name)
             path.write_text(store.render("ram", document), encoding="utf-8")
-        return compile.build(tmp_path)
+        return kb_compile.build(tmp_path)
 
     return build
 
@@ -106,7 +103,7 @@ def test_a_kernel_that_l0_holds_no_census_of_is_refused_before_any_write(
     census = tmp_path / repo.L0 / "1me3b" / l0.Census.file("00020008")
     if exported:
         census.write_text("", encoding="utf-8")
-    base = compile.build(tmp_path)
+    base = kb_compile.build(tmp_path)
     assert checks.census_check(base) == []
     # The 1me3b function of the isolated sources becomes its own kernel.
     meaning = "rev_fuel_cut_state_machine/fn"
@@ -259,11 +256,13 @@ def test_merges_join_the_source_anchors_of_their_layouts(probe_store):
         (
             [anchor("jk78c:ffff4000")],
             [anchor("jk78c:ffff4000", sha256="b" * 64)],
-            "probe_target/ram and probe_source/ram disagree on the digest of a source anchor: "
-            f"probe_target/ram holds layout=jk78c path=defs/fixture.md sha256={'a' * 64} "
-            "sections=['Probe'] anchor=FUN_FFFF4000 and probe_source/ram holds layout=jk78c "
-            f"path=defs/fixture.md sha256={'b' * 64} sections=['Probe'] anchor=FUN_FFFF4000; the "
-            "join keeps neither",
+            (
+                "probe_target/ram and probe_source/ram disagree on the digest of a source anchor: "
+                f"probe_target/ram holds layout=jk78c path=defs/fixture.md sha256={'a' * 64} "
+                "sections=['Probe'] anchor=FUN_FFFF4000 and probe_source/ram holds layout=jk78c "
+                f"path=defs/fixture.md sha256={'b' * 64} sections=['Probe'] "
+                "anchor=FUN_FFFF4000; the join keeps neither"
+            ),
         ),
         (
             [anchor("1nd:ffff4300")],
@@ -276,8 +275,10 @@ def test_merges_join_the_source_anchors_of_their_layouts(probe_store):
         (
             [{"path": "defs/fixture.md", "anchor": "probe_word"}],
             [],
-            "probe_target/ram holds the source anchor path=defs/fixture.md anchor=probe_word without "
-            "a layout, which would cover 1nd",
+            (
+                "probe_target/ram holds the source anchor path=defs/fixture.md "
+                "anchor=probe_word without a layout, which would cover 1nd"
+            ),
         ),
     ],
     ids=["digest", "address", "layout"],
@@ -562,8 +563,10 @@ def test_entries_of_one_link_with_and_without_layouts_lift_the_restricted_union(
         assert checks._claimed(lifted) == ["1me3b"]
         assert base.mixed_links == [lifted]
         assert [issue.message for issue in checks.mixed_layouts(base)] == [
-            "input link to probe_source/ram joins entries with and without layouts and claims "
-            "only 1me3b"
+            (
+                "input link to probe_source/ram joins entries with and without layouts and claims "
+                "only 1me3b"
+            )
         ]
         assert not [issue for issue in checks.links(base) if issue.subject == "probe_reader/ram"]
     base = probe_store(
@@ -642,7 +645,7 @@ class OverlayTest(unittest.TestCase):
             store.path_of("ram", "removed"): None,
         }
         self.assertEqual(
-            [name for _, name, _ in store.files(self.root, overlay)], ["added", "kept"]
+            [name for _, name, _ in store.files(self.root, cast("Any", overlay))], ["added", "kept"]
         )
         self.assertEqual(
             store.load(self.root, store.path_of("ram", "added"), overlay), {"title": "added"}
@@ -754,20 +757,22 @@ class ArgumentsTest(unittest.TestCase):
 
     def test_set_and_move_pass_their_operations_to_apply(self):
         stub = write.Change(mock.Mock(names=[]), None)
-        with mock.patch.object(write, "apply", return_value=(stub, {})) as applied:
-            with contextlib.redirect_stdout(io.StringIO()):
-                cli.main(["set", "x/ram", "level=code", "note=", "--layout", "jk00c"])
-                cli.main(
-                    [
-                        "move",
-                        "x/ram/jk78c",
-                        "jk78c:ffff450b",
-                        "--evidence",
-                        'kind = "l0", at = "jk78c:000fcbec"',
-                        "--level",
-                        "code",
-                    ]
-                )
+        with (
+            mock.patch.object(write, "apply", return_value=(stub, {})) as applied,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            cli.main(["set", "x/ram", "level=code", "note=", "--layout", "jk00c"])
+            cli.main(
+                [
+                    "move",
+                    "x/ram/jk78c",
+                    "jk78c:ffff450b",
+                    "--evidence",
+                    'kind = "l0", at = "jk78c:000fcbec"',
+                    "--level",
+                    "code",
+                ]
+            )
         self.assertEqual(
             [call.args[0] for call in applied.call_args_list],
             [
@@ -796,39 +801,41 @@ class ArgumentsTest(unittest.TestCase):
 
     def test_new_link_unlink_and_rename_pass_their_operations_to_apply(self):
         stub = write.Change(mock.Mock(names=[]), None)
-        with mock.patch.object(write, "apply", return_value=(stub, {})) as applied:
-            with contextlib.redirect_stdout(io.StringIO()):
-                cli.main(
-                    [
-                        "new",
-                        "ram",
-                        "7mfk:ffff0ff0",
-                        "--name",
-                        "probe_cell",
-                        "--evidence",
-                        'kind = "spec", path = "tools/kb/SPEC.md"',
-                        "--level",
-                        "candidate",
-                        "--note",
-                        "probe",
-                    ]
-                )
-                cli.main(["new", "feature", "probe_feature"])
-                cli.main(
-                    [
-                        "link",
-                        "x/ram",
-                        "reader",
-                        "y/fn",
-                        "role=consumer",
-                        'layouts=["1nd"]',
-                        "--evidence",
-                        'kind = "l0", at = "1nd:00040000"',
-                    ]
-                )
-                cli.main(["unlink", "x/tbl", "axis", "y/axis", "slot=x"])
-                cli.main(["rename", "x/ram", "probe_cell"])
-                cli.main(["move", "x/ram/jk78c", "y/ram"])
+        with (
+            mock.patch.object(write, "apply", return_value=(stub, {})) as applied,
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            cli.main(
+                [
+                    "new",
+                    "ram",
+                    "7mfk:ffff0ff0",
+                    "--name",
+                    "probe_cell",
+                    "--evidence",
+                    'kind = "spec", path = "tools/kb/SPEC.md"',
+                    "--level",
+                    "candidate",
+                    "--note",
+                    "probe",
+                ]
+            )
+            cli.main(["new", "feature", "probe_feature"])
+            cli.main(
+                [
+                    "link",
+                    "x/ram",
+                    "reader",
+                    "y/fn",
+                    "role=consumer",
+                    'layouts=["1nd"]',
+                    "--evidence",
+                    'kind = "l0", at = "1nd:00040000"',
+                ]
+            )
+            cli.main(["unlink", "x/tbl", "axis", "y/axis", "slot=x"])
+            cli.main(["rename", "x/ram", "probe_cell"])
+            cli.main(["move", "x/ram/jk78c", "y/ram"])
         self.assertEqual(
             [call.args[0] for call in applied.call_args_list],
             [

@@ -33,7 +33,7 @@ def test_research_coverage_respects_image_and_layout_scope():
         {},
         [],
     )
-    model.functions = {"shared": {0x1000, 0x1002}, "other": {0x2000}}
+    model.functions = {"shared": frozenset({0x1000, 0x1002}), "other": frozenset({0x2000})}
     producer = Meaning("fn", "producer", props={"block": block.key, "level": "code"})
     signal = Meaning("ram", "speed", props={"block": block.key})
     absent = Meaning(
