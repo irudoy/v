@@ -81,23 +81,24 @@ NISSAN_WORK_SUPPORT_FINISH = 0xFF
 _DISPLAY_UNITS: dict[str, str] = {"percent": "%", "ratio": "", "count": "cnt"}
 
 _SELECTOR_LEVER_MAP: dict[int, str] = {
-    0x01: "P",
-    0x02: "R",
-    0x03: "N",
-    0x04: "D",
-    0x05: "DS",
-    0x06: "M1",
-    0x07: "M2",
-    0x08: "M3",
-    0x09: "M4",
-    0x0A: "M5",
+    0x08: "P",
+    0x10: "R",
+    0x18: "N",
+    0x20: "D",
+    0x28: "DS",
+    0x80: "M1",
+    0x88: "M2",
+    0x90: "M3",
+    0x98: "M4",
+    0xA0: "M5",
 }
 
 _ASCD_BUTTON_MAP: dict[int, str] = {
-    0x00: "RELEASE",
-    0x04: "CANCEL",
-    0x08: "SET",
+    0x20: "RELEASE",
     0x10: "RES",
+    0x08: "SET",
+    0x02: "CANCEL",
+    0x01: "MAIN",
 }
 
 
@@ -228,7 +229,7 @@ def decode_stock_nissan_frame(can_id: int, data: bytes) -> dict[str, Any]:
         }
     if can_id == 0x180 and len(data) >= 5:
         rpm_raw = int.from_bytes(data[0:2], "big")
-        rpm_val = None if rpm_raw == 0xFFFF else rpm_raw * 3.125
+        rpm_val = None if rpm_raw == 0xFFFF else rpm_raw / 8.0
         a, b = _word_pair(data[2:5])
         out: dict[str, Any] = {
             "rpm": rpm_val,
@@ -242,8 +243,8 @@ def decode_stock_nissan_frame(can_id: int, data: bytes) -> dict[str, Any]:
         return out
     if can_id == 0x182 and len(data) >= 5:
         return {"throttle_monitor_182": data[4]}
-    if can_id == 0x239 and len(data) >= 1:
-        raw_btn = data[0]
+    if can_id == 0x239 and len(data) >= 4:
+        raw_btn = data[3]
         return {"ascd_button": _ASCD_BUTTON_MAP.get(raw_btn, f"0x{raw_btn:02X}")}
     if can_id == 0x280 and len(data) >= 6:
         raw_vss = int.from_bytes(data[4:6], "big")
@@ -279,8 +280,7 @@ def decode_stock_nissan_frame(can_id: int, data: bytes) -> dict[str, Any]:
             "brake_switch": (data[6] >> 4) & 1,
         }
     if can_id == 0x421 and len(data) >= 1:
-        nib = (data[0] >> 3) & 0x1F
-        return {"gear": _SELECTOR_LEVER_MAP.get(nib, "TRANSITION")}
+        return {"gear": _SELECTOR_LEVER_MAP.get(data[0], "TRANSITION")}
     if can_id == 0x551 and len(data) >= 4:
         ect = float(data[0] - 40)
         out = {

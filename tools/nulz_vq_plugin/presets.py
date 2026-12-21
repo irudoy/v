@@ -36,7 +36,7 @@ KNOCK_MARGIN_KEYS: tuple[str, ...] = (
 VQ_CHANNEL_DESCRIPTIONS: Mapping[str, str] = {
     "rpm": (
         "Engine speed measured from crank events, carried on stock CAN frame "
-        "0x180 at 3.125 RPM per count."
+        "0x180 at 0.125 RPM per count (raw / 8)."
     ),
     "vehicle_speed_kmh": (
         "Vehicle speed from ABS frame 0x280 at 0.01 km/h per count. "
@@ -58,10 +58,11 @@ VQ_CHANNEL_DESCRIPTIONS: Mapping[str, str] = {
         "Map slot selected through the ASCD switch (Maps 1..5)."
     ),
     "stock_rpm": (
-        "Engine speed from stock CAN frame 0x180 at 3.125 RPM per count."
+        "Engine speed from stock CAN frame 0x180 at 0.125 RPM per count (raw / 8)."
     ),
     "ascd_button": (
-        "Cruise control (ASCD) switch input from frame 0x239: RELEASE, SET, RES, or CANCEL."
+        "Cruise control (ASCD) switch input from frame 0x239 byte 3: "
+        "RELEASE, MAIN, SET, RES, or CANCEL."
     ),
     "dashboard_state": (
         "ASCD lamp state sent by the ECU to the combination meter in frame 0x551 byte 5."
