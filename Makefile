@@ -43,7 +43,7 @@ help:
 		'' \
 		'Targets:' \
 		'  help              Show this help.' \
-		'  setup             Install dependencies, initialize pinned references, and build the graph.' \
+		'  setup             Install dependencies and build the graph.' \
 		'  check             Validate versions, tracked sources, L0 exports, projections, the kb' \
 		'                    benchmark answers, and the firmware architecture model, and rebuild' \
 		'                    the ROM atlas from them.' \
@@ -98,7 +98,6 @@ help:
 
 setup:
 	$(UV) sync --frozen
-	git submodule update --init --recursive
 	$(UV) run kb instance up
 	$(UV) run kb sync
 

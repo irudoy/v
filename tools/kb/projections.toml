@@ -428,7 +428,7 @@ path = "refs/vendor/catalog.csv"
 generator = "uv run python tools/vendor/build_catalog.py"
 check = ["uv","run","python","tools/vendor/build_catalog.py","--check"]
 inputs = ["refs/vendor/{proecu,uprev}-maps.csv", "tools/vendor/build_catalog.py"]
-consumers = ["tools/memgraph/load_vendor.py", "tools/memgraph/load_a2l.py"]
+consumers = ["tools/memgraph/load_vendor.py"]
 read = "open"
 
 [[projection]]
@@ -604,7 +604,6 @@ path = "refs/diagnostics/public/370z-can-logger/{*.csv,fragments.jsonl}"
 generator = "uv run python tools/diagnostics/import_370z_logger.py"
 check = ["uv","run","python","tools/diagnostics/import_370z_logger.py","--check"]
 inputs = [
-    ".gitmodules",
     "refs/diagnostic-sources/370z-can-logger/",
     "refs/diagnostics/public/370z-can-logger/source_pack.toml",
     "tools/diagnostics/import_370z_logger.py",
@@ -634,7 +633,6 @@ path = "refs/diagnostics/public/ecudocs-p32m/{*.csv,fragments.jsonl}"
 generator = "uv run python tools/diagnostics/import_ecudocs.py"
 check = ["uv","run","python","tools/diagnostics/import_ecudocs.py","--check"]
 inputs = [
-    ".gitmodules",
     "refs/diagnostic-sources/ecudocs/",
     "refs/diagnostics/public/ecudocs-p32m/source_pack.toml",
     "tools/diagnostics/import_ecudocs.py",

@@ -16,8 +16,6 @@ def compiler_inputs(tmp_path, monkeypatch, isolated_compiler_cache):
     source = tmp_path / 'source.txt'
     source.write_text('first')
     monkeypatch.setattr(fingerprint, 'inputs', lambda root: ['source.txt'])
-    from kb import compatibility
-    monkeypatch.setattr(compatibility, 'reference_commit', lambda root: 'pinned')
     compile.cached.cache_clear()
     yield source
     compile.cached.cache_clear()

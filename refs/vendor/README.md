@@ -1,21 +1,18 @@
 # refs/vendor - vendor catalogs and anchor facts
 
 Machine-readable dictionaries and facts from tuning-software vendors for the **HR**
-architecture, used as evidence by the map pipeline (`tools/map-analysis-pipeline.md`). Three
-independent dictionaries describe the same hardware. They triangulate one another rather
-than duplicate the same information:
+architecture, used as evidence by the map pipeline (`tools/map-analysis-pipeline.md`). Two
+independent vendor dictionaries describe the same hardware and triangulate one another:
 
 | Dictionary | Source | Contribution | Storage |
 |---|---|---|---|
 | **ProECU** (EcuTek) | [EcuTek guides](../README.md#source-urls) | factory map-name tree, documented defaults, VQ37VHR mechanics | this directory |
 | **UpRev** | [UpRev guides](../README.md#source-urls) | axes in ROM terms (BFS), calculation chain, DTC codes | this directory |
-| **A2L** (RomRaider / Pytrex) | `defs/` | geometry, element type, scaling, axis semantics, descriptions | graph, `tools/memgraph/load_a2l.py` |
 
-None of the three is complete. A2L provides geometry, scale, and axis semantics, resolving
-gaps explicitly acknowledged by vendors, such as the rev-limiter map axis and knock-threshold
-scale. Vendor documents provide mechanics, map-selection conditions, and **documented
-defaults**, which are numeric values that can be searched directly in a dump. Agreement among
-three independent sources about one subject provides stronger confidence than any source alone.
+Vendor documents provide mechanics, map-selection conditions, and **documented
+defaults**, which are numeric values that can be searched directly in a dump. Agreement
+across independent sources about one subject provides stronger confidence than any source
+alone.
 
 ## Contents
 
@@ -79,11 +76,6 @@ determined by the source document, explicit tree root, and the ProECU UI origin 
 is assigned only where the relationship is justified: **170 of 371 entries**, with **27
 concepts covered by both dictionaries**. An empty value means "link not established", not
 "no link exists".
-
-The A2L catalog uses the same key (`:A2LEntry.concept`, **45 of 188 entries**; annotation is
-implemented in `tools/memgraph/load_a2l.py`). This file defines the vocabulary: an A2L concept
-absent from `catalog.csv` joins to nothing, so the A2L loader rejects unknown values. All three
-dictionaries converge on **23 concepts**, 17 of them covered by both vendors.
 
 Concept granularity is a calibration family rather than one table. `vvel-duration` covers
 seven ProECU records (Cold, Main, Overrun, WOT, and others), while `idle-ignition` covers

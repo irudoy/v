@@ -62,8 +62,8 @@ make setup
 uv run kb brief
 ```
 
-`make setup` installs the locked Python environment, initializes the pinned
-reference submodules, and builds the local Memgraph index. The
+`make setup` installs the locked Python environment and builds the local
+Memgraph index. The
 [tool index](tools/README.md#local-deployment) lists task-specific dependencies,
 including Ghidra with JDK 21 for new structure exports and the PEAK driver for
 live PCAN-USB capture.

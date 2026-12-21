@@ -42,7 +42,6 @@ bind mount. Do not edit or replace this directory during normal ingestion.
 | Diagnostic bindings | `defs/registries/<source>.diagnostic-bindings.csv` | `load_diagnostic_bindings.py` |
 | Global diagnostic corpus | `refs/diagnostics/` projections and source manifests | `ingest_diagnostics.py` |
 | Vendor vocabulary | `refs/vendor/` projections | `load_vendor.py` |
-| Reference A2L catalog | Pinned reference definitions | `load_a2l.py` |
 
 `tools/rom_sources.py` resolves the target ROM, canonical annotation source,
 exact image hashes, code-equality ranges, the layout whose L0 holds the ROM's
@@ -70,7 +69,7 @@ uv run python tools/memgraph/ingest.py JK08A --strict --dry-run
 ```
 
 `uv run kb sync` builds the diagnostic corpus, then each catalog ROM in the fixed
-owner order, followed by the vendor vocabulary and pinned A2L catalog:
+owner order, followed by the vendor vocabulary:
 
 ```text
 load_graph.py
@@ -93,13 +92,12 @@ views of its current model; the generated working-tree copies are not inputs.
 An absent manual catalog contributes no reviewed claims. Firmware structure and
 measurements still come from the declared L0 and exact image. The fingerprint
 covers the layer code, diagnostic corpus, external vocabularies, inheritance
-registry, pinned A2L bytes, and their owned knowledge sources. The compiler
+registry, and their owned knowledge sources. The compiler
 publishes Meta after all layers pass and the input fingerprint still matches.
 A failed layer leaves Meta absent, so isolated readers refuse the partial graph.
 Exact-input `CompatibilityState` records retain completed independent groups
 across a failed sync or a change to the common compiler fingerprint. Each ROM's
-coupled layer sequence reloads as a unit; vendor vocabulary and A2L reload
-together. Corpus replacement invalidates all dependent ROM records before its
+coupled layer sequence reloads as a unit. Corpus replacement invalidates all dependent ROM records before its
 builder removes diagnostic bindings. A record is written only after the whole
 group passes a second input check. Builders consume private, read-only copies
 of captured bytes; restoration of a temporarily modified working file cannot

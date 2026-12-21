@@ -43,7 +43,7 @@ stock ROM + tracked source registries
 | `defs/<source>.overrides.toml` | Projection of the `[editor]` and `[logparam]` tables of the meanings in `kb/` and of `kb/feature/definitions.toml`: editor names, categories, visibility, presentation, static labels, switches, and checksum declarations |
 | `patches/*-layout.toml` | Current map-slot and runtime configuration projection layouts |
 | `refs/diagnostics/` | Source-preserving factory and community diagnostic claims |
-| `refs/vendor/` and pinned definition submodules | Address-free map vocabulary, shapes, units, documented mechanics, and comparison anchors |
+| `refs/vendor/` | Address-free map vocabulary, units, documented mechanics, and comparison anchors |
 
 Map and axis values are never copied into handwritten source files. Every
 ingest resolves the target image through `roms.csv`, verifies its hash, and
@@ -140,7 +140,7 @@ reference catalogs use their own stable source keys.
 
 | Label family | Role |
 |---|---|
-| `A2LEntry`, `VendorEntry`, `VendorFact` | Address-free HR map vocabulary and documentary anchors |
+| `VendorEntry`, `VendorFact` | Address-free HR map vocabulary and documentary anchors |
 | `SourcePack`, `SourceDocument`, `SourceFragment` | Exact provenance for diagnostic source claims |
 | `DtcCode`, `DiagnosticParameter`, `DiagnosticRequest`, `CanSignal`, `CanFrame` | Canonical diagnostic identities |
 | Source-specific `Claim` nodes | Definitions that preserve applicability and verification status |

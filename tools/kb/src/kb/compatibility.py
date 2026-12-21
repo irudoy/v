@@ -19,19 +19,16 @@ import time
 
 from kb import compatibility_state as state, repo
 
-REFERENCE = Path('refs/nissan-definitions/Pytrex-NissanDefinitions')
-A2L = REFERENCE / 'Nissan Definitions/A2L.xml'
-PIN = REFERENCE.as_posix() + '#commit'
 MODULES = (
     'tools/rom_sources.py', 'tools/mapkit/rom.py',
     'tools/memgraph/load_maps.py', 'tools/memgraph/load_code.py',
     'tools/memgraph/load_diagnostic_bindings.py', 'tools/memgraph/ingest_diagnostics.py',
-    'tools/memgraph/load_vendor.py', 'tools/memgraph/load_a2l.py',
+    'tools/memgraph/load_vendor.py',
     'tools/memgraph/provenance.py', 'tools/diagnostics/catalog.py',
     'tools/kb/src/kb/ledger_projection.py', 'tools/kb/src/kb/adapters/interp.py',
 )
 EXTERNAL = (
-    '.gitmodules', A2L.as_posix(), 'defs/rom-inheritance.toml',
+    'defs/rom-inheritance.toml',
     'tools/memgraph/docker-compose.yml',
     'refs/vendor/catalog.csv', 'refs/vendor/facts.csv',
 )
@@ -40,7 +37,7 @@ FRAMEWORK = (
     'tools/memgraph/docker-compose.yml',
 )
 CORPUS_CODE = ('tools/memgraph/ingest_diagnostics.py', 'tools/diagnostics/catalog.py')
-EXTERNAL_CODE = ('tools/memgraph/load_vendor.py', 'tools/memgraph/load_a2l.py')
+EXTERNAL_CODE = ('tools/memgraph/load_vendor.py',)
 ROM_CODE = tuple(path for path in MODULES if path not in CORPUS_CODE + EXTERNAL_CODE) + (
     'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/repo.py',
 )
@@ -72,48 +69,12 @@ def inputs(root=repo.ROOT):
 def modules(root=repo.ROOT):
     """Import the repository-contained builders without opening a connection."""
     sys.path.insert(0, str(root / 'tools'))
-    from memgraph import (ingest_diagnostics, load_a2l, load_code, load_diagnostic_bindings,
+    from memgraph import (ingest_diagnostics, load_code, load_diagnostic_bindings,
                           load_maps, load_vendor)
     import rom_sources
-    return dict(diagnostics=ingest_diagnostics, a2l=load_a2l, code=load_code,
+    return dict(diagnostics=ingest_diagnostics, code=load_code,
                 bindings=load_diagnostic_bindings, maps=load_maps,
                 vendor=load_vendor, sources=rom_sources)
-
-
-def _git(root, *args):
-    result = subprocess.run(['git', *args], cwd=root, capture_output=True, text=True)
-    if result.returncode:
-        raise repo.KbError(f'pinned reference command fails: {result.stderr.strip()}', code=3)
-    return result.stdout.strip()
-
-
-def reference_commit(root=repo.ROOT):
-    """The initialized reference checkout's actual identity, or explicit absence."""
-    directory = root / REFERENCE
-    if not (directory / '.git').exists():
-        return 'absent'
-    return _git(directory, 'rev-parse', 'HEAD')
-
-
-def check_reference(root=repo.ROOT):
-    """Bind A2L to the exact gitlink and its immutable tracked file bytes."""
-    actual = reference_commit(root)
-    if actual == 'absent':
-        raise repo.KbError('pinned A2L reference is not initialized; run `make setup`', code=3)
-    entries = _git(root, 'ls-files', '--stage', '--', REFERENCE.as_posix()).splitlines()
-    if len(entries) != 1:
-        raise repo.KbError('pinned A2L reference needs one unconflicted gitlink', code=3)
-    metadata, path = entries[0].split('\t', 1)
-    mode, expected, stage = metadata.split()
-    if (mode, stage, path) != ('160000', '0', REFERENCE.as_posix()) or actual != expected:
-        raise repo.KbError('A2L checkout differs from the repository gitlink', code=3)
-    relative = A2L.relative_to(REFERENCE).as_posix()
-    expected_blob = _git(root / REFERENCE, 'rev-parse', f'{expected}:{relative}')
-    data = (root / A2L).read_bytes()
-    actual_blob = hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
-    if actual_blob != expected_blob:
-        raise repo.KbError('A2L bytes differ from the pinned immutable source', code=3)
-    return actual
 
 
 @contextmanager
@@ -174,10 +135,8 @@ def corpus_inputs(root):
 def external_inputs(root):
     files = producer_files(root, EXTERNAL_CODE)
     files.extend((name, root / name) for name in
-                 ('.gitmodules', A2L.as_posix(), 'refs/vendor/catalog.csv', 'refs/vendor/facts.csv'))
-    return group_inputs(tuple(files),
-                        lambda: {'family': 'HR', 'reference_commit': check_reference(root)},
-                        EXTERNAL_CODE)
+                 ('refs/vendor/catalog.csv', 'refs/vendor/facts.csv'))
+    return group_inputs(tuple(files), {'family': 'HR'}, EXTERNAL_CODE)
 
 
 def _rom_catalog_slice(source, needed, destination):
@@ -328,7 +287,6 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
     """Reuse complete exact-input cohorts before publishing overall Meta."""
     advance = progress or (lambda stage: None)
     advance("compatibility inputs")
-    check_reference(root)
     builders = modules(root)
     completed = state.Completed(graph, log)
     drain_legacy_code_layer(graph, completed)
@@ -460,10 +418,9 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
     def build_external(captured):
         destinations = {name: name for name, data in captured.files if not name.startswith('producer:')}
         with captured.tree(root, destinations) as frozen:
+            graph.run('MATCH (n:A2LEntry) DETACH DELETE n')
             run('vendor vocabulary', builders['vendor'].load, 'HR',
                 frozen / 'refs/vendor/catalog.csv', frozen / 'refs/vendor/facts.csv')
-            run('reference A2L', builders['a2l'].load, frozen / A2L, 'HR',
-                frozen / 'refs/vendor/catalog.csv')
     advance("external vocabularies")
     completed.run('external vocabularies', external_inputs(root),
                   build_external, kind='external')

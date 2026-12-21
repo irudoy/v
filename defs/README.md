@@ -4,8 +4,6 @@
 (`nulz.vq`) definition pack (`vq-rom-defs.json`) and the configuration for generating it. See [registries/](registries/) for
 machine-readable ledgers and cross-ROM correspondence and [analysis/](analysis/)
 for mechanism specifications and their claim manifests, grouped by subsystem.
-Pinned external definition sources live under
-[refs/nissan-definitions/](../refs/nissan-definitions/).
 
 ## Authority model
 
@@ -519,11 +517,6 @@ standalone instruction patch. Its execution path and safety boundary are in
 The Cruise Control Switch is a definition-controlled data edit of the cruise
 control configuration byte, not a standalone instruction patch. Its sites,
 decoders, and hardware checks are in `../patches/cruise-control-switch.md`.
-
-## Reference submodules
-
-The pinned public Nissan definition repositories and their uses are listed in
-[External references](../refs/README.md#nissan-definition-submodules).
 
 ## Verification
 

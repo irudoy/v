@@ -106,7 +106,7 @@ def catalog_blob(root=repo.ROOT):
 
 
 def compute(root=repo.ROOT):
-    from kb import compatibility, publication
+    from kb import publication
     publication.require_clean(root)
     hashes = Hashes(root)
     catalog_path = repo.CATALOG.as_posix()
@@ -114,7 +114,6 @@ def compute(root=repo.ROOT):
         path: (catalog_blob(root) if path == catalog_path else hashes.of(path))
         for path in inputs(root)
     }
-    blobs[compatibility.PIN] = compatibility.reference_commit(root)
     hashes.save()
     return Fingerprint(digest(blobs.items()), blobs)
 
@@ -137,22 +136,6 @@ def head(root=repo.ROOT):
         mode, kind, value = meta.decode().split()
         if kind == "blob":
             blobs[path.decode()] = value
-        elif kind == "commit":
-            from kb import compatibility
-            relative = Path(path.decode())
-            if relative == compatibility.REFERENCE:
-                blobs[compatibility.PIN] = value
-                source = compatibility.A2L.relative_to(relative).as_posix()
-                command = ["git", "-C", str(root / relative), "ls-tree", "-z", value, "--", source]
-                result = subprocess.run(command, capture_output=True)
-                if result.returncode:
-                    raise repo.KbError(f"pinned A2L object is unavailable: {result.stderr.decode().strip()}")
-                for row in result.stdout.split(b"\0"):
-                    if row:
-                        metadata, _, nested = row.partition(b"\t")
-                        _, nested_kind, digest = metadata.decode().split()
-                        if nested_kind == "blob":
-                            blobs[(relative / nested.decode()).as_posix()] = digest
     catalog_path = repo.CATALOG.as_posix()
     if catalog_path in blobs:
         raw = _git(root, "cat-file", "blob", blobs[catalog_path])

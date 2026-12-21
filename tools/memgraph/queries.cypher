@@ -107,19 +107,6 @@ RETURN node.address AS address, s.name AS name, rank
 ORDER BY rank DESC LIMIT 15;
 
 
-// Address-free A2L candidates with matching geometry. Geometry narrows a
-// review set but does not assign semantics.
-MATCH (m:Map {rom:$rom}), (entry:A2LEntry {family:'HR'})
-WHERE entry.dims = m.dims
-  AND entry.shape = CASE
-    WHEN m.height IS NULL THEN '1D-' + toString(m.width)
-    ELSE toString(m.width) + 'x' + toString(m.height)
-  END
-RETURN m.addr AS table, m.vmin AS vmin, m.vmax AS vmax,
-       entry.shape AS shape, collect(entry.name) AS candidates
-ORDER BY table;
-
-
 // Concepts covered independently by more than one vendor dictionary.
 MATCH (entry:VendorEntry {family:'HR'})
 WHERE entry.concept <> ''

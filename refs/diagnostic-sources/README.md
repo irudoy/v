@@ -25,4 +25,4 @@ external directory does not replace that Git check. Source packs, fragments
 and applicability levels retain the original corpus scope.
 
 Snapshots are ordinary repository files. Restore a missing or damaged file
-from the repository; `make setup` initializes only the definition submodules.
+from the repository.

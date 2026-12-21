@@ -197,7 +197,7 @@ def cohorts(tmp_path, monkeypatch):
     for name in set(compatibility.FRAMEWORK + compatibility.ROM_CODE
                     + compatibility.CORPUS_CODE + compatibility.EXTERNAL_CODE):
         write(root / name)
-    for name in ('.gitmodules', compatibility.A2L.as_posix(), 'refs/vendor/catalog.csv',
+    for name in ('refs/vendor/catalog.csv',
                  'refs/vendor/facts.csv', 'defs/rom-inheritance.toml', 'rom-images/roms.csv',
                  'refs/diagnostics/pack/source_pack.toml', 'refs/diagnostics/pack/documents.csv'):
         write(root / name)
@@ -225,7 +225,7 @@ def cohorts(tmp_path, monkeypatch):
     mutate = {}
     def loader(label):
         def load(driver, *args, **kwargs):
-            rom = args[0] if label not in ('corpus', 'vendor', 'a2l') else None
+            rom = args[0] if label not in ('corpus', 'vendor') else None
             calls.append((rom, label))
             if (rom, label) in failure:
                 raise KbError(f'{rom} {label} fails')
@@ -254,7 +254,7 @@ def cohorts(tmp_path, monkeypatch):
         return load
     builders = {name: SimpleNamespace(load=loader(label)) for name, label in
                 (('diagnostics', 'corpus'), ('maps', 'maps'), ('code', 'claims'),
-                 ('bindings', 'bindings'), ('vendor', 'vendor'), ('a2l', 'a2l'))}
+                 ('bindings', 'bindings'), ('vendor', 'vendor'))}
     builders['sources'] = SimpleNamespace(resolve=lambda rom, path: sources[rom],
                                          verify_image_binding=lambda *args: None,
                                          definition_paths=lambda source, root: paths[source.target])
@@ -266,7 +266,6 @@ def cohorts(tmp_path, monkeypatch):
     @contextmanager
     def views(model, root):
         yield projected
-    monkeypatch.setattr(compatibility, 'check_reference', lambda root: 'pinned')
     monkeypatch.setattr(compatibility, 'modules', lambda root: builders)
     monkeypatch.setattr(compatibility, 'views', views)
     monkeypatch.setattr(compatibility.repo, 'images', lambda root: {
@@ -285,13 +284,13 @@ def test_compatibility_layers_report_structured_start_and_completion(cohorts):
     compatibility.load(c.graph, c.model, c.root, lambda text: None, progress=stages.append)
     assert stages.index('A maps') < stages.index('A maps complete')
     assert stages.index('B maps') < stages.index('B maps complete')
-    assert 'diagnostic corpus' in stages and 'reference A2L complete' in stages
+    assert 'diagnostic corpus' in stages and 'vendor vocabulary complete' in stages
 
 
 def test_changed_common_fingerprint_reuses_all_cohorts_and_exact_outputs(cohorts, monkeypatch):
     c = cohorts
     first = c.load()
-    assert len(first) == 9
+    assert len(first) == 8
     assert set(c.graph.records) == {'diagnostic corpus', 'rom:A', 'rom:B', 'external vocabularies'}
     original = deepcopy((c.graph.facts, c.graph.edges, c.graph.records))
     c.calls.clear()
@@ -424,21 +423,21 @@ def test_failed_rom_resumes_without_repeating_completed_groups(cohorts):
     c.calls.clear()
     c.load()
     assert c.calls == [('B', name) for name in ('maps', 'claims', 'bindings')] + [
-        (None, 'vendor'), (None, 'a2l')]
+        (None, 'vendor')]
     assert c.graph.records['rom:A'] == retained
 
 
-def test_failed_a2l_resumes_the_whole_external_group_and_retains_roms(cohorts):
+def test_failed_vendor_resumes_the_external_group_and_retains_roms(cohorts):
     c = cohorts
-    c.failure.add((None, 'a2l'))
-    with pytest.raises(KbError, match='a2l fails'):
+    c.failure.add((None, 'vendor'))
+    with pytest.raises(KbError, match='vendor fails'):
         c.load()
     retained = deepcopy(c.graph.records)
     assert set(retained) == {'diagnostic corpus', 'rom:A', 'rom:B'}
     c.failure.clear()
     c.calls.clear()
     c.load()
-    assert c.calls == [(None, 'vendor'), (None, 'a2l')]
+    assert c.calls == [(None, 'vendor')]
     assert all(c.graph.records[key] == row for key, row in retained.items())
 
 
@@ -468,7 +467,7 @@ def test_corpus_inventory_drift_refuses_before_any_rom_is_accepted(cohorts):
     assert c.calls == [(None, 'corpus')]
 
 
-@pytest.mark.parametrize('layer', ['corpus', 'maps', 'claims', 'bindings', 'vendor', 'a2l'])
+@pytest.mark.parametrize('layer', ['corpus', 'maps', 'claims', 'bindings', 'vendor'])
 def test_every_builder_consumes_captured_inputs_during_live_mutation_and_restore(cohorts, layer):
     c = cohorts
     c.load()
@@ -479,12 +478,11 @@ def test_every_builder_consumes_captured_inputs_during_live_mutation_and_restore
         'claims': ('code', 'defs/registries/B.Func.csv'),
         'bindings': ('bindings', 'defs/registries/B.DiagnosticBinding.csv'),
         'vendor': ('vendor', 'refs/vendor/catalog.csv'),
-        'a2l': ('a2l', compatibility.A2L.as_posix()),
     }
     builder, relative = locations[layer]
     live = c.root / relative
     checkpoint = ('diagnostic corpus' if layer == 'corpus' else
-                  'external vocabularies' if layer in ('vendor', 'a2l') else 'rom:B')
+                  'external vocabularies' if layer == 'vendor' else 'rom:B')
     c.graph.records.pop(checkpoint)
     original = c.builders[builder].load
     consumed = []
@@ -492,7 +490,7 @@ def test_every_builder_consumes_captured_inputs_during_live_mutation_and_restore
         target = None
         if layer == 'corpus':
             target = args[0] / 'pack/documents.csv'
-        elif args[0] == 'B' or layer in ('vendor', 'a2l'):
+        elif args[0] == 'B' or layer == 'vendor':
             if layer in ('claims', 'bindings'):
                 assert 'l0_dir' in kwargs
                 assert kwargs['l0_dir'] != c.root / 'l0/b'
@@ -501,7 +499,6 @@ def test_every_builder_consumes_captured_inputs_during_live_mutation_and_restore
                 'claims': lambda: args[1]['Func'],
                 'bindings': lambda: args[1],
                 'vendor': lambda: args[1],
-                'a2l': lambda: args[0],
             }[layer]()
         if target:
             before = live.read_bytes()
@@ -564,13 +561,13 @@ def test_absent_optional_catalogs_remove_previous_outputs_and_bind_presence(coho
     assert not any((('B', 'Map'), ('B', 'Func')) == edge for edge in c.graph.edges)
 
 
-def test_external_dependencies_rebuild_vendor_and_a2l_together(cohorts):
+def test_external_dependencies_rebuild_vendor_vocabulary(cohorts):
     c = cohorts
     c.load()
     c.calls.clear()
     write(c.root / 'refs/vendor/catalog.csv', 'changed\n')
     c.load()
-    assert c.calls == [(None, 'vendor'), (None, 'a2l')]
+    assert c.calls == [(None, 'vendor')]
 
 
 def test_removed_rom_is_cleaned_even_without_its_checkpoint(cohorts):
@@ -801,7 +798,7 @@ def test_drain_ignores_non_rom_version_mismatch_and_always_drops_legacy_single_i
 
     c.load()
     assert not any(query in ('MATCH (n:Func)', 'MATCH (n:Reg)') for query, _ in c.graph.events)
-    assert c.calls == [(None, 'vendor'), (None, 'a2l')]
+    assert c.calls == [(None, 'vendor')]
     assert c.graph.records['rom:A'] == retained_a
     assert c.graph.records['rom:B'] == retained_b
     assert ('Func', ('addr',)) not in c.graph.indexes

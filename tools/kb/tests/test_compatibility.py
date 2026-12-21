@@ -79,7 +79,6 @@ def test_layer_sources_bind_corpora_and_builders_but_exclude_owned_registry_file
     assert 'refs/diagnostics/sample/source_pack.toml' in selected
     assert 'refs/diagnostics/sample/parameters.csv' in selected
     assert 'refs/diagnostics/sample/fragments.jsonl' in selected
-    assert compatibility.A2L.as_posix() in selected
     assert set(compatibility.MODULES) <= selected
 
 
