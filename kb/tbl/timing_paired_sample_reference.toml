@@ -282,6 +282,48 @@ Direct stock-binary bin-reader match against 1me3b:00077336 (reader \
 00077624, pool 0007785c, 277 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00014ad9"
+level = "code"
+summary = """
+Timing Paired Sample Reference uses the target-local operand at 00014ad9. \
+Its geometry and role correspond to 1ME3B 00014656."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
+0007e4d8, pool 0007e710, 215 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0007e54a"
+to = "1ek7a:000789c2"
+value = {pool = "0007e710", reader = "0007e4d8", words = 215}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
+0007e4d8, pool 0007e710, 215 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00014c0d"
+level = "code"
+summary = """
+Timing Paired Sample Reference uses the target-local operand at 00014c0d. \
+Its geometry and role correspond to 1ME3B 00014656."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
+0007e4e0, pool 0007e718, 215 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0007e552"
+to = "1ek7a:000789c2"
+value = {pool = "0007e718", reader = "0007e4e0", words = 215}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
+0007e4e0, pool 0007e718, 215 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "000146fe"
 level = "code"

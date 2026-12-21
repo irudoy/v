@@ -394,6 +394,44 @@ to = "1me3b:000288b4"
 sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002c788"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002c788"
+to = "1ek7a:00029448"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002c7b4"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002c7b4"
+to = "1ek7a:00029448"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026040"
 former = ["gabby-vole/fn/7mfk-00026040"]

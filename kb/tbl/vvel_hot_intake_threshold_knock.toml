@@ -266,6 +266,48 @@ Direct stock-binary bin-reader match against 1me3b:00067484 (reader \
 0006774c, pool 000678e0, 16 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0001476d"
+level = "code"
+summary = """
+VVEL Hot-Intake Idle Threshold - Knock uses the target-local operand at \
+0001476d. Its geometry and role correspond to 1ME3B 0001429a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000687b8 (reader \
+0006d624, pool 0006d7b8, 16 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0006d6bc"
+to = "1ek7a:000687b8"
+value = {pool = "0006d7b8", reader = "0006d624", words = 16}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000687b8 (reader \
+0006d624, pool 0006d7b8, 16 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "000148a1"
+level = "code"
+summary = """
+VVEL Hot-Intake Idle Threshold - Knock uses the target-local operand at \
+000148a1. Its geometry and role correspond to 1ME3B 0001429a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000687b8 (reader \
+0006d670, pool 0006d804, 17 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0006d708"
+to = "1ek7a:000687b8"
+value = {pool = "0006d804", reader = "0006d670", words = 17}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000687b8 (reader \
+0006d670, pool 0006d804, 17 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "00014392"
 level = "code"

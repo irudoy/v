@@ -293,6 +293,48 @@ Direct stock-binary bin-reader match against 1me3b:0006358c (reader \
 0006388c, pool 00063b34, 277 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00010d58"
+level = "code"
+summary = """
+Intake CVTC Target - Throttled uses the target-local operand at 00010d58. \
+Its geometry and role correspond to 1ME3B 0001087c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000648a0 (reader \
+0006971c, pool 000699c4, 277 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:00069774"
+to = "1ek7a:000648a0"
+value = {pool = "000699c4", reader = "0006971c", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000648a0 (reader \
+0006971c, pool 000699c4, 277 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00010e8c"
+level = "code"
+summary = """
+Intake CVTC Target - Throttled uses the target-local operand at 00010e8c. \
+Its geometry and role correspond to 1ME3B 0001087c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000648a0 (reader \
+00069768, pool 00069a10, 277 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000697c0"
+to = "1ek7a:000648a0"
+value = {pool = "00069a10", reader = "00069768", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000648a0 (reader \
+00069768, pool 00069a10, 277 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "00010a24"
 level = "code"

@@ -317,6 +317,48 @@ Direct stock-binary bin-reader match against 1me3b:0009604c (reader \
 000961f8, pool 0009635c, 159 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000147f1"
+level = "code"
+summary = """
+Mode Update Parameter Normal 2 3 Bit Clear uses the target-local operand at \
+000147f1. Its geometry and role correspond to 1ME3B 0001432e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099aca (reader \
+000a0014, pool 000a0204, 145 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:000a0086"
+to = "1ek7a:00099aca"
+value = {pool = "000a0204", reader = "000a0014", words = 145}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099aca (reader \
+000a0014, pool 000a0204, 145 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00014925"
+level = "code"
+summary = """
+Mode Update Parameter Normal 2 3 Bit Clear uses the target-local operand at \
+00014925. Its geometry and role correspond to 1ME3B 0001432e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099aca (reader \
+0009ffc8, pool 000a0250, 145 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000a00d2"
+to = "1ek7a:00099aca"
+value = {pool = "000a0250", reader = "0009ffc8", words = 145}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099aca (reader \
+0009ffc8, pool 000a0250, 145 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "00014416"
 level = "code"

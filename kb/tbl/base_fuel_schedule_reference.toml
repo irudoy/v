@@ -461,6 +461,42 @@ Direct stock-binary bin-reader match against 1me3b:00048536 (reader \
 000485d8, pool 000489e4, 164 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00009680"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00049866 (reader \
+0004c87c, pool 0004cc84, 164 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0004cb1a"
+to = "1ek7a:00049866"
+value = {pool = "0004cc84", reader = "0004c87c", words = 164}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00049866 (reader \
+0004c87c, pool 0004cc84, 164 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0000968c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00049866 (reader \
+0004cac0, pool 0004cec8, 164 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0004cd5e"
+to = "1ek7a:00049866"
+value = {pool = "0004cec8", reader = "0004cac0", words = 164}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00049866 (reader \
+0004cac0, pool 0004cec8, 164 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00009534"
 former = ["precise-nuthatch/tbl/7mfk-00009534"]

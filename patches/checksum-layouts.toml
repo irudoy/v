@@ -1248,3 +1248,97 @@ sum_field = 0x0098A4
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x00989C, 0x0098A4, 0x020000]
+
+[layout.sh7059_3wj0c]
+roms = ["1A45C", "1A46E", "1A47A", "1A47C", "3GM0C", "3GM1C", "3GM2C", "3GM3C", "3WJ0C", "3WJ1C", "3WJ2C", "3WJ3C", "3WJ4C", "3WJ5C", "3WJ6C", "3WK0C", "3WK1C", "3WK2C", "3WK3C", "3WK4C"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 4VQV15NA (2014 MY USDM Q60 + 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x98dc / sum 0x98e0) verify independently across all 20 members; vector_sum16 retains donor 0x7c56."
+
+[layout.sh7059_3wj0c.build_stock_prefix]
+end = 0x008200
+sha256 = "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_3wj0c.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_3wj0c.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_3wj0c.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_3wj0c.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_3wj0c.runtime32]]
+key = "runtime_a"
+xor_field = 0x0098DC
+sum_field = 0x0098E0
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x0098DC, 0x0098E0, 0x020000]
+
+[layout.sh7059_6wa0b]
+roms = ["1A47D", "6WA0B", "6WA1B", "6WA2B", "6WA3B", "6WA4B", "6WA5B", "6WA6B", "6WJ0B", "6WJ1B", "KK00B", "KK01B", "KK02B", "KK03B", "KK04B"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 5VQV14N31 (2015 MY USDM Q40 + Q60) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x98ec / sum 0x98f4 (+8 stride)) verify independently across all 15 members; vector_sum16 retains donor 0x7c56."
+
+[layout.sh7059_6wa0b.build_stock_prefix]
+end = 0x008200
+sha256 = "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_6wa0b.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_6wa0b.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_6wa0b.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_6wa0b.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_6wa0b.runtime32]]
+key = "runtime_a"
+xor_field = 0x0098EC
+sum_field = 0x0098F4
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x0098EC, 0x0098F4, 0x020000]

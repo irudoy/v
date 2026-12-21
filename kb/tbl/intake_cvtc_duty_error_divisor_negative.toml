@@ -262,6 +262,48 @@ Direct stock-binary bin-reader match against 1me3b:0011d22c (reader \
 0011df32, pool 0011e180, 209 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000124d8"
+level = "code"
+summary = """
+Intake CVTC - Negative Error Divisor uses the target-local operand at \
+000124d8. Its geometry and role correspond to 1ME3B 0001207c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c26c (reader \
+00143b64, pool 00143de4, 179 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:00143bb0"
+to = "1ek7a:0013c26c"
+value = {pool = "00143de4", reader = "00143b64", words = 179}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c26c (reader \
+00143b64, pool 00143de4, 179 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001260c"
+level = "code"
+summary = """
+Intake CVTC - Negative Error Divisor uses the target-local operand at \
+0001260c. Its geometry and role correspond to 1ME3B 0001207c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c26c (reader \
+00144c6c, pool 00144eec, 179 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:00144cb8"
+to = "1ek7a:0013c26c"
+value = {pool = "00144eec", reader = "00144c6c", words = 179}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c26c (reader \
+00144c6c, pool 00144eec, 179 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "000121a4"
 level = "code"
@@ -403,6 +445,16 @@ kind = "l0"
 supports = "identity"
 at = "jl26b:001356d8"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "3wj0c:00143bb8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6wa0b:00144cc0"
+
 [[link]]
 type = "axis"
 to = "intake_cvtc_duty_axis_y/axis"
@@ -432,6 +484,16 @@ at = "1ek7a:0013c274"
 kind = "l0"
 supports = "identity"
 at = "jl26b:001356d8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "3wj0c:00143bb8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6wa0b:00144cc0"
 
 [[link]]
 type = "reader"

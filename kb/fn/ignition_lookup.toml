@@ -352,6 +352,46 @@ to = "1me3b:00029ba8"
 sha256 = "0a98be42d05db2bae133012c77f0992256484a0c85a21f19ee2fea3ba718315e"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002da7c"
+
+[symbol.interp]
+access = "explicit"
+kernel = "ignition_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002da7c"
+to = "1ek7a:0002a73c"
+sha256 = "0a98be42d05db2bae133012c77f0992256484a0c85a21f19ee2fea3ba718315e"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002daa8"
+
+[symbol.interp]
+access = "explicit"
+kernel = "ignition_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002daa8"
+to = "1ek7a:0002a73c"
+sha256 = "0a98be42d05db2bae133012c77f0992256484a0c85a21f19ee2fea3ba718315e"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026230"
 former = ["capable-badger/fn/7mfk-00026230"]

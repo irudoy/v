@@ -1,0 +1,12 @@
+schema_version = 2
+rom = "3WK4C"
+label = "23710-3WK4C"
+annotation_source = "3wj0c L0 kb bindings, JK08A reviewed relocation projection, VQ37 native tables, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/3WK4C.dtc.csv"
+definition_pack = "defs/vq-rom-defs.json"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "3wj0c"

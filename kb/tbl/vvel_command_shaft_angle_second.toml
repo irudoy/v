@@ -314,6 +314,66 @@ Direct stock-binary bin-reader match against 1me3b:0005c7e2 (reader \
 0005cb20, pool 0005ccc0, 46 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0001c84a"
+level = "code"
+summary = """
+VVEL Command Word - Shaft Angle Conversion, Second Copy uses the \
+target-local operand at 0001c84a. Its geometry and role correspond to 1ME3B \
+0001b738."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
+00062968, pool 00062b08, 46 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion, Second Copy"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 15
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:00062976"
+to = "1ek7a:0005dada"
+value = {pool = "00062b08", reader = "00062968", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
+00062968, pool 00062b08, 46 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001c9c6"
+level = "code"
+summary = """
+VVEL Command Word - Shaft Angle Conversion, Second Copy uses the \
+target-local operand at 0001c9c6. Its geometry and role correspond to 1ME3B \
+0001b738."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
+000629c4, pool 00062b64, 46 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion, Second Copy"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 15
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000629d2"
+to = "1ek7a:0005dada"
+value = {pool = "00062b64", reader = "000629c4", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005dada (reader \
+000629c4, pool 00062b64, 46 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "0001bca8"
 level = "code"

@@ -313,6 +313,48 @@ Direct stock-binary bin-reader match against 1me3b:00074926 (reader \
 000747ec, pool 00074e00, 243 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0000aba0"
+level = "code"
+summary = """
+Timing State Code 1/3 Bit Clear uses the target-local operand at 0000aba0. \
+Its geometry and role correspond to 1ME3B 0000aa84."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075fa2 (reader \
+0007b68a, pool 0007bc9c, 243 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0007bb22"
+to = "1ek7a:00075fa2"
+value = {pool = "0007bc9c", reader = "0007b68a", words = 243}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075fa2 (reader \
+0007b68a, pool 0007bc9c, 243 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0000abd4"
+level = "code"
+summary = """
+Timing State Code 1/3 Bit Clear uses the target-local operand at 0000abd4. \
+Its geometry and role correspond to 1ME3B 0000aa84."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075fa2 (reader \
+0007b68a, pool 0007bca4, 240 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0007bb1e"
+to = "1ek7a:00075fa2"
+value = {pool = "0007bca4", reader = "0007b68a", words = 240}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075fa2 (reader \
+0007b68a, pool 0007bca4, 240 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "0000aaec"
 level = "code"

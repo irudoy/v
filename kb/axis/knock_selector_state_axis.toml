@@ -267,6 +267,42 @@ Direct stock-binary bin-reader match against 1me3b:0007213e (reader \
 000720c0, pool 00072564, 247 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0001468d"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073726 (reader \
+00078ed4, pool 0007937c, 46 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:000792b2"
+to = "1ek7a:00073726"
+value = {pool = "0007937c", reader = "00078ed4", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073726 (reader \
+00078ed4, pool 0007937c, 46 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "000147c1"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073726 (reader \
+00078ee4, pool 0007938c, 46 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000792c2"
+to = "1ek7a:00073726"
+value = {pool = "0007938c", reader = "00078ee4", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073726 (reader \
+00078ee4, pool 0007938c, 46 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "000142c2"
 level = "code"

@@ -266,6 +266,48 @@ Direct stock-binary bin-reader match against 1me3b:0011cde2 (reader \
 0011db14, pool 0011de4c, 127 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00012dd8"
+level = "code"
+summary = """
+Intake CVTC - Negative Filter Coefficient uses the target-local operand at \
+00012dd8. Its geometry and role correspond to 1ME3B 0001297c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013ba52 (reader \
+001432e0, pool 001435a4, 18 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0014339e"
+to = "1ek7a:0013ba52"
+value = {pool = "001435a4", reader = "001432e0", shape = true, words = 18}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013ba52 (reader \
+001432e0, pool 001435a4, 18 shaped words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00012f0c"
+level = "code"
+summary = """
+Intake CVTC - Negative Filter Coefficient uses the target-local operand at \
+00012f0c. Its geometry and role correspond to 1ME3B 0001297c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013ba52 (reader \
+001443e4, pool 001446ac, 18 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:001444a6"
+to = "1ek7a:0013ba52"
+value = {pool = "001446ac", reader = "001443e4", shape = true, words = 18}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013ba52 (reader \
+001443e4, pool 001446ac, 18 shaped words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "00012aa4"
 level = "code"
@@ -407,6 +449,16 @@ kind = "l0"
 supports = "identity"
 at = "jl26b:0013527c"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "3wj0c:001433a4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6wa0b:001444ac"
+
 [[link]]
 type = "axis"
 to = "intake_cvtc_duty_axis_y/axis"
@@ -436,6 +488,16 @@ at = "1ek7a:0013ba58"
 kind = "l0"
 supports = "identity"
 at = "jl26b:0013527c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "3wj0c:001433a4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6wa0b:001444ac"
 
 [[link]]
 type = "reader"

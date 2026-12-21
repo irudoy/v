@@ -365,6 +365,42 @@ Direct stock-binary bin-reader match against 1me3b:00079a72 (reader \
 00079b34, pool 0007a008, 357 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00013be9"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007b0e2 (reader \
+00080a30, pool 00080f04, 357 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:00080c5e"
+to = "1ek7a:0007b0e2"
+value = {pool = "00080f04", reader = "00080a30", words = 357}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007b0e2 (reader \
+00080a30, pool 00080f04, 357 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00013d1d"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007b0e2 (reader \
+00080a28, pool 00080efc, 357 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:00080c56"
+to = "1ek7a:0007b0e2"
+value = {pool = "00080efc", reader = "00080a28", words = 357}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007b0e2 (reader \
+00080a28, pool 00080efc, 357 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00011ebe"
 former = ["cryptic-bloodhound/axis/7mfk-00011ebe"]

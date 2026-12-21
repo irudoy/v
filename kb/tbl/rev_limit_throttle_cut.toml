@@ -789,6 +789,42 @@ Direct stock-binary bin-reader match against 1me3b:00033f7e (reader \
 000338a0, pool 00034524, 349 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00009506"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034cd6 (reader \
+0003764c, pool 000382e4, 190 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0003804c"
+to = "1ek7a:00034cd6"
+value = {anchor = "00037e80", donor_anchor = "00034af4", pool = "000382e4", reader = "0003764c", words = 190}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034cd6 (reader \
+0003764c, pool 000382e4, 190 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00009514"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034cd6 (reader \
+0003767c, pool 00038314, 190 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0003807c"
+to = "1ek7a:00034cd6"
+value = {anchor = "00037eb0", donor_anchor = "00034af4", pool = "00038314", reader = "0003767c", words = 190}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00034cd6 (reader \
+0003767c, pool 00038314, 190 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000942c"
 former = ["rough-falcon/tbl/7mfk-0000942c"]

@@ -403,6 +403,42 @@ Direct stock-binary bin-reader match against 1me3b:00082f2c (reader \
 0008318e, pool 000833fc, 284 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000141b1"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084396 (reader \
+0008a07e, pool 0008a2d8, 73 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0008a116"
+to = "1ek7a:00084396"
+value = {pool = "0008a2d8", reader = "0008a07e", words = 73}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084396 (reader \
+0008a07e, pool 0008a2d8, 73 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "000142e5"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084396 (reader \
+0008a0aa, pool 0008a304, 73 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0008a142"
+to = "1ek7a:00084396"
+value = {pool = "0008a304", reader = "0008a0aa", words = 73}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084396 (reader \
+0008a0aa, pool 0008a304, 73 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012552"
 former = ["spry-quokka/tbl/7mfk-00012552"]

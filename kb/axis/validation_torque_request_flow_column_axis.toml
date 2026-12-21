@@ -358,6 +358,42 @@ Direct stock-binary bin-reader match against 1me3b:000ac102 (reader \
 000ac188, pool 000ac408, 188 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0001c69a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b0032 (reader \
+000b6bc8, pool 000b6e4c, 188 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:000b6d1a"
+to = "1ek7a:000b0032"
+value = {pool = "000b6e4c", reader = "000b6bc8", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b0032 (reader \
+000b6bc8, pool 000b6e4c, 188 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001c816"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b0032 (reader \
+000b6bf0, pool 000b6e74, 188 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000b6d42"
+to = "1ek7a:000b0032"
+value = {pool = "000b6e74", reader = "000b6bf0", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b0032 (reader \
+000b6bf0, pool 000b6e74, 188 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00018ac6"
 former = ["pretty-numbat/axis/7mfk-00018ac6"]

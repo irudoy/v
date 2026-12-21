@@ -359,6 +359,42 @@ Direct stock-binary bin-reader match against 1me3b:000af202 (reader \
 000af3a4, pool 000af598, 172 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000161aa"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b4666 (reader \
+000bb328, pool 000bb5a0, 214 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:000bb3da"
+to = "1ek7a:000b4666"
+value = {pool = "000bb5a0", reader = "000bb328", words = 214}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b4666 (reader \
+000bb328, pool 000bb5a0, 214 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001630e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b272e (reader \
+000b93a4, pool 000b95ec, 171 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000b93f2"
+to = "1ek7a:000b272e"
+value = {pool = "000b95ec", reader = "000b93a4", words = 171}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b272e (reader \
+000b93a4, pool 000b95ec, 171 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00014114"
 former = ["rampant-poodle/axis/7mfk-00014114"]

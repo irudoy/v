@@ -383,6 +383,36 @@ calibration_region = "0x008200:0x020000"
 exact_ranges = ["0x000000:0x008200", "0x020000:0x180000"]
 evidence = "CONSULT .dat-converted SH7059 1.5 MiB VQ37VHR USDM L0 exact-code family (2011 MY USDM G37 + 370Z, CONSULT SWID 2FZ3Z5N212, 28 final revisions; donor 1UX0A [0x0000..0x8200) prefix a260abb3de99; 28.4 percent symmetric 64-byte code-window similarity against 1EK7A; runtime_a 0x989c/0x98a4, retained vector_sum16 0x7c56; code region 0x020000..0x180000 SHA-256 311bfe2bb22cd31e byte-identical across all members)."
 
+[family.sh7059_3wj0c]
+kind = "exact-code"
+members = ["1A45C", "1A46E", "1A47A", "1A47C", "3GM0C", "3GM1C", "3GM2C", "3GM3C", "3WJ0C", "3WJ1C", "3WJ2C", "3WJ3C", "3WJ4C", "3WJ5C", "3WJ6C", "3WK0C", "3WK1C", "3WK2C", "3WK3C", "3WK4C"]
+canonical = "3WJ0C"
+mcu = "SH7059"
+flash_size = 0x180000
+software_ids = ["2FZ35YN21"]
+same_address_inheritance = true
+l0 = true
+homology_anchor = false
+layouts = { 3wj0c = "3WJ0C" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x008200", "0x020000:0x180000"]
+evidence = "CONSULT .dat-converted SH7059 1.5 MiB VQ37VHR USDM L0 exact-code family (2014 MY USDM Q60 + 370Z, CONSULT SWID 4VQV15NA, 20 final revisions; donor 1UX0A [0x0000..0x8200) prefix a260abb3de99; 30.2 percent symmetric 64-byte code-window similarity against 1EK7A; runtime_a 0x98dc/0x98e0, retained vector_sum16 0x7c56; code region 0x020000..0x180000 SHA-256 2889a0ed40c89bad byte-identical across all members)."
+
+[family.sh7059_6wa0b]
+kind = "exact-code"
+members = ["1A47D", "6WA0B", "6WA1B", "6WA2B", "6WA3B", "6WA4B", "6WA5B", "6WA6B", "6WJ0B", "6WJ1B", "KK00B", "KK01B", "KK02B", "KK03B", "KK04B"]
+canonical = "6WA0B"
+mcu = "SH7059"
+flash_size = 0x180000
+software_ids = ["2FZ35YN21"]
+same_address_inheritance = true
+l0 = true
+homology_anchor = false
+layouts = { 6wa0b = "6WA0B" }
+calibration_region = "0x008200:0x020000"
+exact_ranges = ["0x000000:0x008200", "0x020000:0x180000"]
+evidence = "CONSULT .dat-converted SH7059 1.5 MiB VQ37VHR USDM L0 exact-code family (2015 MY USDM Q40 + Q60, CONSULT SWID 5VQV14N31, 15 final revisions; donor 1UX0A [0x0000..0x8200) prefix a260abb3de99; 28.4 percent symmetric 64-byte code-window similarity against 1EK7A; runtime_a 0x98ec/0x98f4, retained vector_sum16 0x7c56; code region 0x020000..0x180000 SHA-256 01a7c2d2d2b1437d byte-identical across all members)."
+
 [[relationship]]
 left_family = "sh7058_8mfk"
 right_family = "sh7058_1nb0a"
@@ -557,3 +587,17 @@ right_family = "sh7059_jl26b"
 kind = "same-generation-divergent-code"
 direct_address_inheritance = false
 evidence = "Both families are SH7059 1.5 MiB VQ37VHR 2FZ35YN21 images with 28.4 percent symmetric 64-byte code-window similarity, 37/37 fused interpolation kernels relocated byte-identically, and a 95-word masked-identical rev-limit fuel-cut state machine; all definitions, VQ37 native tables, and fuel-cut bindings verify directly against the stock binaries."
+
+[[relationship]]
+left_family = "sh7059_1ek7a"
+right_family = "sh7059_3wj0c"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7059 1.5 MiB VQ37VHR 2FZ35YN21 images with 30.2 percent symmetric 64-byte code-window similarity, 37/37 fused interpolation kernels relocated byte-identically, and a 41-word masked-matching 190-byte rev-limit fuel-cut state machine (bit 3 armed / bit 4 active); all definitions, VQ37 native tables, and fuel-cut bindings verify directly against the stock binaries."
+
+[[relationship]]
+left_family = "sh7059_1ek7a"
+right_family = "sh7059_6wa0b"
+kind = "same-generation-divergent-code"
+direct_address_inheritance = false
+evidence = "Both families are SH7059 1.5 MiB VQ37VHR 2FZ35YN21 images with 28.4 percent symmetric 64-byte code-window similarity, 37/37 fused interpolation kernels relocated byte-identically, and a 41-word masked-matching 190-byte rev-limit fuel-cut state machine (bit 3 armed / bit 4 active); all definitions, VQ37 native tables, and fuel-cut bindings verify directly against the stock binaries."

@@ -356,6 +356,42 @@ to = "1me3b:0002b0d4"
 sha256 = "a85be9101cb4ff81509714cdd42cd950e43f52f3719f3d30c7e08a0d3a6c7e85"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002efa8"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_32_lookup/fn"
+cols = 32
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002efa8"
+to = "1ek7a:0002bc68"
+sha256 = "a85be9101cb4ff81509714cdd42cd950e43f52f3719f3d30c7e08a0d3a6c7e85"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002efd4"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_32_lookup/fn"
+cols = 32
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002efd4"
+to = "1ek7a:0002bc68"
+sha256 = "a85be9101cb4ff81509714cdd42cd950e43f52f3719f3d30c7e08a0d3a6c7e85"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026524"
 former = ["angelic-saluki/fn/7mfk-00026524"]

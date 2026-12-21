@@ -385,6 +385,42 @@ Direct stock-binary bin-reader match against 1me3b:0007b2c0 (reader \
 0007b592, pool 0007b684, 82 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00014159"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader \
+000824d4, pool 000825c8, 62 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:00082536"
+to = "1ek7a:0007c9b0"
+value = {pool = "000825c8", reader = "000824d4", words = 62}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader \
+000824d4, pool 000825c8, 62 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001428d"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader \
+000824cc, pool 000825c0, 62 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0008252e"
+to = "1ek7a:0007c9b0"
+value = {pool = "000825c0", reader = "000824cc", words = 62}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader \
+000824cc, pool 000825c0, 62 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000124d2"
 former = ["wooden-moose/tbl/7mfk-000124d2"]

@@ -445,6 +445,52 @@ Direct stock-binary bin-reader match against 1me3b:000ac024 (reader \
 000ac188, pool 000ac3f4, 188 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0001ad2c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b6bc8, pool 000b6e38, 188 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:000b6c3c"
+to = "1ek7a:000aff54"
+value = {pool = "000b6e38", reader = "000b6bc8", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b6bc8, pool 000b6e38, 188 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001aea0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b6bf0, pool 000b6e60, 188 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000b6c64"
+to = "1ek7a:000aff54"
+value = {pool = "000b6e60", reader = "000b6bf0", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b6bf0, pool 000b6e60, 188 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000175c8"
 former = ["horned-hedgehog/tbl/7mfk-000175c8"]

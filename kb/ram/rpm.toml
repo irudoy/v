@@ -233,6 +233,42 @@ Direct stock-binary bin-reader match against 1me3b:0008ddce (reader \
 0008dffc, pool 0008e27c, 325 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "fffe81c4"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000fadac (reader \
+001012bc, pool 00102518, 323 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:00102298"
+to = "1ek7a:000fadac"
+value = {pool = "00102518", reader = "001012bc", words = 323}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000fadac (reader \
+001012bc, pool 00102518, 323 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe81c4"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000fadac (reader \
+00101e68, pool 001030c4, 323 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:00102e44"
+to = "1ek7a:000fadac"
+value = {pool = "001030c4", reader = "00101e68", words = 323}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000fadac (reader \
+00101e68, pool 001030c4, 323 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "ffff11bc"
 former = ["daffy-gopher/ram/7mfk-ffff11bc"]
@@ -773,6 +809,18 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jl26b:0007c924"
 value = "fffe81bc"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000825ac"
+value = "fffe81c4"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:000825a4"
+value = "fffe81c4"
 
 [[link]]
 type = "reader"

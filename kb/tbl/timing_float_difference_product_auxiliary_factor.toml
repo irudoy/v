@@ -301,6 +301,48 @@ Direct stock-binary bin-reader match against 1me3b:00066272 (reader \
 000664e0, pool 0006681c, 96 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000156fa"
+level = "code"
+summary = """
+Timing Float Difference Product Auxiliary Factor uses the target-local \
+operand at 000156fa. Its geometry and role correspond to 1ME3B 00015166."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+0006c3bc, pool 0006c6f8, 96 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0006c4ae"
+to = "1ek7a:000675a2"
+value = {pool = "0006c6f8", reader = "0006c3bc", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+0006c3bc, pool 0006c6f8, 96 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001582e"
+level = "code"
+summary = """
+Timing Float Difference Product Auxiliary Factor uses the target-local \
+operand at 0001582e. Its geometry and role correspond to 1ME3B 00015166."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+0006c400, pool 0006c73c, 96 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0006c4f2"
+to = "1ek7a:000675a2"
+value = {pool = "0006c73c", reader = "0006c400", words = 96}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000675a2 (reader \
+0006c400, pool 0006c73c, 96 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "000152be"
 level = "code"

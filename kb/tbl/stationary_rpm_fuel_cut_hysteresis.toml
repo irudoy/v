@@ -431,6 +431,42 @@ Direct stock-binary bin-reader match against 1me3b:0007b3a2 (reader \
 0007b592, pool 0007b8b0, 66 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0000856f"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007ca96 (reader \
+000824d4, pool 000827f8, offset 0x1, 67 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0008261a"
+to = "1ek7a:0007ca96"
+value = {offset = 1, pool = "000827f8", reader = "000824d4", words = 67}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007ca96 (reader \
+000824d4, pool 000827f8, offset 0x1, 67 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008570"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against ey00e:0007cee2 (reader \
+000824cc, pool 000827e8, 66 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:00082612"
+to = "ey00e:0007cee2"
+value = {pool = "000827e8", reader = "000824cc", words = 66}
+note = """
+Direct stock-binary bin-reader match against ey00e:0007cee2 (reader \
+000824cc, pool 000827e8, 66 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000085d9"
 former = ["gifted-jackrabbit/tbl/7mfk-000085d9"]

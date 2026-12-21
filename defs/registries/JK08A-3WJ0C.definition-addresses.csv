@@ -1,0 +1,62 @@
+entity,source,target,variant,status,sites,function_kinds,evidence
+Axis,00011ac7,000137f8,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0008437a (reader 0008a07e, pool 0008a2c4, 73 masked words)."
+Axis,00011cc0,000139e8,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0008437c (reader 0008a07e, pool 0008a2c8, 73 masked words)."
+Axis,00011cd8,000139f0,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00084394 (reader 0008a07e, pool 0008a2d4, 73 masked words)."
+Axis,00011cf0,000141d1,,homologous,8,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00034a1c (reader 0003764c, pool 00037fa4, 190 masked words)."
+Axis,00011d0c,00013a2c,,homologous,28,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:000b466a (reader 000bb328, pool 000bb5a4, 214 masked words)."
+Axis,00011d4c,000141f1,,homologous,6,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00034a18 (reader 0003764c, pool 00037fa0, 190 masked words)."
+Axis,00011ebe,00013be9,,homologous,82,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0007b0e2 (reader 00080a30, pool 00080f04, 357 masked words)."
+Axis,00011ece,00013bf9,,homologous,78,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0007b0e4 (reader 00080a30, pool 00080f08, 357 masked words)."
+Axis,00014114,000161aa,,homologous,32,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:000b4666 (reader 000bb328, pool 000bb5a0, 214 masked words)."
+Axis,00014aba,00016c10,,homologous,6,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0009b8d8 (reader 000a1e34, pool 000a1fe0, 74 masked words)."
+Axis,00014b4a,00016c60,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0009bd3c (reader 000a21a6, pool 000a23bc, 119 masked words)."
+Axis,000155a0,00017f16,,homologous,37,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:000a8d7e (reader 000af728, pool 000af984, 13 masked words)."
+Axis,00018716,0001c129,,homologous,11,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:000afef4 (reader 000b6bc8, pool 000b6e30, 188 masked words)."
+Axis,00018ac6,0001c69a,,homologous,10,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:000b0032 (reader 000b6bc8, pool 000b6e4c, 188 masked words)."
+Axis,000190d0,0001cd6a,,homologous,25,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:000bd6a2 (reader 000c4864, pool 000c49b8, 168 masked words)."
+Axis,0002378c,00027f70,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0009bc60 (reader 000a21a6, pool 000a22c0, 74 masked words)."
+Map,000085d9,0000856f,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0007ca96 (reader 000824d4, pool 000827f8, offset 0x1, 67 masked words)."
+Map,00008a27,000089ea,,homologous,7,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0004967a (reader 0004c87c, pool 0004c9f0, 183 masked words)."
+Map,00008e36,,,unsupported,0,absent,The standstill exhaust-CVTC target belongs to the exhaust-CVTC actuator path absent on VQ37VHR 3WJ0C.
+Map,00008e3a,,,unsupported,0,absent,The standstill exhaust-CVTC RPM ceiling belongs to the exhaust-CVTC actuator path absent on VQ37VHR 3WJ0C.
+Map,00008e3b,,,unsupported,0,absent,The standstill exhaust-CVTC RPM floor belongs to the exhaust-CVTC actuator path absent on VQ37VHR 3WJ0C.
+Map,00008e3c,,,unsupported,0,absent,The standstill exhaust-CVTC vehicle-speed threshold belongs to the exhaust-CVTC actuator path absent on VQ37VHR 3WJ0C.
+Map,00008fdc,00008f6e,,homologous,3,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader 00076e5c, pool 00077000, 41 masked words)."
+Map,0000911c,000090f0,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0007ca5c (reader 000824d4, pool 000827e8, 67 masked words)."
+Map,00009284,000092e6,,homologous,8,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00049668 (reader 0004c87c, pool 0004c9ec, 183 masked words)."
+Map,0000934e,,,unsupported,0,absent,The first predicate of the periodic final fuel-mask coordinator at 000819a4 (BSR at 00081bd8) invokes the VQ37 rev-limit fuel-cut state machine 00082416 with oil-temp-indexed uint16 curves and dual uint16 caps rather than the 7MFK scalar pair.
+Map,0000942c,00009506,,homologous,6,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00034cd6 (reader 0003764c, pool 000382e4, 190 masked words)."
+Map,00009534,00009680,,homologous,12,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00049866 (reader 0004c87c, pool 0004cc84, 164 masked words)."
+Map,0000991a,,,unsupported,0,absent,The 3WJ0C ignition coordinator at 00080a30 (task-list word 0002229c) dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK high-octane/high-detonation/gated surfaces.
+Map,00009a1a,,,unsupported,0,absent,The 3WJ0C ignition coordinator at 00080a30 (task-list word 0002229c) dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK high-octane/high-detonation/gated surfaces.
+Map,00009b1a,,,unsupported,0,absent,The 3WJ0C ignition coordinator at 00080a30 (task-list word 0002229c) dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK high-octane/high-detonation/gated surfaces.
+Map,0000a29a,0000a220,default,homologous,4,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00034a1e (reader 0003764c, pool 00037fa8, 190 masked words)."
+Map,0000a9aa,0000a830,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0008437e (reader 0008a07e, pool 0008a2cc, 73 masked words)."
+Map,0000ab4a,,,unsupported,0,absent,The 7MFK high-detonation correction is applied by the exhaust-CVTC path; 3WJ0C is a VQ37VHR application with VVEL instead of exhaust CVTC.
+Map,0000ab5a,,,unsupported,0,absent,The 3WJ0C intake-CVTC coordinator at 0013fe60 (task-list word 00022310) uses the VQ37 uint16 intake-CVTC target and duty architecture rather than the 7MFK uint8 coolant-blended surfaces.
+Map,0000b2fa,,,unsupported,0,absent,The 3WJ0C stock catalog carries the intake timing and solenoid DTCs without exhaust-CVTC descriptors; VQ37VHR uses VVEL rather than exhaust CVTC.
+Map,0000b33a,,,unsupported,0,absent,The 3WJ0C stock catalog carries the intake timing and solenoid DTCs without exhaust-CVTC descriptors; VQ37VHR uses VVEL rather than exhaust CVTC.
+Map,0000b43a,,,unsupported,0,absent,The 3WJ0C intake-CVTC coordinator at 0013fe60 (task-list word 00022310) uses the VQ37 uint16 intake-CVTC target and duty architecture rather than the 7MFK uint8 coolant-blended surfaces.
+Map,0000b53a,,,unsupported,0,absent,The 3WJ0C intake-CVTC coordinator at 0013fe60 (task-list word 00022310) uses the VQ37 uint16 intake-CVTC target and duty architecture rather than the 7MFK uint8 coolant-blended surfaces.
+Map,0000e98e,00010258,,homologous,26,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:000b466c (reader 000bb328, pool 000bb5a8, 214 masked words)."
+Map,00010b8e,00012058,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0009bd3e (reader 000a21a6, pool 000a23c0, 119 masked words)."
+Map,0001108e,00012258,,homologous,1,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader 000798d0, pool 00079b14, 38 masked words)."
+Map,00012196,00013f21,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00074a44 (reader 0007a3b2, pool 0007a784, 47 masked words)."
+Map,0001219e,00013f29,default,homologous,2,bin-reader,"Direct stock-binary bin-reader match against jl26b:0007483c (reader 0007a3b2, pool 0007a550, 19 masked words)."
+Map,000121a6,00013f39,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against jl26b:000747ee (reader 0007a3b2, pool 0007a544, 64 masked words)."
+Map,00012302,,,unsupported,0,absent,The 3WJ0C injection writer at 0008b380 (task-list word 00022294) reads the explicit-axis uint16 injection end-angle curves rather than the 7MFK implicit uint8 curves.
+Map,0001230a,,,unsupported,0,absent,The 3WJ0C injection writer at 0008b380 (task-list word 00022294) reads the explicit-axis uint16 injection end-angle curves rather than the 7MFK implicit uint8 curves.
+Map,000124d2,00014159,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0007c9b0 (reader 000824d4, pool 000825c8, 62 masked words)."
+Map,00012552,000141b1,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00084396 (reader 0008a07e, pool 0008a2d8, 73 masked words)."
+Map,000126e4,000143ab,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0007d542 (reader 00082e50, pool 000831e0, 14 shaped words)."
+Map,00012718,000143fb,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0007d552 (reader 00082e50, pool 000831e8, 14 shaped words)."
+Map,00012818,000144cb,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0007db1a (reader 000835ae, pool 00083734, 28 masked words)."
+Map,0001298c,00014637,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0007db0e (reader 000835ae, pool 0008372c, 28 masked words)."
+Map,000129c0,00014653,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader 000816b2, pool 0008197c, 97 masked words)."
+Map,00013202,00014cd6,,homologous,65,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00054a26 (reader 000592ec, pool 00059b54, 711 masked words)."
+Map,000141f4,0001621a,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:00047920 (reader 0004aac6, pool 0004acd4, 244 masked words)."
+Map,00014274,0001629a,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0004790e (reader 0004aac6, pool 0004acc8, 244 masked words)."
+Map,00014c1a,00016d90,,homologous,4,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0009bbfa (reader 000a21a6, pool 000a22a8, 22 masked words)."
+Map,000154a0,00017d96,,homologous,2,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:0009b8da (reader 000a1e34, pool 000a1fe4, 74 masked words)."
+Map,000175c8,0001ad2c,,homologous,10,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader 000b6bc8, pool 000b6e38, 188 masked words)."
+Map,00018766,0001c18a,,homologous,47,bin-reader,"Direct stock-binary bin-reader match against 1ek7a:000bd6a4 (reader 000c4864, pool 000c49bc, 168 masked words)."

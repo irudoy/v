@@ -515,6 +515,52 @@ Direct stock-binary bin-reader match against 1me3b:00098252 (reader \
 0009836a, pool 00098584, 119 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00012058"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bd3e (reader \
+000a21a6, pool 000a23c0, 119 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:000a22fa"
+to = "1ek7a:0009bd3e"
+value = {pool = "000a23c0", reader = "000a21a6", words = 119}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bd3e (reader \
+000a21a6, pool 000a23c0, 119 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001218c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bd3e (reader \
+000a21f2, pool 000a240c, 119 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000a2346"
+to = "1ek7a:0009bd3e"
+value = {pool = "000a240c", reader = "000a21f2", words = 119}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0009bd3e (reader \
+000a21f2, pool 000a240c, 119 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00010b8e"
 former = ["lyrical-dragon/tbl/7mfk-00010b8e"]

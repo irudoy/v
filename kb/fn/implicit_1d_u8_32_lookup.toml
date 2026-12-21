@@ -311,6 +311,40 @@ to = "1me3b:0002aa98"
 sha256 = "61d6059f238c1d65e06a8201b660b4ce1d9636b227f2d082baa4f468d1beb963"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002e96c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_32_lookup/fn"
+cols = 32
+step = 8
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002e96c"
+to = "1ek7a:0002b62c"
+sha256 = "61d6059f238c1d65e06a8201b660b4ce1d9636b227f2d082baa4f468d1beb963"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002e998"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_32_lookup/fn"
+cols = 32
+step = 8
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002e998"
+to = "1ek7a:0002b62c"
+sha256 = "61d6059f238c1d65e06a8201b660b4ce1d9636b227f2d082baa4f468d1beb963"
+
+[[symbol]]
 layout = "7mfk"
 address = "000263a0"
 former = ["prudent-loon/fn/7mfk-000263a0"]

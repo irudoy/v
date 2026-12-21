@@ -446,6 +446,42 @@ Direct stock-binary bin-reader match against 1me3b:0004834a (reader \
 000485d8, pool 0004874c, 183 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000089ea"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004967a (reader \
+0004c87c, pool 0004c9f0, 183 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0004c92e"
+to = "1ek7a:0004967a"
+value = {pool = "0004c9f0", reader = "0004c87c", words = 183}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004967a (reader \
+0004c87c, pool 0004c9f0, 183 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "000089ea"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004967a (reader \
+0004cac0, pool 0004cc34, 173 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0004cb72"
+to = "1ek7a:0004967a"
+value = {pool = "0004cc34", reader = "0004cac0", words = 173}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0004967a (reader \
+0004cac0, pool 0004cc34, 173 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00008a27"
 former = ["spectral-corgi/tbl/7mfk-00008a27"]

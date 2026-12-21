@@ -1,0 +1,12 @@
+schema_version = 2
+rom = "6WA0B"
+label = "23710-6WA0B"
+annotation_source = "6wa0b L0 kb bindings, JK08A reviewed relocation projection, VQ37 native tables, and projected DTC registry"
+image_registry = "rom-images/roms.csv"
+identity_registry = "defs/rom-identities.toml"
+dtc = "defs/registries/6WA0B.dtc.csv"
+definition_pack = "defs/vq-rom-defs.json"
+checksum_registry = "patches/checksum-layouts.toml"
+
+[architecture]
+layout = "6wa0b"

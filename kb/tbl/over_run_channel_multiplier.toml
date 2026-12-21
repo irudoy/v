@@ -382,6 +382,42 @@ Direct stock-binary bin-reader match against 1me3b:0007a536 (reader \
 0007a7b6, pool 0007aa80, 97 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00014653"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader \
+000816b2, pool 0008197c, 97 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0008179a"
+to = "1ek7a:0007bc1e"
+value = {pool = "0008197c", reader = "000816b2", words = 97}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader \
+000816b2, pool 0008197c, 97 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00014787"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader \
+000816aa, pool 00081974, 97 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:00081792"
+to = "1ek7a:0007bc1e"
+value = {pool = "00081974", reader = "000816aa", words = 97}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007bc1e (reader \
+000816aa, pool 00081974, 97 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000129c0"
 former = ["glittering-skunk/tbl/7mfk-000129c0"]

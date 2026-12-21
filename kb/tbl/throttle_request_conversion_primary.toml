@@ -455,6 +455,52 @@ Direct stock-binary bin-reader match against 1me3b:000af206 (reader \
 000af3a4, pool 000af5a0, 172 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00010258"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b466c (reader \
+000bb328, pool 000bb5a8, 214 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:000bb3e0"
+to = "1ek7a:000b466c"
+value = {pool = "000bb5a8", reader = "000bb328", words = 214}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b466c (reader \
+000bb328, pool 000bb5a8, 214 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001038c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b2732 (reader \
+000b93a4, pool 000b95f4, 171 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000b93f6"
+to = "1ek7a:000b2732"
+value = {pool = "000b95f4", reader = "000b93a4", words = 171}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b2732 (reader \
+000b93a4, pool 000b95f4, 171 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "0000e98e"
 former = ["arcane-griffin/tbl/7mfk-0000e98e"]

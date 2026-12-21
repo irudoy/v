@@ -852,6 +852,34 @@ at = "1ww3b:000759a2"
 value = "d45cd25c420b670d"
 
 [[status]]
+layout = "3wj0c"
+state = "absent"
+note = """
+The 3WJ0C ignition coordinator at 00080a30 (task-list word 0002229c) \
+dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK \
+high-octane/high-detonation/gated surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0002229c"
+value = "00080a30"
+
+[[status]]
+layout = "6wa0b"
+state = "absent"
+note = """
+The 6WA0B ignition coordinator at 00080a28 (task-list word 00022298) \
+dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK \
+high-octane/high-detonation/gated surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00022298"
+value = "00080a28"
+
+[[status]]
 layout = "ey00e"
 state = "absent"
 note = """

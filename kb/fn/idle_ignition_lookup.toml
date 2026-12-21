@@ -347,6 +347,40 @@ to = "1me3b:0002a9f4"
 sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002e8c8"
+
+[symbol.interp]
+access = "implicit"
+kernel = "idle_ignition_lookup/fn"
+cols = 8
+step = 32
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002e8c8"
+to = "1ek7a:0002b588"
+sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002e8f4"
+
+[symbol.interp]
+access = "implicit"
+kernel = "idle_ignition_lookup/fn"
+cols = 8
+step = 32
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002e8f4"
+to = "1ek7a:0002b588"
+sha256 = "92a352099abbeb5f12e0c72cc8c6678e732bb4208ca89814fbe47551b02eca88"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026370"
 former = ["rebel-cow/fn/7mfk-00026370"]

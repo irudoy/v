@@ -235,6 +235,60 @@ predicate compares the two caps and interpolated selector curves, arms bit \
 2, and sets bit 3 while fuel cut is active."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00082416"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "3wj0c:00082416"
+to = "1ek7a:0007c890"
+count = 1
+value = 41
+note = """
+41-word leading masked-identical 190-byte rev-limit fuel-cut state machine \
+against 1ek7a:0007c890 across all 20 3wj0c siblings (bit 3 armed / bit 4 \
+active)."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "3wj0c:00081bd8"
+value = 1
+note = """
+The BSR at 00081bd8 calls the first final-mask predicate, 00082416. The \
+periodic coordinator starts at 000819a4 from task-list word 000221f4. The \
+predicate compares the two caps and interpolated selector curves, arms bit 3 \
+(0x08), and sets bit 4 (0x10) while fuel cut is active."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0008240e"
+
+[[symbol.evidence]]
+kind = "masked-match"
+supports = "homology"
+at = "6wa0b:0008240e"
+to = "1ek7a:0007c890"
+count = 1
+value = 41
+note = """
+41-word leading masked-identical 190-byte rev-limit fuel-cut state machine \
+against 1ek7a:0007c890 across all 15 6wa0b siblings (bit 3 armed / bit 4 \
+active)."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6wa0b:00081bd0"
+value = 1
+note = """
+The BSR at 00081bd0 calls the first final-mask predicate, 0008240e. The \
+periodic coordinator starts at 0008199c from task-list word 000221f0. The \
+predicate compares the two caps and interpolated selector curves, arms bit 3 \
+(0x08), and sets bit 4 (0x10) while fuel cut is active."""
+
+[[symbol]]
 layout = "ey00e"
 address = "0007ccde"
 

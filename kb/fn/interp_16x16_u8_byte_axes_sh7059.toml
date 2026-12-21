@@ -110,6 +110,28 @@ to = "1me3b:000295f4"
 sha256 = "ffddec44964c186385b0500f15b48255fb32a68d6656ed555fd57d5e70499120"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002d4c8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002d4c8"
+to = "1ek7a:0002a188"
+sha256 = "ffddec44964c186385b0500f15b48255fb32a68d6656ed555fd57d5e70499120"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002d4f4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002d4f4"
+to = "1ek7a:0002a188"
+sha256 = "ffddec44964c186385b0500f15b48255fb32a68d6656ed555fd57d5e70499120"
+
+[[symbol]]
 layout = "ey00e"
 address = "0002a174"
 

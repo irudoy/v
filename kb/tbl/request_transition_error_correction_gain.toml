@@ -320,6 +320,48 @@ Direct stock-binary bin-reader match against 1me3b:000b32f2 (reader \
 000b2e66, pool 000b3414, offset 0x8, 146 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000095f8"
+level = "code"
+summary = """
+Gear Transition Request - Error Correction Gain uses the target-local \
+operand at 000095f8. Its geometry and role correspond to 1ME3B 00009458."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b78c4 (reader \
+000be09c, pool 000be7c8, offset 0x8, 15 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:000be672"
+to = "1ek7a:000b78c4"
+value = {anchor = "000be73a", donor_anchor = "000b7982", offset = 8, pool = "000be7c8", reader = "000be09c", words = 15}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b78c4 (reader \
+000be09c, pool 000be7c8, offset 0x8, 15 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00009604"
+level = "code"
+summary = """
+Gear Transition Request - Error Correction Gain uses the target-local \
+operand at 00009604. Its geometry and role correspond to 1ME3B 00009458."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b78c4 (reader \
+000be444, pool 000beb70, offset 0x8, 15 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000bea1a"
+to = "1ek7a:000b78c4"
+value = {anchor = "000beae2", donor_anchor = "000b7982", offset = 8, pool = "000beb70", reader = "000be444", words = 15}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b78c4 (reader \
+000be444, pool 000beb70, offset 0x8, 15 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "00009564"
 level = "code"

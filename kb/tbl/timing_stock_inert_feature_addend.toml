@@ -411,6 +411,42 @@ Direct stock-binary bin-reader match against 1me3b:000732e4 (reader \
 0007359a, pool 00073754, 49 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00013f39"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against jl26b:000747ee (reader \
+0007a3b2, pool 0007a544, 64 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0007a48a"
+to = "jl26b:000747ee"
+value = {pool = "0007a544", reader = "0007a3b2", words = 64}
+note = """
+Direct stock-binary bin-reader match against jl26b:000747ee (reader \
+0007a3b2, pool 0007a544, 64 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001406d"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000748fe (reader \
+0007a3c2, pool 0007a554, 64 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0007a49a"
+to = "1ek7a:000748fe"
+value = {pool = "0007a554", reader = "0007a3c2", words = 64}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000748fe (reader \
+0007a3c2, pool 0007a554, 64 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000121a6"
 former = ["sincere-millipede/tbl/7mfk-000121a6"]

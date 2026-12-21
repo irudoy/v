@@ -582,6 +582,42 @@ Direct stock-binary bin-reader match against 1me3b:000465fc (reader \
 000468a8, pool 000469cc, 110 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0001621a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00047920 (reader \
+0004aac6, pool 0004acd4, 244 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0004abd0"
+to = "1ek7a:00047920"
+value = {pool = "0004acd4", reader = "0004aac6", words = 244}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00047920 (reader \
+0004aac6, pool 0004acd4, 244 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001637e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00047920 (reader \
+0004ad0e, pool 0004af1c, 244 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0004ae18"
+to = "1ek7a:00047920"
+value = {pool = "0004af1c", reader = "0004ad0e", words = 244}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00047920 (reader \
+0004ad0e, pool 0004af1c, 244 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000141f4"
 former = ["ivory-gecko/tbl/7mfk-000141f4"]

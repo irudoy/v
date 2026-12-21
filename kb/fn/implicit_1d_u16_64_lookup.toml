@@ -323,6 +323,40 @@ to = "1me3b:0002abec"
 sha256 = "8f2439a9ff7942107512cd73b9752ad39f7ed214aeef14459d889d889c57279f"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002eac0"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_64_lookup/fn"
+cols = 64
+step = 256
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002eac0"
+to = "1ek7a:0002b780"
+sha256 = "8f2439a9ff7942107512cd73b9752ad39f7ed214aeef14459d889d889c57279f"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002eaec"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_64_lookup/fn"
+cols = 64
+step = 256
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002eaec"
+to = "1ek7a:0002b780"
+sha256 = "8f2439a9ff7942107512cd73b9752ad39f7ed214aeef14459d889d889c57279f"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026410"
 former = ["xanthic-kagu/fn/7mfk-00026410"]

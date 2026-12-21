@@ -349,6 +349,46 @@ to = "1me3b:0002a0b4"
 sha256 = "7bd3a871dd7efbd605e5687c044d6cd3a550d08a3b28fd57374507b626821243"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002df88"
+
+[symbol.interp]
+access = "explicit"
+kernel = "interp_2d_16x16_explicit_word_axes/fn"
+cols = 16
+rows = 16
+storage = "uint16"
+x_storage = "uint16"
+y_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002df88"
+to = "1ek7a:0002ac48"
+sha256 = "7bd3a871dd7efbd605e5687c044d6cd3a550d08a3b28fd57374507b626821243"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002dfb4"
+
+[symbol.interp]
+access = "explicit"
+kernel = "interp_2d_16x16_explicit_word_axes/fn"
+cols = 16
+rows = 16
+storage = "uint16"
+x_storage = "uint16"
+y_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002dfb4"
+to = "1ek7a:0002ac48"
+sha256 = "7bd3a871dd7efbd605e5687c044d6cd3a550d08a3b28fd57374507b626821243"
+
+[[symbol]]
 layout = "7mfk"
 address = "000262a8"
 former = ["elegant-dragon/fn/7mfk-000262a8"]

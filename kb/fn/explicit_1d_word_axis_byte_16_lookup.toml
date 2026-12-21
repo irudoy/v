@@ -331,6 +331,42 @@ to = "1me3b:0002b1f0"
 sha256 = "a201d2a8fcf943bcc2033988af9f47aa24b9fc7c3225248cb2efd54570b187b1"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002f0c4"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_axis_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002f0c4"
+to = "1ek7a:0002bd84"
+sha256 = "a201d2a8fcf943bcc2033988af9f47aa24b9fc7c3225248cb2efd54570b187b1"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002f0f0"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_axis_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002f0f0"
+to = "1ek7a:0002bd84"
+sha256 = "a201d2a8fcf943bcc2033988af9f47aa24b9fc7c3225248cb2efd54570b187b1"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026550"
 former = ["sly-tuna/fn/7mfk-00026550"]

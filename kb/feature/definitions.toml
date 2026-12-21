@@ -3278,6 +3278,1101 @@ symbol = "idle_ignition_timing/tbl"
 variant = "default"
 
 [[target]]
+layout = "3wj0c"
+status = "supported"
+requires = [
+    "ignition_shared_rpm_axis/axis",
+    "maf_fuel_k_value/tbl",
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "knock_slice_threshold/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "throttle_request_conversion_primary/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "cold_idle_ignition_timing/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "intake_cvtc_cold_target_surface/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "exhaust_cvtc_target/tbl",
+    "fuel_compensation_rpm_axis/axis",
+    "fuel_compensation_main/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "validation_torque_request_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "intake_cvtc_target/tbl",
+    "engine_torque_speed_correction/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "engine_torque_surface/tbl",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "base_fuel_schedule_reference/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "engine_torque_base_term/tbl",
+    "target_mixture_main/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "primary_torque_request_rpm_axis/axis",
+    "maf_scaling_factor/tbl",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "target_mixture_rpm_axis/axis",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_gain_rpm_axis/axis",
+]
+
+[target.images.1A45C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 1A45C (Nissan 370Z Z34 NISMO (2014) VQ37VHR \
+6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "07e974ef87e5782ed558f0e01a936b94f6aafd69d1ce2d7b8417e2c291055338"
+
+[target.images.1A45C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.1A46E]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 1A46E (Infiniti Q60 Coupe CV36 IPL (2014) \
+VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "26b1e19be743e48c2750f04386439a17b9e639d6bd3346ed392577ccd2112535"
+
+[target.images.1A46E.switch]
+developer_immobilizer = "000086de"
+
+[target.images.1A47A]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 1A47A (Infiniti Q60 Coupe CV36 IPL (2014) \
+VQ37VHR 6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "4ac1e05056346cdd69ed31fdcbb500371b8969b841ac9a4c9c2b0ae8465c1581"
+
+[target.images.1A47A.switch]
+developer_immobilizer = "000086de"
+
+[target.images.1A47C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 1A47C (Infiniti Q60 Convertible HV36 IPL \
+(2014) VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, \
+30.2% 64-byte code-window similarity against 1EK7A). Relocates the canonical \
+JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
+limits via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "85bb8837805cfe6c926d3aa8b066d91fb3ce3acd64e5aca14d10ea457bd8de17"
+
+[target.images.1A47C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3GM0C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3GM0C (Nissan 370Z CZ34 Coupe (2014) VQ37VHR \
+7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "146b4c61c489a662c3f0d37efa834febbfaeb9f81b087abef6c96e59052f0ad6"
+
+[target.images.3GM0C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3GM1C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3GM1C (Nissan 370Z HZ34 Roadster (2014) \
+VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "aa38afecb21f6d1988487e0aaad2f512937f568400a8830eb6f8c3753dc0730f"
+
+[target.images.3GM1C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3GM2C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3GM2C (Nissan 370Z Z34 (2014) VQ37VHR 6MT \
+USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "30f89683d439926a135a926fe8542799d4a915f7dbdcb78b906042f44026c479"
+
+[target.images.3GM2C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3GM3C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3GM3C (Nissan 370Z Z34 SyncRev (2014) VQ37VHR \
+6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "e0532968294365e05a7580e8b2db24be6c7eaa76ff5c7caed399d9c955cdd4fb"
+
+[target.images.3GM3C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WJ0C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WJ0C (Infiniti Q60 Coupe CV36 (2014) VQ37VHR \
+7AT USDM, CONSULT SWID 4VQV15NA, canonical 3wj0c L0 layout, 30.2% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "e98a80dde9de7586a2805d300df93599de63b6bdf3e88ea3bf22b13fc56bd339"
+
+[target.images.3WJ0C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WJ1C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WJ1C (Infiniti Q60 Coupe CV36 (2014) VQ37VHR \
+7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "2d04bc630160091ac530e2d4045275d94f67bab65dc7088037099e1eec4f8da1"
+
+[target.images.3WJ1C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WJ2C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WJ2C (Infiniti Q60 Coupe CV36 FPCM (2014) \
+VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "5ab8f3e3955eb76351819a70c4268fa355c0c4de37dd0ecec5da7f60e1c5fb66"
+
+[target.images.3WJ2C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WJ3C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WJ3C (Infiniti Q60 Coupe CV36 FPCM (2014) \
+VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "7d8eeb673ca4ec43c064d1ca834da9344456c59cc4a360d48be9f318e94cd361"
+
+[target.images.3WJ3C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WJ4C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WJ4C (Infiniti Q60 Coupe CV36 FPCM (2014) \
+VQ37VHR 6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "f9f4c4b926b5693504424e56dd277543b32846cc777a7b1c6d397af51d346d5e"
+
+[target.images.3WJ4C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WJ5C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WJ5C (Infiniti Q60 Coupe CV36 (2014) VQ37VHR \
+7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "1b746d3d95ef2af6f261523fc4576d06a32d11268abffd2fd225c80315a2a94b"
+
+[target.images.3WJ5C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WJ6C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WJ6C (Infiniti Q60 Coupe CV36 (2014) VQ37VHR \
+7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "afe7a6dc5a5a0ab7d51dcab0d7e7f6241fb56d5246256c4db64e0f3c5578267a"
+
+[target.images.3WJ6C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WK0C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WK0C (Infiniti Q60 Convertible HV36 (2014) \
+VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "b2318f5aebba872608bef392b750e8d4b61482be65593f537a1657ce2fa4a3b3"
+
+[target.images.3WK0C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WK1C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WK1C (Infiniti Q60 Convertible HV36 (2014) \
+VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, 30.2% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "912b7193a21c4ffa44029fc29f526a963948c2b88c239f79ef181008bbc407d0"
+
+[target.images.3WK1C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WK2C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WK2C (Infiniti Q60 Convertible HV36 FPCM \
+(2014) VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, \
+30.2% 64-byte code-window similarity against 1EK7A). Relocates the canonical \
+JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
+limits via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "769af16bc8d2a639b9c3b4a738caf60570c2ab279a9c4787f86aba3c3f936f96"
+
+[target.images.3WK2C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WK3C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WK3C (Infiniti Q60 Convertible HV36 FPCM \
+(2014) VQ37VHR 7AT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, \
+30.2% 64-byte code-window similarity against 1EK7A). Relocates the canonical \
+JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
+limits via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "4fb3bcaa4a7df3d8c9dd0521ba8f8c5b1ec98515e3e733bd83fbb5dd3d219fa3"
+
+[target.images.3WK3C.switch]
+developer_immobilizer = "000086de"
+
+[target.images.3WK4C]
+basis = """
+Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 3WK4C (Infiniti Q60 Convertible HV36 FPCM \
+(2014) VQ37VHR 6MT USDM, CONSULT SWID 4VQV15NA, exact-code sibling of 3WJ0C, \
+30.2% 64-byte code-window similarity against 1EK7A). Relocates the canonical \
+JK08A stock presentation and target-native VQ37 tables, axes, and fuel-cut \
+limits via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "44d89d0c847b7f4f82bd60ee50e40af947b3312c6716b7646bb8457e26f0cee2"
+
+[target.images.3WK4C.switch]
+developer_immobilizer = "000086de"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
+layout = "6wa0b"
+status = "supported"
+requires = [
+    "ignition_shared_rpm_axis/axis",
+    "maf_fuel_k_value/tbl",
+    "accelerator_pedal_high_state_hysteresis_words/tbl",
+    "knock_slice_threshold/tbl",
+    "exhaust_cvtc_standstill_override_rpm_ceiling/tbl",
+    "throttle_request_conversion_primary/tbl",
+    "engine_torque_normalized_bfs_axis/axis",
+    "cold_idle_ignition_timing/tbl",
+    "injection_end_angle_conditional_implicit_u8/tbl",
+    "ignition_normalized_bfs_axis/axis",
+    "intake_cvtc_cold_target_surface/tbl",
+    "engine_torque_base_and_correction_rpm_axis/axis",
+    "throttle_angle_to_area_validation/tbl",
+    "exhaust_cvtc_target/tbl",
+    "fuel_compensation_rpm_axis/axis",
+    "fuel_compensation_main/tbl",
+    "engine_torque_surface_rpm_axis/axis",
+    "stationary_rpm_fuel_cut_hysteresis/tbl",
+    "validation_torque_request_rpm_axis/axis",
+    "high_detonation_timing_state/tbl",
+    "high_octane_timing_state/tbl",
+    "throttle_request_conversion_validation/tbl",
+    "intake_cvtc_target_subtractive_correction/tbl",
+    "idle_ignition_timing/tbl",
+    "ignition_gated_surface_1/tbl",
+    "exhaust_cvtc_standstill_override_speed_threshold/tbl",
+    "intake_cvtc_target/tbl",
+    "engine_torque_speed_correction/tbl",
+    "maf_sensor_transfer_bank_2/tbl",
+    "engine_torque_surface/tbl",
+    "exhaust_cvtc_secondary_target_surface/tbl",
+    "fuel_compensation_main_column_axis/axis",
+    "throttle_angle_to_area_primary/tbl",
+    "throttle_angle_to_area_validation_search_axis/axis",
+    "exhaust_cvtc_standstill_override_rpm_floor/tbl",
+    "throttle_angle_to_area_primary_search_axis/axis",
+    "over_run_channel_multiplier/tbl",
+    "over_run_fuel_cut/tbl",
+    "over_run_fuel_hold/tbl",
+    "over_run_fuel_intermediate_restore/tbl",
+    "over_run_fuel_restore/tbl",
+    "base_fuel_schedule_reference/tbl",
+    "validation_torque_request_flow_column_axis/axis",
+    "engine_torque_base_term/tbl",
+    "target_mixture_main/tbl",
+    "primary_torque_request_flow_column_axis/axis",
+    "rev_limit_fuel_cut/tbl",
+    "rev_limit_throttle_cut/tbl",
+    "exhaust_cvtc_main_target_subtractive_correction/tbl",
+    "stationary_rpm_fuel_cut_ready_threshold/tbl",
+    "timing_stock_inert_feature_addend/tbl",
+    "primary_torque_request_rpm_axis/axis",
+    "maf_scaling_factor/tbl",
+    "target_mixture_high_detonation_multiplier/tbl",
+    "injection_end_angle_base_implicit_u8/tbl",
+    "exhaust_cvtc_standstill_override_target/tbl",
+    "maf_sensor_transfer_bank_1/tbl",
+    "stationary_rpm_fuel_cut_ready_step/tbl",
+    "target_mixture_rpm_axis/axis",
+    "target_mixture_normalized_bfs_axis/axis",
+    "target_mixture_gain_rpm_axis/axis",
+]
+
+[target.images.1A47D]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 1A47D (Infiniti Q60 Convertible HV36 IPL \
+(2015) VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of \
+6WA0B, 28.4% 64-byte code-window similarity against 1EK7A). Relocates the \
+canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
+fuel-cut limits via L0 and stock-binary bin-reader bindings. Checksums \
+maintain the application and calibration domains; the retained stock vector \
+SUM16 lies below the editable window. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "adc555360df6a0876e17c985adca9e603312b9323843570404c03ab6ada11f7c"
+
+[target.images.1A47D.switch]
+developer_immobilizer = "000086df"
+
+[target.images.6WA0B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 6WA0B (Infiniti Q60 Coupe CV36 (2015) VQ37VHR \
+7AT USDM, CONSULT SWID 5VQV14N31, canonical 6wa0b L0 layout, 28.4% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "4adc0b16e1c0c8e49a01d2aa57fcbe1e9fdaab22255c8b3e60730227b92eb0ab"
+
+[target.images.6WA0B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.6WA1B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 6WA1B (Infiniti Q60 Coupe CV36 (2015) VQ37VHR \
+7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "e456a11e194cf5b94f26087e0645d95992523661fc2e0b67f897c6cbea3e04c9"
+
+[target.images.6WA1B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.6WA2B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 6WA2B (Infiniti Q60 Coupe CV36 FPCM (2015) \
+VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "ac4568f68ed51de38ff7b05f6f9a1d1bc8516b61a49929d0f30517bec31cd124"
+
+[target.images.6WA2B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.6WA3B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 6WA3B (Infiniti Q60 Coupe CV36 FPCM (2015) \
+VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "4a73b3bd01efe9200fcc56083fe4b0230ed0e913dfac627793db28252e0b55b2"
+
+[target.images.6WA3B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.6WA4B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 6WA4B (Infiniti Q60 Coupe CV36 FPCM (2015) \
+VQ37VHR 6MT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "d0b2a579eda35953161ce84a708a79a87c10c3cbaa8e20c30f5da2c058e28fc0"
+
+[target.images.6WA4B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.6WA5B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 6WA5B (Infiniti Q60 Coupe CV36 (2015) VQ37VHR \
+7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "3576c768d155eb347d401f229e6055534f087140280259b77e08f2433c2f709c"
+
+[target.images.6WA5B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.6WA6B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 6WA6B (Infiniti Q60 Coupe CV36 (2015) VQ37VHR \
+7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "972e9e77a4e0505fe674441acd13b1087cf2f4c6aa4173a0eb576da854a25d52"
+
+[target.images.6WA6B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.6WJ0B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 6WJ0B (Infiniti Q40 Sedan V36 (2015) VQ37VHR \
+7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "c082f73a32101839419d856969cb297a93b919b7b9a7236012afe290ef32e169"
+
+[target.images.6WJ0B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.6WJ1B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for 6WJ1B (Infiniti Q40 Sedan V36 (2015) VQ37VHR \
+7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% 64-byte \
+code-window similarity against 1EK7A). Relocates the canonical JK08A stock \
+presentation and target-native VQ37 tables, axes, and fuel-cut limits via L0 \
+and stock-binary bin-reader bindings. Checksums maintain the application and \
+calibration domains; the retained stock vector SUM16 lies below the editable \
+window. Stock definitions only (no map switching, rolling launch, or CAN \
+telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "b13b6d1a82605e99169f3423a119707fa39d2fcab8c6d714bf2b56b79bc70bb2"
+
+[target.images.6WJ1B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.KK00B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for KK00B (Infiniti Q60 Convertible HV36 (2015) \
+VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "2bb396e30aba86978684dd0f6b740d8ba561788e931b107c29f96988e404145f"
+
+[target.images.KK00B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.KK01B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for KK01B (Infiniti Q60 Convertible HV36 (2015) \
+VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of 6WA0B, 28.4% \
+64-byte code-window similarity against 1EK7A). Relocates the canonical JK08A \
+stock presentation and target-native VQ37 tables, axes, and fuel-cut limits \
+via L0 and stock-binary bin-reader bindings. Checksums maintain the \
+application and calibration domains; the retained stock vector SUM16 lies \
+below the editable window. Stock definitions only (no map switching, rolling \
+launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "ed6dd0c7f31ecc93eb9692b60514b28b6626fe4dfa823ad60a0df996ecf2b7c4"
+
+[target.images.KK01B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.KK02B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for KK02B (Infiniti Q60 Convertible HV36 FPCM \
+(2015) VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of \
+6WA0B, 28.4% 64-byte code-window similarity against 1EK7A). Relocates the \
+canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
+fuel-cut limits via L0 and stock-binary bin-reader bindings. Checksums \
+maintain the application and calibration domains; the retained stock vector \
+SUM16 lies below the editable window. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "8871e55601a8401e0a8c6ad0c68379896b3a59961951a4d9e5513cd89f2f48e5"
+
+[target.images.KK02B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.KK03B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for KK03B (Infiniti Q60 Convertible HV36 FPCM \
+(2015) VQ37VHR 7AT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of \
+6WA0B, 28.4% 64-byte code-window similarity against 1EK7A). Relocates the \
+canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
+fuel-cut limits via L0 and stock-binary bin-reader bindings. Checksums \
+maintain the application and calibration domains; the retained stock vector \
+SUM16 lies below the editable window. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "dd198afad50e4c0170dbe433aaf4bf6a6a07ab5b5917adbfcc26c65bba41ec79"
+
+[target.images.KK03B.switch]
+developer_immobilizer = "000086df"
+
+[target.images.KK04B]
+basis = """
+Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings (45/45 \
+definitions tables and axes, 16 explicit VQ37 absences, 158/158 VQ37 native \
+tables, 90/90 VQ37 native axes, and 41-word masked-matching VQ37 native \
+fuel-cut predicate), verified SH7059 checksum layout with retained \
+vector_sum16 prefix, and 39/39 exact projected DTC records."""
+checksum = true
+map_switching = false
+note = """
+L0 definitions projection for KK04B (Infiniti Q60 Convertible HV36 FPCM \
+(2015) VQ37VHR 6MT USDM, CONSULT SWID 5VQV14N31, exact-code sibling of \
+6WA0B, 28.4% 64-byte code-window similarity against 1EK7A). Relocates the \
+canonical JK08A stock presentation and target-native VQ37 tables, axes, and \
+fuel-cut limits via L0 and stock-binary bin-reader bindings. Checksums \
+maintain the application and calibration domains; the retained stock vector \
+SUM16 lies below the editable window. Stock definitions only (no map \
+switching, rolling launch, or CAN telemetry patches)."""
+rolling_launch = false
+romraider_checksum = true
+source = "JK08A"
+source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
+target_sha256 = "166be0f5bae11bf90092bc5957dfddc16ab09a2fa43ae84fe108bc8cf0ec382f"
+
+[target.images.KK04B.switch]
+developer_immobilizer = "000086df"
+
+[[target.variants]]
+symbol = "fuel_compensation_main/tbl"
+variant = "default"
+
+[[target.variants]]
+symbol = "idle_ignition_timing/tbl"
+variant = "default"
+
+[[target]]
 layout = "7mfk"
 status = "supported"
 

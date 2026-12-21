@@ -180,6 +180,42 @@ Direct stock-binary bin-reader match against 1me3b:0007b1aa (reader \
 0007b4d4, pool 0007b654, 95 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000093fa"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c89a (reader \
+00082416, pool 00082594, 41 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:00082420"
+to = "1ek7a:0007c89a"
+value = {pool = "00082594", reader = "00082416", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c89a (reader \
+00082416, pool 00082594, 41 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00009406"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c89a (reader \
+0008240e, pool 0008258c, 41 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:00082418"
+to = "1ek7a:0007c89a"
+value = {pool = "0008258c", reader = "0008240e", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c89a (reader \
+0008240e, pool 0008258c, 41 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "0000937c"
 level = "code"
@@ -476,3 +512,15 @@ kind = "rom-bytes"
 supports = "identity"
 at = "jl26b:0007c90c"
 value = "000093bc"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00082594"
+value = "000093fa"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0008258c"
+value = "00009406"

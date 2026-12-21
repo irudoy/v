@@ -331,6 +331,42 @@ to = "1me3b:0002bcd4"
 sha256 = "9eb0acccad16f1473290b843f9d24bd82f2587623ae87cbe5955331060a59490"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002fba8"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_16_lookup_copy2/fn"
+cols = 16
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002fba8"
+to = "1ek7a:0002c868"
+sha256 = "9eb0acccad16f1473290b843f9d24bd82f2587623ae87cbe5955331060a59490"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002fbd4"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_16_lookup_copy2/fn"
+cols = 16
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002fbd4"
+to = "1ek7a:0002c868"
+sha256 = "9eb0acccad16f1473290b843f9d24bd82f2587623ae87cbe5955331060a59490"
+
+[[symbol]]
 layout = "7mfk"
 address = "000266e8"
 former = ["crimson-dalmatian/fn/7mfk-000266e8"]

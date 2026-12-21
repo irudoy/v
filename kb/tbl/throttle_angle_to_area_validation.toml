@@ -401,6 +401,42 @@ Direct stock-binary bin-reader match against 1me3b:000b9098 (reader \
 000b8ebc, pool 000b9014, 168 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0001c18a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000bd6a4 (reader \
+000c4864, pool 000c49bc, 168 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:000c4874"
+to = "1ek7a:000bd6a4"
+value = {pool = "000c49bc", reader = "000c4864", words = 168}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000bd6a4 (reader \
+000c4864, pool 000c49bc, 168 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001c306"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000bd6a4 (reader \
+000c4bfc, pool 000c4d54, 168 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000c4c0c"
+to = "1ek7a:000bd6a4"
+value = {pool = "000c4d54", reader = "000c4bfc", words = 168}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000bd6a4 (reader \
+000c4bfc, pool 000c4d54, 168 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00018766"
 former = ["discreet-mayfly/tbl/7mfk-00018766"]

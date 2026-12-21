@@ -342,6 +342,42 @@ Direct stock-binary bin-reader match against 1me3b:000af204 (reader \
 000af3a4, pool 000af59c, 172 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00013a2c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b466a (reader \
+000bb328, pool 000bb5a4, 214 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:000bb3de"
+to = "1ek7a:000b466a"
+value = {pool = "000bb5a4", reader = "000bb328", words = 214}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b466a (reader \
+000bb328, pool 000bb5a4, 214 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00013b60"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b2730 (reader \
+000b93a4, pool 000b95f0, 171 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:000b93f4"
+to = "1ek7a:000b2730"
+value = {pool = "000b95f0", reader = "000b93a4", words = 171}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b2730 (reader \
+000b93a4, pool 000b95f0, 171 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00011d0c"
 former = ["slim-gharial/axis/7mfk-00011d0c"]

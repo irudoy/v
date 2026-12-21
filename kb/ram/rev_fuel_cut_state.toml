@@ -226,6 +226,86 @@ Direct stock-binary bin-reader match against 1me3b:0007b1e8 (reader \
 0007b4d4, pool 0007b644, offset 0x28, 95 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "fffe94a3"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+00082416, pool 00082584, offset 0x29, 41 masked words)."""
+
+[[symbol.bit]]
+bit = 3
+name = "armed"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+at = "3wj0c:0008248e"
+value = "cb08"
+note = "The stock predicate sets the armed flag with OR #0x08."
+
+[[symbol.bit]]
+bit = 4
+name = "active"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+at = "3wj0c:000824a8"
+value = "cb10"
+note = "The stock predicate sets the active flag with OR #0x10."
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0008245e"
+to = "1ek7a:0007c8d8"
+value = {offset = 41, pool = "00082584", reader = "00082416", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+00082416, pool 00082584, offset 0x29, 41 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "fffe94a3"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+0008240e, pool 0008257c, offset 0x29, 41 masked words)."""
+
+[[symbol.bit]]
+bit = 3
+name = "armed"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+at = "6wa0b:00082486"
+value = "cb08"
+note = "The stock predicate sets the armed flag with OR #0x08."
+
+[[symbol.bit]]
+bit = 4
+name = "active"
+level = "code"
+
+[[symbol.bit.evidence]]
+kind = "rom-bytes"
+at = "6wa0b:000824a0"
+value = "cb10"
+note = "The stock predicate sets the active flag with OR #0x10."
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:00082456"
+to = "1ek7a:0007c8d8"
+value = {offset = 41, pool = "0008257c", reader = "0008240e", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007c8d8 (reader \
+0008240e, pool 0008257c, offset 0x29, 41 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "fffe94a1"
 level = "code"

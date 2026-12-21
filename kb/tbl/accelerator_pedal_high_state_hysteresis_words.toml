@@ -382,6 +382,42 @@ Direct stock-binary bin-reader match against 1me3b:0007011e (reader \
 00070466, pool 00070640, 234 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00008f6e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader \
+00076e5c, pool 00077000, 41 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:00076e70"
+to = "1ek7a:000716d6"
+value = {pool = "00077000", reader = "00076e5c", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader \
+00076e5c, pool 00077000, 41 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008f6e"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader \
+00076e64, pool 00077008, 41 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:00076e78"
+to = "1ek7a:000716d6"
+value = {pool = "00077008", reader = "00076e64", words = 41}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000716d6 (reader \
+00076e64, pool 00077008, 41 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00008fdc"
 former = ["aloof-swine/tbl/7mfk-00008fdc"]

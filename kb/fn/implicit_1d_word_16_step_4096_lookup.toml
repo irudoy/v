@@ -316,6 +316,40 @@ to = "1me3b:0002ab98"
 sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002ea6c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_word_16_step_4096_lookup/fn"
+cols = 16
+step = 4096
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002ea6c"
+to = "1ek7a:0002b72c"
+sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002ea98"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_word_16_step_4096_lookup/fn"
+cols = 16
+step = 4096
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002ea98"
+to = "1ek7a:0002b72c"
+sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
+
+[[symbol]]
 layout = "7mfk"
 address = "000263f4"
 former = ["dramatic-okapi/fn/7mfk-000263f4"]

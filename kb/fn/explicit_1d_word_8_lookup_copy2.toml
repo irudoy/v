@@ -331,6 +331,42 @@ to = "1me3b:0002bbf8"
 sha256 = "43272108e51812854d6906ebc154e3dd912ca8461d56456eec4907d1ed3e3b31"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002facc"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_8_lookup_copy2/fn"
+cols = 8
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002facc"
+to = "1ek7a:0002c78c"
+sha256 = "43272108e51812854d6906ebc154e3dd912ca8461d56456eec4907d1ed3e3b31"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002faf8"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_word_8_lookup_copy2/fn"
+cols = 8
+storage = "uint16"
+x_storage = "uint16"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002faf8"
+to = "1ek7a:0002c78c"
+sha256 = "43272108e51812854d6906ebc154e3dd912ca8461d56456eec4907d1ed3e3b31"
+
+[[symbol]]
 layout = "7mfk"
 address = "000266bc"
 former = ["cerise-tapir/fn/7mfk-000266bc"]

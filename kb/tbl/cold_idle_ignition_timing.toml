@@ -461,6 +461,42 @@ Direct stock-binary bin-reader match against 1me3b:0007340a (reader \
 0007359a, pool 0007397c, 269 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00013f21"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a44 (reader \
+0007a3b2, pool 0007a784, 47 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0007a5d0"
+to = "1ek7a:00074a44"
+value = {pool = "0007a784", reader = "0007a3b2", words = 47}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a44 (reader \
+0007a3b2, pool 0007a784, 47 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00014055"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a44 (reader \
+0007a3c2, pool 0007a794, 63 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0007a5e0"
+to = "1ek7a:00074a44"
+value = {pool = "0007a794", reader = "0007a3c2", words = 63}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a44 (reader \
+0007a3c2, pool 0007a794, 63 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012196"
 former = ["hulking-chicken/tbl/7mfk-00012196"]

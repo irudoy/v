@@ -321,6 +321,40 @@ to = "1me3b:0002aaec"
 sha256 = "19233ddcdd18e00b6476315cae582e78446a51df8acfa37735108a805868d369"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002e9c0"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_4_lookup/fn"
+cols = 4
+step = 16384
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002e9c0"
+to = "1ek7a:0002b680"
+sha256 = "19233ddcdd18e00b6476315cae582e78446a51df8acfa37735108a805868d369"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002e9ec"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u16_4_lookup/fn"
+cols = 4
+step = 16384
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002e9ec"
+to = "1ek7a:0002b680"
+sha256 = "19233ddcdd18e00b6476315cae582e78446a51df8acfa37735108a805868d369"
+
+[[symbol]]
 layout = "7mfk"
 address = "000263bc"
 former = ["placid-shrew/fn/7mfk-000263bc"]

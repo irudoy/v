@@ -303,6 +303,48 @@ Direct stock-binary bin-reader match against 1me3b:00064ea2 (reader \
 000651ba, pool 0006531c, 85 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "00011558"
+level = "code"
+summary = """
+Timing Float Affine Base Surface uses the target-local operand at 00011558. \
+Its geometry and role correspond to 1ME3B 000110fc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661d2 (reader \
+0006b08e, pool 0006b1f0, 85 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0006b0ce"
+to = "1ek7a:000661d2"
+value = {pool = "0006b1f0", reader = "0006b08e", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661d2 (reader \
+0006b08e, pool 0006b1f0, 85 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001168c"
+level = "code"
+summary = """
+Timing Float Affine Base Surface uses the target-local operand at 0001168c. \
+Its geometry and role correspond to 1ME3B 000110fc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661d2 (reader \
+0006b0da, pool 0006b23c, 85 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0006b11a"
+to = "1ek7a:000661d2"
+value = {pool = "0006b23c", reader = "0006b0da", words = 85}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000661d2 (reader \
+0006b0da, pool 0006b23c, 85 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "00011224"
 level = "code"

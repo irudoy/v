@@ -313,6 +313,40 @@ to = "1me3b:0002a9a4"
 sha256 = "e3642cfce12bcbeb0dbc70c2ef3f95d25e9683f3df5234a18e4b1858b4d850ff"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002e878"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_4_lookup/fn"
+cols = 4
+step = 64
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002e878"
+to = "1ek7a:0002b538"
+sha256 = "e3642cfce12bcbeb0dbc70c2ef3f95d25e9683f3df5234a18e4b1858b4d850ff"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002e8a4"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_4_lookup/fn"
+cols = 4
+step = 64
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002e8a4"
+to = "1ek7a:0002b538"
+sha256 = "e3642cfce12bcbeb0dbc70c2ef3f95d25e9683f3df5234a18e4b1858b4d850ff"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026358"
 former = ["hypnotic-dugong/fn/7mfk-00026358"]

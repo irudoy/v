@@ -425,6 +425,42 @@ Direct stock-binary bin-reader match against 1me3b:0007c248 (reader \
 0007c4ec, pool 0007c724, 28 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000144cb"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db1a (reader \
+000835ae, pool 00083734, 28 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:00083648"
+to = "1ek7a:0007db1a"
+value = {pool = "00083734", reader = "000835ae", words = 28}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db1a (reader \
+000835ae, pool 00083734, 28 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "000145ff"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db1a (reader \
+0008359e, pool 00083724, 28 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:00083638"
+to = "1ek7a:0007db1a"
+value = {pool = "00083724", reader = "0008359e", words = 28}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007db1a (reader \
+0008359e, pool 00083724, 28 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012818"
 former = ["futuristic-mammoth/tbl/7mfk-00012818"]

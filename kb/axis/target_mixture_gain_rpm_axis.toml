@@ -388,6 +388,42 @@ Direct stock-binary bin-reader match against 1me3b:00082f2a (reader \
 0008318e, pool 000833f8, 284 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000139f0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084394 (reader \
+0008a07e, pool 0008a2d4, 73 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0008a114"
+to = "1ek7a:00084394"
+value = {pool = "0008a2d4", reader = "0008a07e", words = 73}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084394 (reader \
+0008a07e, pool 0008a2d4, 73 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00013b24"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084394 (reader \
+0008a0aa, pool 0008a300, 73 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0008a140"
+to = "1ek7a:00084394"
+value = {pool = "0008a300", reader = "0008a0aa", words = 73}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00084394 (reader \
+0008a0aa, pool 0008a300, 73 masked words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00011cd8"
 former = ["lush-sponge/axis/7mfk-00011cd8"]

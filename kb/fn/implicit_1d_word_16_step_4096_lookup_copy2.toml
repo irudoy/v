@@ -315,6 +315,40 @@ to = "1me3b:0002bba4"
 sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002fa78"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_word_16_step_4096_lookup_copy2/fn"
+cols = 16
+step = 4096
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002fa78"
+to = "1ek7a:0002c738"
+sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002faa4"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_word_16_step_4096_lookup_copy2/fn"
+cols = 16
+step = 4096
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002faa4"
+to = "1ek7a:0002c738"
+sha256 = "7e816862216140416548c5a1dcb5e12a026b9e765744d18c303e93a5fd6d014a"
+
+[[symbol]]
 layout = "7mfk"
 address = "000266a0"
 former = ["careful-chital/fn/7mfk-000266a0"]

@@ -325,6 +325,40 @@ to = "1me3b:0002ac3c"
 sha256 = "7d0cd13e02069c1521f07a754981f9f181ab44203a0dd687087533f97fa58205"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002eb10"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_16_offset_binary_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002eb10"
+to = "1ek7a:0002b7d0"
+sha256 = "7d0cd13e02069c1521f07a754981f9f181ab44203a0dd687087533f97fa58205"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002eb3c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_16_offset_binary_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002eb3c"
+to = "1ek7a:0002b7d0"
+sha256 = "7d0cd13e02069c1521f07a754981f9f181ab44203a0dd687087533f97fa58205"
+
+[[symbol]]
 layout = "7mfk"
 address = "0002642c"
 former = ["realistic-cormorant/fn/7mfk-0002642c"]

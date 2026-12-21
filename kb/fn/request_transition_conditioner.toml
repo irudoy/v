@@ -90,6 +90,32 @@ bit 7 of 00008a2e is clear, as JK78C 0009679a selects 00096ce0 by bit 0 of \
 00008383 and bit 7 of 00008968."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000be09c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "3wj0c:000be09c"
+note = """
+Request transition conditioner on 3wj0c; loads constant block base 00008ad6 \
+from pool 000be2f0 (+1 input byte threshold 00008ad7, +3 hold reload \
+00008ad9) and 000095f0 from pool 000be7c8."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "000be444"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6wa0b:000be444"
+note = """
+Request transition conditioner on 6wa0b; loads constant block base 00008ad6 \
+from pool 000be698 (+1 input byte threshold 00008ad7, +3 hold reload \
+00008ad9) and 000095fc from pool 000beb70."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00096ce0"
 former = ["eggplant-sawfish/fn/jk78c-00096ce0"]

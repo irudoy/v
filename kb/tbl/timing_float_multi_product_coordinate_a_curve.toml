@@ -302,6 +302,48 @@ Direct stock-binary bin-reader match against 1me3b:0006639e (reader \
 000666c6, pool 0006686c, 155 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0001561a"
+level = "code"
+summary = """
+Timing Float Multi Product Coordinate A Curve uses the target-local operand \
+at 0001561a. Its geometry and role correspond to 1ME3B 00015086."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000676ce (reader \
+0006c5a2, pool 0006c748, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0006c5da"
+to = "1ek7a:000676ce"
+value = {pool = "0006c748", reader = "0006c5a2", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000676ce (reader \
+0006c5a2, pool 0006c748, 155 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001574e"
+level = "code"
+summary = """
+Timing Float Multi Product Coordinate A Curve uses the target-local operand \
+at 0001574e. Its geometry and role correspond to 1ME3B 00015086."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000676ce (reader \
+0006c5e6, pool 0006c78c, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0006c61e"
+to = "1ek7a:000676ce"
+value = {pool = "0006c78c", reader = "0006c5e6", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000676ce (reader \
+0006c5e6, pool 0006c78c, 155 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "000151de"
 level = "code"

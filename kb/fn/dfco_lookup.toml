@@ -313,6 +313,40 @@ to = "1me3b:0002aa48"
 sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
 
 [[symbol]]
+layout = "3wj0c"
+address = "0002e91c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "3wj0c:0002e91c"
+to = "1ek7a:0002b5dc"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
+
+[[symbol]]
+layout = "6wa0b"
+address = "0002e948"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6wa0b:0002e948"
+to = "1ek7a:0002b5dc"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
+
+[[symbol]]
 layout = "7mfk"
 address = "00026388"
 former = ["impartial-cuttlefish/fn/7mfk-00026388"]

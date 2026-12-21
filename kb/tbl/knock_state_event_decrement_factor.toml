@@ -292,6 +292,48 @@ Direct stock-binary bin-reader match against 1me3b:00072018 (reader \
 000720c0, pool 0007254c, 247 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0001465d"
+level = "code"
+summary = """
+Knock State Event Decrement Factor uses the target-local operand at \
+0001465d. Its geometry and role correspond to 1ME3B 0001419a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00078ed4, pool 00079364, 21 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0007918c"
+to = "1ek7a:00073600"
+value = {pool = "00079364", reader = "00078ed4", words = 21}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00078ed4, pool 00079364, 21 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00014791"
+level = "code"
+summary = """
+Knock State Event Decrement Factor uses the target-local operand at \
+00014791. Its geometry and role correspond to 1ME3B 0001419a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00078ee4, pool 00079374, 21 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0007919c"
+to = "1ek7a:00073600"
+value = {pool = "00079374", reader = "00078ee4", words = 21}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00078ee4, pool 00079374, 21 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "00014292"
 level = "code"

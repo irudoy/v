@@ -304,6 +304,48 @@ Direct stock-binary bin-reader match against 1me3b:0006500a (reader \
 00065264, pool 000655f4, 80 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "0000bed0"
+level = "code"
+summary = """
+Timing Float Ratio Parameter Surface uses the target-local operand at \
+0000bed0. Its geometry and role correspond to 1ME3B 0000bcf4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006b138, pool 0006b4cc, 80 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:0006b236"
+to = "1ek7a:0006633a"
+value = {pool = "0006b4cc", reader = "0006b138", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006b138, pool 0006b4cc, 80 masked words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0000bf04"
+level = "code"
+summary = """
+Timing Float Ratio Parameter Surface uses the target-local operand at \
+0000bf04. Its geometry and role correspond to 1ME3B 0000bcf4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006b184, pool 0006b518, 80 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:0006b282"
+to = "1ek7a:0006633a"
+value = {pool = "0006b518", reader = "0006b184", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006b184, pool 0006b518, 80 masked words)."""
+
+[[symbol]]
 layout = "ey00e"
 address = "0000be1c"
 level = "code"

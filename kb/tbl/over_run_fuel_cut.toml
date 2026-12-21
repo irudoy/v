@@ -427,6 +427,42 @@ Direct stock-binary bin-reader match against 1me3b:0007bd52 (reader \
 0007be72, pool 0007c248, 231 masked words)."""
 
 [[symbol]]
+layout = "3wj0c"
+address = "000143fb"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007d552 (reader \
+00082e50, pool 000831e8, 14 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "3wj0c:00083064"
+to = "1ek7a:0007d552"
+value = {pool = "000831e8", reader = "00082e50", shape = true, words = 14}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007d552 (reader \
+00082e50, pool 000831e8, 14 shaped words)."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "0001452f"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007d552 (reader \
+00082e40, pool 000831d8, 14 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6wa0b:00083054"
+to = "1ek7a:0007d552"
+value = {pool = "000831d8", reader = "00082e40", shape = true, words = 14}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007d552 (reader \
+00082e40, pool 000831d8, 14 shaped words)."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00012718"
 former = ["sandy-swift/tbl/7mfk-00012718"]
