@@ -3,6 +3,7 @@
 import struct
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
@@ -183,7 +184,7 @@ def test_feature_runners_inspect_the_linked_elf_before_simulator(
 
     monkeypatch.setattr(base, "run_command", command)
 
-    class StorageAccepted(Exception):
+    class StorageAcceptedError(Exception):
         pass
 
     if route in (
@@ -198,7 +199,7 @@ def test_feature_runners_inspect_the_linked_elf_before_simulator(
     ):
 
         def after_storage(*args, **kwargs):
-            raise StorageAccepted
+            raise StorageAcceptedError
 
         monkeypatch.setattr(base, "_invoke_trace_bindings", after_storage)
 
@@ -314,7 +315,7 @@ def test_feature_runners_inspect_the_linked_elf_before_simulator(
         "relocated-1nd3b",
     ):
         # Reach the next real stage after accepting ELF storage, before RUN.
-        with pytest.raises(StorageAccepted):
+        with pytest.raises(StorageAcceptedError):
             execute()
         assert base.RUN not in [args[0] for args, _ in calls]
     else:
@@ -332,11 +333,12 @@ def test_feature_runners_inspect_the_linked_elf_before_simulator(
     assert next(options for args, options in calls if args[0] == base.GCC) == {"timeout": 120}
 
 
-def test_simulator_env_scrubs_and_pins_m95320_and_high_ram_vars():
+def test_simulator_env_scrubs_and_pins_m95320_and_high_ram_vars(tmp_path):
     import importlib
     from types import SimpleNamespace
 
     module = importlib.import_module("verify_runtime_targets")
+    trace_path = str(tmp_path / "t.trace")
     dirty = {
         "PATH": "/usr/bin",
         "VQ_SH_HIGH_RAM_BASE": "0x00100000",
@@ -346,11 +348,11 @@ def test_simulator_env_scrubs_and_pins_m95320_and_high_ram_vars():
         "VQ_SH_M95320_CS_ADDR": "0xfffff73c",
         "VQ_SH_M95320_CS_MASK": "0x0020",
     }
-    disabled = module._simulator_env(dirty, trace_file="/tmp/t.trace", trace_ranges="0:100")
+    disabled = module._simulator_env(dirty, trace_file=trace_path, trace_ranges="0:100")
     for key in module.SIMULATOR_MEMORY_ENV_KEYS:
         assert key not in disabled
     assert disabled["PATH"] == "/usr/bin"
-    assert disabled["VQ_SH_PC_TRACE_FILE"] == "/tmp/t.trace"
+    assert disabled["VQ_SH_PC_TRACE_FILE"] == trace_path
 
     ee = SimpleNamespace(
         sci2_base_address=0xFFFFF010,
@@ -359,11 +361,11 @@ def test_simulator_env_scrubs_and_pins_m95320_and_high_ram_vars():
     )
     enabled = module._simulator_env(
         dirty,
-        trace_file="/tmp/t.trace",
+        trace_file=trace_path,
         trace_ranges="0:100",
         dual_bank_mmio=True,
         sim_layout="sh7059-mmio",
-        eeprom_layout=ee,
+        eeprom_layout=cast("Any", ee),
     )
     assert enabled["VQ_SH_HIGH_RAM_BASE"] == "0x1000000"
     assert enabled["VQ_SH_HIGH_RAM_LAYOUT"] == "sh7059-mmio"
@@ -423,7 +425,7 @@ def test_delay_slot_and_unmeasured_routes_scrub_conflicting_parent_env(tmp_path,
     target = SimpleNamespace(rom="CONTROLLED", stock_image=SimpleNamespace(data=bytes(0x100000)))
     assert (
         rt_mod._compile_and_run(
-            target,
+            cast("Any", target),
             "feature",
             tmp_path / "harness.c",
             tmp_path / "rom.o",

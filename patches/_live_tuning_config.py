@@ -25,8 +25,8 @@ from patches._live_tuning_specs import (
     SCALAR_SHADOW_SIZE,
     SCALAR_TABLE_SIZE,
     DirectScalarSpec,
-    _normalize_rom,
     derive_session_key,
+    normalize_rom,
 )
 from tools.logs.live_tuning_protocol import (
     CAP_AXIS_MONO_CHECK,
@@ -185,7 +185,7 @@ def default_config_for_rom(
     session_key: int | None = None,
 ) -> LiveTuningConfig:
     """Return the canonical ``LTCF v1`` configuration for ``rom``."""
-    canonical = _normalize_rom(rom)
+    canonical = normalize_rom(rom)
     if canonical == "JK08A":
         fp = JK08A_DEFAULT_BUILD_FINGERPRINT if build_fingerprint is None else build_fingerprint
         return default_jk08a_config(
@@ -208,10 +208,29 @@ def require_structural_config_for_rom(
     cfg: LiveTuningConfig,
 ) -> LiveTuningConfig:
     """Validate that ``cfg`` matches the pinned structural contract for ``rom``."""
-    canonical = _normalize_rom(rom)
+    canonical = normalize_rom(rom)
     if canonical == "JK08A":
         return require_jk08a_structural_config(cfg)
     return require_1me3b_structural_config(cfg)
+
+
+def _validate_allowed_windows(allowed_windows: tuple[tuple[int, int], ...]) -> None:
+    if not (1 <= len(allowed_windows) <= MAX_WINDOWS):
+        raise ValueError(
+            f"allowed_windows must contain 1..{MAX_WINDOWS} entries, got {len(allowed_windows)}"
+        )
+    prev_end = 0
+    for idx, window in enumerate(allowed_windows):
+        if len(window) != 2:
+            raise ValueError(f"window[{idx}] must be (start, end)")
+        start, end = window
+        if not (0 < start < end <= 0x01000000):
+            raise ValueError(f"window[{idx}] [{start:#x}, {end:#x}) outside valid 24-bit ROM range")
+        if start < prev_end:
+            raise ValueError(
+                f"window[{idx}] [{start:#x}, {end:#x}) is not sorted/disjoint after {prev_end:#x}"
+            )
+        prev_end = end
 
 
 def validate_config(cfg: LiveTuningConfig) -> None:
@@ -236,22 +255,7 @@ def validate_config(cfg: LiveTuningConfig) -> None:
         raise ValueError(f"build_fingerprint must be non-zero u32, got {cfg.build_fingerprint:#x}")
     if not (1 <= cfg.session_key <= 0xFFFFFFFF):
         raise ValueError(f"session_key must be non-zero u32, got {cfg.session_key:#x}")
-    if not (1 <= len(cfg.allowed_windows) <= MAX_WINDOWS):
-        raise ValueError(
-            f"allowed_windows must contain 1..{MAX_WINDOWS} entries, got {len(cfg.allowed_windows)}"
-        )
-    prev_end = 0
-    for idx, window in enumerate(cfg.allowed_windows):
-        if len(window) != 2:
-            raise ValueError(f"window[{idx}] must be (start, end)")
-        start, end = window
-        if not (0 < start < end <= 0x01000000):
-            raise ValueError(f"window[{idx}] [{start:#x}, {end:#x}) outside valid 24-bit ROM range")
-        if start < prev_end:
-            raise ValueError(
-                f"window[{idx}] [{start:#x}, {end:#x}) is not sorted/disjoint after {prev_end:#x}"
-            )
-        prev_end = end
+    _validate_allowed_windows(cfg.allowed_windows)
 
 
 def encode_config(cfg: LiveTuningConfig) -> bytes:
@@ -276,7 +280,8 @@ def encode_config(cfg: LiveTuningConfig) -> bytes:
     for _ in range(MAX_WINDOWS - len(cfg.allowed_windows)):
         windows.extend(b"\x00" * 8)
     raw = header + bytes(windows) + (b"\x00" * 16)
-    assert len(raw) == CONFIG_SIZE
+    if len(raw) != CONFIG_SIZE:
+        raise RuntimeError(f"encoded LTCF config is {len(raw)} bytes, expected {CONFIG_SIZE}")
     return raw
 
 
@@ -331,6 +336,45 @@ def decode_config(data: bytes) -> LiveTuningConfig:
     return cfg
 
 
+def _validate_scalar_identity(expected_id: int, spec: DirectScalarSpec) -> int:
+    if spec.requires_mscf or spec.rom_addr is None:
+        raise ValueError(
+            f"scalar {spec.name!r} is MSCF-backed and does not belong in the "
+            "ROM direct-scalar descriptor table"
+        )
+    if spec.scalar_id != expected_id:
+        raise ValueError(
+            f"direct scalar table entries must be contiguous from 0; "
+            f"expected id {expected_id}, got {spec.scalar_id}"
+        )
+    if not (0 < spec.rom_addr <= 0xFFFFFFFF):
+        raise ValueError(f"invalid rom_addr for scalar {spec.name!r}")
+    return spec.rom_addr
+
+
+def _validate_scalar_layout(spec: DirectScalarSpec) -> int:
+    total_bytes = spec.total_bytes if spec.total_bytes is not None else spec.width
+    if spec.width not in (1, 2):
+        raise ValueError(f"scalar {spec.name!r} width must be 1 or 2")
+    if total_bytes < spec.width or (total_bytes % spec.width) != 0:
+        raise ValueError(
+            f"scalar {spec.name!r} total_bytes={total_bytes} incompatible with width={spec.width}"
+        )
+    expected_sub_offs = tuple(range(0, total_bytes, spec.width))
+    if spec.allowed_sub_offs != expected_sub_offs:
+        raise ValueError(
+            f"scalar {spec.name!r} allowed_sub_offs={spec.allowed_sub_offs} "
+            f"must equal {expected_sub_offs}"
+        )
+    if spec.shadow_off + total_bytes > SCALAR_SHADOW_SIZE:
+        raise ValueError(f"scalar {spec.name!r} exceeds {SCALAR_SHADOW_SIZE}-byte shadow block")
+    if spec.width == 2 and (spec.shadow_off & 1) != 0:
+        raise ValueError(
+            f"u16 scalar {spec.name!r} shadow_off {spec.shadow_off:#x} must be 2-byte aligned"
+        )
+    return total_bytes
+
+
 def encode_scalar_table(
     scalars: tuple[DirectScalarSpec, ...] = JK08A_DIRECT_SCALARS[:JK08A_STATIC_SCALAR_COUNT],
 ) -> bytes:
@@ -346,43 +390,13 @@ def encode_scalar_table(
         )
     out = bytearray()
     for expected_id, spec in enumerate(scalars):
-        if spec.requires_mscf or spec.rom_addr is None:
-            raise ValueError(
-                f"scalar {spec.name!r} is MSCF-backed and does not belong in the "
-                "ROM direct-scalar descriptor table"
-            )
-        if spec.scalar_id != expected_id:
-            raise ValueError(
-                f"direct scalar table entries must be contiguous from 0; "
-                f"expected id {expected_id}, got {spec.scalar_id}"
-            )
-        if not (0 < spec.rom_addr <= 0xFFFFFFFF):
-            raise ValueError(f"invalid rom_addr for scalar {spec.name!r}")
-        total_bytes = spec.total_bytes if spec.total_bytes is not None else spec.width
-        if spec.width not in (1, 2):
-            raise ValueError(f"scalar {spec.name!r} width must be 1 or 2")
-        if total_bytes < spec.width or (total_bytes % spec.width) != 0:
-            raise ValueError(
-                f"scalar {spec.name!r} total_bytes={total_bytes} incompatible "
-                f"with width={spec.width}"
-            )
-        expected_sub_offs = tuple(range(0, total_bytes, spec.width))
-        if spec.allowed_sub_offs != expected_sub_offs:
-            raise ValueError(
-                f"scalar {spec.name!r} allowed_sub_offs={spec.allowed_sub_offs} "
-                f"must equal {expected_sub_offs}"
-            )
-        if spec.shadow_off + total_bytes > SCALAR_SHADOW_SIZE:
-            raise ValueError(f"scalar {spec.name!r} exceeds {SCALAR_SHADOW_SIZE}-byte shadow block")
-        if spec.width == 2 and (spec.shadow_off & 1) != 0:
-            raise ValueError(
-                f"u16 scalar {spec.name!r} shadow_off {spec.shadow_off:#x} must be 2-byte aligned"
-            )
+        rom_addr = _validate_scalar_identity(expected_id, spec)
+        total_bytes = _validate_scalar_layout(spec)
         flags = SCALAR_FLAG_REJECT_ZERO if spec.reject_zero else 0
         out.extend(
             struct.pack(
                 ">IBBBB",
-                spec.rom_addr,
+                rom_addr,
                 spec.shadow_off,
                 total_bytes,
                 spec.width,
@@ -390,7 +404,10 @@ def encode_scalar_table(
             )
         )
     out.extend(b"\x00" * (SCALAR_TABLE_SIZE - len(out)))
-    assert len(out) == SCALAR_TABLE_SIZE
+    if len(out) != SCALAR_TABLE_SIZE:
+        raise RuntimeError(
+            f"encoded scalar table is {len(out)} bytes, expected {SCALAR_TABLE_SIZE}"
+        )
     return bytes(out)
 
 

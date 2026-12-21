@@ -1,7 +1,8 @@
 """Extraction moves calibration and settings off an image of a stock build."""
 
 from dataclasses import replace
-from functools import cache, lru_cache
+from functools import cache
+from itertools import pairwise
 from unittest import mock
 
 import pytest
@@ -52,7 +53,7 @@ def test_stock_image_has_no_runtime_settings_or_elements(rom):
     calibration = extraction.calibration
     assert calibration.rom == rom
     assert dict(calibration.source)["sha256"] == calibration.stock_sha256
-    assert {key: value for key, value in calibration.source[1:]} == {
+    assert dict(calibration.source[1:]) == {
         "map_switching": "absent",
         "rolling_launch": "absent",
         "can_telemetry": "absent",
@@ -92,13 +93,13 @@ def test_runs_split_at_adjacent_range_boundaries():
     ranges = calibration_ranges.load("JK08A")
     copies = ranges.map_copies
     left, right = next(
-        (first, second) for first, second in zip(copies, copies[1:]) if first.end == second.start
+        (first, second) for first, second in pairwise(copies) if first.end == second.start
     )
     reference = bytes(target("JK08A").stock_image.data)
     source = bytearray(reference)
     source[left.end - 1] ^= 0xFF
     source[right.start] ^= 0xFF
-    assert extract_calibration._elements(source, reference, ranges) == (
+    assert extract_calibration._elements(bytes(source), reference, ranges) == (
         calibration_file.Element(left.end - 1, bytes(source[left.end - 1 : left.end])),
         calibration_file.Element(right.start, bytes(source[right.start : right.start + 1])),
     )

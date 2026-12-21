@@ -1,6 +1,7 @@
 """Refuse C5 operand changes independently of the region's reachability."""
 
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
@@ -83,7 +84,9 @@ def hooks():
 def test_literal_coverage_has_no_dead_region_exemption(damage):
     original = hooks()
     adapter = 0x13C340
-    contract.require_hooks(SimpleNamespace(rom=contract.ROM, map_hooks=original), adapter)
+    contract.require_hooks(
+        cast("Any", SimpleNamespace(rom=contract.ROM, map_hooks=original)), adapter
+    )
     altered = list(original)
     rom = contract.ROM
     if damage == "missing":
@@ -100,10 +103,13 @@ def test_literal_coverage_has_no_dead_region_exemption(damage):
         altered[0] = SimpleNamespace(**values)
     with pytest.raises(contract.LiteralConsumerError):
         contract.require_hooks(
-            SimpleNamespace(
-                rom=rom,
-                map_hooks=tuple(altered),
-                ignition_unreferenced_routine=SimpleNamespace(start=0x791A4, end=0x797CC),
+            cast(
+                "Any",
+                SimpleNamespace(
+                    rom=rom,
+                    map_hooks=tuple(altered),
+                    ignition_unreferenced_routine=SimpleNamespace(start=0x791A4, end=0x797CC),
+                ),
             ),
             adapter,
         )
@@ -147,7 +153,7 @@ def test_state_lookup_coverage_cannot_exclude_the_earlier_region(damage):
             ("ignition_state_lookup", 0x79994),
         )
     ]
-    contract.require_state_hooks(SimpleNamespace(rom="1ME3B", map_hooks=rows), adapter)
+    contract.require_state_hooks(cast("Any", SimpleNamespace(rom="1ME3B", map_hooks=rows)), adapter)
     if damage == "missing":
         rows.pop(0)
     elif damage == "duplicate":
@@ -160,7 +166,9 @@ def test_state_lookup_coverage_cannot_exclude_the_earlier_region(damage):
             values["stock" if damage == "stock" else "replacement"] ^= 4
         rows[0] = SimpleNamespace(**values)
     with pytest.raises(contract.LiteralConsumerError):
-        contract.require_state_hooks(SimpleNamespace(rom="1ME3B", map_hooks=rows), adapter)
+        contract.require_state_hooks(
+            cast("Any", SimpleNamespace(rom="1ME3B", map_hooks=rows)), adapter
+        )
 
 
 def test_1ek7a_binds_both_coordinators_and_the_separate_reference_pool():
@@ -171,7 +179,10 @@ def test_1ek7a_binds_both_coordinators_and_the_separate_reference_pool():
     assert len(rows) == len(binding.state_consumers) == 16
     assert {row[3] for row in rows} == {0x7AAEC, 0x7B07C}
     assert {row.literal for row in binding.reference_consumers} == {0x7B07C, 0x7B528}
-    assert {row.stack_store for row in binding.consumers if row.stack_store} == {0x7ACD2, 0x7B310}
+    assert {row.stack_store for row in binding.consumers if row.stack_store is not None} == {
+        0x7ACD2,
+        0x7B310,
+    }
 
     with pytest.raises(contract.LiteralConsumerError, match="argument preparation"):
         contract.require_consumers(changed(data, 0x7ACC8, 0xE022), "1EK7A")

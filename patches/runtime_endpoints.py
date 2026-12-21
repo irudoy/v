@@ -14,6 +14,8 @@ with a named reason.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from patches._runtime_endpoints_catalog import (
     BOUNDED_SPEED_CONTROLLER_SHA256,
     CRUISE_FREE_HOOK_KEYS,
@@ -58,9 +60,6 @@ from patches._runtime_endpoints_catalog import (
     EndpointHook,
     EndpointUnit,
     RollingEndpointSignature,
-    _erased,
-    _expected_pointer_table,
-    _historical_rolling_offsets,
     historical_endpoint,
     historical_endpoints,
     historical_write_offsets,
@@ -84,20 +83,14 @@ from patches._runtime_endpoints_historical import (
     SPEED_HOLD_TRIM_MAX,
     SPEED_HOLD_U_ONE,
     _current_write_offsets,
-    _hook_matches_stock,
     _layout_stock_bytes,
-    _matches_historical,
     _require_stock_outside_history,
-    _speed_hold_fields,
-    _speed_hold_record_is_valid,
-    _telemetry_layout_offsets,
     configuration_record,
     historical_configuration_fields,
     historical_configuration_is_valid,
     require_valid_signature,
 )
 from patches._runtime_endpoints_layers import (
-    _parsed_live_tuning_wrappers,
     require_coherent_live_tuning_endpoint,
     require_coherent_rolling_endpoint,
     require_coherent_rotational_idle_endpoint,
@@ -107,6 +100,9 @@ from patches._runtime_endpoints_layers import (
     strip_rotational_idle_endpoint,
     strip_telemetry_endpoint,
 )
+
+if TYPE_CHECKING:
+    from patches._runtime_targets_types import RuntimeTarget
 
 __all__ = [
     "BOUNDED_SPEED_CONTROLLER_SHA256",
@@ -167,6 +163,8 @@ __all__ = [
     "EndpointHook",
     "EndpointUnit",
     "RollingEndpointSignature",
+    "_current_write_offsets",
+    "_layout_stock_bytes",
     "classify_runtime",
     "configuration_record",
     "historical_configuration_fields",
@@ -188,7 +186,43 @@ __all__ = [
 ]
 
 
-def classify_runtime(source, target, context):
+def _validate_layer_stack(target: RuntimeTarget, state: Classification, context: str) -> None:
+    if state.telemetry != "absent" and state.rolling not in TELEMETRY_LOWER_ROLLING_STATES:
+        raise EndpointError(
+            f"{context}: CAN telemetry is not layered over the current lower runtime endpoint"
+        )
+    if state.rotational_idle != "absent" and (
+        state.telemetry != "current" or state.rolling not in TELEMETRY_LOWER_ROLLING_STATES
+    ):
+        raise EndpointError(
+            f"{context}: Rotational Idle is not layered over the current CAN telemetry endpoint"
+        )
+    if state.live_tuning == "absent":
+        return
+    if target.live_tuning_layout is not None and target.live_tuning_layout.standalone_can:
+        if (
+            state.rotational_idle != "absent"
+            or state.telemetry != "absent"
+            or state.rolling != "current"
+        ):
+            raise EndpointError(
+                f"{context}: Live Tuning is not layered over the current Map Switching endpoint"
+            )
+    elif (
+        state.rotational_idle != "current"
+        or state.telemetry != "current"
+        or state.rolling != "current"
+    ):
+        raise EndpointError(
+            f"{context}: Live Tuning is not layered over the current Rotational Idle endpoint"
+        )
+
+
+def classify_runtime(
+    source: bytes | bytearray | memoryview,
+    target: RuntimeTarget,
+    context: str,
+) -> Classification:
     """Classify the complete runtime of an image that differs from its stock
     image inside the builder write sets."""
     if target.live_tuning_layout is not None:
@@ -198,7 +232,7 @@ def classify_runtime(source, target, context):
             target.live_tuning_payloads,
             context,
         )
-        below_lt = strip_live_tuning_endpoint(
+        below_lt: bytes | bytearray | memoryview = strip_live_tuning_endpoint(
             source,
             target.live_tuning_layout,
             lt_state,
@@ -214,7 +248,7 @@ def classify_runtime(source, target, context):
             target.rotational_idle_payloads,
             context,
         )
-        below_ri = strip_rotational_idle_endpoint(
+        below_ri: bytes | bytearray | memoryview = strip_rotational_idle_endpoint(
             below_lt,
             target.rotational_idle_layout,
             ri_state,
@@ -244,36 +278,21 @@ def classify_runtime(source, target, context):
         target.rom,
     )
     if target.rolling_layout is not None:
-        _require_stock_outside_history(
-            lower_source, target, rolling_state, telemetry_state, context
-        )
-    if telemetry_state != "absent" and rolling_state not in TELEMETRY_LOWER_ROLLING_STATES:
-        raise EndpointError(
-            f"{context}: CAN telemetry is not layered over the current lower runtime endpoint"
-        )
-    if ri_state != "absent" and (
-        telemetry_state != "current" or rolling_state not in TELEMETRY_LOWER_ROLLING_STATES
-    ):
-        raise EndpointError(
-            f"{context}: Rotational Idle is not layered over the current CAN telemetry endpoint"
-        )
-    if lt_state != "absent":
-        if target.live_tuning_layout.standalone_can:
-            if ri_state != "absent" or telemetry_state != "absent" or rolling_state != "current":
-                raise EndpointError(
-                    f"{context}: Live Tuning is not layered over the current Map Switching endpoint"
-                )
-        elif ri_state != "current" or telemetry_state != "current" or rolling_state != "current":
-            raise EndpointError(
-                f"{context}: Live Tuning is not layered over the current Rotational Idle endpoint"
-            )
-    if target.rolling_layout is None:
-        # The map endpoint is the complete lower runtime of a target
-        # without a Rolling Launch layer.
-        rolling_state = "absent"
-    return Classification(
+        _require_stock_outside_history(lower_source, target, rolling_state, context)
+    state = Classification(
         telemetry=telemetry_state,
         rolling=rolling_state,
         rotational_idle=ri_state,
         live_tuning=lt_state,
     )
+    _validate_layer_stack(target, state, context)
+    if target.rolling_layout is None:
+        # The map endpoint is the complete lower runtime of a target
+        # without a Rolling Launch layer.
+        return Classification(
+            telemetry=telemetry_state,
+            rolling="absent",
+            rotational_idle=ri_state,
+            live_tuning=lt_state,
+        )
+    return state

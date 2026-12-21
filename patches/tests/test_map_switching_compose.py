@@ -68,7 +68,9 @@ class MapSwitchingCompositionTest(unittest.TestCase):
         }
         changed = {
             offset
-            for offset, (stock, composed) in enumerate(zip(self.image.data, result.data))
+            for offset, (stock, composed) in enumerate(
+                zip(self.image.data, result.data, strict=True)
+            )
             if stock != composed
         }
         self.assertTrue(changed)

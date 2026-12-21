@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import TYPE_CHECKING
 
 from patches import (
     can_telemetry_layout,
@@ -25,15 +26,20 @@ from patches._runtime_targets_types import (
     RuntimeTargetError,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from patches._runtime_targets_types import RuntimeTarget
+
 
 def _project_can(
-    profile,
-    source_sha256,
-    mapping,
-    payloads=None,
-    rolling_stage_sha256=ZERO_SHA256,
-    telemetry_stage_sha256=ZERO_SHA256,
-):
+    profile: rom_address_profiles.AddressProfile,
+    source_sha256: str,
+    *,
+    payloads: Mapping[str, bytes] | None = None,
+    rolling_stage_sha256: str = ZERO_SHA256,
+    telemetry_stage_sha256: str = ZERO_SHA256,
+) -> can_telemetry_layout.Layout:
     base = can_telemetry_layout.load_layout()
     can_symbols = profile.can_symbol_by_key
     mailbox_index = can_symbols["mailbox_index"]
@@ -41,7 +47,7 @@ def _project_can(
     delta = profile.rom_delta
     ram_delta = profile.ram_delta
     equ_header = target_symbols.render_equ_header(profile.rom)
-    source_texts = {}
+    source_texts: dict[str, str] = {}
     for unit in base.assembly_units:
         if unit.key == "tables":
             source_texts[unit.key] = _render_relocated_telemetry_tables(profile)
@@ -63,9 +69,7 @@ def _project_can(
         _projected_unit(
             unit,
             source_texts[unit.key],
-            unit.span.start + delta,
-            unit.span.end + delta,
-            unit.code_regions,
+            (unit.span.start + delta, unit.span.end + delta),
             payloads,
         )
         for unit in base.assembly_units
@@ -93,9 +97,7 @@ def _project_can(
         state=_shift_range(base.ram.state, ram_delta),
         bank_a=_shift_range(base.ram.bank_a, ram_delta),
         bank_b=_shift_range(base.ram.bank_b, ram_delta),
-        event=_shift_range(base.ram.event, ram_delta),
-        active_reserved=_shift_range(base.ram.active_reserved, ram_delta),
-        dynamic=_shift_range(base.ram.dynamic, ram_delta),
+        watch=_shift_range(base.ram.watch, ram_delta),
     )
     extra = profile.extra_cvtc_storage
     state_storage = profile.ignition_state_storage
@@ -112,7 +114,6 @@ def _project_can(
             *(address + 0x100 for address in extra.copies),
         )
     )
-    can_symbols = profile.can_symbol_by_key
     layout = replace(
         base,
         rom=profile.rom,
@@ -148,13 +149,10 @@ def _project_can(
     )
 
 
-def _validate_projected_bindings(target):
-    """Bind a projected layout back to every authoritative profile row."""
-    profile = rom_address_profiles.profile_for_rom(target.rom)
-    family_addresses = {item.key: item.canonical_address for item in target.map_layout.families}
-    if family_addresses != profile.map_family_by_key:
-        raise RuntimeTargetError(f"{target.rom}: projected map-family bindings differ")
-
+def _validate_projected_hooks(
+    target: RuntimeTarget,
+    profile: rom_address_profiles.AddressProfile,
+) -> None:
     actual_map_hooks = {
         item.key: (item.address, item.stock, item.replacement) for item in target.map_layout.hooks
     }
@@ -170,17 +168,23 @@ def _validate_projected_bindings(target):
     if target.telemetry_layout is None:
         if target.telemetry_payloads:
             raise RuntimeTargetError(f"{target.rom}: disabled CAN telemetry has runtime artifacts")
-    else:
-        actual_can_hooks = {
-            item.key: (item.address, item.stock, item.replacement)
-            for item in target.telemetry_layout.hooks
-        }
-        expected_can_hooks = {
-            item.key: (item.address, item.base, item.replacement) for item in profile.can_hooks
-        }
-        if actual_can_hooks != expected_can_hooks:
-            raise RuntimeTargetError(f"{target.rom}: projected CAN hooks differ")
+        return
 
+    actual_can_hooks = {
+        item.key: (item.address, item.stock, item.replacement)
+        for item in target.telemetry_layout.hooks
+    }
+    expected_can_hooks = {
+        item.key: (item.address, item.base, item.replacement) for item in profile.can_hooks
+    }
+    if actual_can_hooks != expected_can_hooks:
+        raise RuntimeTargetError(f"{target.rom}: projected CAN hooks differ")
+
+
+def _validate_projected_allocations(
+    target: RuntimeTarget,
+    profile: rom_address_profiles.AddressProfile,
+) -> None:
     can_symbols = profile.can_symbol_by_key
     allocation_differs = any(
         (
@@ -200,12 +204,13 @@ def _validate_projected_bindings(target):
         )
     )
     if profile.map_variant == "dual-cvtc":
+        extra = profile.extra_cvtc_storage
         exhaust = target.map_layout.family_by_key["exhaust_cvtc_target"]
-        allocation_differs = allocation_differs or any(
-            (
-                exhaust.copies != profile.extra_cvtc_storage.copies,
-                exhaust.pointer_table != profile.extra_cvtc_storage.pointer_table,
-            )
+        allocation_differs = (
+            allocation_differs
+            or extra is None
+            or exhaust.copies != extra.copies
+            or exhaust.pointer_table != extra.pointer_table
         )
     if profile.ignition_state_storage is not None:
         projected = target.map_layout.family_by_key
@@ -234,6 +239,18 @@ def _validate_projected_bindings(target):
         )
     if allocation_differs:
         raise RuntimeTargetError(f"{target.rom}: projected allocation bindings differ")
+
+
+def _validate_projected_bindings(target: RuntimeTarget) -> None:
+    """Bind a projected layout back to every authoritative profile row."""
+    profile = rom_address_profiles.profile_for_rom(target.rom)
+    family_addresses = {item.key: item.canonical_address for item in target.map_layout.families}
+    if family_addresses != profile.map_family_by_key:
+        raise RuntimeTargetError(f"{target.rom}: projected map-family bindings differ")
+
+    _validate_projected_hooks(target, profile)
+    _validate_projected_allocations(target, profile)
+
     if profile.map_variant in rom_address_profiles.GATED_IGNITION_MAP_VARIANTS:
         _validate_vq37_ignition_halves(target, profile)
     if profile.map_variant in map_switching_layout.FUSED_IGNITION_VARIANTS:
@@ -242,7 +259,7 @@ def _validate_projected_bindings(target):
         _validate_ignition_state_pool(target, profile)
 
 
-def _aligned_literal_sites(data, value):
+def _aligned_literal_sites(data: bytes, value: int) -> list[int]:
     needle = value.to_bytes(4, "big")
     sites = []
     position = data.find(needle)
@@ -253,7 +270,7 @@ def _aligned_literal_sites(data, value):
     return sites
 
 
-def _literal_loaders(data, site):
+def _literal_loaders(data: bytes, site: int) -> list[int]:
     """Return every PC-relative long load that addresses one literal site."""
     loaders = []
     for address in range(max(0, site - 0x400), site, 2):
@@ -263,7 +280,10 @@ def _literal_loaders(data, site):
     return loaders
 
 
-def _validate_ignition_state_pool(target, profile):
+def _validate_ignition_state_pool(
+    target: RuntimeTarget,
+    profile: rom_address_profiles.AddressProfile,
+) -> None:
     """Bind state-family bases to their declared lookup-load/call relations.
 
     Fused coordinators permit multiple base pools only with positive paired consumers and
@@ -305,7 +325,10 @@ def _validate_ignition_state_pool(target, profile):
         raise RuntimeTargetError(f"{target.rom}: ignition state lookup literal differs")
 
 
-def _validate_state_dispatch_coordinator(target, profile):
+def _validate_state_dispatch_coordinator(
+    target: RuntimeTarget,
+    profile: rom_address_profiles.AddressProfile,
+) -> None:
     """Bind every declared 16x16 literal and its positive call operands.
 
     Bit 3 selects the state-code dispatch. All aligned stock lookup literals
@@ -324,16 +347,22 @@ def _validate_state_dispatch_coordinator(target, profile):
             profile, target.map_layout.code_region_by_key["ignition_adapter"].entry
         )
         binding = ignition_literal_consumers.binding_for_rom(target.rom)
-        if tuple(_aligned_literal_sites(data, binding.lookup)) != binding.literals:
-            raise ignition_literal_consumers.LiteralConsumerError(
-                "16x16 ignition lookup literals differ from the hooked literals"
-            )
+    except ignition_literal_consumers.LiteralConsumerError as error:
+        raise RuntimeTargetError(f"{target.rom}: {error}") from error
+    if tuple(_aligned_literal_sites(data, binding.lookup)) != binding.literals:
+        raise RuntimeTargetError(
+            f"{target.rom}: 16x16 ignition lookup literals differ from the hooked literals"
+        )
+    try:
         ignition_literal_consumers.require_consumers(data, rom=target.rom)
     except ignition_literal_consumers.LiteralConsumerError as error:
         raise RuntimeTargetError(f"{target.rom}: {error}") from error
 
 
-def _validate_vq37_ignition_halves(target, profile):
+def _validate_vq37_ignition_halves(
+    target: RuntimeTarget,
+    profile: rom_address_profiles.AddressProfile,
+) -> None:
     """Bind the VQ37 ignition families to the executed coordinator half.
 
     Bit 5 of the stock configuration byte sends the ignition coordinator

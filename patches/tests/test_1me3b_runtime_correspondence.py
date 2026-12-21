@@ -160,5 +160,6 @@ def test_1me3b_correspondence_targets_equal_the_address_profile():
             assert ledger[key] == address
 
     routine = profile.ignition_unreferenced_routine
+    assert routine is not None
     symbol_rows = {row["key"]: row for row in rows if row["domain"] == "map_symbol"}
     assert int(symbol_rows["ignition_unreferenced_routine"]["target"], 16) == routine.start

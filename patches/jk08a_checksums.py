@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compatibility API for the exact 7MFKAVN86 checksum layout."""
 
 from __future__ import annotations
@@ -36,21 +35,24 @@ ChecksumValues = rom_checksums.ChecksumValues
 ChecksumVerification = rom_checksums.ChecksumVerification
 
 
-def verify(image):
+def verify(image: bytes | bytearray) -> rom_checksums.ChecksumVerification:
     """Return stored and calculated values without mutating the image."""
     return rom_checksums.verify(image, LAYOUT)
 
 
-def require_valid(image, context="JK08A image"):
+def require_valid(
+    image: bytes | bytearray,
+    context: str = "JK08A image",
+) -> rom_checksums.ChecksumVerification:
     """Return verification or raise with every mismatched field."""
     return rom_checksums.require_valid(image, LAYOUT, context)
 
 
-def recalculate(image):
+def recalculate(image: bytes | bytearray) -> bytes:
     """Return a self-consistent image using the documented dependency order."""
     return rom_checksums.recalculate(image, LAYOUT)
 
 
-def checksum_byte_offsets():
+def checksum_byte_offsets() -> frozenset[int]:
     """Return the complete set of bytes owned by checksum references."""
     return rom_checksums.checksum_byte_offsets(LAYOUT)

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Apply a validated CAN telemetry layout to a complete runtime."""
 
 from __future__ import annotations
@@ -9,13 +8,17 @@ import sys
 from dataclasses import dataclass
 from itertools import chain
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import apply_map_switching as map_runtime
-from patches import (
+from patches import apply_map_switching as map_runtime  # noqa: E402
+from patches import (  # noqa: E402
     byte_diff,
     can_telemetry,
     can_telemetry_assembly,
@@ -26,7 +29,7 @@ from patches import (
     launch_control_layout,
     rom_checksums,
 )
-from patches import jk08a_checksums as canonical_checksums
+from patches import jk08a_checksums as canonical_checksums  # noqa: E402
 
 
 class PatchError(ValueError):
@@ -50,19 +53,32 @@ class PatchResult:
     code_entry_count: int
 
 
-def sha256(data):
+def sha256(data: bytes | bytearray | memoryview) -> str:
     return hashlib.sha256(bytes(data)).hexdigest()
 
 
-def default_output_path(source):
-    return map_runtime.default_output_path(source, "can-telemetry")
+def default_output_path(source: Path | str) -> Path:
+    return Path(map_runtime.default_output_path(source, "can-telemetry"))
 
 
-def _read_integer(data, address, width, byte_order="big"):
-    return int.from_bytes(data[address : address + width], byte_order)
+def _byte_order(value: str) -> Literal["big", "little"]:
+    if value == "big":
+        return "big"
+    if value == "little":
+        return "little"
+    raise PatchError(f"unsupported byte order {value!r}")
 
 
-def _require_complete_rolling_endpoint(source, layout, payloads, context):
+def _read_integer(data: bytes, address: int, width: int, byte_order: str = "big") -> int:
+    return int.from_bytes(data[address : address + width], _byte_order(byte_order))
+
+
+def _require_complete_rolling_endpoint(
+    source: bytes,
+    layout: launch_control_layout.Layout,
+    payloads: Mapping[str, bytes],
+    context: str,
+) -> None:
     for unit in layout.assembly_units:
         actual = source[unit.span.start : unit.span.end]
         if actual != payloads[unit.key]:
@@ -84,7 +100,11 @@ def _require_complete_rolling_endpoint(source, layout, payloads, context):
         raise PatchError(f"{context}: Rolling Launch configuration is invalid")
 
 
-def _require_telemetry_base(source, layout, context):
+def _require_telemetry_base(
+    source: bytes,
+    layout: can_telemetry_layout.Layout,
+    context: str,
+) -> None:
     for unit in layout.assembly_units:
         if source[unit.span.start : unit.span.end] != bytes([0xFF]) * unit.span.size:
             raise PatchError(f"{context}: telemetry unit {unit.key} is occupied")
@@ -103,12 +123,15 @@ def _require_telemetry_base(source, layout, context):
         if actual != hook.stock:
             raise PatchError(f"{context}: telemetry base hook {hook.key} differs")
     record = source[layout.mailbox_record_address : layout.mailbox_record_address + 4]
-    expected_record = layout.mailbox_record_stock.to_bytes(4, layout.byte_order)
+    expected_record = layout.mailbox_record_stock.to_bytes(4, _byte_order(layout.byte_order))
     if record != expected_record:
         raise PatchError(f"{context}: telemetry mailbox stock record differs")
 
 
-def _final_write_offsets(layout, checksum_layout=None):
+def _final_write_offsets(
+    layout: can_telemetry_layout.Layout,
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+) -> tuple[set[int], set[int]]:
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     composition = set(
         chain.from_iterable(
@@ -123,37 +146,35 @@ def _final_write_offsets(layout, checksum_layout=None):
     return composition | checksum, checksum
 
 
-def patch_image(
-    source,
+def _resolve_payload_inputs(
+    telemetry_layout: can_telemetry_layout.Layout,
+    telemetry_payloads: Mapping[str, bytes | bytearray | memoryview] | None,
+    launch_layout: launch_control_layout.Layout | None,
+    launch_payloads: Mapping[str, bytes] | None,
     *,
-    configuration=None,
-    telemetry_layout=None,
-    telemetry_payloads=None,
-    launch_layout=None,
-    launch_payloads=None,
-    require_rolling_endpoint=True,
-    source_name="<memory>",
-    expected_source_sha256=None,
-    checksum_layout=None,
-):
-    telemetry_layout = telemetry_layout or can_telemetry_layout.load_layout()
-    checksum_layout = checksum_layout or canonical_checksums.LAYOUT
-    try:
-        telemetry_payloads = can_telemetry_compose._validated_blobs(
-            telemetry_layout,
-            telemetry_payloads or can_telemetry_assembly.load_payloads(telemetry_layout),
+    require_rolling_endpoint: bool,
+) -> tuple[dict[str, bytes], launch_control_layout.Layout | None, Mapping[str, bytes] | None]:
+    resolved_telemetry = can_telemetry_compose.validated_blobs(
+        telemetry_layout,
+        telemetry_payloads or can_telemetry_assembly.load_payloads(telemetry_layout),
+    )
+    if require_rolling_endpoint:
+        resolved_launch_layout = launch_layout or launch_control_layout.load_layout()
+        resolved_launch_payloads = launch_payloads or launch_control_assembly.load_payloads(
+            resolved_launch_layout
         )
-        if require_rolling_endpoint:
-            launch_layout = launch_layout or launch_control_layout.load_layout()
-            launch_payloads = launch_payloads or launch_control_assembly.load_payloads(
-                launch_layout
-            )
-        elif launch_layout is not None or launch_payloads not in (None, {}):
-            raise ValueError("disabled Rolling Launch must not supply layout or payloads")
-    except (OSError, ValueError) as error:
-        raise PatchError(str(error)) from error
+        return resolved_telemetry, resolved_launch_layout, resolved_launch_payloads
+    if launch_layout is not None or launch_payloads not in (None, {}):
+        raise ValueError("disabled Rolling Launch must not supply layout or payloads")
+    return resolved_telemetry, None, None
 
-    source = bytes(source)
+
+def _validate_source_image(
+    source: bytes,
+    checksum_layout: rom_checksums.ChecksumLayout,
+    source_name: str,
+    expected_source_sha256: str | None,
+) -> tuple[str, rom_checksums.ChecksumVerification]:
     if len(source) != checksum_layout.rom_size:
         raise PatchError(
             f"{source_name}: source has {len(source)} bytes, expected {checksum_layout.rom_size}"
@@ -167,39 +188,16 @@ def patch_image(
         source_verification = rom_checksums.require_valid(source, checksum_layout, source_name)
     except rom_checksums.ChecksumError as error:
         raise PatchError(str(error)) from error
-    if require_rolling_endpoint:
-        _require_complete_rolling_endpoint(source, launch_layout, launch_payloads, source_name)
-    _require_telemetry_base(source, telemetry_layout, source_name)
+    return source_digest, source_verification
 
-    try:
-        model, configuration_bytes = can_telemetry_compose._validated_configuration(
-            configuration, layout=telemetry_layout, base=source
-        )
-        mailbox_record = model.mailbox_record()
-        composed = can_telemetry_compose._build_expected(
-            telemetry_layout,
-            source,
-            telemetry_payloads,
-            configuration_bytes,
-            mailbox_record,
-        )
-        composition_changed, _, instruction_count, entries = (
-            can_telemetry_compose._validate_composed(
-                telemetry_layout,
-                source,
-                composed,
-                telemetry_payloads,
-                configuration_bytes,
-                mailbox_record,
-            )
-        )
-        patched = bytes(rom_checksums.recalculate(composed, checksum_layout))
-        output_verification = rom_checksums.require_valid(
-            patched, checksum_layout, "CAN telemetry output"
-        )
-    except (rom_checksums.ChecksumError, ValueError) as error:
-        raise PatchError(str(error)) from error
 
+def _validate_patched_output(
+    source: bytes,
+    composed: bytes,
+    patched: bytes,
+    telemetry_layout: can_telemetry_layout.Layout,
+    checksum_layout: rom_checksums.ChecksumLayout,
+) -> tuple[int, int, int]:
     permitted, checksum_offsets = _final_write_offsets(telemetry_layout, checksum_layout)
     changed = byte_diff.diff_offsets(source, patched)
     outside = changed - permitted
@@ -210,6 +208,85 @@ def patch_image(
         raise PatchError(
             f"checksum recalculation changes telemetry byte at {min(outside_checksum):#x}"
         )
+    return len(changed), len(permitted), len(changed & checksum_offsets)
+
+
+def patch_image(  # noqa: PLR0913
+    source: bytes | bytearray | memoryview,
+    *,
+    configuration: can_telemetry.Configuration | bytes | bytearray | memoryview | None = None,
+    telemetry_layout: can_telemetry_layout.Layout | None = None,
+    telemetry_payloads: Mapping[str, bytes | bytearray | memoryview] | None = None,
+    launch_layout: launch_control_layout.Layout | None = None,
+    launch_payloads: Mapping[str, bytes] | None = None,
+    require_rolling_endpoint: bool = True,
+    source_name: str = "<memory>",
+    expected_source_sha256: str | None = None,
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+) -> PatchResult:
+    telemetry_layout = telemetry_layout or can_telemetry_layout.load_layout()
+    checksum_layout = checksum_layout or canonical_checksums.LAYOUT
+    try:
+        resolved_telemetry, resolved_launch_layout, resolved_launch_payloads = (
+            _resolve_payload_inputs(
+                telemetry_layout,
+                telemetry_payloads,
+                launch_layout,
+                launch_payloads,
+                require_rolling_endpoint=require_rolling_endpoint,
+            )
+        )
+    except (OSError, ValueError) as error:
+        raise PatchError(str(error)) from error
+
+    source_bytes = bytes(source)
+    source_digest, source_verification = _validate_source_image(
+        source_bytes, checksum_layout, source_name, expected_source_sha256
+    )
+    if resolved_launch_layout is not None and resolved_launch_payloads is not None:
+        _require_complete_rolling_endpoint(
+            source_bytes, resolved_launch_layout, resolved_launch_payloads, source_name
+        )
+    _require_telemetry_base(source_bytes, telemetry_layout, source_name)
+
+    try:
+        model, configuration_bytes = can_telemetry_compose.validated_configuration(
+            configuration, layout=telemetry_layout, base=source_bytes
+        )
+        mailbox_record = model.mailbox_record()
+        composed = can_telemetry_compose.build_expected(
+            telemetry_layout,
+            source_bytes,
+            resolved_telemetry,
+            configuration_bytes,
+            mailbox_record,
+        )
+        composition_changed, _, instruction_count, entries = (
+            can_telemetry_compose.validate_composed(
+                telemetry_layout,
+                source_bytes,
+                composed,
+                can_telemetry_compose.ExpectedComposition(
+                    blobs=resolved_telemetry,
+                    configuration=configuration_bytes,
+                    mailbox_record=mailbox_record,
+                ),
+            )
+        )
+        patched = bytes(rom_checksums.recalculate(composed, checksum_layout))
+        output_verification = rom_checksums.require_valid(
+            patched, checksum_layout, "CAN telemetry output"
+        )
+    except (rom_checksums.ChecksumError, ValueError) as error:
+        raise PatchError(str(error)) from error
+
+    final_changed, permitted_count, checksum_changed = _validate_patched_output(
+        source_bytes,
+        composed,
+        patched,
+        telemetry_layout,
+        checksum_layout,
+    )
     if (
         patched[telemetry_layout.configuration.start : telemetry_layout.configuration.end]
         != configuration_bytes
@@ -228,19 +305,19 @@ def patch_image(
         source_checksums=source_verification.stored,
         output_checksums=output_verification.stored,
         composition_changed_bytes=composition_changed,
-        final_changed_bytes=len(changed),
-        permitted_write_bytes=len(permitted),
-        checksum_changed_bytes=len(changed & checksum_offsets),
+        final_changed_bytes=final_changed,
+        permitted_write_bytes=permitted_count,
+        checksum_changed_bytes=checksum_changed,
         instruction_count=instruction_count,
         code_entry_count=entries,
     )
 
 
-def _format_checksums(values):
+def _format_checksums(values: rom_checksums.ChecksumValues) -> str:
     return ",".join(f"{name}={value:#x}" for name, value in values.items())
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="checksum-valid complete Rolling Launch ROM")
     parser.add_argument("--output", type=Path, help="output path beside INPUT")

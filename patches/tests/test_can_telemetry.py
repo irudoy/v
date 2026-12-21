@@ -1,11 +1,12 @@
 import copy
-import hashlib
 import json
 import os
 import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from typing import Any, cast
+from unittest import mock
 
 from patches import (
     can_telemetry,
@@ -58,12 +59,11 @@ class CanTelemetryContractTest(unittest.TestCase):
                     identity[_field] = _value
                     return identity
 
-                can_telemetry_assembly._manifest_identity = drifted
-                try:
-                    with self.assertRaises(ValueError):
-                        can_telemetry_assembly.validate_assembly_sources(self.layout)
-                finally:
-                    can_telemetry_assembly._manifest_identity = base
+                with (
+                    mock.patch.object(can_telemetry_assembly, "_manifest_identity", drifted),
+                    self.assertRaises(ValueError),
+                ):
+                    can_telemetry_assembly.validate_assembly_sources(self.layout)
         self.assertEqual(
             base(self.manifest),
             {
@@ -238,7 +238,7 @@ class CanTelemetryContractTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             tmp_root = Path(directory)
             path = tmp_root / can_telemetry_profile.DEFAULT_SPECIFICATION.name
-            outputs = {
+            outputs: dict[str, Any] = {
                 "tables": tmp_root / can_telemetry_profile.DEFAULT_TABLES.name,
                 "schema": tmp_root / can_telemetry_profile.DEFAULT_SCHEMA.name,
                 "identity": tmp_root / can_telemetry_profile.DEFAULT_IDENTITY.name,
@@ -315,7 +315,7 @@ class CanTelemetryContractTest(unittest.TestCase):
             can_telemetry.Configuration(True, 0x6F1, 1),
             can_telemetry.Configuration(True, 0x7FF, 1),
             can_telemetry.Configuration(True, 0x6F0, 0),
-            can_telemetry.Configuration(1, 0x6F0, 1),
+            can_telemetry.Configuration(cast("Any", 1), 0x6F0, 1),
         )
         for configuration in invalid:
             with self.subTest(configuration=configuration):
@@ -466,7 +466,7 @@ class DynamicWatchCatalogTest(unittest.TestCase):
         from patches import can_telemetry_watch_catalog
         from tools.logs import can_telemetry_schema
 
-        catalog = can_telemetry_watch_catalog.build_catalog()
+        catalog: dict[str, Any] = can_telemetry_watch_catalog.build_catalog()
         params = {item["name"]: item for item in catalog["parameters"]}
 
         self.assertEqual(params["ri_cut_enable"]["address"], "0xFFFF6204")

@@ -17,7 +17,9 @@ INVALID = ("", "0", "119", "121", "239", "241", "-1", "+240", "240 ", "120.0", "
 
 def image_inputs():
     spec = importlib.util.spec_from_file_location("image_inputs", TOOL / "image_inputs.py")
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    sys.modules["image_inputs"] = module
     spec.loader.exec_module(module)
     return module
 
@@ -53,9 +55,11 @@ def runner_environment(tmp_path, value):
         f"#!{sys.executable}\n"
         "import json,os,sys\nfrom pathlib import Path\n"
         "with open(os.environ['VQ_TIMEOUT_TEST_CALLS'],'a') as out:\n"
-        " out.write(json.dumps(dict(args=sys.argv[1:],context=os.environ.get('DOCKER_CONTEXT'),host=os.environ.get('DOCKER_HOST')))+'\\n')\n"
+        " out.write(json.dumps(dict(args=sys.argv[1:],context=os.environ.get('DOCKER_CONTEXT'),"
+        "host=os.environ.get('DOCKER_HOST')))+'\\n')\n"
         "args=sys.argv[1:]\nassert args[:2]==['--context','default']\nargs=args[2:]\n"
-        "if args[0]=='image': print(json.dumps(dict(id='sha256:'+'d'*64,config=dict(Labels=dict([os.environ['VQ_TIMEOUT_TEST_LABEL'].split('=',1)])))))\n"
+        "if args[0]=='image': print(json.dumps(dict(id='sha256:'+'d'*64,"
+        "config=dict(Labels=dict([os.environ['VQ_TIMEOUT_TEST_LABEL'].split('=',1)])))))\n"
         "if args[0]=='run': Path(args[args.index('--cidfile')+1]).write_text('f'*64)\n"
     )
     fake.chmod(0o755)
@@ -83,6 +87,7 @@ def test_runner_forwards_declared_limit_to_same_readonly_container(tmp_path, val
         capture_output=True,
         text=True,
         timeout=30,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     calls = [json.loads(line) for line in calls_path.read_text().splitlines()]
@@ -123,9 +128,14 @@ def test_runner_forwards_declared_limit_to_same_readonly_container(tmp_path, val
 
 @pytest.mark.parametrize("value", INVALID)
 def test_runner_refuses_invalid_limits_without_docker(tmp_path, value):
-    environment, calls_path, checkout, tool = runner_environment(tmp_path, value)
+    environment, calls_path, _checkout, tool = runner_environment(tmp_path, value)
     result = subprocess.run(
-        [str(tool / "run.sh")], env=environment, capture_output=True, text=True, timeout=30
+        [str(tool / "run.sh")],
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
     )
     assert result.returncode == 2
     assert "must be 120 or 240" in result.stderr

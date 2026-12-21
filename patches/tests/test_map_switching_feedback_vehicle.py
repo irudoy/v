@@ -3,6 +3,7 @@ import hashlib
 import tomllib
 import unittest
 from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -101,9 +102,7 @@ def _trace_feedback(path):
                 "taps": taps,
                 "pulse_starts_ms": [dashboard[first][0] for first, _ in pulses],
                 "pulse_on_frames": [stop - first for first, stop in pulses],
-                "pulse_off_frames": [
-                    later[0] - earlier[1] for earlier, later in zip(pulses, pulses[1:])
-                ],
+                "pulse_off_frames": [later[0] - earlier[1] for earlier, later in pairwise(pulses)],
                 "tap_failed_frames": [
                     stop - first for first, stop in failed if begin < dashboard[first][0] < commit
                 ],
@@ -446,7 +445,7 @@ class AscdMainVehicleTest(unittest.TestCase):
         self.assertEqual(mask & (mask - 1), 0)
         self.assertEqual(len(sequence), count + 1)
         self.assertEqual(sorted(set(sequence)), result["byte2_values"])
-        self.assertEqual({left ^ right for left, right in zip(sequence, sequence[1:])}, {mask})
+        self.assertEqual({left ^ right for left, right in pairwise(sequence)}, {mask})
 
     def test_decoded_code_reaches_the_stable_code(self):
         rom = self.rom

@@ -1,8 +1,8 @@
 """Calibration ranges partition the builder window on every registered ROM."""
 
 import tomllib
-from functools import cache, lru_cache
-from itertools import chain
+from functools import cache
+from itertools import chain, pairwise
 from pathlib import Path
 
 import pytest
@@ -37,7 +37,7 @@ def definition_switches(rom):
 def test_ranges_are_ordered_disjoint_and_builder_owned_elsewhere(rom):
     ranges = calibration_ranges.load(rom)
     ordered = ranges.ranges
-    assert all(left.end <= right.start for left, right in zip(ordered, ordered[1:]))
+    assert all(left.end <= right.start for left, right in pairwise(ordered))
     for item in ranges.window:
         assert item.start >= calibration_ranges.WINDOW_START
         assert item.end <= calibration_ranges.WINDOW_END

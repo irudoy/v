@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compose the exact JK08A CAN telemetry verification endpoint in memory."""
 
 from __future__ import annotations
@@ -7,14 +6,18 @@ import argparse
 import hashlib
 import sys
 from dataclasses import dataclass
-from itertools import chain
+from itertools import chain, pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     byte_diff,
     can_telemetry,
     can_telemetry_assembly,
@@ -22,7 +25,19 @@ from patches import (
     can_telemetry_profile,
     launch_control_compose,
 )
-from patches import map_switching_layout as common
+from patches import map_switching_layout as common  # noqa: E402
+
+_SH7058_ROMS = frozenset({"JK08A", "JK00C", "JK00D", "JK78C"})
+_SH7059_ROMS = frozenset({"1EK7A", "1ND0A", "1ND3B", "1ME3B", "JU66B"})
+_SH7058_TX_TYPES = frozenset({3, 4})
+_SH7059_TX_TYPES = frozenset({3, 4, 0x23, 0x53, 0xA3, 0xB3, 0xC3})
+
+
+@dataclass(frozen=True)
+class ExpectedComposition:
+    blobs: Mapping[str, bytes]
+    configuration: bytes
+    mailbox_record: bytes
 
 
 @dataclass(frozen=True)
@@ -39,11 +54,21 @@ class Composition:
     checksums_recalculated: bool = False
 
 
-def build_base_composition():
+def _byte_order(value: str) -> Literal["big", "little"]:
+    if value == "big":
+        return "big"
+    if value == "little":
+        return "little"
+    raise ValueError(f"unsupported byte order {value!r}")
+
+
+def build_base_composition() -> bytes:
     return launch_control_compose.compose().data
 
 
-def composition_write_ranges(layout):
+def composition_write_ranges(
+    layout: can_telemetry_layout.Layout,
+) -> tuple[common.AddressRange, ...]:
     ranges = [
         common.AddressRange(unit.span.start, unit.span.end, f"assembly.{unit.key}")
         for unit in layout.assembly_units
@@ -61,13 +86,16 @@ def composition_write_ranges(layout):
         for hook in layout.hooks
     )
     ranges.sort(key=lambda item: (item.start, item.end, item.key))
-    for left, right in zip(ranges, ranges[1:]):
+    for left, right in pairwise(ranges):
         if left.overlaps(right):
             raise ValueError(f"telemetry writes overlap: {left.key} and {right.key}")
     return tuple(ranges)
 
 
-def _validated_blobs(layout, blobs):
+def validated_blobs(
+    layout: can_telemetry_layout.Layout,
+    blobs: Mapping[str, bytes | bytearray | memoryview],
+) -> dict[str, bytes]:
     expected = set(layout.assembly_unit_by_key)
     if set(blobs) != expected:
         raise ValueError(
@@ -80,7 +108,39 @@ def _validated_blobs(layout, blobs):
     }
 
 
-def _validate_can_ids(layout, base, model):
+def _stock_mailbox_table_spec(rom: str) -> tuple[int, frozenset[int]]:
+    if rom in _SH7058_ROMS:
+        return 30, _SH7058_TX_TYPES
+    if rom in _SH7059_ROMS:
+        return 36, _SH7059_TX_TYPES
+    raise ValueError(
+        f"{rom}: stock HCAN1 mailbox format has not been reviewed; telemetry is unavailable"
+    )
+
+
+def _stock_record_direction(
+    rom: str,
+    address: int,
+    kind: int,
+    transmit_types: frozenset[int],
+) -> str | None:
+    if kind == 5:
+        return None
+    if kind in (1, 2):
+        return "RX"
+    if kind in transmit_types:
+        return "TX"
+    raise ValueError(
+        f"{rom}: unreviewed stock HCAN1 record type "
+        f"{kind:#04x} at {address:#x}; telemetry is unavailable"
+    )
+
+
+def _validate_can_ids(
+    layout: can_telemetry_layout.Layout,
+    base: bytes,
+    model: can_telemetry.Configuration,
+) -> None:
     identifiers = [(f"frame{offset}", model.can_id + offset) for offset in range(10)] + [
         ("control", model.control_can_id)
     ]
@@ -91,38 +151,20 @@ def _validate_can_ids(layout, base, model):
                 "must be below 0x700 (reserved diagnostic range)"
             )
 
-    if layout.rom in {"JK08A", "JK00C", "JK00D", "JK78C"}:
-        record_count = 30
-        transmit_types = {3, 4}
-    elif layout.rom in {"1EK7A", "1ND0A", "1ND3B", "1ME3B", "JU66B"}:
-        record_count = 36
-        transmit_types = {3, 4, 0x23, 0x53, 0xA3, 0xB3, 0xC3}
-    else:
-        raise ValueError(
-            f"{layout.rom}: stock HCAN1 mailbox format has not been reviewed; "
-            "telemetry is unavailable"
-        )
-
+    record_count, transmit_types = _stock_mailbox_table_spec(layout.rom)
     # Record i configures physical mailbox i + 1. The SH7059 initializer
     # aliases high-nibble types and indices above 30 to physical mailbox 1.
     start = layout.mailbox_record_address - (layout.mailbox_index - 1) * 4
     if start < 0 or start + record_count * 4 > len(base):
         raise ValueError(f"{layout.rom}: stock HCAN1 mailbox table is outside the image")
+    order = _byte_order(layout.byte_order)
     for index in range(record_count):
         address = start + index * 4
         kind = base[address]
-        if kind == 5:
+        direction = _stock_record_direction(layout.rom, address, kind, transmit_types)
+        if direction is None:
             continue
-        if kind in (1, 2):
-            direction = "RX"
-        elif kind in transmit_types:
-            direction = "TX"
-        else:
-            raise ValueError(
-                f"{layout.rom}: unreviewed stock HCAN1 record type "
-                f"{kind:#04x} at {address:#x}; telemetry is unavailable"
-            )
-        stock_id = int.from_bytes(base[address + 2 : address + 4], layout.byte_order) >> 5
+        stock_id = int.from_bytes(base[address + 2 : address + 4], order) >> 5
         mailbox = 1 if kind & 0xF0 or index > 30 else index + 1
         for role, identifier in identifiers:
             if identifier == stock_id:
@@ -133,7 +175,12 @@ def _validate_can_ids(layout, base, model):
                 )
 
 
-def _validated_configuration(configuration, *, layout, base):
+def validated_configuration(
+    configuration: can_telemetry.Configuration | bytes | bytearray | memoryview | None,
+    *,
+    layout: can_telemetry_layout.Layout,
+    base: bytes,
+) -> tuple[can_telemetry.Configuration, bytes]:
     manifest = can_telemetry_profile.load_manifest()
     if configuration is None:
         configuration = can_telemetry.default_configuration()
@@ -149,8 +196,15 @@ def _validated_configuration(configuration, *, layout, base):
     return model, data
 
 
-def _build_expected(layout, base, blobs, configuration, mailbox_record):
+def build_expected(
+    layout: can_telemetry_layout.Layout,
+    base: bytes,
+    blobs: Mapping[str, bytes],
+    configuration: bytes,
+    mailbox_record: bytes,
+) -> bytes:
     data = bytearray(base)
+    order = _byte_order(layout.byte_order)
     for unit in layout.assembly_units:
         data[unit.span.start : unit.span.end] = blobs[unit.key]
     data[layout.configuration.start : layout.configuration.end] = configuration
@@ -158,12 +212,16 @@ def _build_expected(layout, base, blobs, configuration, mailbox_record):
     data[start : start + 4] = mailbox_record
     for hook in layout.hooks:
         data[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
-            hook.width, layout.byte_order
+            hook.width, order
         )
     return bytes(data)
 
 
-def _validate_write_set(base, composed, ranges):
+def _validate_write_set(
+    base: bytes,
+    composed: bytes,
+    ranges: Iterable[common.AddressRange],
+) -> tuple[int, int]:
     permitted = set(chain.from_iterable(range(item.start, item.end) for item in ranges))
     changed = byte_diff.diff_offsets(base, composed)
     outside = changed - permitted
@@ -172,11 +230,15 @@ def _validate_write_set(base, composed, ranges):
     return len(changed), len(permitted)
 
 
-def _validate_instruction_placement(layout, composed, blobs):
+def _validate_instruction_placement(
+    layout: can_telemetry_layout.Layout,
+    composed: bytes,
+    blobs: Mapping[str, bytes],
+) -> tuple[int, int]:
     parsed = can_telemetry_assembly.validate_assembly_sources(layout)
     can_telemetry_assembly.validate_instruction_semantics(layout, parsed, blobs)
     instructions = 0
-    entries = set()
+    entries: set[int] = set()
     for unit in layout.assembly_units:
         unit_instructions = {
             item.address for item in parsed[unit.key].statements if item.kind == "instruction"
@@ -203,57 +265,89 @@ def _validate_instruction_placement(layout, composed, blobs):
     return instructions, len(entries)
 
 
-def _validate_composed(layout, base, composed, blobs, configuration, mailbox_record):
+def validate_composed(
+    layout: can_telemetry_layout.Layout,
+    base: bytes,
+    composed: bytes,
+    expected_parts: ExpectedComposition,
+) -> tuple[int, int, int, int]:
     if len(composed) != len(base):
         raise ValueError("telemetry composition length differs from its base")
-    expected = _build_expected(layout, base, blobs, configuration, mailbox_record)
+    expected = build_expected(
+        layout,
+        base,
+        expected_parts.blobs,
+        expected_parts.configuration,
+        expected_parts.mailbox_record,
+    )
     if composed != expected:
         first = byte_diff.first_diff_offset(composed, expected)
         raise ValueError(f"telemetry composition differs at {first:#x}")
+    order = _byte_order(layout.byte_order)
     for hook in layout.hooks:
-        actual = int.from_bytes(
-            composed[hook.address : hook.address + hook.width], layout.byte_order
-        )
+        actual = int.from_bytes(composed[hook.address : hook.address + hook.width], order)
         if actual != hook.replacement:
             raise ValueError(f"{hook.key}: composed hook differs")
     start = layout.mailbox_record_address
-    if composed[start : start + 4] != mailbox_record:
+    if composed[start : start + 4] != expected_parts.mailbox_record:
         raise ValueError(f"mailbox-{layout.mailbox_index} record differs")
     if (
         composed[layout.reserved_rom.start : layout.reserved_rom.end]
         != bytes([0xFF]) * layout.reserved_rom.size
     ):
         raise ValueError("telemetry future ROM reserve is not erased")
-    instructions, entries = _validate_instruction_placement(layout, composed, blobs)
+    instructions, entries = _validate_instruction_placement(layout, composed, expected_parts.blobs)
     changed, permitted = _validate_write_set(base, composed, composition_write_ranges(layout))
     return changed, permitted, instructions, entries
 
 
-def compose(layout=None, base=None, blobs=None, configuration=None):
+def compose(
+    layout: can_telemetry_layout.Layout | None = None,
+    base: bytes | bytearray | memoryview | None = None,
+    blobs: Mapping[str, bytes | bytearray | memoryview] | None = None,
+    configuration: can_telemetry.Configuration | bytes | bytearray | memoryview | None = None,
+) -> Composition:
     layout = layout or can_telemetry_layout.load_layout()
-    base = build_base_composition() if base is None else bytes(base)
-    base = can_telemetry_layout.validate_base_composition(layout, base)
-    blobs = _validated_blobs(layout, blobs or can_telemetry_assembly.load_payloads(layout))
-    model, configuration = _validated_configuration(configuration, layout=layout, base=base)
+    base_bytes = build_base_composition() if base is None else bytes(base)
+    base_bytes = can_telemetry_layout.validate_base_composition(layout, base_bytes)
+    validated_unit_blobs = validated_blobs(
+        layout, blobs or can_telemetry_assembly.load_payloads(layout)
+    )
+    model, configuration_bytes = validated_configuration(
+        configuration, layout=layout, base=base_bytes
+    )
     mailbox_record = model.mailbox_record()
-    data = _build_expected(layout, base, blobs, configuration, mailbox_record)
-    changed, permitted, instructions, entries = _validate_composed(
-        layout, base, data, blobs, configuration, mailbox_record
+    data = build_expected(
+        layout, base_bytes, validated_unit_blobs, configuration_bytes, mailbox_record
+    )
+    changed, permitted, instructions, entries = validate_composed(
+        layout,
+        base_bytes,
+        data,
+        ExpectedComposition(
+            blobs=validated_unit_blobs,
+            configuration=configuration_bytes,
+            mailbox_record=mailbox_record,
+        ),
     )
     output_sha256 = hashlib.sha256(data).hexdigest()
     if (
         model == can_telemetry.default_configuration()
-        and layout.expected_composition_sha256 != "0" * 64
-        and output_sha256 != layout.expected_composition_sha256
+        and layout.expected_composition_sha256
+        not in {
+            "0" * 64,
+            output_sha256,
+        }
     ):
         raise ValueError(
-            f"default telemetry composition SHA-256 is {output_sha256}, expected {layout.expected_composition_sha256}"
+            f"default telemetry composition SHA-256 is {output_sha256}, "
+            f"expected {layout.expected_composition_sha256}"
         )
     return Composition(
         data=data,
-        base_sha256=hashlib.sha256(base).hexdigest(),
+        base_sha256=hashlib.sha256(base_bytes).hexdigest(),
         sha256=output_sha256,
-        configuration=configuration,
+        configuration=configuration_bytes,
         mailbox_record=mailbox_record,
         changed_bytes=changed,
         permitted_write_bytes=permitted,
@@ -262,7 +356,7 @@ def compose(layout=None, base=None, blobs=None, configuration=None):
     )
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--payloads", type=Path, default=can_telemetry_assembly.DEFAULT_PAYLOADS)
     args = parser.parse_args(argv)
@@ -282,6 +376,10 @@ def main(argv=None):
     )
     print("flashable=false checksums_recalculated=false no ROM file was written")
 
+
+_validated_blobs = validated_blobs
+_validated_configuration = validated_configuration
+_build_expected = build_expected
 
 if __name__ == "__main__":
     main()

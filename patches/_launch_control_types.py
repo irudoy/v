@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import IntEnum, IntFlag
+from itertools import pairwise
 
 CONFIG_MAGIC = b"LCCF"
 CONFIG_SCHEMA_VERSION = 1
@@ -16,9 +17,12 @@ CONFIG_HEAD_FORMAT = ">4s6B10HhBBHHBB4H"
 SLOT_FORMAT = ">3H4BH"
 CONFIG_FORMAT = CONFIG_HEAD_FORMAT + SLOT_FORMAT[1:] * SLOT_COUNT + "H"
 CONFIG_SIZE = struct.calcsize(CONFIG_FORMAT)
-assert struct.calcsize(CONFIG_HEAD_FORMAT) == SLOT_OFFSET
-assert struct.calcsize(SLOT_FORMAT) == SLOT_SIZE
-assert CONFIG_SIZE == 110
+if struct.calcsize(CONFIG_HEAD_FORMAT) != SLOT_OFFSET:
+    raise RuntimeError("CONFIG_HEAD_FORMAT size mismatch")
+if struct.calcsize(SLOT_FORMAT) != SLOT_SIZE:
+    raise RuntimeError("SLOT_FORMAT size mismatch")
+if CONFIG_SIZE != 110:
+    raise RuntimeError("CONFIG_SIZE mismatch")
 
 TRIM_MAX = 40
 FLOOR_COMMAND_MAX = 120
@@ -145,6 +149,22 @@ def _integer(value: object, low: int, high: int) -> bool:
     return isinstance(value, int) and not isinstance(value, bool) and low <= value <= high
 
 
+def _is_bool(value: object) -> bool:
+    return isinstance(value, bool)
+
+
+def _is_tuple(value: object) -> bool:
+    return isinstance(value, tuple)
+
+
+def _empty_flags() -> Flag:
+    return Flag(0)
+
+
+def _empty_adjust_flags() -> AdjustFlag:
+    return AdjustFlag(0)
+
+
 def trim_efficiency(value: int) -> int:
     if not _integer(value, 0, 255):
         raise ValueError("F value lies outside one byte")
@@ -165,7 +185,7 @@ class EfficiencyTable:
 
     def is_valid(self) -> bool:
         return (
-            isinstance(self.values, tuple)
+            _is_tuple(self.values)
             and len(self.values) == 41
             and self.values[0] == U_ONE
             and all(_integer(value, 1, U_ONE) for value in self.values)
@@ -200,12 +220,12 @@ class EfficiencyTable:
             or any(not _integer(x, 0, 255) for x in (*axis, *values))
             or axis[0] != 0
             or axis[-1] < TRIM_MAX
-            or any(a >= b for a, b in zip(axis, axis[1:]))
+            or any(a >= b for a, b in pairwise(axis))
         ):
             raise ValueError("trim efficiency axis must increase from 0 through 40")
         result = [U_ONE]
         for trim in range(1, TRIM_MAX + 1):
-            for i, (low, high) in enumerate(zip(axis, axis[1:])):
+            for i, (low, high) in enumerate(pairwise(axis)):
                 if low <= trim <= high:
                     value = values[i] + (values[i + 1] - values[i]) * (trim - low) // (high - low)
                     result.append(trim_efficiency(value))
@@ -322,17 +342,14 @@ class Calibration:
         )
         if not all(_integer(val, low, high) for val, low, high in ranges):
             return False
-        if self.coolant_min > self.coolant_max:
-            return False
-        if self.rolling_min_speed < self.stationary_max_speed:
-            return False
-        if self.rolling_max_speed and self.rolling_max_speed < self.rolling_min_speed:
-            return False
-        if not (self.min_rpm_native < self.live_rpm_min_native <= self.live_rpm_max_native):
-            return False
-        if not (-self.abort_above < self.target_speed_offset < self.abort_below):
-            return False
-        if not isinstance(self.slots, tuple) or len(self.slots) != SLOT_COUNT:
+        ordered = (
+            self.coolant_min <= self.coolant_max
+            and self.rolling_min_speed >= self.stationary_max_speed
+            and (not self.rolling_max_speed or self.rolling_max_speed >= self.rolling_min_speed)
+            and (self.min_rpm_native < self.live_rpm_min_native <= self.live_rpm_max_native)
+            and (-self.abort_above < self.target_speed_offset < self.abort_below)
+        )
+        if not ordered or not _is_tuple(self.slots) or len(self.slots) != SLOT_COUNT:
             return False
         return all(
             isinstance(slot, Slot)
@@ -394,42 +411,73 @@ class Calibration:
     def from_bytes(cls, data: bytes) -> Calibration:
         if len(data) != CONFIG_SIZE:
             raise ValueError(f"LCCF configuration is {len(data)} bytes, expected {CONFIG_SIZE}")
-        v = struct.unpack(CONFIG_FORMAT, data)
-        head_names = (
-            "magic",
-            "schema_version",
-            "stationary_enable_mask",
-            "rolling_enable_mask",
-            "coolant_min",
-            "coolant_max",
-            "speed_frame_age_limit",
-            "stationary_max_speed",
-            "rolling_min_speed",
-            "rolling_max_speed",
-            "min_rpm_native",
-            "stationary_min_pedal",
-            "rolling_min_pedal",
-            "stationary_trim_band_native",
-            "rpm_step_native",
-            "live_rpm_min_native",
-            "live_rpm_max_native",
-            "target_speed_offset",
-            "window_width",
-            "window_top",
-            "u_rate_limit",
-            "integrator_limit",
-            "abort_above",
-            "abort_below",
-            "stationary_timeout_ticks",
-            "rolling_timeout_ticks",
-            "rearm_ticks",
-            "head_sentinel",
-        )
-        head_count = len(head_names)
+        (
+            magic,
+            schema_version,
+            stationary_enable_mask,
+            rolling_enable_mask,
+            coolant_min,
+            coolant_max,
+            speed_frame_age_limit,
+            stationary_max_speed,
+            rolling_min_speed,
+            rolling_max_speed,
+            min_rpm_native,
+            stationary_min_pedal,
+            rolling_min_pedal,
+            stationary_trim_band_native,
+            rpm_step_native,
+            live_rpm_min_native,
+            live_rpm_max_native,
+            target_speed_offset,
+            window_width,
+            window_top,
+            u_rate_limit,
+            integrator_limit,
+            abort_above,
+            abort_below,
+            stationary_timeout_ticks,
+            rolling_timeout_ticks,
+            rearm_ticks,
+            head_sentinel,
+        ) = struct.unpack_from(CONFIG_HEAD_FORMAT, data, 0)
         slots = tuple(
-            Slot(*v[head_count + 8 * i : head_count + 8 * (i + 1)]) for i in range(SLOT_COUNT)
+            Slot(*struct.unpack_from(SLOT_FORMAT, data, SLOT_OFFSET + i * SLOT_SIZE))
+            for i in range(SLOT_COUNT)
         )
-        return cls(**dict(zip(head_names, v[:head_count])), slots=slots, tail_sentinel=v[-1])
+        (tail_sentinel,) = struct.unpack_from(">H", data, SLOT_OFFSET + SLOT_COUNT * SLOT_SIZE)
+        return cls(
+            stationary_enable_mask=stationary_enable_mask,
+            rolling_enable_mask=rolling_enable_mask,
+            coolant_min=coolant_min,
+            coolant_max=coolant_max,
+            speed_frame_age_limit=speed_frame_age_limit,
+            stationary_max_speed=stationary_max_speed,
+            rolling_min_speed=rolling_min_speed,
+            rolling_max_speed=rolling_max_speed,
+            min_rpm_native=min_rpm_native,
+            stationary_min_pedal=stationary_min_pedal,
+            rolling_min_pedal=rolling_min_pedal,
+            stationary_trim_band_native=stationary_trim_band_native,
+            rpm_step_native=rpm_step_native,
+            live_rpm_min_native=live_rpm_min_native,
+            live_rpm_max_native=live_rpm_max_native,
+            target_speed_offset=target_speed_offset,
+            window_width=window_width,
+            window_top=window_top,
+            u_rate_limit=u_rate_limit,
+            integrator_limit=integrator_limit,
+            abort_above=abort_above,
+            abort_below=abort_below,
+            stationary_timeout_ticks=stationary_timeout_ticks,
+            rolling_timeout_ticks=rolling_timeout_ticks,
+            rearm_ticks=rearm_ticks,
+            magic=magic,
+            schema_version=schema_version,
+            head_sentinel=head_sentinel,
+            slots=slots,
+            tail_sentinel=tail_sentinel,
+        )
 
 
 @dataclass(frozen=True)
@@ -462,7 +510,7 @@ class Inputs:
 class RuntimeState:
     phase: Phase = Phase.IDLE
     abort_reason: AbortReason = AbortReason.NONE
-    flags: Flag = Flag(0)
+    flags: Flag = field(default_factory=_empty_flags)
     active_index_snapshot: int = 0
     branch: Branch = Branch.NONE
     run_ticks: int = 0
@@ -497,7 +545,7 @@ class RuntimeState:
     tach_display_timer: int = 0
     tach_display_rpm_native: int = 0
     prev_adjust_button: int = BUTTON_RELEASED
-    adjust_status: AdjustFlag = AdjustFlag(0)
+    adjust_status: AdjustFlag = field(default_factory=_empty_adjust_flags)
 
     @property
     def wire_mode_trim(self) -> int:

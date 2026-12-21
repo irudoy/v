@@ -6,22 +6,32 @@ import hashlib
 import re
 import tomllib
 from dataclasses import dataclass, field
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING, ParamSpec, TypeVar
 
 from patches import (
-    can_telemetry_layout,
     can_telemetry_profile,
-    launch_control_layout,
-    live_tuning_layout,
-    map_switching_layout,
     rom_address_profiles,
-    rom_checksums,
-    rotational_idle_layout,
     runtime_bindings,
     target_symbols,
 )
-from tools.mapkit import rom as romkit
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from patches import (
+        can_telemetry_layout,
+        launch_control_layout,
+        map_switching_layout,
+        rom_checksums,
+    )
+    from patches.live_tuning_layout import Layout as LiveTuningLayout
+    from patches.rotational_idle_layout import Layout as RotationalIdleLayout
+    from tools.mapkit import rom as romkit
+
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("runtime-target-payloads.toml")
 EXACT_FAMILY = "sh7058_7mfkavn86"
@@ -60,10 +70,10 @@ IGNITION_STATE_ADAPTER_SOURCE = "map-switching-ignition-state-adapter.s"
 IGNITION_STATE_TEMPLATE_LAYOUT = "1nd"
 IGNITION_STATE_TEMPLATE_LOOKUP = 0x000285B4
 IGNITION_STATE_FAMILY_NAMES = {
-    "ignition_surface_state_3": ("Ignition Timing Surface - VVEL State Code 3"),
-    "ignition_surface_state_4": ("Ignition Timing Surface - VVEL State Code 4"),
-    "ignition_surface_state_5": ("Ignition Timing Surface - VVEL State Code 5"),
-    "ignition_surface_state_6_7": ("Ignition Timing Surface - VVEL State Codes 6 and 7"),
+    "ignition_surface_state_3": "Ignition Timing Surface - VVEL State Code 3",
+    "ignition_surface_state_4": "Ignition Timing Surface - VVEL State Code 4",
+    "ignition_surface_state_5": "Ignition Timing Surface - VVEL State Code 5",
+    "ignition_surface_state_6_7": "Ignition Timing Surface - VVEL State Codes 6 and 7",
 }
 
 # The selector host aborts while the MAIN switch bit of the ASCD flag byte is
@@ -89,29 +99,29 @@ class RuntimeTargetError(ValueError):
     """Raised when a target projection or payload lock is incomplete."""
 
 
-def _binding(read, *args):
+def _binding(read: Callable[_P, _R], *args: _P.args, **kwargs: _P.kwargs) -> _R:
     """Read a generated binding without loading the knowledge model."""
     try:
-        return read(*args)
+        return read(*args, **kwargs)
     except runtime_bindings.RuntimeBindingsError as error:
         raise RuntimeTargetError(f"runtime bindings: {error}") from error
 
 
 @cache
-def canonical_symbols(feature):
+def canonical_symbols(feature: str) -> dict[str, int]:
     """{key: value} of the JK08A target of a feature: symbol addresses,
     numbers, and record words."""
     return _binding(runtime_bindings.canonical_symbols, feature)
 
 
 @cache
-def map_hook_keys(rom):
+def map_hook_keys(rom: str) -> dict[int, str]:
     """{JK08A hook word: key} of the map hooks of the layout of a ROM."""
     return _binding(runtime_bindings.map_hook_keys, rom)
 
 
 @cache
-def ignition_state_template():
+def ignition_state_template() -> dict[str, tuple[int, int]]:
     """{family key: (table, pointer table)} that the ignition state adapter
     source names: the table base of each state-code family on the template
     layout and the pointer table of its storage there, less the ROM
@@ -143,9 +153,9 @@ class RuntimeTarget:
     map_payloads: dict[str, bytes]
     rolling_payloads: dict[str, bytes]
     telemetry_payloads: dict[str, bytes]
-    rotational_idle_layout: rotational_idle_layout.Layout | None = None
+    rotational_idle_layout: RotationalIdleLayout | None = None
     rotational_idle_payloads: dict[str, bytes] = field(default_factory=dict)
-    live_tuning_layout: live_tuning_layout.Layout | None = None
+    live_tuning_layout: LiveTuningLayout | None = None
     live_tuning_payloads: dict[str, bytes] | None = None
 
 
@@ -162,11 +172,11 @@ class BitMove:
     configuration: int | None
 
 
-def _sha256(data):
+def _sha256(data: bytes | bytearray | memoryview) -> str:
     return hashlib.sha256(bytes(data)).hexdigest()
 
 
-def _require_sha256(value, context):
+def _require_sha256(value: object, context: str) -> str:
     if (
         not isinstance(value, str)
         or len(value) != 64
@@ -176,11 +186,11 @@ def _require_sha256(value, context):
     return value
 
 
-def _decode_payloads(row, context, *, allow_empty=False):
+def _decode_payloads(row: object, context: str, *, allow_empty: bool = False) -> dict[str, bytes]:
     if not isinstance(row, dict) or (not row and not allow_empty):
         qualifier = "a table" if allow_empty else "a nonempty table"
         raise RuntimeTargetError(f"{context}: expected {qualifier}")
-    result = {}
+    result: dict[str, bytes] = {}
     for key, value in row.items():
         if not isinstance(value, str):
             raise RuntimeTargetError(f"{context}.{key}: expected hex text")
@@ -192,7 +202,7 @@ def _decode_payloads(row, context, *, allow_empty=False):
 
 
 @cache
-def load_payload_locks(path=DEFAULT_PAYLOADS):
+def load_payload_locks(path: Path | str = DEFAULT_PAYLOADS) -> dict[str, PayloadLocks]:
     path = Path(path)
     try:
         with path.open("rb") as source:
@@ -208,7 +218,7 @@ def load_payload_locks(path=DEFAULT_PAYLOADS):
     rows = document["target"]
     if not isinstance(rows, dict) or set(rows) != set(RELOCATED_ROMS):
         raise RuntimeTargetError(f"{path}: target set differs from {RELOCATED_ROMS}")
-    result = {}
+    result: dict[str, PayloadLocks] = {}
     expected = {
         "stock_sha256",
         "map_stage_sha256",
@@ -254,61 +264,70 @@ def load_payload_locks(path=DEFAULT_PAYLOADS):
 
 
 @cache
-def ascd_main_mask(layout):
+def ascd_main_mask(layout: str) -> int:
     """The mask of the MAIN switch bit of the ASCD flag byte on a layout."""
     return 1 << _binding(runtime_bindings.layout, layout)["ascd_main_bit"]
 
 
 @cache
-def field_bits(layout):
+def field_bits(layout: str) -> dict[str, tuple[int, int]]:
     """{field: (source bit, wire bit)} of the one-bit telemetry fields that a
     layout reads: the bit of the layout and the bit of the canonical layout,
     which the wire carries."""
     wire = _binding(runtime_bindings.layout, runtime_bindings.CANONICAL)["field_bits"]
     return {
-        field: (bit, wire[field])
-        for field, bit in _binding(runtime_bindings.layout, layout)["field_bits"].items()
+        field_name: (bit, wire[field_name])
+        for field_name, bit in _binding(runtime_bindings.layout, layout)["field_bits"].items()
     }
 
 
 @cache
-def bit_moves(layout):
+def bit_moves(layout: str) -> tuple[BitMove, ...]:
     """The moves of the capture of a layout in bank byte order: one for each
     one-bit field whose source bit differs from its wire bit."""
     manifest = can_telemetry_profile.load_manifest()
     fields = {item.name: item for item in manifest.fields}
-    moves = []
+    fixed_page_count = getattr(manifest, "fixed_page_count", None)
+    manifest_profiles = getattr(manifest, "profiles", ())
+    moves: list[BitMove] = []
     for name, (bit, wire) in field_bits(layout).items():
         if bit == wire:
             continue
         field_item = fields.get(name)
+        field_page = getattr(field_item, "page", None)
         if (
             field_item is None
-            or field_item.page is None
-            or field_item.page >= manifest.fixed_page_count
+            or not isinstance(field_page, int)
+            or not isinstance(fixed_page_count, int)
+            or field_page >= fixed_page_count
             or field_item.width != 1
             or field_item.kind != "ecu_ram"
         ):
             raise RuntimeTargetError(f"{name}: expected one fixed byte field of ECU RAM")
+        field_profiles = getattr(field_item, "profiles", ())
         pages = {
-            profile.dynamic
-            for profile in manifest.profiles
-            if profile.name in field_item.profiles
-            and profile.dynamic is not None
-            and profile.dynamic.page == field_item.page
+            dynamic
+            for profile in manifest_profiles
+            if getattr(profile, "name", None) in field_profiles
+            and (dynamic := getattr(profile, "dynamic", None)) is not None
+            and getattr(dynamic, "page", None) == field_page
         }
         if len(pages) > 1:
             raise RuntimeTargetError(f"{name}: dynamic pages differ")
         dynamic = next(iter(pages), None)
+        configuration = None
+        if dynamic is not None:
+            dyn_page = getattr(dynamic, "page", None)
+            dyn_offset = getattr(dynamic, "configuration_offset", None)
+            if isinstance(dyn_page, int) and isinstance(dyn_offset, int):
+                configuration = dyn_page * BANK_PAGE_BYTES + dyn_offset
         moves.append(
             BitMove(
                 name,
-                field_item.page * BANK_PAGE_BYTES + field_item.offset,
+                field_page * BANK_PAGE_BYTES + field_item.offset,
                 bit,
                 wire,
-                None
-                if dynamic is None
-                else dynamic.page * BANK_PAGE_BYTES + dynamic.configuration_offset,
+                configuration,
             )
         )
     return tuple(sorted(moves, key=lambda move: move.byte))

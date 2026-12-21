@@ -46,7 +46,9 @@ class ApplyCanTelemetryTest(unittest.TestCase):
         result = self.apply(can_telemetry.Configuration(True, 0x6F0, 1))
         permitted, _ = apply_can_telemetry._final_write_offsets(self.layout)
         changed = {
-            index for index, pair in enumerate(zip(self.base, result.data)) if pair[0] != pair[1]
+            index
+            for index, pair in enumerate(zip(self.base, result.data, strict=True))
+            if pair[0] != pair[1]
         }
         self.assertEqual(changed - permitted, set())
         self.assertEqual(result.final_changed_bytes, len(changed))
@@ -65,8 +67,9 @@ class ApplyCanTelemetryTest(unittest.TestCase):
         cases["unit"] = occupied_unit
         hook = self.layout.hooks[0]
         occupied_hook = bytearray(self.base)
+        self.assertEqual(self.layout.byte_order, "big")
         occupied_hook[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
-            hook.width, self.layout.byte_order
+            hook.width, "big"
         )
         cases["hook"] = occupied_hook
         occupied_configuration = bytearray(self.base)
@@ -75,9 +78,9 @@ class ApplyCanTelemetryTest(unittest.TestCase):
         occupied_reserve = bytearray(self.base)
         occupied_reserve[self.layout.reserved_rom.start] = 0
         cases["reserve"] = occupied_reserve
-        for name, source in cases.items():
+        for name, raw_source in cases.items():
             with self.subTest(name=name):
-                source = bytes(checksums.recalculate(source))
+                source = bytes(checksums.recalculate(raw_source))
                 with self.assertRaises(apply_can_telemetry.PatchError):
                     self.apply(source=source)
 

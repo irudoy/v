@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compose exact JK08A Live Tuning (`LTCF` v1) on top of Rotational Idle + CAN Telemetry."""
 
 from __future__ import annotations
@@ -7,24 +6,27 @@ import hashlib
 import struct
 import sys
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     byte_diff,
     can_telemetry,
     can_telemetry_compose,
     live_tuning,
     live_tuning_assembly,
     live_tuning_layout,
+    map_switching_compose,
     rotational_idle_compose,
+    runtime_targets,
 )
-from patches import map_switching_assembly as assembly_common
-from patches import map_switching_layout as common
-from tools.logs import live_tuning_protocol
+from patches import map_switching_assembly as assembly_common  # noqa: E402
+from patches import map_switching_layout as common  # noqa: E402
+from tools.logs import live_tuning_protocol  # noqa: E402
 
 TELEMETRY_BASE_ID_ADDRESS = 0x000D4E08
 HCAN1_MAILBOX_TABLE_START = 0x0000975A
@@ -54,20 +56,19 @@ class Composition:
 
 
 def build_base_composition(rom: str = "JK08A") -> bytes:
-    canonical = live_tuning._normalize_rom(rom)
+    canonical = live_tuning_layout.normalize_rom(rom)
     if canonical == "JK08A":
         return rotational_idle_compose.compose(base=can_telemetry_compose.compose().data).data
-    from patches import map_switching_compose, runtime_targets
-
     target = runtime_targets.load_runtime_target(canonical)
-    return map_switching_compose.compose(
+    composed = map_switching_compose.compose(
         layout=target.map_layout,
         image=target.stock_image,
         blobs=target.map_payloads,
-    ).data
+    )
+    return bytes(composed.data)
 
 
-def composition_write_ranges(layout: live_tuning_layout.Layout):
+def composition_write_ranges(layout: live_tuning_layout.Layout) -> tuple[common.AddressRange, ...]:
     ranges = [
         common.AddressRange(unit.span.start, unit.span.end, f"assembly.{unit.key}")
         for unit in layout.assembly_units
@@ -79,7 +80,7 @@ def composition_write_ranges(layout: live_tuning_layout.Layout):
         for hook in layout.hooks
     )
     ranges.sort(key=lambda item: (item.start, item.end, item.key))
-    for left, right in zip(ranges, ranges[1:]):
+    for left, right in pairwise(ranges):
         if left.overlaps(right):
             raise ValueError(f"live tuning writes overlap: {left.key} and {right.key}")
     return tuple(ranges)
@@ -102,6 +103,35 @@ def _validate_configuration(
     return model, raw
 
 
+def _validate_scalar_record(
+    idx: int,
+    record: tuple[int, int, int, int, int],
+    shadow_size: int,
+) -> None:
+    rom_addr, shadow_off, total_bytes, elem_width, flags = record
+    if not (0 < rom_addr <= 0xFFFFFFFF):
+        raise ValueError(f"scalar_table[{idx}]: invalid rom_addr {rom_addr:#x}")
+    if elem_width not in (1, 2):
+        raise ValueError(f"scalar_table[{idx}]: elem_width must be 1 or 2, got {elem_width}")
+    if total_bytes < elem_width or (total_bytes % elem_width) != 0:
+        raise ValueError(
+            f"scalar_table[{idx}]: total_bytes={total_bytes} incompatible "
+            f"with elem_width={elem_width}"
+        )
+    if shadow_off + total_bytes > shadow_size:
+        span_end = shadow_off + total_bytes
+        raise ValueError(
+            f"scalar_table[{idx}]: shadow span [{shadow_off:#x}, {span_end:#x}) "
+            f"exceeds {shadow_size}-byte shadow block"
+        )
+    if elem_width == 2 and (shadow_off & 1) != 0:
+        raise ValueError(
+            f"scalar_table[{idx}]: u16 shadow_off {shadow_off:#x} must be 2-byte aligned"
+        )
+    if (flags & ~live_tuning.SCALAR_FLAG_REJECT_ZERO) != 0:
+        raise ValueError(f"scalar_table[{idx}]: unknown flags {flags:#04x}")
+
+
 def _validate_scalar_table(
     layout: live_tuning_layout.Layout,
     scalar_table: bytes | tuple[live_tuning.DirectScalarSpec, ...],
@@ -115,26 +145,8 @@ def _validate_scalar_table(
         raise ValueError(f"scalar_table is {len(raw)} bytes, expected {layout.scalar_table.size}")
     records = live_tuning.decode_scalar_table(raw, scalar_count)
     shadow_size = layout.ram.scalar_shadow.size
-    for idx, (rom_addr, shadow_off, total_bytes, elem_width, flags) in enumerate(records):
-        if not (0 < rom_addr <= 0xFFFFFFFF):
-            raise ValueError(f"scalar_table[{idx}]: invalid rom_addr {rom_addr:#x}")
-        if elem_width not in (1, 2):
-            raise ValueError(f"scalar_table[{idx}]: elem_width must be 1 or 2, got {elem_width}")
-        if total_bytes < elem_width or (total_bytes % elem_width) != 0:
-            raise ValueError(
-                f"scalar_table[{idx}]: total_bytes={total_bytes} incompatible with elem_width={elem_width}"
-            )
-        if shadow_off + total_bytes > shadow_size:
-            raise ValueError(
-                f"scalar_table[{idx}]: shadow span [{shadow_off:#x}, {shadow_off + total_bytes:#x}) "
-                f"exceeds {shadow_size}-byte shadow block"
-            )
-        if elem_width == 2 and (shadow_off & 1) != 0:
-            raise ValueError(
-                f"scalar_table[{idx}]: u16 shadow_off {shadow_off:#x} must be 2-byte aligned"
-            )
-        if (flags & ~live_tuning.SCALAR_FLAG_REJECT_ZERO) != 0:
-            raise ValueError(f"scalar_table[{idx}]: unknown flags {flags:#04x}")
+    for idx, record in enumerate(records):
+        _validate_scalar_record(idx, record, shadow_size)
     expected = live_tuning.encode_scalar_table(live_tuning.static_scalars_for_rom(layout.rom))
     if raw != expected:
         raise ValueError(
@@ -143,13 +155,11 @@ def _validate_scalar_table(
     return raw
 
 
-def _validate_standalone_can_ids(
+def _validate_standalone_mailboxes_inactive(
     base_bytes: bytes,
     layout: live_tuning_layout.Layout,
-) -> int:
-    can_cfg = layout.can
-    if can_cfg is None:
-        raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
+    can_cfg: live_tuning_layout.StandaloneCanConfig,
+) -> None:
     table_end = can_cfg.mailbox_table_start + can_cfg.mailbox_record_count * HCAN1_RECORD_STRIDE
     if len(base_bytes) < table_end:
         raise ValueError(f"{layout.rom}: base image is too small for HCAN1 mailbox table checks")
@@ -166,6 +176,11 @@ def _validate_standalone_can_ids(
                 f"(expected {STOCK_INACTIVE_MAILBOX_RECORD.hex()}, got {actual.hex()})"
             )
 
+
+def _validate_standalone_can_id_values(
+    layout: live_tuning_layout.Layout,
+    can_cfg: live_tuning_layout.StandaloneCanConfig,
+) -> tuple[int, int]:
     base_id = can_cfg.base_can_id
     if not (1 <= base_id <= can_telemetry.MAX_BASE_CAN_ID):
         raise ValueError(
@@ -174,8 +189,7 @@ def _validate_standalone_can_ids(
         )
     resp_id = live_tuning_protocol.response_can_id(base_id)
     ctrl_id = live_tuning_protocol.control_can_id(base_id)
-    checked_ids = (("response", resp_id), ("control", ctrl_id))
-    for role, cid in checked_ids:
+    for role, cid in (("response", resp_id), ("control", ctrl_id)):
         if cid in can_cfg.hardcoded_diag_ids:
             raise ValueError(
                 f"{layout.rom}: Live Tuning {role} CAN ID {cid:#05x} conflicts "
@@ -186,7 +200,15 @@ def _validate_standalone_can_ids(
                 f"{layout.rom}: Live Tuning {role} CAN ID {cid:#05x} must be "
                 "below 0x700 (reserved diagnostic range)"
             )
+    return resp_id, ctrl_id
 
+
+def _validate_standalone_can_table_conflicts(
+    base_bytes: bytes,
+    layout: live_tuning_layout.Layout,
+    can_cfg: live_tuning_layout.StandaloneCanConfig,
+    checked_ids: tuple[tuple[str, int], ...],
+) -> None:
     for index in range(can_cfg.mailbox_record_count):
         address = can_cfg.mailbox_table_start + index * HCAN1_RECORD_STRIDE
         kind = base_bytes[address]
@@ -208,7 +230,24 @@ def _validate_standalone_can_ids(
                     f"{layout.rom}: Live Tuning {role} CAN ID {cid:#05x} conflicts with "
                     f"stock HCAN1 mailbox {mailbox} ({direction}, ROM record {index + 1})"
                 )
+
+
+def validate_standalone_can_ids(
+    base_bytes: bytes,
+    layout: live_tuning_layout.Layout,
+) -> int:
+    can_cfg = layout.can
+    if can_cfg is None:
+        raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
+    _validate_standalone_mailboxes_inactive(base_bytes, layout, can_cfg)
+    resp_id, ctrl_id = _validate_standalone_can_id_values(layout, can_cfg)
+    _validate_standalone_can_table_conflicts(
+        base_bytes, layout, can_cfg, (("response", resp_id), ("control", ctrl_id))
+    )
     return resp_id
+
+
+_validate_standalone_can_ids = validate_standalone_can_ids
 
 
 def _validate_live_tuning_can_id(
@@ -216,7 +255,7 @@ def _validate_live_tuning_can_id(
     layout: live_tuning_layout.Layout | None = None,
 ) -> int:
     if layout is not None and layout.standalone_can:
-        return _validate_standalone_can_ids(base_bytes, layout)
+        return validate_standalone_can_ids(base_bytes, layout)
     table_end = HCAN1_MAILBOX_TABLE_START + HCAN1_MAILBOX_RECORD_COUNT * HCAN1_RECORD_STRIDE
     if len(base_bytes) < max(TELEMETRY_BASE_ID_ADDRESS + 2, table_end):
         raise ValueError("base image is too small for HCAN1 mailbox and telemetry config checks")
@@ -256,6 +295,54 @@ def _validate_live_tuning_can_id(
     return resp_id
 
 
+def _resolve_blobs(
+    layout: live_tuning_layout.Layout,
+    blobs: dict[str, bytes] | None,
+) -> dict[str, bytes]:
+    if blobs is None:
+        return live_tuning_assembly.load_payloads(layout)
+    expected_units = set(layout.assembly_unit_by_key)
+    if set(blobs) != expected_units:
+        raise ValueError(
+            f"assembly blob set differs; missing={sorted(expected_units - set(blobs))}; "
+            f"extra={sorted(set(blobs) - expected_units)}"
+        )
+    return {
+        unit.key: live_tuning_layout.validate_assembled_blob(
+            unit, blobs[unit.key], payloads_ready=layout.payloads_ready
+        )
+        for unit in layout.assembly_units
+    }
+
+
+def _apply_hooks(out: bytearray, layout: live_tuning_layout.Layout) -> None:
+    for hook in layout.hooks:
+        if hook.width != 4:
+            raise ValueError(f"hook {hook.key}: expected width 4")
+        actual = struct.unpack_from(">I", out, hook.address)[0]
+        if actual != hook.stock:
+            raise ValueError(
+                f"hook {hook.key} at {hook.address:#010x}: expected stock "
+                f"{hook.stock:#010x}, got {actual:#010x}"
+            )
+        struct.pack_into(">I", out, hook.address, hook.replacement)
+
+
+def _verify_write_bounds(
+    base_bytes: bytes,
+    out: bytearray,
+    writes: tuple[common.AddressRange, ...],
+) -> int:
+    allowed = bytearray(len(base_bytes))
+    for span in writes:
+        allowed[span.start : span.end] = b"\x01" * span.size
+    changed_offsets = byte_diff.diff_offsets_sorted(base_bytes, out)
+    for idx in changed_offsets:
+        if not allowed[idx]:
+            raise ValueError(f"unexpected write outside closed write set at {idx:#010x}")
+    return len(changed_offsets)
+
+
 def compose(
     *,
     base: bytes | None = None,
@@ -267,32 +354,16 @@ def compose(
     layout = layout or live_tuning_layout.load_layout()
     base_bytes = build_base_composition(layout.rom) if base is None else bytes(base)
     base_sha = hashlib.sha256(base_bytes).hexdigest()
-    if (
-        base is None
-        and layout.base_composition_sha256 != live_tuning_layout.PLACEHOLDER_SHA256
-        and base_sha != layout.base_composition_sha256
+    if base is None and layout.base_composition_sha256 not in (
+        live_tuning_layout.PLACEHOLDER_SHA256,
+        base_sha,
     ):
         raise ValueError(
             f"base composition SHA-256 mismatch: expected {layout.base_composition_sha256}, "
             f"got {base_sha}"
         )
 
-    if blobs is None:
-        validated_blobs = live_tuning_assembly.load_payloads(layout)
-    else:
-        expected_units = set(layout.assembly_unit_by_key)
-        if set(blobs) != expected_units:
-            raise ValueError(
-                f"assembly blob set differs; missing={sorted(expected_units - set(blobs))}; "
-                f"extra={sorted(set(blobs) - expected_units)}"
-            )
-        validated_blobs = {
-            unit.key: live_tuning_layout.validate_assembled_blob(
-                unit, blobs[unit.key], payloads_ready=layout.payloads_ready
-            )
-            for unit in layout.assembly_units
-        }
-
+    validated_blobs = _resolve_blobs(layout, blobs)
     cfg_model, cfg_bytes = _validate_configuration(
         layout,
         live_tuning.default_config_for_rom(layout.rom) if configuration is None else configuration,
@@ -329,25 +400,8 @@ def compose(
     for unit in layout.assembly_units:
         out[unit.span.start : unit.span.end] = validated_blobs[unit.key]
 
-    for hook in layout.hooks:
-        if hook.width != 4:
-            raise ValueError(f"hook {hook.key}: expected width 4")
-        actual = struct.unpack_from(">I", out, hook.address)[0]
-        if actual != hook.stock:
-            raise ValueError(
-                f"hook {hook.key} at {hook.address:#010x}: expected stock "
-                f"{hook.stock:#010x}, got {actual:#010x}"
-            )
-        struct.pack_into(">I", out, hook.address, hook.replacement)
-
-    allowed = bytearray(len(base_bytes))
-    for span in writes:
-        allowed[span.start : span.end] = b"\x01" * span.size
-    changed_offsets = byte_diff.diff_offsets_sorted(base_bytes, out)
-    for idx in changed_offsets:
-        if not allowed[idx]:
-            raise ValueError(f"unexpected write outside closed write set at {idx:#010x}")
-    changed = len(changed_offsets)
+    _apply_hooks(out, layout)
+    changed = _verify_write_bounds(base_bytes, out, writes)
 
     if (
         out[layout.reserved_rom.start : layout.reserved_rom.end]
@@ -361,8 +415,8 @@ def compose(
         configuration is None
         and scalar_table is None
         and base is None
-        and layout.expected_composition_sha256 != live_tuning_layout.PLACEHOLDER_SHA256
-        and digest != layout.expected_composition_sha256
+        and layout.expected_composition_sha256
+        not in (live_tuning_layout.PLACEHOLDER_SHA256, digest)
     ):
         raise ValueError(
             f"composition SHA-256 mismatch: expected {layout.expected_composition_sha256}, "

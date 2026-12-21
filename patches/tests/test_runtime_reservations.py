@@ -123,7 +123,7 @@ def test_additional_can_rom_span_cannot_hide_behind_the_declared_reserve(ledger)
     original = next(item for item in ledger.future_rom if item.owner == "can_telemetry")
     extra = replace(original, span=replace(original.span, start=0xD6000, end=0xD6010))
     with pytest.raises(ValueError, match="CAN telemetry ROM reserve differs"):
-        reservations.validate_ledger(replace(ledger, future_rom=(extra,) + ledger.future_rom))
+        reservations.validate_ledger(replace(ledger, future_rom=(extra, *ledger.future_rom)))
 
 
 @pytest.mark.parametrize(

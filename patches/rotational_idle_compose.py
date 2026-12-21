@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compose exact JK08A Rotational Idle on top of the complete CAN telemetry image."""
 
 from __future__ import annotations
@@ -7,20 +6,25 @@ import hashlib
 import struct
 import sys
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     byte_diff,
     can_telemetry_compose,
     rotational_idle,
     rotational_idle_assembly,
     rotational_idle_layout,
 )
-from patches import map_switching_layout as common
+from patches import map_switching_layout as common  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -38,10 +42,12 @@ class Composition:
 
 
 def build_base_composition() -> bytes:
-    return can_telemetry_compose.compose().data
+    return bytes(can_telemetry_compose.compose().data)
 
 
-def composition_write_ranges(layout: rotational_idle_layout.Layout):
+def composition_write_ranges(
+    layout: rotational_idle_layout.Layout,
+) -> tuple[common.AddressRange, ...]:
     ranges = [
         common.AddressRange(unit.span.start, unit.span.end, f"assembly.{unit.key}")
         for unit in layout.assembly_units
@@ -60,13 +66,16 @@ def composition_write_ranges(layout: rotational_idle_layout.Layout):
         for diag in layout.diagnostics
     )
     ranges.sort(key=lambda item: (item.start, item.end, item.key))
-    for left, right in zip(ranges, ranges[1:]):
+    for left, right in pairwise(ranges):
         if left.overlaps(right):
             raise ValueError(f"rotational idle writes overlap: {left.key} and {right.key}")
     return tuple(ranges)
 
 
-def _validate_configuration(layout, configuration) -> bytes:
+def _validate_configuration(
+    layout: rotational_idle_layout.Layout,
+    configuration: bytes | bytearray | rotational_idle.Calibration,
+) -> bytes:
     if isinstance(configuration, rotational_idle.Calibration):
         configuration = configuration.to_bytes()
     configuration = bytes(configuration)
@@ -80,27 +89,64 @@ def _validate_configuration(layout, configuration) -> bytes:
     return configuration
 
 
+def _apply_hooks(out: bytearray, hooks: tuple[common.Hook, ...]) -> None:
+    for hook in hooks:
+        if hook.width != 4:
+            raise ValueError(f"hook {hook.key}: expected width 4")
+        actual = struct.unpack(">I", out[hook.address : hook.address + 4])[0]
+        if actual != hook.stock:
+            raise ValueError(
+                f"hook {hook.key} at {hook.address:#010x}: expected stock "
+                f"{hook.stock:#010x}, got {actual:#010x}"
+            )
+        out[hook.address : hook.address + 4] = struct.pack(">I", hook.replacement)
+
+
+def _apply_diagnostics(
+    out: bytearray, diagnostics: tuple[rotational_idle_layout.DiagnosticSlot, ...]
+) -> None:
+    for diag in diagnostics:
+        actual = struct.unpack(">I", out[diag.pointer_address : diag.pointer_address + 4])[0]
+        if actual != diag.stock:
+            raise ValueError(
+                f"diagnostic {diag.name} at {diag.pointer_address:#010x}: "
+                f"expected stock {diag.stock:#010x}, got {actual:#010x}"
+            )
+        out[diag.pointer_address : diag.pointer_address + 4] = struct.pack(">I", diag.target)
+
+
+def _verify_closed_write_set(
+    base_bytes: bytes,
+    out: bytearray,
+    writes: tuple[common.AddressRange, ...],
+) -> int:
+    allowed = bytearray(len(base_bytes))
+    for span in writes:
+        allowed[span.start : span.end] = b"\x01" * span.size
+    changed_offsets = byte_diff.diff_offsets_sorted(base_bytes, out)
+    for idx in changed_offsets:
+        if not allowed[idx]:
+            raise ValueError(f"unexpected write outside closed write set at {idx:#010x}")
+    return len(changed_offsets)
+
+
 def compose(
     *,
-    base: bytes | None = None,
+    base: bytes | bytearray | None = None,
     layout: rotational_idle_layout.Layout | None = None,
-    blobs: dict[str, bytes] | None = None,
-    configuration: bytes | rotational_idle.Calibration | None = None,
+    blobs: Mapping[str, bytes] | None = None,
+    configuration: bytes | bytearray | rotational_idle.Calibration | None = None,
 ) -> Composition:
     layout = layout or rotational_idle_layout.load_layout()
     base_bytes = build_base_composition() if base is None else bytes(base)
     base_sha = hashlib.sha256(base_bytes).hexdigest()
-    if (
-        base is None
-        and layout.base_composition_sha256 != "0" * 64
-        and base_sha != layout.base_composition_sha256
-    ):
+    if base is None and layout.base_composition_sha256 not in ("0" * 64, base_sha):
         raise ValueError(
             f"base composition SHA-256 mismatch: expected {layout.base_composition_sha256}, "
             f"got {base_sha}"
         )
 
-    blobs = (
+    validated_blobs = (
         rotational_idle_assembly.load_payloads(layout)
         if blobs is None
         else {
@@ -121,46 +167,17 @@ def compose(
     out = bytearray(base_bytes)
     writes = composition_write_ranges(layout)
 
-    # Apply configuration.
+    # Apply configuration and assembly units.
     out[layout.configuration.start : layout.configuration.end] = cfg_bytes
-
-    # Apply assembly units.
     for unit in layout.assembly_units:
-        out[unit.span.start : unit.span.end] = blobs[unit.key]
+        out[unit.span.start : unit.span.end] = validated_blobs[unit.key]
 
-    # Apply hooks with strict stock-word check.
-    for hook in layout.hooks:
-        if hook.width != 4:
-            raise ValueError(f"hook {hook.key}: expected width 4")
-        actual = struct.unpack(">I", out[hook.address : hook.address + 4])[0]
-        if actual != hook.stock:
-            raise ValueError(
-                f"hook {hook.key} at {hook.address:#010x}: expected stock "
-                f"{hook.stock:#010x}, got {actual:#010x}"
-            )
-        out[hook.address : hook.address + 4] = struct.pack(">I", hook.replacement)
+    # Apply hooks and diagnostic DID pointer slots with strict stock-word checks.
+    _apply_hooks(out, layout.hooks)
+    _apply_diagnostics(out, layout.diagnostics)
 
-    # Apply diagnostic DID pointer slots with strict stock-word check.
-    for diag in layout.diagnostics:
-        actual = struct.unpack(">I", out[diag.pointer_address : diag.pointer_address + 4])[0]
-        if actual != diag.stock:
-            raise ValueError(
-                f"diagnostic {diag.name} at {diag.pointer_address:#010x}: "
-                f"expected stock {diag.stock:#010x}, got {actual:#010x}"
-            )
-        out[diag.pointer_address : diag.pointer_address + 4] = struct.pack(">I", diag.target)
-
-    # Verify closed write set: no byte outside declared write ranges changed.
-    allowed = bytearray(len(base_bytes))
-    for span in writes:
-        allowed[span.start : span.end] = b"\x01" * span.size
-    changed_offsets = byte_diff.diff_offsets_sorted(base_bytes, out)
-    for idx in changed_offsets:
-        if not allowed[idx]:
-            raise ValueError(f"unexpected write outside closed write set at {idx:#010x}")
-    changed = len(changed_offsets)
-
-    # Verify reserved future ROM remains erased.
+    # Verify closed write set and reserved future ROM.
+    changed = _verify_closed_write_set(base_bytes, out, writes)
     if (
         out[layout.reserved_rom.start : layout.reserved_rom.end]
         != bytes([0xFF]) * layout.reserved_rom.size
@@ -172,8 +189,7 @@ def compose(
     if (
         configuration is None
         and base is None
-        and layout.expected_composition_sha256 != "0" * 64
-        and digest != layout.expected_composition_sha256
+        and layout.expected_composition_sha256 not in ("0" * 64, digest)
     ):
         raise ValueError(
             f"composition SHA-256 mismatch: expected {layout.expected_composition_sha256}, "

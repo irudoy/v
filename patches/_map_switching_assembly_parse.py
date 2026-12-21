@@ -3,10 +3,17 @@
 from __future__ import annotations
 
 import ast
+import operator
 import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+from patches import target_symbols
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
 
 LABEL_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):$")
 # `.include "<name>"` names a generated header of this directory. Its
@@ -124,6 +131,21 @@ SH7058S_SH2E_MNEMONICS = frozenset(
     }
 )
 
+_UNARY_OPS: dict[type[ast.unaryop], Callable[[int], int]] = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+    ast.Invert: operator.invert,
+}
+_BINARY_OPS: dict[type[ast.operator], Callable[[int, int], int]] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.BitAnd: operator.and_,
+    ast.BitOr: operator.or_,
+    ast.BitXor: operator.xor,
+    ast.LShift: operator.lshift,
+    ast.RShift: operator.rshift,
+}
+
 
 @dataclass(frozen=True)
 class SourceStatement:
@@ -141,15 +163,15 @@ class ParsedSource:
     statements: tuple[SourceStatement, ...]
 
     @property
-    def instruction_count(self):
+    def instruction_count(self) -> int:
         return sum(item.kind == "instruction" for item in self.statements)
 
     @property
-    def data_bytes(self):
+    def data_bytes(self) -> int:
         return sum(item.size for item in self.statements if item.kind != "instruction")
 
     @property
-    def statement_by_address(self):
+    def statement_by_address(self) -> dict[int, SourceStatement]:
         return {item.address: item for item in self.statements}
 
 
@@ -162,27 +184,27 @@ class InstructionAudit:
     indirect_transfers: int
 
 
-def _strip_comment(line):
+def _strip_comment(line: str) -> str:
     indexes = [index for marker in ("//", ";") if (index := line.find(marker)) >= 0]
     return line[: min(indexes)] if indexes else line
 
 
-def _number(text):
+def _number(text: str) -> int:
     value = text.strip().replace("_", "")
     if value.lower().startswith("0x"):
         return int(value, 16)
     return int(value, 10)
 
 
-def _header_symbols(name, path, line_number):
+def _header_symbols(name: str, path: str | Path, line_number: int) -> dict[str, int]:
     """Return the integer symbols of one included header."""
     facade = sys.modules.get("patches.map_switching_assembly")
-    include_dir = INCLUDE_DIR if facade is None else facade.INCLUDE_DIR
+    include_dir = INCLUDE_DIR if facade is None else Path(facade.INCLUDE_DIR)
     try:
         header = (include_dir / name).read_text(encoding="utf-8")
     except OSError as error:
         raise ValueError(f"{path}:{line_number}: cannot read the included {name}") from error
-    symbols = {}
+    symbols: dict[str, int] = {}
     for header_line, raw_line in enumerate(header.splitlines(), 1):
         line = _strip_comment(raw_line).strip()
         if not line:
@@ -199,57 +221,54 @@ def _header_symbols(name, path, line_number):
     return symbols
 
 
-def _eval_expr(expr, symbols, path="<source>", line_number=0):
+def _eval_node(
+    node: ast.AST,
+    symbols: Mapping[str, int],
+    expr: str,
+    path: str | Path,
+    line_number: int,
+) -> int:
+    if isinstance(node, ast.Expression):
+        return _eval_node(node.body, symbols, expr, path, line_number)
+    if (
+        isinstance(node, ast.Constant)
+        and isinstance(node.value, int)
+        and not isinstance(node.value, bool)
+    ):
+        return int(node.value)
+    if isinstance(node, ast.Name):
+        if node.id not in symbols:
+            raise ValueError(f"{path}:{line_number}: undefined assembly symbol {node.id!r}")
+        return int(symbols[node.id])
+    if isinstance(node, ast.UnaryOp):
+        unary_fn = _UNARY_OPS.get(type(node.op))
+        if unary_fn is not None:
+            return unary_fn(_eval_node(node.operand, symbols, expr, path, line_number))
+    if isinstance(node, ast.BinOp):
+        binary_fn = _BINARY_OPS.get(type(node.op))
+        if binary_fn is not None:
+            return binary_fn(
+                _eval_node(node.left, symbols, expr, path, line_number),
+                _eval_node(node.right, symbols, expr, path, line_number),
+            )
+    raise ValueError(f"{path}:{line_number}: unsupported expression node in {expr!r}")
+
+
+def _eval_expr(
+    expr: str,
+    symbols: Mapping[str, int],
+    path: str | Path = "<source>",
+    line_number: int = 0,
+) -> int:
     """Safely evaluate a constant integer expression over ``symbols``."""
     try:
         tree = ast.parse(expr.strip(), mode="eval")
     except SyntaxError as error:
         raise ValueError(f"{path}:{line_number}: invalid constant expression {expr!r}") from error
-
-    def _visit(node):
-        if isinstance(node, ast.Expression):
-            return _visit(node.body)
-        if (
-            isinstance(node, ast.Constant)
-            and isinstance(node.value, int)
-            and not isinstance(node.value, bool)
-        ):
-            return int(node.value)
-        if isinstance(node, ast.Name):
-            if node.id not in symbols:
-                raise ValueError(f"{path}:{line_number}: undefined assembly symbol {node.id!r}")
-            return int(symbols[node.id])
-        if isinstance(node, ast.UnaryOp):
-            val = _visit(node.operand)
-            if isinstance(node.op, ast.UAdd):
-                return +val
-            if isinstance(node.op, ast.USub):
-                return -val
-            if isinstance(node.op, ast.Invert):
-                return ~val
-        if isinstance(node, ast.BinOp):
-            left = _visit(node.left)
-            right = _visit(node.right)
-            if isinstance(node.op, ast.Add):
-                return left + right
-            if isinstance(node.op, ast.Sub):
-                return left - right
-            if isinstance(node.op, ast.BitAnd):
-                return left & right
-            if isinstance(node.op, ast.BitOr):
-                return left | right
-            if isinstance(node.op, ast.BitXor):
-                return left ^ right
-            if isinstance(node.op, ast.LShift):
-                return left << right
-            if isinstance(node.op, ast.RShift):
-                return left >> right
-        raise ValueError(f"{path}:{line_number}: unsupported expression node in {expr!r}")
-
-    return _visit(tree)
+    return _eval_node(tree, symbols, expr, path, line_number)
 
 
-def _format_hex(value, *, width=None):
+def _format_hex(value: int, *, width: int | None = None) -> str:
     if value < 0:
         return f"-0x{-value:X}"
     if width is not None:
@@ -259,7 +278,12 @@ def _format_hex(value, *, width=None):
     return f"0x{value:X}"
 
 
-def _substitute_symbols_in_line(raw_line, symbols, path, line_number):
+def _substitute_symbols_in_line(
+    raw_line: str,
+    symbols: Mapping[str, int],
+    path: str | Path,
+    line_number: int,
+) -> str:
     """Expand symbolic expressions in one active assembly statement."""
     code = _strip_comment(raw_line)
     comment = raw_line[len(code) :]
@@ -268,8 +292,8 @@ def _substitute_symbols_in_line(raw_line, symbols, path, line_number):
         return raw_line
     expr_match = DIRECTIVE_EXPR_RE.fullmatch(stripped)
     if expr_match is not None:
-        prefix = expr_match.group("prefix")
-        body = expr_match.group("body")
+        prefix = str(expr_match.group("prefix"))
+        body = str(expr_match.group("body"))
         lower_prefix = prefix.strip().lower()
         width = 8 if lower_prefix in (".org", ".long", "bra", "bsr") else None
         parts = [part.strip() for part in body.split(",")]
@@ -296,16 +320,17 @@ def _substitute_symbols_in_line(raw_line, symbols, path, line_number):
     return replaced + comment
 
 
-def expand_c_includes(source, path="<source>"):
+def expand_c_includes(source: str, path: str | Path = "<source>") -> str:
     """Expand only C ``.include "*.h"`` ``#define`` headers, keeping ``.equ``/``.if`` intact."""
-    symbols = {}
-    lines = []
+    symbols: dict[str, int] = {}
+    lines: list[str] = []
     for line_number, raw_line in enumerate(source.splitlines(), 1):
         match = INCLUDE_RE.fullmatch(_strip_comment(raw_line).strip())
         if match:
             symbols.update(_header_symbols(match["name"], path, line_number))
             lines.append("")
             continue
+        output_line = raw_line
         if symbols:
             code = _strip_comment(raw_line)
             comment = raw_line[len(code) :]
@@ -313,46 +338,61 @@ def expand_c_includes(source, path="<source>"):
                 lambda item: _format_hex(symbols[item[0]]) if item[0] in symbols else item[0],
                 code,
             )
-            raw_line = code + comment
-        lines.append(raw_line)
+            output_line = code + comment
+        lines.append(output_line)
     return "\n".join(lines) + "\n"
 
 
-def expand_includes(source, path="<source>", *, symbols=None):
+def _step_conditional_directive(
+    stripped: str,
+    cond_stack: list[list[bool]],
+    active_symbols: Mapping[str, int],
+    path: str | Path,
+    line_number: int,
+) -> bool:
+    if_match = IF_RE.fullmatch(stripped)
+    if if_match:
+        parent_active = all(item[1] for item in cond_stack)
+        branch_val = (
+            bool(_eval_expr(if_match["expr"], active_symbols, path, line_number))
+            if parent_active
+            else False
+        )
+        cond_stack.append([parent_active, branch_val, False])
+        return True
+    if stripped == ".else":
+        if not cond_stack:
+            raise ValueError(f"{path}:{line_number}: .else without .if")
+        parent_active, branch_val, seen_else = cond_stack[-1]
+        if seen_else:
+            raise ValueError(f"{path}:{line_number}: duplicate .else in .if block")
+        cond_stack[-1] = [parent_active, parent_active and (not branch_val), True]
+        return True
+    if stripped == ".endif":
+        if not cond_stack:
+            raise ValueError(f"{path}:{line_number}: .endif without .if")
+        cond_stack.pop()
+        return True
+    return False
+
+
+def expand_includes(
+    source: str,
+    path: str | Path = "<source>",
+    *,
+    symbols: Mapping[str, int] | None = None,
+) -> str:
     """Expand ``.include "*.h"``, ``.equ``, ``.if``/``.else``/``.endif``, and symbols.
 
     Directives and inactive conditional lines become empty lines so every
     statement preserves its original line number.
     """
-    active_symbols = {} if symbols is None else dict(symbols)
-    cond_stack = []
-    lines = []
+    active_symbols: dict[str, int] = {} if symbols is None else dict(symbols)
+    cond_stack: list[list[bool]] = []
+    lines: list[str] = []
     for line_number, raw_line in enumerate(source.splitlines(), 1):
         stripped = _strip_comment(raw_line).strip()
-        if_match = IF_RE.fullmatch(stripped)
-        if if_match:
-            parent_active = all(item[1] for item in cond_stack)
-            branch_val = (
-                bool(_eval_expr(if_match["expr"], active_symbols, path, line_number))
-                if parent_active
-                else False
-            )
-            cond_stack.append([parent_active, branch_val, False])
-            lines.append("")
-            continue
-        if stripped == ".else":
-            if not cond_stack:
-                raise ValueError(f"{path}:{line_number}: .else without .if")
-            parent_active, branch_val, seen_else = cond_stack[-1]
-            if seen_else:
-                raise ValueError(f"{path}:{line_number}: duplicate .else in .if block")
-            cond_stack[-1] = [parent_active, parent_active and (not branch_val), True]
-            lines.append("")
-            continue
-        if stripped == ".endif":
-            if not cond_stack:
-                raise ValueError(f"{path}:{line_number}: .endif without .if")
-            cond_stack.pop()
+        if _step_conditional_directive(stripped, cond_stack, active_symbols, path, line_number):
             lines.append("")
             continue
         if cond_stack and not all(item[1] for item in cond_stack):
@@ -376,18 +416,81 @@ def expand_includes(source, path="<source>", *, symbols=None):
     return "\n".join(lines) + "\n"
 
 
-def _values(text, path, line_number):
+def _values(text: str, path: str | Path, line_number: int) -> list[str]:
     values = [value.strip() for value in text.split(",")]
     if not values or any(not value for value in values):
         raise ValueError(f"{path}:{line_number}: invalid data directive")
     return values
 
 
-def parse_source_text(source, path, start, end, *, symbols=None):
+def _apply_cursor_directive(
+    line: str,
+    cursor: int,
+    bounds: tuple[int, int],
+    path: Path,
+    line_number: int,
+) -> int | None:
+    start, end = bounds
+    if line.startswith(".org "):
+        address = _number(line[5:])
+        if address < cursor:
+            raise ValueError(f"{path}:{line_number}: .org moves backward")
+        if not start <= address <= end:
+            raise ValueError(f"{path}:{line_number}: .org is outside assembly unit")
+        return address
+    if line.startswith(".align "):
+        alignment = _number(line[7:])
+        if alignment <= 0 or alignment & (alignment - 1):
+            raise ValueError(f"{path}:{line_number}: invalid .align")
+        aligned = (cursor + alignment - 1) & -alignment
+        if aligned > end:
+            raise ValueError(f"{path}:{line_number}: alignment exceeds assembly unit")
+        return aligned
+    return None
+
+
+def _parse_statement_body(
+    line: str,
+    cursor: int,
+    path: Path,
+    line_number: int,
+) -> tuple[str, str, int]:
+    directive = next(
+        (
+            (prefix, kind, width)
+            for prefix, kind, width in (
+                (".byte ", "byte", 1),
+                (".word ", "word", 2),
+                (".long ", "long", 4),
+            )
+            if line.startswith(prefix)
+        ),
+        None,
+    )
+    if directive is not None:
+        prefix, kind, width = directive
+        text = line[len(prefix) :].strip()
+        size = width * len(_values(text, path, line_number))
+        return kind, text, size
+    if line.startswith("."):
+        raise ValueError(f"{path}:{line_number}: unsupported directive")
+    if cursor & 1:
+        raise ValueError(f"{path}:{line_number}: unaligned instruction")
+    return "instruction", line, 2
+
+
+def parse_source_text(
+    source: str,
+    path: str | Path,
+    start: int,
+    end: int,
+    *,
+    symbols: Mapping[str, int] | None = None,
+) -> ParsedSource:
     """Parse the deliberately small SH-2E source subset this module accepts."""
     path = Path(path)
-    labels = {}
-    statements = []
+    labels: dict[str, int] = {}
+    statements: list[SourceStatement] = []
     cursor = start
     for line_number, raw_line in enumerate(
         expand_includes(source, path, symbols=symbols).splitlines(), 1
@@ -402,47 +505,11 @@ def parse_source_text(source, path, start, end, *, symbols=None):
                 raise ValueError(f"{path}:{line_number}: duplicate {label}")
             labels[label] = cursor
             continue
-        if line.startswith(".org "):
-            address = _number(line[5:])
-            if address < cursor:
-                raise ValueError(f"{path}:{line_number}: .org moves backward")
-            cursor = address
-            if not start <= cursor <= end:
-                raise ValueError(f"{path}:{line_number}: .org is outside assembly unit")
+        next_cursor = _apply_cursor_directive(line, cursor, (start, end), path, line_number)
+        if next_cursor is not None:
+            cursor = next_cursor
             continue
-        if line.startswith(".align "):
-            alignment = _number(line[7:])
-            if alignment <= 0 or alignment & (alignment - 1):
-                raise ValueError(f"{path}:{line_number}: invalid .align")
-            cursor = (cursor + alignment - 1) & -alignment
-            if cursor > end:
-                raise ValueError(f"{path}:{line_number}: alignment exceeds assembly unit")
-            continue
-
-        directive = next(
-            (
-                (prefix, kind, width)
-                for prefix, kind, width in (
-                    (".byte ", "byte", 1),
-                    (".word ", "word", 2),
-                    (".long ", "long", 4),
-                )
-                if line.startswith(prefix)
-            ),
-            None,
-        )
-        if directive:
-            prefix, kind, width = directive
-            text = line[len(prefix) :].strip()
-            size = width * len(_values(text, path, line_number))
-        elif line.startswith("."):
-            raise ValueError(f"{path}:{line_number}: unsupported directive")
-        else:
-            kind = "instruction"
-            text = line
-            size = 2
-            if cursor & 1:
-                raise ValueError(f"{path}:{line_number}: unaligned instruction")
+        kind, text, size = _parse_statement_body(line, cursor, path, line_number)
         if not start <= cursor or cursor + size > end:
             raise ValueError(f"{path}:{line_number}: statement is outside assembly unit")
         statements.append(SourceStatement(line_number, cursor, kind, text, size))
@@ -450,19 +517,25 @@ def parse_source_text(source, path, start, end, *, symbols=None):
     return ParsedSource(path, labels, tuple(statements))
 
 
-def parse_source(path, start, end, *, symbols=None, rom="JK08A"):
+def parse_source(
+    path: str | Path,
+    start: int,
+    end: int,
+    *,
+    symbols: Mapping[str, int] | None = None,
+    rom: str = "JK08A",
+) -> ParsedSource:
     """Parse one tracked assembly source file."""
     path = Path(path)
-    if symbols is None:
-        from patches import target_symbols
+    resolved_symbols = target_symbols.symbols_for_rom(rom) if symbols is None else symbols
+    return parse_source_text(
+        path.read_text(encoding="utf-8"), path, start, end, symbols=resolved_symbols
+    )
 
-        symbols = target_symbols.symbols_for_rom(rom)
-    return parse_source_text(path.read_text(encoding="utf-8"), path, start, end, symbols=symbols)
 
-
-def _labeled_literals(parsed, kind):
+def _labeled_literals(parsed: ParsedSource, kind: str) -> dict[str, int]:
     statement_by_address = parsed.statement_by_address
-    literals = {}
+    literals: dict[str, int] = {}
     for label, address in parsed.labels.items():
         statement = statement_by_address.get(address)
         if statement is None or statement.kind != kind:
@@ -476,19 +549,19 @@ def _labeled_literals(parsed, kind):
     return literals
 
 
-def _long_literals(parsed):
+def _long_literals(parsed: ParsedSource) -> dict[str, int]:
     return _labeled_literals(parsed, "long")
 
 
-def _word_literals(parsed):
+def _word_literals(parsed: ParsedSource) -> dict[str, int]:
     return _labeled_literals(parsed, "word")
 
 
-def _instruction_texts(parsed):
+def _instruction_texts(parsed: ParsedSource) -> list[str]:
     return [item.text.lower() for item in parsed.statements if item.kind == "instruction"]
 
 
-def _validate_sh7058s_instruction_subset(parsed):
+def _validate_sh7058s_instruction_subset(parsed: ParsedSource) -> None:
     for statement in parsed.statements:
         if statement.kind != "instruction":
             continue

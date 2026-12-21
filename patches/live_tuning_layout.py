@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validated ROM, RAM, hook, and reserve model for exact JK08A Live Tuning (`LTCF` v1)."""
 
 from __future__ import annotations
@@ -7,15 +6,23 @@ import hashlib
 import sys
 import tomllib
 from dataclasses import dataclass
-from functools import cache, lru_cache
+from functools import cache
+from itertools import pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import live_tuning
-from patches import map_switching_layout as common
+from patches import live_tuning  # noqa: E402
+from patches import map_switching_layout as common  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+normalize_rom = live_tuning.normalize_rom
+_normalize_rom = normalize_rom
 
 DEFAULT_MANIFEST = Path(__file__).with_name("live-tuning-layout.toml")
 ME3B_MANIFEST = Path(__file__).with_name("live-tuning-1me3b-layout.toml")
@@ -165,9 +172,15 @@ class Layout:
         return {}
 
 
-def _require_keys(table, expected, context, *, optional=()):
+def _require_keys(
+    table: object,
+    expected: Iterable[str],
+    context: str,
+    *,
+    optional: Iterable[str] = (),
+) -> None:
     if not isinstance(table, dict):
-        raise ValueError(f"{context}: expected table")
+        raise ValueError(f"{context}: expected table")  # noqa: TRY004
     actual = set(table)
     required = set(expected)
     allowed = required | set(optional)
@@ -179,7 +192,7 @@ def _require_keys(table, expected, context, *, optional=()):
         )
 
 
-def _require_sha256(value, context):
+def _require_sha256(value: object, context: str) -> str:
     if (
         not isinstance(value, str)
         or len(value) != 64
@@ -189,14 +202,14 @@ def _require_sha256(value, context):
     return value
 
 
-def load_layout(path=DEFAULT_MANIFEST) -> Layout:
+def load_layout(path: str | Path = DEFAULT_MANIFEST) -> Layout:
     if isinstance(path, str) and path.upper() in MANIFEST_BY_ROM:
         candidate = Path(path)
         if not candidate.exists():
             path = MANIFEST_BY_ROM[path.upper()]
-    path = Path(path)
-    st = path.stat()
-    return _load_layout_cached(path.resolve(), st.st_mtime_ns, st.st_size)
+    resolved_path = Path(path)
+    st = resolved_path.stat()
+    return _load_layout_cached(resolved_path.resolve(), st.st_mtime_ns, st.st_size)
 
 
 @cache
@@ -231,10 +244,10 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         path.name,
         optional=("standalone_can", "can"),
     )
-    if not isinstance(raw["payloads_ready"], bool):
+    if type(raw["payloads_ready"]) is not bool:
         raise ValueError(f"{path.name}: payloads_ready must be a boolean")
     standalone_can = raw.get("standalone_can", False)
-    if not isinstance(standalone_can, bool):
+    if type(standalone_can) is not bool:
         raise ValueError(f"{path.name}: standalone_can must be a boolean")
     can_cfg = None
     if "can" in raw:
@@ -440,64 +453,52 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
     return layout
 
 
-def validate_structure(layout: Layout) -> None:
-    if layout.schema_version != 1 or layout.byte_order != "big":
-        raise ValueError("unsupported Live Tuning layout schema or endianness")
-    if layout.rom not in ("JK08A", "1ME3B"):
-        raise ValueError(f"unsupported Live Tuning ROM {layout.rom!r}")
-    if layout.rom == "JK08A":
-        if layout.standalone_can or layout.can is not None:
-            raise ValueError("JK08A Live Tuning layout must not enable standalone_can")
-        expected_pool_size = EXPECTED_POOL_SIZE
-        expected_active_ram_size = EXPECTED_ACTIVE_RAM_SIZE
-    else:
-        if not layout.standalone_can or layout.can is None:
-            raise ValueError(f"{layout.rom} Live Tuning layout requires standalone_can and [can]")
-        can_cfg = layout.can
-        if not (1 <= can_cfg.base_can_id <= 0x7F0):
-            raise ValueError(f"standalone_can base_can_id out of range: {can_cfg.base_can_id:#x}")
-        if can_cfg.response_can_id >= 0x700 or can_cfg.control_can_id >= 0x700:
-            raise ValueError(
-                f"standalone_can IDs ({can_cfg.response_can_id:#x}, "
-                f"{can_cfg.control_can_id:#x}) must be below 0x700"
-            )
-        if (
-            can_cfg.response_can_id in can_cfg.hardcoded_diag_ids
-            or can_cfg.control_can_id in can_cfg.hardcoded_diag_ids
-        ):
-            raise ValueError("standalone_can IDs conflict with hardcoded diagnostic IDs")
-        if can_cfg.rx_mailbox_index == can_cfg.tx_mailbox_index:
-            raise ValueError("standalone_can RX and TX mailbox indices must differ")
-        max_mailbox_index = min(31, can_cfg.mailbox_record_count)
-        if not (1 <= can_cfg.rx_mailbox_index <= max_mailbox_index):
-            raise ValueError("standalone_can rx_mailbox_index out of range (must be 1..31)")
-        if not (1 <= can_cfg.tx_mailbox_index <= max_mailbox_index):
-            raise ValueError("standalone_can tx_mailbox_index out of range (must be 1..31)")
-        if can_cfg.rx_mailbox_record_address != (
-            can_cfg.mailbox_table_start + (can_cfg.rx_mailbox_index - 1) * 4
-        ):
-            raise ValueError("standalone_can rx_mailbox_record_address mismatch")
-        if can_cfg.tx_mailbox_record_address != (
-            can_cfg.mailbox_table_start + (can_cfg.tx_mailbox_index - 1) * 4
-        ):
-            raise ValueError("standalone_can tx_mailbox_record_address mismatch")
-        expected_pool_size = EXPECTED_1ME3B_POOL_SIZE
-        expected_active_ram_size = EXPECTED_1ME3B_ACTIVE_RAM_SIZE
+def _validate_standalone_can_config(can_cfg: StandaloneCanConfig) -> None:
+    if not (1 <= can_cfg.base_can_id <= 0x7F0):
+        raise ValueError(f"standalone_can base_can_id out of range: {can_cfg.base_can_id:#x}")
+    if can_cfg.response_can_id >= 0x700 or can_cfg.control_can_id >= 0x700:
+        raise ValueError(
+            f"standalone_can IDs ({can_cfg.response_can_id:#x}, "
+            f"{can_cfg.control_can_id:#x}) must be below 0x700"
+        )
+    if (
+        can_cfg.response_can_id in can_cfg.hardcoded_diag_ids
+        or can_cfg.control_can_id in can_cfg.hardcoded_diag_ids
+    ):
+        raise ValueError("standalone_can IDs conflict with hardcoded diagnostic IDs")
+    if can_cfg.rx_mailbox_index == can_cfg.tx_mailbox_index:
+        raise ValueError("standalone_can RX and TX mailbox indices must differ")
+    max_mailbox_index = min(31, can_cfg.mailbox_record_count)
+    if not (1 <= can_cfg.rx_mailbox_index <= max_mailbox_index):
+        raise ValueError("standalone_can rx_mailbox_index out of range (must be 1..31)")
+    if not (1 <= can_cfg.tx_mailbox_index <= max_mailbox_index):
+        raise ValueError("standalone_can tx_mailbox_index out of range (must be 1..31)")
+    if can_cfg.rx_mailbox_record_address != (
+        can_cfg.mailbox_table_start + (can_cfg.rx_mailbox_index - 1) * 4
+    ):
+        raise ValueError("standalone_can rx_mailbox_record_address mismatch")
+    if can_cfg.tx_mailbox_record_address != (
+        can_cfg.mailbox_table_start + (can_cfg.tx_mailbox_index - 1) * 4
+    ):
+        raise ValueError("standalone_can tx_mailbox_record_address mismatch")
+
+
+def _validate_rom_bounds(layout: Layout) -> None:
     if layout.source_sha256 == PLACEHOLDER_SHA256:
         raise ValueError("source_sha256 cannot be placeholder")
     if layout.base_composition_sha256 == PLACEHOLDER_SHA256:
         raise ValueError("base_composition_sha256 cannot be placeholder")
     if layout.payloads_ready and layout.expected_composition_sha256 == PLACEHOLDER_SHA256:
         raise ValueError("expected_composition_sha256 must be locked when payloads_ready=True")
-
     if not layout.free_rom.contains(layout.owned_rom):
         raise ValueError("owned_rom lies outside free_rom")
-    if not layout.owned_rom.contains(layout.reserved_rom):
-        raise ValueError("reserved_rom lies outside owned_rom")
-    if not layout.owned_rom.contains(layout.configuration):
-        raise ValueError("configuration lies outside owned_rom")
-    if not layout.owned_rom.contains(layout.scalar_table):
-        raise ValueError("scalar_table lies outside owned_rom")
+    for span, label in (
+        (layout.reserved_rom, "reserved_rom"),
+        (layout.configuration, "configuration"),
+        (layout.scalar_table, "scalar_table"),
+    ):
+        if not layout.owned_rom.contains(span):
+            raise ValueError(f"{label} lies outside owned_rom")
     if layout.configuration.size != EXPECTED_CONFIG_SIZE:
         raise ValueError(
             f"configuration size {layout.configuration.size} != {EXPECTED_CONFIG_SIZE}"
@@ -514,45 +515,56 @@ def validate_structure(layout: Layout) -> None:
     ):
         raise ValueError("ROM configuration, scalar_table, and reserved_rom must be 4-byte aligned")
 
-    # RAM invariants.
-    if not layout.ram.proven_free.contains(layout.ram.active):
-        raise ValueError("active RAM lies outside proven_free")
-    if not layout.ram.proven_free.contains(layout.ram.future):
-        raise ValueError("future RAM lies outside proven_free")
-    if layout.ram.active.overlaps(layout.ram.future):
-        raise ValueError("active RAM overlaps future RAM")
-    if layout.ram.active.size != expected_active_ram_size:
-        raise ValueError(f"active RAM size {layout.ram.active.size} != {expected_active_ram_size}")
-    if layout.ram.future.size != EXPECTED_FUTURE_RAM_SIZE:
-        raise ValueError(f"future RAM size {layout.ram.future.size} != {EXPECTED_FUTURE_RAM_SIZE}")
+
+def _validate_ram_subregions(ram: RamLayout, expected_pool_size: int) -> None:
     expected_subregion_sizes = (
-        (layout.ram.control_state, EXPECTED_CONTROL_STATE_SIZE),
-        (layout.ram.scalar_shadow, EXPECTED_SCALAR_SHADOW_SIZE),
-        (layout.ram.redirect_table, EXPECTED_REDIRECT_TABLE_SIZE),
-        (layout.ram.redirect_meta, EXPECTED_REDIRECT_META_SIZE),
-        (layout.ram.staging, EXPECTED_STAGING_SIZE),
-        (layout.ram.pool, expected_pool_size),
+        (ram.control_state, EXPECTED_CONTROL_STATE_SIZE),
+        (ram.scalar_shadow, EXPECTED_SCALAR_SHADOW_SIZE),
+        (ram.redirect_table, EXPECTED_REDIRECT_TABLE_SIZE),
+        (ram.redirect_meta, EXPECTED_REDIRECT_META_SIZE),
+        (ram.staging, EXPECTED_STAGING_SIZE),
+        (ram.pool, expected_pool_size),
     )
     for span, expected_size in expected_subregion_sizes:
         if span.size != expected_size:
             raise ValueError(f"{span.key} size {span.size} != {expected_size}")
         if span.start % 4 != 0 or span.end % 4 != 0:
             raise ValueError(f"{span.key} must be 4-byte aligned")
-        if not layout.ram.active.contains(span):
+        if not ram.active.contains(span):
             raise ValueError(f"{span.key} lies outside active RAM")
-    ordered_subregions = sorted(layout.ram.subregions, key=lambda item: (item.start, item.end))
-    for left, right in zip(ordered_subregions, ordered_subregions[1:]):
+    ordered_subregions = sorted(ram.subregions, key=lambda item: (item.start, item.end))
+    for left, right in pairwise(ordered_subregions):
         if left.overlaps(right):
             raise ValueError(f"RAM subregions overlap: {left.key} and {right.key}")
         if left.end != right.start:
             raise ValueError(f"gap between RAM subregions {left.key} and {right.key}")
     if (
-        ordered_subregions[0].start != layout.ram.active.start
-        or ordered_subregions[-1].end != layout.ram.active.end
+        ordered_subregions[0].start != ram.active.start
+        or ordered_subregions[-1].end != ram.active.end
     ):
         raise ValueError("RAM subregions must partition active RAM exactly")
 
-    # Code regions and assembly units.
+
+def _validate_ram_layout(
+    layout: Layout,
+    expected_active_ram_size: int,
+    expected_pool_size: int,
+) -> None:
+    ram = layout.ram
+    if not ram.proven_free.contains(ram.active):
+        raise ValueError("active RAM lies outside proven_free")
+    if not ram.proven_free.contains(ram.future):
+        raise ValueError("future RAM lies outside proven_free")
+    if ram.active.overlaps(ram.future):
+        raise ValueError("active RAM overlaps future RAM")
+    if ram.active.size != expected_active_ram_size:
+        raise ValueError(f"active RAM size {ram.active.size} != {expected_active_ram_size}")
+    if ram.future.size != EXPECTED_FUTURE_RAM_SIZE:
+        raise ValueError(f"future RAM size {ram.future.size} != {EXPECTED_FUTURE_RAM_SIZE}")
+    _validate_ram_subregions(ram, expected_pool_size)
+
+
+def _validate_code_regions(layout: Layout) -> dict[str, common.CodeRegion]:
     region_by_key: dict[str, common.CodeRegion] = {}
     for region in layout.code_regions:
         if region.key in region_by_key:
@@ -562,7 +574,51 @@ def validate_structure(layout: Layout) -> None:
         if not (region.span.start <= region.entry < region.span.end) or region.entry % 2 != 0:
             raise ValueError(f"code region {region.key} has invalid entry {region.entry:#x}")
         region_by_key[region.key] = region
+    return region_by_key
 
+
+def _validate_unit_regions(
+    unit: common.AssemblyUnit,
+    region_by_key: dict[str, common.CodeRegion],
+    covered_regions: set[str],
+) -> None:
+    unit_region_spans = []
+    for key in unit.code_regions:
+        region = region_by_key.get(key)
+        if region is None:
+            raise ValueError(f"assembly unit {unit.key} names unknown region {key}")
+        if key in covered_regions:
+            raise ValueError(f"code region {key} is claimed by multiple assembly units")
+        if not unit.span.contains(region.span):
+            raise ValueError(f"code region {key} lies outside unit {unit.key}")
+        covered_regions.add(key)
+        unit_region_spans.append(region.span)
+    unit_region_spans.sort(key=lambda item: (item.start, item.end))
+    for left, right in pairwise(unit_region_spans):
+        if left.overlaps(right):
+            raise ValueError(f"code regions overlap inside {unit.key}: {left.key} and {right.key}")
+
+
+def _validate_unit_metadata(unit: common.AssemblyUnit, layout: Layout) -> None:
+    if unit.span.start % 4 != 0 or unit.span.end % 4 != 0:
+        raise ValueError(f"assembly unit {unit.key} must be 4-byte aligned")
+    if not layout.owned_rom.contains(unit.span):
+        raise ValueError(f"assembly unit {unit.key} lies outside owned_rom")
+    if unit.fill != 0xFF or unit.language != "SuperH:BE:32:SH-2A":
+        raise ValueError(f"assembly unit {unit.key} has unsupported fill or language")
+    if layout.payloads_ready:
+        if unit.expected_sha256 == PLACEHOLDER_SHA256:
+            raise ValueError(f"assembly unit {unit.key} missing expected_sha256")
+        if unit.instruction_count <= 0:
+            raise ValueError(f"assembly unit {unit.key} must have instruction_count > 0")
+    elif unit.instruction_count < 0 or unit.data_bytes < 0:
+        raise ValueError(f"assembly unit {unit.key} has negative counts")
+
+
+def _validate_assembly_units(
+    layout: Layout,
+    region_by_key: dict[str, common.CodeRegion],
+) -> None:
     covered_regions: set[str] = set()
     unit_keys: set[str] = set()
     rom_spans = [layout.configuration, layout.scalar_table, layout.reserved_rom]
@@ -570,48 +626,44 @@ def validate_structure(layout: Layout) -> None:
         if unit.key in unit_keys:
             raise ValueError(f"duplicate assembly unit key {unit.key!r}")
         unit_keys.add(unit.key)
-        if unit.span.start % 4 != 0 or unit.span.end % 4 != 0:
-            raise ValueError(f"assembly unit {unit.key} must be 4-byte aligned")
-        if not layout.owned_rom.contains(unit.span):
-            raise ValueError(f"assembly unit {unit.key} lies outside owned_rom")
-        if unit.fill != 0xFF or unit.language != "SuperH:BE:32:SH-2A":
-            raise ValueError(f"assembly unit {unit.key} has unsupported fill or language")
-        if layout.payloads_ready:
-            if unit.expected_sha256 == PLACEHOLDER_SHA256:
-                raise ValueError(f"assembly unit {unit.key} missing expected_sha256")
-            if unit.instruction_count <= 0:
-                raise ValueError(f"assembly unit {unit.key} must have instruction_count > 0")
-        elif unit.instruction_count < 0 or unit.data_bytes < 0:
-            raise ValueError(f"assembly unit {unit.key} has negative counts")
+        _validate_unit_metadata(unit, layout)
         rom_spans.append(unit.span)
-        unit_region_spans = []
-        for key in unit.code_regions:
-            region = region_by_key.get(key)
-            if region is None:
-                raise ValueError(f"assembly unit {unit.key} names unknown region {key}")
-            if key in covered_regions:
-                raise ValueError(f"code region {key} is claimed by multiple assembly units")
-            if not unit.span.contains(region.span):
-                raise ValueError(f"code region {key} lies outside unit {unit.key}")
-            covered_regions.add(key)
-            unit_region_spans.append(region.span)
-        unit_region_spans.sort(key=lambda item: (item.start, item.end))
-        for left, right in zip(unit_region_spans, unit_region_spans[1:]):
-            if left.overlaps(right):
-                raise ValueError(
-                    f"code regions overlap inside {unit.key}: {left.key} and {right.key}"
-                )
+        _validate_unit_regions(unit, region_by_key, covered_regions)
     if covered_regions != set(region_by_key):
         raise ValueError("code regions do not match assembly unit coverage")
 
     rom_spans.sort(key=lambda item: (item.start, item.end))
-    for left, right in zip(rom_spans, rom_spans[1:]):
+    for left, right in pairwise(rom_spans):
         if left.overlaps(right):
             raise ValueError(f"ROM spans overlap: {left.key} and {right.key}")
 
-    # Hooks.
+
+def _validate_hook_target(
+    hook: common.Hook,
+    layout: Layout,
+    valid_entries: set[int],
+    valid_scalar_pairs: set[tuple[int | None, int]],
+) -> None:
+    in_scalar_shadow = (
+        layout.ram.scalar_shadow.start <= hook.replacement < layout.ram.scalar_shadow.end
+    )
+    if in_scalar_shadow:
+        if (hook.stock, hook.replacement) not in valid_scalar_pairs:
+            raise ValueError(
+                f"hook {hook.key}: scalar shadow target "
+                f"({hook.stock:#x} -> {hook.replacement:#x}) does not match "
+                "any static direct scalar descriptor"
+            )
+    elif hook.replacement not in valid_entries:
+        raise ValueError(
+            f"hook {hook.key}: replacement {hook.replacement:#x} targets neither a code entry "
+            "nor scalar_shadow"
+        )
+
+
+def _validate_hooks(layout: Layout) -> None:
     valid_entries = {region.entry for region in layout.code_regions}
-    valid_scalar_pairs = {
+    valid_scalar_pairs: set[tuple[int | None, int]] = {
         (spec.rom_addr, layout.ram.scalar_shadow.start + spec.shadow_off)
         for spec in live_tuning.static_scalars_for_rom(layout.rom)
     }
@@ -635,20 +687,31 @@ def validate_structure(layout: Layout) -> None:
             raise ValueError(f"hook {hook.key} overlaps owned_rom")
         if not hook.purpose.strip():
             raise ValueError(f"hook {hook.key}: purpose must be non-empty")
-        in_scalar_shadow = (
-            layout.ram.scalar_shadow.start <= hook.replacement < layout.ram.scalar_shadow.end
-        )
-        if in_scalar_shadow:
-            if (hook.stock, hook.replacement) not in valid_scalar_pairs:
-                raise ValueError(
-                    f"hook {hook.key}: scalar shadow target "
-                    f"({hook.stock:#x} -> {hook.replacement:#x}) does not match "
-                    "any static direct scalar descriptor"
-                )
-        elif hook.replacement not in valid_entries:
-            raise ValueError(
-                f"hook {hook.key}: replacement {hook.replacement:#x} targets neither a code entry nor scalar_shadow"
-            )
+        _validate_hook_target(hook, layout, valid_entries, valid_scalar_pairs)
+
+
+def validate_structure(layout: Layout) -> None:
+    if layout.schema_version != 1 or layout.byte_order != "big":
+        raise ValueError("unsupported Live Tuning layout schema or endianness")
+    if layout.rom not in ("JK08A", "1ME3B"):
+        raise ValueError(f"unsupported Live Tuning ROM {layout.rom!r}")
+    if layout.rom == "JK08A":
+        if layout.standalone_can or layout.can is not None:
+            raise ValueError("JK08A Live Tuning layout must not enable standalone_can")
+        expected_pool_size = EXPECTED_POOL_SIZE
+        expected_active_ram_size = EXPECTED_ACTIVE_RAM_SIZE
+    else:
+        if not layout.standalone_can or layout.can is None:
+            raise ValueError(f"{layout.rom} Live Tuning layout requires standalone_can and [can]")
+        _validate_standalone_can_config(layout.can)
+        expected_pool_size = EXPECTED_1ME3B_POOL_SIZE
+        expected_active_ram_size = EXPECTED_1ME3B_ACTIVE_RAM_SIZE
+
+    _validate_rom_bounds(layout)
+    _validate_ram_layout(layout, expected_active_ram_size, expected_pool_size)
+    region_by_key = _validate_code_regions(layout)
+    _validate_assembly_units(layout, region_by_key)
+    _validate_hooks(layout)
 
 
 def validate_assembled_blob(
@@ -665,7 +728,7 @@ def validate_assembled_blob(
     digest = hashlib.sha256(blob).hexdigest()
     if payloads_ready and unit.expected_sha256 == PLACEHOLDER_SHA256:
         raise ValueError(f"{unit.key}: expected_sha256 is unset while payloads_ready=True")
-    if unit.expected_sha256 != PLACEHOLDER_SHA256 and digest != unit.expected_sha256:
+    if unit.expected_sha256 not in (PLACEHOLDER_SHA256, digest):
         raise ValueError(
             f"{unit.key}: SHA-256 mismatch; expected {unit.expected_sha256}, got {digest}"
         )

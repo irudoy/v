@@ -2,14 +2,14 @@
 registered historical endpoint is placed by its own addresses."""
 
 from dataclasses import replace
-from functools import cache, lru_cache
+from functools import cache
+from typing import Any
 
 import pytest
 
 from patches import (
     build_rom,
     calibration_ranges,
-    can_telemetry,
     extract_calibration,
     map_switching_compose,
     rom_checksums,
@@ -36,7 +36,7 @@ FUEL_PATH_WORDS = (
 # The flashed endpoints redirect the GR11A spark vector to their spark cut;
 # the current runtime keeps the stock handler there.
 SPARK_VECTOR_WORD = (0x000202E4, 0x000D60C0)
-RESTORED_ENDPOINT_WORDS = FUEL_PATH_WORDS + (SPARK_VECTOR_WORD,)
+RESTORED_ENDPOINT_WORDS = (*FUEL_PATH_WORDS, SPARK_VECTOR_WORD)
 
 
 @cache
@@ -168,20 +168,18 @@ def test_invalid_signature_is_internal(monkeypatch, damage):
     endpoint = runtime_endpoints.historical_endpoint("schema-5-fixed-trim")
     addresses = endpoint.addresses
     if damage == "unit":
-        endpoint = replace(
-            endpoint, unit_sha256=endpoint.unit_sha256 + (("absent_unit", "0" * 64),)
-        )
+        endpoint = replace(endpoint, unit_sha256=(*endpoint.unit_sha256, ("absent_unit", "0" * 64)))
     elif damage == "digest":
         key, digest = endpoint.unit_sha256[0]
         endpoint = replace(
             endpoint,
-            unit_sha256=((key, digest.upper()),) + endpoint.unit_sha256[1:],
+            unit_sha256=((key, digest.upper()), *endpoint.unit_sha256[1:]),
         )
     elif damage == "overlap":
-        key, address, width = addresses.hook_words[0]
+        key, _address, width = addresses.hook_words[0]
         moved = (key, addresses.unit_spans[0][1], width)
         endpoint = replace(
-            endpoint, addresses=replace(addresses, hook_words=(moved,) + addresses.hook_words[1:])
+            endpoint, addresses=replace(addresses, hook_words=(moved, *addresses.hook_words[1:]))
         )
     else:
         endpoint = replace(endpoint, configuration_schema_version=6)
@@ -389,7 +387,7 @@ def test_schema_5_record_contract_is_frozen(slot, valid):
     record = schema_5_record(*SCHEMA_5_SLOTS[:3], slot, SCHEMA_5_SLOTS[4])
     assert runtime_endpoints.historical_configuration_is_valid(record, 5) is valid
     if valid:
-        fields = runtime_endpoints.historical_configuration_fields(record, 5)
+        fields: dict[str, Any] = runtime_endpoints.historical_configuration_fields(record, 5)
         assert fields["mode"] == "observe"
         assert fields["slots"][3]["integral_gain"] == 2
         assert fields["slots"][2]["integral_gain"] == 4

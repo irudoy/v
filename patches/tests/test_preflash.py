@@ -1,10 +1,18 @@
 """Preflash qualifies only a HEAD build of a green, clean commit."""
 
+from __future__ import annotations
+
 import hashlib
 import json
+import subprocess
 from dataclasses import replace
-from functools import cache, lru_cache
+from functools import cache
 from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from pathlib import Path
 
 import pytest
 
@@ -352,7 +360,7 @@ def test_trim_efficiency_that_differs_from_the_image_is_refused(field):
 
 def test_efficiency_check_compares_the_whole_table_with_f():
     data = trimmed_map_4()
-    extraction = SimpleNamespace(rolling=rolling_launch.Calibration())
+    extraction = cast("Any", SimpleNamespace(rolling=rolling_launch.Calibration()))
     preflash.require_trim_efficiency(data, target("JK08A"), extraction)
     span = target("JK08A").rolling_layout.efficiency
     for word in (0, 1, 40):
@@ -364,7 +372,9 @@ def test_efficiency_check_compares_the_whole_table_with_f():
         ):
             preflash.require_trim_efficiency(bytes(stale), target("JK08A"), extraction)
     # An image without Rolling Launch settings carries no table to compare.
-    preflash.require_trim_efficiency(bytes(stale), target("JK08A"), SimpleNamespace(rolling=None))
+    preflash.require_trim_efficiency(
+        bytes(stale), target("JK08A"), cast("Any", SimpleNamespace(rolling=None))
+    )
 
 
 def test_misfire_calibration_equal_to_the_marker_is_refused():
@@ -435,51 +445,58 @@ class Runner:
         pytest=0,
         gate=0,
     ):
-        self.answers = {
-            "status": status,
-            "head": head,
-            "fw_commit": fw_commit,
-            "runs": runs,
-            "success_runs": success_runs,
-            "ancestors": set(ancestors),
-            "pytest": pytest,
-            "gate": gate,
-        }
+        self.status = status
+        self.head = head
+        self.fw_commit = fw_commit
+        self.runs = runs
+        self.success_runs = success_runs
+        self.ancestors = set(ancestors)
+        self.pytest_code = pytest
+        self.gate_code = gate
         self.commands = []
 
-    def __call__(self, command, **kwargs):
+    def _gh_run_list(self, args: Sequence[str]) -> subprocess.CompletedProcess[str]:
+        if "--status" in args:
+            runs = [] if self.success_runs is None else self.success_runs
+        elif self.runs is None:
+            runs = [
+                {
+                    "databaseId": 7,
+                    "status": "completed",
+                    "conclusion": "success",
+                    "url": RUN_URL,
+                    "headSha": self.head,
+                }
+            ]
+        else:
+            runs = self.runs
+        return subprocess.CompletedProcess(args, 0, json.dumps(runs), "")
+
+    def __call__(
+        self,
+        args: Sequence[str],
+        *,
+        cwd: Path | None = None,
+        capture_output: bool = False,
+        text: bool = False,
+        check: bool = False,
+    ) -> subprocess.CompletedProcess[str]:
+        command = list(args)
         self.commands.append(command)
         if command[:2] == ["git", "status"]:
-            return SimpleNamespace(returncode=0, stdout=self.answers["status"], stderr="")
+            return subprocess.CompletedProcess(command, 0, self.status, "")
         if command[:2] == ["git", "rev-parse"]:
-            return SimpleNamespace(returncode=0, stdout=self.answers["head"] + "\n", stderr="")
+            return subprocess.CompletedProcess(command, 0, self.head + "\n", "")
         if command[:2] == ["git", "log"]:
-            return SimpleNamespace(returncode=0, stdout=self.answers["fw_commit"] + "\n", stderr="")
+            return subprocess.CompletedProcess(command, 0, self.fw_commit + "\n", "")
         if command[:3] == ["git", "merge-base", "--is-ancestor"]:
             pair = (command[3], command[4])
-            ok = pair[0] == pair[1] or pair in self.answers["ancestors"]
-            return SimpleNamespace(returncode=0 if ok else 1, stdout="", stderr="")
+            ok = pair[0] == pair[1] or pair in self.ancestors
+            return subprocess.CompletedProcess(command, 0 if ok else 1, "", "")
         if command[:3] == ["gh", "run", "list"]:
-            if "--status" in command:
-                runs = self.answers["success_runs"]
-                if runs is None:
-                    runs = []
-                return SimpleNamespace(returncode=0, stdout=json.dumps(runs), stderr="")
-            runs = self.answers["runs"]
-            if runs is None:
-                runs = [
-                    dict(
-                        databaseId=7,
-                        status="completed",
-                        conclusion="success",
-                        url=RUN_URL,
-                        headSha=self.answers["head"],
-                    )
-                ]
-            return SimpleNamespace(returncode=0, stdout=json.dumps(runs), stderr="")
-        if command[0].endswith("run.sh"):
-            return SimpleNamespace(returncode=self.answers["gate"])
-        return SimpleNamespace(returncode=self.answers["pytest"])
+            return self._gh_run_list(command)
+        code = self.gate_code if command[0].endswith("run.sh") else self.pytest_code
+        return subprocess.CompletedProcess(command, code, "", "")
 
 
 def test_green_run_checks_exact_commit_first():
@@ -496,13 +513,13 @@ def test_green_run_accepts_descendant_commit_covering_firmware_commit():
         fw_commit=FW_COMMIT,
         runs=[],
         success_runs=[
-            dict(
-                databaseId=9,
-                status="completed",
-                conclusion="success",
-                url=RUN_URL,
-                headSha=VERIFIED_COMMIT,
-            )
+            {
+                "databaseId": 9,
+                "status": "completed",
+                "conclusion": "success",
+                "url": RUN_URL,
+                "headSha": VERIFIED_COMMIT,
+            }
         ],
         ancestors={(FW_COMMIT, VERIFIED_COMMIT), (VERIFIED_COMMIT, COMMIT)},
     )
@@ -518,13 +535,13 @@ def test_green_run_rejects_older_success_predating_firmware_commit():
         fw_commit=FW_COMMIT,
         runs=[],
         success_runs=[
-            dict(
-                databaseId=5,
-                status="completed",
-                conclusion="success",
-                url=RUN_URL,
-                headSha=older,
-            )
+            {
+                "databaseId": 5,
+                "status": "completed",
+                "conclusion": "success",
+                "url": RUN_URL,
+                "headSha": older,
+            }
         ],
         ancestors={(older, FW_COMMIT), (older, COMMIT)},
     )
@@ -537,15 +554,15 @@ def test_green_run_rejects_older_success_predating_firmware_commit():
     (
         ([], "has no green Verify run"),
         (
-            [dict(databaseId=7, status="in_progress", conclusion="", url=RUN_URL)],
+            [{"databaseId": 7, "status": "in_progress", "conclusion": "", "url": RUN_URL}],
             "has not finished",
         ),
         (
-            [dict(databaseId=7, status="completed", conclusion="failure", url=RUN_URL)],
+            [{"databaseId": 7, "status": "completed", "conclusion": "failure", "url": RUN_URL}],
             "concluded failure",
         ),
         (
-            [dict(databaseId=7, status="completed", conclusion="cancelled", url=RUN_URL)],
+            [{"databaseId": 7, "status": "completed", "conclusion": "cancelled", "url": RUN_URL}],
             "concluded cancelled",
         ),
     ),
@@ -557,8 +574,8 @@ def test_commit_without_a_green_run_is_refused(runs, message):
 
 def test_any_green_run_of_the_commit_qualifies_it():
     runs = [
-        dict(databaseId=8, status="completed", conclusion="failure", url="failed"),
-        dict(databaseId=7, status="completed", conclusion="success", url=RUN_URL),
+        {"databaseId": 8, "status": "completed", "conclusion": "failure", "url": "failed"},
+        {"databaseId": 7, "status": "completed", "conclusion": "success", "url": RUN_URL},
     ]
     assert preflash.green_run(COMMIT, Runner(runs=runs))["databaseId"] == 7
 
@@ -624,9 +641,9 @@ def test_local_gates_flag_runs_the_rom_tests_then_the_rom_gate(image, capsys):
 @pytest.mark.parametrize(
     ("argv_extra", "answers", "executed"),
     (
-        ([], dict(runs=[]), 4),
-        (["--local-gates"], dict(pytest=1), 5),
-        (["--local-gates"], dict(gate=1), 6),
+        ([], {"runs": []}, 4),
+        (["--local-gates"], {"pytest": 1}, 5),
+        (["--local-gates"], {"gate": 1}, 6),
     ),
 )
 def test_refusal_stops_the_qualification(image, capsys, argv_extra, answers, executed):

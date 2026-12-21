@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validated ROM, RAM, hook, DID, and reserve model for Rotational Idle."""
 
 from __future__ import annotations
@@ -7,15 +6,20 @@ import hashlib
 import sys
 import tomllib
 from dataclasses import dataclass
-from functools import cache, lru_cache
+from functools import cache
+from itertools import pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import map_switching_layout as common
-from patches import rotational_idle
+from patches import map_switching_layout as common  # noqa: E402
+from patches import rotational_idle  # noqa: E402
 
 DEFAULT_MANIFEST = Path(__file__).with_name("rotational-idle-layout.toml")
 
@@ -57,31 +61,31 @@ class Layout:
     diagnostics: tuple[DiagnosticSlot, ...]
 
     @property
-    def code_region_by_key(self):
+    def code_region_by_key(self) -> dict[str, common.CodeRegion]:
         return {item.key: item for item in self.code_regions}
 
     @property
-    def assembly_unit_by_key(self):
+    def assembly_unit_by_key(self) -> dict[str, common.AssemblyUnit]:
         return {item.key: item for item in self.assembly_units}
 
     @property
-    def hook_by_key(self):
+    def hook_by_key(self) -> dict[str, common.Hook]:
         return {item.key: item for item in self.hooks}
 
     @property
-    def assembled_instruction_count(self):
+    def assembled_instruction_count(self) -> int:
         return sum(item.instruction_count for item in self.assembly_units)
 
     @property
-    def assembled_data_bytes(self):
+    def assembled_data_bytes(self) -> int:
         return sum(item.data_bytes for item in self.assembly_units)
 
     @property
-    def source_text_by_unit(self):
+    def source_text_by_unit(self) -> dict[str, str]:
         return {}
 
 
-def _require_keys(table, expected, context):
+def _require_keys(table: object, expected: Iterable[str], context: str) -> None:
     if not isinstance(table, dict) or set(table) != set(expected):
         actual = set(table) if isinstance(table, dict) else set()
         raise ValueError(
@@ -91,7 +95,7 @@ def _require_keys(table, expected, context):
         )
 
 
-def _require_sha256(value, context):
+def _require_sha256(value: object, context: str) -> str:
     if (
         not isinstance(value, str)
         or len(value) != 64
@@ -101,14 +105,14 @@ def _require_sha256(value, context):
     return value
 
 
-def load_layout(path=DEFAULT_MANIFEST) -> Layout:
+def load_layout(path: Path | str = DEFAULT_MANIFEST) -> Layout:
     path = Path(path)
     st = path.stat()
     return _load_layout_cached(path.resolve(), st.st_mtime_ns, st.st_size)
 
 
 @cache
-def _load_layout_cached(path, _mtime_ns, _size) -> Layout:
+def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
     with path.open("rb") as source:
         raw = tomllib.load(source)
     _require_keys(
@@ -277,7 +281,7 @@ def _load_layout_cached(path, _mtime_ns, _size) -> Layout:
     return layout
 
 
-def validate_structure(layout: Layout) -> None:
+def _validate_rom_and_config(layout: Layout) -> None:
     if layout.schema_version != 1 or layout.byte_order != "big":
         raise ValueError("unsupported Rotational Idle layout schema or endianness")
     if not layout.free_rom.contains(layout.owned_rom):
@@ -291,6 +295,9 @@ def validate_structure(layout: Layout) -> None:
     cal = rotational_idle.Calibration.from_bytes(layout.default_configuration)
     if not cal.is_valid():
         raise ValueError("default_configuration is invalid")
+
+
+def _validate_ram(layout: Layout) -> None:
     if not layout.ram.proven_free.contains(layout.ram.active):
         raise ValueError("active RAM lies outside proven_free")
     if not layout.ram.proven_free.contains(layout.ram.future):
@@ -299,6 +306,9 @@ def validate_structure(layout: Layout) -> None:
         raise ValueError("active RAM overlaps future RAM")
     if layout.ram.active.size != 64:
         raise ValueError("active RAM must be exactly 64 bytes")
+
+
+def _validate_units_and_regions(layout: Layout) -> None:
     region_by_key = layout.code_region_by_key
     covered_regions = set()
     spans = [layout.configuration, layout.reserved_rom]
@@ -316,9 +326,12 @@ def validate_structure(layout: Layout) -> None:
     if covered_regions != set(region_by_key):
         raise ValueError("code regions do not match assembly unit coverage")
     spans.sort(key=lambda item: (item.start, item.end))
-    for left, right in zip(spans, spans[1:]):
+    for left, right in pairwise(spans):
         if left.overlaps(right):
             raise ValueError(f"ROM spans overlap: {left.key} and {right.key}")
+
+
+def _validate_diagnostics(layout: Layout) -> None:
     for diag in layout.diagnostics:
         if diag.width != 2:
             raise ValueError(f"diagnostic {diag.name}: expected 2-byte width")
@@ -329,6 +342,13 @@ def validate_structure(layout: Layout) -> None:
             raise ValueError(f"diagnostic {diag.name}: target outside active RAM")
 
 
+def validate_structure(layout: Layout) -> None:
+    _validate_rom_and_config(layout)
+    _validate_ram(layout)
+    _validate_units_and_regions(layout)
+    _validate_diagnostics(layout)
+
+
 def validate_assembled_blob(unit: common.AssemblyUnit, blob: bytes) -> bytes:
     blob = bytes(blob)
     if len(blob) != unit.span.size:
@@ -336,7 +356,7 @@ def validate_assembled_blob(unit: common.AssemblyUnit, blob: bytes) -> bytes:
             f"{unit.key}: assembled blob is {len(blob)} bytes, expected {unit.span.size}"
         )
     digest = hashlib.sha256(blob).hexdigest()
-    if unit.expected_sha256 != "0" * 64 and digest != unit.expected_sha256:
+    if unit.expected_sha256 not in ("0" * 64, digest):
         raise ValueError(
             f"{unit.key}: SHA-256 mismatch; expected {unit.expected_sha256}, got {digest}"
         )

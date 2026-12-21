@@ -2,7 +2,7 @@
 
 import re
 from dataclasses import replace
-from functools import cache, lru_cache
+from functools import cache
 
 import pytest
 
@@ -95,7 +95,7 @@ def test_rendered_layout_differs_in_the_changed_lock_lines_alone():
     before = text.splitlines(keepends=True)
     after = rendered.splitlines(keepends=True)
     assert len(before) == len(after)
-    differing = [(old, new) for old, new in zip(before, after) if old != new]
+    differing = [(old, new) for old, new in zip(before, after, strict=True) if old != new]
     assert [old.split("=")[0].strip() for old, _new in differing] == [
         "expected_composition_sha256",
         "expected_sha256",
@@ -155,9 +155,9 @@ def test_rendering_refuses_a_lock_without_a_layout_unit():
         can_telemetry_locks.LockError,
         match=r"locked units \['spare'\] are not declared",
     ):
-        can_telemetry_locks.render(text, replace(locks, units=locks.units + (spare,)))
+        can_telemetry_locks.render(text, replace(locks, units=(*locks.units, spare)))
     with pytest.raises(can_telemetry_locks.LockError, match="differ from the layout units"):
-        can_telemetry_locks.apply(layout, replace(locks, units=locks.units + (spare,)))
+        can_telemetry_locks.apply(layout, replace(locks, units=(*locks.units, spare)))
 
 
 def test_derivation_refuses_incomplete_or_resized_blobs():

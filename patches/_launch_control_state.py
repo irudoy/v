@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import struct
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 
 from patches._launch_control_types import (
     ASCD_FEEDBACK_CRUISE,
@@ -44,7 +44,10 @@ from patches._launch_control_types import (
     SparkEvent,
     SparkResult,
     _clamp,
+    _empty_flags,
     _integer,
+    _is_bool,
+    _is_tuple,
     cut_fraction,
 )
 
@@ -108,31 +111,27 @@ def _sample(state: RuntimeState, inputs: Inputs, calibration: Calibration) -> Ru
     )
 
 
-def _step_live_adjust(
-    state: RuntimeState, inputs: Inputs, calibration: Calibration
-) -> RuntimeState:
-    """Service stationary brake + RES/SET live RPM adjustment and tach timer."""
-    valid = calibration.is_valid()
-    index_valid = _integer(inputs.active_index, 0, SLOT_COUNT - 1)
+def _step_tach_display(state: RuntimeState, inputs: Inputs) -> tuple[int, int]:
+    timer = state.tach_display_timer
+    tach_rpm = state.tach_display_rpm_native
+    if state.phase != Phase.IDLE or not inputs.stationary_live or inputs.accel_pressed:
+        return 0, 0
+    if timer > 0:
+        timer -= 1
+        if timer == 0:
+            tach_rpm = 0
+    return timer, tach_rpm
+
+
+def _live_adjust_permitted(state: RuntimeState, inputs: Inputs, calibration: Calibration) -> bool:
     selector_idle = not any(
         (inputs.selector_phase, inputs.selection_count, inputs.selector_elapsed)
     )
     main_off = not bool(inputs.ascd_status & MAIN_PRESSED_MASK)
-
-    timer = state.tach_display_timer
-    tach_rpm = state.tach_display_rpm_native
-    if state.phase != Phase.IDLE or not inputs.stationary_live or inputs.accel_pressed:
-        timer = 0
-        tach_rpm = 0
-    elif timer > 0:
-        timer -= 1
-        if timer == 0:
-            tach_rpm = 0
-
-    permitted = (
-        valid
+    return (
+        calibration.is_valid()
         and calibration.rpm_step_native > 0
-        and index_valid
+        and _integer(inputs.active_index, 0, SLOT_COUNT - 1)
         and calibration.stationary_enabled_for(inputs.active_index)
         and state.phase == Phase.IDLE
         and inputs.stationary_live
@@ -144,6 +143,34 @@ def _step_live_adjust(
         and not inputs.accel_pressed
     )
 
+
+def _apply_live_rpm_step(
+    state: RuntimeState,
+    inputs: Inputs,
+    calibration: Calibration,
+    adj_flags: AdjustFlag,
+) -> tuple[int | None, AdjustFlag]:
+    current = effective_stationary_target_rpm(
+        inputs.active_index, calibration, state.live_rpm_offsets
+    )
+    if inputs.button == BUTTON_RES and state.prev_adjust_button != BUTTON_RES:
+        new_target = min(calibration.live_rpm_max_native, current + calibration.rpm_step_native)
+        if new_target == calibration.live_rpm_max_native:
+            adj_flags |= AdjustFlag.CLAMPED_MAX
+        return new_target, adj_flags
+    if inputs.button == BUTTON_SET and state.prev_adjust_button != BUTTON_SET:
+        new_target = max(calibration.live_rpm_min_native, current - calibration.rpm_step_native)
+        if new_target == calibration.live_rpm_min_native:
+            adj_flags |= AdjustFlag.CLAMPED_MIN
+        return new_target, adj_flags
+    return None, adj_flags
+
+
+def _step_live_adjust(
+    state: RuntimeState, inputs: Inputs, calibration: Calibration
+) -> RuntimeState:
+    """Service stationary brake + RES/SET live RPM adjustment and tach timer."""
+    timer, tach_rpm = _step_tach_display(state, inputs)
     offsets = list(state.live_rpm_offsets)
     adj_flags = AdjustFlag(0)
     if inputs.brake_pressed:
@@ -153,20 +180,11 @@ def _step_live_adjust(
     if inputs.accel_pressed:
         adj_flags |= AdjustFlag.ACCEL_PRESSED
 
-    if permitted:
+    if _live_adjust_permitted(state, inputs, calibration):
         adj_flags |= AdjustFlag.PERMITTED
         slot_idx = inputs.active_index
         base_rpm = calibration.slot(slot_idx).stationary_rpm_native
-        current = effective_stationary_target_rpm(slot_idx, calibration, state.live_rpm_offsets)
-        new_target: int | None = None
-        if inputs.button == BUTTON_RES and state.prev_adjust_button != BUTTON_RES:
-            new_target = min(calibration.live_rpm_max_native, current + calibration.rpm_step_native)
-            if new_target == calibration.live_rpm_max_native:
-                adj_flags |= AdjustFlag.CLAMPED_MAX
-        elif inputs.button == BUTTON_SET and state.prev_adjust_button != BUTTON_SET:
-            new_target = max(calibration.live_rpm_min_native, current - calibration.rpm_step_native)
-            if new_target == calibration.live_rpm_min_native:
-                adj_flags |= AdjustFlag.CLAMPED_MIN
+        new_target, adj_flags = _apply_live_rpm_step(state, inputs, calibration, adj_flags)
         if new_target is not None:
             offsets[slot_idx] = new_target - base_rpm
             timer = TACH_DISPLAY_TICKS
@@ -185,6 +203,114 @@ def _step_live_adjust(
     )
 
 
+@dataclass
+class _GateAccumulator:
+    flags: Flag = field(default_factory=_empty_flags)
+    reason: AbortReason = AbortReason.NONE
+
+    def check(self, flag: Flag, failure: AbortReason, *, ok: bool) -> None:
+        if ok:
+            self.flags |= flag
+        elif self.reason == AbortReason.NONE:
+            self.reason = failure
+
+
+def _evaluate_common_gates(
+    acc: _GateAccumulator,
+    inputs: Inputs,
+    calibration: Calibration,
+    branch: Branch,
+    *,
+    valid: bool,
+) -> None:
+    index_valid = _integer(inputs.active_index, 0, SLOT_COUNT - 1)
+    if inputs.brake_pressed:
+        acc.flags |= Flag.BRAKE_HELD
+
+    acc.check(Flag.CONFIG_VALID, AbortReason.CONFIG_INVALID, ok=valid)
+    acc.check(Flag(0), AbortReason.MAP_INDEX_INVALID, ok=index_valid)
+    if branch == Branch.STATIONARY:
+        enabled = valid and index_valid and calibration.stationary_enabled_for(inputs.active_index)
+    elif branch == Branch.ROLLING:
+        enabled = valid and index_valid and calibration.rolling_enabled_for(inputs.active_index)
+    else:
+        enabled = False
+    acc.check(Flag.MAP_ENABLED, AbortReason.MAP_DISABLED, ok=enabled)
+    acc.check(
+        Flag.SELECTOR_IDLE,
+        AbortReason.SELECTOR_BUSY,
+        ok=not any((inputs.selector_phase, inputs.selection_count, inputs.selector_elapsed)),
+    )
+    acc.check(Flag(0), AbortReason.MENU_OPEN, ok=not inputs.menu_open)
+    acc.check(
+        Flag.FEEDBACK_IDLE,
+        AbortReason.FEEDBACK_BUSY,
+        ok=not any(
+            (
+                inputs.feedback_pulses,
+                inputs.feedback_phase,
+                inputs.feedback_ticks,
+                inputs.feedback_reserved,
+            )
+        ),
+    )
+
+
+def _evaluate_trigger_gates(
+    acc: _GateAccumulator,
+    inputs: Inputs,
+    calibration: Calibration,
+    branch: Branch,
+    *,
+    valid: bool,
+) -> None:
+    if branch == Branch.STATIONARY:
+        if not (inputs.ascd_status & MAIN_PRESSED_MASK):
+            acc.flags |= Flag.MAIN_RELEASED
+        stationary_pedal_ok = valid and _integer(
+            inputs.pedal, calibration.stationary_min_pedal, 65535
+        )
+        if inputs.brake_pressed and stationary_pedal_ok:
+            acc.flags |= Flag.TRIGGER_HELD
+        acc.check(Flag(0), AbortReason.BRAKE_RELEASED, ok=inputs.brake_pressed)
+        return
+    acc.check(
+        Flag.MAIN_RELEASED,
+        AbortReason.MAIN_PRESSED,
+        ok=not (inputs.ascd_status & MAIN_PRESSED_MASK),
+    )
+    acc.check(
+        Flag.TRIGGER_HELD,
+        AbortReason.BUTTON_INVALID,
+        ok=inputs.button == BUTTON_CANCEL,
+    )
+
+
+def _evaluate_rolling_speed_window(
+    acc: _GateAccumulator,
+    inputs: Inputs,
+    calibration: Calibration,
+    target_speed: int | None,
+    *,
+    valid: bool,
+) -> None:
+    if target_speed is None:
+        low = valid and inputs.speed >= calibration.rolling_min_speed
+        high = valid and (
+            not calibration.rolling_max_speed or inputs.speed <= calibration.rolling_max_speed
+        )
+        acc.check(Flag(0), AbortReason.SPEED_LOW, ok=low)
+        acc.check(Flag(0), AbortReason.SPEED_HIGH, ok=high)
+    else:
+        error = inputs.speed - target_speed
+        high = valid and error <= calibration.abort_above
+        low = valid and error >= -calibration.abort_below
+        acc.check(Flag(0), AbortReason.SPEED_ABOVE_WINDOW, ok=high)
+        acc.check(Flag(0), AbortReason.SPEED_BELOW_WINDOW, ok=low)
+    if low and high:
+        acc.flags |= Flag.SPEED_OK
+
+
 def evaluate_gates(
     inputs: Inputs,
     calibration: Calibration,
@@ -194,119 +320,55 @@ def evaluate_gates(
     capture_valid: bool = True,
 ) -> tuple[Flag, AbortReason]:
     """Publish all satisfied gates and preserve the first failure by priority."""
-    flags, reason = Flag(0), AbortReason.NONE
-
-    def gate(condition: bool, flag: Flag, failure: AbortReason) -> None:
-        nonlocal flags, reason
-        if condition:
-            flags |= flag
-        elif reason == AbortReason.NONE:
-            reason = failure
-
+    acc = _GateAccumulator()
     valid = calibration.is_valid()
-    index_valid = _integer(inputs.active_index, 0, SLOT_COUNT - 1)
-    if inputs.brake_pressed:
-        flags |= Flag.BRAKE_HELD
+    _evaluate_common_gates(acc, inputs, calibration, branch, valid=valid)
+    _evaluate_trigger_gates(acc, inputs, calibration, branch, valid=valid)
 
-    gate(valid, Flag.CONFIG_VALID, AbortReason.CONFIG_INVALID)
-    gate(index_valid, Flag(0), AbortReason.MAP_INDEX_INVALID)
-    if branch == Branch.STATIONARY:
-        enabled = valid and index_valid and calibration.stationary_enabled_for(inputs.active_index)
-    elif branch == Branch.ROLLING:
-        enabled = valid and index_valid and calibration.rolling_enabled_for(inputs.active_index)
-    else:
-        enabled = False
-    gate(enabled, Flag.MAP_ENABLED, AbortReason.MAP_DISABLED)
-    gate(
-        not any((inputs.selector_phase, inputs.selection_count, inputs.selector_elapsed)),
-        Flag.SELECTOR_IDLE,
-        AbortReason.SELECTOR_BUSY,
-    )
-    gate(not inputs.menu_open, Flag(0), AbortReason.MENU_OPEN)
-    gate(
-        not any(
-            (
-                inputs.feedback_pulses,
-                inputs.feedback_phase,
-                inputs.feedback_ticks,
-                inputs.feedback_reserved,
-            )
-        ),
-        Flag.FEEDBACK_IDLE,
-        AbortReason.FEEDBACK_BUSY,
-    )
-
-    if branch == Branch.STATIONARY:
-        if not (inputs.ascd_status & MAIN_PRESSED_MASK):
-            flags |= Flag.MAIN_RELEASED
-        stationary_pedal_ok = valid and _integer(
-            inputs.pedal, calibration.stationary_min_pedal, 65535
-        )
-        if inputs.brake_pressed and stationary_pedal_ok:
-            flags |= Flag.TRIGGER_HELD
-        gate(inputs.brake_pressed, Flag(0), AbortReason.BRAKE_RELEASED)
-    else:
-        gate(
-            not (inputs.ascd_status & MAIN_PRESSED_MASK),
-            Flag.MAIN_RELEASED,
-            AbortReason.MAIN_PRESSED,
-        )
-        gate(inputs.button == BUTTON_CANCEL, Flag.TRIGGER_HELD, AbortReason.BUTTON_INVALID)
-
-    gate(speed_source_ready(inputs), Flag(0), AbortReason.SPEED_SOURCE_NOT_READY)
-    gate(speed_value_valid(inputs), Flag(0), AbortReason.SPEED_VALUE_INVALID)
-    gate(
-        valid and _integer(inputs.speed_frame_age, 0, calibration.speed_frame_age_limit),
+    acc.check(Flag(0), AbortReason.SPEED_SOURCE_NOT_READY, ok=speed_source_ready(inputs))
+    acc.check(Flag(0), AbortReason.SPEED_VALUE_INVALID, ok=speed_value_valid(inputs))
+    acc.check(
         Flag(0),
         AbortReason.SPEED_FRAME_STALE,
+        ok=valid and _integer(inputs.speed_frame_age, 0, calibration.speed_frame_age_limit),
     )
     if branch == Branch.ROLLING:
-        gate(capture_valid, Flag(0), AbortReason.CANCEL_CAPTURE_INVALID)
+        acc.check(Flag(0), AbortReason.CANCEL_CAPTURE_INVALID, ok=capture_valid)
     if valid and _speed_usable(inputs, calibration):
-        flags |= Flag.SPEED_FRAME_OK
+        acc.flags |= Flag.SPEED_FRAME_OK
 
     if branch == Branch.STATIONARY:
-        gate(
-            valid and inputs.speed < calibration.stationary_max_speed,
+        acc.check(
             Flag.SPEED_OK,
             AbortReason.SPEED_HIGH,
+            ok=valid and inputs.speed < calibration.stationary_max_speed,
         )
     else:
-        low = valid and inputs.speed >= calibration.rolling_min_speed
-        high = valid and (
-            not calibration.rolling_max_speed or inputs.speed <= calibration.rolling_max_speed
-        )
-        if target_speed is None:
-            gate(low, Flag(0), AbortReason.SPEED_LOW)
-            gate(high, Flag(0), AbortReason.SPEED_HIGH)
-        else:
-            error = inputs.speed - target_speed
-            high = valid and error <= calibration.abort_above
-            low = valid and error >= -calibration.abort_below
-            gate(high, Flag(0), AbortReason.SPEED_ABOVE_WINDOW)
-            gate(low, Flag(0), AbortReason.SPEED_BELOW_WINDOW)
-        if low and high:
-            flags |= Flag.SPEED_OK
+        _evaluate_rolling_speed_window(acc, inputs, calibration, target_speed, valid=valid)
 
-    gate(_integer(inputs.rpm_native, 0, 32767), Flag(0), AbortReason.RPM_INPUT_INVALID)
-    gate(
-        valid and _integer(inputs.rpm_native, calibration.min_rpm_native, 32767),
+    acc.check(Flag(0), AbortReason.RPM_INPUT_INVALID, ok=_integer(inputs.rpm_native, 0, 32767))
+    acc.check(
         Flag.RPM_OK,
         AbortReason.RPM_LOW,
+        ok=valid and _integer(inputs.rpm_native, calibration.min_rpm_native, 32767),
     )
     min_pedal = (
         calibration.stationary_min_pedal
         if branch == Branch.STATIONARY
         else calibration.rolling_min_pedal
     )
-    gate(valid and _integer(inputs.pedal, min_pedal, 65535), Flag.PEDAL_OK, AbortReason.PEDAL_LOW)
-    gate(
-        valid and _integer(inputs.coolant, calibration.coolant_min, calibration.coolant_max),
+    acc.check(
+        Flag.PEDAL_OK,
+        AbortReason.PEDAL_LOW,
+        ok=valid and _integer(inputs.pedal, min_pedal, 65535),
+    )
+    acc.check(
         Flag.COOLANT_OK,
         AbortReason.COOLANT_OUTSIDE,
+        ok=valid and _integer(inputs.coolant, calibration.coolant_min, calibration.coolant_max),
     )
-    gate(valid, Flag.TIMER_OK, AbortReason.CONFIG_INVALID)
-    return flags, reason
+    acc.check(Flag.TIMER_OK, AbortReason.CONFIG_INVALID, ok=valid)
+    return acc.flags, acc.reason
 
 
 def apply_tachometer_override(
@@ -332,13 +394,7 @@ def apply_tachometer_override(
     return stock_rpm_wire
 
 
-def _state_is_structurally_valid(state: RuntimeState) -> bool:
-    try:
-        phase = Phase(state.phase)
-        branch = Branch(state.branch)
-        AbortReason(state.abort_reason)
-    except (TypeError, ValueError):
-        return False
+def _state_fields_in_range(state: RuntimeState) -> bool:
     words = (
         state.run_ticks,
         state.rearm_ticks,
@@ -350,66 +406,50 @@ def _state_is_structurally_valid(state: RuntimeState) -> bool:
         state.cancel_speed_capture,
         state.selected_target,
     )
-    if (
-        not _integer(state.active_index_snapshot, 0, SLOT_COUNT - 1)
-        or not all(_integer(x, 0, 65535) for x in words)
-        or not all(
-            _integer(x, -32768, 32767)
-            for x in (
-                state.speed_error,
-                state.rpm_error_native,
-                state.integrator,
-                state.control_error,
-            )
-        )
-        or not all(
-            _integer(x, 0, U_ONE)
-            for x in (
-                state.torque_fraction,
-                state.torque_command,
-                state.cut_fraction,
-                state.law_output,
-            )
-        )
-        or not _integer(state.applied_trim, 0, TRIM_MAX)
-        or not _integer(state.active_max_trim, 0, TRIM_MAX)
-        or not _integer(state.applied_efficiency, 1, U_ONE)
-        or not all(
-            _integer(x, 0, 255)
-            for x in (
-                state.stock_command,
-                state.effective_command,
-                state.accepted_button,
-                state.speed_age,
-            )
-        )
-        or not _integer(state.input_status, 0, 31)
-        or not isinstance(state.actuation_ready, bool)
-        or not _integer(state.flags, 0, 65535)
-        or (int(state.flags) & ~VALID_FLAGS)
-        or not isinstance(state.live_rpm_offsets, tuple)
-        or len(state.live_rpm_offsets) != SLOT_COUNT
-        or not all(_integer(x, -32768, 32767) for x in state.live_rpm_offsets)
-        or not _integer(state.tach_display_timer, 0, TACH_DISPLAY_TICKS)
-        or not _integer(state.tach_display_rpm_native, 0, LIVE_RPM_MAX_CAP)
-        or not _integer(state.prev_adjust_button, 0, 255)
-        or not _integer(state.adjust_status, 0, 255)
-    ):
-        return False
-    if state.effective_command - state.stock_command != state.applied_trim:
-        return False
-    if not state.actuation_ready and state.cut_fraction != 0:
-        return False
-    if phase == Phase.IDLE:
-        return (
-            branch == Branch.NONE
-            and not state.run_ticks
-            and not state.rearm_ticks
-            and not state.actuation_ready
-            and state.active_max_trim == 0
-        )
-    if phase == Phase.COOLDOWN:
-        return state.rearm_ticks <= 32767 and not state.actuation_ready and state.cut_fraction == 0
+    signed_words = (
+        state.speed_error,
+        state.rpm_error_native,
+        state.integrator,
+        state.control_error,
+    )
+    fractions = (
+        state.torque_fraction,
+        state.torque_command,
+        state.cut_fraction,
+        state.law_output,
+    )
+    byte_fields = (
+        state.stock_command,
+        state.effective_command,
+        state.accepted_button,
+        state.speed_age,
+    )
+    return (
+        _integer(state.active_index_snapshot, 0, SLOT_COUNT - 1)
+        and all(_integer(x, 0, 65535) for x in words)
+        and all(_integer(x, -32768, 32767) for x in signed_words)
+        and all(_integer(x, 0, U_ONE) for x in fractions)
+        and _integer(state.applied_trim, 0, TRIM_MAX)
+        and _integer(state.active_max_trim, 0, TRIM_MAX)
+        and _integer(state.applied_efficiency, 1, U_ONE)
+        and all(_integer(x, 0, 255) for x in byte_fields)
+        and _integer(state.input_status, 0, 31)
+        and _is_bool(state.actuation_ready)
+        and _integer(state.flags, 0, 65535)
+        and not (int(state.flags) & ~VALID_FLAGS)
+        and _is_tuple(state.live_rpm_offsets)
+        and len(state.live_rpm_offsets) == SLOT_COUNT
+        and all(_integer(x, -32768, 32767) for x in state.live_rpm_offsets)
+        and _integer(state.tach_display_timer, 0, TACH_DISPLAY_TICKS)
+        and _integer(state.tach_display_rpm_native, 0, LIVE_RPM_MAX_CAP)
+        and _integer(state.prev_adjust_button, 0, 255)
+        and _integer(state.adjust_status, 0, 255)
+        and state.effective_command - state.stock_command == state.applied_trim
+        and (state.actuation_ready or state.cut_fraction == 0)
+    )
+
+
+def _active_state_is_valid(state: RuntimeState, branch: Branch) -> bool:
     if branch == Branch.NONE or state.rearm_ticks or state.run_ticks > 32767:
         return False
     if state.actuation_ready:
@@ -444,6 +484,28 @@ def _state_is_structurally_valid(state: RuntimeState) -> bool:
     )
 
 
+def _state_is_structurally_valid(state: RuntimeState) -> bool:
+    try:
+        phase = Phase(state.phase)
+        branch = Branch(state.branch)
+        AbortReason(state.abort_reason)
+    except (TypeError, ValueError):
+        return False
+    if not _state_fields_in_range(state):
+        return False
+    if phase == Phase.IDLE:
+        return (
+            branch == Branch.NONE
+            and not state.run_ticks
+            and not state.rearm_ticks
+            and not state.actuation_ready
+            and state.active_max_trim == 0
+        )
+    if phase == Phase.COOLDOWN:
+        return state.rearm_ticks <= 32767 and not state.actuation_ready and state.cut_fraction == 0
+    return _active_state_is_valid(state, branch)
+
+
 def apply_dashboard_feedback(
     state: RuntimeState, serialized_status: int, *, map_feedback_active: bool = False
 ) -> int:
@@ -451,12 +513,13 @@ def apply_dashboard_feedback(
         raise ValueError("serialized ASCD status must fit in one byte")
     if map_feedback_active:
         return serialized_status
-    if state.phase == Phase.ACTIVE:
+    phase = int(state.phase)
+    if phase == Phase.ACTIVE:
         value = ASCD_FEEDBACK_CRUISE_SET
-    elif state.phase == Phase.COOLDOWN:
+    elif phase == Phase.COOLDOWN:
         value = ASCD_FEEDBACK_OFF
     elif (
-        state.phase == Phase.IDLE
+        phase == Phase.IDLE
         and state.abort_reason != AbortReason.NONE
         and (state.flags & Flag.TRIGGER_HELD)
     ):
@@ -469,7 +532,7 @@ def apply_dashboard_feedback(
 def spark_event(runtime: RuntimeState, cut: SparkCutState, event: SparkEvent) -> SparkResult:
     """Select one dwell-start veto via 6-cylinder Bresenham accumulators."""
     if not event.armed:
-        return SparkResult(cut, False, event.misfire_latch)
+        return SparkResult(cut, cut_requested=False, misfire_latch=event.misfire_latch)
     active = runtime.phase == Phase.ACTIVE and runtime.branch != Branch.NONE
     quiet = 0 if active else min(cut.quiet_events + 1, QUIET_EVENTS_MAX)
     latch = event.misfire_latch
@@ -483,12 +546,12 @@ def spark_event(runtime: RuntimeState, cut: SparkCutState, event: SparkEvent) ->
     cut = replace(cut, quiet_events=quiet, reset_phase=cache)
     reset = replace(cut, accumulators=SPARK_CYLINDER_OFFSETS)
     if not active or not _integer(runtime.cut_fraction, 0, U_ONE):
-        return SparkResult(reset, False, latch)
+        return SparkResult(reset, cut_requested=False, misfire_latch=latch)
     if not event.eligible or not _integer(event.cylinder, 1, SPARK_CYLINDER_COUNT):
-        return SparkResult(cut, False, latch)
+        return SparkResult(cut, cut_requested=False, misfire_latch=latch)
     index = event.cylinder - 1
     if not _integer(cut.accumulators[index], 0, SPARK_CUT_ONE - 1):
-        return SparkResult(reset, False, latch)
+        return SparkResult(reset, cut_requested=False, misfire_latch=latch)
     q = runtime.cut_fraction
     accumulator = cut.accumulators[index] + SPARK_CYLINDER_COUNT * q
     requested = accumulator >= SPARK_CUT_ONE
@@ -615,7 +678,7 @@ def encode_state(runtime: RuntimeState, spark: SparkCutState) -> tuple[bytes, by
     _pack_fields(
         base,
         BASE_ACCUMULATOR_FIELDS,
-        {n: v for (n, _, _), v in zip(BASE_ACCUMULATOR_FIELDS, spark.accumulators)},
+        {n: v for (n, _, _), v in zip(BASE_ACCUMULATOR_FIELDS, spark.accumulators, strict=True)},
     )
     _pack_fields(base, BASE_PRIVATE_FIELDS, {"reset_phase": spark.reset_phase})
 
@@ -636,7 +699,12 @@ def encode_state(runtime: RuntimeState, spark: SparkCutState) -> tuple[bytes, by
     _pack_fields(
         live_adjust,
         LIVE_ADJUST_OFFSET_FIELDS,
-        {n: v for (n, _, _), v in zip(LIVE_ADJUST_OFFSET_FIELDS, runtime.live_rpm_offsets)},
+        {
+            n: v
+            for (n, _, _), v in zip(
+                LIVE_ADJUST_OFFSET_FIELDS, runtime.live_rpm_offsets, strict=True
+            )
+        },
     )
     _pack_fields(
         live_adjust,
@@ -663,22 +731,46 @@ def decode_state(
         raise ValueError("mismatched branch between base and extension records")
     if ext_vals["actuation_ready"] not in (0, 1):
         raise ValueError("invalid actuation-ready byte")
-    values = {**base_vals, **ext_vals}
-    values["phase"] = Phase(values["phase"])
-    values["abort_reason"] = AbortReason(values["abort_reason"])
-    values["flags"] = Flag(values["flags"])
-    values["branch"] = Branch(values["branch"])
-    values["actuation_ready"] = bool(values["actuation_ready"])
-
     offsets_map = _unpack_fields(live_adjust, LIVE_ADJUST_OFFSET_FIELDS)
     adj_vals = _unpack_fields(live_adjust, LIVE_ADJUST_FIELDS)
-    values["live_rpm_offsets"] = tuple(offsets_map[n] for n, _, _ in LIVE_ADJUST_OFFSET_FIELDS)
-    values["tach_display_timer"] = adj_vals["tach_display_timer"]
-    values["tach_display_rpm_native"] = adj_vals["tach_display_rpm_native"]
-    values["prev_adjust_button"] = adj_vals["prev_adjust_button"]
-    values["adjust_status"] = AdjustFlag(adj_vals["adjust_status"])
-
-    runtime = RuntimeState(**values)
+    runtime = RuntimeState(
+        phase=Phase(base_vals["phase"]),
+        abort_reason=AbortReason(base_vals["abort_reason"]),
+        flags=Flag(base_vals["flags"]),
+        active_index_snapshot=base_vals["active_index_snapshot"],
+        branch=Branch(base_vals["branch"]),
+        run_ticks=base_vals["run_ticks"],
+        rearm_ticks=base_vals["rearm_ticks"],
+        captured_rpm_native=base_vals["captured_rpm_native"],
+        target_speed=base_vals["target_speed"],
+        torque_fraction=base_vals["torque_fraction"],
+        speed_error=base_vals["speed_error"],
+        integrator=base_vals["integrator"],
+        target_rpm_native=base_vals["target_rpm_native"],
+        torque_command=base_vals["torque_command"],
+        rpm_error_native=base_vals["rpm_error_native"],
+        cut_fraction=base_vals["cut_fraction"],
+        active_max_trim=base_vals["active_max_trim"],
+        input_status=ext_vals["input_status"],
+        control_error=ext_vals["control_error"],
+        rpm_sample_native=ext_vals["rpm_sample_native"],
+        speed_sample=ext_vals["speed_sample"],
+        stock_command=ext_vals["stock_command"],
+        effective_command=ext_vals["effective_command"],
+        applied_trim=ext_vals["applied_trim"],
+        actuation_ready=bool(ext_vals["actuation_ready"]),
+        applied_efficiency=ext_vals["applied_efficiency"],
+        accepted_button=ext_vals["accepted_button"],
+        speed_age=ext_vals["speed_age"],
+        law_output=ext_vals["law_output"],
+        cancel_speed_capture=ext_vals["cancel_speed_capture"],
+        selected_target=ext_vals["selected_target"],
+        live_rpm_offsets=tuple(offsets_map[n] for n, _, _ in LIVE_ADJUST_OFFSET_FIELDS),
+        tach_display_timer=adj_vals["tach_display_timer"],
+        tach_display_rpm_native=adj_vals["tach_display_rpm_native"],
+        prev_adjust_button=adj_vals["prev_adjust_button"],
+        adjust_status=AdjustFlag(adj_vals["adjust_status"]),
+    )
     counters = _unpack_fields(base, BASE_COUNTER_FIELDS)
     acc_map = _unpack_fields(base, BASE_ACCUMULATOR_FIELDS)
     private = _unpack_fields(base, BASE_PRIVATE_FIELDS)

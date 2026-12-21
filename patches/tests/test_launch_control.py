@@ -180,7 +180,7 @@ def test_stationary_timeout_requires_trigger_release_before_rearm():
     assert state.phase == lc.Phase.COOLDOWN
     assert state.abort_reason == lc.AbortReason.TIMEOUT
 
-    # Keeping both brake and accelerator held keeps rearm_ticks pinned at 0 (AT converter protection).
+    # Holding both brake and accelerator keeps rearm_ticks pinned at 0 (AT converter protection).
     state = lc.step(state, inp, cal, table).state
     assert state.phase == lc.Phase.COOLDOWN
     assert state.rearm_ticks == 0
@@ -331,7 +331,7 @@ def test_live_rpm_adjustment_res_set_tachometer_and_coexistence():
     assert state.live_rpm_offsets[1] == 8
     assert state.tach_display_rpm_native == 328
 
-    # Pressing accelerator immediately clears tach override and enters Stationary Launch at 328 native!
+    # Pressing accelerator clears tach override and enters Stationary Launch at 328 native.
     state = lc.step(
         state,
         _stationary_inputs(rpm_native=160, pedal=150, accel_pressed=True, brake_pressed=True),
@@ -353,7 +353,7 @@ def test_live_rpm_adjustment_res_set_tachometer_and_coexistence():
 def test_stationary_failed_attempt_and_dashboard_feedback():
     cal = _calibration(stationary_enable_mask=0, rolling_enable_mask=0)  # Disabled on all maps
     table = _table()
-    # Brake held with gas released -> normal stop at traffic light, TRIGGER_HELD clear (RICF v2 free).
+    # Brake held with gas released -> normal traffic stop, TRIGGER_HELD clear (RICF v2 free).
     s_idle = lc.step(
         lc.RuntimeState(),
         _stationary_inputs(pedal=0, accel_pressed=False, brake_pressed=True),
@@ -393,7 +393,8 @@ def test_stationary_approach_band_exit_before_next_tooth_does_not_corrupt():
     s = lc.ignition_step(s, 80, cal, table)
     assert s.active_max_trim == 40 and s.applied_trim == 40
 
-    # Engine drops below approach band before next tooth ISR: active_max_trim drops to 0 while applied_trim is 40.
+    # Engine drops below approach band before next tooth ISR: active_max_trim drops to 0
+    # while applied_trim is 40.
     s = lc.step(s, _stationary_inputs(rpm_native=250), cal, table).state
     assert s.phase == lc.Phase.ACTIVE
     assert s.active_max_trim == 0 and s.applied_trim == 40
@@ -471,7 +472,7 @@ def test_launch_control_layout_and_payload_contract():
     assert layout.ram.extension_state.size == lc.EXTENSION_STATE_SIZE
     assert layout.ram.live_adjust_state.size == lc.LIVE_ADJUST_STATE_SIZE
 
-    # All Launch Control ROM regions must be disjoint from Map Switching and Rotational Idle ROM regions.
+    # Launch Control ROM regions must be disjoint from Map Switching and Rotational Idle.
     lc_rom = [u.span for u in layout.assembly_units] + [layout.configuration, layout.efficiency]
     ms_l = ms_layout.load_layout()
     ri_l = ri_layout.load_layout()

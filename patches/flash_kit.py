@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build and qualify a self-contained vehicle flash kit in one directory.
 
 Builds the target image in memory from the registered stock ROM, optional build
@@ -21,12 +20,13 @@ import tempfile
 import zipfile
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     apply_calibration,
     build_rom,
     calibration_file,
@@ -34,7 +34,10 @@ from patches import (
     preflash,
     runtime_targets,
 )
-from tools.mapkit import rom_defs_pack
+from tools.mapkit import rom_defs_pack  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 DEFAULT_REPO = "nulz-org/vq"
 DEFAULT_STUDIO_REPO = "nulz-org/studio"
@@ -58,12 +61,20 @@ class FlashKitResult:
     ci_run_url: str | None = None
 
 
+@dataclass(frozen=True)
+class _ReleaseDownloadOptions:
+    release: str
+    repo: str = DEFAULT_REPO
+    studio_release: str | None = None
+    studio_repo: str = DEFAULT_STUDIO_REPO
+
+
 def _sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
 def _md5_bytes(data: bytes) -> str:
-    return hashlib.md5(data).hexdigest()
+    return hashlib.md5(data, usedforsecurity=False).hexdigest()
 
 
 def _copy_if_distinct(src: Path, dst: Path) -> None:
@@ -73,12 +84,18 @@ def _copy_if_distinct(src: Path, dst: Path) -> None:
     shutil.copy2(src, dst)
 
 
+def _stderr_detail(stderr: str | bytes | None, returncode: int) -> str | int:
+    if isinstance(stderr, str):
+        return stderr.strip() or returncode
+    return returncode
+
+
 def _download_studio_assets(
     studio_release: str,
     dashboard_dir: Path,
     *,
     studio_repo: str = DEFAULT_STUDIO_REPO,
-    runner=subprocess.run,
+    runner: preflash.CommandRunner = subprocess.run,
 ) -> None:
     """Download packaged nulz Studio installers from a GitHub Release."""
     dashboard_dir.mkdir(parents=True, exist_ok=True)
@@ -102,25 +119,21 @@ def _download_studio_assets(
     if res.returncode != 0:
         raise FlashKitError(
             f"failed to download nulz Studio release assets ({studio_release}): "
-            f"{res.stderr.strip() or res.returncode}"
+            f"{_stderr_detail(res.stderr, res.returncode)}"
         )
 
 
 def _download_release_assets(
-    release: str,
-    rom: str,
+    options: _ReleaseDownloadOptions,
     dashboard_dir: Path,
     defs_dir: Path,
     *,
-    repo: str = DEFAULT_REPO,
-    studio_release: str | None = None,
-    studio_repo: str = DEFAULT_STUDIO_REPO,
-    runner=subprocess.run,
+    runner: preflash.CommandRunner = subprocess.run,
 ) -> None:
     """Download packaged nulz VQ plugin, optional nulz Studio installers, and ROM definitions."""
     dashboard_dir.mkdir(parents=True, exist_ok=True)
     defs_dir.mkdir(parents=True, exist_ok=True)
-    tag_args = [] if release == "latest" else [release]
+    tag_args = [] if options.release == "latest" else [options.release]
 
     plugin_cmd = [
         "gh",
@@ -128,7 +141,7 @@ def _download_release_assets(
         "download",
         *tag_args,
         "--repo",
-        repo,
+        options.repo,
         "--pattern",
         "nulz-plugin-vq-v*.zip",
         "--dir",
@@ -138,13 +151,16 @@ def _download_release_assets(
     res = runner(plugin_cmd, cwd=ROOT, capture_output=True, text=True, check=False)
     if res.returncode != 0:
         raise FlashKitError(
-            f"failed to download nulz VQ plugin release asset ({release}): "
-            f"{res.stderr.strip() or res.returncode}"
+            f"failed to download nulz VQ plugin release asset ({options.release}): "
+            f"{_stderr_detail(res.stderr, res.returncode)}"
         )
 
-    if studio_release is not None:
+    if options.studio_release is not None:
         _download_studio_assets(
-            studio_release, dashboard_dir, studio_repo=studio_repo, runner=runner
+            options.studio_release,
+            dashboard_dir,
+            studio_repo=options.studio_repo,
+            runner=runner,
         )
 
     with tempfile.TemporaryDirectory(prefix="vq-defs-") as tmp:
@@ -155,7 +171,7 @@ def _download_release_assets(
             "download",
             *tag_args,
             "--repo",
-            repo,
+            options.repo,
             "--pattern",
             "vq-defs-*.zip",
             "--dir",
@@ -165,12 +181,12 @@ def _download_release_assets(
         res = runner(defs_cmd, cwd=ROOT, capture_output=True, text=True, check=False)
         if res.returncode != 0:
             raise FlashKitError(
-                f"failed to download defs release archive ({release}): "
-                f"{res.stderr.strip() or res.returncode}"
+                f"failed to download defs release archive ({options.release}): "
+                f"{_stderr_detail(res.stderr, res.returncode)}"
             )
         archives = sorted(tmp_dir.glob("vq-defs-*.zip"))
         if not archives:
-            raise FlashKitError(f"release {release} contained no vq-defs-*.zip archive")
+            raise FlashKitError(f"release {options.release} contained no vq-defs-*.zip archive")
         rom_defs_out = defs_dir / "rom-defs"
         rom_defs_out.mkdir(parents=True, exist_ok=True)
         index_member = "defs/rom-defs/index.json"
@@ -250,7 +266,187 @@ def write_sha256sums(output_dir: Path) -> list[tuple[str, str]]:
     return entries
 
 
-def build_flash_kit(
+def _load_profile(rom: str, profile_path: Path | None) -> build_rom.Profile:
+    try:
+        if profile_path is not None:
+            profile = build_rom.load_profile(profile_path)
+            if profile.rom != rom:
+                raise FlashKitError(f"profile {profile_path} targets {profile.rom}, not {rom}")
+            return profile
+        return build_rom.builtin_profile(rom)
+    except (build_rom.BuildError, OSError) as error:
+        raise FlashKitError(f"invalid profile: {error}") from error
+
+
+def _load_calibration(
+    rom: str,
+    calibration_path: Path | None,
+    from_image_path: Path | None,
+) -> tuple[calibration_file.CalibrationFile | None, str | None]:
+    try:
+        if calibration_path is not None:
+            return calibration_file.load(calibration_path), calibration_path.read_text(
+                encoding="utf-8"
+            )
+        if from_image_path is not None:
+            prev_bytes = from_image_path.read_bytes()
+            extraction = extract_calibration.extract(
+                prev_bytes, rom=rom, source_name=str(from_image_path)
+            )
+            cal_obj = replace(extraction.calibration, settings=())
+            return cal_obj, calibration_file.dumps(cal_obj)
+    except (
+        OSError,
+        calibration_file.CalibrationFileError,
+        extract_calibration.ExtractionError,
+    ) as error:
+        raise FlashKitError(f"calibration error: {error}") from error
+    return None, None
+
+
+def _stage_rollbacks(
+    firmware_dir: Path,
+    rollbacks: tuple[Path, ...],
+    from_image_path: Path | None,
+    *,
+    auto_rollback: bool,
+    existing_names: set[str],
+) -> None:
+    rollback_paths = list(rollbacks)
+    if from_image_path is not None and auto_rollback:
+        rollback_paths.insert(0, from_image_path)
+    seen = set(existing_names)
+    for rb in rollback_paths:
+        if not rb.is_file():
+            raise FlashKitError(f"rollback image does not exist: {rb}")
+        if rb.name not in seen:
+            _copy_if_distinct(rb, firmware_dir / rb.name)
+            seen.add(rb.name)
+
+
+@dataclass(frozen=True)
+class _KitAssets:
+    rom: str
+    stock_path: Path
+    image_stem: str
+    profile_path: Path | None
+    cal_text: str | None
+    rollbacks: tuple[Path, ...]
+    from_image_path: Path | None
+    auto_rollback: bool
+    release: str | None
+    studio_release: str | None
+    local_defs: bool
+    repo: str
+    studio_repo: str
+    session_path: Path | None
+    guide_path: Path | None
+
+
+def _assemble_image(
+    target: runtime_targets.RuntimeTarget,
+    stock_name: str,
+    profile: build_rom.Profile,
+    cal_obj: calibration_file.CalibrationFile | None,
+    *,
+    image_stem: str,
+) -> tuple[bytes, preflash.ImageReport]:
+    rom = target.rom
+    try:
+        built = build_rom.build_image(
+            target.stock_image.data, rom=rom, profile=profile, source_name=stock_name
+        )
+        final_data = built.data
+        if cal_obj is not None:
+            final_data = apply_calibration.apply(
+                final_data, cal_obj, source_name=f"{image_stem} base"
+            ).data
+    except (build_rom.BuildError, apply_calibration.ApplicationError) as error:
+        raise FlashKitError(f"ROM build failed: {error}") from error
+    try:
+        report = preflash.check_image(final_data, rom)
+    except preflash.PreflashError as error:
+        raise FlashKitError(f"image qualification failed: {error}") from error
+    return final_data, report
+
+
+def _qualify_ci(
+    *,
+    skip_ci: bool,
+    runner: preflash.CommandRunner,
+) -> tuple[str | None, str | None]:
+    if skip_ci:
+        return None, None
+    try:
+        commit, run = preflash.qualify_firmware_ci(runner)
+    except preflash.PreflashError as error:
+        raise FlashKitError(f"CI qualification failed: {error}") from error
+    raw_url = run.get("url")
+    return commit, (raw_url if isinstance(raw_url, str) else None)
+
+
+def _stage_kit_files(
+    output_dir: Path,
+    final_data: bytes,
+    assets: _KitAssets,
+    *,
+    runner: preflash.CommandRunner,
+) -> Path:
+    firmware_dir = output_dir / "firmware"
+    dashboard_dir = output_dir / "dashboard"
+    defs_dir = output_dir / "defs"
+    firmware_dir.mkdir(parents=True, exist_ok=True)
+
+    image_path = firmware_dir / f"{assets.image_stem}.bin"
+    image_path.write_bytes(final_data)
+    if assets.profile_path is not None:
+        _copy_if_distinct(assets.profile_path, firmware_dir / f"{assets.image_stem}.toml")
+    if assets.cal_text is not None:
+        (firmware_dir / f"{assets.image_stem}.calibration.toml").write_text(
+            assets.cal_text, encoding="utf-8"
+        )
+    _copy_if_distinct(assets.stock_path, firmware_dir / assets.stock_path.name)
+    _stage_rollbacks(
+        firmware_dir,
+        assets.rollbacks,
+        assets.from_image_path,
+        auto_rollback=assets.auto_rollback,
+        existing_names={image_path.name, assets.stock_path.name},
+    )
+
+    if assets.release is not None:
+        _download_release_assets(
+            _ReleaseDownloadOptions(
+                release=assets.release,
+                repo=assets.repo,
+                studio_release=assets.studio_release,
+                studio_repo=assets.studio_repo,
+            ),
+            dashboard_dir,
+            defs_dir,
+            runner=runner,
+        )
+    else:
+        if assets.local_defs:
+            _copy_local_defs(assets.rom, defs_dir)
+        if assets.studio_release is not None:
+            _download_studio_assets(
+                assets.studio_release,
+                dashboard_dir,
+                studio_repo=assets.studio_repo,
+                runner=runner,
+            )
+
+    if assets.session_path is not None:
+        _copy_if_distinct(assets.session_path, dashboard_dir / assets.session_path.name)
+    if assets.guide_path is not None:
+        if not assets.guide_path.is_file():
+            raise FlashKitError(f"guide file does not exist: {assets.guide_path}")
+        _copy_if_distinct(assets.guide_path, output_dir / assets.guide_path.name)
+    return image_path
+
+
+def build_flash_kit(  # noqa: PLR0913
     *,
     rom: str,
     output_dir: Path,
@@ -268,7 +464,7 @@ def build_flash_kit(
     skip_ci: bool = False,
     repo: str = DEFAULT_REPO,
     studio_repo: str = DEFAULT_STUDIO_REPO,
-    runner=subprocess.run,
+    runner: preflash.CommandRunner = subprocess.run,
 ) -> FlashKitResult:
     """Assemble and qualify a complete flash kit directory in one pass."""
     rom = str(rom).upper()
@@ -282,68 +478,17 @@ def build_flash_kit(
     except Exception as error:
         raise FlashKitError(f"cannot load runtime target {rom}: {error}") from error
 
-    stock_data = target.stock_image.data
     stock_path = Path(target.stock_image.path)
     if not stock_path.is_absolute():
         stock_path = ROOT / stock_path
 
-    try:
-        if profile_path is not None:
-            profile = build_rom.load_profile(profile_path)
-            if profile.rom != rom:
-                raise FlashKitError(f"profile {profile_path} targets {profile.rom}, not {rom}")
-        else:
-            profile = build_rom.builtin_profile(rom)
-    except (build_rom.BuildError, OSError) as error:
-        raise FlashKitError(f"invalid profile: {error}") from error
-
+    profile = _load_profile(rom, profile_path)
     image_stem = name or f"{rom}-{profile.name}"
-
-    cal_obj = None
-    cal_text = None
-    try:
-        if calibration_path is not None:
-            cal_obj = calibration_file.load(calibration_path)
-            cal_text = calibration_path.read_text(encoding="utf-8")
-        elif from_image_path is not None:
-            prev_bytes = from_image_path.read_bytes()
-            extraction = extract_calibration.extract(
-                prev_bytes, rom=rom, source_name=str(from_image_path)
-            )
-            cal_obj = replace(extraction.calibration, settings=())
-            cal_text = calibration_file.dumps(cal_obj)
-    except (
-        OSError,
-        calibration_file.CalibrationFileError,
-        extract_calibration.ExtractionError,
-    ) as error:
-        raise FlashKitError(f"calibration error: {error}") from error
-
-    try:
-        built = build_rom.build_image(
-            stock_data, rom=rom, profile=profile, source_name=stock_path.name
-        )
-        final_data = built.data
-        if cal_obj is not None:
-            final_data = apply_calibration.apply(
-                final_data, cal_obj, source_name=f"{image_stem} base"
-            ).data
-    except (build_rom.BuildError, apply_calibration.ApplicationError) as error:
-        raise FlashKitError(f"ROM build failed: {error}") from error
-
-    try:
-        report = preflash.check_image(final_data, rom)
-    except preflash.PreflashError as error:
-        raise FlashKitError(f"image qualification failed: {error}") from error
-
-    commit = None
-    ci_run_url = None
-    if not skip_ci:
-        try:
-            commit, run = preflash.qualify_firmware_ci(runner)
-            ci_run_url = run.get("url")
-        except preflash.PreflashError as error:
-            raise FlashKitError(f"CI qualification failed: {error}") from error
+    cal_obj, cal_text = _load_calibration(rom, calibration_path, from_image_path)
+    final_data, report = _assemble_image(
+        target, stock_path.name, profile, cal_obj, image_stem=image_stem
+    )
+    commit, ci_run_url = _qualify_ci(skip_ci=skip_ci, runner=runner)
 
     if session_path is not None:
         try:
@@ -352,57 +497,28 @@ def build_flash_kit(
             raise FlashKitError(f"invalid session JSON {session_path}: {error}") from error
 
     output_dir = Path(output_dir)
-    firmware_dir = output_dir / "firmware"
-    dashboard_dir = output_dir / "dashboard"
-    defs_dir = output_dir / "defs"
-    firmware_dir.mkdir(parents=True, exist_ok=True)
-
-    image_path = firmware_dir / f"{image_stem}.bin"
-    image_path.write_bytes(final_data)
-    if profile_path is not None:
-        _copy_if_distinct(profile_path, firmware_dir / f"{image_stem}.toml")
-    if cal_text is not None:
-        (firmware_dir / f"{image_stem}.calibration.toml").write_text(cal_text, encoding="utf-8")
-
-    _copy_if_distinct(stock_path, firmware_dir / stock_path.name)
-
-    rollback_paths = list(rollbacks)
-    if from_image_path is not None and auto_rollback:
-        rollback_paths.insert(0, from_image_path)
-    seen_rollbacks: set[str] = {image_path.name, stock_path.name}
-    for rb in rollback_paths:
-        if not rb.is_file():
-            raise FlashKitError(f"rollback image does not exist: {rb}")
-        if rb.name not in seen_rollbacks:
-            _copy_if_distinct(rb, firmware_dir / rb.name)
-            seen_rollbacks.add(rb.name)
-
-    if release is not None:
-        _download_release_assets(
-            release,
-            rom,
-            dashboard_dir,
-            defs_dir,
-            repo=repo,
+    image_path = _stage_kit_files(
+        output_dir,
+        final_data,
+        _KitAssets(
+            rom=rom,
+            stock_path=stock_path,
+            image_stem=image_stem,
+            profile_path=profile_path,
+            cal_text=cal_text,
+            rollbacks=rollbacks,
+            from_image_path=from_image_path,
+            auto_rollback=auto_rollback,
+            release=release,
             studio_release=studio_release,
+            local_defs=local_defs,
+            repo=repo,
             studio_repo=studio_repo,
-            runner=runner,
-        )
-    else:
-        if local_defs:
-            _copy_local_defs(rom, defs_dir)
-        if studio_release is not None:
-            _download_studio_assets(
-                studio_release, dashboard_dir, studio_repo=studio_repo, runner=runner
-            )
-
-    if session_path is not None:
-        _copy_if_distinct(session_path, dashboard_dir / session_path.name)
-
-    if guide_path is not None:
-        if not guide_path.is_file():
-            raise FlashKitError(f"guide file does not exist: {guide_path}")
-        _copy_if_distinct(guide_path, output_dir / guide_path.name)
+            session_path=session_path,
+            guide_path=guide_path,
+        ),
+        runner=runner,
+    )
 
     checksums = write_sha256sums(output_dir)
     return FlashKitResult(
@@ -419,8 +535,11 @@ def build_flash_kit(
     )
 
 
-def main(argv=None, runner=subprocess.run) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def main(
+    argv: Sequence[str] | None = None,
+    runner: preflash.CommandRunner = subprocess.run,
+) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--rom", required=True, choices=runtime_targets.SUPPORTED_ROMS)
     parser.add_argument("--output-dir", required=True, type=Path, help="target flash-kit directory")
     parser.add_argument("--name", help="output image stem without .bin (default: <ROM>-<profile>)")
@@ -501,7 +620,7 @@ def main(argv=None, runner=subprocess.run) -> int:
         return 1
     extra = (
         f" commit={result.commit} ci_run={result.ci_run_url}"
-        if result.commit and result.ci_run_url
+        if bool(result.commit) and bool(result.ci_run_url)
         else " mode=skip-ci"
     )
     print(

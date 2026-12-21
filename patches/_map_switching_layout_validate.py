@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from itertools import pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from patches._map_switching_layout_image import _validate_extensions_and_regions
 from patches._map_switching_layout_types import (
@@ -10,23 +12,41 @@ from patches._map_switching_layout_types import (
     IGNITION_STATE_VARIANTS,
     VQ37_VARIANTS,
     AddressRange,
+    AssemblyUnit,
+    CodeRegion,
+    Family,
+    Layout,
     _unique,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
-def validate_structure(layout):
-    """Validate all manifest invariants that do not require image bytes."""
+_VARIANT_ALLOWED_ROMS: dict[str, frozenset[str]] = {
+    "single-cvtc": frozenset({"JK08A"}),
+    "dual-cvtc": frozenset({"JK00C", "JK00D"}),
+    "sh7059-1nd": frozenset({"1ND0A", "1ND3B", "JU66B"}),
+    "sh7059-1me3b": frozenset({"1ME3B"}),
+    "sh7059-1ek7a": frozenset({"1EK7A"}),
+    "sh7058-jk78": frozenset({"JK78C"}),
+}
+
+
+def _validate_claimed_rom_ranges(layout: Layout) -> None:
+    for span in layout.claimed_rom_ranges:
+        if not any(free.contains(span) for free in layout.free_rom_ranges):
+            raise ValueError("claimed ROM range is outside the audited free region")
+    ordered_claimed = sorted(layout.claimed_rom_ranges, key=lambda item: (item.start, item.end))
+    for left, right in pairwise(ordered_claimed):
+        if left.overlaps(right):
+            raise ValueError(f"claimed ROM ranges overlap: {left.key} and {right.key}")
+
+
+def _validate_header_and_rom_ranges(layout: Layout) -> None:
     if layout.schema_version != 2:
         raise ValueError(f"unsupported map-switching layout schema {layout.schema_version}")
-    if (
-        (layout.variant == "single-cvtc" and layout.rom != "JK08A")
-        or (layout.variant == "dual-cvtc" and layout.rom not in {"JK00C", "JK00D"})
-        or (layout.variant == "sh7059-1nd" and layout.rom not in {"1ND0A", "1ND3B", "JU66B"})
-        or (layout.variant == "sh7059-1me3b" and layout.rom != "1ME3B")
-        or (layout.variant == "sh7059-1ek7a" and layout.rom != "1EK7A")
-        or (layout.variant == "sh7058-jk78" and layout.rom != "JK78C")
-        or layout.variant not in {"single-cvtc", "dual-cvtc", *VQ37_VARIANTS}
-    ):
+    allowed_roms = _VARIANT_ALLOWED_ROMS.get(layout.variant)
+    if allowed_roms is None or layout.rom not in allowed_roms:
         raise ValueError(
             f"unsupported map-switching target {layout.rom!r} variant={layout.variant!r}"
         )
@@ -40,37 +60,12 @@ def validate_structure(layout):
         bytes.fromhex(layout.source_sha256)
     except ValueError as error:
         raise ValueError("source_sha256 is not hexadecimal") from error
-    for span in layout.claimed_rom_ranges:
-        if not any(free.contains(span) for free in layout.free_rom_ranges):
-            raise ValueError("claimed ROM range is outside the audited free region")
-    ordered_claimed = sorted(layout.claimed_rom_ranges, key=lambda item: (item.start, item.end))
-    for left, right in zip(ordered_claimed, ordered_claimed[1:]):
-        if left.overlaps(right):
-            raise ValueError(f"claimed ROM ranges overlap: {left.key} and {right.key}")
-    required_family_keys = {
-        "over_run_fuel_hold",
-        "over_run_fuel_cut",
-        "over_run_fuel_restore",
-        "over_run_fuel_intermediate_restore",
-        "high_octane_timing_state",
-        "high_detonation_timing_state",
-        "cold_idle_ignition_timing",
-        "idle_ignition_timing",
-        "exhaust_cvtc_target",
-        "fuel_compensation_main",
-        "rev_limit_fuel_cut",
-        "rev_limit_throttle_cut",
-    }
-    if layout.variant == "dual-cvtc":
-        required_family_keys.remove("exhaust_cvtc_target")
-        required_family_keys.update(
-            {
-                "intake_cvtc_target",
-                "exhaust_cvtc_target",
-            }
-        )
-    elif layout.variant in VQ37_VARIANTS:
-        required_family_keys = {
+    _validate_claimed_rom_ranges(layout)
+
+
+def _required_family_keys(variant: str) -> set[str]:
+    if variant in VQ37_VARIANTS:
+        keys = {
             "over_run_fuel_hold",
             "over_run_fuel_cut",
             "over_run_fuel_restore",
@@ -86,8 +81,30 @@ def validate_structure(layout):
             "rev_limit_fuel_cut_curves",
             "rev_limit_throttle_cut",
         }
-        if layout.variant in IGNITION_STATE_VARIANTS:
-            required_family_keys.update(IGNITION_STATE_FAMILY_KEYS)
+        if variant in IGNITION_STATE_VARIANTS:
+            keys.update(IGNITION_STATE_FAMILY_KEYS)
+        return keys
+    keys = {
+        "over_run_fuel_hold",
+        "over_run_fuel_cut",
+        "over_run_fuel_restore",
+        "over_run_fuel_intermediate_restore",
+        "high_octane_timing_state",
+        "high_detonation_timing_state",
+        "cold_idle_ignition_timing",
+        "idle_ignition_timing",
+        "exhaust_cvtc_target",
+        "fuel_compensation_main",
+        "rev_limit_fuel_cut",
+        "rev_limit_throttle_cut",
+    }
+    if variant == "dual-cvtc":
+        keys.add("intake_cvtc_target")
+    return keys
+
+
+def _validate_families_and_uniqueness(layout: Layout) -> None:
+    required_family_keys = _required_family_keys(layout.variant)
     if len(layout.families) != len(required_family_keys):
         raise ValueError("the production family count differs from the target variant")
     actual_family_keys = {family.key for family in layout.families}
@@ -99,11 +116,7 @@ def validate_structure(layout):
 
     _unique(layout.code_regions, lambda item: item.key, "code_region keys")
     _unique(layout.assembly_units, lambda item: item.key, "assembly_unit keys")
-    _unique(
-        layout.assembly_units,
-        lambda item: item.source,
-        "assembly_unit sources",
-    )
+    _unique(layout.assembly_units, lambda item: item.source, "assembly_unit sources")
     _unique(layout.anchors, lambda item: item.key, "anchor keys")
     _unique(layout.anchors, lambda item: item.address, "anchor addresses")
     _unique(layout.hooks, lambda item: item.key, "hook keys")
@@ -134,104 +147,123 @@ def validate_structure(layout):
         "family canonical addresses",
     )
 
-    code = layout.code_region_by_key
+
+def _validate_assembly_unit_metadata(layout: Layout, unit: AssemblyUnit) -> None:
+    if not layout.claimed_contains(unit.span):
+        raise ValueError(f"{unit.key}: assembly unit is outside claimed ROM")
+    if not unit.source or Path(unit.source).name != unit.source or not unit.source.endswith(".s"):
+        raise ValueError(f"{unit.key}: assembly source must be one local .s filename")
+    if not 0 <= unit.fill <= 0xFF:
+        raise ValueError(f"{unit.key}: assembly fill is not a byte")
+    if unit.language != "SuperH:BE:32:SH-2A":
+        raise ValueError(f"{unit.key}: unsupported assembly language {unit.language!r}")
+    if len(unit.expected_sha256) != 64:
+        raise ValueError(f"{unit.key}: assembly SHA-256 must contain 64 digits")
+    try:
+        bytes.fromhex(unit.expected_sha256)
+    except ValueError as error:
+        raise ValueError(f"{unit.key}: assembly SHA-256 is not hexadecimal") from error
+    if unit.instruction_count <= 0 or unit.data_bytes < 0:
+        raise ValueError(f"{unit.key}: invalid assembly instruction/data counts")
+    if not unit.code_regions:
+        raise ValueError(f"{unit.key}: assembly unit owns no code regions")
+
+
+def _validate_assembly_unit_regions(
+    unit: AssemblyUnit,
+    code: Mapping[str, CodeRegion],
+    owned_code_regions: set[str],
+) -> AddressRange:
+    unit_regions = []
+    for key in unit.code_regions:
+        if key not in code:
+            raise ValueError(f"{unit.key}: unknown assembled code region {key!r}")
+        if key in owned_code_regions:
+            raise ValueError(f"{key}: code region has multiple assembly owners")
+        owned_code_regions.add(key)
+        unit_regions.append(code[key].span)
+    unit_regions.sort(key=lambda item: (item.start, item.end))
+    if unit_regions[0].start != unit.span.start or unit_regions[-1].end != unit.span.end:
+        raise ValueError(f"{unit.key}: assembly span differs from owned code regions")
+    for left, right in pairwise(unit_regions):
+        if left.end != right.start:
+            raise ValueError(f"{unit.key}: owned code regions are not contiguous")
+    return AddressRange(unit.span.start, unit.span.end, unit.key)
+
+
+def _validate_code_regions_and_units(layout: Layout, code: Mapping[str, CodeRegion]) -> None:
     for region in layout.code_regions:
         if not layout.claimed_contains(region.span):
             raise ValueError(f"{region.key}: code region is outside claimed ROM")
         if not region.span.start <= region.entry < region.span.end:
             raise ValueError(f"{region.key}: entry is outside its code region")
 
-    owned_code_regions = set()
+    owned_code_regions: set[str] = set()
     assembly_spans = []
     for unit in layout.assembly_units:
-        if not layout.claimed_contains(unit.span):
-            raise ValueError(f"{unit.key}: assembly unit is outside claimed ROM")
-        if (
-            not unit.source
-            or Path(unit.source).name != unit.source
-            or not unit.source.endswith(".s")
-        ):
-            raise ValueError(f"{unit.key}: assembly source must be one local .s filename")
-        if not 0 <= unit.fill <= 0xFF:
-            raise ValueError(f"{unit.key}: assembly fill is not a byte")
-        if unit.language != "SuperH:BE:32:SH-2A":
-            raise ValueError(f"{unit.key}: unsupported assembly language {unit.language!r}")
-        if len(unit.expected_sha256) != 64:
-            raise ValueError(f"{unit.key}: assembly SHA-256 must contain 64 digits")
-        try:
-            bytes.fromhex(unit.expected_sha256)
-        except ValueError as error:
-            raise ValueError(f"{unit.key}: assembly SHA-256 is not hexadecimal") from error
-        if unit.instruction_count <= 0 or unit.data_bytes < 0:
-            raise ValueError(f"{unit.key}: invalid assembly instruction/data counts")
-        if not unit.code_regions:
-            raise ValueError(f"{unit.key}: assembly unit owns no code regions")
-        unit_regions = []
-        for key in unit.code_regions:
-            if key not in code:
-                raise ValueError(f"{unit.key}: unknown assembled code region {key!r}")
-            if key in owned_code_regions:
-                raise ValueError(f"{key}: code region has multiple assembly owners")
-            owned_code_regions.add(key)
-            unit_regions.append(code[key].span)
-        unit_regions.sort(key=lambda item: (item.start, item.end))
-        if unit_regions[0].start != unit.span.start or unit_regions[-1].end != unit.span.end:
-            raise ValueError(f"{unit.key}: assembly span differs from owned code regions")
-        for left, right in zip(unit_regions, unit_regions[1:]):
-            if left.end != right.start:
-                raise ValueError(f"{unit.key}: owned code regions are not contiguous")
-        assembly_spans.append(AddressRange(unit.span.start, unit.span.end, unit.key))
+        _validate_assembly_unit_metadata(layout, unit)
+        assembly_spans.append(_validate_assembly_unit_regions(unit, code, owned_code_regions))
     assembly_spans.sort(key=lambda item: (item.start, item.end))
-    for left, right in zip(assembly_spans, assembly_spans[1:]):
+    for left, right in pairwise(assembly_spans):
         if left.overlaps(right):
             raise ValueError(f"assembly units overlap: {left.key} and {right.key}")
 
-    for family in layout.families:
-        if family.width <= 0 or family.height <= 0:
-            raise ValueError(f"{family.key}: map geometry must be positive")
-        if family.copy_alignment <= 0:
-            raise ValueError(f"{family.key}: copy_alignment must be positive")
-        if family.byte_length % family.element_size:
-            raise ValueError(f"{family.key}: map byte length is not integral")
-        if len(family.copies) != layout.slot_count - 1:
-            raise ValueError(f"{family.key}: expected {layout.slot_count - 1} copies")
-        for address in family.copies:
-            if address % family.copy_alignment:
-                raise ValueError(
-                    f"{family.key}: copy {address:#x} violates "
-                    f"{family.copy_alignment}-byte alignment"
-                )
-        if family.pointer_table % 4:
-            raise ValueError(f"{family.key}: pointer table is not four-byte aligned")
-        if family.access_kind not in {"adapter", "ram_shadow"}:
-            raise ValueError(f"{family.key}: unsupported access_kind {family.access_kind!r}")
-        if family.access_kind == "adapter":
-            if family.adapter not in code:
-                raise ValueError(f"{family.key}: unknown adapter {family.adapter!r}")
-            if family.shadow_start is not None:
-                raise ValueError(f"{family.key}: adapter family must not declare a shadow")
-        else:
-            if family.adapter is not None:
-                raise ValueError(f"{family.key}: RAM-shadow family must not use an adapter")
-            if family.shadow_start is None:
-                raise ValueError(f"{family.key}: RAM-shadow family has no shadow_start")
-            if family.stock_container_size < family.byte_length:
-                raise ValueError(f"{family.key}: stock container is smaller than the map")
-            if not (
-                0 <= family.selected_offset <= family.stock_container_size - family.byte_length
-            ):
-                raise ValueError(f"{family.key}: selected bytes fall outside the container")
 
+def _validate_family_access(family: Family, code: Mapping[str, CodeRegion]) -> None:
+    if family.access_kind not in {"adapter", "ram_shadow"}:
+        raise ValueError(f"{family.key}: unsupported access_kind {family.access_kind!r}")
+    if family.access_kind == "adapter":
+        if family.adapter not in code:
+            raise ValueError(f"{family.key}: unknown adapter {family.adapter!r}")
+        if family.shadow_start is not None:
+            raise ValueError(f"{family.key}: adapter family must not declare a shadow")
+        return
+    if family.adapter is not None:
+        raise ValueError(f"{family.key}: RAM-shadow family must not use an adapter")
+    if family.shadow_start is None:
+        raise ValueError(f"{family.key}: RAM-shadow family has no shadow_start")
+    if family.stock_container_size < family.byte_length:
+        raise ValueError(f"{family.key}: stock container is smaller than the map")
+    if not (0 <= family.selected_offset <= family.stock_container_size - family.byte_length):
+        raise ValueError(f"{family.key}: selected bytes fall outside the container")
+
+
+def _validate_family_geometry(
+    layout: Layout,
+    family: Family,
+    code: Mapping[str, CodeRegion],
+) -> None:
+    if family.width <= 0 or family.height <= 0:
+        raise ValueError(f"{family.key}: map geometry must be positive")
+    if family.copy_alignment <= 0:
+        raise ValueError(f"{family.key}: copy_alignment must be positive")
+    if family.byte_length % family.element_size:
+        raise ValueError(f"{family.key}: map byte length is not integral")
+    if len(family.copies) != layout.slot_count - 1:
+        raise ValueError(f"{family.key}: expected {layout.slot_count - 1} copies")
+    for address in family.copies:
+        if address % family.copy_alignment:
+            raise ValueError(
+                f"{family.key}: copy {address:#x} violates {family.copy_alignment}-byte alignment"
+            )
+    if family.pointer_table % 4:
+        raise ValueError(f"{family.key}: pointer table is not four-byte aligned")
+    _validate_family_access(family, code)
+
+
+def _validate_rom_allocations(layout: Layout) -> None:
     ranges = sorted(layout.reserved_rom_ranges(), key=lambda item: (item.start, item.end))
     for region in ranges:
         if not layout.claimed_contains(region):
             raise ValueError(
                 f"{region.key}: [{region.start:#x}, {region.end:#x}) is outside claimed ROM"
             )
-    for left, right in zip(ranges, ranges[1:]):
+    for left, right in pairwise(ranges):
         if left.overlaps(right):
             raise ValueError(f"ROM allocations overlap: {left.key} and {right.key}")
 
+
+def _validate_ram_allocations(layout: Layout) -> None:
     ram_regions = (
         layout.ram.selector,
         layout.ram.fuel_cut_shadow,
@@ -247,6 +279,13 @@ def validate_structure(layout):
             if left.overlaps(right):
                 raise ValueError(f"RAM allocations overlap: {left.key} and {right.key}")
 
+
+def _validate_rom_and_ram_allocations(layout: Layout) -> None:
+    _validate_rom_allocations(layout)
+    _validate_ram_allocations(layout)
+
+
+def _validate_limiter_ram_shadows(layout: Layout) -> None:
     throttle = layout.family_by_key["rev_limit_throttle_cut"]
     if layout.variant not in VQ37_VARIANTS:
         fuel_cut = layout.family_by_key["rev_limit_fuel_cut"]
@@ -284,6 +323,20 @@ def validate_structure(layout):
     if throttle_differs:
         raise ValueError("throttle family and RAM shadow declarations differ")
 
+
+def _validate_feedback_frame_counts(layout: Layout) -> None:
+    feedback = layout.feedback
+    for label, on_frames, off_frames in (
+        ("payload", feedback.payload_on_frames, feedback.payload_off_frames),
+        ("default", feedback.default_on_frames, feedback.default_off_frames),
+    ):
+        if not (0 <= on_frames <= 0xFF and 0 <= off_frames <= 0xFF):
+            raise ValueError(f"feedback {label} frame counts must fit in uint8")
+        if (on_frames == 0) != (off_frames == 0):
+            raise ValueError(f"feedback {label} frame counts must both be zero or both be nonzero")
+
+
+def _validate_feedback_contract(layout: Layout) -> None:
     feedback = layout.feedback
     config_type = (feedback.config_record >> 24) & 0xFF
     config_dlc = (feedback.config_record >> 16) & 0xFF
@@ -311,23 +364,10 @@ def validate_structure(layout):
         raise ValueError("feedback lamp values must be distinct values inside the mask")
     if not feedback.encoding_evidence:
         raise ValueError("feedback encoding evidence must be declared")
-    for label, on_frames, off_frames in (
-        (
-            "payload",
-            feedback.payload_on_frames,
-            feedback.payload_off_frames,
-        ),
-        (
-            "default",
-            feedback.default_on_frames,
-            feedback.default_off_frames,
-        ),
-    ):
-        if not (0 <= on_frames <= 0xFF and 0 <= off_frames <= 0xFF):
-            raise ValueError(f"feedback {label} frame counts must fit in uint8")
-        if (on_frames == 0) != (off_frames == 0):
-            raise ValueError(f"feedback {label} frame counts must both be zero or both be nonzero")
+    _validate_feedback_frame_counts(layout)
 
+
+def _validate_anchors_and_hooks_structure(layout: Layout) -> None:
     for anchor in layout.anchors:
         if anchor.width not in {1, 2, 4}:
             raise ValueError(f"{anchor.key}: unsupported anchor width {anchor.width}")
@@ -352,4 +392,17 @@ def validate_structure(layout):
         if hook.replacement not in code_entries and not in_reserved_ram:
             raise ValueError(f"{hook.key}: replacement is neither a code entry nor reserved RAM")
 
+
+def validate_structure(layout: Layout) -> None:
+    """Validate all manifest invariants that do not require image bytes."""
+    _validate_header_and_rom_ranges(layout)
+    _validate_families_and_uniqueness(layout)
+    code = layout.code_region_by_key
+    _validate_code_regions_and_units(layout, code)
+    for family in layout.families:
+        _validate_family_geometry(layout, family, code)
+    _validate_rom_and_ram_allocations(layout)
+    _validate_limiter_ram_shadows(layout)
+    _validate_feedback_contract(layout)
+    _validate_anchors_and_hooks_structure(layout)
     _validate_extensions_and_regions(layout, code)

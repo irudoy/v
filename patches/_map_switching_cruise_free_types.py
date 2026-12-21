@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import struct
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import IntEnum
 
 CONFIG_MAGIC = b"MSCF"
@@ -29,7 +29,8 @@ CONFIG_SIZE = 32
 #   +0x18: I   reserved2 (0)
 #   +0x1C: I   sentinel (0xA55A5AA5)
 CONFIG_FORMAT = struct.Struct(">4sBBBBHHHHHHHBBII")
-assert CONFIG_FORMAT.size == CONFIG_SIZE
+if CONFIG_FORMAT.size != CONFIG_SIZE:
+    raise RuntimeError(f"CONFIG_FORMAT size {CONFIG_FORMAT.size} != {CONFIG_SIZE}")
 
 FLAG_ASCD_ENABLED = 0x01
 FLAG_CRUISE_FREE_ENABLED = 0x02
@@ -96,7 +97,7 @@ class CruiseFreeConfig:
     menu_timeout_ticks: int = 586
     debounce_ticks: int = 2
 
-    def validate(self):
+    def validate(self) -> None:
         if self.flags & ~VALID_FLAGS_MASK:
             raise ValueError(f"unsupported cruise-free flags {self.flags:#x}")
         if not 1 <= self.cancel_hold_ticks <= 255:
@@ -244,7 +245,7 @@ def _stationary_live(
     )
 
 
-def advance_stationary(
+def advance_stationary(  # noqa: PLR0913
     state: StationaryState,
     *,
     port_ready: bool,
@@ -254,10 +255,9 @@ def advance_stationary(
     config: CruiseFreeConfig | None,
 ) -> StationaryState:
     """Update stationary contract state once per 10.24 ms HCAN1 RX dispatch."""
-    if not _config_valid(config) or not (port_ready and hcan1_ready):
+    if config is None or not config.is_valid() or not (port_ready and hcan1_ready):
         return StationaryState(flags=0, age=0xFF, last_raw_speed=0xFFFF)
 
-    assert config is not None
     if new_frame:
         raw = raw_speed & 0xFFFF
         if raw == 0:
@@ -306,7 +306,7 @@ class CruiseFreeDecision:
     state: CruiseFreeState
     commit_index: int | None = None
     mil_pulses: int = 0
-    stationary: StationaryState = StationaryState()
+    stationary: StationaryState = field(default_factory=StationaryState)
 
 
 @dataclass(frozen=True)

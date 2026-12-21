@@ -1,5 +1,6 @@
 import importlib.util
 import re
+import sys
 import tempfile
 import unittest
 from dataclasses import replace
@@ -22,31 +23,28 @@ from patches import map_switching_assembly as assembly_model
 from patches import map_switching_layout as layout_model
 
 ROOT = Path(__file__).resolve().parents[2]
+
+
+def _load_verifier(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
 MODULE_PATH = ROOT / "tools/sh-elf-run/verify_map_switching.py"
-SPEC = importlib.util.spec_from_file_location("verify_map_switching_sh_elf", MODULE_PATH)
-VERIFIER = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(VERIFIER)
+VERIFIER = _load_verifier("verify_map_switching_sh_elf", MODULE_PATH)
 
 LAUNCH_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_launch_control.py"
-LAUNCH_SPEC = importlib.util.spec_from_file_location(
-    "verify_launch_control_sh_elf", LAUNCH_MODULE_PATH
-)
-LAUNCH_VERIFIER = importlib.util.module_from_spec(LAUNCH_SPEC)
-LAUNCH_SPEC.loader.exec_module(LAUNCH_VERIFIER)
+LAUNCH_VERIFIER = _load_verifier("verify_launch_control_sh_elf", LAUNCH_MODULE_PATH)
 
 TELEMETRY_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_can_telemetry.py"
-TELEMETRY_SPEC = importlib.util.spec_from_file_location(
-    "verify_can_telemetry_sh_elf", TELEMETRY_MODULE_PATH
-)
-TELEMETRY_VERIFIER = importlib.util.module_from_spec(TELEMETRY_SPEC)
-TELEMETRY_SPEC.loader.exec_module(TELEMETRY_VERIFIER)
+TELEMETRY_VERIFIER = _load_verifier("verify_can_telemetry_sh_elf", TELEMETRY_MODULE_PATH)
 
 RUNTIME_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_runtime_targets.py"
-RUNTIME_SPEC = importlib.util.spec_from_file_location(
-    "verify_runtime_targets_sh_elf", RUNTIME_MODULE_PATH
-)
-RUNTIME_VERIFIER = importlib.util.module_from_spec(RUNTIME_SPEC)
-RUNTIME_SPEC.loader.exec_module(RUNTIME_VERIFIER)
+RUNTIME_VERIFIER = _load_verifier("verify_runtime_targets_sh_elf", RUNTIME_MODULE_PATH)
 
 
 class ShElfRunVerifierTest(unittest.TestCase):
@@ -161,7 +159,7 @@ mov #0x5,r1
             for offset in range(4)
         }
         self.assertLessEqual(
-            {i for i, (a, b) in enumerate(zip(before, composed)) if a != b}, allowed
+            {i for i, (a, b) in enumerate(zip(before, composed, strict=True)) if a != b}, allowed
         )
         self.assertEqual(
             composed[VERIFIER.THROTTLE_SCALAR_START : VERIFIER.THROTTLE_SCALAR_END],
@@ -192,11 +190,13 @@ mov #0x5,r1
             )
             return 1
 
-        with patch.object(VERIFIER, "install_stock_return_stubs", overlapping_stub):
-            with self.assertRaisesRegex(
+        with (
+            patch.object(VERIFIER, "install_stock_return_stubs", overlapping_stub),
+            self.assertRaisesRegex(
                 VERIFIER.VerificationError, "simulator fixture changes instructions"
-            ):
-                VERIFIER.build_dynamic_fixture(SimpleNamespace(data=bytes(composed)), layout, {})
+            ),
+        ):
+            VERIFIER.build_dynamic_fixture(SimpleNamespace(data=bytes(composed)), layout, {})
 
     def test_throttle_scalar_invoke_binding_rejects_changed_or_missing_helper(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -321,7 +321,7 @@ mov #0x5,r1
             address + offset for address in (0x4F460, 0x4F468, 0x4F46C) for offset in range(4)
         }
         self.assertLessEqual(
-            {i for i, (a, b) in enumerate(zip(before, composed)) if a != b}, allowed
+            {i for i, (a, b) in enumerate(zip(before, composed, strict=True)) if a != b}, allowed
         )
         self.assertEqual(
             composed[VERIFIER.FUEL_CUT_START : VERIFIER.FUEL_CUT_END],
@@ -341,11 +341,13 @@ mov #0x5,r1
             fixture[VERIFIER.FUEL_CUT_START : VERIFIER.FUEL_CUT_START + 4] = VERIFIER.RETURN_STUB
             return 1
 
-        with patch.object(VERIFIER, "install_stock_return_stubs", overlapping_stub):
-            with self.assertRaisesRegex(
+        with (
+            patch.object(VERIFIER, "install_stock_return_stubs", overlapping_stub),
+            self.assertRaisesRegex(
                 VERIFIER.VerificationError, "simulator fixture changes instructions"
-            ):
-                VERIFIER.build_dynamic_fixture(SimpleNamespace(data=bytes(composed)), layout, {})
+            ),
+        ):
+            VERIFIER.build_dynamic_fixture(SimpleNamespace(data=bytes(composed)), layout, {})
 
     def test_ram_relocation_changes_only_declared_long_data(self):
         fixture = bytearray(32)
@@ -402,6 +404,7 @@ mov #0x5,r1
         count = VERIFIER.install_stock_return_stubs(fixture, layout)
 
         self.assertEqual(count, 14)
+        assert layout.eeprom_persistence is not None
         targets = {
             hook.stock
             for hook in layout.hooks
@@ -643,6 +646,7 @@ mov #0x5,r1
             harness,
         )
         self.assertIsNotNone(printed)
+        assert printed is not None
         marker = (
             (printed.group(1) + printed.group(2))
             .replace("cases=%lu", "cases=37")
@@ -660,9 +664,6 @@ mov #0x5,r1
         source = MODULE_PATH.read_text(encoding="utf-8")
         verifier = (ROOT / "tools/sh-elf-run/verify_runtime_targets.py").read_text(encoding="utf-8")
         map_harness = (ROOT / "tools/sh-elf-run/map_switching_harness.c").read_text(
-            encoding="utf-8"
-        )
-        telemetry_harness = (ROOT / "tools/sh-elf-run/can_telemetry_harness.c").read_text(
             encoding="utf-8"
         )
 
@@ -692,6 +693,7 @@ mov #0x5,r1
         )
 
         self.assertIsNotNone(record)
+        assert record is not None
         self.assertEqual(
             bytes(int(item, 16) for item in record["bytes"].split(", ")),
             expected,
@@ -710,7 +712,6 @@ mov #0x5,r1
             ("configuration", fixture, spelled),
             ("include", include, ""),
         )
-        original = TELEMETRY_VERIFIER.HARNESS_SOURCE
         with tempfile.TemporaryDirectory() as directory:
             drifted = Path(directory) / "can_telemetry_harness.c"
             for name, carried, replacement in drifts:
@@ -720,19 +721,20 @@ mov #0x5,r1
                         source.replace(carried, replacement),
                         encoding="utf-8",
                     )
-                    TELEMETRY_VERIFIER.HARNESS_SOURCE = drifted
-                    try:
-                        with self.assertRaises(TELEMETRY_VERIFIER.VerificationError):
-                            TELEMETRY_VERIFIER.require_harness_configuration()
-                    finally:
-                        TELEMETRY_VERIFIER.HARNESS_SOURCE = original
+                    with (
+                        patch.object(TELEMETRY_VERIFIER, "HARNESS_SOURCE", drifted),
+                        self.assertRaises(TELEMETRY_VERIFIER.VerificationError),
+                    ):
+                        TELEMETRY_VERIFIER.require_harness_configuration()
 
     def test_case_parser_requires_one_numeric_marker(self):
         self.assertEqual(TELEMETRY_VERIFIER.marker_cases("controlled cases=37"), 37)
         for output in ("no counter here", "cases=1 and cases=2"):
-            with self.subTest(output=output):
-                with self.assertRaises(TELEMETRY_VERIFIER.VerificationError):
-                    TELEMETRY_VERIFIER.marker_cases(output)
+            with (
+                self.subTest(output=output),
+                self.assertRaises(TELEMETRY_VERIFIER.VerificationError),
+            ):
+                TELEMETRY_VERIFIER.marker_cases(output)
 
 
 if __name__ == "__main__":

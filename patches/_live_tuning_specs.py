@@ -333,7 +333,7 @@ ME3B_STATIC_SCALAR_COUNT = 7
 ME3B_SCALAR_COUNT = len(ME3B_DIRECT_SCALARS)
 
 
-def _normalize_rom(rom: str) -> str:
+def normalize_rom(rom: str) -> str:
     key = str(rom).upper()
     if key in JK08A_COMPAT_ROMS:
         return "JK08A"
@@ -342,9 +342,12 @@ def _normalize_rom(rom: str) -> str:
     raise ValueError(f"unsupported Live Tuning ROM {rom!r}")
 
 
+_normalize_rom = normalize_rom
+
+
 def scalars_for_rom(rom: str) -> tuple[DirectScalarSpec, ...]:
     """Return the complete DirectScalarSpec tuple (direct + MSCF) for ``rom``."""
-    canonical = _normalize_rom(rom)
+    canonical = normalize_rom(rom)
     if canonical == "JK08A":
         return JK08A_DIRECT_SCALARS
     return ME3B_DIRECT_SCALARS
@@ -352,7 +355,7 @@ def scalars_for_rom(rom: str) -> tuple[DirectScalarSpec, ...]:
 
 def static_scalars_for_rom(rom: str) -> tuple[DirectScalarSpec, ...]:
     """Return the Flash-backed static direct scalar prefix for ``rom``."""
-    canonical = _normalize_rom(rom)
+    canonical = normalize_rom(rom)
     if canonical == "JK08A":
         return JK08A_DIRECT_SCALARS[:JK08A_STATIC_SCALAR_COUNT]
     return ME3B_DIRECT_SCALARS[:ME3B_STATIC_SCALAR_COUNT]

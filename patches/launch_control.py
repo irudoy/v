@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Independent LCCF v1 reference model of the spark-only Launch Control runtime.
 
 Launch Control unifies two user-facing branches over a single dwell-start veto
@@ -29,12 +28,9 @@ from patches._launch_control_state import (
     LIVE_ADJUST_FIELDS,
     LIVE_ADJUST_OFFSET_FIELDS,
     STATE_FIELDS,
-    _pack_fields,
     _sample,
-    _speed_usable,
     _state_is_structurally_valid,
     _step_live_adjust,
-    _unpack_fields,
     apply_dashboard_feedback,
     apply_tachometer_override,
     decode_state,
@@ -239,7 +235,12 @@ def stationary_approach_trim(error: int, slot_trim: int, approach_band_native: i
 
 
 def actuation(
-    branch: Branch, law_output: int, applied_trim: int, table: EfficiencyTable, ready: bool
+    branch: Branch,
+    law_output: int,
+    applied_trim: int,
+    table: EfficiencyTable,
+    *,
+    ready: bool,
 ) -> int:
     if not _integer(law_output, 0, U_ONE):
         raise ValueError("invalid controller output")
@@ -254,7 +255,11 @@ def actuation(
 
 
 def ignition_command(
-    state: RuntimeState, stock_command: int, calibration: Calibration, apc_fallback: bool
+    state: RuntimeState,
+    stock_command: int,
+    calibration: Calibration,
+    *,
+    apc_fallback: bool,
 ) -> int:
     stock_command &= 255
     if (
@@ -274,7 +279,9 @@ def _publish_actuation(state: RuntimeState, table: EfficiencyTable) -> RuntimeSt
         state,
         actuation_ready=ready,
         applied_efficiency=table.at(state.applied_trim),
-        cut_fraction=actuation(state.branch, state.law_output, state.applied_trim, table, ready),
+        cut_fraction=actuation(
+            state.branch, state.law_output, state.applied_trim, table, ready=ready
+        ),
     )
 
 
@@ -297,7 +304,7 @@ def ignition_step(
             actuation_ready=False,
             cut_fraction=0,
         )
-    command = ignition_command(state, stock_command, calibration, apc_fallback)
+    command = ignition_command(state, stock_command, calibration, apc_fallback=apc_fallback)
     ready = (
         state.phase == Phase.ACTIVE
         and state.branch != Branch.NONE
@@ -380,6 +387,162 @@ def _abort_active(state: RuntimeState, flags: Flag, reason: AbortReason) -> Step
     )
 
 
+def _step_cooldown(
+    state: RuntimeState, inputs: Inputs, calibration: Calibration, table: EfficiencyTable
+) -> StepResult:
+    if not calibration.is_valid() or not table.is_valid():
+        return StepResult(
+            replace(state, abort_reason=AbortReason.CONFIG_INVALID, flags=Flag(0), rearm_ticks=0)
+        )
+    if state.branch == Branch.STATIONARY:
+        released = not inputs.brake_pressed or inputs.pedal < calibration.stationary_min_pedal
+    elif state.branch == Branch.ROLLING:
+        released = inputs.button == BUTTON_RELEASED
+    else:
+        released = inputs.button == BUTTON_RELEASED and not inputs.brake_pressed
+    if not released:
+        return StepResult(replace(state, rearm_ticks=0))
+    ticks = state.rearm_ticks + 1
+    if ticks < calibration.rearm_ticks:
+        return StepResult(replace(state, rearm_ticks=ticks))
+    return StepResult(
+        replace(
+            state,
+            phase=Phase.IDLE,
+            flags=Flag(0),
+            branch=Branch.NONE,
+            active_max_trim=0,
+            run_ticks=0,
+            rearm_ticks=0,
+        )
+    )
+
+
+def _prepare_idle_branch(
+    state: RuntimeState, inputs: Inputs, calibration: Calibration
+) -> tuple[RuntimeState, Branch, int]:
+    if not calibration.is_valid():
+        return state, Branch.NONE, 0
+    branch = (
+        Branch.STATIONARY if inputs.speed < calibration.stationary_max_speed else Branch.ROLLING
+    )
+    target_speed = _clamp(state.cancel_speed_capture + calibration.target_speed_offset, 0, 65535)
+    if branch == Branch.ROLLING and target_speed < calibration.rolling_min_speed:
+        state = replace(state, input_status=state.input_status & ~16)
+    return state, branch, target_speed
+
+
+def _check_rolling_entry_window(
+    state: RuntimeState,
+    flags: Flag,
+    target_speed: int,
+    inputs: Inputs,
+    calibration: Calibration,
+) -> tuple[RuntimeState, AbortReason]:
+    error = inputs.speed - target_speed
+    reason = AbortReason.NONE
+    if error > calibration.abort_above:
+        reason = AbortReason.SPEED_ABOVE_WINDOW
+    elif error < -calibration.abort_below:
+        reason = AbortReason.SPEED_BELOW_WINDOW
+    if reason != AbortReason.NONE:
+        return replace(state, abort_reason=reason, flags=flags & ~Flag.SPEED_OK), reason
+    return state, AbortReason.NONE
+
+
+def _build_active_state(
+    state: RuntimeState,
+    branch: Branch,
+    target_speed: int,
+    inputs: Inputs,
+    calibration: Calibration,
+) -> RuntimeState:
+    slot = calibration.slot(inputs.active_index)
+    if branch == Branch.STATIONARY:
+        target_rpm = effective_stationary_target_rpm(
+            inputs.active_index, calibration, state.live_rpm_offsets
+        )
+        init_error = inputs.rpm_native - target_rpm
+        init_trim = stationary_approach_trim(
+            init_error, slot.stationary_trim, calibration.stationary_trim_band_native
+        )
+        return replace(
+            state,
+            phase=Phase.ACTIVE,
+            active_index_snapshot=inputs.active_index,
+            branch=Branch.STATIONARY,
+            captured_rpm_native=inputs.rpm_native,
+            target_speed=0,
+            target_rpm_native=target_rpm,
+            selected_target=target_rpm,
+            torque_fraction=0,
+            integrator=0,
+            speed_error=0,
+            rpm_error_native=0,
+            torque_command=0,
+            run_ticks=0,
+            rearm_ticks=0,
+            actuation_ready=False,
+            cut_fraction=0,
+            active_max_trim=init_trim,
+            tach_display_timer=0,
+            tach_display_rpm_native=0,
+        )
+    return replace(
+        state,
+        phase=Phase.ACTIVE,
+        active_index_snapshot=inputs.active_index,
+        branch=Branch.ROLLING,
+        captured_rpm_native=inputs.rpm_native,
+        target_speed=target_speed,
+        target_rpm_native=0,
+        selected_target=target_speed,
+        torque_fraction=U_ONE,
+        integrator=0,
+        speed_error=0,
+        rpm_error_native=0,
+        torque_command=0,
+        run_ticks=0,
+        rearm_ticks=0,
+        actuation_ready=False,
+        cut_fraction=0,
+        active_max_trim=slot.rolling_trim,
+        tach_display_timer=0,
+        tach_display_rpm_native=0,
+    )
+
+
+def _active_abort_reason(state: RuntimeState, inputs: Inputs, reason: AbortReason) -> AbortReason:
+    if state.branch == Branch.STATIONARY:
+        return AbortReason.BRAKE_RELEASED if not inputs.brake_pressed else reason
+    if inputs.button == BUTTON_SET:
+        return AbortReason.MAP_REQUEST
+    if inputs.button == BUTTON_RELEASED:
+        return AbortReason.BUTTON_RELEASED
+    return reason
+
+
+def _check_active_exit(
+    state: RuntimeState,
+    flags: Flag,
+    reason: AbortReason,
+    inputs: Inputs,
+    calibration: Calibration,
+) -> StepResult | None:
+    if inputs.active_index != state.active_index_snapshot:
+        return _abort_active(state, flags, AbortReason.MAP_CHANGED)
+    if reason != AbortReason.NONE:
+        return _abort_active(state, flags, _active_abort_reason(state, inputs, reason))
+    timeout = (
+        calibration.stationary_timeout_ticks
+        if state.branch == Branch.STATIONARY
+        else calibration.rolling_timeout_ticks
+    )
+    if state.run_ticks + 1 >= timeout:
+        return _abort_active(state, flags & ~Flag.TIMER_OK, AbortReason.TIMEOUT)
+    return None
+
+
 def engine_step(
     state: RuntimeState, inputs: Inputs, calibration: Calibration, table: EfficiencyTable
 ) -> StepResult:
@@ -389,58 +552,18 @@ def engine_step(
             RuntimeState(phase=Phase.COOLDOWN, abort_reason=AbortReason.STATE_CORRUPT),
             LimiterAction.RESTORE_MAP_1,
             0,
-            True,
+            reset_event_instrumentation=True,
         )
     state = _sample(state, inputs, calibration)
     state = _step_live_adjust(state, inputs, calibration)
 
     if state.phase == Phase.COOLDOWN:
-        if not calibration.is_valid() or not table.is_valid():
-            return StepResult(
-                replace(
-                    state, abort_reason=AbortReason.CONFIG_INVALID, flags=Flag(0), rearm_ticks=0
-                )
-            )
-        if state.branch == Branch.STATIONARY:
-            released = not inputs.brake_pressed or inputs.pedal < calibration.stationary_min_pedal
-        elif state.branch == Branch.ROLLING:
-            released = inputs.button == BUTTON_RELEASED
-        else:
-            released = inputs.button == BUTTON_RELEASED and not inputs.brake_pressed
-        if not released:
-            return StepResult(replace(state, rearm_ticks=0))
-        ticks = state.rearm_ticks + 1
-        if ticks < calibration.rearm_ticks:
-            return StepResult(replace(state, rearm_ticks=ticks))
-        return StepResult(
-            replace(
-                state,
-                phase=Phase.IDLE,
-                flags=Flag(0),
-                branch=Branch.NONE,
-                active_max_trim=0,
-                run_ticks=0,
-                rearm_ticks=0,
-            )
-        )
+        return _step_cooldown(state, inputs, calibration, table)
 
     branch = state.branch
     target_speed = state.target_speed
     if state.phase == Phase.IDLE:
-        branch = Branch.NONE
-        if calibration.is_valid():
-            branch = (
-                Branch.STATIONARY
-                if inputs.speed < calibration.stationary_max_speed
-                else Branch.ROLLING
-            )
-            target_speed = _clamp(
-                state.cancel_speed_capture + calibration.target_speed_offset, 0, 65535
-            )
-            if branch == Branch.ROLLING and target_speed < calibration.rolling_min_speed:
-                state = replace(state, input_status=state.input_status & ~16)
-        else:
-            target_speed = 0
+        state, branch, target_speed = _prepare_idle_branch(state, inputs, calibration)
 
     flags, reason = evaluate_gates(
         inputs,
@@ -458,94 +581,20 @@ def engine_step(
     if state.phase == Phase.IDLE:
         state = replace(state, flags=flags, abort_reason=reason)
         if reason == AbortReason.NONE and branch == Branch.ROLLING:
-            error = inputs.speed - target_speed
-            if error > calibration.abort_above:
-                reason = AbortReason.SPEED_ABOVE_WINDOW
-            elif error < -calibration.abort_below:
-                reason = AbortReason.SPEED_BELOW_WINDOW
-            if reason != AbortReason.NONE:
-                state = replace(state, abort_reason=reason, flags=flags & ~Flag.SPEED_OK)
+            state, reason = _check_rolling_entry_window(
+                state, flags, target_speed, inputs, calibration
+            )
         if reason != AbortReason.NONE:
             return StepResult(state)
-        slot = calibration.slot(inputs.active_index)
-        if branch == Branch.STATIONARY:
-            target_rpm = effective_stationary_target_rpm(
-                inputs.active_index, calibration, state.live_rpm_offsets
-            )
-            init_error = inputs.rpm_native - target_rpm
-            init_trim = stationary_approach_trim(
-                init_error, slot.stationary_trim, calibration.stationary_trim_band_native
-            )
-            active = replace(
-                state,
-                phase=Phase.ACTIVE,
-                active_index_snapshot=inputs.active_index,
-                branch=Branch.STATIONARY,
-                captured_rpm_native=inputs.rpm_native,
-                target_speed=0,
-                target_rpm_native=target_rpm,
-                selected_target=target_rpm,
-                torque_fraction=0,
-                integrator=0,
-                speed_error=0,
-                rpm_error_native=0,
-                torque_command=0,
-                run_ticks=0,
-                rearm_ticks=0,
-                actuation_ready=False,
-                cut_fraction=0,
-                active_max_trim=init_trim,
-                tach_display_timer=0,
-                tach_display_rpm_native=0,
-            )
-        else:
-            active = replace(
-                state,
-                phase=Phase.ACTIVE,
-                active_index_snapshot=inputs.active_index,
-                branch=Branch.ROLLING,
-                captured_rpm_native=inputs.rpm_native,
-                target_speed=target_speed,
-                target_rpm_native=0,
-                selected_target=target_speed,
-                torque_fraction=U_ONE,
-                integrator=0,
-                speed_error=0,
-                rpm_error_native=0,
-                torque_command=0,
-                run_ticks=0,
-                rearm_ticks=0,
-                actuation_ready=False,
-                cut_fraction=0,
-                active_max_trim=slot.rolling_trim,
-                tach_display_timer=0,
-                tach_display_rpm_native=0,
-            )
+        active = _build_active_state(state, branch, target_speed, inputs, calibration)
         return StepResult(_publish_active(active, flags, inputs, calibration, table))
 
-    if inputs.active_index != state.active_index_snapshot:
-        return _abort_active(state, flags, AbortReason.MAP_CHANGED)
-    if reason != AbortReason.NONE:
-        if state.branch == Branch.STATIONARY:
-            if not inputs.brake_pressed:
-                reason = AbortReason.BRAKE_RELEASED
-        elif inputs.button == BUTTON_SET:
-            reason = AbortReason.MAP_REQUEST
-        elif inputs.button == BUTTON_RELEASED:
-            reason = AbortReason.BUTTON_RELEASED
-        return _abort_active(state, flags, reason)
-
-    timeout = (
-        calibration.stationary_timeout_ticks
-        if state.branch == Branch.STATIONARY
-        else calibration.rolling_timeout_ticks
-    )
-    ticks = state.run_ticks + 1
-    if ticks >= timeout:
-        return _abort_active(state, flags & ~Flag.TIMER_OK, AbortReason.TIMEOUT)
+    exit_result = _check_active_exit(state, flags, reason, inputs, calibration)
+    if exit_result is not None:
+        return exit_result
     return StepResult(
         _publish_active(
-            replace(state, run_ticks=ticks, abort_reason=AbortReason.NONE),
+            replace(state, run_ticks=state.run_ticks + 1, abort_reason=AbortReason.NONE),
             flags,
             inputs,
             calibration,

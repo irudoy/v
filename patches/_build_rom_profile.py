@@ -31,17 +31,17 @@ from patches._build_rom_types import (
     TELEMETRY_PROFILE_KEYS,
     BuildError,
     Profile,
-    _default_live_tuning_for_scope,
     _make_live_tuning_for_scope,
     _parse_enabled_maps,
     _require_exact_keys,
     _require_integer,
     _slot_values,
+    default_live_tuning_for_scope,
     sha256,
 )
 
 
-def load_profile(path):
+def load_profile(path: Path | str) -> Profile:
     """Load one strict local TOML profile for the unified builder."""
     path = Path(path)
     try:
@@ -51,7 +51,297 @@ def load_profile(path):
     return parse_profile(raw_bytes, path)
 
 
-def parse_profile(raw_bytes, path):
+def _int_field(values: dict[str, object], defaults: launch_control.Calibration, key: str) -> int:
+    return _require_integer(values.get(key, getattr(defaults, key)), key)
+
+
+def _parse_launch_control_section(
+    values: object,
+    path: Path | str,
+) -> launch_control.Calibration:
+    if not isinstance(values, dict):
+        raise BuildError(f"{path}: [launch_control] must be a TOML table")
+    defaults = launch_control.Calibration()
+    default_slot = launch_control.Slot()
+    extra = sorted(set(values) - LAUNCH_CONTROL_PROFILE_KEYS)
+    if extra:
+        raise BuildError(f"{path} [launch_control]: unexpected keys {extra}")
+    stat_mask = _parse_enabled_maps(
+        values.get("stationary_enabled_maps", []), "stationary_enabled_maps", path
+    )
+    roll_mask = _parse_enabled_maps(
+        values.get("rolling_enabled_maps", []), "rolling_enabled_maps", path
+    )
+    slot_values = {
+        key: _slot_values(values, key, path, getattr(default_slot, key))
+        for key in LAUNCH_CONTROL_SLOT_KEYS
+    }
+    slots = tuple(
+        launch_control.Slot(**{key: slot_values[key][index] for key in LAUNCH_CONTROL_SLOT_KEYS})
+        for index in range(launch_control.SLOT_COUNT)
+    )
+    calibration = launch_control.Calibration(
+        stationary_enable_mask=stat_mask,
+        rolling_enable_mask=roll_mask,
+        slots=slots,
+        coolant_min=_int_field(values, defaults, "coolant_min"),
+        coolant_max=_int_field(values, defaults, "coolant_max"),
+        speed_frame_age_limit=_int_field(values, defaults, "speed_frame_age_limit"),
+        stationary_max_speed=_int_field(values, defaults, "stationary_max_speed"),
+        rolling_min_speed=_int_field(values, defaults, "rolling_min_speed"),
+        rolling_max_speed=_int_field(values, defaults, "rolling_max_speed"),
+        min_rpm_native=_int_field(values, defaults, "min_rpm_native"),
+        stationary_min_pedal=_int_field(values, defaults, "stationary_min_pedal"),
+        rolling_min_pedal=_int_field(values, defaults, "rolling_min_pedal"),
+        stationary_trim_band_native=_int_field(values, defaults, "stationary_trim_band_native"),
+        rpm_step_native=_int_field(values, defaults, "rpm_step_native"),
+        live_rpm_min_native=_int_field(values, defaults, "live_rpm_min_native"),
+        live_rpm_max_native=_int_field(values, defaults, "live_rpm_max_native"),
+        target_speed_offset=_int_field(values, defaults, "target_speed_offset"),
+        window_width=_int_field(values, defaults, "window_width"),
+        window_top=_int_field(values, defaults, "window_top"),
+        u_rate_limit=_int_field(values, defaults, "u_rate_limit"),
+        integrator_limit=_int_field(values, defaults, "integrator_limit"),
+        abort_above=_int_field(values, defaults, "abort_above"),
+        abort_below=_int_field(values, defaults, "abort_below"),
+        stationary_timeout_ticks=_int_field(values, defaults, "stationary_timeout_ticks"),
+        rolling_timeout_ticks=_int_field(values, defaults, "rolling_timeout_ticks"),
+        rearm_ticks=_int_field(values, defaults, "rearm_ticks"),
+    )
+    if not calibration.is_valid():
+        invalid = [
+            str(index + 1)
+            for index, slot in enumerate(slots)
+            if not slot.is_valid(
+                calibration.min_rpm_native,
+                calibration.live_rpm_min_native,
+                calibration.live_rpm_max_native,
+            )
+        ]
+        detail = f" in map {', '.join(invalid)}" if invalid else ""
+        raise BuildError(f"{path}: Launch Control LCCF v1 calibration is invalid{detail}")
+    configuration = calibration.to_bytes()
+    if launch_control.Calibration.from_bytes(configuration) != calibration:
+        raise BuildError(f"{path}: Launch Control calibration round trip differs")
+    return calibration
+
+
+def _parse_telemetry_section(
+    telemetry_values: object,
+    path: Path | str,
+) -> can_telemetry.Configuration:
+    if telemetry_values is None:
+        return can_telemetry.default_configuration()
+    table = _require_exact_keys(
+        telemetry_values,
+        TELEMETRY_PROFILE_KEYS,
+        f"{path} [can_telemetry]",
+    )
+    enabled = table["enabled"]
+    if not isinstance(enabled, bool):
+        raise BuildError(f"{path}: can_telemetry.enabled must be a boolean")
+    telemetry = can_telemetry.Configuration(
+        enabled=enabled,
+        can_id=_require_integer(table["can_id"], "can_telemetry.can_id"),
+        tick_divisor=_require_integer(
+            table["tick_divisor"],
+            "can_telemetry.tick_divisor",
+        ),
+    )
+    if not telemetry.is_valid():
+        raise BuildError(f"{path}: CAN telemetry configuration is invalid")
+    try:
+        encoded = telemetry.to_bytes()
+        decoded = can_telemetry.Configuration.from_bytes(encoded)
+    except ValueError as error:
+        raise BuildError(f"{path}: {error}") from error
+    if decoded != telemetry:
+        raise BuildError(f"{path}: CAN telemetry configuration round trip differs")
+    return telemetry
+
+
+def _require_bool(values: dict[str, object], key: str, path: Path | str, *, default: bool) -> bool:
+    raw = values.get(key, default)
+    if not isinstance(raw, bool):
+        raise BuildError(f"{path}: map_switching.{key} must be a boolean")
+    return raw
+
+
+def _parse_map_switching_section(
+    values: object,
+    path: Path | str,
+) -> tuple[
+    map_switching_cruise_free.CruiseFreeConfig,
+    map_switching_eeprom.EepromPersistenceConfig,
+    bool,
+    bool,
+]:
+    if values is None:
+        return (
+            map_switching_cruise_free.CruiseFreeConfig(),
+            map_switching_eeprom.EepromPersistenceConfig(),
+            False,
+            False,
+        )
+    if not isinstance(values, dict):
+        raise BuildError(f"{path} [map_switching]: expected a TOML table")
+    extra_ms = sorted(set(values) - MAP_SWITCHING_PROFILE_KEYS)
+    if extra_ms:
+        raise BuildError(f"{path} [map_switching]: unsupported fields {extra_ms}")
+    eeprom_explicit = bool(set(values) & set(MAP_SWITCHING_EEPROM_KEYS))
+    ms_explicit = bool(set(values) - set(MAP_SWITCHING_EEPROM_KEYS))
+    default_cf = map_switching_cruise_free.CruiseFreeConfig()
+    default_ee = map_switching_eeprom.EepromPersistenceConfig()
+    ascd_enabled = _require_bool(values, "ascd_enabled", path, default=True)
+    cruise_free_enabled = _require_bool(values, "cruise_free_enabled", path, default=True)
+    tach_allowed = _require_bool(values, "tach_allowed", path, default=True)
+    mil_enabled = _require_bool(values, "mil_enabled", path, default=True)
+    flags = (
+        (map_switching_cruise_free.FLAG_ASCD_ENABLED if ascd_enabled else 0)
+        | (map_switching_cruise_free.FLAG_CRUISE_FREE_ENABLED if cruise_free_enabled else 0)
+        | (map_switching_cruise_free.FLAG_TACH_ALLOWED if tach_allowed else 0)
+        | (map_switching_cruise_free.FLAG_MIL_ENABLED if mil_enabled else 0)
+    )
+    int_kwargs = {
+        key: _require_integer(
+            values.get(key, getattr(default_cf, key)),
+            f"map_switching.{key}",
+        )
+        for key in MAP_SWITCHING_INTEGER_KEYS
+    }
+    map_switching_cfg = map_switching_cruise_free.CruiseFreeConfig(flags=flags, **int_kwargs)
+    if not map_switching_cfg.is_valid():
+        raise BuildError(f"{path}: map_switching configuration is invalid")
+    try:
+        decoded_ms = map_switching_cruise_free.CruiseFreeConfig.from_bytes(
+            map_switching_cfg.to_bytes()
+        )
+    except ValueError as error:
+        raise BuildError(f"{path}: {error}") from error
+    if decoded_ms != map_switching_cfg:
+        raise BuildError(f"{path}: map_switching configuration round trip differs")
+
+    ee_enabled = _require_bool(values, "eeprom_persistence", path, default=True)
+    map_switching_ee_cfg = map_switching_eeprom.EepromPersistenceConfig(
+        flags=(map_switching_eeprom.EEPROM_FLAG_ENABLED if ee_enabled else 0),
+        write_delay_ticks=_require_integer(
+            values.get("eeprom_write_delay_ticks", default_ee.write_delay_ticks),
+            "map_switching.eeprom_write_delay_ticks",
+        ),
+        wip_timeout_ticks=_require_integer(
+            values.get("eeprom_wip_timeout_ticks", default_ee.wip_timeout_ticks),
+            "map_switching.eeprom_wip_timeout_ticks",
+        ),
+        max_retries_per_slot=_require_integer(
+            values.get("eeprom_max_retries", default_ee.max_retries_per_slot),
+            "map_switching.eeprom_max_retries",
+        ),
+    )
+    if not map_switching_ee_cfg.is_valid():
+        raise BuildError(f"{path}: map_switching EEPROM persistence configuration is invalid")
+    try:
+        decoded_ee = map_switching_eeprom.EepromPersistenceConfig.from_bytes(
+            map_switching_ee_cfg.to_bytes()
+        )
+    except ValueError as error:
+        raise BuildError(f"{path}: {error}") from error
+    if decoded_ee != map_switching_ee_cfg:
+        raise BuildError(
+            f"{path}: map_switching EEPROM persistence configuration round trip differs"
+        )
+    return map_switching_cfg, map_switching_ee_cfg, ms_explicit, eeprom_explicit
+
+
+def _parse_rotational_idle_section(
+    ri_values: object,
+    path: Path | str,
+) -> tuple[rotational_idle.Calibration, bool]:
+    if ri_values is None:
+        return rotational_idle.Calibration(), False
+    if not isinstance(ri_values, dict):
+        raise BuildError(f"{path} [rotational_idle]: expected a TOML table")
+    extra_ri = sorted(set(ri_values) - ROTATIONAL_IDLE_PROFILE_KEYS)
+    if extra_ri:
+        raise BuildError(f"{path} [rotational_idle]: unsupported fields {extra_ri}")
+    default_ri = rotational_idle.Calibration()
+    ri_enable_mask = _parse_enabled_maps(
+        ri_values.get("enabled_maps", []), "rotational_idle.enabled_maps", path
+    )
+    default_slot = rotational_idle.SlotConfig()
+    ri_slot_values: dict[str, tuple[int, ...]] = {}
+    for key in ROTATIONAL_IDLE_SLOT_KEYS:
+        if key in ri_values:
+            ri_slot_values[key] = _slot_values(ri_values, key, f"{path} [rotational_idle]")
+        else:
+            ri_slot_values[key] = (getattr(default_slot, key),) * rotational_idle.SLOT_COUNT
+    ri_slots = tuple(
+        rotational_idle.SlotConfig(
+            **{key: ri_slot_values[key][index] for key in ROTATIONAL_IDLE_SLOT_KEYS}
+        )
+        for index in range(rotational_idle.SLOT_COUNT)
+    )
+    ri_int_kwargs = {
+        key: _require_integer(
+            ri_values.get(key, getattr(default_ri, key)),
+            f"rotational_idle.{key}",
+        )
+        for key in ROTATIONAL_IDLE_INTEGER_KEYS
+    }
+    ri_cfg = rotational_idle.Calibration(
+        enabled_maps=ri_enable_mask,
+        slots=ri_slots,
+        **ri_int_kwargs,
+    )
+    if not ri_cfg.is_valid():
+        raise BuildError(f"{path}: Rotational Idle configuration is invalid")
+    try:
+        decoded_ri = rotational_idle.Calibration.from_bytes(ri_cfg.to_bytes())
+    except ValueError as error:
+        raise BuildError(f"{path}: {error}") from error
+    if decoded_ri != ri_cfg:
+        raise BuildError(f"{path}: Rotational Idle configuration round trip differs")
+    return ri_cfg, True
+
+
+def _parse_live_tuning_section(
+    lt_values: object,
+    rom: str,
+    path: Path | str,
+) -> tuple[live_tuning.LiveTuningConfig, bool]:
+    default_lt = default_live_tuning_for_scope(rom)
+    if lt_values is None:
+        return default_lt, False
+    if not isinstance(lt_values, dict):
+        raise BuildError(f"{path} [live_tuning]: expected a TOML table")
+    extra_lt = sorted(set(lt_values) - LIVE_TUNING_PROFILE_KEYS)
+    if extra_lt:
+        raise BuildError(f"{path} [live_tuning]: unsupported fields {extra_lt}")
+    build_fingerprint = _require_integer(
+        lt_values.get("build_fingerprint", default_lt.build_fingerprint),
+        "live_tuning.build_fingerprint",
+    )
+    session_key = (
+        _require_integer(lt_values["session_key"], "live_tuning.session_key")
+        if "session_key" in lt_values
+        else None
+    )
+    try:
+        lt_cfg = _make_live_tuning_for_scope(
+            rom,
+            build_fingerprint=build_fingerprint,
+            session_key=session_key,
+        )
+        live_tuning.validate_config(lt_cfg)
+        encoded_lt = live_tuning.encode_config(lt_cfg)
+        decoded_lt = live_tuning.decode_config(encoded_lt)
+    except ValueError as error:
+        raise BuildError(f"{path}: {error}") from error
+    if decoded_lt != lt_cfg:
+        raise BuildError(f"{path}: Live Tuning configuration round trip differs")
+    return lt_cfg, True
+
+
+def parse_profile(raw_bytes: bytes, path: Path | str) -> Profile:
     """Parse the bytes of one strict local TOML profile named by ``path``."""
     try:
         raw = tomllib.loads(raw_bytes.decode("utf-8"))
@@ -80,256 +370,16 @@ def parse_profile(raw_bytes, path):
     if not isinstance(name, str) or not name.strip():
         raise BuildError(f"{path}: name must be a non-empty string")
 
-    values = raw["launch_control"]
-    if not isinstance(values, dict):
-        raise BuildError(f"{path}: [launch_control] must be a TOML table")
-    defaults = launch_control.Calibration()
-    default_slot = launch_control.Slot()
-    extra = sorted(set(values) - LAUNCH_CONTROL_PROFILE_KEYS)
-    if extra:
-        raise BuildError(f"{path} [launch_control]: unexpected keys {extra}")
-    stat_mask = _parse_enabled_maps(
-        values.get("stationary_enabled_maps", []), "stationary_enabled_maps", path
-    )
-    roll_mask = _parse_enabled_maps(
-        values.get("rolling_enabled_maps", []), "rolling_enabled_maps", path
-    )
-    slot_values = {
-        key: _slot_values(values, key, path, getattr(default_slot, key))
-        for key in LAUNCH_CONTROL_SLOT_KEYS
-    }
-    slots = tuple(
-        launch_control.Slot(**{key: slot_values[key][index] for key in LAUNCH_CONTROL_SLOT_KEYS})
-        for index in range(launch_control.SLOT_COUNT)
-    )
-    calibration = launch_control.Calibration(
-        stationary_enable_mask=stat_mask,
-        rolling_enable_mask=roll_mask,
-        slots=slots,
-        **{
-            key: _require_integer(values.get(key, getattr(defaults, key)), key)
-            for key in LAUNCH_CONTROL_INTEGER_KEYS
-        },
-    )
-    if not calibration.is_valid():
-        invalid = [
-            str(index + 1)
-            for index, slot in enumerate(slots)
-            if not slot.is_valid(
-                calibration.min_rpm_native,
-                calibration.live_rpm_min_native,
-                calibration.live_rpm_max_native,
-            )
-        ]
-        detail = f" in map {', '.join(invalid)}" if invalid else ""
-        raise BuildError(f"{path}: Launch Control LCCF v1 calibration is invalid{detail}")
-    configuration = calibration.to_bytes()
-    if launch_control.Calibration.from_bytes(configuration) != calibration:
-        raise BuildError(f"{path}: Launch Control calibration round trip differs")
-    telemetry_values = raw.get("can_telemetry")
-    if telemetry_values is None:
-        telemetry = can_telemetry.default_configuration()
-    else:
-        _require_exact_keys(
-            telemetry_values,
-            TELEMETRY_PROFILE_KEYS,
-            f"{path} [can_telemetry]",
-        )
-        enabled = telemetry_values["enabled"]
-        if type(enabled) is not bool:
-            raise BuildError(f"{path}: can_telemetry.enabled must be a boolean")
-        telemetry = can_telemetry.Configuration(
-            enabled=enabled,
-            can_id=_require_integer(telemetry_values["can_id"], "can_telemetry.can_id"),
-            tick_divisor=_require_integer(
-                telemetry_values["tick_divisor"],
-                "can_telemetry.tick_divisor",
-            ),
-        )
-        if not telemetry.is_valid():
-            raise BuildError(f"{path}: CAN telemetry configuration is invalid")
-        try:
-            encoded = telemetry.to_bytes()
-            decoded = can_telemetry.Configuration.from_bytes(encoded)
-        except ValueError as error:
-            raise BuildError(f"{path}: {error}") from error
-        if decoded != telemetry:
-            raise BuildError(f"{path}: CAN telemetry configuration round trip differs")
-    map_switching_values = raw.get("map_switching")
-    map_switching_explicit = False
-    map_switching_eeprom_explicit = False
-    if map_switching_values is None:
-        map_switching_cfg = map_switching_cruise_free.CruiseFreeConfig()
-        map_switching_ee_cfg = map_switching_eeprom.EepromPersistenceConfig()
-    else:
-        if not isinstance(map_switching_values, dict):
-            raise BuildError(f"{path} [map_switching]: expected a TOML table")
-        extra_ms = sorted(set(map_switching_values) - MAP_SWITCHING_PROFILE_KEYS)
-        if extra_ms:
-            raise BuildError(f"{path} [map_switching]: unsupported fields {extra_ms}")
-        map_switching_eeprom_explicit = bool(
-            set(map_switching_values) & set(MAP_SWITCHING_EEPROM_KEYS)
-        )
-        map_switching_explicit = bool(set(map_switching_values) - set(MAP_SWITCHING_EEPROM_KEYS))
-        default_cf = map_switching_cruise_free.CruiseFreeConfig()
-        default_ee = map_switching_eeprom.EepromPersistenceConfig()
-        ascd_enabled = map_switching_values.get("ascd_enabled", True)
-        cruise_free_enabled = map_switching_values.get("cruise_free_enabled", True)
-        if type(ascd_enabled) is not bool:
-            raise BuildError(f"{path}: map_switching.ascd_enabled must be a boolean")
-        if type(cruise_free_enabled) is not bool:
-            raise BuildError(f"{path}: map_switching.cruise_free_enabled must be a boolean")
-        tach_allowed = map_switching_values.get("tach_allowed", True)
-        mil_enabled = map_switching_values.get("mil_enabled", True)
-        if type(tach_allowed) is not bool:
-            raise BuildError(f"{path}: map_switching.tach_allowed must be a boolean")
-        if type(mil_enabled) is not bool:
-            raise BuildError(f"{path}: map_switching.mil_enabled must be a boolean")
-        flags = (
-            (map_switching_cruise_free.FLAG_ASCD_ENABLED if ascd_enabled else 0)
-            | (map_switching_cruise_free.FLAG_CRUISE_FREE_ENABLED if cruise_free_enabled else 0)
-            | (map_switching_cruise_free.FLAG_TACH_ALLOWED if tach_allowed else 0)
-            | (map_switching_cruise_free.FLAG_MIL_ENABLED if mil_enabled else 0)
-        )
-        int_kwargs = {
-            key: _require_integer(
-                map_switching_values.get(key, getattr(default_cf, key)),
-                f"map_switching.{key}",
-            )
-            for key in MAP_SWITCHING_INTEGER_KEYS
-        }
-        map_switching_cfg = map_switching_cruise_free.CruiseFreeConfig(
-            flags=flags,
-            **int_kwargs,
-        )
-        if not map_switching_cfg.is_valid():
-            raise BuildError(f"{path}: map_switching configuration is invalid")
-        try:
-            encoded_ms = map_switching_cfg.to_bytes()
-            decoded_ms = map_switching_cruise_free.CruiseFreeConfig.from_bytes(encoded_ms)
-        except ValueError as error:
-            raise BuildError(f"{path}: {error}") from error
-        if decoded_ms != map_switching_cfg:
-            raise BuildError(f"{path}: map_switching configuration round trip differs")
-        ee_enabled = map_switching_values.get("eeprom_persistence", True)
-        if type(ee_enabled) is not bool:
-            raise BuildError(f"{path}: map_switching.eeprom_persistence must be a boolean")
-        map_switching_ee_cfg = map_switching_eeprom.EepromPersistenceConfig(
-            flags=(map_switching_eeprom.EEPROM_FLAG_ENABLED if ee_enabled else 0),
-            write_delay_ticks=_require_integer(
-                map_switching_values.get("eeprom_write_delay_ticks", default_ee.write_delay_ticks),
-                "map_switching.eeprom_write_delay_ticks",
-            ),
-            wip_timeout_ticks=_require_integer(
-                map_switching_values.get("eeprom_wip_timeout_ticks", default_ee.wip_timeout_ticks),
-                "map_switching.eeprom_wip_timeout_ticks",
-            ),
-            max_retries_per_slot=_require_integer(
-                map_switching_values.get("eeprom_max_retries", default_ee.max_retries_per_slot),
-                "map_switching.eeprom_max_retries",
-            ),
-        )
-        if not map_switching_ee_cfg.is_valid():
-            raise BuildError(f"{path}: map_switching EEPROM persistence configuration is invalid")
-        try:
-            encoded_ee = map_switching_ee_cfg.to_bytes()
-            decoded_ee = map_switching_eeprom.EepromPersistenceConfig.from_bytes(encoded_ee)
-        except ValueError as error:
-            raise BuildError(f"{path}: {error}") from error
-        if decoded_ee != map_switching_ee_cfg:
-            raise BuildError(
-                f"{path}: map_switching EEPROM persistence configuration round trip differs"
-            )
-    ri_values = raw.get("rotational_idle")
-    ri_explicit = False
-    if ri_values is None:
-        ri_cfg = rotational_idle.Calibration()
-    else:
-        if not isinstance(ri_values, dict):
-            raise BuildError(f"{path} [rotational_idle]: expected a TOML table")
-        extra_ri = sorted(set(ri_values) - ROTATIONAL_IDLE_PROFILE_KEYS)
-        if extra_ri:
-            raise BuildError(f"{path} [rotational_idle]: unsupported fields {extra_ri}")
-        ri_explicit = True
-        default_ri = rotational_idle.Calibration()
-        ri_enabled_maps = ri_values.get("enabled_maps", [])
-        if not isinstance(ri_enabled_maps, list) or any(
-            type(item) is not int for item in ri_enabled_maps
-        ):
-            raise BuildError(f"{path}: rotational_idle.enabled_maps must be an integer array")
-        if len(ri_enabled_maps) != len(set(ri_enabled_maps)):
-            raise BuildError(f"{path}: rotational_idle.enabled_maps contains duplicates")
-        if any(item < 1 or item > rotational_idle.SLOT_COUNT for item in ri_enabled_maps):
-            raise BuildError(f"{path}: rotational_idle.enabled_maps values must be in 1..5")
-        ri_enable_mask = sum(1 << (item - 1) for item in ri_enabled_maps)
-        default_slot = rotational_idle.SlotConfig()
-        ri_slot_values = {}
-        for key in ROTATIONAL_IDLE_SLOT_KEYS:
-            if key in ri_values:
-                ri_slot_values[key] = _slot_values(ri_values, key, f"{path} [rotational_idle]")
-            else:
-                ri_slot_values[key] = (getattr(default_slot, key),) * rotational_idle.SLOT_COUNT
-        ri_slots = tuple(
-            rotational_idle.SlotConfig(
-                **{key: ri_slot_values[key][index] for key in ROTATIONAL_IDLE_SLOT_KEYS}
-            )
-            for index in range(rotational_idle.SLOT_COUNT)
-        )
-        ri_int_kwargs = {
-            key: _require_integer(
-                ri_values.get(key, getattr(default_ri, key)),
-                f"rotational_idle.{key}",
-            )
-            for key in ROTATIONAL_IDLE_INTEGER_KEYS
-        }
-        ri_cfg = rotational_idle.Calibration(
-            enabled_maps=ri_enable_mask,
-            slots=ri_slots,
-            **ri_int_kwargs,
-        )
-        if not ri_cfg.is_valid():
-            raise BuildError(f"{path}: Rotational Idle configuration is invalid")
-        try:
-            encoded_ri = ri_cfg.to_bytes()
-            decoded_ri = rotational_idle.Calibration.from_bytes(encoded_ri)
-        except ValueError as error:
-            raise BuildError(f"{path}: {error}") from error
-        if decoded_ri != ri_cfg:
-            raise BuildError(f"{path}: Rotational Idle configuration round trip differs")
-    lt_values = raw.get("live_tuning")
-    lt_explicit = False
-    default_lt = _default_live_tuning_for_scope(rom)
-    if lt_values is None:
-        lt_cfg = default_lt
-    else:
-        if not isinstance(lt_values, dict):
-            raise BuildError(f"{path} [live_tuning]: expected a TOML table")
-        extra_lt = sorted(set(lt_values) - LIVE_TUNING_PROFILE_KEYS)
-        if extra_lt:
-            raise BuildError(f"{path} [live_tuning]: unsupported fields {extra_lt}")
-        lt_explicit = True
-        build_fingerprint = _require_integer(
-            lt_values.get("build_fingerprint", default_lt.build_fingerprint),
-            "live_tuning.build_fingerprint",
-        )
-        session_key = (
-            _require_integer(lt_values["session_key"], "live_tuning.session_key")
-            if "session_key" in lt_values
-            else None
-        )
-        try:
-            lt_cfg = _make_live_tuning_for_scope(
-                rom,
-                build_fingerprint=build_fingerprint,
-                session_key=session_key,
-            )
-            live_tuning.validate_config(lt_cfg)
-            encoded_lt = live_tuning.encode_config(lt_cfg)
-            decoded_lt = live_tuning.decode_config(encoded_lt)
-        except ValueError as error:
-            raise BuildError(f"{path}: {error}") from error
-        if decoded_lt != lt_cfg:
-            raise BuildError(f"{path}: Live Tuning configuration round trip differs")
+    calibration = _parse_launch_control_section(raw["launch_control"], path)
+    telemetry = _parse_telemetry_section(raw.get("can_telemetry"), path)
+    (
+        map_switching_cfg,
+        map_switching_ee_cfg,
+        map_switching_explicit,
+        map_switching_eeprom_explicit,
+    ) = _parse_map_switching_section(raw.get("map_switching"), path)
+    ri_cfg, ri_explicit = _parse_rotational_idle_section(raw.get("rotational_idle"), path)
+    lt_cfg, lt_explicit = _parse_live_tuning_section(raw.get("live_tuning"), rom, path)
     return Profile(
         name=name.strip(),
         rom=rom,
@@ -348,16 +398,17 @@ def parse_profile(raw_bytes, path):
     )
 
 
-def profile_text(
-    name,
-    rom,
-    calibration,
-    telemetry=None,
-    map_switching=None,
-    map_switching_eeprom_cfg=None,
-    rotational_idle_cfg=None,
-    live_tuning_cfg=None,
-):
+def profile_text(  # noqa: PLR0913
+    name: str,
+    rom: str,
+    calibration: launch_control.Calibration,
+    telemetry: can_telemetry.Configuration | None = None,
+    *,
+    map_switching: map_switching_cruise_free.CruiseFreeConfig | None = None,
+    map_switching_eeprom_cfg: map_switching_eeprom.EepromPersistenceConfig | None = None,
+    rotational_idle_cfg: rotational_idle.Calibration | None = None,
+    live_tuning_cfg: live_tuning.LiveTuningConfig | None = None,
+) -> str:
     """Return a strict local TOML profile; ``telemetry=None`` omits the
     optional CAN telemetry table."""
     stat_maps = [
@@ -438,7 +489,7 @@ def profile_text(
             items = [getattr(slot, key) for slot in rotational_idle_cfg.slots]
             value = items[0] if len(set(items)) == 1 else json.dumps(items)
             lines.append(f"{key} = {value}")
-    default_lt = _default_live_tuning_for_scope(rom)
+    default_lt = default_live_tuning_for_scope(rom)
     if live_tuning_cfg is not None and live_tuning_cfg != default_lt:
         lines += [
             "",

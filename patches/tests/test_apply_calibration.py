@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import replace
-from functools import cache, lru_cache
+from functools import cache
 
 import pytest
 
@@ -168,5 +168,5 @@ def test_cli_creates_four_artifacts_once_and_refuses_tracked_output(tmp_path, ca
     assert "status=already_exact" in capsys.readouterr().out
     tracked = calibration_file.ROOT / "patches/calibrated.bin"
     with pytest.raises(SystemExit):
-        apply_calibration.main(arguments[:-1] + [str(tracked)])
+        apply_calibration.main([*arguments[:-1], str(tracked)])
     assert not tracked.exists()

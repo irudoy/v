@@ -441,18 +441,18 @@ class AddressRange:
     start: int
     end: int
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.start < 0 or self.end <= self.start:
             raise AddressProfileError(f"invalid half-open range [{self.start:#x}, {self.end:#x})")
 
     @property
-    def size(self):
+    def size(self) -> int:
         return self.end - self.start
 
-    def contains(self, other):
+    def contains(self, other: AddressRange) -> bool:
         return self.start <= other.start and other.end <= self.end
 
-    def overlaps(self, other):
+    def overlaps(self, other: AddressRange) -> bool:
         return self.start < other.end and other.start < self.end
 
 
@@ -494,11 +494,11 @@ class IgnitionStateStorage:
     families: tuple[FamilyStorage, ...]
 
     @property
-    def family_by_key(self):
+    def family_by_key(self) -> dict[str, FamilyStorage]:
         return {item.key: item for item in self.families}
 
     @property
-    def ranges(self):
+    def ranges(self) -> tuple[AddressRange, ...]:
         result = [self.adapter]
         for item in self.families:
             result.append(AddressRange(item.pointer_table, item.pointer_table + 20))
@@ -581,41 +581,41 @@ class AddressProfile:
     eeprom_persistence: EepromPersistenceProfile | None = None
 
     @property
-    def map_family_by_key(self):
+    def map_family_by_key(self) -> dict[str, int]:
         return dict(self.map_families)
 
     @property
-    def map_hook_by_key(self):
+    def map_hook_by_key(self) -> dict[str, HookBinding]:
         return {item.key: item for item in self.map_hooks}
 
     @property
-    def map_symbol_by_key(self):
+    def map_symbol_by_key(self) -> dict[str, int]:
         return dict(self.map_symbols)
 
     @property
-    def rolling_hook_by_key(self):
+    def rolling_hook_by_key(self) -> dict[str, HookBinding]:
         return {item.key: item for item in self.rolling_hooks}
 
     @property
-    def rolling_diagnostic_by_key(self):
+    def rolling_diagnostic_by_key(self) -> dict[str, DiagnosticBinding]:
         return {item.key: item for item in self.rolling_diagnostics}
 
     @property
-    def rolling_symbol_by_key(self):
+    def rolling_symbol_by_key(self) -> dict[str, int]:
         return dict(self.rolling_symbols)
 
     @property
-    def can_hook_by_key(self):
+    def can_hook_by_key(self) -> dict[str, HookBinding]:
         return {item.key: item for item in self.can_hooks}
 
     @property
-    def can_symbol_by_key(self):
+    def can_symbol_by_key(self) -> dict[str, int]:
         return dict(self.can_symbols)
 
     @property
-    def telemetry_source_by_name(self):
+    def telemetry_source_by_name(self) -> dict[str, int]:
         return dict(self.telemetry_sources)
 
     @property
-    def enabled_capabilities(self):
-        return frozenset(key for key in CAPABILITY_KEYS if getattr(self.capabilities, key))
+    def enabled_capabilities(self) -> frozenset[str]:
+        return frozenset(key for key in CAPABILITY_KEYS if bool(getattr(self.capabilities, key)))

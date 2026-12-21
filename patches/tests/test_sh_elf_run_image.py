@@ -159,6 +159,7 @@ def generate(tmp_path, label, skip_build=False):
         capture_output=True,
         text=True,
         timeout=30,
+        check=False,
     )
     rows = [json.loads(line) for line in calls.read_text().splitlines()]
     assert all(row["context"] == "default" and row["host"] is None for row in rows)

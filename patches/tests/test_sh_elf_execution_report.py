@@ -54,6 +54,7 @@ with stage('controlled_failure'):
         text=True,
         capture_output=True,
         timeout=10,
+        check=False,
     )
     assert terminal.returncode != 0
     assert "Traceback (most recent call last)" in terminal.stderr
@@ -82,6 +83,7 @@ with stage('controlled_abrupt_loss'):
     try:
         import selectors
 
+        assert process.stdout is not None
         with selectors.DefaultSelector() as selector:
             selector.register(process.stdout, selectors.EVENT_READ)
             assert selector.select(timeout=5), "stage start was not flushed"

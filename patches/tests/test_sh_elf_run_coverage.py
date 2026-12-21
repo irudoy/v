@@ -1,4 +1,5 @@
 import importlib.util
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,24 +11,26 @@ from patches import map_switching_layout as layout_model
 from patches import runtime_targets
 
 ROOT = Path(__file__).resolve().parents[2]
-MODULE_PATH = ROOT / "tools/sh-elf-run/verify_map_switching.py"
-SPEC = importlib.util.spec_from_file_location("verify_map_switching_sh_elf", MODULE_PATH)
-VERIFIER = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(VERIFIER)
 
-TELEMETRY_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_can_telemetry.py"
-TELEMETRY_SPEC = importlib.util.spec_from_file_location(
-    "verify_can_telemetry_sh_elf", TELEMETRY_MODULE_PATH
-)
-TELEMETRY_VERIFIER = importlib.util.module_from_spec(TELEMETRY_SPEC)
-TELEMETRY_SPEC.loader.exec_module(TELEMETRY_VERIFIER)
 
-RUNTIME_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_runtime_targets.py"
-RUNTIME_SPEC = importlib.util.spec_from_file_location(
-    "verify_runtime_targets_sh_elf", RUNTIME_MODULE_PATH
+def _load_verifier(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+VERIFIER = _load_verifier(
+    "verify_map_switching_sh_elf", ROOT / "tools/sh-elf-run/verify_map_switching.py"
 )
-RUNTIME_VERIFIER = importlib.util.module_from_spec(RUNTIME_SPEC)
-RUNTIME_SPEC.loader.exec_module(RUNTIME_VERIFIER)
+TELEMETRY_VERIFIER = _load_verifier(
+    "verify_can_telemetry_sh_elf", ROOT / "tools/sh-elf-run/verify_can_telemetry.py"
+)
+RUNTIME_VERIFIER = _load_verifier(
+    "verify_runtime_targets_sh_elf", ROOT / "tools/sh-elf-run/verify_runtime_targets.py"
+)
 
 
 class ShElfRunCoverageTest(unittest.TestCase):
@@ -75,7 +78,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                 Path("CAN-wrappers.s"), labels, tuple(statements)
             )
         }
-        names = dict(main_wrapper=0x100, knock_wrapper=0x180, startup_wrapper=0x200)
+        names = {"main_wrapper": 0x100, "knock_wrapper": 0x180, "startup_wrapper": 0x200}
         layout = SimpleNamespace(
             assembly_unit_by_key={"wrappers": SimpleNamespace(code_regions=tuple(names))},
             code_region_by_key={name: SimpleNamespace(entry=pc) for name, pc in names.items()},
@@ -119,7 +122,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
             (0x264, 11, "rts"),
             (0x266, 9, "nop"),
         )
-        for pc, word, text in control_rows:
+        for pc, word, _text in control_rows:
             image[pc : pc + 2] = word.to_bytes(2, "big")
         parsed["control"] = assembly_model.ParsedSource(
             Path("CAN-control.s"),
@@ -159,7 +162,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
             (0x3A8, 9, "nop"),
             (0x3AA, 9, "nop"),
         )
-        for pc, word, text in margin_rows:
+        for pc, word, _text in margin_rows:
             image[pc : pc + 2] = word.to_bytes(2, "big")
         for entry in (0x240, 0x260):
             for valid in (True, False):
@@ -199,7 +202,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
             (0x3E0, 11, "rts"),
             (0x3E2, 9, "nop"),
         )
-        for pc, word, text in request_rows:
+        for pc, word, _text in request_rows:
             image[pc : pc + 2] = word.to_bytes(2, "big")
         parsed["capture"] = assembly_model.ParsedSource(
             Path("CAN-capture.s"),
@@ -215,11 +218,13 @@ class ShElfRunCoverageTest(unittest.TestCase):
                 "telemetry_build_bank": 0x3D0,
                 "build_join": 0x3D4,
             },
-            tuple(
-                assembly_model.SourceStatement(index, pc, "instruction", text, 2)
-                for index, (pc, word, text) in enumerate(margin_rows + request_rows)
-            )
-            + (assembly_model.SourceStatement(40, 0x2C8, "long", "0x310", 4),),
+            (
+                *(
+                    assembly_model.SourceStatement(index, pc, "instruction", text, 2)
+                    for index, (pc, word, text) in enumerate(margin_rows + request_rows)
+                ),
+                assembly_model.SourceStatement(40, 0x2C8, "long", "0x310", 4),
+            ),
         )
         layout.assembly_unit_by_key["capture"] = SimpleNamespace(
             code_regions=(
@@ -254,7 +259,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
         controls[0x3D0, False] = prefix + events((0x3D0, 0x3D2, 0x3D4, 0x3D6), {0x3D6}) + suffix
         controls[0x390, True] = prefix + events((0x390, 0x392), {0x392}) + suffix
         controls[0x3E0, True] = prefix + events((0x3E0, 0x3E2), {0x3E2}) + suffix
-        for pc, word, text in (
+        for pc, word, _text in (
             (0x1E0, 0x002B, "rte"),
             (0x1E2, 9, "nop"),
             (0x1E8, 11, "rts"),
@@ -265,16 +270,20 @@ class ShElfRunCoverageTest(unittest.TestCase):
             (0x1FA, 9, "nop"),
         ):
             image[pc : pc + 2] = word.to_bytes(2, "big")
+        comp_rows = (
+            (0x1E0, "rte"),
+            (0x1E2, "nop"),
+            (0x1E8, "rts"),
+            (0x1EA, "nop"),
+            (0x1F0, "rts"),
+            (0x1F2, "nop"),
+        )
         parsed["completion"] = assembly_model.ParsedSource(
             Path("CAN-completion.s"),
             {"telemetry_handle_completion": 0x1E8},
-            (
-                assembly_model.SourceStatement(0, 0x1E0, "instruction", "rte", 2),
-                assembly_model.SourceStatement(1, 0x1E2, "instruction", "nop", 2),
-                assembly_model.SourceStatement(2, 0x1E8, "instruction", "rts", 2),
-                assembly_model.SourceStatement(3, 0x1EA, "instruction", "nop", 2),
-                assembly_model.SourceStatement(4, 0x1F0, "instruction", "rts", 2),
-                assembly_model.SourceStatement(5, 0x1F2, "instruction", "nop", 2),
+            tuple(
+                assembly_model.SourceStatement(i, pc, "instruction", op, 2)
+                for i, (pc, op) in enumerate(comp_rows)
             ),
         )
         parsed["ecu_control"] = assembly_model.ParsedSource(
@@ -289,14 +298,15 @@ class ShElfRunCoverageTest(unittest.TestCase):
             code_regions=("sle1_isr", "completion", "control_dispatch")
         )
         layout.assembly_unit_by_key["ecu_control"] = SimpleNamespace(code_regions=("ecu_control",))
-        layout.code_region_by_key.update(
-            sle1_isr=SimpleNamespace(entry=0x1E0, span=SimpleNamespace(start=0x1E0, end=0x1E4)),
-            completion=SimpleNamespace(entry=0x1E8, span=SimpleNamespace(start=0x1E8, end=0x1EC)),
-            control_dispatch=SimpleNamespace(
-                entry=0x1F0, span=SimpleNamespace(start=0x1F0, end=0x1F4)
-            ),
-            ecu_control=SimpleNamespace(entry=0x1F8, span=SimpleNamespace(start=0x1F8, end=0x1FC)),
-        )
+        for rname, start in (
+            ("sle1_isr", 0x1E0),
+            ("completion", 0x1E8),
+            ("control_dispatch", 0x1F0),
+            ("ecu_control", 0x1F8),
+        ):
+            layout.code_region_by_key[rname] = SimpleNamespace(
+                entry=start, span=SimpleNamespace(start=start, end=start + 4)
+            )
         controls[0x1E0, True] = events((0x1E0, 0x1E2), {0x1E2})
         controls[0x1E8, True] = prefix + events((0x1E8, 0x1EA), {0x1EA}) + suffix
         controls[0x1F0, True] = prefix + events((0x1F0, 0x1F2), {0x1F2}) + suffix
@@ -308,19 +318,22 @@ class ShElfRunCoverageTest(unittest.TestCase):
             self.can_wrapper_pc_fixture()
         )
         control_records = [row for trace in controls.values() for row in trace]
-        require = lambda records: TELEMETRY_VERIFIER.require_wrapper_coverage(
-            records + control_records, image, layout, parsed, invokes
-        )
+
+        def require(records):
+            return TELEMETRY_VERIFIER.require_wrapper_coverage(
+                records + control_records, image, layout, parsed, invokes
+            )
+
         self.assertEqual(
             require(main + knock + startup),
-            dict(
-                entries=15,
-                instructions=65,
-                outcomes=12,
-                delay_slots=24,
-                call_return_paths=19,
-                config_return_paths=4,
-            ),
+            {
+                "entries": 15,
+                "instructions": 65,
+                "outcomes": 12,
+                "delay_slots": 24,
+                "call_return_paths": 19,
+                "config_return_paths": 4,
+            },
         )
         for records, message in (
             (knock + startup, "uncovered CAN wrapper entry 0x00000100"),
@@ -381,7 +394,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
             )
         changed = bytearray(image)
         changed[0x350:0x356] = bytes.fromhex("400b00090009")
-        foreign = [(0x350, 0x400B, 0), (0x352, 9, 1)] + main[2:]
+        foreign = [(0x350, 0x400B, 0), (0x352, 9, 1), *main[2:]]
         with self.assertRaisesRegex(
             TELEMETRY_VERIFIER.VerificationError, "origin is outside bound invoke code"
         ):
@@ -497,11 +510,14 @@ class ShElfRunCoverageTest(unittest.TestCase):
             + [row for key, trace in controls.items() if key != (0x240, False) for row in trace]
         )
         self.assertEqual({row[0] for row in full}, {row[0] for row in dropped})
-        edges = lambda rows: {
-            (pc, rows[index + 1][0])
-            for index, (pc, word, delay) in enumerate(rows[:-1])
-            if pc in (0x200, 0x398)
-        }
+
+        def edges(rows):
+            return {
+                (pc, rows[index + 1][0])
+                for index, (pc, word, delay) in enumerate(rows[:-1])
+                if pc in (0x200, 0x398)
+            }
+
         self.assertEqual(edges(full), edges(dropped))
         self.assertEqual(
             TELEMETRY_VERIFIER.require_wrapper_coverage(full, image, layout, parsed, invokes)[
@@ -562,9 +578,10 @@ class ShElfRunCoverageTest(unittest.TestCase):
             self.can_wrapper_pc_fixture()
         )
         records = main + knock + startup + [row for trace in controls.values() for row in trace]
-        require = lambda rows: TELEMETRY_VERIFIER.require_wrapper_coverage(
-            rows, image, layout, parsed, invokes
-        )
+
+        def require(rows):
+            return TELEMETRY_VERIFIER.require_wrapper_coverage(rows, image, layout, parsed, invokes)
+
         self.assertEqual(require(records)["entries"], 15)
         self.assertFalse({0x3AA} & {row[0] for row in records})
         self.assertIn(0x390, {row[0] for row in records})
@@ -602,7 +619,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
             )
 
     def test_can_margin_admission_binds_selected_words_and_call_pool_only(self):
-        image, layout, parsed, invokes, main, knock, startup, controls = (
+        image, layout, parsed, _invokes, _main, _knock, _startup, _controls = (
             self.can_wrapper_pc_fixture()
         )
         measured = {
@@ -663,13 +680,13 @@ class ShElfRunCoverageTest(unittest.TestCase):
         full = main + knock + startup + [row for trace in controls.values() for row in trace]
         trace = list(controls[0x2B0, True])
         first = next(index for index, row in enumerate(trace) if row[0] == 0x310)
-        changed = trace[:first] + [(0x300, 11, 0), (0x302, 9, 1)] + trace[first + 12 :]
+        changed = [*trace[:first], (0x300, 11, 0), (0x302, 9, 1), *trace[first + 12 :]]
         with self.assertRaisesRegex(TELEMETRY_VERIFIER.VerificationError, "executed CAN callee"):
             TELEMETRY_VERIFIER.require_wrapper_coverage(
                 changed + full, image, layout, parsed, invokes
             )
         returned = next(index for index, row in enumerate(trace) if row[0] == 0x324)
-        changed = trace[:returned] + [(0x300, 11, 0), (0x302, 9, 1)] + trace[returned + 2 :]
+        changed = [*trace[:returned], (0x300, 11, 0), (0x302, 9, 1), *trace[returned + 2 :]]
         with self.assertRaisesRegex(
             TELEMETRY_VERIFIER.VerificationError, "unsupported CAN evaluator return path"
         ):
@@ -769,7 +786,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                 VERIFIER.require_throttle_cluster_bytes(stock, composed, changed, layout)
 
     def test_throttle_cluster_translation_preserves_windows_and_checks_final_stubs(self):
-        layout, stock, composed, reconstructed = self._throttle_cluster_fixture()
+        layout, _stock, composed, reconstructed = self._throttle_cluster_fixture()
         before = bytes(composed)
         VERIFIER.install_throttle_cluster_fixture(composed, reconstructed)
         allowed = (
@@ -778,7 +795,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
             | set(range(0x75964, 0x75968))
         )
         self.assertLessEqual(
-            {i for i, (a, b) in enumerate(zip(before, composed)) if a != b}, allowed
+            {i for i, (a, b) in enumerate(zip(before, composed, strict=True)) if a != b}, allowed
         )
         self.assertEqual(composed[0x75958:0x7595C], bytes.fromhex("0100128c"))
         self.assertEqual(composed[0x75964:0x75968], bytes.fromhex("01005d20"))
@@ -807,7 +824,10 @@ class ShElfRunCoverageTest(unittest.TestCase):
         VERIFIER.install_throttle_cluster_fixture(fixture, reconstructed)
         payload, parsed, old_invokes, taken, untaken = self.pc_fixture()
         fixture[: len(payload)] = payload
-        rebase = lambda pc: pc + 0x10C000 if pc in old_invokes else pc
+
+        def rebase(pc):
+            return pc + 0x10C000 if pc in old_invokes else pc
+
         invokes = {rebase(pc): word for pc, word in old_invokes.items()}
         base = [(rebase(pc), word, delay) for pc, word, delay in taken + untaken]
 
@@ -822,12 +842,20 @@ class ShElfRunCoverageTest(unittest.TestCase):
             ]
 
         entry = [(0x110000, 0x400B, 0), (0x110002, 9, 1)]
-        tail = events(range(0x75C32, 0x75C48, 2)) + [(0x110004, 9, 0)]
+        tail = [*events(range(0x75C32, 0x75C48, 2)), (0x110004, 9, 0)]
         sentinel = entry + events(range(0x7584E, 0x7587A, 2)) + tail
         enabled = entry + events(range(0x7584E, 0x75870, 2)) + events((0x7587A, 0x7587C)) + tail
-        require = lambda records: VERIFIER.require_payload_coverage(
-            records, fixture, parsed, invokes, throttle_cluster=True, composed_image=bytes(fixture)
-        )
+
+        def require(records):
+            return VERIFIER.require_payload_coverage(
+                records,
+                fixture,
+                parsed,
+                invokes,
+                throttle_cluster=True,
+                composed_image=bytes(fixture),
+            )
+
         result = require(base + sentinel + enabled)
         self.assertEqual(
             result["instructions"],
@@ -900,7 +928,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
             )
             regions[name] = region
             groups = list(units[key].code_regions) if key in units else []
-            units[key] = SimpleNamespace(code_regions=tuple(groups + [name]))
+            units[key] = SimpleNamespace(code_regions=(*groups, name))
 
             def mov_long(pc, pool, register):
                 return 0xD000 | register << 8 | (pool - ((pc + 4) & ~3)) // 4
@@ -924,7 +952,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                     (entry + 8, 0xA000 | ((helper - (entry + 12)) // 2 & 0xFFF), "bra helper"),
                     (entry + 10, 9, "nop"),
                 ]
-            for pc, word, text in rows:
+            for pc, word, _text in rows:
                 image[pc : pc + 2] = word.to_bytes(2, "big")
             image[entry + 0x10 : entry + 0x14] = stock.to_bytes(4, "big")
             image[entry + 0x14 : entry + 0x18] = helper.to_bytes(4, "big")
@@ -960,13 +988,11 @@ class ShElfRunCoverageTest(unittest.TestCase):
             parsed[key] = assembly_model.ParsedSource(Path(key), labels, carried + statements)
             prefix = [event(0x4000), event(0x4002, 1), event(entry), event(entry + 2)]
             suffix = [event(stock), event(stock + 2, 1), event(0x4004)]
-            passthrough = prefix + [event(entry + 4), event(entry + 6, 1)] + suffix
+            passthrough = [*prefix, event(entry + 4), event(entry + 6, 1), *suffix]
             if name == "idle_ignition_adapter":
-                selected = prefix + [event(entry + 8), event(entry + 10), event(entry + 12, 1)]
-            elif name == local_adapter:
-                selected = prefix + [event(entry + 8), event(entry + 10, 1)]
+                selected = [*prefix, event(entry + 8), event(entry + 10), event(entry + 12, 1)]
             else:
-                selected = prefix + [event(entry + 8), event(entry + 10, 1)]
+                selected = [*prefix, event(entry + 8), event(entry + 10, 1)]
             if name != local_adapter:
                 selected += [event(helper), event(helper + 2, 1)]
             selected += suffix
@@ -977,6 +1003,17 @@ class ShElfRunCoverageTest(unittest.TestCase):
             eeprom_persistence=None,
         )
         return image, parsed, invokes, taken + untaken, traces, layout
+
+    @staticmethod
+    def _check_adapter(records, image, parsed, invokes, layout, *, composed=None):
+        return VERIFIER.require_payload_coverage(
+            records,
+            image,
+            parsed,
+            invokes,
+            adapter_layout=layout,
+            composed_image=bytes(image) if composed is None else composed,
+        )
 
     @patch.object(VERIFIER, "PC_COVERAGE_UNITS", ("startup_wrapper", "limiter_commit"))
     def test_declared_local_adapters_require_their_tail_paths(self):
@@ -989,14 +1026,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                     local_adapter=region
                 )
                 records = base + [row for trace in traces.values() for row in trace]
-                result = VERIFIER.require_payload_coverage(
-                    records,
-                    image,
-                    parsed,
-                    invokes,
-                    adapter_layout=layout,
-                    composed_image=bytes(image),
-                )
+                result = self._check_adapter(records, image, parsed, invokes, layout)
                 self.assertEqual(result["entries"], len(layout.code_region_by_key))
                 missing = base + [
                     row for entry, trace in traces.items() if entry != 0x300 for row in trace
@@ -1004,14 +1034,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                 with self.assertRaisesRegex(
                     VERIFIER.VerificationError, "uncovered entry 0x00000300"
                 ):
-                    VERIFIER.require_payload_coverage(
-                        missing,
-                        image,
-                        parsed,
-                        invokes,
-                        adapter_layout=layout,
-                        composed_image=bytes(image),
-                    )
+                    self._check_adapter(missing, image, parsed, invokes, layout)
                 for previous, successor, reason in (
                     (0x308, 0x340, "executed adapter JMP"),
                     (0x358, 0x4000, "executed return"),
@@ -1028,26 +1051,12 @@ class ShElfRunCoverageTest(unittest.TestCase):
                         self.subTest(previous=hex(previous)),
                         self.assertRaisesRegex(VERIFIER.VerificationError, reason),
                     ):
-                        VERIFIER.require_payload_coverage(
-                            changed,
-                            image,
-                            parsed,
-                            invokes,
-                            adapter_layout=layout,
-                            composed_image=bytes(image),
-                        )
+                        self._check_adapter(changed, image, parsed, invokes, layout)
                 missing_origin = missing + traces[0x300][2:]
                 with self.assertRaisesRegex(
                     VERIFIER.VerificationError, "adapter lacks its originating invoke frame"
                 ):
-                    VERIFIER.require_payload_coverage(
-                        missing_origin,
-                        image,
-                        parsed,
-                        invokes,
-                        adapter_layout=layout,
-                        composed_image=bytes(image),
-                    )
+                    self._check_adapter(missing_origin, image, parsed, invokes, layout)
                 del parsed[key]
                 with self.assertRaisesRegex(
                     VERIFIER.VerificationError, f"missing typed map unit: {key}"
@@ -1129,9 +1138,9 @@ class ShElfRunCoverageTest(unittest.TestCase):
             with tempfile.TemporaryDirectory() as directory:
                 build = Path(directory)
                 for name, unit, load in sites:
-                    pool = unit.labels[
-                        assembly_model.PC_RELATIVE_RE.fullmatch(load.text).group("label")
-                    ]
+                    match = assembly_model.PC_RELATIVE_RE.fullmatch(load.text)
+                    assert match is not None
+                    pool = unit.labels[match.group("label")]
                     changed = bytearray(fixture)
                     changed[pool + 3] ^= 2
                     self.assertEqual(
@@ -1232,21 +1241,19 @@ class ShElfRunCoverageTest(unittest.TestCase):
                         RUNTIME_VERIFIER, "_render_harness", return_value=Path("source.c")
                     ),
                     patch.object(RUNTIME_VERIFIER, "_compile_and_run", return_value=terminal),
-                ):
-                    with self.assertRaisesRegex(
+                    self.assertRaisesRegex(
                         RUNTIME_VERIFIER.VerificationError, "lacks its measured coverage terminal"
-                    ):
-                        RUNTIME_VERIFIER._run_harnesses(
-                            target, b"fixture", Path(), map_parsed={}, composed_image=b"fixture"
-                        )
+                    ),
+                ):
+                    RUNTIME_VERIFIER._run_harnesses(
+                        target, b"fixture", Path(), map_parsed={}, composed_image=b"fixture"
+                    )
 
     @patch.object(VERIFIER, "PC_COVERAGE_UNITS", ("startup_wrapper", "limiter_commit"))
     def test_adapter_coverage_binds_multiple_entries_and_tail_returns(self):
         image, parsed, invokes, base, traces, layout = self.adapter_pc_fixture()
         records = base + [row for trace in traces.values() for row in trace]
-        result = VERIFIER.require_payload_coverage(
-            records, image, parsed, invokes, adapter_layout=layout, composed_image=bytes(image)
-        )
+        result = self._check_adapter(records, image, parsed, invokes, layout)
         self.assertEqual(result["entries"], len(layout.code_region_by_key))
         self.assertEqual(
             result["instructions"],
@@ -1266,14 +1273,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                 self.subTest(omitted=omitted),
                 self.assertRaisesRegex(VERIFIER.VerificationError, message),
             ):
-                VERIFIER.require_payload_coverage(
-                    records,
-                    image,
-                    parsed,
-                    invokes,
-                    adapter_layout=layout,
-                    composed_image=bytes(image),
-                )
+                self._check_adapter(records, image, parsed, invokes, layout)
 
     @patch.object(VERIFIER, "PC_COVERAGE_UNITS", ("startup_wrapper", "limiter_commit"))
     def test_adapter_coverage_rejects_wrong_tail_targets_and_continuations(self):
@@ -1298,39 +1298,18 @@ class ShElfRunCoverageTest(unittest.TestCase):
                 self.subTest(previous=hex(previous)),
                 self.assertRaisesRegex(VERIFIER.VerificationError, message),
             ):
-                VERIFIER.require_payload_coverage(
-                    changed,
-                    image,
-                    parsed,
-                    invokes,
-                    adapter_layout=layout,
-                    composed_image=bytes(image),
-                )
+                self._check_adapter(changed, image, parsed, invokes, layout)
         changed = bytearray(image)
         changed[0x250:0x254] = (0x344).to_bytes(4, "big")
         with self.assertRaisesRegex(VERIFIER.VerificationError, "map ROM control pool differs"):
-            VERIFIER.require_payload_coverage(
-                records,
-                changed,
-                parsed,
-                invokes,
-                adapter_layout=layout,
-                composed_image=bytes(image),
-            )
+            self._check_adapter(records, changed, parsed, invokes, layout, composed=bytes(image))
         direct_helper = [(0x4000, 0x400B, 0), (0x4002, 9, 1), (0x220, 0x432B, 0)]
         with self.assertRaisesRegex(VERIFIER.VerificationError, "originating invoke frame"):
-            VERIFIER.require_payload_coverage(
-                direct_helper,
-                image,
-                parsed,
-                invokes,
-                adapter_layout=layout,
-                composed_image=bytes(image),
-            )
+            self._check_adapter(direct_helper, image, parsed, invokes, layout)
 
     @patch.object(VERIFIER, "PC_COVERAGE_UNITS", ("startup_wrapper", "limiter_commit"))
     def test_adapter_coverage_rejects_unsupported_r3_and_jump_forms(self):
-        image, parsed, invokes, base, traces, layout = self.adapter_pc_fixture()
+        image, parsed, invokes, base, _traces, layout = self.adapter_pc_fixture()
         original = parsed["idle_ignition_adapter"]
         for address, text, message in (
             (0x2E0, "mov.l @(idle_ignition_adapter_stock,pc),r2", "entry R3 binding"),
@@ -1356,14 +1335,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                 self.subTest(text=text),
                 self.assertRaisesRegex(VERIFIER.VerificationError, message),
             ):
-                VERIFIER.require_payload_coverage(
-                    base,
-                    image,
-                    changed,
-                    invokes,
-                    adapter_layout=layout,
-                    composed_image=bytes(image),
-                )
+                self._check_adapter(base, image, changed, invokes, layout)
 
     @staticmethod
     def pc_fixture():
@@ -1408,7 +1380,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
             (0x200, 0x8B00, 0),
         ]
         suffix = [(0x204, 11, 0), (0x206, 9, 1), (0x106, 11, 0), (0x108, 9, 1), (0x4004, 9, 0)]
-        return bytes(image), parsed, invokes, prefix + suffix, prefix + [(0x202, 9, 0)] + suffix
+        return bytes(image), parsed, invokes, prefix + suffix, [*prefix, (0x202, 9, 0), *suffix]
 
     @patch.object(VERIFIER, "PC_COVERAGE_UNITS", ("startup_wrapper", "limiter_commit"))
     def test_pc_coverage_requires_both_actual_branch_outcomes(self):
@@ -1417,7 +1389,14 @@ class ShElfRunCoverageTest(unittest.TestCase):
             taken + untaken, image, parsed, invokes, composed_image=bytes(image)
         )
         self.assertEqual(
-            covered, dict(entries=2, instructions=9, outcomes=2, delay_slots=3, call_return_paths=2)
+            covered,
+            {
+                "entries": 2,
+                "instructions": 9,
+                "outcomes": 2,
+                "delay_slots": 3,
+                "call_return_paths": 2,
+            },
         )
         with self.assertRaisesRegex(
             VERIFIER.VerificationError, "uncovered branch outcome 0x00000200->0x00000202"
@@ -1448,7 +1427,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
 
     @patch.object(VERIFIER, "PC_COVERAGE_UNITS", ("startup_wrapper", "limiter_commit"))
     def test_pc_coverage_names_an_omitted_payload_entry(self):
-        image, parsed, invokes, taken, untaken = self.pc_fixture()
+        image, parsed, invokes, taken, _untaken = self.pc_fixture()
         records = [*taken[:2], (0x200, 0x8B00, 0), *taken[6:8], taken[-1]]
         with self.assertRaisesRegex(VERIFIER.VerificationError, "uncovered entry 0x00000100"):
             VERIFIER.require_payload_coverage(

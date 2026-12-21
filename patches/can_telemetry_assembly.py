@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Static and machine-byte audits for exact JK08A CAN Telemetry v3 sources."""
 
 from __future__ import annotations
@@ -6,15 +5,25 @@ from __future__ import annotations
 import argparse
 import sys
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry, can_telemetry_profile, target_symbols
-from patches import can_telemetry_layout as layout_model
-from patches import map_switching_assembly as common
+from patches import (  # noqa: E402
+    can_telemetry,
+    can_telemetry_profile,
+    map_switching_layout,
+    target_symbols,
+)
+from patches import can_telemetry_layout as layout_model  # noqa: E402
+from patches import map_switching_assembly as common  # noqa: E402
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("can-telemetry-payloads.toml")
 SOURCE_LABELS = {
@@ -45,7 +54,21 @@ IDENTITY_STATEMENTS = {
 }
 
 
-def render_payloads(layout, blobs):
+@dataclass(frozen=True)
+class _ValidationContext:
+    layout: layout_model.Layout
+    manifest: can_telemetry_profile.Manifest
+    identity: dict[str, int]
+    expected_words: dict[str, dict[str, int]]
+    expected_literals: dict[str, dict[str, int]]
+    source_dir: Path
+    rom_symbols: Mapping[str, int]
+
+
+def render_payloads(
+    layout: layout_model.Layout,
+    blobs: Mapping[str, bytes | bytearray | memoryview],
+) -> str:
     expected = set(layout.assembly_unit_by_key)
     if set(blobs) != expected:
         raise ValueError(
@@ -67,7 +90,10 @@ def render_payloads(layout, blobs):
     return "\n".join(lines) + "\n"
 
 
-def load_payloads(layout=None, path=DEFAULT_PAYLOADS):
+def load_payloads(
+    layout: layout_model.Layout | None = None,
+    path: Path | str = DEFAULT_PAYLOADS,
+) -> dict[str, bytes]:
     layout = layout or layout_model.load_layout()
     path = Path(path)
     with path.open("rb") as source:
@@ -81,11 +107,11 @@ def load_payloads(layout=None, path=DEFAULT_PAYLOADS):
             f"{path}: payload set differs; missing={sorted(expected - set(units))}; "
             f"extra={sorted(set(units) - expected)}"
         )
-    result = {}
+    result: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         value = units[unit.key]
         if not isinstance(value, str):
-            raise ValueError(f"{path}: {unit.key} payload is not text")
+            raise ValueError(f"{path}: {unit.key} payload is not text")  # noqa: TRY004
         try:
             blob = bytes.fromhex("".join(value.split()))
         except ValueError as error:
@@ -94,31 +120,32 @@ def load_payloads(layout=None, path=DEFAULT_PAYLOADS):
     return result
 
 
-def _instructions(parsed):
+def _instructions(parsed: common.ParsedSource) -> list[common.SourceStatement]:
     return [item for item in parsed.statements if item.kind == "instruction"]
 
 
-def _texts(parsed):
+def _texts(parsed: common.ParsedSource) -> list[str]:
     return [item.text.lower() for item in _instructions(parsed)]
 
 
-def _contains(texts, sequence):
+def _contains(texts: Sequence[str], sequence: Sequence[str]) -> bool:
     return any(
         texts[index : index + len(sequence)] == sequence
         for index in range(len(texts) - len(sequence) + 1)
     )
 
 
-def _validate_instruction_forms(parsed):
+def _validate_instruction_forms(parsed: common.ParsedSource) -> None:
     for statement in _instructions(parsed):
         mnemonic = statement.text.split(None, 1)[0].lower()
         if mnemonic not in ALLOWED_MNEMONICS:
             raise ValueError(
-                f"{parsed.path}:{statement.line_number}: {mnemonic} is outside the audited SH7058S SH-2E subset"
+                f"{parsed.path}:{statement.line_number}: "
+                f"{mnemonic} is outside the audited SH7058S SH-2E subset"
             )
 
 
-def _expected_long_literals():
+def _expected_long_literals() -> dict[str, dict[str, int]]:
     return {
         "wrappers": {
             "telemetry_main_stock": 0x00020DFE,
@@ -214,7 +241,7 @@ def _expected_long_literals():
     }
 
 
-def _manifest_identity(manifest):
+def _manifest_identity(manifest: can_telemetry_profile.Manifest) -> dict[str, int]:
     return {
         "magic": can_telemetry.CONFIG_MAGIC,
         "version": can_telemetry.CONFIG_VERSION,
@@ -223,7 +250,7 @@ def _manifest_identity(manifest):
     }
 
 
-def _expected_word_literals(identity):
+def _expected_word_literals(identity: Mapping[str, int]) -> dict[str, dict[str, int]]:
     return {
         "capture": {
             "telemetry_config_magic": identity["magic"],
@@ -233,8 +260,8 @@ def _expected_word_literals(identity):
     }
 
 
-def _validate_identity_symbols(source, unit_key):
-    lines = {common._strip_comment(line).strip() for line in source.splitlines()}
+def _validate_identity_symbols(source: str, unit_key: str) -> None:
+    lines = {common.strip_comment(line).strip() for line in source.splitlines()}
     for statement in (f'.include "{IDENTITY_HEADER}"', *IDENTITY_STATEMENTS[unit_key]):
         if statement not in lines:
             raise ValueError(
@@ -243,7 +270,7 @@ def _validate_identity_symbols(source, unit_key):
             )
 
 
-def _validate_wrappers(parsed):
+def _validate_wrappers(parsed: common.ParsedSource) -> None:
     texts = _texts(parsed)
     if texts[:13] != [
         "sts.l pr,@-r15",
@@ -271,7 +298,7 @@ def _validate_wrappers(parsed):
         raise ValueError("startup does not clear exactly 416 active RAM bytes (0x68 longs)")
 
 
-def _validate_capture(parsed):
+def _validate_capture(parsed: common.ParsedSource) -> None:
     texts = _texts(parsed)
     if texts[0] != "sts.l pr,@-r15":
         raise ValueError("capture entry does not preserve PR")
@@ -309,7 +336,7 @@ def _validate_capture(parsed):
             raise ValueError(f"capture lacks {required}")
 
 
-def _validate_completion(parsed):
+def _validate_completion(parsed: common.ParsedSource) -> None:
     texts = _texts(parsed)
     prologue = [f"mov.l r{index},@-r15" for index in range(8)] + ["sts.l pr,@-r15"]
     epilogue = (
@@ -337,7 +364,7 @@ def _validate_completion(parsed):
             raise ValueError(f"completion lacks {required}")
 
 
-def _validate_control(parsed):
+def _validate_control(parsed: common.ParsedSource) -> None:
     texts = _texts(parsed)
     if texts[:5] != [
         "sts.l pr,@-r15",
@@ -390,7 +417,7 @@ def _validate_control(parsed):
             raise ValueError(f"control unit lacks {required}")
 
 
-def _validate_ecu_control(parsed):
+def _validate_ecu_control(parsed: common.ParsedSource) -> None:
     texts = _texts(parsed)
     if texts[:5] != [
         "sts.l pr,@-r15",
@@ -424,77 +451,101 @@ def _validate_ecu_control(parsed):
             raise ValueError(f"ecu_control unit lacks {required}")
 
 
-def validate_assembly_sources(layout=None):
+def _validate_unit_semantics(
+    unit_key: str,
+    source: str,
+    parsed: common.ParsedSource,
+    ctx: _ValidationContext,
+) -> None:
+    if unit_key == "wrappers":
+        _validate_wrappers(parsed)
+    elif unit_key == "capture":
+        _validate_capture(parsed)
+        _validate_identity_symbols(source, unit_key)
+        if not _contains(
+            _texts(parsed),
+            [
+                "mov.b @(0x2,r4),r0",
+                f"cmp/eq 0x{ctx.identity['version']:x},r0",
+            ],
+        ):
+            raise ValueError("capture: protocol version guard differs from the manifest")
+    elif unit_key == "completion":
+        _validate_completion(parsed)
+    elif unit_key == "control":
+        _validate_control(parsed)
+        _validate_identity_symbols(source, unit_key)
+    elif unit_key == "ecu_control":
+        _validate_ecu_control(parsed)
+    elif unit_key == "tables":
+        expected = can_telemetry_profile.render_tables(ctx.manifest)
+        if not ctx.layout.source_text_by_unit and source != expected:
+            raise ValueError("generated table source differs")
+    else:
+        raise ValueError(f"{unit_key}: no source validator is registered")
+
+
+def _validate_unit(
+    unit: map_switching_layout.AssemblyUnit,
+    ctx: _ValidationContext,
+) -> common.ParsedSource:
+    source_path = ctx.source_dir / unit.source
+    source = ctx.layout.source_text_by_unit.get(unit.key)
+    if source is None:
+        source = source_path.read_text(encoding="utf-8")
+    parsed = common.parse_source_text(
+        source, source_path, unit.span.start, unit.span.end, symbols=ctx.rom_symbols
+    )
+    _validate_instruction_forms(parsed)
+    common.validate_delay_slots(parsed, allow_tail_restore=False)
+    if parsed.instruction_count != unit.instruction_count:
+        raise ValueError(
+            f"{unit.key}: source has {parsed.instruction_count} instructions, "
+            f"expected {unit.instruction_count}"
+        )
+    if parsed.data_bytes != unit.data_bytes:
+        raise ValueError(
+            f"{unit.key}: source has {parsed.data_bytes} data bytes, expected {unit.data_bytes}"
+        )
+    for key in unit.code_regions:
+        label = SOURCE_LABELS[key]
+        if parsed.labels.get(label) != ctx.layout.code_region_by_key[key].entry:
+            raise ValueError(f"{unit.key}: {label} entry differs")
+    if unit.key != "tables" and common.long_literals(parsed) != ctx.expected_literals[unit.key]:
+        raise ValueError(f"{unit.key}: long literal contract differs")
+    if unit.key in ctx.expected_words:
+        published = common.word_literals(parsed)
+        carried = {label: published.get(label) for label in ctx.expected_words[unit.key]}
+        if carried != ctx.expected_words[unit.key]:
+            raise ValueError(f"{unit.key}: wire identity literals differ from the manifest")
+    _validate_unit_semantics(unit.key, source, parsed, ctx)
+    return parsed
+
+
+def validate_assembly_sources(
+    layout: layout_model.Layout | None = None,
+) -> dict[str, common.ParsedSource]:
     layout = layout or layout_model.load_layout()
     can_telemetry_profile.generate(check=True)
     manifest = can_telemetry_profile.load_manifest()
     identity = _manifest_identity(manifest)
-    expected_words = _expected_word_literals(identity)
-    source_dir = layout_model.DEFAULT_MANIFEST.parent
-    parsed_by_unit = {}
-    expected_literals = layout.source_literal_by_unit or _expected_long_literals()
-    source_texts = layout.source_text_by_unit
-    rom_symbols = target_symbols.symbols_for_rom(layout.rom)
-    for unit in layout.assembly_units:
-        source_path = source_dir / unit.source
-        source = source_texts.get(unit.key)
-        if source is None:
-            source = source_path.read_text(encoding="utf-8")
-        parsed = common.parse_source_text(
-            source, source_path, unit.span.start, unit.span.end, symbols=rom_symbols
-        )
-        parsed_by_unit[unit.key] = parsed
-        _validate_instruction_forms(parsed)
-        common._validate_delay_slots(parsed, allow_tail_restore=False)
-        if parsed.instruction_count != unit.instruction_count:
-            raise ValueError(
-                f"{unit.key}: source has {parsed.instruction_count} instructions, expected {unit.instruction_count}"
-            )
-        if parsed.data_bytes != unit.data_bytes:
-            raise ValueError(
-                f"{unit.key}: source has {parsed.data_bytes} data bytes, expected {unit.data_bytes}"
-            )
-        for key in unit.code_regions:
-            label = SOURCE_LABELS[key]
-            if parsed.labels.get(label) != layout.code_region_by_key[key].entry:
-                raise ValueError(f"{unit.key}: {label} entry differs")
-        if unit.key != "tables" and common._long_literals(parsed) != expected_literals[unit.key]:
-            raise ValueError(f"{unit.key}: long literal contract differs")
-        if unit.key in expected_words:
-            published = common._word_literals(parsed)
-            carried = {label: published.get(label) for label in expected_words[unit.key]}
-            if carried != expected_words[unit.key]:
-                raise ValueError(f"{unit.key}: wire identity literals differ from the manifest")
-        if unit.key == "wrappers":
-            _validate_wrappers(parsed)
-        elif unit.key == "capture":
-            _validate_capture(parsed)
-            _validate_identity_symbols(source, unit.key)
-            if not _contains(
-                _texts(parsed),
-                [
-                    "mov.b @(0x2,r4),r0",
-                    f"cmp/eq 0x{identity['version']:x},r0",
-                ],
-            ):
-                raise ValueError("capture: protocol version guard differs from the manifest")
-        elif unit.key == "completion":
-            _validate_completion(parsed)
-        elif unit.key == "control":
-            _validate_control(parsed)
-            _validate_identity_symbols(source, unit.key)
-        elif unit.key == "ecu_control":
-            _validate_ecu_control(parsed)
-        elif unit.key == "tables":
-            expected = can_telemetry_profile.render_tables(manifest)
-            if not source_texts and source != expected:
-                raise ValueError("generated table source differs")
-        else:
-            raise ValueError(f"{unit.key}: no source validator is registered")
-    return parsed_by_unit
+    ctx = _ValidationContext(
+        layout=layout,
+        manifest=manifest,
+        identity=identity,
+        expected_words=_expected_word_literals(identity),
+        expected_literals=layout.source_literal_by_unit or _expected_long_literals(),
+        source_dir=layout_model.DEFAULT_MANIFEST.parent,
+        rom_symbols=target_symbols.symbols_for_rom(layout.rom),
+    )
+    return {unit.key: _validate_unit(unit, ctx) for unit in layout.assembly_units}
 
 
-def validate_instruction_semantics(layout, parsed_by_unit, blobs):
+def validate_instruction_semantics(
+    layout: layout_model.Layout,
+    parsed_by_unit: Mapping[str, common.ParsedSource],
+    blobs: Mapping[str, bytes | bytearray | memoryview],
+) -> common.InstructionAudit:
     expected = set(layout.assembly_unit_by_key)
     if set(blobs) != expected:
         raise ValueError("assembly blob set differs from the layout")
@@ -525,7 +576,7 @@ def validate_instruction_semantics(layout, parsed_by_unit, blobs):
     )
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--payloads", type=Path, default=DEFAULT_PAYLOADS)
     args = parser.parse_args(argv)

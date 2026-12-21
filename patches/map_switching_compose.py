@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compose and validate a 7MFKAVN86 map-switching fixture in memory.
 
 The default input is the exact stock ROM selected by the authoritative layout.
@@ -18,18 +17,26 @@ import argparse
 import hashlib
 import sys
 from dataclasses import dataclass
-from itertools import chain
+from itertools import chain, pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import byte_diff
-from patches import map_switching_assembly as assembly_model
-from patches import map_switching_cruise_free as cruise_free_model
-from patches import map_switching_eeprom as eeprom_model
-from patches import map_switching_layout as layout_model
+from patches import byte_diff  # noqa: E402
+from patches import map_switching_assembly as assembly_model  # noqa: E402
+from patches import map_switching_cruise_free as cruise_free_model  # noqa: E402
+from patches import map_switching_eeprom as eeprom_model  # noqa: E402
+from patches import map_switching_layout as layout_model  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from tools.mapkit import rom as romkit
+
+BlobInput = bytes | bytearray | memoryview | str | Path
 
 
 @dataclass(frozen=True)
@@ -43,7 +50,18 @@ class Composition:
     checksums_recalculated: bool = False
 
 
-def composition_write_ranges(layout):
+@dataclass(frozen=True)
+class _ComposeRequest:
+    layout: layout_model.Layout
+    image: romkit.Image
+    blobs: Mapping[str, bytes]
+    source_policy: str
+    stock_image: romkit.Image | None = None
+    cruise_free_config: bytes | bytearray | memoryview | None = None
+    eeprom_config: bytes | bytearray | memoryview | None = None
+
+
+def composition_write_ranges(layout: layout_model.Layout) -> tuple[layout_model.AddressRange, ...]:
     """Return the complete, non-overlapping ROM write set."""
     ranges = [
         layout_model.AddressRange(
@@ -82,13 +100,16 @@ def composition_write_ranges(layout):
         for hook in layout.hooks
     )
     ranges.sort(key=lambda item: (item.start, item.end, item.key))
-    for left, right in zip(ranges, ranges[1:]):
+    for left, right in pairwise(ranges):
         if left.overlaps(right):
             raise ValueError(f"composition writes overlap: {left.key} and {right.key}")
     return tuple(ranges)
 
 
-def _validated_blobs(layout, blobs):
+def _validated_blobs(
+    layout: layout_model.Layout,
+    blobs: Mapping[str, BlobInput],
+) -> dict[str, bytes]:
     expected = set(layout.assembly_unit_by_key)
     actual = set(blobs)
     missing = expected - actual
@@ -103,7 +124,12 @@ def _validated_blobs(layout, blobs):
     }
 
 
-def _validate_source(layout, image, source_policy, stock_image=None):
+def _validate_source(
+    layout: layout_model.Layout,
+    image: romkit.Image | None,
+    source_policy: str,
+    stock_image: romkit.Image | None = None,
+) -> romkit.Image:
     if source_policy == "exact":
         return layout_model.validate_image(layout, image)
     if source_policy == "compatible":
@@ -113,7 +139,10 @@ def _validate_source(layout, image, source_policy, stock_image=None):
     )
 
 
-def _resolve_cruise_free_config(layout, cruise_free_config):
+def _resolve_cruise_free_config(
+    layout: layout_model.Layout,
+    cruise_free_config: bytes | bytearray | memoryview | None,
+) -> bytes | None:
     if layout.cruise_free is None:
         if cruise_free_config is not None:
             raise ValueError(f"{layout.rom}: layout does not support cruise-free config")
@@ -129,7 +158,10 @@ def _resolve_cruise_free_config(layout, cruise_free_config):
     return raw
 
 
-def _resolve_eeprom_config(layout, eeprom_config):
+def _resolve_eeprom_config(
+    layout: layout_model.Layout,
+    eeprom_config: bytes | bytearray | memoryview | None,
+) -> bytes | None:
     if layout.eeprom_persistence is None:
         if eeprom_config is not None:
             raise ValueError(f"{layout.rom}: layout does not support EEPROM persistence config")
@@ -145,21 +177,14 @@ def _resolve_eeprom_config(layout, eeprom_config):
     return raw
 
 
-def _build_expected(
-    layout,
-    image,
-    blobs,
-    source_policy,
-    stock_image=None,
-    cruise_free_config=None,
-    eeprom_config=None,
-):
+def _build_expected(request: _ComposeRequest) -> bytes:
+    layout = request.layout
     data = bytearray(
         layout_model.materialize_calibration_copies(
             layout,
-            image,
-            source_policy=source_policy,
-            stock_image=stock_image,
+            request.image,
+            source_policy=request.source_policy,
+            stock_image=request.stock_image,
         )
     )
     for hook in layout.hooks:
@@ -167,13 +192,13 @@ def _build_expected(
             hook.width, layout.byte_order
         )
     for unit in layout.assembly_units:
-        data[unit.span.start : unit.span.end] = blobs[unit.key]
-    cf_bytes = _resolve_cruise_free_config(layout, cruise_free_config)
-    if cf_bytes is not None:
+        data[unit.span.start : unit.span.end] = request.blobs[unit.key]
+    cf_bytes = _resolve_cruise_free_config(layout, request.cruise_free_config)
+    if cf_bytes is not None and layout.cruise_free is not None:
         span = layout.cruise_free.config
         data[span.start : span.end] = cf_bytes
-    ee_bytes = _resolve_eeprom_config(layout, eeprom_config)
-    if ee_bytes is not None:
+    ee_bytes = _resolve_eeprom_config(layout, request.eeprom_config)
+    if ee_bytes is not None and layout.eeprom_persistence is not None:
         span = layout.eeprom_persistence.config
         data[span.start : span.end] = ee_bytes
     start = layout.feedback.phase_counts_address
@@ -181,7 +206,11 @@ def _build_expected(
     return bytes(data)
 
 
-def endpoint_unit_bytes(layout, blobs, unit):
+def endpoint_unit_bytes(
+    layout: layout_model.Layout,
+    blobs: Mapping[str, bytes],
+    unit: layout_model.AssemblyUnit,
+) -> bytes:
     """Return one unit as installed in a complete current composition."""
     data = bytearray(blobs[unit.key])
     if unit.key == "cruise_feedback_engine":
@@ -190,7 +219,11 @@ def endpoint_unit_bytes(layout, blobs, unit):
     return bytes(data)
 
 
-def _validate_write_set(stock, composed, ranges):
+def _validate_write_set(
+    stock: bytes,
+    composed: bytes,
+    ranges: Sequence[layout_model.AddressRange],
+) -> tuple[int, int]:
     permitted = set(chain.from_iterable(range(region.start, region.end) for region in ranges))
     changed = byte_diff.diff_offsets(stock, composed)
     outside = changed - permitted
@@ -200,11 +233,15 @@ def _validate_write_set(stock, composed, ranges):
     return len(changed), len(permitted)
 
 
-def _validate_instruction_placement(layout, composed, blobs):
+def _validate_instruction_placement(
+    layout: layout_model.Layout,
+    composed: bytes,
+    blobs: Mapping[str, bytes],
+) -> tuple[int, int]:
     parsed_by_unit = assembly_model.validate_assembly_sources(layout)
     assembly_model.validate_instruction_semantics(layout, parsed_by_unit, blobs)
     instruction_count = 0
-    code_entries = set()
+    code_entries: set[int] = set()
     for unit in layout.assembly_units:
         parsed = parsed_by_unit[unit.key]
         instruction_addresses = {
@@ -235,30 +272,18 @@ def _validate_instruction_placement(layout, composed, blobs):
 
 
 def _validate_composed_contract(
-    layout,
-    image,
-    composed,
-    blobs,
-    source_policy,
-    stock_image=None,
-    cruise_free_config=None,
-    eeprom_config=None,
-):
+    request: _ComposeRequest,
+    composed: bytes,
+) -> tuple[int, int, int, int]:
+    layout = request.layout
+    image = request.image
     if len(composed) != len(image.data):
         raise ValueError(f"composed image has {len(composed)} bytes, expected {len(image.data)}")
-    expected = _build_expected(
-        layout,
-        image,
-        blobs,
-        source_policy,
-        stock_image=stock_image,
-        cruise_free_config=cruise_free_config,
-        eeprom_config=eeprom_config,
-    )
+    expected = _build_expected(request)
     if composed != expected:
         first = next(
             offset
-            for offset, (actual, wanted) in enumerate(zip(composed, expected))
+            for offset, (actual, wanted) in enumerate(zip(composed, expected, strict=True))
             if actual != wanted
         )
         raise ValueError(
@@ -271,7 +296,9 @@ def _validate_composed_contract(
     if composed[start : start + 2] != counts:
         raise ValueError("composed feedback frame counts differ from layout")
 
-    instruction_count, code_entry_count = _validate_instruction_placement(layout, composed, blobs)
+    instruction_count, code_entry_count = _validate_instruction_placement(
+        layout, composed, request.blobs
+    )
     ranges = composition_write_ranges(layout)
     changed_bytes, permitted_write_bytes = _validate_write_set(image.data, composed, ranges)
     return (
@@ -282,43 +309,35 @@ def _validate_composed_contract(
     )
 
 
-def compose(
-    layout=None,
-    image=None,
-    blobs=None,
-    source_policy="exact",
-    stock_image=None,
-    cruise_free_config=None,
-    eeprom_config=None,
-):
+def compose(  # noqa: PLR0913, PLR0917
+    layout: layout_model.Layout | None = None,
+    image: romkit.Image | None = None,
+    blobs: Mapping[str, BlobInput] | None = None,
+    source_policy: str = "exact",
+    stock_image: romkit.Image | None = None,
+    cruise_free_config: bytes | bytearray | memoryview | None = None,
+    eeprom_config: bytes | bytearray | memoryview | None = None,
+) -> Composition:
     """Return a strictly validated in-memory composition."""
     layout = layout or layout_model.load_layout()
-    image = _validate_source(layout, image, source_policy, stock_image=stock_image)
-    blobs = _validated_blobs(layout, blobs or {})
-    data = _build_expected(
-        layout,
-        image,
-        blobs,
-        source_policy,
+    validated_image = _validate_source(layout, image, source_policy, stock_image=stock_image)
+    validated_blobs = _validated_blobs(layout, blobs or {})
+    request = _ComposeRequest(
+        layout=layout,
+        image=validated_image,
+        blobs=validated_blobs,
+        source_policy=source_policy,
         stock_image=stock_image,
         cruise_free_config=cruise_free_config,
         eeprom_config=eeprom_config,
     )
+    data = _build_expected(request)
     (
         changed_bytes,
         permitted_write_bytes,
         instruction_count,
         code_entry_count,
-    ) = _validate_composed_contract(
-        layout,
-        image,
-        data,
-        blobs,
-        source_policy,
-        stock_image=stock_image,
-        cruise_free_config=cruise_free_config,
-        eeprom_config=eeprom_config,
-    )
+    ) = _validate_composed_contract(request, data)
     return Composition(
         data=data,
         sha256=hashlib.sha256(data).hexdigest(),
@@ -329,41 +348,41 @@ def compose(
     )
 
 
-def validate_composed(
-    layout=None,
-    image=None,
-    composed=None,
-    blobs=None,
-    source_policy="exact",
-    stock_image=None,
-    cruise_free_config=None,
-    eeprom_config=None,
-):
+def validate_composed(  # noqa: PLR0913, PLR0917
+    layout: layout_model.Layout | None = None,
+    image: romkit.Image | None = None,
+    composed: bytes | bytearray | memoryview | None = None,
+    blobs: Mapping[str, BlobInput] | None = None,
+    source_policy: str = "exact",
+    stock_image: romkit.Image | None = None,
+    cruise_free_config: bytes | bytearray | memoryview | None = None,
+    eeprom_config: bytes | bytearray | memoryview | None = None,
+) -> Composition:
     """Validate caller-supplied bytes against the deterministic composition."""
     layout = layout or layout_model.load_layout()
-    image = _validate_source(layout, image, source_policy, stock_image=stock_image)
-    blobs = _validated_blobs(layout, blobs or {})
+    validated_image = _validate_source(layout, image, source_policy, stock_image=stock_image)
+    validated_blobs = _validated_blobs(layout, blobs or {})
     if composed is None:
         raise ValueError("composed image bytes are required")
-    composed = bytes(composed)
+    composed_bytes = bytes(composed)
+    request = _ComposeRequest(
+        layout=layout,
+        image=validated_image,
+        blobs=validated_blobs,
+        source_policy=source_policy,
+        stock_image=stock_image,
+        cruise_free_config=cruise_free_config,
+        eeprom_config=eeprom_config,
+    )
     (
         changed_bytes,
         permitted_write_bytes,
         instruction_count,
         code_entry_count,
-    ) = _validate_composed_contract(
-        layout,
-        image,
-        composed,
-        blobs,
-        source_policy,
-        stock_image=stock_image,
-        cruise_free_config=cruise_free_config,
-        eeprom_config=eeprom_config,
-    )
+    ) = _validate_composed_contract(request, composed_bytes)
     return Composition(
-        data=composed,
-        sha256=hashlib.sha256(composed).hexdigest(),
+        data=composed_bytes,
+        sha256=hashlib.sha256(composed_bytes).hexdigest(),
         changed_bytes=changed_bytes,
         permitted_write_bytes=permitted_write_bytes,
         instruction_count=instruction_count,
@@ -371,14 +390,14 @@ def validate_composed(
     )
 
 
-def _blob_argument(text):
+def _blob_argument(text: str) -> tuple[str, Path]:
     key, separator, path = text.partition("=")
     if not separator or not key or not path:
         raise argparse.ArgumentTypeError("expected KEY=PATH")
     return key, Path(path)
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--blob",
@@ -389,7 +408,7 @@ def main(argv=None):
         help="one SHA-locked Ghidra assembly blob",
     )
     args = parser.parse_args(argv)
-    blobs = {}
+    blobs: dict[str, Path] = {}
     for key, path in args.blob:
         if key in blobs:
             parser.error(f"duplicate blob for {key!r}")

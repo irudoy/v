@@ -8,10 +8,10 @@ wire command state machine specified in `patches/live-tuning.md`.
 from __future__ import annotations
 
 import struct
+from typing import TYPE_CHECKING
 
 from patches._live_tuning_config import (
     LiveTuningConfig,
-    _check_axis_monotonic,
     _ranges_overlap,
     decode_config,
     decode_scalar_table,
@@ -87,8 +87,8 @@ from patches._live_tuning_specs import (
     SCALAR_TABLE_SIZE,
     SUPPORTED_LIVE_TUNING_ROMS,
     DirectScalarSpec,
-    _normalize_rom,
     derive_session_key,
+    normalize_rom,
     scalars_for_rom,
     static_scalars_for_rom,
 )
@@ -127,6 +127,11 @@ from tools.logs.live_tuning_protocol import (
     encode_hello_page2,
     encode_response,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+_normalize_rom = normalize_rom
 
 __all__ = [
     "CAP_AXIS_MONO_CHECK",
@@ -232,6 +237,7 @@ __all__ = [
     "encode_hello_page2",
     "encode_response",
     "encode_scalar_table",
+    "normalize_rom",
     "require_1me3b_structural_config",
     "require_jk08a_structural_config",
     "require_structural_config_for_rom",
@@ -241,10 +247,54 @@ __all__ = [
 ]
 
 
+def _build_direct_scalars(
+    resolved_scalars: tuple[DirectScalarSpec, ...],
+    scalar_count: int,
+) -> dict[int, DirectScalarSpec]:
+    direct: dict[int, DirectScalarSpec] = {
+        spec.scalar_id: spec for spec in resolved_scalars if not spec.requires_mscf
+    }
+    for sid in range(scalar_count):
+        if sid not in direct:
+            raise ValueError(f"missing DirectScalarSpec for scalar_id {sid}")
+    return direct
+
+
+def _validate_slot_tables(
+    tables: tuple[bytes, ...] | None,
+    *,
+    slot_count: int,
+    entry_size: int,
+    name: str,
+) -> tuple[bytes, ...]:
+    if tables is None:
+        return tuple(b"\x00" * entry_size for _ in range(slot_count))
+    if len(tables) != slot_count or any(len(tbl) != entry_size for tbl in tables):
+        raise ValueError(f"{name} must be {slot_count} x {entry_size}-byte entries")
+    return tuple(bytes(tbl) for tbl in tables)
+
+
+def _validate_fixed_bytes(value: bytes, expected_size: int, name: str) -> bytes:
+    if len(value) != expected_size:
+        raise ValueError(f"{name} must be {expected_size} bytes")
+    return bytes(value)
+
+
+def _validate_throttle_values(
+    values: tuple[int, ...] | None,
+    slot_count: int,
+) -> tuple[int, ...]:
+    if values is None:
+        return (0,) * slot_count
+    if len(values) != slot_count or any(not (0 <= val <= 0xFFFF) for val in values):
+        raise ValueError(f"ms_throttle_values must be {slot_count} u16 values")
+    return tuple(values)
+
+
 class LiveTuningModel(_LiveTuningCommandHandlersMixin):
     """Pure-Python reference oracle for the SH-2E Live Tuning runtime."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         config: LiveTuningConfig | None = None,
         *,
@@ -260,73 +310,43 @@ class LiveTuningModel(_LiveTuningCommandHandlersMixin):
         ms_fuel_cut_curves: tuple[bytes, ...] | None = None,
         active_map_slot: int = 0,
     ) -> None:
-        self.rom = _normalize_rom(rom)
-        if config is None:
-            self.config = default_config_for_rom(self.rom)
-        else:
-            self.config = config
+        self.rom = normalize_rom(rom)
+        self.config = default_config_for_rom(self.rom) if config is None else config
         validate_config(self.config)
-        if pool_base is None:
-            self.pool_base = JK08A_POOL_BASE if self.rom == "JK08A" else ME3B_POOL_BASE
-        else:
-            self.pool_base = pool_base
+        default_pool = JK08A_POOL_BASE if self.rom == "JK08A" else ME3B_POOL_BASE
+        self.pool_base = default_pool if pool_base is None else pool_base
         resolved_scalars = scalars_for_rom(self.rom) if scalars is None else scalars
         self._rom: bytes | None = bytes(rom_bytes) if rom_bytes is not None else None
         self._sparse_rom: dict[int, int] = {}
-
-        self._direct_scalars: dict[int, DirectScalarSpec] = {}
-        for spec in resolved_scalars:
-            if not spec.requires_mscf:
-                self._direct_scalars[spec.scalar_id] = spec
-        for sid in range(self.config.scalar_count):
-            if sid not in self._direct_scalars:
-                raise ValueError(f"missing DirectScalarSpec for scalar_id {sid}")
+        self._direct_scalars = _build_direct_scalars(resolved_scalars, self.config.scalar_count)
 
         self.ms_slot_count = JK08A_MS_SLOT_COUNT if self.rom == "JK08A" else ME3B_MS_SLOT_COUNT
         slot_count = self.ms_slot_count
-        if ms_fuel_cut_tables is None:
-            self.ms_fuel_cut_tables = tuple(b"\x00" * 8 for _ in range(slot_count))
-        else:
-            if len(ms_fuel_cut_tables) != slot_count or any(
-                len(tbl) != 8 for tbl in ms_fuel_cut_tables
-            ):
-                raise ValueError("ms_fuel_cut_tables must be 5 x 8-byte entries")
-            self.ms_fuel_cut_tables = tuple(bytes(tbl) for tbl in ms_fuel_cut_tables)
-
-        if ms_fuel_cut_caps is None:
-            self.ms_fuel_cut_caps = tuple(b"\x00" * 4 for _ in range(slot_count))
-        else:
-            if len(ms_fuel_cut_caps) != slot_count or any(
-                len(tbl) != 4 for tbl in ms_fuel_cut_caps
-            ):
-                raise ValueError("ms_fuel_cut_caps must be 5 x 4-byte entries")
-            self.ms_fuel_cut_caps = tuple(bytes(tbl) for tbl in ms_fuel_cut_caps)
-
-        if ms_fuel_cut_curves is None:
-            self.ms_fuel_cut_curves = tuple(b"\x00" * 32 for _ in range(slot_count))
-        else:
-            if len(ms_fuel_cut_curves) != slot_count or any(
-                len(tbl) != 32 for tbl in ms_fuel_cut_curves
-            ):
-                raise ValueError("ms_fuel_cut_curves must be 5 x 32-byte entries")
-            self.ms_fuel_cut_curves = tuple(bytes(tbl) for tbl in ms_fuel_cut_curves)
-
-        if len(ms_fuel_cut_stock_tail) != 4:
-            raise ValueError("ms_fuel_cut_stock_tail must be 4 bytes")
-        self.ms_fuel_cut_stock_tail = bytes(ms_fuel_cut_stock_tail)
-
-        if len(ms_throttle_stock_cluster) != 28:
-            raise ValueError("ms_throttle_stock_cluster must be 28 bytes")
-        self.ms_throttle_stock_cluster = bytes(ms_throttle_stock_cluster)
-
-        if ms_throttle_values is None:
-            self.ms_throttle_values = (0,) * slot_count
-        else:
-            if len(ms_throttle_values) != slot_count or any(
-                not (0 <= val <= 0xFFFF) for val in ms_throttle_values
-            ):
-                raise ValueError("ms_throttle_values must be 5 u16 values")
-            self.ms_throttle_values = tuple(ms_throttle_values)
+        self.ms_fuel_cut_tables = _validate_slot_tables(
+            ms_fuel_cut_tables,
+            slot_count=slot_count,
+            entry_size=8,
+            name="ms_fuel_cut_tables",
+        )
+        self.ms_fuel_cut_caps = _validate_slot_tables(
+            ms_fuel_cut_caps,
+            slot_count=slot_count,
+            entry_size=4,
+            name="ms_fuel_cut_caps",
+        )
+        self.ms_fuel_cut_curves = _validate_slot_tables(
+            ms_fuel_cut_curves,
+            slot_count=slot_count,
+            entry_size=32,
+            name="ms_fuel_cut_curves",
+        )
+        self.ms_fuel_cut_stock_tail = _validate_fixed_bytes(
+            ms_fuel_cut_stock_tail, 4, "ms_fuel_cut_stock_tail"
+        )
+        self.ms_throttle_stock_cluster = _validate_fixed_bytes(
+            ms_throttle_stock_cluster, 28, "ms_throttle_stock_cluster"
+        )
+        self.ms_throttle_values = _validate_throttle_values(ms_throttle_values, slot_count)
 
         self.active_map_slot: int = active_map_slot
         self.limiter_commit_calls: int = 0
@@ -346,12 +366,10 @@ class LiveTuningModel(_LiveTuningCommandHandlersMixin):
         self.scan_limit = 0
         self.active_count = 0
         self.resp_overrun = False
-
         self.prep_valid = False
         self.prep_slot = 0
         self.prep_rom_addr = 0
         self.prep_flags = 0
-
         self.stream_active = False
         self.stream_mode = 0
         self.stream_pool_off = 0
@@ -385,7 +403,8 @@ class LiveTuningModel(_LiveTuningCommandHandlersMixin):
 
     def _restore_direct_scalar(self, scalar_id: int) -> None:
         spec = self._direct_scalars[scalar_id]
-        assert spec.rom_addr is not None
+        if spec.rom_addr is None:
+            raise RuntimeError(f"direct scalar {scalar_id} missing rom_addr")
         total = spec.total_bytes if spec.total_bytes is not None else spec.width
         flash_bytes = self._read_rom(spec.rom_addr, total)
         self.scalar_shadow[spec.shadow_off : spec.shadow_off + total] = flash_bytes
@@ -512,38 +531,34 @@ class LiveTuningModel(_LiveTuningCommandHandlersMixin):
 
     def _dispatch(self, opcode: Opcode, args: bytes) -> tuple[Status, bytes]:
         zero4 = b"\x00\x00\x00\x00"
-
-        if opcode == Opcode.LT_HELLO:
-            return self._handle_hello(args)
-        if opcode == Opcode.LT_UNLOCK:
-            return self._handle_unlock(args)
-        if opcode == Opcode.LT_READ:
-            return self._handle_read(args)
+        public_handlers: dict[Opcode, Callable[[bytes], tuple[Status, bytes]]] = {
+            Opcode.LT_HELLO: self._handle_hello,
+            Opcode.LT_UNLOCK: self._handle_unlock,
+            Opcode.LT_READ: self._handle_read,
+        }
+        public_handler = public_handlers.get(opcode)
+        if public_handler is not None:
+            return public_handler(args)
 
         if self.locked:
             return Status.ERR_LOCKED, zero4
 
-        if opcode == Opcode.LT_REVERT_ALL:
-            return self._handle_revert_all(args)
-        if opcode == Opcode.LT_MAP_PREP:
-            return self._handle_map_prep(args)
-        if opcode == Opcode.LT_MAP_COMMIT:
-            return self._handle_map_commit(args)
-        if opcode == Opcode.LT_UNMAP:
-            return self._handle_unmap(args)
-        if opcode == Opcode.LT_WRITE_SMALL:
-            return self._handle_write_small(args)
-        if opcode == Opcode.LT_STREAM_SET:
-            return self._handle_stream_set(args)
-        if opcode == Opcode.LT_STREAM_DATA:
-            return self._handle_stream_data(args)
-        if opcode == Opcode.LT_STREAM_COMMIT:
-            return self._handle_stream_commit(args)
-        if opcode == Opcode.LT_SCALAR_SET:
-            return self._handle_scalar_set(args)
-        if opcode == Opcode.LT_SCALAR_REVERT:
-            return self._handle_scalar_revert(args)
-        return Status.ERR_OPCODE, zero4
+        locked_handlers: dict[Opcode, Callable[[bytes], tuple[Status, bytes]]] = {
+            Opcode.LT_REVERT_ALL: self._handle_revert_all,
+            Opcode.LT_MAP_PREP: self._handle_map_prep,
+            Opcode.LT_MAP_COMMIT: self._handle_map_commit,
+            Opcode.LT_UNMAP: self._handle_unmap,
+            Opcode.LT_WRITE_SMALL: self._handle_write_small,
+            Opcode.LT_STREAM_SET: self._handle_stream_set,
+            Opcode.LT_STREAM_DATA: self._handle_stream_data,
+            Opcode.LT_STREAM_COMMIT: self._handle_stream_commit,
+            Opcode.LT_SCALAR_SET: self._handle_scalar_set,
+            Opcode.LT_SCALAR_REVERT: self._handle_scalar_revert,
+        }
+        handler = locked_handlers.get(opcode)
+        if handler is None:
+            return Status.ERR_OPCODE, zero4
+        return handler(args)
 
     def _handle_hello(self, args: bytes) -> tuple[Status, bytes]:
         page = args[0]

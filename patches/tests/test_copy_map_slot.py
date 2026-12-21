@@ -26,7 +26,7 @@ def distinct_maps(rom, families=None):
 
 
 def changed(left, right):
-    return {index for index, pair in enumerate(zip(left, right)) if pair[0] != pair[1]}
+    return {index for index, pair in enumerate(zip(left, right, strict=True)) if pair[0] != pair[1]}
 
 
 @pytest.mark.parametrize("rom", ("JK08A", "1ND0A"))

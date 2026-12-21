@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Qualify one built image of one ROM for flashing.
 
 The image qualifies when it is a deterministic rebuild of the registered stock
@@ -21,6 +20,8 @@ Pass ``--image-only`` for the fast offline binary rebuild check alone, or
 locally. The command prints its results and writes no tracked file.
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 import json
@@ -29,25 +30,28 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Protocol
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     apply_calibration,
     build_rom,
     byte_diff,
     can_telemetry,
     extract_calibration,
     launch_control,
-    live_tuning,
     map_switching_cruise_free,
     map_switching_eeprom,
     rom_checksums,
     rotational_idle,
     runtime_targets,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 WORKFLOW = "Verify"
 GATE = ROOT / "tools/sh-elf-run/run.sh"
@@ -72,6 +76,29 @@ TESTS = (
 )
 
 
+class _CommandResult(Protocol):
+    @property
+    def returncode(self) -> int: ...
+
+    @property
+    def stdout(self) -> str | bytes | None: ...
+
+    @property
+    def stderr(self) -> str | bytes | None: ...
+
+
+class CommandRunner(Protocol):
+    def __call__(
+        self,
+        args: Sequence[str],
+        *,
+        cwd: Path = ...,
+        capture_output: bool = ...,
+        text: bool = ...,
+        check: bool = ...,
+    ) -> _CommandResult: ...
+
+
 class PreflashError(Exception):
     """The image or the commit does not qualify for flashing."""
 
@@ -85,7 +112,11 @@ class ImageReport:
     calibration_bytes: int
 
 
-def _rebuild(stock, target, extraction):
+def _rebuild(
+    stock: bytes,
+    target: runtime_targets.RuntimeTarget,
+    extraction: extract_calibration.Extraction,
+) -> tuple[bytes, str]:
     calibration = extraction.calibration
     states = dict(calibration.source)
     if states["map_switching"] == extract_calibration.ABSENT:
@@ -122,23 +153,33 @@ def _rebuild(stock, target, extraction):
             extraction.map_switching_eeprom or map_switching_eeprom.EepromPersistenceConfig()
         ),
         rotational_idle=(extraction.rotational_idle or rotational_idle.Calibration()),
-        live_tuning=(
-            extraction.live_tuning or build_rom._default_live_tuning_for_scope(target.rom)
-        ),
+        live_tuning=(extraction.live_tuning or build_rom.default_live_tuning_for_scope(target.rom)),
     )
     try:
         fresh = build_rom.build_image(
             stock, rom=target.rom, profile=profile, source_name=f"{target.rom} stock"
         )
-        data = apply_calibration.apply(fresh.data, calibration, source_name="rebuilt image").data
+        rebuilt = apply_calibration.apply(fresh.data, calibration, source_name="rebuilt image").data
     except (build_rom.BuildError, apply_calibration.ApplicationError) as error:
         raise PreflashError(
             f"image does not rebuild from the {target.rom} stock image: {error}"
         ) from error
-    return data, "current"
+    return rebuilt, "current"
 
 
-def require_hold_actuator(target, extraction):
+def rebuild_image(
+    stock: bytes,
+    target: runtime_targets.RuntimeTarget,
+    extraction: extract_calibration.Extraction,
+) -> tuple[bytes, str]:
+    """Rebuild an image from stock and extracted calibration/settings."""
+    return _rebuild(stock, target, extraction)
+
+
+def require_hold_actuator(
+    target: runtime_targets.RuntimeTarget,
+    extraction: extract_calibration.Extraction,
+) -> None:
     """Launch Control LCCF v1 always ships with its active spark-cut actuator."""
     layout = target.rolling_layout
     calibration = extraction.rolling
@@ -149,7 +190,11 @@ def require_hold_actuator(target, extraction):
     raise PreflashError("Launch Control enables maps, but the target layout has no hold actuator")
 
 
-def require_trim_efficiency(data, target, extraction):
+def require_trim_efficiency(
+    data: bytes,
+    target: runtime_targets.RuntimeTarget,
+    extraction: extract_calibration.Extraction,
+) -> None:
     """Refuse an efficiency table that differs from F of the image."""
     layout = target.rolling_layout
     if extraction.rolling is None or layout is None:
@@ -167,7 +212,7 @@ def require_trim_efficiency(data, target, extraction):
         )
 
 
-def check_image(data, rom):
+def check_image(data: bytes | bytearray, rom: str) -> ImageReport:
     """Return the report of an image that rebuilds byte for byte at HEAD."""
     data = bytes(data)
     try:
@@ -193,7 +238,8 @@ def check_image(data, rom):
     rebuilt, runtime = _rebuild(target.stock_image.data, target, extraction)
     if rebuilt != data:
         offset = byte_diff.first_diff_offset(data, rebuilt)
-        raise PreflashError(f"image differs from its rebuild at {offset:#x}")
+        detail = f" at {offset:#x}" if offset is not None else ""
+        raise PreflashError(f"image differs from its rebuild{detail}")
     return ImageReport(
         rom=rom,
         sha256=hashlib.sha256(data).hexdigest(),
@@ -203,16 +249,15 @@ def check_image(data, rom):
     )
 
 
-def _output(command, runner):
+def _output(command: Sequence[str], runner: CommandRunner) -> str:
     result = runner(command, cwd=ROOT, capture_output=True, text=True, check=False)
     if result.returncode != 0:
-        raise PreflashError(
-            f"{shlex.join(command)} failed: {result.stderr.strip() or result.returncode}"
-        )
-    return result.stdout
+        stderr_text = result.stderr.strip() if isinstance(result.stderr, str) else ""
+        raise PreflashError(f"{shlex.join(command)} failed: {stderr_text or result.returncode}")
+    return result.stdout if isinstance(result.stdout, str) else ""
 
 
-def _is_ancestor(ancestor, descendant, runner):
+def _is_ancestor(ancestor: str, descendant: str, runner: CommandRunner) -> bool:
     result = runner(
         ["git", "merge-base", "--is-ancestor", ancestor, descendant],
         cwd=ROOT,
@@ -223,7 +268,7 @@ def _is_ancestor(ancestor, descendant, runner):
     return result.returncode == 0
 
 
-def firmware_commit(runner=subprocess.run):
+def firmware_commit(runner: CommandRunner = subprocess.run) -> tuple[str, str]:
     """Return ``(fw_commit, head)`` when tracked firmware paths are clean."""
     dirty = _output(
         ["git", "status", "--porcelain", "--untracked-files=no", "--", *FIRMWARE_PATHS],
@@ -241,17 +286,36 @@ def firmware_commit(runner=subprocess.run):
     return (fw_commit or head), head
 
 
-def _first_green(runs):
+def _first_green(runs: list[dict[str, object]]) -> dict[str, object] | None:
     for run in runs:
         if run.get("status") == "completed" and run.get("conclusion") == "success":
             return run
     return None
 
 
-def green_run(commit, runner=subprocess.run, *, head=None):
+def _parse_run_list(raw_json: str) -> list[dict[str, object]]:
+    parsed = json.loads(raw_json)
+    if not isinstance(parsed, list):
+        raise PreflashError("unexpected gh run list output")
+    runs: list[dict[str, object]] = []
+    for item in parsed:
+        if isinstance(item, dict):
+            entry: dict[str, object] = {
+                key: value for key, value in item.items() if isinstance(key, str)
+            }
+            runs.append(entry)
+    return runs
+
+
+def green_run(
+    commit: str,
+    runner: CommandRunner = subprocess.run,
+    *,
+    head: str | None = None,
+) -> dict[str, object]:
     """Return a green ``Verify`` run covering ``commit`` (up to ``head``)."""
     target = head or commit
-    runs = json.loads(
+    runs = _parse_run_list(
         _output(
             [
                 "gh",
@@ -273,8 +337,8 @@ def green_run(commit, runner=subprocess.run, *, head=None):
     if matched is not None:
         return matched
 
-    if head and head != commit:
-        candidates = json.loads(
+    if head is not None and head not in {"", commit}:
+        candidates = _parse_run_list(
             _output(
                 [
                     "gh",
@@ -317,29 +381,38 @@ def green_run(commit, runner=subprocess.run, *, head=None):
     )
 
 
-def qualify_firmware_ci(runner=subprocess.run):
+def qualify_firmware_ci(
+    runner: CommandRunner = subprocess.run,
+) -> tuple[str, dict[str, object]]:
     """Return ``(fw_commit, run)`` when firmware paths are clean and CI-verified."""
     fw_commit, head = firmware_commit(runner)
     run = green_run(fw_commit, runner, head=head)
     return fw_commit, run
 
 
-def _execute(command, runner, failure):
+def _execute(command: Sequence[str], runner: CommandRunner, failure: str) -> None:
     print("preflash: " + shlex.join(command), flush=True)
     if runner(command, cwd=ROOT, check=False).returncode != 0:
         raise PreflashError(failure)
 
 
-def run_tests(rom, pytest, runner=subprocess.run):
+def run_tests(
+    rom: str,
+    pytest: Sequence[str],
+    runner: CommandRunner = subprocess.run,
+) -> None:
     _execute([*pytest, "-q", "--rom", rom, *TESTS], runner, f"the patch tests of {rom} failed")
 
 
-def run_gate(rom, runner=subprocess.run):
+def run_gate(rom: str, runner: CommandRunner = subprocess.run) -> None:
     _execute([str(GATE), "--rom", rom], runner, f"the GNU SH-2E gate of {rom} failed")
 
 
-def main(argv=None, runner=subprocess.run):
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def main(
+    argv: Sequence[str] | None = None,
+    runner: CommandRunner = subprocess.run,
+) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("image", type=Path, help="built image to qualify")
     parser.add_argument("--rom", required=True, choices=runtime_targets.SUPPORTED_ROMS)
     parser.add_argument(

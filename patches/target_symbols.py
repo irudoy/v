@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate per-target GNU SH-2E ``.equ`` symbol headers for shared patches.
 
 Computes target-specific hooks, stock symbols, injected ROM/RAM origins,
@@ -11,20 +10,23 @@ from __future__ import annotations
 
 import argparse
 import sys
-from collections.abc import Mapping
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     can_telemetry_layout,
     map_switching_layout,
     rom_address_profiles,
     runtime_bindings,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 EXACT_ROMS = ("JK00A", "JK03A", "JK03B", "JK08A")
 RELOCATED_ROMS = (
@@ -105,7 +107,7 @@ def _ascd_main_mask(rom: str) -> int:
     return 1 << runtime_bindings.layout(layout_id)["ascd_main_bit"]
 
 
-def _first_hook_stock(hooks: Mapping, *keys: str) -> int:
+def _first_hook_stock(hooks: Mapping[str, rom_address_profiles.HookBinding], *keys: str) -> int:
     for key in keys:
         hook = hooks.get(key)
         if hook is not None:
@@ -120,6 +122,8 @@ def _exact_symbols(rom: str) -> dict[str, int]:
     hooks = {h.key: h for h in base_map.hooks}
     cf = base_map.cruise_free
     ee = base_map.eeprom_persistence
+    if cf is None or ee is None:
+        raise ValueError(f"{rom}: canonical layout lacks cruise_free or eeprom_persistence")
     can_hooks = base_can.hook_by_key
 
     symbols: dict[str, int] = {
@@ -284,6 +288,8 @@ def symbols_for_profile(profile: rom_address_profiles.AddressProfile) -> dict[st
     ram_delta = profile.ram_delta
     cf = profile.cruise_free
     ee = profile.eeprom_persistence
+    if cf is None or ee is None:
+        raise ValueError(f"{profile.rom}: missing cruise_free or eeprom_persistence profile")
     sym = profile.map_symbol_by_key
     hooks = profile.map_hook_by_key
     fam = profile.map_family_by_key
@@ -406,6 +412,8 @@ def symbols_for_profile(profile: rom_address_profiles.AddressProfile) -> dict[st
 
     if profile.map_variant == "dual-cvtc":
         extra = profile.extra_cvtc_storage
+        if extra is None:
+            raise ValueError(f"{profile.rom}: missing extra_cvtc_storage")
         symbols.update(
             {
                 "MS_CVTC_ADAPTER_ORG": 0x000D23C0 + delta,
@@ -556,10 +564,12 @@ def render_equ_header(rom: str, *, symbols: Mapping[str, int] | None = None) -> 
     resolved = symbols_for_rom(target) if symbols is None else dict(symbols)
     lines = [
         f"// Auto-generated SH-2E .equ symbol header for target {target}.",
-        "// Sources: patches/rom-address-profiles.toml, patches/runtime-bindings.toml, layout manifests.",
+        (
+            "// Sources: patches/rom-address-profiles.toml, "
+            "patches/runtime-bindings.toml, layout manifests."
+        ),
     ]
-    for name in sorted(resolved):
-        lines.append(f".equ {name}, {_format_equ_value(resolved[name])}")
+    lines.extend(f".equ {name}, {_format_equ_value(resolved[name])}" for name in sorted(resolved))
     return "\n".join(lines) + "\n"
 
 

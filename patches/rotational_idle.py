@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Independent Python specification model for Rotational Idle (`RICF` v2).
 
 This module mirrors the exact binary configuration format, dual-sentinel and
@@ -87,6 +86,14 @@ class SlotConfig:
     fixed_ign_cmd: int = 100  # 110 - 100 = +10 deg BTDC
     reserved: int = 0
 
+    def is_valid(self) -> bool:
+        return (
+            MIN_RPM_NATIVE <= self.target_rpm_native <= MAX_RPM_NATIVE
+            and 0 <= self.air_add_native <= AIR_CAP_NATIVE
+            and MIN_IGN_CMD <= self.fixed_ign_cmd <= MAX_IGN_CMD
+            and self.reserved == 0
+        )
+
     def to_bytes(self) -> bytes:
         return struct.pack(
             ">HHBB",
@@ -121,26 +128,15 @@ class Calibration:
     slots: tuple[SlotConfig, ...] = DEFAULT_SLOTS
 
     def is_valid(self) -> bool:
-        if self.enabled_maps < 0 or (self.enabled_maps & ~0x1F) != 0:
-            return False
-        if not (0 <= self.q_max <= MAX_Q_LIMIT):
-            return False
-        if not (0 <= self.kp_q8 <= 1024):
-            return False
-        if not (0 <= self.ki_q8 <= 1024):
-            return False
-        if len(self.slots) != SLOT_COUNT:
-            return False
-        for slot in self.slots:
-            if not (MIN_RPM_NATIVE <= slot.target_rpm_native <= MAX_RPM_NATIVE):
-                return False
-            if not (0 <= slot.air_add_native <= AIR_CAP_NATIVE):
-                return False
-            if not (MIN_IGN_CMD <= slot.fixed_ign_cmd <= MAX_IGN_CMD):
-                return False
-            if slot.reserved != 0:
-                return False
-        return True
+        return (
+            self.enabled_maps >= 0
+            and (self.enabled_maps & ~0x1F) == 0
+            and 0 <= self.q_max <= MAX_Q_LIMIT
+            and 0 <= self.kp_q8 <= 1024
+            and 0 <= self.ki_q8 <= 1024
+            and len(self.slots) == SLOT_COUNT
+            and all(slot.is_valid() for slot in self.slots)
+        )
 
     def to_bytes(self) -> bytes:
         if not self.is_valid():
@@ -157,10 +153,12 @@ class Calibration:
             SENTINEL,
             0,
         )
-        assert len(header) == SLOTS_OFFSET
+        if len(header) != SLOTS_OFFSET:
+            raise RuntimeError("RICF header length mismatch")
         slots_bytes = b"".join(slot.to_bytes() for slot in self.slots)
         result = header + slots_bytes + struct.pack(">H", SENTINEL)
-        assert len(result) == CONFIG_SIZE
+        if len(result) != CONFIG_SIZE:
+            raise RuntimeError("RICF payload length mismatch")
         return result
 
     @classmethod
@@ -207,7 +205,7 @@ class RotatorState:
     total_events: int = 0
     total_cuts: int = 0
 
-    def step(self, cyl_mask: int, cut_enable: bool, q_cmd: int) -> bool:
+    def step(self, cyl_mask: int, cut_enable: bool, q_cmd: int) -> bool:  # noqa: FBT001
         """Process one cylinder injection event. Returns True iff cut."""
         if cyl_mask == 0:
             return False
@@ -291,29 +289,227 @@ def _clamp(value: int, low: int, high: int) -> int:
 
 
 def _check_gates(cal: Calibration, slot_idx: int, inp: TickInputs) -> AbortReason:
-    if cal.enabled_maps == 0:
-        return AbortReason.MODE_OFF
-    if not (0 <= slot_idx < SLOT_COUNT) or not (cal.enabled_maps & (1 << slot_idx)):
-        return AbortReason.SLOT_DISABLED
-    if inp.ascd_main_on:
-        return AbortReason.ASCD_MAIN_ON
-    if inp.rl_phase != 0:
-        return AbortReason.RL_NOT_IDLE
-    if not inp.stationary_ok:
-        return AbortReason.NOT_STATIONARY
-    if inp.pedal_pressed:
-        return AbortReason.PEDAL_PRESSED
-    if inp.brake_pressed:
-        return AbortReason.BRAKE_PRESSED
-    if not inp.pn_ok:
-        return AbortReason.NOT_PN
-    if inp.rpm_native < MIN_RPM_NATIVE:
-        return AbortReason.RPM_LOW
-    if inp.rpm_native > MAX_RPM_NATIVE:
-        return AbortReason.RPM_HIGH
-    if inp.p0335_fault:
-        return AbortReason.ECU_FAULT
+    checks = (
+        (cal.enabled_maps == 0, AbortReason.MODE_OFF),
+        (
+            not (0 <= slot_idx < SLOT_COUNT) or not (cal.enabled_maps & (1 << slot_idx)),
+            AbortReason.SLOT_DISABLED,
+        ),
+        (inp.ascd_main_on, AbortReason.ASCD_MAIN_ON),
+        (inp.rl_phase != 0, AbortReason.RL_NOT_IDLE),
+        (not inp.stationary_ok, AbortReason.NOT_STATIONARY),
+        (inp.pedal_pressed, AbortReason.PEDAL_PRESSED),
+        (inp.brake_pressed, AbortReason.BRAKE_PRESSED),
+        (not inp.pn_ok, AbortReason.NOT_PN),
+        (inp.rpm_native < MIN_RPM_NATIVE, AbortReason.RPM_LOW),
+        (inp.rpm_native > MAX_RPM_NATIVE, AbortReason.RPM_HIGH),
+        (inp.p0335_fault, AbortReason.ECU_FAULT),
+    )
+    for failed, reason in checks:
+        if failed:
+            return reason
     return AbortReason.NONE
+
+
+def _fail_closed_invalid_config(state: RuntimeState, inp: TickInputs) -> None:
+    state.phase = Phase.IDLE
+    state.abort_reason = AbortReason.CONFIG_INVALID
+    state.ri_cut_enable = 0
+    state.ri_q_cmd = 0
+    state.ri_air_active = 0
+    state.ri_air_cmd = 0
+    state.ri_ign_active = 0
+    state.ri_suppress_trims = 0
+    state.integrator = 0
+    state.hold_counter = 0
+    state.attempt_failed = 0
+    if state.misfire_owned:
+        state.misfire_release_req = 1
+    state.flags_status = (
+        (STATUS_PN_OK if inp.pn_ok else 0)
+        | (STATUS_STATIONARY_OK if inp.stationary_ok else 0)
+        | (STATUS_MISFIRE_OWNED if state.misfire_owned else 0)
+    )
+
+
+def _update_toggle_button(state: RuntimeState, inp: TickInputs) -> bool:
+    btn_eligible = (
+        inp.resume_accel_held and not inp.menu_open and not inp.ascd_main_on and inp.rl_phase == 0
+    )
+    if not inp.resume_accel_held:
+        state.btn_latched = 0
+        state.hold_counter = 0
+        state.attempt_failed = 0
+
+    if btn_eligible and not state.btn_latched:
+        if state.hold_counter < 0xFFFF:
+            state.hold_counter += 1
+        if state.hold_counter >= HOLD_TICKS:
+            state.btn_latched = 1
+            state.hold_counter = 0
+            return True
+    elif not btn_eligible:
+        state.hold_counter = 0
+    return False
+
+
+def _step_idle(
+    cal: Calibration, state: RuntimeState, inp: TickInputs, *, toggle_event: bool
+) -> None:
+    state.ri_cut_enable = 0
+    state.ri_q_cmd = 0
+    state.ri_air_active = 0
+    state.ri_air_cmd = 0
+    state.ri_ign_active = 0
+    state.ri_suppress_trims = 0
+    state.integrator = 0
+    if not toggle_event:
+        return
+    if state.rearm_counter > 0:
+        state.abort_reason = AbortReason.REARM_ACTIVE
+        state.attempt_failed = 1
+        return
+    slot_from_ms = inp.current_map_slot  # 0..4 (invalid if outside)
+    reason = _check_gates(cal, slot_from_ms, inp)
+    if reason != AbortReason.NONE:
+        state.abort_reason = reason
+        state.attempt_failed = 1
+        return
+    state.phase = Phase.ACTIVE
+    state.abort_reason = AbortReason.NONE
+    state.active_slot = slot_from_ms
+    state.attempt_failed = 0
+    state.integrator = 0
+    state.ri_q_cmd = 0
+    state.ri_air_cmd = 0
+    state.rearm_counter = REARM_TICKS
+    state.mil_counter = MIL_FLASH_TICKS
+    state.misfire_owned = 1
+    state.misfire_release_req = 0
+
+
+def _update_active_control(cal: Calibration, state: RuntimeState, inp: TickInputs) -> None:
+    slot = cal.slots[state.active_slot]
+    state.target_rpm_native = slot.target_rpm_native
+    state.ri_ign_cmd = slot.fixed_ign_cmd
+
+    # Ramp air_cmd smoothly toward slot.air_add_native.
+    if state.ri_air_cmd < slot.air_add_native:
+        state.ri_air_cmd = min(slot.air_add_native, state.ri_air_cmd + AIR_RAMP_IN_STEP)
+    elif state.ri_air_cmd > slot.air_add_native:
+        state.ri_air_cmd = max(slot.air_add_native, state.ri_air_cmd - AIR_RAMP_OUT_STEP)
+
+    # PI controller for cut fraction q in 0..cal.q_max.
+    err = int(inp.rpm_native) - int(slot.target_rpm_native)
+    state.rpm_error = _clamp(err, -32768, 32767)
+    p_term = (err * cal.kp_q8) >> 4
+    i_max = cal.q_max << 8
+    cand_i = _clamp(state.integrator + err * cal.ki_q8, 0, i_max)
+    q_unsat = p_term + (cand_i >> 8)
+    q_target = _clamp(q_unsat, 0, cal.q_max)
+    # Anti-windup: accept integrator update unless pushing further into saturation.
+    if not ((q_unsat > cal.q_max and err > 0) or (q_unsat < 0 and err < 0)):
+        state.integrator = cand_i
+
+    # Rate-limit q_cmd toward q_target.
+    if q_target > state.ri_q_cmd:
+        state.ri_q_cmd = min(q_target, state.ri_q_cmd + Q_RATE_LIMIT)
+    elif q_target < state.ri_q_cmd:
+        state.ri_q_cmd = max(q_target, state.ri_q_cmd - Q_RATE_LIMIT)
+    state.ri_q_cmd = _clamp(state.ri_q_cmd, 0, cal.q_max)
+
+    state.ri_cut_enable = 1
+    state.ri_air_active = 1 if state.ri_air_cmd > 0 else 0
+    state.ri_ign_active = 1
+    state.ri_suppress_trims = 1
+
+
+def _step_active(
+    cal: Calibration, state: RuntimeState, inp: TickInputs, *, toggle_event: bool
+) -> None:
+    # Live slot change once Map Switching menu closes.
+    target_slot = state.active_slot
+    if not inp.menu_open and inp.current_map_slot != state.active_slot:
+        target_slot = inp.current_map_slot
+
+    reason = AbortReason.USER_TOGGLE_OFF if toggle_event else _check_gates(cal, target_slot, inp)
+    if reason != AbortReason.NONE:
+        state.phase = Phase.RAMP_OUT
+        state.abort_reason = reason
+        state.ri_cut_enable = 0
+        state.ri_q_cmd = 0
+        state.ri_ign_active = 0
+        state.integrator = 0
+        state.rearm_counter = REARM_TICKS
+        if state.misfire_owned:
+            state.misfire_release_req = 1
+        if reason == AbortReason.USER_TOGGLE_OFF:
+            state.mil_counter = MIL_FLASH_TICKS
+        return
+    state.active_slot = target_slot
+    _update_active_control(cal, state, inp)
+
+
+def _step_ramp_out(state: RuntimeState) -> None:
+    state.ri_cut_enable = 0
+    state.ri_q_cmd = 0
+    state.ri_ign_active = 0
+    state.integrator = 0
+    if state.ri_air_cmd > AIR_RAMP_OUT_STEP:
+        state.ri_air_cmd -= AIR_RAMP_OUT_STEP
+        state.ri_air_active = 1
+        state.ri_suppress_trims = 1
+        return
+    state.ri_air_cmd = 0
+    state.ri_air_active = 0
+    state.phase = Phase.COOLDOWN
+    state.cooldown_counter = COOLDOWN_TICKS
+    state.ri_suppress_trims = 1
+
+
+def _step_cooldown(state: RuntimeState) -> None:
+    state.ri_cut_enable = 0
+    state.ri_q_cmd = 0
+    state.ri_air_cmd = 0
+    state.ri_air_active = 0
+    state.ri_ign_active = 0
+    if state.cooldown_counter > 0:
+        state.cooldown_counter -= 1
+        state.ri_suppress_trims = 1
+    elif not state.misfire_owned:
+        state.ri_suppress_trims = 0
+        state.phase = Phase.IDLE
+    else:
+        state.ri_suppress_trims = 1
+
+
+def _fail_closed_corrupt_phase(state: RuntimeState) -> None:
+    state.phase = Phase.IDLE
+    state.ri_cut_enable = 0
+    state.ri_q_cmd = 0
+    state.ri_air_cmd = 0
+    state.ri_air_active = 0
+    state.ri_ign_active = 0
+    state.ri_suppress_trims = 0
+    if state.misfire_owned:
+        state.misfire_release_req = 1
+
+
+def _publish_status_flags(state: RuntimeState, inp: TickInputs) -> None:
+    status = STATUS_CONFIG_VALID
+    if state.phase == Phase.ACTIVE:
+        status |= STATUS_ACTIVE_ACTUATING
+    if inp.pn_ok:
+        status |= STATUS_PN_OK
+    if inp.stationary_ok:
+        status |= STATUS_STATIONARY_OK
+    if inp.resume_accel_held:
+        status |= STATUS_BUTTON_HELD
+    if state.attempt_failed:
+        status |= STATUS_ATTEMPT_FAILED
+    if state.misfire_owned:
+        status |= STATUS_MISFIRE_OWNED
+    state.flags_status = status
 
 
 def step_tick(
@@ -330,196 +526,24 @@ def step_tick(
 
     # Invalid configuration forces immediate fail-closed exit.
     if cal is None or not cal.is_valid():
-        state.phase = Phase.IDLE
-        state.abort_reason = AbortReason.CONFIG_INVALID
-        state.ri_cut_enable = 0
-        state.ri_q_cmd = 0
-        state.ri_air_active = 0
-        state.ri_air_cmd = 0
-        state.ri_ign_active = 0
-        state.ri_suppress_trims = 0
-        state.integrator = 0
-        state.hold_counter = 0
-        state.attempt_failed = 0
-        if state.misfire_owned:
-            state.misfire_release_req = 1
-        state.flags_status = (
-            (STATUS_PN_OK if inp.pn_ok else 0)
-            | (STATUS_STATIONARY_OK if inp.stationary_ok else 0)
-            | (STATUS_MISFIRE_OWNED if state.misfire_owned else 0)
-        )
+        _fail_closed_invalid_config(state, inp)
         return
 
     # Button handling: RESUME/ACCEL ignored while menu is open or MAIN is ON.
-    btn_eligible = (
-        inp.resume_accel_held and not inp.menu_open and not inp.ascd_main_on and inp.rl_phase == 0
-    )
-    if not inp.resume_accel_held:
-        state.btn_latched = 0
-        state.hold_counter = 0
-        state.attempt_failed = 0
+    toggle_event = _update_toggle_button(state, inp)
 
-    toggle_event = False
-    if btn_eligible and not state.btn_latched:
-        if state.hold_counter < 0xFFFF:
-            state.hold_counter += 1
-        if state.hold_counter >= HOLD_TICKS:
-            state.btn_latched = 1
-            state.hold_counter = 0
-            toggle_event = True
-    elif not btn_eligible:
-        state.hold_counter = 0
-
-    slot_from_ms = inp.current_map_slot  # 0..4 (invalid if outside)
-
-    if state.phase == Phase.IDLE:
-        state.ri_cut_enable = 0
-        state.ri_q_cmd = 0
-        state.ri_air_active = 0
-        state.ri_air_cmd = 0
-        state.ri_ign_active = 0
-        state.ri_suppress_trims = 0
-        state.integrator = 0
-        if toggle_event:
-            if state.rearm_counter > 0:
-                state.abort_reason = AbortReason.REARM_ACTIVE
-                state.attempt_failed = 1
-            else:
-                reason = _check_gates(cal, slot_from_ms, inp)
-                if reason == AbortReason.NONE:
-                    state.phase = Phase.ACTIVE
-                    state.abort_reason = AbortReason.NONE
-                    state.active_slot = slot_from_ms
-                    state.attempt_failed = 0
-                    state.integrator = 0
-                    state.ri_q_cmd = 0
-                    state.ri_air_cmd = 0
-                    state.rearm_counter = REARM_TICKS
-                    state.mil_counter = MIL_FLASH_TICKS
-                    state.misfire_owned = 1
-                    state.misfire_release_req = 0
-                else:
-                    state.abort_reason = reason
-                    state.attempt_failed = 1
-
-    elif state.phase == Phase.ACTIVE:
-        # Live slot change once Map Switching menu closes.
-        target_slot = state.active_slot
-        if not inp.menu_open and slot_from_ms != state.active_slot:
-            target_slot = slot_from_ms
-
-        reason = (
-            AbortReason.USER_TOGGLE_OFF if toggle_event else _check_gates(cal, target_slot, inp)
-        )
-        if reason != AbortReason.NONE:
-            state.phase = Phase.RAMP_OUT
-            state.abort_reason = reason
-            state.ri_cut_enable = 0
-            state.ri_q_cmd = 0
-            state.ri_ign_active = 0
-            state.integrator = 0
-            state.rearm_counter = REARM_TICKS
-            if state.misfire_owned:
-                state.misfire_release_req = 1
-            if reason == AbortReason.USER_TOGGLE_OFF:
-                state.mil_counter = MIL_FLASH_TICKS
-        else:
-            state.active_slot = target_slot
-            slot = cal.slots[state.active_slot]
-            state.target_rpm_native = slot.target_rpm_native
-            state.ri_ign_cmd = slot.fixed_ign_cmd
-
-            # Ramp air_cmd smoothly toward slot.air_add_native.
-            if state.ri_air_cmd < slot.air_add_native:
-                state.ri_air_cmd = min(
-                    slot.air_add_native,
-                    state.ri_air_cmd + AIR_RAMP_IN_STEP,
-                )
-            elif state.ri_air_cmd > slot.air_add_native:
-                state.ri_air_cmd = max(
-                    slot.air_add_native,
-                    state.ri_air_cmd - AIR_RAMP_OUT_STEP,
-                )
-
-            # PI controller for cut fraction q in 0..cal.q_max.
-            err = int(inp.rpm_native) - int(slot.target_rpm_native)
-            state.rpm_error = _clamp(err, -32768, 32767)
-            p_term = (err * cal.kp_q8) >> 4
-            i_max = cal.q_max << 8
-            cand_i = _clamp(state.integrator + err * cal.ki_q8, 0, i_max)
-            q_unsat = p_term + (cand_i >> 8)
-            q_target = _clamp(q_unsat, 0, cal.q_max)
-            # Anti-windup: accept integrator update unless pushing further into saturation.
-            if not ((q_unsat > cal.q_max and err > 0) or (q_unsat < 0 and err < 0)):
-                state.integrator = cand_i
-
-            # Rate-limit q_cmd toward q_target.
-            if q_target > state.ri_q_cmd:
-                state.ri_q_cmd = min(q_target, state.ri_q_cmd + Q_RATE_LIMIT)
-            elif q_target < state.ri_q_cmd:
-                state.ri_q_cmd = max(q_target, state.ri_q_cmd - Q_RATE_LIMIT)
-            state.ri_q_cmd = _clamp(state.ri_q_cmd, 0, cal.q_max)
-
-            state.ri_cut_enable = 1
-            state.ri_air_active = 1 if state.ri_air_cmd > 0 else 0
-            state.ri_ign_active = 1
-            state.ri_suppress_trims = 1
-
-    elif state.phase == Phase.RAMP_OUT:
-        state.ri_cut_enable = 0
-        state.ri_q_cmd = 0
-        state.ri_ign_active = 0
-        state.integrator = 0
-        if state.ri_air_cmd > AIR_RAMP_OUT_STEP:
-            state.ri_air_cmd -= AIR_RAMP_OUT_STEP
-            state.ri_air_active = 1
-            state.ri_suppress_trims = 1
-        else:
-            state.ri_air_cmd = 0
-            state.ri_air_active = 0
-            state.phase = Phase.COOLDOWN
-            state.cooldown_counter = COOLDOWN_TICKS
-            state.ri_suppress_trims = 1
-
-    elif state.phase == Phase.COOLDOWN:
-        state.ri_cut_enable = 0
-        state.ri_q_cmd = 0
-        state.ri_air_cmd = 0
-        state.ri_air_active = 0
-        state.ri_ign_active = 0
-        if state.cooldown_counter > 0:
-            state.cooldown_counter -= 1
-            state.ri_suppress_trims = 1
-        elif not state.misfire_owned:
-            state.ri_suppress_trims = 0
-            state.phase = Phase.IDLE
-        else:
-            state.ri_suppress_trims = 1
-
+    phase: int = state.phase
+    if phase == Phase.IDLE:
+        _step_idle(cal, state, inp, toggle_event=toggle_event)
+    elif phase == Phase.ACTIVE:
+        _step_active(cal, state, inp, toggle_event=toggle_event)
+    elif phase == Phase.RAMP_OUT:
+        _step_ramp_out(state)
+    elif phase == Phase.COOLDOWN:
+        _step_cooldown(state)
     else:
         # Corrupt phase fails closed immediately.
-        state.phase = Phase.IDLE
-        state.ri_cut_enable = 0
-        state.ri_q_cmd = 0
-        state.ri_air_cmd = 0
-        state.ri_air_active = 0
-        state.ri_ign_active = 0
-        state.ri_suppress_trims = 0
-        if state.misfire_owned:
-            state.misfire_release_req = 1
+        _fail_closed_corrupt_phase(state)
 
     # Publish consolidated status flags byte.
-    status = STATUS_CONFIG_VALID
-    if state.phase == Phase.ACTIVE:
-        status |= STATUS_ACTIVE_ACTUATING
-    if inp.pn_ok:
-        status |= STATUS_PN_OK
-    if inp.stationary_ok:
-        status |= STATUS_STATIONARY_OK
-    if inp.resume_accel_held:
-        status |= STATUS_BUTTON_HELD
-    if state.attempt_failed:
-        status |= STATUS_ATTEMPT_FAILED
-    if state.misfire_owned:
-        status |= STATUS_MISFIRE_OWNED
-    state.flags_status = status
+    _publish_status_flags(state, inp)

@@ -100,4 +100,4 @@ def test_unreviewed_layout_and_record_type_fail_closed(jk08a_target):
     source = bytearray(jk08a_target.stock_image.data)
     source[layout.mailbox_record_address - 25 * 4] = 0xA3
     with pytest.raises(ValueError, match="unreviewed stock HCAN1 record type"):
-        can_telemetry_compose._validated_configuration(None, layout=layout, base=source)
+        can_telemetry_compose._validated_configuration(None, layout=layout, base=bytes(source))
