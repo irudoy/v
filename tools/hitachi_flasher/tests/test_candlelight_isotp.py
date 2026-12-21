@@ -715,7 +715,8 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
     assert dev_stock.read_sizes == [24]
     bus_stock.close()
 
-    # 3) open_native_gs_usb_bus skips hung EP0 ghost without releasing it and opens live device.
+    # 3) open_native_gs_usb_bus skips hung EP0 ghost without releasing it, leaves non-target live_dev0
+    #    untouched (read-only BT_CONST only, zero MODE(RESET)), and opens target channel="1".
     unblock = threading.Event()
     released: list[int] = []
 
@@ -727,19 +728,61 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
             unblock.wait(2.0)
             return b""
 
-    live_dev = _FakeUsbDev(GS_CAN_MODE_HW_TIMESTAMP | GS_CAN_FEATURE_BATCH_RX, [], bus=128, address=3)
+    live_dev0 = _FakeUsbDev(GS_CAN_MODE_HW_TIMESTAMP | GS_CAN_FEATURE_BATCH_RX, [], bus=128, address=1)
+    live_dev1 = _FakeUsbDev(GS_CAN_MODE_HW_TIMESTAMP | GS_CAN_FEATURE_BATCH_RX, [], bus=128, address=3)
     try:
         with (
             patch.dict("sys.modules", {"usb": object(), "usb.core": object()}),
-            patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[_HungDev(), live_dev]),
+            patch(
+                "tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices",
+                return_value=[_HungDev(), live_dev0, live_dev1],
+            ),
             patch(
                 "tools.hitachi_flasher.candlelight_isotp._claim_usb_interface",
                 side_effect=lambda d: (lambda addr=d.address: released.append(addr)),
             ),
         ):
-            opened = open_native_gs_usb_bus(channel="0", bitrate=500_000, ep0_hard_timeout_s=0.08, macos_ep1_recover=False)
-            assert opened.usb_dev is live_dev
+            opened = open_native_gs_usb_bus(channel="1", bitrate=500_000, ep0_hard_timeout_s=0.08, macos_ep1_recover=False)
+            assert opened.usb_dev is live_dev1
+            assert live_dev0.ctrl_calls == []  # non-target live adapter was NOT reset
             opened.close()
-        assert released == [3]
+        assert released == [1, 3]
+
+        # 4) Hung SET_INTERFACE(0, 0) during EP1 IN timeout recovery raises TransportDisconnectedError
+        #    and skips release_fn() on close().
+        hung_alt_released: list[bool] = []
+        dev_hung_alt = _FakeUsbDev(GS_CAN_MODE_HW_TIMESTAMP, [_FakeUsbTimeout("timed out")])
+        bus_hung_alt = NativeGsUsbBus(
+            dev_hung_alt,
+            bitrate=500_000,
+            release_fn=lambda: hung_alt_released.append(True),
+            ep0_hard_timeout_s=0.08,
+            macos_ep1_recover=False,
+        )
+        bus_hung_alt._macos_ep1_recover = True
+        dev_hung_alt.set_interface_altsetting = lambda _i, _a: unblock.wait(2.0)  # type: ignore[method-assign]
+        with pytest.raises(TransportDisconnectedError):
+            bus_hung_alt.recv(0.05)
+        bus_hung_alt.close()
+        assert hung_alt_released == []
+
+        # 5) Hung MODE(START) inside __init__ raises TransportError without calling release_fn().
+        hung_start_released: list[bool] = []
+
+        class _HungStartDev(_FakeUsbDev):
+            def ctrl_transfer(self, bm: int, breq: int, wval: int, widx: int, data_or_len: Any, timeout: int | None = None) -> Any:
+                if bm == 0x41 and breq == GS_USB_BREQ_MODE and struct.unpack("<II", bytes(data_or_len))[0] == GS_CAN_MODE_START:
+                    unblock.wait(2.0)
+                return super().ctrl_transfer(bm, breq, wval, widx, data_or_len, timeout=timeout)
+
+        with pytest.raises(TransportError):
+            NativeGsUsbBus(
+                _HungStartDev(GS_CAN_MODE_HW_TIMESTAMP, []),
+                bitrate=500_000,
+                release_fn=lambda: hung_start_released.append(True),
+                ep0_hard_timeout_s=0.08,
+                macos_ep1_recover=False,
+            )
+        assert hung_start_released == []
     finally:
         unblock.set()

@@ -1207,9 +1207,11 @@ class NativeGsUsbBus:
         self._release_fn = release_fn
         self._ep0_hard_timeout_s = ep0_hard_timeout_s
         self._ctrl_lock = threading.Lock()
+        self._tx_lock = threading.Lock()
         self._tx_seq = 0
         self._rx_queue: deque[CanFrame] = deque()
         self._closed = False
+        self._ep0_hung = False
         self.device_flags = 0
         self._hw_timestamps = False
         self._batch_rx_enabled = False
@@ -1217,9 +1219,14 @@ class NativeGsUsbBus:
 
         try:
             self._configure_and_start(flags=flags, bt_const=bt_const)
+        except _UsbControlTransferHungError as exc:
+            self._closed = True
+            self._ep0_hung = True
+            self._release_fn = None
+            raise TransportError(str(exc)) from exc
         except Exception:
             self._closed = True
-            if self._release_fn is not None:
+            if self._release_fn is not None and not self._ep0_hung:
                 try:
                     self._release_fn()
                 except Exception:
@@ -1272,12 +1279,12 @@ class NativeGsUsbBus:
 
     def _configure_and_start(self, *, flags: int | None, bt_const: tuple[int, ...] | None) -> None:
         if bt_const is None:
-            self._ctrl_out(GS_USB_BREQ_HOST_FORMAT, struct.pack("<I", 0x0000BEEF), w_value=1)
-            self._ctrl_out(GS_USB_BREQ_MODE, _MODE_STRUCT.pack(GS_CAN_MODE_RESET, 0))
             bt_raw = self._ctrl_in(GS_USB_BREQ_BT_CONST, _BT_CONST_STRUCT.size)
             if len(bt_raw) != _BT_CONST_STRUCT.size:
                 raise TransportError(f"unexpected GS_USB_BREQ_BT_CONST length {len(bt_raw)}")
             bt_const = _BT_CONST_STRUCT.unpack(bt_raw)
+        self._ctrl_out(GS_USB_BREQ_HOST_FORMAT, struct.pack("<I", 0x0000BEEF), w_value=1)
+        self._ctrl_out(GS_USB_BREQ_MODE, _MODE_STRUCT.pack(GS_CAN_MODE_RESET, 0))
         (
             feature,
             fclk_can,
@@ -1323,7 +1330,7 @@ class NativeGsUsbBus:
         set_alt = getattr(self._dev, "set_interface_altsetting", None)
         if not callable(set_alt):
             return
-        with self._ctrl_lock:
+        with self._tx_lock, self._ctrl_lock:
             if self._closed:
                 return
             try:
@@ -1336,6 +1343,9 @@ class NativeGsUsbBus:
                     )
                 else:
                     set_alt(0, 0)
+            except _UsbControlTransferHungError as exc:
+                self._ep0_hung = True
+                raise TransportDisconnectedError(str(exc)) from exc
             except Exception as exc:
                 logger.debug("gs_usb EP1 IN SET_INTERFACE(0,0) recovery failed: %s", exc)
 
@@ -1348,16 +1358,19 @@ class NativeGsUsbBus:
         payload = bytes(frame.data)
         dlc = min(len(payload), 8)
         padded = payload[:8].ljust(8, b"\x00")
-        echo_id = self._tx_seq & 0x7FFFFFFF
-        self._tx_seq = (self._tx_seq + 1) & 0x7FFFFFFF
-        if self._hw_timestamps:
-            wire = _FRAME_TS_STRUCT.pack(echo_id, raw_id, dlc, self.channel, 0, 0, padded, 0)
-        else:
-            wire = _FRAME_NO_TS_STRUCT.pack(echo_id, raw_id, dlc, self.channel, 0, 0, padded)
-        try:
-            self._dev.write(GS_USB_ENDPOINT_OUT, wire, timeout=1000)
-        except Exception as exc:
-            raise TransportDisconnectedError(f"gs_usb send failed: {exc}") from exc
+        with self._tx_lock:
+            if self._closed:
+                raise TransportDisconnectedError("gs_usb bus is closed")
+            echo_id = self._tx_seq & 0x7FFFFFFF
+            self._tx_seq = (self._tx_seq + 1) & 0x7FFFFFFF
+            if self._hw_timestamps:
+                wire = _FRAME_TS_STRUCT.pack(echo_id, raw_id, dlc, self.channel, 0, 0, padded, 0)
+            else:
+                wire = _FRAME_NO_TS_STRUCT.pack(echo_id, raw_id, dlc, self.channel, 0, 0, padded)
+            try:
+                self._dev.write(GS_USB_ENDPOINT_OUT, wire, timeout=1000)
+            except Exception as exc:
+                raise TransportDisconnectedError(f"gs_usb send failed: {exc}") from exc
 
     def recv(self, timeout_s: float) -> CanFrame | None:
         if self._closed:
@@ -1431,6 +1444,9 @@ class NativeGsUsbBus:
             return
         self._closed = True
         self._rx_queue.clear()
+        if self._ep0_hung:
+            self._release_fn = None
+            return
         try:
             with self._ctrl_lock:
                 _ctrl_transfer_bounded(
@@ -1445,6 +1461,7 @@ class NativeGsUsbBus:
                 )
         except _UsbControlTransferHungError as exc:
             logger.warning("%s", exc)
+            self._ep0_hung = True
             self._release_fn = None
             return
         except Exception:
@@ -1501,26 +1518,7 @@ def open_native_gs_usb_bus(
             continue
 
         try:
-            _ctrl_transfer_bounded(
-                dev,
-                USB_REQ_VENDOR_IFACE_OUT,
-                GS_USB_BREQ_HOST_FORMAT,
-                1,
-                0,
-                struct.pack("<I", 0x0000BEEF),
-                timeout_ms=500,
-                hard_timeout_s=ep0_hard_timeout_s,
-            )
-            _ctrl_transfer_bounded(
-                dev,
-                USB_REQ_VENDOR_IFACE_OUT,
-                GS_USB_BREQ_MODE,
-                0,
-                0,
-                _MODE_STRUCT.pack(GS_CAN_MODE_RESET, 0),
-                timeout_ms=500,
-                hard_timeout_s=ep0_hard_timeout_s,
-            )
+            # Read-only liveness/capability probe so non-target live adapters are never reset.
             bt_raw = bytes(
                 _ctrl_transfer_bounded(
                     dev,
