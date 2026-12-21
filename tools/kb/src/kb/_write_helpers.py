@@ -1,15 +1,24 @@
 """Constants, parsing, link/source joining, and ledger selection helpers for `kb.write`."""
 
+from __future__ import annotations
+
+import contextlib
 import copy
 import re
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-from kb import checks, ledger_projection, match, refs, repo, store, tokens, vocab
+from kb import checks, match, repo, store, tokens, vocab
 from kb.repo import KbError
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
+
+    from kb.model import Meaning, Model, Symbol
+
 # The keys of each operation of a batch besides `cmd`, and those it requires.
-COMMANDS = {
+COMMANDS: dict[str, tuple[str, ...]] = {
     "new": ("kind", "symbol", "slug", "name", "evidence", "level", "note"),
     "set": ("ref", "layout", "keys", "unset"),
     "bind": ("meaning", "symbol", "evidence", "from", "level", "note"),
@@ -26,7 +35,7 @@ COMMANDS = {
     "rebase-reviews": ("layout", "from_l0", "reasons_reviewed"),
     "resolve-step": ("chain", "order", "note", "step_sha256"),
 }
-REQUIRED = {
+REQUIRED: dict[str, tuple[str, ...]] = {
     "new": ("kind",),
     "set": ("ref",),
     "bind": ("meaning", "symbol"),
@@ -48,9 +57,11 @@ SEARCH = ("method", "target", "count")
 REGISTRIES = repo.STATE / "cache" / "registries.json"
 # The keys of a link besides its type, target, and evidence, and those that
 # choose among the links of one type and target.
-LINK_KEYS = {name: spec for name, spec in store.LINK.keys if name not in ("type", "to", "evidence")}
+LINK_KEYS: dict[str, Any] = {
+    name: spec for name, spec in store.LINK.keys if name not in ("type", "to", "evidence")
+}
 LINK_CHOICE = ("slot", "offset")
-LINK_VOCABULARY = {
+LINK_VOCABULARY: dict[str, tuple[str, ...] | frozenset[str]] = {
     "relies": vocab.RELIES,
     "reverse_relies": vocab.RELIES,
     "supports": vocab.SUPPORTS,
@@ -67,12 +78,14 @@ MEANING_OWNED = ("retired", "former", *(name for name, _ in store.ARRAYS))
 # The keys of every feature target (tools/kb/SPEC.md, section 7.9); a target
 # also takes the keys that a target of its feature states.
 TARGET_KEYS = ("layout", "status", "note", "basis", "requires", "unsupported")
-FEATURE_TARGET_KEYS = {
+FEATURE_TARGET_KEYS: dict[str, tuple[str, ...]] = {
     "map_switching": ("cruise_free", "eeprom_persistence"),
     "can_telemetry": ("image_mailboxes",),
 }
 ENTRY_OWNED = ("layout", "address", "name", "former")
-SYMBOL_KEYS = {name: spec for name, spec in store.SYMBOL.keys if name not in ENTRY_OWNED}
+SYMBOL_KEYS: dict[str, Any] = {
+    name: spec for name, spec in store.SYMBOL.keys if name not in ENTRY_OWNED
+}
 # The keys of a meaning file that a merge joins by their own rules; the other
 # keys move into a file that lacks them.
 JOINED = ("symbol", "status", "link", "analog", "former", "home", "source")
@@ -91,35 +104,36 @@ REFERENCE = re.compile(
 CITATION = re.compile(r"\[\[(?P<ref>[^\[\]]+)\]\]")
 
 
-def parse_evidence(text):
+def parse_evidence(text: str) -> dict[str, Any]:
     """An evidence item from a TOML inline table, with or without its braces."""
     body = text.strip()
     if not body.startswith("{"):
         body = "{" + body + "}"
     try:
-        return tomllib.loads(f"item = {body}")["item"]
+        item = tomllib.loads(f"item = {body}")["item"]
     except tomllib.TOMLDecodeError as error:
         raise KbError(f"evidence {text!r} is no TOML inline table: {error}", code=2) from None
+    return dict(item) if isinstance(item, dict) else item
 
 
-def parse_assignments(texts):
+def parse_assignments(texts: Iterable[str]) -> tuple[dict[str, Any], list[str]]:
     """(keys, unset) of `<key>=<value>` arguments: a value is a TOML value or
     else a string, an empty value unsets its key, and a dotted key names a key
     of a table."""
-    keys, unset = {}, []
+    keys: dict[str, Any] = {}
+    unset: list[str] = []
     for text in texts:
-        name, sign, value = text.partition("=")
+        name, sign, raw_value = text.partition("=")
         parts = name.strip().split(".")
         if not sign or not all(store.BARE_KEY.fullmatch(part) for part in parts):
             raise KbError(f"{text!r} is not <key>=<value> with a bare or dotted key", code=2)
-        if not value:
+        if not raw_value:
             unset.append(".".join(parts))
             continue
-        try:
-            value = tomllib.loads(f"value = {value}")["value"]
-        except tomllib.TOMLDecodeError:
-            pass
-        table = keys
+        value: Any = raw_value
+        with contextlib.suppress(tomllib.TOMLDecodeError):
+            value = tomllib.loads(f"value = {raw_value}")["value"]
+        table: Any = keys
         for part in parts[:-1]:
             table = table.setdefault(part, {})
             if not isinstance(table, dict):
@@ -132,7 +146,7 @@ def parse_assignments(texts):
     return keys, unset
 
 
-def read_batch(path):
+def read_batch(path: Path) -> list[dict[str, Any]]:
     """The operations of a batch file: an array of `[[op]]` tables."""
     try:
         document = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -147,7 +161,7 @@ def read_batch(path):
     return ops
 
 
-def evidence_item(item):
+def evidence_item(item: object) -> dict[str, Any]:
     """A copy of a stated evidence item; exit code 2 when it lacks a key of its
     kind or has a key outside section 7.6."""
     if not isinstance(item, dict):
@@ -160,7 +174,7 @@ def evidence_item(item):
             code=2,
         )
     kind = item.get("kind")
-    if kind not in vocab.EVIDENCE_KINDS:
+    if not isinstance(kind, str) or kind not in vocab.EVIDENCE_KINDS:
         raise KbError(
             f"evidence kind {kind!r}; the kinds are {', '.join(vocab.EVIDENCE_KINDS)}", code=2
         )
@@ -175,9 +189,9 @@ def evidence_item(item):
     return dict(item)
 
 
-def summary(item):
+def summary(item: Mapping[str, Any]) -> str:
     """One line of an evidence item: its kind and keys, without prose."""
-    parts = [item["kind"]]
+    parts = [str(item["kind"])]
     parts += [
         f"{key} {item[key]}"
         for key in vocab.EVIDENCE_KEYS
@@ -186,7 +200,13 @@ def summary(item):
     return " ".join(parts)
 
 
-def renamed(value, others, kind, target, key=None):
+def renamed(
+    value: Any,  # noqa: ANN401
+    others: set[str] | frozenset[str],
+    kind: str,
+    target: str,
+    key: str | None = None,
+) -> tuple[Any, int]:
     """(value, count): a value of an entity file with each reference to a name
     of `others` of `kind` naming `target` instead, and the count of the
     references it rewrites. A reference is a whole string `<name>/<kind>`
@@ -195,26 +215,28 @@ def renamed(value, others, kind, target, key=None):
     if key in ("former", "research"):
         return value, 0
     if isinstance(value, dict):
-        found, count = {}, 0
+        found_dict: dict[str, Any] = {}
+        count = 0
         for name, item in value.items():
-            found[name], added = renamed(item, others, kind, target, name)
+            found_dict[name], added = renamed(item, others, kind, target, name)
             count += added
-        return found, count
+        return found_dict, count
     if isinstance(value, list):
-        found, count = [], 0
+        found_list: list[Any] = []
+        count = 0
         for item in value:
-            item, added = renamed(item, others, kind, target, key)
-            found.append(item)
+            rewritten_item, added = renamed(item, others, kind, target, key)
+            found_list.append(rewritten_item)
             count += added
-        return found, count
+        return found_list, count
     if not isinstance(value, str):
         return value, 0
     whole = REFERENCE.fullmatch(value)
     if whole and whole.group("name") in others and whole.group("kind") == kind:
-        return target + whole.group("rest"), 1
+        return target + str(whole.group("rest")), 1
     count = 0
 
-    def cite(found):
+    def cite(found: re.Match[str]) -> str:
         nonlocal count
         inner = REFERENCE.fullmatch(found.group("ref").strip())
         if (
@@ -230,12 +252,12 @@ def renamed(value, others, kind, target, key=None):
         ):
             count += 1
             return f"[[{target}{inner.group('rest') or ''}]]"
-        return found.group(0)
+        return str(found.group(0))
 
     return CITATION.sub(cite, value), count
 
 
-def _referenced_names(value, found, key=None):
+def _referenced_names(value: Any, found: set[str], key: str | None = None) -> None:  # noqa: ANN401
     """Add every entity name that `renamed` or `relocated` can rewrite in
     `value` to `found`."""
     if key in ("former", "research"):
@@ -252,14 +274,18 @@ def _referenced_names(value, found, key=None):
         return
     whole = REFERENCE.fullmatch(value)
     if whole:
-        found.add(whole.group("name"))
+        found.add(str(whole.group("name")))
     for citation in CITATION.finditer(value):
         inner = REFERENCE.fullmatch(citation.group("ref").strip())
         if inner:
-            found.add(inner.group("name"))
+            found.add(str(inner.group("name")))
 
 
-def relocated(value, moves, key=None):
+def relocated(
+    value: Any,  # noqa: ANN401
+    moves: Mapping[str, str],
+    key: str | None = None,
+) -> tuple[Any, int]:
     """(value, count): a value of an entity file with each reference of
     `moves` {old: new}, a whole string or a `[[...]]` citation, naming its new
     reference, and the count of the references it rewrites; `former` records
@@ -267,36 +293,38 @@ def relocated(value, moves, key=None):
     if key in ("former", "research"):
         return value, 0
     if isinstance(value, dict):
-        found, count = {}, 0
+        found_dict: dict[str, Any] = {}
+        count = 0
         for name, item in value.items():
-            found[name], added = relocated(item, moves, name)
+            found_dict[name], added = relocated(item, moves, name)
             count += added
-        return found, count
+        return found_dict, count
     if isinstance(value, list):
-        found, count = [], 0
+        found_list: list[Any] = []
+        count = 0
         for item in value:
-            item, added = relocated(item, moves, key)
-            found.append(item)
+            rewritten_item, added = relocated(item, moves, key)
+            found_list.append(rewritten_item)
             count += added
-        return found, count
+        return found_list, count
     if not isinstance(value, str):
         return value, 0
     if value in moves:
         return moves[value], 1
     count = 0
 
-    def cite(found):
+    def cite(found: re.Match[str]) -> str:
         nonlocal count
         new = moves.get(found.group("ref").strip())
         if new is None:
-            return found.group(0)
+            return str(found.group(0))
         count += 1
         return f"[[{new}]]"
 
     return CITATION.sub(cite, value), count
 
 
-def checked(spec, name, value):
+def checked(spec: Any, name: str, value: Any) -> Any:  # noqa: ANN401, C901
     """A value of the key `name` by the spec of its schema: an array of tables
     holds tables of its schema, a table takes the keys of its schema and an
     evidence item those of section 7.6, a hexadecimal or DID key takes an
@@ -334,7 +362,7 @@ def checked(spec, name, value):
     return value
 
 
-def _merged(held, value):
+def _merged(held: Any, value: Any) -> Any:  # noqa: ANN401
     """`value` over `held`: two tables join key by key, and another value
     replaces the held one."""
     if isinstance(held, dict) and isinstance(value, dict):
@@ -342,7 +370,7 @@ def _merged(held, value):
     return value
 
 
-def _bare(keys, subject, prefix=""):
+def _bare(keys: Mapping[str, Any], subject: str, prefix: str = "") -> None:
     """Refuse a key at any depth of `keys` that is no bare key; a quoted key
     of dotted bare parts names the nested key that it spells."""
     for name, value in keys.items():
@@ -359,16 +387,16 @@ def _bare(keys, subject, prefix=""):
                 _bare(item, subject, f"{prefix}{name}.")
 
 
-def _paths(keys, prefix=""):
+def _paths(keys: Mapping[str, Any], prefix: str = "") -> list[str]:
     """The dotted paths of the values that a table of keys writes."""
-    found = []
+    found: list[str] = []
     for name, value in keys.items():
         path = f"{prefix}{name}"
         found += _paths(value, f"{path}.") if isinstance(value, dict) and value else [path]
     return found
 
 
-def _unset(table, path, subject):
+def _unset(table: dict[str, Any], path: str, subject: str) -> None:
     """Remove the key of a dotted path from a table, and the tables that the
     removal empties; exit code 3 when the table lacks the key."""
     parts = path.split(".")
@@ -382,22 +410,27 @@ def _unset(table, path, subject):
         raise KbError(f"{subject} has no {path}", code=3)
     del tables[-1][parts[-1]]
     for part, parent, held in zip(
-        reversed(parts[:-1]), reversed(tables[:-1]), reversed(tables[1:])
+        reversed(parts[:-1]), reversed(tables[:-1]), reversed(tables[1:]), strict=True
     ):
         if held:
             break
         del parent[part]
 
 
-def _union(items, added):
-    return [*items, *(item for item in added if item not in items)]
+def _union(items: Iterable[Any], added: Iterable[Any]) -> list[Any]:
+    base = list(items)
+    return [*base, *(item for item in added if item not in base)]
 
 
-def _listed(value):
+def _listed(value: Any) -> list[Any]:  # noqa: ANN401
     return value if isinstance(value, list) else [value]
 
 
-def _retains(link, stated, unset):
+def _retains(
+    link: Mapping[str, Any],
+    stated: Mapping[str, Any],
+    unset: Iterable[str],
+) -> bool:
     """Whether a link of a result holds the entry that an operation stated:
     each scalar key agrees, each list keeps its items, and an unset key stays
     absent. A later join of the link may add list items."""
@@ -415,7 +448,7 @@ def _retains(link, stated, unset):
     return True
 
 
-def _contained(items, within):
+def _contained(items: Iterable[Any], within: Iterable[Any]) -> bool:
     """Whether `within` holds every item of `items`, counted with repeats."""
     remaining = list(within)
     for item in items:
@@ -425,11 +458,11 @@ def _contained(items, within):
     return True
 
 
-def _link_key(link):
+def _link_key(link: Mapping[str, Any]) -> tuple[Any, Any, Any, Any]:
     return link.get("type"), link.get("to"), link.get("slot"), link.get("offset")
 
 
-def _candidate(text, layout, note):
+def _candidate(text: object, layout: str, note: object) -> str | None:
     """The canonical location of the one candidate of a search that cannot be
     bound, which the note explains, or None."""
     if text in (None, ""):
@@ -442,7 +475,7 @@ def _candidate(text, layout, note):
     return f"{layout}:{place[1]:08x}"
 
 
-def _widen(link):
+def _widen(link: dict[str, Any]) -> None:
     """Extend the `layouts` of a link to the layouts of its evidence, so that
     the stored layouts are the layouts that the link states."""
     if "layouts" in link:
@@ -450,13 +483,13 @@ def _widen(link):
         link["layouts"] = _union(held, sorted(store.evidence_layouts(link) - set(held)))
 
 
-def joined_links(links, where="a file"):
+def joined_links(links: Iterable[Mapping[str, Any]], where: str = "a file") -> list[dict[str, Any]]:
     """Links with one entry for each type, target, slot, and offset whose
     other keys agree: the evidence of the entries joins in the order of its
     locations, their lists join, and the `layouts` of a joined link extend to
     its evidence layouts. Entries of one link with and without `layouts` are
     refused: their link would claim only the restricted union."""
-    found = []
+    found: list[dict[str, Any]] = []
     for link in links:
         mixed = next(
             (
@@ -500,7 +533,7 @@ def joined_links(links, where="a file"):
     return found
 
 
-def _addresses(document):
+def _addresses(document: Mapping[str, Any]) -> dict[str, int]:
     """{layout: address} of the symbol entries of an entity file."""
     return {
         entry["layout"]: int(entry["address"], 16)
@@ -509,11 +542,15 @@ def _addresses(document):
     }
 
 
-def _source_text(entry):
+def _source_text(entry: Mapping[str, Any]) -> str:
     return " ".join(f"{key}={entry[key]}" for key, _ in store.SOURCE.keys if key in entry)
 
 
-def joined_sources(held, added, pair):
+def joined_sources(
+    held: tuple[str, Sequence[dict[str, Any]], Mapping[str, int], set[str]],
+    added: tuple[str, Sequence[dict[str, Any]], Mapping[str, int], set[str]],
+    pair: str,
+) -> list[dict[str, Any]]:
     """The `[[source]]` entries of two sides that a merge or a move joins
     (tools/kb/SPEC.md, section 7.8). A side is (label, entries, addresses,
     gained): its entries, the address of its symbol on each of its layouts,
@@ -544,29 +581,39 @@ def joined_sources(held, added, pair):
                     "join keeps neither, and the stale binding is corrected first",
                     code=3,
                 )
-    for (label, entries, _, _), (other, _, addresses, _) in (sides, sides[::-1]):
+    for (label, entries, _, _), (other_label, _, addresses, _) in (sides, sides[::-1]):
         for entry in entries:
             found = FUNCTION_ANCHOR.fullmatch(str(entry.get("anchor", "")))
-            address = addresses.get(entry.get("layout"))
+            entry_layout = entry.get("layout")
+            address = addresses.get(entry_layout) if isinstance(entry_layout, str) else None
             if found and address is not None and int(found["address"], 16) != address:
                 raise KbError(
                     f"{pair}: the source anchor {_source_text(entry)} of {label} names "
-                    f"{entry['layout']}:{int(found['address'], 16):08x}, and {other} has "
+                    f"{entry['layout']}:{int(found['address'], 16):08x}, and {other_label} has "
                     f"{entry['layout']}:{address:08x}",
                     code=3,
                 )
     return _union(list(held[1]), added[1])
 
 
-def _selection_row(model, key, registry, order):
+def _selection_row(
+    model: Model,
+    key: str,
+    registry: str,
+    order: int,
+) -> tuple[Meaning, Symbol, Path, dict[str, Any]]:
     """The unique owned row of an existing compatible symbol."""
-    from kb import write
+    from kb import write  # noqa: PLC0415
 
     meaning = next((entry for entry in model.meanings if entry.key == key), None)
-    symbol = meaning and meaning.symbols.get("7mfk")
-    if symbol is None or symbol.kind not in write.ledger_projection.REGISTRY_KINDS[registry]:
+    symbol = meaning.symbols.get("7mfk") if meaning is not None else None
+    if (
+        meaning is None
+        or symbol is None
+        or symbol.kind not in write.ledger_projection.REGISTRY_KINDS[registry]
+    ):
         raise KbError(f"{key}: ledger selection has no compatible 7mfk symbol", code=3)
-    rows = []
+    rows: list[tuple[Path, dict[str, Any], Any]] = []
     for kind, name, markers, src in model.stash.get("ledger_rows", ()):
         owner = model.files[kind, name][0]
         rows.extend(
@@ -585,13 +632,19 @@ def _selection_row(model, key, registry, order):
     return meaning, symbol, path, marker
 
 
-def _selection(model, key, registry, order, item):
+def _selection(  # noqa: C901
+    model: Model,
+    key: str,
+    registry: str,
+    order: int,
+    item: Mapping[str, Any],
+) -> tuple[Path, dict[str, Any]]:
     """The unique owned row and native relation that a selector can select.
 
     Each candidate uses the ledger projector's direction and claim validator
     in isolation; merged registry claims cannot supply a native claim.
     """
-    from kb import write
+    from kb import write  # noqa: PLC0415
 
     meaning, symbol, path, marker = _selection_row(model, key, registry, order)
     column = next(
@@ -610,13 +663,14 @@ def _selection(model, key, registry, order, item):
     isolated = copy.copy(model)
     isolated.self_links = []
 
-    def matches(link):
+    def matches(link: Any) -> bool:  # noqa: ANN401
         isolated.links = [link]
         try:
             write.ledger_projection.dependency(isolated, symbol, item)
-            return True
         except KbError:
             return False
+        else:
+            return True
 
     candidates = [
         link
@@ -632,7 +686,7 @@ def _selection(model, key, registry, order, item):
             f"{key}: ledger dependency needs one relation, found {len(candidates)}", code=3
         )
     [relation] = candidates
-    native = []
+    native: list[dict[str, Any]] = []
     for subject, src in model.files.values():
         if subject is not owner:
             continue
@@ -643,7 +697,7 @@ def _selection(model, key, registry, order, item):
                 entry.get("type") == relation.type
                 and found is not None
                 and found.group("kind") == other.kind
-                and found.group("name") in write.Change._names(other)
+                and found.group("name") in write.Change._names(other)  # noqa: SLF001
                 and entry.get("slot") == relation.slot
                 and (entry.get("offset", 0) if relation.type == "base" else entry.get("offset"))
                 == relation.offset
@@ -667,7 +721,9 @@ def _selection(model, key, registry, order, item):
         if name not in ("type", "to", "evidence", "role", "slot", "offset")
     }
     owned.roles = {entry["role"]} if "role" in entry else set()
-    owned.stated = write.store.link_layouts(entry) or {owner.home}
+    owned.stated = write.store.link_layouts(entry) or (
+        {owner.home} if owner.home is not None else set()
+    )
     if not matches(owned):
         raise KbError(f"{key}: native relation does not hold the selected claim", code=3)
     return path, marker

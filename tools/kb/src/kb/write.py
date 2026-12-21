@@ -4,17 +4,20 @@ Historical evidence is retained as data. Stock-proof publication and
 qualification operations belong to the local archive.
 """
 
+from __future__ import annotations
+
 import csv
 import hashlib
 import io
 import json
 import tomllib
+from typing import TYPE_CHECKING, Any, cast
 
 from kb import (
     checks,
-    compile,
+    compile,  # noqa: A004
     graph,
-    ledger_projection,
+    ledger_projection,  # noqa: F401
     lock,
     match,
     publication,
@@ -78,13 +81,19 @@ from kb.allocation import allocation_phase
 from kb.model import SymbolKey
 from kb.repo import KbError
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
+    from pathlib import Path
 
-def model_resolver(model):
+    from kb.model import Issue, Meaning, Model, Symbol
+
+
+def model_resolver(model: Model) -> Callable[[str], tuple[Meaning, Symbol | None]]:
     """A resolver over the model alone: a meaning key `<name>/<kind>` or a
     location `<layout>:<address>`, for callers without a graph."""
     meanings = {meaning.key: meaning for meaning in model.meanings}
 
-    def resolve(text):
+    def resolve(text: str) -> tuple[Meaning, Symbol | None]:
         place = refs.LOCATION.fullmatch(text)
         if place:
             found = [
@@ -97,7 +106,9 @@ def model_resolver(model):
             if len(found) > 1:
                 raise KbError(f"{text!r} names {len(found)} symbols", code=4)
             if found:
-                return found[0].meaning, found[0]
+                meaning = found[0].meaning
+                assert meaning is not None  # noqa: S101
+                return meaning, found[0]
         elif text in meanings:
             return meanings[text], None
         raise KbError(f"no meaning {text!r}", code=5)
@@ -105,20 +116,28 @@ def model_resolver(model):
     return resolve
 
 
-def graph_resolver(session, model, root=repo.ROOT, log=print):
+def graph_resolver(
+    session: Any,  # noqa: ANN401
+    model: Model,
+    root: Path = repo.ROOT,
+    log: Callable[[str], object] = print,
+) -> Callable[[str], tuple[Meaning, Symbol | None]]:
     """A resolver by the references of section 5.2 on a graph that the model
     loaded: (meaning, symbol, or None for a meaning reference)."""
     meanings = {meaning.key: meaning for meaning in model.meanings}
 
-    def resolve(text):
+    def resolve(text: str) -> tuple[Meaning, Symbol | None]:
         ref = refs.resolve(session, text, root=root)
-        if ref.note:
+        if ref.note is not None and ref.note:
             log(f"{text}: {ref.note}")
         if ref.kind == "symbol":
+            assert ref.layout is not None  # noqa: S101
+            assert ref.node is not None  # noqa: S101
+            assert ref.address is not None  # noqa: S101
             symbol = model.symbols.get(SymbolKey(ref.layout, ref.node["kind"], ref.address))
             if symbol is not None and symbol.meaning is not None:
                 return symbol.meaning, symbol
-        elif ref.kind == "meaning" and ref.node["key"] in meanings:
+        elif ref.kind == "meaning" and ref.node is not None and ref.node["key"] in meanings:
             return meanings[ref.node["key"]], None
         elif ref.kind == "entity":
             raise KbError(f"{ref.text} is a designed entity, not a meaning", code=2)
@@ -133,9 +152,9 @@ class Change(_ChangeCoreMixin, _ChangeLinksMixin, _ChangeMergeMixin, _ChangeDocs
 
 
 @allocation_phase
-def _issues(model):
+def _issues(model: Model) -> dict[tuple[str, str, str], Issue]:
     """Current model checks and retained review issues without proof plugins."""
-    found = {}
+    found: dict[tuple[str, str, str], Issue] = {}
     with match.verification_cache(model):
         for check in checks.CHECKS.values():
             for issue in check(model):
@@ -146,12 +165,12 @@ def _issues(model):
     return found
 
 
-def _base(root):
+def _base(root: Path) -> Model:
     """The model of the working tree with the digest of the inputs of its
     checks before it compiles (`kb.passes.checked`). A tree whose check
     inputs do not read gives no digest, and the issues of its model keep
     no record; its compilation reports what it lacks."""
-    from kb import passes
+    from kb import passes  # noqa: PLC0415
 
     try:
         checked_digest = passes.checked(root)
@@ -163,25 +182,33 @@ def _base(root):
     return base
 
 
-def _base_issues(model):
+def _base_issues(model: Model) -> dict[tuple[str, str, str], Issue]:
     """`_issues` of a base model; those of the working tree come from the
     record of the inputs of its checks (`kb.passes.issues`)."""
     checked_digest = getattr(model, "checked", None)
     if checked_digest is None or model.overlay:
         return _issues(model)
-    from kb import passes
+    from kb import passes  # noqa: PLC0415
 
-    return passes.issues(model, checked_digest, _issues)
+    return cast("dict[tuple[str, str, str], Issue]", passes.issues(model, checked_digest, _issues))
 
 
-def refusals(base, result):
+def refusals(base: Model, result: Model) -> list[Issue]:
     """The issues of the model checks and the registry disagreements of
     `result` that `base` lacks."""
     before, after = _base_issues(base), _issues(result)
     return [issue for key, issue in sorted(after.items()) if key not in before]
 
 
-def plan(ops, base, resolve, root=repo.ROOT, census=True, *, strict=False):
+def plan(  # noqa: PLR0913
+    ops: Sequence[Mapping[str, Any]],
+    base: Model,
+    resolve: Callable[[str], tuple[Meaning, Symbol | None]],
+    root: Path = repo.ROOT,
+    census: bool = True,  # noqa: FBT001, FBT002
+    *,
+    strict: bool = False,
+) -> tuple[Change, dict[Path, str | None], Model]:
     """Plan supported native operations and refuse new issues before writing.
     With `strict`, all issues of the result refuse the change. With `census`
     false, the `census` issues of the result do not refuse the
@@ -196,7 +223,7 @@ def plan(ops, base, resolve, root=repo.ROOT, census=True, *, strict=False):
         change.run(op, number if len(ops) > 1 else None)
     texts = change.texts()
     result = compile.build(root, {**base.overlay, **texts})
-    from kb import reconciliation
+    from kb import reconciliation  # noqa: PLC0415
 
     # No later operation names a meaning that a join or a rename takes out of
     # the change, so the two maps share no key and a claim follows both.
@@ -216,10 +243,15 @@ def plan(ops, base, resolve, root=repo.ROOT, census=True, *, strict=False):
         result = compile.build(root, {**base.overlay, **texts})
     issues = _issues(result).values() if strict else refusals(base, result)
     refused = [issue for issue in issues if census or issue.check != "census"]
-    unmet = [message for expected in change.expected for message in [expected(result)] if message]
-    from kb import research, retirement
+    unmet = [
+        message
+        for expected in change.expected
+        for message in [expected(result)]
+        if message is not None and message
+    ]
+    from kb import research, retirement  # noqa: PLC0415
 
-    unmet += research.preservation(base, result, resolved=change.resolved_steps)
+    unmet += research.preservation(base, result, resolved=frozenset(change.resolved_steps))
     unmet += retirement.preserved(base, result)
     if refused or unmet:
         parts = [f"adds {len(refused)} issues"] if refused else []
@@ -233,7 +265,7 @@ def plan(ops, base, resolve, root=repo.ROOT, census=True, *, strict=False):
     return change, texts, result
 
 
-def _source_only(ops):
+def _source_only(ops: Sequence[Mapping[str, Any]]) -> str | None:
     for cmd in ("rebase-reviews", "retire"):
         if ops and all(
             isinstance(op, dict)
@@ -245,87 +277,104 @@ def _source_only(ops):
     return None
 
 
-def _planned(ops, root, log, census=True):
+def _plan_source_only(
+    source_only: str,
+    ops: Sequence[Mapping[str, Any]],
+    root: Path,
+    *,
+    census: bool,
+) -> tuple[Change, dict[Path, str | None], Model]:
+    from kb import fingerprint, l0  # noqa: PLC0415
+
+    before = fingerprint.compute(root)
+    base = _base(root)
+    change, texts, result = plan(ops, base, model_resolver(base), root, census=census)
+    if source_only == "rebase-reviews":
+        layouts = {str(op["layout"]) for op in ops}
+    else:
+        from kb import retirement  # noqa: PLC0415
+
+        owned: dict[str, set[str]] = {
+            meaning.key: set(meaning.symbols) for meaning in base.meanings
+        }
+        owned.update(
+            {
+                f"{name}/{kind}": {item["layout"] for item in document.get("symbol", ())}
+                for kind, name, document, _ in retirement.records(base)
+            }
+        )
+        layouts = set().union(*(owned[str(op["ref"]).strip()] for op in ops))
+    base_layouts = getattr(base, "layouts", {})
+    l0_layouts = sorted(layout for layout in layouts if repo.has_l0(base_layouts.get(layout)))
+    failures = l0.check_all(root, only=l0_layouts) if l0_layouts else []
+    if failures:
+        raise KbError(
+            "source-only write requires valid L0:\n" + "\n".join(map(str, failures)), code=3
+        )
+    if fingerprint.compute(root) != before:
+        raise KbError("the sources change during source-only planning; nothing is written", code=6)
+    return change, texts, result
+
+
+def _planned(
+    ops: Sequence[Mapping[str, Any]],
+    root: Path,
+    log: Callable[[str], object],
+    census: bool = True,  # noqa: FBT001, FBT002
+) -> tuple[Change, dict[Path, str | None], Model]:
     """`plan` of a native batch under the lock that the caller holds."""
     match.reset_indexes()
     source_only = _source_only(ops)
-    if source_only:
-        from kb import fingerprint, l0
-
-        before = fingerprint.compute(root)
-        base = _base(root)
-        change, texts, result = plan(ops, base, model_resolver(base), root, census=census)
-        if source_only == "rebase-reviews":
-            layouts = {op["layout"] for op in ops}
-        else:
-            from kb import retirement
-
-            owned = {meaning.key: set(meaning.symbols) for meaning in base.meanings}
-            owned.update(
-                {
-                    f"{name}/{kind}": {item["layout"] for item in document.get("symbol", ())}
-                    for kind, name, document, _ in retirement.records(base)
-                }
-            )
-            layouts = set().union(*(owned[str(op["ref"]).strip()] for op in ops))
-        base_layouts = getattr(base, "layouts", {})
-        l0_layouts = sorted(layout for layout in layouts if repo.has_l0(base_layouts.get(layout)))
-        failures = l0.check_all(root, only=l0_layouts) if l0_layouts else []
-        if failures:
-            raise KbError(
-                "source-only write requires valid L0:\n" + "\n".join(map(str, failures)), code=3
-            )
-        if fingerprint.compute(root) != before:
-            raise KbError(
-                "the sources change during source-only planning; nothing is written", code=6
-            )
-    elif pending := pending_censuses(root):
+    if source_only is not None:
+        return _plan_source_only(source_only, ops, root, census=census)
+    if pending := pending_censuses(root):
         # The graph loads no census that its registry lacks, so the batch
         # whose L0 export added them plans over the model; the graph loads
         # them with the model of the written batch.
         base = _base(root)
         change, texts, result = plan(ops, base, model_resolver(base), root, census=census)
-        from kb.adapters import interp
+        from kb.adapters import interp  # noqa: PLC0415
 
         _require_pending_censuses(pending, interp.render_registries(result), result.config)
-    else:
-        with graph.fresh(root, log=log, held=True) as session:
-            base = _base(root)
-            resolve = graph_resolver(session, base, root, log)
-            if census:
-                return plan(ops, base, resolve, root, census=census)
-            # A pending census switches the writer to the graph-free resolver.
-            fallback = model_resolver(base)
-            model_resolvable = True
+        return change, texts, result
+    with graph.fresh(root, log=log, held=True) as session:
+        base = _base(root)
+        resolve = graph_resolver(session, base, root, log)
+        if census:
+            return plan(ops, base, resolve, root, census=census)
+        # A pending census switches the writer to the graph-free resolver.
+        fallback = model_resolver(base)
+        model_resolvable = True
 
-            def resolve_for_export(text):
-                nonlocal model_resolvable
-                if not model_resolvable:
-                    return resolve(text)
-                try:
-                    expected = fallback(text)
-                except KbError as error:
-                    expected = error.code
-                try:
-                    found = resolve(text)
-                except KbError as error:
-                    model_resolvable = expected == error.code
-                    raise
-                model_resolvable = expected == found
-                return found
+        def resolve_for_export(text: str) -> tuple[Meaning, Symbol | None]:
+            nonlocal model_resolvable
+            if not model_resolvable:
+                return resolve(text)
+            expected: tuple[Meaning, Symbol | None] | int
+            try:
+                expected = fallback(text)
+            except KbError as error:
+                expected = error.code
+            try:
+                found = resolve(text)
+            except KbError as error:
+                model_resolvable = expected == error.code
+                raise
+            model_resolvable = expected == found
+            return found
 
-            change, texts, result = plan(ops, base, resolve_for_export, root, census=False)
-            change.model_resolvable = model_resolvable
-    return change, texts, result
+        change, texts, result = plan(ops, base, resolve_for_export, root, census=False)
+        change.model_resolvable = model_resolvable
+        return change, texts, result
 
 
-def pending_censuses(root=repo.ROOT):
+def pending_censuses(root: Path = repo.ROOT) -> dict[str, list[str]]:
     """{layout: kernels} of the censuses that the L0 manifest of a layout holds
     and the tracked registry of the layout does not plan: the L0 export by a
     batch (`kb.l0.export` with a batch) precedes the write of the batch."""
-    from kb import l0
+    from kb import l0  # noqa: PLC0415
 
-    found = {}
+    found: dict[str, list[str]] = {}
     for layout in sorted(repo.config(root).get("l0", {}).get("census", {})):
         manifest = root / repo.L0 / layout / l0.MANIFEST
         if not manifest.is_file():
@@ -337,16 +386,20 @@ def pending_censuses(root=repo.ROOT):
     return found
 
 
-def _require_pending_censuses(pending, registries, config):
+def _require_pending_censuses(
+    pending: Mapping[str, Sequence[str]],
+    registries_map: Mapping[str, str],
+    config: Mapping[str, Any],
+) -> None:
     """The planned registries include every census exported ahead of its batch."""
-    from kb import l0
+    from kb import l0  # noqa: PLC0415
 
-    left = []
+    left: list[tuple[str, str]] = []
     for layout, kernels in pending.items():
         path = config["l0"]["census"][layout]["interp"]
         planned = {
             f"{int(row['kernel'], 16):08x}"
-            for row in csv.DictReader(io.StringIO(registries[path]))
+            for row in csv.DictReader(io.StringIO(registries_map[path]))
             if row["kernel"]
         }
         left.extend((layout, kernel) for kernel in kernels if kernel not in planned)
@@ -364,7 +417,12 @@ def _require_pending_censuses(pending, registries, config):
         )
 
 
-def apply(ops, root=repo.ROOT, dry_run=False, log=print):
+def apply(
+    ops: Sequence[Mapping[str, Any]],
+    root: Path = repo.ROOT,
+    dry_run: bool = False,  # noqa: FBT001, FBT002
+    log: Callable[[str], object] = print,
+) -> tuple[Change, dict[Path, str | None]]:
     """Validate and apply a native batch under the lock; a dry run writes nothing."""
     with lock.held(root):
         change, texts, result = _planned(ops, root, log)
@@ -372,11 +430,15 @@ def apply(ops, root=repo.ROOT, dry_run=False, log=print):
             with publication.transaction(root, texts):
                 store.write(root, texts)
                 compile.cached.cache_clear()
-                graph.sync_held(root, False, log, result)
+                graph.sync_held(root, False, log, result)  # noqa: FBT003
     return change, texts
 
 
-def registries(ops, root=repo.ROOT, log=print):
+def registries(
+    ops: Sequence[Mapping[str, Any]],
+    root: Path = repo.ROOT,
+    log: Callable[[str], object] = print,
+) -> dict[str, str]:
     """{path: text} of the interpolation registries of the model that a native
     batch makes, planned as `apply` plans it with `dry_run`; nothing is
     written. The `census` issues of the change do not refuse it: the L0
@@ -386,13 +448,13 @@ def registries(ops, root=repo.ROOT, log=print):
     `.kb/cache/registries.json` binds the registries to the batch, the stated
     plan inputs, and the files discovered while checking evidence. Census
     outputs that the plan does not read can change between exports."""
-    from kb import fingerprint, passes
-    from kb.adapters import interp
+    from kb import fingerprint, passes  # noqa: PLC0415
+    from kb.adapters import interp  # noqa: PLC0415
 
     with lock.held(root):
-        if _source_only(ops):
+        if _source_only(ops) is not None:
             _, _, result = _planned(ops, root, log, census=False)
-            return interp.render_registries(result)
+            return dict(interp.render_registries(result))
 
         pending = pending_censuses(root)
         batch = hashlib.sha256(json.dumps(ops, sort_keys=True, default=str).encode()).hexdigest()
@@ -418,18 +480,18 @@ def registries(ops, root=repo.ROOT, log=print):
                 _require_pending_censuses(pending, cached["registries"], repo.config(root))
                 inputs.hashes.save()
                 log("the registries of the batch come from its plan over the same sources")
-                return cached["registries"]
+                return dict(cached["registries"])
 
-        read = {}
+        read: dict[str, Any] = {}
 
-        def observe(source_root, name):
+        def observe(source_root: Path, name: str) -> None:
             if source_root == root and name not in before and name not in read:
                 read[name] = inputs.value(name)
 
         inputs.hashes.save()
         with match.observe_inputs(observe):
             change, _, result = _planned(ops, root, log, census=False)
-        found = interp.render_registries(result)
+        found = dict(interp.render_registries(result))
         current = passes.Passes(root)
         after = passes.registry_sources(current) | {name: current.value(name) for name in read}
         current.hashes.save()

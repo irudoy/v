@@ -1,5 +1,7 @@
 """Verification context, caching, and core L0/ROM verifiers for `kb.match`."""
 
+from __future__ import annotations
+
 import hashlib
 import json
 import tomllib
@@ -7,50 +9,59 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from kb import derive, evidence_ref, l0, repo, sh2, sites, store, vocab
 from kb.model import SymbolKey
 
+if TYPE_CHECKING:
+    from collections.abc import Collection, Generator, Mapping
 
-def l0_digest(layout_id, root=repo.ROOT):
+    from kb.match import Code, Function
+    from kb.model import Model, Symbol
+
+
+def l0_digest(layout_id: str, root: Path | str = repo.ROOT) -> str:
     """Identity of exported layout data, independent of preparation inputs.
 
     Hash the actual normalized files, not their manifest's claimed hashes.
     The L0 check separately validates the manifest and preparation contract.
     """
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
+    root_path = Path(root)
     directory = repo.L0 / layout_id
     path = directory / l0.MANIFEST
-    match.record_input(root, path.as_posix())
-    manifest = tomllib.loads((root / path).read_text(encoding="utf-8"))
-    files = {}
+    match.record_input(root_path, path.as_posix())
+    manifest = tomllib.loads((root_path / path).read_text(encoding="utf-8"))
+    files: dict[str, str] = {}
     for name in sorted(manifest["files"]):
         if Path(name).name != name or name in (".", ".."):
             raise repo.KbError(f"L0 {layout_id}: invalid export filename {name!r}")
         path = directory / name
-        match.record_input(root, path.as_posix())
-        files[name] = repo.sha256_file(root / path)
-    identity = {key: manifest[key] for key in ("layout", "image", "image_sha256")}
+        match.record_input(root_path, path.as_posix())
+        files[name] = repo.sha256_file(root_path / path)
+    identity: dict[str, Any] = {key: manifest[key] for key in ("layout", "image", "image_sha256")}
     identity["files"] = files
     encoded = json.dumps(identity, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(b"kb-l0-data-v1\n" + encoded).hexdigest()[:16]
 
 
-def search_digest(layout_id, root=repo.ROOT):
+def search_digest(layout_id: str, root: Path | str = repo.ROOT) -> str:
     """Manifest identity shared by recorded searches and graph layout nodes."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
+    root_path = Path(root)
     path = repo.L0 / layout_id / l0.MANIFEST
-    if not (root / path).is_file() and (root / repo.HOMOLOGY).is_file():
-        layout = repo.layout(layout_id, root)
+    if not (root_path / path).is_file() and (root_path / repo.HOMOLOGY).is_file():
+        layout = repo.layout(layout_id, root_path)
         if not repo.has_l0(layout):
-            return repo.images(root)[layout.image].sha256[:16]
-    match.record_input(root, path.as_posix())
-    return repo.sha256_file(root / path)[:16]
+            return repo.images(root_path)[layout.image].sha256[:16]
+    match.record_input(root_path, path.as_posix())
+    return repo.sha256_file(root_path / path)[:16]
 
 
-def location(text):
+def location(text: object) -> tuple[str, int] | None:
     """(layout, address) of a location `<layout>:<address>`, or None."""
     if not isinstance(text, str) or ":" not in text:
         return None
@@ -61,20 +72,21 @@ def location(text):
         return None
 
 
-def _int(value):
+def _int(value: object) -> int | None:
     try:
         return int(str(value), 0) if str(value).startswith("0x") else int(str(value))
     except ValueError:
         return None
 
 
-def storage_size(symbol):
+def storage_size(symbol: Symbol) -> int | None:
     """Bytes of the storage of a data symbol from its geometry, or None."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     meaning = symbol.meaning
-    props = {**(meaning.props if meaning else {}), **symbol.props}
-    width = match.STORAGE_BYTES.get(props.get("storage"))
+    props: dict[str, Any] = {**(meaning.props if meaning is not None else {}), **symbol.props}
+    storage = props.get("storage")
+    width = match.STORAGE_BYTES.get(storage) if isinstance(storage, str) else None
     if width is None and props.get("width"):
         width = max(1, int(props["width"]) // 8)
     if width is None:
@@ -89,29 +101,33 @@ def storage_size(symbol):
 
 
 @lru_cache(maxsize=64)
-def _image(path):
+def _image(path: Path) -> bytes:
     return path.read_bytes()
 
 
-def layout_image_bytes(model, layout):
+def layout_image_bytes(model: Model, layout: str) -> bytes:
     """Bytes of the canonical ROM image of `layout` without loading `Code`."""
     info = model.layouts.get(layout) or repo.layout(layout, model.root)
     return _image(repo.images(model.root)[info.image].path)
 
 
-def images(model, layout, only=None):
+def images(
+    model: Model,
+    layout: str,
+    only: Collection[str] | None = None,
+) -> list[tuple[str, bytes]]:
     """[(ROM key, bytes)] of every image of a layout, or of those of `only`."""
     catalog = repo.images(model.root)
     return [
         (rom, _image(catalog[rom].path))
         for rom in model.layouts[layout].images
-        if not only or rom in only
+        if only is None or not only or rom in only
     ]
 
 
-def _images_of(ctx, layout):
+def _images_of(ctx: Context, layout: str) -> list[tuple[str, bytes]]:
     """The images of a layout that the symbol applies to."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     only = ctx.symbol.props.get("images") if layout == ctx.symbol.layout else None
     return match.images(ctx.model, layout, only)
@@ -126,27 +142,29 @@ class Context:
     `other`, the symbol of the same meaning that `to` names or whose layout
     `to` locates; `named` when `to` is a reference."""
 
-    model: object
-    symbol: object
-    item: dict
-    at: tuple | None = None
-    to: tuple | None = None
-    other: object = None
+    model: Model
+    symbol: Symbol
+    item: Mapping[str, Any]
+    at: tuple[str, int] | None = None
+    to: tuple[str, int] | None = None
+    other: Symbol | None = None
     named: bool = False
 
     @property
-    def minimum(self):
-        from kb import match
+    def minimum(self) -> int:
+        from kb import match  # noqa: PLC0415
 
         return match.words_setting(self.model.config)
 
-    def code(self, which):
-        from kb import match
+    def code(self, which: str) -> Code:
+        from kb import match  # noqa: PLC0415
 
-        return match.code((self.at if which == "at" else self.to)[0], self.model.root)
+        loc = self.at if which == "at" else self.to
+        assert loc is not None  # noqa: S101
+        return match.code(loc[0], self.model.root)
 
 
-def context(model, symbol, item):
+def context(model: Model, symbol: Symbol, item: Mapping[str, Any]) -> Context:
     found = Context(model, symbol, item, location(item.get("at")))
     target = item.get("to")
     if isinstance(target, SymbolKey):
@@ -160,7 +178,7 @@ def context(model, symbol, item):
     return found
 
 
-def archived(item):
+def archived(item: Mapping[str, Any]) -> bool:
     """Whether an evidence locator explicitly names a historical Git tag."""
     found = False
     for key in ("path", "key"):
@@ -168,20 +186,20 @@ def archived(item):
     return found
 
 
-def passive(item):
+def passive(item: Mapping[str, Any]) -> bool:
     """Whether an item supplies no executable or structural dependency proof."""
     try:
         historical = archived(item)
     except ValueError:
         return True
-    return (
+    return bool(
         historical
         or (item.get("kind") == "indirect" and item.get("mode") != "base")
         or (item.get("kind") == "test" and item.get("supports") not in vocab.SUPPORTS)
     )
 
 
-def _freeze_value(value):
+def _freeze_value(value: Any) -> Any:  # noqa: ANN401
     if isinstance(value, dict):
         return tuple(sorted((k, _freeze_value(v)) for k, v in value.items()))
     if isinstance(value, list):
@@ -190,7 +208,7 @@ def _freeze_value(value):
 
 
 @contextmanager
-def verification_cache(model):
+def verification_cache(model: Model) -> Generator[None, None, None]:
     """Reuse read-only evidence verifications and grounding across checks of one model."""
     stash = getattr(model, "stash", None)
     if not isinstance(stash, dict) or "_verify_cache" in stash:
@@ -205,29 +223,31 @@ def verification_cache(model):
         stash.pop("_grounding_cache", None)
 
 
-def _verify_uncached(model, symbol, item):
-    from kb import match
+def _verify_uncached(model: Model, symbol: Symbol, item: Mapping[str, Any]) -> str | None:
+    from kb import match  # noqa: PLC0415
 
     try:
         if archived(item):
             return None
     except ValueError as error:
         return str(error)
-    check = match.VERIFIERS.get(item.get("kind"))
+    kind = item.get("kind")
+    check = match.VERIFIERS.get(kind) if isinstance(kind, str) else None
     if check is None:
         return None
+    assert isinstance(kind, str)  # noqa: S101
     found = context(model, symbol, item)
-    required, _ = vocab.EVIDENCE_KINDS[item["kind"]]
+    required, _ = vocab.EVIDENCE_KINDS[kind]
     absent = [key for key in required if item.get(key) in (None, "")]
     if absent:
         return f"lacks {', '.join(absent)}"
     return check(found)
 
 
-def verify(model, symbol, item):
+def verify(model: Model, symbol: Symbol, item: Mapping[str, Any]) -> str | None:
     """None when the evidence item holds on L0 and the images, else what
     fails. Kinds that L0 and the images do not decide hold here."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     stash = getattr(model, "stash", None)
     cache = stash.get("_verify_cache") if isinstance(stash, dict) else None
@@ -238,7 +258,7 @@ def verify(model, symbol, item):
     if cached is not None:
         result, read_paths = cached
         match.READ.update(read_paths)
-        return result
+        return str(result) if result is not None else None
     previous = set(match.READ)
     match.READ.clear()
     try:
@@ -250,7 +270,7 @@ def verify(model, symbol, item):
     return result
 
 
-def verify_status(model, layout, item):
+def verify_status(model: Model, layout: str, item: Mapping[str, Any]) -> str | None:  # noqa: C901, PLR0911
     """None when an evidence item of a status on `layout` holds on L0 and the
     images, else what fails: an `l0` item places an instruction of the L0 of
     the layout at `at`, and a `rom-bytes` item finds `value` at `at` in every
@@ -282,7 +302,7 @@ def verify_status(model, layout, item):
         expected = _hex_bytes(item["value"])
     except ValueError:
         return f"value {item['value']!r} is no hexadecimal byte string"
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     for rom, data in match.images(model, layout):
         found = data[at[1] : at[1] + len(expected)]
@@ -291,7 +311,7 @@ def verify_status(model, layout, item):
     return None
 
 
-def _own(ctx):
+def _own(ctx: Context) -> str | None:
     if ctx.at is None:
         return "`at` is no location"
     if ctx.at[0] != ctx.symbol.layout:
@@ -299,7 +319,7 @@ def _own(ctx):
     return None
 
 
-def _counterpart(ctx):
+def _counterpart(ctx: Context) -> str | None:
     if ctx.to is None:
         return "`to` is neither a reference nor a location"
     if ctx.other is None:
@@ -311,7 +331,7 @@ def _counterpart(ctx):
     return None
 
 
-def _compared(ctx):
+def _compared(ctx: Context) -> str | None:
     """Failures of an item that compares the location `at` of the symbol's
     layout with a location `to` of the counterpart's layout."""
     failure = _own(ctx) or _counterpart(ctx)
@@ -320,75 +340,86 @@ def _compared(ctx):
     return failure
 
 
-def _span(symbol):
+def _span(symbol: Symbol) -> int:
     return 1 if symbol.kind == "fn" else storage_size(symbol) or 1
 
 
-def _owned_data(model, symbol):
+def _owned_data(model: Model, symbol: Symbol) -> bool:
     """Data whose evidence the files own."""
     return symbol.kind in {"tbl", "axis", "const"} and store.owns(model, symbol)
 
 
-def _image_reference(ctx, address, own_pool=False):
+def _image_reference(
+    ctx: Context,
+    address: int,
+    own_pool: bool = False,  # noqa: FBT001, FBT002
+) -> bool:
     """An exact aligned pointer word, or a constant's own PC-relative pool slot."""
+    assert ctx.at is not None  # noqa: S101
     layout, site = ctx.at
     image = repo.images(ctx.model.root)[repo.layout(layout, ctx.model.root).image]
     data = _image(image.path)
-    if site >= 0 and site % 4 == 0 and site + 4 <= len(data):
-        if int.from_bytes(data[site : site + 4], "big") == address:
-            return True
+    if (
+        site >= 0
+        and site % 4 == 0
+        and site + 4 <= len(data)
+        and int.from_bytes(data[site : site + 4], "big") == address
+    ):
+        return True
     if (
         own_pool
         and site in sites.owners(layout, ctx.model.root)
         and site >= 0
         and site + 2 <= len(data)
     ):
-        insn = sh2.decode(derive._word(data, site), site)
-        if insn.value and insn.value[0] == "pool":
+        insn = sh2.decode(derive._word(data, site), site)  # noqa: SLF001
+        if insn.value is not None and insn.value[0] == "pool":
             _, pool, size = insn.value
-            return pool == address and pool + size <= len(data)
+            return bool(pool == address and pool + size <= len(data))
     return False
 
 
-def _requires_l0(ctx, *layouts):
+def _requires_l0(ctx: Context, *layouts: str) -> str | None:
     for layout in layouts:
         if not repo.has_l0(ctx.model.layouts.get(layout)):
             return f"layout {layout} has no L0 export"
     return None
 
 
-def _verify_l0(ctx):
+def _verify_l0(ctx: Context) -> str | None:
     failure = _own(ctx)
-    if failure:
+    if failure is not None:
         return failure
+    assert ctx.at is not None  # noqa: S101
     layout, site = ctx.at
     failure = _requires_l0(ctx, layout)
-    if failure:
+    if failure is not None:
         return failure
     symbol, root = ctx.symbol, ctx.model.root
     exact = _owned_data(ctx.model, symbol)
-    found = sites.references(layout, root, effective=exact).get(site, ())
+    found = sites.references(layout, root, effective=exact).get(site, set())
     span = 1 if exact else _span(symbol)
     if any(symbol.address <= address < symbol.address + span for address in found):
         return None
-    if exact and _image_reference(ctx, symbol.address, symbol.kind == "const"):
+    if exact and _image_reference(ctx, symbol.address, own_pool=symbol.kind == "const"):
         return None
-    if symbol.kind == "fn" and symbol.address in sites.owners(layout, root).get(site, ()):
+    if symbol.kind == "fn" and symbol.address in sites.owners(layout, root).get(site, set()):
         return None
     return f"L0 of {layout} holds no reference to {symbol.address:08x} at {site:08x}"
 
 
-def _verify_l0_context(ctx):
+def _verify_l0_context(ctx: Context) -> str | None:  # noqa: PLR0911
     """Reproduce a reviewed ledger site's explicit structured footprint.
 
     The footprint describes a code relationship and supplies no physical
     unit or conversion. Its recorded classification must hold on current L0.
     """
     failure = _own(ctx)
-    if failure:
+    if failure is not None:
         return failure
+    assert ctx.at is not None  # noqa: S101
     failure = _requires_l0(ctx, ctx.at[0])
-    if failure:
+    if failure is not None:
         return failure
     footprint = ctx.item.get("value")
     if (
@@ -408,7 +439,7 @@ def _verify_l0_context(ctx):
     ):
         return "the site footprint names no list of addresses"
     layout, site = ctx.at
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     found = sites.classify(
         site,
@@ -425,12 +456,12 @@ def _verify_l0_context(ctx):
     return None
 
 
-def _hex_bytes(value):
+def _hex_bytes(value: object) -> bytes:
     text = str(value).strip().lower().removeprefix("0x")
     return bytes.fromhex(("0" if len(text) % 2 else "") + text)
 
 
-def _verify_rom_bytes(ctx):
+def _verify_rom_bytes(ctx: Context) -> str | None:
     if ctx.at is None:
         return "`at` is no location"
     layout, address = ctx.at
@@ -447,24 +478,29 @@ def _verify_rom_bytes(ctx):
     return None
 
 
-def _verify_did_table(ctx):
+def _verify_did_table(ctx: Context) -> str | None:
     failure = _own(ctx)
-    if failure:
+    if failure is not None:
         return failure
+    assert ctx.at is not None  # noqa: S101
     layout, address = ctx.at
     words = str(ctx.item["value"]).split()
     for rom, data in _images_of(ctx, layout):
-        found = [f"{derive._long(data, address + 4 * index):08x}" for index in range(len(words))]
+        found = [
+            f"{derive._long(data, address + 4 * index):08x}"  # noqa: SLF001
+            for index in range(len(words))
+        ]
         if found != words:
             return f"{rom} holds {' '.join(found)} at {address:08x}, not {' '.join(words)}"
     return None
 
 
-def _relation(ctx, here, there):
+def _relation(ctx: Context, here: int, there: int) -> bool:
     """Whether the instructions `here` of the `at` layout and `there` of the
     `to` layout relate the symbol and its counterpart in the same way."""
     at_code, to_code = ctx.code("at"), ctx.code("to")
     symbol, other = ctx.symbol, ctx.other
+    assert other is not None  # noqa: S101
     if (
         symbol.kind == "fn"
         and at_code.owner.get(here) == symbol.address
@@ -480,8 +516,10 @@ def _relation(ctx, here, there):
     )
 
 
-def _functions(ctx):
+def _functions(ctx: Context) -> tuple[tuple[Function, Function] | None, str | None]:
     """The L0 functions at `at` and at `to`, or a failure."""
+    assert ctx.at is not None  # noqa: S101
+    assert ctx.to is not None  # noqa: S101
     here = ctx.code("at").functions.get(ctx.at[1])
     there = ctx.code("to").functions.get(ctx.to[1])
     if here is None:
@@ -491,28 +529,32 @@ def _functions(ctx):
     return (here, there), None
 
 
-def _stated_count(ctx, count):
+def _stated_count(ctx: Context, count: int) -> str | None:
     stated = _int(ctx.item.get("count"))
     if stated != count:
         return f"count {ctx.item.get('count')}; the layouts give {count}"
     return None
 
 
-def _verify_function_match(ctx):
-    from kb import match
+def _verify_function_match(ctx: Context) -> str | None:  # noqa: C901, PLR0911
+    from kb import match  # noqa: PLC0415
 
     failure = _own(ctx) or _counterpart(ctx)
-    if failure:
+    if failure is not None:
         return failure
+    assert ctx.at is not None  # noqa: S101
+    assert ctx.to is not None  # noqa: S101
+    assert ctx.other is not None  # noqa: S101
     failure = _requires_l0(ctx, ctx.at[0], ctx.to[0])
-    if failure:
+    if failure is not None:
         return failure
     kind = ctx.item["value"]
     if kind not in match.HASHES:
         return f"hash class {kind!r}; the classes are {', '.join(match.HASHES)}"
     pair, failure = _functions(ctx)
-    if failure:
+    if failure is not None:
         return failure
+    assert pair is not None  # noqa: S101
     here, there = pair
     index = match.HASHES.index(kind)
     if here.hashes[index] != there.hashes[index]:
@@ -522,7 +564,7 @@ def _verify_function_match(ctx):
         * ctx.code("to").hashed[kind][there.hashes[index]]
     )
     failure = _stated_count(ctx, count)
-    if failure:
+    if failure is not None:
         return failure
     if ctx.symbol.kind == "fn":
         if (here.entry, there.entry) != (ctx.symbol.address, ctx.other.address):
@@ -531,54 +573,63 @@ def _verify_function_match(ctx):
     if here.instructions != there.instructions:
         return "the functions differ in length"
     first, second = ctx.code("at").bodies[here.entry], ctx.code("to").bodies[there.entry]
-    if not any(_relation(ctx, a, b) for a, b in zip(first, second)):
+    if not any(_relation(ctx, a, b) for a, b in zip(first, second, strict=True)):
         return "no instruction pair at one ordinal relates the symbol and its counterpart"
     return None
 
 
-def _rom_range(data, address, size):
+def _rom_range(data: bytes, address: int, size: int) -> bool:
     """Whether a positive range lies wholly inside a ROM image."""
     return size > 0 and address >= 0 and address + size <= len(data)
 
 
-def _verify_byte_identical(ctx):
-    failure = _own(ctx) or _counterpart(ctx)
-    if failure:
-        return failure
-    digest = ctx.item["sha256"]
+def _byte_identical_spans(  # noqa: C901, PLR0911
+    ctx: Context,
+) -> tuple[list[tuple[tuple[str, int], int]], list[tuple[int, str]], str | None]:
+    assert ctx.at is not None  # noqa: S101
+    assert ctx.to is not None  # noqa: S101
+    assert ctx.other is not None  # noqa: S101
     if ctx.symbol.kind == "fn":
         if (ctx.at[1], ctx.to[1]) != (ctx.symbol.address, ctx.other.address):
-            return "the functions are not the symbol and its counterpart"
+            return [], [], "the functions are not the symbol and its counterpart"
         at_l0 = repo.has_l0(ctx.model.layouts.get(ctx.at[0]))
         to_l0 = repo.has_l0(ctx.model.layouts.get(ctx.to[0]))
         if not to_l0:
             failure = _requires_l0(ctx, ctx.to[0])
-            if failure:
-                return failure
+            if failure is not None:
+                return [], [], failure
         if at_l0:
-            functions = []
+            functions: list[tuple[int, str]] = []
             for layout, address in (ctx.at, ctx.to):
                 signature = repo.signatures(layout, ctx.model.root).get(address)
                 if signature is None:
-                    return f"{layout}:{address:08x} is no function of L0"
+                    return [], [], f"{layout}:{address:08x} is no function of L0"
                 functions.append(signature)
-            spans = [(ctx.at, functions[0][0]), (ctx.to, functions[1][0])]
-        else:
-            donor_sig = repo.signatures(ctx.to[0], ctx.model.root).get(ctx.to[1])
-            if donor_sig is None:
-                return f"{ctx.to[0]}:{ctx.to[1]:08x} is no function of L0"
-            functions = [donor_sig]
-            spans = [(ctx.at, donor_sig[0]), (ctx.to, donor_sig[0])]
-    else:
-        if (ctx.at[1], ctx.to[1]) != (ctx.symbol.address, ctx.other.address):
-            return "the ranges do not start at the symbol and its counterpart"
-        size = storage_size(ctx.symbol)
-        if size is None:
-            return "the symbol states no storage size"
-        if storage_size(ctx.other) != size:
-            return "the symbol and its counterpart have different storage sizes"
-        spans = [(ctx.at, size), (ctx.to, size)]
-    compared = []
+            return [(ctx.at, functions[0][0]), (ctx.to, functions[1][0])], functions, None
+        donor_sig = repo.signatures(ctx.to[0], ctx.model.root).get(ctx.to[1])
+        if donor_sig is None:
+            return [], [], f"{ctx.to[0]}:{ctx.to[1]:08x} is no function of L0"
+        return [(ctx.at, donor_sig[0]), (ctx.to, donor_sig[0])], [donor_sig], None
+    if (ctx.at[1], ctx.to[1]) != (ctx.symbol.address, ctx.other.address):
+        return [], [], "the ranges do not start at the symbol and its counterpart"
+    size = storage_size(ctx.symbol)
+    if size is None:
+        return [], [], "the symbol states no storage size"
+    if storage_size(ctx.other) != size:
+        return [], [], "the symbol and its counterpart have different storage sizes"
+    return [(ctx.at, size), (ctx.to, size)], [], None
+
+
+def _verify_byte_identical(ctx: Context) -> str | None:  # noqa: C901, PLR0911
+    failure = _own(ctx) or _counterpart(ctx)
+    if failure is not None:
+        return failure
+    assert ctx.at is not None  # noqa: S101
+    digest = ctx.item["sha256"]
+    spans, functions, failure = _byte_identical_spans(ctx)
+    if failure is not None:
+        return failure
+    compared: list[tuple[str, int, int, str, bytes]] = []
     for (layout, address), size in spans:
         if size < 1:
             return f"the range {layout}:{address:08x} has no positive byte size"

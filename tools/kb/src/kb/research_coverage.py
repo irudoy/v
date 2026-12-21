@@ -1,23 +1,33 @@
 """A Markdown snapshot of ROM research coverage in the compiled KB."""
 
-from collections import Counter, defaultdict
+from __future__ import annotations
 
-from kb import compile, repo
+from collections import Counter, defaultdict
+from typing import TYPE_CHECKING
+
+from kb import compile as kb_compile
+from kb import repo
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from pathlib import Path
+
+    from kb.model import Entity, Meaning, Model, Symbol
 
 CONFIRMED = ("code", "silicon")
 STATES = ("confirmed", "review", "unrecorded", "absent", "excluded")
 
 
-def report(root=repo.ROOT):
-    return render(compile.cached(root))
+def report(root: Path = repo.ROOT) -> str:
+    return render(kb_compile.cached(root))
 
 
-def applicable(symbol, image):
+def applicable(symbol: Symbol, image: str) -> bool:
     images = symbol.props.get("images")
     return not images or image in images
 
 
-def state(meaning, layout, image):
+def state(meaning: Meaning, layout: str, image: str) -> str:
     symbol = meaning.symbols.get(layout)
     if symbol is not None:
         if not applicable(symbol, image):
@@ -29,15 +39,16 @@ def state(meaning, layout, image):
     return "absent" if status.state == "absent" else "review"
 
 
-def architecture_counts(model, layout, image):
+def architecture_counts(model: Model, layout: str, image: str) -> tuple[Counter[str], int]:
     """Count anchored endpoints and fully bound chains on the exact image."""
 
-    def bound(ref):
+    def bound(ref: object) -> bool:
         meaning = model.meaning_of(ref)
         symbol = meaning.symbols.get(layout) if meaning is not None else None
         return symbol is not None and applicable(symbol, image)
 
-    endpoints, chains = Counter(), 0
+    endpoints: Counter[str] = Counter()
+    chains = 0
     for entity in model.entities.values():
         if layout not in entity.props.get("layouts", (layout,)):
             continue
@@ -46,36 +57,37 @@ def architecture_counts(model, layout, image):
             if any(map(bound, refs)):
                 endpoints[entity.props["direction"]] += 1
         if entity.kind == "chain":
-            refs = [*entity.refs["output"]]
+            chain_refs: list[object] = [*entity.refs["output"]]
             for step in entity.steps:
-                refs.extend((step["from"], step["to"], *step.get("via", ())))
-            if all(map(bound, refs)):
+                chain_refs.extend((step["from"], step["to"], *step.get("via", ())))
+            if all(map(bound, chain_refs)):
                 chains += 1
     return endpoints, chains
 
 
-def table_row(cells):
+def table_row(cells: Iterable[object]) -> str:
     return "| " + " | ".join(str(cell).replace("|", "\\|") for cell in cells) + " |"
 
 
-def render(model):
-    def order(entity):
-        return entity.props.get("order", 0), entity.slug
+def render(model: Model) -> str:
+    def order(entity: Entity) -> tuple[int, str]:
+        return int(entity.props.get("order", 0)), entity.slug
 
     images = sorted(
         (image, layout.id) for layout in model.layouts.values() for image in layout.images
     )
     stages = sorted((item for item in model.entities.values() if item.kind == "stage"), key=order)
-    blocks = defaultdict(list)
+    blocks: dict[tuple[str, str], list[Entity]] = defaultdict(list)
     for block in model.entities.values():
         if block.kind == "block":
             blocks[block.refs["stage"][0]].append(block)
-    placements = defaultdict(list)
+    placements: dict[str, list[Meaning]] = defaultdict(list)
     for meaning in model.meanings:
-        if block := meaning.props.get("block"):
-            placements[block].append(meaning)
+        if block_key := meaning.props.get("block"):
+            placements[block_key].append(meaning)
 
-    matrix, totals = [], defaultdict(Counter)
+    matrix: list[str] = []
+    totals: dict[str, Counter[str]] = defaultdict(Counter)
     for stage in stages:
         for block in sorted(blocks["stage", stage.slug], key=order):
             cells = []

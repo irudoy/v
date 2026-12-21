@@ -1,9 +1,13 @@
 """Link and ledger-selection operations (`link`, `set_link`, `unlink`, `select`) for `kb.write`."""
 
+from __future__ import annotations
+
 import copy
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from kb import evidence_ref, store, vocab
+from kb._write_docs import _ChangeBase
 from kb._write_helpers import (
     LINK_CHOICE,
     LINK_JOINED,
@@ -25,9 +29,27 @@ from kb._write_helpers import (
 )
 from kb.repo import KbError
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
-class _ChangeLinksMixin:
-    def link(self, op):
+    from kb.model import Meaning, Model
+
+
+def _ledger_dependencies(doc: Mapping[str, Any]) -> list[tuple[Any, Any, Any, Any]]:
+    return [
+        (
+            marker.get("registry"),
+            marker.get("order"),
+            marker.get("binding"),
+            copy.deepcopy(marker["dependency"]),
+        )
+        for marker in doc.get("ledger", ())
+        if "dependency" in marker
+    ]
+
+
+class _ChangeLinksMixin(_ChangeBase):
+    def link(self, op: Mapping[str, Any]) -> None:  # noqa: C901, PLR0912
         meaning, to, type_ = self._ends(op)
         owners, targets = vocab.LINK_TYPES[type_]
         if meaning.kind not in owners or to.kind not in targets:
@@ -42,7 +64,7 @@ class _ChangeLinksMixin:
         evidence = [evidence_item(item) for item in op.get("evidence") or ()]
         _, document = self.document(meaning)
         links = document.setdefault("link", [])
-        entry = {"type": type_, "to": to.key, **keys}
+        entry: dict[str, Any] = {"type": type_, "to": to.key, **keys}
         held = next((link for link in links if self._same_link(link, entry, to)), None)
         if held is None:
             if evidence:
@@ -57,7 +79,7 @@ class _ChangeLinksMixin:
                     "restricts it",
                     code=3,
                 )
-            added = {}
+            added: dict[str, Any] = {}
             for name, value in keys.items():
                 if name not in held:
                     added[name] = value
@@ -81,11 +103,10 @@ class _ChangeLinksMixin:
         described = "; ".join(summary(item) for item in evidence) or "no evidence"
         self.lines.append(f"link {meaning.key} {type_} {to.key}: {described}")
 
-    def set_link(self, op):
-        """Replace mutable properties or archive equivalent evidence refs in place."""
-        from kb import write
-
-        meaning, to, type_ = self._ends(op)
+    def _parse_set_link_args(
+        self,
+        op: Mapping[str, Any],
+    ) -> tuple[dict[str, Any], dict[str, Any], list[str], bool]:
         if any(
             op.get(name) is not None and not isinstance(op[name], dict)
             for name in ("selector", "keys")
@@ -104,7 +125,7 @@ class _ChangeLinksMixin:
             evidence = op["keys"]["evidence"]
             if not isinstance(evidence, list) or not evidence:
                 raise KbError("set-link archives a nonempty evidence array", code=2)
-            keys = {"evidence": [evidence_item(item) for item in evidence]}
+            keys: dict[str, Any] = {"evidence": [evidence_item(item) for item in evidence]}
         else:
             keys = self._link_keys(op.get("keys"), allowed)
         unset = [] if op.get("unset") is None else op["unset"]
@@ -116,13 +137,76 @@ class _ChangeLinksMixin:
             raise KbError("set-link has repeated or conflicting unset keys", code=2)
         if not keys and not unset:
             raise KbError("set-link needs keys or unset", code=2)
-        _, _, path = self._file_of(op["meaning"])
-        if path is None or not any(
-            owner is meaning and src is not None and Path(src) == path
+        return selector, keys, unset, archive
+
+    def _collect_set_link_claims(
+        self,
+        meaning: Meaning,
+        to: Meaning,
+        type_: str,
+        held: Mapping[str, Any],
+        *,
+        archive: bool,
+    ) -> tuple[
+        dict[Path, dict[str, Any]],
+        dict[Path, list[tuple[Any, Any, Any, Any]]],
+        list[tuple[str, str, int, dict[str, Any]]],
+        list[tuple[tuple[str, str, int, dict[str, Any]], Any]],
+    ]:
+        from kb import write  # noqa: PLC0415
+
+        owned = {
+            Path(src): write.store.load(self.root, Path(src), self.model.overlay)
             for owner, src in self.model.files.values()
-        ):
-            raise KbError(f"{meaning.key}: set-link needs an existing owned file", code=3)
-        entry = {"type": type_, "to": to.key, **selector}
+            if owner is meaning or owner is to
+        }
+        selectors = {src: _ledger_dependencies(doc) for src, doc in owned.items()}
+        claims: list[tuple[str, str, int, dict[str, Any]]] = []
+        archive_claims: list[tuple[tuple[str, str, int, dict[str, Any]], Any]] = []
+        for owner, src in self.model.files.values():
+            if owner is not meaning and owner is not to:
+                continue
+            for marker in write.store.load(self.root, Path(src), self.model.overlay).get(
+                "ledger", ()
+            ):
+                for item in marker.get("dependency", ()):
+                    other = to if owner is meaning else meaning
+                    end = "owner" if owner is meaning else "to"
+                    if (
+                        item.get("type") == type_
+                        and item.get("end") == end
+                        and self._final_key(self.resolve(item.get("to"))[0].key) == other.key
+                        and item.get("offset", 0 if type_ == "base" else None)
+                        == held.get("offset", 0 if type_ == "base" else None)
+                    ):
+                        claim = (
+                            owner.key,
+                            str(marker["registry"]),
+                            int(marker["order"]),
+                            copy.deepcopy(item),
+                        )
+                        if archive:
+                            _, symbol, _, _ = _selection_row(self.model, *claim[:3])
+                            projected = write.ledger_projection.dependency(self.model, symbol, item)
+                            archive_claims.append((claim, projected))
+                        else:
+                            _selection(self.model, *claim)
+                            claims.append(claim)
+        return owned, selectors, claims, archive_claims
+
+    def _validate_set_link_target(  # noqa: PLR0913, PLR0917
+        self,
+        meaning: Meaning,
+        to: Meaning,
+        path: Path,
+        entry: Mapping[str, Any],
+        keys: Mapping[str, Any],
+        unset: list[str],
+        *,
+        archive: bool,
+    ) -> dict[str, Any]:
+        from kb import write  # noqa: PLC0415
+
         source = write.store.load(self.root, path, self.model.overlay)
         # A link of the working tree names its target as the earlier renames
         # and merges of the change rewrite it.
@@ -173,66 +257,39 @@ class _ChangeLinksMixin:
         if any(key not in held for key in unset):
             missing = next(key for key in unset if key not in held)
             raise KbError(f"{meaning.key}: the selected link has no {missing}", code=3)
+        return held
 
-        def dependencies(doc):
-            return [
-                (
-                    marker.get("registry"),
-                    marker.get("order"),
-                    marker.get("binding"),
-                    copy.deepcopy(marker["dependency"]),
-                )
-                for marker in doc.get("ledger", ())
-                if "dependency" in marker
-            ]
+    def set_link(self, op: Mapping[str, Any]) -> None:  # noqa: C901
+        """Replace mutable properties or archive equivalent evidence refs in place."""
+        from kb import write  # noqa: PLC0415
 
-        owned = {
-            Path(src): write.store.load(self.root, Path(src), self.model.overlay)
+        meaning, to, type_ = self._ends(op)
+        selector, keys, unset, archive = self._parse_set_link_args(op)
+        _, _, path = self._file_of(op["meaning"])
+        if path is None or not any(
+            owner is meaning and src is not None and Path(src) == path
             for owner, src in self.model.files.values()
-            if src is not None and (owner is meaning or owner is to)
-        }
-        selectors = {src: dependencies(doc) for src, doc in owned.items()}
-        claims = []
-        archive_claims = []
-        for owner, src in self.model.files.values():
-            if src is None or (owner is not meaning and owner is not to):
-                continue
-            for marker in write.store.load(self.root, Path(src), self.model.overlay).get(
-                "ledger", ()
-            ):
-                for item in marker.get("dependency", ()):
-                    other = to if owner is meaning else meaning
-                    end = "owner" if owner is meaning else "to"
-                    if (
-                        item.get("type") == type_
-                        and item.get("end") == end
-                        and self._final_key(self.resolve(item.get("to"))[0].key) == other.key
-                        and item.get("offset", 0 if type_ == "base" else None)
-                        == held.get("offset", 0 if type_ == "base" else None)
-                    ):
-                        claim = (
-                            owner.key,
-                            marker["registry"],
-                            marker["order"],
-                            copy.deepcopy(item),
-                        )
-                        if archive:
-                            _, symbol, _, _ = _selection_row(self.model, *claim[:3])
-                            projected = write.ledger_projection.dependency(self.model, symbol, item)
-                            archive_claims.append((claim, projected))
-                        else:
-                            _selection(self.model, *claim)
-                            claims.append(claim)
+        ):
+            raise KbError(f"{meaning.key}: set-link needs an existing owned file", code=3)
+        entry: dict[str, Any] = {"type": type_, "to": to.key, **selector}
+        held = self._validate_set_link_target(
+            meaning, to, path, entry, keys, unset, archive=archive
+        )
+        owned, selectors, claims, archive_claims = self._collect_set_link_claims(
+            meaning, to, type_, held, archive=archive
+        )
         for key in unset:
             del held[key]
         held.update(keys)
         expected = copy.deepcopy(held)
 
-        def rewritten(claim):
+        def rewritten(
+            claim: tuple[str, str, int, dict[str, Any]],
+        ) -> tuple[str, str, int, dict[str, Any]]:
             key, registry, order, item = claim
-            return self._rewritten(key), registry, order, self._rewritten(item)
+            return str(self._rewritten(key)), registry, order, self._rewritten(item)
 
-        def retained(result):
+        def retained(result: Model) -> str | None:
             # The renames and merges of the whole change rewrite the expected
             # references and files; a later join of the link keeps the update
             # and may add list items.
@@ -247,9 +304,12 @@ class _ChangeLinksMixin:
                 for claim in claims:
                     _selection(result, *rewritten(claim))
                 for claim, projected in archive_claims:
-                    claim = rewritten(claim)
-                    _, symbol, _, _ = _selection_row(result, *claim[:3])
-                    if write.ledger_projection.dependency(result, symbol, claim[3]) != projected:
+                    rewritten_claim = rewritten(claim)
+                    _, symbol, _, _ = _selection_row(result, *rewritten_claim[:3])
+                    if (
+                        write.ledger_projection.dependency(result, symbol, rewritten_claim[3])
+                        != projected
+                    ):
                         return f"{meaning.key}: set-link does not retain ledger claims"
                 for src, before in selectors.items():
                     current = write.store.load(self.root, self._final_path(src), result.overlay)
@@ -258,7 +318,7 @@ class _ChangeLinksMixin:
                             (registry, order, binding, self._rewritten(item))
                             for registry, order, binding, item in before
                         ],
-                        dependencies(current),
+                        _ledger_dependencies(current),
                     ):
                         return f"{meaning.key}: set-link does not retain ledger dependencies"
                     if archive:
@@ -270,7 +330,7 @@ class _ChangeLinksMixin:
                                 {**old, "evidence": old.get("evidence", [])},
                                 {**new, "evidence": new.get("evidence", [])},
                             )
-                            for old, new in zip(previous, updated)
+                            for old, new in zip(previous, updated, strict=True)
                         ):
                             return f"{meaning.key}: set-link does not retain native relations"
             except (KbError, OSError, TypeError, AttributeError, KeyError):
@@ -280,7 +340,7 @@ class _ChangeLinksMixin:
         self.expected.append(retained)
         self.lines.append(f"set-link {meaning.key} {type_} {to.key}")
 
-    def unlink(self, op):
+    def unlink(self, op: Mapping[str, Any]) -> None:
         meaning, to, type_ = self._ends(op)
         keys = self._link_keys(op.get("keys"), LINK_CHOICE)
         document = self._held(meaning) or {}
@@ -322,7 +382,12 @@ class _ChangeLinksMixin:
         self._unselect_link(meaning, to, found[0])
         self.lines.append(f"unlink {meaning.key} {type_} {to.key}")
 
-    def _unselect_link(self, meaning, to, removed):
+    def _unselect_link(
+        self,
+        meaning: Meaning,
+        to: Meaning,
+        removed: Mapping[str, Any],
+    ) -> None:
         """Remove ledger selectors of this relation at both claiming ends."""
         type_ = removed["type"]
         offset = removed.get("offset", 0) if type_ == "base" else None
@@ -345,8 +410,8 @@ class _ChangeLinksMixin:
                         field for field in marker.get("fields", ()) if field != "accessor"
                     ]
 
-    def select(self, op):
-        from kb import write
+    def select(self, op: Mapping[str, Any]) -> None:  # noqa: C901
+        from kb import write  # noqa: PLC0415
 
         registry, order = op["registry"], op["order"]
         if not isinstance(registry, str) or registry not in write.ledger_projection.HEADERS:
@@ -383,7 +448,7 @@ class _ChangeLinksMixin:
             raise KbError(f"{meaning.key}: ledger row changes its owned file", code=3)
         selected = marker.get("dependency", ())
 
-        def identity(entry):
+        def identity(entry: Mapping[str, Any]) -> tuple[Any, ...]:
             return (
                 *(entry.get(key) for key in ("role", "to", "type", "end", "link_role")),
                 entry.get("offset", 0) if entry.get("type") == "base" else entry.get("offset"),
@@ -401,7 +466,7 @@ class _ChangeLinksMixin:
             ]
             held["dependency"] = [*held.get("dependency", ()), item]
 
-        def retained(result):
+        def retained(result: Model) -> str | None:
             try:
                 final_path, final = _selection(result, meaning.key, registry, order, item)
                 same = [
@@ -418,12 +483,12 @@ class _ChangeLinksMixin:
         self.expected.append(retained)
         self.lines.append(f"select {meaning.key} {registry} {order}")
 
-    def _ends(self, op):
+    def _ends(self, op: Mapping[str, Any]) -> tuple[Meaning, Meaning, str]:
         """(meaning, to, type) of a link operation."""
         meaning, _ = self.resolve(op["meaning"])
         to, _ = self.resolve(op["to"])
         type_ = op["type"]
-        if type_ not in vocab.LINK_TYPES:
+        if not isinstance(type_, str) or type_ not in vocab.LINK_TYPES:
             raise KbError(
                 f"link type {type_!r}; the types are {', '.join(vocab.LINK_TYPES)}", code=2
             )
@@ -436,19 +501,19 @@ class _ChangeLinksMixin:
         self._gate(to)
         return meaning, to, type_
 
-    def _link_keys(self, keys, allowed):
+    def _link_keys(self, keys: object, allowed: Sequence[str]) -> dict[str, Any]:
         """Checked keys of a link among `allowed`; exit code 2 for another key
         or a value against its schema or vocabulary."""
-        keys = keys or {}
-        if not isinstance(keys, dict):
+        keys_map = keys or {}
+        if not isinstance(keys_map, dict):
             raise KbError("the keys of a link are a table", code=2)
-        found = {}
-        for name, value in keys.items():
+        found: dict[str, Any] = {}
+        for name, raw_value in keys_map.items():
             if name not in allowed:
                 raise KbError(
                     f"a link takes no {name} here; the keys are {', '.join(allowed)}", code=2
                 )
-            value = checked(LINK_KEYS[name], name, value)
+            value = checked(LINK_KEYS[name], name, raw_value)
             if name in LINK_LISTS and not isinstance(value, list):
                 raise KbError(f"{name} is an array", code=2)
             if name in LINK_VOCABULARY:
@@ -465,12 +530,18 @@ class _ChangeLinksMixin:
             found[name] = value
         return found
 
-    def _same_link(self, link, entry, to, keys=LINK_CHOICE):
+    def _same_link(
+        self,
+        link: Mapping[str, Any],
+        entry: Mapping[str, Any],
+        to: Meaning,
+        keys: tuple[str, ...] = LINK_CHOICE,
+    ) -> bool:
         """Whether a link of a file has the type and the keys of `entry` and
         names the meaning `to`: by its name, a generated name of one of its
         symbols, or one of its other names."""
         found = REFERENCE.fullmatch(str(link.get("to")))
-        return (
+        return bool(
             link.get("type") == entry["type"]
             and found is not None
             and found.group("kind") == to.kind

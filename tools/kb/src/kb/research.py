@@ -4,15 +4,25 @@ An archived source statement provides provenance for an open question. It is
 not arithmetic, executable evidence, a typed condition or a claim promotion.
 """
 
+from __future__ import annotations
+
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import tomllib
 from copy import deepcopy
 from functools import lru_cache
+from typing import TYPE_CHECKING, Any
 
-from kb import repo
+from kb import refs, repo, store
+from kb.arithmetic import Grammar
+from kb.model import MEANING_REF, Model, SymbolKey
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
 
 COMMIT = re.compile(r"[0-9a-f]{40}")
 SHA256 = re.compile(r"[0-9a-f]{64}")
@@ -28,47 +38,50 @@ SPEC_RELOCATIONS = {
 }
 
 
-def sha256(data):
+def sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def exact_step(step):
+def exact_step(step: Mapping[str, Any]) -> str:
     """A deterministic encoding of every original field, including absence."""
     return json.dumps(step, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
 
 
-def archive(step, source, commit, path, order):
+def archive(
+    step: Mapping[str, Any],
+    source: bytes,
+    commit: str,
+    path: str,
+    order: int,
+) -> dict[str, Any]:
     """Record a complete source step without inferring its semantics."""
     original = exact_step(step)
-    return dict(
-        state="unresolved",
-        source_commit=commit,
-        source_path=path,
-        source_sha256=sha256(source),
-        order=order,
-        step_sha256=sha256(original.encode()),
-        original=original,
-    )
+    return {
+        "state": "unresolved",
+        "source_commit": commit,
+        "source_path": path,
+        "source_sha256": sha256(source),
+        "order": order,
+        "step_sha256": sha256(original.encode()),
+        "original": original,
+    }
 
 
-def reference_binding(text, model, home):
+def reference_binding(text: object, model: Model, home: str) -> SymbolKey | None:
     """A current or retained alias must resolve to one exact owned symbol."""
-    from kb import refs
-    from kb.model import MEANING_REF
-
     if not isinstance(text, str):
         return None
     full = refs.FULL.fullmatch(text)
     named = MEANING_REF.fullmatch(text)
-    if not (full or named):
+    match = full if full is not None else named
+    if match is None:
         return None
-    match = full or named
-    layout = full.group("layout") if full else home
-    found = set()
+    layout = str(full.group("layout")) if full is not None else home
+    found: set[SymbolKey] = set()
     for symbol in model.symbols.values():
         if symbol.layout != layout or symbol.kind != match.group("kind"):
             continue
-        if full and symbol.address != int(full.group("address"), 16):
+        if full is not None and symbol.address != int(str(full.group("address")), 16):
             continue
         owner = symbol.meaning
         if owner is None:
@@ -80,37 +93,69 @@ def reference_binding(text, model, home):
     return next(iter(found)) if len(found) == 1 else None
 
 
-def same_binding(expected, actual, model, home):
+def _same_binding_key(
+    key: str,
+    expected_val: object,
+    actual_val: object,
+    model: Model,
+    home: str,
+) -> bool:
+    if expected_val == actual_val:
+        return True
+    if key == "specs":
+        return (
+            isinstance(expected_val, list)
+            and all(isinstance(path, str) for path in expected_val)
+            and [SPEC_RELOCATIONS.get(path, path) for path in expected_val] == actual_val
+        )
+    if key not in ("from", "to", "via"):
+        return False
+    left = expected_val if key == "via" else [expected_val]
+    right = actual_val if key == "via" else [actual_val]
+    if not isinstance(left, list) or not isinstance(right, list) or len(left) != len(right):
+        return False
+    return all(
+        (before := reference_binding(old, model, home)) is not None
+        and before == reference_binding(new, model, home)
+        for old, new in zip(left, right, strict=True)
+    )
+
+
+def same_binding(
+    expected: Mapping[str, Any],
+    actual: Mapping[str, Any],
+    model: Model | None,
+    home: str,
+) -> bool:
     """Accept exact symbol aliases and registered moves of archived specs."""
     if expected == actual:
         return True
     if model is None or set(expected) != set(actual):
         return False
-    for key in expected:
-        if expected[key] == actual[key]:
-            continue
-        if key == "specs":
-            specs = expected[key]
-            if not isinstance(specs, list) or not all(isinstance(path, str) for path in specs):
-                return False
-            if [SPEC_RELOCATIONS.get(path, path) for path in specs] != actual[key]:
-                return False
-            continue
-        if key not in ("from", "to", "via"):
-            return False
-        left = expected[key] if key == "via" else [expected[key]]
-        right = actual[key] if key == "via" else [actual[key]]
-        if not isinstance(left, list) or not isinstance(right, list) or len(left) != len(right):
-            return False
-        for old, new in zip(left, right):
-            before = reference_binding(old, model, home)
-            if before is None or before != reference_binding(new, model, home):
-                return False
-    return True
+    return all(_same_binding_key(key, expected[key], actual[key], model, home) for key in expected)
 
 
-def validate(record, current, source, grammar, path, order, *, model=None, home="7mfk"):
-    """Refuse lost fields, changed binding, unsupported resolution and sources."""
+def _validate_digests(record: Mapping[str, Any], source: bytes) -> str | None:
+    error: str | None = None
+    for key in ("source_sha256", "step_sha256"):
+        if not isinstance(record[key], str) or not SHA256.fullmatch(record[key]):
+            error = f"research {key} must be one complete SHA-256"
+            break
+    if error is None and not isinstance(record["original"], str):
+        error = "research original must encode the complete original step"
+    elif error is None and sha256(source) != record["source_sha256"]:
+        error = "research source bytes do not match the immutable source digest"
+    elif error is None and sha256(record["original"].encode()) != record["step_sha256"]:
+        error = "research original-step digest differs"
+    return error
+
+
+def _validate_metadata(
+    record: object,
+    source: bytes,
+    path: str,
+    order: int,
+) -> str | None:
     if not isinstance(record, dict) or set(record) != KEYS:
         return "research needs exactly its declared source and original-step keys"
     if record["state"] != "unresolved":
@@ -123,20 +168,18 @@ def validate(record, current, source, grammar, path, order, *, model=None, home=
         return "research source_path must be the exact owning chain file"
     if type(record["order"]) is not int or record["order"] != order or order < 1:
         return "research order must match the complete ordered step"
-    for key in ("source_sha256", "step_sha256"):
-        if not isinstance(record[key], str) or not SHA256.fullmatch(record[key]):
-            return f"research {key} must be one complete SHA-256"
-    if not isinstance(record["original"], str):
-        return "research original must encode the complete original step"
-    if sha256(source) != record["source_sha256"]:
-        return "research source bytes do not match the immutable source digest"
-    if sha256(record["original"].encode()) != record["step_sha256"]:
-        return "research original-step digest differs"
-    try:
-        original = json.loads(record["original"])
-        historical = tomllib.loads(source.decode("utf-8"))["step"][order - 1]
-    except (ValueError, UnicodeDecodeError, KeyError, IndexError, TypeError) as error:
-        return f"research original source is malformed: {error}"
+    return _validate_digests(record, source)
+
+
+def _validate_original_content(  # noqa: PLR0913, PLR0917
+    record: Mapping[str, Any],
+    original: object,
+    historical: object,
+    current: Mapping[str, Any],
+    grammar: Any,  # noqa: ANN401
+    model: Model | None,
+    home: str,
+) -> str | None:
     if not isinstance(original, dict) or exact_step(original) != record["original"]:
         return "research original is not a canonical complete step"
     if original != historical:
@@ -153,99 +196,160 @@ def validate(record, current, source, grammar, path, order, *, model=None, home=
     return None
 
 
+def validate(  # noqa: PLR0913, PLR0917
+    record: object,
+    current: Mapping[str, Any],
+    source: bytes,
+    grammar: Any,  # noqa: ANN401
+    path: str,
+    order: int,
+    *,
+    model: Model | None = None,
+    home: str = "7mfk",
+) -> str | None:
+    """Refuse lost fields, changed binding, unsupported resolution and sources."""
+    meta_error = _validate_metadata(record, source, path, order)
+    if meta_error is not None:
+        return meta_error
+    assert isinstance(record, dict)  # noqa: S101
+    try:
+        original = json.loads(record["original"])
+        historical = tomllib.loads(source.decode("utf-8"))["step"][order - 1]
+    except (ValueError, UnicodeDecodeError, KeyError, IndexError, TypeError) as error:
+        return f"research original source is malformed: {error}"
+    return _validate_original_content(record, original, historical, current, grammar, model, home)
+
+
 @lru_cache(maxsize=256)
-def historical_source(root, commit, path):
+def historical_source(root: Path, commit: str, path: str) -> bytes:
     """Read a validated immutable Git source through the primary knowledge API."""
     if not COMMIT.fullmatch(commit) or not CHAIN_PATH.fullmatch(path):
         raise repo.KbError("invalid research historical source", code=3)
-    result = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=root, capture_output=True)
+    git = shutil.which("git") or "git"
+    result = subprocess.run(  # noqa: S603
+        [git, "show", f"{commit}:{path}"],
+        cwd=root,
+        capture_output=True,
+        check=False,
+    )
     if result.returncode:
         raise repo.KbError(f"research source {commit}:{path} is unavailable", code=3)
     return result.stdout
 
 
-def preservation(before, after, *, resolved=frozenset()):
+def _check_resolved_step(  # noqa: PLR0913, PLR0917
+    before: Model,
+    after: Model,
+    entity_key: str,
+    step_no: int,
+    step: Mapping[str, Any],
+    target: Mapping[str, Any] | None,
+    before_home: str,
+    after_home: str,
+) -> str | None:
+    if (
+        target is None
+        or "research" in target
+        or not isinstance(target.get("note"), str)
+        or not target["note"].strip()
+    ):
+        return (
+            f"{entity_key} step {step_no}: resolved step must drop research "
+            "and provide a verified arithmetic note"
+        )
+    if any(target.get(field) != step.get(field) for field in ("effect", "sign", "specs")):
+        return (
+            f"{entity_key} step {step_no}: resolving research cannot change effect, sign, or specs"
+        )
+    original_binding = step_binding(before, step, before_home)
+    replacement_binding = step_binding(after, target, after_home)
+    if original_binding is None or original_binding != replacement_binding:
+        return (
+            f"{entity_key} step {step_no}: resolving research cannot change "
+            "its owned SymbolKey bindings"
+        )
+    return None
+
+
+def preservation(
+    before: Model,
+    after: Model,
+    *,
+    resolved: frozenset[tuple[str, int]] = frozenset(),
+) -> list[str]:
     """Existing unresolved records cannot disappear or change in a batch
     unless explicitly resolved to verified chain arithmetic."""
-    failures = []
+    failures: list[str] = []
     for key, entity in before.entities.items():
         if entity.kind != "chain":
             continue
         replacement = after.entities.get(key)
+        before_home = str(entity.props.get("home", "7mfk"))
+        after_home = (
+            str(replacement.props.get("home", "7mfk")) if replacement is not None else "7mfk"
+        )
         for index, step in enumerate(entity.steps):
             held = step.get("research")
             if held is None:
                 continue
             target = (
-                replacement.steps[index] if replacement and index < len(replacement.steps) else None
+                replacement.steps[index]
+                if replacement is not None and index < len(replacement.steps)
+                else None
             )
             if (entity.key, index + 1) in resolved:
-                if (
-                    target is None
-                    or "research" in target
-                    or not isinstance(target.get("note"), str)
-                    or not target["note"].strip()
-                ):
-                    failures.append(
-                        f"{entity.key} step {index + 1}: resolved step must drop research and provide a verified arithmetic note"
-                    )
-                    continue
-                if any(
-                    target.get(field) != step.get(field) for field in ("effect", "sign", "specs")
-                ):
-                    failures.append(
-                        f"{entity.key} step {index + 1}: resolving research cannot change effect, sign, or specs"
-                    )
-                    continue
-                original_binding = step_binding(
-                    before, step, getattr(entity, "props", {}).get("home", "7mfk")
+                error = _check_resolved_step(
+                    before, after, entity.key, index + 1, step, target, before_home, after_home
                 )
-                replacement_binding = step_binding(
-                    after, target, getattr(replacement, "props", {}).get("home", "7mfk")
-                )
-                if original_binding is None or original_binding != replacement_binding:
-                    failures.append(
-                        f"{entity.key} step {index + 1}: resolving research cannot change its owned SymbolKey bindings"
-                    )
+                if error is not None:
+                    failures.append(error)
                 continue
             current = target.get("research") if target is not None else None
             if current != held:
                 failures.append(
-                    f"{entity.key} step {index + 1}: an unresolved source record cannot be removed or changed"
+                    f"{entity.key} step {index + 1}: an unresolved source record "
+                    "cannot be removed or changed"
                 )
                 continue
-            original_binding = step_binding(
-                before, step, getattr(entity, "props", {}).get("home", "7mfk")
-            )
-            replacement_binding = step_binding(
-                after, target, getattr(replacement, "props", {}).get("home", "7mfk")
+            original_binding = step_binding(before, step, before_home)
+            replacement_binding = (
+                step_binding(after, target, after_home) if target is not None else None
             )
             if original_binding is None or original_binding != replacement_binding:
                 failures.append(
-                    f"{entity.key} step {index + 1}: an unresolved source record cannot change its owned SymbolKey bindings"
+                    f"{entity.key} step {index + 1}: an unresolved source record "
+                    "cannot change its owned SymbolKey bindings"
                 )
     return failures
 
 
-def step_binding(model, step, home):
+def step_binding(
+    model: Model,
+    step: Mapping[str, Any],
+    home: str,
+) -> tuple[SymbolKey, SymbolKey, tuple[SymbolKey, ...]] | None:
     """Exact before/after symbol identities, including unchanged named references."""
-    from kb.model import SymbolKey
 
-    def binding(value):
+    def binding(value: object) -> SymbolKey | None:
         if isinstance(value, SymbolKey):
             return value if value in model.symbols else None
         return reference_binding(value, model, home)
 
     source, target = binding(step.get("from")), binding(step.get("to"))
-    calls = tuple(binding(value) for value in step.get("via", ()))
-    if source is None or target is None or any(value is None for value in calls):
+    calls: list[SymbolKey] = []
+    for value in step.get("via", ()):
+        resolved_call = binding(value)
+        if resolved_call is None:
+            return None
+        calls.append(resolved_call)
+    if source is None or target is None:
         return None
-    return source, target, calls
+    return source, target, tuple(calls)
 
 
-def restore(document):
+def restore(document: Mapping[str, Any]) -> dict[str, Any]:
     """The complete original document represented by unresolved records."""
-    original = deepcopy(document)
+    original: dict[str, Any] = deepcopy(dict(document))
     for index, step in enumerate(original.get("step", ())):
         if "research" in step:
             try:
@@ -257,19 +361,25 @@ def restore(document):
     return original
 
 
-def transfer(document, source, grammar, commit, path):
+def transfer(
+    document: Mapping[str, Any],
+    source: bytes,
+    grammar: Any,  # noqa: ANN401
+    commit: str,
+    path: str,
+) -> tuple[dict[str, Any], int]:
     """Prepare lossless note transfer without changing any other source fact."""
     historical = tomllib.loads(source.decode("utf-8"))
     if restore(document) != historical:
         raise repo.KbError(
             f"{path}: current facts differ from the immutable transfer source", code=3
         )
-    result = deepcopy(document)
+    result: dict[str, Any] = deepcopy(dict(document))
     count = 0
     for order, step in enumerate(result.get("step", ()), 1):
         if "research" in step:
             failure = validate(step["research"], step, source, grammar, path, order)
-            if failure:
+            if failure is not None:
                 raise repo.KbError(f"{path} step {order}: {failure}", code=3)
             continue
         note = step.get("note")
@@ -280,7 +390,7 @@ def transfer(document, source, grammar, commit, path):
         step["research"] = archive(step, source, commit, path, order)
         del step["note"]
         failure = validate(step["research"], step, source, grammar, path, order)
-        if failure:
+        if failure is not None:
             raise repo.KbError(f"{path} step {order}: {failure}", code=3)
         count += 1
     if restore(result) != historical:
@@ -288,15 +398,17 @@ def transfer(document, source, grammar, commit, path):
     return result, count
 
 
-def operations(model, commit, root=repo.ROOT):
+def operations(
+    model: Model,
+    commit: str,
+    root: Path = repo.ROOT,
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
     """One primary writer batch for all unresolved chain statements."""
-    from kb import store
-    from kb.arithmetic import Grammar
-
     if not COMMIT.fullmatch(commit):
         raise repo.KbError("transfer source must be a complete immutable commit", code=2)
     grammar = Grammar(model.config)
-    ops, inventory = [], []
+    ops: list[dict[str, Any]] = []
+    inventory: list[dict[str, Any]] = []
     for (kind, slug), entity in sorted(model.entities.items()):
         if kind != "chain":
             continue

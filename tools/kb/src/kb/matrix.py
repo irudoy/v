@@ -16,13 +16,22 @@ specification that names no file refuses the rendering. The facts live in the
 feature files of `kb/`; the section only shows them.
 """
 
+from __future__ import annotations
+
 import os
 from collections import Counter, defaultdict
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
+from kb import compile as kb_compile
 from kb import repo
 from kb.adapters import layouts as build
 from kb.repo import KbError
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from kb.model import Model, Target
 
 PATH = Path("rom-images/support-matrix.md")
 SECTION = "features"
@@ -34,14 +43,12 @@ SPANS = (("injected_rom", "ROM"), ("injected_ram", "RAM"))
 STATES = ("absent", "unresolved", "unknown", "unsupported")
 
 
-def features(root=repo.ROOT):
+def features(root: Path = repo.ROOT) -> str:
     """The text of the section from the model of the repository."""
-    from kb import compile
-
-    return render(compile.cached(root), root)
+    return render(kb_compile.cached(root), root)
 
 
-def order(model):
+def order(model: Model) -> list[str]:
     """The feature slugs of the model in the order of the build."""
     slugs = sorted(
         {feature for feature, _ in model.targets}
@@ -59,7 +66,7 @@ def order(model):
     return [slug for slug in first if slug in slugs] + [slug for slug in slugs if slug not in first]
 
 
-def render(model, root=repo.ROOT):
+def render(model: Model, root: Path = repo.ROOT) -> str:
     slugs = order(model)
     entities = {slug: model.entities.get(("feature", slug)) for slug in slugs}
     props = {slug: entity.props if entity is not None else {} for slug, entity in entities.items()}
@@ -86,7 +93,7 @@ def render(model, root=repo.ROOT):
         cells = [cell(model, slug, layout.id, gaps) for slug in slugs]
         lines.append(f"| `{layout.id}` | {', '.join(layout.images)} | " + " | ".join(cells) + " |")
     lines.extend(["", "| Feature | Summary | Specifications |", "| --- | --- | --- |"])
-    for slug, title in zip(slugs, titles):
+    for slug, title in zip(slugs, titles, strict=True):
         links = ", ".join(_link(root, slug, path) for path in props[slug].get("specs", ()))
         summary = _escaped(" ".join(str(props[slug].get("summary", "")).split()))
         lines.append(f"| {_escaped(title)} (`{slug}`) | {summary} | {links} |")
@@ -94,7 +101,12 @@ def render(model, root=repo.ROOT):
     return "\n".join(lines) + "\n"
 
 
-def cell(model, feature, layout, gaps):
+def cell(
+    model: Model,
+    feature: str,
+    layout: str,
+    gaps: Mapping[tuple[str, str], Counter[str]],
+) -> str:
     """The status of the target of a feature on a layout and its numbers."""
     target = model.targets.get((feature, layout))
     if target is None:
@@ -119,21 +131,23 @@ def cell(model, feature, layout, gaps):
             else "every field available"
         )
     meanings = gaps.get((feature, layout))
-    if meanings:
+    if meanings is not None and meanings:
         count = sum(meanings.values())
         parts.append(
             f"{_counted(count, 'meaning', 'meanings')} without a symbol{_states(meanings)}"
         )
-    return "; ".join([target.status or "no status", *parts])
+    status = target.status or "no status"
+    return "; ".join([status, *parts])
 
 
-def unavailable(model, target):
+def unavailable(model: Model, target: Target) -> Counter[str] | None:
     """Counter({state: count}) of the `ecu_ram` fields of the feature of a
     target that the layout of the target lacks: no role of the target fills
     the field and its source meaning has no symbol there; None for a feature
     that requires no such field."""
     entity = model.entities.get(("feature", target.feature))
-    found, sources = Counter(), 0
+    found: Counter[str] = Counter()
+    sources = 0
     roles = target.props.get("roles", {})
     unsupported = {
         meaning.key
@@ -150,19 +164,23 @@ def unavailable(model, target):
         if meaning.key in unsupported:
             found["unsupported"] += 1
             continue
-        if ref[1] in roles or target.layout in meaning.symbols:
+        if (isinstance(ref, tuple) and ref[1] in roles) or target.layout in meaning.symbols:
             continue
         status = meaning.statuses.get(target.layout)
         found[status.state if status is not None else "unknown"] += 1
     return found if sources else None
 
 
-def missing(model):
+def missing(model: Model) -> dict[tuple[str, str], Counter[str]]:
     """{(feature, layout): Counter({state: count})} of the meanings that a
     feature or its target requires directly on a layout where they have no
     symbol."""
-    meanings = {meaning.key: meaning for meaning in model.meanings if meaning.name}
-    found = defaultdict(Counter)
+    meanings = {
+        meaning.key: meaning
+        for meaning in model.meanings
+        if meaning.name is not None and meaning.name
+    }
+    found: dict[tuple[str, str], Counter[str]] = defaultdict(Counter)
     for (key, layout), requirements in model.required().items():
         status = meanings[key].statuses.get(layout)
         for requirement in requirements:
@@ -171,24 +189,24 @@ def missing(model):
     return dict(found)
 
 
-def _span(props, key):
+def _span(props: Mapping[str, Any], key: str) -> str:
     start, end = (int(props[f"{key}_{edge}"], 16) for edge in ("start", "end"))
     return f"0x{start:X}..0x{end:X}"
 
 
-def _states(counts):
+def _states(counts: Mapping[str, int]) -> str:
     return " (" + ", ".join(f"{counts[state]} {state}" for state in STATES if counts[state]) + ")"
 
 
-def _counted(count, one, many):
+def _counted(count: int, one: str, many: str) -> str:
     return f"{count} {one if count == 1 else many}"
 
 
-def _link(root, slug, path):
+def _link(root: Path, slug: str, path: str) -> str:
     if not (root / path).is_file():
         raise KbError(f"{slug}/feature: specs names no file {path}", code=3)
     return f"[`{path}`]({Path(os.path.relpath(root / path, root / PATH.parent)).as_posix()})"
 
 
-def _escaped(text):
+def _escaped(text: object) -> str:
     return str(text).replace("|", "\\|")

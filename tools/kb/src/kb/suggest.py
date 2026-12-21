@@ -1,10 +1,18 @@
 """Read-only symbol channels and architecture candidates."""
 
-from collections import Counter, defaultdict
+from __future__ import annotations
 
-from kb import compile, l0graph, match, repo, write
+from collections import Counter, defaultdict
+from typing import TYPE_CHECKING, Any
+
+from kb import compile as kb_compile
+from kb import l0graph, match, repo, write
 from kb.answer import DETAIL, FACTS, IDENTITY, Answer
 from kb.repo import KbError
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
+    from pathlib import Path
 
 PROCEDURE = "leiden_community_detection.get_subgraph"
 RW_MODES = tuple(sorted(l0graph.RAM_ACCESS_MODES))
@@ -29,13 +37,13 @@ ORDER BY address
 """
 
 
-def symbol_channels(result):
+def symbol_channels(result: Any) -> dict[str, list[dict[str, Any]]]:  # noqa: ANN401
     """Retain each independent search channel without promoting its candidates."""
-    channels = defaultdict(list)
+    channels: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for address, candidate in sorted(
         result.candidates.items(), key=lambda item: (-item[1].votes, item[0])
     ):
-        grouped = defaultdict(list)
+        grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for item in candidate.items or [candidate.evidence]:
             if item not in grouped[item["kind"]]:
                 grouped[item["kind"]].append(item)
@@ -51,11 +59,16 @@ def symbol_channels(result):
     return dict(sorted(channels.items()))
 
 
-def symbols(graph, reference, layout_id, root=repo.ROOT):
+def symbols(
+    graph: Any,  # noqa: ANN401
+    reference: str,
+    layout_id: str,
+    root: Path = repo.ROOT,
+) -> Answer:
     """Candidates from the primary L0 matchers, with explicit evidence channels."""
     layout = repo.layout(layout_id, root).id
-    model = compile.cached(root)
-    meaning, origin = write.graph_resolver(graph, model, root, log=lambda message: None)(reference)
+    model = kb_compile.cached(root)
+    meaning, origin = write.graph_resolver(graph, model, root, log=lambda _message: None)(reference)
     origin = origin or meaning.home_symbol
     if origin is None:
         raise KbError(f"{reference}: no source symbol for suggestions", code=5)
@@ -103,12 +116,12 @@ def symbols(graph, reference, layout_id, root=repo.ROOT):
     return answer
 
 
-def communities(rows):
+def communities(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
     """Dominant placed blocks guide candidates; ties remain alternatives."""
-    groups = defaultdict(list)
+    groups: dict[object, list[Mapping[str, Any]]] = defaultdict(list)
     for row in rows:
         groups[row["community"]].append(row)
-    found = []
+    found: list[dict[str, Any]] = []
     for members in groups.values():
         unplaced = [row for row in members if not row.get("block")]
         if not unplaced:
@@ -130,7 +143,7 @@ def communities(rows):
     return sorted(found, key=lambda item: item["functions"][0]["address"])
 
 
-def blocks(graph, layout_id, root=repo.ROOT):
+def blocks(graph: Any, layout_id: str, root: Path = repo.ROOT) -> Answer:  # noqa: ANN401
     layout = repo.layout(layout_id, root).id
     available = graph.run(
         "CALL mg.procedures() YIELD name, is_write WHERE name = $name RETURN name, is_write",
@@ -168,9 +181,11 @@ def blocks(graph, layout_id, root=repo.ROOT):
         None,
         FACTS,
         [
-            f"{len(rows)} functions; {counts.get('CALL', 0)} calls; "
-            f"{counts.get('ACCESS', 0)} RAM accesses; "
-            f"{unplaced} unplaced functions in {len(groups)} candidate communities",
+            (
+                f"{len(rows)} functions; {counts.get('CALL', 0)} calls; "
+                f"{counts.get('ACCESS', 0)} RAM accesses; "
+                f"{unplaced} unplaced functions in {len(groups)} candidate communities"
+            ),
             "Candidates require review; they do not change blocks or knowledge levels.",
         ],
     )

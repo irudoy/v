@@ -1,9 +1,12 @@
 """Grounding, homology search, typing, and writer-gate helpers for `kb.match`."""
 
+from __future__ import annotations
+
 import hashlib
 from collections import defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
+from typing import TYPE_CHECKING, Any
 
 from kb import repo, sites, vocab
 from kb._match_verifiers import mcu_manual
@@ -13,11 +16,16 @@ from kb._match_verify import (
     _span,
     archived,
     context,
-    images,
     location,
     storage_size,
-    verify,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Iterator, Mapping
+    from pathlib import Path
+
+    from kb.match import Code
+    from kb.model import Meaning, Model, Symbol, SymbolKey
 
 # The kinds that type the homology of a symbol toward its counterpart, in the
 # order in which `typed` picks the item.
@@ -34,12 +42,19 @@ TYPED = (
 # Grounding.
 
 
-def rank(item, symbol=None, model=None, claim=None, *, origin=None):
+def rank(  # noqa: C901
+    item: Mapping[str, Any],
+    symbol: Symbol | None = None,
+    model: Model | None = None,
+    claim: object = None,
+    *,
+    origin: object = None,  # noqa: ARG001
+) -> int:
     """The level rank that an evidence item of `symbol` grounds: its kind's
     level, `code` for `manual` identity evidence of a `reg` symbol from the
     hardware manual of the MCU, and at most `candidate` for a counted match
     whose count is not 1."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     try:
         if archived(item):
@@ -47,7 +62,7 @@ def rank(item, symbol=None, model=None, claim=None, *, origin=None):
     except ValueError:
         return -1
     kind = item.get("kind")
-    _, level = vocab.EVIDENCE_KINDS.get(kind, ((), None))
+    _, level = vocab.EVIDENCE_KINDS.get(kind, ((), None)) if isinstance(kind, str) else ((), None)
     if level is None:
         return -1
     found = vocab.LEVEL_RANK[level]
@@ -74,6 +89,7 @@ def rank(item, symbol=None, model=None, claim=None, *, origin=None):
     if (
         kind == "manual"
         and symbol is not None
+        and model is not None
         and symbol.kind == "reg"
         and item.get("supports", "identity") == "identity"
         and mcu_manual(model, item.get("key"))
@@ -84,15 +100,22 @@ def rank(item, symbol=None, model=None, claim=None, *, origin=None):
     return found
 
 
-def _complete(item):
-    required, _ = vocab.EVIDENCE_KINDS.get(item.get("kind"), ((), None))
+def _complete(item: Mapping[str, Any]) -> bool:
+    kind = item.get("kind")
+    required, _ = (
+        vocab.EVIDENCE_KINDS.get(kind, ((), None)) if isinstance(kind, str) else ((), None)
+    )
     return all(item.get(key) not in (None, "") for key in required)
 
 
-def _anchor(model, symbol, failures):
+def _anchor(  # noqa: C901
+    model: Model,
+    symbol: Symbol,
+    failures: list[tuple[dict[str, Any], str]],
+) -> int:
     """The rank that identity evidence of the symbol's own layout grounds,
     or a `relies` link of its meaning with evidence of that layout."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     best = -1
     for item in symbol.evidence:
@@ -129,8 +152,11 @@ def _anchor(model, symbol, failures):
     return best
 
 
-def _grounding_node(model, key):
-    from kb import match
+def _grounding_node(  # noqa: C901
+    model: Model,
+    key: SymbolKey,
+) -> tuple[int, tuple[tuple[SymbolKey, int], ...], tuple[tuple[dict[str, Any], str], ...]]:
+    from kb import match  # noqa: PLC0415
 
     stash = getattr(model, "stash", None)
     cache = stash.get("_grounding_cache") if isinstance(stash, dict) else None
@@ -142,10 +168,11 @@ def _grounding_node(model, key):
     previous = set(match.READ) if cache is not None else None
     if cache is not None:
         match.READ.clear()
+    added: frozenset[str] = frozenset()
     try:
-        node_failures = []
-        anchor_rank = match._anchor(model, symbol, node_failures)
-        node_edges = []
+        node_failures: list[tuple[dict[str, Any], str]] = []
+        anchor_rank = match._anchor(model, symbol, node_failures)  # noqa: SLF001
+        node_edges: list[tuple[SymbolKey, int]] = []
         for item in symbol.evidence:
             if item.get("supports") != "homology":
                 continue
@@ -162,7 +189,7 @@ def _grounding_node(model, key):
         if cache is not None:
             added = frozenset(match.READ)
     finally:
-        if cache is not None:
+        if previous is not None:
             match.READ.update(previous)
     entry = (anchor_rank, tuple(node_edges), tuple(node_failures))
     if cache is not None:
@@ -170,15 +197,21 @@ def _grounding_node(model, key):
     return entry
 
 
-def grounded(model, keys):
+def grounded(
+    model: Model,
+    keys: Iterable[SymbolKey],
+) -> dict[SymbolKey, tuple[int, list[tuple[dict[str, Any], str]]]]:
     """{symbol key: (rank, failures)} for the symbols of `keys` and every
     symbol their homology evidence reaches: the highest level rank that
     identity evidence of the symbol's own layout grounds, or homology evidence
     toward a grounded symbol, bounded by the rank of that evidence; -1 when
     nothing grounds the symbol. `failures` pairs each evidence item that does
     not verify with the reason."""
-    anchors, edges, failures = {}, defaultdict(list), defaultdict(list)
-    pending, seen = list(keys), set()
+    anchors: dict[SymbolKey, int] = {}
+    edges: dict[SymbolKey, list[tuple[SymbolKey, int]]] = defaultdict(list)
+    failures: dict[SymbolKey, list[tuple[dict[str, Any], str]]] = defaultdict(list)
+    pending: list[SymbolKey] = list(keys)
+    seen: set[SymbolKey] = set()
     while pending:
         key = pending.pop()
         if key in seen or key not in model.symbols:
@@ -213,9 +246,9 @@ class Candidate:
     items that voted for it, and those items."""
 
     address: int
-    evidence: dict
+    evidence: dict[str, Any]
     votes: int = 0
-    items: list = field(default_factory=list)
+    items: list[dict[str, Any]] = field(default_factory=list)
 
 
 @dataclass
@@ -223,27 +256,27 @@ class Search:
     """The candidates for the counterpart of `symbol` on `layout`, by the
     evidence kind of `method`."""
 
-    symbol: object
+    symbol: Symbol
     layout: str
     method: str
-    candidates: dict = field(default_factory=dict)
+    candidates: dict[int, Candidate] = field(default_factory=dict)
 
     @property
-    def target(self):
+    def target(self) -> str:
         return self.symbol.key.location
 
     @property
-    def count(self):
+    def count(self) -> int:
         return len(self.candidates)
 
 
-def _function_pairs(home, other, entry):
+def _function_pairs(home: Code, other: Code, entry: int) -> dict[int, str]:
     """{entry on `other`: hash class} of the functions whose hash equals that
     of `entry` on `home` and is unique on both layouts."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     function = home.functions.get(entry)
-    found = {}
+    found: dict[int, str] = {}
     for index, name in enumerate(match.HASHES):
         if function is None or home.hashed[name][function.hashes[index]] != 1:
             continue
@@ -256,19 +289,88 @@ def _function_pairs(home, other, entry):
     return found
 
 
-def search(model, symbol, layout):
+def _search_aligned_seeds(  # noqa: PLR0913, PLR0917
+    home: Code,
+    other: Code,
+    symbol: Symbol,
+    layout: str,
+    seeds: list[tuple[int, str]],
+    vote: Callable[[int, dict[str, Any], int], None],
+) -> None:
+    for site, relation in sorted(seeds):
+        region = home.aligned(site, other)
+        if region is None:
+            continue
+        if relation == "body":
+            owner = other.owner.get(region.site)
+            found = {owner} if owner is not None else set()
+        else:
+            found = {address for address, kind in other.touches(region.site) if kind == relation}
+        if symbol.kind == "fn":
+            found &= set(other.functions)
+        for address in found:
+            vote(
+                address,
+                {
+                    "kind": "masked-match",
+                    "supports": "homology",
+                    "at": f"{layout}:{region.match:08x}",
+                    "to": f"{symbol.layout}:{region.start:08x}",
+                    "count": region.count * region.matches,
+                    "value": region.words,
+                },
+                region.words,
+            )
+
+
+def _search_ordinal_pairs(  # noqa: PLR0913, PLR0917
+    home: Code,
+    other: Code,
+    symbol: Symbol,
+    layout: str,
+    seeds: list[tuple[int, str]],
+    vote: Callable[[int, dict[str, Any], int], None],
+) -> None:
+    for site, relation in sorted(seeds):
+        place = home.ordinal(site)
+        if place is None:
+            continue
+        pairs = _function_pairs(home, other, place[0])
+        for entry, name in pairs.items():
+            if home.functions[place[0]].instructions != other.functions[entry].instructions:
+                continue
+            mapped = other.bodies[entry][place[1]]
+            for address, kind in other.touches(mapped):
+                if kind == relation:
+                    vote(
+                        address,
+                        {
+                            "kind": "function-match",
+                            "supports": "homology",
+                            "at": f"{layout}:{entry:08x}",
+                            "to": f"{symbol.layout}:{place[0]:08x}",
+                            "count": 1,
+                            "value": name,
+                        },
+                        0,
+                    )
+
+
+def search(model: Model, symbol: Symbol, layout: str) -> Search:
     """The counterparts of `symbol` on `layout`: for a function, the unique
     hash pairs and the functions that its aligned calls and body reach; for a
     datum, the addresses that aligned sites touch in the same way, and those
     at the same ordinal of a function whose hash pairs uniquely with one that
     touches the symbol."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     home, other = match.code(symbol.layout, model.root), match.code(layout, model.root)
     result = Search(symbol, layout, "masked-match")
-    votes, best, every = defaultdict(int), {}, defaultdict(list)
+    votes: dict[int, int] = defaultdict(int)
+    best: dict[int, tuple[int, dict[str, Any]]] = {}
+    every: dict[int, list[dict[str, Any]]] = defaultdict(list)
 
-    def vote(address, item, strength):
+    def vote(address: int, item: dict[str, Any], strength: int) -> None:
         votes[address] += 1
         every[address].append(item)
         if address not in best or strength > best[address][0]:
@@ -294,53 +396,9 @@ def search(model, symbol, layout):
         seeds += [(site, "body") for site in home.bodies.get(symbol.address, ())[:: home.gram]]
     else:
         seeds = sorted(home.sites_of(symbol.address))
-    for site, relation in sorted(seeds):
-        region = home.aligned(site, other)
-        if region is None:
-            continue
-        if relation == "body":
-            found = {other.owner.get(region.site)} - {None}
-        else:
-            found = {address for address, kind in other.touches(region.site) if kind == relation}
-        if symbol.kind == "fn":
-            found &= set(other.functions)
-        for address in found:
-            vote(
-                address,
-                {
-                    "kind": "masked-match",
-                    "supports": "homology",
-                    "at": f"{layout}:{region.match:08x}",
-                    "to": f"{symbol.layout}:{region.start:08x}",
-                    "count": region.count * region.matches,
-                    "value": region.words,
-                },
-                region.words,
-            )
+    _search_aligned_seeds(home, other, symbol, layout, seeds, vote)
     if symbol.kind != "fn":
-        for site, relation in sorted(seeds):
-            place = home.ordinal(site)
-            if place is None:
-                continue
-            pairs = _function_pairs(home, other, place[0])
-            for entry, name in pairs.items():
-                if home.functions[place[0]].instructions != other.functions[entry].instructions:
-                    continue
-                mapped = other.bodies[entry][place[1]]
-                for address, kind in other.touches(mapped):
-                    if kind == relation:
-                        vote(
-                            address,
-                            {
-                                "kind": "function-match",
-                                "supports": "homology",
-                                "at": f"{layout}:{entry:08x}",
-                                "to": f"{symbol.layout}:{place[0]:08x}",
-                                "count": 1,
-                                "value": name,
-                            },
-                            0,
-                        )
+        _search_ordinal_pairs(home, other, symbol, layout, seeds, vote)
     if best and all(item["kind"] == "function-match" for _, item in best.values()):
         result.method = "function-match"
     for address, (_, item) in best.items():
@@ -351,13 +409,13 @@ def search(model, symbol, layout):
 # Typing.
 
 
-def touching(model, symbol):
+def touching(model: Model, symbol: Symbol) -> list[int]:
     """Sorted instructions of the symbol's layout that touch an address of its
     storage, or its entry for a function, in a relation of the matchers."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     if not repo.has_l0(model.layouts.get(symbol.layout)):
-        found = set()
+        found: set[int] = set()
         for item in symbol.evidence:
             if item.get("kind") == "bin-reader":
                 place = location(item.get("at"))
@@ -375,20 +433,20 @@ def touching(model, symbol):
 
 
 @lru_cache(maxsize=16)
-def _named(layout_id, root):
+def _named(layout_id: str, root: Path) -> dict[int, set[int]]:
     """{address: places of L0 whose references name it}."""
-    found = defaultdict(set)
+    found: dict[int, set[int]] = defaultdict(set)
     for site, addresses in sites.references(layout_id, root).items():
         for address in addresses:
             found[address].add(site)
     return found
 
 
-def referencing(model, symbol):
+def referencing(model: Model, symbol: Symbol) -> list[int]:
     """Places of the symbol's layout whose L0 references name an address of
     its storage, or its entry for a function: the instructions in address
     order, then the pool words."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     here = match.code(symbol.layout, model.root)
     named = _named(symbol.layout, model.root)
@@ -400,10 +458,10 @@ def referencing(model, symbol):
     return sorted(found, key=lambda site: (site not in here.owner, site))
 
 
-def loads(model, symbol):
+def loads(model: Model, symbol: Symbol) -> list[int]:
     """Sorted instructions of the symbol's layout that load a word of its
     storage from a literal pool."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     here = match.code(symbol.layout, model.root)
     return sorted(
@@ -415,12 +473,12 @@ def loads(model, symbol):
     )
 
 
-def vector_bases(found):
+def vector_bases(found: Code) -> dict[int, int]:
     """{site: base} of the PC-relative loads of `found`, a `Code`, whose
     register the next instruction moves into VBR."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
-    bases = {}
+    bases: dict[int, int] = {}
     for site, (_, value) in found.literals.items():
         word = found.raw(site)
         if (
@@ -432,10 +490,10 @@ def vector_bases(found):
     return bases
 
 
-def vector_item(model, symbol):
+def vector_item(model: Model, symbol: Symbol) -> dict[str, Any] | None:
     """The `indirect` base item of a symbol in the vector table that VBR
     bases, at the first load of VBR; None outside the table."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     found = match.code(symbol.layout, model.root)
     for site, base in sorted(vector_bases(found).items()):
@@ -444,13 +502,13 @@ def vector_item(model, symbol):
     return None
 
 
-def base_item(model, symbol):
+def base_item(model: Model, symbol: Symbol) -> dict[str, Any] | None:
     """The `indirect` base item of a symbol that no instruction of L0 touches:
     `vector_item` when the symbol lies in the vector table that VBR bases,
     else at the first instruction that touches the nearest address below the
     symbol, within `[match] base` bytes, as a literal, an access, or a census
     operand and references it in L0. None when neither holds."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     vector = vector_item(model, symbol)
     if vector is not None:
@@ -463,14 +521,14 @@ def base_item(model, symbol):
         held = sorted(
             site
             for site, relation in found.sites_of(base)
-            if relation != "call" and base in references.get(site, ())
+            if relation != "call" and base in references.get(site, set())
         )
         if held:
             return _base_item(layout, held[0], symbol.address - base)
     return None
 
 
-def _base_item(layout, site, offset):
+def _base_item(layout: str, site: int, offset: int) -> dict[str, Any]:
     return {
         "kind": "indirect",
         "supports": "identity",
@@ -480,8 +538,8 @@ def _base_item(layout, site, offset):
     }
 
 
-def _call_ordinals(model, symbol, other):
-    from kb import match
+def _call_ordinals(model: Model, symbol: Symbol, other: Symbol) -> Iterator[dict[str, Any]]:
+    from kb import match  # noqa: PLC0415
 
     here, there = match.code(symbol.layout, model.root), match.code(other.layout, model.root)
     for site in sorted({site for site, _ in here.sites_of(symbol.address)}):
@@ -508,8 +566,8 @@ def _call_ordinals(model, symbol, other):
             }
 
 
-def _literal_pools(model, symbol, other):
-    from kb import match
+def _literal_pools(model: Model, symbol: Symbol, other: Symbol) -> Iterator[dict[str, Any]]:
+    from kb import match  # noqa: PLC0415
 
     here, there = match.code(symbol.layout, model.root), match.code(other.layout, model.root)
     mine = sorted({pool for pool, value in here.literals.values() if value == symbol.address})
@@ -525,22 +583,23 @@ def _literal_pools(model, symbol, other):
             }
 
 
-def _byte_identical(model, symbol, other):
-    from kb import match
+def _byte_identical(model: Model, symbol: Symbol, other: Symbol) -> Iterator[dict[str, Any]]:
+    from kb import match  # noqa: PLC0415
 
     if symbol.kind == "fn":
         here = match.code(symbol.layout, model.root).functions.get(symbol.address)
         there = match.code(other.layout, model.root).functions.get(other.address)
         if here is None or there is None or here.hashes[0] != there.hashes[0]:
             return
-        sizes, digest = (here.size, there.size), here.hashes[0]
+        sizes: tuple[int, int] = (here.size, there.size)
+        digest: str | None = here.hashes[0]
     else:
         size = storage_size(symbol)
         if size is None or storage_size(other) != size:
             return
         sizes, digest = (size, size), None
-    digests = set()
-    for owner, size in zip((symbol, other), sizes):
+    digests: set[str] = set()
+    for owner, size in zip((symbol, other), sizes, strict=True):
         only = symbol.props.get("images") if owner is symbol else None
         selected = match.images(model, owner.layout, only)
         if size < 1 or not selected:
@@ -560,7 +619,7 @@ def _byte_identical(model, symbol, other):
         }
 
 
-def homology_items(model, symbol, other):
+def homology_items(model: Model, symbol: Symbol, other: Symbol) -> Iterator[dict[str, Any]]:
     """The evidence items of the kinds of `TYPED` that the matchers find for
     `symbol` toward `other`, a symbol of its meaning on another layout; they
     still need `verify`."""
@@ -572,15 +631,15 @@ def homology_items(model, symbol, other):
     yield from _byte_identical(model, symbol, other)
 
 
-def _typed_order(item):
-    return TYPED.index(item["kind"]), str(item.get("at")), str(item.get("to"))
+def _typed_order(item: Mapping[str, Any]) -> tuple[int, str, str]:
+    return TYPED.index(str(item["kind"])), str(item.get("at")), str(item.get("to"))
 
 
-def typed(model, symbol, other):
+def typed(model: Model, symbol: Symbol, other: Symbol) -> dict[str, Any] | None:
     """The evidence item that types the homology of `symbol` toward `other`:
     the first item of `homology_items`, by the order of `TYPED` and then by
     `at` and `to`, that verifies and grounds `code`; None when none does."""
-    from kb import match
+    from kb import match  # noqa: PLC0415
 
     for item in sorted(homology_items(model, symbol, other), key=_typed_order):
         if rank(item) >= vocab.LEVEL_RANK["code"] and match.verify(model, symbol, item) is None:
@@ -597,18 +656,53 @@ class Contradiction:
     of another address on the layout of the other symbol; `symbol` is the
     symbol other than the home symbol."""
 
-    meaning: object
-    symbol: object
+    meaning: Meaning
+    symbol: Symbol
     site: str
     message: str
 
 
-def writers(model):
+def _pair_contradictions(
+    model: Model,
+    meaning: Meaning,
+    symbol: Symbol,
+    source: Symbol,
+    target: Symbol,
+) -> list[Contradiction]:
+    from kb import match  # noqa: PLC0415
+
+    left = match.code(source.layout, model.root)
+    right = match.code(target.layout, model.root)
+    found: list[Contradiction] = []
+    for site in left.stores(source.address):
+        region = left.aligned(site, right)
+        if region is None:
+            continue
+        stored = {
+            address for address, relation in right.touches(region.site) if relation in match.STORES
+        }
+        if stored and target.address not in stored:
+            found.append(
+                Contradiction(
+                    meaning,
+                    symbol,
+                    f"{source.layout}:{site:08x}",
+                    (
+                        f"the store at {source.layout}:{site:08x} of {source.address:08x} "
+                        f"aligns over {region.words} words with {target.layout}:"
+                        f"{region.site:08x}, which stores "
+                        f"{', '.join(f'{address:08x}' for address in sorted(stored))}, "
+                        f"not {target.address:08x}"
+                    ),
+                )
+            )
+    return found
+
+
+def writers(model: Model) -> list[Contradiction]:
     """[Contradiction] of the `ram` and `reg` meanings, in both directions
     between the home symbol and each other symbol."""
-    from kb import match
-
-    found = []
+    found: list[Contradiction] = []
     for meaning in model.meanings:
         home = meaning.home_symbol
         if meaning.kind not in ("ram", "reg") or home is None:
@@ -619,30 +713,5 @@ def writers(model):
             if layout == home.layout or not repo.has_l0(model.layouts.get(layout)):
                 continue
             for source, target in ((home, symbol), (symbol, home)):
-                left = match.code(source.layout, model.root)
-                right = match.code(target.layout, model.root)
-                for site in left.stores(source.address):
-                    region = left.aligned(site, right)
-                    if region is None:
-                        continue
-                    stored = {
-                        address
-                        for address, relation in right.touches(region.site)
-                        if relation in match.STORES
-                    }
-                    if stored and target.address not in stored:
-                        found.append(
-                            Contradiction(
-                                meaning,
-                                symbol,
-                                f"{source.layout}:{site:08x}",
-                                (
-                                    f"the store at {source.layout}:{site:08x} of {source.address:08x} "
-                                    f"aligns over {region.words} words with {target.layout}:"
-                                    f"{region.site:08x}, which stores "
-                                    f"{', '.join(f'{address:08x}' for address in sorted(stored))}, "
-                                    f"not {target.address:08x}"
-                                ),
-                            )
-                        )
+                found.extend(_pair_contradictions(model, meaning, symbol, source, target))
     return found

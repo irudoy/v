@@ -1,18 +1,24 @@
 """Machine-owned KB command, ownership and benchmark contracts."""
 
+from __future__ import annotations
+
 import re
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from kb import repo
 from kb.repo import KbError
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 PATH = Path("tools/kb/contracts.toml")
 BENCH = Path("tools/kb/bench.toml")
 OWNERSHIP = "Ownership"
 
 
-def table(heading, root=repo.ROOT):
+def table(heading: str, root: Path = repo.ROOT) -> list[list[str]]:
     """Read declarative contract rows without reading documentation."""
     document = tomllib.loads((root / PATH).read_text(encoding="utf-8"))
     try:
@@ -23,10 +29,10 @@ def table(heading, root=repo.ROOT):
         isinstance(row, list) and all(isinstance(cell, str) for cell in row) for row in rows
     ):
         raise KbError(f"{PATH}: {heading!r} requires string-cell rows", code=2)
-    return rows
+    return [[str(cell) for cell in row] for row in rows]
 
 
-def plain(cell):
+def plain(cell: str) -> str:
     return cell.replace("`", "")
 
 
@@ -38,7 +44,7 @@ NEEDS = {
 }
 
 
-def questions(root=repo.ROOT):
+def questions(root: Path = repo.ROOT) -> list[dict[str, Any]]:
     """The benchmark owner supplies question identities and budgets."""
     keys = ("id", "question", "command", "budget")
     return [
@@ -47,14 +53,14 @@ def questions(root=repo.ROOT):
     ]
 
 
-def expectations(question):
+def expectations(question: Mapping[str, Any]) -> list[re.Pattern[str]]:
     """Compile the required content of a benchmark question as multiline regexes.
     A missing or empty contract cannot accept an answer."""
     label = f"question {question.get('id', '?')}: expect"
     stated = question.get("expect")
     if not isinstance(stated, list) or not stated:
         raise KbError(f"{label} requires a nonempty array of regular expressions", code=2)
-    found = []
+    found: list[re.Pattern[str]] = []
     for text in stated:
         if not isinstance(text, str) or not text.strip():
             raise KbError(f"{label} contains an empty or non-string pattern", code=2)
@@ -68,7 +74,7 @@ def expectations(question):
     return found
 
 
-def needs(question):
+def needs(question: Mapping[str, Any]) -> tuple[str, ...]:
     """The capabilities of `NEEDS` that a benchmark question requires besides
     the synchronized graph; none when the question states no `needs`."""
     stated = question.get("needs", [])
@@ -82,4 +88,4 @@ def needs(question):
             f"capabilities of {sorted(NEEDS)}",
             code=2,
         )
-    return tuple(stated)
+    return tuple(str(item) for item in stated)

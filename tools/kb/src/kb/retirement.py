@@ -1,13 +1,25 @@
 """Inactive owner documents retain names and refuse incoming consumers."""
 
+from __future__ import annotations
+
 import re
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-from kb.model import SymbolKey
+from kb import store
+from kb.model import Entity, Meaning, Model, SymbolKey
 from kb.repo import KbError
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
-def ledger_withdrawal(model, subject, document, selectors):
+
+def ledger_withdrawal(
+    model: Model,
+    subject: Meaning | Entity,
+    document: Mapping[str, Any],
+    selectors: object,
+) -> tuple[str, ...]:
     """Explicitly withdraw all ledger selectors of vanished function entries.
 
     The inactive owner keeps the selectors as historical data. This permission
@@ -15,14 +27,15 @@ def ledger_withdrawal(model, subject, document, selectors):
     """
     if (
         subject.kind != "fn"
-        or not getattr(subject, "symbols", None)
+        or not isinstance(subject, Meaning)
+        or not subject.symbols
         or not isinstance(selectors, list)
         or not selectors
     ):
         raise KbError(
             "ledger withdrawal requires a function meaning and explicit selectors", code=2
         )
-    selected = []
+    selected: list[tuple[str, int]] = []
     for item in selectors:
         match = (
             re.fullmatch(r"([a-z][a-z-]*):(0|[1-9][0-9]*)", item) if isinstance(item, str) else None
@@ -59,24 +72,25 @@ def ledger_withdrawal(model, subject, document, selectors):
     return tuple(f"{registry}:{order}" for registry, order in selected)
 
 
-def records(model):
+def records(model: Model) -> tuple[tuple[str, str, dict[str, Any], str], ...]:
     return getattr(model, "stash", {}).get("retired", ())
 
 
-def aliases(kind, name, document):
+def aliases(kind: str, name: str, document: Mapping[str, Any]) -> set[str]:
     """Semantic, generated and former names retained by an inactive document."""
-    found = {name}
-    found.update(item.split("/", 1)[0] for item in document.get("former", ()))
+    _ = kind
+    found: set[str] = {name}
+    found.update(str(item).split("/", 1)[0] for item in document.get("former", ()))
     for entry in document.get("symbol", ()):
         if entry.get("name"):
-            found.add(entry["name"])
-        found.update(item.split("/", 1)[0] for item in entry.get("former", ()))
+            found.add(str(entry["name"]))
+        found.update(str(item).split("/", 1)[0] for item in entry.get("former", ()))
     return found
 
 
-def nodes(model):
+def nodes(model: Model) -> list[dict[str, Any]]:
     """Name-only inactive index; no claim or executable symbol is emitted."""
-    found = []
+    found: list[dict[str, Any]] = []
     for kind, name, document, source in records(model):
         references = {f"{name}/{kind}"}
         for entry in document.get("symbol", ()):
@@ -84,19 +98,19 @@ def nodes(model):
                 references.add(f"{alias}/{kind}/{entry['layout']}-{entry['address']}")
             references.update(entry.get("former", ()))
         found.append(
-            dict(
-                key=f"{name}/{kind}",
-                kind=kind,
-                names=sorted(aliases(kind, name, document)),
-                references=sorted(references),
-                src=[source],
-                producer="claim",
-            )
+            {
+                "key": f"{name}/{kind}",
+                "kind": kind,
+                "names": sorted(aliases(kind, name, document)),
+                "references": sorted(references),
+                "src": [source],
+                "producer": "claim",
+            }
         )
     return found
 
 
-def touches(value, key, symbol_keys):
+def touches(value: object, key: str, symbol_keys: set[SymbolKey]) -> bool:
     if isinstance(value, SymbolKey):
         return value in symbol_keys
     if isinstance(value, dict):
@@ -106,22 +120,19 @@ def touches(value, key, symbol_keys):
             isinstance(value, tuple)
             and len(value) == 2
             and all(isinstance(item, str) for item in value)
+            and f"{value[1]}/{value[0]}" == key
         ):
-            if f"{value[1]}/{value[0]}" == key:
-                return True
+            return True
         return any(touches(item, key, symbol_keys) for item in value)
     return isinstance(value, str) and (value == key or value.startswith(key + "/"))
 
 
-def consumers(model, subject):
-    """Every structured incoming claim, required binding and generated view."""
-    key = subject.key
-    symbols = (
-        set(symbol.key for symbol in subject.symbols.values())
-        if hasattr(subject, "symbols")
-        else set()
-    )
-    found = set()
+def _owned_consumers(
+    model: Model,
+    subject: Meaning | Entity,
+    symbols: set[SymbolKey],
+) -> set[str]:
+    found: set[str] = set()
     if any(not source.startswith("kb/") for source in subject.sources):
         found.add("an unconverted registry still declares this entity")
     for symbol_key in symbols:
@@ -136,12 +147,45 @@ def consumers(model, subject):
         "diagnostic"
     ):
         found.add("a generated consumer selects this entity")
-    if any(owner is subject for owner, _ in model.files.values()):
-        from kb import store
+    for owner, source in model.files.values():
+        if owner is subject and store.load(model.root, source, model.overlay).get("ledger"):
+            found.add("a ledger projection selects this meaning")
+    return found
 
-        for (kind, name), (owner, source) in model.files.items():
-            if owner is subject and store.load(model.root, source, model.overlay).get("ledger"):
-                found.add("a ledger projection selects this meaning")
+
+def _entity_consumers(
+    model: Model,
+    subject: Meaning | Entity,
+    key: str,
+    symbols: set[SymbolKey],
+) -> set[str]:
+    found: set[str] = set()
+    for entity in model.entities.values():
+        references = entity.refs
+        if subject.kind == "field" and entity.kind == "feature" and entity.slug == "can_telemetry":
+            # The compiler requires every active field automatically. Retirement
+            # removes that derived edge; explicit requirements remain in props
+            # and target tables and still prevent retirement.
+            references = {name: value for name, value in references.items() if name != "requires"}
+        if entity is not subject and touches(
+            [references, entity.steps, entity.props], key, symbols
+        ):
+            found.add(f"{entity.key}: incoming designed reference")
+    for (feature, layout), target in model.targets.items():
+        if f"{feature}/feature" != key and touches(target.props, key, symbols):
+            found.add(f"{feature}/feature on {layout}: incoming target reference")
+    return found
+
+
+def consumers(model: Model, subject: Meaning | Entity) -> list[str]:
+    """Every structured incoming claim, required binding and generated view."""
+    key = subject.key
+    symbols = (
+        {symbol.key for symbol in subject.symbols.values()}
+        if isinstance(subject, Meaning)
+        else set()
+    )
+    found = _owned_consumers(model, subject, symbols)
     for link in model.links:
         if link.owner is not subject and (
             link.to is subject
@@ -160,24 +204,11 @@ def consumers(model, subject):
         ]
         if touches(values, key, symbols):
             found.add(f"{meaning.key}: incoming owned reference")
-    for entity in model.entities.values():
-        references = entity.refs
-        if subject.kind == "field" and entity.kind == "feature" and entity.slug == "can_telemetry":
-            # The compiler requires every active field automatically. Retirement
-            # removes that derived edge; explicit requirements remain in props
-            # and target tables and still prevent retirement.
-            references = {name: value for name, value in references.items() if name != "requires"}
-        if entity is not subject and touches(
-            [references, entity.steps, entity.props], key, symbols
-        ):
-            found.add(f"{entity.key}: incoming designed reference")
-    for (feature, layout), target in model.targets.items():
-        if f"{feature}/feature" != key and touches(target.props, key, symbols):
-            found.add(f"{feature}/feature on {layout}: incoming target reference")
+    found.update(_entity_consumers(model, subject, key, symbols))
     return sorted(found)
 
 
-def preserved(before, after):
+def preserved(before: Model, after: Model) -> list[str]:
     """An inactive document cannot be removed, rewritten or reactivated."""
     held = {(kind, name): (document, source) for kind, name, document, source in records(after)}
     return [
