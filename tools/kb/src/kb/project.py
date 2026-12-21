@@ -10,11 +10,10 @@ import subprocess
 import tempfile
 import tomllib
 
-from kb import repo, spec
+from kb import repo
 from kb.repo import KbError
 
 PATH = Path("tools/kb/projections.toml")
-BENCH = Path("tools/kb/bench.toml")
 HOOK = Path("tools/kb/hook.py")
 KEYS = {"path", "generator", "inputs", "consumers", "read", "check"}
 REQUIRED = KEYS - {"check"}

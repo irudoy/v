@@ -32,10 +32,6 @@ ROM_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 ADDRESS_RE = re.compile(r"^[0-9a-f]{8}$")
 FUNCTION_NAME_RE = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
-KINDS = frozenset({"exact-code"})
-FIELDS = frozenset({
-    "source", "kind", "target_sha256", "source_sha256", "ranges", "evidence",
-})
 PROSE_FIELDS = {
     "Func": frozenset({"semantics", "contract", "note"}),
     "Reg": frozenset({"semantics", "units", "note"}),
@@ -123,8 +119,11 @@ def read_registry(path=DEFAULT_REGISTRY, image_registry=None):
     """Derive exact-code inheritance entries from ``rom-images/homology.toml``."""
     path, families = _read_homology(path)
     if image_registry is None:
-        sibling_catalog = path.with_name("roms.csv")
-        image_registry = sibling_catalog if sibling_catalog.is_file() else IMAGE_REGISTRY
+        image_registry = (
+            IMAGE_REGISTRY
+            if path.resolve() == DEFAULT_REGISTRY.resolve()
+            else path.with_name("roms.csv")
+        )
     digests = _read_image_digests(image_registry)
     entries = {}
     for family_name, row in families.items():

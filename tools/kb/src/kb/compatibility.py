@@ -9,13 +9,12 @@ from contextlib import contextmanager, redirect_stdout
 from dataclasses import asdict
 import csv
 import io
-import hashlib
 import json
 from pathlib import Path
 import sys
-import subprocess
 import tempfile
 import time
+import tomllib
 
 from kb import compatibility_state as state, repo
 
@@ -160,9 +159,44 @@ def _rom_catalog_slice(source, needed, destination):
     return destination
 
 
+def _rom_homology_slice(source, rom, destination, families=None):
+    """Write only the exact-code inheritance entry for `rom` so unrelated families do not invalidate a cohort."""
+    if families is None:
+        try:
+            doc = tomllib.loads(source.read_text(encoding='utf-8'))
+        except (OSError, tomllib.TOMLDecodeError):
+            return source
+        families = doc.get('family')
+        if not isinstance(families, dict):
+            return source
+    lines = []
+    for name, row in families.items():
+        if not isinstance(row, dict):
+            continue
+        if row.get('kind') != 'exact-code' or not row.get('same_address_inheritance'):
+            continue
+        canonical = row.get('canonical')
+        members = row.get('members')
+        if not isinstance(members, list) or rom not in members or rom == canonical:
+            continue
+        lines.extend([
+            f'[family.{name}]',
+            'kind = "exact-code"',
+            f'members = {json.dumps([canonical, rom])}',
+            f'canonical = {json.dumps(canonical)}',
+            'same_address_inheritance = true',
+            f'exact_ranges = {json.dumps(row.get("exact_ranges", []))}',
+            f'evidence = {json.dumps(row.get("evidence", ""))}',
+            '',
+        ])
+        break
+    destination.write_text('\n'.join(lines), encoding='utf-8')
+    return destination
+
+
 def rom_inputs(root, builders, rom, layout, source, declared, paths,
                census, registry, corpus_digest, original_paths, catalog_path=None,
-               code_rom=None, load_maps=None):
+               homology_path=None, code_rom=None, load_maps=None):
     """Bind physical L0/images and logical, current-model catalog views."""
     code_rom = code_rom or rom
     has_func = original_paths['Func'].exists()
@@ -171,8 +205,9 @@ def rom_inputs(root, builders, rom, layout, source, declared, paths,
         load_maps = bool(census) and (rom == code_rom or has_func or has_bindings)
     else:
         load_maps = bool(load_maps)
+    needs_binding = load_maps or has_func or has_bindings
     files = producer_files(root, ROM_CODE)
-    files.append((repo.HOMOLOGY.as_posix(), root / repo.HOMOLOGY))
+    files.append((repo.HOMOLOGY.as_posix(), homology_path or (root / repo.HOMOLOGY)))
     files.append((repo.CATALOG.as_posix(), catalog_path or (root / repo.CATALOG)))
     outdir = root / repo.L0 / layout.id
     if rom == code_rom:
@@ -185,7 +220,7 @@ def rom_inputs(root, builders, rom, layout, source, declared, paths,
     if load_maps:
         files.append(('interpolation', registry))
     catalog = repo.images(root)
-    image_roms = sorted({rom, source.source}) if (load_maps or source.target != source.source) else ()
+    image_roms = sorted({rom, source.source}) if needs_binding else ()
     for image in image_roms:
         files.append((f'image:{image}', catalog[image].path))
     def current_files():
@@ -320,6 +355,18 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
         prefix='graph-catalog-', dir=cache
     ) as catalog_dir:
         sources = builders['sources']
+        try:
+            homology_doc = tomllib.loads((root / repo.HOMOLOGY).read_text(encoding='utf-8'))
+            homology_families = homology_doc.get('family')
+            if not isinstance(homology_families, dict):
+                homology_families = None
+        except (OSError, tomllib.TOMLDecodeError):
+            homology_families = None
+        source_registry = (
+            sources.read_registry(root / repo.HOMOLOGY, root / repo.CATALOG)
+            if hasattr(sources, 'read_registry')
+            else None
+        )
         wanted = {f'rom:{rom}' for layout in model.layouts.values()
                   if repo.has_l0(layout) for rom in layout.images}
         retired = existing_roms(graph) - {key.removeprefix('rom:') for key in wanted}
@@ -341,8 +388,12 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
             for rom in ordered:
                 advance(f"{rom} inputs")
                 outdir = root / repo.L0 / layout.id
-                source = sources.resolve(rom, root / repo.HOMOLOGY, root / repo.CATALOG)
-                sources.verify_image_binding(source, root / repo.CATALOG)
+                if source_registry is not None:
+                    source = source_registry.get(
+                        rom, sources.SourceModel(target=rom, source=rom, kind='canonical')
+                    )
+                else:
+                    source = sources.resolve(rom, root / repo.HOMOLOGY, root / repo.CATALOG)
                 declared = sources.definition_paths(source, root)
                 paths = {label: selected_path(projected, path, root)
                          for label, path in declared.items()}
@@ -374,10 +425,16 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
                     {rom, source.source},
                     Path(catalog_dir) / f'{rom}.roms.csv',
                 )
+                homology_slice = _rom_homology_slice(
+                    root / repo.HOMOLOGY,
+                    rom,
+                    Path(catalog_dir) / f'{rom}.homology.toml',
+                    families=homology_families,
+                )
                 inputs = rom_inputs(root, builders, rom, layout, source, declared, paths,
                                     census, registry, corpus_digest, original_paths,
-                                    catalog_path=catalog_slice, code_rom=code_rom,
-                                    load_maps=needs_maps)
+                                    catalog_path=catalog_slice, homology_path=homology_slice,
+                                    code_rom=code_rom, load_maps=needs_maps)
 
                 def build_rom(captured, *, _rom=rom, _code_rom=code_rom, _layout_id=layout.id):
                     arguments = json.loads(captured.arguments)
@@ -390,7 +447,7 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
                             if any(actual_images[image].path.relative_to(frozen).as_posix() != path
                                    for image, path in arguments['image_paths'].items()):
                                 raise repo.KbError(f'{_rom}: captured image paths differ from the plan', code=6)
-                        sources.verify_image_binding(actual, frozen / repo.CATALOG)
+                            sources.verify_image_binding(actual, frozen / repo.CATALOG)
                         selected = {label: frozen / path for label, path in arguments['catalogs'].items()}
                         directory = frozen / repo.L0 / _layout_id
                         clear_rom(graph, _rom)

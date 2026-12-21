@@ -1,8 +1,7 @@
 """The fingerprint of the compiler inputs (tools/kb/SPEC.md, section 9.4).
 
 The fingerprint is the SHA-256 of the sorted (path, git blob hash) pairs of
-every file input and the pinned reference checkout identity, followed by the
-compiler and schema versions. It covers the
+every file input, followed by the compiler and schema versions. It covers the
 working tree: a modified input contributes the blob hash of its current
 content. `.kb/cache/hashes.json` keeps each input hash with its size,
 modification time, and file status change time.

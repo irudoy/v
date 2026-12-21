@@ -26,7 +26,7 @@ read = "open"
 path = ".ignore"
 generator = "kb.project:ignore"
 inputs = ["tools/kb/config.toml", "tools/kb/projections.toml", "tools/kb/src/kb/project.py"]
-consumers = ["ripgrep", "tools/kb/hook.py"]
+consumers = ["ripgrep", "tools/kb/src/kb/guard.py"]
 read = "open"
 
 [[projection]]

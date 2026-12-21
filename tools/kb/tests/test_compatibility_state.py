@@ -359,6 +359,31 @@ def test_unrelated_rom_row_in_catalog_does_not_reload_other_roms(cohorts):
     assert c.calls == [('B', name) for name in ('maps', 'claims', 'bindings')]
 
 
+def test_unrelated_family_in_homology_does_not_reload_other_roms(cohorts):
+    c = cohorts
+    family_b = (
+        '[family.fb]\nkind = "exact-code"\nmembers = ["A", "B"]\n'
+        'canonical = "A"\nsame_address_inheritance = true\n'
+        'exact_ranges = ["0x0:0x10"]\nevidence = "v1"\n'
+    )
+    write(c.root / 'rom-images/homology.toml', family_b)
+    c.load()
+    c.calls.clear()
+    # Adding an unrelated family leaves both A and B current.
+    family_c = (
+        '\n[family.fc]\nkind = "exact-code"\nmembers = ["C", "D"]\n'
+        'canonical = "C"\nsame_address_inheritance = true\n'
+        'exact_ranges = ["0x0:0x10"]\nevidence = "unrelated"\n'
+    )
+    write(c.root / 'rom-images/homology.toml', family_b + family_c)
+    c.load()
+    assert c.calls == []
+    # Changing B's family reloads only B (canonical A is unaffected).
+    write(c.root / 'rom-images/homology.toml', family_b.replace('v1', 'v2') + family_c)
+    c.load()
+    assert c.calls == [('B', name) for name in ('maps', 'claims', 'bindings')]
+
+
 def test_shared_image_and_producer_changes_reload_all_affected_roms(cohorts):
     c = cohorts
     c.load()
@@ -673,9 +698,10 @@ def test_exact_code_sibling_shares_canonical_code_graph_and_reloads_with_it(coho
     assert seen_code_roms == [('maps', 'A'), ('claims', 'A'), ('bindings', 'A')]
 
 
-def test_catalog_free_exact_code_sibling_skips_maps_and_emits_only_code_from(cohorts, monkeypatch):
+@pytest.mark.parametrize('source_model', [Source('A3', 'A3', kind='canonical'), Source('A3', 'A', kind='exact-code')])
+def test_catalog_free_exact_code_sibling_skips_maps_and_emits_only_code_from(cohorts, monkeypatch, source_model):
     c = cohorts
-    c.sources['A3'] = Source('A3', 'A3', kind='canonical')
+    c.sources['A3'] = source_model
     c.paths['A3'] = {label: c.root / f'defs/registries/A3.{label}.csv'
                      for label in ('Func', 'Reg', 'Map', 'Axis', 'Interp', 'DiagnosticBinding')}
     sibling_bin = write(c.root / 'rom-images/A3.bin', 'sibling bytes\n')
@@ -700,7 +726,7 @@ def test_catalog_free_exact_code_sibling_skips_maps_and_emits_only_code_from(coh
     assert any('CODE_FROM' in query and params.get('rom') == 'A3' and params.get('code_rom') == 'A'
                for query, params in c.graph.events)
 
-    # Sibling image bytes are not bound when load_maps is False and source is canonical.
+    # Sibling image bytes are not bound when load_maps, claims, and bindings are all absent.
     c.calls.clear()
     c.graph.events.clear()
     write(sibling_bin, 'different sibling bytes\n')
