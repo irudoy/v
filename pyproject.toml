@@ -22,6 +22,7 @@ dev = [
     "pyyaml>=6,<7",
     "ruff>=0.17.8",
     "shellcheck-py>=0.12.0.1",
+    "tombi>=1.12.1",
     "ty>=1.5.0",
     "vulture>=2.16",
 ]

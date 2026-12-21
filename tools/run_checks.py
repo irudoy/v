@@ -107,6 +107,7 @@ def build_lanes(
             ],
         ),
         ("actionlint", [*uv, "run", "actionlint"]),
+        ("tombi", [*uv, "run", "tombi", "lint", "--offline", "--error-on-warnings"]),
         ("projection-contract", [*py, "tools/check_projection_contract.py"]),
         ("version-index", [*py, "tools/version_index.py", "--check"]),
         ("vendor-catalog", [*py, "tools/vendor/build_catalog.py", "--check"]),
