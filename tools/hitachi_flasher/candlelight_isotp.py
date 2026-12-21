@@ -13,6 +13,7 @@ low-ROM ``BS=1`` (``30 01 00``) flashing and ``SID 0x23`` reads.
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass
 import logging
 import struct
@@ -33,6 +34,7 @@ logger = logging.getLogger("hitachi_flasher.candlelight_isotp")
 _MACOS_PATCH_LOCK = threading.Lock()
 _LIBUSB_PATCH_LOCK = threading.Lock()
 _RECV_TIMEOUT_PATCH_LOCK = threading.Lock()
+_BATCH_RX_PATCH_LOCK = threading.Lock()
 
 
 def ensure_pyusb_libusb_backend() -> bool:
@@ -87,6 +89,9 @@ GS_USB_BREQ_BT_CONST = 0x04
 
 GS_CAN_MODE_RESET = 0
 GS_CAN_MODE_START = 1
+GS_CAN_FEATURE_PAD_PKTS_TO_MAX_PKT_SIZE = 1 << 7
+GS_CAN_FEATURE_BATCH_RX = 1 << 24
+GS_USB_BATCH_RX_READ_SIZE = 512
 
 # Hardware ISO-TP extension control requests (Interface 0, EP0)
 GS_USB_BREQ_ISOTP_INFO = 0x50
@@ -1137,6 +1142,9 @@ def extract_gs_usb_device_from_python_can(bus: Any) -> UsbDeviceLike | None:
     gs_wrapper = getattr(bus, "gs_usb", None)
     if gs_wrapper is None:
         return None
+    q = getattr(gs_wrapper, "_gs_rx_batch_queue", None)
+    if q is not None:
+        q.clear()
     dev = getattr(gs_wrapper, "gs_usb", None)
     if dev is not None and isinstance(dev, UsbDeviceLike):
         return dev
@@ -1232,9 +1240,107 @@ def patch_gs_usb_recv_timeout() -> bool:
         return True
 
 
+def patch_gs_usb_batch_rx() -> bool:
+    """Enable adaptive Bulk IN frame coalescing when advertised by ``gs_usb`` firmware.
+
+    When firmware advertises ``GS_CAN_FEATURE_BATCH_RX`` (bit 24), requests it on
+    ``GsUsb.start()`` and unpacks multi-frame Bulk IN transfers (up to 512 bytes)
+    transparently inside ``GsUsb.read()``. Stock firmware without bit 24 is
+    unaffected and stays on the original single-frame path.
+    """
+    with _BATCH_RX_PATCH_LOCK:
+        try:
+            import usb.core
+            from gs_usb.gs_usb import (
+                GS_CAN_MODE_HW_TIMESTAMP,
+                GS_CAN_MODE_NORMAL,
+                GS_CAN_MODE_START,
+                GsUsb,
+            )
+            from gs_usb.gs_usb_frame import GsUsbFrame
+            from gs_usb.gs_usb_structures import DeviceMode
+        except Exception:
+            return False
+
+        if getattr(GsUsb.read, "_gs_usb_batch_rx_patched", False):
+            return True
+
+        orig_start = GsUsb.start
+        orig_stop = GsUsb.stop
+        orig_read = GsUsb.read
+
+        def _batch_start(
+            self: Any,
+            flags: int = (GS_CAN_MODE_NORMAL | GS_CAN_MODE_HW_TIMESTAMP),
+        ) -> None:
+            q = getattr(self, "_gs_rx_batch_queue", None)
+            if q is not None:
+                q.clear()
+            cap_feature = int(self.device_capability.feature)
+            want_batch = bool(cap_feature & GS_CAN_FEATURE_BATCH_RX) and not bool(
+                int(flags) & GS_CAN_FEATURE_PAD_PKTS_TO_MAX_PKT_SIZE
+            )
+            if getattr(orig_start, "_macos_no_usb_reset_patched", False):
+                eff_in = int(flags) | GS_CAN_FEATURE_BATCH_RX if want_batch else int(flags)
+                orig_start(self, eff_in)
+                return
+            orig_start(self, flags)
+            if want_batch and not (int(getattr(self, "device_flags", 0) or 0) & GS_CAN_FEATURE_BATCH_RX):
+                eff_flags = int(self.device_flags) | GS_CAN_FEATURE_BATCH_RX
+                self.device_flags = eff_flags
+                mode = DeviceMode(GS_CAN_MODE_START, eff_flags)
+                self.gs_usb.ctrl_transfer(0x41, GS_USB_BREQ_MODE, 0, 0, mode.pack())
+
+        def _batch_stop(self: Any) -> None:
+            q = getattr(self, "_gs_rx_batch_queue", None)
+            if q is not None:
+                q.clear()
+            orig_stop(self)
+
+        def _batch_read(self: Any, frame: Any, timeout_ms: int) -> bool:
+            flags = int(getattr(self, "device_flags", 0) or 0)
+            if (flags & GS_CAN_FEATURE_BATCH_RX) == 0:
+                return bool(orig_read(self, frame, timeout_ms))
+
+            hw_timestamps = (flags & GS_CAN_MODE_HW_TIMESTAMP) == GS_CAN_MODE_HW_TIMESTAMP
+            frame_size = int(frame.__sizeof__(hw_timestamps))
+            q = getattr(self, "_gs_rx_batch_queue", None)
+            if q is None:
+                q = deque()
+                self._gs_rx_batch_queue = q
+            if q:
+                GsUsbFrame.unpack_into(frame, q.popleft(), hw_timestamps)
+                return True
+
+            try:
+                raw = self.gs_usb.read(0x81, GS_USB_BATCH_RX_READ_SIZE, timeout_ms)
+            except usb.core.USBError:
+                return False
+            data = raw if isinstance(raw, (bytes, bytearray)) else bytes(raw)
+            n_bytes = len(data)
+            if n_bytes < frame_size:
+                return False
+            GsUsbFrame.unpack_into(frame, data[:frame_size], hw_timestamps)
+            for off in range(frame_size, n_bytes - frame_size + 1, frame_size):
+                q.append(data[off : off + frame_size])
+            return True
+
+        _batch_start._gs_usb_batch_rx_patched = True  # type: ignore[attr-defined]
+        if getattr(orig_start, "_macos_no_usb_reset_patched", False):
+            _batch_start._macos_no_usb_reset_patched = True  # type: ignore[attr-defined]
+        _batch_stop._gs_usb_batch_rx_patched = True  # type: ignore[attr-defined]
+        _batch_read._gs_usb_batch_rx_patched = True  # type: ignore[attr-defined]
+        GsUsb.start = _batch_start  # type: ignore[method-assign]
+        GsUsb.stop = _batch_stop  # type: ignore[method-assign]
+        GsUsb.read = _batch_read  # type: ignore[method-assign]
+        return True
+
+
 __all__: Sequence[str] = (
     "CandleLightIsoTpInfo",
     "CandleLightIsoTpTransport",
+    "GS_CAN_FEATURE_BATCH_RX",
+    "GS_CAN_FEATURE_PAD_PKTS_TO_MAX_PKT_SIZE",
     "GS_ISOTP_CFG_ENABLE",
     "GS_ISOTP_CFG_EXTENDED_ID",
     "GS_ISOTP_CFG_HANDLE_NRC78",
@@ -1263,6 +1369,7 @@ __all__: Sequence[str] = (
     "GS_ISOTP_OK",
     "GS_ISOTP_PKT_MAGIC",
     "GS_ISOTP_PROTOCOL_VER",
+    "GS_USB_BATCH_RX_READ_SIZE",
     "GS_USB_BREQ_BITTIMING",
     "GS_USB_BREQ_BT_CONST",
     "GS_USB_BREQ_HOST_FORMAT",
@@ -1278,6 +1385,7 @@ __all__: Sequence[str] = (
     "ensure_pyusb_libusb_backend",
     "extract_gs_usb_device_from_python_can",
     "open_candlelight_isotp_transport",
+    "patch_gs_usb_batch_rx",
     "patch_gs_usb_macos_start",
     "patch_gs_usb_recv_timeout",
     "probe_candlelight_isotp",

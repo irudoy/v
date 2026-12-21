@@ -522,12 +522,14 @@ def open_python_can_transport(
     elif iface == "gs_usb":
         from tools.hitachi_flasher.candlelight_isotp import (
             ensure_pyusb_libusb_backend,
+            patch_gs_usb_batch_rx,
             patch_gs_usb_macos_start,
             patch_gs_usb_recv_timeout,
         )
 
         ensure_pyusb_libusb_backend()
         patch_gs_usb_macos_start()
+        patch_gs_usb_batch_rx()
         patch_gs_usb_recv_timeout()
         cleaned_ch = str(channel).strip()
         if ":" in cleaned_ch:

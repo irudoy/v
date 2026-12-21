@@ -692,3 +692,138 @@ def test_patch_gs_usb_macos_start_bounds_hung_device_capability() -> None:
                 _ = inst.device_capability
     finally:
         unblock.set()
+
+
+def test_patch_gs_usb_batch_rx_enables_and_unpacks_multiframe_bulk_in() -> None:
+    import types
+    from tools.hitachi_flasher.candlelight_isotp import (
+        GS_CAN_FEATURE_BATCH_RX,
+        GS_USB_BATCH_RX_READ_SIZE,
+        patch_gs_usb_batch_rx,
+    )
+
+    class _FakeUsbError(Exception):
+        pass
+
+    class _FakeFrame:
+        def __init__(self) -> None:
+            self.can_id = 0
+            self.data = b""
+            self.timestamp = 0
+
+        def __sizeof__(self, hw_ts: bool = False) -> int:
+            return 24 if hw_ts else 20
+
+        @staticmethod
+        def unpack_into(frame: Any, data: bytes, hw_ts: bool) -> None:
+            echo, cid, dlc = struct.unpack_from("<IIB", data, 0)
+            frame.echo_id = echo
+            frame.can_id = cid
+            frame.data = data[12 : 12 + dlc]
+            frame.timestamp = struct.unpack_from("<I", data, 20)[0] if hw_ts else 0
+
+    class _FakeUsbDev:
+        def __init__(self, payloads: list[bytes]) -> None:
+            self.payloads = list(payloads)
+            self.read_sizes: list[int] = []
+            self.ctrl_calls: list[tuple[int, int, bytes]] = []
+
+        def reset(self) -> None:
+            pass
+
+        def is_kernel_driver_active(self, _iface: int) -> bool:
+            return False
+
+        def ctrl_transfer(self, bm: int, breq: int, _wv: int, _wi: int, data: bytes) -> int:
+            self.ctrl_calls.append((bm, breq, bytes(data)))
+            return len(data)
+
+        def read(self, _ep: int, size: int, _timeout: int) -> bytes:
+            self.read_sizes.append(size)
+            if not self.payloads:
+                raise _FakeUsbError("timeout")
+            return self.payloads.pop(0)
+
+    class _FakeGsUsb:
+        def __init__(self, dev: _FakeUsbDev, cap_feat: int) -> None:
+            self.gs_usb = dev
+            self.device_capability = types.SimpleNamespace(feature=cap_feat)
+            self.device_flags = 0
+
+        def start(self, flags: int = 0x10) -> None:
+            self.device_flags = flags & 0x1F & self.device_capability.feature
+
+        def stop(self) -> None:
+            pass
+
+        def read(self, frame: Any, timeout_ms: int) -> bool:
+            hw_ts = bool(self.device_flags & 0x10)
+            try:
+                data = self.gs_usb.read(0x81, frame.__sizeof__(hw_ts), timeout_ms)
+            except _FakeUsbError:
+                return False
+            _FakeFrame.unpack_into(frame, data, hw_ts)
+            return True
+
+    def _pack_frame(cid: int, payload: bytes, ts: int) -> bytes:
+        return struct.pack("<IIBBBB8sI", 0xFFFFFFFF, cid, len(payload), 0, 0, 0, payload.ljust(8, b"\x00"), ts)
+
+    batch_pkt = (
+        _pack_frame(0x6FE, b"\x01\x02\x03\x04", 1000)
+        + _pack_frame(0x160, b"\xAA\xBB", 2000)
+        + _pack_frame(0x6FE, b"\x05\x06\x07\x08", 3000)
+    )
+    fake_usb_core = types.SimpleNamespace(USBError=_FakeUsbError)
+    fake_usb = types.SimpleNamespace(core=fake_usb_core)
+    fake_gs_mod = types.SimpleNamespace(
+        GS_CAN_MODE_HW_TIMESTAMP=0x10,
+        GS_CAN_MODE_NORMAL=0,
+        GS_CAN_MODE_START=1,
+        GsUsb=_FakeGsUsb,
+    )
+    fake_frame_mod = types.SimpleNamespace(GsUsbFrame=_FakeFrame)
+    fake_struct_mod = types.SimpleNamespace(
+        DeviceMode=lambda mode, flags: types.SimpleNamespace(pack=lambda: struct.pack("<II", mode, flags))
+    )
+
+    with patch.dict(
+        "sys.modules",
+        {
+            "usb": fake_usb,
+            "usb.core": fake_usb_core,
+            "gs_usb": types.SimpleNamespace(),
+            "gs_usb.gs_usb": fake_gs_mod,
+            "gs_usb.gs_usb_frame": fake_frame_mod,
+            "gs_usb.gs_usb_structures": fake_struct_mod,
+        },
+    ):
+        assert patch_gs_usb_batch_rx() is True
+        assert patch_gs_usb_batch_rx() is True  # idempotent
+
+        # 1) Patched firmware advertising BATCH_RX: 1 USB read of 512 B yields 3 frames.
+        dev_batch = _FakeUsbDev([batch_pkt])
+        gs_batch = _FakeGsUsb(dev_batch, 0x10 | GS_CAN_FEATURE_BATCH_RX)
+        gs_batch.start(0x10)
+        assert gs_batch.device_flags == (0x10 | GS_CAN_FEATURE_BATCH_RX)
+        got = []
+        for _ in range(3):
+            f = _FakeFrame()
+            assert gs_batch.read(f, 50) is True
+            got.append((f.can_id, f.data, f.timestamp))
+        assert got == [
+            (0x6FE, b"\x01\x02\x03\x04", 1000),
+            (0x160, b"\xAA\xBB", 2000),
+            (0x6FE, b"\x05\x06\x07\x08", 3000),
+        ]
+        assert dev_batch.read_sizes == [GS_USB_BATCH_RX_READ_SIZE]
+        assert gs_batch.read(_FakeFrame(), 50) is False
+
+        # 2) Stock firmware without BATCH_RX: stays on single-frame read size (24 B).
+        dev_stock = _FakeUsbDev([_pack_frame(0x180, b"\x11", 500)])
+        gs_stock = _FakeGsUsb(dev_stock, 0x10)
+        gs_stock.start(0x10)
+        assert (gs_stock.device_flags & GS_CAN_FEATURE_BATCH_RX) == 0
+        f_stock = _FakeFrame()
+        assert gs_stock.read(f_stock, 50) is True
+        assert f_stock.can_id == 0x180
+        assert dev_stock.read_sizes == [24]
