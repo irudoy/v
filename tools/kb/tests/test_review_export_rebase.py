@@ -233,9 +233,9 @@ def test_a_concurrent_export_or_claim_change_refuses_before_any_owner_write(tmp_
         patch.object(l0, "check_all", return_value=[]),
         patch.object(write.store, "write") as save,
         patch.object(write.graph, "sync_held") as sync,
+        pytest.raises(KbError, match="sources change") as caught,
     ):
-        with pytest.raises(KbError, match="sources change") as caught:
-            write.apply([{"cmd": "rebase-reviews", "layout": "7mfk", "from_l0": OLD}], tmp_path)
+        write.apply([{"cmd": "rebase-reviews", "layout": "7mfk", "from_l0": OLD}], tmp_path)
     assert caught.value.code == 6
     save.assert_not_called()
     sync.assert_not_called()
@@ -275,7 +275,7 @@ def test_primary_plan_compiles_the_updated_owner_without_mutating_native_facts(t
         patch.object(write.compile, "build", side_effect=build),
         patch.object(write, "_issues", side_effect=issues),
     ):
-        change, texts, result = write.plan(
+        _change, texts, result = write.plan(
             [{"cmd": "rebase-reviews", "layout": "7mfk", "from_l0": OLD}],
             subject,
             write.model_resolver(subject),

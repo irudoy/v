@@ -2,14 +2,15 @@ import unittest
 
 from kb.model import Builder, SymbolKey
 
-from kb import compile, repo
+from kb import compile as kb_compile
+from kb import repo
 
 
 def builder():
     layouts = repo.layouts()
     return Builder(
         layouts,
-        compile.spaces(repo.config()),
+        kb_compile.spaces(repo.config()),
         {"7mfk": frozenset({0x26740}), "jk00d": frozenset({0x27344})},
         {"7mfk": (0x8200, 0x20000)},
     )
@@ -145,7 +146,10 @@ class LinkTest(unittest.TestCase):
     def test_targets_resolve_to_registered_or_implicit_symbols(self):
         b = builder()
         b.symbol("7mfk", "axis", 0x125EA, "axes.csv")
-        resolve = lambda address, kinds: b.resolve("7mfk", address, kinds, "t")
+
+        def resolve(address, kinds):
+            return b.resolve("7mfk", address, kinds, "t")
+
         self.assertEqual(resolve(0x125EA, ("tbl", "axis")), SymbolKey("7mfk", "axis", 0x125EA))
         self.assertEqual(resolve(0x26740, ("ram", "reg", "fn")), SymbolKey("7mfk", "fn", 0x26740))
         self.assertEqual(

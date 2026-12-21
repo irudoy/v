@@ -5,11 +5,12 @@ from pathlib import Path
 from kb.model import Builder
 from kb.repo import KbError
 
-from kb import compile, matrix, repo
+from kb import compile as kb_compile
+from kb import matrix, repo
 
 
 def builder():
-    return Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+    return Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
 
 
 class CellTest(unittest.TestCase):
@@ -104,8 +105,10 @@ class CellTest(unittest.TestCase):
             ],
             [
                 "supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300`",
-                "planned; 2 switched families, 1 unsupported; 1 meaning without a symbol "
-                "(1 absent)",
+                (
+                    "planned; 2 switched families, 1 unsupported; 1 meaning without a symbol "
+                    "(1 absent)"
+                ),
                 "supported; mailbox 26; every field available",
                 "supported; mailbox 26; 1 field unavailable (1 unresolved)",
                 "supported; 1 meaning without a symbol (1 absent)",

@@ -4,13 +4,15 @@ import contextlib
 import copy
 import hashlib
 import tomllib
+from typing import Any, cast
 from unittest import mock
 
 import pytest
 from kb.adapters import files as file_adapter
 from kb.repo import KbError
 
-from kb import adapters, catalog, checks, compile, convert, repo, store, write
+from kb import adapters, catalog, checks, convert, repo, store, write
+from kb import compile as kb_compile
 from tools.kb.tests import architecture_sources
 
 CHAIN = "engine_speed/chain"
@@ -52,7 +54,7 @@ def full_case(request):
 
 @pytest.fixture(scope="module")
 def full_model(reuse_kb_source_parses):
-    model = compile.build(repo.ROOT)
+    model = kb_compile.build(repo.ROOT)
     held = convert.dump(model)
     yield model
     assert convert.dump(model) == held
@@ -67,7 +69,7 @@ def isolated_model(reuse_kb_source_parses, tmp_path_factory):
     text = ",".join(catalog.COLUMNS) + "\n"
     path.write_text(text, encoding="utf-8")
     hashes[catalog.PATH.as_posix()] = hashlib.sha256(text.encode()).hexdigest()
-    model = compile.build(root, order=(file_adapter,))
+    model = kb_compile.build(root, order=cast("Any", (file_adapter,)))
     assert write._issues(model) == {}
     held = convert.dump(model)
     yield model
@@ -95,8 +97,10 @@ def document(model):
 def held_prose(reuse_kb_source_parses, isolated_model):
     document = copy.deepcopy(store.load(isolated_model.root, CHAIN_FILE))
     document["step"][0]["note"] = "Copy the capture while a mode is selected."
-    model = compile.build(
-        isolated_model.root, {CHAIN_FILE: store.render("chain", document)}, order=(file_adapter,)
+    model = kb_compile.build(
+        isolated_model.root,
+        {CHAIN_FILE: store.render("chain", document)},
+        order=cast("Any", (file_adapter,)),
     )
     assert any(issue.subject == "engine_speed/chain step 1" for issue in checks.chain_notes(model))
     return model, document

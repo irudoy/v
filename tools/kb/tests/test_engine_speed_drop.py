@@ -1,11 +1,6 @@
 """Bind the RPM-drop branch conditions and recurrence to stock bytes."""
 
-import re
-
-import pytest
-from kb.model import SymbolKey
-
-from kb import compile, derive, repo, sh2
+from kb import derive, repo, sh2
 
 SLICES = (
     (

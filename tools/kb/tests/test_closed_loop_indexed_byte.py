@@ -1,11 +1,13 @@
 """88bba's guarded indexed lookup-result placement, not a monitor proof."""
 
 from itertools import product
+from typing import Any
 
 import pytest
 from kb.model import SymbolKey
 
-from kb import checks, compile, levels, match, repo, sh2, sites, store
+from kb import checks, levels, match, repo, sh2, sites, store
+from kb import compile as kb_compile
 
 ADDRESS = 0xFFFF157F
 IMAGES = ("JK00A", "JK03A", "JK03B", "JK08A")
@@ -126,7 +128,7 @@ def _access(data, pc, r, m, mode):
 
 
 def _scenario(data, symbol, index, start, enabled, counter, countdown, returned):
-    r = {4: index}
+    r: dict[int | str, Any] = {4: index}
     _values(data, r, 0x88BC4, 0x88BC6, 0x88BCC, 0x88BCE, 0x88BD0)
     assert (r["gbr"], r[12], r[13]) == (0xFFFF1068, index + 1, index)
     m = _Memory()
@@ -207,8 +209,9 @@ def verify_closed_loop_byte(data, symbol):
 
 @pytest.fixture(scope="module")
 def compiled_placement():
-    model = compile.cached(repo.ROOT)
+    model = kb_compile.cached(repo.ROOT)
     symbol = model.symbols[SymbolKey("7mfk", "ram", ADDRESS)]
+    assert symbol.meaning is not None and symbol.meaning.name is not None
     assert symbol.sources == {store.path_of("ram", symbol.meaning.name).as_posix()}
     assert symbol.value("unit") == "raw" and symbol.value("level") == "code"
     assert len(symbol.evidence) == len(EVIDENCE) and all(

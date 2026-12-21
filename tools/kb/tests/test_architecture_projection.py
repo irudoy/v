@@ -2,6 +2,7 @@
 
 import tomllib
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from kb.adapters import architecture
@@ -9,13 +10,14 @@ from kb.model import Symbol, SymbolKey
 from kb.repo import KbError
 
 from kb import architecture_projection as projection
-from kb import compile, repo
+from kb import compile as kb_compile
+from kb import repo
 from tools.romviz import architecture as romviz
 
 
 @pytest.fixture(scope="module")
 def tracked():
-    return compile.cached()
+    return kb_compile.cached()
 
 
 def source():
@@ -30,7 +32,7 @@ def test_every_architecture_fact_and_step_survives_projection(tracked):
         projection.comparable(tomllib.loads(text), tracked) for text in (source(), rendered)
     )
     assert generated == original
-    assert sum(len(chain["step"]) for chain in generated["chain"]) == 387
+    assert sum(len(chain["step"]) for chain in cast("Any", generated["chain"])) == 387
 
 
 @pytest.mark.slow
@@ -74,7 +76,9 @@ def test_the_architecture_gate_reproduces_placements_and_flows(tmp_path, tracked
 @pytest.mark.parametrize("change", ["arithmetic", "order", "kind", "via"])
 def test_a_fact_change_refuses_the_projection(tracked, change):
     document = projection.document(tracked)
-    steps = next(chain["step"] for chain in document["chain"] if chain["id"] == "engine-speed")
+    steps = next(
+        chain["step"] for chain in cast("Any", document["chain"]) if chain["id"] == "engine-speed"
+    )
     if change == "arithmetic":
         steps[0]["note"] = "output = input * 99"
     elif change == "order":
@@ -92,7 +96,7 @@ def test_a_kind_prefix_preserves_two_objects_at_one_address():
         SymbolKey("7mfk", kind, 0x10000): Symbol(SymbolKey("7mfk", kind, 0x10000))
         for kind in ("tbl", "axis")
     }
-    model = SimpleNamespace(symbols=symbols)
+    model = cast("Any", SimpleNamespace(symbols=symbols))
     assert projection.address(model, SymbolKey("7mfk", "tbl", 0x10000)) == "00010000"
     assert projection.address(model, SymbolKey("7mfk", "axis", 0x10000)) == "axis:00010000"
 
@@ -100,7 +104,7 @@ def test_a_kind_prefix_preserves_two_objects_at_one_address():
 def test_a_symbol_of_another_layout_cannot_supply_the_home_address():
     key = SymbolKey("jk78c", "ram", 0xFFFF1000)
     with pytest.raises(KbError, match="has no 7mfk symbol"):
-        projection.address(SimpleNamespace(symbols={key: Symbol(key)}), key)
+        projection.address(cast("Any", SimpleNamespace(symbols={key: Symbol(key)})), key)
 
 
 def test_empty_block_lists_remain_explicit():

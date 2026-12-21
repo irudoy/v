@@ -4,6 +4,7 @@ import json
 import tomllib
 import unittest
 from pathlib import Path
+from typing import Any, ClassVar, cast
 from unittest import mock
 
 import pytest
@@ -16,7 +17,6 @@ from kb import (
     adapters,
     checks,
     cli,
-    compile,
     convert,
     match,
     names,
@@ -26,6 +26,7 @@ from kb import (
     vocab,
     write,
 )
+from kb import compile as kb_compile
 from tools.kb.tests import writer_sources
 from tools.kb.tests.write_test_support import (
     BRANCH,
@@ -47,17 +48,9 @@ from tools.kb.tests.write_test_support import (
     THROTTLE_JK78C,
     assign,
     bind,
-    isolated_feature_model,
-    isolated_model,
-    link,
     merge,
-    move,
     new,
-    planned,
-    preserved_full_models,
-    probe,
     rename,
-    source_order,
 )
 
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses", "source_order")
@@ -108,7 +101,7 @@ class PlanTest(unittest.TestCase):
             raw = (repo.ROOT / ref_path).read_text(encoding="utf-8")
             if old_ref in raw:
                 overrides[ref_path] = raw.replace(old_ref, TABLE)
-        cls.base = compile.build(repo.ROOT, overrides)
+        cls.base = kb_compile.build(repo.ROOT, overrides)
 
     def plan(self, *ops):
         return write.plan(
@@ -143,8 +136,10 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(
             change.lines,
             [
-                f"bind {bound['name']}/tbl/jk00c-{TABLE_JK00C:08x}: masked-match at jk00c:0004820a "
-                "to 7mfk:00047282 count 1 value 40"
+                (
+                    f"bind {bound['name']}/tbl/jk00c-{TABLE_JK00C:08x}: "
+                    "masked-match at jk00c:0004820a to 7mfk:00047282 count 1 value 40"
+                )
             ],
         )
 
@@ -200,8 +195,10 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(
             change.lines,
             [
-                f"unresolved {INHIBIT} on 1nd: masked-match search of 7mfk:{INHIBIT_HOME:08x}, "
-                "0 matches",
+                (
+                    f"unresolved {INHIBIT} on 1nd: masked-match search of 7mfk:{INHIBIT_HOME:08x}, "
+                    "0 matches"
+                ),
                 f"absent {INHIBIT} on 1me3b: spec path tools/kb/SPEC.md",
             ],
         )
@@ -280,8 +277,10 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(
             change.lines,
             [
-                f"unresolved {THROTTLE} on jk78c: masked-match search of 7mfk:{THROTTLE_HOME:08x}, "
-                f"candidate {candidate}"
+                (
+                    f"unresolved {THROTTLE} on jk78c: masked-match search of "
+                    f"7mfk:{THROTTLE_HOME:08x}, candidate {candidate}"
+                )
             ],
         )
 
@@ -357,7 +356,7 @@ class PlanTest(unittest.TestCase):
             if adapter not in adapters.CONVERTED or adapter is profiles
         )
         with mock.patch.object(adapters, "ADAPTERS", order):
-            base = compile.build(repo.ROOT)
+            base = kb_compile.build(repo.ROOT)
             meaning = next(
                 meaning for meaning in base.meanings if meaning.key == "knock_timing_state/ram"
             )
@@ -489,7 +488,7 @@ class SuggestedEvidenceTest(unittest.TestCase):
                 entry for entry in document["symbol"] if entry["layout"] != "jk78c"
             ]
             overlay[path] = store.render(kind, document)
-        cls.base = compile.build(repo.ROOT, overlay)
+        cls.base = kb_compile.build(repo.ROOT, overlay)
 
     def suggested(self, reference, address):
         """The evidence items of the candidate at `address` in the JSON of
@@ -589,7 +588,7 @@ def candidate_model(isolated_model):
         if sources:
             document["source"] = sources
         texts[path] = store.render("ram", document)
-    return compile.build(base.root, texts, order=(file_adapter,))
+    return kb_compile.build(base.root, texts, order=cast("Any", (file_adapter,)))
 
 
 def _plan_on(model, *ops):
@@ -657,7 +656,7 @@ class NewTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         rows = [row for row in names.read() if row.key != cls.ROW.key] + [cls.ROW]
-        cls.base = compile.build(repo.ROOT, {names.PATH: names.render(rows)})
+        cls.base = kb_compile.build(repo.ROOT, {names.PATH: names.render(rows)})
 
     def plan(self, *ops):
         return write.plan(
@@ -818,7 +817,7 @@ class NewTest(unittest.TestCase):
             graph.assert_not_called()
 
     def test_an_unsupported_access_width_refuses_an_entire_batch_before_writes(self):
-        build = compile.build
+        build = kb_compile.build
 
         def build_result(root, overlay=None):
             return self.base if overlay is None else build(root, overlay)
@@ -989,7 +988,7 @@ class MergeTest(unittest.TestCase):
         "ruby-boobook/fn",
     )
     HOOK = store.path_of("hook", "knock_margin_latch")
-    FILES = {
+    FILES: ClassVar[Any] = {
         name: store.path_of("fn", name.partition("/")[0])
         for name in (EVALUATOR, CAPUCHIN, FOX, MARMOT, BOOBOOK)
     }
@@ -1049,7 +1048,7 @@ class MergeTest(unittest.TestCase):
         marmot = {
             "symbol": [{**cls.fox_symbols["1me3b"], "name": "sturdy-marmot", "note": "probe"}]
         }
-        cls.base = compile.build(
+        cls.base = kb_compile.build(
             repo.ROOT,
             {
                 cls.FILES[cls.EVALUATOR]: store.render("fn", evaluator),
@@ -1089,9 +1088,11 @@ class MergeTest(unittest.TestCase):
         symbol = result.symbols[SymbolKey("jk00c", "fn", 0x4B27C)]
         self.assertEqual(symbol.meaning.key, self.EVALUATOR)
         self.assertEqual(symbol.former, ("vivid-capuchin",))
+        eval_meaning = self.base.meaning_of(SymbolKey("7mfk", "fn", 0x4A238))
+        assert eval_meaning is not None
         expected_layouts = sorted(
             {
-                *self.base.meaning_of(SymbolKey("7mfk", "fn", 0x4A238)).symbols,
+                *eval_meaning.symbols,
                 "jk00c",
             }
         )
@@ -1099,14 +1100,18 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(
             change.lines,
             [
-                f"merge {self.CAPUCHIN} into {self.EVALUATOR}: jk00c:0004b27c function-match at "
-                "jk00c:0004b27c to 7mfk:0004a238 count 1 value mnemonic; 1 reference rewritten"
+                (
+                    f"merge {self.CAPUCHIN} into {self.EVALUATOR}: "
+                    "jk00c:0004b27c function-match at "
+                    "jk00c:0004b27c to 7mfk:0004a238 count 1 value mnemonic; 1 reference rewritten"
+                )
             ],
         )
         self.assertIn("--- a/kb/fn/vivid-capuchin.toml\n+++ /dev/null\n", change.diff(texts))
 
     def test_a_merge_joins_the_files_of_one_meaning(self):
         meaning = self.base.meaning_of(SymbolKey("1me3b", "fn", 0x72920))
+        assert meaning is not None
         self.assertEqual(meaning.key, self.MARMOT)
         change, texts, result = self.plan(merge(self.FOX, self.MARMOT))
         path = self.FILES[self.FOX]
@@ -1130,8 +1135,10 @@ class MergeTest(unittest.TestCase):
         self.assertEqual(
             change.lines,
             [
-                f"merge {self.MARMOT} into {self.FOX}: kb/fn/sturdy-marmot.toml joins "
-                "kb/fn/heavenly-fox.toml"
+                (
+                    f"merge {self.MARMOT} into {self.FOX}: kb/fn/sturdy-marmot.toml joins "
+                    "kb/fn/heavenly-fox.toml"
+                )
             ],
         )
 
@@ -1205,13 +1212,18 @@ def pending_binding_model(tmp_path, monkeypatch):
     (tmp_path / names.DOMAIN).write_text(domain, encoding="utf-8")
     hashes[str(names.DOMAIN)] = writer_sources.sha(domain.encode())
     monkeypatch.setattr(adapters, "ADAPTERS", (file_adapter,))
-    return compile.build(tmp_path), hashes
+    return kb_compile.build(tmp_path), hashes
 
 
 class TestPendingBindings:
     LOCATION = "jk78c:ffff0ff2"
     KEY = SymbolKey("jk78c", "ram", 0xFFFF0FF2)
-    OVERRIDE = {"unit": "raw", "scale": "x", "to_raw": "x", "scale_level": "candidate"}
+    OVERRIDE: ClassVar[Any] = {
+        "unit": "raw",
+        "scale": "x",
+        "to_raw": "x",
+        "scale_level": "candidate",
+    }
 
     def operations(self):
         return [

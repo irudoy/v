@@ -3,18 +3,21 @@ import csv
 import io
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import pytest
 from kb.adapters import ledgers
 from kb.model import Builder, SymbolKey
 from kb.repo import KbError
 
-from kb import compile, ledger_projection, match, repo, tokens, vocab
+from kb import compile as kb_compile
+from kb import ledger_projection, match, repo, tokens, vocab
 
 
 def model_of(role="base", offset=7, relies="structure", supports="identity"):
-    b = Builder(repo.layouts(), compile.spaces(repo.config()), {"7mfk": {0x2040C}}, {})
+    b = Builder(
+        repo.layouts(), kb_compile.spaces(repo.config()), {"7mfk": frozenset({0x2040C})}, {}
+    )
     row = b.symbol("7mfk", "ram", 0xFFFF106F, "probe")
     to = b.symbol("7mfk", "ram", 0xFFFF1068, "probe")
     b.name(row, "row", "file", "probe")
@@ -24,9 +27,11 @@ def model_of(role="base", offset=7, relies="structure", supports="identity"):
     b.link(owner, type_, target, "probe", props=props, stated=end)
     m = b.finish()
     m.root, m.config = repo.ROOT, repo.config()
+    target_meaning = m.meaning_of(to)
+    assert target_meaning is not None
     item = {
         "role": role,
-        "to": m.meaning_of(to).key,
+        "to": target_meaning.key,
         "type": type_,
         "end": end,
         "relies": relies,
@@ -86,7 +91,7 @@ class NormalizationTest(unittest.TestCase):
 @pytest.mark.slow
 class OwnedProjectionTest(unittest.TestCase):
     def test_the_owned_model_reproduces_every_ledger_byte_and_curated_alias(self):
-        m = compile.cached(repo.ROOT)
+        m = kb_compile.cached(repo.ROOT)
         rendered = ledger_projection.render(m)
         self.assertEqual(
             set(rendered),
@@ -99,16 +104,15 @@ class OwnedProjectionTest(unittest.TestCase):
         self.assertIn(
             "00020dfe,periodic_snapshot_dispatch,", rendered["tools/ghidra/symbols/7mfk.csv"]
         )
-        self.assertEqual(
-            m.symbols[
-                next(
-                    key
-                    for key in m.symbols
-                    if key.layout == "7mfk" and key.kind == "fn" and key.address == 0x20DFE
-                )
-            ].meaning.name,
-            "coherent_snapshot",
-        )
+        dispatch_meaning = m.symbols[
+            next(
+                key
+                for key in m.symbols
+                if key.layout == "7mfk" and key.kind == "fn" and key.address == 0x20DFE
+            )
+        ].meaning
+        assert dispatch_meaning is not None
+        self.assertEqual(dispatch_meaning.name, "coherent_snapshot")
 
 
 class DependencyTest(unittest.TestCase):
@@ -149,7 +153,7 @@ class DependencyTest(unittest.TestCase):
             ledger_projection.dependency(m, row, item)
 
     def test_an_ignored_self_declaration_keeps_its_type_role_and_claim(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         key = b.symbol("7mfk", "tbl", 0x9000, "probe")
         b.name(key, "table", "file", "probe")
         b.link(
@@ -161,6 +165,7 @@ class DependencyTest(unittest.TestCase):
         )
         m = b.finish()
         row = m.symbols[key]
+        assert row.meaning is not None
         item = {
             "role": "match",
             "to": row.meaning.key,
@@ -325,7 +330,7 @@ class TraceLookupTest(unittest.TestCase):
         document["symbol"][0]["evidence"] = [item]
         with patch.object(match, "verify", return_value=None) as verify:
             rows(model, document)
-        self.assertEqual(verify.call_args_list, [unittest.mock.call(model, symbol, item)] * 3)
+        self.assertEqual(verify.call_args_list, [call(model, symbol, item)] * 3)
 
     def test_repeated_trace_targets_do_not_scan_all_meaning_keys(self):
         accesses = []

@@ -5,6 +5,7 @@ import tempfile
 import unittest
 from itertools import combinations_with_replacement
 from pathlib import Path
+from typing import Any
 
 from kb import repo, sites
 
@@ -213,7 +214,7 @@ class LinkedRangeTest(unittest.TestCase):
         self.assertEqual(sites.linked(0, 2, pairs), {10, 40})
 
     def test_a_narrow_query_does_not_copy_or_scan_the_unrelated_suffix(self):
-        class ObservedPairs(list):
+        class ObservedPairs(list[Any]):
             examined = 0
 
             def __getitem__(self, key):

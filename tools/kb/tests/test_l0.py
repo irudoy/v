@@ -54,7 +54,9 @@ class SyntheticRoot:
             root / repo.CONFIG,
             (
                 '[l0]\nscripts = ["ExportGraph.java"]\n\n'
-                '[l0.census.t1]\ninterp = "defs/registries/T1.interp.csv"\ncopy_helpers = ["22558"]\n'
+                "[l0.census.t1]\n"
+                'interp = "defs/registries/T1.interp.csv"\n'
+                'copy_helpers = ["22558"]\n'
             ),
         )
         write(root / repo.GHIDRA_PIN, "#!/bin/sh\nGHIDRA_VERSION=12.1.2\n")
@@ -418,12 +420,13 @@ class ReviewTest(unittest.TestCase):
             for address in addrs:
                 if start is None:
                     start, end = address, address + 2
-                elif address == end:
+                elif end is not None and address == end:
                     end += 2
                 else:
+                    assert end is not None
                     range_rows.append((f"{entry:08x}", f"{start:08x}", end - start))
                     start, end = address, address + 2
-            if start is not None:
+            if start is not None and end is not None:
                 range_rows.append((f"{entry:08x}", f"{start:08x}", end - start))
         write(base / "function_ranges.csv", table(("func_addr", "start", "len"), *range_rows))
         return base

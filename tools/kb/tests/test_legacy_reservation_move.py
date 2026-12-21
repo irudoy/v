@@ -11,7 +11,8 @@ import pytest
 from kb.model import Builder, Meaning, Symbol, SymbolKey
 from kb.repo import KbError
 
-from kb import cli, compile, names, refs, repo, store
+from kb import cli, names, refs, repo, store
+from kb import compile as kb_compile
 from kb import legacy_reservation as writer
 from tools.kb.tests.test_refs import Store, sym
 
@@ -53,7 +54,7 @@ def test_dependency_only_function_is_not_a_corrected_legacy_owner():
     layout = repo.layout("7mfk")
     builder = Builder(
         {"7mfk": layout},
-        compile.spaces(repo.config()),
+        kb_compile.spaces(repo.config()),
         {"7mfk": frozenset({NEW})},
         {"7mfk": (0x8200, 0x20000)},
     )
@@ -66,9 +67,9 @@ def test_dependency_only_function_is_not_a_corrected_legacy_owner():
     with (
         mock.patch.object(writer, "reviewed_join") as joined,
         mock.patch.object(writer.compile, "build") as built,
+        pytest.raises(KbError, match="corrected legacy owners") as failure,
     ):
-        with pytest.raises(KbError, match="corrected legacy owners") as failure:
-            writer.plan_move(SOURCE, TARGET, base)
+        writer.plan_move(SOURCE, TARGET, base)
     assert failure.value.code == 3
     joined.assert_not_called()
     built.assert_not_called()
@@ -152,9 +153,11 @@ def test_occupied_or_unmigrated_owners_are_refused(mutation):
         base.file_names[NEW_KEY] = ("pastel-yak", (), store.path_of("fn", "pastel-yak"))
     else:
         base.names.append(ROW)
-    with mock.patch.object(writer, "reviewed_join") as joined:
-        with pytest.raises(KbError) as failure:
-            writer.plan_move(SOURCE, TARGET, base)
+    with (
+        mock.patch.object(writer, "reviewed_join") as joined,
+        pytest.raises(KbError) as failure,
+    ):
+        writer.plan_move(SOURCE, TARGET, base)
     assert failure.value.code == 3
     joined.assert_not_called()
 
@@ -202,9 +205,9 @@ def test_compiled_identity_and_owner_facts_must_survive(mutation):
         mock.patch.object(writer, "reviewed_join"),
         mock.patch.object(writer.compile, "build", return_value=result),
         mock.patch.object(writer.write, "refusals", return_value=issues),
+        pytest.raises(KbError) as failure,
     ):
-        with pytest.raises(KbError) as failure:
-            writer.plan_move(SOURCE, TARGET, base)
+        writer.plan_move(SOURCE, TARGET, base)
     assert failure.value.code == 3
     assert base.names == [ROW]
 

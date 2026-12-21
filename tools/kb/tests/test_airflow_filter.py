@@ -1,9 +1,6 @@
 """Bind MAF word copies, bit5 selection, weighted history, and anti-stall."""
 
-import pytest
-from kb.model import SymbolKey
-
-from kb import compile, derive, repo, sh2
+from kb import derive, repo, sh2
 
 SLICES = (
     (0x870A, bytes.fromhex("1a")),

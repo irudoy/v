@@ -1,11 +1,13 @@
 import tempfile
 import unittest
 from pathlib import Path
+from typing import Any, cast
 
 from kb.adapters import files, ledgers, telemetry
 from kb.model import Builder, SymbolKey
 
-from kb import checks, compile, graph, names, repo, store
+from kb import checks, graph, names, repo, store
+from kb import compile as kb_compile
 
 WRITER = 0x3BD1C
 COPIER = 0x20DFE
@@ -14,7 +16,7 @@ COPIER = 0x20DFE
 def builder():
     return Builder(
         repo.layouts(),
-        compile.spaces(repo.config()),
+        kb_compile.spaces(repo.config()),
         {"7mfk": frozenset({WRITER, COPIER}), "jk00d": frozenset({0x3CACC})},
         {"7mfk": (0x8200, 0x20000)},
     )
@@ -322,7 +324,10 @@ class FilesTest(unittest.TestCase):
         self.assertEqual(speed.links, [])
         rows = graph.claim_rows(model)
         self.assertEqual(
-            [(item["from"], item["to"], item["props"]["note"]) for item in rows["analogs"]],
+            [
+                (item["from"], item["to"], cast("dict[str, Any]", item["props"])["note"])
+                for item in rows["analogs"]
+            ],
             [("speed/ram", "alternative/ram", "Similar output; separate mechanism.")],
         )
         self.assertEqual(rows["links"], {})
@@ -723,19 +728,25 @@ class FilesTest(unittest.TestCase):
                 ("late/field", "a telemetry_state field without scale"),
                 (
                     "late/field",
-                    "allocation can_telemetry.late lies outside the telemetry_state "
-                    "regions of can_telemetry",
+                    (
+                        "allocation can_telemetry.late lies outside the telemetry_state "
+                        "regions of can_telemetry"
+                    ),
                 ),
                 ("loose_raw/field", "an ecu_ram field that names no signal"),
                 (
                     "loose_raw/field",
-                    "an ecu_ram field with scale 'Q14 factor'; the meaning of its "
-                    "source holds the scale",
+                    (
+                        "an ecu_ram field with scale 'Q14 factor'; the meaning of its "
+                        "source holds the scale"
+                    ),
                 ),
                 (
                     "narrow_raw/field",
-                    "on jk00d the source meaning has no symbol and no status, and "
-                    "no symbol fills the role of the field",
+                    (
+                        "on jk00d the source meaning has no symbol and no status, and "
+                        "no symbol fills the role of the field"
+                    ),
                 ),
                 (
                     "narrow_raw/field",

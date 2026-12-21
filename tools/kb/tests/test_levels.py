@@ -1,10 +1,12 @@
 import unittest
+from typing import Any, ClassVar
 from unittest.mock import patch
 
 import pytest
 from kb.model import Builder, SymbolKey
 
-from kb import checks, compile, levels, match, repo, vocab
+from kb import checks, levels, match, repo, vocab
+from kb import compile as kb_compile
 
 CANDIDATE, CODE, SILICON = (vocab.LEVEL_RANK[level] for level in ("candidate", "code", "silicon"))
 # A function entry of the builder and an address where no function starts.
@@ -18,7 +20,7 @@ REGISTRY = {"kind": "registry", "supports": "identity", "path": "defs/registries
 
 
 def model_of(declare):
-    b = Builder(repo.layouts(), compile.spaces(repo.config()), {"7mfk": frozenset({ENTRY})}, {})
+    b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {"7mfk": frozenset({ENTRY})}, {})
     declare(b)
     model = b.finish()
     model.root, model.config, model.functions = repo.ROOT, repo.config(), b.functions
@@ -81,7 +83,7 @@ class EquationTest(unittest.TestCase):
 
 
 class HardwareTest(unittest.TestCase):
-    RECORDS = {
+    RECORDS: ClassVar[Any] = {
         "feature": {
             "pass": {"hardware_status": "pass"},
             "fail": {"hardware_status": "functional_fail"},
@@ -130,8 +132,10 @@ class HardwareTest(unittest.TestCase):
         self.assertEqual(
             found,
             [
-                "hardware evidence names map_switching.marker, whose hardware_status is None, "
-                "not 'pass'",
+                (
+                    "hardware evidence names map_switching.marker, whose hardware_status is None, "
+                    "not 'pass'"
+                ),
                 "the identity level silicon lacks grounding: its evidence grounds no level",
             ],
         )
@@ -147,7 +151,9 @@ class ClaimTest(unittest.TestCase):
         }
         for other, expected in (([], "candidate"), ([L0], "code")):
             with self.subTest(other=other):
-                model = model_of(lambda b: datum(b, RAM, "code", evidence=[archive, *other]))
+                model = model_of(
+                    lambda b, extra=other: datum(b, RAM, "code", evidence=[archive, *extra])
+                )
                 result = levels.analyze(model)
                 claim = next(claim for claim in result.claims if claim.name == "identity")
                 self.assertEqual(result.level(claim), expected)
@@ -183,7 +189,7 @@ class ClaimTest(unittest.TestCase):
         for item, expected in cases:
             with self.subTest(item=item):
 
-                def declare(b):
+                def declare(b, ev=item):
                     ram = datum(b, RAM, "code", evidence=())
                     b.link(
                         ram,
@@ -191,7 +197,7 @@ class ClaimTest(unittest.TestCase):
                         function(b, ENTRY),
                         "test",
                         props={"relies": "structure"},
-                        evidence=[item],
+                        evidence=[ev],
                     )
 
                 model = model_of(declare)
@@ -214,10 +220,12 @@ class ClaimTest(unittest.TestCase):
             messages(model_of(declare)),
             {
                 "7mfk-ffff1000/ram": "the identity level candidate lacks evidence",
-                "7mfk-ffff1004/ram": "the identity level code lacks grounding: its evidence grounds "
-                "candidate",
-                "7mfk-ffff1006/ram": "the identity level code lacks grounding: its evidence grounds "
-                "no level",
+                "7mfk-ffff1004/ram": (
+                    "the identity level code lacks grounding: its evidence grounds candidate"
+                ),
+                "7mfk-ffff1006/ram": (
+                    "the identity level code lacks grounding: its evidence grounds no level"
+                ),
             },
         )
 
@@ -264,8 +272,9 @@ class ClaimTest(unittest.TestCase):
         self.assertEqual(
             messages(model_of(declare("kb/ram/probe.toml"))),
             {
-                "jk00d-ffff1010/ram": "the identity level code lacks grounding: its evidence grounds "
-                "candidate"
+                "jk00d-ffff1010/ram": (
+                    "the identity level code lacks grounding: its evidence grounds candidate"
+                )
             },
         )
         self.assertEqual(messages(model_of(declare("defs/registries/JK00D.vars.csv"))), {})
@@ -327,9 +336,11 @@ class DependencyTest(unittest.TestCase):
         self.assertEqual(
             messages(model_of(declare(False))),
             {
-                "7mfk-000c7914/fn": "the identity level code exceeds its effective level pattern: it "
-                "rests on the structure of 7mfk-ffff285c/ram, which neither L0 "
-                "nor a DID table references (reader link)"
+                "7mfk-000c7914/fn": (
+                    "the identity level code exceeds its effective level pattern: "
+                    "it rests on the structure of 7mfk-ffff285c/ram, which neither L0 "
+                    "nor a DID table references (reader link)"
+                )
             },
         )
 
@@ -345,12 +356,16 @@ class DependencyTest(unittest.TestCase):
         self.assertEqual(
             messages(model_of(declare)),
             {
-                "7mfk-ffff1000/ram": "the identity level code exceeds its effective level candidate: "
-                "it rests on the level of 7mfk-ffff1002/ram (input link); the "
-                "chain ends at 7mfk-ffff1004/ram, declared candidate",
-                "7mfk-ffff1002/ram": "the identity level code exceeds its effective level candidate: "
-                "it rests on the level of 7mfk-ffff1004/ram (input link), "
-                "declared candidate",
+                "7mfk-ffff1000/ram": (
+                    "the identity level code exceeds its effective level candidate: "
+                    "it rests on the level of 7mfk-ffff1002/ram (input link); the "
+                    "chain ends at 7mfk-ffff1004/ram, declared candidate"
+                ),
+                "7mfk-ffff1002/ram": (
+                    "the identity level code exceeds its effective level candidate: "
+                    "it rests on the level of 7mfk-ffff1004/ram (input link), "
+                    "declared candidate"
+                ),
             },
         )
 
@@ -423,9 +438,11 @@ class DependencyTest(unittest.TestCase):
         self.assertEqual(
             messages(model_of(declare)),
             {
-                "7mfk-ffff1000/ram": "the identity level code exceeds its effective level candidate: "
-                "it rests on the level of 7mfk-ffff1002/ram (input link of "
-                "7mfk-ffff1002/ram), declared candidate"
+                "7mfk-ffff1000/ram": (
+                    "the identity level code exceeds its effective level candidate: "
+                    "it rests on the level of 7mfk-ffff1002/ram (input link of "
+                    "7mfk-ffff1002/ram), declared candidate"
+                )
             },
         )
 
@@ -436,9 +453,14 @@ class InterpolationIdentityTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.model = compile.cached()
+        cls.model = kb_compile.cached()
         cls.homes = [cls.model.symbols[SymbolKey("7mfk", "fn", address)] for address in cls.ENTRIES]
-        cls.symbols = [symbol for home in cls.homes for symbol in home.meaning.symbols.values()]
+        cls.symbols = [
+            symbol
+            for home in cls.homes
+            if home.meaning is not None
+            for symbol in home.meaning.symbols.values()
+        ]
 
     def test_each_home_entry_supports_identity_not_only_the_contract(self):
         for symbol in self.homes:
@@ -461,7 +483,7 @@ class InterpolationIdentityTest(unittest.TestCase):
                 self.assertGreaterEqual(ranks[key][0], CODE)
 
     def test_contract_evidence_alone_does_not_ground_the_identity(self):
-        broken = compile.build()
+        broken = kb_compile.build()
         for home in self.homes:
             symbol = broken.symbols[home.key]
             symbol.evidence[:] = [
@@ -474,7 +496,7 @@ class InterpolationIdentityTest(unittest.TestCase):
         broken.links[:] = links
         for meaning in broken.meanings:
             meaning.links[:] = [link for link in meaning.links if link in links]
-        subjects = {f"{home.meaning.name}/fn" for home in self.homes}
+        subjects = {f"{home.meaning.name}/fn" for home in self.homes if home.meaning is not None}
         subjects.update(symbol.key.key for symbol in self.symbols if symbol.layout != "7mfk")
         missing = {
             issue.subject
@@ -488,9 +510,11 @@ class InterpolationIdentityTest(unittest.TestCase):
 class MailboxIdentityTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.model = compile.cached()
+        cls.model = kb_compile.cached()
         cls.address = 0xFFFFD800 + 0x108 + 26 * 0x20
-        cls.symbols = cls.model.symbols[SymbolKey("7mfk", "reg", cls.address)].meaning.symbols
+        reg_meaning = cls.model.symbols[SymbolKey("7mfk", "reg", cls.address)].meaning
+        assert reg_meaning is not None
+        cls.symbols = reg_meaning.symbols
 
     def test_each_layout_cites_the_joint_manual_for_register_identity(self):
         l0_layouts = {
@@ -528,7 +552,7 @@ class MailboxIdentityTest(unittest.TestCase):
                     self.assertEqual(match.rank(item, symbol, self.model), CANDIDATE)
 
     def test_manual_homology_alone_does_not_ground_code_identity(self):
-        broken = compile.build()
+        broken = kb_compile.build()
         keys = [symbol.key for layout, symbol in self.symbols.items() if layout != "7mfk"]
         for key in keys:
             symbol = broken.symbols[key]

@@ -4,11 +4,11 @@ import hashlib
 import struct
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
-import pytest
 from kb.model import Meaning, Symbol, SymbolKey
 
-from kb import checks, fingerprint, graph, match, repo, sites
+from kb import checks, graph, match, repo, sites
 from kb import compile as kb_compile
 from tools import rom_homology
 
@@ -41,8 +41,8 @@ def _build_synthetic_pair(tmp_path: Path):
     target = bytearray(0x4000)
 
     # Reader 1: direct mov.l r4 + 12-word masked body + bsr wrapper
-    # Donor reader at 0x2000 -> loads 0x1000 from pool 0x2040, calls wrapper 0x2100 via bsr at 0x2008
-    # Target reader at 0x2200 -> loads 0x1200 from pool 0x2240, calls wrapper 0x2340 via bsr at 0x2208
+    # Donor reader at 0x2000 -> loads 0x1000 from pool 0x2040, calls 0x2100 via bsr at 0x2008
+    # Target reader at 0x2200 -> loads 0x1200 from pool 0x2240, calls 0x2340 via bsr at 0x2208
     body_insns = [
         0x2F86,  # +0: mov.l r8,@-r15
         0x4F22,  # +2: sts.l pr,@-r15
@@ -193,7 +193,9 @@ def _build_synthetic_pair(tmp_path: Path):
     return tmp_path, layouts
 
 
-def _make_model(root: Path, layouts, donor_addr: int, target_addr: int, evidence: list[dict]):
+def _make_model(
+    root: Path, layouts, donor_addr: int, target_addr: int, evidence: list[dict[str, Any]]
+):
     meaning = Meaning(kind="tbl", name="test_table")
     donor_sym = Symbol(key=SymbolKey("donor", "tbl", donor_addr), meaning=meaning)
     target_sym = Symbol(
@@ -242,7 +244,7 @@ def test_non_l0_layout_metadata_and_gates(tmp_path):
     assert by_key["lite"]["has_l0"] is False
     assert by_key["lite"]["l0"] == ""
     assert by_key["donor"]["has_l0"] is True
-    assert len(by_key["donor"]["l0"]) == 64
+    assert len(cast("str", by_key["donor"]["l0"])) == 64
 
     # graph.at_rows skips non-L0 symbols
     at = graph.at_rows(model)
@@ -451,7 +453,7 @@ def test_masked_match_non_l0_function_against_l0_donor(tmp_path):
     match.reset_indexes()
     assert "differ from sha256" in match.verify(model, target_sym, item)
 
-    # Restore trailing bitmask, mutate one instruction inside the 12-word prefix -> rejected by masked words
+    # Restore trailing bitmask, mutate one instruction in 12-word prefix -> rejected by mask
     target_buf[0x221B] ^= 0x01
     target_buf[0x220E] ^= 0x01
     target_bin.write_bytes(target_buf)

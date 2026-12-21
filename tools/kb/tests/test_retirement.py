@@ -4,6 +4,7 @@ import tomllib
 from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from kb.adapters import files
@@ -88,8 +89,13 @@ def test_all_generated_former_and_semantic_names_remain_reserved():
         meanings=[],
         entities={},
     )
-    assert names.reserved(model, []) == {"meaning", "old_meaning", "quiet-mouse", "small-bird"}
-    node = retirement.nodes(model)[0]
+    assert names.reserved(cast("Any", model), []) == {
+        "meaning",
+        "old_meaning",
+        "quiet-mouse",
+        "small-bird",
+    }
+    node = retirement.nodes(cast("Any", model))[0]
     assert "small-bird/fn/home-00000100" in node["references"]
 
 
@@ -135,8 +141,8 @@ def test_inactive_owner_cannot_leave_or_change_through_a_generic_batch(mutation)
         after.stash["retired"] = []
     else:
         after.stash["retired"][0][2]["title"] = "Changed"
-    assert retirement.preserved(before, after)
-    assert retirement.preserved(before, before) == []
+    assert retirement.preserved(cast("Any", before), cast("Any", after))
+    assert retirement.preserved(cast("Any", before), cast("Any", before)) == []
 
 
 def test_inactive_reference_reports_the_reserved_identity():

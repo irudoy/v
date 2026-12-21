@@ -1,9 +1,6 @@
 """Index loads preserve caller collection state and unrelated model lifetimes."""
 
 import gc
-import subprocess
-import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest

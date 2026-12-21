@@ -5,14 +5,15 @@ import copy
 import pytest
 from kb.model import Builder, Entity, Link, SymbolKey
 
-from kb import architecture_projection, checks, compile, repo
+from kb import architecture_projection, checks, repo
+from kb import compile as kb_compile
 
 
 @pytest.fixture
 def model():
     b = Builder(
         repo.layouts(),
-        compile.spaces(repo.config()),
+        kb_compile.spaces(repo.config()),
         {"7mfk": frozenset({0x26740, 0x2642C}), "jk00d": frozenset({0x27344})},
         {},
         config=repo.config(repo.ROOT, {repo.OWNER_CONFIG: None}),
@@ -152,7 +153,7 @@ def test_link_layouts_cover_the_layouts_of_its_evidence(model):
 def test_the_entries_of_one_link_join_their_layouts():
     b = Builder(
         repo.layouts(),
-        compile.spaces(repo.config()),
+        kb_compile.spaces(repo.config()),
         {"7mfk": frozenset({0x26740})},
         {},
         config=repo.config(repo.ROOT, {repo.OWNER_CONFIG: None}),

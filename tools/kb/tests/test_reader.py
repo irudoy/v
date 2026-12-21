@@ -86,10 +86,15 @@ def test_all_reads_hold_the_lock_check_freshness_and_rollback(monkeypatch, stale
     monkeypatch.setattr(reader.fingerprint, "compute", lambda root: "after")
     monkeypatch.setattr(reader.graph, "stale", lambda original, after: stale)
     if stale or body_error:
-        with pytest.raises((KbError, ValueError)), reader.session("root") as view:
-            view.run("MATCH (n) RETURN n")
-            if body_error:
-                raise ValueError("caller failure")
+
+        def run_session():
+            with reader.session("root") as view:
+                view.run("MATCH (n) RETURN n")
+                if body_error:
+                    raise ValueError("caller failure")
+
+        with pytest.raises((KbError, ValueError)):
+            run_session()
     else:
         with reader.session("root") as view:
             view.run("MATCH (n) RETURN n")
@@ -154,7 +159,7 @@ def test_read_waits_for_actual_writer_lock_before_opening_graph(tmp_path, monkey
         try:
             with reader.session(tmp_path):
                 pass
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             errors.append(error)
         finally:
             complete.set()
@@ -349,8 +354,10 @@ def test_reader_session_inside_exclusive_lock_does_not_self_deadlock(tmp_path, m
     monkeypatch.setattr(reader.graph, "stale", lambda original, after: False)
     monkeypatch.setattr(reader.fingerprint, "compute", lambda root: "ok")
 
-    with lock.held(tmp_path, timeout=3):
-        with reader.session(tmp_path, no_sync=False, held=False) as view:
-            view.run("RETURN 1")
+    with (
+        lock.held(tmp_path, timeout=3),
+        reader.session(tmp_path, no_sync=False, held=False) as view,
+    ):
+        view.run("RETURN 1")
     assert calls == [(False, True)]
     assert transaction.rolled_back == 1

@@ -3,11 +3,12 @@ import unittest
 import pytest
 from kb.repo import KbError
 
-from kb import compile, repo, targets
+from kb import compile as kb_compile
+from kb import repo, targets
 
 
 def model():
-    return compile.cached(repo.ROOT)
+    return kb_compile.cached(repo.ROOT)
 
 
 class TargetsTest(unittest.TestCase):

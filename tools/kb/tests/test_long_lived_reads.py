@@ -3,12 +3,15 @@
 import hashlib
 from argparse import Namespace
 from contextlib import contextmanager, nullcontext
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from kb.repo import KbError
 
-from kb import cli, compile, derive, fingerprint, mcp, reader, repo
+from kb import cli, derive, fingerprint, mcp, reader, repo
+from kb import compile as kb_compile
 from tools.kb.tests.test_derive import image
 
 
@@ -17,9 +20,9 @@ def compiler_inputs(tmp_path, monkeypatch, isolated_compiler_cache):
     source = tmp_path / "source.txt"
     source.write_text("first")
     monkeypatch.setattr(fingerprint, "inputs", lambda root: ["source.txt"])
-    compile.cached.cache_clear()
+    kb_compile.cached.cache_clear()
     yield source
-    compile.cached.cache_clear()
+    kb_compile.cached.cache_clear()
 
 
 def test_two_checks_observe_an_edit_in_the_same_process(tmp_path, monkeypatch, compiler_inputs):
@@ -30,12 +33,16 @@ def test_two_checks_observe_an_edit_in_the_same_process(tmp_path, monkeypatch, c
         builds.append(value)
         return SimpleNamespace(value=value)
 
-    monkeypatch.setattr(compile, "build", build)
+    monkeypatch.setattr(kb_compile, "build", build)
     monkeypatch.setattr(cli.lock, "timeout_of", lambda root: 2)
     monkeypatch.setattr(
         cli,
         "CHECKS",
-        {"probe": lambda root: [] if compile.cached(root).value == "first" else ["edited source"]},
+        {
+            "probe": lambda root: (
+                [] if cast("Any", kb_compile.cached(root)).value == "first" else ["edited source"]
+            )
+        },
     )
     monkeypatch.setattr(cli.passes, "INPUTS", {"probe": lambda root: {"source.txt"}})
     monkeypatch.setattr(cli.passes, "common", lambda root: set())
@@ -57,10 +64,10 @@ def test_model_changed_during_build_is_refused_and_never_cached(
         compiler_inputs.write_text("changed while compiling")
         return object()
 
-    monkeypatch.setattr(compile, "build", changed)
+    monkeypatch.setattr(kb_compile, "build", changed)
     with pytest.raises(KbError, match="inputs change"):
-        compile.cached(tmp_path)
-    assert compile.cached.cache_info().currsize == 0
+        kb_compile.cached(tmp_path)
+    assert kb_compile.cached.cache_info().currsize == 0
 
 
 @pytest.fixture
@@ -124,7 +131,7 @@ def test_complete_graph_answer_is_rendered_before_final_check_and_never_partiall
         events.append("check")
         raise KbError("source changes", code=6)
 
-    class Data(dict):
+    class Data(dict[str, Any]):
         def items(self):
             assert events == ["lock"]
             events.append("render")
@@ -141,7 +148,9 @@ def test_complete_graph_answer_is_rendered_before_final_check_and_never_partiall
     monkeypatch.setattr(reader, "graph_session", isolated)
     monkeypatch.setattr(cli, "budget_of", lambda *args: None)
     with pytest.raises(KbError):
-        cli._answer(Namespace(no_sync=True, json=as_json), "brief", lambda source: found)
+        cli._answer(
+            Namespace(no_sync=True, json=as_json), "brief", lambda source: cast("Any", found)
+        )
     assert events == ["lock", "render", "check"]
     assert capsys.readouterr().out == ""
 
@@ -152,19 +161,19 @@ def test_source_only_answer_is_withheld_when_fingerprint_changes(monkeypatch, ca
     monkeypatch.setattr(fingerprint, "compute", lambda root: next(values))
 
     @cli._source_read
-    def answer(args, root):
+    def answer(args, root=repo.ROOT):
         print("partial result")
         return 0
 
     with pytest.raises(KbError) as refused:
-        answer(None, "root")
+        answer(Namespace(), Path("root"))
     assert refused.value.code == 6
     assert capsys.readouterr().out == ""
 
 
 @pytest.mark.parametrize("as_json", [False, True])
 def test_cypher_never_publishes_rows_before_final_freshness_check(monkeypatch, capsys, as_json):
-    class Result(list):
+    class Result(list[Any]):
         def keys(self):
             return ["value"]
 

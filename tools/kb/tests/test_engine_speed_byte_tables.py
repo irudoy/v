@@ -1,9 +1,6 @@
 """Bind the final RPM byte-table inputs and the CVTC load alternative."""
 
-import pytest
-from kb.model import SymbolKey
-
-from kb import compile, derive, repo, sh2
+from kb import derive, repo, sh2
 
 SLICES = (
     (0xBDA72, "d013401e7ffcd6128464c8088925d011cc018922a023eeff"),

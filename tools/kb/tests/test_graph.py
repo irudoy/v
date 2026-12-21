@@ -1,19 +1,21 @@
 import os
 import tempfile
 import unittest
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
+from typing import Any, cast
 from unittest import mock
 from unittest.mock import Mock
 
 import pytest
 from kb.model import Builder, SymbolKey
 
-from kb import compile, fingerprint, graph, l0graph, names, read, repo
+from kb import compile as kb_compile
+from kb import fingerprint, graph, l0graph, names, read, repo, values
 
 
 def model():
-    return compile.cached(repo.ROOT)
+    return kb_compile.cached(repo.ROOT)
 
 
 @cache
@@ -102,7 +104,7 @@ class L0RowsTest(unittest.TestCase):
             (full_fn["address"], full_fn["size"], full_fn["instructions"]),
         )
 
-        compact_accesses = l0graph.graph_accesses(rows["accesses"])
+        compact_accesses = cast("list[dict[str, Any]]", l0graph.graph_accesses(rows["accesses"]))
         self.assertEqual(len(compact_accesses), len(rows["accesses"]))
         self.assertTrue(
             all(
@@ -358,7 +360,7 @@ class L0CompactionTest(unittest.TestCase):
 
 class ClaimRowsTest(unittest.TestCase):
     def test_step_call_order_preserves_repeated_entries(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         source = b.symbol("7mfk", "ram", 0xFFFF1000, "fixture")
         target = b.symbol("7mfk", "ram", 0xFFFF1002, "fixture")
         first = b.symbol("7mfk", "fn", 0x1000, "fixture")
@@ -382,7 +384,7 @@ class ClaimRowsTest(unittest.TestCase):
         ]
         compiled = b.finish()
         names.assign(compiled, [])
-        rows = graph.claim_rows(compiled)["entity_links"]
+        rows = cast("dict[Any, Any]", graph.claim_rows(compiled)["entity_links"])
         self.assertEqual(
             [(item["to"], item["props"]["order"]) for item in rows["THROUGH", "Step", "Meaning"]],
             [("first/fn", 1), ("second/fn", 2), ("first/fn", 3)],
@@ -391,7 +393,7 @@ class ClaimRowsTest(unittest.TestCase):
         self.assertEqual(rows["TO", "Step", "Meaning"][0]["to"], "target/ram")
 
     def test_meanings_symbols_and_links(self):
-        rows = graph.claim_rows(model())
+        rows = cast("dict[str, Any]", graph.claim_rows(model()))
         self.assertEqual(len(rows["has"]), len(rows["symbols"]))
         self.assertEqual(set(rows["links"]), set(rows["symbol_links"]))
         self.assertTrue(all(kind.isupper() for kind in rows["links"]))
@@ -406,7 +408,7 @@ class ClaimRowsTest(unittest.TestCase):
         self.assertEqual((symbol["layout"], symbol["address"]), ("7mfk", 0x20DFE))
 
     def test_a_required_meaning_without_a_symbol_or_a_status_is_unknown(self):
-        rows = graph.claim_rows(model())
+        rows = cast("dict[str, Any]", graph.claim_rows(model()))
         unknown = {
             (row["from"], row["to"]): row["props"]
             for row in rows["statuses"]
@@ -431,7 +433,7 @@ class ClaimRowsTest(unittest.TestCase):
 
     def test_the_requires_of_targets_reach_their_meanings_with_their_layouts(self):
         m = model()
-        rows = graph.claim_rows(m)
+        rows = cast("dict[str, Any]", graph.claim_rows(m))
         requires = {
             row["to"]: row["props"]["layouts"]
             for row in rows["entity_links"][("REQUIRES", "Entity", "Meaning")]
@@ -454,7 +456,7 @@ class ClaimRowsTest(unittest.TestCase):
 
     def test_the_key_tables_roles_hooks_and_requires_of_targets_are_required(self):
         m = model()
-        rows = graph.claim_rows(m)
+        rows = cast("dict[str, Any]", graph.claim_rows(m))
         requires = {
             (row["from"], row["to"]): row["props"]["layouts"]
             for row in rows["entity_links"][("REQUIRES", "Entity", "Meaning")]
@@ -472,7 +474,7 @@ class ClaimRowsTest(unittest.TestCase):
                     self.assertIn(layout, requires[(f"{feature}/feature", meaning.key)])
 
     def test_values_become_storable(self):
-        stored = graph.properties(
+        stored = values.properties(
             {
                 "to": SymbolKey("7mfk", "fn", 0x26740),
                 "empty": [],
@@ -525,12 +527,15 @@ class LoadTest(unittest.TestCase):
             )
             self.assertFalse(graph.stale(graph.meta(session), fp))
             self.assertEqual(graph.load(session, m, fp, log=lambda text: None), {})
-            verified = lambda data, fn: session.run(
-                "MATCH (:Symbol {key: $data})-[r:WRITER]->(:Symbol {key: $fn}) "
-                "RETURN r.verified AS verified",
-                data=data,
-                fn=fn,
-            )[0]["verified"]
+
+            def verified(data, fn):
+                return session.run(
+                    "MATCH (:Symbol {key: $data})-[r:WRITER]->(:Symbol {key: $fn}) "
+                    "RETURN r.verified AS verified",
+                    data=data,
+                    fn=fn,
+                )[0]["verified"]
+
             # A direct store verifies a writer; a block copy loads only the
             # destination address and needs indirect evidence.
             self.assertTrue(verified("7mfk-ffff1072/ram", "7mfk-0003e1da/fn"))

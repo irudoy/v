@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import io
 import struct
-from pathlib import Path
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
 from kb import l0_store, repo, sh2
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 def _make_rom(
@@ -272,7 +274,7 @@ def test_compact_expand_pool_flow_tombstones_delay_slots_and_queries(tmp_path):
     # 0x100A (ord 5): bsr 0x1020         -> unconditional_call to 0x1020 (elided!)
     # 0x100C (ord 6): mov.b r0,@r4       -> delay slot (_mov.b) write to 0xFFFF1235
     # 0x100E (ord 7): bra 0x1020         -> Ghidra flow override: unconditional_call instead of
-    #                                       unconditional_jump -> emits -unconditional_jump tombstone
+    #                                       unconditional_jump -> emits tombstone
     #                                       + keeps unconditional_call!
     # 0x1010 (ord 8): nop                -> delay slot (_nop)
     # 0x1012 (ord 9): bra 0x1018         -> normal unconditional_jump to 0x1018 (elided!)
@@ -303,7 +305,7 @@ def test_compact_expand_pool_flow_tombstones_delay_slots_and_queries(tmp_path):
             0x1044: bytes.fromhex("deadbeef"),
         },
     )
-    ranges = {0x1000: ((0x1000, 28),)}
+    ranges: dict[int, tuple[tuple[int, int], ...]] = {0x1000: ((0x1000, 28),)}
     _write_ranges(tmp_path, [("00001000", "00001000", 28)])
 
     raw = [
@@ -371,7 +373,10 @@ def test_compact_expand_pool_flow_tombstones_delay_slots_and_queries(tmp_path):
             0x1020: 0x0009,  # nop in a separate function 0x1020
         }
     )
-    movi_ranges = {0x1000: ((0x1000, 6),), 0x1020: ((0x1020, 2),)}
+    movi_ranges: dict[int, tuple[tuple[int, int], ...]] = {
+        0x1000: ((0x1000, 6),),
+        0x1020: ((0x1020, 2),),
+    }
     for bad_row in (
         ("00001000", "00001002", "ffff1000", "read"),  # second halfword of movi20
         ("00001000", "00001020", "ffff1000", "read"),  # inside another function's body
@@ -548,7 +553,10 @@ def test_all_consumers_work_on_v2_l0_exports(tmp_path):
         f"00001010,4,2,{'d' * 64},{'e' * 64},{'f' * 64}\n",
         encoding="utf-8",
     )
-    ranges = {0x1000: ((0x1000, 12),), 0x1010: ((0x1010, 4),)}
+    ranges: dict[int, tuple[tuple[int, int], ...]] = {
+        0x1000: ((0x1000, 12),),
+        0x1010: ((0x1010, 4),),
+    }
     (l0_dir / "function_ranges.csv").write_text(
         l0_store.render_ranges_csv(ranges), encoding="utf-8"
     )
@@ -587,7 +595,7 @@ def test_all_consumers_work_on_v2_l0_exports(tmp_path):
         "ram": (0xFFFF0000, 0xFFFFC000),
         "io": (0xFFFFC000, 0x100000000),
     }
-    rows = l0graph.l0_rows(layout, spaces, root)
+    rows = cast("dict[str, Any]", l0graph.l0_rows(layout, spaces, root))
     assert rows["calls"][0]["props"]["sites"] == [0x1004]
     acc_sites = l0graph.access_sites("t2", root)
     assert acc_sites[0xFFFF1234][0x1000] == (
@@ -650,7 +658,7 @@ def test_sh2a_32bit_disp12_and_bitop_instruction_stepping():
     rom = bytearray(0x2000)
     rom[0x1000 : 0x1000 + len(code)] = code
     data = bytes(rom)
-    ranges = {0x1000: ((0x1000, len(code)),)}
+    ranges: dict[int, tuple[tuple[int, int], ...]] = {0x1000: ((0x1000, len(code)),)}
     addrs = list(l0_store._iter_range_insns(0x1000, len(code), data))
     assert addrs == [0x1000, 0x1004, 0x1008, 0x100A, 0x100C, 0x100E, 0x1010]
     assert not l0_store._addr_in_span(0x1002, 0x1000, 0x1000 + len(code), data)
@@ -702,7 +710,7 @@ def test_all_tracked_l0_v2_invariants():
                 assert len(addrs) == int(row["instructions"]), f"{lay.id}:{row['addr']} count"
                 assert digest.hexdigest() == row["exact_sha256"], f"{lay.id}:{row['addr']} sha"
 
-        # 2. Compact 4-col references pass check_compact_references and expand<->compact idempotency.
+        # 2. Compact 4-col references pass check_compact_references and round-trip cleanly.
         assert l0_store.check_compact_references(base, ranges, data) == []
         rebuilt = l0_store.read_references(base, image_data=data)
         recompacted = l0_store.compact_references(rebuilt, ranges, data)

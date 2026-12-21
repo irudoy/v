@@ -1,7 +1,6 @@
 """Bounded comment-preserving onboarding contracts without stock execution."""
 
 import tomllib
-from copy import deepcopy
 
 import pytest
 from kb.repo import KbError
@@ -29,7 +28,12 @@ left_family = "existing"
 right_family = "other"
 evidence = "Retained relation."
 """
-METADATA = dict(kind="distinct-code", mcu="SH7059", flash_size=0x180000, software_ids=["NEWID"])
+METADATA = {
+    "kind": "distinct-code",
+    "mcu": "SH7059",
+    "flash_size": 0x180000,
+    "software_ids": ["NEWID"],
+}
 
 
 def prepare(operation="new", family_id="new_family", image="NEW", layout="new"):

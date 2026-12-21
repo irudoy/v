@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest import mock
 
 from kb import history, read, refs
@@ -216,7 +217,10 @@ former = ["arcane-beaver/ram/7mfk-ffff2022"]
         self.assertIn(
             "apc_output/ram/jk00d-ffff206c -> apc_output/ram/jk00d-ffff11f5", answer.text()
         )
-        self.assertEqual(answer.data["symbols"][0]["former"], ["apc_output/ram/jk00d-ffff206c"])
+        self.assertEqual(
+            cast("dict[str, Any]", answer.data)["symbols"][0]["former"],
+            ["apc_output/ram/jk00d-ffff206c"],
+        )
 
 
 if __name__ == "__main__":

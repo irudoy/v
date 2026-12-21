@@ -132,6 +132,7 @@ def test_archive_equivalence_refuses_every_other_change(changed):
 )
 def test_tagged_evidence_round_trips_without_normalizing_its_locator(text):
     reference = evidence_ref.parse(text)
+    assert reference is not None
     assert str(reference) == text
     assert reference.tag
     assert reference.path
@@ -175,6 +176,7 @@ def test_parsing_never_resolves_or_opens_the_archive(monkeypatch):
     monkeypatch.setattr(Path, "open", forbidden)
     monkeypatch.setattr(subprocess, "run", forbidden)
     reference = evidence_ref.parse("git:missing-tag:absent/path.py#test_case")
+    assert reference is not None
     assert (reference.tag, reference.path, reference.fragment) == (
         "missing-tag",
         "absent/path.py",

@@ -1,4 +1,5 @@
 import unittest
+from typing import Any, cast
 from unittest import mock
 
 import pytest
@@ -154,12 +155,14 @@ class LinkGraphNoiseFilterTest(unittest.TestCase):
             clean = read.path(store, "src_sig", "dst_sig", "7mfk")
             raw = read.path(store, "src_sig", "dst_sig", "7mfk", include_flags=True)
         # Clean path avoids the 2-hop flag shortcut and takes the 3-hop clean path.
-        self.assertEqual(len(clean.data["paths"][0]), 3)
-        self.assertIn(store.ref("packed_control_flags"), clean.data["hubs"])
+        clean_data = cast("dict[str, Any]", clean.data)
+        raw_data = cast("dict[str, Any]", raw.data)
+        self.assertEqual(len(clean_data["paths"][0]), 3)
+        self.assertIn(store.ref("packed_control_flags"), clean_data["hubs"])
         self.assertIn("[flag_byte]", clean.text())
         # Raw path with --include-flags takes the 2-hop flag path.
-        self.assertEqual(len(raw.data["paths"][0]), 2)
-        self.assertEqual(raw.data["hubs"], {})
+        self.assertEqual(len(raw_data["paths"][0]), 2)
+        self.assertEqual(raw_data["hubs"], {})
 
 
 @pytest.mark.graph

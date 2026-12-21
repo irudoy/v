@@ -7,7 +7,8 @@ from unittest import mock
 import pytest
 from kb.model import Issue, SymbolKey
 
-from kb import checks, compile, levels, match, repo
+from kb import checks, levels, match, repo
+from kb import compile as kb_compile
 from tools.kb.tests import test_match as support
 from tools.kb.tests import writer_sources
 
@@ -193,7 +194,9 @@ def test_unanchored_homology_cycle_matches_the_complete_result():
 @pytest.mark.parametrize("terminal_state", ("missing-anchor", "invalid-terminal"))
 def test_two_unselected_donors_remain_in_the_grounding_closure(tmp_path, terminal_state):
     writer_sources.write_sources(tmp_path)
-    builder = support.Builder(repo.layouts(tmp_path), compile.spaces(repo.config(tmp_path)), {}, {})
+    builder = support.Builder(
+        repo.layouts(tmp_path), kb_compile.spaces(repo.config(tmp_path)), {}, {}
+    )
     digest = hashlib.sha256(b"\0").hexdigest()
     keys = [
         SymbolKey(layout, "tbl", address)
@@ -258,7 +261,7 @@ def test_bit_subjects_and_symbol_subjects_preserve_full_order():
 
 @pytest.fixture(scope="module")
 def native_model():
-    return compile.build(repo.ROOT)
+    return kb_compile.build(repo.ROOT)
 
 
 @pytest.mark.slow

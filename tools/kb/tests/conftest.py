@@ -3,10 +3,12 @@
 from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
+from typing import Any, cast
 
 import pytest
 
-from kb import compile, derive, fingerprint, match, repo
+from kb import compile as kb_compile
+from kb import derive, fingerprint, match, repo
 from tools.kb.tests.source_parse_cache import SourceParseCache
 
 
@@ -15,26 +17,31 @@ def reuse_session_kb_model():
     """Verify the repository KB fingerprint once per worker instead of per test."""
     root = repo.ROOT.resolve()
     digest = fingerprint.compute(root).value
-    original_cached = compile.cached
-    original_inner = compile._cached
+    original_cached = kb_compile.cached
+    original_inner = kb_compile._cached
     original_compute = fingerprint.compute
 
-    def cached(target=repo.ROOT):
-        if (
-            compile._cached is original_inner
-            and fingerprint.compute is original_compute
-            and Path(target).resolve() == root
-        ):
-            return compile._cached(root, digest)
-        return original_cached(target)
+    class _SessionCached:
+        def __call__(self, target=repo.ROOT):
+            if (
+                kb_compile._cached is original_inner
+                and cast("Any", fingerprint).compute is original_compute
+                and Path(target).resolve() == root
+            ):
+                return kb_compile._cached(root, digest)
+            return original_cached(target)
 
-    cached.cache_clear = lambda: compile._cached.cache_clear()
-    cached.cache_info = lambda: compile._cached.cache_info()
-    compile.cached = cached
+        def cache_clear(self):
+            return kb_compile._cached.cache_clear()
+
+        def cache_info(self):
+            return kb_compile._cached.cache_info()
+
+    kb_compile.cached = cast("Any", _SessionCached())
     try:
         yield
     finally:
-        compile.cached = original_cached
+        kb_compile.cached = original_cached
         assert fingerprint.compute(root).value == digest, (
             "KB compiler inputs changed during the test session"
         )
@@ -61,7 +68,9 @@ def reuse_kb_source_parses(request, _session_source_parse_cache):
         cache.install(patch)
         yield cache
     results = getattr(request.config, "_kb_source_parse_cache_stats", [])
-    results.append(dict(module=request.node.nodeid, cold_start=cold_start, final=cache.stats()))
+    results.append(
+        {"module": request.node.nodeid, "cold_start": cold_start, "final": cache.stats()}
+    )
     request.config._kb_source_parse_cache_stats = results
 
 
@@ -83,7 +92,7 @@ def _isolated_function_cache(monkeypatch, module, name, public=None):
 
 @pytest.fixture
 def isolated_compiler_cache(monkeypatch):
-    with _isolated_function_cache(monkeypatch, compile, "_cached", compile.cached):
+    with _isolated_function_cache(monkeypatch, kb_compile, "_cached", kb_compile.cached):
         yield
 
 

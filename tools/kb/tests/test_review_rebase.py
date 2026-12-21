@@ -24,11 +24,11 @@ def declared(tmp_path):
     records = reconciliation.reviews(subject)
     subject.config["reconciliation"]["review"] = records
     source = tomlkit.dumps(
-        dict(
-            schema_version=1,
-            names=dict(owners_checked=True, reserved=[]),
-            reconciliation=subject.config["reconciliation"],
-        )
+        {
+            "schema_version": 1,
+            "names": {"owners_checked": True, "reserved": []},
+            "reconciliation": subject.config["reconciliation"],
+        }
     )
     path = tmp_path / repo.OWNER_CONFIG
     path.parent.mkdir(parents=True)
@@ -49,6 +49,7 @@ def test_deleted_access_withdraws_only_its_review_and_preserves_other_owner_tabl
         after = deepcopy(before)
         after.links = []
         updated = reconciliation.rebase(before, after, {})
+        assert updated is not None
         document = tomlkit.parse(updated)
         assert document["reconciliation"]["review"] == []
         assert document["names"] == tomlkit.parse(text)["names"]
@@ -70,6 +71,7 @@ def test_rename_rebinds_the_exact_claim_and_source_without_resolving_its_uncerta
         link.sources = {"kb/ram/renamed_test.toml"}
         link.owner.symbols["7mfk"].sources = link.sources
         updated = reconciliation.rebase(before, after, {"test/ram": "renamed_test/ram"})
+        assert updated is not None
         after.config["reconciliation"] = tomlkit.parse(updated)["reconciliation"]
         assert reconciliation.check(after) == []
         old = before.config["reconciliation"]["review"][0]
@@ -171,11 +173,12 @@ def test_a_merge_and_a_later_rename_rebind_the_exact_claim_and_source(tmp_path, 
                     before, between, {"test/ram": "survivor/ram"}
                 )
             }
-            between.config["reconciliation"] = tomlkit.parse(between.overlay[repo.OWNER_CONFIG])[
-                "reconciliation"
-            ]
+            between_text = between.overlay[repo.OWNER_CONFIG]
+            assert between_text is not None
+            between.config["reconciliation"] = tomlkit.parse(between_text)["reconciliation"]
             later = moved(deepcopy(between), final)
             stepwise = reconciliation.rebase(between, later, {"survivor/ram": final})
+            assert stepwise is not None
             assert (
                 tomlkit.parse(stepwise)["reconciliation"]["review"].unwrap()
                 == tomlkit.parse(updated)["reconciliation"]["review"].unwrap()

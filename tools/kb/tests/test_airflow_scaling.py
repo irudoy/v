@@ -1,9 +1,6 @@
 """Bind MAF bank selection, guard modes, arithmetic, and returns to stock."""
 
-import pytest
-from kb.model import SymbolKey
-
-from kb import compile, derive, repo, sh2
+from kb import derive, repo, sh2
 
 SLICES = (
     (0x87F8, "8779"),

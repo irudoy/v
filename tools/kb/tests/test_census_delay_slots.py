@@ -176,9 +176,11 @@ def test_selector_edges_do_not_borrow_path_global_fallback_values(layout):
     for row in census_rows(layout):
         if row.get("verdict") != "selector" and not row.get("branch"):
             continue
-        for register in range(4, 8):
-            if row[f"k{register}"] in ("sp", "copy") and row[f"df_r{register}"]:
-                stale.append((row["kernel"], row["callsite"], row.get("branch"), register))
+        stale.extend(
+            (row["kernel"], row["callsite"], row.get("branch"), register)
+            for register in range(4, 8)
+            if row[f"k{register}"] in ("sp", "copy") and row[f"df_r{register}"]
+        )
     assert stale == [], "Regenerate the layout census with path-local selector values: " + repr(
         stale
     )

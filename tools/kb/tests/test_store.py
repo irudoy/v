@@ -6,6 +6,7 @@ import tomllib
 import unittest
 from dataclasses import fields
 from pathlib import Path
+from typing import Any, cast
 from unittest.mock import patch
 
 from kb import repo, store
@@ -228,7 +229,7 @@ class EscapeScanTest(unittest.TestCase):
 
     def test_subclasses_and_character_iterables_keep_their_string_result(self):
         class Text(str):
-            pass
+            __slots__ = ()
 
         factories = (
             lambda: Text('a"b'),
@@ -237,7 +238,7 @@ class EscapeScanTest(unittest.TestCase):
             lambda: {"a": 1, '"': 2, "b": 3},
         )
         for make in factories:
-            result = store.escape(make())
+            result = store.escape(cast("Any", make()))
             self.assertEqual(result, 'a\\"b')
             self.assertIs(type(result), str)
 
@@ -250,12 +251,14 @@ class EscapeScanTest(unittest.TestCase):
             (b"ab", "int"),
         )
         for value, message in cases:
-            with self.subTest(value=repr(value)):
-                with self.assertRaisesRegex(TypeError, message):
-                    store.escape(value)
+            with (
+                self.subTest(value=repr(value)),
+                self.assertRaisesRegex(TypeError, message),
+            ):
+                store.escape(cast("Any", value))
 
     def test_a_plain_string_does_not_probe_each_character_against_named_escapes(self):
-        class ObservedEscapes(dict):
+        class ObservedEscapes(dict[str, Any]):
             probes = 0
 
             def __contains__(self, key):
@@ -310,10 +313,10 @@ class SchemaLookupTest(unittest.TestCase):
     def test_mutable_key_containers_preserve_edits_and_first_match(self):
         for keys in ([("a", "plain")], (["a", "plain"],), [["a", "plain"]]):
             with self.subTest(keys=keys):
-                table = store.Table(keys)
+                table = store.Table(cast("Any", keys))
                 self.assertEqual(table.spec("a"), "plain")
                 if isinstance(keys, list):
-                    keys[0] = ("b", "hex")
+                    cast("list[Any]", keys)[0] = ("b", "hex")
                 else:
                     keys[0][:] = ["b", "hex"]
                 self.assertIsNone(table.spec("a"))
@@ -323,6 +326,7 @@ class SchemaLookupTest(unittest.TestCase):
         compared = []
 
         class Key(str):
+            __slots__ = ()
             __hash__ = None
 
             def __eq__(self, other):
@@ -335,7 +339,7 @@ class SchemaLookupTest(unittest.TestCase):
         self.assertEqual(compared, ["a", "b"])
         for key in (None, 1, [], {}):
             with self.subTest(key=key):
-                self.assertIsNone(table.spec(key))
+                self.assertIsNone(table.spec(cast("Any", key)))
 
     def test_table_subclasses_preserve_constructor_and_field_access_behavior(self):
         accessed = []
@@ -361,7 +365,7 @@ class SchemaLookupTest(unittest.TestCase):
             ((("a", None, None),), ValueError, "too many values to unpack"),
         ):
             with self.subTest(keys=keys):
-                table = store.Table(keys)
+                table = store.Table(cast("Any", keys))
                 for _ in range(2):
                     with self.assertRaises(exception) as error:
                         table.spec("a")
@@ -381,7 +385,11 @@ class SchemaLookupTest(unittest.TestCase):
         table.spec("a")
         self.assertEqual((repr(table), hash(table)), before)
         self.assertEqual([item.name for item in fields(table)], ["keys", "sort", "inline"])
-        for clone in (copy.copy(table), copy.deepcopy(table), pickle.loads(pickle.dumps(table))):
+        for clone in (
+            copy.copy(table),
+            copy.deepcopy(table),
+            pickle.loads(pickle.dumps(table)),  # noqa: S301
+        ):
             with self.subTest(clone=type(clone)):
                 self.assertIs(clone.spec("a"), clone.keys[0][1])
                 self.assertEqual(clone, table)
@@ -421,10 +429,10 @@ class SchemaOrderTest(unittest.TestCase):
     def test_mutable_grammar_rows_and_key_containers_keep_current_values(self):
         for rows in ([("a", store.PLAIN)], (["a", store.PLAIN],), [["a", store.PLAIN]]):
             with self.subTest(rows=rows):
-                table = store.Table(rows)
+                table = store.Table(cast("Any", rows))
                 self.assertEqual(table.order(["b", "a"]), ["a", "b"])
                 if isinstance(rows, list):
-                    rows[0] = ("b", store.HEX)
+                    cast("list[Any]", rows)[0] = ("b", store.HEX)
                 else:
                     rows[0][:] = ["b", store.HEX]
                 self.assertEqual(table.order(["b", "a"]), ["b", "a"])
@@ -452,7 +460,7 @@ class SchemaOrderTest(unittest.TestCase):
 
     def test_nonstandard_key_objects_keep_equality_and_output_identity(self):
         class Key(str):
-            pass
+            __slots__ = ()
 
         a, c = Key("a"), Key("c")
         table = store.Table((("a", store.PLAIN),))
@@ -460,9 +468,9 @@ class SchemaOrderTest(unittest.TestCase):
         self.assertEqual(result, ["a", "c"])
         self.assertIs(type(result[0]), str)
         self.assertIs(result[1], c)
-        self.assertEqual(table.order(["a", 1]), ["a", 1])
+        self.assertEqual(table.order(cast("Any", ["a", 1])), ["a", 1])
         with self.assertRaises(TypeError):
-            table.order(["a", 1, "unknown"])
+            table.order(cast("Any", ["a", 1, "unknown"]))
 
     def test_a_custom_key_container_preserves_membership_and_iteration_behavior(self):
         calls = []

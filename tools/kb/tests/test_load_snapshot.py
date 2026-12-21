@@ -1,9 +1,6 @@
 """Bind BFS history, the length-selected block copier, and the load byte view."""
 
-import pytest
-from kb.model import SymbolKey
-
-from kb import compile, derive, repo, sh2
+from kb import derive, repo, sh2
 
 SLICES = (
     (0x20F04, bytes.fromhex("d481d6826241d1822621d6826261d6822421d282460be01c")),

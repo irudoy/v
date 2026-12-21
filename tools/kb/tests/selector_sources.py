@@ -212,7 +212,8 @@ members = ["SELECTOR_FOREIGN"]
     (root / image_path).write_bytes(image)
     hashes[str(image_path)] = sha(image)
     for layout in ("7mfk", "1nd"):
-        manifest = "# Controlled instruction-free selector inputs.\n" + (
+        manifest = (
+            "# Controlled instruction-free selector inputs.\n"
             f'layout = "{layout}"\nimage_sha256 = "{sha(image)}"\n'
         )
         for filename in l0.CORE:

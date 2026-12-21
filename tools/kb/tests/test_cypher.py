@@ -2,6 +2,7 @@
 
 import json
 from contextlib import contextmanager
+from typing import Any
 
 import pytest
 
@@ -66,7 +67,8 @@ def test_explicit_identifier_positions_are_not_write_commands(query):
 
 @pytest.mark.parametrize("query", WRITES)
 def test_real_write_commands_remain_refused(query):
-    assert "the query writes" in graph.refusal(query)
+    reason = graph.refusal(query)
+    assert reason is not None and "the query writes" in reason
 
 
 @pytest.mark.parametrize(
@@ -84,17 +86,19 @@ def test_real_write_commands_remain_refused(query):
     ],
 )
 def test_write_and_nested_query_procedures_keep_their_call_identity(query, name):
-    assert "procedure" in graph.refusal(query, {name} if name else set())
+    reason = graph.refusal(query, {name} if name else set())
+    assert reason is not None and "procedure" in reason
 
 
 @pytest.mark.parametrize("query", ["RETURN 'CREATE", "RETURN `DELETE", "RETURN 1 /* COMMIT"])
 def test_unterminated_input_is_reported_as_syntax_instead_of_a_write(query):
     reason = graph.refusal(query)
+    assert reason is not None
     assert reason.startswith("cypher: unterminated")
     assert "the query writes" not in reason
 
 
-class Result(list):
+class Result(list[Any]):
     def keys(self):
         return list(self[0])
 
@@ -113,19 +117,19 @@ class Transaction:
 def expose(monkeypatch, transaction, writers=()):
     @contextmanager
     def session(*args, **kwargs):
-        yield reader.ReadTransaction(transaction, writers)
+        yield reader.ReadTransaction(transaction, set(writers))
 
     monkeypatch.setattr(cli.reader, "session", session)
 
 
 def test_observed_projection_reaches_the_primary_cli_and_driver_unchanged(monkeypatch, capsys):
-    expected = dict(
-        commit="source",
-        dirty=False,
-        fingerprint="current",
-        copy_proof_state=None,
-        loaded_at="loaded",
-    )
+    expected = {
+        "commit": "source",
+        "dirty": False,
+        "fingerprint": "current",
+        "copy_proof_state": None,
+        "loaded_at": "loaded",
+    }
     transaction = Transaction(Result([expected]))
     expose(monkeypatch, transaction)
     assert cli.main(["cypher", META_QUERY, "--json", "--no-sync"]) == 0
@@ -134,7 +138,7 @@ def test_observed_projection_reaches_the_primary_cli_and_driver_unchanged(monkey
     assert transaction.calls == [(META_QUERY, {})]
 
 
-@pytest.mark.parametrize("query", WRITES + ["CALL mutate.write()", "CALL `mutate.write`()"])
+@pytest.mark.parametrize("query", [*WRITES, "CALL mutate.write()", "CALL `mutate.write`()"])
 def test_primary_cli_never_executes_a_real_write(monkeypatch, capsys, query):
     transaction = Transaction()
     expose(monkeypatch, transaction, {"mutate.write"})

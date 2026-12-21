@@ -3,17 +3,19 @@ import textwrap
 import tomllib
 import unittest
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from kb.adapters import architecture, definitions, native, overrides, signals, telemetry
 from kb.model import Builder, Ref, SymbolKey
 from kb.repo import KbError
 
-from kb import adapters, checks, compile, names, repo, vocab
+from kb import adapters, checks, names, repo, vocab
+from kb import compile as kb_compile
 
 
 def model():
-    return compile.cached(repo.ROOT)
+    return kb_compile.cached(repo.ROOT)
 
 
 def _readers(meaning, layout):
@@ -117,7 +119,7 @@ class NativeAdapterTest(unittest.TestCase):
 
     def test_values_sha256_must_equal_the_digest_of_the_image_block(self):
         catalog = repo.images()
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         entry = {
             "id": "probe_surface",
             "address": 0xA000,
@@ -157,7 +159,7 @@ class NativeAdapterTest(unittest.TestCase):
 
     def test_the_images_of_one_layout_state_one_semantics_text(self):
         catalog = repo.images()
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         entry = {
             "id": "probe_surface",
             "address": 0xA000,
@@ -199,7 +201,10 @@ class NativeAdapterTest(unittest.TestCase):
 
     def test_the_fuel_cut_state_names_its_bits_on_each_layout(self):
         meaning = model().meaning_of(SymbolKey("jk78c", "ram", 0xFFFF23F5))
-        bits = lambda value: [(item["bit"], item["name"]) for item in value]
+
+        def bits(value):
+            return [(item["bit"], item["name"]) for item in value]
+
         self.assertEqual(
             (meaning.home, bits(meaning.props["bit"])), ("1me3b", [(2, "armed"), (3, "active")])
         )
@@ -278,12 +283,17 @@ class NativeAdapterTest(unittest.TestCase):
 
     def test_each_fuel_cut_datum_takes_evidence_at_its_first_reference_in_the_function(self):
         m = model()
-        item = lambda at: {"kind": "l0", "supports": "identity", "at": at}
+
+        def item(at):
+            return {"kind": "l0", "supports": "identity", "at": at}
+
         # A correspondence row states its text as the note of the item.
-        stated = lambda key: [
-            {name: value for name, value in found.items() if name != "note"}
-            for found in m.symbols[key].evidence
-        ]
+        def stated(key):
+            return [
+                {name: value for name, value in found.items() if name != "note"}
+                for found in m.symbols[key].evidence
+            ]
+
         self.assertIn(item("jk78c:0006aedc"), stated(SymbolKey("jk78c", "ram", 0xFFFF10E5)))
         self.assertIn(item("1nd:00076b1e"), stated(SymbolKey("1nd", "ram", 0xFFFE94BA)))
 
@@ -327,7 +337,7 @@ class NativeAdapterTest(unittest.TestCase):
 
     def test_an_entry_that_some_images_of_a_layout_carry_gives_the_symbol_images(self):
         catalog = repo.images()
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         entry = {
             "id": "probe_surface",
             "address": 0xA000,
@@ -348,6 +358,7 @@ class NativeAdapterTest(unittest.TestCase):
             catalog,
         )
         meaning = b.finish().meaning_of(SymbolKey("1nd", "tbl", 0xA000))
+        assert meaning is not None
         self.assertEqual(meaning.symbols["1nd"].props["images"], ["1ND0A"])
         self.assertEqual(
             [(issue.check, issue.subject) for issue in b.issues], [("audit", "target.1ND3B")]
@@ -360,7 +371,7 @@ def _fuel_cut():
 
 def _fuel_cut_issues(targets):
     """(check, subject) of the issues of a fuel-cut document of these targets."""
-    b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+    b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
     native.declare_fuel_cut(
         b, repo.ROOT, {"schema_version": 1, "target": targets}, "probe.toml", repo.images()
     )
@@ -499,7 +510,7 @@ class SignalAdapterTest(unittest.TestCase):
         )
 
     def test_the_catalog_derives_the_fields_and_the_dids_of_each_signal(self):
-        document = signals.catalog_document(model())
+        document = cast("dict[str, Any]", signals.catalog_document(model()))
         items = {item["id"]: item for item in document["signal"]}
         # The DIDs of each observed source in the order of the sources, and
         # the fields of each source in the order of the profile.
@@ -537,13 +548,13 @@ class SignalAdapterTest(unittest.TestCase):
             "can_telemetry.probe",
         ):
             with self.subTest(source=item):
-                entity = SimpleNamespace(key="probe/signal", refs={"observes": [item]})
+                entity = cast("Any", SimpleNamespace(key="probe/signal", refs={"observes": [item]}))
                 with self.assertRaises(KbError) as error:
                     signals.observed(m, entity, {})
                 self.assertEqual(error.exception.code, 3)
 
     def test_stored_dids_that_differ_from_the_derived_ones_go_to_the_audit(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         signals.declare_signals(
             b,
             _probe([_signal(dids=[0x1101]), _signal(id="exact", dids=[0x1106, 0x1101])]),
@@ -563,12 +574,12 @@ class SignalAdapterTest(unittest.TestCase):
         )
 
     def test_the_fields_of_a_signal_serve_it(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         signals.declare(b, repo.ROOT)
         self.assertEqual(b.stash["signal_fields"]["knock_count_latched"], "knock_event_latches")
 
     def test_current_fields_that_differ_from_the_fields_of_a_signal_go_to_the_audit(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         signals.declare_signals(
             b,
             _probe(
@@ -593,14 +604,16 @@ class SignalAdapterTest(unittest.TestCase):
                 (
                     "audit",
                     "signal.exact",
-                    "current_fields ['exact_raw'] differ from the fields "
-                    "whose signal it is: ['exact_raw', 'probe_raw']",
+                    (
+                        "current_fields ['exact_raw'] differ from the fields "
+                        "whose signal it is: ['exact_raw', 'probe_raw']"
+                    ),
                 ),
             ],
         )
 
     def test_a_width_that_another_registry_states_differently_disagrees(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         signals.declare_signals(
             b, _probe([_signal(), _signal(id="other", widths=[1])]), "probe.toml"
         )
@@ -611,7 +624,7 @@ class SignalAdapterTest(unittest.TestCase):
         )
 
     def test_signal_keys_outside_their_vocabularies_fail_the_schema(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {})
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {})
         signals.declare_signals(
             b, _probe([_signal(priority="urgent"), _signal(id="short", widths=[])]), "probe.toml"
         )
@@ -656,7 +669,7 @@ def _field(**keys):
 def _declare_telemetry(document, owners):
     """The builder after the declaration of the telemetry profile `document`,
     with `owners` as the fields that signals list."""
-    b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {}, repo.config())
+    b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {}, repo.config())
     b.stash["signal_fields"] = owners
     b.stash["feature_ram"] = [(0xFFFF5E00, 0xFFFF5F00, "can_telemetry")]
     regions = {
@@ -928,9 +941,9 @@ class TelemetryAdapterTest(unittest.TestCase):
             with self.subTest(props=props):
                 held = dict(props)
                 meaning = SimpleNamespace(props=props)
-                source_model = SimpleNamespace(meaning_of=lambda source: meaning)
+                source_model = cast("Any", SimpleNamespace(meaning_of=lambda source, m=meaning: m))
                 self.assertEqual(
-                    telemetry._source(source_model, entity, {}),
+                    telemetry._source(source_model, cast("Any", entity), {}),
                     {"source": key.address, "scale": expected},
                 )
                 self.assertEqual(props, held)
@@ -942,11 +955,11 @@ class TelemetryAdapterTest(unittest.TestCase):
             props={"origin": "ecu_ram", "scale": "raw count"}, refs={"source": (key,)}
         )
         native_props = {"unit": "Q8 state"}
-        source_model = SimpleNamespace(
-            meaning_of=lambda source: SimpleNamespace(props=native_props)
+        source_model = cast(
+            "Any", SimpleNamespace(meaning_of=lambda source: SimpleNamespace(props=native_props))
         )
         self.assertEqual(
-            telemetry._source(source_model, entity, {}),
+            telemetry._source(source_model, cast("Any", entity), {}),
             {"source": key.address, "scale": "raw count"},
         )
         self.assertEqual(native_props, {"unit": "Q8 state"})
@@ -1028,7 +1041,7 @@ class OverridesAdapterTest(unittest.TestCase):
         self.assertNotIn("address", feature["switches"]["developer_immobilizer"])
 
     def test_an_address_without_a_symbol_and_an_unknown_key_fail_their_checks(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {}, repo.config())
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {}, repo.config())
         b.symbol("7mfk", "tbl", 0x00009000, "probe")
         document = {
             "table": {"00009000": {"name": "Probe", "shade": 1}, "00009100": {"name": "Gap"}},
@@ -1056,7 +1069,7 @@ class OverridesAdapterTest(unittest.TestCase):
         )
 
     def test_the_registry_entry_keeps_the_keys_of_the_files_that_it_lacks(self):
-        b = Builder(repo.layouts(), compile.spaces(repo.config()), {}, {}, repo.config())
+        b = Builder(repo.layouts(), kb_compile.spaces(repo.config()), {}, {}, repo.config())
         target = b.target("definitions", "7mfk", "kb/feature/definitions.toml", status="supported")
         target.props["images"] = {"JK08A": {"basis": "Measured.", "map_switching": False}}
         document = {"map_switching": {"enabled": True}, "rom": {"comment": {"text": "Note."}}}
@@ -1076,7 +1089,7 @@ class PresentationProjectionTest(unittest.TestCase):
 
     def test_switches_render_by_order_and_tables_by_the_order_of_the_editor(self):
         m = model()
-        document = overrides.presentation_document(m)
+        document = cast("dict[str, Any]", overrides.presentation_document(m))
         switches = m.entities[("feature", "definitions")].props["switches"]
         self.assertEqual(
             [item["name"] for item in document["switch"]],
@@ -1096,7 +1109,7 @@ class PresentationProjectionTest(unittest.TestCase):
     def test_a_note_renders_as_its_paragraph_wrapped_at_79_columns(self):
         m = model()
         note = m.targets[("definitions", "7mfk")].props["images"]["JK08A"]["note"]
-        text = overrides.presentation_document(m)["rom"]["comment"]["text"]
+        text = cast("dict[str, Any]", overrides.presentation_document(m))["rom"]["comment"]["text"]
         self.assertTrue(text.endswith("\n"))
         self.assertLessEqual(max(map(len, text.splitlines())), overrides.NOTE_WIDTH)
         self.assertEqual(" ".join(text.split()), note)
@@ -1179,8 +1192,8 @@ class ArchitectureAdapterTest(unittest.TestCase):
     def test_a_prefix_selects_the_kind_and_a_reference_without_a_symbol_fails(self):
         b = Builder(
             repo.layouts(),
-            compile.spaces(repo.config()),
-            {"7mfk": {0x00030000}},
+            kb_compile.spaces(repo.config()),
+            {"7mfk": frozenset({0x00030000})},
             {"7mfk": (0x8200, 0x20000)},
             repo.config(),
         )
@@ -1257,9 +1270,12 @@ class ArchitectureAdapterTest(unittest.TestCase):
 @pytest.mark.slow
 class StageTwoChecksTest(unittest.TestCase):
     def test_every_symbol_has_a_name_and_names_are_stable(self):
-        first, second = compile.build(), compile.build()
+        first, second = kb_compile.build(), kb_compile.build()
         self.assertEqual(names.missing(first, first.names), [])
-        by_key = lambda m: {key: symbol.name for key, symbol in m.symbols.items()}
+
+        def by_key(m):
+            return {key: symbol.name for key, symbol in m.symbols.items()}
+
         self.assertEqual(by_key(first), by_key(second))
         self.assertTrue(all(by_key(first).values()))
 

@@ -1,10 +1,12 @@
 """Exact completion, destructive dependency, and primary publication contracts."""
 
+import importlib
 from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from kb.repo import KbError
@@ -134,7 +136,10 @@ def test_failure_invalidates_before_writes_and_preserves_independent_completion(
 def test_drift_never_records_completion(tmp_path, drift):
     source = write(tmp_path / "source")
     values = {"rom": "A"}
-    files = lambda: tuple((path.name, path) for path in sorted(tmp_path.iterdir()))
+
+    def files():
+        return tuple((path.name, path) for path in sorted(tmp_path.iterdir()))
+
     inputs = state.Inputs(files, values)
     projection = Projection()
 
@@ -177,12 +182,16 @@ def test_captured_tree_refuses_path_escape_and_conflicting_destinations(tmp_path
     left, right = write(tmp_path / "left", "A"), write(tmp_path / "right", "B")
     captured = state.Inputs((("left", left), ("right", right)), {}).capture()
     for destination in ("../outside", "/absolute", "."):
-        with pytest.raises(KbError, match="invalid captured input destination"):
-            with captured.tree(tmp_path, {"left": destination}):
-                pytest.fail("invalid destination is accepted")
-    with pytest.raises(KbError, match="conflicting captured input destination"):
-        with captured.tree(tmp_path, {"left": "same", "right": "same"}):
-            pytest.fail("conflicting bytes are accepted")
+        with (
+            pytest.raises(KbError, match="invalid captured input destination"),
+            captured.tree(tmp_path, {"left": destination}),
+        ):
+            pytest.fail("invalid destination is accepted")
+    with (
+        pytest.raises(KbError, match="conflicting captured input destination"),
+        captured.tree(tmp_path, {"left": "same", "right": "same"}),
+    ):
+        pytest.fail("conflicting bytes are accepted")
     same = state.Inputs((("left", left), ("alias", left)), {}).capture()
     with same.tree(tmp_path, {"left": "same", "alias": "same"}) as root:
         assert (root / "same").read_text() == "A"
@@ -195,7 +204,7 @@ class Source:
     kind: str = "exact-code"
     target_sha256: str = "target"
     source_sha256: str = "source"
-    ranges: tuple = ((0, 16),)
+    ranges: tuple[tuple[int, int], ...] = ((0, 16),)
     evidence: str = "fixture"
 
 
@@ -333,7 +342,9 @@ def cohorts(tmp_path, monkeypatch):
         sources=sources,
         projected=projected,
         builders=builders,
-        load=lambda: compatibility.load(projection, model, root, lambda text: None),
+        load=lambda: compatibility.load(
+            cast("Any", projection), cast("Any", model), root, lambda text: None
+        ),
     )
 
 
@@ -619,17 +630,17 @@ def test_an_unexpected_census_rebuilds_and_preserves_the_actual_builder_refusal(
     from memgraph import load_maps
 
     c = cohorts
-    entry = dict(
-        kernel="00000001",
-        wrapper="00000002",
-        family="1d",
-        width="2",
-        height="",
-        step="",
-        storagetype="uint16",
-        axistype_x="uint16",
-        axistype_y="",
-    )
+    entry = {
+        "kernel": "00000001",
+        "wrapper": "00000002",
+        "family": "1d",
+        "width": "2",
+        "height": "",
+        "step": "",
+        "storagetype": "uint16",
+        "axistype_x": "uint16",
+        "axistype_y": "",
+    }
     c.builders["maps"].read_registry = lambda path: [entry]
     c.builders["maps"].census_path = load_maps.census_path
     for layout in ("a", "b"):
@@ -708,20 +719,20 @@ def test_force_full_native_load_clears_completion_before_compatibility(monkeypat
     monkeypatch.setattr(
         graph,
         "claim_rows",
-        lambda model: dict(
-            meanings=[],
-            symbols=[],
-            has=[],
-            links={},
-            symbol_links={},
-            statuses=[],
-            analogs=[],
-            cites={},
-            entities=[],
-            steps=[],
-            entity_links={},
-            targets=[],
-        ),
+        lambda model: {
+            "meanings": [],
+            "symbols": [],
+            "has": [],
+            "links": {},
+            "symbol_links": {},
+            "statuses": [],
+            "analogs": [],
+            "cites": {},
+            "entities": [],
+            "steps": [],
+            "entity_links": {},
+            "targets": [],
+        },
     )
     monkeypatch.setattr(graph.retirement, "nodes", lambda model: [])
     monkeypatch.setattr(graph, "at_rows", lambda model: {})
@@ -733,9 +744,17 @@ def test_force_full_native_load_clears_completion_before_compatibility(monkeypat
     monkeypatch.setattr(compatibility, "load", load)
     monkeypatch.setattr(fingerprint, "compute", lambda root: held)
     monkeypatch.setattr(fingerprint, "head", lambda root: ("commit", {}))
-    graph.load(projection, model, held, tmp_path, full=True, log=lambda text: None)
+    graph.load(
+        cast("Any", projection),
+        cast("Any", model),
+        held,
+        tmp_path,
+        full=True,
+        log=lambda text: None,
+    )
     assert state.LABEL in graph.LABELS
     assert state.LABEL not in graph.CLAIM_LABELS
+    assert projection.meta is not None
     assert projection.meta["fingerprint"] == held.value
 
 
@@ -985,8 +1004,8 @@ def test_load_code_populates_metadata_on_preexisting_accessor_func_stubs(tmp_pat
     import sys
 
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "memgraph"))
-    import load_code
-    import load_diagnostic_bindings as bindings
+    load_code = importlib.import_module("load_code")
+    bindings = importlib.import_module("load_diagnostic_bindings")
 
     l0_dir = tmp_path / "l0"
     l0_dir.mkdir()
@@ -997,12 +1016,12 @@ def test_load_code_populates_metadata_on_preexisting_accessor_func_stubs(tmp_pat
     (l0_dir / "xrefs.csv").write_text("func_addr,periph_addr,kind\n", encoding="utf-8")
 
     # Pre-existing bare accessor :Func stub created by load_maps (size is None).
-    nodes = {
+    nodes: dict[str, dict[str, Any]] = {
         "00020000": {"addr": "00020000", "size": None, "is_thunk": None, "is_external": None},
         "00035856": {"addr": "00035856", "size": None, "is_thunk": None, "is_external": None},
     }
 
-    class StubResult(list):
+    class StubResult(list[Any]):
         def consume(self):
             return None
 

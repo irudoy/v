@@ -19,7 +19,6 @@ from kb.repo import KbError
 from kb import (
     adapters,
     cli,
-    compile,
     fingerprint,
     lock,
     names,
@@ -29,6 +28,7 @@ from kb import (
     store,
     write,
 )
+from kb import compile as kb_compile
 from tools.kb.tests import writer_sources
 from tools.kb.tests.test_lock import virtual_time
 
@@ -124,10 +124,13 @@ def test_journal_preparation_failure_changes_no_source(sources, monkeypatch):
 
 
 def incomplete(sources):
-    with pytest.raises(KbError, match="post-write census refusal"):
+    def fail_tx():
         with publication.transaction(sources.root, sources.changes):
             store.write(sources.root, sources.changes)
             raise KbError("post-write census refusal", code=3)
+
+    with pytest.raises(KbError, match="post-write census refusal"):
+        fail_tx()
 
 
 def test_pending_sources_refuse_compilation_fingerprinting_writes_and_lock_entry(sources):
@@ -135,7 +138,7 @@ def test_pending_sources_refuse_compilation_fingerprinting_writes_and_lock_entry
     incomplete(sources)
     # Even a broken config does not prevent the lock's recovery diagnostic.
     for command in (
-        lambda: compile.build(sources.root),
+        lambda: kb_compile.build(sources.root),
         lambda: fingerprint.compute(sources.root),
         lambda: store.write(sources.root, sources.changes),
     ):
@@ -260,8 +263,9 @@ def test_a_failed_recovery_is_restartable(sources, monkeypatch):
 
 def test_nested_name_enrollment_joins_the_native_publication(sources):
     original = (sources.root / names.PATH).read_bytes()
-    changes = {Path("kb/ram/first.toml"): 'title = "Native write"\n'}
-    with pytest.raises(KbError, match="post-write census refusal"):
+    changes: dict[Path | str, str | None] = {Path("kb/ram/first.toml"): 'title = "Native write"\n'}
+
+    def fail_nested():
         with publication.transaction(sources.root, changes):
             store.write(sources.root, changes)
             names.write([names.Row("probe", "ram", 0x100, "probe-otter", ())], sources.root)
@@ -269,6 +273,9 @@ def test_nested_name_enrollment_joins_the_native_publication(sources):
             # A second enrollment state must not hide the first produced state.
             names.write([names.Row("probe", "ram", 0x102, "probe-heron", ())], sources.root)
             raise KbError("post-write census refusal", code=3)
+
+    with pytest.raises(KbError, match="post-write census refusal"):
+        fail_nested()
     publication.recover(sources.root)
     assert (sources.root / names.PATH).read_bytes() == original
 
@@ -370,8 +377,8 @@ def test_recovery_does_not_open_a_lock_through_a_symlink(sources, link):
     external_lock = outside / "lock"
     external_lock.write_bytes(b"unrelated lock bytes")
     state = sources.root / repo.STATE
+    saved = sources.root / "saved-publication-state"
     if link == "state":
-        saved = sources.root / "saved-publication-state"
         state.rename(saved)
         state.symlink_to(outside, target_is_directory=True)
     elif link == "lock":
@@ -396,14 +403,18 @@ def test_publication_refuses_shared_lock_and_shared_read_refuses_pending_journal
     from kb import lock
 
     with lock.held(sources.root, timeout=3, shared=True):
-        with pytest.raises(KbError, match="exclusive") as err:
-            with publication.transaction(sources.root, {Path("kb/names.csv"): "changed\n"}):
-                pass
+        with (
+            pytest.raises(KbError, match="exclusive") as err,
+            publication.transaction(sources.root, {Path("kb/names.csv"): "changed\n"}),
+        ):
+            pass
         assert err.value.code == 6
     incomplete(sources)
-    with pytest.raises(KbError, match="incomplete KB publication") as err:
-        with lock.held(sources.root, timeout=3, shared=True):
-            pass
+    with (
+        pytest.raises(KbError, match="incomplete KB publication") as err,
+        lock.held(sources.root, timeout=3, shared=True),
+    ):
+        pass
     assert err.value.code == 6
     publication.recover(sources.root)
 
@@ -440,6 +451,7 @@ else:
         capture_output=True,
         text=True,
         timeout=20,
+        check=False,
     )
     assert result.returncode == -signal.SIGKILL, result.stderr
     assert publication.pending(sources.root)
@@ -469,7 +481,7 @@ with lock.held(root, timeout=1):
         try:
             with lock.held(sources.root):
                 acquired.set()
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             errors.append(error)
 
     with subprocess.Popen(
@@ -480,6 +492,7 @@ with lock.held(root, timeout=1):
         stderr=subprocess.PIPE,
         text=True,
     ) as child:
+        assert child.stdout is not None and child.stderr is not None and child.stdin is not None
         assert child.stdout.readline().strip() == "ready", child.stderr.read()
         waiter = threading.Thread(target=waiting)
         waiter.start()
@@ -552,6 +565,7 @@ def test_native_sync_census_refusal_recovers_through_the_guarded_cli(tmp_path, m
             capture_output=True,
             text=True,
             timeout=20,
+            check=False,
         )
         assert result.returncode == 6 and "kb recover" in result.stderr
     result = subprocess.run(
@@ -570,6 +584,7 @@ def test_native_sync_census_refusal_recovers_through_the_guarded_cli(tmp_path, m
         capture_output=True,
         text=True,
         timeout=20,
+        check=False,
     )
     assert result.returncode == 0, result.stderr
     assert json.loads(result.stdout)["mode"] is None
@@ -582,6 +597,7 @@ def test_native_sync_census_refusal_recovers_through_the_guarded_cli(tmp_path, m
             capture_output=True,
             text=True,
             timeout=20,
+            check=False,
         )
         assert result.returncode == 0, result.stderr
         assert json.loads(result.stdout)["id"]
@@ -591,7 +607,7 @@ def test_native_sync_census_refusal_recovers_through_the_guarded_cli(tmp_path, m
         if path.is_file()
     }
     assert restored == before and not publication.pending(tmp_path)
-    assert write._issues(compile.build(tmp_path)) == {}
+    assert write._issues(kb_compile.build(tmp_path)) == {}
     with pytest.raises(KbError, match="outside.*schema|unsupported|takes|width"):
         write.apply([{"cmd": "set", "ref": "rpm/ram", "keys": {"width": 3}}], root=tmp_path)
     assert not publication.pending(tmp_path)

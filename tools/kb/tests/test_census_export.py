@@ -13,7 +13,8 @@ from kb.adapters import files as file_adapter
 from kb.adapters import interp
 from kb.repo import KbError
 
-from kb import adapters, checks, compile, l0, levels, project, repo, store, write
+from kb import adapters, checks, l0, levels, project, repo, store, write
+from kb import compile as kb_compile
 from kb import ghidra_preparation as preparation
 from tools.kb.tests import writer_sources
 
@@ -26,7 +27,11 @@ BATCH = """[[op]]
 cmd = "set"
 ref = "rev_fuel_cut_state_machine/fn"
 layout = "1me3b"
-keys = {{ interp = {{ access = "implicit", kernel = "rev_fuel_cut_state_machine/fn", cols = {cols}, step = 16 }} }}
+[op.keys.interp]
+access = "implicit"
+kernel = "rev_fuel_cut_state_machine/fn"
+cols = {cols}
+step = 16
 """
 
 
@@ -79,9 +84,9 @@ def root(tmp_path, monkeypatch):
     )
     monkeypatch.setattr(write.graph, "sync_held", lambda *args, **keys: None)
     monkeypatch.setattr(l0, "review", lambda *args: [])
-    compile.cached.cache_clear()
+    kb_compile.cached.cache_clear()
     yield root
-    compile.cached.cache_clear()
+    kb_compile.cached.cache_clear()
 
 
 def ghidra(sessions):
@@ -204,7 +209,7 @@ def test_the_census_export_by_the_batch_precedes_the_change(root, tmp_path, monk
     # unwritten sources, so no write plans over a graph refresh until the
     # batch is written; the second export of a shared registry plans alike.
     with pytest.raises(SystemExit, match="censuses outside the registry: accessors.20008.csv"):
-        maps_reader(root, compile.build(root), tmp_path)
+        maps_reader(root, kb_compile.build(root), tmp_path)
 
     def refresh(*args, **keys):
         raise AssertionError("a graph refresh before the batch is written")
@@ -230,11 +235,11 @@ def test_the_census_export_by_the_batch_precedes_the_change(root, tmp_path, monk
     [model] = synced
     maps_reader(root, model, tmp_path)
     assert write.pending_censuses(root) == {LAYOUT: [KERNEL]}
-    compile.cached.cache_clear()
+    kb_compile.cached.cache_clear()
     project.write(root, ["defs/registries/*.interp.csv"])
     assert (root / REGISTRY).read_bytes() == proposed.read_bytes()
     assert write.pending_censuses(root) == {}
-    assert checks.census_check(compile.build(root)) == []
+    assert checks.census_check(kb_compile.build(root)) == []
     assert l0.check_all(root, only=[LAYOUT]) == []
 
 
@@ -250,7 +255,10 @@ def test_the_exports_of_the_layouts_share_one_plan_of_the_batch(root, tmp_path, 
         return plans[-1]
 
     monkeypatch.setattr(write, "plan", plan)
-    quiet = lambda line: None
+
+    def quiet(line):
+        return None
+
     sessions = {"root": root, "arguments": []}
     monkeypatch.setattr(l0, "resolve_program", lambda image, root: (f"{image}.bin", None))
     monkeypatch.setattr(l0, "run_sessions", ghidra(sessions))
@@ -328,7 +336,9 @@ from = "7mfk"
             table(columns, (address, "2", "1", "aa", "bb", "cc")), encoding="utf-8"
         )
 
-    quiet = lambda line: None
+    def quiet(line):
+        return None
+
     stage = tmp_path / "stage"
     monkeypatch.setattr(l0, "resolve_program", lambda image, root: (f"{image}.bin", None))
     monkeypatch.setattr(l0, "run_sessions", ghidra({"root": root, "arguments": []}))
@@ -384,7 +394,10 @@ keys.evidence = [{ kind = "l0", supports = "identity", at = "7mfk:00020000" }]
 """,
         encoding="utf-8",
     )
-    quiet = lambda line: None
+
+    def quiet(line):
+        return None
+
     monkeypatch.setattr(l0, "resolve_program", lambda image, root: (f"{image}.bin", None))
     monkeypatch.setattr(l0, "run_sessions", ghidra({"root": root, "arguments": []}))
     assert l0.export(LAYOUT, batch=batch, root=root, log=quiet)
@@ -409,14 +422,18 @@ def test_changing_a_test_evidence_file_invalidates_the_plan(root, tmp_path, monk
 cmd = "set"
 ref = "rev_fuel_cut_state_machine/fn"
 layout = "1me3b"
-keys.evidence = [
-  { kind = "test", supports = "identity", path = "tools/kb/tests/test_kernel_evidence.py", key = "test_kernel" },
-]
+[[op.keys.evidence]]
+kind = "test"
+supports = "identity"
+path = "tools/kb/tests/test_kernel_evidence.py"
+key = "test_kernel"
 """,
         encoding="utf-8",
     )
 
-    quiet = lambda line: None
+    def quiet(line):
+        return None
+
     monkeypatch.setattr(l0, "resolve_program", lambda image, root: (f"{image}.bin", None))
     monkeypatch.setattr(l0, "run_sessions", ghidra({"root": root, "arguments": []}))
     assert l0.export(LAYOUT, batch=batch, root=root, log=quiet)
@@ -442,8 +459,12 @@ def test_the_base_issues_of_unchanged_sources_are_checked_once(root, monkeypatch
     monkeypatch.setattr(
         checks, "CHECKS", {name: count(name, check) for name, check in checks.CHECKS.items()}
     )
-    note = lambda text: [{"cmd": "set", "ref": f"{MEANING}/fn", "keys": {"note": [text]}}]
-    quiet = lambda line: None
+
+    def note(text):
+        return [{"cmd": "set", "ref": f"{MEANING}/fn", "keys": {"note": [text]}}]
+
+    def quiet(line):
+        return None
 
     def runs():
         found = {len(made) for made in calls.values()}

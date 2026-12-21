@@ -3,7 +3,8 @@
 import pytest
 from kb.model import SymbolKey
 
-from kb import checks, compile, levels, match, repo, sh2, sites, store
+from kb import checks, levels, match, repo, sh2, sites, store
+from kb import compile as kb_compile
 
 ADDRESS = 0xFFFF3979
 BASE = 0xFFFF3968
@@ -117,8 +118,9 @@ def verify_indexed_byte(data, symbol):
 
 @pytest.fixture(scope="module")
 def compiled_placement():
-    model = compile.cached(repo.ROOT)
+    model = kb_compile.cached(repo.ROOT)
     symbol = model.symbols[SymbolKey("7mfk", "ram", ADDRESS)]
+    assert symbol.meaning is not None and symbol.meaning.name is not None
     assert symbol.sources == {store.path_of("ram", symbol.meaning.name).as_posix()}
     assert symbol.value("level") == "code" and symbol.value("unit") == "raw"
     assert len(symbol.evidence) == len(EVIDENCE) and all(

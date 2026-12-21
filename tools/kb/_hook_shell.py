@@ -1,18 +1,25 @@
-"""Shell word tokenization, loop expansion, patch parsing, and path helpers for `tools/kb/hook.py`."""
+"""Shell word tokenization, loop expansion, and path helpers for `tools/kb/hook.py`."""
+
+from __future__ import annotations
 
 import ast
 import contextlib
 import fnmatch
-import os
 import re
 import signal
 import threading
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol, Self
+
+if TYPE_CHECKING:
+    from collections.abc import Generator, Sequence
+    from types import FrameType
 
 # Prefixes that run the rest of the command line as a command, with their
 # options that take the next word as their value. timeout also takes a
 # duration before the command, and env -S splits its value into words.
-WRAPPERS = {
+WRAPPERS: dict[str, frozenset[str]] = {
     "command": frozenset(),
     "env": frozenset({"-C", "--chdir", "-S", "--split-string", "-u", "--unset"}),
     "exec": frozenset({"-a"}),
@@ -22,9 +29,9 @@ WRAPPERS = {
     "timeout": frozenset({"-k", "--kill-after", "-s", "--signal"}),
 }
 # Reserved words that start a condition or a body before a simple command.
-KEYWORDS = frozenset({"!", "do", "elif", "else", "if", "then", "until", "while"})
+KEYWORDS: frozenset[str] = frozenset({"!", "do", "elif", "else", "if", "then", "until", "while"})
 # Options of `uv run` that take the next word as their value.
-UV_VALUES = {
+UV_VALUES: set[str] = {
     "--project",
     "--directory",
     "--package",
@@ -48,6 +55,61 @@ SEQUENCE = re.compile(r"\{[^{},]*\.\.[^{},]*\}")
 # The alternatives of one brace pattern that a path check expands at most.
 EXPANSIONS = 256
 SHELL_OPERATOR = re.compile(r"&&|\|\||<<<|<<|&>>|&>|>>|<>|>&|<&|[();|&\n<>]")
+_REDIRECT_OPERATORS = frozenset({"<", ">", ">>", "<>", ">&", "<&", "&>", "&>>", "<<", "<<<"})
+_COMMAND_DELIMITERS = frozenset({";", "&&", "||", "|", "&", "\n", "(", ")"})
+
+
+class GuardProtocol(Protocol):
+    root: Path
+    cwd: Path
+    trees: tuple[str, ...]
+    git: tuple[str, ...]
+    projections: list[dict[str, Any]]
+
+    def relative(self, text: str | None, cwd: Path | None = None) -> str | None: ...
+    def overdue(self) -> None: ...
+    def path_check(self, path: str, mode: str) -> str | None: ...
+    def bash(self, command: str, cwd: Path | None = None) -> str | None: ...
+    def substitutions(self, text: str, cwd: Path) -> str | None: ...
+    def shell_paths(self, values: Sequence[str], mode: str, cwd: Path) -> str | None: ...
+    def search_scopes(self, values: Sequence[str], cwd: Path) -> str | None: ...
+    def edit_scopes(self, values: Sequence[str], cwd: Path) -> str | None: ...
+    def copy_directory_targets(self, pairs: Sequence[tuple[str, str]], cwd: Path) -> str | None: ...
+    def passes(self, words: Sequence[str], cwd: Path | None = None) -> bool: ...
+    def git_passes(self, words: Sequence[str]) -> bool: ...
+    def git_operation(self, words: Sequence[str], cwd: Path) -> str | None: ...
+    def jq_operation(
+        self, words: Sequence[str], variables: dict[str, str], cwd: Path
+    ) -> str | None: ...
+    def python_operations(
+        self, source: str, cwd: Path, extra_refs: Sequence[str] = ()
+    ) -> str | None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class WordFlags:
+    operator: bool = False
+    expansion: bool = False
+    parameter: bool = False
+    brace: bool = False
+    wildcard: bool = False
+
+
+def _basename(path: str) -> str:
+    return "" if path.endswith("/") else Path(path).name
+
+
+def _expanduser_str(path: str) -> str:
+    if not path.startswith("~"):
+        return path
+    expanded = str(Path(path).expanduser())
+    if path.endswith("/") and not expanded.endswith("/"):
+        return expanded + "/"
+    return expanded
+
+
+def has_shell_meta(word: str) -> bool:
+    return any(getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard"))
 
 
 class Overrun(BaseException):
@@ -56,12 +118,12 @@ class Overrun(BaseException):
     It derives from BaseException so that no handler of an inspection step
     takes it for an ordinary failure of that step."""
 
-    def __init__(self, reason):
+    def __init__(self, reason: str) -> None:
         super().__init__(reason)
         self.reason = reason
 
 
-def slow(seconds):
+def slow(seconds: float) -> Overrun:
     """The Overrun of a decision that runs longer than `seconds`."""
     return Overrun(
         f"the call takes more than {seconds:g} s to inspect; use explicit file operands."
@@ -69,7 +131,7 @@ def slow(seconds):
 
 
 @contextlib.contextmanager
-def time_budget(seconds):
+def time_budget(seconds: float) -> Generator[None, None, None]:
     """Raise Overrun once `seconds` pass. The interruption needs SIGALRM in
     the main thread and no other real-time timer; elsewhere the decision
     checks its deadline at each shell path and at its end."""
@@ -82,7 +144,7 @@ def time_budget(seconds):
         return
     armed = True
 
-    def expire(_signum, _frame):
+    def expire(_signum: int, _frame: FrameType | None) -> None:
         if armed:
             raise slow(seconds)
 
@@ -96,17 +158,18 @@ def time_budget(seconds):
         signal.signal(signal.SIGALRM, previous)
 
 
-def split(path):
+def split(path: str) -> tuple[str, str | None]:
     """(file, section) of a projection path `<file>#<section>`."""
     file, _, section = path.partition("#")
     return file, section or None
 
 
-def expand(pattern, limit=EXPANSIONS):
+def expand(pattern: str, limit: int = EXPANSIONS) -> list[str]:
     """The patterns of a path whose `{a,b}` lists alternatives, in order.
     More than `limit` alternatives raise ValueError instead of growing with
     the product of the lists."""
-    found, pending = [], [pattern]
+    found: list[str] = []
+    pending = [pattern]
     while pending:
         item = pending.pop()
         match = BRACES.search(item)
@@ -127,24 +190,24 @@ def expand(pattern, limit=EXPANSIONS):
     return found
 
 
-def matches(pattern, relative):
+def matches(pattern: str, relative: str) -> bool:
     """Whether a repository path matches a projection path pattern, segment by
     segment, so that `*` stays inside one directory."""
     names = relative.split("/")
     for option in expand(pattern):
         parts = option.split("/")
         if len(parts) == len(names) and all(
-            fnmatch.fnmatchcase(name, part) for part, name in zip(parts, names)
+            fnmatch.fnmatchcase(name, part) for part, name in zip(parts, names, strict=True)
         ):
             return True
     return False
 
 
-def markers(name):
+def markers(name: str) -> tuple[str, str]:
     return f"<!-- {name}:begin -->", f"<!-- {name}:end -->"
 
 
-def knowledge(relative):
+def knowledge(relative: str) -> str:
     """The commands that answer a file under kb/."""
     parts = relative.split("/")
     if relative == "kb/names.csv":
@@ -163,33 +226,68 @@ class ShellWord(str):
     substitution (`expansion`), parameter expansion (`parameter`) or
     unquoted brace (`brace`) or pathname wildcard (`wildcard`)."""
 
+    __slots__ = ("brace", "expansion", "operator", "parameter", "piped", "wildcard")
+    operator: bool
+    expansion: bool
+    parameter: bool
+    brace: bool
+    wildcard: bool
+    piped: bool
+
     def __new__(
-        cls, value, *, operator=False, expansion=False, parameter=False, brace=False, wildcard=False
-    ):
+        cls,
+        value: str,
+        *,
+        operator: bool = False,
+        brace: bool = False,
+        flags: WordFlags | None = None,
+    ) -> Self:
         instance = super().__new__(cls, value)
-        instance.operator, instance.expansion, instance.parameter = operator, expansion, parameter
-        instance.brace = brace
-        instance.wildcard = wildcard
+        if flags is not None:
+            instance.operator = flags.operator
+            instance.expansion = flags.expansion
+            instance.parameter = flags.parameter
+            instance.brace = flags.brace
+            instance.wildcard = flags.wildcard
+        else:
+            instance.operator = operator
+            instance.expansion = False
+            instance.parameter = False
+            instance.brace = brace
+            instance.wildcard = False
+        instance.piped = False
         return instance
 
+    @classmethod
+    def copy_flags(cls, value: str, source: str) -> ShellWord:
+        return cls(
+            value,
+            flags=WordFlags(
+                parameter=getattr(source, "parameter", False),
+                expansion=getattr(source, "expansion", False),
+                brace=getattr(source, "brace", False),
+                wildcard=getattr(source, "wildcard", False),
+            ),
+        )
 
-def _assignment(word):
+
+def _assignment(word: str) -> bool:
     name, sep, _ = word.partition("=")
     return bool(sep) and name.isidentifier()
 
 
-def executed(words, executables=None):
-    words = _unwrap(words)
-    if words and executables is not None:
-        executables.append(words[0])
-    if words and os.path.basename(words[0]) == "uv" and words[1:2] == ["run"]:
-        words = _uv_run(words[2:])
-        if words and executables is not None:
-            executables.append(words[0])
-    return words
+def executed(words: Sequence[str], executables: list[str] | None = None) -> list[str]:
+    unwrapped = _unwrap(words)
+    if unwrapped and executables is not None:
+        executables.append(unwrapped[0])
+    if unwrapped and _basename(unwrapped[0]) == "uv" and unwrapped[1:2] == ["run"]:
+        unwrapped = _uv_run(unwrapped[2:])
+        if unwrapped and executables is not None:
+            executables.append(unwrapped[0])
+    return unwrapped
 
 
-def shell_value(word, variables):
+def shell_value(word: str, variables: dict[str, str]) -> str:
     value = re.sub(
         r"\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))",
         lambda match: variables.get(match.group(1) or match.group(2), match.group()),
@@ -198,8 +296,9 @@ def shell_value(word, variables):
     return word if value == word else ShellWord(value, brace=getattr(word, "brace", False))
 
 
-def option_files(words, options):
-    found, index = [], 0
+def option_files(words: Sequence[str], options: set[str]) -> list[str]:
+    found: list[str] = []
+    index = 0
     while index < len(words):
         word = words[index]
         index += 1
@@ -219,7 +318,7 @@ def option_files(words, options):
     return found
 
 
-def api_files(words):
+def api_files(words: Sequence[str]) -> list[str]:
     """The files that `gh api` reads: --input and the @file values of -F."""
     files = option_files(words, {"--input"})
     for field in option_files(words, {"-F", "--field"}):
@@ -232,35 +331,26 @@ def api_files(words):
     return files
 
 
-def xargs_command(words):
+def xargs_command(words: Sequence[str]) -> list[str]:
     """Only direct xargs commands, with an optional option terminator.
 
     Option-bearing, file-list, replacement and wrapper forms have no bounded
     filesystem contract. The no-command form invokes echo, as xargs(1) states.
     """
-    if words[:1] == ["--"]:
-        return words[1:] or ["echo"]
+    if list(words[:1]) == ["--"]:
+        return list(words[1:]) or ["echo"]
     if words and words[0].startswith("-"):
         raise ValueError("option-bearing xargs forms are unsupported")
-    return words or ["echo"]
+    return list(words) or ["echo"]
 
 
-def redirections(words):
-    kept, found, index = [], [], 0
+def redirections(words: Sequence[str]) -> tuple[list[str], list[tuple[str, str]]]:
+    kept: list[str] = []
+    found: list[tuple[str, str]] = []
+    index = 0
     while index < len(words):
         word = words[index]
-        if getattr(word, "operator", False) and word in {
-            "<",
-            ">",
-            ">>",
-            "<>",
-            ">&",
-            "<&",
-            "&>",
-            "&>>",
-            "<<",
-            "<<<",
-        }:
+        if getattr(word, "operator", False) and word in _REDIRECT_OPERATORS:
             if index + 1 >= len(words):
                 found.append((word, "$uninspectable_redirect"))
                 break
@@ -275,7 +365,7 @@ def redirections(words):
     return kept, found
 
 
-def messaging_script(value):
+def messaging_script(value: str) -> bool:
     path = Path(value).expanduser().resolve()
     return any(
         path == Path.home() / root / "skills/codex-messaging/scripts/sessions.py"
@@ -283,7 +373,7 @@ def messaging_script(value):
     )
 
 
-def call_name(node):
+def call_name(node: ast.AST) -> str:
     if isinstance(node, ast.Name):
         return node.id
     if isinstance(node, ast.Attribute):
@@ -291,25 +381,30 @@ def call_name(node):
     return ""
 
 
-def _wrapped(words):
+def _split_wrapper_option(option: str, takes_value: frozenset[str]) -> tuple[str, str | None]:
+    if option.startswith("--") and "=" in option:
+        name, value = option.split("=", 1)
+        return name, value
+    if not option.startswith("--") and option[:2] in takes_value and len(option) > 2:
+        return option[:2], option[2:]
+    return option, None
+
+
+def _wrapped(words: Sequence[str]) -> tuple[list[str], list[str]] | None:
     """The words after one leading reserved word or wrapper and the values of
     the wrapper options, or None when the command starts with neither."""
     if words and words[0] in KEYWORDS:
         return list(words[1:]), []
     if not words or words[0] not in WRAPPERS:
         return None
-    takes_value, rest, values = WRAPPERS[words[0]], list(words[1:]), []
+    takes_value = WRAPPERS[words[0]]
+    rest: list[str] = list(words[1:])
+    values: list[str] = []
     while rest and rest[0].startswith("-"):
         option = rest.pop(0)
         if option == "--":
             break
-        # A value follows as the next word, after `=` of a long option, or
-        # attached to a short option.
-        name, value = option, None
-        if option.startswith("--") and "=" in option:
-            name, value = option.split("=", 1)
-        elif not option.startswith("--") and option[:2] in takes_value and len(option) > 2:
-            name, value = option[:2], option[2:]
+        name, value = _split_wrapper_option(option, takes_value)
         if name not in takes_value:
             continue
         if value is None:
@@ -325,26 +420,28 @@ def _wrapped(words):
     return rest, values
 
 
-def _unwrap(words):
+def _unwrap(words: Sequence[str]) -> list[str]:
     """The words of a simple command after its assignments and wrappers."""
-    while words:
-        if _assignment(words[0]):
-            words = words[1:]
-        elif (unwrapped := _wrapped(words)) is not None:
-            words = unwrapped[0]
+    result = list(words)
+    while result:
+        if _assignment(result[0]):
+            result = result[1:]
+        elif (unwrapped := _wrapped(result)) is not None:
+            result = unwrapped[0]
         else:
             break
-    return words
+    return result
 
 
-def _uv_run(words):
+def _uv_run(words: Sequence[str]) -> list[str]:
     """The command that `uv run` runs, after its options."""
-    while words and words[0].startswith("-"):
-        words = words[2:] if words[0] in UV_VALUES else words[1:]
-    return words
+    result = list(words)
+    while result and result[0].startswith("-"):
+        result = result[2:] if result[0] in UV_VALUES else result[1:]
+    return result
 
 
-def commands(command):
+def commands(command: str) -> list[tuple[list[str], list[tuple[str, bool]]]]:
     """Simple commands with their raw here-document bodies and quote state."""
     lines, bodies, kept = command.split("\n"), [], []
     index = 0
@@ -353,7 +450,7 @@ def commands(command):
         index += 1
         kept.append(line)
         for match in HEREDOC.finditer(line):
-            body = []
+            body: list[str] = []
             while index < len(lines):
                 text = lines[index]
                 index += 1
@@ -367,43 +464,52 @@ def commands(command):
     ) != len(bodies):
         # A here-document marker inside quotes: every line is a command.
         found, bodies = _simple(command), []
-    result = []
+    result: list[tuple[list[str], list[tuple[str, bool]]]] = []
     for words in found:
-        body = []
-        for _ in range(sum(getattr(word, "operator", False) and word == "<<" for word in words)):
-            if bodies:
-                body.append(bodies.pop(0))
-        result.append((words, body))
+        heredoc_count = sum(getattr(word, "operator", False) and word == "<<" for word in words)
+        body_docs = [bodies.pop(0) for _ in range(heredoc_count) if bodies]
+        result.append((words, body_docs))
     return result
 
 
-def literal_loops(items, budget=None):
+def _collect_loop_body(
+    items: list[tuple[list[str], list[tuple[str, bool]]]], start: int
+) -> tuple[list[tuple[list[str], list[tuple[str, bool]]]], int, int]:
+    body: list[tuple[list[str], list[tuple[str, bool]]]] = []
+    depth, end = 1, start
+    while end < len(items):
+        nested, docs = items[end]
+        if nested[:1] == ["do"]:
+            piped = getattr(nested[0], "piped", False)
+            nested = nested[1:]
+            if nested and isinstance(nested[0], ShellWord):
+                nested[0].piped = piped
+        end += 1
+        if nested[:1] == ["for"]:
+            depth += 1
+        elif nested[:1] == ["done"]:
+            depth -= 1
+            if not depth:
+                break
+        if nested:
+            body.append((nested, docs))
+    return body, depth, end
+
+
+def literal_loops(
+    items: list[tuple[list[str], list[tuple[str, bool]]]], budget: list[int] | None = None
+) -> list[tuple[list[str], list[tuple[str, bool]]]]:
     """Inspect each finite literal for-list; unknown iteration values stay unknown."""
     budget = [256] if budget is None else budget
-    result, index = [], 0
+    result: list[tuple[list[str], list[tuple[str, bool]]]] = []
+    index = 0
     while index < len(items):
         words, documents = items[index]
         index += 1
         if len(words) < 2 or words[0] != "for" or not words[1].isidentifier():
             result.append((words, documents))
             continue
-        body, depth, end = [], 1, index
-        while end < len(items):
-            nested, docs = items[end]
-            if nested[:1] == ["do"]:
-                piped = getattr(nested[0], "piped", False)
-                nested = nested[1:]
-                if nested:
-                    nested[0].piped = piped
-            end += 1
-            if nested[:1] == ["for"]:
-                depth += 1
-            elif nested[:1] == ["done"]:
-                depth -= 1
-                if not depth:
-                    break
-            if nested:
-                body.append((nested, docs))
+        body, depth, end = _collect_loop_body(items, index)
         finite = (
             not depth
             and words[2:3] == ["in"]
@@ -427,149 +533,167 @@ def literal_loops(items, budget=None):
     return result
 
 
-def _substitution_end(text, start):
-    """End of one balanced substitution; its contents remain shell source."""
-    if text[start] == "`":
-        index = start + 1
-        while index < len(text):
-            if text[index] == "\\":
-                index += 2
-            elif text[index] == "`":
-                return index + 1
-            else:
-                index += 1
-    else:
-        depth, quote, index = 1, None, start + 2
-        while index < len(text):
-            char = text[index]
-            if char == "\\" and quote != "'":
-                index += 2
-                continue
-            if quote:
-                if char == quote:
-                    quote = None
-            elif char in "'\"":
-                quote = char
-            elif char == "(":
-                depth += 1
-            elif char == ")":
-                depth -= 1
-                if not depth:
-                    return index + 1
+def _backtick_end(text: str, start: int) -> int:
+    index = start + 1
+    while index < len(text):
+        if text[index] == "\\":
+            index += 2
+        elif text[index] == "`":
+            return index + 1
+        else:
             index += 1
     raise ValueError("unterminated command substitution")
 
 
-def _shell_words(text):
-    """POSIX quote removal retains operators and executable substitutions."""
-    tokens, value, quote, started, expansion, parameter, index = (
-        [],
-        "",
-        None,
-        False,
-        False,
-        False,
-        0,
-    )
-    brace, wildcard = False, False
-
-    def word():
-        nonlocal value, started, expansion, parameter, brace, wildcard
-        if started:
-            tokens.append(
-                ShellWord(
-                    value, expansion=expansion, parameter=parameter, brace=brace, wildcard=wildcard
-                )
-            )
-        value, started, expansion, parameter, brace, wildcard = (
-            "",
-            False,
-            False,
-            False,
-            False,
-            False,
-        )
-
+def _substitution_end(text: str, start: int) -> int:
+    """End of one balanced substitution; its contents remain shell source."""
+    if text[start] == "`":
+        return _backtick_end(text, start)
+    depth, quote, index = 1, None, start + 2
     while index < len(text):
         char = text[index]
-        if quote == "'":
-            if char == "'":
-                quote = None
-            else:
-                value += char
-            index += 1
-            continue
-        if char == "\\":
-            if index + 1 == len(text):
-                raise ValueError("trailing escape")
-            next_char = text[index + 1]
-            if quote == '"' and next_char not in '$`"\\\n':
-                value += char
-                index += 1
-                continue
-            if next_char != "\n":
-                value += next_char
-                started = True
+        if char == "\\" and quote != "'":
             index += 2
             continue
-        if char == "`" or text.startswith("$(", index):
-            end = _substitution_end(text, index)
-            value += text[index:end]
-            started, expansion, index = True, True, end
-            continue
-        if char == "$":
-            # Unquoted and double-quoted parameters expand; single quotes
-            # and escapes keep a literal `$`.
-            parameter = True
-        if quote == '"':
-            if char == '"':
+        if quote is not None:
+            if char == quote:
                 quote = None
-            else:
-                value += char
-            index += 1
-            continue
-        if char in "'\"":
-            quote, started = char, True
-            index += 1
-            continue
-        if char == "#" and not started:
-            end = text.find("\n", index)
-            index = len(text) if end < 0 else end
-            continue
-        operator = SHELL_OPERATOR.match(text, index)
-        if operator:
-            word()
-            tokens.append(ShellWord(operator.group(), operator=True))
-            index = operator.end()
-        elif char in " \t\r":
-            word()
-            index += 1
+        elif char in "'\"":
+            quote = char
+        elif char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+            if not depth:
+                return index + 1
+        index += 1
+    raise ValueError("unterminated command substitution")
+
+
+@dataclass
+class _LexerState:
+    tokens: list[ShellWord]
+    value: str = ""
+    quote: str | None = None
+    started: bool = False
+    expansion: bool = False
+    parameter: bool = False
+    brace: bool = False
+    wildcard: bool = False
+
+    def flush(self) -> None:
+        if self.started:
+            self.tokens.append(
+                ShellWord(
+                    self.value,
+                    flags=WordFlags(
+                        expansion=self.expansion,
+                        parameter=self.parameter,
+                        brace=self.brace,
+                        wildcard=self.wildcard,
+                    ),
+                )
+            )
+        self.value = ""
+        self.started = False
+        self.expansion = False
+        self.parameter = False
+        self.brace = False
+        self.wildcard = False
+
+
+def _step_escape(text: str, index: int, state: _LexerState) -> int:
+    if index + 1 == len(text):
+        raise ValueError("trailing escape")
+    next_char = text[index + 1]
+    if state.quote == '"' and next_char not in '$`"\\\n':
+        state.value += "\\"
+        return index + 1
+    if next_char != "\n":
+        state.value += next_char
+        state.started = True
+    return index + 2
+
+
+def _step_unquoted(text: str, index: int, state: _LexerState) -> int:
+    char = text[index]
+    if char in "'\"":
+        state.quote, state.started = char, True
+        return index + 1
+    if char == "#" and not state.started:
+        end = text.find("\n", index)
+        return len(text) if end < 0 else end
+    operator = SHELL_OPERATOR.match(text, index)
+    if operator:
+        state.flush()
+        state.tokens.append(ShellWord(operator.group(), operator=True))
+        return operator.end()
+    if char in " \t\r":
+        state.flush()
+        return index + 1
+    state.value += char
+    state.started = True
+    state.brace = state.brace or char == "{"
+    state.wildcard = state.wildcard or char in "*?["
+    return index + 1
+
+
+def _step_non_single_quote(text: str, index: int, state: _LexerState) -> int:
+    char = text[index]
+    if char == "$":
+        # Unquoted and double-quoted parameters expand; single quotes and escapes keep literal `$`.
+        state.parameter = True
+    if state.quote == '"':
+        if char == '"':
+            state.quote = None
         else:
-            value += char
-            started = True
-            brace = brace or char == "{"
-            wildcard = wildcard or char in "*?["
+            state.value += char
+        return index + 1
+    return _step_unquoted(text, index, state)
+
+
+def _shell_words(text: str) -> list[ShellWord]:
+    """POSIX quote removal retains operators and executable substitutions."""
+    state = _LexerState(tokens=[])
+    index = 0
+    while index < len(text):
+        char = text[index]
+        if state.quote == "'":
+            if char == "'":
+                state.quote = None
+            else:
+                state.value += char
             index += 1
-    if quote:
+        elif char == "\\":
+            index = _step_escape(text, index, state)
+        elif char == "`" or text.startswith("$(", index):
+            end = _substitution_end(text, index)
+            state.value += text[index:end]
+            state.started, state.expansion, index = True, True, end
+        else:
+            index = _step_non_single_quote(text, index, state)
+    if state.quote is not None:
         raise ValueError("unterminated quote")
-    word()
-    return tokens
+    state.flush()
+    return state.tokens
 
 
-def _simple(text):
+def _simple(text: str) -> list[list[str]]:
     """Commands and subshell boundaries, without mistaking quoted data for operators."""
-    found, words = [], []
+    found: list[list[str]] = []
+    words: list[str] = []
     try:
-        for token in _shell_words(text):
-            if token.operator and token in {";", "&&", "||", "|", "&", "\n", "(", ")"}:
+        for item in _shell_words(text):
+            if item.operator and item in _COMMAND_DELIMITERS:
                 if words:
-                    words[0].piped = token == "|"
+                    if isinstance(words[0], ShellWord):
+                        words[0].piped = item == "|"
                     found.append(words)
                 words = []
-                if token in {"(", ")"}:
-                    found.append([token])
+                if item in {"(", ")"}:
+                    found.append([item])
             else:
-                words.append(token)
+                words.append(item)
     except ValueError:
         return [["__uninspectable_shell__", text]]
     if words:
@@ -577,7 +701,7 @@ def _simple(text):
     return found
 
 
-def candidates(word):
+def candidates(word: str) -> list[str]:
     """The word and its path-like parts, such as the value of an option or a
     path in a quoted program."""
     found = dict.fromkeys([word, *PATHLIKE.findall(word)])
@@ -600,90 +724,3 @@ def candidates(word):
     if len(found) > EXPANSIONS:
         raise Overrun("too many possible file operands")
     return [item for item in found if item]
-
-
-def patch_files(command):
-    """File operations of the apply_patch grammar, including rename targets."""
-    if not isinstance(command, str):
-        raise ValueError("patch command is not a string")
-    lines = command.strip().splitlines()
-    if len(lines) < 2 or lines[0] != "*** Begin Patch" or lines[-1] != "*** End Patch":
-        raise ValueError("missing patch delimiters")
-    changes, current = [], None
-    for line in lines[1:-1]:
-        match = re.fullmatch(r"\*\*\* (Add|Update|Delete) File: (.+)", line)
-        if match:
-            current = {"kind": match[1], "path": match[2], "body": []}
-            changes.append(current)
-        elif line.startswith("*** Move to: "):
-            if current is None or current["kind"] != "Update" or "move" in current:
-                raise ValueError("unexpected move target")
-            current["move"] = line[len("*** Move to: ") :]
-            if not current["move"]:
-                raise ValueError("empty move target")
-        elif current is None or current["kind"] == "Delete":
-            raise ValueError("unexpected patch body")
-        elif current["kind"] == "Add" and not line.startswith("+"):
-            raise ValueError("unexpected added-file line")
-        elif current["kind"] == "Update" and not (
-            not line
-            or line[0] in " +-"
-            or line == "@@"
-            or line.startswith("@@ ")
-            or line == "*** End of File"
-        ):
-            raise ValueError("unexpected update line")
-        else:
-            current["body"].append(line)
-    return changes
-
-
-def _patch_index(lines, expected, start, eof=False):
-    """Locate patch context, with the whitespace matching of apply_patch."""
-    if not expected:
-        return len(lines) if eof else start
-    positions = range(start, len(lines) - len(expected) + 1)
-    if eof:
-        positions = [len(lines) - len(expected)]
-    for normalize in (lambda line: line, str.rstrip, str.strip):
-        wanted = [normalize(line) for line in expected]
-        for index in positions:
-            if (
-                index >= start
-                and [normalize(line) for line in lines[index : index + len(expected)]] == wanted
-            ):
-                return index
-    if eof:
-        return _patch_index(lines, expected, start)
-    raise ValueError("patch context does not match")
-
-
-def patched_text(text, body):
-    """Reconstruct an update for the marked-section check; never apply it."""
-    lines, chunks, cursor, index = text.splitlines(), [], 0, 0
-    while index < len(body):
-        header = body[index]
-        if header == "@@" or header.startswith("@@ "):
-            index += 1
-            if header.startswith("@@ "):
-                cursor = _patch_index(lines, [header[3:]], cursor) + 1
-        before, after, eof = [], [], False
-        while index < len(body):
-            line = body[index]
-            if line == "@@" or line.startswith("@@ "):
-                break
-            index += 1
-            if line == "*** End of File":
-                eof = True
-                break
-            prefix, value = (line[0], line[1:]) if line else (" ", "")
-            if prefix in " -":
-                before.append(value)
-            if prefix in " +":
-                after.append(value)
-        position = _patch_index(lines, before, cursor, eof)
-        chunks.append((position, len(before), after))
-        cursor = position + len(before)
-    for position, count, after in reversed(chunks):
-        lines[position : position + count] = after
-    return "\n".join(lines) + "\n"

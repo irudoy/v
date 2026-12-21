@@ -3,6 +3,7 @@ presentation."""
 
 import tomllib
 from types import SimpleNamespace
+from typing import Any, cast
 
 from kb.adapters import native
 from kb.model import Link, Meaning, Symbol, SymbolKey
@@ -19,7 +20,7 @@ def _document(tmp_path, monkeypatch, meaning):
     model = SimpleNamespace(
         meanings=[meaning], layouts={"jk78c": SimpleNamespace(id="jk78c", images=["JK78C"])}
     )
-    return native.tables_document(model, notes={})
+    return native.tables_document(cast("Any", model), notes={})
 
 
 def test_native_projection_renders_the_static_axes_of_a_2d_table(tmp_path, monkeypatch):
@@ -143,7 +144,8 @@ def test_l0_layout_prefers_explicit_links_and_falls_back_to_bin_reader():
         ),
     ]
 
-    assert native._axis(fallback_tbl, "target", "x", "fallback_tbl", model=model).address == 0x2000
+    fallback_axis = native._axis(fallback_tbl, "target", "x", "fallback_tbl", model=model)
+    assert fallback_axis is not None and fallback_axis.address == 0x2000
     assert native._accessor_bindings(fallback_tbl, "target", "fallback_tbl", model=model) == [
         {"site": 0x51234, "accessor": 0x51200, "offset": 4},
     ]
@@ -179,7 +181,8 @@ def test_l0_layout_prefers_explicit_links_and_falls_back_to_bin_reader():
         ),
     ]
 
-    assert native._axis(explicit_tbl, "target", "x", "explicit_tbl", model=model).address == 0x3000
+    explicit_axis = native._axis(explicit_tbl, "target", "x", "explicit_tbl", model=model)
+    assert explicit_axis is not None and explicit_axis.address == 0x3000
     assert native._accessor_bindings(explicit_tbl, "target", "explicit_tbl", model=model) == [
         {"site": 0x40100, "accessor": 0x40000},
     ]

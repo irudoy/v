@@ -1,3 +1,4 @@
+from typing import Any, cast
 from unittest.mock import Mock
 
 import pytest
@@ -68,7 +69,9 @@ def test_suggestions_are_read_only_and_layout_scoped():
         [{"kind": "CALL", "count": 3}, {"kind": "ACCESS", "count": 7}],
     ]
     answer = suggest.blocks(graph, "7mfk")
-    assert answer.data["params"]["resolution_parameter"] == suggest.RESOLUTION
+    assert (
+        cast("dict[str, Any]", answer.data)["params"]["resolution_parameter"] == suggest.RESOLUTION
+    )
     assert answer.data["edges"] == {"CALL": 3, "ACCESS": 7}
     assert "7 RAM accesses" in answer.text()
     assert graph.run.call_args_list[1].kwargs == {

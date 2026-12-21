@@ -8,7 +8,8 @@ from threading import Barrier
 
 from kb.adapters import architecture, ledgers
 
-from kb import compile, fingerprint, repo
+from kb import compile as kb_compile
+from kb import fingerprint, repo
 
 
 def test_concurrent_hash_writes_use_distinct_temporary_files(tmp_path, monkeypatch):
@@ -58,14 +59,14 @@ class BlobTest(unittest.TestCase):
         self.assertEqual(paths, sorted(set(paths)))
 
     def test_converted_ledgers_and_curated_names_are_outputs_not_compiler_inputs(self):
-        paths = set(compile.inputs())
+        paths = set(kb_compile.inputs())
         self.assertFalse(paths & {path.as_posix() for path in ledgers.PATHS.values()})
         self.assertNotIn("tools/ghidra/symbols/7mfk.csv", paths)
         self.assertNotIn("tools/ghidra/symbols/1nd.csv", paths)
         self.assertIn("tools/kb/owners.toml", paths)
 
     def test_architecture_entities_own_the_view_and_compiler_layers_bind_their_renderers(self):
-        paths = set(compile.inputs())
+        paths = set(kb_compile.inputs())
         self.assertNotIn(architecture.ARCHITECTURE.as_posix(), paths)
         self.assertNotIn("tools/kb/src/kb/architecture_projection.py", paths)
         self.assertIn("tools/kb/src/kb/ledger_projection.py", paths)
@@ -148,17 +149,17 @@ class CompilerBoundaryTest(unittest.TestCase):
         for path in self.fixture_inputs:
             self.write(path, b"fixture input\n")
         for name in self.active_modules + self.projection_modules:
-            self.write(f"{compile.PACKAGE}/{name}", b"VALUE = 1\n")
+            self.write(f"{kb_compile.PACKAGE}/{name}", b"VALUE = 1\n")
         from unittest.mock import patch
 
         self.enterContext(
             patch.object(
-                compile.adapters,
+                kb_compile.adapters,
                 "inputs",
                 return_value=["kb/ram/fixture.toml", "defs/registries/vq37-native-tables.toml"],
             )
         )
-        self.enterContext(patch.object(compile.names, "inputs", return_value=["kb/names.csv"]))
+        self.enterContext(patch.object(kb_compile.names, "inputs", return_value=["kb/names.csv"]))
         self.enterContext(patch.object(repo, "layouts", return_value={"fixture": None}))
         self.enterContext(
             patch.object(
@@ -179,7 +180,7 @@ class CompilerBoundaryTest(unittest.TestCase):
 
     def test_ledger_rendering_content_binds_the_managed_compatibility_layer(self):
         before = fingerprint.compute(self.root)
-        path = f"{compile.PACKAGE}/ledger_projection.py"
+        path = f"{kb_compile.PACKAGE}/ledger_projection.py"
         self.write(path, b"VALUE = 200\n")
         after = fingerprint.compute(self.root)
         self.assertIn(path, before.blobs)
@@ -190,7 +191,7 @@ class CompilerBoundaryTest(unittest.TestCase):
         for name in self.active_modules:
             with self.subTest(module=name):
                 before = fingerprint.compute(self.root)
-                path = f"{compile.PACKAGE}/{name}"
+                path = f"{kb_compile.PACKAGE}/{name}"
                 self.write(path, b"VALUE = 200\n")
                 after = fingerprint.compute(self.root)
                 self.assertNotEqual(after.blobs[path], before.blobs[path])
@@ -207,7 +208,7 @@ class CompilerBoundaryTest(unittest.TestCase):
 
     def test_an_unknown_nested_python_module_is_included(self):
         before = fingerprint.compute(self.root)
-        path = f"{compile.PACKAGE}/extensions/fixture.py"
+        path = f"{kb_compile.PACKAGE}/extensions/fixture.py"
         self.write(path, b"VALUE = 1\n")
         after = fingerprint.compute(self.root)
         self.assertEqual(after.blobs[path], fingerprint.blob(b"VALUE = 1\n"))
@@ -216,7 +217,7 @@ class CompilerBoundaryTest(unittest.TestCase):
 
     def test_removing_an_active_module_changes_the_fingerprint(self):
         before = fingerprint.compute(self.root)
-        path = f"{compile.PACKAGE}/store.py"
+        path = f"{kb_compile.PACKAGE}/store.py"
         (self.root / path).unlink()
         after = fingerprint.compute(self.root)
         self.assertIn(path, before.blobs)
@@ -225,7 +226,7 @@ class CompilerBoundaryTest(unittest.TestCase):
 
     def test_removing_the_architecture_only_view_keeps_the_fingerprint(self):
         before = fingerprint.compute(self.root)
-        (self.root / compile.PACKAGE / "architecture_projection.py").unlink()
+        (self.root / kb_compile.PACKAGE / "architecture_projection.py").unlink()
         after = fingerprint.compute(self.root)
         self.assertEqual(after.blobs, before.blobs)
         self.assertEqual(after.value, before.value)
@@ -263,14 +264,14 @@ class ParkedCatalogFingerprintTest(unittest.TestCase):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(b"fixture input\n")
             for name in active_modules:
-                dest = root / f"{compile.PACKAGE}/{name}"
+                dest = root / f"{kb_compile.PACKAGE}/{name}"
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_bytes(b"VALUE = 1\n")
             (root / "rom-images/roms.csv").write_bytes(active_csv)
             (root / "rom-images/parked.bin").write_bytes(b"parked bytes\n")
             with (
-                patch.object(compile.adapters, "inputs", return_value=["kb/ram/fixture.toml"]),
-                patch.object(compile.names, "inputs", return_value=["kb/names.csv"]),
+                patch.object(kb_compile.adapters, "inputs", return_value=["kb/ram/fixture.toml"]),
+                patch.object(kb_compile.names, "inputs", return_value=["kb/names.csv"]),
                 patch.object(repo, "layouts", return_value={"fixture": None}),
             ):
                 before = fingerprint.compute(root)

@@ -4,6 +4,7 @@ import contextlib
 import csv
 import hashlib
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import Mock
 
 import pytest
@@ -161,7 +162,9 @@ def bounded_code(tmp_path, monkeypatch):
     )
     from kb import l0_store
 
-    ranges = {entry: ((body[0], 2 * len(body)),) for entry, body in sorted(bodies.items())}
+    ranges: dict[int, tuple[tuple[int, int], ...]] = {
+        entry: ((body[0], 2 * len(body)),) for entry, body in sorted(bodies.items())
+    }
     empty_refs_csv = l0_store.render_references_v2_csv(
         l0_store.compact_references([], ranges, bytes(data))
     )
@@ -176,14 +179,14 @@ def bounded_code(tmp_path, monkeypatch):
             directory / "function_signatures.csv",
             ("addr", "size", "instructions", "exact_sha256", "mnemonic_sha256", "shape_sha256"),
             [
-                dict(
-                    addr=f"{entry:08x}",
-                    size=2 * len(body),
-                    instructions=len(body),
-                    exact_sha256=str(entry),
-                    mnemonic_sha256=str(entry),
-                    shape_sha256=str(entry),
-                )
+                {
+                    "addr": f"{entry:08x}",
+                    "size": 2 * len(body),
+                    "instructions": len(body),
+                    "exact_sha256": str(entry),
+                    "mnemonic_sha256": str(entry),
+                    "shape_sha256": str(entry),
+                }
                 for entry, body in bodies.items()
             ],
         )
@@ -216,7 +219,7 @@ def bounded_code(tmp_path, monkeypatch):
         match._code,
         match._image,
     ):
-        cached.cache_clear()
+        cast("Any", cached).cache_clear()
     yield SimpleNamespace(root=root, data=bytes(data), row=row)
     for cached in (
         sites.references,
@@ -227,7 +230,7 @@ def bounded_code(tmp_path, monkeypatch):
         match._code,
         match._image,
     ):
-        cached.cache_clear()
+        cast("Any", cached).cache_clear()
 
 
 def symbol_model(fixture, address, kind="tbl", owned=True):
@@ -366,7 +369,14 @@ def test_independent_ghidra_reference_survives_rejected_census_cell(bounded_code
     write_rows(
         path,
         ("func_addr", "ins_addr", "ref_addr", "ref_type"),
-        [dict(func_addr="00000010", ins_addr="00000010", ref_addr="00000260", ref_type="data")],
+        [
+            {
+                "func_addr": "00000010",
+                "ins_addr": "00000010",
+                "ref_addr": "00000260",
+                "ref_type": "data",
+            }
+        ],
     )
     assert 0x260 in sites.references("t1", bounded_code.root)[0x10]
     model, symbol = symbol_model(bounded_code, 0x260)
@@ -404,12 +414,12 @@ def test_forwarding_delay_slot_leaves_an_address_of_another_site_to_that_site(bo
         path,
         ("func_addr", "ins_addr", "ref_addr", "ref_type"),
         [
-            dict(
-                func_addr="00000010",
-                ins_addr="00000012",
-                ref_addr=f"{address:08x}",
-                ref_type="data",
-            )
+            {
+                "func_addr": "00000010",
+                "ins_addr": "00000012",
+                "ref_addr": f"{address:08x}",
+                "ref_type": "data",
+            }
             for address in (0x280, 0x2E0)
         ],
     )
@@ -479,7 +489,8 @@ def test_changing_shared_filter_source_invalidates_persisted_match_cache(
 def test_apply_refuses_an_interior_site_before_writing_sources_or_graph(tmp_path, monkeypatch):
     from kb.adapters import files
 
-    from kb import adapters, compile, store, write
+    from kb import adapters, store, write
+    from kb import compile as kb_compile
     from tools.kb.tests import writer_sources
 
     root = tmp_path / "writer"
@@ -493,7 +504,7 @@ def test_apply_refuses_an_interior_site_before_writing_sources_or_graph(tmp_path
         target.write("00010000,00010000,00011ff7,CONTROLLED\n")
     before = (root / path).read_bytes()
     monkeypatch.setattr(adapters, "ADAPTERS", (files,))
-    base = compile.build(root)
+    base = kb_compile.build(root)
     assert write._issues(base) == {}
     monkeypatch.setattr(write.lock, "held", lambda root: contextlib.nullcontext())
     monkeypatch.setattr(

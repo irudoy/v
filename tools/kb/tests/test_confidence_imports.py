@@ -33,7 +33,8 @@ with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
     (root / 'patches').mkdir()
     (root / levels.HARDWARE).write_text('')
-    (root / 'probe.py').write_text('def test_probe():\\n    raise AssertionError("not executed")\\n')
+    probe_code = 'def test_probe():\\n    raise AssertionError("not executed")\\n'
+    (root / 'probe.py').write_text(probe_code)
     layout = SimpleNamespace(id='sample', family='sample', mcu='sample', images=())
     builder = model.Builder({'sample': layout}, {}, {'sample': frozenset({0x100})}, {})
     for address, support in ((0x2000, True), (0x2001, False)):

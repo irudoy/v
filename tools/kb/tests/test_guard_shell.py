@@ -46,8 +46,10 @@ class ShellOperationTest(GuardCase):
             "lsof -nP -c '/kb|l0/' -p 42 -F pcfn",
             "lsof -c/kb/ -Fpcfn -iTCP:7687",
             "lsof -nP -i :7687 -a -u kb",
-            "docker ps --filter 'name=kb' --filter 'volume=kb/names.csv' "
-            "--format '{{.Names}} l0/7mfk/funcs.csv'",
+            (
+                "docker ps --filter 'name=kb' --filter 'volume=kb/names.csv' "
+                "--format '{{.Names}} l0/7mfk/funcs.csv'"
+            ),
             "docker container ls -aq --filter=label=kb/names.csv",
             "docker --context kb container ps -l --format 'l0'",
             "docker --host unix:///tmp/docker.sock stats --no-stream kb l0",
@@ -376,11 +378,14 @@ class ShellOperationTest(GuardCase):
         programs = [
             "header = '# kb/ram/x.toml'; print(header)",
             "assert not 'tmp/capture.txt'.startswith('kb/')",
-            "from pathlib import Path\nimport json, tomllib\n"
-            "source = Path('tmp/capture.txt')\ntext = source.read_text()\n"
-            "body = text.split('# kb/ram/x.toml', 1)[-1]\n"
-            "body = body.replace('kb/ram/x.toml', 'captured')\n"
-            "result = tomllib.loads(body)\nPath('tmp/metadata.json').write_text(json.dumps(result))",
+            (
+                "from pathlib import Path\nimport json, tomllib\n"
+                "source = Path('tmp/capture.txt')\ntext = source.read_text()\n"
+                "body = text.split('# kb/ram/x.toml', 1)[-1]\n"
+                "body = body.replace('kb/ram/x.toml', 'captured')\n"
+                "result = tomllib.loads(body)\n"
+                "Path('tmp/metadata.json').write_text(json.dumps(result))"
+            ),
             "captured = ['kb/ram/x.toml']; assert captured == ['kb/ram/x.toml']",
         ]
         for program in programs:
@@ -395,7 +400,10 @@ class ShellOperationTest(GuardCase):
             "from unknown import consume\nconsume('kb/names.csv')",
             "from os import system as print\nprint('cat kb/names.csv')",
             "filename = 'kb/names.csv'; print(open(filename).read()); filename = 'open.txt'",
-            "from pathlib import Path\nvalue = 'literal'\nvalue = Path('open.txt')\nvalue.replace('kb/names.csv')",
+            (
+                "from pathlib import Path\nvalue = 'literal'\n"
+                "value = Path('open.txt')\nvalue.replace('kb/names.csv')"
+            ),
             "with open('kb/names.csv') as source:\n    print(source.read())",
         ):
             with self.subTest(program=program):
@@ -431,12 +439,24 @@ read = "open"
             "git diff --output=defs/open-generated.csv",
             "sort -o defs/open-generated.csv open.txt",
             "awk 'BEGIN {print 1 > \"defs/open-generated.csv\"}' open.txt",
-            "python3 -c \"from pathlib import Path; Path('defs/open-generated.csv').write_text('x')\"",
+            (
+                'python3 -c "from pathlib import Path; '
+                "Path('defs/open-generated.csv').write_text('x')\""
+            ),
             "python3 -c \"open('defs/open-generated.csv', mode='w')\"",
             "python3 -c \"from pathlib import Path; Path('defs/open-generated.csv').open('w')\"",
-            "python3 -c \"from pathlib import Path; Path('open.txt').rename('defs/open-generated.csv')\"",
-            "python3 -c \"from pathlib import Path; target=Path('open.txt'); target.replace('defs/open-generated.csv')\"",
-            "python3 -c \"from pathlib import Path; paths=[Path('open.txt')]; paths[0].replace('defs/open-generated.csv')\"",
+            (
+                'python3 -c "from pathlib import Path; '
+                "Path('open.txt').rename('defs/open-generated.csv')\""
+            ),
+            (
+                "python3 -c \"from pathlib import Path; target=Path('open.txt'); "
+                "target.replace('defs/open-generated.csv')\""
+            ),
+            (
+                "python3 -c \"from pathlib import Path; paths=[Path('open.txt')]; "
+                "paths[0].replace('defs/open-generated.csv')\""
+            ),
         ):
             with self.subTest(command=command):
                 self.assertIsNotNone(self.denied("Bash", command=command))
@@ -483,7 +503,10 @@ read = "open"
         self.assertIsNotNone(
             self.denied(
                 "Bash",
-                command="python3 -c 'from os import system as SystemExit; SystemExit(\"cat kb/names.csv\")'",
+                command=(
+                    "python3 -c 'from os import system as SystemExit; "
+                    'SystemExit("cat kb/names.csv")\''
+                ),
             )
         )
 
@@ -636,6 +659,7 @@ read = "open"
                     capture_output=True,
                     text=True,
                     env={**os.environ, "KB_GUARD": "", "HOME": str(self.root)},
+                    check=False,
                 )
                 self.assertEqual((result.returncode, result.stderr), (0, ""))
                 if denied:
@@ -673,7 +697,10 @@ read = "open"
                         self.assertIsNone(
                             self.denied(
                                 "Bash",
-                                command=f'gh {subject} {action} 40 --repo nulz-org/vq {option} "...kb/fn/rough-porpoise.toml..."',
+                                command=(
+                                    f"gh {subject} {action} 40 --repo nulz-org/vq "
+                                    f'{option} "...kb/fn/rough-porpoise.toml..."'
+                                ),
                             )
                         )
         for command in (
@@ -722,7 +749,10 @@ read = "open"
 
     def test_gh_api_endpoints_and_fields_are_data_but_input_files_are_operands(self):
         for command in (
-            "for e in $(seq 42 43); do gh api repos/nulz-org/vq/issues/$e/sub_issues --jq '.[]'; done",
+            (
+                "for e in $(seq 42 43); do "
+                "gh api repos/nulz-org/vq/issues/$e/sub_issues --jq '.[]'; done"
+            ),
             "gh api repos/nulz-org/vq/issues/$e/sub_issues",
             "gh api repos/nulz-org/vq/contents/kb/names.csv --jq .sha",
             "gh api graphql -f query='{ viewer { login } }' -F number=9 -f id=$n",
@@ -782,16 +812,26 @@ read = "open"
         (self.root / "tmp").mkdir(exist_ok=True)
         (self.root / "tmp/prog.jq").write_text('import "names" as $d {search: "../kb"};\n$d\n')
         for command in (
-            "jq '{l0:.l0, symbols:[.symbols[]|{ref:.ref,keys:(.keys|{layout,address,name,summary,"
-            "note}),links:.links}]}' tmp/fuel-map.json tmp/request-map.json",
-            'jq -r \'input_filename as $file | .l0.accessors[] | select(.modes | index("store")) '
-            "| [$file, .function, (.sites | tojson)] | @tsv' tmp/1nd:fffe8079.json",
+            (
+                "jq '{l0:.l0, symbols:[.symbols[]|{ref:.ref,keys:(.keys|{layout,address,name,"
+                "summary,note}),links:.links}]}' tmp/fuel-map.json tmp/request-map.json"
+            ),
+            (
+                "jq -r 'input_filename as $file | .l0.accessors[] | "
+                'select(.modes | index("store")) '
+                "| [$file, .function, (.sites | tojson)] | @tsv' tmp/1nd:fffe8079.json"
+            ),
             "jq '.symbols[] | select(.ref | test(\"/ram$\")) | .ref' tmp/fuel-map.json",
             "jq '{location, l0}' tmp/jk00c:0003f240.json",
-            "jq -n --slurpfile a tmp/a.json --slurpfile b tmp/b.json "
-            "'[$a[0][], $b[0][]] | map({ref, table: .l0})'",
-            "jq '[.[] as $m | $m.accesses[] | {reader:.function_address,table:$m.table_address}]' "
-            "tmp/jk78c-table-reader-inventory.json",
+            (
+                "jq -n --slurpfile a tmp/a.json --slurpfile b tmp/b.json "
+                "'[$a[0][], $b[0][]] | map({ref, table: .l0})'"
+            ),
+            (
+                "jq '[.[] as $m | $m.accesses[] | "
+                "{reader:.function_address,table:$m.table_address}]' "
+                "tmp/jk78c-table-reader-inventory.json"
+            ),
             "jq -nr --arg layout l0 --argjson count 1 '{$layout, $count, mode: .include}'",
             "jq -n '$ARGS' --args kb/names.csv l0",
             "jq -f open.jq tmp/a.json",
@@ -834,8 +874,11 @@ read = "open"
 
     def test_exit_statuses_are_not_file_operands(self):
         for command in (
-            'for ref in 1nd:fffe945f 1nd:fffe9460; do uv run --frozen kb at "$ref" --json --full '
-            '> "tmp/$ref.json" || exit $?; done',
+            (
+                "for ref in 1nd:fffe945f 1nd:fffe9460; do "
+                'uv run --frozen kb at "$ref" --json --full '
+                '> "tmp/$ref.json" || exit $?; done'
+            ),
             "uv run kb brief || exit $?",
             "test -f open.txt || return 1",
         ):
@@ -917,8 +960,10 @@ read = "open"
         ] + [
             "import os\n" + prelude + "for t in ['names.csv']:\n    pass\n"
             "print(open(os.path.join(d, t)).read(), 'l0')",
-            "d = ''.join(['k', 'b', '/names.csv'])\nt = 'zz.txt'\nt *= 0\nt += d\n"
-            "print(open(t).read(), 'l0')",
+            (
+                "d = ''.join(['k', 'b', '/names.csv'])\nt = 'zz.txt'\nt *= 0\nt += d\n"
+                "print(open(t).read(), 'l0')"
+            ),
             "t = 'zz.txt'\nfor t in ['kb/names.csv']:\n    pass\nprint(open(t).read())",
             "for t in ['kb/names.csv']:\n    open(t)",
             "for print in [open]:\n    print('kb/names.csv')",
@@ -926,8 +971,10 @@ read = "open"
             + prelude
             + "sys.modules['__main__'].__dict__['t'] = 'names.csv'\n"
             + read,
-            "import sys\nt = 'zz.txt'\nsys.modules['__main__'].__dict__['t'] = 'kb/names.csv'\n"
-            "print(open(t).read())",
+            (
+                "import sys\nt = 'zz.txt'\nsys.modules['__main__'].__dict__['t'] = 'kb/names.csv'\n"
+                "print(open(t).read())"
+            ),
         ]
         for program in programs:
             with self.subTest(program=program):
@@ -935,43 +982,80 @@ read = "open"
 
     def test_python_data_forms_pass_and_dynamic_reads_of_protected_programs_refuse(self):
         for command in (
-            'python3 -c "import csv, json\nfrom pathlib import Path\n'
-            "rows = list(csv.DictReader(open('tmp/operands.csv')))\n"
-            "out = [{'kind': 'l0', 'at': row['site'].replace('0x', '', 1)} for row in rows]\n"
-            "Path('tmp/bindings.toml').write_text(json.dumps(out))\"",
-            "python3 -c \"import json; ops = json.load(open('tmp/ops.json')); "
-            "print([op['ref'].replace('/', '_') for op in ops], 'l0')\"",
-            "python3 -c \"from pathlib import Path; print(Path('tmp', 'a-code.txt').read_text(), 'l0')\"",
-            "python3 -c \"import csv; csv.writer(open('tmp/out.csv', 'w')).writerows([['l0', 'x']])\"",
+            (
+                'python3 -c "import csv, json\nfrom pathlib import Path\n'
+                "rows = list(csv.DictReader(open('tmp/operands.csv')))\n"
+                "out = [{'kind': 'l0', 'at': row['site'].replace('0x', '', 1)} for row in rows]\n"
+                "Path('tmp/bindings.toml').write_text(json.dumps(out))\""
+            ),
+            (
+                "python3 -c \"import json; ops = json.load(open('tmp/ops.json')); "
+                "print([op['ref'].replace('/', '_') for op in ops], 'l0')\""
+            ),
+            (
+                'python3 -c "from pathlib import Path; '
+                "print(Path('tmp', 'a-code.txt').read_text(), 'l0')\""
+            ),
+            (
+                'python3 -c "import csv; '
+                "csv.writer(open('tmp/out.csv', 'w')).writerows([['l0', 'x']])\""
+            ),
         ):
             with self.subTest(command=command):
                 self.assertIsNone(self.denied("Bash", command=command))
         for command in (
             # A dynamic read in a program that names a protected reference
             # may reach a guarded file through a link or a namespace.
-            'python3 -c "import csv\nfrom pathlib import Path\n'
-            "for row in csv.DictReader(open('tmp/operands.csv')):\n"
-            "    print(Path('tmp/jk78c-' + row['reader'] + '-code.txt').read_text(), 'l0')\"",
-            "python3 -c \"import json; ops = json.load(open('tmp/ops.json')); "
-            "[print(json.load(open('tmp/' + op['ref'].replace('/', '_') + '.json'))['l0']) "
-            'for op in ops]"',
-            'python3 -c "from pathlib import Path; '
-            "print([Path('tmp', f'{name}-code.txt').read_text() for name in ['a', 'l0']])\"",
-            "ln -s ../kb/names.csv tmp/x/zz.txt && mv tmp/x/zz.txt tmp/zz.txt && "
-            "python3 -c \"d = ''.join(['tm', 'p']); print(open(d + '/zz.txt').read(), 'l0')\"",
-            "ln -s .. tmp/up && ln -s up/kb/names.csv tmp/zz.txt && "
-            "python3 -c \"d = ''.join(['tm', 'p']); print(open(d + '/zz.txt').read(), 'l0')\"",
+            (
+                'python3 -c "import csv\nfrom pathlib import Path\n'
+                "for row in csv.DictReader(open('tmp/operands.csv')):\n"
+                "    print(Path('tmp/jk78c-' + row['reader'] + '-code.txt').read_text(), 'l0')\""
+            ),
+            (
+                "python3 -c \"import json; ops = json.load(open('tmp/ops.json')); "
+                "[print(json.load(open('tmp/' + op['ref'].replace('/', '_') + '.json'))['l0']) "
+                'for op in ops]"'
+            ),
+            (
+                'python3 -c "from pathlib import Path; '
+                "print([Path('tmp', f'{name}-code.txt').read_text() for name in ['a', 'l0']])\""
+            ),
+            (
+                "ln -s ../kb/names.csv tmp/x/zz.txt && mv tmp/x/zz.txt tmp/zz.txt && "
+                "python3 -c \"d = ''.join(['tm', 'p']); print(open(d + '/zz.txt').read(), 'l0')\""
+            ),
+            (
+                "ln -s .. tmp/up && ln -s up/kb/names.csv tmp/zz.txt && "
+                "python3 -c \"d = ''.join(['tm', 'p']); print(open(d + '/zz.txt').read(), 'l0')\""
+            ),
             "python3 -c \"import sys; print(open('tmp/' + sys.argv[1] + '.toml').read(), 'l0')\" x",
-            "python3 -c \"import json; name = json.load(open('tmp/a.json'))['l0']; "
-            "print(open(name + 'names.csv').read())\"",
-            'python3 -c "import json\nfrom pathlib import Path\n'
-            "for ref in json.load(open('tmp/ops.json')):\n    Path('tmp/' + ref + '.json').write_text('l0')\"",
-            "python3 -c \"import json; from pathlib import Path; name = json.load(open('tmp/a.json'))['l0']; "
-            "print(list(Path(name + '.json').iterdir()))\"",
-            "python3 -c \"import json; name = json.load(open('tmp/a.json'))['l0']; print(open('tmp/' + name).read())\"",
-            "python3 -c \"import json; name = json.load(open('tmp/a.json'))['l0']; print(open(name + '/..').read())\"",
+            (
+                "python3 -c \"import json; name = json.load(open('tmp/a.json'))['l0']; "
+                "print(open(name + 'names.csv').read())\""
+            ),
+            (
+                'python3 -c "import json\nfrom pathlib import Path\n'
+                "for ref in json.load(open('tmp/ops.json')):\n"
+                "    Path('tmp/' + ref + '.json').write_text('l0')\""
+            ),
+            (
+                'python3 -c "import json; from pathlib import Path; '
+                "name = json.load(open('tmp/a.json'))['l0']; "
+                "print(list(Path(name + '.json').iterdir()))\""
+            ),
+            (
+                "python3 -c \"import json; name = json.load(open('tmp/a.json'))['l0']; "
+                "print(open('tmp/' + name).read())\""
+            ),
+            (
+                "python3 -c \"import json; name = json.load(open('tmp/a.json'))['l0']; "
+                "print(open(name + '/..').read())\""
+            ),
             "python3 -c \"import csv; print(list(csv.reader(open('kb/names.csv'))))\"",
-            "python3 -c \"from csv import DictReader; print(list(DictReader(open('tmp/a.csv'))), 'l0')\"",
+            (
+                'python3 -c "from csv import DictReader; '
+                "print(list(DictReader(open('tmp/a.csv'))), 'l0')\""
+            ),
             "python3 -c \"import os; os.replace('open.txt', 'defs/JK08A.xml')\"",
             "python3 -c \"from pathlib import Path; print(Path('.', 'kb/names.csv').read_text())\"",
         ):
@@ -1072,9 +1156,13 @@ class DecisionBudgetTest(GuardCase):
         signal.setitimer(signal.ITIMER_REAL, 30)
         self.addCleanup(signal.setitimer, signal.ITIMER_REAL, 0)
         outer = signal.getsignal(signal.SIGALRM)
+
+        def stalled_decide(*_):
+            time.sleep(0.3)
+
         with (
             mock.patch.object(project.hook, "DECISION_SECONDS", 0.2),
-            mock.patch.object(self.guard, "_decide", lambda *_: time.sleep(0.3)),
+            mock.patch.object(self.guard, "_decide", stalled_decide),
         ):
             reason = self.denied("Bash", command="cat open.txt")
         self.assertIn("more than 0.2 s to inspect", reason)
@@ -1095,6 +1183,7 @@ def test_unsupported_fallback_python_returns_a_deliberate_denial(tmp_path):
         capture_output=True,
         text=True,
         env={**os.environ, "KB_GUARD": "", "HOME": str(tmp_path)},
+        check=False,
     )
     assert result.returncode == 0 and result.stderr == ""
     decision = json.loads(result.stdout)["hookSpecificOutput"]
@@ -1118,6 +1207,7 @@ def test_missing_tomllib_returns_a_deliberate_denial(tmp_path):
         capture_output=True,
         text=True,
         env={**os.environ, "KB_GUARD": "", "HOME": str(tmp_path)},
+        check=False,
     )
     assert result.returncode == 0 and result.stderr == ""
     decision = json.loads(result.stdout)["hookSpecificOutput"]
@@ -1136,6 +1226,7 @@ def test_missing_tomllib_returns_a_deliberate_denial(tmp_path):
         capture_output=True,
         text=True,
         env={**os.environ, "KB_GUARD": "", "HOME": str(tmp_path)},
+        check=False,
     )
     assert agy_result.returncode == 0 and agy_result.stderr == ""
     agy_decision = json.loads(agy_result.stdout)

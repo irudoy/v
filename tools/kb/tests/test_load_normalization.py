@@ -1,10 +1,6 @@
 """Bind the cached BFS context, unsigned divider, byte cap, and publication."""
 
-import pytest
-from kb.model import SymbolKey
-
-from kb import compile, derive, repo, sh2
-from tools.kb.tests.stock_corruption import slice_byte_ids, slice_byte_samples
+from kb import derive, repo, sh2
 
 SLICES = (
     (0x9534, bytes.fromhex("6a5a")),

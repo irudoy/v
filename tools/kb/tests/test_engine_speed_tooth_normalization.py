@@ -1,9 +1,6 @@
 """Bind tooth normalization, sync selection, and fallback word width to stock."""
 
-import pytest
-from kb.model import SymbolKey
-
-from kb import compile, derive, repo, sh2
+from kb import derive, repo, sh2
 
 SLICES = (
     (

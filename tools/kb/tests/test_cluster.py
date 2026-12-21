@@ -1,5 +1,6 @@
 import unittest
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 from kb.repo import KbError
@@ -42,24 +43,23 @@ class ClusterMockGraphTest(unittest.TestCase):
     def _mock_graph(self, *, has_procedure=True):
         class FakeGraph:
             def run(self, query, **params):
+                result = []
                 if "MATCH (b:Kb:Entity {kind: 'block'})" in query:
-                    if params["key"] != "demo_blk/block":
-                        return []
-                    return [
-                        {
-                            "key": "demo_blk/block",
-                            "name": None,
-                            "title": "Demo block",
-                            "home": "7mfk",
-                            "summary": "Demo",
-                        }
-                    ]
-                if "CALL mg.procedures()" in query:
-                    if not has_procedure:
-                        return []
-                    return [{"name": params["name"], "is_write": False}]
-                if "kind: 'fn'" in query and "collect(DISTINCT" in query:
-                    return [
+                    if params["key"] == "demo_blk/block":
+                        result = [
+                            {
+                                "key": "demo_blk/block",
+                                "name": None,
+                                "title": "Demo block",
+                                "home": "7mfk",
+                                "summary": "Demo",
+                            }
+                        ]
+                elif "CALL mg.procedures()" in query:
+                    if has_procedure:
+                        result = [{"name": params["name"], "is_write": False}]
+                elif "kind: 'fn'" in query and "collect(DISTINCT" in query:
+                    result = [
                         {
                             "address": 0x1000,
                             "meaning": "demo_coord/fn",
@@ -84,10 +84,10 @@ class ClusterMockGraphTest(unittest.TestCase):
                             "maps": [],
                         },
                     ]
-                if "-[:CALL]->" in query and "NOT b.address IN" not in query:
-                    return [{"caller": 0x1000, "callee": 0x1020}]
-                if "space: 'ram'" in query and "total_funcs" in query:
-                    return [
+                elif "-[:CALL]->" in query and "NOT b.address IN" not in query:
+                    result = [{"caller": 0x1000, "callee": 0x1020}]
+                elif "space: 'ram'" in query and "total_funcs" in query:
+                    result = [
                         {
                             "address": 0xFFFF247C,
                             "symbol_key": "7mfk-ffff247c/ram",
@@ -128,30 +128,30 @@ class ClusterMockGraphTest(unittest.TestCase):
                             "rw_blocks": 1,
                         },
                     ]
-                if "a.modes AS modes" in query and "f.address IN $addrs" in query:
-                    return [
+                elif "a.modes AS modes" in query and "f.address IN $addrs" in query:
+                    result = [
                         {"func_addr": 0x1000, "ram_addr": 0xFFFF3000, "modes": ["write"]},
                         {"func_addr": 0x1020, "ram_addr": 0xFFFF3000, "modes": ["read"]},
                         {"func_addr": 0x1000, "ram_addr": 0xFFFF247C, "modes": ["write"]},
                         {"func_addr": 0x1040, "ram_addr": 0xFFFF247C, "modes": ["read"]},
                         {"func_addr": 0x1000, "ram_addr": 0xFFFF1071, "modes": ["read"]},
                     ]
-                if (
+                elif (
                     "community_detection.get_subgraph" in query
                     or "leiden_community_detection.get_subgraph" in query
                 ):
-                    return [
+                    result = [
                         {"address": 0x1000, "community": 7},
                         {"address": 0x1020, "community": 7},
                         {"address": 0x1040, "community": -1},
                     ]
-                return []
+                return result
 
         return FakeGraph()
 
     def test_block_clusters_clean_subgraph_and_excludes_flag_and_bus(self):
         ans = cluster.block(self._mock_graph(), "demo-blk", "7mfk")
-        data = ans.data
+        data = cast("dict[str, Any]", ans.data)
         self.assertEqual(data["function_count"], 3)
         self.assertEqual(len(data["clusters"]), 1)
         self.assertEqual(data["clusters"][0]["coordinators"][0]["name"], "demo_coord")
@@ -280,15 +280,19 @@ class SubblockCheckTest(unittest.TestCase):
 class LiveClusterGraphTest(unittest.TestCase):
     def test_large_blocks_partition_cleanly_and_deterministically(self):
         with reader.graph_session() as g:
-            curated = cluster.block(g, "ignition-timing", "7mfk").data
-            auto_first = cluster.block(g, "ignition-timing", "7mfk", auto=True).data
-            auto_second = cluster.block(g, "ignition-timing", "7mfk", auto=True).data
-            fcl = cluster.block(g, "fuel-closed-loop", "7mfk").data
-            inj_out = cluster.block(g, "injector-output", "7mfk").data
-            jk78c_ign = cluster.block(g, "ignition-timing", "jk78c").data
-            jk78c_af = cluster.block(g, "airflow-load", "jk78c").data
-            vvel_1nd = cluster.block(g, "vvel", "1nd").data
-            fc_jk00d = cluster.block(g, "fuel-cut", "jk00d").data
+            curated = cast("dict[str, Any]", cluster.block(g, "ignition-timing", "7mfk").data)
+            auto_first = cast(
+                "dict[str, Any]", cluster.block(g, "ignition-timing", "7mfk", auto=True).data
+            )
+            auto_second = cast(
+                "dict[str, Any]", cluster.block(g, "ignition-timing", "7mfk", auto=True).data
+            )
+            fcl = cast("dict[str, Any]", cluster.block(g, "fuel-closed-loop", "7mfk").data)
+            inj_out = cast("dict[str, Any]", cluster.block(g, "injector-output", "7mfk").data)
+            jk78c_ign = cast("dict[str, Any]", cluster.block(g, "ignition-timing", "jk78c").data)
+            jk78c_af = cast("dict[str, Any]", cluster.block(g, "airflow-load", "jk78c").data)
+            vvel_1nd = cast("dict[str, Any]", cluster.block(g, "vvel", "1nd").data)
+            fc_jk00d = cast("dict[str, Any]", cluster.block(g, "fuel-cut", "jk00d").data)
         self.assertTrue(curated["curated"])
         self.assertEqual(curated["isolated"], [])
         self.assertEqual(sum(c["size"] for c in curated["clusters"]), curated["function_count"])

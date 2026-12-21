@@ -3,15 +3,25 @@ import copy
 import csv
 import hashlib
 import io
-import tomllib
 import unittest
+from typing import Any, cast
 from unittest import mock
 
 import pytest
 from kb.adapters import files as file_adapter
 from kb.repo import KbError
 
-from kb import adapters, catalog, cli, compile, convert, ledger_projection, repo, store, write
+from kb import (
+    adapters,
+    catalog,
+    cli,
+    convert,
+    ledger_projection,
+    repo,
+    store,
+    write,
+)
+from kb import compile as kb_compile
 from tools.kb.tests import selector_sources
 
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses", "source_order")
@@ -55,7 +65,7 @@ def isolated_model(reuse_kb_source_parses, tmp_path_factory):
     text = ",".join(catalog.COLUMNS) + "\n"
     path.write_text(text, encoding="utf-8")
     hashes[catalog.PATH.as_posix()] = hashlib.sha256(text.encode()).hexdigest()
-    model = compile.build(root, order=(file_adapter,))
+    model = kb_compile.build(root, order=cast("Any", (file_adapter,)))
     assert model.stash["ledger_rows"] and write._issues(model) == {}
     before = convert.dump(model)
     documents = {path: store.load(root, path) for path in (STATE_PATH, FUNCTION_PATH)}
@@ -90,7 +100,7 @@ def source_order(request, monkeypatch, preserved_full_models):
 STATE, FUNCTION = "knock_timing_state/ram", "knock_function/fn"
 STATE_PATH = store.path_of("ram", "knock_timing_state")
 FUNCTION_PATH = store.path_of("fn", "knock_function")
-OPS = [
+OPS: list[dict[str, Any]] = [
     {
         "cmd": "select",
         "meaning": STATE,
@@ -129,7 +139,7 @@ class SelectTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.documents = {path: store.load(repo.ROOT, path) for path in (STATE_PATH, FUNCTION_PATH)}
-        for path, op in zip((STATE_PATH, FUNCTION_PATH), OPS):
+        for path, op in zip((STATE_PATH, FUNCTION_PATH), OPS, strict=True):
             [marker] = [
                 entry
                 for entry in cls.documents[path]["ledger"]
@@ -142,7 +152,7 @@ class SelectTest(unittest.TestCase):
 
     @staticmethod
     def model(documents, root=repo.ROOT):
-        return compile.build(
+        return kb_compile.build(
             root,
             {
                 path: store.render(path.parent.name, document)
@@ -179,7 +189,7 @@ class SelectTest(unittest.TestCase):
         change, texts, result = self.plan(*OPS)
         self.assertEqual(set(texts), {STATE_PATH, FUNCTION_PATH})
         expected = copy.deepcopy(self.documents)
-        for path, op in zip((STATE_PATH, FUNCTION_PATH), OPS):
+        for path, op in zip((STATE_PATH, FUNCTION_PATH), OPS, strict=True):
             self.marker(expected[path], op)["dependency"].append(op["dependency"])
             self.assertEqual(texts[path], store.render(path.parent.name, expected[path]))
         self.assertEqual(change.removed, set())
@@ -488,7 +498,7 @@ class SelectTest(unittest.TestCase):
                 self.assertIn("contradicts", self.refused(OPS[0], later))
 
     def test_a_late_refusal_writes_no_file_or_graph(self):
-        original_build = compile.build
+        original_build = kb_compile.build
         with (
             mock.patch.object(write.lock, "held", return_value=contextlib.nullcontext()),
             mock.patch.object(write.graph, "fresh", return_value=contextlib.nullcontext()),
