@@ -15,14 +15,13 @@ relocated ROM.
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
 import os
-from pathlib import Path
 import re
 import sys
 import tempfile
 import traceback
-
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL_DIR = Path(__file__).resolve().parent
@@ -31,15 +30,8 @@ if str(ROOT) not in sys.path:
 if str(TOOL_DIR) not in sys.path:
     sys.path.insert(0, str(TOOL_DIR))
 
-from patches import apply_map_switching
-from patches import map_switching_assembly as assembly_model
-from patches import map_switching_compose as composer
-from patches import map_switching_layout as layout_model
-from patches import runtime_targets
-from execution_report import stage
-from elf_storage_layout import ELFStorageError, require_separate_storage
-
 import _verify_map_switching_consumers as _consumers
+import _verify_map_switching_coverage as _coverage
 from _verify_map_switching_consumers import (
     AS,
     DRIVER_TEXT_BASE,
@@ -105,7 +97,6 @@ from _verify_map_switching_consumers import (
     verify_throttle_cluster_binding,
     verify_throttle_scalar_consumer_binding,
 )
-import _verify_map_switching_coverage as _coverage
 from _verify_map_switching_coverage import (
     ADAPTER_COVERAGE_UNITS,
     PC_COVERAGE_UNITS,
@@ -119,7 +110,13 @@ from _verify_map_switching_coverage import (
     _trace_successor,
     read_pc_trace,
 )
+from elf_storage_layout import ELFStorageError, require_separate_storage
+from execution_report import stage
 
+from patches import apply_map_switching, runtime_targets
+from patches import map_switching_assembly as assembly_model
+from patches import map_switching_compose as composer
+from patches import map_switching_layout as layout_model
 
 EXPECTED_SIMULATOR_VERSION = "16.3"
 EXPECTED_COMPOSITION_SHA256 = "9ec07b2c237f4464233fd3402b9b1336dd0a0a88a87003895f49ce443e651865"

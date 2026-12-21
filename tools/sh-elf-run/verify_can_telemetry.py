@@ -6,11 +6,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
-from pathlib import Path
 import re
 import sys
 import tempfile
-
+from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
 if str(TOOL_DIR) not in sys.path:
@@ -20,10 +19,8 @@ ROOT = TOOL_DIR.parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-import verify_map_switching as base_verifier
 import verify_launch_control as launch_verifier
-from elf_storage_layout import ELFStorageError, require_separate_storage
-
+import verify_map_switching as base_verifier
 from _verify_can_telemetry_coverage import (
     CAN_COVERAGE_UNITS,
     CAPTURE_MEASURED_REGIONS,
@@ -41,17 +38,19 @@ from _verify_can_telemetry_coverage import (
     require_wrapper_coverage,
     require_wrapper_instruction_bytes,
 )
+from elf_storage_layout import ELFStorageError, require_separate_storage
 
-from patches import can_telemetry_assembly
-from patches import can_telemetry_compose
-from patches import can_telemetry_layout
-from patches import can_telemetry_locks
-from patches import can_telemetry_profile
-from patches import map_switching_assembly
-from patches import map_switching_layout
-from patches import launch_control_assembly
-from patches import launch_control_layout
-
+from patches import (
+    can_telemetry_assembly,
+    can_telemetry_compose,
+    can_telemetry_layout,
+    can_telemetry_locks,
+    can_telemetry_profile,
+    launch_control_assembly,
+    launch_control_layout,
+    map_switching_assembly,
+    map_switching_layout,
+)
 
 HARNESS_ISR_RETURNS = 5
 HARNESS_SOURCE = TOOL_DIR / "can_telemetry_harness.c"

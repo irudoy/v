@@ -12,8 +12,8 @@ from __future__ import annotations
 
 import bisect
 import csv
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Iterable
 
 from kb import repo, sh2
 from kb._l0_store_ranges import (  # noqa: F401
@@ -30,7 +30,6 @@ from kb._l0_store_ranges import (  # noqa: F401
     TOMBSTONE_READ,
     L0StoreError,
     Reference,
-    _RangeIndex,
     _addr_in_span,
     _flow_ref_target,
     _is_delayed,
@@ -41,6 +40,7 @@ from kb._l0_store_ranges import (  # noqa: F401
     _opcode_tables,
     _parse_addr,
     _pool_read_target,
+    _RangeIndex,
     _step_at,
     _synthesized_ref,
     _validate_ranges_bounds,

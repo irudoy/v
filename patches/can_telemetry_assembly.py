@@ -4,21 +4,17 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import sys
 import tomllib
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry
+from patches import can_telemetry, can_telemetry_profile, target_symbols
 from patches import can_telemetry_layout as layout_model
-from patches import can_telemetry_profile
 from patches import map_switching_assembly as common
-from patches import target_symbols
-
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("can-telemetry-payloads.toml")
 SOURCE_LABELS = {

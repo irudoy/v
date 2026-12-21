@@ -20,32 +20,32 @@ repository or in a path that Git ignores.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import hashlib
 import json
-from pathlib import Path
 import sys
-
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import apply_map_switching
-from patches import build_rom
-from patches import byte_diff
-from patches import calibration_file
-from patches import calibration_ranges
-from patches import can_telemetry
-from patches import extract_calibration
-from patches import map_switching_cruise_free
-from patches import map_switching_eeprom
-from patches import launch_control
-from patches import live_tuning
-from patches import rom_checksums
-from patches import rotational_idle
-from patches import runtime_targets
-
+from patches import (
+    apply_map_switching,
+    build_rom,
+    byte_diff,
+    calibration_file,
+    calibration_ranges,
+    can_telemetry,
+    extract_calibration,
+    launch_control,
+    live_tuning,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+    rom_checksums,
+    rotational_idle,
+    runtime_targets,
+)
 
 MANIFEST_SCHEMA_VERSION = 1
 TOOL_NAME = "patches/apply_calibration.py"

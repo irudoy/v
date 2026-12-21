@@ -1,14 +1,14 @@
 """Reload announcements and lock state without a live graph."""
 
-from contextlib import nullcontext
 import json
+from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from kb.repo import KbError
 
 from kb import graph, lock
-from kb.repo import KbError
 
 
 @pytest.mark.parametrize("held", [False, True])

@@ -244,7 +244,7 @@ class DemoGenerator:
         offset = 1
         wave = (math.sin(elapsed * 1.1) + 1.0) / 2.0
         for width, addr in self.watch_groups[sub]:
-            raw = int(round(((addr & 0xFF) + 100.0 * wave))) & ((1 << (8 * width)) - 1)
+            raw = int(round((addr & 0xFF) + 100.0 * wave)) & ((1 << (8 * width)) - 1)
             payload[offset : offset + width] = raw.to_bytes(width, "big")
             offset += width
         return FrameRecord(self.can_id + self._watch_offset, bytes(payload), elapsed)

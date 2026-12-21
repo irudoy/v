@@ -1,8 +1,8 @@
 """Document I/O, home tracking, and argument validation methods for `kb.write.Change`."""
 
 import difflib
-from pathlib import Path
 import random
+from pathlib import Path
 
 from kb import names, refs, repo, store, vocab
 from kb._write_helpers import PROSE

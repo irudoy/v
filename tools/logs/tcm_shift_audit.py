@@ -59,17 +59,19 @@ from __future__ import annotations
 
 import argparse
 import csv
-from pathlib import Path
 import statistics
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import can_telemetry  # noqa: E402
-from tools.logs import mlg_relation_audit  # noqa: E402
-from tools.logs import peak_trc_audit  # noqa: E402
+from tools.logs import (
+    can_telemetry,
+    mlg_relation_audit,
+    peak_trc_audit,
+)
 from tools.logs.tcm_shift_analyze import audit_capture  # noqa: E402
 from tools.logs.tcm_shift_capture import (  # noqa: E402
     ACTUAL_ID,
@@ -149,9 +151,9 @@ from tools.logs.tcm_shift_code import (  # noqa: E402
     shift_code_index,
 )
 from tools.logs.telemetry_model import (  # noqa: E402
+    RPM_PER_COUNT,
     DashboardModel,
     FrameRecord,
-    RPM_PER_COUNT,
 )
 from tools.logs.torque_scale_audit import FULL_PEDAL_APP1, RE5R05A_RATIOS  # noqa: E402
 

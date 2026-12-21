@@ -13,12 +13,12 @@ parity and execution of every entry point.
 from __future__ import annotations
 
 import argparse
-from dataclasses import replace
 import hashlib
 import os
-from pathlib import Path
 import sys
 import tempfile
+from dataclasses import replace
+from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
 if str(TOOL_DIR) not in sys.path:

@@ -14,10 +14,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
-from pathlib import Path
 import sys
 import tempfile
-
+from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
 if str(TOOL_DIR) not in sys.path:
@@ -31,16 +30,17 @@ import verify_can_telemetry as ct_verifier
 import verify_map_switching as base_verifier
 from elf_storage_layout import ELFStorageError, require_separate_storage
 
-from patches import can_telemetry_assembly
-from patches import can_telemetry_layout
-from patches import launch_control_assembly
-from patches import launch_control_layout
-from patches import map_switching_assembly
-from patches import map_switching_layout
-from patches import rotational_idle_assembly
-from patches import rotational_idle_compose
-from patches import rotational_idle_layout
-
+from patches import (
+    can_telemetry_assembly,
+    can_telemetry_layout,
+    launch_control_assembly,
+    launch_control_layout,
+    map_switching_assembly,
+    map_switching_layout,
+    rotational_idle_assembly,
+    rotational_idle_compose,
+    rotational_idle_layout,
+)
 
 HARNESS_SOURCE = TOOL_DIR / "rotational_idle_harness.c"
 COMPOSED_STARTUP_HARNESS_SOURCE = TOOL_DIR / "composed_startup_harness.c"

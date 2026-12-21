@@ -6,17 +6,14 @@ import csv
 import hashlib
 import json
 import math
-from pathlib import Path
 import re
 import sys
 import tomllib
+from pathlib import Path
 
-from patches import rom_address_profiles
-from patches import rom_checksums
-from patches import runtime_targets
+from patches import rom_address_profiles, rom_checksums, runtime_targets
 from tools import rom_homology
 from tools.mapkit import rom_defs_pack
-
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST_DIR = Path(__file__).with_name("roms")
@@ -406,7 +403,7 @@ def expand_manifest_values(values):
     all_indexes = [
         index for index, value in enumerate(values) if str(value).strip().lower() == "all"
     ]
-    if not values or all_indexes == [0] and len(values) == 1:
+    if not values or (all_indexes == [0] and len(values) == 1):
         return list(registered_manifests())
     if all_indexes:
         raise ModelError("ROM selection 'all' cannot be combined with explicit manifests")

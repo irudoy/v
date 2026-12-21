@@ -6,10 +6,11 @@ scripts or inside the external ``tools/nulz_vq_plugin`` package for ``nulz``.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import logging
 import time
-from typing import Any, Callable, Protocol, runtime_checkable
+from collections.abc import Callable
+from dataclasses import dataclass
+from typing import Any, Protocol, runtime_checkable
 
 log = logging.getLogger("hitachi_flasher.isotp")
 
@@ -586,19 +587,19 @@ def open_python_can_transport(
 
 
 __all__ = [
-    "CanFrame",
     "DEFAULT_FUNC_ID",
     "DEFAULT_RX_ID",
     "DEFAULT_TX_ID",
     "FS_CTS",
     "FS_OVERFLOW",
     "FS_WAIT",
-    "IsoTpTransport",
     "NRC_RESPONSE_PENDING",
     "PCI_CF",
     "PCI_FC",
     "PCI_FF",
     "PCI_SF",
+    "CanFrame",
+    "IsoTpTransport",
     "PduTransport",
     "PythonCanBusAdapter",
     "RawCanBus",

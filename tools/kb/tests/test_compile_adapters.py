@@ -1,15 +1,15 @@
 import copy
 import textwrap
 import tomllib
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 
 import pytest
-
-from kb import adapters, checks, compile, names, repo, vocab
 from kb.adapters import architecture, definitions, native, overrides, signals, telemetry
 from kb.model import Builder, Ref, SymbolKey
 from kb.repo import KbError
+
+from kb import adapters, checks, compile, names, repo, vocab
 
 
 def model():

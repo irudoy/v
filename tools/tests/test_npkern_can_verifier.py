@@ -1,11 +1,10 @@
-import importlib.util
 import hashlib
-from pathlib import Path
+import importlib.util
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
-
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = ROOT / "tools" / "sh-elf-run" / "verify_npkern_can.py"

@@ -17,18 +17,19 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from dataclasses import dataclass
-from functools import lru_cache
+from functools import cache, lru_cache
 from itertools import chain
 
-from patches import can_telemetry_compose
-from patches import map_switching_compose
-from patches import map_switching_layout
-from patches import launch_control_compose
-from patches import live_tuning_compose
-from patches import rom_checksums
-from patches import rotational_idle_compose
-from patches import runtime_targets
-
+from patches import (
+    can_telemetry_compose,
+    launch_control_compose,
+    live_tuning_compose,
+    map_switching_compose,
+    map_switching_layout,
+    rom_checksums,
+    rotational_idle_compose,
+    runtime_targets,
+)
 
 WINDOW_START = map_switching_layout.COMPATIBLE_CALIBRATION_START
 WINDOW_END = map_switching_layout.COMPATIBLE_CALIBRATION_END
@@ -188,7 +189,7 @@ def build_ranges(target):
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def load(rom):
     """Return the calibration ranges of a registered ROM."""
     return build_ranges(runtime_targets.load_runtime_target(rom))

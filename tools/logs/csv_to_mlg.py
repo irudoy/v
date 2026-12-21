@@ -4,14 +4,15 @@
 from __future__ import annotations
 
 import argparse
-from datetime import date, datetime, time
 import math
 import os
-from pathlib import Path
 import struct
 import sys
 import tempfile
-from typing import BinaryIO, Iterator
+from collections.abc import Iterator
+from datetime import date, datetime, time
+from pathlib import Path
+from typing import BinaryIO
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[2]

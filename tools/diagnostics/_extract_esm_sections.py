@@ -37,7 +37,7 @@ def structured_section(text: str, kind: str) -> str:
     lines = text.splitlines()
     starts = []
     for index, line in enumerate(lines):
-        match = MODE_HEADING_RE.match(lines[index])
+        match = MODE_HEADING_RE.match(line)
         heading = match.group(1).strip() if match else ""
         canonical_heading = heading.replace("MIONITOR", "MONITOR")
         if (

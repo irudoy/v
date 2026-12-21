@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import math
 import sys
-from typing import Any, Mapping
+from collections.abc import Mapping
+from typing import Any
 
 from nulz.sdk import (
     LiveSyncState,
@@ -13,10 +14,10 @@ from nulz.sdk import (
 )
 
 from .live_tuning_types import (
-    _VqSlotAllocation,
     _extract_rom_ltcf_fingerprint,
     _status_name,
     _status_or_none,
+    _VqSlotAllocation,
 )
 
 _NULZ_ENV_REFS = (
@@ -174,7 +175,7 @@ class _VqLiveTuningLifecycleMixin:
                 and (ram_addr - self._pool_base) + length <= self._pool_size
             ):
                 pool_off = ram_addr - self._pool_base
-            elif 0 <= ram_addr and ram_addr + length <= self._pool_size:
+            elif ram_addr >= 0 and ram_addr + length <= self._pool_size:
                 pool_off = ram_addr
             else:
                 raise LiveTuningError(
@@ -438,8 +439,7 @@ class _VqLiveTuningLifecycleMixin:
     def unmap_item(self, item_id: str) -> LiveTuningStatus:
         """Unmap an allocation by vendor-neutral ``item_id`` (``slot:<N>``)."""
         raw = str(item_id).strip()
-        if raw.startswith("slot:"):
-            raw = raw[5:]
+        raw = raw.removeprefix("slot:")
         try:
             slot = int(raw)
         except ValueError as exc:

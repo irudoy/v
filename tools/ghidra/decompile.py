@@ -5,20 +5,21 @@ A failed preparation, decompiler, requested output, or promotion preserves it.
 """
 
 import argparse
-from contextlib import contextmanager
 import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
+from contextlib import contextmanager
+from pathlib import Path
 
-from kb import repo
 from kb.repo import KbError
+
 from kb import ghidra_preparation as preparation
+from kb import repo
 from tools.ghidra import program_name
 
 
@@ -101,7 +102,7 @@ def decompile(
         raise KbError("requested entries must be 32-bit hexadecimal addresses", code=2)
     entries = tuple(dict.fromkeys(f"{value:08x}" for value in values))
     target = Path(outdir or Path(project_dir) / f"export-{rom_key}").expanduser().absolute()
-    if target.is_symlink() or target.exists() and not target.is_dir():
+    if target.is_symlink() or (target.exists() and not target.is_dir()):
         raise KbError(f"{target}: code cache must be a nonsymlink directory")
     layout = next((item for item in repo.layouts(root).values() if item.image == rom_key), None)
     prepared = preparation.plan(layout.id, root) if layout else None

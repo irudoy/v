@@ -1,7 +1,7 @@
 """LinkGraph, `kb impact`, and `kb path` implementation for `kb.read`."""
 
-from collections import defaultdict, deque
 import math
+from collections import defaultdict, deque
 
 from kb import carriers, refs, repo, targets
 from kb._read_format import (
@@ -99,7 +99,7 @@ class LinkGraph:
         """(parent, child, category, fact) of a link, or None."""
         owner, kind, to = row["a"], row["type"], row["b"]
         roles = set(row["role"] or ())
-        if kind not in FORWARD or kind == "DEPENDS" and roles & SYMMETRIC_ROLES:
+        if kind not in FORWARD or (kind == "DEPENDS" and roles & SYMMETRIC_ROLES):
             return None
         if kind == "DEPENDS":
             if roles & TO_DEPENDS_ROLES:

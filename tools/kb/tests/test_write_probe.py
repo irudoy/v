@@ -1,18 +1,18 @@
 import contextlib
 import io
-from pathlib import Path
 import re
 import tempfile
 import tomllib
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import pytest
-
-from kb import adapters, checks, cli, compile, l0, names, repo, store, write
 from kb.adapters import files as file_adapter
 from kb.model import SymbolKey
 from kb.repo import KbError
+
+from kb import adapters, checks, cli, compile, l0, names, repo, store, write
 from tools.kb.tests import writer_sources
 from tools.kb.tests.write_test_support import (
     SPEC,

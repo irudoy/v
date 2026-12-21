@@ -7,26 +7,27 @@ the spans of the current layout.
 """
 
 from dataclasses import replace
-from functools import lru_cache
+from functools import cache, lru_cache
 from unittest import mock
 
 import pytest
 
-from patches import apply_calibration
-from patches import build_rom
-from patches import byte_diff
-from patches import calibration_ranges
-from patches import can_telemetry
-from patches import extract_calibration
-from patches import launch_control
-from patches import map_switching_cruise_free
-from patches import map_switching_eeprom
-from patches import preflash
-from patches import rom_checksums
-from patches import runtime_endpoints
-from patches import runtime_targets
+from patches import (
+    apply_calibration,
+    build_rom,
+    byte_diff,
+    calibration_ranges,
+    can_telemetry,
+    extract_calibration,
+    launch_control,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+    preflash,
+    rom_checksums,
+    runtime_endpoints,
+    runtime_targets,
+)
 from patches.tests import rolling_endpoint_images as endpoint_images
-
 
 pytestmark = pytest.mark.slow
 
@@ -274,12 +275,12 @@ SCHEMA_3_UNITS = (
 SCHEMA_4 = "schema-4-uniform-gain"
 
 
-@lru_cache(maxsize=None)
+@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
 
-@lru_cache(maxsize=None)
+@cache
 def built(rom):
     return build_rom.build_image(target(rom).stock_image.data, source_name=f"{rom} stock").data
 
@@ -755,11 +756,13 @@ def test_state_6_7_arbiter_endpoint_is_recognized_under_telemetry():
 
 
 def test_telemetry_over_an_unflagged_historical_endpoint_is_rejected():
-    with mock.patch.object(
-        runtime_endpoints, "TELEMETRY_LOWER_ROLLING_STATES", frozenset({"current"})
+    with (
+        mock.patch.object(
+            runtime_endpoints, "TELEMETRY_LOWER_ROLLING_STATES", frozenset({"current"})
+        ),
+        pytest.raises(extract_calibration.ExtractionError, match="not layered"),
     ):
-        with pytest.raises(extract_calibration.ExtractionError, match="not layered"):
-            extract(state_6_7_arbiter_image())
+        extract(state_6_7_arbiter_image())
 
 
 def test_pre_feedback_indicator_endpoint_is_recognized():

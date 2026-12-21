@@ -6,13 +6,12 @@ specification" Rev. 0.94 by Philip Tobin: byte offsets, field widths, the
 """
 
 import io
-from pathlib import Path
 import struct
 import tempfile
 import unittest
+from pathlib import Path
 
 from tools.logs import mlvlg
-
 
 HEADER_FIELDS = (
     mlvlg.FieldSpec("Date", "s", "Time", mlvlg.MLG_U32, mlvlg.MLG_DATE, 1.0, 0.0, 0),

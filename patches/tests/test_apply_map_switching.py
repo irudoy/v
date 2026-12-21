@@ -1,21 +1,22 @@
 import contextlib
 import io
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
+from patches import (
+    apply_can_telemetry,
+    apply_launch_control,
+    launch_control,
+    launch_control_compose,
+)
 from patches import apply_map_switching as patcher
-from patches import apply_can_telemetry
-from patches import apply_launch_control
 from patches import jk08a_checksums as checksums
-from patches import launch_control
-from patches import launch_control_compose
 from patches import map_switching_compose as composer
 from patches import map_switching_layout as layout_model
 from tools.mapkit import rom as romkit
-
 
 ROOT = Path(__file__).resolve().parents[2]
 STOCK = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
@@ -206,9 +207,9 @@ class ApplyMapSwitchingTest(unittest.TestCase):
                     mock.patch.object(module, "patch_image", return_value=result),
                     contextlib.redirect_stdout(io.StringIO()),
                     contextlib.redirect_stderr(error),
+                    self.assertRaises(SystemExit) as stopped,
                 ):
-                    with self.assertRaises(SystemExit) as stopped:
-                        module.main([str(input_path), "--output", str(output)])
+                    module.main([str(input_path), "--output", str(output)])
                 self.assertEqual(stopped.exception.code, 2)
                 self.assertIn("artifact differs", error.getvalue())
                 self.assertEqual(set(Path(directory).iterdir()), {input_path, sidecar})

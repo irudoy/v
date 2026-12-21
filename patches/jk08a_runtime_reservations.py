@@ -3,30 +3,30 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from functools import lru_cache
-from itertools import chain
-from pathlib import Path
 import sys
 import tomllib
-
+from dataclasses import dataclass
+from functools import cache, lru_cache
+from itertools import chain
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry_compose
-from patches import can_telemetry_layout
+from patches import (
+    can_telemetry_compose,
+    can_telemetry_layout,
+    launch_control_compose,
+    launch_control_layout,
+    live_tuning_compose,
+    live_tuning_layout,
+    map_switching_compose,
+    map_switching_layout,
+    rotational_idle_compose,
+    rotational_idle_layout,
+)
 from patches import jk08a_checksums as checksums
-from patches import map_switching_compose
-from patches import map_switching_layout
-from patches import launch_control_compose
-from patches import launch_control_layout
-from patches import live_tuning_compose
-from patches import live_tuning_layout
-from patches import rotational_idle_compose
-from patches import rotational_idle_layout
-
 
 DEFAULT_MANIFEST = Path(__file__).with_name("jk08a-runtime-reservations.toml")
 OWNERS = frozenset(
@@ -103,7 +103,7 @@ def load_ledger(path=DEFAULT_MANIFEST):
     return _load_ledger_cached(path.resolve(), key)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_ledger_cached(path, _deps_key):
     with path.open("rb") as source:
         raw = tomllib.load(source)

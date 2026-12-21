@@ -3,13 +3,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from functools import lru_cache
 import hashlib
-from pathlib import Path
 import sys
 import tomllib
-
+from dataclasses import dataclass
+from functools import cache, lru_cache
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -17,7 +16,6 @@ if str(ROOT) not in sys.path:
 
 from patches import map_switching_layout as common
 from patches import rotational_idle
-
 
 DEFAULT_MANIFEST = Path(__file__).with_name("rotational-idle-layout.toml")
 
@@ -109,7 +107,7 @@ def load_layout(path=DEFAULT_MANIFEST) -> Layout:
     return _load_layout_cached(path.resolve(), st.st_mtime_ns, st.st_size)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_layout_cached(path, _mtime_ns, _size) -> Layout:
     with path.open("rb") as source:
         raw = tomllib.load(source)

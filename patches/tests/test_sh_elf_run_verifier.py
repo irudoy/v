@@ -1,24 +1,25 @@
-from dataclasses import replace
 import importlib.util
 import re
-from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
+from patches import (
+    can_telemetry,
+    can_telemetry_assembly,
+    can_telemetry_compose,
+    can_telemetry_layout,
+    can_telemetry_profile,
+    launch_control_assembly,
+    launch_control_compose,
+    launch_control_layout,
+    runtime_targets,
+)
 from patches import map_switching_assembly as assembly_model
 from patches import map_switching_layout as layout_model
-from patches import can_telemetry
-from patches import can_telemetry_assembly
-from patches import can_telemetry_profile
-from patches import can_telemetry_compose
-from patches import can_telemetry_layout
-from patches import launch_control_assembly
-from patches import launch_control_compose
-from patches import launch_control_layout
-from patches import runtime_targets
-
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = ROOT / "tools/sh-elf-run/verify_map_switching.py"

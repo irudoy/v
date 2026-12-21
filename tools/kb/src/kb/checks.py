@@ -5,17 +5,17 @@ the file, the subject, and the message. Adapters report the issues they find
 while reading a registry under the check that owns them.
 """
 
-from collections import Counter, defaultdict
 import hashlib
-from pathlib import Path
 import re
+from collections import Counter, defaultdict
+from pathlib import Path
 
 from kb import match, names, repo, research, store, vocab
 from kb.model import MEANING_REF, SYMBOL_REF, Issue, SymbolKey
 from kb.targets import CANONICAL
 
 ROM = ("fn", "tbl", "axis", "const", "hook", "did", "dtc")
-SPACE = {**{kind: "rom" for kind in ROM}, "ram": "ram", "reg": "io"}
+SPACE = {**dict.fromkeys(ROM, "rom"), "ram": "ram", "reg": "io"}
 LEVEL_KEYS = ("level", "contract_level", "scale_level")
 VOCABULARY = {
     "access": vocab.TBL_ACCESS,

@@ -3,17 +3,14 @@
 from __future__ import annotations
 
 import hashlib
-from pathlib import Path
 import re
+from pathlib import Path
 
 import verify_can_telemetry as can_verifier
 import verify_map_switching as base_verifier
 
-from patches import can_telemetry_compose
-from patches import map_switching_compose
-from patches import runtime_targets
+from patches import can_telemetry_compose, map_switching_compose, runtime_targets
 from tools.mapkit import vq37_native_fuel_cut
-
 
 TOOL_DIR = Path(__file__).resolve().parent
 

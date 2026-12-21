@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import struct
 from dataclasses import dataclass
 from enum import IntEnum, IntFlag
-import struct
 
 CONFIG_MAGIC = b"LCCF"
 CONFIG_SCHEMA_VERSION = 1
@@ -182,7 +182,7 @@ class EfficiencyTable:
         return struct.pack(">41H", *self.values)
 
     @classmethod
-    def from_bytes(cls, data: bytes) -> "EfficiencyTable":
+    def from_bytes(cls, data: bytes) -> EfficiencyTable:
         if len(data) != EFFICIENCY_TABLE_SIZE:
             raise ValueError("efficiency table must contain 82 bytes")
         result = cls(struct.unpack(">41H", data))
@@ -193,7 +193,7 @@ class EfficiencyTable:
     @classmethod
     def from_curve(
         cls, axis: tuple[int, ...] | list[int], values: tuple[int, ...] | list[int]
-    ) -> "EfficiencyTable":
+    ) -> EfficiencyTable:
         if (
             len(axis) != 16
             or len(values) != 16
@@ -391,7 +391,7 @@ class Calibration:
         )
 
     @classmethod
-    def from_bytes(cls, data: bytes) -> "Calibration":
+    def from_bytes(cls, data: bytes) -> Calibration:
         if len(data) != CONFIG_SIZE:
             raise ValueError(f"LCCF configuration is {len(data)} bytes, expected {CONFIG_SIZE}")
         v = struct.unpack(CONFIG_FORMAT, data)

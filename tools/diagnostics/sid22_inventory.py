@@ -10,13 +10,12 @@ from __future__ import annotations
 
 import argparse
 import csv
-from dataclasses import dataclass, replace
 import hashlib
 import json
-from pathlib import Path
 import struct
 import sys
-
+from dataclasses import dataclass, replace
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"

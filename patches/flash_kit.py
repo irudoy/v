@@ -12,26 +12,28 @@ and no intermediate staging files.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass, replace
 import hashlib
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
+from dataclasses import dataclass, replace
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import apply_calibration
-from patches import build_rom
-from patches import calibration_file
-from patches import extract_calibration
-from patches import preflash
-from patches import runtime_targets
+from patches import (
+    apply_calibration,
+    build_rom,
+    calibration_file,
+    extract_calibration,
+    preflash,
+    runtime_targets,
+)
 from tools.mapkit import rom_defs_pack
 
 DEFAULT_REPO = "nulz-org/vq"

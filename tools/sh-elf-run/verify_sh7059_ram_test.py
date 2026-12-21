@@ -9,7 +9,6 @@ import verify_map_switching as base
 import verify_runtime_targets as rt
 from elf_storage_layout import ELFStorageError, require_separate_storage
 
-
 TOOL_DIR = Path(__file__).resolve().parent
 HARNESS_C = TOOL_DIR / "harness-sh7059-ram-test.c"
 IRQ_ASM = TOOL_DIR / "sh7059_ram_test_irq.s"

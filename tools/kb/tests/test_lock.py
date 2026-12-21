@@ -1,15 +1,15 @@
-from contextlib import ExitStack
 import io
 import json
 import os
 import tempfile
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 
 import pytest
+from kb.repo import KbError
 
 from kb import lock
-from kb.repo import KbError
 
 
 class LockTest(unittest.TestCase):
@@ -150,11 +150,10 @@ def test_old_counters_and_ordinary_status_cannot_renew_a_deadline(tmp_path, monk
 
 
 def test_sync_status_and_lock_are_released_after_a_loader_failure(tmp_path):
-    with pytest.raises(ValueError, match="loader failed"):
-        with lock.held(tmp_path, timeout=3):
-            with lock.syncing(tmp_path) as progress:
-                progress("accesses")
-                raise ValueError("loader failed")
+    with pytest.raises(ValueError, match="loader failed"), lock.held(tmp_path, timeout=3):
+        with lock.syncing(tmp_path) as progress:
+            progress("accesses")
+            raise ValueError("loader failed")
     assert (tmp_path / lock.PATH).read_text() == ""
     with lock.held(tmp_path, timeout=0):
         with lock.syncing(tmp_path):
@@ -285,9 +284,8 @@ def test_shared_lock_forbids_in_place_upgrade_and_syncing(tmp_path):
             with lock.held(tmp_path, timeout=0, shared=False):
                 pass
         assert upgrade.value.code == 6
-        with pytest.raises(KbError, match="exclusive") as sync_err:
-            with lock.syncing(tmp_path):
-                pass
+        with pytest.raises(KbError, match="exclusive") as sync_err, lock.syncing(tmp_path):
+            pass
         assert sync_err.value.code == 6
 
 

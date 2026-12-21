@@ -5,8 +5,8 @@ from __future__ import annotations
 import csv
 import hashlib
 import io
-from pathlib import Path
 import struct
+from pathlib import Path
 
 import pytest
 
@@ -477,8 +477,9 @@ def test_read_shape_tokens_v2(tmp_path):
 
 def test_all_consumers_work_on_v2_l0_exports(tmp_path):
     """All routed L0 consumers operate end-to-end on v2 exports without tokens/sites CSVs."""
-    from kb import derive, l0graph, match, read, sites
     from kb.adapters import interp as interp_adapter
+
+    from kb import derive, l0graph, match, read, sites
     from tools import census_homology, rom_correspondence
 
     root = tmp_path / "repo"

@@ -1,10 +1,10 @@
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 
 import pytest
+from kb.repo import KbError
 
 from kb import checks, cli, cluster, mcp, reader
-from kb.repo import KbError
 
 
 class ClusterHelpersTest(unittest.TestCase):

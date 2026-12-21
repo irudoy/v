@@ -7,12 +7,11 @@ import tomllib
 from unittest import mock
 
 import pytest
-
-from kb import adapters, catalog, checks, compile, convert, repo, store, write
 from kb.adapters import files as file_adapter
 from kb.repo import KbError
-from tools.kb.tests import architecture_sources
 
+from kb import adapters, catalog, checks, compile, convert, repo, store, write
+from tools.kb.tests import architecture_sources
 
 CHAIN = "engine_speed/chain"
 CHAIN_FILE = store.path_of("chain", "engine_speed")
@@ -305,9 +304,9 @@ def test_invalid_chain_prevents_condition_files_and_graph_writes(model):
         ),
         mock.patch.object(write.store, "write") as written,
         mock.patch.object(write.graph, "sync_held") as synced,
+        pytest.raises(KbError) as refused,
     ):
-        with pytest.raises(KbError) as refused:
-            write.apply([condition(), assign({"step": []})], root=model.root)
+        write.apply([condition(), assign({"step": []})], root=model.root)
     assert refused.value.code == 3
     assert "a chain needs ordered steps" in str(refused.value)
     written.assert_not_called()
@@ -336,9 +335,9 @@ def test_new_prose_and_malformed_arithmetic_refuse_the_complete_batch(model, doc
         ),
         mock.patch.object(write.store, "write") as written,
         mock.patch.object(write.graph, "sync_held") as synced,
+        pytest.raises(KbError) as refused,
     ):
-        with pytest.raises(KbError) as refused:
-            write.apply([condition(), assign(keys)], root=model.root)
+        write.apply([condition(), assign(keys)], root=model.root)
     assert refused.value.code == 3
     assert "chain-notes" in str(refused.value)
     assert repr(note) in str(refused.value)

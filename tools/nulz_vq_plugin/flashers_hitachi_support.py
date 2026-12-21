@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import logging
-from pathlib import Path
 import sys
 import threading
 import time
-from typing import Any, Callable
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
 
 from nulz.sdk import (
     ChecksumDomainStatus,
@@ -137,7 +138,7 @@ HITACHI_CAN_PROVIDER_ID = "hitachi.can_native"
 HITACHI_ECU_PART_PREFIXES: tuple[str, ...] = ("23710", "2371M", "23703", "2371A", "2371B")
 
 _AUTO_BLOCK_SIZE = 0x1000
-_LOW_ROM_BLOCK_INDICES = frozenset(range(0, 8))
+_LOW_ROM_BLOCK_INDICES = frozenset(range(8))
 _EXPLICIT_CAL_BLOCK_INDICES = frozenset({8})
 _AUTO_CAL_BLOCK_INDICES = frozenset(range(8, 32))
 

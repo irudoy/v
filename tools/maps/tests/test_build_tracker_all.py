@@ -1,5 +1,5 @@
-from pathlib import Path
 import tempfile
+from pathlib import Path
 from unittest import mock
 
 import pytest
@@ -83,9 +83,9 @@ def test_emit_all_keeps_existing_ledgers_when_one_source_fails():
                 "emit_tracker",
                 side_effect=_fake_emitter(failing_rom="BROKEN"),
             ),
+            pytest.raises(RuntimeError, match="failed BROKEN"),
         ):
-            with pytest.raises(RuntimeError, match="failed BROKEN"):
-                build_tracker.emit_all(output_dir)
+            build_tracker.emit_all(output_dir)
 
         for rom in sources:
             assert (output_dir / f"{rom}.maps.csv").read_text() == "old ledger\n"

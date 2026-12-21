@@ -14,23 +14,21 @@ unchanged.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import itertools
 import math
 import os
-from pathlib import Path
 import struct
 import sys
 import tempfile
-
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools.logs import can_telemetry, mlvlg
 from tools.logs.telemetry_model import BASE_TICK_SECONDS
-from tools.logs import can_telemetry
-from tools.logs import mlvlg
 
 SEQ_CHANNEL = "Sequence tick"
 SEQ_MODULUS = 0x100

@@ -2,13 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import math
+from dataclasses import dataclass
 from pathlib import Path
 
 from tools.mapkit import rom as romkit
-
 
 # Idle-source terms of FUN_000BD20A; each flag adds its offset while set.
 IDLE_RPM_HOLD_ADDRESS = 0x8715  # ffff11b2 >= 112 holds the term

@@ -2,23 +2,20 @@
 """Validate map-switching models against the tracked JSON ROM definition pack."""
 
 import json
-from pathlib import Path
 import sys
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import launch_control_layout
-from patches import map_switching_layout
-from patches import rom_checksums
+from patches import launch_control_layout, map_switching_layout, rom_checksums
 from tools.mapkit import (
     build_rom_defs,
     definition_model,
-    launch_control as launch_projection,
     rom_defs_pack,
 )
+from tools.mapkit import launch_control as launch_projection
 
 
 def validate():

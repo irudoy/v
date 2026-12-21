@@ -1,10 +1,9 @@
-from pathlib import Path
 import struct
 import tempfile
 import unittest
+from pathlib import Path
 
 from tools.logs import mlg_retime, mlvlg
-
 
 START_EPOCH = 1_787_740_137
 PERIOD = 0.0102429

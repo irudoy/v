@@ -13,14 +13,13 @@ from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-
 ROOT = Path(__file__).resolve().parents[3]
 CORPUS = ROOT / "refs" / "diagnostics"
 PUBLIC = ROOT / "refs" / "diagnostics" / "public"
 sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
 
-import query  # noqa: E402
-import catalog  # noqa: E402
+import catalog
+import query
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -417,7 +416,7 @@ class PublicCatalogTest(unittest.TestCase):
             pass
 
         class OfflineSession:
-            def __enter__(self) -> "OfflineSession":
+            def __enter__(self) -> OfflineSession:
                 return self
 
             def __exit__(self, *args: object) -> None:

@@ -11,11 +11,10 @@ atlases read actual symbols and relations from kb through `graph_atlas.py`.
 
 from __future__ import annotations
 
-from collections import defaultdict
-from pathlib import Path
 import sys
 import tomllib
-
+from collections import defaultdict
+from pathlib import Path
 
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))

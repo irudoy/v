@@ -21,11 +21,12 @@ Usage: uv run python tools/maps/build_tracker.py \
 """
 
 import csv
-from contextlib import nullcontext
 import os
-from pathlib import Path
 import sys
 import tempfile
+from contextlib import nullcontext
+from pathlib import Path
+
 from kb import reader
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))

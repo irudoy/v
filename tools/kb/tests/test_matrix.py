@@ -1,10 +1,11 @@
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
-from kb import compile, matrix, repo
 from kb.model import Builder
 from kb.repo import KbError
+
+from kb import compile, matrix, repo
 
 
 def builder():

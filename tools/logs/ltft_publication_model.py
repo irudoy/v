@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
-from collections import Counter
-from dataclasses import dataclass
-from functools import cached_property
 import hashlib
 import itertools
 import math
-from pathlib import Path
 import struct
+from collections import Counter
+from dataclasses import dataclass
+from functools import cached_property
+from pathlib import Path
 
 from tools.logs import can_telemetry, mlg_relation_audit, mlg_retime
 from tools.mapkit import rom as romkit
-
 
 NEUTRAL = 0x6400
 TICK_SECONDS = 0.01024

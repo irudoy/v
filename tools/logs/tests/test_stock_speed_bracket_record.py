@@ -1,13 +1,12 @@
-from pathlib import Path
 import tomllib
 import unittest
+from pathlib import Path
 
 import pytest
 
 pytestmark = pytest.mark.hardware_record
 
 from tools.logs import rolling_launch_audit as audit
-
 
 ROOT = Path(__file__).resolve().parents[3]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"

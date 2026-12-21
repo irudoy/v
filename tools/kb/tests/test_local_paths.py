@@ -6,7 +6,6 @@ import pytest
 
 from kb import local_paths
 
-
 MODES = ["native", "internal", "external", "linked-parent"]
 
 

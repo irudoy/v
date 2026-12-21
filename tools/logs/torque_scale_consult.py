@@ -2,20 +2,19 @@
 
 from __future__ import annotations
 
+import math
+import statistics
+import tomllib
 from collections import deque
 from dataclasses import dataclass
 from datetime import datetime, time, timedelta
-import math
 from pathlib import Path
-import statistics
-import tomllib
 
-from tools.logs import mlg_relation_audit
-from tools.logs import peak_trc_audit
+from tools.logs import mlg_relation_audit, peak_trc_audit
 from tools.logs.telemetry_model import RPM_PER_COUNT
 from tools.logs.torque_scale_capture import (
-    CANDIDATE_SCALES_NM,
     CAN_TORQUE_INVALID,
+    CANDIDATE_SCALES_NM,
     Capture,
     _optional,
     read_trc,

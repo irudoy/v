@@ -23,7 +23,6 @@ from patches import apply_calibration, build_rom, extract_calibration, rom_check
 from tools.mapkit import rom as romkit
 from tools.mapkit.sh2_interpreter import RETURN, STACK_TOP, Sh2, sext, u16
 
-
 ROOT = Path(__file__).resolve().parents[2]
 HOMOLOGY_PATH = ROOT / "rom-images/homology.toml"
 OVERRIDES_PATH = ROOT / "defs/JK08A.overrides.toml"
@@ -338,7 +337,7 @@ def test_images_with_the_switch_configure_no_icc_mailbox() -> None:
             continue
         records = list(_records(romkit.load(image).data, *MAILBOXES[layout]))
         identifiers = {identifier for _, _, _, identifier in records}
-        assert COMMON_FRAMES <= identifiers, image
+        assert identifiers >= COMMON_FRAMES, image
         assert not icc & identifiers, image
         if layout == "7mfk":
             by_address = {at: (kind, identifier) for at, kind, _, identifier in records}

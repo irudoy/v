@@ -12,21 +12,21 @@ Usage: python -m kb.l0 <layout> [--check] [--stage DIR] [--from-stage DIR]
 
 import argparse
 import csv
-from dataclasses import dataclass
 import io
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import tomllib
+from dataclasses import dataclass
+from pathlib import Path
 
+from kb import ghidra_preparation as preparation
 from kb import l0_store, lock, repo
 from kb.repo import KbError
-from kb import ghidra_preparation as preparation
 
 # Column types: `a` address, `i` decimal integer, `b` boolean, `h` hexadecimal
 # bytes, `s` text; `?` allows an empty cell.

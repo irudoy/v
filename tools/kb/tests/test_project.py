@@ -1,21 +1,22 @@
-from argparse import Namespace
 import contextlib
 import io
 import json
 import os
-from pathlib import Path
-import subprocess
 import shlex
 import shutil
 import signal
+import subprocess
 import sys
 import tempfile
 import time
 import unittest
+from argparse import Namespace
+from pathlib import Path
 from unittest import mock
 
-from kb import cli, project
 from kb.repo import KbError
+
+from kb import cli, project
 
 CONTRACTS = """\
 # Machine-owned KB command and ownership contracts.
@@ -429,7 +430,7 @@ class PatternTest(RepoCase):
                         "tools/kb/config.toml": CONFIG + "\n[lock]\ntimeout = 2\n",
                         "tools/kb/projections.toml": PROJECTIONS
                         + PATTERN.replace('"defs/registries/*.interp.csv"', json.dumps(pattern)),
-                        **{name: "old\n" for name in names},
+                        **dict.fromkeys(names, "old\n"),
                     },
                 )
                 entry = next(row for row in project.load(root) if row["path"] == pattern)

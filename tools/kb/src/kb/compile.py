@@ -5,10 +5,10 @@ symbols into meanings, and assigns names from `kb/names.csv`. The graph loader
 and the checks read the model it returns.
 """
 
-from functools import lru_cache
 import csv
-from pathlib import Path
 import tomllib
+from functools import lru_cache
+from pathlib import Path
 
 from kb import adapters, names, publication, repo
 from kb.allocation import allocation_phase

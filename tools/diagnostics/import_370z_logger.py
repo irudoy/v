@@ -5,9 +5,9 @@ from __future__ import annotations
 
 import argparse
 import os
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 _DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
 if _DIAG_DIR not in sys.path:
@@ -41,9 +41,9 @@ from _import_370z_schema import (  # noqa: E402
     source_fragment,
 )
 from catalog import (  # noqa: E402
-    CatalogError,
     REFS,
     ROOT,
+    CatalogError,
     keyed_slug,
     require_pinned_git_tree,
     require_pinned_snapshot,
@@ -57,7 +57,6 @@ __all__ = [
     "CAN_BINDING_FIELDS",
     "CAN_FRAME_FIELDS",
     "CAN_SIGNAL_FIELDS",
-    "CatalogError",
     "DATASET_ID",
     "DEFAULT_OUTPUT",
     "DEFAULT_SOURCE_ROOT",
@@ -72,6 +71,7 @@ __all__ = [
     "SOURCE_LICENSE",
     "SOURCE_URL",
     "VEHICLE_ID",
+    "CatalogError",
     "binding",
     "build",
     "build_can_bindings",

@@ -5,25 +5,24 @@ from __future__ import annotations
 import csv
 import json
 import os
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 _DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
 if _DIAG_DIR not in sys.path:
     sys.path.insert(0, _DIAG_DIR)
 
 from catalog import (  # noqa: E402
-    CatalogError,
     REFS,
     ROOT,
+    CatalogError,
     keyed_slug,
     normalize_hex,
     sha256_file,
     sha256_text,
     slug,
 )
-
 
 DATASET_ID = "370z-can-logger-2025-07-05"
 REVISION = "2decbc957523ee46dd39b3e3a7594e23ad7eee97"
@@ -230,8 +229,7 @@ def parse_period_ms(value: str) -> str:
 
 def clean_can_id(value: str) -> str:
     compact = value.strip().upper()
-    if compact.startswith("0X"):
-        compact = compact[2:]
+    compact = compact.removeprefix("0X")
     if not re.fullmatch(r"[0-9A-F]{1,8}", compact):
         raise CatalogError(f"invalid CAN identifier: {value!r}")
     return f"0x{int(compact, 16):03X}"

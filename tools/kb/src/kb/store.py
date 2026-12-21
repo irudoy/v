@@ -10,13 +10,13 @@ outside the schema follow the known keys in alphabetical order. `canonical` is
 the `canonical` check: every file equals the rendering of its parse.
 """
 
+import hashlib
+import re
+import tomllib
 from collections import OrderedDict
 from dataclasses import dataclass
 from functools import lru_cache
-import hashlib
 from pathlib import Path
-import re
-import tomllib
 
 from kb import vocab
 from kb.model import Issue

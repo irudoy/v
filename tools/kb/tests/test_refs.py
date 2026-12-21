@@ -1,7 +1,8 @@
 import unittest
 
-from kb import refs
 from kb.repo import KbError
+
+from kb import refs
 
 
 def sym(name, kind, address, layout="7mfk", former=()):

@@ -15,8 +15,8 @@ from tools.logs.live_tuning_protocol import (
     COMMIT_MODE_PING_PONG,
     COMMIT_MODE_STAGING,
     COMMIT_MODE_VERIFY_ONLY,
-    MAP_FLAG_AXIS_U16_MONO,
     MAP_FLAG_AXIS_U8_MONO,
+    MAP_FLAG_AXIS_U16_MONO,
     MAP_FLAG_COPY_FLASH,
     MAP_FLAG_VALID_MASK,
     MAX_SLOT_LENGTH,
@@ -113,8 +113,7 @@ class _LiveTuningCommandHandlersMixin:
             (old_gen + 1) & 0xFF,
         )
         self.active_count += 1
-        if slot + 1 > self.scan_limit:
-            self.scan_limit = slot + 1
+        self.scan_limit = max(self.scan_limit, slot + 1)
         return Status.OK, b"\x00\x00\x00\x00"
 
     def _handle_unmap(self, args: bytes) -> tuple[Status, bytes]:

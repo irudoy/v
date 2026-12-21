@@ -4,7 +4,6 @@ from pathlib import Path
 from patches import rom_address_profiles
 from tools.mapkit import build_rom_defs, definition_model, definition_projections
 
-
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
 TARGETS = {

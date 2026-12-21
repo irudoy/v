@@ -1,18 +1,18 @@
 """The `kb` command line: `uv run kb <command>`."""
 
 import argparse
-from contextlib import ExitStack, redirect_stdout
-from functools import wraps
 import csv
 import io
 import json
 import os
-from pathlib import Path
 import re
 import shlex
 import subprocess
 import sys
 import tomllib
+from contextlib import ExitStack, redirect_stdout
+from functools import wraps
+from pathlib import Path
 
 from kb import (
     answer,
@@ -277,7 +277,8 @@ def _stderr(text):
 
 def render(item):
     """A value of a query result in one line: nodes and relationships by key."""
-    from neo4j.graph import Node, Path as GraphPath, Relationship
+    from neo4j.graph import Node, Relationship
+    from neo4j.graph import Path as GraphPath
 
     if isinstance(item, Node):
         labels = ":".join(sorted(item.labels - {"Kb"}))
@@ -295,7 +296,8 @@ def render(item):
 
 
 def _plain(item):
-    from neo4j.graph import Node, Path as GraphPath, Relationship
+    from neo4j.graph import Node, Relationship
+    from neo4j.graph import Path as GraphPath
 
     if isinstance(item, Node):
         return {"labels": sorted(item.labels - {"Kb"}), **dict(item)}
@@ -616,7 +618,7 @@ def command_mcp(args, root=repo.ROOT):
     return mcp.serve_stdio()
 
 
-from kb._cli_parser import build_parser  # noqa: E402, F401
+from kb._cli_parser import build_parser  # noqa: E402
 from kb._cli_write import (  # noqa: E402, F401
     _link_keys,
     _write,
@@ -650,10 +652,8 @@ def main(argv=None):
     parser = build_parser()
     args = parser.parse_args(argv)
     try:
-        independent = (
-            args.command in ("recover", "instance")
-            or args.command == "guard"
-            and args.action == "status"
+        independent = args.command in ("recover", "instance") or (
+            args.command == "guard" and args.action == "status"
         )
         if not independent and publication.pending(repo.ROOT):
             # Wait for a live writer first. Once its lock is available, an

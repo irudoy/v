@@ -12,20 +12,19 @@ name.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass, replace
 import os
-from pathlib import Path
 import struct
 import sys
 import tempfile
-
+from dataclasses import dataclass, replace
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import telemetry_recording as recording
 from tools.logs import mlvlg
+from tools.logs import telemetry_recording as recording
 
 
 @dataclass(frozen=True)

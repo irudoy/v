@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 import json
 import os
-from pathlib import Path
 import re
 import tempfile
 import tomllib
+from collections.abc import Mapping
+from pathlib import Path
 
 from tools.mapkit import (
     definition_model,

@@ -8,12 +8,13 @@ consumed by ``tools/mapkit/build_rom_defs.py`` to generate
 """
 
 import copy
-from contextlib import nullcontext
-from dataclasses import dataclass
 import os
-from pathlib import Path
 import sys
 import tomllib
+from contextlib import nullcontext
+from dataclasses import dataclass
+from pathlib import Path
+
 from kb import reader
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -22,34 +23,36 @@ DEFS = os.path.join(ROOT, "defs")
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 if __package__:
+    from tools import diagnostic_context
+
     from . import (
         calibrator_descriptions,
-        definition_model_rules as _rules,
-        definition_targets,
         definition_projections,
+        definition_targets,
         editor_ranges,
+        launch_control,
         map_switching,
         presentation,
-        launch_control,
         rotational_idle,
-        rom as romkit,
     )
-    from tools import diagnostic_context
+    from . import definition_model_rules as _rules
+    from . import rom as romkit
 else:
     sys.path.insert(0, os.path.dirname(HERE))
+    import diagnostic_context
+
     from mapkit import (
         calibrator_descriptions,
-        definition_model_rules as _rules,
-        definition_targets,
         definition_projections,
+        definition_targets,
         editor_ranges,
+        launch_control,
         map_switching,
         presentation,
-        launch_control,
         rotational_idle,
-        rom as romkit,
     )
-    import diagnostic_context
+    from mapkit import definition_model_rules as _rules
+    from mapkit import rom as romkit
 from tools import rom_sources
 from tools.memgraph import provenance
 

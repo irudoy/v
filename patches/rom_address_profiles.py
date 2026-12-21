@@ -9,20 +9,17 @@ profile can participate in composition.
 from __future__ import annotations
 
 import argparse
-from dataclasses import replace
-from functools import lru_cache
-from pathlib import Path
 import sys
 import tomllib
-
+from dataclasses import replace
+from functools import cache, lru_cache
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry_layout
-from patches import can_telemetry_profile
-from patches import map_switching_layout
+from patches import can_telemetry_layout, can_telemetry_profile, map_switching_layout
 from patches._rom_address_profiles_parse import (
     _address_table,
     _capabilities,
@@ -42,31 +39,21 @@ from patches._rom_address_profiles_parse import (
     _unreferenced_routine,
 )
 from patches._rom_address_profiles_schema import (
-    AddressProfile,
-    AddressProfileError,
-    AddressRange,
     CAN_COMPLETION_VARIANTS,
     CAN_HOOK_KEYS,
     CAN_SYMBOL_KEYS_BY_VARIANT,
     CAN_SYMBOL_KEYS_COMMON,
     CAPABILITY_KEYS,
     CRUISE_FREE_PROFILE_KEYS,
-    Capabilities,
-    CruiseFreeProfile,
     DEFAULT_REGISTRY,
     DUAL_CVTC_MAP_FAMILY_KEYS,
     DUAL_CVTC_MAP_HOOK_KEYS,
     DUAL_CVTC_MAP_SYMBOL_KEYS,
-    DiagnosticBinding,
     EEPROM_PERSISTENCE_PROFILE_KEYS,
     EVIDENCE_KEYS,
     EXTRA_CVTC_ADAPTER_CANONICAL,
     EXTRA_STORAGE_KEYS,
-    EepromPersistenceProfile,
-    ExtraCvtcStorage,
-    FamilyStorage,
     GATED_IGNITION_MAP_VARIANTS,
-    HookBinding,
     IGNITION_STATE_ADAPTER_BYTES,
     IGNITION_STATE_ADAPTER_CANONICAL,
     IGNITION_STATE_FAMILY_BYTES,
@@ -74,7 +61,6 @@ from patches._rom_address_profiles_schema import (
     IGNITION_STATE_FAMILY_STORAGE_KEYS,
     IGNITION_STATE_MAP_VARIANTS,
     IGNITION_STATE_STORAGE_KEYS,
-    IgnitionStateStorage,
     MAP_FAMILY_KEYS_BY_VARIANT,
     MAP_HOOK_KEYS_BY_VARIANT,
     MAP_SYMBOL_KEYS_BY_VARIANT,
@@ -99,6 +85,17 @@ from patches._rom_address_profiles_schema import (
     VQ37_MAP_VARIANTS,
     VQ37_ROLLING_HOOK_KEYS,
     VQ37_ROLLING_SYMBOL_KEYS,
+    AddressProfile,
+    AddressProfileError,
+    AddressRange,
+    Capabilities,
+    CruiseFreeProfile,
+    DiagnosticBinding,
+    EepromPersistenceProfile,
+    ExtraCvtcStorage,
+    FamilyStorage,
+    HookBinding,
+    IgnitionStateStorage,
 )
 from patches._rom_address_profiles_stock import (
     _read_u32,
@@ -117,31 +114,21 @@ from patches._rom_address_profiles_structure import (
 from tools import rom_homology
 
 __all__ = [
-    "AddressProfile",
-    "AddressProfileError",
-    "AddressRange",
     "CAN_COMPLETION_VARIANTS",
     "CAN_HOOK_KEYS",
     "CAN_SYMBOL_KEYS_BY_VARIANT",
     "CAN_SYMBOL_KEYS_COMMON",
     "CAPABILITY_KEYS",
     "CRUISE_FREE_PROFILE_KEYS",
-    "Capabilities",
-    "CruiseFreeProfile",
     "DEFAULT_REGISTRY",
     "DUAL_CVTC_MAP_FAMILY_KEYS",
     "DUAL_CVTC_MAP_HOOK_KEYS",
     "DUAL_CVTC_MAP_SYMBOL_KEYS",
-    "DiagnosticBinding",
     "EEPROM_PERSISTENCE_PROFILE_KEYS",
     "EVIDENCE_KEYS",
     "EXTRA_CVTC_ADAPTER_CANONICAL",
     "EXTRA_STORAGE_KEYS",
-    "EepromPersistenceProfile",
-    "ExtraCvtcStorage",
-    "FamilyStorage",
     "GATED_IGNITION_MAP_VARIANTS",
-    "HookBinding",
     "IGNITION_STATE_ADAPTER_BYTES",
     "IGNITION_STATE_ADAPTER_CANONICAL",
     "IGNITION_STATE_FAMILY_BYTES",
@@ -149,7 +136,6 @@ __all__ = [
     "IGNITION_STATE_FAMILY_STORAGE_KEYS",
     "IGNITION_STATE_MAP_VARIANTS",
     "IGNITION_STATE_STORAGE_KEYS",
-    "IgnitionStateStorage",
     "MAP_FAMILY_KEYS_BY_VARIANT",
     "MAP_HOOK_KEYS_BY_VARIANT",
     "MAP_SYMBOL_KEYS_BY_VARIANT",
@@ -175,6 +161,17 @@ __all__ = [
     "VQ37_MAP_VARIANTS",
     "VQ37_ROLLING_HOOK_KEYS",
     "VQ37_ROLLING_SYMBOL_KEYS",
+    "AddressProfile",
+    "AddressProfileError",
+    "AddressRange",
+    "Capabilities",
+    "CruiseFreeProfile",
+    "DiagnosticBinding",
+    "EepromPersistenceProfile",
+    "ExtraCvtcStorage",
+    "FamilyStorage",
+    "HookBinding",
+    "IgnitionStateStorage",
     "can_telemetry_layout",
     "can_telemetry_profile",
     "load_registry",
@@ -188,7 +185,7 @@ __all__ = [
 ]
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_registry(path=DEFAULT_REGISTRY):
     """Load all exact profiles without selecting a default ROM."""
     path = Path(path)

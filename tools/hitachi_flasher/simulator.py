@@ -17,9 +17,9 @@ Operates on real ISO 15765-2 CAN frames (``0x7E0`` / ``0x7E8``) and models:
 
 from __future__ import annotations
 
+import struct
 from collections import deque
 from dataclasses import dataclass, field
-import struct
 
 from tools.hitachi_flasher.crypto import (
     CAL_END,
@@ -33,7 +33,6 @@ from tools.hitachi_flasher.crypto import (
     verify_dual_sum16,
 )
 from tools.hitachi_flasher.isotp import (
-    CanFrame,
     DEFAULT_RX_ID,
     DEFAULT_TX_ID,
     FS_CTS,
@@ -44,6 +43,7 @@ from tools.hitachi_flasher.isotp import (
     PCI_FC,
     PCI_FF,
     PCI_SF,
+    CanFrame,
     TransportDisconnectedError,
     encode_fc,
     pad_frame,
@@ -504,9 +504,9 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
                     self._eeprom_pending_polls.pop(addr, None)
                 off = addr - self.eeprom_virtual_base
                 self._enqueue_response(b"\x63" + bytes(self.eeprom[off : off + length]))
-            elif 0xFFFE8000 <= addr and addr + length <= 0x100000000 and self.rom_size >= 0x180000:
-                self._enqueue_response(b"\x63" + (b"\x00" * length))
-            elif 0xFFFF0000 <= addr and addr + length <= 0x100000000:
+            elif (
+                addr >= 0xFFFE8000 and addr + length <= 0x100000000 and self.rom_size >= 0x180000
+            ) or (addr >= 0xFFFF0000 and addr + length <= 0x100000000):
                 self._enqueue_response(b"\x63" + (b"\x00" * length))
             else:
                 self._nrc(sid, 0x22)

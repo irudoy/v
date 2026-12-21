@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import importlib
 import sys
 import types
-from typing import Any, Mapping
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from typing import Any
 
 import pytest
 
@@ -584,7 +585,7 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions(
     assert descs["P1759"] == "Front Brake Solenoid Valve Function (RE5R05A)"
     assert descs["B2013"] == "ID Discord BCM - Steering Lock"
     for code in ("P1148", "P1610", "C1130", "B260F", "U1000"):
-        assert code in descs and descs[code]
+        assert descs.get(code)
     # Generic SAE codes owned by core should not be duplicated in the VQ plugin catalog.
     assert "P0300" not in descs
     assert "P1710" not in descs

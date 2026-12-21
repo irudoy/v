@@ -1,14 +1,14 @@
 """Fixed contracts for exact owned curated-name projections."""
 
-from types import SimpleNamespace
 import tomllib
+from types import SimpleNamespace
 
 import pytest
-
-from kb import store
 from kb.adapters import curated
 from kb.model import SymbolKey
 from kb.repo import KbError
+
+from kb import store
 from tools import rom_sources
 
 

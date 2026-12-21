@@ -10,11 +10,11 @@ partner blocks in deterministic order.
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
 import re
+from collections import Counter, defaultdict
 
 from kb import carriers, repo
-from kb.answer import Answer, DETAIL, FACTS, IDENTITY, LINKS
+from kb.answer import DETAIL, FACTS, IDENTITY, LINKS, Answer
 from kb.repo import KbError
 
 LOUVAIN_PROCEDURE = "community_detection.get_subgraph"
@@ -205,10 +205,10 @@ def _pagerank(
     for src, dst in edges:
         if src in outgoing and dst in outgoing and src != dst:
             outgoing[src].append(dst)
-    rank = {node: 1.0 / n for node in nodes}
+    rank = dict.fromkeys(nodes, 1.0 / n)
     base = (1.0 - damping) / n
     for _ in range(iterations):
-        nxt = {node: base for node in nodes}
+        nxt = dict.fromkeys(nodes, base)
         dangling = sum(rank[node] for node in nodes if not outgoing[node])
         share = damping * dangling / n
         for node in nodes:

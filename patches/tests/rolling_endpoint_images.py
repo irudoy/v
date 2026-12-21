@@ -7,13 +7,12 @@ the current layout, so the images stay valid when that layout drops or moves
 units, hooks, DIDs or record spans.
 """
 
-from functools import lru_cache
 import hashlib
-from pathlib import Path
 import tomllib
+from functools import cache, lru_cache
+from pathlib import Path
 
 from patches import runtime_endpoints
-
 
 FIXTURES = Path(__file__).parent / "data"
 # Fixtures with the complete non-erased units of a registered endpoint.
@@ -27,7 +26,7 @@ def sha256(data):
     return hashlib.sha256(bytes(data)).hexdigest()
 
 
-@lru_cache(maxsize=None)
+@cache
 def fixture(key):
     """Return the unit payloads and built-in record of a fixture endpoint."""
     with (FIXTURES / UNIT_FIXTURES[key]).open("rb") as source:

@@ -2,27 +2,28 @@
 
 from __future__ import annotations
 
-from functools import lru_cache
+from functools import cache, lru_cache
 from pathlib import Path
 
-from patches import can_telemetry
+from patches import (
+    can_telemetry,
+    launch_control,
+    live_tuning,
+    live_tuning_assembly,
+    live_tuning_compose,
+    map_switching_assembly,
+    map_switching_compose,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+    rom_checksums,
+    rotational_idle,
+)
 from patches import jk08a_checksums as canonical_checksums
-from patches import launch_control
-from patches import live_tuning
-from patches import live_tuning_assembly
-from patches import live_tuning_compose
-from patches import map_switching_assembly
-from patches import map_switching_compose
-from patches import map_switching_cruise_free
-from patches import map_switching_eeprom
-from patches import rom_checksums
-from patches import rotational_idle
 from patches._runtime_endpoints_catalog import (
     CRUISE_FREE_HOOK_KEYS,
     CRUISE_FREE_UNIT_KEYS,
     EEPROM_HOOK_KEYS,
     EEPROM_UNIT_KEYS,
-    EndpointError,
     HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM,
     HISTORICAL_FEEDBACK_ENGINE_SHA256,
     HISTORICAL_FEEDBACK_FRAME_COUNTS,
@@ -32,6 +33,7 @@ from patches._runtime_endpoints_catalog import (
     LEGACY_PRE_EEPROM_STARTUP_WRAPPER_SHA256,
     LIVE_TUNING_LOWER_LAYER_HOOK_KEYS,
     LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS,
+    EndpointError,
     _erased,
     _expected_pointer_table,
     historical_endpoints,
@@ -475,7 +477,7 @@ def strip_rotational_idle_endpoint(source, layout, state, checksum_layout=None):
     return bytes(rom_checksums.recalculate(data, checksum_layout))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _parsed_live_tuning_wrappers(source_name, start, end):
     return map_switching_assembly.parse_source(
         Path(__file__).resolve().parent / source_name,

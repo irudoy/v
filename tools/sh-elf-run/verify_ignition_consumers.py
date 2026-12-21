@@ -3,12 +3,11 @@
 import os
 from pathlib import Path
 
-from patches import ignition_literal_consumers as contract
-from patches import rom_address_profiles
-
 import verify_map_switching as base
 from elf_storage_layout import require_separate_storage
 
+from patches import ignition_literal_consumers as contract
+from patches import rom_address_profiles
 
 TOOL_DIR = Path(__file__).resolve().parent
 HEADER = "ignition-consumer-cases.h"
@@ -341,10 +340,8 @@ def verify(target, baseline_fixture, directory):
     if elf.read_bytes() != executable or fixture_path.read_bytes() != fixture:
         raise ValueError("the ignition consumer ELF or fixture changes during execution")
     for name, data in consumed.items():
-        if (
-            (private / name).read_bytes() != data
-            or name != HEADER
-            and (TOOL_DIR / name).read_bytes() != data
+        if (private / name).read_bytes() != data or (
+            name != HEADER and (TOOL_DIR / name).read_bytes() != data
         ):
             raise ValueError("an ignition consumer source changes during execution")
     count = len(declared["windows"]) * len(SELECTORS) * len(INPUTS)

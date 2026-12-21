@@ -5,14 +5,14 @@ from __future__ import annotations
 
 import argparse
 import csv
-from dataclasses import dataclass
 import hashlib
 import io
-from pathlib import Path
 import re
 import struct
 import sys
 import tomllib
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:

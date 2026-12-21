@@ -4,16 +4,15 @@ Static checks preserve target execution, full arithmetic/ABI equivalence,
 engineering scale and physical channel identity as unestablished claims.
 """
 
-from copy import copy, deepcopy
-from dataclasses import replace
 import hashlib
 import re
+from copy import copy, deepcopy
+from dataclasses import replace
 
 import pytest
-
-from kb import compile, derive, repo, sh2
 from kb.model import SymbolKey
 
+from kb import compile, derive, repo, sh2
 
 THIS_TEST = "tools/kb/tests/test_knock_target_homology.py"
 OWNER_TEST = "test_knock_target_homology_owner_contract"

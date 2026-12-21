@@ -15,6 +15,7 @@ from tools.logs.rolling_launch_calibration import (
     veto_check,
 )
 from tools.logs.rolling_launch_capture import (
+    _OFFSET_CUTS,
     CURRENT_VIEWS,
     EFFICIENCY_READY_BIT,
     EFFICIENCY_VALUE_MASK,
@@ -28,7 +29,6 @@ from tools.logs.rolling_launch_capture import (
     STATUS_READY_BIT,
     STATUS_RELEASED_BIT,
     TICK_MS,
-    _OFFSET_CUTS,
 )
 from tools.logs.rolling_launch_replay import (
     _abort_reason,

@@ -1,15 +1,14 @@
 import csv
-from dataclasses import replace
 import json
-from pathlib import Path
 import tomllib
 import unittest
+from dataclasses import replace
+from pathlib import Path
 from unittest.mock import patch
 
-from tools.logs import can_telemetry
 from patches import rom_address_profiles
+from tools.logs import can_telemetry
 from tools.mapkit import build_rom_defs, definition_model, definition_projections
-
 
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE_ROM = "JK08A"
@@ -213,9 +212,8 @@ class ChannelDeclarationTest(unittest.TestCase):
             },
         )
         for overrides in rejected:
-            with self.subTest(overrides=overrides):
-                with self.assertRaises(SystemExit):
-                    definition_model.channel_bindings(overrides)
+            with self.subTest(overrides=overrides), self.assertRaises(SystemExit):
+                definition_model.channel_bindings(overrides)
         self.assertEqual(definition_model.channel_bindings({}), {})
         binding = definition_model.channel_bindings(BINDINGS)["ffff102c"]
         self.assertEqual(binding.key, "normalized_load")

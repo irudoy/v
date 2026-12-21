@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
+from dataclasses import dataclass
 from pathlib import Path
 
 from tools.logs.load_axis_audit import (
@@ -11,7 +11,6 @@ from tools.logs.load_axis_audit import (
     interpolate_implicit_u16,
 )
 from tools.mapkit import rom as romkit
-
 
 INTERNAL_LOAD_SCALER_ADDRESS = 0x9534
 CVTC_MAIN_MAP_ADDRESS = 0xB43A

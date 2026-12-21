@@ -37,11 +37,11 @@ import glob  # noqa: F401
 import hashlib
 import json
 import os
-from pathlib import Path
 import sys
 import tempfile
 import time
 import uuid
+from pathlib import Path
 
 _HOOK_DIR = str(Path(__file__).resolve().parent)
 if _HOOK_DIR not in sys.path:

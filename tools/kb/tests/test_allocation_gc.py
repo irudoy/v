@@ -1,18 +1,18 @@
 """Independent allocation phases preserve caller state and native model lifetimes."""
 
 import gc
-from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 import subprocess
 import sys
-from types import SimpleNamespace
-from threading import Event
 import weakref
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from threading import Event
+from types import SimpleNamespace
 
 import pytest
+from kb.allocation import allocation_phase
 
 from kb import checks, compile, convert, write
-from kb.allocation import allocation_phase
 
 
 @pytest.mark.parametrize("phase", ["compile", "checks"])

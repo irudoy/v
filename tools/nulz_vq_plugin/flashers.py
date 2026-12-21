@@ -6,12 +6,13 @@ with zero dependencies on repository-internal dashboard modules.
 
 from __future__ import annotations
 
-from contextlib import contextmanager
 import hashlib
 import sys
 import time
-from typing import Any, Callable, Iterable, Iterator
 import weakref
+from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
+from typing import Any
 
 from nulz.sdk import (
     FlashCapabilities,
@@ -34,28 +35,29 @@ for _sub in ("kwp2000_kline", "flashers_tcm", "flashers_hitachi_support"):
         sys.modules.pop(_full, None)
 
 from .flashers_hitachi_support import (
+    _AUTO_BLOCK_SIZE,
+    _AUTO_CAL_BLOCK_INDICES,
+    _EXPLICIT_CAL_BLOCK_INDICES,
+    _LOW_ROM_BLOCK_INDICES,
     HITACHI_CAL_START,
     HITACHI_CAN_PROVIDER_ID,
     HITACHI_CODE_START,
     HITACHI_ECU_PART_PREFIXES,
     HITACHI_EEP_SIZE,
+    SH705X_BLOCK_SIZE,
     SH7058_ERASE_BLOCKS,
     SH7058_ROM_SIZE,
     SH7059_ERASE_BLOCKS,
     SH7059_ROM_SIZE,
-    SH705X_BLOCK_SIZE,
     HitachiCanPluginConfig,
-    _AUTO_BLOCK_SIZE,
-    _AUTO_CAL_BLOCK_INDICES,
-    _EXPLICIT_CAL_BLOCK_INDICES,
     _HitachiEepromChecksumMixin,
-    _LOW_ROM_BLOCK_INDICES,
+    _import_hitachi_flasher,
     _NulzFlasherBridgeHandler,
     _NulzIsoTpAdapter,
-    _import_hitachi_flasher,
     ensure_hitachi_flasher_log_bridge,
 )
 from .flashers_tcm import (
+    _AT_IK2_TIMING_SET_PDU,
     MPC555_APP_START,
     MPC555_BAUD_IDS,
     MPC555_BLOCK_DESCRIPTOR_OFFSETS,
@@ -69,7 +71,6 @@ from .flashers_tcm import (
     NISSAN_TCM_MPC555_PROVIDER_ID,
     NissanTcmFlashProvider,
     NissanTcmMpc555Config,
-    _AT_IK2_TIMING_SET_PDU,
     _extract_ascii_tag,
     _parse_sid1a_text,
     _read_mpc555_chunk,
@@ -619,18 +620,18 @@ __all__ = [
     "HITACHI_CODE_START",
     "HITACHI_ECU_PART_PREFIXES",
     "HITACHI_EEP_SIZE",
-    "HitachiCanFlashProvider",
-    "HitachiCanPluginConfig",
-    "Kwp2000KlineClient",
     "MPC555_ERASE_BLOCKS",
     "MPC555_ROM_SIZE",
     "NISSAN_TCM_MPC555_PROVIDER_ID",
-    "NissanTcmFlashProvider",
-    "NissanTcmMpc555Config",
     "SH7058_ERASE_BLOCKS",
     "SH7058_ROM_SIZE",
     "SH7059_ERASE_BLOCKS",
     "SH7059_ROM_SIZE",
+    "HitachiCanFlashProvider",
+    "HitachiCanPluginConfig",
+    "Kwp2000KlineClient",
+    "NissanTcmFlashProvider",
+    "NissanTcmMpc555Config",
     "crc16_xmodem",
     "ensure_hitachi_flasher_log_bridge",
     "verify_mpc555_image_checksums",

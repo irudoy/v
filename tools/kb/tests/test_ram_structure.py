@@ -11,10 +11,9 @@ from hashlib import sha256
 from types import SimpleNamespace
 
 import pytest
-
-from kb import derive, match, repo, sh2
 from kb.model import SymbolKey
 
+from kb import derive, match, repo, sh2
 
 OWNED_SHA256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
 IMAGES = ("JK00A", "JK03A", "JK03B", "JK08A")

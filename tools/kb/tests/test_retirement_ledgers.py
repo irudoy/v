@@ -1,17 +1,17 @@
 """Explicit withdrawal of ledger selectors for vanished function entries."""
 
+import tomllib
 from contextlib import nullcontext
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
-import tomllib
 
 import pytest
-
-from kb import cli, fingerprint, l0, names, retirement, store, write
 from kb.adapters import files
 from kb.model import Builder, Entity, Meaning, Symbol, SymbolKey
 from kb.repo import KbError
+
+from kb import cli, fingerprint, l0, names, retirement, store, write
 
 
 def source_model(tmp_path):
@@ -162,12 +162,12 @@ def test_invalid_or_changing_sources_refuse_before_withdrawal(tmp_path, failure)
         patch.object(l0, "check_all", return_value=["invalid export"] if failure == "l0" else []),
         patch.object(write.store, "write") as save,
         patch.object(write.graph, "sync_held") as sync,
+        pytest.raises(KbError),
     ):
-        with pytest.raises(KbError):
-            write.apply(
-                [{"cmd": "retire", "ref": "discarded-copy/fn", "withdraw_ledger": ["funcs:36"]}],
-                tmp_path,
-            )
+        write.apply(
+            [{"cmd": "retire", "ref": "discarded-copy/fn", "withdraw_ledger": ["funcs:36"]}],
+            tmp_path,
+        )
     save.assert_not_called()
     sync.assert_not_called()
 

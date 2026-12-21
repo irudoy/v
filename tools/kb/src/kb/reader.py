@@ -1,7 +1,7 @@
 """Isolated fingerprint-checked read transactions for project consumers."""
 
-from contextlib import ExitStack, contextmanager
 import sys
+from contextlib import ExitStack, contextmanager
 
 from kb import fingerprint, graph, lock, repo
 
@@ -78,20 +78,17 @@ def session(root=repo.ROOT, no_sync=False, held=False):
 
     stale_error = None
     for _ in range(3):
-        with lock.held(root, shared=True):
-            with ExitStack() as stack:
-                try:
-                    source = stack.enter_context(
-                        graph.fresh(root, no_sync=True, held=True, log=log)
-                    )
-                except repo.KbError as error:
-                    if no_sync or error.code != 6 or "the graph is stale" not in str(error):
-                        raise
-                    stale_error = error
-                else:
-                    view = stack.enter_context(_open_read(root, source))
-                    yield view
-                    return
+        with lock.held(root, shared=True), ExitStack() as stack:
+            try:
+                source = stack.enter_context(graph.fresh(root, no_sync=True, held=True, log=log))
+            except repo.KbError as error:
+                if no_sync or error.code != 6 or "the graph is stale" not in str(error):
+                    raise
+                stale_error = error
+            else:
+                view = stack.enter_context(_open_read(root, source))
+                yield view
+                return
         # LOCK_SH is released before checking/upgrading to LOCK_EX so concurrent
         # stale readers never deadlock and wait together on an active sync.
         if lock.active_sync(root):

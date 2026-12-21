@@ -4,7 +4,6 @@ from collections import Counter, defaultdict
 
 from kb import compile, repo
 
-
 CONFIRMED = ("code", "silicon")
 STATES = ("confirmed", "review", "unrecorded", "absent", "excluded")
 

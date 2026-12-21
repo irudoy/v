@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 from collections import deque
+
 import pytest
 
 from tools.hitachi_flasher.isotp import (
-    CanFrame,
     DEFAULT_RX_ID,
     DEFAULT_TX_ID,
     FS_OVERFLOW,
     FS_WAIT,
+    CanFrame,
     IsoTpTransport,
     TransportDisconnectedError,
     TransportError,
@@ -229,6 +230,7 @@ def test_open_python_can_transport_wraps_backend_init_errors(
     """Backend initialization errors must be wrapped in TransportError so CLI exits cleanly."""
     import sys
     import types
+
     from tools.hitachi_flasher.cli import main as cli_main
     from tools.hitachi_flasher.isotp import open_python_can_transport
 

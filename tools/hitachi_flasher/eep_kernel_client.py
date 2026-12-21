@@ -14,9 +14,9 @@ captures a verified pre-write backup of the target ECU's current EEPROM first.
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import sys
 import time
+from pathlib import Path
 
 from tools.hitachi_flasher.crypto import extract_rom_security_params
 from tools.hitachi_flasher.eep_kernel_ops import (

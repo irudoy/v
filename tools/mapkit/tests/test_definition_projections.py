@@ -1,15 +1,16 @@
 import copy
-from pathlib import Path
 import tomllib
+from pathlib import Path
 
 import pytest
 
-from tools.mapkit import definition_projections
-from tools.mapkit import native_targets
+from tools.mapkit import (
+    definition_projections,
+    native_targets,
+    vq37_native_fuel_cut,
+    vq37_native_tables,
+)
 from tools.mapkit import rom as romkit
-from tools.mapkit import vq37_native_fuel_cut
-from tools.mapkit import vq37_native_tables
-
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"

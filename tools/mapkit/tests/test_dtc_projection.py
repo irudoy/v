@@ -7,10 +7,8 @@ from unittest.mock import mock_open, patch
 
 import pytest
 
-from tools.mapkit import dtc_projection
-from tools.mapkit import definition_model
+from tools.mapkit import definition_model, dtc_projection
 from tools.mapkit import rom as romkit
-
 
 DEFS = Path(dtc_projection.DEFS)
 EXPECTED_CODE_COUNT = {
@@ -81,7 +79,7 @@ def test_projected_roms_derives_active_non_inherited_targets_deterministically(t
     assert dtc_projection.projected_roms(registry) == ("1AA0A", "ZZ99A")
     assert dtc_projection.SOURCE_ROM not in dtc_projection.PROJECTED_ROMS
     assert set(dtc_projection.INHERITED_ROMS).isdisjoint(dtc_projection.PROJECTED_ROMS)
-    assert dtc_projection.PROJECTED_ROMS == tuple(sorted(dtc_projection.PROJECTED_ROMS))
+    assert tuple(sorted(dtc_projection.PROJECTED_ROMS)) == dtc_projection.PROJECTED_ROMS
 
 
 def test_evidence_header_is_only_accepted_for_the_canonical_registry(monkeypatch):

@@ -2,13 +2,12 @@
 
 import hashlib
 import os
-from pathlib import Path
 import signal
 import tempfile
+from pathlib import Path
 
 import verify_map_switching as base
 from elf_storage_layout import require_separate_storage
-
 
 TOOL = Path(__file__).resolve().parent
 VARIABLES = tuple("VQ_SH_IRQ_" + name for name in ("PC", "COUNT", "LEVEL", "VECTOR", "REPORT"))

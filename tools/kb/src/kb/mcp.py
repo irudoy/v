@@ -15,13 +15,13 @@ reach the standard output.
 """
 
 import argparse
-from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 import os
 import subprocess
 import sys
 import tempfile
+from contextlib import redirect_stderr, redirect_stdout
 
 from kb import cli
 

@@ -2,10 +2,8 @@ import hashlib
 
 import pytest
 
-from tools.mapkit import build_rom_defs, definition_model
+from tools.mapkit import build_rom_defs, definition_model, vq37_native_tables
 from tools.mapkit import rom as romkit
-from tools.mapkit import vq37_native_tables
-
 
 TARGETS = ("JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B")
 # The registry also holds the 8MFK targets, which carry the end-of-injection
@@ -1222,6 +1220,7 @@ def test_apply_target_ignores_a_rom_without_native_tables():
 
 def test_native_table_registry_resolves_single_hop_inherits_and_fails_closed(tmp_path, monkeypatch):
     import tomllib
+
     from kb.adapters import native
 
     doc = tomllib.loads(vq37_native_tables.DEFAULT_REGISTRY.read_text(encoding="utf-8"))

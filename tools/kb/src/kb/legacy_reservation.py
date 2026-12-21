@@ -9,8 +9,8 @@ so sync cannot assign the destination a different generated name first.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import difflib
+from dataclasses import dataclass
 from pathlib import Path
 
 from kb import compile, graph, l0, lock, names, publication, refs, repo, sites, store, write
@@ -90,7 +90,7 @@ def plan_move(symbol, to, base, root=repo.ROOT):
             "the destination is not an unnamed function of corrected legacy owners", code=3
         )
     if new_key in base.file_names or any(
-        store.TREE == Path(src) or store.TREE in Path(src).parents
+        Path(src) == store.TREE or store.TREE in Path(src).parents
         for src in current.sources | current.meaning.sources
     ):
         raise KbError("an entity document owns the destination", code=3)

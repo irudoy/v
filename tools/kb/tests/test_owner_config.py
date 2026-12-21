@@ -1,13 +1,12 @@
 """Knowledge-owner declarations cannot alter executed L0 settings."""
 
-from copy import deepcopy
 import tomllib
+from copy import deepcopy
 
 import pytest
 import tomlkit
 
 from kb import compile, fingerprint, repo
-
 
 EXECUTION = (
     '# Retained execution settings.\n[names]\nwords = 2\n[l0]\nscripts = ["ExportGraph.java"]\n'
@@ -33,7 +32,7 @@ def test_owner_overlay_preserves_execution_settings_and_supports_historical_read
 
 def test_owner_content_contributes_to_the_compiler_fingerprint(tmp_path, monkeypatch):
     monkeypatch.setattr(compile.adapters, "inputs", lambda root: [])
-    monkeypatch.setattr(compile.names, "inputs", lambda: [])
+    monkeypatch.setattr(compile.names, "inputs", list)
     from kb import compatibility
 
     monkeypatch.setattr(compatibility, "inputs", lambda root: [])

@@ -1,11 +1,13 @@
 """Unasserted native scales retain exact storage and count-domain editing."""
 
-from dataclasses import replace
 import tomllib
+from dataclasses import replace
 
 import pytest
 
-from tools.mapkit import build_rom_defs, rom as romkit, vq37_native_tables as native
+from tools.mapkit import build_rom_defs
+from tools.mapkit import rom as romkit
+from tools.mapkit import vq37_native_tables as native
 from tools.mapkit.tests.test_vq37_native_tables import _projected_axes, _registry_text
 
 

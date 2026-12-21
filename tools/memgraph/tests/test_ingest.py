@@ -1,13 +1,14 @@
 import sys
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import ingest  # noqa: E402
-import load_code  # noqa: E402
-from kb import l0 as kb_l0  # noqa: E402
+import ingest
+import load_code
+
+from kb import l0 as kb_l0
 
 
 class ExportValidationTest(unittest.TestCase):

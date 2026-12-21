@@ -7,11 +7,11 @@ import unittest
 from unittest import mock
 
 import pytest
-
-from kb import adapters, checks, compile, ledger_projection, match, repo, store, targets, write
 from kb.adapters import files as file_adapter
 from kb.model import Meaning, SymbolKey
 from kb.repo import KbError
+
+from kb import adapters, checks, compile, ledger_projection, match, repo, store, targets, write
 from tools.kb.tests import writer_sources
 from tools.kb.tests.write_test_support import (
     INHIBIT,

@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
+import logging
+import threading
 from collections import deque
 from datetime import datetime
-import logging
 from pathlib import Path
-import threading
 
 from tools.logs.telemetry_model import FrameClock, FrameRecord
-
 
 LOG = logging.getLogger(__name__)
 # This bounds pending memory, not the length of a capture. Exhaustion ends the

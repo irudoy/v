@@ -7,7 +7,6 @@ from pathlib import Path
 
 from patches import map_switching_layout
 
-
 DEFAULT_REGISTRY = Path(__file__).with_name("rom-address-profiles.toml")
 
 PROFILE_BASE_FIELDS = frozenset(

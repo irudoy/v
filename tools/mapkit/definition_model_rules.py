@@ -1,10 +1,10 @@
 """Validation rules, override parsers, and emission gates for ROM definitions."""
 
 import csv
-from dataclasses import dataclass
 import os
 import re
 import sys
+from dataclasses import dataclass
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -16,16 +16,16 @@ if __package__:
         calibrator_descriptions,
         definition_targets,
         presentation,
-        rom as romkit,
     )
+    from . import rom as romkit
 else:
     sys.path.insert(0, os.path.dirname(HERE))
     from mapkit import (
         calibrator_descriptions,
         definition_targets,
         presentation,
-        rom as romkit,
     )
+    from mapkit import rom as romkit
 from tools.memgraph import provenance
 
 LEVELS = ("pattern", "candidate", "code", "silicon")  # confidence ladder from section 5

@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
+from dataclasses import dataclass
 
-from tools.logs.acceleration import AccelerationTimer
-from tools.logs.selected_map import MapTracker
 from tools.logs import can_telemetry
 from tools.logs import telemetry_def as stock
-
+from tools.logs.acceleration import AccelerationTimer
+from tools.logs.selected_map import MapTracker
 
 TCM_GEAR_ID = 0x174
 STOCK_RPM_ID = 0x180
@@ -307,7 +306,7 @@ class DriveObserver:
         self.map = MapTracker()
         self.acceleration = AccelerationTimer(timer_ranges)
 
-    def clone(self) -> "DriveObserver":
+    def clone(self) -> DriveObserver:
         """Return a fast copy of map tracker and acceleration timers for replay checkpoints."""
         copy_obj = DriveObserver.__new__(DriveObserver)
         copy_obj.can_id = self.can_id

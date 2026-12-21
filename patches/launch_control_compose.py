@@ -12,25 +12,25 @@ unchanged and this module performs no output-file write.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import hashlib
+import sys
+from dataclasses import dataclass
 from itertools import chain
 from pathlib import Path
-import sys
-
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import apply_map_switching
-from patches import byte_diff
-from patches import launch_control
-from patches import launch_control_assembly
-from patches import launch_control_layout
-from patches import map_switching_compose
-from patches import map_switching_layout
-
+from patches import (
+    apply_map_switching,
+    byte_diff,
+    launch_control,
+    launch_control_assembly,
+    launch_control_layout,
+    map_switching_compose,
+    map_switching_layout,
+)
 
 TRIM_TABLE_ADDRESS = 0x00011D24
 TRIM_AXIS_ADDRESS = 0x0001199E

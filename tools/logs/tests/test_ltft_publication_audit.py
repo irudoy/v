@@ -1,15 +1,13 @@
 import hashlib
-from pathlib import Path
 import struct
 import tempfile
 import unittest
+from pathlib import Path
 
-from tools.logs import telemetry_recording as recording
-from tools.logs import can_telemetry
+from tools.logs import can_telemetry, mlvlg
 from tools.logs import ltft_publication_audit as audit
-from tools.logs import mlvlg
+from tools.logs import telemetry_recording as recording
 from tools.mapkit import rom as romkit
-
 
 NEUTRAL = audit.NEUTRAL
 FIRST_TICK = 100

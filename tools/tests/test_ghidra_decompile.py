@@ -7,10 +7,10 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-
-from kb import repo
 from kb.repo import KbError
+
 from kb import ghidra_preparation as preparation
+from kb import repo
 from tools.ghidra import decompile
 from tools.tests.test_ghidra_preparation import prepared_root, receipt_of
 
@@ -190,11 +190,11 @@ def test_cache_promotion_failure_rolls_back_accepted_outputs(prepared_root, tmp_
         patch.object(decompile.program_name, "cache_key", return_value="prepared"),
         patch.object(decompile.subprocess, "run", side_effect=runner(root)),
         patch.object(Path, "rename", rename),
+        pytest.raises(OSError, match="cache promotion"),
     ):
-        with pytest.raises(OSError, match="cache promotion"):
-            decompile.decompile(
-                "T1", ["100"], project_dir=tmp_path, program="T1.bin", outdir=target, root=root
-            )
+        decompile.decompile(
+            "T1", ["100"], project_dir=tmp_path, program="T1.bin", outdir=target, root=root
+        )
     assert disk_state(target) == accepted
 
 
@@ -223,11 +223,10 @@ def test_bad_entry_cannot_change_accepted_code_cache(prepared_root, tmp_path, ra
     target = tmp_path / "cache"
     cached(target)
     accepted = disk_state(target)
-    with patch.object(decompile.subprocess, "run") as run:
-        with pytest.raises((KbError, ValueError)):
-            decompile.decompile(
-                "T1", [raw], project_dir=tmp_path, program="T1.bin", outdir=target, root=root
-            )
+    with patch.object(decompile.subprocess, "run") as run, pytest.raises((KbError, ValueError)):
+        decompile.decompile(
+            "T1", [raw], project_dir=tmp_path, program="T1.bin", outdir=target, root=root
+        )
     assert not run.called
     assert disk_state(target) == accepted
 

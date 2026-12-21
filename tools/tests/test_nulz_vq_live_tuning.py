@@ -2,21 +2,20 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from enum import Enum
 import importlib
 import json
-from pathlib import Path
 import struct
 import sys
 import types
+from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
 
 import pytest
 
 from patches import live_tuning as lt_patch
 from tools.logs import live_tuning_protocol as ltp
 from tools.mapkit import build_rom_defs, rom_defs_pack
-
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"

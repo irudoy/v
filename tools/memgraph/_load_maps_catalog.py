@@ -12,9 +12,8 @@ _TOOLS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _TOOLS_DIR not in sys.path:
     sys.path.insert(0, _TOOLS_DIR)
 
-from mapkit import rom as romkit  # noqa: E402 - adjacent package is not installed
 import rom_sources  # noqa: E402
-
+from mapkit import rom as romkit  # noqa: E402 - adjacent package is not installed
 
 # ROM bounds: interrupt vectors lie below ROM_LO, while small values recovered from r6/r7
 # are runtime scalars (index or mask), not bases. ROM_HI is the image size.

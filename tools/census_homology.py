@@ -28,13 +28,13 @@ published registries and requires it to equal the ledger that L0 produces.
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
 import csv
-from difflib import SequenceMatcher
 import io
-from pathlib import Path
 import sys
 import tomllib
+from collections import Counter, defaultdict
+from difflib import SequenceMatcher
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -42,7 +42,6 @@ if str(ROOT) not in sys.path:
 
 from kb import l0_store  # noqa: E402
 from tools import rom_correspondence, rom_homology, rom_sources  # noqa: E402
-
 
 LEDGER_FIELDS = (
     "kind",

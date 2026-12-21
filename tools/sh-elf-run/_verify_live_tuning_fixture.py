@@ -3,15 +3,13 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
 
 import verify_map_switching as base_verifier
 
-from patches import live_tuning_assembly
-from patches import live_tuning_layout
-
+from patches import live_tuning_assembly, live_tuning_layout
 
 # Simulator-only stub telemetry block in test RAM (0x0100FE00..0x0100FE4F).
 STUB_LOG = 0x0100FE00

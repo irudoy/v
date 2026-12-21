@@ -33,7 +33,6 @@ if _MEMGRAPH_DIR not in sys.path:
 if _TOOLS_DIR not in sys.path:
     sys.path.insert(0, _TOOLS_DIR)
 
-from mapkit import rom as romkit  # noqa: E402 - adjacent package is not installed
 import rom_sources  # noqa: E402
 from _load_maps_catalog import (  # noqa: E402
     AXIS_FIELDS,
@@ -59,6 +58,7 @@ from _load_maps_catalog import (  # noqa: E402
     rom_addr,
     scale_roundtrip,
 )
+from mapkit import rom as romkit  # noqa: E402 - adjacent package is not installed
 
 __all__ = [
     "AXIS_FIELDS",

@@ -16,18 +16,18 @@ from tools.hitachi_flasher.eep_kernel_client import (
     EepKernelError,
     EepKernelNrcError,
     load_default_eep_kernel_image,
-    main as cli_main,
     run_eeprom_kernel_read,
     run_eeprom_kernel_write,
 )
+from tools.hitachi_flasher.eep_kernel_client import main as cli_main
 from tools.hitachi_flasher.isotp import IsoTpTransport
 from tools.hitachi_flasher.protocol import HitachiCanFlasher, HitachiFlasherConfig
+from tools.hitachi_flasher.simulator import EepKernelSimulator as _FakeEepKernelBus
 from tools.hitachi_flasher.simulator import (
-    EepKernelSimulator as _FakeEepKernelBus,
     HitachiEcuSimulator,
-    HitachiEepHandoffBus as _HandoffCanBus,
     build_synthetic_rom,
 )
+from tools.hitachi_flasher.simulator import HitachiEepHandoffBus as _HandoffCanBus
 
 
 def test_ping_read_sr_and_full_read_with_retry() -> None:
@@ -472,6 +472,7 @@ def test_eeprom_kernel_no_wdt_on_error_session_reuse_and_explicit_reboot(tmp_pat
 
 def test_fast_ram_kernel_read_mem_sf_mf_retry_and_max_pdu_clamp() -> None:
     from types import SimpleNamespace
+
     from tools.hitachi_flasher.eep_kernel_client import EEP_MEM_READ_MAX
 
     fake_rom = bytes(((i * 73) ^ (i >> 3) ^ 0x5A) & 0xFF for i in range(4096))

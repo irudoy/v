@@ -122,7 +122,6 @@ from kb.answer import DETAIL, EVIDENCE, FACTS, IDENTITY, LINKS, Answer
 from kb.refs import location_ref, symbol_ref
 from kb.repo import KbError
 
-
 # kb at -----------------------------------------------------------------------------------
 
 

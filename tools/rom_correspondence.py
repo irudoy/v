@@ -4,10 +4,10 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import csv
-from pathlib import Path
 import sys
+from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -27,25 +27,25 @@ from tools._rom_correspondence_entities import (
 from tools._rom_correspondence_models import (
     ADDRESS_RE,
     CALL_FIELDS,
-    CorrespondenceError,
     ENTITY_FIELDS,
     EXACT_STORAGE_FIELDS,
-    EntityMatch,
-    ExactStorageMatch,
-    FunctionMatch,
     INTERP_CORRESPONDENCE_FIELDS,
-    INTERP_CORRESPONDENCE_STATUSES,
     INTERP_CORRESPONDENCE_STATUS_FIELDS,
+    INTERP_CORRESPONDENCE_STATUSES,
     INTERP_FIELDS,
-    InstructionReference,
     OUTPUT_FIELDS,
     REFERENCE_FIELDS,
     REFERENCE_OUTPUT_FIELDS,
-    ReferenceMatch,
     SHA256_RE,
     SIGNATURE_FIELDS,
     SITE_FIELDS,
     STORAGE_ACCESSOR_FIELDS,
+    CorrespondenceError,
+    EntityMatch,
+    ExactStorageMatch,
+    FunctionMatch,
+    InstructionReference,
+    ReferenceMatch,
     Signature,
     StorageAccessorMatch,
     _read_calls,
@@ -76,25 +76,25 @@ from tools._rom_correspondence_structural import (
 __all__ = [
     "ADDRESS_RE",
     "CALL_FIELDS",
-    "CorrespondenceError",
     "ENTITY_FIELDS",
     "EXACT_STORAGE_FIELDS",
-    "EntityMatch",
-    "ExactStorageMatch",
-    "FunctionMatch",
     "INTERP_CORRESPONDENCE_FIELDS",
     "INTERP_CORRESPONDENCE_STATUSES",
     "INTERP_CORRESPONDENCE_STATUS_FIELDS",
     "INTERP_FIELDS",
-    "InstructionReference",
     "OUTPUT_FIELDS",
     "REFERENCE_FIELDS",
     "REFERENCE_OUTPUT_FIELDS",
-    "ReferenceMatch",
     "SHA256_RE",
     "SIGNATURE_FIELDS",
     "SITE_FIELDS",
     "STORAGE_ACCESSOR_FIELDS",
+    "CorrespondenceError",
+    "EntityMatch",
+    "ExactStorageMatch",
+    "FunctionMatch",
+    "InstructionReference",
+    "ReferenceMatch",
     "Signature",
     "StorageAccessorMatch",
     "_accessor_contract_rows",

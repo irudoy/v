@@ -32,9 +32,9 @@ and `dids` the DIDs that return each observed meaning, in the order of
 `observes` and by number.
 """
 
+import tomllib
 from collections import defaultdict
 from pathlib import Path
-import tomllib
 
 from kb import repo, store, vocab
 from kb.adapters import telemetry

@@ -7,9 +7,9 @@ from types import SimpleNamespace
 from unittest.mock import Mock
 
 import pytest
+from kb.model import Meaning, Model, Symbol, SymbolKey
 
 from kb import derive, l0, l0graph, match, repo, sites
-from kb.model import Meaning, Model, Symbol, SymbolKey
 
 
 def census_row(site=0x10, **cells):
@@ -477,8 +477,9 @@ def test_changing_shared_filter_source_invalidates_persisted_match_cache(
 
 
 def test_apply_refuses_an_interior_site_before_writing_sources_or_graph(tmp_path, monkeypatch):
-    from kb import adapters, compile, store, write
     from kb.adapters import files
+
+    from kb import adapters, compile, store, write
     from tools.kb.tests import writer_sources
 
     root = tmp_path / "writer"

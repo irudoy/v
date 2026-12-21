@@ -542,12 +542,9 @@ def test_apply_launch_control_patches_and_verifies_checksums():
 
 
 def test_refresh_launch_control_rebuilds_efficiency_after_f_table_edit():
-    from patches import build_rom
+    from patches import build_rom, preflash, refresh_launch_control, runtime_targets
     from patches import jk08a_checksums as checksums
     from patches import launch_control_layout as lc_layout
-    from patches import preflash
-    from patches import refresh_launch_control
-    from patches import runtime_targets
 
     target = runtime_targets.load_runtime_target("JK08A")
     built = build_rom.build_image(target.stock_image.data, rom="JK08A").data

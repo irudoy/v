@@ -1,10 +1,10 @@
 """Git, jq, and inline Python operation inspection for `tools/kb/hook.py`."""
 
 import ast
-from collections import Counter
 import os
-from pathlib import Path
 import re
+from collections import Counter
+from pathlib import Path
 
 from _hook_commands import git_grep_operands
 from _hook_shell import call_name, candidates, option_files, shell_value
@@ -43,7 +43,7 @@ class _GuardLangMixin:
                     if reason:
                         return reason
         if command in {"restore", "checkout", "rm", "mv"}:
-            if "--staged" in args and "--worktree" not in args or "--cached" in args:
+            if ("--staged" in args and "--worktree" not in args) or "--cached" in args:
                 return None
             return self.shell_paths(
                 [word for word in args if not word.startswith("-")], "edit", cwd
@@ -94,7 +94,7 @@ class _GuardLangMixin:
                 strings = True
             elif word == "--from-file":
                 from_file = True
-            elif word == "--library-path" or not word.startswith("--") and "L" in word:
+            elif word == "--library-path" or (not word.startswith("--") and "L" in word):
                 return "cannot inspect jq module loading; use jq without -L, import, or include."
             elif not word.startswith("--") and "f" in word:
                 from_file = True
@@ -215,9 +215,7 @@ class _GuardLangMixin:
                 if (
                     isinstance(node, ast.Attribute)
                     and (node.attr.startswith("__") or node.attr == "modules")
-                    or isinstance(node, ast.Name)
-                    and node.id.startswith("__")
-                ):
+                ) or (isinstance(node, ast.Name) and node.id.startswith("__")):
                     return "cannot inspect Python namespace access on protected references; use the KB command."
                 if isinstance(node, ast.Import) and any(
                     alias.name.split(".")[0] not in allowed for alias in node.names
@@ -382,7 +380,7 @@ class _GuardLangMixin:
                 # String replacement is data, unlike Path.replace(), which
                 # takes one argument, and os.replace().
                 module = isinstance(operand, ast.Name) and operand.id in imports
-                if name == "replace" and (data(operand) or len(call.args) >= 2 and not module):
+                if name == "replace" and (data(operand) or (len(call.args) >= 2 and not module)):
                     continue
                 if name in {"rename", "replace"} and call.args:
                     destination = path(call.args[0])

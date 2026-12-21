@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
+import tempfile
+import unittest
 from bisect import bisect_right
 from dataclasses import replace
 from pathlib import Path
-import tempfile
-import unittest
 
-from tools.logs import can_telemetry, telemetry_acceptance as audit
+from tools.logs import can_telemetry
+from tools.logs import telemetry_acceptance as audit
 from tools.logs.tests.test_telemetry_acceptance import write_capture
-
 
 DISPLAY_OFF = 0x02
 DISPLAY_ON = 0x42

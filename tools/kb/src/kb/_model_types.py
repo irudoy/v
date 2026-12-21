@@ -1,8 +1,8 @@
 """Data types, constants, resolver, and compiled Model for `kb.model`."""
 
+import re
 from collections import defaultdict
 from dataclasses import dataclass, field
-import re
 
 from kb import repo, vocab
 

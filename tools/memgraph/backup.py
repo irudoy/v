@@ -20,23 +20,22 @@ from __future__ import annotations
 
 import argparse
 import csv
-from contextlib import contextmanager
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
 import fcntl
 import gzip
 import hashlib
 import io
 import json
 import os
-from pathlib import Path, PurePosixPath
 import shutil
 import subprocess
 import sys
 import time
 import tomllib
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path, PurePosixPath
 from urllib.parse import unquote, urlparse
-
 
 ROOT = Path(__file__).resolve().parents[2]
 MEMGRAPH_DIR = Path(__file__).resolve().parent
@@ -93,11 +92,11 @@ class Snapshot:
 
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def iso_utc(value: datetime) -> str:
-    return value.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+    return value.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 def parse_utc(value: str) -> datetime:
@@ -106,7 +105,7 @@ def parse_utc(value: str) -> datetime:
     parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
     if parsed.tzinfo is None:
         raise ValueError("timestamp does not contain a timezone")
-    return parsed.astimezone(timezone.utc)
+    return parsed.astimezone(UTC)
 
 
 def require_int(data, key, default=None):
@@ -551,7 +550,7 @@ def latest_remote_state(destination: Path) -> BackupState | None:
 
 
 def backup_name(created_at: datetime) -> str:
-    return created_at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H-%M-%SZ")
+    return created_at.astimezone(UTC).strftime("%Y-%m-%dT%H-%M-%SZ")
 
 
 def _copy_and_sha256(source: Path, destination: Path) -> str:

@@ -191,10 +191,9 @@ def _backward_rmw_mask(
         elif top == 0xC and n == 0x9 and reg == 0:  # and #imm, R0
             mask |= (~imm) & FULL_BYTE
             saw_bitop = True
-        elif top == 0xC and n == 0xB and reg == 0:  # or #imm, R0
-            mask |= imm
-            saw_bitop = True
-        elif top == 0xC and n == 0xA and reg == 0:  # xor #imm, R0
+        elif (top == 0xC and n == 0xB and reg == 0) or (
+            top == 0xC and n == 0xA and reg == 0
+        ):  # or #imm, R0
             mask |= imm
             saw_bitop = True
         elif top == 0x2 and low in (0x9, 0xA, 0xB) and n == reg and m in consts_before[cur]:
@@ -387,10 +386,9 @@ def analyze_function_ram_masks(
                             resolved_stores.add((ram_addr, cur_addr))
                         # If this register was only used for RMW, don't mark as escape.
                         continue
-                    else:
-                        # Stored to another RAM address -> byte escaped as full value.
-                        escaped = True
-                        break
+                    # Stored to another RAM address -> byte escaped as full value.
+                    escaped = True
+                    break
 
                 # If an instruction reads a tracked register for anything else:
                 used = _reg_reads(cw) & set(tracked)

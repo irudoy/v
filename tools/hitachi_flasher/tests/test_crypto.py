@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import struct
+from pathlib import Path
+
 import pytest
 
 from tools.hitachi_flasher.crypto import (

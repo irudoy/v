@@ -11,12 +11,12 @@ MegaLogViewer reads.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from pathlib import Path
 import math
 import struct
-from typing import BinaryIO, Iterable, Sequence
-
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from typing import BinaryIO
 
 MLG_FORMAT_VERSION = 2
 MLG_HEADER_SIZE = 24
@@ -264,7 +264,7 @@ def encode_header(fields: Sequence[FieldSpec], start_timestamp: int) -> bytes:
     )
 
 
-def encode_value(field: FieldSpec, value: int | float) -> bytes:
+def encode_value(field: FieldSpec, value: float) -> bytes:
     format_string = FIELD_STRUCTS.get(field.field_type)
     if format_string is None:
         raise MlvlgError(f"unsupported MLVLG field type {field.field_type}")
@@ -273,15 +273,14 @@ def encode_value(field: FieldSpec, value: int | float) -> bytes:
             numeric = float(value)
         except (TypeError, ValueError) as error:
             raise MlvlgError(f"field {field.name!r} is not numeric: {value!r}") from error
+    elif isinstance(value, bool):
+        numeric = int(value)
+    elif isinstance(value, int):
+        numeric = value
+    elif isinstance(value, float) and value.is_integer():
+        numeric = int(value)
     else:
-        if isinstance(value, bool):
-            numeric = int(value)
-        elif isinstance(value, int):
-            numeric = value
-        elif isinstance(value, float) and value.is_integer():
-            numeric = int(value)
-        else:
-            raise MlvlgError(f"integer field {field.name!r} has non-integer value {value!r}")
+        raise MlvlgError(f"integer field {field.name!r} has non-integer value {value!r}")
     try:
         return struct.pack(format_string, numeric)
     except (OverflowError, struct.error) as error:
@@ -371,8 +370,7 @@ class StreamWriter:
         self._counter = 0
         self._last_elapsed: float | None = None
         destination.write(encode_header(self.fields, start_timestamp))
-        for field in self.fields:
-            destination.write(encode_field(field))
+        destination.writelines(encode_field(field) for field in self.fields)
 
     def write(self, values: Sequence[int | float], elapsed_seconds: float) -> None:
         if self._last_elapsed is not None and elapsed_seconds < self._last_elapsed:

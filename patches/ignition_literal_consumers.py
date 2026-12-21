@@ -7,7 +7,6 @@ classifying the earlier coordinator as unreachable.
 
 from dataclasses import dataclass
 
-
 ROM = "1ME3B"
 LOOKUP = 0x00029BA8
 HOT = 0x0000A344

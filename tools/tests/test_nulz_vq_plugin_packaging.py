@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import tomllib
 import zipfile
+from pathlib import Path
 
 import pytest
 
 from tools.mapkit import build_rom_defs, rom_defs_pack
 from tools.nulz_vq_plugin import build_plugin_zip, data_pack
-
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = ROOT / "defs"
@@ -245,10 +244,10 @@ def test_vq_can_frame_decoder_total_fuel_trim_zero_centered(
         tr_pkg = types.ModuleType("nulz.transport")
         tr_pkg.__path__ = []  # type: ignore[attr-defined]
         isotp_mod = types.ModuleType("nulz.transport.isotp")
-        setattr(isotp_mod, "IsoTpTimeoutError", type("IsoTpTimeoutError", (Exception,), {}))
+        isotp_mod.IsoTpTimeoutError = type("IsoTpTimeoutError", (Exception,), {})
         for attr in ("UDS_DDDI_DEFAULT_ID", "UDS_DEFAULT_RX_ID", "UDS_DEFAULT_TX_ID"):
             setattr(uds_mod, attr, 0)
-        setattr(uds_mod, "UDS_STANDARD_INFO_DIDS", ())
+        uds_mod.UDS_STANDARD_INFO_DIDS = ()
         _stub_base = type("_Stub", (), {"__init__": lambda self, *a, **kw: None})
         for cls_name in ("UdsDidSpec", "UdsProtocol", "UdsSession"):
             setattr(uds_mod, cls_name, type(cls_name, (_stub_base,), {}))
@@ -266,7 +265,7 @@ def test_vq_can_frame_decoder_total_fuel_trim_zero_centered(
             "TransportConnection",
         ):
             setattr(sdk_mod, cls_name, type(cls_name, (_stub_base,), {}))
-        setattr(sdk_mod, "decode_j2012_dtc", lambda *a, **kw: "")
+        sdk_mod.decode_j2012_dtc = lambda *a, **kw: ""
         nulz_pkg.protocols = proto_pkg  # type: ignore[attr-defined]
         nulz_pkg.sdk = sdk_mod  # type: ignore[attr-defined]
         nulz_pkg.transport = tr_pkg  # type: ignore[attr-defined]

@@ -3,23 +3,24 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
-from pathlib import Path
 import struct
 import sys
-
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import byte_diff
-from patches import can_telemetry_compose
+from patches import (
+    byte_diff,
+    can_telemetry_compose,
+    rotational_idle,
+    rotational_idle_assembly,
+    rotational_idle_layout,
+)
 from patches import map_switching_layout as common
-from patches import rotational_idle
-from patches import rotational_idle_assembly
-from patches import rotational_idle_layout
 
 
 @dataclass(frozen=True)

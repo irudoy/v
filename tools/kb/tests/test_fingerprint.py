@@ -1,13 +1,14 @@
-from concurrent.futures import ThreadPoolExecutor
-from threading import Barrier
 import os
 import subprocess
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
+
+from kb.adapters import architecture, ledgers
 
 from kb import compile, fingerprint, repo
-from kb.adapters import architecture, ledgers
 
 
 def test_concurrent_hash_writes_use_distinct_temporary_files(tmp_path, monkeypatch):

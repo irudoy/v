@@ -1,22 +1,22 @@
-from functools import lru_cache
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from functools import cache, lru_cache
+from pathlib import Path
 from unittest import mock
 from unittest.mock import Mock
 
 import pytest
+from kb.model import Builder, SymbolKey
 
 from kb import compile, fingerprint, graph, l0graph, names, read, repo
-from kb.model import Builder, SymbolKey
 
 
 def model():
     return compile.cached(repo.ROOT)
 
 
-@lru_cache(maxsize=None)
+@cache
 def l0(layout_id):
     m = model()
     layout = m.layouts[layout_id]

@@ -38,10 +38,10 @@ than its header.
 """
 
 import ast
-from decimal import Decimal
-from pathlib import Path
 import textwrap
 import tomllib
+from decimal import Decimal
+from pathlib import Path
 
 from kb import repo, store, vocab
 from kb.model import SymbolKey

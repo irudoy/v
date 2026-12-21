@@ -10,9 +10,9 @@ optional offset and the property of the target the claim rests on,
 process role records review history and maps to nothing.
 """
 
-from dataclasses import dataclass
 import keyword
 import re
+from dataclasses import dataclass
 
 from kb import evidence_ref
 

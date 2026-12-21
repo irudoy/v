@@ -5,9 +5,9 @@ import tomllib
 from unittest import mock
 
 import pytest
+from kb.adapters import files as file_adapter
 
 from kb import adapters, compile, convert, store, write
-from kb.adapters import files as file_adapter
 from tools.kb.tests import writer_sources
 
 ISOLATED_CASES = {

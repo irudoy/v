@@ -6,9 +6,10 @@ bundled ``live_tuning_protocol`` wire codec.
 
 from __future__ import annotations
 
-from bisect import bisect_right
 import sys
-from typing import TYPE_CHECKING, Any, Callable, Mapping
+from bisect import bisect_right
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING, Any
 
 from nulz.sdk import (
     LiveAllocationItem,
@@ -48,22 +49,6 @@ from .live_tuning_pool import _VqLiveTuningPoolMixin
 from .live_tuning_transport import VqLiveTuningTransport
 from .live_tuning_tx import _VqLiveTuningTxMixin
 from .live_tuning_types import (
-    DEFAULT_MAX_RETRIES,
-    DEFAULT_POOL_BASE,
-    DEFAULT_TIMEOUT_S,
-    LTCF_CONFIG_ADDR,
-    LTCF_INTEGRITY,
-    LTCF_MAGIC,
-    LiveTuningProtocolError,
-    LiveTuningTimeoutError,
-    LiveTuningTransportError,
-    LiveTuningTransportProvider,
-    ME3B_LTCF_CONFIG_ADDR,
-    ME3B_POOL_BASE,
-    VQ_LIVE_TUNING_PROTOCOL,
-    VQ_LIVE_TUNING_PROVIDER_ID,
-    VQ_LIVE_TUNING_SUPPORTED_ECUS,
-    VqDirectScalarMeta,
     _DEFAULT_MAX_SLOT_LENGTH,
     _DEFAULT_MAX_SLOTS,
     _DEFAULT_STAGING_SIZE,
@@ -73,19 +58,35 @@ from .live_tuning_types import (
     _FALLBACK_SCALAR_SPECS,
     _FALLBACK_SCALAR_SPECS_BY_ROM,
     _LTCF_CONFIG_ADDR_BY_ROM,
-    _OwnedRegion,
     _POOL_BASE_BY_ROM,
     _POOL_CAPABILITIES,
     _SCALAR_CAPABILITIES,
-    _VqSlotAllocation,
+    DEFAULT_MAX_RETRIES,
+    DEFAULT_POOL_BASE,
+    DEFAULT_TIMEOUT_S,
+    LTCF_CONFIG_ADDR,
+    LTCF_INTEGRITY,
+    LTCF_MAGIC,
+    ME3B_LTCF_CONFIG_ADDR,
+    ME3B_POOL_BASE,
+    VQ_LIVE_TUNING_PROTOCOL,
+    VQ_LIVE_TUNING_PROVIDER_ID,
+    VQ_LIVE_TUNING_SUPPORTED_ECUS,
+    LiveTuningProtocolError,
+    LiveTuningTimeoutError,
+    LiveTuningTransportError,
+    LiveTuningTransportProvider,
+    VqDirectScalarMeta,
     _coalesce_runs,
     _extract_rom_ltcf_fingerprint,
     _import_live_tuning_protocol,
     _is_axis_monotonic,
+    _OwnedRegion,
     _parse_vq_direct_scalars,
     _status_name,
     _status_or_none,
     _table_vq_fields,
+    _VqSlotAllocation,
     default_session_key_for_fingerprint,
 )
 
@@ -330,9 +331,11 @@ class VqLiveTuningManager(
 
         def _register(reg: _OwnedRegion, *, prefer: bool = False) -> None:
             existing = by_addr.get(reg.rom_addr)
-            if existing is None or prefer:
-                by_addr[reg.rom_addr] = reg
-            elif existing.capability == "flash_only" and reg.capability != "flash_only":
+            if (
+                existing is None
+                or prefer
+                or (existing.capability == "flash_only" and reg.capability != "flash_only")
+            ):
                 by_addr[reg.rom_addr] = reg
 
         for tbl in self._session.definition.tables:
@@ -618,13 +621,13 @@ __all__ = [
     "LTCF_MAGIC",
     "ME3B_LTCF_CONFIG_ADDR",
     "ME3B_POOL_BASE",
+    "VQ_LIVE_TUNING_PROTOCOL",
+    "VQ_LIVE_TUNING_PROVIDER_ID",
+    "VQ_LIVE_TUNING_SUPPORTED_ECUS",
     "LiveTuningProtocolError",
     "LiveTuningTimeoutError",
     "LiveTuningTransportError",
     "LiveTuningTransportProvider",
-    "VQ_LIVE_TUNING_PROTOCOL",
-    "VQ_LIVE_TUNING_PROVIDER_ID",
-    "VQ_LIVE_TUNING_SUPPORTED_ECUS",
     "VqLiveTuningManager",
     "VqLiveTuningProvider",
     "VqLiveTuningTransport",

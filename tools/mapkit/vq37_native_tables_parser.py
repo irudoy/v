@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
 import re
+from dataclasses import dataclass, replace
 
 from tools.mapkit import rom as romkit
-
 
 SCHEMA_VERSION = 4
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -179,7 +178,7 @@ def _scale(row, context):
     """Keep an absent conversion distinct from a complete scale claim."""
     present = SCALE_FIELDS & row.keys()
     if not present:
-        return {key: None for key in SCALE_FIELDS}
+        return dict.fromkeys(SCALE_FIELDS)
     if present != SCALE_FIELDS:
         raise NativeTableError(f"{context}: engineering conversion is incomplete")
     level = row["scale_conf"]

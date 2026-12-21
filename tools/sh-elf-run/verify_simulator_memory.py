@@ -1,13 +1,12 @@
 """Execute opt-in high-RAM alias, dual-bank/MMIO, default-off, and bus-error probes."""
 
 import os
-from pathlib import Path
 import signal
 import tempfile
+from pathlib import Path
 
 import verify_map_switching as base
 from elf_storage_layout import require_separate_storage
-
 
 SOURCE = Path(__file__).with_name("harness-simulator-high-ram.c")
 VARIABLE = "VQ_SH_HIGH_RAM_BASE"

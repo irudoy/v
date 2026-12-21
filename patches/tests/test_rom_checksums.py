@@ -1,8 +1,7 @@
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from patches import rom_checksums
-
 
 ROOT = Path(__file__).resolve().parents[2]
 STOCKS = {

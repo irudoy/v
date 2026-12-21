@@ -9,7 +9,6 @@ from unittest.mock import patch
 import pytest
 
 from tools.hitachi_flasher.candlelight_isotp import (
-    CandleLightIsoTpTransport,
     GS_CAN_MODE_RESET,
     GS_CAN_MODE_START,
     GS_ISOTP_CFG_ENABLE,
@@ -38,6 +37,7 @@ from tools.hitachi_flasher.candlelight_isotp import (
     GS_USB_BREQ_MODE,
     GS_USB_ENDPOINT_IN,
     GS_USB_ENDPOINT_OUT,
+    CandleLightIsoTpTransport,
     compute_gs_usb_bittiming,
     probe_candlelight_isotp,
 )
@@ -540,6 +540,7 @@ def test_open_python_can_transport_gs_usb_uses_native_bus_without_python_can() -
 
 def test_ensure_pyusb_libusb_backend_wires_bundled_library() -> None:
     import types
+
     from tools.hitachi_flasher.candlelight_isotp import ensure_pyusb_libusb_backend
 
     calls: list[Any] = []
@@ -589,7 +590,6 @@ def test_isotp_transport_flush_skips_zero_timeout_on_gs_usb_adapter() -> None:
     class GsUsbBus:
         def recv(self, timeout: float = 0.0) -> None:
             recv_calls.append(timeout)
-            return None
 
     adapter = PythonCanBusAdapter(GsUsbBus())
     assert adapter.supports_nonblocking_flush is False
@@ -599,6 +599,7 @@ def test_isotp_transport_flush_skips_zero_timeout_on_gs_usb_adapter() -> None:
 
 def test_hung_ep0_ghost_device_skipped_without_release_and_all_hung_fails_fast() -> None:
     import threading
+
     from tools.hitachi_flasher.candlelight_isotp import (
         try_open_candlelight_isotp_transport,
     )
@@ -651,17 +652,16 @@ def test_hung_ep0_ghost_device_skipped_without_release_and_all_hung_fails_fast()
             patch(
                 "tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim
             ),
+            pytest.raises(TransportError, match="128:2.*did not complete EP0 control transfer"),
         ):
-            with pytest.raises(
-                TransportError, match="128:2.*did not complete EP0 control transfer"
-            ):
-                try_open_candlelight_isotp_transport(channel="0", ep0_hard_timeout_s=0.08)
+            try_open_candlelight_isotp_transport(channel="0", ep0_hard_timeout_s=0.08)
     finally:
         unblock.set()
 
 
 def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() -> None:
     import threading
+
     from tools.hitachi_flasher.candlelight_isotp import (
         GS_CAN_FEATURE_BATCH_RX,
         GS_CAN_MODE_HW_TIMESTAMP,
@@ -878,7 +878,7 @@ def test_package_import_defers_nulz_gsusb_for_stdlib_only_submodules() -> None:
         assert getattr(hf, name) is getattr(cl, name)
         assert name in dir(hf)
     with pytest.raises(AttributeError):
-        getattr(hf, "nonexistent_symbol_name")
+        hf.nonexistent_symbol_name
 
     script = (
         "import sys\n"

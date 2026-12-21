@@ -20,9 +20,9 @@ import csv
 import re
 import sys
 from collections import defaultdict
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
-
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -30,7 +30,6 @@ sys.path.insert(0, str(ROOT / "tools" / "memgraph"))
 
 import rom_sources  # noqa: E402
 from ingest_diagnostics import collect_projection, load_catalog  # noqa: E402
-
 
 REF_FIELDS = ["func_addr", "site", "source_kind", "literal_addr", "value_hex"]
 XREF_FIELDS = ["func_addr", "periph_addr", "kind"]

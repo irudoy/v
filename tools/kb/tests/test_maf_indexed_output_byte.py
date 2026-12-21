@@ -1,10 +1,9 @@
 """Fixed-byte placement of 3aa12's indexed byte, not its physical calculation."""
 
 import pytest
-
-from kb import checks, compile, levels, match, repo, sh2, sites, store
 from kb.model import SymbolKey
 
+from kb import checks, compile, levels, match, repo, sh2, sites, store
 
 ADDRESS = 0xFFFF3979
 BASE = 0xFFFF3968

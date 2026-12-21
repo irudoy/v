@@ -4,9 +4,9 @@ from copy import deepcopy
 from unittest import mock
 
 import pytest
+from kb.model import Status, SymbolKey
 
 from kb import checks, compile, levels, match, repo
-from kb.model import Status, SymbolKey
 from tools.kb.tests import test_homology_scope as homology
 from tools.kb.tests.test_levels import DID, ENTRY, L0, RAM, SOURCE, datum, function, model_of
 

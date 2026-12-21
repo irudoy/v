@@ -2,29 +2,31 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 import hashlib
 import struct
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
 
-from patches import apply_live_tuning
-from patches import build_rom
-from patches import can_telemetry
-from patches import can_telemetry_compose
-from patches import extract_calibration
-from patches import jk08a_checksums
+from patches import (
+    apply_live_tuning,
+    build_rom,
+    can_telemetry,
+    can_telemetry_compose,
+    extract_calibration,
+    jk08a_checksums,
+    live_tuning_assembly,
+    live_tuning_compose,
+    preflash,
+    rom_checksums,
+    rotational_idle_compose,
+    runtime_endpoints,
+    runtime_targets,
+)
 from patches import jk08a_runtime_reservations as reservations
 from patches import live_tuning as lt
-from patches import live_tuning_assembly
-from patches import live_tuning_compose
 from patches import live_tuning_layout as lt_layout
-from patches import preflash
-from patches import rom_checksums
-from patches import rotational_idle_compose
-from patches import runtime_endpoints
-from patches import runtime_targets
 from tools.logs import live_tuning_protocol as proto
 from tools.logs.can_telemetry_schema import crc16_ccitt_false
 

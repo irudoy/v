@@ -1,10 +1,10 @@
 import csv
 import hashlib
 import io
-from itertools import combinations_with_replacement
-from pathlib import Path
 import tempfile
 import unittest
+from itertools import combinations_with_replacement
+from pathlib import Path
 
 from kb import repo, sites
 

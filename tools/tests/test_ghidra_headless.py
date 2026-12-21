@@ -1,9 +1,9 @@
 """Installation selection and process behavior of the headless entry point."""
 
 import os
-from pathlib import Path
 import shutil
 import subprocess
+from pathlib import Path
 
 import pytest
 

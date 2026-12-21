@@ -1,10 +1,10 @@
 """Search, gaps, brief, log, and raw commands for `kb.read`."""
 
-from collections import Counter, defaultdict
 import csv
 import math
 import re
 import tomllib
+from collections import Counter, defaultdict
 
 from kb import names, refs, repo, spec, store
 from kb._read_format import BENCH, STORAGE_BYTES, WORD, headline

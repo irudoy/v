@@ -1,8 +1,8 @@
 """Formatting, graph lookup, and L0 helper functions for `kb.read`."""
 
+import re
 from collections import defaultdict
 from pathlib import Path
-import re
 
 from kb import l0_store, l0graph, repo
 from kb.refs import location_ref, symbol_ref

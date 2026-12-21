@@ -4,8 +4,8 @@ This parser checks notation, not the truth of an equation or its stock-code
 binding. Conditions belong to typed meaning links, outside the expression.
 """
 
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 
 from kb.repo import KbError
 

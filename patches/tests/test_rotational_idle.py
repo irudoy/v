@@ -3,20 +3,22 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 import unittest
+from dataclasses import replace
 from unittest import mock
 
-from patches import apply_calibration
-from patches import build_rom
-from patches import extract_calibration
-from patches import rom_checksums
+from patches import (
+    apply_calibration,
+    build_rom,
+    extract_calibration,
+    rom_checksums,
+    rotational_idle_assembly,
+    rotational_idle_compose,
+    rotational_idle_layout,
+    runtime_endpoints,
+    runtime_targets,
+)
 from patches import rotational_idle as ri
-from patches import rotational_idle_assembly
-from patches import rotational_idle_compose
-from patches import rotational_idle_layout
-from patches import runtime_endpoints
-from patches import runtime_targets
 
 
 def _base_inputs(**overrides) -> ri.TickInputs:
@@ -96,7 +98,7 @@ class RotationalIdleConfigTests(unittest.TestCase):
 class RotatorUniformityTests(unittest.TestCase):
     def test_exact_cut_fraction_and_six_cylinder_symmetry(self):
         # Verify EVERY single valid q in 0..217 (including 1/6, 1/3, 1/2, 2/3, 5/6).
-        for q in range(0, ri.MAX_Q_LIMIT + 1):
+        for q in range(ri.MAX_Q_LIMIT + 1):
             rot = ri.RotatorState()
             cyl_cuts = [0] * 6
             max_streak = [0] * 6
@@ -109,8 +111,7 @@ class RotatorUniformityTests(unittest.TestCase):
                 if cut:
                     cyl_cuts[cyl] += 1
                     cur_streak[cyl] += 1
-                    if cur_streak[cyl] > max_streak[cyl]:
-                        max_streak[cyl] = cur_streak[cyl]
+                    max_streak[cyl] = max(max_streak[cyl], cur_streak[cyl])
                 else:
                     cur_streak[cyl] = 0
             expected_per_cyl = (total_cycles * q) // 256

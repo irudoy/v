@@ -1,10 +1,10 @@
 """Exact read-only comparisons through the diagnostic production writers."""
 
-from pathlib import Path
 import sys
 import tempfile
+from pathlib import Path
 
-from catalog import CatalogError, ROOT
+from catalog import ROOT, CatalogError
 
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))

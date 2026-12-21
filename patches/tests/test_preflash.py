@@ -1,23 +1,24 @@
 """Preflash qualifies only a HEAD build of a green, clean commit."""
 
-from dataclasses import replace
 import hashlib
 import json
-from functools import lru_cache
+from dataclasses import replace
+from functools import cache, lru_cache
 from types import SimpleNamespace
 
 import pytest
 
-from patches import build_rom
+from patches import (
+    build_rom,
+    live_tuning,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+    preflash,
+    rom_checksums,
+    rotational_idle,
+    runtime_targets,
+)
 from patches import launch_control as rolling_launch
-from patches import live_tuning
-from patches import map_switching_cruise_free
-from patches import map_switching_eeprom
-from patches import preflash
-from patches import rom_checksums
-from patches import rotational_idle
-from patches import runtime_targets
-
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 FW_COMMIT = "1111111111111111111111111111111111111111"
@@ -25,12 +26,12 @@ VERIFIED_COMMIT = "2222222222222222222222222222222222222222"
 RUN_URL = "https://github.com/nulz-org/vq/actions/runs/7"
 
 
-@lru_cache(maxsize=None)
+@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
 
-@lru_cache(maxsize=None)
+@cache
 def built(rom):
     return build_rom.build_image(target(rom).stock_image.data, source_name=f"{rom} stock").data
 
@@ -256,8 +257,7 @@ def test_1me3b_tampered_ltcf_scalar_table_and_can_mailbox_are_refused():
 def test_1me3b_mscf_only_tampered_standalone_can_hooks_are_refused(hook_key):
     """On a 1-layer MSCF-only 1ME3B image, standalone CAN hooks (0x000203A0 and
     0x0002E4D4) are not owned by any lower layer and must equal stock."""
-    from patches import extract_calibration
-    from patches import runtime_endpoints
+    from patches import extract_calibration, runtime_endpoints
 
     me3b = target("1ME3B")
     lt_layout = me3b.live_tuning_layout

@@ -6,10 +6,10 @@ from pathlib import Path
 
 from patches._map_switching_layout_image import _validate_extensions_and_regions
 from patches._map_switching_layout_types import (
-    AddressRange,
     IGNITION_STATE_FAMILY_KEYS,
     IGNITION_STATE_VARIANTS,
     VQ37_VARIANTS,
+    AddressRange,
     _unique,
 )
 

@@ -7,8 +7,8 @@ from unittest.mock import patch
 import pytest
 
 from patches import rom_checksums
-from tools.mapkit import build_rom_defs, definition_targets, editor_ranges, rom as romkit
-
+from tools.mapkit import build_rom_defs, definition_targets, editor_ranges
+from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[3]
 

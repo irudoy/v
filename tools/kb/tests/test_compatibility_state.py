@@ -7,9 +7,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
-from kb import compatibility, compatibility_state as state, fingerprint, graph
 from kb.repo import KbError
+
+from kb import compatibility, fingerprint, graph
+from kb import compatibility_state as state
 
 
 class Projection:
@@ -667,7 +668,7 @@ def test_absent_optional_catalogs_remove_previous_outputs_and_bind_presence(coho
     assert ("B", "Func") not in c.graph.facts
     assert ("B", "Reg") not in c.graph.facts
     assert ("B", "DiagnosticBinding") not in c.graph.facts
-    assert not any((("B", "Map"), ("B", "Func")) == edge for edge in c.graph.edges)
+    assert not any(edge == (("B", "Map"), ("B", "Func")) for edge in c.graph.edges)
 
 
 def test_external_dependencies_rebuild_vendor_vocabulary(cohorts):

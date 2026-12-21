@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import tomllib
+from pathlib import Path
 
 import pytest
 
 from patches import rom_checksums
-from tools import rom_homology
-from tools import rom_supersessions
-
+from tools import rom_homology, rom_supersessions
 
 ROOT = Path(__file__).resolve().parents[2]
 

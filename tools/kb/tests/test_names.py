@@ -1,15 +1,15 @@
-import random
 import builtins
 import importlib.util
+import random
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 import pytest
+from kb.names import Row
 
 from kb import names, repo, vocab
-from kb.names import Row
 
 
 class RuleTest(unittest.TestCase):
@@ -61,8 +61,9 @@ class FileTest(unittest.TestCase):
 
 @pytest.mark.slow
 def test_saved_name_compilation_does_not_import_optional_generators(monkeypatch):
-    from kb import compile
     from kb.model import SymbolKey
+
+    from kb import compile
 
     original = builtins.__import__
 

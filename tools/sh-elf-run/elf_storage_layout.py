@@ -1,7 +1,7 @@
 """Reject allocated or loadable ELF32 SH storage intersecting test RAM."""
 
-from pathlib import Path
 import struct
+from pathlib import Path
 
 
 class ELFStorageError(ValueError):

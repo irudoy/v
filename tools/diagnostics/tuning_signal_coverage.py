@@ -4,14 +4,13 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
-from dataclasses import dataclass
 import json
-from pathlib import Path
 import re
 import sys
 import tomllib
-
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -19,7 +18,6 @@ if str(ROOT) not in sys.path:
 
 from patches import can_telemetry_profile
 from tools.diagnostics import sid22_inventory
-
 
 DEFAULT_SOURCE = ROOT / "defs" / "registries" / "JK08A.tuning-signals.toml"
 ALLOWED_PRIORITIES = {"core", "high", "medium", "research"}

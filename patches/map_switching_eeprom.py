@@ -8,10 +8,9 @@ Map Switching (#194).
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import struct
 import zlib
-
+from dataclasses import dataclass, field
 
 EEPROM_SIZE = 4096
 PAGE_SIZE = 32
@@ -135,7 +134,7 @@ class EepromPersistenceConfig:
         )
 
     @classmethod
-    def from_bytes(cls, raw: bytes) -> "EepromPersistenceConfig":
+    def from_bytes(cls, raw: bytes) -> EepromPersistenceConfig:
         if len(raw) != EEPROM_CONFIG_SIZE:
             raise ValueError(f"expected {EEPROM_CONFIG_SIZE} bytes for MSPE config, got {len(raw)}")
         (

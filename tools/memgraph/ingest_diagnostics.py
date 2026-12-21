@@ -7,8 +7,9 @@ import argparse
 import os
 import sys
 import tomllib
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 _MEMGRAPH_DIR = os.path.dirname(os.path.abspath(__file__))
 if _MEMGRAPH_DIR not in sys.path:
@@ -55,11 +56,8 @@ __all__ = [
     "BOLT",
     "BOOL_FIELDS",
     "COLLECTION_FILES",
-    "Catalog",
-    "CatalogError",
     "DIAGNOSTICS",
     "DTC_RE",
-    "Dataset",
     "EXPECTED_KEYS",
     "FLOAT_FIELDS",
     "GRAPH_SCOPE",
@@ -69,6 +67,9 @@ __all__ = [
     "LIST_FIELDS",
     "ROOT",
     "SECTION_KINDS",
+    "Catalog",
+    "CatalogError",
+    "Dataset",
     "audit",
     "canonical_frame_id",
     "canonical_parameter_id",

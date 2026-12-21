@@ -7,14 +7,13 @@ Controlled flags and coefficient words establish branch geometry, not stock
 reachability, physical meaning, engineering units, or the C1152 writer.
 """
 
-from dataclasses import replace
 import hashlib
+from dataclasses import replace
 
 import pytest
-
-from kb import checks, compile, derive, match, repo, sh2
 from kb.model import SymbolKey
 
+from kb import checks, compile, derive, match, repo, sh2
 
 KEY = SymbolKey("7mfk", "ram", 0xFFFF1B1A)
 BASE = {

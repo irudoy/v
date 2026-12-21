@@ -1,10 +1,9 @@
 """Bind the OSBR1 word capture and first-sample interval to stock bytes."""
 
 import pytest
-
-from kb import compile, derive, repo, sh2
 from kb.model import SymbolKey
 
+from kb import compile, derive, repo, sh2
 
 SLICES = (
     (

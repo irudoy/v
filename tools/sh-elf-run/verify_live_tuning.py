@@ -15,12 +15,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
-
+from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
 if str(TOOL_DIR) not in sys.path:
@@ -32,8 +31,6 @@ if str(ROOT) not in sys.path:
 
 import verify_can_telemetry
 import verify_map_switching as base_verifier
-from elf_storage_layout import ELFStorageError, require_separate_storage
-
 from _verify_live_tuning_fixture import (
     LT_HELPERS_ASM,
     PROTECTED_UNSTUBBED_RANGES,
@@ -45,8 +42,8 @@ from _verify_live_tuning_fixture import (
     STUB_STARTUP_CALLS,
     STUB_WARM_CALLS,
     VerificationError,
-    _assert_unstubbed_regions_intact,
     _assemble_stub,
+    _assert_unstubbed_regions_intact,
     _clean_simulator_env,
     _elf_symbol_address,
     _expected_post_unmask_pc,
@@ -54,11 +51,9 @@ from _verify_live_tuning_fixture import (
     _install_stubs,
     _run_irq_atomicity_passes,
 )
+from elf_storage_layout import ELFStorageError, require_separate_storage
 
-from patches import live_tuning_assembly
-from patches import live_tuning_compose
-from patches import live_tuning_layout
-
+from patches import live_tuning_assembly, live_tuning_compose, live_tuning_layout
 
 HARNESS_SOURCE = TOOL_DIR / "live_tuning_harness.c"
 MIN_INSTRUCTION_COVERAGE = 0.95

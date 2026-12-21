@@ -5,10 +5,10 @@ profile keys; current feature targets associate those keys with a meaning.
 History entries describe declarations and retain their source commit.
 """
 
-from pathlib import Path
 import re
 import subprocess
 import tomllib
+from pathlib import Path
 
 from kb import repo, store
 from kb.repo import KbError

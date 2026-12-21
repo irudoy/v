@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections import deque
 import struct
+from collections import deque
 from typing import TYPE_CHECKING
 
 from tools.hitachi_flasher.crypto import crc16_ccitt_reflected
@@ -29,13 +29,13 @@ from tools.hitachi_flasher.eep_kernel_protocol import (
     compute_commit_crc16,
 )
 from tools.hitachi_flasher.isotp import (
-    CanFrame,
     DEFAULT_RX_ID,
     DEFAULT_TX_ID,
     FS_CTS,
     FS_OVERFLOW,
     PCI_CF,
     PCI_FF,
+    CanFrame,
     pad_frame,
 )
 

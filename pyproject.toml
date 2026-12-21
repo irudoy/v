@@ -112,13 +112,23 @@ ignore = [
 "**/tests/**/*.py" = [
     "ANN",
     "ARG",
+    "C901",
+    "E402",
     "FBT001",
     "FBT002",
     "FBT003",
+    "PLC0415",
+    "PLR0912",
     "PLR0913",
+    "PLR0915",
     "PLR0917",
+    "PT006",
+    "PT007",
     "PT009",
+    "PT011",
+    "PT018",
     "PT027",
+    "RUF043",
     "S101",
     "S603",
     "S607",
@@ -128,9 +138,32 @@ ignore = [
 "**/conftest.py" = [
     "ANN",
     "ARG",
+    "E402",
+    "PLC0415",
     "S101",
     "SLF001",
 ]
+# CLI scripts write user-facing output directly to stdout/stderr.
+"tools/*.py" = ["T201"]
+"patches/*.py" = ["T201"]
+"tools/ci/*.py" = ["T201"]
+"tools/diagnostics/*.py" = ["T201"]
+"tools/ghidra/*.py" = ["T201"]
+"tools/hitachi_flasher/cli.py" = ["T201"]
+"tools/hitachi_flasher/eep_kernel_client.py" = ["T201"]
+"tools/kb/src/kb/cli.py" = ["T201"]
+"tools/kb/src/kb/_cli_write.py" = ["T201"]
+"tools/logs/*_audit.py" = ["T201"]
+"tools/logs/build_telemetry_def.py" = ["T201"]
+"tools/logs/can_telemetry.py" = ["T201"]
+"tools/logs/csv_to_mlg.py" = ["T201"]
+"tools/mapkit/*.py" = ["T201"]
+"tools/maps/*.py" = ["T201"]
+"tools/memgraph/*.py" = ["T201"]
+"tools/nulz_vq_plugin/build_plugin_zip.py" = ["T201"]
+"tools/romviz/*.py" = ["T201"]
+"tools/sh-elf-run/*.py" = ["T201"]
+"tools/vendor/*.py" = ["T201"]
 "tools/vulture_whitelist.py" = ["ALL"]
 
 [tool.ty.environment]

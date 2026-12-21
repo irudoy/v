@@ -4,9 +4,9 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from kb.repo import KbError
 
 from kb import compatibility, compatibility_state, fingerprint, graph
-from kb.repo import KbError
 
 
 def test_group_framework_inputs_are_covered_by_common_freshness():

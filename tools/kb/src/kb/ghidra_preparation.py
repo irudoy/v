@@ -6,15 +6,15 @@ A sealed receipt binds the outputs of one independently prepared session.
 """
 
 import csv
-from dataclasses import dataclass, field
 import hashlib
 import json
-from pathlib import Path
 import re
 import shutil
 import tempfile
 import tomllib
 import uuid
+from dataclasses import dataclass, field
+from pathlib import Path
 
 from kb import l0_store, repo
 from kb.repo import KbError
@@ -245,10 +245,8 @@ def _dispatches(rows, data, where):
                 start & 1
                 or end & 1
                 or not start < end <= len(data)
-                or start < table + 4 * len(targets)
-                and table < end
-                or ranges
-                and start <= ranges[-1][1]
+                or (start < table + 4 * len(targets) and table < end)
+                or (ranges and start <= ranges[-1][1])
             ):
                 raise KbError(f"{where}: dispatch code ranges overlap data or each other")
             ranges.append((start, end))
@@ -292,8 +290,7 @@ def _dispatches(rows, data, where):
         for other in result[:index]:
             if (
                 item.sites & other.sites
-                or item.table < other.table_end
-                and other.table < item.table_end
+                or (item.table < other.table_end and other.table < item.table_end)
                 or any(item.table <= site < item.table_end for site in other.sites)
                 or any(other.table <= site < other.table_end for site in item.sites)
             ):
@@ -578,8 +575,7 @@ def plan(layout_id, root=repo.ROOT, registry=None, *, layout=None):
     for item in data_tables:
         if any(item.start <= site < item.end for site in known_code) or any(
             any(item.start <= site < item.end for site in dispatch.sites)
-            or item.start < dispatch.table_end
-            and dispatch.table < item.end
+            or (item.start < dispatch.table_end and dispatch.table < item.end)
             for dispatch in dispatches
         ):
             raise KbError(f"{path}: data table conflicts with another preparation contract")
@@ -625,7 +621,7 @@ def plan(layout_id, root=repo.ROOT, registry=None, *, layout=None):
 def _wire_text(prepared, root, run_id, wire):
     """The complete session contract; only its run identity varies."""
     lines = [
-        f"schema\t1",
+        "schema\t1",
         f"layout\t{prepared.layout}",
         f"digest\t{prepared.digest}",
         f"image_sha256\t{prepared.image_sha256}",

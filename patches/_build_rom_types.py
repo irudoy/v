@@ -2,30 +2,31 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from functools import lru_cache
 import hashlib
+from dataclasses import dataclass
+from functools import cache, lru_cache
 from itertools import chain
 
-from patches import byte_diff
-from patches import can_telemetry
-from patches import can_telemetry_compose
+from patches import (
+    byte_diff,
+    can_telemetry,
+    can_telemetry_compose,
+    jk08a_runtime_reservations,
+    launch_control,
+    launch_control_compose,
+    live_tuning,
+    live_tuning_compose,
+    map_switching_compose,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+    map_switching_layout,
+    rom_checksums,
+    rotational_idle,
+    rotational_idle_compose,
+    runtime_targets,
+)
 from patches import jk08a_checksums as canonical_checksums
-from patches import jk08a_runtime_reservations
-from patches import launch_control
-from patches import launch_control_compose
-from patches import live_tuning
-from patches import live_tuning_compose
-from patches import map_switching_compose
-from patches import map_switching_cruise_free
-from patches import map_switching_eeprom
-from patches import map_switching_layout
-from patches import rom_checksums
-from patches import rotational_idle
-from patches import rotational_idle_compose
-from patches import runtime_targets
 from tools import rom_homology
-
 
 AUTO_ROM = "auto"
 ROM_SERIES = "sh7058_7mfkavn86"
@@ -264,7 +265,7 @@ def md5(data):
     return hashlib.md5(data).hexdigest()
 
 
-@lru_cache(maxsize=None)
+@cache
 def _series_context(rom=CANONICAL_ROM):
     """Load and validate the registered runtime family for one exact ROM."""
     try:

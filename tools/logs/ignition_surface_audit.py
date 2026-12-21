@@ -4,29 +4,27 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import statistics
+import sys
 from bisect import bisect_right
 from collections import Counter
 from dataclasses import dataclass
-import hashlib
 from pathlib import Path
-import statistics
-import sys
-
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches.map_switching_layout import load_layout
-from tools.logs.telemetry_model import DashboardModel, FrameRecord
 from tools.logs import can_telemetry, peak_trc_audit
 from tools.logs.cvtc_target_audit import (
     explicit_axis_position,
     scaled_rpm_axis_position,
 )
 from tools.logs.load_axis_audit import internal_load_raw
+from tools.logs.telemetry_model import DashboardModel, FrameRecord
 from tools.mapkit import rom as romkit
-
 
 INTERNAL_LOAD_SCALER_ADDRESS = 0x9534
 HIGH_OCTANE_TIMING_STATE_MAP_ADDRESS = 0x9A1A
@@ -295,13 +293,12 @@ def detect_map_commits(trace) -> tuple[MapCommit, ...]:
             elif current != SET_COAST:
                 phase = "idle"
                 count = 0
-        else:
-            if current == SET_COAST:
-                count += 1
-                phase = "set"
-            elif current != CANCEL:
-                phase = "idle"
-                count = 0
+        elif current == SET_COAST:
+            count += 1
+            phase = "set"
+        elif current != CANCEL:
+            phase = "idle"
+            count = 0
         previous = current
     return tuple(commits)
 

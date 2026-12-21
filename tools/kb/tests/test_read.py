@@ -1,14 +1,15 @@
 import contextlib
 import io
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
-from kb import cli, graph, mcp, read, refs, vocab
 from kb.answer import tokens
 from kb.refs import Ref
 from kb.repo import KbError
+
+from kb import cli, graph, mcp, read, refs, vocab
 
 
 def sym(name, kind, address, layout="7mfk"):

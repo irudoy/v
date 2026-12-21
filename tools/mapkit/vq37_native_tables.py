@@ -9,10 +9,10 @@ SH705828N images.
 from __future__ import annotations
 
 import copy
-from functools import lru_cache
 import hashlib
-from pathlib import Path
 import tomllib
+from functools import cache, lru_cache
+from pathlib import Path
 
 from tools.mapkit import native_targets
 from tools.mapkit import rom as romkit
@@ -64,7 +64,6 @@ from tools.mapkit.vq37_native_tables_parser import (
     _text,
 )
 
-
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "defs" / "registries" / "vq37-native-tables.toml"
 # The target images by family, dynamically expanded from layout declarations in
@@ -83,7 +82,7 @@ def load_registry(path=DEFAULT_REGISTRY):
     return dict(_load_registry_cached(path.resolve(), st.st_mtime_ns, st.st_size))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_registry_cached(path, _mtime_ns, _size):
     try:
         with path.open("rb") as source:

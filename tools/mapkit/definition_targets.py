@@ -4,14 +4,13 @@
 from __future__ import annotations
 
 import copy
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
-import tomllib
 
-from tools.mapkit import rom as romkit
-from tools.mapkit import definition_projections
 from tools import rom_sources
-
+from tools.mapkit import definition_projections
+from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_IDENTITIES = ROOT / "defs" / "rom-identities.toml"

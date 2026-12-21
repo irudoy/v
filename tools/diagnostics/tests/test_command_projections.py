@@ -1,8 +1,8 @@
 """Complete byte checks through the public and ROM diagnostic writers."""
 
 import hashlib
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -10,13 +10,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
 
-from catalog import CatalogError
-from check_projection import check
 import extract_rom_dtc
 import import_370z_logger
 import import_ecudocs
 import import_nissan_datatable
 import import_obd2tools
+from catalog import CatalogError
+from check_projection import check
 
 MODULES = (
     extract_rom_dtc,

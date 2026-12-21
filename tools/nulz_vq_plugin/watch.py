@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import time
-from typing import Any, Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from typing import Any
 
 from nulz_telemetry import (
     BitmaskCodec,
@@ -677,8 +678,8 @@ class NissanNcsDynamicWatchProvider:
 
 __all__ = [
     "NISSAN_NCS_0XAC_PROVIDER_ID",
-    "NissanNcsDynamicWatchProvider",
     "VQ_WATCH_V3_PROVIDER_ID",
+    "NissanNcsDynamicWatchProvider",
     "VqDynamicWatchProvider",
     "load_vq_watch_catalog",
 ]

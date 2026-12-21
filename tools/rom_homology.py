@@ -6,10 +6,10 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
-from pathlib import Path
 import re
 import sys
 import tomllib
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -19,21 +19,21 @@ from tools._rom_homology_audit import (
     CALIBRATION_END,
     CALIBRATION_OFFSET,
     CSV_FIELDS,
-    ChecksumAudit,
-    HomologyError,
     IDENTITY_BLOCKS,
     IDENTITY_WIDTH,
-    Image,
     PART_IDENTITY_HEADER,
-    PairMetrics,
     RETAINED_VECTOR_SUM16_IDS,
     SH7058_SIZE,
     SH7059_SIZE,
-    STAGES,
     STAGE_ACTIVE,
     STAGE_PARKED,
+    STAGES,
     SUPPORTED_FLASH_SIZES,
     SWID_RE,
+    ChecksumAudit,
+    HomologyError,
+    Image,
+    PairMetrics,
     Settings,
     _find_runtime_a,
     _find_runtime_b_end,
@@ -58,17 +58,13 @@ __all__ = [
     "CALIBRATION_END",
     "CALIBRATION_OFFSET",
     "CSV_FIELDS",
-    "ChecksumAudit",
     "DEFAULT_OUTPUT",
     "HOMOLOGY_REGISTRY",
-    "HomologyError",
     "IDENTITY_BLOCKS",
     "IDENTITY_WIDTH",
     "IMAGE_REGISTRY",
-    "Image",
     "LAYOUT_RE",
     "PART_IDENTITY_HEADER",
-    "PairMetrics",
     "RANGE_RE",
     "RETAINED_VECTOR_SUM16_IDS",
     "ROM_DIR",
@@ -80,6 +76,10 @@ __all__ = [
     "STAGE_PARKED",
     "SUPPORTED_FLASH_SIZES",
     "SWID_RE",
+    "ChecksumAudit",
+    "HomologyError",
+    "Image",
+    "PairMetrics",
     "Settings",
     "_find_runtime_a",
     "_find_runtime_b_end",

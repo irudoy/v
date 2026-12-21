@@ -7,7 +7,6 @@ import pytest
 
 from patches.tests.test_sh_elf_storage_layout import image
 
-
 TOOL = Path(__file__).resolve().parents[2] / "tools/sh-elf-run"
 
 

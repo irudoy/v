@@ -8,6 +8,7 @@ import time
 from tools.logs import can_telemetry
 from tools.logs import telemetry_def as stock
 from tools.logs.telemetry_model_support import (
+    _STOCK_FIELD_KEYS,
     ASCD_BUTTON_ID,
     DASHBOARD_STATE_ID,
     PRND_ID,
@@ -16,7 +17,6 @@ from tools.logs.telemetry_model_support import (
     TCM_GEARS,
     VEHICLE_SPEED_ID,
     SnapshotRecord,
-    _STOCK_FIELD_KEYS,
     _finite,
     _trim_window,
 )

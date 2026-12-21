@@ -2,16 +2,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import itertools
 import math
-from pathlib import Path
 import statistics
+from dataclasses import dataclass
+from pathlib import Path
 
-from tools.logs import can_telemetry
-from tools.logs import mlg_relation_audit
-from tools.logs import peak_trc_audit
+from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit
 from tools.logs.telemetry_model import (
     BASE_TICK_SECONDS,
     DashboardModel,
@@ -130,7 +128,7 @@ class BaseTerm:
     bfs_scaler: int
 
     @classmethod
-    def from_image(cls, path: Path) -> "BaseTerm":
+    def from_image(cls, path: Path) -> BaseTerm:
         path = Path(path)
         image = romkit.Image(path.name, str(path), path.read_bytes())
         return cls(

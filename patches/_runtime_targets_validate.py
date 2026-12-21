@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from patches import can_telemetry_layout
-from patches import ignition_literal_consumers
-from patches import map_switching_layout
-from patches import rom_address_profiles
-from patches import target_symbols
+from patches import (
+    can_telemetry_layout,
+    ignition_literal_consumers,
+    map_switching_layout,
+    rom_address_profiles,
+    target_symbols,
+)
 from patches._runtime_targets_render import (
     _bind_target_source,
     _move_field_bits,
@@ -18,9 +20,9 @@ from patches._runtime_targets_render import (
     _source_literals,
 )
 from patches._runtime_targets_types import (
-    RuntimeTargetError,
     VQ37_MAP_VARIANTS,
     ZERO_SHA256,
+    RuntimeTargetError,
 )
 
 

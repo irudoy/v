@@ -1,9 +1,9 @@
-from argparse import Namespace
 import contextlib
 import io
-from pathlib import Path
 import tempfile
 import unittest
+from argparse import Namespace
+from pathlib import Path
 from unittest import mock
 
 from kb import cli, match, passes

@@ -2,19 +2,17 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import json
 import logging
 import math
 import os
-from pathlib import Path
 import tempfile
+from dataclasses import dataclass
+from pathlib import Path
 
-from tools.logs import mlvlg
-from tools.logs import can_telemetry
-from tools.logs import telemetry_model as dashboard_model
+from tools.logs import can_telemetry, mlvlg
 from tools.logs import telemetry_def as stock
-import json
-
+from tools.logs import telemetry_model as dashboard_model
 
 DEFAULT_SCHEMA = can_telemetry.DEFAULT_SCHEMA
 MAX_GAP_SECONDS = 0.3

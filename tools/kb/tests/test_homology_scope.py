@@ -1,13 +1,13 @@
 """Exact subject queries retain full-model terminals and donor dependencies."""
 
-from copy import deepcopy
 import hashlib
+from copy import deepcopy
 from unittest import mock
 
 import pytest
+from kb.model import Issue, SymbolKey
 
 from kb import checks, compile, levels, match, repo
-from kb.model import Issue, SymbolKey
 from tools.kb.tests import test_match as support
 from tools.kb.tests import writer_sources
 

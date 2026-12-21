@@ -3,27 +3,28 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
+import sys
+from dataclasses import dataclass
 from itertools import chain
 from pathlib import Path
-import sys
-
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import byte_diff
-from patches import can_telemetry
-from patches import can_telemetry_assembly
-from patches import can_telemetry_layout
+from patches import (
+    byte_diff,
+    can_telemetry,
+    can_telemetry_assembly,
+    can_telemetry_layout,
+    rom_checksums,
+    rotational_idle,
+    rotational_idle_assembly,
+    rotational_idle_compose,
+    rotational_idle_layout,
+)
 from patches import jk08a_checksums as canonical_checksums
-from patches import rom_checksums
-from patches import rotational_idle
-from patches import rotational_idle_assembly
-from patches import rotational_idle_compose
-from patches import rotational_idle_layout
 
 
 class PatchError(ValueError):

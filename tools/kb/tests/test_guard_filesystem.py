@@ -1,10 +1,10 @@
 """Filesystem operand contracts through complete Guard decisions."""
 
-from contextlib import ExitStack
-from pathlib import Path
 import os
 import shlex
 import tempfile
+from contextlib import ExitStack
+from pathlib import Path
 from unittest import mock
 
 from kb import project
@@ -51,7 +51,7 @@ class FilesystemOperandTest(GuardCase):
             return original_open(path, mode, *args, **kwargs)
 
         with ExitStack() as stack:
-            baseline = {name: "" for name in project.hook.PAGER_ENV}
+            baseline = dict.fromkeys(project.hook.PAGER_ENV, "")
             baseline.update(GREP_OPTIONS="", RIPGREP_CONFIG_PATH="")
             baseline.update(environment or {})
             stack.enter_context(mock.patch.dict(os.environ, baseline))

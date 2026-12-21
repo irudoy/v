@@ -11,27 +11,24 @@ sets.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import hashlib
-from itertools import chain
 import os
-from pathlib import Path
 import sys
 import tempfile
 import tomllib
-
+from dataclasses import dataclass
+from itertools import chain
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import byte_diff
+from patches import byte_diff, rom_checksums
 from patches import jk08a_checksums as canonical_checksums
-from patches import rom_checksums
 from patches import map_switching_compose as composer
 from patches import map_switching_layout as layout_model
 from tools.mapkit import rom as romkit
-
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("map-switching-payloads.toml")
 

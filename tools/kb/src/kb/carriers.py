@@ -25,12 +25,12 @@ SHARED_FUNCS = 6
 
 RW_MODES = tuple(sorted(l0graph.RAM_ACCESS_MODES))
 
-FLAG_UNIT_RE = re.compile(r"\b(bitmask|bitfield|flags?|bits)\b", re.I)
-FLAG_NAME_RE = re.compile(r"(?:^|_)(flags?|bitmask|bitfield|bits|flag_byte)(?:_|$)", re.I)
+FLAG_UNIT_RE = re.compile(r"\b(bitmask|bitfield|flags?|bits)\b", re.IGNORECASE)
+FLAG_NAME_RE = re.compile(r"(?:^|_)(flags?|bitmask|bitfield|bits|flag_byte)(?:_|$)", re.IGNORECASE)
 SCALAR_UNIT_RE = re.compile(
     r"\b(deg|degc|degca|degbtdc|rpm|volt|v|mv|ms|us|sec|s|nm|kpa|bar|g/s|"
     r"percent|%|ratio|ticks|adc|coolant|temp|speed|load|afr|lambda|cm2|mm|hz|km/h)\b",
-    re.I,
+    re.IGNORECASE,
 )
 # Only suffixes that denote a RAM struct/array base pointer, never physics
 # quantities like `ignition_base_angle` or `idle_floor_adj_base_curve_byte`.
@@ -39,13 +39,13 @@ BASE_SUFFIX_RE = re.compile(
     r"(?:_(?:byte|word|long))?$"
     r"|_base_(?:byte|word|long)$"
     r"|_base$",
-    re.I,
+    re.IGNORECASE,
 )
 BASE_SUMMARY_RE = re.compile(
     r"\b(base address|struct base|base pointer|block base|working array base)\b",
-    re.I,
+    re.IGNORECASE,
 )
-BIT_INDEX_RE = re.compile(r"\bbit\s*([0-7])\b|\bbit([0-7])\b", re.I)
+BIT_INDEX_RE = re.compile(r"\bbit\s*([0-7])\b|\bbit([0-7])\b", re.IGNORECASE)
 
 
 def classify_carrier(
@@ -77,17 +77,19 @@ def classify_carrier(
         literal_only >= 2
         or rw_funcs <= 2
         or bool(BASE_SUMMARY_RE.search(summary))
-        or "_base" in name.lower()
-        and any(
-            tok in name.lower()
-            for tok in (
-                "field_base",
-                "block_base",
-                "workspace_base",
-                "buf_base",
-                "group_base",
-                "source_base",
-                "odo_base",
+        or (
+            "_base" in name.lower()
+            and any(
+                tok in name.lower()
+                for tok in (
+                    "field_base",
+                    "block_base",
+                    "workspace_base",
+                    "buf_base",
+                    "group_base",
+                    "source_base",
+                    "odo_base",
+                )
             )
         )
     )

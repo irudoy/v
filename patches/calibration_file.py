@@ -14,15 +14,13 @@ repository or to a path that Git ignores.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from pathlib import Path
 import re
 import subprocess
 import tomllib
+from dataclasses import dataclass
+from pathlib import Path
 
-from patches import calibration_ranges
-from patches import runtime_targets
-
+from patches import calibration_ranges, runtime_targets
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = 1

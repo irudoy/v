@@ -11,10 +11,9 @@ verification containers can import it without ``kb`` installed.
 from __future__ import annotations
 
 import csv
+import tomllib
 from functools import lru_cache
 from pathlib import Path
-import tomllib
-
 
 ROOT = Path(__file__).resolve().parents[2]
 HOMOLOGY_PATH = ROOT / "rom-images" / "homology.toml"

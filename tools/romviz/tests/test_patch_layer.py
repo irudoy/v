@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from tools.romviz import model
-from tools.romviz import patch_layer
+from tools.romviz import model, patch_layer
 
 
 @pytest.mark.slow

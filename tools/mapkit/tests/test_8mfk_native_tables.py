@@ -11,9 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from tools.mapkit import build_rom_defs, rom as romkit
-from tools.mapkit import vq37_native_tables
-
+from tools.mapkit import build_rom_defs, vq37_native_tables
+from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"

@@ -4,16 +4,15 @@
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
-from dataclasses import asdict, dataclass
 import itertools
 import json
 import math
-from pathlib import Path
 import re
 import statistics
 import warnings
-
+from collections import defaultdict
+from dataclasses import asdict, dataclass
+from pathlib import Path
 
 FRAME_RE = re.compile(
     r"^\s*(?P<number>\d+)\)\s+"

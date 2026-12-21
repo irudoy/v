@@ -11,11 +11,11 @@
 # Defaults: l0_dir = the L0 of the ROM's layout, rom = 1ND0A.
 import csv
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import rom_sources  # noqa: E402
+import rom_sources
 
 
 def read_csv(path):

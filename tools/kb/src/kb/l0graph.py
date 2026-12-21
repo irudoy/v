@@ -5,13 +5,13 @@ address spaces of its MCU, and the modules that build them, whose digest
 decides when the loader replaces the L0 part of a layout.
 """
 
-from collections import Counter, defaultdict
 import csv
-from functools import lru_cache
-from pathlib import Path
 import re
 import sys
 import tomllib
+from collections import Counter, defaultdict
+from functools import lru_cache
+from pathlib import Path
 
 from kb import bitmasks, derive, l0, l0_store, lock, repo, sites
 from kb.values import properties
@@ -376,10 +376,8 @@ def l0_rows(layout, spaces, root=repo.ROOT):
         ("census", census_copies(layout, spaces, root), CENSUS_SRC),
     ):
         for (func, address), sites in sorted(found.items()):
-            if (
-                address not in locations
-                or producer == "l0"
-                and locations[address]["producer"] != "l0"
+            if address not in locations or (
+                producer == "l0" and locations[address]["producer"] != "l0"
             ):
                 locations[address] = {
                     "key": key(address),

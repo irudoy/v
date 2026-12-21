@@ -1,12 +1,12 @@
 """Verification context, caching, and core L0/ROM verifiers for `kb.match`."""
 
-from contextlib import contextmanager
-from functools import lru_cache
 import hashlib
 import json
-from pathlib import Path
 import tomllib
+from contextlib import contextmanager
 from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
 
 from kb import derive, evidence_ref, l0, repo, sh2, sites, store, vocab
 from kb.model import SymbolKey
@@ -176,10 +176,8 @@ def passive(item):
         return True
     return (
         historical
-        or item.get("kind") == "indirect"
-        and item.get("mode") != "base"
-        or item.get("kind") == "test"
-        and item.get("supports") not in vocab.SUPPORTS
+        or (item.get("kind") == "indirect" and item.get("mode") != "base")
+        or (item.get("kind") == "test" and item.get("supports") not in vocab.SUPPORTS)
     )
 
 
@@ -336,13 +334,13 @@ def _image_reference(ctx, address, own_pool=False):
     layout, site = ctx.at
     image = repo.images(ctx.model.root)[repo.layout(layout, ctx.model.root).image]
     data = _image(image.path)
-    if 0 <= site and site % 4 == 0 and site + 4 <= len(data):
+    if site >= 0 and site % 4 == 0 and site + 4 <= len(data):
         if int.from_bytes(data[site : site + 4], "big") == address:
             return True
     if (
         own_pool
         and site in sites.owners(layout, ctx.model.root)
-        and 0 <= site
+        and site >= 0
         and site + 2 <= len(data)
     ):
         insn = sh2.decode(derive._word(data, site), site)

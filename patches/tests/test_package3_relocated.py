@@ -6,14 +6,15 @@ from dataclasses import replace
 
 import pytest
 
-from patches import build_rom
-from patches import extract_calibration
-from patches import map_switching_assembly
+from patches import (
+    build_rom,
+    extract_calibration,
+    map_switching_assembly,
+    rom_address_profiles,
+    runtime_targets,
+)
 from patches import map_switching_cruise_free as cf_model
 from patches import map_switching_eeprom as ee_model
-from patches import rom_address_profiles
-from patches import runtime_targets
-
 
 EXPECTED_P3_MATRIX = {
     "JK00C": (0x000E2800, 0x000E3000, 0x000E3900, 0x00028994, 0x0002D2B4, 0xFFFF6300, 0xFFFF6320),

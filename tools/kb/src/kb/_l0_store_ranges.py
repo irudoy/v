@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import bisect
 import csv
-from functools import lru_cache
 import hashlib
 import io
-from pathlib import Path
 import re
 import tomllib
-from typing import Iterable, Iterator, NamedTuple
+from collections.abc import Iterable, Iterator
+from functools import lru_cache
+from pathlib import Path
+from typing import NamedTuple
 
 from kb import repo, sh2
 
@@ -242,7 +243,7 @@ def _addr_in_span(addr: int, start: int, end: int, data: bytes) -> bool:
 class _RangeIndex:
     """O(log R) instruction-membership index across all function ranges."""
 
-    __slots__ = ("_starts", "_ends", "_prefix_max_end", "_ranges")
+    __slots__ = ("_ends", "_prefix_max_end", "_ranges", "_starts")
 
     def __init__(self, ranges: dict[int, tuple[tuple[int, int], ...]]):
         self._ranges = ranges
@@ -256,8 +257,7 @@ class _RangeIndex:
         for start, end in unique:
             starts.append(start)
             ends.append(end)
-            if end > running_max:
-                running_max = end
+            running_max = max(running_max, end)
             prefix_max.append(running_max)
         self._starts = starts
         self._ends = ends

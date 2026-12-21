@@ -1,14 +1,14 @@
 """Bounded immutable-source transfer, idempotence and batch serialization."""
 
-from copy import deepcopy
 import json
-from types import SimpleNamespace
 import tomllib
+from copy import deepcopy
+from types import SimpleNamespace
 
 import pytest
+from kb.repo import KbError
 
 from kb import research, store
-from kb.repo import KbError
 
 SOURCE = b"""title = "Probe"
 summary = "Every original fact remains explicit."

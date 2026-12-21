@@ -8,16 +8,16 @@ records the container, the port, the image, and the time of last use.
 `KB_BOLT` overrides the connection for tests against a scratch server.
 """
 
-from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
 import hashlib
 import os
-from pathlib import Path
 import re
 import socket
 import subprocess
 import time
 import tomllib
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
 
 from kb import repo
 
@@ -55,15 +55,15 @@ def compose(root=repo.ROOT):
     """The image, container name, published Bolt port, and server flags of the
     memgraph service of the compose file."""
     text = (root / COMPOSE).read_text(encoding="utf-8")
-    block = re.search(r"^  memgraph:\n(.*?)(?=^  \S|\Z)", text, re.M | re.S)
+    block = re.search(r"^  memgraph:\n(.*?)(?=^  \S|\Z)", text, re.MULTILINE | re.DOTALL)
     if block is None:
         raise repo.KbError(f"{COMPOSE}: no memgraph service")
     body = block.group(1)
     fields = {
-        "image": re.search(r"^\s+image:\s*(\S+)", body, re.M),
-        "container": re.search(r"^\s+container_name:\s*(\S+)", body, re.M),
-        "port": re.search(rf'^\s*- "127\.0\.0\.1:(\d+):{BOLT_PORT}"', body, re.M),
-        "command": re.search(r"^\s+command:\n((?:\s+- .*\n)+)", body, re.M),
+        "image": re.search(r"^\s+image:\s*(\S+)", body, re.MULTILINE),
+        "container": re.search(r"^\s+container_name:\s*(\S+)", body, re.MULTILINE),
+        "port": re.search(rf'^\s*- "127\.0\.0\.1:(\d+):{BOLT_PORT}"', body, re.MULTILINE),
+        "command": re.search(r"^\s+command:\n((?:\s+- .*\n)+)", body, re.MULTILINE),
     }
     absent = [name for name, match in fields.items() if match is None]
     if absent:
@@ -128,7 +128,7 @@ def read(root=repo.ROOT):
 
 
 def _now():
-    return datetime.now(timezone.utc).replace(microsecond=0)
+    return datetime.now(UTC).replace(microsecond=0)
 
 
 def write(root, container, port, image):

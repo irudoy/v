@@ -17,7 +17,6 @@ from dataclasses import dataclass
 from patches import rotational_idle as contract
 from patches import rotational_idle_layout
 
-
 ENABLE_MASK_OFFSET = 0x05
 
 

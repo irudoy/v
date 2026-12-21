@@ -360,12 +360,12 @@ class _ChangeLinksMixin:
                 "dependency needs string role, to, type, end, relies, and supports", code=2
             )
         if (
-            "link_role" in item
-            and not isinstance(item["link_role"], str)
-            or "offset_text" in item
-            and (not isinstance(item["offset_text"], str) or "offset" not in item)
-            or "offset" in item
-            and item["offset"] < 0
+            ("link_role" in item and not isinstance(item["link_role"], str))
+            or (
+                "offset_text" in item
+                and (not isinstance(item["offset_text"], str) or "offset" not in item)
+            )
+            or ("offset" in item and item["offset"] < 0)
         ):
             raise KbError("invalid dependency link_role or offset spelling", code=2)
         meaning, _ = self.resolve(op["meaning"])

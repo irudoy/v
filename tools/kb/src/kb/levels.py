@@ -13,11 +13,11 @@ key without a passing record, and every `arithmetic` equation that does not
 hold.
 """
 
+import re
+import tomllib
 from dataclasses import dataclass, field
 from fractions import Fraction
 from pathlib import Path
-import re
-import tomllib
 
 from kb import checks, match, sites, store, vocab
 from kb.model import Issue, SymbolKey

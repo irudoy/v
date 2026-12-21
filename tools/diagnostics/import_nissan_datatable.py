@@ -9,12 +9,11 @@ import subprocess
 import sys
 import tomllib
 from pathlib import Path
-from check_projection import check as check_projection
 
 from catalog import (
-    CatalogError,
     REFS,
     ROOT,
+    CatalogError,
     keyed_slug,
     normalize_hex,
     require_unique,
@@ -24,7 +23,7 @@ from catalog import (
     write_csv,
     write_jsonl,
 )
-
+from check_projection import check as check_projection
 
 DATASET_ID = "generic-nissan-datatable-2003-v1"
 VEHICLE_ID = "generic-nissan-legacy"

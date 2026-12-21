@@ -10,13 +10,14 @@ definition bundles from:
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import json
 import os
-from pathlib import Path
 import tomllib
-from typing import Any, Mapping
 import zipfile
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
 
 VQ_DATA_PACK_SCHEMA_VERSION = "1.0"
 VQ_DATA_PACK_ENV_VAR = "NULZ_VQ_DATA_PACK"

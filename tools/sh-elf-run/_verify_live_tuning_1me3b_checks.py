@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import re
 import subprocess
+from pathlib import Path
 
 import verify_map_switching as base_verifier
 from _verify_live_tuning_1me3b_asm import VerificationError
 
 from patches import live_tuning_assembly
-
 
 CONDITIONAL_BRANCH_MNEMONICS = frozenset({"bt", "bf", "bt/s", "bf/s"})
 CONDITIONAL_DELAYED_MNEMONICS = frozenset({"bt/s", "bf/s"})

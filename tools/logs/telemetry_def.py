@@ -6,10 +6,10 @@ frames through ``nulz_telemetry``.
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-import threading
 from typing import Any
 
 from nulz_telemetry import TelemetryDef, TelemetryFrameDecoder, load_telemetry_def

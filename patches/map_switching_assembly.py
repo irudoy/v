@@ -11,9 +11,9 @@ code or writes a ROM.
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -24,20 +24,20 @@ from patches._map_switching_assembly_parse import (
     CONTROL_RE,
     DEFINE_RE,
     DELAYED_CONTROL_MNEMONICS,
-    DIRECTIVE_EXPR_RE,
     DIRECT_BRANCH_MNEMONICS,
+    DIRECTIVE_EXPR_RE,
     EQU_RE,
     IF_RE,
     INCLUDE_DIR,
     INCLUDE_RE,
     INDIRECT_CONTROL_MNEMONICS,
-    InstructionAudit,
     LABEL_RE,
     PC_RELATIVE_RE,
-    ParsedSource,
     REGISTER_RE,
     SH7058S_SH2E_MNEMONICS,
     SYMBOL_RE,
+    InstructionAudit,
+    ParsedSource,
     SourceStatement,
     _eval_expr,
     _format_hex,
@@ -92,16 +92,16 @@ __all__ = [
     "INCLUDE_DIR",
     "INCLUDE_RE",
     "INDIRECT_CONTROL_MNEMONICS",
-    "InstructionAudit",
     "LABEL_RE",
     "PC_RELATIVE_RE",
-    "ParsedSource",
     "REGISTER_RE",
     "ROOT",
     "SH7058S_SH2E_MNEMONICS",
     "SYMBOL_RE",
-    "SourceStatement",
     "VQ37_VARIANTS",
+    "InstructionAudit",
+    "ParsedSource",
+    "SourceStatement",
     "expand_c_includes",
     "expand_includes",
     "load_layout",

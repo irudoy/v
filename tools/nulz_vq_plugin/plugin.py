@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 if not __package__:
     # When PluginHost loads a directory plugin with entrypoint "plugin:create_plugin",

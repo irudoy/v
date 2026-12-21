@@ -10,7 +10,8 @@ import math
 import sys
 import threading
 import time
-from typing import Any, Mapping, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 
 from nulz.protocols.uds import UDS_DEFAULT_RX_ID, UDS_DEFAULT_TX_ID
 from nulz.sdk import (
@@ -645,10 +646,6 @@ __all__ = [
     "NISSAN_NCS_PROTOCOL_ID",
     "NISSAN_NCS_STANDARD_DIDS",
     "NISSAN_TCM_KLINE_PROTOCOL_ID",
-    "NissanNcsProtocol",
-    "NissanNcsSession",
-    "NissanTcmKlineProtocol",
-    "NissanTcmKlineSession",
     "VQ_CAN_DECODER_ID",
     "VQ_CONTROL_OFFSET",
     "VQ_DEFAULT_CAN_ID",
@@ -656,6 +653,10 @@ __all__ = [
     "VQ_LIVE_TUNING_RESPONSE_OFFSET",
     "VQ_STOCK_CAN_IDS",
     "VQ_TELEMETRY_V3_PROTOCOL_ID",
+    "NissanNcsProtocol",
+    "NissanNcsSession",
+    "NissanTcmKlineProtocol",
+    "NissanTcmKlineSession",
     "VqCanFrameDecoder",
     "VqTelemetryV3Protocol",
     "VqTelemetryV3Session",

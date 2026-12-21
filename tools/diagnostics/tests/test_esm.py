@@ -7,7 +7,6 @@ import sys
 import unittest
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[3]
 DIAGNOSTICS = ROOT / "refs" / "diagnostics" / "nissan-esm-2007-g35-sedan"
 VQ37_DIAGNOSTICS = ROOT / "refs" / "diagnostics" / "nissan-esm-2013-g37-sedan"
@@ -15,7 +14,7 @@ VQ37_VEHICLE = "infiniti-g37-sedan-2013-usdm-vq37vhr"
 VQ25_VEHICLE = "infiniti-g-sedan-2013-mexico-vq25hr"
 sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
 
-import extract_esm  # noqa: E402
+import extract_esm
 
 
 def read_csv(name: str, root: Path = DIAGNOSTICS) -> list[dict[str, str]]:

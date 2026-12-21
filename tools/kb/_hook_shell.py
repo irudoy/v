@@ -4,10 +4,10 @@ import ast
 import contextlib
 import fnmatch
 import os
-from pathlib import Path
 import re
 import signal
 import threading
+from pathlib import Path
 
 # Prefixes that run the rest of the command line as a command, with their
 # options that take the next word as their value. timeout also takes a

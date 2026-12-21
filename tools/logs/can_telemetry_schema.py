@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from fractions import Fraction
 import json
 import re
-
+from dataclasses import dataclass
+from fractions import Fraction
 
 PROTOCOL_VERSION = 3
 SCHEMA_VERSION = 3

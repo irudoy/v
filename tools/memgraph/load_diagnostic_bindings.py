@@ -22,20 +22,21 @@ import os
 import re
 import sys
 from collections import Counter
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable
+from typing import Any
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import rom_sources  # noqa: E402
-from load_code import (  # noqa: E402
+import rom_sources
+from load_code import (
     classify,
-    create_indexes as create_code_indexes,
     read_l0_funcs,
     read_l0_regs,
 )
-from provenance import (  # noqa: E402
+from load_code import create_indexes as create_code_indexes
+from provenance import (
     ADDR_RE,
     EDGE_ROLES,
     LEVEL_RANK,
@@ -44,7 +45,6 @@ from provenance import (  # noqa: E402
     parse_evidence,
     target_property_allowed,
 )
-
 
 FIELDS = [
     "id",

@@ -1,7 +1,7 @@
 """Read-only manifest gates retain independent GNU reconstruction and locks."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest

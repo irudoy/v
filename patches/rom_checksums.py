@@ -3,16 +3,15 @@
 
 from __future__ import annotations
 
-from array import array
-from dataclasses import dataclass, fields, replace
-from functools import lru_cache, reduce
-from hashlib import sha256
-from operator import xor
-from pathlib import Path
 import re
 import sys
 import tomllib
-
+from array import array
+from dataclasses import dataclass, fields, replace
+from functools import cache, lru_cache, reduce
+from hashlib import sha256
+from operator import xor
+from pathlib import Path
 
 DEFAULT_REGISTRY = Path(__file__).with_name("checksum-layouts.toml")
 LAYOUT_FIELDS = frozenset(
@@ -432,7 +431,7 @@ def _parse_layout(key, row, context):
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_registry(path=DEFAULT_REGISTRY):
     path = Path(path)
     try:

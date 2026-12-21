@@ -268,7 +268,7 @@ class StockLayoutTest(unittest.TestCase):
             for site, pair in pairs_at("1me3b", sites).items()
         }
         self.assertEqual(
-            found, {site: (0xFFFE99E3, 0xFFFE942C, "gbr", "load", False) for site in sites}
+            found, dict.fromkeys(sites, (4294875619, 4294874156, "gbr", "load", False))
         )
 
     def test_stc_gbr_takes_the_source_of_the_scheduler_copies(self):

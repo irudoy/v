@@ -10,18 +10,18 @@ sharded ``defs/rom-defs/`` package (``schema_version = 1``,
 from __future__ import annotations
 
 import argparse
-from contextlib import nullcontext
 import json
-from pathlib import Path
 import sys
+from contextlib import nullcontext
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from kb import reader
+from patches import live_tuning as live_tuning_patch
 from patches import (
-    live_tuning as live_tuning_patch,
     map_switching_layout,
     rom_checksums,
     runtime_targets,
@@ -33,10 +33,10 @@ from tools.mapkit import (
     definition_model,
     definition_targets,
     editor_ranges,
-    presentation as presentation_policy,
     rom_defs_pack,
     vq37_native_tables,
 )
+from tools.mapkit import presentation as presentation_policy
 from tools.mapkit.build_rom_defs_live import (
     _AXIS_MONO_BY_STORAGE,
     _DUAL_MAF_BANK1_ADDR,

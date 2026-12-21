@@ -5,10 +5,9 @@ for JK08A Rotational Idle.
 
 from __future__ import annotations
 
-from pathlib import Path
 import sys
 import tomllib
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -16,7 +15,6 @@ if str(ROOT) not in sys.path:
 
 from patches import map_switching_assembly as common
 from patches import rotational_idle_layout as layout_model
-
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("rotational-idle-payloads.toml")
 

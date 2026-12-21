@@ -10,19 +10,21 @@ and ``patches/runtime-bindings.toml`` (stdlib-only, no ``kb`` imports).
 from __future__ import annotations
 
 import argparse
-from collections.abc import Mapping
-from functools import lru_cache
-from pathlib import Path
 import sys
+from collections.abc import Mapping
+from functools import cache, lru_cache
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry_layout
-from patches import map_switching_layout
-from patches import rom_address_profiles
-from patches import runtime_bindings
+from patches import (
+    can_telemetry_layout,
+    map_switching_layout,
+    rom_address_profiles,
+    runtime_bindings,
+)
 
 EXACT_ROMS = ("JK00A", "JK03A", "JK03B", "JK08A")
 RELOCATED_ROMS = (
@@ -529,7 +531,7 @@ def symbols_for_profile(profile: rom_address_profiles.AddressProfile) -> dict[st
     return symbols
 
 
-@lru_cache(maxsize=None)
+@cache
 def symbols_for_rom(rom: str) -> dict[str, int]:
     """Return the complete ``{SYMBOL_NAME: int}`` binding table for ``rom``."""
     target = str(rom).upper()

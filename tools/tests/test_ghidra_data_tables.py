@@ -4,9 +4,10 @@ import hashlib
 import json
 
 import pytest
-
-from kb import ghidra_preparation as prep, repo
 from kb.repo import KbError
+
+from kb import ghidra_preparation as prep
+from kb import repo
 from tools.tests.test_ghidra_preparation import prepared_root
 
 

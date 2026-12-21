@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict, deque
 import re
+from collections import Counter, defaultdict, deque
 
 from tools.romviz.architecture_schema import (
     EDGE_KINDS,

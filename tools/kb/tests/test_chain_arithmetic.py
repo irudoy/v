@@ -3,11 +3,11 @@
 import copy
 
 import pytest
-
-from kb import checks, repo
 from kb.arithmetic import Grammar
 from kb.model import Builder
 from kb.repo import KbError
+
+from kb import checks, repo
 
 
 @pytest.fixture

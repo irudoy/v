@@ -2,18 +2,17 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
-from functools import lru_cache
-from pathlib import Path
 import re
 import tomllib
+from collections import defaultdict
+from functools import cache, lru_cache
+from pathlib import Path
 
-from patches import rom_address_profiles
-from patches import runtime_targets
+from patches import rom_address_profiles, runtime_targets
 from tools.mapkit import rom_defs_pack
 
 
-@lru_cache(maxsize=None)
+@cache
 def projected_relocated_target(rom):
     """Return the cached projected runtime layouts for one relocated ROM."""
     return runtime_targets.project_relocated_target(rom)

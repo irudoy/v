@@ -4,9 +4,9 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 
 import pytest
+from kb.repo import KbError
 
 from kb import reader
-from kb.repo import KbError
 
 
 @contextmanager
@@ -86,11 +86,10 @@ def test_all_reads_hold_the_lock_check_freshness_and_rollback(monkeypatch, stale
     monkeypatch.setattr(reader.fingerprint, "compute", lambda root: "after")
     monkeypatch.setattr(reader.graph, "stale", lambda original, after: stale)
     if stale or body_error:
-        with pytest.raises((KbError, ValueError)):
-            with reader.session("root") as view:
-                view.run("MATCH (n) RETURN n")
-                if body_error:
-                    raise ValueError("caller failure")
+        with pytest.raises((KbError, ValueError)), reader.session("root") as view:
+            view.run("MATCH (n) RETURN n")
+            if body_error:
+                raise ValueError("caller failure")
     else:
         with reader.session("root") as view:
             view.run("MATCH (n) RETURN n")
@@ -119,6 +118,7 @@ def test_literals_comments_and_ordinary_read_procedures_are_allowed(query):
 def test_read_waits_for_actual_writer_lock_before_opening_graph(tmp_path, monkeypatch):
     import io
     import threading
+
     from kb import lock
 
     entered = threading.Event()
@@ -180,6 +180,7 @@ def test_invalid_driver_scheme_is_a_graph_error(tmp_path, monkeypatch):
 
 def test_cli_driver_failure_uses_code_6_without_a_traceback(monkeypatch, capsys):
     from neo4j.exceptions import ServiceUnavailable
+
     from kb import cli
 
     def unavailable(args):
@@ -206,11 +207,10 @@ def test_deferred_server_error_is_a_usage_error_and_rolls_back(monkeypatch):
     monkeypatch.setattr(reader.lock, "held", lambda root, **kw: context(None))
     monkeypatch.setattr(reader.graph, "fresh", lambda *args, **kwargs: context(source))
     monkeypatch.setattr(reader.graph, "meta", lambda source: {})
-    with pytest.raises(KbError) as refused:
-        with reader.graph_session("root"):
-            raise Neo4jError._hydrate_neo4j(
-                code="Neo.ClientError.Statement.SyntaxError", message="deferred query failure"
-            )
+    with pytest.raises(KbError) as refused, reader.graph_session("root"):
+        raise Neo4jError._hydrate_neo4j(
+            code="Neo.ClientError.Statement.SyntaxError", message="deferred query failure"
+        )
     assert refused.value.code == 2
     assert "deferred query failure" in str(refused.value)
     assert transaction.rolled_back == 1

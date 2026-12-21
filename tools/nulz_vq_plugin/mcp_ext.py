@@ -11,11 +11,12 @@ VQ HR system prompt context active.
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import shutil
 import subprocess
 import sys
-from typing import Any, Callable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
+from typing import Any
 
 from nulz.mcp.errors import McpToolError, ValidationError
 from nulz.mcp.protocol import McpProtocolHandler, ToolRegistry, ToolSpec

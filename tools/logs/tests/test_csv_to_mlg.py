@@ -1,13 +1,12 @@
-from datetime import datetime
 import math
-from pathlib import Path
 import struct
 import tempfile
 import unittest
+from datetime import datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from tools.logs import csv_to_mlg
-
 
 HEADER = '"SECONDS";"PID";"VALUE";"UNITS";"LATITUDE";"LONGTITUDE";\n'
 

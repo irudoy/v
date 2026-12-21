@@ -5,16 +5,16 @@ apply, and the projection then hold one registry (SPEC section 8.4)."""
 import contextlib
 import csv
 import io
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
-
-from kb import adapters, checks, compile, l0, levels, project, repo, store, write
-from kb import ghidra_preparation as preparation
 from kb.adapters import files as file_adapter
 from kb.adapters import interp
 from kb.repo import KbError
+
+from kb import adapters, checks, compile, l0, levels, project, repo, store, write
+from kb import ghidra_preparation as preparation
 from tools.kb.tests import writer_sources
 
 LAYOUT = "1me3b"

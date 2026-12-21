@@ -1,9 +1,9 @@
 """RAM and register access widths are bit counts, including symbol overrides."""
 
 import pytest
+from kb.model import Builder
 
 from kb import checks, compile, repo
-from kb.model import Builder
 
 
 @pytest.fixture(params=["ram", "reg"])

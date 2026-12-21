@@ -2,15 +2,15 @@
 
 import hashlib
 import json
-from pathlib import Path
 import tomllib
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-
-from kb import repo
 from kb.repo import KbError
+
 from kb import ghidra_preparation as prep
+from kb import repo
 
 
 @pytest.fixture

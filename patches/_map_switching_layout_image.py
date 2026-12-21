@@ -8,13 +8,13 @@ from pathlib import Path
 from patches import map_switching_cruise_free as cruise_free_model
 from patches import map_switching_eeprom as eeprom_model
 from patches._map_switching_layout_types import (
-    AddressRange,
     COMPATIBLE_CALIBRATION_END,
     COMPATIBLE_IDENTITY_END,
     COMPATIBLE_IDENTITY_START,
     IGNITION_STATE_FAMILY_KEYS,
     IGNITION_STATE_VARIANTS,
     VQ37_VARIANTS,
+    AddressRange,
     compatible_protected_ranges,
 )
 from tools.mapkit import rom as romkit

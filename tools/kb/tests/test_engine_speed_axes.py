@@ -1,10 +1,9 @@
 """Bind RPM row arguments, axis element widths, and fraction scaling to stock."""
 
 import pytest
-
-from kb import compile, derive, repo, sh2
 from kb.model import SymbolKey
 
+from kb import compile, derive, repo, sh2
 
 SLICES = (
     (

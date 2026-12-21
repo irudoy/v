@@ -3,7 +3,7 @@
 from collections import Counter, defaultdict
 
 from kb import compile, l0graph, match, repo, write
-from kb.answer import Answer, DETAIL, FACTS, IDENTITY
+from kb.answer import DETAIL, FACTS, IDENTITY, Answer
 from kb.repo import KbError
 
 PROCEDURE = "leiden_community_detection.get_subgraph"

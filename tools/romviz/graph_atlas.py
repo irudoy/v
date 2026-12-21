@@ -10,7 +10,8 @@ from these bindings and the census geometry of its image.
 from collections import defaultdict
 from types import SimpleNamespace
 
-from kb import carriers, cluster as kb_cluster, graph, reader, repo, vocab
+from kb import carriers, graph, reader, repo, vocab
+from kb import cluster as kb_cluster
 from tools.romviz import architecture as architecture_model
 
 

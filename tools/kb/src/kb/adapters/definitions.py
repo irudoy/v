@@ -46,10 +46,10 @@ From their conversion the registries are projections of the files:
 
 import csv
 import io
-from pathlib import Path
 import re
 import textwrap
 import tomllib
+from pathlib import Path
 
 from kb import match, repo
 from kb.model import SymbolKey

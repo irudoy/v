@@ -3,14 +3,13 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import struct
+from pathlib import Path
 
 import pytest
 
 from patches import rom_checksums
 from tools import consult_dat
-
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 JK08A_STOCK = REPO_ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"

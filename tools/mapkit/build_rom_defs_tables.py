@@ -7,8 +7,8 @@ import re
 from tools.mapkit import (
     calibrator_descriptions,
     definition_model,
-    presentation as presentation_policy,
 )
+from tools.mapkit import presentation as presentation_policy
 from tools.mapkit.build_rom_defs_live import (
     _axis_byte_len,
     _live_table_meta,

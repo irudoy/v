@@ -1,10 +1,10 @@
 """Primary family onboarding with comment-preserving TOML and stock gates."""
 
 import hashlib
-from pathlib import Path
 import re
 import tempfile
 import tomllib
+from pathlib import Path
 
 import tomlkit
 

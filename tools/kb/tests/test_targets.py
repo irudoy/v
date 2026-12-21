@@ -1,9 +1,9 @@
 import unittest
 
 import pytest
+from kb.repo import KbError
 
 from kb import compile, repo, targets
-from kb.repo import KbError
 
 
 def model():

@@ -6,9 +6,9 @@ computes effective confidence from the weakest link, and calculates reverse impa
 Memgraph is not imported here: the loader and unit tests use the same model.
 """
 
+import re
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
-import re
 
 LEVELS = ("pattern", "candidate", "code", "silicon")
 LEVEL_RANK = {level: rank for rank, level in enumerate(LEVELS)}
@@ -379,7 +379,7 @@ def analyze_claims(levels, dependencies, grounded_claims=()):
             if a != b:
                 outgoing[a].add(b)
 
-    local_ground = {cid: False for cid in range(len(components))}
+    local_ground = dict.fromkeys(range(len(components)), False)
     for claim in grounded_claims:
         if claim in component:
             local_ground[component[claim]] = True
@@ -402,8 +402,7 @@ def analyze_claims(levels, dependencies, grounded_claims=()):
         for target in sorted(outgoing[cid]):
             target_weakest = comp_weakest[target]
             target_rank = LEVEL_RANK[comp_effective[target]]
-            if (target_rank, target_weakest) < (rank, weakest):
-                rank, weakest = target_rank, target_weakest
+            rank, weakest = min((rank, weakest), (target_rank, target_weakest))
         comp_effective[cid] = LEVELS[rank]
         comp_weakest[cid] = weakest
         comp_grounded[cid] = local_ground[cid] or any(

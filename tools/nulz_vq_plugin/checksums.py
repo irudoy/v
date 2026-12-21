@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
+import sys
 from array import array
 from functools import reduce
 from hashlib import sha256
 from operator import xor
-import sys
 from typing import Any
 
 from nulz.sdk import (
@@ -415,7 +415,7 @@ class NissanXmlChecksumProvider:
         out: list[tuple[str, Any]] = []
         for cs in getattr(definition, "xml_checksums", ()):
             raw_type = (getattr(cs, "type", "") or "").strip().lower()
-            eff_type = raw_type if raw_type else (mod if mod in self._TYPES else "")
+            eff_type = raw_type or (mod if mod in self._TYPES else "")
             if (
                 eff_type in self._TYPES
                 and cs.start is not None

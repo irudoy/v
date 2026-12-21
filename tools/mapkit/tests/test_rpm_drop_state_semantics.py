@@ -3,7 +3,6 @@ import struct
 import tomllib
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[3]
 ROM_PATH = ROOT / "rom-images/23710-JK08A/1JK08A-20260726-stock.bin"
 FINDINGS_PATH = ROOT / "defs/registries/JK08A.findings.csv"

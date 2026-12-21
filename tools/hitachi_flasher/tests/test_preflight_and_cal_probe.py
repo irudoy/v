@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections import deque
 import logging
 import struct
 import sys
 import types
+from collections import deque
 
 import pytest
 
@@ -25,12 +25,12 @@ from tools.hitachi_flasher.isotp import (
     open_python_can_transport,
 )
 from tools.hitachi_flasher.protocol import (
+    SH7058_CANONICAL_MSCF_ADDRS,
+    SH7059_CANONICAL_MSCF_ADDRS,
     EngineRunningError,
     FlashSafetyViolationError,
     HitachiCanFlasher,
     HitachiFlasherConfig,
-    SH7058_CANONICAL_MSCF_ADDRS,
-    SH7059_CANONICAL_MSCF_ADDRS,
 )
 from tools.hitachi_flasher.simulator import (
     HitachiEcuSimulator,
@@ -38,7 +38,6 @@ from tools.hitachi_flasher.simulator import (
     build_synthetic_rom,
     recalc_dual_sum16,
 )
-
 
 JK08A_MSCF_ADDR = 0x000D6800
 JK08A_LTCF_ADDR = 0x000DBF00
@@ -217,7 +216,7 @@ def test_busy_bus_more_than_64_non_0x180_frames_still_detects_running_rpm() -> N
     noise = [
         CanFrame(arbitration_id=0x284, data=b"\x01\x02\x03\x04\x05\x06\x07\x08") for _ in range(120)
     ]
-    rpm_raw = int(round(900.0 * 8.0))
+    rpm_raw = round(900.0 * 8.0)
     rpm_frame = CanFrame(arbitration_id=0x180, data=struct.pack(">H", rpm_raw) + b"\x00" * 6)
 
     class _BusyPowertrainBus:
@@ -540,7 +539,6 @@ def test_open_python_can_transport_includes_0x180_in_rx_filters(
 
         def recv(self, timeout=0.0):
             del timeout
-            return None
 
     fake_can = types.SimpleNamespace(Bus=_FakeBus)
     monkeypatch.setitem(sys.modules, "can", fake_can)

@@ -1,18 +1,19 @@
-from dataclasses import replace
 import copy
 import re
 import subprocess
 import sys
+from dataclasses import replace
 
 import pytest
 
-from patches import can_telemetry_assembly
-from patches import launch_control
-from patches import map_switching_assembly
-from patches import runtime_targets
-from patches import runtime_bindings
+from patches import (
+    can_telemetry_assembly,
+    launch_control,
+    map_switching_assembly,
+    runtime_bindings,
+    runtime_targets,
+)
 from tools.mapkit import vq37_native_fuel_cut
-
 
 FUSED_IGNITION_ROMS = runtime_targets.SH7059_1ME3B_ROMS + runtime_targets.SH7059_1EK7A_ROMS
 SH7059_ROMS = runtime_targets.SH7059_1ND_ROMS + FUSED_IGNITION_ROMS
@@ -50,8 +51,8 @@ def test_the_module_reads_numeric_bindings_without_kb_or_site_packages():
 def test_the_canonical_numbers_are_those_of_the_7mfk_symbols():
     # The canonical sources and the reference contract of the JK08A runtime
     # test the named bits of 7mfk.
-    assert runtime_targets.CANONICAL_ASCD_MAIN_MASK == (runtime_targets.ascd_main_mask("7mfk"))
-    assert launch_control.MAIN_PRESSED_MASK == (runtime_targets.ascd_main_mask("7mfk"))
+    assert (runtime_targets.ascd_main_mask("7mfk")) == runtime_targets.CANONICAL_ASCD_MAIN_MASK
+    assert (runtime_targets.ascd_main_mask("7mfk")) == launch_control.MAIN_PRESSED_MASK
     assert runtime_targets.bit_moves("7mfk") == ()
 
 

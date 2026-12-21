@@ -3,7 +3,6 @@
 from types import SimpleNamespace
 
 import pytest
-
 from kb.adapters import native
 from kb.model import Meaning, Symbol, SymbolKey
 

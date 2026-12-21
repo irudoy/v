@@ -4,19 +4,18 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
-from pathlib import Path
 import statistics
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs.telemetry_model import DashboardModel, FrameRecord
 from tools.logs import peak_trc_audit
+from tools.logs.telemetry_model import DashboardModel, FrameRecord
 from tools.mapkit import rom as romkit
-
 
 INTERNAL_LOAD_SCALER_ADDRESS = 0x9534
 CALCULATED_LOAD_REFERENCE_ADDRESS = 0x1491A

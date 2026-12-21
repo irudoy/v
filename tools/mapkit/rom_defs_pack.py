@@ -7,10 +7,10 @@ with ``index.json``, ``<layout>.romdef.json`` shards, and
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
 import copy
-from functools import lru_cache
 import json
+from collections.abc import Iterator, Mapping
+from functools import lru_cache
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any

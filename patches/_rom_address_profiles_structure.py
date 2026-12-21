@@ -2,14 +2,9 @@
 
 from __future__ import annotations
 
-from patches import can_telemetry_layout
-from patches import can_telemetry_profile
-from patches import map_switching_layout
+from patches import can_telemetry_layout, can_telemetry_profile, map_switching_layout
 from patches._rom_address_profiles_schema import (
-    AddressProfileError,
-    AddressRange,
     CAN_HOOK_KEYS,
-    Capabilities,
     DUAL_CVTC_MAP_FAMILY_KEYS,
     EXTRA_CVTC_ADAPTER_CANONICAL,
     IGNITION_STATE_ADAPTER_CANONICAL,
@@ -19,6 +14,9 @@ from patches._rom_address_profiles_schema import (
     MAP_HOOK_KEYS_BY_VARIANT,
     SH7059_FAMILIES,
     VQ37_MAP_VARIANTS,
+    AddressProfileError,
+    AddressRange,
+    Capabilities,
 )
 
 

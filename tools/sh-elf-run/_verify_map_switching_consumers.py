@@ -4,16 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
+from pathlib import Path
 
-from patches import apply_map_switching
+from patches import apply_map_switching, target_symbols
 from patches import map_switching_assembly as assembly_model
 from patches import map_switching_layout as layout_model
-from patches import target_symbols
-
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL_DIR = Path(__file__).resolve().parent

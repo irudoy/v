@@ -14,18 +14,18 @@ Invocation:
 import argparse
 import csv
 import os
-from pathlib import Path
 import shlex
 import subprocess
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import load_code  # noqa: E402
-import load_diagnostic_bindings  # noqa: E402
-import load_maps  # noqa: E402
-import rom_sources  # noqa: E402
-from provenance import ProvenanceError, analyze_claims  # noqa: E402
+import load_code
+import load_diagnostic_bindings
+import load_maps
+import rom_sources
+from provenance import ProvenanceError, analyze_claims
 
 ROOT = Path(__file__).resolve().parents[2]
 MEMGRAPH = Path(__file__).resolve().parent

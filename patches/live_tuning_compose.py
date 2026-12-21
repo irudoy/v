@@ -3,28 +3,28 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
-from pathlib import Path
 import struct
 import sys
-
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import byte_diff
-from patches import can_telemetry
-from patches import can_telemetry_compose
-from patches import live_tuning
-from patches import live_tuning_assembly
-from patches import live_tuning_layout
+from patches import (
+    byte_diff,
+    can_telemetry,
+    can_telemetry_compose,
+    live_tuning,
+    live_tuning_assembly,
+    live_tuning_layout,
+    rotational_idle_compose,
+)
 from patches import map_switching_assembly as assembly_common
 from patches import map_switching_layout as common
-from patches import rotational_idle_compose
 from tools.logs import live_tuning_protocol
-
 
 TELEMETRY_BASE_ID_ADDRESS = 0x000D4E08
 HCAN1_MAILBOX_TABLE_START = 0x0000975A
@@ -57,8 +57,7 @@ def build_base_composition(rom: str = "JK08A") -> bytes:
     canonical = live_tuning._normalize_rom(rom)
     if canonical == "JK08A":
         return rotational_idle_compose.compose(base=can_telemetry_compose.compose().data).data
-    from patches import map_switching_compose
-    from patches import runtime_targets
+    from patches import map_switching_compose, runtime_targets
 
     target = runtime_targets.load_runtime_target(canonical)
     return map_switching_compose.compose(

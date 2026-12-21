@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-
 RESULTS = Path("tmp/local-results")
 LEGACY_RESULTS = Path("local-results")
 

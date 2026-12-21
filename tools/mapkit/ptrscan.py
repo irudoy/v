@@ -22,7 +22,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from mapkit import rom as romkit  # noqa: E402 - adjacent, uninstalled package
+from mapkit import rom as romkit
 
 
 def main():

@@ -3,7 +3,6 @@
 import hashlib
 from pathlib import Path
 
-
 TOOL = Path(__file__).resolve().parent
 LABEL = "vhrev.sh-elf-run.inputs"
 # The Dockerfile and every local file that it copies into an image stage.

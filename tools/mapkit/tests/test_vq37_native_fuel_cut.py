@@ -2,13 +2,14 @@ import copy
 
 import pytest
 
-from tools.mapkit import build_rom_defs
-from tools.mapkit import definition_model
-from tools.mapkit import native_targets
+from tools.mapkit import (
+    build_rom_defs,
+    definition_model,
+    native_targets,
+    vq37_native_fuel_cut,
+    vq37_native_tables,
+)
 from tools.mapkit import rom as romkit
-from tools.mapkit import vq37_native_fuel_cut
-from tools.mapkit import vq37_native_tables
-
 
 TARGETS = native_targets.fuel_cut_targets()
 

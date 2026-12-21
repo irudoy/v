@@ -3,9 +3,9 @@
 import importlib.util
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -51,12 +51,12 @@ def runner_environment(tmp_path, value):
     fake = directory / "docker"
     fake.write_text(
         f"#!{sys.executable}\n"
-        + "import json,os,sys\nfrom pathlib import Path\n"
-        + "with open(os.environ['VQ_TIMEOUT_TEST_CALLS'],'a') as out:\n"
-        + " out.write(json.dumps(dict(args=sys.argv[1:],context=os.environ.get('DOCKER_CONTEXT'),host=os.environ.get('DOCKER_HOST')))+'\\n')\n"
-        + "args=sys.argv[1:]\nassert args[:2]==['--context','default']\nargs=args[2:]\n"
-        + "if args[0]=='image': print(json.dumps(dict(id='sha256:'+'d'*64,config=dict(Labels=dict([os.environ['VQ_TIMEOUT_TEST_LABEL'].split('=',1)])))))\n"
-        + "if args[0]=='run': Path(args[args.index('--cidfile')+1]).write_text('f'*64)\n"
+        "import json,os,sys\nfrom pathlib import Path\n"
+        "with open(os.environ['VQ_TIMEOUT_TEST_CALLS'],'a') as out:\n"
+        " out.write(json.dumps(dict(args=sys.argv[1:],context=os.environ.get('DOCKER_CONTEXT'),host=os.environ.get('DOCKER_HOST')))+'\\n')\n"
+        "args=sys.argv[1:]\nassert args[:2]==['--context','default']\nargs=args[2:]\n"
+        "if args[0]=='image': print(json.dumps(dict(id='sha256:'+'d'*64,config=dict(Labels=dict([os.environ['VQ_TIMEOUT_TEST_LABEL'].split('=',1)])))))\n"
+        "if args[0]=='run': Path(args[args.index('--cidfile')+1]).write_text('f'*64)\n"
     )
     fake.chmod(0o755)
     environment = os.environ.copy()

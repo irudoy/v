@@ -17,20 +17,17 @@ bytes (28 bytes) on the fly via ``WATCH_SLOT`` / ``WATCH_COMMIT``.
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import re
 import sys
 import tomllib
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import launch_control
-from patches import rotational_idle
+from patches import launch_control, rotational_idle
 from tools.logs import can_telemetry_schema
-
 
 DEFAULT_OUTPUT = Path(__file__).with_name("can-telemetry-watch-catalog.json")
 LAUNCH_CONTROL_LAYOUT = Path(__file__).with_name("launch-control-layout.toml")

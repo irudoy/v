@@ -14,10 +14,10 @@ replaces only `Kb` elements, so the graph of the legacy loaders stays intact.
 - `:Meta` is deleted first and written last, so a graph without it is stale.
 """
 
-from collections import defaultdict
-from datetime import datetime, timezone
 import re
 import time
+from collections import defaultdict
+from datetime import UTC, datetime, timezone
 
 import kb
 from kb import (
@@ -848,7 +848,7 @@ def publish(graph, model, fp, root, summary, changed, log=print, progress=None):
             "compiler": kb.__version__,
             "schema": compile.SCHEMA,
             "worktree": str(root),
-            "loaded_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat(),
+            "loaded_at": datetime.now(UTC).replace(microsecond=0).isoformat(),
             "producer": "derived",
             "src": "compiler",
         },

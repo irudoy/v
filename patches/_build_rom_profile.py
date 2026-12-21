@@ -3,17 +3,18 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import tomllib
+from pathlib import Path
 
-from patches import can_telemetry
-from patches import launch_control
-from patches import live_tuning
-from patches import map_switching_cruise_free
-from patches import map_switching_eeprom
-from patches import rotational_idle
+from patches import (
+    can_telemetry,
+    launch_control,
+    live_tuning,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+    rotational_idle,
+)
 from patches._build_rom_types import (
-    BuildError,
     LAUNCH_CONTROL_INTEGER_KEYS,
     LAUNCH_CONTROL_PROFILE_KEYS,
     LAUNCH_CONTROL_SLOT_KEYS,
@@ -24,11 +25,12 @@ from patches._build_rom_types import (
     PROFILE_OPTIONAL_ROOT_KEYS,
     PROFILE_REQUIRED_ROOT_KEYS,
     PROFILE_SCHEMA_VERSION,
-    Profile,
     ROTATIONAL_IDLE_INTEGER_KEYS,
     ROTATIONAL_IDLE_PROFILE_KEYS,
     ROTATIONAL_IDLE_SLOT_KEYS,
     TELEMETRY_PROFILE_KEYS,
+    BuildError,
+    Profile,
     _default_live_tuning_for_scope,
     _make_live_tuning_for_scope,
     _parse_enabled_maps,

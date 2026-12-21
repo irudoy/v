@@ -8,10 +8,10 @@ import unittest
 from unittest import mock
 
 import pytest
-
-from kb import adapters, catalog, cli, compile, convert, ledger_projection, repo, store, write
 from kb.adapters import files as file_adapter
 from kb.repo import KbError
+
+from kb import adapters, catalog, cli, compile, convert, ledger_projection, repo, store, write
 from tools.kb.tests import selector_sources
 
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses", "source_order")
@@ -504,9 +504,9 @@ class SelectTest(unittest.TestCase):
             ),
             mock.patch.object(write.store, "write") as written,
             mock.patch.object(write.graph, "sync_held") as synced,
+            self.assertRaises(KbError),
         ):
-            with self.assertRaises(KbError):
-                write.apply([*OPS, UNLINK], log=lambda _: None, root=self.base.root)
+            write.apply([*OPS, UNLINK], log=lambda _: None, root=self.base.root)
         written.assert_not_called()
         synced.assert_not_called()
 

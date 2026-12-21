@@ -409,7 +409,8 @@ def registries(ops, root=repo.ROOT, log=print):
             and isinstance(cached.get("read"), list)
             and isinstance(cached.get("registries"), dict)
             and (
-                cached.get("pending") == bool(pending) or pending and cached.get("model_resolvable")
+                cached.get("pending") == bool(pending)
+                or (pending and cached.get("model_resolvable"))
             )
         ):
             observed = {name: inputs.value(name) for name in cached["read"]}

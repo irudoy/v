@@ -10,8 +10,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from patches import rom_address_profiles
-from patches import runtime_targets
+from patches import rom_address_profiles, runtime_targets
 from tools.romviz.patch_layer_common import (
     LAYOUT_RAM_FIELDS,
     PATCH_LABELS,
@@ -19,12 +18,12 @@ from tools.romviz.patch_layer_common import (
     PROFILE_ORDER,
     STOCK_KIND_PRIORITY,
     STORAGE_BYTES,
-    _PatchLayerBuilder,
     _addr8,
     _applicable_roms,
     _find_stock_node,
     _hex,
     _humanize,
+    _PatchLayerBuilder,
     _published_definition_entries,
     _slug,
     _stock_index,

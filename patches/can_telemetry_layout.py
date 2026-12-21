@@ -3,22 +3,19 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from functools import lru_cache
 import hashlib
-from pathlib import Path
 import sys
 import tomllib
-
+from dataclasses import dataclass
+from functools import cache, lru_cache
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry
-from patches import can_telemetry_profile
+from patches import can_telemetry, can_telemetry_profile
 from patches import map_switching_layout as common
-
 
 DEFAULT_MANIFEST = Path(__file__).with_name("can-telemetry-layout.toml")
 
@@ -184,7 +181,7 @@ def load_layout(path=DEFAULT_MANIFEST):
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size):
     with path.open("rb") as source:
         raw = tomllib.load(source)

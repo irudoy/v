@@ -13,10 +13,10 @@
   of its byte in the response as `offset`.
 """
 
-from collections import defaultdict
 import importlib.util
-from pathlib import Path
 import sys
+from collections import defaultdict
+from pathlib import Path
 
 from kb import repo
 

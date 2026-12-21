@@ -4,13 +4,13 @@ An archived source statement provides provenance for an open question. It is
 not arithmetic, executable evidence, a typed condition or a claim promotion.
 """
 
-from functools import lru_cache
-from copy import deepcopy
 import hashlib
 import json
 import re
 import subprocess
 import tomllib
+from copy import deepcopy
+from functools import lru_cache
 
 from kb import repo
 

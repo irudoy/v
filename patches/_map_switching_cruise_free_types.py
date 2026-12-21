@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
+import struct
 from dataclasses import dataclass, replace
 from enum import IntEnum
-import struct
-
 
 CONFIG_MAGIC = b"MSCF"
 CONFIG_MAGIC_WORD = int.from_bytes(CONFIG_MAGIC, "big")

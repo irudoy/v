@@ -72,14 +72,14 @@ the function from L0, and the pointer bindings from the evidence of the
 `reader` links to the function that carry no role.
 """
 
-from collections import defaultdict
-from functools import lru_cache
 import hashlib
 import importlib.util
-from pathlib import Path
 import re
 import sys
 import tomllib
+from collections import defaultdict
+from functools import lru_cache
+from pathlib import Path
 
 from kb import derive, l0, match, repo, sites, store, vocab
 
@@ -263,7 +263,7 @@ def census_call(layout, root, operands, accessor=None):
     every address of `operands`, or, with `accessor`, that the accessor makes
     with one of them; None when no call does."""
     for site, caller, passed in census(layout, root):
-        if accessor is None and operands <= passed or caller == accessor and operands & passed:
+        if (accessor is None and operands <= passed) or (caller == accessor and operands & passed):
             return {"kind": "l0", "supports": "identity", "at": _location(layout, site)}
     return None
 

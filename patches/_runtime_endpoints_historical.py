@@ -5,9 +5,9 @@ from __future__ import annotations
 import struct
 
 from patches._runtime_endpoints_catalog import (
-    EndpointError,
     HISTORICAL_MODE_NAMES,
     HISTORICAL_ROLLING_DIDS,
+    EndpointError,
     _historical_rolling_offsets,
     historical_endpoint,
     read_integer,

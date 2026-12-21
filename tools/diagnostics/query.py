@@ -6,10 +6,10 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import re
 import sys
 import textwrap
+from pathlib import Path
 from typing import Any
 
 from kb import instance, reader, repo

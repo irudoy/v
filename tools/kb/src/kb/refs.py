@@ -7,8 +7,8 @@ entities raises exit code 4 with the candidates; one that names none raises
 exit code 5.
 """
 
-from dataclasses import dataclass
 import re
+from dataclasses import dataclass
 
 from kb import repo
 from kb.repo import KbError

@@ -1,17 +1,18 @@
 import math
-from datetime import datetime
-from pathlib import Path
 import struct
 import tempfile
 import tracemalloc
-from types import SimpleNamespace
 import unittest
+from datetime import datetime
+from pathlib import Path
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from tools.logs import telemetry_model as model, telemetry_recording as recording
 from tools.logs import mlvlg, trc_to_mlg
+from tools.logs import telemetry_model as model
+from tools.logs import telemetry_recording as recording
 
 
 def write_trace(path, ticks=range(1, 9)):

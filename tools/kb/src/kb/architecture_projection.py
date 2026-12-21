@@ -4,8 +4,8 @@ Entity order preserves the original block voting and display order. Addresses
 are projections of references on the home layout, never separate facts.
 """
 
-from copy import deepcopy
 import tomllib
+from copy import deepcopy
 
 from kb import compile, repo, store
 from kb.adapters import architecture
