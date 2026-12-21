@@ -183,12 +183,18 @@ def test_stationary_cooldown_rearms_when_pedal_released_with_brake_held():
     assert state.phase == lc.Phase.COOLDOWN
     assert state.abort_reason == lc.AbortReason.PEDAL_LOW
 
-    # Holding brake with pedal released advances rearm_ticks toward IDLE.
-    state = lc.step(state, pedal_off, cal, table).state
+    # Holding brake with pedal exactly at stationary_min_pedal - 1 advances rearm_ticks.
+    pedal_below = _stationary_inputs(
+        rpm_native=240, brake_pressed=True, pedal=cal.stationary_min_pedal - 1, accel_pressed=False
+    )
+    state = lc.step(state, pedal_below, cal, table).state
     assert state.phase == lc.Phase.COOLDOWN and state.rearm_ticks == 1
 
-    # Re-pressing pedal before rearm completes resets rearm_ticks to 0 (no boundary chatter).
-    state = lc.step(state, _stationary_inputs(rpm_native=240, brake_pressed=True, pedal=150), cal, table).state
+    # Re-pressing pedal to exact stationary_min_pedal boundary resets rearm_ticks to 0.
+    pedal_at_min = _stationary_inputs(
+        rpm_native=240, brake_pressed=True, pedal=cal.stationary_min_pedal, accel_pressed=True
+    )
+    state = lc.step(state, pedal_at_min, cal, table).state
     assert state.phase == lc.Phase.COOLDOWN and state.rearm_ticks == 0
 
     # Keeping pedal released for full rearm_ticks returns to IDLE even with brake still held.

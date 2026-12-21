@@ -809,16 +809,17 @@ static void test_engine_branches_exhaustive(void) {
     step_tick();
     check(R8(LC_BASE) == 2u && R16(LC_BASE + 0x08u) == 0u,
           "stat COOLDOWN holds rearm at 0 while brake+pedal held", R16(LC_BASE + 0x08u), 0u);
-    /* Releasing pedal while still holding brake advances rearm counter. */
-    R16(RAM_PEDAL) = 10u;
+    /* Releasing pedal to exact boundary (stationary_min_pedal - 1 = 99) advances rearm counter. */
+    R16(RAM_PEDAL) = 99u;
     step_tick();
     check(R8(LC_BASE) == 2u && R16(LC_BASE + 0x08u) == 1u,
-          "stat COOLDOWN advances rearm when pedal released with brake held", R16(LC_BASE + 0x08u), 1u);
-    /* Re-pressing pedal with brake held resets rearm counter to 0. */
-    R16(RAM_PEDAL) = 150u;
+          "stat COOLDOWN advances rearm at pedal == stationary_min_pedal - 1 with brake held", R16(LC_BASE + 0x08u), 1u);
+    /* Re-pressing pedal to exact boundary (stationary_min_pedal = 100) resets rearm counter to 0. */
+    R16(RAM_PEDAL) = 100u;
     step_tick();
     check(R8(LC_BASE) == 2u && R16(LC_BASE + 0x08u) == 0u,
-          "stat COOLDOWN resets rearm when pedal re-pressed with brake held", R16(LC_BASE + 0x08u), 0u);
+          "stat COOLDOWN resets rearm at pedal == stationary_min_pedal with brake held", R16(LC_BASE + 0x08u), 0u);
+    R16(RAM_PEDAL) = 150u;
     /* Invalid config during COOLDOWN resets rearm and sets CONFIG_INVALID (1) */
     ROM32(LC_CONFIG_ROM) = 0u;
     step_tick();
