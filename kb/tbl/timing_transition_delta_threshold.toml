@@ -456,6 +456,90 @@ Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
 0007f154, pool 0007f37c, 186 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00013fa1"
+level = "code"
+summary = """
+Timing Transition Delta Threshold uses the target-local operand at 00013fa1. \
+Its geometry and role correspond to 1ME3B 0001398e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+0007ee58, pool 0007f084, 32 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0007ef9e"
+to = "1ek7a:0007970a"
+value = {pool = "0007f084", reader = "0007ee58", words = 32}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+0007ee58, pool 0007f084, 32 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014005"
+level = "code"
+summary = """
+Timing Transition Delta Threshold uses the target-local operand at 00014005. \
+Its geometry and role correspond to 1ME3B 0001398e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+0007efcc, pool 0007f1f8, 32 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0007f112"
+to = "1ek7a:0007970a"
+value = {pool = "0007f1f8", reader = "0007efcc", words = 32}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+0007efcc, pool 0007f1f8, 32 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014329"
+level = "code"
+summary = """
+Timing Transition Delta Threshold uses the target-local operand at 00014329. \
+Its geometry and role correspond to 1ME3B 0001398e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+0007f9e6, pool 0007fc10, 114 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0007fb28"
+to = "1ek7a:0007970a"
+value = {pool = "0007fc10", reader = "0007f9e6", words = 114}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+0007f9e6, pool 0007fc10, 114 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "000143d1"
+level = "code"
+summary = """
+Timing Transition Delta Threshold uses the target-local operand at 000143d1. \
+Its geometry and role correspond to 1ME3B 0001398e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+0007ff12, pool 0008013c, 114 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:00080054"
+to = "1ek7a:0007970a"
+value = {pool = "0008013c", reader = "0007ff12", words = 114}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007970a (reader \
+0007ff12, pool 0008013c, 114 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00013fb5"
 level = "code"

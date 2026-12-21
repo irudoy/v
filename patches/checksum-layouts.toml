@@ -1342,3 +1342,191 @@ sum_field = 0x0098F4
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x0098EC, 0x0098F4, 0x020000]
+
+[layout.sh7059_6ga0b]
+roms = ["6GA0B", "6GA1B", "6GA2B", "6GA3B", "6GA4B", "6GA5B"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 5VQVUYN4 (2015 MY USDM 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x98d8 / sum 0x98e0) verify independently across all 6 members; vector_sum16 retains donor 0x7c56."
+
+[layout.sh7059_6ga0b.build_stock_prefix]
+end = 0x008200
+sha256 = "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_6ga0b.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_6ga0b.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_6ga0b.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_6ga0b.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_6ga0b.runtime32]]
+key = "runtime_a"
+xor_field = 0x0098D8
+sum_field = 0x0098E0
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x0098D8, 0x0098E0, 0x020000]
+
+[layout.sh7059_6gc0b]
+roms = ["6GC0B", "6GC1B", "6GC2A", "6GC3A", "6GC4A", "6GC5B"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 6VQVWFN1 (2016 MY USDM 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x991c / sum 0x9924) verify independently across all 6 members; vector_sum16 retains donor 0x7c56."
+
+[layout.sh7059_6gc0b.build_stock_prefix]
+end = 0x008200
+sha256 = "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_6gc0b.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_6gc0b.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_6gc0b.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_6gc0b.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_6gc0b.runtime32]]
+key = "runtime_a"
+xor_field = 0x00991C
+sum_field = 0x009924
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x00991C, 0x009924, 0x020000]
+
+[layout.sh7059_6ge0c]
+roms = ["6GE0C", "6GE1C", "6GE2C", "6GE3C", "6GE4C", "6GE5C"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 7VQVAWN4 (2017 MY USDM 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x9a24 / sum 0x9a2c) verify independently across all 6 members; vector_sum16 retains donor 0x7c56."
+
+[layout.sh7059_6ge0c.build_stock_prefix]
+end = 0x008200
+sha256 = "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_6ge0c.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_6ge0c.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_6ge0c.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_6ge0c.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_6ge0c.runtime32]]
+key = "runtime_a"
+xor_field = 0x009A24
+sum_field = 0x009A2C
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x009A24, 0x009A2C, 0x020000]
+
+[layout.sh7059_6gg0c]
+roms = ["6GG0C", "6GG1C", "6GG2C", "6GG3C", "6GG4C", "6GG5C"]
+rom_size = 0x180000
+recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 8VQVC2N3 (2018 MY USDM 370Z (blank 23710-1UX0E)) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x9ac4 / sum 0x9ad4) verify independently across all 6 members; vector_sum16 retains donor 0x7c56; blank 23710-1UX0E; synthetic 1UX0A low-ROM prefix for static analysis/definitions only; physical 1UX0E full dump required before flashing."
+
+[layout.sh7059_6gg0c.build_stock_prefix]
+end = 0x008200
+sha256 = "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
+retained_sum16 = "vector_sum16"
+
+[[layout.sh7059_6gg0c.sum16]]
+key = "sum16_a"
+field = 0x008200
+start = 0x008202
+end = 0x020000
+exclusions = []
+
+[[layout.sh7059_6gg0c.sum16]]
+key = "sum16_b"
+field = 0x020000
+start = 0x020002
+end = 0x180000
+exclusions = []
+
+[[layout.sh7059_6gg0c.sum16]]
+key = "boot_sum16"
+field = 0x005FFE
+start = 0x000000
+end = 0x005FFE
+exclusions = []
+
+[[layout.sh7059_6gg0c.sum16]]
+key = "vector_sum16"
+field = 0x006EFE
+start = 0x006000
+end = 0x008200
+exclusions = [0x006EFE]
+
+[[layout.sh7059_6gg0c.runtime32]]
+key = "runtime_a"
+xor_field = 0x009AC4
+sum_field = 0x009AD4
+start = 0x008200
+end = 0x180000
+exclusions = [0x008200, 0x009AC4, 0x009AD4, 0x020000]

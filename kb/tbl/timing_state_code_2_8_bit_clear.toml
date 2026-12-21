@@ -334,6 +334,90 @@ Direct stock-binary bin-reader match against 1ek7a:00075f78 (reader \
 0007b68a, pool 0007bc94, 243 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0000aac0"
+level = "code"
+summary = """
+Timing State Code 2/8 Bit Clear uses the target-local operand at 0000aac0. \
+Its geometry and role correspond to 1ME3B 0000a984."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075f78 (reader \
+0007b392, pool 0007b9a4, 240 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0007b7fc"
+to = "1ek7a:00075f78"
+value = {pool = "0007b9a4", reader = "0007b392", words = 240}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075f78 (reader \
+0007b392, pool 0007b9a4, 240 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000ab04"
+level = "code"
+summary = """
+Timing State Code 2/8 Bit Clear uses the target-local operand at 0000ab04. \
+Its geometry and role correspond to 1ME3B 0000a984."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075f78 (reader \
+0007b508, pool 0007bb18, 240 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0007b970"
+to = "1ek7a:00075f78"
+value = {pool = "0007bb18", reader = "0007b508", words = 240}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075f78 (reader \
+0007b508, pool 0007bb18, 240 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0000ac14"
+level = "code"
+summary = """
+Timing State Code 2/8 Bit Clear uses the target-local operand at 0000ac14. \
+Its geometry and role correspond to 1ME3B 0000a984."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b96 (reader \
+0007c008, pool 0007c190, 26 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0007c094"
+to = "1ek7a:00075b96"
+value = {pool = "0007c190", reader = "0007c008", words = 26}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b96 (reader \
+0007c008, pool 0007c190, 26 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000acbc"
+level = "code"
+summary = """
+Timing State Code 2/8 Bit Clear uses the target-local operand at 0000acbc. \
+Its geometry and role correspond to 1ME3B 0000a984."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b96 (reader \
+0007c52c, pool 0007c6ac, 26 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0007c5b8"
+to = "1ek7a:00075b96"
+value = {pool = "0007c6ac", reader = "0007c52c", words = 26}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075b96 (reader \
+0007c52c, pool 0007c6ac, 26 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0000aad4"
 level = "code"
@@ -486,7 +570,16 @@ Direct stock-binary bin-reader match against 1ek7a:00075b96 (reader \
 type = "axis"
 to = "ignition_normalized_bfs_axis/axis"
 slot = "y"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -514,11 +607,40 @@ axis slot."""
 kind = "l0"
 at = "1ek7a:00076052"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0007b42a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007b5a0"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0007c09e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0007c5c2"
+
 [[link]]
 type = "axis"
 to = "ignition_shared_rpm_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -545,6 +667,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00076052"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0007b42a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007b5a0"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0007c09e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0007c5c2"
 
 [[link]]
 type = "reader"

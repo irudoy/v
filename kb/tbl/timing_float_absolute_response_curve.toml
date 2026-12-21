@@ -324,6 +324,90 @@ Direct stock-binary bin-reader match against 1ek7a:00067410 (reader \
 0006c2dc, pool 0006c46c, 112 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00018466"
+level = "code"
+summary = """
+Timing Float Absolute Response Curve uses the target-local operand at \
+00018466. Its geometry and role correspond to 1ME3B 000171d6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067410 (reader \
+0006c2f8, pool 0006c488, 112 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006c338"
+to = "1ek7a:00067410"
+value = {pool = "0006c488", reader = "0006c2f8", words = 112}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067410 (reader \
+0006c2f8, pool 0006c488, 112 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00018516"
+level = "code"
+summary = """
+Timing Float Absolute Response Curve uses the target-local operand at \
+00018516. Its geometry and role correspond to 1ME3B 000171d6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067410 (reader \
+0006c440, pool 0006c5d0, 112 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006c480"
+to = "1ek7a:00067410"
+value = {pool = "0006c5d0", reader = "0006c440", words = 112}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067410 (reader \
+0006c440, pool 0006c5d0, 112 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00018a7a"
+level = "code"
+summary = """
+Timing Float Absolute Response Curve uses the target-local operand at \
+00018a7a. Its geometry and role correspond to 1ME3B 000171d6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000671a0 (reader \
+0006cf0e, pool 0006cfd0, 51 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006cf6e"
+to = "1ek7a:000671a0"
+value = {pool = "0006cfd0", reader = "0006cf0e", words = 51}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000671a0 (reader \
+0006cf0e, pool 0006cfd0, 51 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00018d22"
+level = "code"
+summary = """
+Timing Float Absolute Response Curve uses the target-local operand at \
+00018d22. Its geometry and role correspond to 1ME3B 000171d6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000671a0 (reader \
+0006d426, pool 0006d4e8, 51 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006d486"
+to = "1ek7a:000671a0"
+value = {pool = "0006d4e8", reader = "0006d426", words = 51}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000671a0 (reader \
+0006d426, pool 0006d4e8, 51 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001847a"
 level = "code"
@@ -471,7 +555,16 @@ Direct stock-binary bin-reader match against 1ek7a:00067410 (reader \
 type = "axis"
 to = "timing_float_absolute_response_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -498,6 +591,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000671a4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006bf50"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0006c098"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006cdfa"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006d312"
 
 [[link]]
 type = "reader"

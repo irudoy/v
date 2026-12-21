@@ -287,6 +287,90 @@ Direct stock-binary bin-reader match against 1ek7a:00139644 (reader \
 00140f2a, pool 00141070, 36 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00018376"
+level = "code"
+summary = """
+Intake CVTC - Target Upper Bound uses the target-local operand at 00018376. \
+Its geometry and role correspond to 1ME3B 00017156."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00139644 (reader \
+00141cce, pool 00141e14, 36 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00141cee"
+to = "1ek7a:00139644"
+value = {pool = "00141e14", reader = "00141cce", words = 36}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00139644 (reader \
+00141cce, pool 00141e14, 36 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00018426"
+level = "code"
+summary = """
+Intake CVTC - Target Upper Bound uses the target-local operand at 00018426. \
+Its geometry and role correspond to 1ME3B 00017156."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00139644 (reader \
+0014591a, pool 00145a64, 36 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0014593a"
+to = "1ek7a:00139644"
+value = {pool = "00145a64", reader = "0014591a", words = 36}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00139644 (reader \
+0014591a, pool 00145a64, 36 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001898a"
+level = "code"
+summary = """
+Intake CVTC - Target Upper Bound uses the target-local operand at 0001898a. \
+Its geometry and role correspond to 1ME3B 00017156."""
+note = """
+Direct stock-binary bin-reader match against 1mh2a:0011bb26 (reader \
+0014a8f8, pool 0014aa38, 21 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0014a914"
+to = "1mh2a:0011bb26"
+value = {pool = "0014aa38", reader = "0014a8f8", words = 21}
+note = """
+Direct stock-binary bin-reader match against 1mh2a:0011bb26 (reader \
+0014a8f8, pool 0014aa38, 21 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00018c32"
+level = "code"
+summary = """
+Intake CVTC - Target Upper Bound uses the target-local operand at 00018c32. \
+Its geometry and role correspond to 1ME3B 00017156."""
+note = """
+Direct stock-binary bin-reader match against 1mh2a:0011bb26 (reader \
+00154576, pool 001546c0, 21 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:00154592"
+to = "1mh2a:0011bb26"
+value = {pool = "001546c0", reader = "00154576", words = 21}
+note = """
+Direct stock-binary bin-reader match against 1mh2a:0011bb26 (reader \
+00154576, pool 001546c0, 21 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001838a"
 level = "code"
@@ -527,6 +611,26 @@ at = "1me3b:0011ab0c"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0013964a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00141cf4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00145940"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0014a918"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:00154596"
 
 [[link]]
 type = "reader"

@@ -341,6 +341,122 @@ Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
 0006971c, pool 000699a4, 277 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00014b55"
+level = "code"
+summary = """
+VVEL Duration Throttled - Ramp Delay uses the target-local operand at \
+00014b55. Its geometry and role correspond to 1ME3B 0001457a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
+00069740, pool 000699c8, 277 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Throttled - Ramp Delay"
+category = "Variable Valve Timing / VVEL Duration"
+order = 21
+format = "0"
+fine = 100
+coarse = 1000
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00069764"
+to = "1ek7a:0006486c"
+value = {pool = "000699c8", reader = "00069740", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
+00069740, pool 000699c8, 277 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014bc5"
+level = "code"
+summary = """
+VVEL Duration Throttled - Ramp Delay uses the target-local operand at \
+00014bc5. Its geometry and role correspond to 1ME3B 0001457a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
+00069898, pool 00069b20, 277 masked words)."""
+
+[symbol.editor]
+name = "VVEL Duration Throttled - Ramp Delay"
+category = "Variable Valve Timing / VVEL Duration"
+order = 21
+format = "0"
+fine = 100
+coarse = 1000
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:000698bc"
+to = "1ek7a:0006486c"
+value = {pool = "00069b20", reader = "00069898", words = 277}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
+00069898, pool 00069b20, 277 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014ee1"
+level = "code"
+summary = """
+VVEL Duration Throttled - Ramp Delay uses the target-local operand at \
+00014ee1. Its geometry and role correspond to 1ME3B 0001457a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
+0006a678, pool 0006a914, 12 shaped words)."""
+
+[symbol.editor]
+name = "VVEL Duration Throttled - Ramp Delay"
+category = "Variable Valve Timing / VVEL Duration"
+order = 21
+format = "0"
+fine = 100
+coarse = 1000
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006a69a"
+to = "1ek7a:0006486c"
+value = {pool = "0006a914", reader = "0006a678", shape = true, words = 12}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
+0006a678, pool 0006a914, 12 shaped words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014f89"
+level = "code"
+summary = """
+VVEL Duration Throttled - Ramp Delay uses the target-local operand at \
+00014f89. Its geometry and role correspond to 1ME3B 0001457a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
+0006ab90, pool 0006ae2c, 12 shaped words)."""
+
+[symbol.editor]
+name = "VVEL Duration Throttled - Ramp Delay"
+category = "Variable Valve Timing / VVEL Duration"
+order = 21
+format = "0"
+fine = 100
+coarse = 1000
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006abb2"
+to = "1ek7a:0006486c"
+value = {pool = "0006ae2c", reader = "0006ab90", shape = true, words = 12}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006486c (reader \
+0006ab90, pool 0006ae2c, 12 shaped words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00014b69"
 level = "code"
@@ -492,6 +608,26 @@ at = "1me3b:0006355c"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00064870"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00069768"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:000698c0"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006a69e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006abb6"
 
 [[link]]
 type = "reader"

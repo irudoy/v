@@ -77,6 +77,18 @@ interp = "defs/registries/1WW3B.interp.csv"
 [l0.census.3wj0c]
 interp = "defs/registries/3WJ0C.interp.csv"
 
+[l0.census.6ga0b]
+interp = "defs/registries/6GA0B.interp.csv"
+
+[l0.census.6gc0b]
+interp = "defs/registries/6GC0B.interp.csv"
+
+[l0.census.6ge0c]
+interp = "defs/registries/6GE0C.interp.csv"
+
+[l0.census.6gg0c]
+interp = "defs/registries/6GG0C.interp.csv"
+
 [l0.census.6wa0b]
 interp = "defs/registries/6WA0B.interp.csv"
 

@@ -349,6 +349,90 @@ Direct stock-binary bin-reader match against 1ek7a:000b8a0a (reader \
 000bef20, pool 000bf8b4, 35 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "000095f0"
+level = "code"
+summary = """
+Gear Transition Request - Input Word Gate Threshold uses the target-local \
+operand at 000095f0. Its geometry and role correspond to 1ME3B 00009456."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b8456 (reader \
+000bef5c, pool 000bf408, 22 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:000bf256"
+to = "1ek7a:000b8456"
+value = {pool = "000bf408", reader = "000bef5c", words = 22}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b8456 (reader \
+000bef5c, pool 000bf408, 22 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00009632"
+level = "code"
+summary = """
+Gear Transition Request - Input Word Gate Threshold uses the target-local \
+operand at 00009632. Its geometry and role correspond to 1ME3B 00009456."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b8456 (reader \
+000c174c, pool 000c1bf8, 22 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:000c1a46"
+to = "1ek7a:000b8456"
+value = {pool = "000c1bf8", reader = "000c174c", words = 22}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b8456 (reader \
+000c174c, pool 000c1bf8, 22 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "000096f2"
+level = "code"
+summary = """
+Gear Transition Request - Input Word Gate Threshold uses the target-local \
+operand at 000096f2. Its geometry and role correspond to 1ME3B 00009456."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b8710 (reader \
+000c08b4, pool 000c0fa8, 171 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:000c0e5e"
+to = "1ek7a:000b8710"
+value = {pool = "000c0fa8", reader = "000c08b4", shape = true, words = 171}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b8710 (reader \
+000c08b4, pool 000c0fa8, 171 shaped words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00009790"
+level = "code"
+summary = """
+Gear Transition Request - Input Word Gate Threshold uses the target-local \
+operand at 00009790. Its geometry and role correspond to 1ME3B 00009456."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b8a0a (reader \
+000c11c4, pool 000c1b2c, 26 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:000c1a64"
+to = "1ek7a:000b8a0a"
+value = {pool = "000c1b2c", reader = "000c11c4", words = 26}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000b8a0a (reader \
+000c11c4, pool 000c1b2c, 26 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00009602"
 level = "code"

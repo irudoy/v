@@ -301,6 +301,86 @@ at = "3wj0c:00069630"
 value = "42480000"
 
 [[status]]
+layout = "6ga0b"
+state = "absent"
+note = """
+The 6GA0B VVEL resolver executes the exact 1ME3B/1EK7A float 50.0 clamp \
+(0x42480000 at 00069658) at 00069568 rather than looking up a 1ND0A-era \
+mode-14 duration surface."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00069568"
+value = "c73bf808e09cfe87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00069658"
+value = "42480000"
+
+[[status]]
+layout = "6gc0b"
+state = "absent"
+note = """
+The 6GC0B VVEL resolver executes the exact 1ME3B/1EK7A float 50.0 clamp \
+(0x42480000 at 000697b0) at 000696c0 rather than looking up a 1ND0A-era \
+mode-14 duration surface."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000696c0"
+value = "c73bf808e09cfe87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000697b0"
+value = "42480000"
+
+[[status]]
+layout = "6ge0c"
+state = "absent"
+note = """
+The 6GE0C VVEL resolver executes the exact 1ME3B/1EK7A float 50.0 clamp \
+(0x42480000 at 0006a5a4) at 0006a4a8 rather than looking up a 1ND0A-era \
+mode-14 duration surface."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0006a4a8"
+value = "c73ef808e09cfd87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0006a5a4"
+value = "42480000"
+
+[[status]]
+layout = "6gg0c"
+state = "absent"
+note = """
+The 6GG0C VVEL resolver executes the exact 1ME3B/1EK7A float 50.0 clamp \
+(0x42480000 at 0006aac0) at 0006a9c0 rather than looking up a 1ND0A-era \
+mode-14 duration surface."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:0006a9c0"
+value = "c73ff808e09cfd87"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:0006aac0"
+value = "42480000"
+
+[[status]]
 layout = "6wa0b"
 state = "absent"
 note = """

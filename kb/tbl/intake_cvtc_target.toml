@@ -807,6 +807,62 @@ at = "3wj0c:00022310"
 value = "0013fe60"
 
 [[status]]
+layout = "6ga0b"
+state = "absent"
+note = """
+The 6GA0B intake-CVTC coordinator at 00067f3e (task-list word 00022308) uses \
+the VQ37 uint16 intake-CVTC target and duty architecture rather than the \
+7MFK uint8 coolant-blended surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00022308"
+value = "00067f3e"
+
+[[status]]
+layout = "6gc0b"
+state = "absent"
+note = """
+The 6GC0B intake-CVTC coordinator at 00068096 (task-list word 000222c8) uses \
+the VQ37 uint16 intake-CVTC target and duty architecture rather than the \
+7MFK uint8 coolant-blended surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000222c8"
+value = "00068096"
+
+[[status]]
+layout = "6ge0c"
+state = "absent"
+note = """
+The 6GE0C intake-CVTC coordinator at 00068ed4 (task-list word 000223d4) uses \
+the VQ37 uint16 intake-CVTC target and duty architecture rather than the \
+7MFK uint8 coolant-blended surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000223d4"
+value = "00068ed4"
+
+[[status]]
+layout = "6gg0c"
+state = "absent"
+note = """
+The 6GG0C intake-CVTC coordinator at 000693f0 (task-list word 000223d0) uses \
+the VQ37 uint16 intake-CVTC target and duty architecture rather than the \
+7MFK uint8 coolant-blended surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:000223d0"
+value = "000693f0"
+
+[[status]]
 layout = "6wa0b"
 state = "absent"
 note = """

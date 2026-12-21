@@ -318,6 +318,90 @@ Direct stock-binary bin-reader match against 1ek7a:0007af84 (reader \
 00080a30, pool 00080c34, 223 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0000a710"
+level = "code"
+summary = """
+Ignition Timing Surface - VVEL State Code 5 uses the target-local operand at \
+0000a710. Its geometry and role correspond to 1ME3B 0000a5c4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007af84 (reader \
+00080728, pool 0008092c, 223 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:000807f8"
+to = "1ek7a:0007af84"
+value = {pool = "0008092c", reader = "00080728", words = 223}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007af84 (reader \
+00080728, pool 0008092c, 223 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000a754"
+level = "code"
+summary = """
+Ignition Timing Surface - VVEL State Code 5 uses the target-local operand at \
+0000a754. Its geometry and role correspond to 1ME3B 0000a5c4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007af84 (reader \
+0008089c, pool 00080aa0, 223 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0008096c"
+to = "1ek7a:0007af84"
+value = {pool = "00080aa0", reader = "0008089c", words = 223}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007af84 (reader \
+0008089c, pool 00080aa0, 223 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0000a864"
+level = "code"
+summary = """
+Ignition Timing Surface - VVEL State Code 5 uses the target-local operand at \
+0000a864. Its geometry and role correspond to 1ME3B 0000a5c4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007afa6 (reader \
+00081258, pool 0008146c, 105 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0008133a"
+to = "1ek7a:0007afa6"
+value = {anchor = "000814de", donor_anchor = "0007b166", pool = "0008146c", reader = "00081258", words = 105}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007afa6 (reader \
+00081258, pool 0008146c, 105 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000a90c"
+level = "code"
+summary = """
+Ignition Timing Surface - VVEL State Code 5 uses the target-local operand at \
+0000a90c. Its geometry and role correspond to 1ME3B 0000a5c4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007afa6 (reader \
+00081778, pool 0008198c, 105 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0008185a"
+to = "1ek7a:0007afa6"
+value = {anchor = "000819fe", donor_anchor = "0007b166", pool = "0008198c", reader = "00081778", words = 105}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007afa6 (reader \
+00081778, pool 0008198c, 105 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0000a724"
 level = "code"
@@ -439,6 +523,26 @@ at = "1me3b:000798a0"
 kind = "l0"
 at = "1ek7a:0007af88"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:000807fc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00080970"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:00081320"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:00081840"
+
 [[link]]
 type = "axis"
 to = "ignition_state_surface_axis_y/axis"
@@ -457,6 +561,26 @@ at = "1me3b:000798a0"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0007af88"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:000807fc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00080970"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:00081320"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:00081840"
 
 [[link]]
 type = "reader"

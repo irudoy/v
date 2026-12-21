@@ -312,6 +312,90 @@ Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
 00078ed4, pool 00079108, 52 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00017d86"
+level = "code"
+summary = """
+Knock State Lower Bound Curve uses the target-local operand at 00017d86. Its \
+geometry and role correspond to 1ME3B 00016b86."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
+00078bec, pool 00078e20, 52 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00078c40"
+to = "1ek7a:0007339c"
+value = {pool = "00078e20", reader = "00078bec", words = 52}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
+00078bec, pool 00078e20, 52 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00017e36"
+level = "code"
+summary = """
+Knock State Lower Bound Curve uses the target-local operand at 00017e36. Its \
+geometry and role correspond to 1ME3B 00016b86."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
+00078d60, pool 00078f94, 52 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:00078db4"
+to = "1ek7a:0007339c"
+value = {pool = "00078f94", reader = "00078d60", words = 52}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
+00078d60, pool 00078f94, 52 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001839a"
+level = "code"
+summary = """
+Knock State Lower Bound Curve uses the target-local operand at 0001839a. Its \
+geometry and role correspond to 1ME3B 00016b86."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
+0007993c, pool 00079b68, 24 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0007998e"
+to = "1ek7a:0007339c"
+value = {pool = "00079b68", reader = "0007993c", words = 24}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
+0007993c, pool 00079b68, 24 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00018642"
+level = "code"
+summary = """
+Knock State Lower Bound Curve uses the target-local operand at 00018642. Its \
+geometry and role correspond to 1ME3B 00016b86."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
+00079e4c, pool 0007a078, 24 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:00079e9e"
+to = "1ek7a:0007339c"
+value = {pool = "0007a078", reader = "00079e4c", words = 24}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
+00079e4c, pool 0007a078, 24 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00017d9a"
 level = "code"
@@ -457,7 +541,16 @@ Direct stock-binary bin-reader match against 1ek7a:0007339c (reader \
 type = "axis"
 to = "knock_state_bound_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -484,6 +577,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000733a0"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00078c44"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00078db8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:00079992"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:00079ea2"
 
 [[link]]
 type = "reader"

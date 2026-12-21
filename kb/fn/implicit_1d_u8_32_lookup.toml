@@ -328,6 +328,74 @@ to = "1ek7a:0002b62c"
 sha256 = "61d6059f238c1d65e06a8201b660b4ce1d9636b227f2d082baa4f468d1beb963"
 
 [[symbol]]
+layout = "6ga0b"
+address = "0002e998"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_32_lookup/fn"
+cols = 32
+step = 8
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ga0b:0002e998"
+to = "1ek7a:0002b62c"
+sha256 = "61d6059f238c1d65e06a8201b660b4ce1d9636b227f2d082baa4f468d1beb963"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0002e9c0"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_32_lookup/fn"
+cols = 32
+step = 8
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gc0b:0002e9c0"
+to = "1ek7a:0002b62c"
+sha256 = "61d6059f238c1d65e06a8201b660b4ce1d9636b227f2d082baa4f468d1beb963"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00030a8c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_32_lookup/fn"
+cols = 32
+step = 8
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ge0c:00030a8c"
+to = "1ek7a:0002b62c"
+sha256 = "61d6059f238c1d65e06a8201b660b4ce1d9636b227f2d082baa4f468d1beb963"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00030c60"
+
+[symbol.interp]
+access = "implicit"
+kernel = "implicit_1d_u8_32_lookup/fn"
+cols = 32
+step = 8
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gg0c:00030c60"
+to = "1ek7a:0002b62c"
+sha256 = "61d6059f238c1d65e06a8201b660b4ce1d9636b227f2d082baa4f468d1beb963"
+
+[[symbol]]
 layout = "6wa0b"
 address = "0002e998"
 

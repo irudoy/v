@@ -240,6 +240,90 @@ Direct stock-binary bin-reader match against 1ek7a:00064b76 (reader \
 00069946, pool 00069bb8, 84 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00018356"
+level = "code"
+summary = """
+VVEL Duration Target - Start-up Blend uses the target-local operand at \
+00018356. Its geometry and role correspond to 1ME3B 00017136."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064b76 (reader \
+0006996a, pool 00069bdc, 84 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00069a6e"
+to = "1ek7a:00064b76"
+value = {pool = "00069bdc", reader = "0006996a", words = 84}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064b76 (reader \
+0006996a, pool 00069bdc, 84 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00018406"
+level = "code"
+summary = """
+VVEL Duration Target - Start-up Blend uses the target-local operand at \
+00018406. Its geometry and role correspond to 1ME3B 00017136."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064b76 (reader \
+00069ac2, pool 00069d34, 84 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:00069bc6"
+to = "1ek7a:00064b76"
+value = {pool = "00069d34", reader = "00069ac2", words = 84}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064b76 (reader \
+00069ac2, pool 00069d34, 84 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001896a"
+level = "code"
+summary = """
+VVEL Duration Target - Start-up Blend uses the target-local operand at \
+0001896a. Its geometry and role correspond to 1ME3B 00017136."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064b76 (reader \
+0006a896, pool 0006ac30, 18 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006a99e"
+to = "1ek7a:00064b76"
+value = {pool = "0006ac30", reader = "0006a896", words = 18}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064b76 (reader \
+0006a896, pool 0006ac30, 18 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00018c12"
+level = "code"
+summary = """
+VVEL Duration Target - Start-up Blend uses the target-local operand at \
+00018c12. Its geometry and role correspond to 1ME3B 00017136."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064b76 (reader \
+0006adae, pool 0006b148, 18 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006aeb6"
+to = "1ek7a:00064b76"
+value = {pool = "0006b148", reader = "0006adae", words = 18}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064b76 (reader \
+0006adae, pool 0006b148, 18 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001836a"
 level = "code"
@@ -383,6 +467,26 @@ at = "1me3b:00063866"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00064b7a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00069a72"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00069bca"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006a9a2"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006aeba"
 
 [[link]]
 type = "reader"

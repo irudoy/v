@@ -701,6 +701,90 @@ at = "3wj0c:00081bd8"
 value = "b41d2e2b"
 
 [[status]]
+layout = "6ga0b"
+state = "absent"
+note = """
+The first predicate of the periodic final fuel-mask coordinator at 0008169c \
+(BSR at 000818d0) invokes the VQ37 rev-limit fuel-cut state machine 00082116 \
+with oil-temp-indexed uint16 curves and dual uint16 caps rather than the \
+7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:000221f0"
+value = "0008169c"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:000818d0"
+value = "b4212e2b"
+
+[[status]]
+layout = "6gc0b"
+state = "absent"
+note = """
+The first predicate of the periodic final fuel-mask coordinator at 00081b88 \
+(BSR at 00081dbc) invokes the VQ37 rev-limit fuel-cut state machine 00082602 \
+with oil-temp-indexed uint16 curves and dual uint16 caps rather than the \
+7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000221b0"
+value = "00081b88"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00081dbc"
+value = "b4212e2b"
+
+[[status]]
+layout = "6ge0c"
+state = "absent"
+note = """
+The first predicate of the periodic final fuel-mask coordinator at 00082484 \
+(BSR at 00082652) invokes the VQ37 rev-limit fuel-cut state machine 00082eda \
+with oil-temp-indexed uint16 curves and dual uint16 caps rather than the \
+7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000222bc"
+value = "00082484"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00082652"
+value = "b4422e2b"
+
+[[status]]
+layout = "6gg0c"
+state = "absent"
+note = """
+The first predicate of the periodic final fuel-mask coordinator at 00082a24 \
+(BSR at 00082bf2) invokes the VQ37 rev-limit fuel-cut state machine 0008347a \
+with oil-temp-indexed uint16 curves and dual uint16 caps rather than the \
+7MFK scalar pair."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:000222b8"
+value = "00082a24"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:00082bf2"
+value = "b4422e2b"
+
+[[status]]
 layout = "6wa0b"
 state = "absent"
 note = """

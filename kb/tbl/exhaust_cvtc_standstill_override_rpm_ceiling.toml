@@ -528,6 +528,82 @@ at = "3wj0c:0001d2dc"
 value = "130400000000007500000000130300000000008100000000"
 
 [[status]]
+layout = "6ga0b"
+state = "absent"
+note = """
+The standstill exhaust-CVTC RPM ceiling belongs to the exhaust-CVTC actuator \
+path absent on VQ37VHR 6GA0B."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:0001db28"
+value = "370300000000001100000000370200000000002100000000380306000000045200000000"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:0001d444"
+value = "130400000000007500000000130300000000008100000000"
+
+[[status]]
+layout = "6gc0b"
+state = "absent"
+note = """
+The standstill exhaust-CVTC RPM ceiling belongs to the exhaust-CVTC actuator \
+path absent on VQ37VHR 6GC0B."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:0001dbdc"
+value = "370300000000001100000000370200000000002100000000380306000000045200000000"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:0001d4f8"
+value = "130400000000007500000000130300000000008100000000"
+
+[[status]]
+layout = "6ge0c"
+state = "absent"
+note = """
+The standstill exhaust-CVTC RPM ceiling belongs to the exhaust-CVTC actuator \
+path absent on VQ37VHR 6GE0C."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0001e19c"
+value = "370300000000001100000000370200000000002100000000380306000000045200000000"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0001dab8"
+value = "130400000000007500000000130300000000008100000000"
+
+[[status]]
+layout = "6gg0c"
+state = "absent"
+note = """
+The standstill exhaust-CVTC RPM ceiling belongs to the exhaust-CVTC actuator \
+path absent on VQ37VHR 6GG0C."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:0001e46c"
+value = "370300000000001114000000370200000000002114000000380306000000045200000000"
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:0001dd88"
+value = "130400000000007500000000130300000000008100000000"
+
+[[status]]
 layout = "6wa0b"
 state = "absent"
 note = """

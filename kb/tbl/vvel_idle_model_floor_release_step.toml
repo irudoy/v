@@ -289,6 +289,90 @@ Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
 00069ec4, pool 0006a10c, 173 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00018536"
+level = "code"
+summary = """
+VVEL Idle Model - Floor Release Step uses the target-local operand at \
+00018536. Its geometry and role correspond to 1ME3B 000172a6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
+00069ee8, pool 0006a130, 173 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006a072"
+to = "1ek7a:00065172"
+value = {pool = "0006a130", reader = "00069ee8", words = 173}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
+00069ee8, pool 0006a130, 173 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000185e6"
+level = "code"
+summary = """
+VVEL Idle Model - Floor Release Step uses the target-local operand at \
+000185e6. Its geometry and role correspond to 1ME3B 000172a6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
+0006a040, pool 0006a288, 173 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006a1ca"
+to = "1ek7a:00065172"
+value = {pool = "0006a288", reader = "0006a040", words = 173}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
+0006a040, pool 0006a288, 173 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00018b4a"
+level = "code"
+summary = """
+VVEL Idle Model - Floor Release Step uses the target-local operand at \
+00018b4a. Its geometry and role correspond to 1ME3B 000172a6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
+0006adda, pool 0006b17c, 16 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006afb8"
+to = "1ek7a:00065172"
+value = {anchor = "0006b0d6", donor_anchor = "000652f0", pool = "0006b17c", reader = "0006adda", words = 16}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
+0006adda, pool 0006b17c, 16 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00018df2"
+level = "code"
+summary = """
+VVEL Idle Model - Floor Release Step uses the target-local operand at \
+00018df2. Its geometry and role correspond to 1ME3B 000172a6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
+0006b2f2, pool 0006b694, 16 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006b4d0"
+to = "1ek7a:00065172"
+value = {anchor = "0006b5ee", donor_anchor = "000652f0", pool = "0006b694", reader = "0006b2f2", words = 16}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
+0006b2f2, pool 0006b694, 16 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001854a"
 level = "code"
@@ -446,6 +530,26 @@ at = "1me3b:00063e48"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00065176"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006a076"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0006a1ce"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006afbe"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006b4d6"
 
 [[link]]
 type = "reader"

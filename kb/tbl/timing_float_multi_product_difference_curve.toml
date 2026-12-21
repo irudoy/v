@@ -323,6 +323,90 @@ Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
 0006c5a2, pool 0006c780, 155 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "000156da"
+level = "code"
+summary = """
+Timing Float Multi Product Difference Curve uses the target-local operand at \
+000156da. Its geometry and role correspond to 1ME3B 00015026."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+0006c5be, pool 0006c79c, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006c6be"
+to = "1ek7a:00067796"
+value = {pool = "0006c79c", reader = "0006c5be", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+0006c5be, pool 0006c79c, 155 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001576a"
+level = "code"
+summary = """
+Timing Float Multi Product Difference Curve uses the target-local operand at \
+0001576a. Its geometry and role correspond to 1ME3B 00015026."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+0006c706, pool 0006c8e4, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006c806"
+to = "1ek7a:00067796"
+value = {pool = "0006c8e4", reader = "0006c706", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+0006c706, pool 0006c8e4, 155 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00015b2e"
+level = "code"
+summary = """
+Timing Float Multi Product Difference Curve uses the target-local operand at \
+00015b2e. Its geometry and role correspond to 1ME3B 00015026."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+0006d45e, pool 0006d63c, 69 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006d55e"
+to = "1ek7a:00067796"
+value = {pool = "0006d63c", reader = "0006d45e", words = 69}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+0006d45e, pool 0006d63c, 69 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00015c16"
+level = "code"
+summary = """
+Timing Float Multi Product Difference Curve uses the target-local operand at \
+00015c16. Its geometry and role correspond to 1ME3B 00015026."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+0006d976, pool 0006db54, 69 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006da76"
+to = "1ek7a:00067796"
+value = {pool = "0006db54", reader = "0006d976", words = 69}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
+0006d976, pool 0006db54, 69 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "000156ee"
 level = "code"
@@ -469,7 +553,16 @@ Direct stock-binary bin-reader match against 1ek7a:00067796 (reader \
 type = "axis"
 to = "timing_float_multi_product_difference_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -496,6 +589,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00067798"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006c6c0"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0006c808"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006d560"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006da78"
 
 [[link]]
 type = "reader"

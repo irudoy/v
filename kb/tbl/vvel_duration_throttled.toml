@@ -341,6 +341,90 @@ Direct stock-binary bin-reader match against 1ek7a:0007655e (reader \
 0007b68a, pool 0007c1d8, 291 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00018666"
+level = "code"
+summary = """
+VVEL Duration Target - Throttled uses the target-local operand at 00018666. \
+Its geometry and role correspond to 1ME3B 000173d6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007655e (reader \
+0007b392, pool 0007bee0, 291 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0007bde6"
+to = "1ek7a:0007655e"
+value = {pool = "0007bee0", reader = "0007b392", words = 291}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007655e (reader \
+0007b392, pool 0007bee0, 291 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00018716"
+level = "code"
+summary = """
+VVEL Duration Target - Throttled uses the target-local operand at 00018716. \
+Its geometry and role correspond to 1ME3B 000173d6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007655e (reader \
+0007b508, pool 0007c054, 291 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0007bf5a"
+to = "1ek7a:0007655e"
+value = {pool = "0007c054", reader = "0007b508", words = 291}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007655e (reader \
+0007b508, pool 0007c054, 291 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00018c7a"
+level = "code"
+summary = """
+VVEL Duration Target - Throttled uses the target-local operand at 00018c7a. \
+Its geometry and role correspond to 1ME3B 000173d6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064880 (reader \
+0006a678, pool 0006a920, 17 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006a6ac"
+to = "1ek7a:00064880"
+value = {anchor = "0006a852", donor_anchor = "00064a2c", pool = "0006a920", reader = "0006a678", words = 17}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064880 (reader \
+0006a678, pool 0006a920, 17 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00018f22"
+level = "code"
+summary = """
+VVEL Duration Target - Throttled uses the target-local operand at 00018f22. \
+Its geometry and role correspond to 1ME3B 000173d6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064880 (reader \
+0006ab90, pool 0006ae38, 17 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006abc4"
+to = "1ek7a:00064880"
+value = {anchor = "0006ad6a", donor_anchor = "00064a2c", pool = "0006ae38", reader = "0006ab90", words = 17}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064880 (reader \
+0006ab90, pool 0006ae38, 17 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001867a"
 level = "code"
@@ -588,6 +672,26 @@ at = "1me3b:00063570"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00064884"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006977c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:000698d4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006a6b2"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006abca"
 
 [[link]]
 type = "reader"

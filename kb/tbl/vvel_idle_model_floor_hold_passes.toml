@@ -290,6 +290,90 @@ Direct stock-binary bin-reader match against 1ek7a:00065162 (reader \
 00069ec4, pool 0006a104, 173 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00018656"
+level = "code"
+summary = """
+VVEL Idle Model - Floor Hold Passes uses the target-local operand at \
+00018656. Its geometry and role correspond to 1ME3B 000173c6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065162 (reader \
+00069ee8, pool 0006a128, 173 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006a062"
+to = "1ek7a:00065162"
+value = {pool = "0006a128", reader = "00069ee8", words = 173}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065162 (reader \
+00069ee8, pool 0006a128, 173 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00018706"
+level = "code"
+summary = """
+VVEL Idle Model - Floor Hold Passes uses the target-local operand at \
+00018706. Its geometry and role correspond to 1ME3B 000173c6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065162 (reader \
+0006a040, pool 0006a280, 173 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006a1ba"
+to = "1ek7a:00065162"
+value = {pool = "0006a280", reader = "0006a040", words = 173}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065162 (reader \
+0006a040, pool 0006a280, 173 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00018c6a"
+level = "code"
+summary = """
+VVEL Idle Model - Floor Hold Passes uses the target-local operand at \
+00018c6a. Its geometry and role correspond to 1ME3B 000173c6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065162 (reader \
+0006adda, pool 0006b174, 16 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006afae"
+to = "1ek7a:00065162"
+value = {anchor = "0006b0d6", donor_anchor = "000652f0", pool = "0006b174", reader = "0006adda", words = 16}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065162 (reader \
+0006adda, pool 0006b174, 16 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00018f12"
+level = "code"
+summary = """
+VVEL Idle Model - Floor Hold Passes uses the target-local operand at \
+00018f12. Its geometry and role correspond to 1ME3B 000173c6."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065162 (reader \
+0006b2f2, pool 0006b68c, 16 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006b4c6"
+to = "1ek7a:00065162"
+value = {anchor = "0006b5ee", donor_anchor = "000652f0", pool = "0006b68c", reader = "0006b2f2", words = 16}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00065162 (reader \
+0006b2f2, pool 0006b68c, 16 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001866a"
 level = "code"
@@ -446,6 +530,26 @@ at = "1me3b:00063e48"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0006516a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006a06a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0006a1c2"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006afb2"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006b4ca"
 
 [[link]]
 type = "reader"

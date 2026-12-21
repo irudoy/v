@@ -670,6 +670,90 @@ Direct stock-binary bin-reader match against 1ek7a:00085b5c (reader \
 0008b380, pool 0008baf8, 53 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00017400"
+level = "code"
+summary = """
+End of Injection Angle - Conditional uses the target-local operand at \
+00017400. Its geometry and role correspond to 1ME3B 00016504."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085b5c (reader \
+0008b0b4, pool 0008b820, 53 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0008b610"
+to = "1ek7a:00085b5c"
+value = {pool = "0008b820", reader = "0008b0b4", words = 53}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085b5c (reader \
+0008b0b4, pool 0008b820, 53 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000174b0"
+level = "code"
+summary = """
+End of Injection Angle - Conditional uses the target-local operand at \
+000174b0. Its geometry and role correspond to 1ME3B 00016504."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085b5c (reader \
+0008b56c, pool 0008bcd8, 53 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0008bac8"
+to = "1ek7a:00085b5c"
+value = {pool = "0008bcd8", reader = "0008b56c", words = 53}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085b5c (reader \
+0008b56c, pool 0008bcd8, 53 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00017924"
+level = "code"
+summary = """
+End of Injection Angle - Conditional uses the target-local operand at \
+00017924. Its geometry and role correspond to 1ME3B 00016504."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085b5c (reader \
+0008bbc0, pool 0008c320, 15 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0008c102"
+to = "1ek7a:00085b5c"
+value = {anchor = "0008bc84", donor_anchor = "000856d2", pool = "0008c320", reader = "0008bbc0", words = 15}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085b5c (reader \
+0008bbc0, pool 0008c320, 15 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00017b8c"
+level = "code"
+summary = """
+End of Injection Angle - Conditional uses the target-local operand at \
+00017b8c. Its geometry and role correspond to 1ME3B 00016504."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085b5c (reader \
+0008c1a4, pool 0008c908, 14 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0008c6ea"
+to = "1ek7a:00085b5c"
+value = {anchor = "0008c60e", donor_anchor = "00085a80", pool = "0008c908", reader = "0008c1a4", words = 14}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00085b5c (reader \
+0008c1a4, pool 0008c908, 14 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00017414"
 level = "code"
@@ -917,6 +1001,26 @@ at = "1ek7a:00085b60"
 kind = "l0"
 supports = "identity"
 at = "1nh0c:00056ece"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0008b614"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0008bacc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0008c106"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0008c6ee"
 
 [[link]]
 type = "reader"

@@ -413,6 +413,82 @@ to = "1ek7a:00029448"
 sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
 
 [[symbol]]
+layout = "6ga0b"
+address = "0002c7b4"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ga0b:0002c7b4"
+to = "1ek7a:00029448"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0002c7dc"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gc0b:0002c7dc"
+to = "1ek7a:00029448"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0002e8a8"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ge0c:0002e8a8"
+to = "1ek7a:00029448"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0002ea7c"
+
+[symbol.interp]
+access = "implicit-2d"
+kernel = "implicit_2d_u8_8x8_lookup/fn"
+cols = 8
+rows = 8
+step = 32
+storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gg0c:0002ea7c"
+to = "1ek7a:00029448"
+sha256 = "f3660feabf61aec4fd9b424527f92146361ad7e8d8a8dd0179fcf886027f3a0d"
+
+[[symbol]]
 layout = "6wa0b"
 address = "0002c7b4"
 

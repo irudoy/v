@@ -314,6 +314,90 @@ Direct stock-binary bin-reader match against 1ek7a:0006311e (reader \
 00067f0e, pool 0006816c, 41 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00017638"
+level = "code"
+summary = """
+VVEL Shaft Angle Limit - Engine Speed uses the target-local operand at \
+00017638. Its geometry and role correspond to 1ME3B 000166ac."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00068042 (reader \
+00067f3e, pool 00068194, 166 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006801e"
+to = "6wa0b:00068042"
+value = {pool = "00068194", reader = "00067f3e", words = 166}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00068042 (reader \
+00067f3e, pool 00068194, 166 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000176e8"
+level = "code"
+summary = """
+VVEL Shaft Angle Limit - Engine Speed uses the target-local operand at \
+000176e8. Its geometry and role correspond to 1ME3B 000166ac."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00068042 (reader \
+00068096, pool 000682ec, 101 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:00068176"
+to = "6wa0b:00068042"
+value = {pool = "000682ec", reader = "00068096", words = 101}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00068042 (reader \
+00068096, pool 000682ec, 101 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00017c3c"
+level = "code"
+summary = """
+VVEL Shaft Angle Limit - Engine Speed uses the target-local operand at \
+00017c3c. Its geometry and role correspond to 1ME3B 000166ac."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006311e (reader \
+00068ed4, pool 00069130, 12 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:00068fb8"
+to = "1ek7a:0006311e"
+value = {pool = "00069130", reader = "00068ed4", shape = true, words = 12}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006311e (reader \
+00068ed4, pool 00069130, 12 shaped words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00017ea4"
+level = "code"
+summary = """
+VVEL Shaft Angle Limit - Engine Speed uses the target-local operand at \
+00017ea4. Its geometry and role correspond to 1ME3B 000166ac."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006311e (reader \
+000693f0, pool 0006964c, 12 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:000694d4"
+to = "1ek7a:0006311e"
+value = {pool = "0006964c", reader = "000693f0", shape = true, words = 12}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006311e (reader \
+000693f0, pool 0006964c, 12 shaped words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001764c"
 level = "code"
@@ -572,6 +656,26 @@ at = "3wj0c:00067ff6"
 kind = "l0"
 supports = "identity"
 at = "6wa0b:00068044"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00068020"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00068178"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:00068fbc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:000694d8"
 
 [[link]]
 type = "reader"

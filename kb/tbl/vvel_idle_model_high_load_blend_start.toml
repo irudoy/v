@@ -295,6 +295,90 @@ Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
 00069aa8, pool 00069bf0, 129 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0001792c"
+level = "code"
+summary = """
+VVEL Idle Model - High-Load Blend Start uses the target-local operand at \
+0001792c. Its geometry and role correspond to 1ME3B 0001697c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
+00069acc, pool 00069c14, 129 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00069b5c"
+to = "1ek7a:00064c64"
+value = {pool = "00069c14", reader = "00069acc", words = 129}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
+00069acc, pool 00069c14, 129 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000179dc"
+level = "code"
+summary = """
+VVEL Idle Model - High-Load Blend Start uses the target-local operand at \
+000179dc. Its geometry and role correspond to 1ME3B 0001697c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
+00069c24, pool 00069d6c, 129 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:00069cb4"
+to = "1ek7a:00064c64"
+value = {pool = "00069d6c", reader = "00069c24", words = 129}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
+00069c24, pool 00069d6c, 129 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00017f40"
+level = "code"
+summary = """
+VVEL Idle Model - High-Load Blend Start uses the target-local operand at \
+00017f40. Its geometry and role correspond to 1ME3B 0001697c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
+0006a9f8, pool 0006ac68, 14 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006aa86"
+to = "1ek7a:00064c64"
+value = {pool = "0006ac68", reader = "0006a9f8", shape = true, words = 14}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
+0006a9f8, pool 0006ac68, 14 shaped words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "000181a8"
+level = "code"
+summary = """
+VVEL Idle Model - High-Load Blend Start uses the target-local operand at \
+000181a8. Its geometry and role correspond to 1ME3B 0001697c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
+0006af10, pool 0006b180, 14 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006af9e"
+to = "1ek7a:00064c64"
+value = {pool = "0006b180", reader = "0006af10", shape = true, words = 14}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00064c64 (reader \
+0006af10, pool 0006b180, 14 shaped words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00017940"
 level = "code"
@@ -453,6 +537,26 @@ at = "1me3b:0006394e"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00064c68"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00069b60"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00069cb8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006aa8c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006afa4"
 
 [[link]]
 type = "reader"

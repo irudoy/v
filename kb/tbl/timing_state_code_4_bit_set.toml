@@ -333,6 +333,90 @@ Direct stock-binary bin-reader match against 1ek7a:00075f1e (reader \
 0007b68a, pool 0007bc7c, 243 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0000ad00"
+level = "code"
+summary = """
+Timing State Code 4 Bit Set uses the target-local operand at 0000ad00. Its \
+geometry and role correspond to 1ME3B 0000abc4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075f1e (reader \
+0007b392, pool 0007b998, 240 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0007b7a2"
+to = "1ek7a:00075f1e"
+value = {pool = "0007b998", reader = "0007b392", words = 240}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075f1e (reader \
+0007b392, pool 0007b998, 240 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000ad44"
+level = "code"
+summary = """
+Timing State Code 4 Bit Set uses the target-local operand at 0000ad44. Its \
+geometry and role correspond to 1ME3B 0000abc4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075f1e (reader \
+0007b508, pool 0007bb0c, 240 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0007b916"
+to = "1ek7a:00075f1e"
+value = {pool = "0007bb0c", reader = "0007b508", words = 240}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075f1e (reader \
+0007b508, pool 0007bb0c, 240 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0000ae54"
+level = "code"
+summary = """
+Timing State Code 4 Bit Set uses the target-local operand at 0000ae54. Its \
+geometry and role correspond to 1ME3B 0000abc4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075ff6 (reader \
+0007c008, pool 0007c5f0, 103 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0007c4ea"
+to = "1ek7a:00075ff6"
+value = {anchor = "0007ce80", donor_anchor = "000769ce", pool = "0007c5f0", reader = "0007c008", words = 103}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075ff6 (reader \
+0007c008, pool 0007c5f0, 103 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000aefc"
+level = "code"
+summary = """
+Timing State Code 4 Bit Set uses the target-local operand at 0000aefc. Its \
+geometry and role correspond to 1ME3B 0000abc4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075ff6 (reader \
+0007c52c, pool 0007cb28, 206 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0007ca0a"
+to = "1ek7a:00075ff6"
+value = {anchor = "0007cb58", donor_anchor = "00076140", pool = "0007cb28", reader = "0007c52c", words = 206}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00075ff6 (reader \
+0007c52c, pool 0007cb28, 206 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0000ad14"
 level = "code"
@@ -455,7 +539,16 @@ value = "d68580f8600e80f3"
 type = "axis"
 to = "timing_small_surface_axis_x/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -483,11 +576,40 @@ axis slot."""
 kind = "l0"
 at = "1ek7a:00075ffa"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0007b7a6"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007b91a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0007c416"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0007c936"
+
 [[link]]
 type = "axis"
 to = "timing_small_surface_axis_y/axis"
 slot = "y"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -514,6 +636,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00075ffa"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0007b7a6"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007b91a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0007c416"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0007c936"
 
 [[link]]
 type = "reader"

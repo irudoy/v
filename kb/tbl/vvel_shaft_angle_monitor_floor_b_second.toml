@@ -307,6 +307,86 @@ Direct stock-binary bin-reader match against 1ek7a:00067f50 (reader \
 0006ce4c, pool 0006ce84, 12 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0001cc42"
+level = "code"
+summary = """
+VVEL Shaft Angle Monitor Floor - B, Second Copy uses the target-local \
+operand at 0001cc42. Its geometry and role correspond to 1ME3B 0001b9c8."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067f50 (reader \
+0006ce70, pool 0006cea8, 12 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006ce78"
+to = "1ek7a:00067f50"
+value = {pool = "0006cea8", reader = "0006ce70", words = 12}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067f50 (reader \
+0006ce70, pool 0006cea8, 12 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001ccf6"
+level = "code"
+summary = """
+VVEL Shaft Angle Monitor Floor - B, Second Copy uses the target-local \
+operand at 0001ccf6. Its geometry and role correspond to 1ME3B 0001b9c8."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067f50 (reader \
+0006cfb8, pool 0006cff0, 12 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006cfc0"
+to = "1ek7a:00067f50"
+value = {pool = "0006cff0", reader = "0006cfb8", words = 12}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067f50 (reader \
+0006cfb8, pool 0006cff0, 12 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001d2b8"
+level = "code"
+summary = """
+VVEL Shaft Angle Monitor Floor - B, Second Copy uses the target-local \
+operand at 0001d2b8. Its geometry and role correspond to 1ME3B 0001b9c8."""
+note = """
+FUN_0006DD08 loads 0001d2b8 from pool 0006dd3c at 0006dd0e (verified \
+byte-identical stock operand against 6GC0B)."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006dd0e"
+note = """
+FUN_0006DD08 loads 0001d2b8 from pool 0006dd3c at 0006dd0e (verified \
+byte-identical stock operand against 6GC0B)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001d586"
+level = "code"
+summary = """
+VVEL Shaft Angle Monitor Floor - B, Second Copy uses the target-local \
+operand at 0001d586. Its geometry and role correspond to 1ME3B 0001b9c8."""
+note = """
+FUN_0006E218 loads 0001d586 from pool 0006e24c at 0006e21e (verified \
+byte-identical stock operand against 6GC0B)."""
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006e21e"
+note = """
+FUN_0006E218 loads 0001d586 from pool 0006e24c at 0006e21e (verified \
+byte-identical stock operand against 6GC0B)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001cc56"
 level = "code"
@@ -547,6 +627,26 @@ at = "1me3b:00066c24"
 kind = "l0"
 at = "1ek7a:00067f54"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006ce7c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0006cfc4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006dd12"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006e222"
+
 [[link]]
 type = "reader"
 to = "vvel_second_floor_b_1me3b/fn"
@@ -580,9 +680,21 @@ at = "jk78c:00059ba8"
 [[link]]
 type = "reader"
 to = "vvel_shaft_monitor_floor_b_lookup_copy2/fn"
-layouts = ["1ek7a"]
+layouts = ["1ek7a", "6ge0c", "6gg0c"]
 role = "accessor"
 
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00067f80"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0006dd3c"
+value = "0001d2b8"
+
+[[link.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:0006e24c"
+value = "0001d586"

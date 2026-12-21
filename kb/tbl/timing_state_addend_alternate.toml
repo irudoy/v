@@ -350,6 +350,90 @@ Direct stock-binary bin-reader match against jl26b:000748fa (reader \
 0007a3b2, pool 0007a778, 63 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00014051"
+level = "code"
+summary = """
+Timing-State Addend - Warm DFCO Transition - Alternate uses the target-local \
+operand at 00014051. Its geometry and role correspond to 1ME3B 00013a2e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
+0007a0ca, pool 0007a490, 63 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0007a2ae"
+to = "1ek7a:00074a0a"
+value = {pool = "0007a490", reader = "0007a0ca", words = 63}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
+0007a0ca, pool 0007a490, 63 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000140b5"
+level = "code"
+summary = """
+Timing-State Addend - Warm DFCO Transition - Alternate uses the target-local \
+operand at 000140b5. Its geometry and role correspond to 1ME3B 00013a2e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
+0007a23e, pool 0007a604, 63 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0007a422"
+to = "1ek7a:00074a0a"
+value = {pool = "0007a604", reader = "0007a23e", words = 63}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
+0007a23e, pool 0007a604, 63 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "000143d9"
+level = "code"
+summary = """
+Timing-State Addend - Warm DFCO Transition - Alternate uses the target-local \
+operand at 000143d9. Its geometry and role correspond to 1ME3B 00013a2e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
+0007ade8, pool 0007afa4, 12 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0007af30"
+to = "1ek7a:00074a0a"
+value = {anchor = "0007ade8", donor_anchor = "00074826", pool = "0007afa4", reader = "0007ade8", words = 12}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
+0007ade8, pool 0007afa4, 12 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014481"
+level = "code"
+summary = """
+Timing-State Addend - Warm DFCO Transition - Alternate uses the target-local \
+operand at 00014481. Its geometry and role correspond to 1ME3B 00013a2e."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
+0007b2f8, pool 0007b4b4, 12 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0007b440"
+to = "1ek7a:00074a0a"
+value = {anchor = "0007b2f8", donor_anchor = "00074826", pool = "0007b4b4", reader = "0007b2f8", words = 12}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00074a0a (reader \
+0007b2f8, pool 0007b4b4, 12 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00014065"
 level = "code"

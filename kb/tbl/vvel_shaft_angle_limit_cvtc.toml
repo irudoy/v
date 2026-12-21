@@ -316,6 +316,90 @@ Direct stock-binary bin-reader match against 1ek7a:000632c0 (reader \
 00067f0e, pool 00068254, 34 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00018336"
+level = "code"
+summary = """
+VVEL Shaft Angle Limit - Intake CVTC Angle uses the target-local operand at \
+00018336. Its geometry and role correspond to 1ME3B 00017116."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000681e0 (reader \
+00067f3e, pool 0006827c, 35 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:000681bc"
+to = "6wa0b:000681e0"
+value = {pool = "0006827c", reader = "00067f3e", words = 35}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000681e0 (reader \
+00067f3e, pool 0006827c, 35 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000183e6"
+level = "code"
+summary = """
+VVEL Shaft Angle Limit - Intake CVTC Angle uses the target-local operand at \
+000183e6. Its geometry and role correspond to 1ME3B 00017116."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000681e0 (reader \
+00068096, pool 000683d4, 103 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:00068314"
+to = "6wa0b:000681e0"
+value = {pool = "000683d4", reader = "00068096", words = 103}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000681e0 (reader \
+00068096, pool 000683d4, 103 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001894a"
+level = "code"
+summary = """
+VVEL Shaft Angle Limit - Intake CVTC Angle uses the target-local operand at \
+0001894a. Its geometry and role correspond to 1ME3B 00017116."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000632c0 (reader \
+00068ed4, pool 00069210, 27 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:00069158"
+to = "1ek7a:000632c0"
+value = {anchor = "00069554", donor_anchor = "000636c8", pool = "00069210", reader = "00068ed4", words = 27}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000632c0 (reader \
+00068ed4, pool 00069210, 27 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00018bf2"
+level = "code"
+summary = """
+VVEL Shaft Angle Limit - Intake CVTC Angle uses the target-local operand at \
+00018bf2. Its geometry and role correspond to 1ME3B 00017116."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000632c0 (reader \
+000693f0, pool 0006972c, 27 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:00069674"
+to = "1ek7a:000632c0"
+value = {anchor = "00069a70", donor_anchor = "000636c8", pool = "0006972c", reader = "000693f0", words = 27}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000632c0 (reader \
+000693f0, pool 0006972c, 27 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001834a"
 level = "code"
@@ -573,6 +657,26 @@ at = "3wj0c:00068198"
 kind = "l0"
 supports = "identity"
 at = "6wa0b:000681e4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:000681c0"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00068318"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006915c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:00069678"
 
 [[link]]
 type = "reader"

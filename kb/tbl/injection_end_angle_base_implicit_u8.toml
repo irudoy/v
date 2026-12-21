@@ -603,6 +603,62 @@ at = "3wj0c:00022294"
 value = "0008b380"
 
 [[status]]
+layout = "6ga0b"
+state = "absent"
+note = """
+The 6GA0B injection writer at 0008b0b4 (task-list word 00022290) reads the \
+explicit-axis uint16 injection end-angle curves rather than the 7MFK \
+implicit uint8 curves."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00022290"
+value = "0008b0b4"
+
+[[status]]
+layout = "6gc0b"
+state = "absent"
+note = """
+The 6GC0B injection writer at 0008b56c (task-list word 00022250) reads the \
+explicit-axis uint16 injection end-angle curves rather than the 7MFK \
+implicit uint8 curves."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00022250"
+value = "0008b56c"
+
+[[status]]
+layout = "6ge0c"
+state = "absent"
+note = """
+The 6GE0C injection writer at 0008bbc0 (task-list word 0002235c) reads the \
+explicit-axis uint16 injection end-angle curves rather than the 7MFK \
+implicit uint8 curves."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0002235c"
+value = "0008bbc0"
+
+[[status]]
+layout = "6gg0c"
+state = "absent"
+note = """
+The 6GG0C injection writer at 0008c1a4 (task-list word 00022358) reads the \
+explicit-axis uint16 injection end-angle curves rather than the 7MFK \
+implicit uint8 curves."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:00022358"
+value = "0008c1a4"
+
+[[status]]
 layout = "6wa0b"
 state = "absent"
 note = """

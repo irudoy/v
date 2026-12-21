@@ -317,6 +317,90 @@ Direct stock-binary bin-reader match against 1ek7a:0006446c (reader \
 00069192, pool 000695f4, 378 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00018706"
+level = "code"
+summary = """
+Intake CVTC Target - Running uses the target-local operand at 00018706. Its \
+geometry and role correspond to 1ME3B 00017496."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006446c (reader \
+000691ba, pool 0006961c, 160 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00069368"
+to = "1ek7a:0006446c"
+value = {pool = "0006961c", reader = "000691ba", words = 160}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006446c (reader \
+000691ba, pool 0006961c, 160 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000187b6"
+level = "code"
+summary = """
+Intake CVTC Target - Running uses the target-local operand at 000187b6. Its \
+geometry and role correspond to 1ME3B 00017496."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006446c (reader \
+00069312, pool 00069774, 160 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:000694c0"
+to = "1ek7a:0006446c"
+value = {pool = "00069774", reader = "00069312", words = 160}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006446c (reader \
+00069312, pool 00069774, 160 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00018d1a"
+level = "code"
+summary = """
+Intake CVTC Target - Running uses the target-local operand at 00018d1a. Its \
+geometry and role correspond to 1ME3B 00017496."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006446c (reader \
+0006a11e, pool 0006a568, 22 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006a2b0"
+to = "1ek7a:0006446c"
+value = {pool = "0006a568", reader = "0006a11e", shape = true, words = 22}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006446c (reader \
+0006a11e, pool 0006a568, 22 shaped words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00018fc2"
+level = "code"
+summary = """
+Intake CVTC Target - Running uses the target-local operand at 00018fc2. Its \
+geometry and role correspond to 1ME3B 00017496."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006446c (reader \
+0006a63a, pool 0006aa84, 22 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006a7cc"
+to = "1ek7a:0006446c"
+value = {pool = "0006aa84", reader = "0006a63a", shape = true, words = 22}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006446c (reader \
+0006a63a, pool 0006aa84, 22 shaped words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001871a"
 level = "code"
@@ -574,6 +658,26 @@ at = "1me3b:0006315e"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00064472"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006936e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:000694c6"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006a2b6"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006a7d2"
 
 [[link]]
 type = "reader"

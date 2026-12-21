@@ -296,6 +296,78 @@ Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
 0006bb54, pool 0006be24, 317 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "000152ca"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
+0006bb70, pool 0006be40, 317 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006bce0"
+to = "1ek7a:00066db8"
+value = {pool = "0006be40", reader = "0006bb70", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
+0006bb70, pool 0006be40, 317 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001535a"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
+0006bcb8, pool 0006bf88, 317 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006be28"
+to = "1ek7a:00066db8"
+value = {pool = "0006bf88", reader = "0006bcb8", words = 317}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
+0006bcb8, pool 0006bf88, 317 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "000156ae"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
+0006ca20, pool 0006ccec, 35 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006cb8e"
+to = "1ek7a:00066db8"
+value = {pool = "0006ccec", reader = "0006ca20", words = 35}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
+0006ca20, pool 0006ccec, 35 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00015796"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
+0006cf38, pool 0006d204, 35 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006d0a6"
+to = "1ek7a:00066db8"
+value = {pool = "0006d204", reader = "0006cf38", words = 35}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066db8 (reader \
+0006cf38, pool 0006d204, 35 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "000152de"
 level = "code"

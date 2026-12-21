@@ -322,6 +322,90 @@ Direct stock-binary bin-reader match against 1ek7a:00067738 (reader \
 0006c5a2, pool 0006c76c, 155 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0001571a"
+level = "code"
+summary = """
+Timing Float Multi Product Word Factor uses the target-local operand at \
+0001571a. Its geometry and role correspond to 1ME3B 00015066."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067738 (reader \
+0006c5be, pool 0006c788, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006c660"
+to = "1ek7a:00067738"
+value = {pool = "0006c788", reader = "0006c5be", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067738 (reader \
+0006c5be, pool 0006c788, 155 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000157aa"
+level = "code"
+summary = """
+Timing Float Multi Product Word Factor uses the target-local operand at \
+000157aa. Its geometry and role correspond to 1ME3B 00015066."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067738 (reader \
+0006c706, pool 0006c8d0, 155 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006c7a8"
+to = "1ek7a:00067738"
+value = {pool = "0006c8d0", reader = "0006c706", words = 155}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067738 (reader \
+0006c706, pool 0006c8d0, 155 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00015b6e"
+level = "code"
+summary = """
+Timing Float Multi Product Word Factor uses the target-local operand at \
+00015b6e. Its geometry and role correspond to 1ME3B 00015066."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067738 (reader \
+0006d45e, pool 0006d628, 69 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006d500"
+to = "1ek7a:00067738"
+value = {pool = "0006d628", reader = "0006d45e", words = 69}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067738 (reader \
+0006d45e, pool 0006d628, 69 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00015c56"
+level = "code"
+summary = """
+Timing Float Multi Product Word Factor uses the target-local operand at \
+00015c56. Its geometry and role correspond to 1ME3B 00015066."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067738 (reader \
+0006d976, pool 0006db40, 69 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006da18"
+to = "1ek7a:00067738"
+value = {pool = "0006db40", reader = "0006d976", words = 69}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067738 (reader \
+0006d976, pool 0006db40, 69 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001572e"
 level = "code"
@@ -468,7 +552,16 @@ Direct stock-binary bin-reader match against 1ek7a:00067738 (reader \
 type = "axis"
 to = "timing_float_multi_product_word_factor_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -495,6 +588,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0006773c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006c664"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0006c7ac"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006d504"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006da1c"
 
 [[link]]
 type = "reader"

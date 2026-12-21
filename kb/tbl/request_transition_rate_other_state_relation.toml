@@ -330,6 +330,94 @@ Direct stock-binary bin-reader match against 1ek7a:000b7786 (reader \
 000be09c, pool 000be5dc, 12 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0000b8a0"
+level = "code"
+summary = """
+Gear Transition Request - Rate - Current below Target + 2 uses the \
+target-local operand at 0000b8a0. Its geometry and role correspond to 1ME3B \
+0000b8a4."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000be8cc (reader \
+000be0d8, pool 000be618, 45 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:000be560"
+to = "6wa0b:000be8cc"
+value = {pool = "000be618", reader = "000be0d8", words = 45}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000be8cc (reader \
+000be0d8, pool 000be618, 45 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000b8e4"
+level = "code"
+summary = """
+Gear Transition Request - Rate - Current below Target + 2 uses the \
+target-local operand at 0000b8e4. Its geometry and role correspond to 1ME3B \
+0000b8a4."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000be8cc (reader \
+000c08c8, pool 000c0e08, 45 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:000c0d50"
+to = "6wa0b:000be8cc"
+value = {pool = "000c0e08", reader = "000c08c8", words = 45}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000be8cc (reader \
+000c08c8, pool 000c0e08, 45 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0000b9f4"
+level = "code"
+summary = """
+Gear Transition Request - Rate - Current below Target + 2 uses the \
+target-local operand at 0000b9f4. Its geometry and role correspond to 1ME3B \
+0000b8a4."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000be8cc (reader \
+000bfa5c, pool 000bff88, 31 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:000bfed2"
+to = "6wa0b:000be8cc"
+value = {pool = "000bff88", reader = "000bfa5c", words = 31}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000be8cc (reader \
+000bfa5c, pool 000bff88, 31 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000ba9c"
+level = "code"
+summary = """
+Gear Transition Request - Rate - Current below Target + 2 uses the \
+target-local operand at 0000ba9c. Its geometry and role correspond to 1ME3B \
+0000b8a4."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000be8cc (reader \
+000c036c, pool 000c0898, 31 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:000c07e2"
+to = "6wa0b:000be8cc"
+value = {pool = "000c0898", reader = "000c036c", words = 31}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:000be8cc (reader \
+000c036c, pool 000c0898, 31 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0000b8b4"
 level = "code"
@@ -472,7 +560,16 @@ Direct stock-binary bin-reader match against 1ek7a:000b7786 (reader \
 type = "axis"
 to = "request_transition_rate_coordinate_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -495,12 +592,41 @@ note = "The reviewed explicit wrapper call passes this axis in the x slot."
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000b778e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:000be57a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:000c0d6a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:000bfeec"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:000c07fc"
 
 [[link]]
 type = "axis"
 to = "request_transition_rate_state_axis/axis"
 slot = "y"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -523,6 +649,26 @@ note = "The reviewed explicit wrapper call passes this axis in the y slot."
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000b778e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:000be57a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:000c0d6a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:000bfeec"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:000c07fc"
 
 [[link]]
 type = "reader"

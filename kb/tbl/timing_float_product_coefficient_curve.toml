@@ -324,6 +324,90 @@ Direct stock-binary bin-reader match against 1ek7a:00066430 (reader \
 0006b316, pool 0006b514, 42 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00014f76"
+level = "code"
+summary = """
+Timing Float Product Coefficient Curve uses the target-local operand at \
+00014f76. Its geometry and role correspond to 1ME3B 000149b2."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066430 (reader \
+0006b33a, pool 0006b538, 40 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006b350"
+to = "1ek7a:00066430"
+value = {pool = "0006b538", reader = "0006b33a", words = 40}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066430 (reader \
+0006b33a, pool 0006b538, 40 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014fe6"
+level = "code"
+summary = """
+Timing Float Product Coefficient Curve uses the target-local operand at \
+00014fe6. Its geometry and role correspond to 1ME3B 000149b2."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066430 (reader \
+0006b482, pool 0006b680, 40 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006b498"
+to = "1ek7a:00066430"
+value = {pool = "0006b680", reader = "0006b482", words = 40}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066430 (reader \
+0006b482, pool 0006b680, 40 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001533a"
+level = "code"
+summary = """
+Timing Float Product Coefficient Curve uses the target-local operand at \
+0001533a. Its geometry and role correspond to 1ME3B 000149b2."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066430 (reader \
+0006c1fc, pool 0006c3f4, 15 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006c212"
+to = "1ek7a:00066430"
+value = {anchor = "0006c254", donor_anchor = "00066474", pool = "0006c3f4", reader = "0006c1fc", words = 15}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066430 (reader \
+0006c1fc, pool 0006c3f4, 15 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00015422"
+level = "code"
+summary = """
+Timing Float Product Coefficient Curve uses the target-local operand at \
+00015422. Its geometry and role correspond to 1ME3B 000149b2."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066430 (reader \
+0006c714, pool 0006c90c, 15 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006c72a"
+to = "1ek7a:00066430"
+value = {anchor = "0006c76c", donor_anchor = "00066474", pool = "0006c90c", reader = "0006c714", words = 15}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00066430 (reader \
+0006c714, pool 0006c90c, 15 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00014f8a"
 level = "code"
@@ -471,7 +555,16 @@ Direct stock-binary bin-reader match against 1ek7a:00066430 (reader \
 type = "axis"
 to = "timing_float_product_coefficient_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -498,6 +591,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0006643a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006b35a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0006b4a2"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006c21a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006c732"
 
 [[link]]
 type = "reader"

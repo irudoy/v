@@ -324,6 +324,90 @@ Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
 0006bed2, pool 0006c100, 74 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "000184a6"
+level = "code"
+summary = """
+Timing Float Low Branch Response Curve uses the target-local operand at \
+000184a6. Its geometry and role correspond to 1ME3B 00017216."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
+0006beee, pool 0006c11c, 74 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006bf2a"
+to = "1ek7a:00067002"
+value = {pool = "0006c11c", reader = "0006beee", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
+0006beee, pool 0006c11c, 74 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00018556"
+level = "code"
+summary = """
+Timing Float Low Branch Response Curve uses the target-local operand at \
+00018556. Its geometry and role correspond to 1ME3B 00017216."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
+0006c036, pool 0006c264, 74 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006c072"
+to = "1ek7a:00067002"
+value = {pool = "0006c264", reader = "0006c036", words = 74}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
+0006c036, pool 0006c264, 74 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00018aba"
+level = "code"
+summary = """
+Timing Float Low Branch Response Curve uses the target-local operand at \
+00018aba. Its geometry and role correspond to 1ME3B 00017216."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
+0006cd98, pool 0006cfc4, 29 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006cdd4"
+to = "1ek7a:00067002"
+value = {pool = "0006cfc4", reader = "0006cd98", words = 29}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
+0006cd98, pool 0006cfc4, 29 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00018d62"
+level = "code"
+summary = """
+Timing Float Low Branch Response Curve uses the target-local operand at \
+00018d62. Its geometry and role correspond to 1ME3B 00017216."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
+0006d2b0, pool 0006d4dc, 29 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006d2ec"
+to = "1ek7a:00067002"
+value = {pool = "0006d4dc", reader = "0006d2b0", words = 29}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
+0006d2b0, pool 0006d4dc, 29 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "000184ba"
 level = "code"
@@ -471,7 +555,16 @@ Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
 type = "axis"
 to = "timing_float_low_branch_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -498,6 +591,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00067006"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006bf2e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0006c076"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006cdd8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006d2f0"
 
 [[link]]
 type = "reader"

@@ -288,6 +288,90 @@ Direct stock-binary bin-reader match against ey00e:001398fe (reader \
 00143e84, pool 001440c0, 104 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00012e78"
+level = "code"
+summary = """
+Intake CVTC - Positive Filter Coefficient uses the target-local operand at \
+00012e78. Its geometry and role correspond to 1ME3B 0001287c."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00144faa (reader \
+00144c44, pool 00144e80, 104 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00144c62"
+to = "6wa0b:00144faa"
+value = {pool = "00144e80", reader = "00144c44", words = 104}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00144faa (reader \
+00144c44, pool 00144e80, 104 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00012ebc"
+level = "code"
+summary = """
+Intake CVTC - Positive Filter Coefficient uses the target-local operand at \
+00012ebc. Its geometry and role correspond to 1ME3B 0001287c."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00144faa (reader \
+001488d8, pool 00148b14, 104 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:001488f6"
+to = "6wa0b:00144faa"
+value = {pool = "00148b14", reader = "001488d8", words = 104}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00144faa (reader \
+001488d8, pool 00148b14, 104 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "000131cc"
+level = "code"
+summary = """
+Intake CVTC - Positive Filter Coefficient uses the target-local operand at \
+000131cc. Its geometry and role correspond to 1ME3B 0001287c."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00144faa (reader \
+0014d7ee, pool 0014da28, 104 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0014d80c"
+to = "6wa0b:00144faa"
+value = {pool = "0014da28", reader = "0014d7ee", words = 104}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00144faa (reader \
+0014d7ee, pool 0014da28, 104 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00013274"
+level = "code"
+summary = """
+Intake CVTC - Positive Filter Coefficient uses the target-local operand at \
+00013274. Its geometry and role correspond to 1ME3B 0001287c."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00144faa (reader \
+0015761a, pool 00157854, 104 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:00157638"
+to = "6wa0b:00144faa"
+value = {pool = "00157854", reader = "0015761a", words = 104}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00144faa (reader \
+0015761a, pool 00157854, 104 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00012e8c"
 level = "code"
@@ -465,6 +549,26 @@ kind = "l0"
 supports = "identity"
 at = "6wa0b:00144fb2"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00144c6a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:001488fe"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0014d814"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:00157640"
+
 [[link]]
 type = "axis"
 to = "intake_cvtc_duty_axis_y/axis"
@@ -509,6 +613,26 @@ at = "3wj0c:00143eaa"
 kind = "l0"
 supports = "identity"
 at = "6wa0b:00144fb2"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00144c6a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:001488fe"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0014d814"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:00157640"
 
 [[link]]
 type = "reader"

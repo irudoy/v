@@ -867,6 +867,62 @@ at = "3wj0c:0002229c"
 value = "00080a30"
 
 [[status]]
+layout = "6ga0b"
+state = "absent"
+note = """
+The 6GA0B ignition coordinator at 00080728 (task-list word 00022298) \
+dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK \
+high-octane/high-detonation/gated surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00022298"
+value = "00080728"
+
+[[status]]
+layout = "6gc0b"
+state = "absent"
+note = """
+The 6GC0B ignition coordinator at 0008089c (task-list word 00022258) \
+dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK \
+high-octane/high-detonation/gated surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00022258"
+value = "0008089c"
+
+[[status]]
+layout = "6ge0c"
+state = "absent"
+note = """
+The 6GE0C ignition coordinator at 00081258 (task-list word 00022364) \
+dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK \
+high-octane/high-detonation/gated surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00022364"
+value = "00081258"
+
+[[status]]
+layout = "6gg0c"
+state = "absent"
+note = """
+The 6GG0C ignition coordinator at 00081778 (task-list word 00022360) \
+dispatches the VQ37 state-indexed ignition surfaces rather than the 7MFK \
+high-octane/high-detonation/gated surfaces."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:00022360"
+value = "00081778"
+
+[[status]]
 layout = "6wa0b"
 state = "absent"
 note = """

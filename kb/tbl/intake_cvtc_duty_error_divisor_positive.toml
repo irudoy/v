@@ -283,6 +283,90 @@ Direct stock-binary bin-reader match against 1ek7a:0013c242 (reader \
 00143b64, pool 00143dd0, 179 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00012578"
+level = "code"
+summary = """
+Intake CVTC - Positive Error Divisor uses the target-local operand at \
+00012578. Its geometry and role correspond to 1ME3B 00011ffc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c242 (reader \
+00144924, pool 00144b90, 179 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00144946"
+to = "1ek7a:0013c242"
+value = {pool = "00144b90", reader = "00144924", words = 179}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c242 (reader \
+00144924, pool 00144b90, 179 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000125bc"
+level = "code"
+summary = """
+Intake CVTC - Positive Error Divisor uses the target-local operand at \
+000125bc. Its geometry and role correspond to 1ME3B 00011ffc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c242 (reader \
+001485b8, pool 00148824, 179 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:001485da"
+to = "1ek7a:0013c242"
+value = {pool = "00148824", reader = "001485b8", words = 179}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c242 (reader \
+001485b8, pool 00148824, 179 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "000128cc"
+level = "code"
+summary = """
+Intake CVTC - Positive Error Divisor uses the target-local operand at \
+000128cc. Its geometry and role correspond to 1ME3B 00011ffc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c242 (reader \
+0014d4d4, pool 0014d73c, 179 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0014d4f6"
+to = "1ek7a:0013c242"
+value = {pool = "0014d73c", reader = "0014d4d4", words = 179}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c242 (reader \
+0014d4d4, pool 0014d73c, 179 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00012974"
+level = "code"
+summary = """
+Intake CVTC - Positive Error Divisor uses the target-local operand at \
+00012974. Its geometry and role correspond to 1ME3B 00011ffc."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c242 (reader \
+00157300, pool 00157568, 179 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:00157322"
+to = "1ek7a:0013c242"
+value = {pool = "00157568", reader = "00157300", words = 179}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c242 (reader \
+00157300, pool 00157568, 179 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001258c"
 level = "code"
@@ -455,6 +539,26 @@ kind = "l0"
 supports = "identity"
 at = "6wa0b:00144c98"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00144950"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:001485e4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0014d500"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0015732c"
+
 [[link]]
 type = "axis"
 to = "intake_cvtc_duty_axis_y/axis"
@@ -494,6 +598,26 @@ at = "3wj0c:00143b90"
 kind = "l0"
 supports = "identity"
 at = "6wa0b:00144c98"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00144950"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:001485e4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0014d500"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0015732c"
 
 [[link]]
 type = "reader"

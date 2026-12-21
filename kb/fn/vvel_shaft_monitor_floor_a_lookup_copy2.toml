@@ -1,6 +1,7 @@
 summary = """
 Interpolates the second copy of the VVEL shaft-coordinate monitor floor A."""
 level = "code"
+home = "1ek7a"
 role = "accessor"
 block = "vvel/block"
 
@@ -18,3 +19,27 @@ kind = "rom-bytes"
 at = "1ek7a:00067f66"
 value = "6611d409d206420b666d"
 note = "Calls the lookup with the second floor A table."
+
+[[symbol]]
+layout = "6ge0c"
+address = "0006dd1e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006dd1e"
+note = """
+L0 function 0006dd1e on 6ge0c directly reading the target calibration \
+operand."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0006e22e"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006e22e"
+note = """
+L0 function 0006e22e on 6gg0c directly reading the target calibration \
+operand."""

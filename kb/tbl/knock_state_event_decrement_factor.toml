@@ -313,6 +313,90 @@ Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
 00078ed4, pool 00079364, 21 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0001477d"
+level = "code"
+summary = """
+Knock State Event Decrement Factor uses the target-local operand at \
+0001477d. Its geometry and role correspond to 1ME3B 0001419a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00078bec, pool 0007907c, 21 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00078ea4"
+to = "1ek7a:00073600"
+value = {pool = "0007907c", reader = "00078bec", words = 21}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00078bec, pool 0007907c, 21 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000147ed"
+level = "code"
+summary = """
+Knock State Event Decrement Factor uses the target-local operand at \
+000147ed. Its geometry and role correspond to 1ME3B 0001419a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00078d60, pool 000791f0, 21 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:00079018"
+to = "1ek7a:00073600"
+value = {pool = "000791f0", reader = "00078d60", words = 21}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00078d60, pool 000791f0, 21 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014b01"
+level = "code"
+summary = """
+Knock State Event Decrement Factor uses the target-local operand at \
+00014b01. Its geometry and role correspond to 1ME3B 0001419a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+0007993c, pool 00079db8, 18 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:00079bee"
+to = "1ek7a:00073600"
+value = {anchor = "00079cae", donor_anchor = "000736ca", pool = "00079db8", reader = "0007993c", words = 18}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+0007993c, pool 00079db8, 18 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014ba9"
+level = "code"
+summary = """
+Knock State Event Decrement Factor uses the target-local operand at \
+00014ba9. Its geometry and role correspond to 1ME3B 0001419a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00079e4c, pool 0007a2c8, 18 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0007a0fe"
+to = "1ek7a:00073600"
+value = {anchor = "0007a1be", donor_anchor = "000736ca", pool = "0007a2c8", reader = "00079e4c", words = 18}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
+00079e4c, pool 0007a2c8, 18 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00014791"
 level = "code"
@@ -459,7 +543,16 @@ Direct stock-binary bin-reader match against 1ek7a:00073600 (reader \
 type = "axis"
 to = "ignition_shared_rpm_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -486,6 +579,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00073604"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00078ea8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007901c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:00079bf0"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0007a100"
 
 [[link]]
 type = "reader"

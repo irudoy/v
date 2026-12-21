@@ -103,6 +103,58 @@ from pool 000be2f0 (+1 input byte threshold 00008ad7, +3 hold reload \
 00008ad9) and 000095f0 from pool 000be7c8."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "000be0d8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:000be0d8"
+note = """
+Request transition conditioner on 6ga0b; loads constant block base 00008ad1 \
+from pool 000be32c (+0 input byte threshold 00008ad1, +2 hold reload \
+00008ad3)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000c08c8"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:000c08c8"
+note = """
+Request transition conditioner on 6gc0b; loads constant block base 00008af1 \
+from pool 000c0b1c (+0 input byte threshold 00008af1, +2 hold reload \
+00008af3)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "000bfa5c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:000bfa5c"
+note = """
+Request transition conditioner on 6ge0c; loads constant block base 00008b0d \
+from pool 000bfcac (+0 input byte threshold 00008b0d, +2 hold reload \
+00008b0f)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "000c036c"
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:000c036c"
+note = """
+Request transition conditioner on 6gg0c; loads constant block base 00008b1e \
+from pool 000c05bc (+1 input byte threshold 00008b1f, +3 hold reload \
+00008b21)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "000be444"
 

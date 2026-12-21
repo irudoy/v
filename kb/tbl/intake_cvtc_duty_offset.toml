@@ -286,6 +286,90 @@ Direct stock-binary bin-reader match against 1ek7a:0013c414 (reader \
 00143cca, pool 00143e14, 130 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00012478"
+level = "code"
+summary = """
+Intake CVTC - Signed Duty Offset uses the target-local operand at 00012478. \
+Its geometry and role correspond to 1ME3B 00011f7c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c414 (reader \
+00144a8a, pool 00144bd4, 130 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00144b18"
+to = "1ek7a:0013c414"
+value = {pool = "00144bd4", reader = "00144a8a", words = 130}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c414 (reader \
+00144a8a, pool 00144bd4, 130 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000124bc"
+level = "code"
+summary = """
+Intake CVTC - Signed Duty Offset uses the target-local operand at 000124bc. \
+Its geometry and role correspond to 1ME3B 00011f7c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c414 (reader \
+0014871e, pool 00148868, 130 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:001487ac"
+to = "1ek7a:0013c414"
+value = {pool = "00148868", reader = "0014871e", words = 130}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c414 (reader \
+0014871e, pool 00148868, 130 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "000127cc"
+level = "code"
+summary = """
+Intake CVTC - Signed Duty Offset uses the target-local operand at 000127cc. \
+Its geometry and role correspond to 1ME3B 00011f7c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c414 (reader \
+0014d63a, pool 0014d780, 32 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0014d6c4"
+to = "1ek7a:0013c414"
+value = {pool = "0014d780", reader = "0014d63a", words = 32}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c414 (reader \
+0014d63a, pool 0014d780, 32 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00012874"
+level = "code"
+summary = """
+Intake CVTC - Signed Duty Offset uses the target-local operand at 00012874. \
+Its geometry and role correspond to 1ME3B 00011f7c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c414 (reader \
+00157466, pool 001575ac, 32 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:001574f0"
+to = "1ek7a:0013c414"
+value = {pool = "001575ac", reader = "00157466", words = 32}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013c414 (reader \
+00157466, pool 001575ac, 32 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001248c"
 level = "code"
@@ -458,6 +542,26 @@ kind = "l0"
 supports = "identity"
 at = "6wa0b:00144e66"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00144b1e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:001487b2"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0014d6cc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:001574f8"
+
 [[link]]
 type = "axis"
 to = "intake_cvtc_duty_axis_y/axis"
@@ -497,6 +601,26 @@ at = "3wj0c:00143d5e"
 kind = "l0"
 supports = "identity"
 at = "6wa0b:00144e66"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00144b1e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:001487b2"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0014d6cc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:001574f8"
 
 [[link]]
 type = "reader"

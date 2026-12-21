@@ -313,6 +313,90 @@ Direct stock-binary bin-reader match against 1ek7a:00063104 (reader \
 00067f0e, pool 00068164, 41 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00017618"
+level = "code"
+summary = """
+VVEL Shaft Angle Monitor Floor - B uses the target-local operand at \
+00017618. Its geometry and role correspond to 1ME3B 0001669c."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00068028 (reader \
+00067f3e, pool 0006818c, 166 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00068004"
+to = "6wa0b:00068028"
+value = {pool = "0006818c", reader = "00067f3e", words = 166}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00068028 (reader \
+00067f3e, pool 0006818c, 166 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000176c8"
+level = "code"
+summary = """
+VVEL Shaft Angle Monitor Floor - B uses the target-local operand at \
+000176c8. Its geometry and role correspond to 1ME3B 0001669c."""
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00068028 (reader \
+00068096, pool 000682e4, 101 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006815c"
+to = "6wa0b:00068028"
+value = {pool = "000682e4", reader = "00068096", words = 101}
+note = """
+Direct stock-binary bin-reader match against 6wa0b:00068028 (reader \
+00068096, pool 000682e4, 101 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00017c1c"
+level = "code"
+summary = """
+VVEL Shaft Angle Monitor Floor - B uses the target-local operand at \
+00017c1c. Its geometry and role correspond to 1ME3B 0001669c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00063104 (reader \
+00068ed4, pool 00069128, 27 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:00068f9e"
+to = "1ek7a:00063104"
+value = {anchor = "00069554", donor_anchor = "000636c8", pool = "00069128", reader = "00068ed4", words = 27}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00063104 (reader \
+00068ed4, pool 00069128, 27 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00017e84"
+level = "code"
+summary = """
+VVEL Shaft Angle Monitor Floor - B uses the target-local operand at \
+00017e84. Its geometry and role correspond to 1ME3B 0001669c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00063104 (reader \
+000693f0, pool 00069644, 27 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:000694ba"
+to = "1ek7a:00063104"
+value = {anchor = "00069a70", donor_anchor = "000636c8", pool = "00069644", reader = "000693f0", words = 27}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00063104 (reader \
+000693f0, pool 00069644, 27 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001762c"
 level = "code"
@@ -569,6 +653,26 @@ at = "3wj0c:00067fdc"
 kind = "l0"
 supports = "identity"
 at = "6wa0b:0006802c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00068008"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00068160"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:00068fa2"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:000694be"
 
 [[link]]
 type = "reader"

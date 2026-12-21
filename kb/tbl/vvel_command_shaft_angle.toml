@@ -374,6 +374,122 @@ Direct stock-binary bin-reader match against 1ek7a:00067d52 (reader \
 0006cc4c, pool 0006ce0c, 219 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "000164ca"
+level = "code"
+summary = """
+VVEL Command Word - Shaft Angle Conversion uses the target-local operand at \
+000164ca. Its geometry and role correspond to 1ME3B 00015a76."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067d52 (reader \
+0006cc70, pool 0006ce30, 219 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 10
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006cc7a"
+to = "1ek7a:00067d52"
+value = {pool = "0006ce30", reader = "0006cc70", words = 219}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067d52 (reader \
+0006cc70, pool 0006ce30, 219 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001657a"
+level = "code"
+summary = """
+VVEL Command Word - Shaft Angle Conversion uses the target-local operand at \
+0001657a. Its geometry and role correspond to 1ME3B 00015a76."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067d52 (reader \
+0006cdb8, pool 0006cf78, 219 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 10
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006cdc2"
+to = "1ek7a:00067d52"
+value = {pool = "0006cf78", reader = "0006cdb8", words = 219}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067d52 (reader \
+0006cdb8, pool 0006cf78, 219 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "000169be"
+level = "code"
+summary = """
+VVEL Command Word - Shaft Angle Conversion uses the target-local operand at \
+000169be. Its geometry and role correspond to 1ME3B 00015a76."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005a2c8 (reader \
+0006025e, pool 000604d8, 56 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 10
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:00060278"
+to = "1ek7a:0005a2c8"
+value = {pool = "000604d8", reader = "0006025e", words = 56}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0005a2c8 (reader \
+0006025e, pool 000604d8, 56 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00016b66"
+level = "code"
+summary = """
+VVEL Command Word - Shaft Angle Conversion uses the target-local operand at \
+00016b66. Its geometry and role correspond to 1ME3B 00015a76."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067d52 (reader \
+0006e018, pool 0006e1d8, 219 masked words)."""
+
+[symbol.editor]
+name = "VVEL Command Word - Shaft Angle Conversion"
+category = "Variable Valve Timing / VVEL Shaft Angle"
+order = 10
+format = "0.000"
+fine = 0.001953125
+coarse = 0.01953125
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006e022"
+to = "1ek7a:00067d52"
+value = {pool = "0006e1d8", reader = "0006e018", words = 219}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00067d52 (reader \
+0006e018, pool 0006e1d8, 219 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "000164de"
 level = "code"
@@ -648,6 +764,26 @@ at = "1me3b:00058fc8"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0006374a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0005f1ac"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0005f2f0"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006027c"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:00060794"
 
 [[link]]
 type = "reader"

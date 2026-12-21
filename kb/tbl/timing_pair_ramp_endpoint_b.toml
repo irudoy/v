@@ -322,6 +322,90 @@ Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
 0007ae62, pool 0007afd4, 78 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00009f20"
+level = "code"
+summary = """
+Timing Pair Ramp Endpoint B uses the target-local operand at 00009f20. Its \
+geometry and role correspond to 1ME3B 00009c94."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+0007ab7c, pool 0007acd0, 78 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0007abde"
+to = "1ek7a:0007533a"
+value = {pool = "0007acd0", reader = "0007ab7c", words = 78}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+0007ab7c, pool 0007acd0, 78 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00009f64"
+level = "code"
+summary = """
+Timing Pair Ramp Endpoint B uses the target-local operand at 00009f64. Its \
+geometry and role correspond to 1ME3B 00009c94."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+0007acf0, pool 0007ae44, 78 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0007ad52"
+to = "1ek7a:0007533a"
+value = {pool = "0007ae44", reader = "0007acf0", words = 78}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+0007acf0, pool 0007ae44, 78 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0000a034"
+level = "code"
+summary = """
+Timing Pair Ramp Endpoint B uses the target-local operand at 0000a034. Its \
+geometry and role correspond to 1ME3B 00009c94."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+0007b7f6, pool 0007b958, 23 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0007b83e"
+to = "1ek7a:0007533a"
+value = {anchor = "0007b7f6", donor_anchor = "000752d8", pool = "0007b958", reader = "0007b7f6", words = 23}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+0007b7f6, pool 0007b958, 23 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000a0dc"
+level = "code"
+summary = """
+Timing Pair Ramp Endpoint B uses the target-local operand at 0000a0dc. Its \
+geometry and role correspond to 1ME3B 00009c94."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+0007bd2a, pool 0007be70, 23 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0007bd72"
+to = "1ek7a:0007533a"
+value = {anchor = "0007bd2a", donor_anchor = "000752d8", pool = "0007be70", reader = "0007bd2a", words = 23}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
+0007bd2a, pool 0007be70, 23 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00009f34"
 level = "code"
@@ -469,7 +553,16 @@ Direct stock-binary bin-reader match against 1ek7a:0007533a (reader \
 type = "axis"
 to = "timing_pair_ramp_axis_x/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -497,11 +590,40 @@ axis slot."""
 kind = "l0"
 at = "1ek7a:00075340"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0007abe4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007ad58"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0007b844"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0007bd78"
+
 [[link]]
 type = "axis"
 to = "timing_pair_ramp_axis_y/axis"
 slot = "y"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -528,6 +650,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00075340"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0007abe4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007ad58"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0007b844"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0007bd78"
 
 [[link]]
 type = "reader"

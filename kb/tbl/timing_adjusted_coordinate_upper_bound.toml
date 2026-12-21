@@ -308,6 +308,90 @@ Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
 0007fae0, pool 0007fc58, 114 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00009b90"
+level = "code"
+summary = """
+Timing Adjusted Coordinate Upper Bound uses the target-local operand at \
+00009b90. Its geometry and role correspond to 1ME3B 00009924."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+0007f7ea, pool 0007f960, 113 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0007f844"
+to = "1ek7a:00079fb0"
+value = {pool = "0007f960", reader = "0007f7ea", words = 113}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+0007f7ea, pool 0007f960, 113 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00009bd4"
+level = "code"
+summary = """
+Timing Adjusted Coordinate Upper Bound uses the target-local operand at \
+00009bd4. Its geometry and role correspond to 1ME3B 00009924."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+0007f95c, pool 0007fad4, 78 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0007f9b6"
+to = "1ek7a:00079fb0"
+value = {pool = "0007fad4", reader = "0007f95c", words = 78}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+0007f95c, pool 0007fad4, 78 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00009ce4"
+level = "code"
+summary = """
+Timing Adjusted Coordinate Upper Bound uses the target-local operand at \
+00009ce4. Its geometry and role correspond to 1ME3B 00009924."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+0008035c, pool 000804e0, 15 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:000803b4"
+to = "1ek7a:00079fb0"
+value = {anchor = "00080676", donor_anchor = "0007a256", pool = "000804e0", reader = "0008035c", words = 15}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+0008035c, pool 000804e0, 15 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00009d8c"
+level = "code"
+summary = """
+Timing Adjusted Coordinate Upper Bound uses the target-local operand at \
+00009d8c. Its geometry and role correspond to 1ME3B 00009924."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+00080888, pool 00080a0c, 15 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:000808e0"
+to = "1ek7a:00079fb0"
+value = {anchor = "00080ba2", donor_anchor = "0007a256", pool = "00080a0c", reader = "00080888", words = 15}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
+00080888, pool 00080a0c, 15 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00009ba4"
 level = "code"
@@ -454,7 +538,7 @@ Direct stock-binary bin-reader match against 1ek7a:00079fb0 (reader \
 type = "axis"
 to = "timing_adjusted_coordinate_axis_x/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = ["jk78c", "1nd", "1me3b", "1ek7a", "6gc0b", "6ge0c", "6gg0c"]
 
 [[link.evidence]]
 kind = "l0"
@@ -482,11 +566,26 @@ axis slot."""
 kind = "l0"
 at = "1ek7a:00079fb4"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007f9ba"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:000803b8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:000808e4"
+
 [[link]]
 type = "axis"
 to = "timing_adjusted_coordinate_axis_y/axis"
 slot = "y"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = ["jk78c", "1nd", "1me3b", "1ek7a", "6gc0b", "6ge0c", "6gg0c"]
 
 [[link.evidence]]
 kind = "l0"
@@ -513,6 +612,21 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00079fb4"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007f9ba"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:000803b8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:000808e4"
 
 [[link]]
 type = "reader"

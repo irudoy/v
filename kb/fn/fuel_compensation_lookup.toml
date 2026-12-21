@@ -370,6 +370,86 @@ to = "1ek7a:0002a448"
 sha256 = "175384d5f4b6f104f95cf3d0f65adc54cf7e59d9bd54ee5b33fe6b22e685f0e8"
 
 [[symbol]]
+layout = "6ga0b"
+address = "0002d7b4"
+
+[symbol.interp]
+access = "explicit"
+kernel = "fuel_compensation_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ga0b:0002d7b4"
+to = "1ek7a:0002a448"
+sha256 = "175384d5f4b6f104f95cf3d0f65adc54cf7e59d9bd54ee5b33fe6b22e685f0e8"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0002d7dc"
+
+[symbol.interp]
+access = "explicit"
+kernel = "fuel_compensation_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gc0b:0002d7dc"
+to = "1ek7a:0002a448"
+sha256 = "175384d5f4b6f104f95cf3d0f65adc54cf7e59d9bd54ee5b33fe6b22e685f0e8"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0002f8a8"
+
+[symbol.interp]
+access = "explicit"
+kernel = "fuel_compensation_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ge0c:0002f8a8"
+to = "1ek7a:0002a448"
+sha256 = "175384d5f4b6f104f95cf3d0f65adc54cf7e59d9bd54ee5b33fe6b22e685f0e8"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0002fa7c"
+
+[symbol.interp]
+access = "explicit"
+kernel = "fuel_compensation_lookup/fn"
+cols = 16
+rows = 16
+storage = "uint8"
+x_storage = "uint8"
+y_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gg0c:0002fa7c"
+to = "1ek7a:0002a448"
+sha256 = "175384d5f4b6f104f95cf3d0f65adc54cf7e59d9bd54ee5b33fe6b22e685f0e8"
+
+[[symbol]]
 layout = "6wa0b"
 address = "0002d7b4"
 

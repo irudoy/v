@@ -51,6 +51,10 @@ required meanings without a symbol there, each by the state of its status.
 | `1pn5a` | 1A45B, 1A46C, 1A46D, 1A47B, 1PN5A, 1PN5B, 1PP9A, 3GY0D, 3GY1D, 3GY2D, 3GY3D, 3LW0C, 3LW1C, 3LW2C, 3LW3C, 3LW4C, 3LW5C, 3LW6C, CT60C, CT61C, CT62C, CT63C, CT64C, JK35C, JK36C, JK37C, JK38C, JK39C, JK50C, JK51C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `1ww3b` | 1WW3B, 3EV2A, 3EV3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `3wj0c` | 1A45C, 1A46E, 1A47A, 1A47C, 3GM0C, 3GM1C, 3GM2C, 3GM3C, 3WJ0C, 3WJ1C, 3WJ2C, 3WJ3C, 3WJ4C, 3WJ5C, 3WJ6C, 3WK0C, 3WK1C, 3WK2C, 3WK3C, 3WK4C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `6ga0b` | 6GA0B, 6GA1B, 6GA2B, 6GA3B, 6GA4B, 6GA5B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `6gc0b` | 6GC0B, 6GC1B, 6GC2A, 6GC3A, 6GC4A, 6GC5B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `6ge0c` | 6GE0C, 6GE1C, 6GE2C, 6GE3C, 6GE4C, 6GE5C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `6gg0c` | 6GG0C, 6GG1C, 6GG2C, 6GG3C, 6GG4C, 6GG5C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `6wa0b` | 1A47D, 6WA0B, 6WA1B, 6WA2B, 6WA3B, 6WA4B, 6WA5B, 6WA6B, 6WJ0B, 6WJ1B, KK00B, KK01B, KK02B, KK03B, KK04B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 | `7mfk` | JK00A, JK03A, JK03B, JK08A | supported; ROM `0xD2108..0xD6000`, RAM `0xFFFF5D00..0xFFFF6000` | supported; 12 switched families | supported | supported; mailbox 26; every field available | supported |
 | `ey00e` | 1A45A, 1A46A, 1A46B, 1EH0D, 1EH1D, 1JT0E, 1JT1E, 1JT2E, 1JT3E, 1JT4E, 1JT5E, 1JT6E, 1TH0D, 1TH1D, 1VZ4E, EY00E, EY01E, EY02E, EY03E, EY04E, EY05E, EY06E, JJ78A, JJ78B, JJ79A, JJ79B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |

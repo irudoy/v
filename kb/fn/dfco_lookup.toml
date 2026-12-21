@@ -330,6 +330,74 @@ to = "1ek7a:0002b5dc"
 sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
 
 [[symbol]]
+layout = "6ga0b"
+address = "0002e948"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ga0b:0002e948"
+to = "1ek7a:0002b5dc"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0002e970"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gc0b:0002e970"
+to = "1ek7a:0002b5dc"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00030a3c"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ge0c:00030a3c"
+to = "1ek7a:0002b5dc"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00030c10"
+
+[symbol.interp]
+access = "implicit"
+kernel = "dfco_lookup/fn"
+cols = 16
+step = 16
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gg0c:00030c10"
+to = "1ek7a:0002b5dc"
+sha256 = "8e10e0abb51d235ad64cacee841199cbe838ee301ae36f162ecbee72a9c60926"
+
+[[symbol]]
 layout = "6wa0b"
 address = "0002e948"
 

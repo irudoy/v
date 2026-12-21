@@ -41,6 +41,10 @@ VQ37_1EK7A_LAYOUTS: tuple[str, ...] = (
     "jl26b",
     "3wj0c",
     "6wa0b",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
 )
 SH7058_EOI_LAYOUTS: tuple[str, ...] = (
     "jk00c",
@@ -75,6 +79,10 @@ FUEL_CUT_LAYOUTS: tuple[str, ...] = (
     "jl26b",
     "3wj0c",
     "6wa0b",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
     "jk71b",
     "jk75c",
 )

@@ -303,6 +303,90 @@ Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
 0007e4d8, pool 0007e710, 215 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00014bf9"
+level = "code"
+summary = """
+Timing Paired Sample Reference uses the target-local operand at 00014bf9. \
+Its geometry and role correspond to 1ME3B 00014656."""
+note = """
+Direct stock-binary bin-reader match against 1my2a:00078794 (reader \
+0007e1e0, pool 0007e414, 214 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0007e250"
+to = "1my2a:00078794"
+value = {pool = "0007e414", reader = "0007e1e0", words = 214}
+note = """
+Direct stock-binary bin-reader match against 1my2a:00078794 (reader \
+0007e1e0, pool 0007e414, 214 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014c69"
+level = "code"
+summary = """
+Timing Paired Sample Reference uses the target-local operand at 00014c69. \
+Its geometry and role correspond to 1ME3B 00014656."""
+note = """
+Direct stock-binary bin-reader match against 1my2a:00078794 (reader \
+0007e354, pool 0007e588, 214 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0007e3c4"
+to = "1my2a:00078794"
+value = {pool = "0007e588", reader = "0007e354", words = 214}
+note = """
+Direct stock-binary bin-reader match against 1my2a:00078794 (reader \
+0007e354, pool 0007e588, 214 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014f85"
+level = "code"
+summary = """
+Timing Paired Sample Reference uses the target-local operand at 00014f85. \
+Its geometry and role correspond to 1ME3B 00014656."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
+0007ed8c, pool 0007efb4, 16 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0007edf8"
+to = "1ek7a:000789c2"
+value = {anchor = "0007f088", donor_anchor = "00078c62", pool = "0007efb4", reader = "0007ed8c", words = 16}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
+0007ed8c, pool 0007efb4, 16 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001502d"
+level = "code"
+summary = """
+Timing Paired Sample Reference uses the target-local operand at 0001502d. \
+Its geometry and role correspond to 1ME3B 00014656."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
+0007f2b0, pool 0007f4d8, 17 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0007f31c"
+to = "1ek7a:000789c2"
+value = {anchor = "0007f2ca", donor_anchor = "0007896c", pool = "0007f4d8", reader = "0007f2b0", words = 17}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
+0007f2b0, pool 0007f4d8, 17 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00014c0d"
 level = "code"
@@ -442,7 +526,16 @@ Direct stock-binary bin-reader match against 1ek7a:000789c2 (reader \
 type = "axis"
 to = "timing_paired_sample_reference_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -468,6 +561,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:000789c8"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0007e256"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007e3ca"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0007edfe"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0007f322"
 
 [[link]]
 type = "reader"

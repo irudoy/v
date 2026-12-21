@@ -337,6 +337,90 @@ Direct stock-binary bin-reader match against 1ek7a:00099b0a (reader \
 000a0014, pool 000a021c, 145 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00014939"
+level = "code"
+summary = """
+Mode Update Parameter Edge 3 Bit Clear uses the target-local operand at \
+00014939. Its geometry and role correspond to 1ME3B 00014356."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b0a (reader \
+0009fccc, pool 0009ff6c, 145 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0009fe16"
+to = "1ek7a:00099b0a"
+value = {pool = "0009ff6c", reader = "0009fccc", words = 145}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b0a (reader \
+0009fccc, pool 0009ff6c, 145 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000149a9"
+level = "code"
+summary = """
+Mode Update Parameter Edge 3 Bit Clear uses the target-local operand at \
+000149a9. Its geometry and role correspond to 1ME3B 00014356."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b0a (reader \
+000a23f0, pool 000a2690, 145 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:000a253a"
+to = "1ek7a:00099b0a"
+value = {pool = "000a2690", reader = "000a23f0", words = 145}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b0a (reader \
+000a23f0, pool 000a2690, 145 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014cbd"
+level = "code"
+summary = """
+Mode Update Parameter Edge 3 Bit Clear uses the target-local operand at \
+00014cbd. Its geometry and role correspond to 1ME3B 00014356."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b0a (reader \
+000a2200, pool 000a2510, 93 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:000a2356"
+to = "1ek7a:00099b0a"
+value = {pool = "000a2510", reader = "000a2200", words = 93}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b0a (reader \
+000a2200, pool 000a2510, 93 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014d65"
+level = "code"
+summary = """
+Mode Update Parameter Edge 3 Bit Clear uses the target-local operand at \
+00014d65. Its geometry and role correspond to 1ME3B 00014356."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b0a (reader \
+000a2b0c, pool 000a2e1c, 93 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:000a2c62"
+to = "1ek7a:00099b0a"
+value = {pool = "000a2e1c", reader = "000a2b0c", words = 93}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00099b0a (reader \
+000a2b0c, pool 000a2e1c, 93 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001494d"
 level = "code"

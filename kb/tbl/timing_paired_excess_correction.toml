@@ -325,6 +325,90 @@ Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
 0007e4d8, pool 0007e738, 215 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00014bd5"
+level = "code"
+summary = """
+Timing Paired Excess Correction uses the target-local operand at 00014bd5. \
+Its geometry and role correspond to 1ME3B 00014612."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
+0007e1e0, pool 0007e43c, 161 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0007e390"
+to = "1ek7a:00078b02"
+value = {pool = "0007e43c", reader = "0007e1e0", words = 161}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
+0007e1e0, pool 0007e43c, 161 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014c45"
+level = "code"
+summary = """
+Timing Paired Excess Correction uses the target-local operand at 00014c45. \
+Its geometry and role correspond to 1ME3B 00014612."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
+0007e354, pool 0007e5b0, 161 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0007e504"
+to = "1ek7a:00078b02"
+value = {pool = "0007e5b0", reader = "0007e354", words = 161}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
+0007e354, pool 0007e5b0, 161 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014f61"
+level = "code"
+summary = """
+Timing Paired Excess Correction uses the target-local operand at 00014f61. \
+Its geometry and role correspond to 1ME3B 00014612."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
+0007ed8c, pool 0007efdc, 21 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0007ef30"
+to = "1ek7a:00078b02"
+value = {pool = "0007efdc", reader = "0007ed8c", shape = true, words = 21}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
+0007ed8c, pool 0007efdc, 21 shaped words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00015009"
+level = "code"
+summary = """
+Timing Paired Excess Correction uses the target-local operand at 00015009. \
+Its geometry and role correspond to 1ME3B 00014612."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
+0007f2b0, pool 0007f500, 21 shaped words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0007f454"
+to = "1ek7a:00078b02"
+value = {pool = "0007f500", reader = "0007f2b0", shape = true, words = 21}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00078b02 (reader \
+0007f2b0, pool 0007f500, 21 shaped words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00014be9"
 level = "code"

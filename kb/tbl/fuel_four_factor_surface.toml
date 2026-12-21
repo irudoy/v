@@ -328,6 +328,90 @@ Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
 00089880, pool 00089b14, 216 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0000b800"
+level = "code"
+summary = """
+Fuel Four-Factor Term - Surface Multiplier uses the target-local operand at \
+0000b800. Its geometry and role correspond to 1ME3B 0000b6c4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+000895b4, pool 00089848, 216 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00089710"
+to = "1ek7a:00083c5c"
+value = {pool = "00089848", reader = "000895b4", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+000895b4, pool 00089848, 216 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000b844"
+level = "code"
+summary = """
+Fuel Four-Factor Term - Surface Multiplier uses the target-local operand at \
+0000b844. Its geometry and role correspond to 1ME3B 0000b6c4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+00089a6c, pool 00089d00, 216 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:00089bc8"
+to = "1ek7a:00083c5c"
+value = {pool = "00089d00", reader = "00089a6c", words = 216}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+00089a6c, pool 00089d00, 216 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0000b954"
+level = "code"
+summary = """
+Fuel Four-Factor Term - Surface Multiplier uses the target-local operand at \
+0000b954. Its geometry and role correspond to 1ME3B 0000b6c4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+0008a130, pool 0008a3ac, 46 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0008a270"
+to = "1ek7a:00083c5c"
+value = {anchor = "0008a20a", donor_anchor = "00083bf6", pool = "0008a3ac", reader = "0008a130", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+0008a130, pool 0008a3ac, 46 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000b9fc"
+level = "code"
+summary = """
+Fuel Four-Factor Term - Surface Multiplier uses the target-local operand at \
+0000b9fc. Its geometry and role correspond to 1ME3B 0000b6c4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+0008a714, pool 0008a990, 46 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0008a854"
+to = "1ek7a:00083c5c"
+value = {anchor = "0008a7ee", donor_anchor = "00083bf6", pool = "0008a990", reader = "0008a714", words = 46}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
+0008a714, pool 0008a990, 46 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0000b814"
 level = "code"
@@ -484,7 +568,16 @@ Direct stock-binary bin-reader match against 1ek7a:00083c5c (reader \
 type = "axis"
 to = "fuel_four_factor_surface_x_axis/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -512,11 +605,40 @@ bounds its final index at 7."""
 kind = "l0"
 at = "1ek7a:00083c60"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00089714"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00089bcc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0008a274"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0008a858"
+
 [[link]]
 type = "axis"
 to = "fuel_four_factor_surface_y_axis/axis"
 slot = "y"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -543,6 +665,26 @@ resolver bounds its final index at 7."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:00083c60"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00089714"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:00089bcc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0008a274"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0008a858"
 
 [[link]]
 type = "reader"

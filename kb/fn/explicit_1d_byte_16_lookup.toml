@@ -367,6 +367,78 @@ to = "1ek7a:0002b900"
 sha256 = "916156a35e3e655c6d881f0b060a3e68212a6dcf8e0d5223a8c665dcfdabbca3"
 
 [[symbol]]
+layout = "6ga0b"
+address = "0002ec6c"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ga0b:0002ec6c"
+to = "1ek7a:0002b900"
+sha256 = "916156a35e3e655c6d881f0b060a3e68212a6dcf8e0d5223a8c665dcfdabbca3"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0002ec94"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gc0b:0002ec94"
+to = "1ek7a:0002b900"
+sha256 = "916156a35e3e655c6d881f0b060a3e68212a6dcf8e0d5223a8c665dcfdabbca3"
+
+[[symbol]]
+layout = "6ge0c"
+address = "00030d60"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ge0c:00030d60"
+to = "1ek7a:0002b900"
+sha256 = "916156a35e3e655c6d881f0b060a3e68212a6dcf8e0d5223a8c665dcfdabbca3"
+
+[[symbol]]
+layout = "6gg0c"
+address = "00030f34"
+
+[symbol.interp]
+access = "explicit"
+kernel = "explicit_1d_byte_16_lookup/fn"
+cols = 16
+storage = "uint8"
+x_storage = "uint8"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gg0c:00030f34"
+to = "1ek7a:0002b900"
+sha256 = "916156a35e3e655c6d881f0b060a3e68212a6dcf8e0d5223a8c665dcfdabbca3"
+
+[[symbol]]
 layout = "6wa0b"
 address = "0002ec6c"
 

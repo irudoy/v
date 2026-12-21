@@ -468,6 +468,98 @@ Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
 000b6bc8, pool 000b6e38, 188 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0001ae8c"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b68e0, pool 000b6b50, 188 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:000b6954"
+to = "1ek7a:000aff54"
+value = {pool = "000b6b50", reader = "000b68e0", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b68e0, pool 000b6b50, 188 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0001af40"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b9060, pool 000b92d0, 188 masked words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:000b90d4"
+to = "1ek7a:000aff54"
+value = {pool = "000b92d0", reader = "000b9060", words = 188}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b9060, pool 000b92d0, 188 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0001b4d0"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b87a0, pool 000b8a08, 87 shaped words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:000b8814"
+to = "1ek7a:000aff54"
+value = {pool = "000b8a08", reader = "000b87a0", shape = true, words = 87}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b87a0, pool 000b8a08, 87 shaped words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0001b798"
+level = "code"
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b9094, pool 000b92fc, 87 shaped words)."""
+
+[symbol.editor]
+format = "0"
+fine = 1
+coarse = 10
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:000b9108"
+to = "1ek7a:000aff54"
+value = {pool = "000b92fc", reader = "000b9094", shape = true, words = 87}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:000aff54 (reader \
+000b9094, pool 000b92fc, 87 shaped words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0001aea0"
 level = "code"

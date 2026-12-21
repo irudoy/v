@@ -292,6 +292,90 @@ Direct stock-binary bin-reader match against 1ek7a:00076684 (reader \
 0007b68a, pool 0007c424, 287 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00010c78"
+level = "code"
+summary = """
+Intake CVTC State Word - Default and Cold Modes uses the target-local \
+operand at 00010c78. Its geometry and role correspond to 1ME3B 0001067c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076684 (reader \
+0007b392, pool 0007c12c, 287 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0007bf0c"
+to = "1ek7a:00076684"
+value = {pool = "0007c12c", reader = "0007b392", words = 287}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076684 (reader \
+0007b392, pool 0007c12c, 287 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00010cbc"
+level = "code"
+summary = """
+Intake CVTC State Word - Default and Cold Modes uses the target-local \
+operand at 00010cbc. Its geometry and role correspond to 1ME3B 0001067c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076684 (reader \
+0007b508, pool 0007c2a0, 287 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0007c080"
+to = "1ek7a:00076684"
+value = {pool = "0007c2a0", reader = "0007b508", words = 287}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:00076684 (reader \
+0007b508, pool 0007c2a0, 287 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00010fcc"
+level = "code"
+summary = """
+Intake CVTC State Word - Default and Cold Modes uses the target-local \
+operand at 00010fcc. Its geometry and role correspond to 1ME3B 0001067c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007679a (reader \
+0007c008, pool 0007cd60, 103 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0007cc6e"
+to = "1ek7a:0007679a"
+value = {anchor = "0007ce80", donor_anchor = "000769ce", pool = "0007cd60", reader = "0007c008", words = 103}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007679a (reader \
+0007c008, pool 0007cd60, 103 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00011074"
+level = "code"
+summary = """
+Intake CVTC State Word - Default and Cold Modes uses the target-local \
+operand at 00011074. Its geometry and role correspond to 1ME3B 0001067c."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007679a (reader \
+0007c52c, pool 0007d284, 206 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0007d192"
+to = "1ek7a:0007679a"
+value = {anchor = "0007cb58", donor_anchor = "00076140", pool = "0007d284", reader = "0007c52c", words = 206}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0007679a (reader \
+0007c52c, pool 0007d284, 206 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00010c8c"
 level = "code"
@@ -449,6 +533,26 @@ at = "1me3b:00074ece"
 kind = "l0"
 at = "1ek7a:0007687a"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0007bf12"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007c086"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0007cb6e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0007d092"
+
 [[link]]
 type = "axis"
 to = "vvel_duration_throttled_axis/axis"
@@ -472,6 +576,26 @@ at = "1me3b:00074ed0"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0007687a"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0007bf12"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0007c086"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0007cb6e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0007d092"
 
 [[link]]
 type = "reader"

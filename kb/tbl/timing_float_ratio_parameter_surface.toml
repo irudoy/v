@@ -325,6 +325,90 @@ Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
 0006b138, pool 0006b4cc, 80 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "0000bef0"
+level = "code"
+summary = """
+Timing Float Ratio Parameter Surface uses the target-local operand at \
+0000bef0. Its geometry and role correspond to 1ME3B 0000bcf4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006b15c, pool 0006b4f0, 80 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:0006b25a"
+to = "1ek7a:0006633a"
+value = {pool = "0006b4f0", reader = "0006b15c", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006b15c, pool 0006b4f0, 80 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "0000bf34"
+level = "code"
+summary = """
+Timing Float Ratio Parameter Surface uses the target-local operand at \
+0000bf34. Its geometry and role correspond to 1ME3B 0000bcf4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006b2a4, pool 0006b638, 80 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:0006b3a2"
+to = "1ek7a:0006633a"
+value = {pool = "0006b638", reader = "0006b2a4", words = 80}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006b2a4, pool 0006b638, 80 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "0000c044"
+level = "code"
+summary = """
+Timing Float Ratio Parameter Surface uses the target-local operand at \
+0000c044. Its geometry and role correspond to 1ME3B 0000bcf4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006c020, pool 0006c3ac, 56 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0006c11e"
+to = "1ek7a:0006633a"
+value = {pool = "0006c3ac", reader = "0006c020", words = 56}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006c020, pool 0006c3ac, 56 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000c0ec"
+level = "code"
+summary = """
+Timing Float Ratio Parameter Surface uses the target-local operand at \
+0000c0ec. Its geometry and role correspond to 1ME3B 0000bcf4."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006c538, pool 0006c8c4, 56 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0006c636"
+to = "1ek7a:0006633a"
+value = {pool = "0006c8c4", reader = "0006c538", words = 56}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
+0006c538, pool 0006c8c4, 56 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "0000bf04"
 level = "code"
@@ -473,7 +557,16 @@ Direct stock-binary bin-reader match against 1ek7a:0006633a (reader \
 type = "axis"
 to = "timing_float_ratio_parameter_axis_x/axis"
 slot = "x"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -501,11 +594,40 @@ axis slot."""
 kind = "l0"
 at = "1ek7a:0006633e"
 
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006b25e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0006b3a6"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006c122"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006c63a"
+
 [[link]]
 type = "axis"
 to = "timing_float_ratio_parameter_axis_y/axis"
 slot = "y"
-layouts = ["jk78c", "1nd", "1me3b", "1ek7a"]
+layouts = [
+    "jk78c",
+    "1nd",
+    "1me3b",
+    "1ek7a",
+    "6ga0b",
+    "6gc0b",
+    "6ge0c",
+    "6gg0c",
+]
 
 [[link.evidence]]
 kind = "l0"
@@ -532,6 +654,26 @@ axis slot."""
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:0006633e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:0006b25e"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:0006b3a6"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:0006c122"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0006c63a"
 
 [[link]]
 type = "reader"

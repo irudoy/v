@@ -304,6 +304,90 @@ Direct stock-binary bin-reader match against 1ek7a:0013b6d2 (reader \
 00142ea4, pool 00142ff8, 21 masked words)."""
 
 [[symbol]]
+layout = "6ga0b"
+address = "00014b45"
+level = "code"
+summary = """
+Intake CVTC - Settle Countdown Reload uses the target-local operand at \
+00014b45. Its geometry and role correspond to 1ME3B 0001456a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d2 (reader \
+00143c60, pool 00143db4, 21 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ga0b:00143d72"
+to = "1ek7a:0013b6d2"
+value = {pool = "00143db4", reader = "00143c60", words = 21}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d2 (reader \
+00143c60, pool 00143db4, 21 masked words)."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00014bb5"
+level = "code"
+summary = """
+Intake CVTC - Settle Countdown Reload uses the target-local operand at \
+00014bb5. Its geometry and role correspond to 1ME3B 0001456a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d2 (reader \
+001478ec, pool 00147a40, 21 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gc0b:001479fe"
+to = "1ek7a:0013b6d2"
+value = {pool = "00147a40", reader = "001478ec", words = 21}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d2 (reader \
+001478ec, pool 00147a40, 21 masked words)."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00014ed1"
+level = "code"
+summary = """
+Intake CVTC - Settle Countdown Reload uses the target-local operand at \
+00014ed1. Its geometry and role correspond to 1ME3B 0001456a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d2 (reader \
+0014c838, pool 0014c988, 18 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6ge0c:0014c944"
+to = "1ek7a:0013b6d2"
+value = {pool = "0014c988", reader = "0014c838", words = 18}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d2 (reader \
+0014c838, pool 0014c988, 18 masked words)."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00014f79"
+level = "code"
+summary = """
+Intake CVTC - Settle Countdown Reload uses the target-local operand at \
+00014f79. Its geometry and role correspond to 1ME3B 0001456a."""
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d2 (reader \
+0015665a, pool 001568f0, 23 masked words)."""
+
+[[symbol.evidence]]
+kind = "bin-reader"
+supports = "homology"
+at = "6gg0c:0015679e"
+to = "1ek7a:0013b6d2"
+value = {pool = "001568f0", reader = "0015665a", words = 23}
+note = """
+Direct stock-binary bin-reader match against 1ek7a:0013b6d2 (reader \
+0015665a, pool 001568f0, 23 masked words)."""
+
+[[symbol]]
 layout = "6wa0b"
 address = "00014b59"
 level = "code"
@@ -460,6 +544,26 @@ at = "1me3b:0011cab6"
 [[link.evidence]]
 kind = "l0"
 at = "1ek7a:001382c2"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ga0b:00140990"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gc0b:001445cc"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6ge0c:00149618"
+
+[[link.evidence]]
+kind = "l0"
+supports = "identity"
+at = "6gg0c:0015338e"
 
 [[link]]
 type = "reader"

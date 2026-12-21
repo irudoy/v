@@ -121,6 +121,50 @@ to = "1ek7a:00029820"
 sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
 
 [[symbol]]
+layout = "6ga0b"
+address = "0002cb8c"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ga0b:0002cb8c"
+to = "1ek7a:00029820"
+sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
+
+[[symbol]]
+layout = "6gc0b"
+address = "0002cbb4"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gc0b:0002cbb4"
+to = "1ek7a:00029820"
+sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
+
+[[symbol]]
+layout = "6ge0c"
+address = "0002ec80"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6ge0c:0002ec80"
+to = "1ek7a:00029820"
+sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
+
+[[symbol]]
+layout = "6gg0c"
+address = "0002ee54"
+
+[[symbol.evidence]]
+kind = "byte-identical"
+supports = "homology"
+at = "6gg0c:0002ee54"
+to = "1ek7a:00029820"
+sha256 = "ebee988d1cc921710c461e813033a755ab1097157b7b829cc674180b3c718b04"
+
+[[symbol]]
 layout = "6wa0b"
 address = "0002cb8c"
 
