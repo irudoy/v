@@ -99,7 +99,7 @@ def check(root=repo.ROOT):
                for option in project.hook.expand(project.split(entry["path"])[0])]
     for line in wanted:
         if line not in ignored:
-            failures.append(f"{IGNORE.as_posix()}: {line} is not listed (fix: add it)")
+            failures.append(f"{IGNORE.as_posix()}: {line} is not listed (fix: uv run kb project .ignore)")
     for tree in guard.trees:
         sample = next((name for name in files if name.startswith(tree + "/")), f"{tree}/x")
         for tool, arguments in (("Read", {"file_path": str(root / sample)}),

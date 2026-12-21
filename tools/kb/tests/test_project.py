@@ -292,21 +292,26 @@ class WriteTest(RepoCase):
         with self.assertRaises(KbError):
             project.write(root)
 
-    def test_the_section_states_the_questions_and_current_owners(self):
+    def test_the_section_states_the_rules_and_core_commands(self):
         root = self.repo("agents")
         text = project.agents(root)
+        self.assertIn("uv run kb brief", text)
+        self.assertIn("uv run kb find <words>", text)
+        self.assertIn("tools/kb/hook.py", text)
         self.assertIn("tools/kb/contracts.toml", text)
-        self.assertIn("| What is at an address | `uv run kb at jk00d:ffff1034` |", text)
-        self.assertIn("Where a meaning is", text)
-        self.assertIn("| `roms.csv` | Images | itself |", text)
-        self.assertIn("| `l0` exports | Code structure | `l0/<layout>/` |", text)
-        self.assertIn("| `kb/names.csv` | Generated names | itself |", text)
-        self.assertIn("| `profiles.toml` | Targets | Meanings |", text)
-        self.assertIn("| `maps.csv` | Map tracker | `build_tracker.py` |", text)
-        self.assertIn("| `symbols/7mfk.csv` | Names of 7mfk | Names of `fn` meanings |", text)
-        self.assertIn("| `symbols/1nd.csv` | Names of 1nd | Names of `fn` meanings |", text)
+        self.assertNotIn("jk00d", text)
+        self.assertNotIn("| Registry | Facts | Owner |", text)
         self.assertTrue(text.startswith("\n\n## Knowledge access\n"))
         self.assertTrue(text.endswith("|\n\n"))
+
+    def test_ignore_renders_guarded_trees_and_projections(self):
+        root = self.repo("ignore", {
+            "tools/kb/projections.toml": PROJECTIONS + PATTERN,
+            "defs/registries/A.interp.csv": "a\n",
+        })
+        text = project.ignore(root)
+        lines = [line for line in text.splitlines() if line and not line.startswith("#")]
+        self.assertEqual(lines, ["/kb/", "/l0/", "/defs/registries/*.interp.csv"])
 
 
 def _interp(root):

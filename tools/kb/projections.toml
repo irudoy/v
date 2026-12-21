@@ -18,8 +18,15 @@
 [[projection]]
 path = "AGENTS.md#kb"
 generator = "kb.project:agents"
-inputs = ["tools/kb/contracts.toml", "tools/kb/bench.toml"]
+inputs = ["tools/kb/src/kb/project.py"]
 consumers = ["Claude Code", "Codex"]
+read = "open"
+
+[[projection]]
+path = ".ignore"
+generator = "kb.project:ignore"
+inputs = ["tools/kb/config.toml", "tools/kb/projections.toml", "tools/kb/src/kb/project.py"]
+consumers = ["ripgrep", "tools/kb/hook.py"]
 read = "open"
 
 [[projection]]

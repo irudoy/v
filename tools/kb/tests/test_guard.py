@@ -547,8 +547,8 @@ class CheckTest(unittest.TestCase):
 
     def test_ignore_lists_the_trees_and_the_active_guarded_projections(self):
         failures = self.check("ignore", {".ignore": "/kb/\n"})
-        self.assertEqual(failures, [".ignore: /l0/ is not listed (fix: add it)",
-                                    ".ignore: /defs/*.xml is not listed (fix: add it)"])
+        self.assertEqual(failures, [".ignore: /l0/ is not listed (fix: uv run kb project .ignore)",
+                                    ".ignore: /defs/*.xml is not listed (fix: uv run kb project .ignore)"])
 
     def test_untracked_settings_fail(self):
         root = make_repo(self.base / "untracked")

@@ -88,7 +88,7 @@ rows = [
   ["Ghidra export directories", "Code structure", "`l0/<layout>/`"],
   ["`tools/ghidra/symbols/7mfk.csv`", "Curated function names of `7mfk`", "Names of `fn` meanings"],
   ["`tools/ghidra/symbols/1nd.csv`", "Curated function names of `1nd`", "Names of `fn` meanings"],
-  ["`kb/names.csv`", "Generated names of decoder-owned symbols and permanent inactive reservations", "itself, with exact owner declarations in `tools/kb/owners.toml`"],
+  ["`kb/names.csv`", "Generated names of decoder-owned symbols", "itself, with exact owner declarations in `tools/kb/owners.toml`"],
   ["`patches/rom-address-profiles.toml`", "Target symbols, hooks, DIDs, telemetry sources and their unavailability, runtime allocations and variants, and their evidence", "Meanings and statuses; targets of `runtime`, `map_switching`, `rolling_launch`, and `can_telemetry`"],
   ["`patches/*-runtime-correspondence.csv`", "Correspondence of source and target symbols by feature domain", "Symbols and statuses"],
   ["Symbol and hook-key tables of `patches/runtime_targets.py`", "`7mfk` symbols of the feature meanings and the per-layout hook keys", "Symbols and feature targets"],
