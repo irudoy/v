@@ -127,14 +127,14 @@ def test_corrupted_integrity_layers_rejected() -> None:
     # 2. Corrupt a frame payload byte and update trailer so frame CRC-16/X.25 catches it
     bad_frame = bytearray(dat)
     bad_frame[37 + 15 + 12] ^= 0x80
-    bad_frame[-2:] = struct.pack(">H", consult_dat.crc16_xmodem(bad_frame[:-2]))
+    bad_frame[-2:] = struct.pack(">H", consult_dat.crc16_xmodem(bytes(bad_frame[:-2])))
     with pytest.raises(consult_dat.ConsultDatError, match="CRC-16/X.25"):
         consult_dat.parse_dat(bytes(bad_frame))
 
     # 3. Corrupt 0xA1 header byte and update trailer so header sum8 catches it
     bad_hdr = bytearray(dat)
     bad_hdr[12] ^= 0x01
-    bad_hdr[-2:] = struct.pack(">H", consult_dat.crc16_xmodem(bad_hdr[:-2]))
+    bad_hdr[-2:] = struct.pack(">H", consult_dat.crc16_xmodem(bytes(bad_hdr[:-2])))
     with pytest.raises(consult_dat.ConsultDatError, match="0xA1 header sum8"):
         consult_dat.parse_dat(bytes(bad_hdr))
 

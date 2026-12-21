@@ -51,8 +51,14 @@ def installation(tmp_path):
 
 
 def run(env, *arguments):
+    assert BASH is not None
     return subprocess.run(
-        [BASH, str(WRAPPER), *arguments], env=env, capture_output=True, text=True, timeout=10
+        [BASH, str(WRAPPER), *arguments],
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
     )
 
 

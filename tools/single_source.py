@@ -1,26 +1,33 @@
-#!/usr/bin/env python3
 """Check executable constants and registry bindings against machine owners."""
+
+from __future__ import annotations
 
 import argparse
 import ast
 import csv
 import io
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+from kb.repo import KbError
+
+from kb import spec as kb_spec
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from kb.repo import KbError
+from patches import runtime_targets  # noqa: E402
+from tools import rom_supersessions  # noqa: E402
+from tools.mapkit import dtc_projection  # noqa: E402
 
-from kb import spec as kb_spec
-from patches import runtime_targets
-from tools import rom_supersessions
-from tools.mapkit import dtc_projection
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Mapping, Sequence
 
 COMPOSE = "tools/memgraph/docker-compose.yml"
 EXPORT_OWNER = "tools/rom_sources.py"
@@ -54,17 +61,17 @@ class SourceError(Exception):
     """An executable copy or registry binding differs from its machine owner."""
 
 
-def _text(path):
+def _text(path: str | Path) -> str:
     return (ROOT / path).read_text(encoding="utf-8")
 
 
-def _toml(path):
+def _toml(path: str | Path) -> dict[str, Any]:
     return tomllib.loads(_text(path))
 
 
-def _single(path, pattern):
+def _single(path: str | Path, pattern: str) -> str:
     """Read the one capture an owning file is required to carry."""
-    found = re.findall(pattern, _text(path), re.MULTILINE)
+    found = [str(match.group(1)) for match in re.finditer(pattern, _text(path), re.MULTILINE)]
     if len(found) != 1:
         raise SourceError(
             f"{path} carries {len(found)} values matching {pattern!r}, exactly one is required"
@@ -72,10 +79,11 @@ def _single(path, pattern):
     return found[0]
 
 
-def _tracked(*suffixes):
+def _tracked(*suffixes: str) -> Iterator[str]:
     """Scan tracked and new non-ignored files before they enter a commit."""
-    listed = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+    git_bin = shutil.which("git") or "git"
+    listed = subprocess.run(  # noqa: S603
+        [git_bin, "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
         cwd=ROOT,
         capture_output=True,
         check=True,
@@ -87,16 +95,16 @@ def _tracked(*suffixes):
             yield path
 
 
-def _is_test(path):
+def _is_test(path: str) -> bool:
     return "/tests/" in path or Path(path).name.startswith("test_")
 
 
-def bolt_uri():
+def bolt_uri() -> str:
     port = _single(COMPOSE, r'^\s*- "127\.0\.0\.1:(\d+):7687"')
     return f"bolt://localhost:{port}"
 
 
-def check_graph_endpoint():
+def check_graph_endpoint() -> int:
     """Require every Bolt URI to reach the port the compose file publishes."""
     expected = bolt_uri()
     port = expected.rsplit(":", 1)[1]
@@ -118,11 +126,11 @@ def check_graph_endpoint():
     return constants
 
 
-def export_root():
+def export_root() -> str:
     return _single(EXPORT_OWNER, r'^EXPORT_ROOT = Path\("([^"]+)"\)\.expanduser\(\)$')
 
 
-def check_export_root():
+def check_export_root() -> str:
     """Require every Ghidra export path to sit under the one export root."""
     expected = export_root()
     for path in _tracked(*TEXT_SUFFIXES):
@@ -132,11 +140,11 @@ def check_export_root():
     return expected
 
 
-def telemetry_can_id():
+def telemetry_can_id() -> int:
     return int(_single(TELEMETRY_PROFILE, r"^candidate_can_id = (0x[0-9A-Fa-f]+)$"), 16)
 
 
-def check_can_id():
+def check_can_id() -> int:
     """Require executable defaults and commands to use the profile CAN ID."""
     expected = telemetry_can_id()
     copies = 0
@@ -158,28 +166,25 @@ def check_can_id():
     return copies
 
 
-def _is_can_dashboard_name(name):
+def _is_can_dashboard_name(name: str) -> bool:
     return name in ("tools.can_dashboard", "can_dashboard") or name.startswith(
         ("tools.can_dashboard.", "can_dashboard.")
     )
 
 
-def _resolve_import_from(path, node):
+def _resolve_import_from(path: str, node: ast.ImportFrom) -> str:
     if node.level == 0:
         return node.module or ""
     parts = list(Path(path).with_suffix("").parts)
     # In Python, both pkg/mod.py and pkg/__init__.py belong to package pkg:
     # level=1 drops the filename (mod or __init__), level=2 climbs one parent, etc.
-    if node.level > len(parts):
-        base = []
-    else:
-        base = parts[: -node.level]
-    if node.module:
+    base = [] if node.level > len(parts) else parts[: -node.level]
+    if node.module is not None and node.module:
         base.extend(node.module.split("."))
     return ".".join(base)
 
 
-def _imports_can_dashboard(path, source):
+def _imports_can_dashboard(path: str, source: str) -> str | None:
     tree = ast.parse(source, filename=path)
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
@@ -197,8 +202,8 @@ def _imports_can_dashboard(path, source):
     return None
 
 
-def check_dashboard_import_boundary():
-    """Enforce zero imports of the retired tools.can_dashboard package anywhere in the repository."""
+def check_dashboard_import_boundary() -> int:
+    """Enforce zero imports of the retired tools.can_dashboard package in the repository."""
     checked = 0
     for path in _tracked(".py"):
         checked += 1
@@ -211,10 +216,10 @@ def check_dashboard_import_boundary():
     return checked
 
 
-def check_kb_questions():
+def check_kb_questions() -> int:
     """Validate benchmark contracts directly in their machine owner."""
     questions = _toml(KB_BENCH)["question"]
-    identifiers = set()
+    identifiers: set[int] = set()
     for question in questions:
         try:
             kb_spec.expectations(question)
@@ -234,17 +239,21 @@ def check_kb_questions():
     return len(questions)
 
 
-def _image_rows():
-    return list(csv.DictReader(io.StringIO(_text(IMAGE_REGISTRY))))
+def _image_rows() -> list[dict[str, str]]:
+    return [
+        {str(key): str(val) for key, val in row.items() if key is not None}
+        for row in csv.DictReader(io.StringIO(_text(IMAGE_REGISTRY)))
+    ]
 
 
-def _row_stage(row):
-    if not row.get("rom"):
+def _row_stage(row: Mapping[str, str | None]) -> str:
+    rom = row.get("rom")
+    if rom is None or not rom:
         return ""
     return (row.get("stage") or "").strip() or "active"
 
 
-def registered_labels(*, include_parked=False):
+def registered_labels(*, include_parked: bool = False) -> tuple[str, ...]:
     all_labels = [row["rom"] for row in _image_rows() if row["rom"]]
     if len(all_labels) != len(set(all_labels)):
         raise SourceError(f"{IMAGE_REGISTRY} repeats a ROM label")
@@ -253,7 +262,7 @@ def registered_labels(*, include_parked=False):
     return tuple(row["rom"] for row in _image_rows() if row["rom"] and _row_stage(row) != "parked")
 
 
-def _layout_labels():
+def _layout_labels() -> frozenset[str]:
     labels = [
         rom for layout in _toml(CHECKSUM_REGISTRY)["layout"].values() for rom in layout["roms"]
     ]
@@ -262,7 +271,7 @@ def _layout_labels():
     return frozenset(labels)
 
 
-def _homology_members():
+def _homology_members() -> dict[str, frozenset[str]]:
     return {
         name: frozenset(family["members"])
         for name, family in _toml(HOMOLOGY_REGISTRY)["family"].items()
@@ -279,7 +288,73 @@ RUNTIME_FAMILIES = (
 )
 
 
-def check_rom_registries():
+def _check_runtime_families(members: Mapping[str, frozenset[str]]) -> None:
+    for family, roms in RUNTIME_FAMILIES:
+        if not set(roms) <= members.get(family, frozenset()):
+            raise SourceError(
+                f"patches/runtime_targets.py places {sorted(roms)} in {family}, "
+                f"{HOMOLOGY_REGISTRY} declares {sorted(members.get(family, ()))}"
+            )
+
+
+def _check_supersessions(
+    labels: frozenset[str],
+    identities: frozenset[str],
+    layouts: frozenset[str],
+    exact_code_roms: frozenset[str],
+) -> None:
+    try:
+        supersessions = rom_supersessions.parse_registry(
+            _toml(SUPERSESSION_REGISTRY),
+            source_name=SUPERSESSION_REGISTRY,
+        )
+    except rom_supersessions.SupersessionError as error:
+        raise SourceError(str(error)) from error
+    overlap = frozenset(supersessions) & exact_code_roms
+    if overlap:
+        raise SourceError(
+            f"{SUPERSESSION_REGISTRY} sources {sorted(overlap)} collide with {HOMOLOGY_REGISTRY}"
+        )
+    for source, entry in supersessions.items():
+        if entry.target not in labels:
+            raise SourceError(
+                f"{SUPERSESSION_REGISTRY} target {entry.target} for {source} "
+                f"is not an active image in {IMAGE_REGISTRY}"
+            )
+        if entry.target not in identities:
+            raise SourceError(
+                f"{SUPERSESSION_REGISTRY} target {entry.target} for {source} "
+                f"is missing from {IDENTITY_REGISTRY}"
+            )
+        if entry.target not in layouts:
+            raise SourceError(
+                f"{SUPERSESSION_REGISTRY} target {entry.target} for {source} "
+                f"has no layout in {CHECKSUM_REGISTRY}"
+            )
+
+
+def _check_dtc_projections(labels: frozenset[str], canonical_inheritors: frozenset[str]) -> None:
+    registries = frozenset(
+        Path(path).name.removesuffix(".dtc.csv")
+        for path in _tracked(".dtc.csv")
+        if path.startswith("defs/")
+    )
+    projected = {dtc_projection.SOURCE_ROM, *dtc_projection.projected_roms()}
+    expected_dtc = labels - canonical_inheritors
+    if projected != expected_dtc:
+        raise SourceError(
+            f"tools/mapkit/dtc_projection.py projects {sorted(projected)}, "
+            f"{IMAGE_REGISTRY} minus {HOMOLOGY_REGISTRY} canonical inheritors requires "
+            f"{sorted(expected_dtc)}"
+        )
+    if registries != projected:
+        raise SourceError(
+            f"defs holds DTC registries for {sorted(registries)}, "
+            f"tools/mapkit/dtc_projection.py projects {sorted(projected)}"
+        )
+
+
+def check_rom_registries() -> int:
     """Hold every ROM label set to the image registry and to its family."""
     labels = frozenset(registered_labels())
     manifests = frozenset(
@@ -303,13 +378,7 @@ def check_rom_registries():
             f"definition targets {sorted(identities - layouts)} have no "
             f"layout in {CHECKSUM_REGISTRY}"
         )
-    members = _homology_members()
-    for family, roms in RUNTIME_FAMILIES:
-        if not set(roms) <= members.get(family, frozenset()):
-            raise SourceError(
-                f"patches/runtime_targets.py places {sorted(roms)} in {family}, "
-                f"{HOMOLOGY_REGISTRY} declares {sorted(members.get(family, ()))}"
-            )
+    _check_runtime_families(_homology_members())
     homology_families = _toml(HOMOLOGY_REGISTRY)["family"]
     canonical_inheritors = frozenset(
         member
@@ -332,57 +401,12 @@ def check_rom_registries():
             f"{sorted(dtc_projection.INHERITED_ROMS)}, {HOMOLOGY_REGISTRY} "
             f"declares {sorted(canonical_inheritors)}"
         )
-    try:
-        supersessions = rom_supersessions.parse_registry(
-            _toml(SUPERSESSION_REGISTRY),
-            source_name=SUPERSESSION_REGISTRY,
-        )
-    except rom_supersessions.SupersessionError as error:
-        raise SourceError(str(error)) from error
-    supersede_sources = frozenset(supersessions)
-    overlap = supersede_sources & exact_code_roms
-    if overlap:
-        raise SourceError(
-            f"{SUPERSESSION_REGISTRY} sources {sorted(overlap)} collide with {HOMOLOGY_REGISTRY}"
-        )
-    for source, entry in supersessions.items():
-        if entry.target not in labels:
-            raise SourceError(
-                f"{SUPERSESSION_REGISTRY} target {entry.target} for {source} "
-                f"is not an active image in {IMAGE_REGISTRY}"
-            )
-        if entry.target not in identities:
-            raise SourceError(
-                f"{SUPERSESSION_REGISTRY} target {entry.target} for {source} "
-                f"is missing from {IDENTITY_REGISTRY}"
-            )
-        if entry.target not in layouts:
-            raise SourceError(
-                f"{SUPERSESSION_REGISTRY} target {entry.target} for {source} "
-                f"has no layout in {CHECKSUM_REGISTRY}"
-            )
-    registries = frozenset(
-        Path(path).name.removesuffix(".dtc.csv")
-        for path in _tracked(".dtc.csv")
-        if path.startswith("defs/")
-    )
-    projected = {dtc_projection.SOURCE_ROM, *dtc_projection.projected_roms()}
-    expected_dtc = labels - canonical_inheritors
-    if projected != expected_dtc:
-        raise SourceError(
-            f"tools/mapkit/dtc_projection.py projects {sorted(projected)}, "
-            f"{IMAGE_REGISTRY} minus {HOMOLOGY_REGISTRY} canonical inheritors requires "
-            f"{sorted(expected_dtc)}"
-        )
-    if registries != projected:
-        raise SourceError(
-            f"defs holds DTC registries for {sorted(registries)}, "
-            f"tools/mapkit/dtc_projection.py projects {sorted(projected)}"
-        )
+    _check_supersessions(labels, identities, layouts, exact_code_roms)
+    _check_dtc_projections(labels, canonical_inheritors)
     return len(labels)
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--check",

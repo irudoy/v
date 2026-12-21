@@ -174,7 +174,8 @@ def test_dashboard_import_boundary_resolves_package_init_relative_imports():
         )
         is not None
     )
-    # Relative import inside tools/logs/tests/__init__.py with level=2 targets tools.logs.can_dashboard, not tools.can_dashboard.
+    # Relative import inside tools/logs/tests/__init__.py with level=2 targets
+    # tools.logs.can_dashboard, not tools.can_dashboard.
     assert (
         single_source._imports_can_dashboard(
             "tools/logs/tests/__init__.py", "from ..can_dashboard import model\n"

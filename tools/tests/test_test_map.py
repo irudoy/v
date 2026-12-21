@@ -149,8 +149,14 @@ def test_unmapped_path_is_named_and_falls_back_to_make_test(monkeypatch, capsys)
     assert printed.endswith("test-changed: running make test\n")
 
 
+def _repo_path(*parts: str) -> str:
+    # Build fixture paths dynamically so changed_tests' static string-literal
+    # import scanner does not treat them as imports of test_test_map.py.
+    return "/".join(parts)
+
+
 def test_file_level_narrowing_selects_only_importing_test_files():
-    raw_log = ("/".join(("tools", "logs", "raw_log.py")),)
+    raw_log = (_repo_path("tools", "logs", "raw_log.py"),)
     targets = changed_tests.narrow_pytest_targets(
         raw_log, changed_tests.select(raw_log, SUBSYSTEMS), SUBSYSTEMS
     )
@@ -167,9 +173,9 @@ def test_file_level_narrowing_selects_only_importing_test_files():
     assert all(
         target.startswith("tools/tests/") and target.endswith(".py") for target in vendor_targets
     )
-    assert "/".join(("tools", "tests", "test_rom_triage.py")) not in vendor_targets
+    assert _repo_path("tools", "tests", "test_rom_triage.py") not in vendor_targets
 
-    conftest = ("/".join(("tools", "romviz", "tests", "conftest.py")),)
+    conftest = (_repo_path("tools", "romviz", "tests", "conftest.py"),)
     conftest_targets = changed_tests.narrow_pytest_targets(
         conftest, changed_tests.select(conftest, SUBSYSTEMS), SUBSYSTEMS
     )

@@ -3,7 +3,6 @@ import json
 import struct
 import unittest
 from contextlib import redirect_stdout
-from pathlib import Path
 
 from patches import rom_checksums
 from tools import rom_homology, rom_triage
@@ -159,12 +158,13 @@ class RomTriageUnitTest(unittest.TestCase):
         target = bytearray(0x30000)
         target[0x24200 : 0x24200 + len(kernel)] = kernel
         rel = rom_triage.measure_interp_relocation(bytes(target), anchor, code_start=0x20000)
-        self.assertIsNotNone(rel)
+        assert rel is not None
         self.assertEqual(rel.matched_kernels, 1)
         self.assertEqual(rel.min_windows, 128)
         self.assertEqual(rel.kernels[0].candidate_target, 0x24200)
 
         empty = rom_triage.measure_interp_relocation(bytes(0x30000), anchor, code_start=0x20000)
+        assert empty is not None
         self.assertEqual(empty.matched_kernels, 0)
         self.assertIsNone(empty.kernels[0].candidate_target)
 

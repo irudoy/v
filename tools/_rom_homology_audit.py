@@ -11,7 +11,11 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import reduce
 from operator import xor
-from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
 
 STAGE_ACTIVE = "active"
 STAGE_PARKED = "parked"
@@ -158,7 +162,7 @@ def _find_runtime_a(data: bytes) -> tuple[str, int, int] | None:
         if sys.byteorder != "big":
             words.byteswap()
         for off in base_excl:
-            if start <= off < sz and (off - start) % 4 == 0:
+            if start <= off < sz:
                 words[(off - start) // 4] = 0
         total_xor = reduce(xor, words, 0)
         total_sum = sum(words) & 0xFFFFFFFF
@@ -190,7 +194,7 @@ def _find_runtime_b_end(data: bytes) -> int | None:
     return None
 
 
-def read_identity(data: bytes) -> tuple[str, tuple[str, ...]]:
+def read_identity(data: bytes | bytearray) -> tuple[str, tuple[str, ...]]:
     """Return the calibration string and the software string of each block."""
 
     calibration = data[CALIBRATION_OFFSET : CALIBRATION_OFFSET + IDENTITY_WIDTH].decode(
@@ -207,7 +211,7 @@ def read_identity(data: bytes) -> tuple[str, tuple[str, ...]]:
     return calibration.strip(), tuple(blocks)
 
 
-def extract_software_ids(data: bytes) -> tuple[str, ...]:
+def extract_software_ids(data: bytes | bytearray) -> tuple[str, ...]:
     """Return software identifiers from identity blocks, falling back to fixed offsets."""
     _, raw_ids = read_identity(data)
     found = [item for item in raw_ids if item]
@@ -318,15 +322,39 @@ def target_window_index(data: bytes, settings: Settings) -> set[bytes]:
     }
 
 
-def _offset_metrics(left: bytes, right: bytes, page_size: int):
+@dataclass
+class _DiffAccumulator:
+    same: int = 0
+    differing: int = 0
+    runs: int = 0
+    first: int | None = None
+    last: int | None = None
+    previous_diff: int = -2
+
+    def scan(self, left_slice: bytes, right_slice: bytes, start: int) -> None:
+        for offset, (left_byte, right_byte) in enumerate(
+            zip(left_slice, right_slice, strict=True), start
+        ):
+            if left_byte == right_byte:
+                self.same += 1
+                continue
+            self.differing += 1
+            if offset != self.previous_diff + 1:
+                self.runs += 1
+            if self.first is None:
+                self.first = offset
+            self.last = offset
+            self.previous_diff = offset
+
+
+def _offset_metrics(
+    left: bytes,
+    right: bytes,
+    page_size: int,
+) -> tuple[int, int, int, int, int | None, int | None, int, int]:
     compared = min(len(left), len(right))
     pages = compared // page_size
-    same = 0
-    differing = 0
-    runs = 0
-    first = None
-    last = None
-    previous_diff = -2
+    acc = _DiffAccumulator()
     exact_pages = 0
 
     for start in range(0, pages * page_size, page_size):
@@ -334,77 +362,64 @@ def _offset_metrics(left: bytes, right: bytes, page_size: int):
         left_slice = left[start:end]
         right_slice = right[start:end]
         if left_slice == right_slice:
-            same += page_size
+            acc.same += page_size
             exact_pages += 1
             continue
-        for offset, (left_byte, right_byte) in enumerate(zip(left_slice, right_slice), start):
-            if left_byte == right_byte:
-                same += 1
-                continue
-            differing += 1
-            if offset != previous_diff + 1:
-                runs += 1
-            if first is None:
-                first = offset
-            last = offset
-            previous_diff = offset
+        acc.scan(left_slice, right_slice, start)
 
     tail_start = pages * page_size
     if tail_start < compared:
-        for offset, (left_byte, right_byte) in enumerate(
-            zip(left[tail_start:compared], right[tail_start:compared]),
-            tail_start,
-        ):
-            if left_byte == right_byte:
-                same += 1
-                continue
-            differing += 1
-            if offset != previous_diff + 1:
-                runs += 1
-            if first is None:
-                first = offset
-            last = offset
-            previous_diff = offset
+        acc.scan(left[tail_start:compared], right[tail_start:compared], tail_start)
 
-    return compared, same, differing, runs, first, last, pages, exact_pages
+    return compared, acc.same, acc.differing, acc.runs, acc.first, acc.last, pages, exact_pages
+
+
+def _exact_canonical_map(
+    families: Mapping[str, Mapping[str, object]] | None,
+) -> dict[str, str]:
+    exact_canonical: dict[str, str] = {}
+    if families is None:
+        return exact_canonical
+    for row in families.values():
+        if row.get("kind") != "exact-code" or not row.get("same_address_inheritance"):
+            continue
+        canonical = row.get("canonical")
+        members = row.get("members")
+        if not isinstance(canonical, str) or not isinstance(members, (list, tuple)):
+            continue
+        for member in members:
+            if isinstance(member, str) and member != canonical:
+                exact_canonical[member] = canonical
+    return exact_canonical
 
 
 def select_pairs(
     images: dict[str, Image],
     anchors: tuple[str, ...] | list[str] | set[str] | None = None,
     *,
-    families: dict | None = None,
+    families: Mapping[str, Mapping[str, object]] | None = None,
 ) -> list[tuple[str, str]]:
-    """Select deterministic comparison pairs: O(K^2) anchor pairs plus O(N*K) same-size anchor pairs."""
+    """Select deterministic comparison pairs: O(K^2) anchor pairs plus O(N*K) anchor pairs."""
     labels = sorted(images)
     if anchors is None:
         return [(left, right) for idx, left in enumerate(labels) for right in labels[idx + 1 :]]
     anchor_list = sorted(set(anchors) & set(images))
     anchor_set = set(anchor_list)
-    exact_canonical: dict[str, str] = {}
-    for row in (families or {}).values():
-        if row.get("kind") == "exact-code" and row.get("same_address_inheritance"):
-            canonical = row.get("canonical")
-            for member in row.get("members", ()):
-                if member != canonical:
-                    exact_canonical[member] = canonical
-    pairs: set[tuple[str, str]] = set()
-    for idx, left in enumerate(anchor_list):
-        for right in anchor_list[idx + 1 :]:
-            pairs.add((left, right))
+    exact_canonical = _exact_canonical_map(families)
+    pairs: set[tuple[str, str]] = {
+        (left, right) for idx, left in enumerate(anchor_list) for right in anchor_list[idx + 1 :]
+    }
     for label in labels:
         if label in anchor_set:
             continue
         canonical = exact_canonical.get(label)
         if canonical is not None and canonical in images:
-            pair = (label, canonical) if label < canonical else (canonical, label)
-            pairs.add(pair)
+            pairs.add((label, canonical) if label < canonical else (canonical, label))
             continue
         size = len(images[label].data)
         for anchor in anchor_list:
             if len(images[anchor].data) == size:
-                pair = (label, anchor) if label < anchor else (anchor, label)
-                pairs.add(pair)
+                pairs.add((label, anchor) if label < anchor else (anchor, label))
     return sorted(pairs)
 
 
@@ -413,7 +428,7 @@ def measure_pairs(
     settings: Settings,
     *,
     anchors: tuple[str, ...] | list[str] | set[str] | None = None,
-    families: dict | None = None,
+    families: Mapping[str, Mapping[str, object]] | None = None,
 ) -> list[PairMetrics]:
     pairs = select_pairs(images, anchors=anchors, families=families)
     partners: dict[str, set[str]] = {}

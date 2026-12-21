@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Run the fast tests of the subsystems that the changed paths touch.
 
 The changed paths are those that differ from `origin/master` in the commits of
@@ -10,16 +9,23 @@ subsystem matches selects the complete fast tier, `make test`. The selection is
 printed before it runs.
 """
 
+from __future__ import annotations
+
 import argparse
 import ast
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tomllib
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 MAP = ROOT / "tools" / "test-map.toml"
@@ -38,7 +44,7 @@ class Subsystem:
     pytest: tuple[str, ...]
     js: bool
 
-    def matches(self, path):
+    def matches(self, path: str) -> bool:
         return any(glob_pattern(pattern).fullmatch(path) for pattern in self.paths)
 
 
@@ -49,9 +55,9 @@ class Selection:
     unmapped: tuple[str, ...]
 
 
-def glob_pattern(pattern):
+def glob_pattern(pattern: str) -> re.Pattern[str]:
     """Compile a path glob: `*` and `?` stay within a segment, `**` spans segments."""
-    parts = []
+    parts: list[str] = []
     index = 0
     while index < len(pattern):
         if pattern.startswith("**/", index):
@@ -72,11 +78,11 @@ def glob_pattern(pattern):
     return re.compile("".join(parts))
 
 
-def load_map(path=MAP):
+def load_map(path: Path = MAP) -> tuple[Subsystem, ...]:
     with path.open("rb") as source:
         entries = tomllib.load(source).get("subsystem", [])
-    subsystems = []
-    names = set()
+    subsystems: list[Subsystem] = []
+    names: set[str] = set()
     for entry in entries:
         name = entry.get("name")
         if not isinstance(name, str) or not name or name in names:
@@ -100,18 +106,18 @@ def load_map(path=MAP):
     return tuple(subsystems)
 
 
-def _test_directory(path):
-    return path.split("/tests/")[0] + "/tests"
+def _test_directory(path: str) -> str:
+    return path.split("/tests/", maxsplit=1)[0] + "/tests"
 
 
-def _is_test_file(path):
+def _is_test_file(path: str) -> bool:
     if "/tests/" not in path or not path.endswith(".py"):
         return False
     name = Path(path).name
     return name.startswith("test_") or name.endswith("_test.py")
 
 
-def python_files(root=ROOT):
+def python_files(root: Path = ROOT) -> frozenset[str]:
     """Tracked and untracked non-ignored Python files under patches/ and tools/."""
     listed = _git(
         root, "ls-files", "--cached", "--others", "--exclude-standard", "patches", "tools"
@@ -119,7 +125,7 @@ def python_files(root=ROOT):
     return frozenset(path for path in listed if path.endswith(".py") and (root / path).is_file())
 
 
-def _module_file(dotted, known_python):
+def _module_file(dotted: str, known_python: frozenset[str]) -> str | None:
     parts = dotted.split(".")
     base = "/".join(["tools", "kb", "src", *parts] if parts[0] == "kb" else parts)
     for candidate in (f"{base}.py", f"{base}/__init__.py"):
@@ -128,53 +134,82 @@ def _module_file(dotted, known_python):
     return None
 
 
-def _file_imports(path, known_python, by_stem, root=ROOT):
+def _resolve_import_target(
+    path: str,
+    name: str,
+    known_python: frozenset[str],
+    by_stem: Mapping[str, Sequence[str]],
+) -> str | None:
+    target = _module_file(name, known_python)
+    if target is None and name and "." not in name and name not in sys.stdlib_module_names:
+        beside = str(Path(path).parent / f"{name}.py")
+        if beside in known_python:
+            return beside
+        stems = by_stem.get(name, ())
+        if len(stems) == 1:
+            return stems[0]
+    return target
+
+
+def _package_inits(target: str, known_python: frozenset[str]) -> set[str]:
+    inits: set[str] = set()
+    parent = Path(target).parent
+    while parent.parts:
+        if (init := str(parent / "__init__.py")) in known_python:
+            inits.add(init)
+        parent = parent.parent
+    return inits
+
+
+def _node_import_names(path: str, node: ast.AST) -> list[str]:
+    if isinstance(node, ast.Import):
+        return [alias.name for alias in node.names]
+    if isinstance(node, ast.ImportFrom):
+        module = node.module or ""
+        if node.level:
+            package = Path(path).parents[node.level - 1]
+            module = ".".join([*package.parts, *([module] if module else [])])
+        return [module, *(f"{module}.{alias.name}" for alias in node.names)]
+    return []
+
+
+def _file_imports(
+    path: str,
+    known_python: frozenset[str],
+    by_stem: Mapping[str, Sequence[str]],
+    root: Path = ROOT,
+) -> set[str]:
     """Repository Python modules that a file imports or names by its repo path."""
     tree = ast.parse((root / path).read_text(encoding="utf-8"))
-    found = set()
+    found: set[str] = set()
     for node in ast.walk(tree):
-        names = []
-        if isinstance(node, ast.Import):
-            names = [alias.name for alias in node.names]
-        elif isinstance(node, ast.ImportFrom):
-            module = node.module or ""
-            if node.level:
-                package = Path(path).parents[node.level - 1]
-                module = ".".join([*package.parts, *([module] if module else [])])
-            names = [module, *(f"{module}.{alias.name}" for alias in node.names)]
-        elif (
+        if (
             isinstance(node, ast.Constant)
             and isinstance(node.value, str)
             and node.value in known_python
         ):
             found.add(node.value)
-        for name in names:
-            target = _module_file(name, known_python)
-            if target is None and name and "." not in name and name not in sys.stdlib_module_names:
-                beside = str(Path(path).parent / f"{name}.py")
-                if beside in known_python:
-                    target = beside
-                elif len(by_stem.get(name, ())) == 1:
-                    (target,) = by_stem[name]
-            if target:
+            continue
+        for name in _node_import_names(path, node):
+            target = _resolve_import_target(path, name, known_python, by_stem)
+            if target is not None:
                 found.add(target)
-                parent = Path(target).parent
-                while parent.parts:
-                    if (init := str(parent / "__init__.py")) in known_python:
-                        found.add(init)
-                    parent = parent.parent
+                found.update(_package_inits(target, known_python))
     found.discard(path)
     return found
 
 
-def build_import_graph(paths, root=ROOT):
+def build_import_graph(
+    paths: Iterable[str],
+    root: Path = ROOT,
+) -> tuple[dict[str, set[str]], set[str]]:
     """Map each Python file to the repository Python files it directly imports."""
     known = frozenset(paths)
-    by_stem = defaultdict(list)
+    by_stem: dict[str, list[str]] = defaultdict(list)
     for path in sorted(known):
         by_stem[Path(path).stem].append(path)
-    graph = {}
-    parse_errors = set()
+    graph: dict[str, set[str]] = {}
+    parse_errors: set[str] = set()
     for path in sorted(known):
         try:
             graph[path] = _file_imports(path, known, by_stem, root=root)
@@ -184,7 +219,7 @@ def build_import_graph(paths, root=ROOT):
     return graph, parse_errors
 
 
-def closure(seeds, graph):
+def closure(seeds: Iterable[str], graph: Mapping[str, Iterable[str]]) -> set[str]:
     seen = set(seeds)
     stack = list(seeds)
     while stack:
@@ -195,13 +230,12 @@ def closure(seeds, graph):
     return seen
 
 
-def narrow_pytest_targets(paths, selection, subsystems, root=ROOT):
-    """Narrow subsystem pytest directories to affected test_*.py files for Python edits."""
-    if selection.unmapped or not selection.pytest:
-        return selection.pytest
-    py_files = python_files(root)
+def _build_reverse_graph(
+    py_files: frozenset[str],
+    root: Path,
+) -> tuple[dict[str, set[str]], set[str]]:
     graph, parse_errors = build_import_graph(py_files, root=root)
-    reverse = defaultdict(set)
+    reverse: dict[str, set[str]] = defaultdict(set)
     for importer, imported in graph.items():
         for target in imported:
             reverse[target].add(importer)
@@ -212,9 +246,23 @@ def narrow_pytest_targets(paths, selection, subsystems, root=ROOT):
             conftest = str(parent / "conftest.py")
             if conftest in py_files:
                 reverse[conftest].add(test_file)
+    return reverse, parse_errors
 
-    selected_dirs = set()
-    selected_files = set()
+
+def narrow_pytest_targets(
+    paths: Iterable[str],
+    selection: Selection,
+    subsystems: Sequence[Subsystem],
+    root: Path = ROOT,
+) -> tuple[str, ...]:
+    """Narrow subsystem pytest directories to affected test_*.py files for Python edits."""
+    if selection.unmapped or not selection.pytest:
+        return selection.pytest
+    py_files = python_files(root)
+    reverse, parse_errors = _build_reverse_graph(py_files, root)
+
+    selected_dirs: set[str] = set()
+    selected_files: set[str] = set()
     for path in paths:
         matched = [subsystem for subsystem in subsystems if subsystem.matches(path)]
         dirs = {directory for subsystem in matched for directory in subsystem.pytest}
@@ -246,10 +294,10 @@ def narrow_pytest_targets(paths, selection, subsystems, root=ROOT):
     return tuple(sorted(selected_dirs | narrowed_files))
 
 
-def select(paths, subsystems):
-    pytest = set()
+def select(paths: Iterable[str], subsystems: Sequence[Subsystem]) -> Selection:
+    pytest: set[str] = set()
     js = False
-    unmapped = []
+    unmapped: list[str] = []
     for path in paths:
         matched = [subsystem for subsystem in subsystems if subsystem.matches(path)]
         if not matched:
@@ -260,16 +308,17 @@ def select(paths, subsystems):
     return Selection(tuple(sorted(pytest)), js, tuple(unmapped))
 
 
-def _git(root, *arguments):
-    result = subprocess.run(
-        ["git", *arguments], cwd=root, capture_output=True, text=True, check=False
+def _git(root: Path, *arguments: str) -> list[str]:
+    git_bin = shutil.which("git") or "git"
+    result = subprocess.run(  # noqa: S603
+        [git_bin, *arguments], cwd=root, capture_output=True, text=True, check=False
     )
     if result.returncode != 0:
         raise MapError(f"git {' '.join(arguments)} failed: {result.stderr.strip()}")
     return result.stdout.splitlines()
 
 
-def changed_paths(base=BASE, root=ROOT):
+def changed_paths(base: str = BASE, root: Path = ROOT) -> tuple[str, ...]:
     _git(root, "rev-parse", "--verify", "--quiet", f"{base}^{{commit}}")
     paths = set(_git(root, "diff", "--name-only", f"{base}...HEAD"))
     paths.update(_git(root, "diff", "--name-only", "HEAD"))
@@ -277,7 +326,7 @@ def changed_paths(base=BASE, root=ROOT):
     return tuple(sorted(path for path in paths if path))
 
 
-def _pytest_command(pytest_bin, targets):
+def _pytest_command(pytest_bin: str, targets: Sequence[str]) -> list[str]:
     use_xdist = len(targets) > 2 or any(not target.endswith(".py") for target in targets)
     xdist_args = ("-n", "auto", "--dist", "loadgroup") if use_xdist else ()
     return [
@@ -290,7 +339,38 @@ def _pytest_command(pytest_bin, targets):
     ]
 
 
-def main(argv=None):
+def _execute_selection(
+    args: argparse.Namespace,
+    selection: Selection,
+    targets: Sequence[str],
+) -> int:
+    if selection.unmapped:
+        for path in selection.unmapped:
+            print(f"test-changed: unmapped path {path}")
+        print("test-changed: running make test")
+        if args.dry_run:
+            return 0
+        return subprocess.call([*shlex.split(args.make), "test"], cwd=ROOT)  # noqa: S603
+    for target in targets:
+        print(f"test-changed: pytest {target}")
+    if selection.js:
+        print("test-changed: pin-tracer contract")
+    if args.dry_run:
+        return 0
+    status = 0
+    if targets:
+        status = subprocess.call(_pytest_command(args.pytest, targets), cwd=ROOT)  # noqa: S603
+    if selection.js:
+        status = (
+            subprocess.call(  # noqa: S603
+                [*shlex.split(args.npm), "--prefix", "tools/pin-tracer", "test"], cwd=ROOT
+            )
+            or status
+        )
+    return status
+
+
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default=BASE, help="commit the changes are measured against")
     parser.add_argument("--pytest", default="uv run pytest", help="pytest command")
@@ -309,30 +389,7 @@ def main(argv=None):
     print(f"test-changed: {len(paths)} paths differ from {args.base}")
     if not paths:
         return 0
-    if selection.unmapped:
-        for path in selection.unmapped:
-            print(f"test-changed: unmapped path {path}")
-        print("test-changed: running make test")
-        if args.dry_run:
-            return 0
-        return subprocess.call([*shlex.split(args.make), "test"], cwd=ROOT)
-    for target in targets:
-        print(f"test-changed: pytest {target}")
-    if selection.js:
-        print("test-changed: pin-tracer contract")
-    if args.dry_run:
-        return 0
-    status = 0
-    if targets:
-        status = subprocess.call(_pytest_command(args.pytest, targets), cwd=ROOT)
-    if selection.js:
-        status = (
-            subprocess.call(
-                [*shlex.split(args.npm), "--prefix", "tools/pin-tracer", "test"], cwd=ROOT
-            )
-            or status
-        )
-    return status
+    return _execute_selection(args, selection, targets)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 import sys
 from dataclasses import replace
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -76,7 +76,7 @@ def test_a_changed_unit_updates_its_locks_and_its_manifest_entry():
     ]
     differing = [
         old.split("=")[0].strip()
-        for old, new in zip(text.splitlines(), rendered.splitlines())
+        for old, new in zip(text.splitlines(), rendered.splitlines(), strict=True)
         if old != new
     ]
     assert differing == ["expected_composition_sha256", "expected_sha256", "data_bytes"]

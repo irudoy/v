@@ -18,7 +18,12 @@ from tools.ghidra import preparation
 )
 def test_original_uv_console_imports_without_repository_pythonpath(arguments, expected):
     result = subprocess.run(
-        ["uv", "run", "kb", *arguments], cwd=repo.ROOT, capture_output=True, text=True, timeout=60
+        ["uv", "run", "kb", *arguments],
+        cwd=repo.ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert expected in result.stdout

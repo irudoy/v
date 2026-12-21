@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build and execute the SH7058/SH7059 npkern CAN verification fixture.
 
 The production variants are linked at the exact factory loader addresses. The
@@ -88,10 +87,10 @@ class Target:
 
 
 TARGETS = (
-    Target("7058", True, 0xFFFF84A0, 0xFFFFA314, 0x1E60),
-    Target("7059", True, 0xFFFEDE24, 0xFFFF0608, 0x27E0),
-    Target("7058", False, 0xFFFF84A0, 0xFFFFA314, 0x1E60),
-    Target("7059", False, 0xFFFEDE24, 0xFFFF0608, 0x27E0),
+    Target("7058", read_only=True, origin=0xFFFF84A0, boundary=0xFFFFA314, aligned_limit=0x1E60),
+    Target("7059", read_only=True, origin=0xFFFEDE24, boundary=0xFFFF0608, aligned_limit=0x27E0),
+    Target("7058", read_only=False, origin=0xFFFF84A0, boundary=0xFFFFA314, aligned_limit=0x1E60),
+    Target("7059", read_only=False, origin=0xFFFEDE24, boundary=0xFFFF0608, aligned_limit=0x27E0),
 )
 
 
@@ -123,12 +122,11 @@ def run_command(
 ) -> subprocess.CompletedProcess[str]:
     display = " ".join(str(item) for item in command)
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603
             [str(item) for item in command],
             cwd=cwd,
             text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             timeout=timeout,
             check=False,
         )
@@ -232,6 +230,49 @@ def require_symbol(symbols: dict[str, tuple[int, int | None, str]], name: str) -
         raise VerificationError(f"required symbol is missing: {name}") from error
 
 
+def _verify_target_artifacts(
+    target: Target,
+    elf: Path,
+    binary: Path,
+) -> tuple[dict[str, tuple[int, int | None, str]], str, int, int]:
+    symbols = read_symbols(elf)
+    entry = require_symbol(symbols, "RAMjump_entry")
+    end = require_symbol(symbols, "_endpayload")
+    stack = require_symbol(symbols, "_stackinit")
+    if entry != target.origin:
+        raise VerificationError(f"{target.name}: entry is {entry:#x}, expected {target.origin:#x}")
+    if end > target.boundary:
+        raise VerificationError(f"{target.name}: payload end {end:#x} exceeds {target.boundary:#x}")
+    if stack != 0xFFFFBFFC:
+        raise VerificationError(f"{target.name}: stack is {stack:#x}, expected 0xffffbffc")
+    binary_data = binary.read_bytes()
+    marker = f"{target.name}-".encode("ascii")
+    if marker not in binary_data:
+        raise VerificationError(f"{target.name}: binary is missing target marker {marker!r}")
+    aligned_size = (len(binary_data) + 31) & ~31
+    if aligned_size > target.aligned_limit:
+        raise VerificationError(
+            f"{target.name}: aligned binary is {aligned_size:#x}, limit is "
+            f"{target.aligned_limit:#x}"
+        )
+
+    flash_symbols = {
+        "_platf_flash_init",
+        "_platf_flash_unprotect",
+        "_platf_flash_eb",
+        "_platf_flash_wb",
+    }
+    present = flash_symbols.intersection(symbols)
+    if target.read_only and present:
+        raise VerificationError(f"{target.name}: read-only image retains flash symbols {present}")
+    if not target.read_only and present != flash_symbols:
+        missing = flash_symbols - present
+        raise VerificationError(f"{target.name}: RW image is missing flash symbols {missing}")
+
+    digest = hashlib.sha256(binary_data).hexdigest()
+    return symbols, digest, len(binary_data), end - target.origin
+
+
 def build_target(npkern: Path, target: Target, build_root: Path) -> Build:
     directory = build_root / target.name
     directory.mkdir()
@@ -280,41 +321,7 @@ def build_target(npkern: Path, target: Target, build_root: Path) -> Build:
     binary = directory / f"npk_{target.name}.bin"
     run_command([OBJCOPY, "-O", "binary", elf, binary])
 
-    symbols = read_symbols(elf)
-    entry = require_symbol(symbols, "RAMjump_entry")
-    end = require_symbol(symbols, "_endpayload")
-    stack = require_symbol(symbols, "_stackinit")
-    if entry != target.origin:
-        raise VerificationError(f"{target.name}: entry is {entry:#x}, expected {target.origin:#x}")
-    if end > target.boundary:
-        raise VerificationError(f"{target.name}: payload end {end:#x} exceeds {target.boundary:#x}")
-    if stack != 0xFFFFBFFC:
-        raise VerificationError(f"{target.name}: stack is {stack:#x}, expected 0xffffbffc")
-    binary_data = binary.read_bytes()
-    marker = f"{target.name}-".encode("ascii")
-    if marker not in binary_data:
-        raise VerificationError(f"{target.name}: binary is missing target marker {marker!r}")
-    aligned_size = (len(binary_data) + 31) & ~31
-    if aligned_size > target.aligned_limit:
-        raise VerificationError(
-            f"{target.name}: aligned binary is {aligned_size:#x}, limit is "
-            f"{target.aligned_limit:#x}"
-        )
-
-    flash_symbols = {
-        "_platf_flash_init",
-        "_platf_flash_unprotect",
-        "_platf_flash_eb",
-        "_platf_flash_wb",
-    }
-    present = flash_symbols.intersection(symbols)
-    if target.read_only and present:
-        raise VerificationError(f"{target.name}: read-only image retains flash symbols {present}")
-    if not target.read_only and present != flash_symbols:
-        missing = flash_symbols - present
-        raise VerificationError(f"{target.name}: RW image is missing flash symbols {missing}")
-
-    digest = hashlib.sha256(binary_data).hexdigest()
+    symbols, digest, binary_size, payload_size = _verify_target_artifacts(target, elf, binary)
     return Build(
         target=target,
         directory=directory,
@@ -323,8 +330,8 @@ def build_target(npkern: Path, target: Target, build_root: Path) -> Build:
         binary=binary,
         symbols=symbols,
         digest=digest,
-        binary_size=len(binary_data),
-        payload_size=end - target.origin,
+        binary_size=binary_size,
+        payload_size=payload_size,
     )
 
 
@@ -376,7 +383,7 @@ def build_legacy_sh7058(npkern: Path, build_root: Path) -> LegacyBuild:
     if b"SH7058-sh-elf-run" not in binary_data:
         raise VerificationError("legacy SH7058 binary is missing target marker")
     digest = hashlib.sha256(binary_data).hexdigest()
-    if LEGACY_SH7058_BINARY_SHA256 is not None and digest != LEGACY_SH7058_BINARY_SHA256:
+    if digest != LEGACY_SH7058_BINARY_SHA256:
         raise VerificationError(
             f"legacy SH7058 binary changed without an executable gate update: {digest}"
         )
@@ -460,7 +467,7 @@ def bind_production_bytes(
             high = function_bytes(build.symbols, high_base, high_text, symbol, size)
             low = function_bytes(low_symbols, low_base, low_text, symbol, size)
             relocations = section_relocations(obj, section)
-            for offset, (production_byte, fixture_byte) in enumerate(zip(high, low)):
+            for offset, (production_byte, fixture_byte) in enumerate(zip(high, low, strict=True)):
                 if offset in relocations:
                     relocated_bytes += 1
                     continue
@@ -592,7 +599,7 @@ def require_source_contract(npkern: Path) -> None:
         raise VerificationError(f"CMake source contract is missing {missing}")
 
 
-def verify(npkern: Path, verbose: bool = False) -> None:
+def verify(npkern: Path, *, verbose: bool = False) -> None:
     if not npkern.is_dir():
         raise VerificationError(f"npkern source directory is missing: {npkern}")
     require_source_contract(npkern)

@@ -3,11 +3,15 @@
 from __future__ import annotations
 
 import re
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import verify_map_switching as base_verifier
 
 from patches import live_tuning_layout, map_switching_assembly
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
 
 # Simulator-only stub telemetry block in test RAM (0x0100FE00..0x0100FE7F).
 STUB_LOG = 0x0100FE00
@@ -424,7 +428,60 @@ class VerificationError(RuntimeError):
     """Raised when the 1ME3B Live Tuning executable gate fails."""
 
 
-def require_no_hcan_reg_movl(parsed_by_unit: dict) -> None:
+def _update_hcan_reg_tracking(
+    text: str,
+    hcan_labels: set[str],
+    hcan_regs: set[str],
+) -> bool:
+    m_load = re.match(r"mov\.l\s+@\(([^,]+),\s*pc\),\s*r(\d+)$", text)
+    if m_load:
+        reg = f"r{m_load.group(2)}"
+        if m_load.group(1).strip() in hcan_labels:
+            hcan_regs.add(reg)
+        else:
+            hcan_regs.discard(reg)
+        return True
+    m_copy = re.match(r"mov\s+r(\d+),\s*r(\d+)$", text)
+    if m_copy:
+        src_reg = f"r{m_copy.group(1)}"
+        dst_reg = f"r{m_copy.group(2)}"
+        if src_reg in hcan_regs:
+            hcan_regs.add(dst_reg)
+        else:
+            hcan_regs.discard(dst_reg)
+        return True
+    return False
+
+
+def _check_unit_hcan_reg_movl(
+    unit_key: str,
+    parsed: map_switching_assembly.ParsedSource,
+    hcan_labels: set[str],
+) -> None:
+    hcan_regs: set[str] = set()
+    for row in parsed.statements:
+        if row.kind != "instruction":
+            continue
+        text = row.text.lower()
+        if _update_hcan_reg_tracking(text, hcan_labels, hcan_regs):
+            continue
+        for reg in list(hcan_regs):
+            if re.search(rf"\bmov\.l\b.*(?:@-?{reg}\b|@\(.*,\s*{reg}\))", text):
+                raise VerificationError(
+                    f"{unit_key} {row.address:#x}: prohibited 32-bit mov.l on "
+                    f"HCAN-II register/mailbox ({row.text})"
+                )
+            if re.match(
+                rf"(?:mov(?:\.[bwl])?|sub|and|or|xor|shl|shr|ext)\S*\s+.*,\s*{reg}$", text
+            ) or re.match(rf"add\s+r\d+,\s*{reg}$", text):
+                hcan_regs.discard(reg)
+        if text.startswith(("jsr ", "bsr ", "rts", "rte", "jmp ")):
+            hcan_regs.clear()
+
+
+def require_no_hcan_reg_movl(
+    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+) -> None:
     """Reject prohibited 32-bit mov.l accesses across HCAN-II (0xFFFFD800..0xFFFFDDFF)."""
     hcan_start, hcan_end = 0xFFFFD800, 0xFFFFDE00
     for unit_key, parsed in parsed_by_unit.items():
@@ -432,45 +489,11 @@ def require_no_hcan_reg_movl(parsed_by_unit: dict) -> None:
             continue
         hcan_labels = {
             label.lower()
-            for label, value in map_switching_assembly._long_literals(parsed).items()
+            for label, value in map_switching_assembly._long_literals(parsed).items()  # noqa: SLF001
             if hcan_start <= value < hcan_end
         }
-        if not hcan_labels:
-            continue
-        hcan_regs: set[str] = set()
-        for row in parsed.statements:
-            if row.kind != "instruction":
-                continue
-            text = row.text.lower()
-            m_load = re.match(r"mov\.l\s+@\(([^,]+),\s*pc\),\s*r(\d+)$", text)
-            if m_load:
-                reg = f"r{m_load.group(2)}"
-                if m_load.group(1).strip() in hcan_labels:
-                    hcan_regs.add(reg)
-                else:
-                    hcan_regs.discard(reg)
-                continue
-            m_copy = re.match(r"mov\s+r(\d+),\s*r(\d+)$", text)
-            if m_copy:
-                src_reg = f"r{m_copy.group(1)}"
-                dst_reg = f"r{m_copy.group(2)}"
-                if src_reg in hcan_regs:
-                    hcan_regs.add(dst_reg)
-                else:
-                    hcan_regs.discard(dst_reg)
-                continue
-            for reg in list(hcan_regs):
-                if re.search(rf"\bmov\.l\b.*(?:@-?{reg}\b|@\(.*,\s*{reg}\))", text):
-                    raise VerificationError(
-                        f"{unit_key} {row.address:#x}: prohibited 32-bit mov.l on "
-                        f"HCAN-II register/mailbox ({row.text})"
-                    )
-                if re.match(
-                    rf"(?:mov(?:\.[bwl])?|sub|and|or|xor|shl|shr|ext)\S*\s+.*,\s*{reg}$", text
-                ) or re.match(rf"add\s+r\d+,\s*{reg}$", text):
-                    hcan_regs.discard(reg)
-            if text.startswith(("jsr ", "bsr ", "rts", "rte", "jmp ")):
-                hcan_regs.clear()
+        if hcan_labels:
+            _check_unit_hcan_reg_movl(unit_key, parsed, hcan_labels)
 
 
 def _assemble_stub(addr: int, asm_text: str, build_dir: Path, name: str) -> bytes:

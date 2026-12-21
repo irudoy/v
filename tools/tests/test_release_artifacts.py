@@ -121,7 +121,7 @@ def test_release_notes_group_changes_after_previous_build_and_list_checksums(rep
     assert "future feature" not in notes
     assert "build-20261103-current" not in notes
     features, fixes, refactoring, other, artifacts = notes.split("\n## ")[1:]
-    assert features.startswith("Features\n\n- **editor** – add new \\[table\\]")
+    assert features.startswith("Features\n\n- **editor** \u2013 add new \\[table\\]")
     assert fixes.startswith("Fixes\n\n- correct axis units")
     assert refactoring.startswith("Refactoring and KB\n")
     assert "reorganize meanings" in refactoring and "review a symbol" in refactoring
@@ -158,7 +158,10 @@ def test_release_notes_without_build_tag_stop_at_twenty_commits(repository):
 @pytest.fixture
 def workflow():
     path = ROOT / ".github/workflows/release-artifacts.yml"
-    return yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    if True in data and "on" not in data:
+        data["on"] = data.pop(True)
+    return data
 
 
 def test_release_workflow_has_valid_yaml_and_wires_the_packages(workflow):
@@ -255,6 +258,7 @@ def test_publish_step_recovers_drafts_and_skips_published_releases(
             "TZ": "UTC",
             "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
         },
+        check=False,
     )
     if release_state == "wrong-tag":
         assert result.returncode == 1 and b"instead of" in result.stdout

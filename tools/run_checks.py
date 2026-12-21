@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Run independent `make check` lanes in parallel while serializing `.kb/lock` readers."""
 
 from __future__ import annotations
@@ -9,12 +8,18 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
+CommandStep = tuple[str, list[str]]
+CommandOutcome = tuple[str, list[str], int, str, str]
 
 
-def _run_command(label, argv):
-    result = subprocess.run(
+def _run_command(label: str, argv: list[str]) -> CommandOutcome:
+    result = subprocess.run(  # noqa: S603
         argv,
         cwd=ROOT,
         capture_output=True,
@@ -24,8 +29,8 @@ def _run_command(label, argv):
     return label, argv, result.returncode, result.stdout, result.stderr
 
 
-def _run_sequence(steps):
-    results = []
+def _run_sequence(steps: Sequence[CommandStep]) -> list[CommandOutcome]:
+    results: list[CommandOutcome] = []
     for label, argv in steps:
         outcome = _run_command(label, argv)
         results.append(outcome)
@@ -34,7 +39,7 @@ def _run_sequence(steps):
     return results
 
 
-def _emit(outcome):
+def _emit(outcome: CommandOutcome) -> int:
     label, argv, returncode, stdout, stderr = outcome
     print(f"check[{label}]: {' '.join(argv)}", flush=True)
     if stdout:
@@ -50,7 +55,12 @@ def _emit(outcome):
     return returncode
 
 
-def build_lanes(python_cmd, uv_cmd, node_cmd, romviz_output):
+def build_lanes(
+    python_cmd: str,
+    uv_cmd: str,
+    node_cmd: str,
+    romviz_output: str,
+) -> tuple[list[CommandStep], list[CommandStep], list[CommandStep]]:
     py = shlex.split(python_cmd)
     uv = shlex.split(uv_cmd)
     node = shlex.split(node_cmd)
@@ -103,7 +113,7 @@ def build_lanes(python_cmd, uv_cmd, node_cmd, romviz_output):
     return graph_lane, docker_lane, offline_checks
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--python", default="uv run python")
     parser.add_argument("--uv", default="uv")

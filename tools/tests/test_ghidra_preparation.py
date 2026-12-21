@@ -13,8 +13,7 @@ from kb import ghidra_preparation as prep
 from kb import repo
 
 
-@pytest.fixture
-def prepared_root(tmp_path):
+def make_prepared_root(tmp_path):
     root = tmp_path / "repo"
     (root / "rom-images/T1").mkdir(parents=True)
     data = bytearray(b"\x00\x09" * 256)
@@ -77,9 +76,20 @@ def prepared_root(tmp_path):
     return root, image
 
 
+@pytest.fixture
+def prepared_root(tmp_path):
+    return make_prepared_root(tmp_path)
+
+
+def _require_plan(layout, root):
+    plan = prep.plan(layout, root)
+    assert plan is not None
+    return plan
+
+
 def test_plan_is_read_only_and_binds_primary_scripts(prepared_root):
     root, _ = prepared_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     assert plan.layout == "t1"
     assert plan.seeds[0].entry == 0x100
     assert plan.seeds[0].fragments[0].entry == 0x104
@@ -103,6 +113,7 @@ def dispatch_root(prepared_root):
     catalog = root / repo.CATALOG
     catalog.write_text(catalog.read_text().replace(old, digest))
     path = root / prep.SEEDS / "t1.toml"
+    dispatch_digest = hashlib.sha256(image[0x40:0x46] + image[0x90:0x94]).hexdigest()
     path.write_text(
         path.read_text().replace(old, digest)
         + (
@@ -111,7 +122,7 @@ def dispatch_root(prepared_root):
             f'former_instruction_sha256 = "{hashlib.sha256(image[0x80:0x94]).hexdigest()}"\n'
             'targets = ["00000042", "00000090"]\n'
             'ranges = [["00000040", "00000046"], ["00000090", "00000094"]]\n'
-            f'instruction_sha256 = "{hashlib.sha256(image[0x40:0x46] + image[0x90:0x94]).hexdigest()}"\n'
+            f'instruction_sha256 = "{dispatch_digest}"\n'
         )
     )
     return root, image
@@ -119,7 +130,7 @@ def dispatch_root(prepared_root):
 
 def test_dispatch_contract_binds_exact_data_targets_and_disjoint_code(dispatch_root, tmp_path):
     root, image = dispatch_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     [dispatch] = plan.dispatches
     assert dispatch.targets == (0x42, 0x90)
     assert dispatch.sites == {0x40, 0x42, 0x44, 0x90, 0x92}
@@ -214,7 +225,7 @@ def test_dispatch_export_rejects_executable_data_missing_flow_and_foreign_owners
     dispatch_root, tmp_path, mutation
 ):
     root, _ = dispatch_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     output = tmp_path / "dispatch-export"
     dispatch_export(plan, output)
     prep.check_exports(plan, output, root)
@@ -297,17 +308,17 @@ def test_foreign_registry_is_not_silently_ignored(prepared_root):
 
 def test_changed_primary_input_changes_the_direct_cache_binding(prepared_root):
     root, _ = prepared_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     path = root / repo.GHIDRA_SCRIPTS / "RecoverFuncs.java"
     path.write_text("changed strict recovery\n")
-    after = prep.plan("t1", root)
+    after = _require_plan("t1", root)
     assert after.digest != plan.digest
     assert after.inputs[str(path.relative_to(root))] != plan.inputs[str(path.relative_to(root))]
 
 
 def test_session_plan_prepares_before_outputs_and_seals_after_them(prepared_root, tmp_path):
     root, _ = prepared_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     wire, receipt = tmp_path / "plan.tsv", tmp_path / "receipt.json"
     prep.write_plan(plan, wire, root)
     text = wire.read_text()
@@ -342,7 +353,7 @@ def receipt_of(plan, outputs):
 
 def test_receipt_refuses_successful_process_without_semantic_completion(prepared_root, tmp_path):
     root, _ = prepared_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     receipt = tmp_path / "receipt.json"
     output = tmp_path / "funcs.csv"
     output.write_text("addr\n00000100\n")
@@ -369,7 +380,7 @@ def test_receipt_refuses_successful_process_without_semantic_completion(prepared
 
 def test_receipt_does_not_accept_partial_output_sets(prepared_root, tmp_path):
     root, _ = prepared_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     output = tmp_path / "funcs.csv"
     output.write_text("a\n")
     receipt = tmp_path / "receipt.json"
@@ -402,9 +413,11 @@ def test_directory_promotion_copies_before_touching_accepted_target(tmp_path):
     source.mkdir()
     target.mkdir()
     (target / "value").write_text("accepted")
-    with patch.object(prep.shutil, "copytree", side_effect=OSError("copy failure")):
-        with pytest.raises(OSError, match="copy failure"):
-            prep.promote_directory(source, target)
+    with (
+        patch.object(prep.shutil, "copytree", side_effect=OSError("copy failure")),
+        pytest.raises(OSError, match="copy failure"),
+    ):
+        prep.promote_directory(source, target)
     assert (target / "value").read_text() == "accepted"
 
 
@@ -421,7 +434,7 @@ def test_directory_promotion_accepts_a_complete_verified_replacement(tmp_path):
 
 def test_prepared_export_requires_body_sites_references_and_entry_limits(prepared_root, tmp_path):
     root, _ = prepared_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     output = tmp_path / "export"
     output.mkdir()
     seed = plan.seeds[0]
@@ -528,14 +541,16 @@ def test_malformed_registry_arrays_fail_with_a_data_error(prepared_root, key, va
     def loads(text, *args, **kwargs):
         return document if text == path.read_text() else original(text, *args, **kwargs)
 
-    with patch.object(prep.tomllib, "loads", side_effect=loads):
-        with pytest.raises(KbError, match="array of tables"):
-            prep.plan("t1", root)
+    with (
+        patch.object(prep.tomllib, "loads", side_effect=loads),
+        pytest.raises(KbError, match="array of tables"),
+    ):
+        prep.plan("t1", root)
 
 
 def test_kept_wire_and_receipt_bind_the_full_session_contract(prepared_root, tmp_path):
     root, _ = prepared_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     wire, receipt = tmp_path / "wire.tsv", tmp_path / "receipt.json"
     output = tmp_path / "funcs.csv"
     output.write_text("addr\n00000100\n")
@@ -553,7 +568,7 @@ def test_kept_wire_and_receipt_bind_the_full_session_contract(prepared_root, tmp
 
 def test_previous_session_receipt_cannot_seal_another_run(prepared_root, tmp_path):
     root, _ = prepared_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     wire, receipt = tmp_path / "wire.tsv", tmp_path / "receipt.json"
     output = tmp_path / "funcs.csv"
     output.write_text("addr\n00000100\n")
@@ -572,7 +587,7 @@ def test_nonobject_receipt_is_a_data_refusal(prepared_root, tmp_path, text):
     receipt = tmp_path / "receipt.json"
     receipt.write_text(text)
     with pytest.raises(KbError, match="not an object"):
-        prep.verify_receipt(prep.plan("t1", root), receipt, ["funcs.csv"])
+        prep.verify_receipt(_require_plan("t1", root), receipt, ["funcs.csv"])
 
 
 def test_promotion_failure_without_old_output_does_not_create_a_partial_target(tmp_path):
@@ -594,7 +609,7 @@ def test_promotion_failure_without_old_output_does_not_create_a_partial_target(t
 
 def test_raw_stage_requires_an_independent_receipt_for_every_session(prepared_root, tmp_path):
     root, _ = prepared_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     groups = [("funcs.csv", "calls.csv"), ("accessors.100.csv",), ("accessors.104.csv",)]
     for number, outputs in enumerate(groups, 1):
         files = [tmp_path / name for name in outputs]
@@ -616,7 +631,7 @@ def test_raw_stage_requires_an_independent_receipt_for_every_session(prepared_ro
 
 def test_raw_stage_cannot_bind_changed_builder_to_retained_outputs(prepared_root, tmp_path):
     root, _ = prepared_root
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     output = tmp_path / "funcs.csv"
     output.write_text("sealed output\n")
     wire, receipt = tmp_path / "preparation-1.tsv", tmp_path / "preparation-1.json"
@@ -627,7 +642,7 @@ def test_raw_stage_cannot_bind_changed_builder_to_retained_outputs(prepared_root
     builder = root / "tools/ghidra/decompile.py"
     builder.write_text("changed primary builder\n")
     with pytest.raises(KbError, match="stale or unsuccessful"):
-        prep.verify_stage(prep.plan("t1", root), tmp_path, [(output.name,)], root)
+        prep.verify_stage(_require_plan("t1", root), tmp_path, [(output.name,)], root)
 
 
 def test_a_seed_without_fragments_joins_nothing(prepared_root):
@@ -637,7 +652,7 @@ def test_a_seed_without_fragments_joins_nothing(prepared_root):
     start = text.index("[[seed.fragment]]")
     registry.write_text(text[:start] + text[text.index("[[pin]]") :])
     (root / prep.MERGES / "t1.csv").write_text("entry,fragment,note\n")
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     assert plan.seeds[0].fragments == ()
     assert plan.joins == ()
 
@@ -668,7 +683,7 @@ def test_a_reviewed_call_of_another_seed_reaches_a_seed_entry(prepared_root):
         '\n[[reference]]\nowner = "00000100"\nsite = "00000106"\n'
         'target = "00000108"\ntype = "call"\n',
     )
-    plan = prep.plan("t1", root)
+    plan = _require_plan("t1", root)
     assert [seed.entry for seed in plan.seeds] == [0x100, 0x108]
     assert (0x100, 0x106, 0x108, "call") in plan.references
 
@@ -677,10 +692,14 @@ def test_a_reviewed_call_of_another_seed_reaches_a_seed_entry(prepared_root):
     "reference",
     [
         "",
-        '\n[[reference]]\nowner = "00000100"\nsite = "00000106"\n'
-        'target = "00000108"\ntype = "read"\n',
-        '\n[[reference]]\nowner = "00000108"\nsite = "0000010a"\n'
-        'target = "00000108"\ntype = "call"\n',
+        (
+            '\n[[reference]]\nowner = "00000100"\nsite = "00000106"\n'
+            'target = "00000108"\ntype = "read"\n'
+        ),
+        (
+            '\n[[reference]]\nowner = "00000108"\nsite = "0000010a"\n'
+            'target = "00000108"\ntype = "call"\n'
+        ),
     ],
     ids=["no reference", "read reference", "own call"],
 )
@@ -720,7 +739,7 @@ def test_tracked_seed_registry_holds_family_bytes(path):
     """Every pin, seed entry, and cited site of a registry lies in the exact
     ranges of its family, whose member images carry the pinned bytes."""
     root = Path(__file__).resolve().parents[2]
-    plan = prep.plan(path.stem, root)
+    plan = _require_plan(path.stem, root)
     families = tomllib.loads((root / repo.HOMOLOGY).read_text())["family"]
     family = next(
         item for item in families.values() if plan.image in item.get("layouts", {}).values()
@@ -745,7 +764,7 @@ def test_tracked_seed_registry_holds_family_bytes(path):
 
 def test_preparation_plan_ignores_parked_rows_and_unrelated_families(prepared_root, tmp_path):
     root, image = prepared_root
-    before = prep.plan("t1", root)
+    before = _require_plan("t1", root)
     assert prep.CATALOG_INPUT in before.inputs
     assert prep.HOMOLOGY_INPUT in before.inputs
     assert repo.CATALOG.as_posix() not in before.inputs
@@ -753,14 +772,13 @@ def test_preparation_plan_ignores_parked_rows_and_unrelated_families(prepared_ro
 
     # Adding a parked ROM to roms.csv leaves plan digest and inputs identical.
     catalog = root / repo.CATALOG
-    lines = catalog.read_text().splitlines()
     digest = hashlib.sha256(image).hexdigest()
     catalog.write_text(
         "path,rom,stage,sha256,note\n"
         f"T1/T1.bin,T1,active,{digest},synthetic\n"
         f"PK01A/PK01A.bin,PK01A,parked,{'0' * 64},parked\n"
     )
-    after_parked = prep.plan("t1", root)
+    after_parked = _require_plan("t1", root)
     assert after_parked.digest == before.digest
     assert after_parked.inputs == before.inputs
 
@@ -772,7 +790,7 @@ def test_preparation_plan_ignores_parked_rows_and_unrelated_families(prepared_ro
         '[family.other]\nkind = "distinct-code"\nmembers = ["T2"]\ncanonical = "T2"\n'
         'mcu = "SH7059"\nsame_address_inheritance = false\nlayouts = { t2 = "T2" }\n'
     )
-    after_homology = prep.plan("t1", root)
+    after_homology = _require_plan("t1", root)
     assert after_homology.digest == before.digest
     assert after_homology.inputs == before.inputs
 

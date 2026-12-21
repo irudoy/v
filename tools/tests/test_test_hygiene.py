@@ -118,7 +118,8 @@ def test_kb_tests_scope_real_model_levels_and_homology_checks():
                     ):
                         rel = path.relative_to(ROOT)
                         violations.append(
-                            f"{rel}:{node.lineno} {fn.name}: {callee}(...) on the real KB model must pass subjects=..."
+                            f"{rel}:{node.lineno} {fn.name}: {callee}(...) on the real KB model "
+                            "must pass subjects=..."
                         )
     assert not violations, "\n".join(violations)
 
@@ -133,7 +134,8 @@ def test_kb_tests_do_not_add_unreferenced_byte_flip_mutation_matrices():
             ):
                 rel = path.relative_to(ROOT)
                 violations.append(
-                    f"{rel}:{node.lineno}: {node.name} looks like an unreferenced byte-flip mutation test"
+                    f"{rel}:{node.lineno}: {node.name} looks like an unreferenced "
+                    "byte-flip mutation test"
                 )
     assert not violations, "\n".join(violations)
 
@@ -152,7 +154,8 @@ def test_road_log_record_tests_carry_hardware_record_marker():
         if (is_record_file or references_road_logs) and not _has_hardware_record_marker(tree):
             rel = path.relative_to(ROOT)
             violations.append(
-                f"{rel}: road-log/hardware record audit must be marked with pytest.mark.hardware_record"
+                f"{rel}: road-log/hardware record audit must be marked with "
+                "pytest.mark.hardware_record"
             )
     assert not violations, "\n".join(violations)
 
@@ -170,7 +173,7 @@ def test_tests_do_not_duplicate_make_check_via_subprocess():
             if not node.args:
                 continue
             argv = _string_list(node.args[0])
-            if not argv:
+            if argv is None or not argv:
                 continue
             duplicates_gate = (
                 argv[:2] == ["make", "check"]

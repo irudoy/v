@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import json
 import struct
-from pathlib import Path
-
-import pytest
+from typing import TYPE_CHECKING
 
 from tools import consult_kb
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    import pytest
 
 
 def test_c3p_enc_roundtrip_all_padding_lengths() -> None:
@@ -126,7 +129,8 @@ def test_build_and_query_synthetic_kb(tmp_path: Path, capsys: pytest.CaptureFixt
     )
     (auth / "Vehicles.enc").write_bytes(
         consult_kb.encode_c3p_enc(
-            b'<vehicles><type_name code="V36"><vehicle_release diag_code="VI_418" release_year="2007" '
+            b'<vehicles><type_name code="V36">'
+            b'<vehicle_release diag_code="VI_418" release_year="2007" '
             b'release_month="01" market="1" country="JPN" prod_code="418"/></type_name></vehicles>'
         )
     )

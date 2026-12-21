@@ -16,7 +16,7 @@ INPUTS = (
 )
 
 
-def fingerprint(directory=TOOL):
+def fingerprint(directory: Path | str = TOOL) -> str:
     digest = hashlib.sha256()
     for name in INPUTS:
         content = (Path(directory) / name).read_bytes()
@@ -25,7 +25,7 @@ def fingerprint(directory=TOOL):
     return "sha256:" + digest.hexdigest()
 
 
-def label(directory=TOOL):
+def label(directory: Path | str = TOOL) -> str:
     """Return the `docker build --label` value for the current inputs."""
     return LABEL + "=" + fingerprint(directory)
 

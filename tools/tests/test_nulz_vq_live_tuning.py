@@ -3,19 +3,19 @@
 from __future__ import annotations
 
 import importlib
-import json
 import struct
 import sys
 import types
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
+from typing import Any
 
 import pytest
 
 from patches import live_tuning as lt_patch
 from tools.logs import live_tuning_protocol as ltp
-from tools.mapkit import build_rom_defs, rom_defs_pack
+from tools.mapkit import rom_defs_pack
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
@@ -24,6 +24,14 @@ ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
 # ---------------------------------------------------------------------------
 # Lightweight nulz.sdk + RomSession test harness (no external studio dep)
 # ---------------------------------------------------------------------------
+
+
+class _StubModule(types.ModuleType):
+    def __getattr__(self, name: str) -> Any:
+        raise AttributeError(name)
+
+    def __setattr__(self, name: str, value: Any) -> None:
+        super().__setattr__(name, value)
 
 
 def _ensure_nulz_sdk(monkeypatch: pytest.MonkeyPatch):
@@ -59,7 +67,7 @@ def _ensure_nulz_sdk(monkeypatch: pytest.MonkeyPatch):
         length: int
         state: str = "active"
         detail: str = ""
-        protocol_meta: dict = field(default_factory=dict)
+        protocol_meta: dict[str, Any] = field(default_factory=dict)
 
     @dataclass(frozen=True)
     class LiveTuningRomMeta:
@@ -68,7 +76,7 @@ def _ensure_nulz_sdk(monkeypatch: pytest.MonkeyPatch):
         capabilities: tuple[str, ...] = ()
         bus_coexistence: str = "shared"
         safety_semantics: str = "volatile_ram_overlay"
-        protocol_meta: dict = field(default_factory=dict)
+        protocol_meta: dict[str, Any] = field(default_factory=dict)
 
         def contains_rom_range(self, addr: int, length: int) -> bool:
             return length > 0 and any(
@@ -80,8 +88,8 @@ def _ensure_nulz_sdk(monkeypatch: pytest.MonkeyPatch):
         live_tunable: bool = False
         mode: str = "flash_only"
         axis_mono: str | None = None
-        context_selector: dict = field(default_factory=dict)
-        protocol_meta: dict = field(default_factory=dict)
+        context_selector: dict[str, Any] = field(default_factory=dict)
+        protocol_meta: dict[str, Any] = field(default_factory=dict)
 
         @property
         def is_live_tunable(self) -> bool:
@@ -102,8 +110,8 @@ def _ensure_nulz_sdk(monkeypatch: pytest.MonkeyPatch):
         def active_allocation_count(self) -> int:
             return len(self.allocations)
 
-    nulz_pkg = types.ModuleType("nulz")
-    sdk_mod = types.ModuleType("nulz.sdk")
+    nulz_pkg = _StubModule("nulz")
+    sdk_mod = _StubModule("nulz.sdk")
     sdk_mod.LiveAllocationItem = LiveAllocationItem
     sdk_mod.LiveResourceUsage = LiveResourceUsage
     sdk_mod.LiveSyncState = LiveSyncState
@@ -115,7 +123,7 @@ def _ensure_nulz_sdk(monkeypatch: pytest.MonkeyPatch):
     nulz_pkg.sdk = sdk_mod
     monkeypatch.setitem(sys.modules, "nulz", nulz_pkg)
     monkeypatch.setitem(sys.modules, "nulz.sdk", sdk_mod)
-    protocols_stub = types.ModuleType("tools.nulz_vq_plugin.protocols")
+    protocols_stub = _StubModule("tools.nulz_vq_plugin.protocols")
     protocols_stub.VQ_DEFAULT_CAN_ID = 0x6F0
     monkeypatch.setitem(sys.modules, "tools.nulz_vq_plugin.protocols", protocols_stub)
     return sdk_mod
@@ -189,7 +197,7 @@ class _FakeRomSession:
         self.definition = definition
         self.stock_bytes = bytes(image)
         self.working = bytearray(image)
-        self._listeners: list = []
+        self._listeners: list[Any] = []
 
     def add_transaction_listener(self, listener) -> None:
         if listener not in self._listeners:
@@ -246,11 +254,11 @@ class _ModelTransport:
 
     def unlock(self, key: int, mode: int = ltp.UNLOCK_MODE_UNLOCK) -> int:
         _, status, _ = self._send(ltp.build_unlock(key, mode))
-        return status
+        return int(status)
 
     def revert_all(self) -> int:
         _, status, _ = self._send(ltp.build_revert_all())
-        return status
+        return int(status)
 
     def map_slot(
         self,
@@ -264,65 +272,65 @@ class _ModelTransport:
         assert initial_bytes is None
         _, st, _ = self._send(ltp.build_map_prep(slot, rom_addr, flags | ltp.MAP_FLAG_COPY_FLASH))
         if st != ltp.Status.OK:
-            return st
+            return int(st)
         _, st, _ = self._send(ltp.build_map_commit(slot, pool_off, length))
-        return st
+        return int(st)
 
     def unmap_slot(self, slot: int) -> int:
         _, st, _ = self._send(ltp.build_unmap(slot))
-        return st
+        return int(st)
 
     def write_small(self, pool_off: int, data: bytes, seq: int) -> int:
         val = data[0] if len(data) == 1 else int.from_bytes(data, "big")
         _, st, _ = self._send(ltp.build_write_small(pool_off, val, width=len(data), seq=seq))
-        return st
+        return int(st)
 
     def write_staging(self, slot: int, pool_off: int, data: bytes) -> int:
         _, st, _ = self._send(
             ltp.build_stream_set(pool_off, len(data), mode=ltp.STREAM_MODE_STAGING)
         )
         if st != ltp.Status.OK:
-            return st
+            return int(st)
         crc = 0xFFFF
         for idx, pos in enumerate(range(0, len(data), 4)):
             chunk = data[pos : pos + 4]
             crc = ltp.crc16_ccitt_false_update(crc, chunk)
             _, st, _ = self._send(ltp.build_stream_data(idx & 0xFF, chunk))
             if st != ltp.Status.OK:
-                return st
+                return int(st)
         _, st, _ = self._send(
             ltp.build_stream_commit(crc, slot=slot, commit_mode=ltp.COMMIT_MODE_STAGING)
         )
-        return st
+        return int(st)
 
     def write_ping_pong(self, slot: int, new_pool_off: int, data: bytes) -> int:
         _, st, _ = self._send(
             ltp.build_stream_set(new_pool_off, len(data), mode=ltp.STREAM_MODE_INACTIVE_POOL)
         )
         if st != ltp.Status.OK:
-            return st
+            return int(st)
         crc = 0xFFFF
         for idx, pos in enumerate(range(0, len(data), 4)):
             chunk = data[pos : pos + 4]
             crc = ltp.crc16_ccitt_false_update(crc, chunk)
             _, st, _ = self._send(ltp.build_stream_data(idx & 0xFF, chunk))
             if st != ltp.Status.OK:
-                return st
+                return int(st)
         _, st, _ = self._send(
             ltp.build_stream_commit(crc, slot=slot, commit_mode=ltp.COMMIT_MODE_PING_PONG)
         )
-        return st
+        return int(st)
 
     def scalar_set(self, scalar_id: int, sub_off: int, data: bytes, seq: int) -> int:
         val = data[0] if len(data) == 1 else int.from_bytes(data, "big")
         _, st, _ = self._send(
             ltp.build_scalar_set(scalar_id, sub_off, val, width=len(data), seq=seq)
         )
-        return st
+        return int(st)
 
     def scalar_revert(self, scalar_id: int) -> int:
         _, st, _ = self._send(ltp.build_scalar_revert(scalar_id))
-        return st
+        return int(st)
 
     def read_bytes(self, region: int, offset: int, length: int) -> bytes:
         out = bytearray()

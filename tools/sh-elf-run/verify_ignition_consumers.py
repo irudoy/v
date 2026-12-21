@@ -1,13 +1,15 @@
 """Execute redirected ignition lookup consumers against the composed patch image."""
 
 import os
+from collections.abc import Mapping
 from pathlib import Path
+from typing import Any
 
 import verify_map_switching as base
 from elf_storage_layout import require_separate_storage
 
 from patches import ignition_literal_consumers as contract
-from patches import rom_address_profiles
+from patches import rom_address_profiles, runtime_targets
 
 TOOL_DIR = Path(__file__).resolve().parent
 HEADER = "ignition-consumer-cases.h"
@@ -38,7 +40,7 @@ FAMILIES = (
 RETURN_BOUNDARY = bytes.fromhex("57f6472a000b0009")
 
 
-def declaration(target):
+def declaration(target: runtime_targets.RuntimeTarget) -> dict[str, Any]:
     binding = contract.binding_for_rom(target.rom)
     if target.map_layout.variant != binding.variant:
         raise ValueError(f"{target.rom}: the ignition consumer gate requires the exact map variant")
@@ -51,20 +53,22 @@ def declaration(target):
     image = bytes(target.stock_image.data)
     contract.require_consumers(image, rom=target.rom)
     contract.paired_state_loads(image, binding.state_bases, binding.state_literals, rom=target.rom)
-    families = []
+    families: list[dict[str, Any]] = []
     for key in FAMILIES:
         family = target.map_layout.family_by_key[key]
         families.append(
-            dict(
-                canonical=family.canonical_address,
-                pointers=family.pointer_table,
-                slots=family.all_slot_addresses,
-            )
+            {
+                "canonical": family.canonical_address,
+                "pointers": family.pointer_table,
+                "slots": family.all_slot_addresses,
+            }
         )
     by_address = {family["canonical"]: index for index, family in enumerate(families)}
     if len(by_address) != len(FAMILIES) or any(len(family["slots"]) != 5 for family in families):
         raise ValueError("the ignition consumers need distinct complete slot families")
-    windows, pools, stock_spans = [], set(), set()
+    windows: list[dict[str, Any]] = []
+    pools: set[int] = set()
+    stock_spans: set[tuple[int, int]] = set()
     rows = (
         (binding.consumers, binding.axes, binding.lookup, adapter),
         (binding.state_consumers, binding.state_axes, binding.state_lookup, state_adapter),
@@ -81,38 +85,38 @@ def declaration(target):
                 stock_spans.update((at, at + 4) for at in operands)
                 continue
             windows.append(
-                dict(
-                    entry=row.start,
-                    load=row.load,
-                    call=row.call,
-                    end=row.end,
-                    literal=row.literal,
-                    table=row.table,
-                    axis6=axis6,
-                    axis5=axis5,
-                    stock=stock,
-                    adapter=entry,
-                    target_register=row.register,
-                    family=len(families) if reference else by_address[row.table],
-                    overwrites_fifth=int(row.stack_store is not None),
-                )
+                {
+                    "entry": row.start,
+                    "load": row.load,
+                    "call": row.call,
+                    "end": row.end,
+                    "literal": row.literal,
+                    "table": row.table,
+                    "axis6": axis6,
+                    "axis5": axis5,
+                    "stock": stock,
+                    "adapter": entry,
+                    "target_register": row.register,
+                    "family": len(families) if reference else by_address[row.table],
+                    "overwrites_fifth": int(row.stack_store is not None),
+                }
             )
             pools.update(operands)
     windows.sort(key=lambda window: window["entry"])
-    return dict(
-        windows=windows,
-        families=families,
-        selector=target.map_layout.ram.selector.start,
-        stack_r7_displacement=binding.stack_r7_displacement,
-        source=STOCK_SOURCES[target.rom],
-        stock_lookups=(binding.state_lookup, binding.lookup),
-        code=tuple((window["entry"], window["end"]) for window in windows),
-        pools=tuple(sorted(pools)),
-        stock_spans=tuple(sorted(stock_spans)),
-    )
+    return {
+        "windows": windows,
+        "families": families,
+        "selector": target.map_layout.ram.selector.start,
+        "stack_r7_displacement": binding.stack_r7_displacement,
+        "source": STOCK_SOURCES[target.rom],
+        "stock_lookups": (binding.state_lookup, binding.lookup),
+        "code": tuple((window["entry"], window["end"]) for window in windows),
+        "pools": tuple(sorted(pools)),
+        "stock_spans": tuple(sorted(stock_spans)),
+    }
 
 
-def render_header(declared):
+def render_header(declared: Mapping[str, Any]) -> str:
     rows = [
         "/* Input bindings for the composed ignition lookup consumers. */",
         f"#define C5_SELECTOR_ADDRESS 0x{declared['selector']:08x}U",
@@ -139,13 +143,20 @@ def render_header(declared):
         "family",
         "overwrites_fifth",
     )
-    for window in declared["windows"]:
-        rows.append("    {" + ",".join(f"0x{window[key]:x}U" for key in fields) + "},")
+    rows.extend(
+        "    {" + ",".join(f"0x{window[key]:x}U" for key in fields) + "},"
+        for window in declared["windows"]
+    )
     rows.extend(("};", ""))
     return "\n".join(rows)
 
 
-def require_reconstruction(declared, image, directory, source):
+def require_reconstruction(
+    declared: Mapping[str, Any],
+    image: bytes,
+    directory: Path,
+    source: Path,
+) -> None:
     """Independently assemble every executed stock call window and its pools."""
     spans = (*declared["code"], *((at, at + 4) for at in declared["pools"]))
     origin = min(start for start, end in spans) & ~3
@@ -182,7 +193,7 @@ def require_reconstruction(declared, image, directory, source):
             raise ValueError(f"ignition consumer reconstruction differs at {start:#x}..{end:#x}")
 
 
-def assemble_callee(source, address, directory):
+def assemble_callee(source: Path, address: int, directory: Path) -> bytes:
     stem = directory / f"callee-{address:08x}"
     base.run_command(
         [
@@ -220,7 +231,33 @@ def assemble_callee(source, address, directory):
     return stem.with_suffix(".raw").read_bytes()
 
 
-def prepare_fixture(declared, image, baseline, callee_stubs):
+def _verify_fixture_invariants(
+    declared: Mapping[str, Any],
+    image: bytes,
+    fixture: bytearray,
+) -> None:
+    for start, end in declared["code"]:
+        if fixture[start:end] != image[start:end]:
+            raise ValueError("the ignition fixture changes a consumer instruction under test")
+    for start, end in declared.get("stock_spans", ()):
+        if fixture[start:end] != image[start:end]:
+            raise ValueError(
+                "the ignition fixture changes the unhooked reference consumer or its pool"
+            )
+    for window in declared["windows"]:
+        at = window["literal"]
+        if fixture[at : at + 4] != window["adapter"].to_bytes(4, "big"):
+            raise ValueError(
+                "the ignition consumer does not use its actual composed adapter literal"
+            )
+
+
+def prepare_fixture(
+    declared: Mapping[str, Any],
+    image: bytes,
+    baseline: bytes,
+    callee_stubs: Mapping[int, bytes],
+) -> bytes:
     fixture = bytearray(baseline)
     code = declared["code"]
     pools = tuple((at, at + 4) for at in declared["pools"])
@@ -244,24 +281,11 @@ def prepare_fixture(declared, image, baseline, callee_stubs):
                 "an unchanged lookup stub overlaps instructions or operands under test"
             )
         fixture[address:end] = data
-    for start, end in code:
-        if fixture[start:end] != image[start:end]:
-            raise ValueError("the ignition fixture changes a consumer instruction under test")
-    for start, end in stock_spans:
-        if fixture[start:end] != image[start:end]:
-            raise ValueError(
-                "the ignition fixture changes the unhooked reference consumer or its pool"
-            )
-    for window in declared["windows"]:
-        at = window["literal"]
-        if fixture[at : at + 4] != window["adapter"].to_bytes(4, "big"):
-            raise ValueError(
-                "the ignition consumer does not use its actual composed adapter literal"
-            )
+    _verify_fixture_invariants(declared, image, fixture)
     return bytes(fixture)
 
 
-def execution_timeout():
+def execution_timeout() -> int:
     name = "VQ_SH_ELF_STOCK_TIMEOUT_SECONDS"
     value = os.environ.get(name, "120")
     if value not in ("120", "240"):
@@ -269,7 +293,11 @@ def execution_timeout():
     return int(value)
 
 
-def verify(target, baseline_fixture, directory):
+def verify(
+    target: runtime_targets.RuntimeTarget,
+    baseline_fixture: bytes,
+    directory: Path | str,
+) -> str:
     """Run all declared consumers with their independent C state assertions."""
     directory = Path(directory) / "ignition-literal-consumers"
     directory.mkdir()
@@ -345,7 +373,10 @@ def verify(target, baseline_fixture, directory):
         ):
             raise ValueError("an ignition consumer source changes during execution")
     count = len(declared["windows"]) * len(SELECTORS) * len(INPUTS)
-    marker = f"VQ_SH_ELF_IGNITION_LITERAL_CONSUMERS status=PASS cases={count} windows={len(declared['windows'])}"
+    marker = (
+        f"VQ_SH_ELF_IGNITION_LITERAL_CONSUMERS status=PASS "
+        f"cases={count} windows={len(declared['windows'])}"
+    )
     if result.stdout.splitlines() != [marker]:
         raise ValueError("the ignition consumer gate lacks its unique complete terminal marker")
     return marker

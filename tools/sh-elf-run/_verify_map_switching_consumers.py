@@ -8,10 +8,16 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING, Protocol, cast
 
 from patches import apply_map_switching, target_symbols
 from patches import map_switching_assembly as assembly_model
 from patches import map_switching_layout as layout_model
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
+
+    from patches import map_switching_compose as composer
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL_DIR = Path(__file__).resolve().parent
@@ -59,29 +65,63 @@ NM = "sh-elf-nm"
 OBJDUMP = "sh-elf-objdump"
 
 
+class _SpanLike(Protocol):
+    @property
+    def start(self) -> int: ...
+
+    @property
+    def size(self) -> int: ...
+
+
+class _AssemblyUnitLike(Protocol):
+    @property
+    def key(self) -> str: ...
+
+    @property
+    def source(self) -> str: ...
+
+    @property
+    def span(self) -> _SpanLike: ...
+
+    @property
+    def fill(self) -> int: ...
+
+
+class _RunCommandFn(Protocol):
+    def __call__(  # noqa: PLR0913
+        self,
+        command: Sequence[str | Path],
+        *,
+        cwd: Path | str | None = None,
+        input_text: str | None = None,
+        expected_returncode: int = 0,
+        timeout: int = 60,
+        env: Mapping[str, str] | None = None,
+    ) -> subprocess.CompletedProcess[str]: ...
+
+
 class VerificationError(RuntimeError):
     """Raised when a tool or an executable verification contract fails."""
 
 
-def run_command(
-    command,
+def run_command(  # noqa: PLR0913
+    command: Sequence[str | Path],
     *,
-    cwd=None,
-    input_text=None,
-    expected_returncode=0,
-    timeout=60,
-    env=None,
-):
+    cwd: Path | str | None = None,
+    input_text: str | None = None,
+    expected_returncode: int = 0,
+    timeout: int = 60,
+    env: Mapping[str, str] | None = None,
+) -> subprocess.CompletedProcess[str]:
     """Run one command and return its completed process or raise."""
     display = " ".join(str(item) for item in command)
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603
             [str(item) for item in command],
             cwd=cwd,
             input=input_text,
             text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             timeout=timeout,
             check=False,
             env=env,
@@ -101,14 +141,14 @@ def run_command(
     return result
 
 
-def _active_run_command():
+def _active_run_command() -> _RunCommandFn:
     facade = sys.modules.get("verify_map_switching")
     if facade is not None and hasattr(facade, "run_command"):
-        return facade.run_command
+        return cast("_RunCommandFn", facade.run_command)
     return run_command
 
 
-def preprocess_gnu_source(source):
+def preprocess_gnu_source(source: str) -> str:
     """Translate the small Ghidra source dialect to GNU assembler syntax.
 
     Expands C ``.include "*.h"`` headers while leaving GNU ``.equ`` symbol
@@ -134,14 +174,21 @@ def preprocess_gnu_source(source):
     return "\n".join(result) + "\n"
 
 
-def _source_value(statement):
+def _source_value(statement: assembly_model.SourceStatement) -> int:
     values = [item.strip() for item in statement.text.split(",")]
     if len(values) != 1:
         raise VerificationError(f"expected one value at {statement.address:#x}: {statement.text}")
     return int(values[0].replace("_", ""), 0)
 
 
-def assemble_unit(unit, parsed, build_dir, source_text=None, *, rom="JK08A"):
+def assemble_unit(
+    unit: _AssemblyUnitLike,
+    parsed: assembly_model.ParsedSource,
+    build_dir: Path,
+    source_text: str | None = None,
+    *,
+    rom: str = "JK08A",
+) -> bytes:
     """Assemble one source with GNU ``sh-elf-as`` and its ``.equ`` symbol header."""
     run_cmd = _active_run_command()
     source_path = ROOT / "patches" / unit.source
@@ -189,17 +236,25 @@ def assemble_unit(unit, parsed, build_dir, source_text=None, *, rom="JK08A"):
     return bytes(blob)
 
 
-def assemble_all_units(layout, parsed_by_unit, build_dir, verbose=False):
+def assemble_all_units(
+    layout: layout_model.Layout,
+    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    build_dir: Path,
+    *,
+    verbose: bool = False,
+) -> dict[str, bytes]:
     """Build all units independently and require tracked payload identity."""
     tracked = apply_map_switching.load_payloads(layout)
-    assembled = {}
+    assembled: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         blob = assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
         digest = hashlib.sha256(blob).hexdigest()
         if blob != tracked[unit.key]:
             first = next(
                 index
-                for index, (actual, expected) in enumerate(zip(blob, tracked[unit.key]))
+                for index, (actual, expected) in enumerate(
+                    zip(blob, tracked[unit.key], strict=False)
+                )
                 if actual != expected
             )
             raise VerificationError(
@@ -216,54 +271,57 @@ def assemble_all_units(layout, parsed_by_unit, build_dir, verbose=False):
     return assembled
 
 
-def alias_high_ram(value):
+def alias_high_ram(value: int) -> int:
     """Map an exact ECU high-RAM address into simulator test RAM."""
     if value < HIGH_RAM_BASE or value > 0xFFFFFFFF:
         raise VerificationError(f"not a high-RAM address: {value:#x}")
     return TEST_RAM_BASE + (value & 0xFFFF)
 
 
-def assemble_throttle_scalar_consumer(build_dir):
-    """Reconstruct the clamp and the original observation-boundary bytes."""
+def _assemble_consumer_binary(
+    stem: str,
+    source_name: str,
+    text_origin: int,
+    entry: int,
+    build_dir: Path,
+) -> bytes:
     run_cmd = _active_run_command()
-    object_path = build_dir / "map-switching-throttle-scalar.o"
-    elf_path = build_dir / "map-switching-throttle-scalar.elf"
-    binary_path = build_dir / "map-switching-throttle-scalar.bin"
-    run_cmd(
-        [
-            AS,
-            "--big",
-            "--isa=sh2e",
-            "-o",
-            object_path,
-            TOOL_DIR / "map_switching_throttle_scalar_consumer.s",
-        ]
-    )
+    object_path = build_dir / f"{stem}.o"
+    elf_path = build_dir / f"{stem}.elf"
+    binary_path = build_dir / f"{stem}.bin"
+    run_cmd([AS, "--big", "--isa=sh2e", "-o", object_path, TOOL_DIR / source_name])
     run_cmd(
         [
             LD,
             "-EB",
-            f"-Ttext={THROTTLE_SCALAR_START:#x}",
-            f"--entry={THROTTLE_SCALAR_START:#x}",
+            f"-Ttext={text_origin:#x}",
+            f"--entry={entry:#x}",
             "-o",
             elf_path,
             object_path,
         ]
     )
-    run_cmd(
-        [
-            OBJCOPY,
-            "-O",
-            "binary",
-            "--only-section=.text",
-            elf_path,
-            binary_path,
-        ]
-    )
+    run_cmd([OBJCOPY, "-O", "binary", "--only-section=.text", elf_path, binary_path])
     return binary_path.read_bytes()
 
 
-def require_throttle_scalar_consumer_bytes(stock, composed, reconstructed, layout):
+def assemble_throttle_scalar_consumer(build_dir: Path) -> bytes:
+    """Reconstruct the clamp and the original observation-boundary bytes."""
+    return _assemble_consumer_binary(
+        "map-switching-throttle-scalar",
+        "map_switching_throttle_scalar_consumer.s",
+        THROTTLE_SCALAR_START,
+        THROTTLE_SCALAR_START,
+        build_dir,
+    )
+
+
+def require_throttle_scalar_consumer_bytes(
+    stock: bytes | bytearray,
+    composed: bytes | bytearray,
+    reconstructed: bytes | bytearray,
+    layout: layout_model.Layout,
+) -> None:
     """Bind the unchanged clamp and the authoritative changed pool word."""
     if len(reconstructed) != THROTTLE_SCALAR_POOL + 4 - THROTTLE_SCALAR_START:
         raise VerificationError("throttle scalar reconstruction extent differs")
@@ -286,7 +344,7 @@ def require_throttle_scalar_consumer_bytes(stock, composed, reconstructed, layou
         raise VerificationError("throttle scalar composed pool differs")
 
 
-def prepare_throttle_scalar_fixture(fixture):
+def prepare_throttle_scalar_fixture(fixture: bytearray) -> None:
     """Translate the bound pointer and install only the outside return boundary."""
     value = int.from_bytes(fixture[THROTTLE_SCALAR_POOL : THROTTLE_SCALAR_POOL + 4], "big")
     fixture[THROTTLE_SCALAR_POOL : THROTTLE_SCALAR_POOL + 4] = alias_high_ram(value).to_bytes(
@@ -295,7 +353,11 @@ def prepare_throttle_scalar_fixture(fixture):
     fixture[THROTTLE_SCALAR_END : THROTTLE_SCALAR_END + len(RETURN_STUB)] = RETURN_STUB
 
 
-def verify_throttle_scalar_consumer_binding(layout, composition, build_dir):
+def verify_throttle_scalar_consumer_binding(
+    layout: layout_model.Layout,
+    composition: composer.Composition,
+    build_dir: Path,
+) -> None:
     require_throttle_scalar_consumer_bytes(
         layout_model.validate_image(layout).data,
         composition.data,
@@ -304,47 +366,23 @@ def verify_throttle_scalar_consumer_binding(layout, composition, build_dir):
     )
 
 
-def assemble_fuel_cut_consumer(build_dir):
+def assemble_fuel_cut_consumer(build_dir: Path) -> bytes:
     """Reconstruct the consumer of the changed fuel-cut pointer independently."""
-    run_cmd = _active_run_command()
-    object_path = build_dir / "map-switching-fuel-cut.o"
-    elf_path = build_dir / "map-switching-fuel-cut.elf"
-    binary_path = build_dir / "map-switching-fuel-cut.bin"
-    run_cmd(
-        [
-            AS,
-            "--big",
-            "--isa=sh2e",
-            "-o",
-            object_path,
-            TOOL_DIR / "map_switching_fuel_cut_consumer.s",
-        ]
+    return _assemble_consumer_binary(
+        "map-switching-fuel-cut",
+        "map_switching_fuel_cut_consumer.s",
+        FUEL_CUT_ORIGIN,
+        FUEL_CUT_START,
+        build_dir,
     )
-    run_cmd(
-        [
-            LD,
-            "-EB",
-            f"-Ttext={FUEL_CUT_ORIGIN:#x}",
-            f"--entry={FUEL_CUT_START:#x}",
-            "-o",
-            elf_path,
-            object_path,
-        ]
-    )
-    run_cmd(
-        [
-            OBJCOPY,
-            "-O",
-            "binary",
-            "--only-section=.text",
-            elf_path,
-            binary_path,
-        ]
-    )
-    return binary_path.read_bytes()
 
 
-def require_fuel_cut_consumer_bytes(stock, composed, reconstructed, layout):
+def require_fuel_cut_consumer_bytes(
+    stock: bytes | bytearray,
+    composed: bytes | bytearray,
+    reconstructed: bytes | bytearray,
+    layout: layout_model.Layout,
+) -> None:
     """Bind every executed consumer instruction and pool to the owned image."""
     if len(reconstructed) != FUEL_CUT_POOLS[-1] + 4 - FUEL_CUT_ORIGIN:
         raise VerificationError("fuel-cut consumer reconstruction extent differs")
@@ -370,7 +408,7 @@ def require_fuel_cut_consumer_bytes(stock, composed, reconstructed, layout):
             raise VerificationError(f"fuel-cut consumer composed pool differs at {address:#x}")
 
 
-def relocate_fuel_cut_consumer_literals(fixture):
+def relocate_fuel_cut_consumer_literals(fixture: bytearray) -> int:
     """Translate three bound RAM data words; preserve all consumer instructions."""
     instructions = bytes(fixture[FUEL_CUT_START:FUEL_CUT_END])
     for address in (0x0004F460, 0x0004F468, 0x0004F46C):
@@ -381,7 +419,11 @@ def relocate_fuel_cut_consumer_literals(fixture):
     return 3
 
 
-def verify_fuel_cut_consumer_binding(layout, composition, build_dir):
+def verify_fuel_cut_consumer_binding(
+    layout: layout_model.Layout,
+    composition: composer.Composition,
+    build_dir: Path,
+) -> None:
     require_fuel_cut_consumer_bytes(
         layout_model.validate_image(layout).data,
         composition.data,
@@ -390,36 +432,31 @@ def verify_fuel_cut_consumer_binding(layout, composition, build_dir):
     )
 
 
-def verify_throttle_cluster_binding(layout, composition, build_dir):
+def verify_throttle_cluster_binding(
+    layout: layout_model.Layout,
+    composition: composer.Composition,
+    build_dir: Path,
+) -> bytes:
     """Independently assemble the bounded prefix, epilogue and boundary branch."""
-    run_cmd = _active_run_command()
-    obj = build_dir / "throttle-cluster.o"
-    elf = build_dir / "throttle-cluster.elf"
-    binary = build_dir / "throttle-cluster.bin"
-    run_cmd([AS, "--big", "--isa=sh2e", "-o", obj, TOOL_DIR / "map_switching_throttle_cluster.s"])
-    run_cmd([LD, "-EB", f"-Ttext={THROTTLE_CLUSTER_ORIGIN:#x}", "--entry=0x7584e", "-o", elf, obj])
-    run_cmd([OBJCOPY, "-O", "binary", "--only-section=.text", elf, binary])
-    reconstructed = binary.read_bytes()
+    reconstructed = _assemble_consumer_binary(
+        "throttle-cluster",
+        "map_switching_throttle_cluster.s",
+        THROTTLE_CLUSTER_ORIGIN,
+        0x7584E,
+        build_dir,
+    )
     require_throttle_cluster_bytes(
         layout_model.validate_image(layout).data, composition.data, reconstructed, layout
     )
     return reconstructed
 
 
-def require_throttle_cluster_bytes(stock, composed, reconstructed, layout):
-    """Bind original instructions and operands, keeping the boundary separate."""
-    if len(reconstructed) != 0x75C48 - THROTTLE_CLUSTER_ORIGIN:
-        raise VerificationError("throttle-cluster reconstruction extent differs")
-    for start, end in THROTTLE_CLUSTER_WINDOWS:
-        expected = reconstructed[start - THROTTLE_CLUSTER_ORIGIN : end - THROTTLE_CLUSTER_ORIGIN]
-        for name, image in (("stock", stock), ("composed", composed)):
-            if image[start:end] != expected:
-                raise VerificationError(
-                    f"throttle-cluster {name} instructions differ at {start:#x}"
-                )
-    hook = next(row for row in layout.hooks if row.key == "rev_throttle_cluster_base")
-    if (hook.address, hook.width, hook.stock, hook.replacement) != (0x75964, 4, 0x9424, 0xFFFF5D20):
-        raise VerificationError("throttle-cluster pointer hook differs")
+def _require_throttle_cluster_pools(
+    stock: bytes | bytearray,
+    composed: bytes | bytearray,
+    reconstructed: bytes | bytearray,
+    hook: layout_model.Hook,
+) -> None:
     for address, width in THROTTLE_CLUSTER_POOLS:
         offset = address - THROTTLE_CLUSTER_ORIGIN
         expected = reconstructed[offset : offset + width]
@@ -429,6 +466,13 @@ def require_throttle_cluster_bytes(stock, composed, reconstructed, layout):
             expected = hook.replacement.to_bytes(width, "big")
         if composed[address : address + width] != expected:
             raise VerificationError(f"throttle-cluster composed pool differs at {address:#x}")
+
+
+def _require_throttle_cluster_boundary(
+    stock: bytes | bytearray,
+    composed: bytes | bytearray,
+    reconstructed: bytes | bytearray,
+) -> None:
     address = THROTTLE_CLUSTER_BOUNDARY
     for image in (stock, composed):
         if image[address : address + 4] != bytes.fromhex("dc3be015"):
@@ -448,7 +492,33 @@ def require_throttle_cluster_bytes(stock, composed, reconstructed, layout):
         raise VerificationError("throttle-cluster assembled boundary differs")
 
 
-def install_throttle_cluster_fixture(fixture, reconstructed):
+def require_throttle_cluster_bytes(
+    stock: bytes | bytearray,
+    composed: bytes | bytearray,
+    reconstructed: bytes | bytearray,
+    layout: layout_model.Layout,
+) -> None:
+    """Bind original instructions and operands, keeping the boundary separate."""
+    if len(reconstructed) != 0x75C48 - THROTTLE_CLUSTER_ORIGIN:
+        raise VerificationError("throttle-cluster reconstruction extent differs")
+    for start, end in THROTTLE_CLUSTER_WINDOWS:
+        expected = reconstructed[start - THROTTLE_CLUSTER_ORIGIN : end - THROTTLE_CLUSTER_ORIGIN]
+        for name, image in (("stock", stock), ("composed", composed)):
+            if image[start:end] != expected:
+                raise VerificationError(
+                    f"throttle-cluster {name} instructions differ at {start:#x}"
+                )
+    hook = next(row for row in layout.hooks if row.key == "rev_throttle_cluster_base")
+    if (hook.address, hook.width, hook.stock, hook.replacement) != (0x75964, 4, 0x9424, 0xFFFF5D20):
+        raise VerificationError("throttle-cluster pointer hook differs")
+    _require_throttle_cluster_pools(stock, composed, reconstructed, hook)
+    _require_throttle_cluster_boundary(stock, composed, reconstructed)
+
+
+def install_throttle_cluster_fixture(
+    fixture: bytearray,
+    reconstructed: bytes | bytearray,
+) -> None:
     """Translate bound data operands and install the sole enabled-body boundary."""
     for address in (0x75958, 0x75964):
         original = int.from_bytes(fixture[address : address + 4], "big")
@@ -458,7 +528,12 @@ def install_throttle_cluster_fixture(fixture, reconstructed):
     fixture[address : address + 4] = reconstructed[offset : offset + 4]
 
 
-def relocate_assembly_ram_literals(fixture, parsed_by_unit, *, keep_mmio=False):
+def relocate_assembly_ram_literals(
+    fixture: bytearray,
+    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    *,
+    keep_mmio: bool = False,
+) -> int:
     """Relocate only validated assembly data literals, never instructions."""
     relocated = 0
     for parsed in parsed_by_unit.values():
@@ -477,7 +552,7 @@ def relocate_assembly_ram_literals(fixture, parsed_by_unit, *, keep_mmio=False):
     return relocated
 
 
-def differentiate_map_copies(fixture, layout):
+def differentiate_map_copies(fixture: bytearray, layout: layout_model.Layout) -> int:
     """Give dynamic-only map copies distinct bytes to expose wrong slots."""
     changed = 0
     for family_index, family in enumerate(layout.families, 1):
@@ -490,7 +565,7 @@ def differentiate_map_copies(fixture, layout):
     return changed
 
 
-def install_stock_return_stubs(fixture, layout):
+def install_stock_return_stubs(fixture: bytearray, layout: layout_model.Layout) -> int:
     """Replace only documented external stock callees with RTS/NOP."""
     keys = {
         "selector_host_call",
@@ -528,7 +603,7 @@ def install_stock_return_stubs(fixture, layout):
     return len(targets)
 
 
-def install_warm_reinit_fixture(fixture):
+def install_warm_reinit_fixture(fixture: bytearray) -> int:
     """Bind the real stock warm-reinit call chain (0x27C42 -> 0x27CE4 -> hook)
     and install only external return boundaries at 0x27C50 and 0x27D2C."""
     if (
@@ -546,14 +621,37 @@ def install_warm_reinit_fixture(fixture):
     return 2
 
 
+def _verify_dynamic_fixture_invariants(
+    fixture: bytearray,
+    composed: bytes,
+    throttle_reconstruction: bytes | bytearray | None,
+) -> None:
+    if (
+        fixture[THROTTLE_SCALAR_START:THROTTLE_SCALAR_END]
+        != composed[THROTTLE_SCALAR_START:THROTTLE_SCALAR_END]
+    ):
+        raise VerificationError("throttle scalar simulator fixture changes instructions")
+    if fixture[FUEL_CUT_START:FUEL_CUT_END] != composed[FUEL_CUT_START:FUEL_CUT_END]:
+        raise VerificationError("fuel-cut consumer simulator fixture changes instructions")
+    if throttle_reconstruction is None:
+        return
+    for start, end in THROTTLE_CLUSTER_WINDOWS:
+        if fixture[start:end] != composed[start:end]:
+            raise VerificationError("throttle-cluster simulator fixture changes instructions")
+    address = THROTTLE_CLUSTER_BOUNDARY
+    offset = address - THROTTLE_CLUSTER_ORIGIN
+    if fixture[address : address + 4] != throttle_reconstruction[offset : offset + 4]:
+        raise VerificationError("throttle-cluster simulator boundary differs after stubs")
+
+
 def build_dynamic_fixture(
-    composition,
-    layout,
-    parsed_by_unit,
+    composition: composer.Composition,
+    layout: layout_model.Layout,
+    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
     *,
-    throttle_reconstruction=None,
-    install_stubs_fn=None,
-):
+    throttle_reconstruction: bytes | bytearray | None = None,
+    install_stubs_fn: Callable[[bytearray, layout_model.Layout], int] | None = None,
+) -> tuple[bytes, int, int, int]:
     """Create a simulator-only fixture after the exact composition passes."""
     stubs_fn = install_stock_return_stubs if install_stubs_fn is None else install_stubs_fn
     fixture = bytearray(composition.data)
@@ -573,26 +671,11 @@ def build_dynamic_fixture(
     prepare_throttle_scalar_fixture(fixture)
     relocated += 1
     stubs += 1
-    if (
-        fixture[THROTTLE_SCALAR_START:THROTTLE_SCALAR_END]
-        != composition.data[THROTTLE_SCALAR_START:THROTTLE_SCALAR_END]
-    ):
-        raise VerificationError("throttle scalar simulator fixture changes instructions")
-    if throttle_reconstruction is not None:
-        for start, end in THROTTLE_CLUSTER_WINDOWS:
-            if fixture[start:end] != composition.data[start:end]:
-                raise VerificationError("throttle-cluster simulator fixture changes instructions")
-    if fixture[FUEL_CUT_START:FUEL_CUT_END] != composition.data[FUEL_CUT_START:FUEL_CUT_END]:
-        raise VerificationError("fuel-cut consumer simulator fixture changes instructions")
-    if throttle_reconstruction is not None:
-        address = THROTTLE_CLUSTER_BOUNDARY
-        offset = address - THROTTLE_CLUSTER_ORIGIN
-        if fixture[address : address + 4] != throttle_reconstruction[offset : offset + 4]:
-            raise VerificationError("throttle-cluster simulator boundary differs after stubs")
+    _verify_dynamic_fixture_invariants(fixture, composition.data, throttle_reconstruction)
     return bytes(fixture), relocated, differentiated, stubs
 
 
-def build_rom_object(fixture, build_dir):
+def build_rom_object(fixture: bytes, build_dir: Path) -> Path:
     run_cmd = _active_run_command()
     fixture_path = build_dir / "map-switching.sim-fixture"
     object_path = build_dir / "map-switching-rom.o"
@@ -615,7 +698,7 @@ def build_rom_object(fixture, build_dir):
     return object_path
 
 
-def build_delay_slot_probe(slot_word, name, build_dir):
+def build_delay_slot_probe(slot_word: int, name: str, build_dir: Path) -> Path:
     run_cmd = _active_run_command()
     object_path = build_dir / f"delay-slot-{name}.o"
     elf_path = build_dir / f"delay-slot-{name}.elf"
@@ -664,7 +747,7 @@ def build_delay_slot_probe(slot_word, name, build_dir):
     return elf_path
 
 
-def _clean_simulator_env(base_env=None):
+def _clean_simulator_env(base_env: Mapping[str, str] | None = None) -> dict[str, str]:
     """Return a copy of the environment with all host RAM/EEPROM vars stripped."""
     env = dict(os.environ if base_env is None else base_env)
     for stale in (
@@ -679,7 +762,7 @@ def _clean_simulator_env(base_env=None):
     return env
 
 
-def verify_delay_slot_incident(build_dir):
+def verify_delay_slot_incident(build_dir: Path) -> int:
     """Require safe control success and exact incident SIGILL behavior."""
     run_cmd = _active_run_command()
     safe_elf = build_delay_slot_probe(INCIDENT_SAFE_SLOT_WORD, "safe", build_dir)

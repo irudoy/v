@@ -1,7 +1,6 @@
 """Bind the complete registered command set to its primary read-only producers."""
 
 from copy import deepcopy
-from pathlib import Path
 from subprocess import CompletedProcess
 from types import SimpleNamespace
 

@@ -8,6 +8,7 @@ import re
 import tempfile
 from dataclasses import replace
 from pathlib import Path
+from typing import TYPE_CHECKING, Protocol, cast
 
 import verify_map_switching
 
@@ -27,11 +28,71 @@ from patches import (
     rotational_idle_layout,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from patches.map_switching_assembly import ParsedSource
+    from patches.runtime_targets import PayloadLocks
+
 TELEMETRY_UPDATE_COMMAND = "tools/sh-elf-run/generate-targets.sh --telemetry --update"
 
 
-def _assemble(layout, parsed_by_unit, build_dir, *, canonical=False):
-    result = {}
+class _SpanLike(Protocol):
+    @property
+    def start(self) -> int: ...
+
+    @property
+    def size(self) -> int: ...
+
+
+class _AssemblyUnitLike(Protocol):
+    @property
+    def key(self) -> str: ...
+
+    @property
+    def source(self) -> str: ...
+
+    @property
+    def span(self) -> _SpanLike: ...
+
+    @property
+    def fill(self) -> int: ...
+
+
+class _AssemblyLayoutLike(Protocol):
+    @property
+    def assembly_units(self) -> Sequence[_AssemblyUnitLike]: ...
+
+    @property
+    def source_text_by_unit(self) -> Mapping[str, str]: ...
+
+
+class _AssembleFn(Protocol):
+    def __call__(
+        self,
+        layout: _AssemblyLayoutLike,
+        parsed_by_unit: Mapping[str, ParsedSource],
+        build_dir: Path,
+        *,
+        canonical: bool = False,
+    ) -> dict[str, bytes]: ...
+
+
+def _block_key(block: str) -> str:
+    match = re.match(r'\s*key = "([^"]+)"', block)
+    if match is None:
+        raise ValueError("assembly_unit block lacks a key declaration")
+    return str(match.group(1))
+
+
+def _assemble(
+    layout: _AssemblyLayoutLike,
+    parsed_by_unit: Mapping[str, ParsedSource],
+    build_dir: Path,
+    *,
+    canonical: bool = False,
+) -> dict[str, bytes]:
+    result: dict[str, bytes] = {}
     source_texts = layout.source_text_by_unit
     for unit in layout.assembly_units:
         result[unit.key] = verify_map_switching.assemble_unit(
@@ -43,9 +104,13 @@ def _assemble(layout, parsed_by_unit, build_dir, *, canonical=False):
     return result
 
 
-def update_rotational_idle(layout, layout_text, assemble=None):
+def update_rotational_idle(
+    layout: rotational_idle_layout.Layout,
+    layout_text: str,
+    assemble: _AssembleFn | None = None,
+) -> tuple[str, str, list[tuple[str, str, str]]]:
     """Derive Rotational Idle SHA/count locks from assembled units."""
-    assemble = assemble or _assemble
+    assemble_fn: _AssembleFn = _assemble if assemble is None else assemble
     rotational_idle_layout.validate_structure(layout)
     unlocked = replace(
         layout,
@@ -56,9 +121,9 @@ def update_rotational_idle(layout, layout_text, assemble=None):
     )
     parsed = rotational_idle_assembly.validate_assembly_sources(unlocked)
     with tempfile.TemporaryDirectory(prefix="vq-ri-payloads-") as directory:
-        blobs = assemble(unlocked, parsed, Path(directory), canonical=True)
+        blobs = assemble_fn(unlocked, parsed, Path(directory), canonical=True)
     units = []
-    counts_by_key = {}
+    counts_by_key: dict[str, tuple[int, int]] = {}
     for unit in layout.assembly_units:
         ic = sum(1 for item in parsed[unit.key].statements if item.kind == "instruction")
         db = sum(item.size for item in parsed[unit.key].statements if item.kind != "instruction")
@@ -80,16 +145,16 @@ def update_rotational_idle(layout, layout_text, assemble=None):
     updated = replace(updated, expected_composition_sha256=composition.sha256)
     rotational_idle_compose.compose(layout=updated, blobs=blobs)
     blocks = layout_text.split("[[assembly_unit]]")
-    changed = []
-    for index, block in enumerate(blocks[1:], 1):
-        key = re.match(r'\s*key = "([^"]+)"', block).group(1)
+    changed: list[tuple[str, str, str]] = []
+    for index, raw_block in enumerate(blocks[1:], 1):
+        key = _block_key(raw_block)
         old_sha = layout.assembly_unit_by_key[key].expected_sha256
         new_sha = updated.assembly_unit_by_key[key].expected_sha256
         ic, db = counts_by_key[key]
         block = re.sub(
             r'expected_sha256 = "[0-9a-f]{64}"',
             f'expected_sha256 = "{new_sha}"',
-            block,
+            raw_block,
             count=1,
         )
         block = re.sub(
@@ -125,9 +190,13 @@ def update_rotational_idle(layout, layout_text, assemble=None):
     return rendered, rotational_idle_assembly.render_payloads(updated, blobs), changed
 
 
-def update_live_tuning(layout, layout_text, assemble=None):
+def update_live_tuning(
+    layout: live_tuning_layout.Layout,
+    layout_text: str,
+    assemble: _AssembleFn | None = None,
+) -> tuple[str, str, list[tuple[str, str | int | bool, str | int | bool]]]:
     """Derive Live Tuning SHA/count locks from assembled units."""
-    assemble = assemble or _assemble
+    assemble_fn: _AssembleFn = _assemble if assemble is None else assemble
     live_tuning_layout.validate_structure(layout)
     unlocked = replace(
         layout,
@@ -140,9 +209,9 @@ def update_live_tuning(layout, layout_text, assemble=None):
     )
     parsed = live_tuning_assembly.validate_assembly_sources(unlocked)
     with tempfile.TemporaryDirectory(prefix="vq-lt-payloads-") as directory:
-        blobs = assemble(unlocked, parsed, Path(directory), canonical=True)
+        blobs = assemble_fn(unlocked, parsed, Path(directory), canonical=True)
     units = []
-    counts_by_key = {}
+    counts_by_key: dict[str, tuple[int, int]] = {}
     for unit in layout.assembly_units:
         ic = parsed[unit.key].instruction_count
         db = parsed[unit.key].data_bytes
@@ -171,16 +240,16 @@ def update_live_tuning(layout, layout_text, assemble=None):
     live_tuning_assembly.validate_instruction_semantics(updated, parsed, blobs)
     live_tuning_compose.compose(layout=updated, blobs=blobs)
     blocks = layout_text.split("[[assembly_unit]]")
-    changed = []
-    for index, block in enumerate(blocks[1:], 1):
-        key = re.match(r'\s*key = "([^"]+)"', block).group(1)
+    changed: list[tuple[str, str | int | bool, str | int | bool]] = []
+    for index, raw_block in enumerate(blocks[1:], 1):
+        key = _block_key(raw_block)
         old_unit = layout.assembly_unit_by_key[key]
         new_unit = updated.assembly_unit_by_key[key]
         ic, db = counts_by_key[key]
         block = re.sub(
             r'expected_sha256 = "[0-9a-f]{64}"',
             f'expected_sha256 = "{new_unit.expected_sha256}"',
-            block,
+            raw_block,
             count=1,
         )
         block = re.sub(
@@ -228,13 +297,17 @@ def update_live_tuning(layout, layout_text, assemble=None):
     return rendered, live_tuning_assembly.render_payloads(updated, blobs), changed
 
 
-def update_rolling(layout, layout_text, assemble=None):
+def update_rolling(
+    layout: launch_control_layout.Layout,
+    layout_text: str,
+    assemble: _AssembleFn | None = None,
+) -> tuple[str, str, list[tuple[str, str, str]]]:
     """Derive Launch Control locks and require a strict composed-image check."""
-    assemble = assemble or _assemble
+    assemble_fn: _AssembleFn = _assemble if assemble is None else assemble
     launch_control_layout.validate_structure(layout)
     parsed = launch_control_assembly.validate_assembly_sources(layout)
     with tempfile.TemporaryDirectory(prefix="vq-launch-payloads-") as directory:
-        blobs = assemble(layout, parsed, Path(directory), canonical=True)
+        blobs = assemble_fn(layout, parsed, Path(directory), canonical=True)
     units = tuple(
         replace(unit, expected_sha256=hashlib.sha256(blobs[unit.key]).hexdigest())
         for unit in layout.assembly_units
@@ -246,9 +319,9 @@ def update_rolling(layout, layout_text, assemble=None):
     updated = replace(updated, expected_composition_sha256=composition.sha256)
     launch_control_compose.compose(layout=updated, blobs=blobs)
     blocks = layout_text.split("[[assembly_unit]]")
-    changed = []
+    changed: list[tuple[str, str, str]] = []
     for index, block in enumerate(blocks[1:], 1):
-        key = re.match(r'\s*key = "([^"]+)"', block).group(1)
+        key = _block_key(block)
         old = layout.assembly_unit_by_key[key].expected_sha256
         new = updated.assembly_unit_by_key[key].expected_sha256
         blocks[index] = re.sub(
@@ -270,7 +343,10 @@ def update_rolling(layout, layout_text, assemble=None):
     return rendered, launch_control_assembly.render_payloads(updated, blobs), changed
 
 
-def _derive_telemetry(layout, assemble):
+def _derive_telemetry(
+    layout: can_telemetry_layout.Layout,
+    assemble: _AssembleFn,
+) -> tuple[dict[str, ParsedSource], dict[str, bytes], can_telemetry_locks.Locks]:
     """Assemble the telemetry units and derive their locks.
 
     The unit counts come from the sources, so the full source validation runs
@@ -283,7 +359,10 @@ def _derive_telemetry(layout, assemble):
     return parsed, blobs, can_telemetry_locks.derive(working, parsed, blobs)
 
 
-def _checked_telemetry(layout, assemble):
+def _checked_telemetry(
+    layout: can_telemetry_layout.Layout,
+    assemble: _AssembleFn,
+) -> str:
     """Return the manifest of ``layout`` when the assembled bytes keep its locks."""
     parsed, blobs, locks = _derive_telemetry(layout, assemble)
     stale = can_telemetry_locks.changes(layout, locks)
@@ -295,31 +374,39 @@ def _checked_telemetry(layout, assemble):
         )
     can_telemetry_assembly.validate_instruction_semantics(layout, parsed, blobs)
     can_telemetry_compose.compose(layout=layout, blobs=blobs)
-    return can_telemetry_assembly.render_payloads(layout, blobs)
+    return str(can_telemetry_assembly.render_payloads(layout, blobs))
 
 
-def update_telemetry(layout, layout_text, assemble=None):
+def update_telemetry(
+    layout: can_telemetry_layout.Layout,
+    layout_text: str,
+    assemble: _AssembleFn | None = None,
+) -> tuple[str, str, tuple[tuple[str, object, object], ...]]:
     """Derive the telemetry locks and return the layout text and manifest.
 
     Returns ``(layout_text, manifest, changes)``. The layout text differs in
     its lock values alone; the reloaded layout then passes the strict path
     that ``--check`` runs.
     """
-    assemble = assemble or _assemble
+    assemble_fn: _AssembleFn = _assemble if assemble is None else assemble
     can_telemetry_layout.validate_structure(layout)
-    _parsed, _blobs, locks = _derive_telemetry(layout, assemble)
+    _parsed, _blobs, locks = _derive_telemetry(layout, assemble_fn)
     rendered = can_telemetry_locks.render(
         layout_text, locks, can_telemetry_layout.DEFAULT_MANIFEST.name
     )
     updated = replace(can_telemetry_locks.load_text(rendered), source_texts=layout.source_texts)
     can_telemetry_layout.validate_structure(updated)
-    manifest = _checked_telemetry(updated, assemble)
-    return rendered, manifest, can_telemetry_locks.changes(layout, locks)
+    manifest = _checked_telemetry(updated, assemble_fn)
+    return (
+        str(rendered),
+        manifest,
+        cast("tuple[tuple[str, object, object], ...]", can_telemetry_locks.changes(layout, locks)),
+    )
 
 
-def _replace_files(contents):
+def _replace_files(contents: Mapping[Path, str]) -> None:
     """Write every changed file to a sibling temporary file, then replace them."""
-    staged = []
+    staged: list[tuple[Path, Path]] = []
     try:
         for path, content in contents.items():
             encoded = content.encode("utf-8")
@@ -332,18 +419,18 @@ def _replace_files(contents):
                 stream.write(encoded)
             staged.append((Path(name), path))
         for temporary, path in staged:
-            os.replace(temporary, path)
+            temporary.replace(path)
     finally:
         for temporary, _path in staged:
             temporary.unlink(missing_ok=True)
 
 
-def _hex_block(data):
+def _hex_block(data: bytes) -> str:
     value = data.hex()
     return "\n".join(value[index : index + 64] for index in range(0, len(value), 64))
 
 
-def render(locks):
+def render(locks: Sequence[PayloadLocks]) -> str:
     lines = [
         "# Generated by make runtime-targets-generate. Do not edit.",
         "# Payloads are independently assembled with GNU SH-2E binutils.",

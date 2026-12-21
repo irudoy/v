@@ -79,6 +79,7 @@ def test_pair_interp_requires_identical_nonaddress_contract():
                     "uint8",
                     "uint8",
                 ),
+                strict=True,
             )
         )
     ]
@@ -105,6 +106,7 @@ def test_pair_interp_uses_explicit_correspondence_and_allows_target_only_rows():
                     "uint8",
                     "uint8",
                 ),
+                strict=True,
             )
         )
     ]
@@ -141,6 +143,7 @@ def test_pair_interp_requires_full_source_coverage():
                 "uint8",
                 "uint8",
             ),
+            strict=True,
         )
     )
     source = [row, dict(row, wrapper="00002010")]
@@ -175,6 +178,7 @@ def test_pair_interp_accepts_explicit_unsupported_source_entry():
                 "uint8",
                 "uint8",
             ),
+            strict=True,
         )
     )
     source = [row, dict(row, wrapper="00002010")]

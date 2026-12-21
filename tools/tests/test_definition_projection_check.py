@@ -155,7 +155,7 @@ def test_final_source_change_prevents_success_status(renderer, monkeypatch, caps
 @pytest.mark.parametrize("args", [[], ["all"]])
 def test_check_cli_defaults_to_all_and_selects_check_mode(args):
     with mock.patch.object(build_tracker, "emit_all") as emit:
-        build_tracker.main(args + ["--check"])
+        build_tracker.main([*args, "--check"])
     emit.assert_called_once_with(check=True)
 
 
