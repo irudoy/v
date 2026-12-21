@@ -1,17 +1,17 @@
-"""Hitachi SH7058/SH7059 flasher log bridge, geometry constants, ISO-TP adapter, and EEPROM/checksum mixin."""
+"""Hitachi SH7058/SH7059 flasher bridge, geometry, ISO-TP adapter, and EEPROM/checksum mixin."""
 
 from __future__ import annotations
 
+import importlib
 import logging
 import sys
 import threading
 import time
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from nulz.sdk import (
+from nulz.sdk import (  # ty: ignore[import-not-found]
     ChecksumDomainStatus,
     ChecksumReport,
     FlashResult,
@@ -20,8 +20,14 @@ from nulz.sdk import (
     ProtocolError,
     TransportError,
 )
-from nulz.transport.isotp import IsoTpError, IsoTpTimeoutError
+from nulz.transport.isotp import IsoTpError, IsoTpTimeoutError  # ty: ignore[import-not-found]
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+    from contextlib import AbstractContextManager
+    from types import ModuleType
+
+_LOG = logging.getLogger(__name__)
 _NULZ_ENV_REFS = (
     sys.modules.get("nulz.sdk"),
     sys.modules.get("nulz.protocols.uds"),
@@ -34,7 +40,7 @@ _HITACHI_LOGGER_NAME = "hitachi_flasher"
 
 
 class _NulzFlasherBridgeHandler(logging.Handler):
-    """Forward ``hitachi_flasher`` wire logs into host ``nulz.flasher`` (``flasher.log``) without duplicates."""
+    """Forward ``hitachi_flasher`` wire logs into host ``nulz.flasher`` without duplicates."""
 
     _is_nulz_flasher_bridge = True
 
@@ -44,7 +50,7 @@ class _NulzFlasherBridgeHandler(logging.Handler):
             return
         try:
             target.handle(record)
-        except Exception:
+        except Exception:  # noqa: BLE001
             self.handleError(record)
 
 
@@ -61,28 +67,22 @@ def ensure_hitachi_flasher_log_bridge() -> logging.Logger:
         return hf_log
 
 
-def _import_hitachi_flasher() -> Any:
+def _import_hitachi_flasher() -> ModuleType:
     """Resolve the bundled ``hitachi_flasher`` package cleanly in zip, dir, or repo mode."""
-    try:
-        from . import hitachi_flasher as hf  # type: ignore[attr-defined]
-
-        return hf
-    except ImportError:
-        pass
-    try:
-        import hitachi_flasher as hf  # type: ignore[import-not-found]
-
-        return hf
-    except ImportError:
-        pass
-    try:
-        from tools import hitachi_flasher as hf  # type: ignore[import-not-found]
-
-        return hf
-    except ImportError as exc:
-        raise RuntimeError(
-            "hitachi_flasher package is not bundled or installed; rebuild the nulz.vq plugin archive"
-        ) from exc
+    pkg = __package__
+    candidates: tuple[str, ...] = (
+        (f"{pkg}.hitachi_flasher", "hitachi_flasher", "tools.hitachi_flasher")
+        if pkg is not None and pkg
+        else ("hitachi_flasher", "tools.hitachi_flasher")
+    )
+    for mod_name in candidates:
+        try:
+            return importlib.import_module(mod_name)
+        except ImportError:
+            continue
+    raise RuntimeError(
+        "hitachi_flasher package is not bundled or installed; rebuild the nulz.vq plugin archive"
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -143,17 +143,26 @@ _EXPLICIT_CAL_BLOCK_INDICES = frozenset({8})
 _AUTO_CAL_BLOCK_INDICES = frozenset(range(8, 32))
 
 
+def _matches_standard_can_frame(frame: object, can_id: int) -> bool:
+    return bool(
+        getattr(frame, "arbitration_id", None) == can_id
+        and not bool(getattr(frame, "is_extended_id", False))
+        and not bool(getattr(frame, "is_remote_frame", False))
+        and not bool(getattr(frame, "is_error_frame", False))
+    )
+
+
 class _NulzIsoTpAdapter:
     """Adapt ``nulz`` ``IsoTpRequestClient`` to ``hitachi_flasher.PduTransport``."""
 
-    def __init__(self, client: IsoTpRequestClient, hf: Any) -> None:
+    def __init__(self, client: IsoTpRequestClient, hf: ModuleType) -> None:
         self._client = client
-        self._hf = hf
+        self._hf: Any = hf
 
     def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
         hf = self._hf
         try:
-            return self._client.request(pdu, timeout_s=timeout_s)
+            return bytes(self._client.request(pdu, timeout_s=timeout_s))
         except IsoTpTimeoutError as exc:
             raise hf.TransportTimeoutError(str(exc)) from exc
         except NegativeResponseError as exc:
@@ -174,31 +183,51 @@ class _NulzIsoTpAdapter:
         if callable(flush_fn):
             try:
                 flush_fn()
-            except Exception:
-                pass
+            except (OSError, RuntimeError, TransportError, ProtocolError) as exc:
+                _LOG.debug("Ignoring flush error on ISO-TP connection: %s", exc)
+
+    def _flush_before_sniff(self, conn: object) -> bool:
+        if not getattr(conn, "supports_nonblocking_flush", True):
+            return True
+        flush_fn = getattr(conn, "flush", None)
+        if not callable(flush_fn):
+            return True
+        hf = self._hf
+        try:
+            flush_fn()
+        except (NotImplementedError, AttributeError):
+            return True
+        except (hf.TransportDisconnectedError, hf.TransportError):
+            raise
+        except TransportError as exc:
+            if "requires j2534 can protocol" in str(exc).lower():
+                return False
+            raise hf.TransportDisconnectedError(str(exc)) from exc
+        return True
+
+    def _recv_sniff_frame(
+        self, recv_fn: Callable[..., object], rem: float
+    ) -> tuple[bool, object | None]:
+        hf = self._hf
+        try:
+            return True, recv_fn(timeout_s=min(rem, 0.02))
+        except (NotImplementedError, AttributeError):
+            return False, None
+        except (hf.TransportDisconnectedError, hf.TransportError):
+            raise
+        except TransportError as exc:
+            if "requires j2534 can protocol" in str(exc).lower():
+                return False, None
+            raise hf.TransportDisconnectedError(str(exc)) from exc
 
     def sniff_can_frame(self, can_id: int, timeout_s: float) -> bytes | None:
-        """Flush stale RX frames (when supported) and sniff briefly for a passive broadcast frame (e.g. 0x180 RPM)."""
+        """Flush stale RX frames and sniff briefly for a passive broadcast frame (e.g. 0x180)."""
         conn = getattr(self._client, "connection", None)
         recv_fn = getattr(conn, "recv_frame", None)
-        if not callable(recv_fn):
+        if not callable(recv_fn) or not self._flush_before_sniff(conn):
             return None
-        hf = self._hf
-        if getattr(conn, "supports_nonblocking_flush", True):
-            flush_fn = getattr(conn, "flush", None)
-            if callable(flush_fn):
-                try:
-                    flush_fn()
-                except (NotImplementedError, AttributeError):
-                    pass
-                except (hf.TransportDisconnectedError, hf.TransportError):
-                    raise
-                except TransportError as exc:
-                    if "requires j2534 can protocol" in str(exc).lower():
-                        return None
-                    raise hf.TransportDisconnectedError(str(exc)) from exc
         clock = getattr(self._client, "_clock", time.monotonic)
-        now = clock()
+        now = float(clock())
         deadline = now + max(0.0, float(timeout_s))
         empty_reads = 0
         for _ in range(2048):
@@ -206,32 +235,18 @@ class _NulzIsoTpAdapter:
             if rem <= 0.0:
                 break
             t_before = now
-            try:
-                frame = recv_fn(timeout_s=min(rem, 0.02))
-            except (NotImplementedError, AttributeError):
+            supported, frame = self._recv_sniff_frame(recv_fn, rem)
+            if not supported:
                 return None
-            except (hf.TransportDisconnectedError, hf.TransportError):
-                raise
-            except TransportError as exc:
-                if "requires j2534 can protocol" in str(exc).lower():
-                    return None
-                raise hf.TransportDisconnectedError(str(exc)) from exc
-            now = clock()
+            now = float(clock())
             if frame is None:
-                if now <= t_before:
+                if now <= t_before or empty_reads + 1 >= 4:
                     break
                 empty_reads += 1
-                if empty_reads >= 4:
-                    break
                 continue
             empty_reads = 0
-            if (
-                getattr(frame, "arbitration_id", None) == can_id
-                and not bool(getattr(frame, "is_extended_id", False))
-                and not bool(getattr(frame, "is_remote_frame", False))
-                and not bool(getattr(frame, "is_error_frame", False))
-            ):
-                return bytes(frame.data)
+            if _matches_standard_can_frame(frame, can_id):
+                return bytes(getattr(frame, "data", b""))
         return None
 
 
@@ -247,11 +262,23 @@ class HitachiCanPluginConfig:
 
 
 class _HitachiEepromChecksumMixin:
-    """EEPROM read/write, ECU reboot, and dual-SUM16 checksum methods for ``HitachiCanFlashProvider``."""
+    """EEPROM read/write, ECU reboot, and dual-SUM16 checksum methods for Hitachi flasher."""
 
-    def read_eeprom(
+    if TYPE_CHECKING:
+        _clock: Callable[[], float]
+        _sleep: Callable[[float], None]
+
+        @staticmethod
+        def _compose_progress_cb(
+            on_progress: Callable[[int, int], None] | None,
+            on_status: Callable[[int, int, str], None] | None,
+        ) -> Callable[[int, int, str], None] | None: ...
+
+        def _open_flasher(self, connection: object) -> AbstractContextManager[tuple[Any, Any]]: ...
+
+    def read_eeprom(  # noqa: PLR0913
         self,
-        connection: Any,
+        connection: object,
         *,
         on_progress: Callable[[int, int], None] | None = None,
         on_status: Callable[[int, int, str], None] | None = None,
@@ -270,12 +297,12 @@ class _HitachiEepromChecksumMixin:
                     sleep=self._sleep,
                     auto_reboot=auto_reboot,
                 )
-                return rep.data
-            return flasher.read_eeprom(on_progress=cb, cancel_check=cancel_check)
+                return bytes(rep.data)
+            return bytes(flasher.read_eeprom(on_progress=cb, cancel_check=cancel_check))
 
-    def write_eeprom(
+    def write_eeprom(  # noqa: PLR0913
         self,
-        connection: Any,
+        connection: object,
         image: bytes | bytearray,
         *,
         confirmed: bool = False,
@@ -296,7 +323,10 @@ class _HitachiEepromChecksumMixin:
         if len(target) != HITACHI_EEP_SIZE:
             return FlashResult(
                 ok=False,
-                detail=f"Hitachi CAN EEPROM write rejected: image must be {HITACHI_EEP_SIZE} bytes, got {len(target)}.",
+                detail=(
+                    f"Hitachi CAN EEPROM write rejected: image must be {HITACHI_EEP_SIZE} bytes, "
+                    f"got {len(target)}."
+                ),
                 ecu_modified=False,
             )
         if backup_path is not None:
@@ -304,7 +334,9 @@ class _HitachiEepromChecksumMixin:
             if bkp.exists() or bkp.is_symlink():
                 return FlashResult(
                     ok=False,
-                    detail=f"Hitachi CAN EEPROM write rejected: backup path already exists ({bkp}).",
+                    detail=(
+                        f"Hitachi CAN EEPROM write rejected: backup path already exists ({bkp})."
+                    ),
                     ecu_modified=False,
                 )
         try:
@@ -342,12 +374,12 @@ class _HitachiEepromChecksumMixin:
                 ),
                 ecu_modified=wrep.pages_written > 0,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return FlashResult(ok=False, detail=str(exc))
 
     def reboot_ecu(
         self,
-        connection: Any,
+        connection: object,
         *,
         on_progress: Callable[[int, int, str], None] | None = None,
     ) -> FlashResult:
@@ -362,9 +394,10 @@ class _HitachiEepromChecksumMixin:
             method_label = "WDT 0xA7" if method == "ram_kernel_wdt" else "session 10 81"
             if ident is not None:
                 mode = "bootloader" if ident.in_bootloader else "application"
+                ident_label = ident.rom_id or ident.part_number
                 return FlashResult(
                     ok=True,
-                    detail=f"ECU rebooted into {mode} via {method_label} ({ident.rom_id or ident.part_number}).",
+                    detail=f"ECU rebooted into {mode} via {method_label} ({ident_label}).",
                     ecu_modified=False,
                 )
             return FlashResult(
@@ -372,7 +405,7 @@ class _HitachiEepromChecksumMixin:
                 detail=f"ECU reboot command sent via {method_label}.",
                 ecu_modified=False,
             )
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001
             return FlashResult(ok=False, detail=str(exc), ecu_modified=False)
 
     def verify_image_checksums(self, image: bytes | bytearray) -> ChecksumReport | None:

@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
+import contextlib
 import queue
 import sys
 import threading
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Self
 
 from .live_tuning_types import (
     _DEFAULT_UNLOCK_MODE_UNLOCK,
@@ -21,11 +22,20 @@ from .live_tuning_types import (
 )
 from .protocols import VQ_DEFAULT_CAN_ID
 
+if TYPE_CHECKING:
+    from types import TracebackType
+
+    from tools.logs.live_tuning_protocol import Opcode, Status
+
+    from .live_tuning_types import CanController, HelloPage
+
 _NULZ_ENV_REFS = (
     sys.modules.get("nulz.sdk"),
     sys.modules.get("nulz.protocols.uds"),
     sys.modules.get("nulz.transport.isotp"),
-    sys.modules.get(f"{__package__}.protocols" if __package__ else "protocols"),
+    sys.modules.get(
+        f"{__package__}.protocols" if (__package__ is not None and __package__) else "protocols"
+    ),
 )
 
 
@@ -34,7 +44,7 @@ class VqLiveTuningTransport:
 
     def __init__(
         self,
-        controller: Any,
+        controller: CanController,
         base_can_id: int | None = None,
         *,
         timeout_s: float = DEFAULT_TIMEOUT_S,
@@ -73,10 +83,12 @@ class VqLiveTuningTransport:
         self._closed = False
         self._read_nonce = 0
 
-        if hasattr(controller, "add_can_rx_listener"):
-            controller.add_can_rx_listener(self._rx_arb_id, self._on_can_rx)
-        if hasattr(controller, "add_bus_lifecycle_listener"):
-            controller.add_bus_lifecycle_listener(self._on_lifecycle)
+        add_rx = getattr(controller, "add_can_rx_listener", None)
+        if callable(add_rx):
+            add_rx(self._rx_arb_id, self._on_can_rx)
+        add_lc = getattr(controller, "add_bus_lifecycle_listener", None)
+        if callable(add_lc):
+            add_lc(self._on_lifecycle)
 
     @property
     def base_can_id(self) -> int:
@@ -107,16 +119,23 @@ class VqLiveTuningTransport:
         if self._closed:
             return
         self._closed = True
-        if hasattr(self._controller, "remove_can_rx_listener"):
-            self._controller.remove_can_rx_listener(self._on_can_rx)
-        if hasattr(self._controller, "remove_bus_lifecycle_listener"):
-            self._controller.remove_bus_lifecycle_listener(self._on_lifecycle)
+        remove_rx = getattr(self._controller, "remove_can_rx_listener", None)
+        if callable(remove_rx):
+            remove_rx(self._on_can_rx)
+        remove_lc = getattr(self._controller, "remove_bus_lifecycle_listener", None)
+        if callable(remove_lc):
+            remove_lc(self._on_lifecycle)
         self._push_rx(_DISCONNECTED)
 
-    def __enter__(self) -> VqLiveTuningTransport:
+    def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, exc_type: Any, exc: Any, tb: Any) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> None:
         del exc_type, exc, tb
         self.close()
 
@@ -124,14 +143,10 @@ class VqLiveTuningTransport:
         try:
             self._rx_queue.put_nowait(item)
         except queue.Full:
-            try:
+            with contextlib.suppress(queue.Empty):
                 self._rx_queue.get_nowait()
-            except queue.Empty:
-                pass
-            try:
+            with contextlib.suppress(queue.Full):
                 self._rx_queue.put_nowait(item)
-            except queue.Full:
-                pass
 
     def _drain_rx(self) -> None:
         while True:
@@ -165,80 +180,93 @@ class VqLiveTuningTransport:
         self._read_nonce = (self._read_nonce + 1) & 0xFF
         return nonce
 
+    def _decode_wait_item(
+        self,
+        item: bytes | object,
+        opcode: Opcode,
+        *,
+        expected_seq: int | None,
+        can_retry: bool,
+    ) -> tuple[bool, Status | None, bytes | None, LiveTuningTransportError | None]:
+        ltp = self._ltp
+        if item is _DISCONNECTED:
+            raise LiveTuningTransportError(
+                f"CAN bus disconnected while awaiting {opcode.name} response"
+            )
+        if not isinstance(item, bytes):
+            return False, None, None, None
+        try:
+            resp_op, status_raw, data4, crc_ok = ltp.decode_response(item)
+        except ValueError:
+            resp_op = -1
+            status_raw = 0
+            data4 = b""
+            crc_ok = False
+        if resp_op != int(opcode):
+            return False, None, None, None
+        if not crc_ok:
+            err = LiveTuningProtocolError(
+                f"CRC mismatch on 0x{self._rx_arb_id:03X} response for {opcode.name}"
+            )
+            if can_retry:
+                return True, None, None, err
+            raise err
+        try:
+            status = ltp.Status(status_raw)
+        except ValueError as exc:
+            raise LiveTuningProtocolError(
+                f"unknown live tuning status {status_raw:#04x} for {opcode.name}"
+            ) from exc
+        if status == ltp.Status.ERR_CRC and can_retry:
+            return (
+                True,
+                None,
+                None,
+                LiveTuningProtocolError(f"ECU reported ERR_CRC for {opcode.name}"),
+            )
+        if (
+            expected_seq is not None
+            and status == ltp.Status.OK
+            and ltp.parse_seq_response(data4) != (expected_seq & 0xFF)
+        ):
+            return False, None, None, None
+        return True, status, data4, None
+
     def _wait_for_response(
         self,
-        opcode: Any,
+        opcode: Opcode,
         deadline: float,
         *,
         expected_seq: int | None,
         can_retry: bool,
-    ) -> tuple[Any | None, bytes | None, LiveTuningTransportError | None]:
+    ) -> tuple[Status | None, bytes | None, LiveTuningTransportError | None]:
         """Wait until ``deadline`` for a matching reply frame."""
-        ltp = self._ltp
+        timeout_msg = f"timed out waiting for {opcode.name} response on 0x{self._rx_arb_id:03X}"
         while True:
             remaining = deadline - time.monotonic()
             if remaining <= 0.0:
-                return (
-                    None,
-                    None,
-                    LiveTuningTimeoutError(
-                        f"timed out waiting for {opcode.name} response on 0x{self._rx_arb_id:03X}"
-                    ),
-                )
+                return None, None, LiveTuningTimeoutError(timeout_msg)
             try:
                 item = self._rx_queue.get(timeout=remaining)
             except queue.Empty:
-                return (
-                    None,
-                    None,
-                    LiveTuningTimeoutError(
-                        f"timed out waiting for {opcode.name} response on 0x{self._rx_arb_id:03X}"
-                    ),
-                )
-            if item is _DISCONNECTED:
-                raise LiveTuningTransportError(
-                    f"CAN bus disconnected while awaiting {opcode.name} response"
-                )
-            try:
-                resp_op, status_raw, data4, crc_ok = ltp.decode_response(
-                    item  # type: ignore[arg-type]
-                )
-            except ValueError:
-                continue
-            if resp_op != int(opcode):
-                continue
-            if not crc_ok:
-                err = LiveTuningProtocolError(
-                    f"CRC mismatch on 0x{self._rx_arb_id:03X} response for {opcode.name}"
-                )
-                if can_retry:
-                    return None, None, err
-                raise err
-            try:
-                status = ltp.Status(status_raw)
-            except ValueError as exc:
-                raise LiveTuningProtocolError(
-                    f"unknown live tuning status {status_raw:#04x} for {opcode.name}"
-                ) from exc
-            if status == ltp.Status.ERR_CRC and can_retry:
-                return (
-                    None,
-                    None,
-                    LiveTuningProtocolError(f"ECU reported ERR_CRC for {opcode.name}"),
-                )
-            if expected_seq is not None and status == ltp.Status.OK:
-                if ltp.parse_seq_response(data4) != (expected_seq & 0xFF):
-                    continue
-            return status, data4, None
+                return None, None, LiveTuningTimeoutError(timeout_msg)
+            matched, status, data4, err = self._decode_wait_item(
+                item,
+                opcode,
+                expected_seq=expected_seq,
+                can_retry=can_retry,
+            )
+            if matched:
+                return status, data4, err
 
     def _transact(
         self,
-        opcode: Any,
+        opcode: Opcode,
         request_frame: bytes,
         *,
         idempotent: bool = False,
         expected_seq: int | None = None,
-    ) -> tuple[Any, bytes]:
+    ) -> tuple[Status, bytes]:
         with self._io_lock:
             if self._closed:
                 raise LiveTuningTransportError("live tuning transport is closed")
@@ -261,7 +289,8 @@ class VqLiveTuningTransport:
                     )
                     if status is not None and data4 is not None:
                         return status, data4
-                    assert err is not None
+                    if err is None:
+                        raise LiveTuningTransportError(f"empty response error for {opcode.name}")
                     last_error = err
                     if (
                         can_retry
@@ -285,7 +314,8 @@ class VqLiveTuningTransport:
                         self._drain_rx()
                 finally:
                     self._awaiting_rx = False
-            assert last_error is not None
+            if last_error is None:
+                raise LiveTuningTransportError(f"transaction failed for {opcode.name}")
             raise last_error
 
     def _stream_payload(
@@ -335,7 +365,7 @@ class VqLiveTuningTransport:
             )
             return status
 
-    def hello(self, page: int = 0) -> Any:
+    def hello(self, page: int = 0) -> HelloPage:
         """Query read-only ECU Live Tuning capabilities/state (page 0, 1, or 2)."""
         ltp = self._ltp
         if page not in (0, 1, 2):
@@ -375,7 +405,7 @@ class VqLiveTuningTransport:
         )
         return status
 
-    def map_slot(
+    def map_slot(  # noqa: PLR0913, PLR0917
         self,
         slot: int,
         rom_addr: int,
@@ -384,7 +414,7 @@ class VqLiveTuningTransport:
         flags: int = 0,
         initial_bytes: bytes | None = None,
     ) -> int:
-        """Map ``rom_addr`` into ``slot`` at ``pool_off``, populating from Flash or ``initial_bytes``."""
+        """Map ``rom_addr`` into ``slot`` at ``pool_off`` from Flash or ``initial_bytes``."""
         ltp = self._ltp
         with self._io_lock:
             if initial_bytes is None:
@@ -472,7 +502,7 @@ class VqLiveTuningTransport:
         )
 
     def write_ping_pong(self, slot: int, new_pool_off: int, data: bytes) -> int:
-        """Stream a full replacement table into an inactive pool span and atomically swap ``slot``."""
+        """Stream a replacement table into an inactive pool span and atomically swap ``slot``."""
         ltp = self._ltp
         return self._stream_payload(
             new_pool_off,

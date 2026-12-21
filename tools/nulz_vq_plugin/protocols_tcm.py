@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import sys
 import threading
 import time
-from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING
 
-from nulz.sdk import (
+from nulz.sdk import (  # ty: ignore[import-not-found]
     DtcEntry,
     EcuInfo,
     NegativeResponseError,
@@ -21,7 +21,26 @@ from nulz.sdk import (
     TransportConnection,
 )
 
-from .protocols_ncs import NissanNcsSession, _clean_ascii
+from .kwp2000_kline import Kwp2000KlineClient
+from .protocols_ncs import _clean_ascii, decode_kwp_dtc_records
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
+
+
+def _opt_int(options: Mapping[str, object], key: str, default: int) -> int:
+    val = options.get(key, default)
+    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
+        return int(val)
+    return int(default)
+
+
+def _opt_float(options: Mapping[str, object], key: str, default: float) -> float:
+    val = options.get(key, default)
+    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
+        return float(val)
+    return float(default)
+
 
 _NULZ_ENV_REFS = (
     sys.modules.get("nulz.sdk"),
@@ -36,8 +55,9 @@ class NissanTcmKlineSession(ProtocolSession):
     """ISO 14230-2/3 KWP2000 K-Line diagnostic session for Nissan RE5R05A Bosch MPC555 TCM."""
 
     protocol_id = NISSAN_TCM_KLINE_PROTOCOL_ID
+    _client: Kwp2000KlineClient | None
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         connection: TransportConnection,
         *,
@@ -62,13 +82,11 @@ class NissanTcmKlineSession(ProtocolSession):
         self._clock = clock
         self._sleep = sleep
         self._lock = threading.RLock()
-        self._client: Any = None
+        self._client: Kwp2000KlineClient | None = None
         self._comm_started = False
 
     def open(self) -> None:
         with self._lock:
-            from .flashers import Kwp2000KlineClient
-
             self._client = Kwp2000KlineClient(
                 self.connection,
                 target_addr=self.target_addr,
@@ -100,12 +118,10 @@ class NissanTcmKlineSession(ProtocolSession):
                 and getattr(self.connection, "is_open", False)
                 and not self._is_listen_only()
             ):
-                try:
+                with contextlib.suppress(Exception):
                     client.stop_communication()
-                except Exception:
-                    pass
 
-    def _require_open_tx(self, action: str) -> Any:
+    def _require_open_tx(self, action: str) -> Kwp2000KlineClient:
         if not self._open or self._client is None:
             raise ProtocolError(f"Nissan TCM K-Line session is closed ({action})")
         if self._is_listen_only():
@@ -114,7 +130,7 @@ class NissanTcmKlineSession(ProtocolSession):
             raise ProtocolError(f"K-Line transport connection is not open ({action})")
         return self._client
 
-    def _ensure_started(self, *, timeout_s: float) -> Any:
+    def _ensure_started(self, *, timeout_s: float) -> Kwp2000KlineClient:
         client = self._require_open_tx("communicate with TCM")
         if not self._comm_started:
             client.start_communication()
@@ -122,13 +138,11 @@ class NissanTcmKlineSession(ProtocolSession):
             # StartCommunication (0x81) already enters default session 0x81 on RE5R05A;
             # only issue 0x10 when an explicit non-default session type was requested.
             if self.session_type != 0x81:
-                try:
+                with contextlib.suppress(Exception):
                     client.request(
                         bytes((0x10, self.session_type)),
                         timeout_s=min(float(timeout_s), 1.0),
                     )
-                except Exception:
-                    pass
         return client
 
     def _kwp_request(self, sid: int, data: bytes = b"", *, timeout_s: float) -> bytes:
@@ -182,14 +196,14 @@ class NissanTcmKlineSession(ProtocolSession):
                     body = self._kwp_request(
                         0x18, bytes((mask,)) + group_bytes, timeout_s=timeout_s
                     )
-                    return NissanNcsSession._decode_kwp_dtc_records(body)
+                    return decode_kwp_dtc_records(body)
                 except NegativeResponseError as exc:
                     if exc.nrc in (0x11, 0x7F):
                         break
                     if exc.nrc not in fallback_nrcs:
                         raise
             body = self._kwp_request(0x17, group_bytes, timeout_s=timeout_s)
-            return NissanNcsSession._decode_kwp_dtc_records(body)
+            return decode_kwp_dtc_records(body)
 
     def clear_dtcs(
         self,
@@ -203,12 +217,13 @@ class NissanTcmKlineSession(ProtocolSession):
             req = grp.to_bytes(2 if grp <= 0xFFFF else 3, "big")
             try:
                 self._kwp_request(0x14, req, timeout_s=timeout_s)
-                return True
             except NegativeResponseError as exc:
                 if grp <= 0xFFFF and exc.nrc in (0x13, 0x31):
                     self._kwp_request(0x14, b"\xff\xff\xff", timeout_s=timeout_s)
                     return True
                 raise
+            else:
+                return True
 
     def read_ecu_info(self, *, timeout_s: float = 1.5) -> EcuInfo:
         with self._lock:
@@ -259,13 +274,13 @@ class NissanTcmKlineProtocol(ProtocolProvider):
     def create_session(
         self,
         connection: TransportConnection,
-        **options: Any,
+        **options: object,
     ) -> NissanTcmKlineSession:
         return NissanTcmKlineSession(
             connection,
-            target_addr=int(options.get("target_addr", 0x18)),
-            source_addr=int(options.get("source_addr", 0xF1)),
-            init_baudrate=int(options.get("init_baudrate", 10_400)),
-            session_type=int(options.get("session_type", 0x81)),
-            timeout_s=float(options.get("timeout_s", 1.5)),
+            target_addr=_opt_int(options, "target_addr", 0x18),
+            source_addr=_opt_int(options, "source_addr", 0xF1),
+            init_baudrate=_opt_int(options, "init_baudrate", 10_400),
+            session_type=_opt_int(options, "session_type", 0x81),
+            timeout_s=_opt_float(options, "timeout_s", 1.5),
         )

@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import struct
 import sys
 import time
-from collections.abc import Callable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING
 
-from nulz.protocols.uds import (
+from nulz.protocols.uds import (  # ty: ignore[import-not-found]
     UDS_DDDI_DEFAULT_ID,
     UDS_DEFAULT_RX_ID,
     UDS_DEFAULT_TX_ID,
@@ -17,7 +17,7 @@ from nulz.protocols.uds import (
     UdsProtocol,
     UdsSession,
 )
-from nulz.sdk import (
+from nulz.sdk import (  # ty: ignore[import-not-found]
     DtcEntry,
     EcuInfo,
     NegativeResponseError,
@@ -26,7 +26,25 @@ from nulz.sdk import (
     TransportConnection,
     decode_j2012_dtc,
 )
-from nulz.transport.isotp import IsoTpTimeoutError
+from nulz.transport.isotp import IsoTpTimeoutError  # ty: ignore[import-not-found]
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
+
+
+def _opt_int(options: Mapping[str, object], key: str, default: int) -> int:
+    val = options.get(key, default)
+    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
+        return int(val)
+    return int(default)
+
+
+def _opt_float(options: Mapping[str, object], key: str, default: float) -> float:
+    val = options.get(key, default)
+    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
+        return float(val)
+    return float(default)
+
 
 _NULZ_ENV_REFS = (
     sys.modules.get("nulz.sdk"),
@@ -52,6 +70,13 @@ def _clean_ascii(raw: bytes) -> str:
     return bytes(b for b in raw if 0x20 <= b <= 0x7E).decode("ascii", errors="ignore").strip()
 
 
+_KWP_STORAGE_LABELS: dict[int, str] = {
+    0x03: "active",
+    0x02: "confirmed",
+    0x01: "pending",
+}
+
+
 def _decode_kwp_dtc_status_label(status_byte: int) -> str:
     """Decode ISO 14230-3 KWP2000 statusOfDTC (with UDS low-bit fallback)."""
     st = int(status_byte) & 0xFF
@@ -60,15 +85,36 @@ def _decode_kwp_dtc_status_label(status_byte: int) -> str:
         return "active"
     if storage == 0x02 or (st & 0x80):
         return "confirmed"
-    if storage == 0x01:
-        return "pending"
-    if st & 0x08:
-        return "confirmed"
-    if st & 0x04:
-        return "pending"
-    if st & 0x01:
-        return "active"
+    if storage in _KWP_STORAGE_LABELS:
+        return _KWP_STORAGE_LABELS[storage]
+    for mask, label in ((0x08, "confirmed"), (0x04, "pending"), (0x01, "active")):
+        if st & mask:
+            return label
     return "stored"
+
+
+def decode_kwp_dtc_records(body: bytes) -> list[DtcEntry]:
+    if not body:
+        return []
+    count = min(body[0], len(body[1:]) // 3)
+    records = body[1:]
+    out: list[DtcEntry] = []
+    for idx in range(count):
+        off = idx * 3
+        raw16 = (records[off] << 8) | records[off + 1]
+        code = decode_j2012_dtc(raw16)
+        if code is None:
+            continue
+        st = records[off + 2]
+        out.append(
+            DtcEntry(
+                code=code,
+                raw_code=raw16,
+                status=_decode_kwp_dtc_status_label(st),
+                status_byte=st,
+            )
+        )
+    return out
 
 
 NISSAN_NCS_STANDARD_DIDS: tuple[UdsDidSpec, ...] = (
@@ -260,7 +306,7 @@ class NissanNcsSession(UdsSession):
 
     protocol_id = NISSAN_NCS_PROTOCOL_ID
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         connection: TransportConnection,
         *,
@@ -308,10 +354,8 @@ class NissanNcsSession(UdsSession):
                 and not getattr(self.connection.config, "listen_only", True)
             )
             if was_extended:
-                try:
+                with contextlib.suppress(Exception):
                     self.uds_request(0x10, bytes((NISSAN_NCS_SESSION_DEFAULT,)), timeout_s=0.25)
-                except Exception:
-                    pass
             self._nissan_lid_configured_sig = ()
             self._nissan_lid_supported = None
             super().close()
@@ -327,7 +371,7 @@ class NissanNcsSession(UdsSession):
         body = super().start_diagnostic_session(sess, timeout_s=timeout_s)
         self._nissan_lid_configured_sig = ()
         self._nissan_lid_supported = None
-        return body
+        return bytes(body)
 
     def tester_present(
         self,
@@ -374,7 +418,7 @@ class NissanNcsSession(UdsSession):
                 )
             return bytes(body[1:])
 
-    def read_memory_by_address(
+    def read_memory_by_address(  # noqa: PLR0913
         self,
         address: int,
         size: int,
@@ -385,12 +429,14 @@ class NissanNcsSession(UdsSession):
         timeout_s: float = 1.0,
     ) -> bytes:
         if use_alfid:
-            return super().read_memory_by_address(
-                address,
-                size,
-                addr_bytes=addr_bytes,
-                size_bytes=1 if size_bytes is None else size_bytes,
-                timeout_s=timeout_s,
+            return bytes(
+                super().read_memory_by_address(
+                    address,
+                    size,
+                    addr_bytes=addr_bytes,
+                    size_bytes=1 if size_bytes is None else size_bytes,
+                    timeout_s=timeout_s,
+                )
             )
         with self._lock:
             eff_size_bytes = 2 if size_bytes is None else int(size_bytes)
@@ -399,7 +445,7 @@ class NissanNcsSession(UdsSession):
             if not (1 <= addr_bytes <= 4) or not (1 <= eff_size_bytes <= 4):
                 raise ProtocolError("addr_bytes and size_bytes must be in 1..4")
             req = addr_i.to_bytes(addr_bytes, "big") + size_i.to_bytes(eff_size_bytes, "big")
-            return self.uds_request(0x23, req, timeout_s=timeout_s)
+            return bytes(self.uds_request(0x23, req, timeout_s=timeout_s))
 
     def nissan_define_dynamic_lid(
         self,
@@ -449,7 +495,7 @@ class NissanNcsSession(UdsSession):
             if getattr(self.connection.config, "listen_only", False):
                 raise ProtocolError("cannot run Active Test (0x30) in listen-only mode")
             req = bytes([int(lid) & 0xFF, int(control_option) & 0xFF]) + bytes(state)
-            return self.uds_request(0x30, req, timeout_s=timeout_s)
+            return bytes(self.uds_request(0x30, req, timeout_s=timeout_s))
 
     def nissan_work_support(
         self,
@@ -485,35 +531,13 @@ class NissanNcsSession(UdsSession):
     def _enter_after_sales_session_best_effort(self, *, timeout_s: float = 1.0) -> None:
         if self._active_session not in (0x01, NISSAN_NCS_SESSION_DEFAULT):
             return
-        try:
+        # Module stays in default session when 0x10 0xC0 is not supported/needed.
+        with contextlib.suppress(NegativeResponseError):
             self.start_diagnostic_session(NISSAN_NCS_SESSION_EXTENDED, timeout_s=timeout_s)
-        except NegativeResponseError:
-            # Module stays in default session when 0x10 0xC0 is not supported/needed.
-            pass
 
     @staticmethod
     def _decode_kwp_dtc_records(body: bytes) -> list[DtcEntry]:
-        if not body:
-            return []
-        count = min(body[0], len(body[1:]) // 3)
-        records = body[1:]
-        out: list[DtcEntry] = []
-        for idx in range(count):
-            off = idx * 3
-            raw16 = (records[off] << 8) | records[off + 1]
-            code = decode_j2012_dtc(raw16)
-            if code is None:
-                continue
-            st = records[off + 2]
-            out.append(
-                DtcEntry(
-                    code=code,
-                    raw_code=raw16,
-                    status=_decode_kwp_dtc_status_label(st),
-                    status_byte=st,
-                )
-            )
-        return out
+        return decode_kwp_dtc_records(body)
 
     def _is_listen_only(self) -> bool:
         cfg = getattr(self.connection, "config", None)
@@ -551,6 +575,32 @@ class NissanNcsSession(UdsSession):
                         break
             return super().read_dtcs(status_mask=status_mask, timeout_s=timeout_s)
 
+    def _clear_dtcs_via_engineering_session(
+        self,
+        req: bytes,
+        *,
+        timeout_s: float,
+        original_exc: NegativeResponseError,
+    ) -> bool:
+        prev_session = self._active_session
+        try:
+            self.start_diagnostic_session(
+                NISSAN_NCS_SESSION_ENGINEERING,
+                timeout_s=min(timeout_s, 1.0),
+            )
+        except (NegativeResponseError, ProtocolError, IsoTpTimeoutError):
+            raise original_exc from None
+        try:
+            self.uds_request(0x14, req, timeout_s=timeout_s)
+        finally:
+            if prev_session != NISSAN_NCS_SESSION_ENGINEERING:
+                with contextlib.suppress(Exception):
+                    self.start_diagnostic_session(
+                        prev_session,
+                        timeout_s=min(timeout_s, 0.5),
+                    )
+        return True
+
     def clear_dtcs(
         self,
         *,
@@ -565,7 +615,6 @@ class NissanNcsSession(UdsSession):
             req = grp.to_bytes(2 if grp <= 0xFFFF else 3, "big")
             try:
                 self.uds_request(0x14, req, timeout_s=timeout_s)
-                return True
             except NegativeResponseError as exc:
                 if grp <= 0xFFFF and exc.nrc in (0x13, 0x31):
                     self.uds_request(0x14, b"\xff\xff\xff", timeout_s=timeout_s)
@@ -576,27 +625,45 @@ class NissanNcsSession(UdsSession):
                 # Restore the previous session afterward because SID 0x17/0x22/0x30/0x3B
                 # are only permitted in 0xC0 (flags 0x0100 in CAN App service table).
                 if exc.nrc == 0x22 and self._active_session != NISSAN_NCS_SESSION_ENGINEERING:
-                    prev_session = self._active_session
-                    try:
-                        self.start_diagnostic_session(
-                            NISSAN_NCS_SESSION_ENGINEERING,
-                            timeout_s=min(timeout_s, 1.0),
-                        )
-                    except (NegativeResponseError, ProtocolError, IsoTpTimeoutError):
-                        raise exc from None
-                    try:
-                        self.uds_request(0x14, req, timeout_s=timeout_s)
-                        return True
-                    finally:
-                        if prev_session != NISSAN_NCS_SESSION_ENGINEERING:
-                            try:
-                                self.start_diagnostic_session(
-                                    prev_session,
-                                    timeout_s=min(timeout_s, 0.5),
-                                )
-                            except Exception:
-                                pass
+                    return self._clear_dtcs_via_engineering_session(
+                        req,
+                        timeout_s=timeout_s,
+                        original_exc=exc,
+                    )
                 raise
+            else:
+                return True
+
+    def _read_standard_info_dids(
+        self,
+        *,
+        part_number: str,
+        timeout_s: float,
+    ) -> tuple[bool, str, str, str, dict[str, str]]:
+        saw_reply = False
+        vin = ""
+        cal_id = ""
+        extra: dict[str, str] = {}
+        for field_name, did in UDS_STANDARD_INFO_DIDS.items():
+            try:
+                body = self.read_data_by_identifier([did], timeout_s=timeout_s)
+            except (NegativeResponseError, ProtocolError):
+                continue
+            saw_reply = True
+            if len(body) < 2 or struct.unpack(">H", body[:2])[0] != did:
+                continue
+            val = _clean_ascii(body[2:])
+            if not val:
+                continue
+            if field_name == "vin":
+                vin = val[:17]
+            elif field_name == "cal_id":
+                cal_id = val
+            elif field_name == "part_number" and not part_number:
+                part_number = val
+            else:
+                extra[field_name] = val
+        return saw_reply, vin, cal_id, part_number, extra
 
     def read_ecu_info(self, *, timeout_s: float = 1.0) -> EcuInfo:
         with self._lock:
@@ -613,26 +680,11 @@ class NissanNcsSession(UdsSession):
             except ProtocolError as exc:
                 if not isinstance(exc.__cause__, IsoTpTimeoutError):
                     raise
-            vin = ""
-            cal_id = ""
-            extra: dict[str, str] = {}
-            for field_name, did in UDS_STANDARD_INFO_DIDS.items():
-                try:
-                    body = self.read_data_by_identifier([did], timeout_s=timeout_s)
-                    saw_reply = True
-                    if len(body) >= 2 and struct.unpack(">H", body[:2])[0] == did:
-                        val = _clean_ascii(body[2:])
-                        if val:
-                            if field_name == "vin":
-                                vin = val[:17]
-                            elif field_name == "cal_id":
-                                cal_id = val
-                            elif field_name == "part_number" and not part_number:
-                                part_number = val
-                            else:
-                                extra[field_name] = val
-                except (NegativeResponseError, ProtocolError):
-                    continue
+            did_reply, vin, cal_id, part_number, extra = self._read_standard_info_dids(
+                part_number=part_number,
+                timeout_s=timeout_s,
+            )
+            saw_reply = saw_reply or did_reply
             if not saw_reply and not (vin or cal_id or ecu_id or part_number):
                 return EcuInfo(protocol_id=self.protocol_id)
             return EcuInfo(
@@ -665,16 +717,22 @@ class NissanNcsProtocol(UdsProtocol):
     def create_session(
         self,
         connection: TransportConnection,
-        **options: Any,
+        **options: object,
     ) -> NissanNcsSession:
+        raw_use_hw = options.get("use_hardware_isotp")
+        use_hw = raw_use_hw if isinstance(raw_use_hw, bool) else None
+        raw_dids = options.get("dids", ())
+        dids: tuple[UdsDidSpec, ...] = (
+            tuple(raw_dids) if isinstance(raw_dids, (tuple, list)) else ()
+        )
         return NissanNcsSession(
             connection,
-            tx_id=int(options.get("tx_id", UDS_DEFAULT_TX_ID)),
-            rx_id=int(options.get("rx_id", UDS_DEFAULT_RX_ID)),
+            tx_id=_opt_int(options, "tx_id", UDS_DEFAULT_TX_ID),
+            rx_id=_opt_int(options, "rx_id", UDS_DEFAULT_RX_ID),
             is_extended_id=bool(options.get("is_extended_id", False)),
-            use_hardware_isotp=options.get("use_hardware_isotp"),
-            dids=tuple(options.get("dids", ())),
-            dddi_id=int(options.get("dddi_id", UDS_DDDI_DEFAULT_ID)),
+            use_hardware_isotp=use_hw,
+            dids=dids,
+            dddi_id=_opt_int(options, "dddi_id", UDS_DDDI_DEFAULT_ID),
             fast_poll_mode=str(options.get("fast_poll_mode", "auto")),
-            tester_present_interval_s=float(options.get("tester_present_interval_s", 2.0)),
+            tester_present_interval_s=_opt_float(options, "tester_present_interval_s", 2.0),
         )

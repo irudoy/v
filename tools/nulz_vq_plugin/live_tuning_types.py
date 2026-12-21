@@ -3,23 +3,112 @@
 from __future__ import annotations
 
 import hashlib
+import importlib
 import struct
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
-from typing import Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, cast, runtime_checkable
 
-from nulz.sdk import (
+from nulz.sdk import (  # ty: ignore[import-not-found]
     LiveAllocationItem,
     LiveTuningRomMeta,
     LiveTuningTableMeta,
 )
 
+if TYPE_CHECKING:
+    from tools.logs.live_tuning_protocol import (
+        HelloPage0,
+        HelloPage1,
+        HelloPage2,
+        Opcode,
+        Status,
+    )
+
+    HelloPage = HelloPage0 | HelloPage1 | HelloPage2
+
+    class _LtpModule(Protocol):
+        PROTOCOL_VERSION: int
+        MAX_SLOTS: int
+        MAX_SLOT_LENGTH: int
+        STAGING_SIZE: int
+        MAP_FLAG_COPY_FLASH: int
+        MAP_FLAG_AXIS_U8_MONO: int
+        MAP_FLAG_AXIS_U16_MONO: int
+        CAP_MSCF_PRESENT: int
+        UNLOCK_MODE_UNLOCK: int
+        UNLOCK_MODE_LOCK_KEEP_RAM: int
+        STREAM_MODE_STAGING: int
+        STREAM_MODE_INACTIVE_POOL: int
+        COMMIT_MODE_STAGING: int
+        COMMIT_MODE_PING_PONG: int
+        COMMIT_MODE_VERIFY_ONLY: int
+        READ_REGION_POOL: int
+        READ_REGION_SCALARS: int
+        READ_REGION_MS_LIMITERS: int
+        READ_REGION_REDIRECT_TABLE: int
+        SLOT_NONE: int
+        Opcode: type[Opcode]
+        Status: type[Status]
+        HelloPage0: type[HelloPage0]
+        HelloPage1: type[HelloPage1]
+        HelloPage2: type[HelloPage2]
+
+        def response_can_id(self, base_can_id: int) -> int: ...
+        def control_can_id(self, base_can_id: int) -> int: ...
+        def decode_response(self, frame: bytes) -> tuple[int, int, bytes, bool]: ...
+        def parse_seq_response(self, data: bytes) -> int: ...
+        def crc16_ccitt_false_update(self, crc: int, data: bytes) -> int: ...
+        def build_stream_set(self, pool_off: int, length: int, mode: int = ...) -> bytes: ...
+        def build_stream_data(self, seq: int, data: bytes) -> bytes: ...
+        def build_stream_commit(
+            self, crc16: int, slot: int = ..., commit_mode: int = ...
+        ) -> bytes: ...
+        def build_hello(self, page: int = ...) -> bytes: ...
+        def parse_hello_page0(self, data: bytes) -> HelloPage0: ...
+        def parse_hello_page1(self, data: bytes) -> HelloPage1: ...
+        def parse_hello_page2(self, data: bytes) -> HelloPage2: ...
+        def build_unlock(self, key: int, mode: int = ...) -> bytes: ...
+        def build_revert_all(self) -> bytes: ...
+        def build_map_prep(self, slot: int, rom_addr: int, flags: int = ...) -> bytes: ...
+        def build_map_commit(self, slot: int, pool_off: int, length: int) -> bytes: ...
+        def build_unmap(self, slot: int) -> bytes: ...
+        def build_write_small(
+            self, pool_off: int, value: int, width: int = ..., seq: int = ...
+        ) -> bytes: ...
+        def build_scalar_set(
+            self,
+            scalar_id: int,
+            sub_off: int,
+            value: int,
+            width: int = ...,
+            seq: int = ...,
+        ) -> bytes: ...
+        def build_scalar_revert(self, scalar_id: int) -> bytes: ...
+        def build_read(
+            self, region: int, offset: int, length: int = ..., seq: int = ...
+        ) -> bytes: ...
+        def parse_read_response(self, data: bytes, length: int) -> bytes: ...
+        def parse_redirect_entry(self, entry: bytes) -> tuple[int, int]: ...
+        def parse_redirect_meta(self, meta: bytes) -> tuple[int, int, int]: ...
+
+    class CanController(Protocol):
+        def send_can_frame(
+            self,
+            arb_id: int,
+            data: bytes,
+            *,
+            command: str = ...,
+        ) -> object: ...
+
+
 _NULZ_ENV_REFS = (
     sys.modules.get("nulz.sdk"),
     sys.modules.get("nulz.protocols.uds"),
     sys.modules.get("nulz.transport.isotp"),
-    sys.modules.get(f"{__package__}.protocols" if __package__ else "protocols"),
+    sys.modules.get(
+        f"{__package__}.protocols" if (__package__ is not None and __package__) else "protocols"
+    ),
 )
 
 VQ_LIVE_TUNING_PROVIDER_ID = "vq.ramtune_v1"
@@ -153,12 +242,14 @@ def _table_vq_fields(
     sub_off_raw = pm.get("sub_off")
     linked_raw = pm.get("linked_addresses") or ()
     map_slot_raw = ctx_sel.get("active_map_slot")
+    raw_mono = meta.axis_mono
+    axis_mono = str(raw_mono) if raw_mono is not None else None
     return (
         cap,
         int(scalar_id_raw) if scalar_id_raw is not None else None,
         int(sub_off_raw) if sub_off_raw is not None else None,
         tuple(int(addr) for addr in linked_raw),
-        meta.axis_mono,
+        axis_mono,
         int(map_slot_raw) if map_slot_raw is not None else None,
     )
 
@@ -385,29 +476,24 @@ _FALLBACK_SCALAR_SPECS_BY_ROM: dict[str, dict[int, VqDirectScalarMeta]] = {
 }
 
 
-def _import_live_tuning_protocol() -> Any:
+def _import_live_tuning_protocol() -> _LtpModule:
     """Resolve the bundled ``live_tuning_protocol`` module in zip, dir, or repo mode."""
-    try:
-        from . import live_tuning_protocol as ltp  # type: ignore[attr-defined]
-
-        return ltp
-    except ImportError:
-        pass
-    try:
-        import live_tuning_protocol as ltp  # type: ignore[import-not-found]
-
-        return ltp
-    except ImportError:
-        pass
-    try:
-        from tools.logs import live_tuning_protocol as ltp  # type: ignore[import-not-found]
-
-        return ltp
-    except ImportError as exc:
-        raise RuntimeError(
-            "live_tuning_protocol module is not bundled or installed; "
-            "rebuild the nulz.vq plugin archive"
-        ) from exc
+    pkg = __package__ if (__package__ is not None and __package__) else ""
+    candidates = (
+        *((f"{pkg}.live_tuning_protocol",) if pkg else ()),
+        "live_tuning_protocol",
+        "tools.logs.live_tuning_protocol",
+    )
+    for mod_name in candidates:
+        try:
+            mod = importlib.import_module(mod_name)
+        except ImportError:
+            continue
+        return cast("_LtpModule", mod)
+    raise RuntimeError(
+        "live_tuning_protocol module is not bundled or installed; "
+        "rebuild the nulz.vq plugin archive"
+    )
 
 
 class LiveTuningTransportError(RuntimeError):
@@ -435,13 +521,13 @@ def default_session_key_for_fingerprint(fingerprint: int) -> int:
 class LiveTuningTransportProvider(Protocol):
     """Protocol implemented by CAN or simulated ``vq_ramtune_v1`` transports."""
 
-    def hello(self, page: int) -> Any: ...
+    def hello(self, page: int) -> HelloPage: ...
 
     def unlock(self, key: int, mode: int = _DEFAULT_UNLOCK_MODE_UNLOCK) -> int: ...
 
     def revert_all(self) -> int: ...
 
-    def map_slot(
+    def map_slot(  # noqa: PLR0913, PLR0917
         self,
         slot: int,
         rom_addr: int,
@@ -492,14 +578,14 @@ class _OwnedRegion:
     element_width: int = 1
 
 
-def _status_name(ltp: Any, code: int) -> str:
+def _status_name(ltp: _LtpModule, code: int) -> str:
     try:
         return str(ltp.Status(code).name)
     except ValueError:
         return f"STATUS_{code}"
 
 
-def _status_or_none(ltp: Any, code: int) -> Any:
+def _status_or_none(ltp: _LtpModule, code: int) -> Status | None:
     try:
         return ltp.Status(code)
     except ValueError:

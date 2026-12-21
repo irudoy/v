@@ -2,13 +2,22 @@
 
 from __future__ import annotations
 
+import contextlib
 import sys
 import time
-from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Protocol
 
-from nulz.sdk import ProtocolError, TransportError
+from nulz.sdk import ProtocolError, TransportError  # ty: ignore[import-not-found]
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+
+class _KlineConnection(Protocol):
+    def read_bytes(self, size: int, *, timeout_s: float = ...) -> bytes: ...
+    def write_bytes(self, data: bytes) -> object: ...
+
 
 _NULZ_ENV_REFS = (
     sys.modules.get("nulz.sdk"),
@@ -62,7 +71,7 @@ def _encode_kwp2000_frame(
     return (body + bytes((_kwp_checksum(body),))) if include_checksum else body
 
 
-def _decode_kwp2000_frame(raw: bytes, *, has_checksum: bool) -> KwpFrame:
+def _parse_kwp2000_header(raw: bytes) -> tuple[int | None, int | None, int, int]:
     if len(raw) < 2:
         raise ProtocolError(f"KWP2000 frame too short ({len(raw)} B)")
     fmt = raw[0]
@@ -86,7 +95,11 @@ def _decode_kwp2000_frame(raw: bytes, *, has_checksum: bool) -> KwpFrame:
         idx += 1
     if length == 0:
         raise ProtocolError("KWP2000 frame declared zero payload length")
-    payload_end = idx + length
+    return target, source, idx, idx + length
+
+
+def _decode_kwp2000_frame(raw: bytes, *, has_checksum: bool) -> KwpFrame:
+    target, source, idx, payload_end = _parse_kwp2000_header(raw)
     if has_checksum:
         if len(raw) != payload_end + 1:
             raise ProtocolError(
@@ -95,12 +108,13 @@ def _decode_kwp2000_frame(raw: bytes, *, has_checksum: bool) -> KwpFrame:
         expected_cs = _kwp_checksum(raw[:payload_end])
         if raw[payload_end] != expected_cs:
             raise ProtocolError(
-                f"KWP2000 checksum mismatch: got 0x{raw[payload_end]:02X}, expected 0x{expected_cs:02X}"
+                f"KWP2000 checksum mismatch: got 0x{raw[payload_end]:02X}, "
+                f"expected 0x{expected_cs:02X}"
             )
         return KwpFrame(target=target, source=source, payload=bytes(raw[idx:payload_end]))
-    if len(raw) == payload_end:
-        return KwpFrame(target=target, source=source, payload=bytes(raw[idx:payload_end]))
-    if len(raw) == payload_end + 1 and raw[payload_end] == _kwp_checksum(raw[:payload_end]):
+    if len(raw) == payload_end or (
+        len(raw) == payload_end + 1 and raw[payload_end] == _kwp_checksum(raw[:payload_end])
+    ):
         return KwpFrame(target=target, source=source, payload=bytes(raw[idx:payload_end]))
     raise ProtocolError(
         f"KWP2000 message length mismatch: expected {payload_end} B, got {len(raw)} B"
@@ -110,9 +124,9 @@ def _decode_kwp2000_frame(raw: bytes, *, has_checksum: bool) -> KwpFrame:
 class Kwp2000KlineClient:
     """Self-contained ISO 14230-2/3 KWP2000 K-Line client for Bosch MPC555 TCM."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
-        connection: Any,
+        connection: _KlineConnection,
         *,
         target_addr: int,
         source_addr: int,
@@ -221,10 +235,8 @@ class Kwp2000KlineClient:
     def flush(self) -> None:
         flush_fn = getattr(self._conn, "flush", None)
         if callable(flush_fn):
-            try:
+            with contextlib.suppress(Exception):
                 flush_fn()
-            except Exception:
-                pass
 
     def set_timings(
         self,
@@ -238,26 +250,50 @@ class Kwp2000KlineClient:
             return
         kwargs: dict[str, int] = {}
         if p3_min_ms is not None:
-            kwargs["p3_min"] = max(0, int(round(float(p3_min_ms) * 2.0)))
+            kwargs["p3_min"] = max(0, round(float(p3_min_ms) * 2.0))
         if p4_min_ms is not None:
-            kwargs["p4_min"] = max(0, int(round(float(p4_min_ms) * 2.0)))
+            kwargs["p4_min"] = max(0, round(float(p4_min_ms) * 2.0))
         if loopback is not None:
             kwargs["loopback"] = int(loopback)
         if kwargs:
-            try:
+            with contextlib.suppress(Exception):
                 set_fn(**kwargs)
-            except Exception:
-                pass
 
     def _restore_init_baud(self) -> None:
         if self._active_baud != self.init_baudrate:
             set_baud = getattr(self._conn, "set_baudrate", None)
             if callable(set_baud):
-                try:
+                with contextlib.suppress(Exception):
                     set_baud(self.init_baudrate)
-                except Exception:
-                    pass
             self._active_baud = self.init_baudrate
+
+    def _attempt_start_comm(
+        self,
+        start_frame: bytes,
+        fast_init_fn: object,
+    ) -> tuple[int, int]:
+        resp_payload: bytes | None = None
+        if callable(fast_init_fn):
+            raw_rx = fast_init_fn(start_frame)
+            if isinstance(raw_rx, (bytes, bytearray, memoryview)) and raw_rx:
+                parsed = _decode_kwp2000_frame(
+                    bytes(raw_rx), has_checksum=not self._has_hw_checksum
+                )
+                if not self._is_tx_echo_or_foreign(parsed):
+                    resp_payload = parsed.payload
+            if resp_payload is None:
+                resp_payload = self._recv_ecu_payload(
+                    req_sid=KWP_SID_START_COMM, timeout_s=self.timeout_s
+                )
+        else:
+            resp_payload = self.request(bytes((KWP_SID_START_COMM,)))
+        if not resp_payload or resp_payload[0] != (KWP_SID_START_COMM + 0x40):
+            raise ProtocolError("StartCommunication (0x81) failed")
+        self._comm_started = True
+        return (
+            resp_payload[1] if len(resp_payload) > 1 else 0,
+            resp_payload[2] if len(resp_payload) > 2 else 0,
+        )
 
     def start_communication(self, *, attempts: int = 2) -> tuple[int, int]:
         self.set_timings(loopback=0)
@@ -269,37 +305,17 @@ class Kwp2000KlineClient:
             include_checksum=not self._has_hw_checksum,
         )
         fast_init_fn = getattr(self._conn, "fast_init", None)
-        last_err: Exception | None = None
-        for attempt in range(max(1, int(attempts))):
+        last_err = ""
+        total_attempts = max(1, int(attempts))
+        for attempt in range(total_attempts):
             self.flush()
             if self.idle_before_init_s > 0:
                 self._sleep(self.idle_before_init_s)
             try:
-                resp_payload: bytes | None = None
-                if callable(fast_init_fn):
-                    raw_rx = fast_init_fn(start_frame)
-                    if raw_rx:
-                        parsed = _decode_kwp2000_frame(
-                            bytes(raw_rx), has_checksum=not self._has_hw_checksum
-                        )
-                        if not self._is_tx_echo_or_foreign(parsed):
-                            resp_payload = parsed.payload
-                    if resp_payload is None:
-                        resp_payload = self._recv_ecu_payload(
-                            req_sid=KWP_SID_START_COMM, timeout_s=self.timeout_s
-                        )
-                else:
-                    resp_payload = self.request(bytes((KWP_SID_START_COMM,)))
-                if not resp_payload or resp_payload[0] != (KWP_SID_START_COMM + 0x40):
-                    raise ProtocolError("StartCommunication (0x81) failed")
-                self._comm_started = True
-                return (
-                    resp_payload[1] if len(resp_payload) > 1 else 0,
-                    resp_payload[2] if len(resp_payload) > 2 else 0,
-                )
+                return self._attempt_start_comm(start_frame, fast_init_fn)
             except (ProtocolError, TransportError) as exc:
-                last_err = exc
-                if attempt + 1 >= max(1, int(attempts)):
+                last_err = str(exc)
+                if attempt + 1 >= total_attempts:
                     raise
         raise ProtocolError(f"StartCommunication (0x81) failed: {last_err}")
 
@@ -309,7 +325,7 @@ class Kwp2000KlineClient:
             try:
                 resp = self.request(bytes((KWP_SID_STOP_COMM,)), timeout_s=0.4)
                 acked = bool(resp) and resp[0] == (KWP_SID_STOP_COMM + 0x40)
-            except Exception:
+            except (ProtocolError, TransportError, OSError, RuntimeError, TimeoutError):
                 acked = False
             self._comm_started = False
         self._restore_init_baud()
@@ -326,8 +342,41 @@ class Kwp2000KlineClient:
         try:
             resp = self.request(bytes((KWP_SID_TESTER_PRESENT,)), timeout_s=0.8)
             return bool(resp) and resp[0] == (KWP_SID_TESTER_PRESENT + 0x40)
-        except Exception:
+        except (ProtocolError, TransportError, OSError, RuntimeError, TimeoutError):
             return False
+
+    def _apply_post_baud_timing(self, timing_payload: bytes | None) -> None:
+        if timing_payload is None or not timing_payload:
+            return
+        with contextlib.suppress(
+            ProtocolError, TransportError, OSError, RuntimeError, TimeoutError
+        ):
+            t_resp = self.request(timing_payload, timeout_s=0.6)
+            if t_resp and t_resp[0] == (KWP_SID_ACCESS_TIMING + 0x40):
+                self.set_timings(p3_min_ms=5.0, p4_min_ms=1.0)
+
+    def _perform_baud_switch(
+        self,
+        set_baud: Callable[[int], object],
+        session_id: int,
+        baud_id: int,
+        baud: int,
+        timing_payload: bytes | None,
+    ) -> bool:
+        resp = self.request(bytes((KWP_SID_START_SESSION, session_id & 0xFF, baud_id & 0xFF)))
+        if not resp or resp[0] != (KWP_SID_START_SESSION + 0x40):
+            return False
+        if self.post_baud_delay_s > 0:
+            self._sleep(self.post_baud_delay_s)
+        set_baud(baud)
+        self._active_baud = baud
+        self.flush()
+        if self.post_baud_delay_s > 0:
+            self._sleep(self.post_baud_delay_s)
+        if not self.tester_present():
+            raise ProtocolError(f"TesterPresent failed after switching to {baud} bps")
+        self._apply_post_baud_timing(timing_payload)
+        return True
 
     def switch_baudrate(
         self,
@@ -344,26 +393,7 @@ class Kwp2000KlineClient:
         if not callable(set_baud):
             return False
         try:
-            resp = self.request(bytes((KWP_SID_START_SESSION, session_id & 0xFF, baud_id & 0xFF)))
-            if not resp or resp[0] != (KWP_SID_START_SESSION + 0x40):
-                return False
-            if self.post_baud_delay_s > 0:
-                self._sleep(self.post_baud_delay_s)
-            set_baud(baud)
-            self._active_baud = baud
-            self.flush()
-            if self.post_baud_delay_s > 0:
-                self._sleep(self.post_baud_delay_s)
-            if not self.tester_present():
-                raise ProtocolError(f"TesterPresent failed after switching to {baud} bps")
-            if timing_payload:
-                try:
-                    t_resp = self.request(timing_payload, timeout_s=0.6)
-                    if t_resp and t_resp[0] == (KWP_SID_ACCESS_TIMING + 0x40):
-                        self.set_timings(p3_min_ms=5.0, p4_min_ms=1.0)
-                except Exception:
-                    pass
-            return True
-        except Exception:
+            return self._perform_baud_switch(set_baud, session_id, baud_id, baud, timing_payload)
+        except (ProtocolError, TransportError, OSError, RuntimeError, TimeoutError):
             self.recover_to_init_baud()
             return False

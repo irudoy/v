@@ -1,16 +1,16 @@
-"""Exhaustive fault-injection, abort, preflight, and recovery tests for ``tools.hitachi_flasher``."""
+"""Exhaustive fault-injection, abort, preflight, and recovery tests for ``hitachi_flasher``."""
 
 from __future__ import annotations
 
+import contextlib
 import struct
-from pathlib import Path
+from typing import Any
 
 import pytest
 
 from tools.hitachi_flasher.crypto import (
     CAL_END,
     CAL_START,
-    FEISTEL_KEY_OFFSET,
     LOW_ROM_END,
     TAIL_MAGIC_FROM_END,
 )
@@ -44,17 +44,17 @@ def _make_flasher(sim: HitachiEcuSimulator, **cfg_overrides) -> HitachiCanFlashe
         t[0] += 0.2
         return t[0]
 
-    defaults = dict(
-        request_timeout_s=0.5,
-        erase_poll_interval_s=0.0,
-        erase_timeout_s=100.0,
-        verify_poll_interval_s=0.0,
-        verify_timeout_s=100.0,
-        post_reset_delay_s=0.0,
-        max_read_retries=4,
-        max_block_retries=4,
-        max_erase_poll_timeouts=3,
-    )
+    defaults: dict[str, Any] = {
+        "request_timeout_s": 0.5,
+        "erase_poll_interval_s": 0.0,
+        "erase_timeout_s": 100.0,
+        "verify_poll_interval_s": 0.0,
+        "verify_timeout_s": 100.0,
+        "post_reset_delay_s": 0.0,
+        "max_read_retries": 4,
+        "max_block_retries": 4,
+        "max_erase_poll_timeouts": 3,
+    }
     defaults.update(cfg_overrides)
     tp = IsoTpTransport(
         sim, n_bs_timeout_s=0.5, n_cr_timeout_s=0.5, clock=_clk, sleep=lambda _s: None
@@ -178,7 +178,7 @@ def test_crc_error_74_0a_and_lost_74_02_idempotent_retry() -> None:
 
     # Inject:
     # - 74 0A (CRC error) twice at 0x008200 and once at 0x008500
-    # - Dropped 74 02 AFTER block is already programmed into flash at 0x008280 (twice!) and 0x01FF80 (last block!)
+    # - Dropped 74 02 AFTER block is already programmed at 0x008280 (x2) and 0x01FF80 (last block)
     faults = FaultScript(
         crc_error_74_0a_addresses={0x008200: 2, 0x008500: 1},
         drop_74_02_after_write_addresses={0x008280: 2, 0x01FF80: 1},
@@ -336,7 +336,7 @@ def test_low_rom_session_switch_wdt_reset_window_and_verify_3483_retries() -> No
     tune[0x8500:0x8520] = b"\x5a\xa5" * 16
     recalc_dual_sum16(tune)
 
-    # 1) Simulate interrupted write (74 04) with realistic WDT reset silence window (2 dropped requests)
+    # 1) Simulate interrupted write (74 04) with realistic WDT reset silence window (2 drops)
     #    and NO manual power cycle before calling recover_ecu()!
     faults_wdt = FaultScript(
         write_error_74_04_address=0x020000,
@@ -372,12 +372,12 @@ def test_recovery_rejects_unsupported_rom_size_and_ram_kernel_cancel_resets() ->
     assert sim.in_bootloader is True
     flasher = _make_flasher(sim)
 
-    # Non-standard size (e.g. 0x40000 = 256 KiB) must be rejected even when ECU is in low-ROM (rom_size == 0).
+    # Non-standard size (256 KiB) must be rejected even when ECU is in low-ROM (rom_size == 0).
     weird = build_synthetic_rom(rom_size=0x40000)
     with pytest.raises(FlashSafetyViolationError, match="unsupported ROM image size"):
         flasher.recover_ecu(weird)
 
-    # Cancelling upload_ram_kernel mid-transfer sends 10 81 so ECU cleanly exits 10 FA via WDT reset.
+    # Cancelling upload_ram_kernel mid-transfer sends 10 81 to exit 10 FA via WDT reset.
     sim_ok = HitachiEcuSimulator(stock)
     flasher_ok = _make_flasher(sim_ok)
     from tools.hitachi_flasher.crypto import (
@@ -592,7 +592,7 @@ def test_identify_once_skips_10_81_when_no_session_or_transport_disconnected() -
 
 
 def test_validate_write_image_allows_reprog_flag_and_3483_log_differences_in_reference() -> None:
-    """Restoring a pre-reflash stock image (0x8080=0xEE) over a reflashed ECU (0x8080=0x00) must pass."""
+    """Restoring pre-reflash stock (0x8080=0xEE) over a reflashed ECU (0x8080=0x00) must pass."""
     stock = bytearray(build_synthetic_rom(rom_size=0x100000))
     stock[0x8000:0x8080] = b"\xff" * 0x80
     stock[0x8080:0x8100] = b"\xee" * 0x80
@@ -633,16 +633,14 @@ def test_battery_voltage_monitoring_preflight_read_and_write_tracking() -> None:
     with pytest.raises(FlashSafetyViolationError, match="exceeds maximum safe write threshold"):
         flasher_high.write_rom(stock, reference_image=stock)
 
-    # 3) Periodic VBAT polling during read_memory() and external voltage_reader min tracking during write.
+    # 3) Periodic VBAT polling during read_memory() and external voltage_reader min tracking.
     sim_ok = HitachiEcuSimulator(stock, battery_voltage_v=12.64)
     samples = iter([12.60, 12.10, 11.85, 12.40])
     last_ext = [12.60]
 
     def _ext_v() -> float:
-        try:
+        with contextlib.suppress(StopIteration):
             last_ext[0] = next(samples)
-        except StopIteration:
-            pass
         return last_ext[0]
 
     seen: list[tuple[float, str]] = []
@@ -675,7 +673,7 @@ def test_battery_voltage_monitoring_preflight_read_and_write_tracking() -> None:
     assert any(stage == "erase" for _v, stage in seen)
     assert any(stage == "write" for _v, stage in seen)
 
-    # 4) CAN-only VBAT polling during read_memory() switches 10 FB -> 10 C0 -> 22 11 03 -> 10 FB cleanly.
+    # 4) CAN-only VBAT polling during read_memory() switches 10 FB -> 10 C0 -> 22 11 03 -> 10 FB.
     can_seen: list[tuple[float, str]] = []
     t2 = [0.0]
 

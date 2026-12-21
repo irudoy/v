@@ -14,7 +14,7 @@ import json
 import os
 import tomllib
 import zipfile
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -38,7 +38,7 @@ _REPO_ROM_DEFS_REL = Path("defs") / _DEFAULT_ROM_DEFS_NAME
 _REPO_ROM_DEFS_DIR_REL = Path("defs") / _DEFAULT_ROM_DEFS_DIR
 
 
-def _validate_shard_filename(raw: Any, *, field_name: str) -> str:
+def _validate_shard_filename(raw: object, *, field_name: str) -> str:
     if not isinstance(raw, str) or not raw.strip():
         raise ValueError(f"sharded index {field_name} must be a non-empty filename string")
     name = raw.strip()
@@ -57,12 +57,44 @@ def _validate_shard_filename(raw: Any, *, field_name: str) -> str:
     return name
 
 
+def _parse_shard_entry(
+    idx: int,
+    entry: object,
+    *,
+    source_label: str,
+    seen_files: set[str],
+    seen_roms: set[str],
+) -> tuple[str, tuple[str, ...]]:
+    if not isinstance(entry, dict):
+        raise ValueError(f"{source_label}: shards[{idx}] must be an object")  # noqa: TRY004
+    fname = _validate_shard_filename(entry.get("file"), field_name=f"shards[{idx}].file")
+    if fname in seen_files:
+        raise ValueError(f"{source_label}: duplicate shard file {fname!r}")
+    seen_files.add(fname)
+    raw_roms = entry.get("roms")
+    if not isinstance(raw_roms, list) or not raw_roms:
+        raise ValueError(
+            f"{source_label}: shards[{idx}] ({fname}) must list a non-empty 'roms' array"
+        )
+    shard_roms: list[str] = []
+    for item in raw_roms:
+        if not isinstance(item, str) or not item.strip():
+            raise ValueError(f"{source_label}: invalid ROM id {item!r} in {fname}")
+        xmlid = item.strip()
+        norm = xmlid.upper()
+        if norm in seen_roms:
+            raise ValueError(f"{source_label}: duplicate ROM {xmlid!r} across shards")
+        seen_roms.add(norm)
+        shard_roms.append(xmlid)
+    return fname, tuple(shard_roms)
+
+
 def _parse_sharded_index_doc(
-    doc: Any, *, source_label: str = _DEFAULT_ROM_DEFS_INDEX
+    doc: object, *, source_label: str = _DEFAULT_ROM_DEFS_INDEX
 ) -> tuple[list[tuple[str, tuple[str, ...]]], str | None]:
     """Validate a ``sharded-v1`` index document and return ``(shards, supersessions_file)``."""
     if not isinstance(doc, dict):
-        raise ValueError(f"{source_label}: sharded index root must be a JSON object")
+        raise ValueError(f"{source_label}: sharded index root must be a JSON object")  # noqa: TRY004
     ver = doc.get("schema_version")
     if not isinstance(ver, int) or isinstance(ver, bool) or ver != 1:
         raise ValueError(f"{source_label}: unsupported schema_version {ver!r} (expected 1)")
@@ -74,32 +106,18 @@ def _parse_sharded_index_doc(
     raw_shards = doc.get("shards")
     if not isinstance(raw_shards, list) or not raw_shards:
         raise ValueError(f"{source_label}: sharded index must contain non-empty 'shards'")
-    shards: list[tuple[str, tuple[str, ...]]] = []
     seen_files: set[str] = set()
     seen_roms: set[str] = set()
-    for idx, entry in enumerate(raw_shards):
-        if not isinstance(entry, dict):
-            raise ValueError(f"{source_label}: shards[{idx}] must be an object")
-        fname = _validate_shard_filename(entry.get("file"), field_name=f"shards[{idx}].file")
-        if fname in seen_files:
-            raise ValueError(f"{source_label}: duplicate shard file {fname!r}")
-        seen_files.add(fname)
-        raw_roms = entry.get("roms")
-        if not isinstance(raw_roms, list) or not raw_roms:
-            raise ValueError(
-                f"{source_label}: shards[{idx}] ({fname}) must list a non-empty 'roms' array"
-            )
-        shard_roms: list[str] = []
-        for item in raw_roms:
-            if not isinstance(item, str) or not item.strip():
-                raise ValueError(f"{source_label}: invalid ROM id {item!r} in {fname}")
-            xmlid = item.strip()
-            norm = xmlid.upper()
-            if norm in seen_roms:
-                raise ValueError(f"{source_label}: duplicate ROM {xmlid!r} across shards")
-            seen_roms.add(norm)
-            shard_roms.append(xmlid)
-        shards.append((fname, tuple(shard_roms)))
+    shards = [
+        _parse_shard_entry(
+            idx,
+            entry,
+            source_label=source_label,
+            seen_files=seen_files,
+            seen_roms=seen_roms,
+        )
+        for idx, entry in enumerate(raw_shards)
+    ]
 
     sup_raw = doc.get("supersessions_file")
     sup_file: str | None = None
@@ -122,7 +140,7 @@ def _dir_has_sharded_index(path: Path | None) -> bool:
         doc = json.loads(idx.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError):
         return False
-    return isinstance(doc, dict) and doc.get("pack_format") == _SHARDED_PACK_FORMAT
+    return isinstance(doc, dict) and bool(doc.get("pack_format") == _SHARDED_PACK_FORMAT)
 
 
 def _dir_romdef_files(path: Path | None) -> tuple[Path, ...]:
@@ -137,6 +155,41 @@ def _dir_romdef_files(path: Path | None) -> tuple[Path, ...]:
     )
 
 
+def _merge_rom_entries(
+    roms: object,
+    merged_roms: list[Any],
+    seen_xmlids: set[str],
+) -> None:
+    if roms is None:
+        return
+    if not isinstance(roms, list):
+        raise ValueError("split ROM definition 'roms' must be a list")  # noqa: TRY004
+    for entry in roms:
+        if not isinstance(entry, dict) or not isinstance(entry.get("rom_id"), dict):
+            raise ValueError(  # noqa: TRY004
+                "split ROM definition entry must be an object with 'rom_id'"
+            )
+        xmlid = str(entry["rom_id"].get("xmlid") or "").strip()
+        if not xmlid:
+            raise ValueError("split ROM definition entry is missing 'rom_id.xmlid'")
+        norm_id = xmlid.upper()
+        if norm_id in seen_xmlids:
+            raise ValueError(f"duplicate ROM definition for {xmlid!r} across split ROM defs")
+        seen_xmlids.add(norm_id)
+        merged_roms.append(entry)
+
+
+def _merge_supersessions(sup: object, merged_supersessions: dict[str, Any]) -> None:
+    if sup is None:
+        return
+    if not isinstance(sup, dict):
+        raise ValueError("split ROM definition 'supersessions' must be a dict")  # noqa: TRY004
+    for key, value in sup.items():
+        if key in merged_supersessions and merged_supersessions[key] != value:
+            raise ValueError(f"conflicting supersession entry for {key!r} across split ROM defs")
+        merged_supersessions[key] = value
+
+
 def _merge_rom_defs_documents(docs: list[Any]) -> dict[str, Any]:
     """Merge split ``*.romdef.json`` pack documents into one combined dict (fail-closed)."""
     if not docs:
@@ -147,44 +200,21 @@ def _merge_rom_defs_documents(docs: list[Any]) -> dict[str, Any]:
     merged_supersessions: dict[str, Any] = {}
     for idx, doc in enumerate(docs):
         if not isinstance(doc, dict):
-            raise ValueError(
+            raise ValueError(  # noqa: TRY004
                 f"split ROM definition document #{idx} root must be a JSON object "
                 f"(got {type(doc).__name__})"
             )
         ver = doc.get("schema_version")
         if not isinstance(ver, int) or isinstance(ver, bool) or ver != 1:
             raise ValueError(
-                f"unsupported schema_version in split ROM definition document #{idx}: {ver!r} (expected 1)"
+                f"unsupported schema_version in split ROM definition document #{idx}: "
+                f"{ver!r} (expected 1)"
             )
-        if generated_by is None and isinstance(doc.get("generated_by"), str):
-            generated_by = doc["generated_by"]
-        roms = doc.get("roms")
-        if roms is not None:
-            if not isinstance(roms, list):
-                raise ValueError("split ROM definition 'roms' must be a list")
-            for entry in roms:
-                if not isinstance(entry, dict) or not isinstance(entry.get("rom_id"), dict):
-                    raise ValueError("split ROM definition entry must be an object with 'rom_id'")
-                xmlid = str(entry["rom_id"].get("xmlid") or "").strip()
-                if not xmlid:
-                    raise ValueError("split ROM definition entry is missing 'rom_id.xmlid'")
-                norm_id = xmlid.upper()
-                if norm_id in seen_xmlids:
-                    raise ValueError(
-                        f"duplicate ROM definition for {xmlid!r} across split ROM defs"
-                    )
-                seen_xmlids.add(norm_id)
-                merged_roms.append(entry)
-        sup = doc.get("supersessions")
-        if sup is not None:
-            if not isinstance(sup, dict):
-                raise ValueError("split ROM definition 'supersessions' must be a dict")
-            for key, value in sup.items():
-                if key in merged_supersessions and merged_supersessions[key] != value:
-                    raise ValueError(
-                        f"conflicting supersession entry for {key!r} across split ROM defs"
-                    )
-                merged_supersessions[key] = value
+        gen = doc.get("generated_by")
+        if generated_by is None and isinstance(gen, str):
+            generated_by = gen
+        _merge_rom_entries(doc.get("roms"), merged_roms, seen_xmlids)
+        _merge_supersessions(doc.get("supersessions"), merged_supersessions)
     result: dict[str, Any] = {"schema_version": 1}
     if generated_by is not None:
         result["generated_by"] = generated_by
@@ -314,14 +344,16 @@ class VqDataPack:
         index_doc: dict[str, Any],
         *,
         source_label: str,
-        read_json,
+        read_json: Callable[[str, str], object],
     ) -> dict[str, Any]:
         shards, sup_file = _parse_sharded_index_doc(index_doc, source_label=source_label)
         docs: list[Any] = []
         for fname, expected_roms in shards:
             shard_doc = read_json(fname, "shard")
             if not isinstance(shard_doc, dict) or not isinstance(shard_doc.get("roms"), list):
-                raise ValueError(f"shard {fname!r} must be a JSON object with a 'roms' list")
+                raise ValueError(  # noqa: TRY004
+                    f"shard {fname!r} must be a JSON object with a 'roms' list"
+                )
             actual = {
                 str(e["rom_id"]["xmlid"]).strip().upper()
                 for e in shard_doc["roms"]
@@ -338,7 +370,7 @@ class VqDataPack:
         return _merge_rom_defs_documents(docs)
 
     def _load_sharded_from_dir(self, base_dir: Path, index_doc: dict[str, Any]) -> dict[str, Any]:
-        def _read_dir(fname: str, kind: str) -> Any:
+        def _read_dir(fname: str, kind: str) -> object:
             target = base_dir / fname
             if target.is_symlink() or not target.is_file():
                 raise FileNotFoundError(
@@ -356,7 +388,7 @@ class VqDataPack:
         base_prefix = index_member.rsplit("/", 1)[0] + "/" if "/" in index_member else ""
         available = set(archive.namelist())
 
-        def _read_zip(fname: str, kind: str) -> Any:
+        def _read_zip(fname: str, kind: str) -> object:
             member = f"{base_prefix}{fname}"
             if member not in available or _is_ignored_zip_member(member):
                 raise FileNotFoundError(
@@ -366,58 +398,69 @@ class VqDataPack:
 
         return self._load_sharded_docs(index_doc, source_label=index_member, read_json=_read_zip)
 
+    def _load_rom_defs_from_disk(self, rom_defs_path: Path) -> dict[str, Any] | None:
+        result: dict[str, Any] | None = None
+        if rom_defs_path.is_file():
+            parsed = json.loads(rom_defs_path.read_text(encoding="utf-8"))
+            if isinstance(parsed, dict):
+                result = (
+                    self._load_sharded_from_dir(rom_defs_path.parent, parsed)
+                    if parsed.get("pack_format") == _SHARDED_PACK_FORMAT
+                    else parsed
+                )
+        elif rom_defs_path.is_dir():
+            if _dir_has_sharded_index(rom_defs_path):
+                index_doc = json.loads(
+                    (rom_defs_path / _DEFAULT_ROM_DEFS_INDEX).read_text(encoding="utf-8")
+                )
+                result = self._load_sharded_from_dir(rom_defs_path, index_doc)
+            else:
+                files = _dir_romdef_files(rom_defs_path)
+                if files:
+                    docs = [json.loads(p.read_text(encoding="utf-8")) for p in files]
+                    result = _merge_rom_defs_documents(docs)
+        return result
+
+    def _load_rom_defs_from_zip(self, zip_archive: Path) -> dict[str, Any] | None:
+        if self.zip_rom_defs_index_member:
+            with zipfile.ZipFile(zip_archive, "r") as archive:
+                index_doc = json.loads(archive.read(self.zip_rom_defs_index_member).decode("utf-8"))
+                return self._load_sharded_from_zip(
+                    archive, self.zip_rom_defs_index_member, index_doc
+                )
+        if self.zip_rom_defs_member:
+            raw = self._read_bytes(None, self.zip_rom_defs_member)
+            if raw is None:
+                return None
+            parsed = json.loads(raw.decode("utf-8"))
+            return parsed if isinstance(parsed, dict) else None
+        if self.zip_rom_defs_members:
+            with zipfile.ZipFile(zip_archive, "r") as archive:
+                available = set(archive.namelist())
+                docs = [
+                    json.loads(archive.read(member).decode("utf-8"))
+                    for member in self.zip_rom_defs_members
+                    if member in available
+                ]
+            return _merge_rom_defs_documents(docs) if docs else None
+        return None
+
     def load_rom_defs(self) -> dict[str, Any] | None:
         """Load and decode ROM definitions from a sharded pack, split set, or single file."""
         if self.rom_defs_path is not None:
-            if self.rom_defs_path.is_file():
-                parsed = json.loads(self.rom_defs_path.read_text(encoding="utf-8"))
-                if not isinstance(parsed, dict):
-                    return None
-                if parsed.get("pack_format") == _SHARDED_PACK_FORMAT:
-                    return self._load_sharded_from_dir(self.rom_defs_path.parent, parsed)
-                return parsed
-            if self.rom_defs_path.is_dir():
-                if _dir_has_sharded_index(self.rom_defs_path):
-                    index_doc = json.loads(
-                        (self.rom_defs_path / _DEFAULT_ROM_DEFS_INDEX).read_text(encoding="utf-8")
-                    )
-                    return self._load_sharded_from_dir(self.rom_defs_path, index_doc)
-                files = _dir_romdef_files(self.rom_defs_path)
-                if not files:
-                    return None
-                docs = [json.loads(p.read_text(encoding="utf-8")) for p in files]
-                return _merge_rom_defs_documents(docs)
+            loaded = self._load_rom_defs_from_disk(self.rom_defs_path)
+            if loaded is not None:
+                return loaded
         if self.zip_archive is not None and self.zip_archive.is_file():
-            if self.zip_rom_defs_index_member:
-                with zipfile.ZipFile(self.zip_archive, "r") as archive:
-                    index_doc = json.loads(
-                        archive.read(self.zip_rom_defs_index_member).decode("utf-8")
-                    )
-                    return self._load_sharded_from_zip(
-                        archive, self.zip_rom_defs_index_member, index_doc
-                    )
-            if self.zip_rom_defs_member:
-                raw = self._read_bytes(None, self.zip_rom_defs_member)
-                if raw is None:
-                    return None
-                parsed = json.loads(raw.decode("utf-8"))
-                return parsed if isinstance(parsed, dict) else None
-            if self.zip_rom_defs_members:
-                with zipfile.ZipFile(self.zip_archive, "r") as archive:
-                    available = set(archive.namelist())
-                    docs = []
-                    for member in self.zip_rom_defs_members:
-                        if member in available:
-                            docs.append(json.loads(archive.read(member).decode("utf-8")))
-                return _merge_rom_defs_documents(docs) if docs else None
+            return self._load_rom_defs_from_zip(self.zip_archive)
         return None
 
 
-def _resolve_optional_path(base: Path, raw: Any, *, field_name: str) -> Path | None:
+def _resolve_optional_path(base: Path, raw: object, *, field_name: str) -> Path | None:
     if raw is None:
         return None
     if not isinstance(raw, str):
-        raise ValueError(
+        raise ValueError(  # noqa: TRY004
             f"data pack field {field_name!r} must be a string path (got {type(raw).__name__})"
         )
     text = raw.strip()
@@ -436,7 +479,7 @@ def _normalize_zip_rel_path(raw: str) -> str:
         text = text[2:]
     if not text or text.startswith("/"):
         return ""
-    parts = [seg for seg in text.rstrip("/").split("/")]
+    parts = text.rstrip("/").split("/")
     if any(seg in ("", ".", "..") for seg in parts):
         raise ValueError(f"invalid relative data-pack path in manifest: {raw!r}")
     return "/".join(parts)
@@ -452,7 +495,7 @@ def _is_ignored_zip_member(name: str) -> bool:
     )
 
 
-def _resolve_zip_member(prefix: str, raw: Any, names: set[str], fallback: str) -> str:
+def _resolve_zip_member(prefix: str, raw: object, names: set[str], fallback: str) -> str:
     if isinstance(raw, str) and raw.strip():
         rel = _normalize_zip_rel_path(raw)
         if rel:
@@ -467,7 +510,7 @@ def _resolve_zip_member(prefix: str, raw: Any, names: set[str], fallback: str) -
     return ""
 
 
-def _resolve_zip_romdef_dir_prefix(prefix: str, raw: Any) -> list[str]:
+def _resolve_zip_romdef_dir_prefix(prefix: str, raw: object) -> list[str]:
     candidates: list[str] = []
     if isinstance(raw, str) and raw.strip():
         rel = _normalize_zip_rel_path(raw)
@@ -482,7 +525,7 @@ def _resolve_zip_romdef_dir_prefix(prefix: str, raw: Any) -> list[str]:
 
 
 def _resolve_zip_romdef_index_member(
-    archive: zipfile.ZipFile, prefix: str, raw: Any, names: set[str]
+    archive: zipfile.ZipFile, prefix: str, raw: object, names: set[str]
 ) -> str:
     for dir_prefix in _resolve_zip_romdef_dir_prefix(prefix, raw):
         cand = f"{dir_prefix}{_DEFAULT_ROM_DEFS_INDEX}"
@@ -496,7 +539,7 @@ def _resolve_zip_romdef_index_member(
     return ""
 
 
-def _resolve_zip_romdef_members(prefix: str, raw: Any, names: set[str]) -> tuple[str, ...]:
+def _resolve_zip_romdef_members(prefix: str, raw: object, names: set[str]) -> tuple[str, ...]:
     """Resolve split ``*.romdef.json`` members under a directory prefix inside a ZIP archive."""
     for dir_prefix in _resolve_zip_romdef_dir_prefix(prefix, raw):
         matched = sorted(
@@ -563,52 +606,42 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
     )
 
 
-def load_data_pack(path: Path | str) -> VqDataPack:
-    """Load a ``VqDataPack`` from a directory, ``pack.toml`` manifest, or ``.zip`` archive."""
-    target = Path(path).expanduser().resolve()
-    if target.is_file() and target.suffix.lower() == ".zip":
-        return load_data_pack_from_zip(target)
+def _load_data_pack_from_manifest(manifest_file: Path, base_dir: Path) -> VqDataPack:
+    raw = tomllib.loads(manifest_file.read_text(encoding="utf-8"))
+    pack_tbl = raw.get("pack", raw)
+    if not isinstance(pack_tbl, dict):
+        raise ValueError(f"invalid data pack manifest: {manifest_file}")  # noqa: TRY004
+    pack_id = str(pack_tbl.get("id") or base_dir.name).strip()
+    version = str(pack_tbl.get("version") or VQ_DATA_PACK_SCHEMA_VERSION).strip()
+    schema_path = _resolve_optional_path(
+        base_dir, pack_tbl.get("telemetry_schema"), field_name="telemetry_schema"
+    )
+    telemetry_def_path = _resolve_optional_path(
+        base_dir, pack_tbl.get("telemetry_def"), field_name="telemetry_def"
+    )
+    if telemetry_def_path is None:
+        cand_td = base_dir / _DEFAULT_TELEMETRY_DEF_NAME
+        if cand_td.is_file():
+            telemetry_def_path = cand_td.resolve()
+    watch_path = _resolve_optional_path(
+        base_dir, pack_tbl.get("watch_catalog"), field_name="watch_catalog"
+    )
+    rom_defs_path = _resolve_optional_path(
+        base_dir, pack_tbl.get("rom_defs"), field_name="rom_defs"
+    )
+    return VqDataPack(
+        pack_id=pack_id,
+        version=version,
+        schema_path=schema_path,
+        telemetry_def_path=telemetry_def_path,
+        watch_catalog_path=watch_path,
+        rom_defs_path=rom_defs_path,
+        source_dir=base_dir,
+        metadata=dict(pack_tbl),
+    )
 
-    manifest_file = target if target.is_file() else target / "pack.toml"
-    base_dir = manifest_file.parent if target.is_file() else target
 
-    if manifest_file.is_file():
-        raw = tomllib.loads(manifest_file.read_text(encoding="utf-8"))
-        pack_tbl = raw.get("pack", raw)
-        if not isinstance(pack_tbl, dict):
-            raise ValueError(f"invalid data pack manifest: {manifest_file}")
-        pack_id = str(pack_tbl.get("id") or base_dir.name).strip()
-        version = str(pack_tbl.get("version") or VQ_DATA_PACK_SCHEMA_VERSION).strip()
-        schema_path = _resolve_optional_path(
-            base_dir, pack_tbl.get("telemetry_schema"), field_name="telemetry_schema"
-        )
-        telemetry_def_path = _resolve_optional_path(
-            base_dir, pack_tbl.get("telemetry_def"), field_name="telemetry_def"
-        )
-        if telemetry_def_path is None:
-            cand_td = base_dir / _DEFAULT_TELEMETRY_DEF_NAME
-            if cand_td.is_file():
-                telemetry_def_path = cand_td.resolve()
-        watch_path = _resolve_optional_path(
-            base_dir, pack_tbl.get("watch_catalog"), field_name="watch_catalog"
-        )
-        rom_defs_path = _resolve_optional_path(
-            base_dir, pack_tbl.get("rom_defs"), field_name="rom_defs"
-        )
-        return VqDataPack(
-            pack_id=pack_id,
-            version=version,
-            schema_path=schema_path,
-            telemetry_def_path=telemetry_def_path,
-            watch_catalog_path=watch_path,
-            rom_defs_path=rom_defs_path,
-            source_dir=base_dir,
-            metadata=dict(pack_tbl),
-        )
-
-    if not base_dir.is_dir():
-        raise FileNotFoundError(f"VQ data pack path does not exist: {target}")
-
+def _load_data_pack_from_dir(base_dir: Path) -> VqDataPack:
     def _first_existing(*rels: str | Path) -> Path | None:
         for rel in rels:
             cand = base_dir / rel
@@ -635,6 +668,31 @@ def load_data_pack(path: Path | str) -> VqDataPack:
     )
 
 
+def load_data_pack(path: Path | str) -> VqDataPack:
+    """Load a ``VqDataPack`` from a directory, ``pack.toml`` manifest, or ``.zip`` archive."""
+    target = Path(path).expanduser().resolve()
+    if target.is_file() and target.suffix.lower() == ".zip":
+        return load_data_pack_from_zip(target)
+
+    manifest_file = target if target.is_file() else target / "pack.toml"
+    base_dir = manifest_file.parent if target.is_file() else target
+
+    if manifest_file.is_file():
+        return _load_data_pack_from_manifest(manifest_file, base_dir)
+    if not base_dir.is_dir():
+        raise FileNotFoundError(f"VQ data pack path does not exist: {target}")
+    return _load_data_pack_from_dir(base_dir)
+
+
+def _pack_has_any_asset(pack: VqDataPack) -> bool:
+    return (
+        pack.has_telemetry_schema
+        or pack.has_telemetry_def
+        or pack.has_watch_catalog
+        or pack.has_rom_defs
+    )
+
+
 def _detect_zip_archive() -> Path | None:
     loader = globals().get("__loader__")
     archive = getattr(loader, "archive", None)
@@ -656,59 +714,46 @@ def _discover_repo_root(start: Path) -> Path | None:
     return None
 
 
+def _explicit_override_candidates(
+    plugin_settings: Mapping[str, Any] | None,
+    repo_root: Path | str | None,
+) -> list[Path]:
+    candidates: list[Path] = []
+    env_override = os.environ.get(VQ_DATA_PACK_ENV_VAR, "").strip()
+    if env_override:
+        candidates.append(Path(env_override).expanduser())
+    if isinstance(plugin_settings, Mapping):
+        cfg_override = str(plugin_settings.get("data_pack_path") or "").strip()
+        if cfg_override:
+            candidates.append(Path(cfg_override).expanduser())
+    if repo_root is not None:
+        candidates.append(Path(repo_root).expanduser().resolve())
+    return candidates
+
+
 def discover_default_data_pack(
     *,
     plugin_settings: Mapping[str, Any] | None = None,
     repo_root: Path | str | None = None,
 ) -> VqDataPack:
     """Locate the active VQ data pack without raising if optional files are absent."""
-    # 1. Explicit environment override
-    env_override = os.environ.get(VQ_DATA_PACK_ENV_VAR, "").strip()
-    if env_override:
-        cand = Path(env_override).expanduser()
+    for cand in _explicit_override_candidates(plugin_settings, repo_root):
         if cand.exists():
             return load_data_pack(cand)
 
-    # 2. Explicit plugin settings override
-    if isinstance(plugin_settings, Mapping):
-        cfg_override = str(plugin_settings.get("data_pack_path") or "").strip()
-        if cfg_override:
-            cand = Path(cfg_override).expanduser()
-            if cand.exists():
-                return load_data_pack(cand)
-
-    # 3. Explicit repo_root argument
-    if repo_root is not None:
-        root = Path(repo_root).expanduser().resolve()
-        if root.exists():
-            return load_data_pack(root)
-
-    # 4. Bundled data/ inside a .zip archive
     zip_archive = _detect_zip_archive()
     if zip_archive is not None:
         pack = load_data_pack_from_zip(zip_archive)
-        if (
-            pack.has_telemetry_schema
-            or pack.has_telemetry_def
-            or pack.has_watch_catalog
-            or pack.has_rom_defs
-        ):
+        if _pack_has_any_asset(pack):
             return pack
 
-    # 5. Bundled data/ directory beside this plugin module
     module_dir = Path(__file__).resolve().parent
     bundled_dir = module_dir / "data"
     if bundled_dir.is_dir():
         pack = load_data_pack(bundled_dir)
-        if (
-            pack.has_telemetry_schema
-            or pack.has_telemetry_def
-            or pack.has_watch_catalog
-            or pack.has_rom_defs
-        ):
+        if _pack_has_any_asset(pack):
             return pack
 
-    # 6. Auto-discover from a local vq repository checkout
     found_repo = _discover_repo_root(module_dir)
     if found_repo is not None:
         return load_data_pack(found_repo)

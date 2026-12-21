@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import contextlib
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
 from tools.hitachi_flasher.crypto import (
     CAL_END,
     CAL_START,
@@ -39,16 +43,102 @@ from tools.hitachi_flasher.protocol_types import (
     validate_write_image,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from tools.hitachi_flasher.isotp import PduTransport
+    from tools.hitachi_flasher.protocol_types import (
+        HitachiFlasherConfig,
+        VoltageCallback,
+        VoltageReader,
+    )
+
+
+@dataclass(frozen=True)
+class _NersTransferPlan:
+    start_addr: int
+    end_addr: int
+    subfunc: int
+    key32: int
+    on_progress: ProgressCallback | None = None
+
+
+@dataclass(frozen=True)
+class _NersProgramOptions:
+    reference_image: bytes | bytearray | None = None
+    extra_checksum_validator: ChecksumValidator | None = None
+    on_progress: ProgressCallback | None = None
+    cancel_check: CancelCheck | None = None
+    allow_engine_running: bool = False
+    engine_checked: bool = False
+    ident: EcuIdentity | None = None
+
+
+@dataclass(frozen=True)
+class _NersPreflightResult:
+    sha256_hex: str
+    key32: int
+    a_val: int
+    c_val: int
+    v_start: float | None
+
+
+def _format_vbat_suffix(v_start: float | None, v_min: float | None, v_end: float | None) -> str:
+    if v_start is not None and v_end is not None:
+        v_str = f"{v_start:.2f}V" if v_end == v_start else f"{v_start:.2f}V->{v_end:.2f}V"
+        if v_min is not None and v_min < min(v_start, v_end):
+            v_str += f" min={v_min:.2f}V"
+        return f", vbat={v_str}"
+    base_v = v_start if v_start is not None else v_end
+    if base_v is None:
+        return ""
+    v_str = f"{base_v:.2f}V"
+    if v_min is not None and v_min < base_v:
+        v_str += f" min={v_min:.2f}V"
+    return f", vbat={v_str}"
+
 
 class _HitachiNersMixin:
-    """Low-ROM NERS erase, block transfer, dual-SUM16 verify, history finalize, and orchestration."""
+    """Low-ROM NERS erase, block transfer, dual-SUM16 verify, finalize, and orchestration."""
 
-    def _erase_flash(
-        self,
-        *,
-        cal_only: bool,
-        on_progress: ProgressCallback | None = None,
-    ) -> int:
+    if TYPE_CHECKING:
+        transport: PduTransport
+        config: HitachiFlasherConfig
+        _clock: Callable[[], float]
+        _sleep: Callable[[float], None]
+        _voltage_reader: VoltageReader | None
+        _on_voltage: VoltageCallback | None
+
+        def _req(
+            self, pdu: bytes, *, context: str = "", timeout_s: float | None = None
+        ) -> bytes: ...
+
+        def _enter_session(self, session: int, *, quiet: bool = False) -> None: ...
+
+        def _unlock_security(
+            self, *, seed_sub: int, key_sub: int, a_val: int, c_val: int
+        ) -> None: ...
+
+        def _record_voltage(self, voltage: float | None, stage: str) -> float | None: ...
+
+        def _read_external_voltage(self) -> float | None: ...
+
+        def _check_battery_voltage_for_write(self, voltage: float | None) -> None: ...
+
+        def _check_engine_off(
+            self,
+            *,
+            allow_engine_running: bool = False,
+            ident: EcuIdentity | None = None,
+            check_passive: bool = True,
+            query_sid22: bool = True,
+        ) -> None: ...
+
+        def _identify_once(self, *, abort_if_engine_running: bool = False) -> EcuIdentity: ...
+
+        def identify(self, *, abort_if_engine_running: bool = False) -> EcuIdentity: ...
+
+    def _start_erase_routine(self, *, cal_only: bool) -> bool:
         erase_sub = 0x81 if cal_only else 0x82
         log.info(
             "Starting flash erase: 31 81 %02X (%s)", erase_sub, "Cal-Only" if cal_only else "Full"
@@ -83,12 +173,49 @@ class _HitachiNersMixin:
             )
         if start_resp[2] == 0x02:
             log.info("Flash erase complete immediately (0 polls)")
-            return 0
+            return True
         if start_resp[2] != 0x01:
             raise FlashWriteInterruptedError(
                 f"31 81 erase rejected with status 0x{start_resp[2]:02X}",
                 phase="erase",
             )
+        return False
+
+    def _handle_erase_poll_response(
+        self,
+        poll_resp: bytes,
+        *,
+        polls: int,
+        on_progress: ProgressCallback | None,
+    ) -> bool:
+        if len(poll_resp) < 3 or poll_resp[1] != 0x81:
+            raise FlashWriteInterruptedError(
+                f"malformed 31 81 poll response: {poll_resp.hex()}",
+                phase="erase",
+            )
+        status = poll_resp[2]
+        if on_progress is not None:
+            on_progress(0, 1, f"Erasing flash (poll {polls}, status=0x{status:02X})")
+        if status == 0x02:
+            log.info("Flash erase complete (%d polls)", polls)
+            return True
+        if self._voltage_reader is not None:
+            self._record_voltage(self._read_external_voltage(), "erase")
+        if status != 0x01:
+            raise FlashWriteInterruptedError(
+                f"flash erase failed with status 0x{status:02X}",
+                phase="erase",
+            )
+        return False
+
+    def _erase_flash(
+        self,
+        *,
+        cal_only: bool,
+        on_progress: ProgressCallback | None = None,
+    ) -> int:
+        if self._start_erase_routine(cal_only=cal_only):
+            return 0
 
         deadline = self._clock() + self.config.erase_timeout_s
         polls = 0
@@ -96,7 +223,8 @@ class _HitachiNersMixin:
         while True:
             if self._clock() >= deadline:
                 raise FlashWriteInterruptedError(
-                    f"erase polling timed out after {self.config.erase_timeout_s:.1f}s ({polls} polls)",
+                    f"erase polling timed out after {self.config.erase_timeout_s:.1f}s "
+                    f"({polls} polls)",
                     phase="erase",
                 )
             if self.config.erase_poll_interval_s > 0:
@@ -131,52 +259,95 @@ class _HitachiNersMixin:
                     phase="erase",
                 ) from exc
 
-            if len(poll_resp) < 3 or poll_resp[1] != 0x81:
-                raise FlashWriteInterruptedError(
-                    f"malformed 31 81 poll response: {poll_resp.hex()}",
-                    phase="erase",
-                )
-            status = poll_resp[2]
-            if on_progress is not None:
-                on_progress(0, 1, f"Erasing flash (poll {polls}, status=0x{status:02X})")
-            if status == 0x02:
-                log.info("Flash erase complete (%d polls)", polls)
+            if self._handle_erase_poll_response(poll_resp, polls=polls, on_progress=on_progress):
                 return polls
-            if self._voltage_reader is not None:
-                self._record_voltage(self._read_external_voltage(), "erase")
-            if status != 0x01:
+
+    def _send_ners_block(
+        self,
+        pdu: bytes,
+        *,
+        addr: int,
+        subfunc: int,
+        bytes_written: int,
+    ) -> int:
+        retries = 0
+        last_err: Exception | None = None
+        for attempt in range(self.config.max_block_retries + 1):
+            try:
+                resp = self._req(pdu, context=f"34 {subfunc:02X} 0x{addr:06X}")
+            except TransportDisconnectedError as exc:
                 raise FlashWriteInterruptedError(
-                    f"flash erase failed with status 0x{status:02X}",
-                    phase="erase",
+                    f"CAN bus disconnected at 0x{addr:06X}: {exc}",
+                    phase="write",
+                    bytes_written=bytes_written,
+                    last_address=addr,
+                ) from exc
+            except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
+                last_err = exc
+                if attempt >= self.config.max_block_retries:
+                    break
+                retries += 1
+                log.warning("Block write retry %d at 0x%06X: %s", attempt + 1, addr, exc)
+                self.transport.flush()
+                # Re-sending the exact same address is idempotent in low-ROM (0x000017C6).
+                continue
+
+            if len(resp) >= 2 and resp[1] == 0x02:
+                return retries
+            if len(resp) >= 2 and resp[1] == 0x0A:
+                # CRC mismatch on wire -> safe to retry the exact same block.
+                last_err = FlashProtocolError(f"ECU reported CRC error (74 0A) at 0x{addr:06X}")
+                if attempt >= self.config.max_block_retries:
+                    break
+                retries += 1
+                log.warning("Block CRC retry %d (74 0A) at 0x%06X", attempt + 1, addr)
+                self.transport.flush()
+                continue
+            if len(resp) >= 2 and resp[1] == 0x04:
+                log.error("ECU flash write error (74 04) at 0x%06X", addr)
+                raise FlashWriteInterruptedError(
+                    f"ECU reported flash write error (74 04) at 0x{addr:06X}",
+                    phase="write",
+                    bytes_written=bytes_written,
+                    last_address=addr,
                 )
+            raise FlashWriteInterruptedError(
+                f"unexpected 34 {subfunc:02X} response at 0x{addr:06X}: {resp.hex()}",
+                phase="write",
+                bytes_written=bytes_written,
+                last_address=addr,
+            )
+
+        raise FlashWriteInterruptedError(
+            f"block write at 0x{addr:06X} failed after "
+            f"{self.config.max_block_retries + 1} attempts: {last_err}",
+            phase="write",
+            bytes_written=bytes_written,
+            last_address=addr,
+        ) from last_err
 
     def _transfer_ners_blocks(
         self,
         image: bytes,
-        *,
-        start_addr: int,
-        end_addr: int,
-        subfunc: int,
-        key32: int,
-        on_progress: ProgressCallback | None = None,
+        plan: _NersTransferPlan,
     ) -> tuple[int, int]:
-        total_bytes = end_addr - start_addr
+        total_bytes = plan.end_addr - plan.start_addr
         bytes_written = 0
         blocks_written = 0
         total_retries = 0
         log.info(
             "Starting flash transfer: 34 %02X (%s) 0x%06X..0x%06X (%d B, %d blocks)",
-            subfunc,
-            "Cal-Only" if subfunc == 0x81 else "Full",
-            start_addr,
-            end_addr,
+            plan.subfunc,
+            "Cal-Only" if plan.subfunc == 0x81 else "Full",
+            plan.start_addr,
+            plan.end_addr,
             total_bytes,
             total_bytes // TRANSFER_BLOCK_SIZE,
         )
         vbat_interval = max(0.0, float(self.config.voltage_poll_interval_s))
         last_vbat_poll = self._clock()
 
-        for addr in range(start_addr, end_addr, TRANSFER_BLOCK_SIZE):
+        for addr in range(plan.start_addr, plan.end_addr, TRANSFER_BLOCK_SIZE):
             if (
                 self._voltage_reader is not None
                 and vbat_interval > 0.0
@@ -192,11 +363,11 @@ class _HitachiNersMixin:
                     bytes_written=bytes_written,
                     last_address=addr,
                 )
-            enc = feistel_encrypt(chunk, key32)
+            enc = feistel_encrypt(chunk, plan.key32)
             header = bytes(
                 (
                     SID_DOWNLOAD,
-                    subfunc,
+                    plan.subfunc,
                     (addr >> 16) & 0xFF,
                     (addr >> 8) & 0xFF,
                     addr & 0xFF,
@@ -204,80 +375,25 @@ class _HitachiNersMixin:
                 )
             )
             pdu = append_crc16_f0b8(header + enc)
-
-            block_ok = False
-            last_err: Exception | None = None
-            for attempt in range(self.config.max_block_retries + 1):
-                try:
-                    resp = self._req(pdu, context=f"34 {subfunc:02X} 0x{addr:06X}")
-                except TransportDisconnectedError as exc:
-                    raise FlashWriteInterruptedError(
-                        f"CAN bus disconnected at 0x{addr:06X}: {exc}",
-                        phase="write",
-                        bytes_written=bytes_written,
-                        last_address=addr,
-                    ) from exc
-                except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
-                    last_err = exc
-                    if attempt >= self.config.max_block_retries:
-                        break
-                    total_retries += 1
-                    log.warning("Block write retry %d at 0x%06X: %s", attempt + 1, addr, exc)
-                    self.transport.flush()
-                    # Re-sending the exact same address is idempotent in low-ROM (0x000017C6).
-                    continue
-
-                if len(resp) >= 2 and resp[1] == 0x02:
-                    block_ok = True
-                    break
-                if len(resp) >= 2 and resp[1] == 0x0A:
-                    # CRC mismatch on wire -> safe to retry the exact same block.
-                    last_err = FlashProtocolError(f"ECU reported CRC error (74 0A) at 0x{addr:06X}")
-                    if attempt >= self.config.max_block_retries:
-                        break
-                    total_retries += 1
-                    log.warning("Block CRC retry %d (74 0A) at 0x%06X", attempt + 1, addr)
-                    self.transport.flush()
-                    continue
-                if len(resp) >= 2 and resp[1] == 0x04:
-                    log.error("ECU flash write error (74 04) at 0x%06X", addr)
-                    raise FlashWriteInterruptedError(
-                        f"ECU reported flash write error (74 04) at 0x{addr:06X}",
-                        phase="write",
-                        bytes_written=bytes_written,
-                        last_address=addr,
-                    )
-                raise FlashWriteInterruptedError(
-                    f"unexpected 34 {subfunc:02X} response at 0x{addr:06X}: {resp.hex()}",
-                    phase="write",
-                    bytes_written=bytes_written,
-                    last_address=addr,
-                )
-
-            if not block_ok:
-                raise FlashWriteInterruptedError(
-                    f"block write at 0x{addr:06X} failed after {self.config.max_block_retries + 1} attempts: {last_err}",
-                    phase="write",
-                    bytes_written=bytes_written,
-                    last_address=addr,
-                ) from last_err
-
+            total_retries += self._send_ners_block(
+                pdu, addr=addr, subfunc=plan.subfunc, bytes_written=bytes_written
+            )
             bytes_written += TRANSFER_BLOCK_SIZE
             blocks_written += 1
             log.debug("Wrote block 0x%06X (%d/%d B)", addr, bytes_written, total_bytes)
-            if on_progress is not None:
-                on_progress(bytes_written, total_bytes, f"Writing 0x{addr:06X}")
+            if plan.on_progress is not None:
+                plan.on_progress(bytes_written, total_bytes, f"Writing 0x{addr:06X}")
 
         log.info(
             "Flash transfer complete: 34 %02X (%d blocks, %d B, %d retries)",
-            subfunc,
+            plan.subfunc,
             blocks_written,
             bytes_written,
             total_retries,
         )
         return blocks_written, total_retries
 
-    def _verify_sum16_routine(self, *, bytes_written: int) -> None:
+    def _start_sum16_routine(self, *, bytes_written: int) -> bool:
         try:
             resp = self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00")
         except (TransportError, FlashProtocolError) as exc:
@@ -294,20 +410,50 @@ class _HitachiNersMixin:
             )
         if resp[2] == 0x02:
             log.info("ECU 31 82 dual-SUM16 verified immediately")
-            return
+            return True
         if resp[2] != 0x01:
             raise FlashWriteInterruptedError(
                 f"ECU checksum verification 31 82 failed immediately with status 0x{resp[2]:02X}",
                 phase="verify",
                 bytes_written=bytes_written,
             )
+        return False
+
+    def _handle_sum16_poll_response(self, poll: bytes, *, bytes_written: int) -> bool:
+        if len(poll) < 3 or poll[1] != 0x82:
+            raise FlashWriteInterruptedError(
+                f"malformed 31 82 01 poll response: {poll.hex()}",
+                phase="verify",
+                bytes_written=bytes_written,
+            )
+        st = poll[2]
+        if st == 0x02:
+            log.info("ECU 31 82 dual-SUM16 verified")
+            return True
+        if st == 0x01:
+            return False
+        reason = {
+            0x04: "calibration SUM16 mismatch (0x008200)",
+            0x08: "main code SUM16 mismatch (0x020000)",
+        }.get(st, f"status 0x{st:02X}")
+        log.error("ECU 31 82 checksum verification failed: %s", reason)
+        raise FlashWriteInterruptedError(
+            f"ECU 31 82 checksum verification failed: {reason}",
+            phase="verify",
+            bytes_written=bytes_written,
+        )
+
+    def _verify_sum16_routine(self, *, bytes_written: int) -> None:
+        if self._start_sum16_routine(bytes_written=bytes_written):
+            return
 
         deadline = self._clock() + self.config.verify_timeout_s
         consecutive_timeouts = 0
         while True:
             if self._clock() >= deadline:
                 raise FlashWriteInterruptedError(
-                    f"31 82 checksum verification timed out after {self.config.verify_timeout_s:.1f}s",
+                    f"31 82 checksum verification timed out after "
+                    f"{self.config.verify_timeout_s:.1f}s",
                     phase="verify",
                     bytes_written=bytes_written,
                 )
@@ -339,28 +485,8 @@ class _HitachiNersMixin:
                     bytes_written=bytes_written,
                 ) from exc
 
-            if len(poll) < 3 or poll[1] != 0x82:
-                raise FlashWriteInterruptedError(
-                    f"malformed 31 82 01 poll response: {poll.hex()}",
-                    phase="verify",
-                    bytes_written=bytes_written,
-                )
-            st = poll[2]
-            if st == 0x02:
-                log.info("ECU 31 82 dual-SUM16 verified")
+            if self._handle_sum16_poll_response(poll, bytes_written=bytes_written):
                 return
-            if st == 0x01:
-                continue
-            reason = {
-                0x04: "calibration SUM16 mismatch (0x008200)",
-                0x08: "main code SUM16 mismatch (0x020000)",
-            }.get(st, f"status 0x{st:02X}")
-            log.error("ECU 31 82 checksum verification failed: %s", reason)
-            raise FlashWriteInterruptedError(
-                f"ECU 31 82 checksum verification failed: {reason}",
-                phase="verify",
-                bytes_written=bytes_written,
-            )
 
     def _write_history_noop(self, *, bytes_written: int) -> bool:
         if not self.config.write_history_log:
@@ -398,52 +524,43 @@ class _HitachiNersMixin:
                 bytes_written=bytes_written,
             )
         raise FlashWriteInterruptedError(
-            f"34 83 history write failed after {self.config.max_block_retries + 1} attempts: {last_err}",
+            f"34 83 history write failed after "
+            f"{self.config.max_block_retries + 1} attempts: {last_err}",
             phase="finalize",
             bytes_written=bytes_written,
         ) from last_err
 
-    def _program_ners(
+    def _preflight_ners_program(
         self,
-        image: bytes | bytearray,
-        *,
+        raw: bytes,
         mode: WriteMode,
-        reference_image: bytes | bytearray | None = None,
-        extra_checksum_validator: ChecksumValidator | None = None,
-        on_progress: ProgressCallback | None = None,
-        cancel_check: CancelCheck | None = None,
-        allow_engine_running: bool = False,
-        _engine_checked: bool = False,
-        _ident: EcuIdentity | None = None,
-    ) -> FlashWriteReport:
-        raw = bytes(image)
-        if cancel_check is not None and cancel_check():
+        options: _NersProgramOptions,
+    ) -> _NersPreflightResult:
+        if options.cancel_check is not None and options.cancel_check():
             raise FlashCancelledError("write cancelled before preflight")
 
-        # Validate target image locally before touching the CAN bus.
         sha256_hex, img_key32, img_a, img_c_ners = validate_write_image(
             raw,
             expected_size=None,
             mode=mode,
-            reference_image=reference_image,
-            extra_checksum_validator=extra_checksum_validator,
+            reference_image=options.reference_image,
+            extra_checksum_validator=options.extra_checksum_validator,
         )
 
-        enforce_koeo = (not allow_engine_running) and self.config.check_engine_off
-        if not _engine_checked:
-            # Check passive CAN 0x180 ONCE before identify() so transport.flush() cannot drain a live RPM frame.
+        enforce_koeo = (not options.allow_engine_running) and self.config.check_engine_off
+        if not options.engine_checked:
+            # Check passive CAN 0x180 ONCE before identify() so transport.flush()
+            # cannot drain a live RPM frame.
             self._check_engine_off(
-                allow_engine_running=allow_engine_running,
+                allow_engine_running=options.allow_engine_running,
                 check_passive=True,
                 query_sid22=False,
             )
 
-        # Probe current ECU state (application vs already stuck in low-ROM),
-        # aborting right after 22 12 01 before 10 FB / SID 0x23 if RPM > 0.
         ident = (
-            _ident
-            if _ident is not None
-            else self.identify(abort_if_engine_running=enforce_koeo and not _engine_checked)
+            options.ident
+            if options.ident is not None
+            else self.identify(abort_if_engine_running=enforce_koeo and not options.engine_checked)
         )
         if mode == "cal_only" and ident.in_bootloader:
             raise FlashSafetyViolationError(
@@ -455,24 +572,17 @@ class _HitachiNersMixin:
                 "ECU is already in low-ROM bootloader mode (previous flash likely interrupted); "
                 "use recover_ecu() with a known-good backup image"
             )
-
         if ident.rom_size > 0 and len(raw) != ident.rom_size:
             raise FlashSafetyViolationError(
-                f"image size 0x{len(raw):X} does not match expected ECU ROM size 0x{ident.rom_size:X}"
+                f"image size 0x{len(raw):X} does not match expected ECU ROM size "
+                f"0x{ident.rom_size:X}"
             )
 
         v_start = ident.battery_voltage_v
         if v_start is None:
             v_start = self._record_voltage(self._read_external_voltage(), "preflight")
         self._check_battery_voltage_for_write(v_start)
-        v_min: float | None = v_start
 
-        def _track_min_v(v: float | None) -> None:
-            nonlocal v_min
-            if v is not None and (v_min is None or v < v_min):
-                v_min = v
-
-        # Cross-check security parameters against live ECU when available.
         if ident.key32_5fe0 is not None and ident.key32_5fe0 != img_key32:
             raise FlashSafetyViolationError(
                 f"target image Feistel key 0x{img_key32:08X} does not match ECU low-ROM key "
@@ -482,36 +592,121 @@ class _HitachiNersMixin:
         a_val = ident.sec27_a_6f2e if ident.sec27_a_6f2e is not None else img_a
         c_val = ident.sec27_c_ners if ident.sec27_c_ners is not None else img_c_ners
 
-        if cancel_check is not None and cancel_check():
+        if options.cancel_check is not None and options.cancel_check():
             raise FlashCancelledError("write cancelled after preflight")
 
-        # Enter programming session 10 85 and unlock 27 81 / 27 82.
-        # Still BEFORE point of no return (flash is untouched if 27 81 fails NRC 0x22,
-        # 27 82 fails NRC 0x35, or 31 81 rejects before starting erase).
+        return _NersPreflightResult(
+            sha256_hex=sha256_hex,
+            key32=key32,
+            a_val=a_val,
+            c_val=c_val,
+            v_start=v_start,
+        )
+
+    def _enter_and_unlock_ners(
+        self,
+        *,
+        a_val: int,
+        c_val: int,
+        cancel_check: CancelCheck | None,
+    ) -> None:
         self.transport.flush()
         self._enter_session(SESSION_NERS_PROG)
         try:
             self._unlock_security(seed_sub=0x81, key_sub=0x82, a_val=a_val, c_val=c_val)
         except Exception as exc:
             if not isinstance(exc, TransportDisconnectedError):
-                try:
+                with contextlib.suppress(FlashProtocolError, TransportError):
                     self._enter_session(SESSION_DEFAULT)
-                except (FlashProtocolError, TransportError):
-                    pass
             raise
 
         if cancel_check is not None and cancel_check():
-            # Cleanly exit bootloader via WDT reset without erasing flash.
-            try:
+            with contextlib.suppress(FlashProtocolError, TransportError):
                 self._enter_session(SESSION_DEFAULT)
-            except (FlashProtocolError, TransportError):
-                pass
             raise FlashCancelledError("write cancelled after security unlock (before erase)")
 
+    def _identify_post_reset(self, *, bytes_written: int) -> EcuIdentity:
+        attempts = max(1, int(self.config.post_reset_attempts))
+        last_post_err: Exception | None = None
+        for attempt in range(attempts):
+            try:
+                return self._identify_once()
+            except TransportDisconnectedError as exc:
+                raise FlashWriteInterruptedError(
+                    f"bus disconnected while verifying post-reset application boot: {exc}",
+                    phase="post_reset",
+                    ecu_in_bootloader=False,
+                    bytes_written=bytes_written,
+                ) from exc
+            except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
+                last_post_err = exc
+                if attempt + 1 >= attempts:
+                    break
+                if self.config.post_reset_delay_s > 0:
+                    self._sleep(self.config.post_reset_delay_s)
+                self.transport.flush()
+        raise FlashWriteInterruptedError(
+            f"ECU did not respond after 10 81 reset ({attempts} attempts): {last_post_err}",
+            phase="post_reset",
+            ecu_in_bootloader=False,
+            bytes_written=bytes_written,
+        ) from last_post_err
+
+    def _reset_and_verify_post_boot(self, *, bytes_written: int) -> EcuIdentity | None:
+        try:
+            self._enter_session(SESSION_DEFAULT)
+        except (TransportError, FlashProtocolError) as exc:
+            raise FlashWriteInterruptedError(
+                f"10 81 post-write reset command failed: {exc}",
+                phase="reset",
+                ecu_in_bootloader=True,
+                bytes_written=bytes_written,
+            ) from exc
+        if self.config.post_reset_delay_s > 0:
+            self._sleep(self.config.post_reset_delay_s)
+
+        if not self.config.verify_boot_after_reset:
+            return None
+
+        post_ident = self._identify_post_reset(bytes_written=bytes_written)
+        if post_ident.in_bootloader:
+            raise FlashWriteInterruptedError(
+                "ECU remained in low-ROM bootloader after 10 81 reset; application did not boot",
+                phase="post_reset",
+                ecu_in_bootloader=True,
+                bytes_written=bytes_written,
+            )
+        return post_ident
+
+    def _program_ners(
+        self,
+        image: bytes | bytearray,
+        *,
+        mode: WriteMode,
+        options: _NersProgramOptions | None = None,
+    ) -> FlashWriteReport:
+        opts = options if options is not None else _NersProgramOptions()
+        raw = bytes(image)
+        pre = self._preflight_ners_program(raw, mode, opts)
+        v_min: float | None = pre.v_start
+
+        def _track_min_v(v: float | None) -> None:
+            nonlocal v_min
+            if v is not None and (v_min is None or v < v_min):
+                v_min = v
+
+        self._enter_and_unlock_ners(
+            a_val=pre.a_val, c_val=pre.c_val, cancel_check=opts.cancel_check
+        )
+
         cal_only = mode == "cal_only"
-        start_addr = CAL_START
-        end_addr = CAL_END if cal_only else len(raw)
-        subfunc = 0x81 if cal_only else 0x82
+        plan = _NersTransferPlan(
+            start_addr=CAL_START,
+            end_addr=CAL_END if cal_only else len(raw),
+            subfunc=0x81 if cal_only else 0x82,
+            key32=pre.key32,
+            on_progress=opts.on_progress,
+        )
 
         orig_on_voltage = self._on_voltage
 
@@ -522,77 +717,17 @@ class _HitachiNersMixin:
 
         self._on_voltage = _wrapped_on_voltage
         try:
-            # Point of no return: erase -> program -> verify -> optional 34 83 -> 10 81 reboot.
             try:
-                erase_polls = self._erase_flash(cal_only=cal_only, on_progress=on_progress)
+                erase_polls = self._erase_flash(cal_only=cal_only, on_progress=opts.on_progress)
             except FlashNegativeResponseError:
-                # Pre-erase NRC rejection means flash was not modified; exit low-ROM cleanly.
-                try:
+                with contextlib.suppress(FlashProtocolError, TransportError):
                     self._enter_session(SESSION_DEFAULT)
-                except (FlashProtocolError, TransportError):
-                    pass
                 raise
-            blocks_written, retries = self._transfer_ners_blocks(
-                raw,
-                start_addr=start_addr,
-                end_addr=end_addr,
-                subfunc=subfunc,
-                key32=key32,
-                on_progress=on_progress,
-            )
+            blocks_written, retries = self._transfer_ners_blocks(raw, plan)
             bytes_written = blocks_written * TRANSFER_BLOCK_SIZE
             self._verify_sum16_routine(bytes_written=bytes_written)
             wrote_history = self._write_history_noop(bytes_written=bytes_written)
-
-            # Reboot ECU out of low-ROM bootloader.
-            try:
-                self._enter_session(SESSION_DEFAULT)
-            except (TransportError, FlashProtocolError) as exc:
-                raise FlashWriteInterruptedError(
-                    f"10 81 post-write reset command failed: {exc}",
-                    phase="reset",
-                    ecu_in_bootloader=True,
-                    bytes_written=bytes_written,
-                ) from exc
-            if self.config.post_reset_delay_s > 0:
-                self._sleep(self.config.post_reset_delay_s)
-
-            post_ident: EcuIdentity | None = None
-            if self.config.verify_boot_after_reset:
-                attempts = max(1, int(self.config.post_reset_attempts))
-                last_post_err: Exception | None = None
-                for attempt in range(attempts):
-                    try:
-                        post_ident = self._identify_once()
-                        break
-                    except TransportDisconnectedError as exc:
-                        raise FlashWriteInterruptedError(
-                            f"bus disconnected while verifying post-reset application boot: {exc}",
-                            phase="post_reset",
-                            ecu_in_bootloader=False,
-                            bytes_written=bytes_written,
-                        ) from exc
-                    except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
-                        last_post_err = exc
-                        if attempt + 1 >= attempts:
-                            break
-                        if self.config.post_reset_delay_s > 0:
-                            self._sleep(self.config.post_reset_delay_s)
-                        self.transport.flush()
-                if post_ident is None:
-                    raise FlashWriteInterruptedError(
-                        f"ECU did not respond after 10 81 reset ({attempts} attempts): {last_post_err}",
-                        phase="post_reset",
-                        ecu_in_bootloader=False,
-                        bytes_written=bytes_written,
-                    ) from last_post_err
-                if post_ident.in_bootloader:
-                    raise FlashWriteInterruptedError(
-                        "ECU remained in low-ROM bootloader after 10 81 reset; application did not boot",
-                        phase="post_reset",
-                        ecu_in_bootloader=True,
-                        bytes_written=bytes_written,
-                    )
+            post_ident = self._reset_and_verify_post_boot(bytes_written=bytes_written)
         finally:
             self._on_voltage = orig_on_voltage
 
@@ -602,22 +737,7 @@ class _HitachiNersMixin:
             else self._record_voltage(self._read_external_voltage(), "post_reset")
         )
         _track_min_v(v_end)
-        vbat_suffix = ""
-        if v_start is not None and v_end is not None:
-            v_str = f"{v_start:.2f}V" if v_end == v_start else f"{v_start:.2f}V->{v_end:.2f}V"
-            if v_min is not None and v_min < min(v_start, v_end):
-                v_str += f" min={v_min:.2f}V"
-            vbat_suffix = f", vbat={v_str}"
-        elif v_start is not None:
-            v_str = f"{v_start:.2f}V"
-            if v_min is not None and v_min < v_start:
-                v_str += f" min={v_min:.2f}V"
-            vbat_suffix = f", vbat={v_str}"
-        elif v_end is not None:
-            v_str = f"{v_end:.2f}V"
-            if v_min is not None and v_min < v_end:
-                v_str += f" min={v_min:.2f}V"
-            vbat_suffix = f", vbat={v_str}"
+        vbat_suffix = _format_vbat_suffix(pre.v_start, v_min, v_end)
 
         return FlashWriteReport(
             ok=True,
@@ -626,16 +746,17 @@ class _HitachiNersMixin:
             blocks_written=blocks_written,
             block_retries=retries,
             erase_polls=erase_polls,
-            sha256=sha256_hex,
+            sha256=pre.sha256_hex,
             verified_sum16=True,
             wrote_history_log=wrote_history,
             rebooted=True,
             post_reset_identity=post_ident,
-            battery_voltage_start_v=v_start,
+            battery_voltage_start_v=pre.v_start,
             battery_voltage_min_v=v_min,
             battery_voltage_end_v=v_end,
             detail=(
                 f"{mode} write complete: {bytes_written} bytes ({blocks_written} blocks, "
-                f"{retries} retries, {erase_polls} erase polls, sha256={sha256_hex[:12]}{vbat_suffix})"
+                f"{retries} retries, {erase_polls} erase polls, "
+                f"sha256={pre.sha256_hex[:12]}{vbat_suffix})"
             ),
         )

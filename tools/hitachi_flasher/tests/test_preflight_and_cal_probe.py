@@ -7,13 +7,13 @@ import struct
 import sys
 import types
 from collections import deque
+from typing import Any
 
 import pytest
 
 from tools.hitachi_flasher.crypto import (
     CAL_END,
     CAL_START,
-    LOW_ROM_END,
     RAM_KERNEL_BASE,
     RAM_KERNEL_ENTRY_VECTOR_OFFSET,
     build_ram_kernel_image,
@@ -54,11 +54,11 @@ def _make_flasher(
         t[0] += clock_step
         return t[0]
 
-    defaults = dict(
-        erase_poll_interval_s=0.0,
-        verify_poll_interval_s=0.0,
-        post_reset_delay_s=0.0,
-    )
+    defaults: dict[str, Any] = {
+        "erase_poll_interval_s": 0.0,
+        "verify_poll_interval_s": 0.0,
+        "post_reset_delay_s": 0.0,
+    }
     defaults.update(cfg_overrides)
     tp = IsoTpTransport(sim, clock=_clk, sleep=lambda _s: None)
     return HitachiCanFlasher(
@@ -176,7 +176,7 @@ def test_engine_running_passive_can_0x180_blocks_read_and_write() -> None:
     tune[0x8500] ^= 0xAA
     recalc_dual_sum16(tune)
 
-    # Even if SID 0x22 reports 0 RPM, live passive CAN 0x180 > 0 RPM must fail closed (even after flush)!
+    # Even if SID 0x22 reports 0 RPM, live passive CAN 0x180 > 0 RPM must fail closed after flush.
     sim = HitachiEcuSimulator(stock, engine_rpm=0.0, passive_can_rpm=850.0)
     flasher = _make_flasher(sim)
 
@@ -212,7 +212,7 @@ def test_stale_0x180_rpm_frame_is_flushed_before_koeo_sniff() -> None:
 
 
 def test_busy_bus_more_than_64_non_0x180_frames_still_detects_running_rpm() -> None:
-    # Simulate a busy 1000 fps powertrain CAN bus: 120 non-0x180 frames arrive before 0x180 (900 RPM).
+    # Simulate a busy 1000 fps powertrain bus: 120 non-0x180 frames arrive before 0x180 (900 RPM).
     noise = [
         CanFrame(arbitration_id=0x284, data=b"\x01\x02\x03\x04\x05\x06\x07\x08") for _ in range(120)
     ]
@@ -318,7 +318,7 @@ def test_single_preflight_pass_per_read_rom_and_write_rom() -> None:
     assert sniff_calls == 1
     assert sid22_rpm_calls == 1
 
-    # 3. write_rom(auto_cal_only=True, baseline_image=stock) -> exactly 1 passive sniff and 1 SID 22 12 01!
+    # 3. write_rom(auto_cal_only=True, baseline_image=stock) -> 1 passive sniff and 1 SID 22 12 01.
     sniff_calls = 0
     sid22_rpm_calls = 0
     rep = flasher.write_rom(
@@ -451,8 +451,8 @@ def test_fast_sum16_b_probe_dynamic_headers_32b_and_fail_closed_rules(
     )  # SUM16_B collided!
     assert flasher.probe_cal_only_eligible(bytes(map2_edit), baseline_image=base_bytes) is False
 
-    # 4. Balanced edit in MSCF bytes +0x10..+0x1F (e.g. trailer a55a5aa5) OR LTCF bytes +0x10..+0x1F (LT01)
-    #    between ECU and target/baseline (SUM16_B collides!) -> 32-byte probe catches it and returns False!
+    # 4. Balanced edit in MSCF +0x10..+0x1F (a55a5aa5) or LTCF +0x10..+0x1F (LT01) between ECU
+    #    and target/baseline (SUM16_B collides!) -> 32-byte probe catches it and returns False.
     for hdr_addr, off_in_hdr in ((mscf_addr, 0x18), (ltcf_addr, 0x14)):
         alt_base = bytearray(cal_tune)
         w_a = struct.unpack_from(">H", alt_base, hdr_addr + off_in_hdr)[0]
@@ -464,7 +464,7 @@ def test_fast_sum16_b_probe_dynamic_headers_32b_and_fail_closed_rules(
             alt_base[CAL_END : CAL_END + 2] == sim.flash[CAL_END : CAL_END + 2]
         )  # SUM16_B collided!
 
-        # Even if user opened alt_base as baseline_image, the ECU still has the old +0x14..+0x1F bytes!
+        # Even with alt_base as baseline_image, the ECU still has the old +0x14..+0x1F bytes.
         alt_tune = bytearray(alt_base)
         alt_tune[0x8520] ^= 0x05
         recalc_dual_sum16(alt_tune)
@@ -523,7 +523,7 @@ def test_probe_cal_only_fails_closed_when_10fb_or_23_rejected() -> None:
 def test_open_python_can_transport_includes_0x180_in_rx_filters(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    captured: dict[str, object] = {}
+    captured: dict[str, Any] = {}
 
     class _FakeBus:
         def __init__(self, **kwargs):

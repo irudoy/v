@@ -10,6 +10,7 @@ VQ HR system prompt context active.
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import subprocess
@@ -18,11 +19,17 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from nulz.mcp.errors import McpToolError, ValidationError
-from nulz.mcp.protocol import McpProtocolHandler, ToolRegistry, ToolSpec
-from nulz.sdk import McpExtensionProvider
+from nulz.mcp.errors import McpToolError, ValidationError  # ty: ignore[import-not-found]
+from nulz.mcp.protocol import (  # ty: ignore[import-not-found]
+    McpProtocolHandler,
+    ToolRegistry,
+    ToolSpec,
+)
+from nulz.sdk import McpExtensionProvider  # ty: ignore[import-not-found]
 
+_LOG = logging.getLogger(__name__)
 CommandRunner = Callable[[Sequence[str], Path, float], tuple[int, str, str]]
+_ToolHandler = Callable[[dict[str, Any]], dict[str, Any]]
 
 VQ_REPO_ROOT_ENV_VAR = "NULZ_VQ_REPO_ROOT"
 
@@ -56,21 +63,19 @@ MAX_PROXY_OUTPUT_CHARS = 64_000
 
 
 def _default_runner(cmd: Sequence[str], cwd: Path, timeout_s: float) -> tuple[int, str, str]:
-    extra: dict[str, Any] = {}
-    if sys.platform == "win32":
-        creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        if creationflags:
-            extra["creationflags"] = creationflags
-    proc = subprocess.run(
+    creationflags = (
+        int(getattr(subprocess, "CREATE_NO_WINDOW", 0)) if sys.platform == "win32" else 0
+    )
+    proc = subprocess.run(  # noqa: S603
         list(cmd),
         cwd=str(cwd),
         capture_output=True,
         text=True,
         timeout=timeout_s,
         check=False,
-        **extra,
+        creationflags=creationflags,
     )
-    return proc.returncode, proc.stdout, proc.stderr
+    return int(proc.returncode), str(proc.stdout), str(proc.stderr)
 
 
 def _trim_output(text: str) -> str:
@@ -97,8 +102,7 @@ def detect_vq_repo_root(
         candidates.append(Path(env_root).expanduser().resolve())
     if search_ancestors:
         here = Path(__file__).resolve()
-        for parent in here.parents:
-            candidates.append(parent)
+        candidates.extend(here.parents)
     seen: set[Path] = set()
     for root in candidates:
         if root in seen:
@@ -153,7 +157,7 @@ def _resolve_repo_kb_cmd(repo_root: Path, subcmd: str, argv: list[str]) -> list[
             *argv,
         ]
     uv_bin = shutil.which("uv")
-    if uv_bin:
+    if uv_bin is not None:
         return [uv_bin, "run", "kb", subcmd, *argv]
     return [
         sys.executable,
@@ -177,68 +181,21 @@ def _resolve_repo_python(repo_root: Path) -> str:
     return shutil.which("python3") or shutil.which("python") or sys.executable
 
 
-def build_vq_kb_handler(
-    repo_root: Path,
-    *,
-    runner: CommandRunner | None = None,
-) -> McpProtocolHandler | None:
-    """Build a strictly read-only MCP protocol handler wrapping ``tools/kb``."""
-    if not (repo_root / "tools" / "kb").is_dir():
-        return None
-    exec_runner = runner or _default_runner
-    registry = ToolRegistry()
+def _require_arg(args: dict[str, Any], key: str, message: str) -> str:
+    val = str(args.get(key, "")).strip()
+    if not val:
+        raise ValidationError(message)
+    return val
 
-    def _run_kb(subcmd: str, argv: list[str]) -> dict[str, Any]:
-        if subcmd not in READ_ONLY_KB_COMMANDS:
-            raise ValidationError(f"KB command {subcmd!r} is not permitted in read-only proxy.")
-        cmd = _resolve_repo_kb_cmd(repo_root, subcmd, argv)
-        return _run_proxy_command(exec_runner, cmd, repo_root, timeout_s=90.0)
 
-    def _kb_brief(_args: dict[str, Any]) -> dict[str, Any]:
-        return _run_kb("brief", [])
+def _kb_specs(
+    run_kb: Callable[[str, list[str]], dict[str, Any]],
+) -> tuple[tuple[str, str, dict[str, Any], _ToolHandler], ...]:
+    def _single(subcmd: str, key: str, msg: str) -> _ToolHandler:
+        def _handler(args: dict[str, Any]) -> dict[str, Any]:
+            return run_kb(subcmd, [_require_arg(args, key, msg)])
 
-    def _kb_show(args: dict[str, Any]) -> dict[str, Any]:
-        target = str(args.get("target", "")).strip()
-        if not target:
-            raise ValidationError("target is required.")
-        return _run_kb("show", [target])
-
-    def _kb_at(args: dict[str, Any]) -> dict[str, Any]:
-        target = str(args.get("target", "")).strip()
-        if not target:
-            raise ValidationError("target is required (e.g. '7mfk:0003c3ac').")
-        return _run_kb("at", [target])
-
-    def _kb_where(args: dict[str, Any]) -> dict[str, Any]:
-        meaning = str(args.get("meaning", "")).strip()
-        if not meaning:
-            raise ValidationError("meaning is required.")
-        return _run_kb("where", [meaning])
-
-    def _kb_find(args: dict[str, Any]) -> dict[str, Any]:
-        query = str(args.get("query", "")).strip()
-        if not query:
-            raise ValidationError("query is required.")
-        return _run_kb("find", query.split())
-
-    def _kb_impact(args: dict[str, Any]) -> dict[str, Any]:
-        target = str(args.get("target", "")).strip()
-        if not target:
-            raise ValidationError("target is required.")
-        return _run_kb("impact", [target])
-
-    def _kb_path(args: dict[str, Any]) -> dict[str, Any]:
-        src = str(args.get("source", "")).strip()
-        dst = str(args.get("target", "")).strip()
-        if not src or not dst:
-            raise ValidationError("source and target are required.")
-        return _run_kb("path", [src, dst])
-
-    def _kb_code(args: dict[str, Any]) -> dict[str, Any]:
-        target = str(args.get("target", "")).strip()
-        if not target:
-            raise ValidationError("target is required.")
-        return _run_kb("code", [target])
+        return _handler
 
     def _kb_gaps(args: dict[str, Any]) -> dict[str, Any]:
         argv: list[str] = []
@@ -246,47 +203,44 @@ def build_vq_kb_handler(
             argv.extend(["--feature", str(args["feature"]).strip()])
         if args.get("layout"):
             argv.extend(["--layout", str(args["layout"]).strip()])
-        return _run_kb("gaps", argv)
+        return run_kb("gaps", argv)
+
+    def _kb_find(args: dict[str, Any]) -> dict[str, Any]:
+        return run_kb("find", _require_arg(args, "query", "query is required.").split())
+
+    def _kb_path(args: dict[str, Any]) -> dict[str, Any]:
+        src = _require_arg(args, "source", "source and target are required.")
+        dst = _require_arg(args, "target", "source and target are required.")
+        return run_kb("path", [src, dst])
 
     def _kb_suggest(args: dict[str, Any]) -> dict[str, Any]:
-        target = str(args.get("target", "")).strip()
-        layout = str(args.get("layout", "")).strip()
-        if not target or not layout:
-            raise ValidationError("target and layout are required.")
-        return _run_kb("suggest", [target, "--layout", layout])
+        target = _require_arg(args, "target", "target and layout are required.")
+        layout = _require_arg(args, "layout", "target and layout are required.")
+        return run_kb("suggest", [target, "--layout", layout])
 
-    def _kb_log(args: dict[str, Any]) -> dict[str, Any]:
-        target = str(args.get("target", "")).strip()
-        if not target:
-            raise ValidationError("target is required.")
-        return _run_kb("log", [target])
-
-    specs = (
+    target_schema: dict[str, Any] = {
+        "type": "object",
+        "required": ["target"],
+        "properties": {"target": {"type": "string"}},
+    }
+    return (
         (
             "kb_brief",
             "Show summary of the ECU knowledge base.",
             {"type": "object", "properties": {}},
-            _kb_brief,
+            lambda _args: run_kb("brief", []),
         ),
         (
             "kb_show",
             "Show reviewed facts for a symbol, function, or table.",
-            {
-                "type": "object",
-                "required": ["target"],
-                "properties": {"target": {"type": "string"}},
-            },
-            _kb_show,
+            target_schema,
+            _single("show", "target", "target is required."),
         ),
         (
             "kb_at",
             "Resolve what lives at a layout:address.",
-            {
-                "type": "object",
-                "required": ["target"],
-                "properties": {"target": {"type": "string"}},
-            },
-            _kb_at,
+            target_schema,
+            _single("at", "target", "target is required (e.g. '7mfk:0003c3ac')."),
         ),
         (
             "kb_where",
@@ -296,7 +250,7 @@ def build_vq_kb_handler(
                 "required": ["meaning"],
                 "properties": {"meaning": {"type": "string"}},
             },
-            _kb_where,
+            _single("where", "meaning", "meaning is required."),
         ),
         (
             "kb_find",
@@ -307,12 +261,8 @@ def build_vq_kb_handler(
         (
             "kb_impact",
             "Show downstream code/tables depending on a target.",
-            {
-                "type": "object",
-                "required": ["target"],
-                "properties": {"target": {"type": "string"}},
-            },
-            _kb_impact,
+            target_schema,
+            _single("impact", "target", "target is required."),
         ),
         (
             "kb_path",
@@ -327,12 +277,8 @@ def build_vq_kb_handler(
         (
             "kb_code",
             "Read disassembly/code for a function.",
-            {
-                "type": "object",
-                "required": ["target"],
-                "properties": {"target": {"type": "string"}},
-            },
-            _kb_code,
+            target_schema,
+            _single("code", "target", "target is required."),
         ),
         (
             "kb_gaps",
@@ -356,15 +302,30 @@ def build_vq_kb_handler(
         (
             "kb_log",
             "Show correction history of a KB entity.",
-            {
-                "type": "object",
-                "required": ["target"],
-                "properties": {"target": {"type": "string"}},
-            },
-            _kb_log,
+            target_schema,
+            _single("log", "target", "target is required."),
         ),
     )
-    for name, desc, schema, fn in specs:
+
+
+def build_vq_kb_handler(
+    repo_root: Path,
+    *,
+    runner: CommandRunner | None = None,
+) -> McpProtocolHandler | None:
+    """Build a strictly read-only MCP protocol handler wrapping ``tools/kb``."""
+    if not (repo_root / "tools" / "kb").is_dir():
+        return None
+    exec_runner = runner or _default_runner
+    registry = ToolRegistry()
+
+    def _run_kb(subcmd: str, argv: list[str]) -> dict[str, Any]:
+        if subcmd not in READ_ONLY_KB_COMMANDS:
+            raise ValidationError(f"KB command {subcmd!r} is not permitted in read-only proxy.")
+        cmd = _resolve_repo_kb_cmd(repo_root, subcmd, argv)
+        return _run_proxy_command(exec_runner, cmd, repo_root, timeout_s=90.0)
+
+    for name, desc, schema, fn in _kb_specs(_run_kb):
         registry.register(
             ToolSpec(
                 name=name,
@@ -379,6 +340,32 @@ def build_vq_kb_handler(
         server_name="vq_kb",
         instructions="Read-only ECU firmware knowledge base proxy (tools/kb).",
     )
+
+
+def _build_consult_query_handler(
+    subcmd: str,
+    run_consult: Callable[[str, list[str]], dict[str, Any]],
+) -> _ToolHandler:
+    def _handler(args: dict[str, Any]) -> dict[str, Any]:
+        argv: list[str] = []
+        query = str(args.get("query", "")).strip()
+        if subcmd == "vehicle" and not query:
+            raise ValidationError(
+                "query is required for consult_vehicle (e.g. 'V36', 'VQ25HR', 'G37')."
+            )
+        if query:
+            argv.append(query)
+        if args.get("family") is not None:
+            argv.extend(["--family", str(args["family"])])
+        elif subcmd in {"did", "monitor", "dtc", "atws"}:
+            argv.extend(["--family", "1"])
+        if args.get("ev") is not None:
+            argv.extend(["--ev", str(args["ev"])])
+        if args.get("limit") is not None:
+            argv.extend(["--limit", str(int(args["limit"]))])
+        return run_consult(subcmd, argv)
+
+    return _handler
 
 
 def build_vq_consult_handler(
@@ -398,28 +385,6 @@ def build_vq_consult_handler(
             raise ValidationError(f"CONSULT command {subcmd!r} is not permitted.")
         cmd = [_resolve_repo_python(repo_root), str(script), subcmd, *argv]
         return _run_proxy_command(exec_runner, cmd, repo_root)
-
-    def _build_query_handler(subcmd: str):
-        def _handler(args: dict[str, Any]) -> dict[str, Any]:
-            argv: list[str] = []
-            query = str(args.get("query", "")).strip()
-            if subcmd == "vehicle" and not query:
-                raise ValidationError(
-                    "query is required for consult_vehicle (e.g. 'V36', 'VQ25HR', 'G37')."
-                )
-            if query:
-                argv.append(query)
-            if args.get("family") is not None:
-                argv.extend(["--family", str(args["family"])])
-            elif subcmd in {"did", "monitor", "dtc", "atws"}:
-                argv.extend(["--family", "1"])
-            if args.get("ev") is not None:
-                argv.extend(["--ev", str(args["ev"])])
-            if args.get("limit") is not None:
-                argv.extend(["--limit", str(int(args["limit"]))])
-            return _run_consult(subcmd, argv)
-
-        return _handler
 
     consult_specs = (
         (
@@ -450,7 +415,7 @@ def build_vq_consult_handler(
                 name=tool_name,
                 description=desc,
                 input_schema=schema,
-                handler=_build_query_handler(subcmd),
+                handler=_build_consult_query_handler(subcmd, _run_consult),
                 read_only=True,
             )
         )
@@ -476,18 +441,18 @@ class VqMcpExtensionProvider(McpExtensionProvider):
         self._settings_getter = settings_getter
         self._runner = runner
 
-    def _configured_repo_root(self, agent_settings: Any) -> str:
+    def _configured_repo_root(self, agent_settings: object) -> str:
         if callable(self._settings_getter):
             try:
                 cfg = self._settings_getter() or {}
                 val = str(cfg.get("vq_repo_root") or cfg.get("repo_root") or "").strip()
                 if val:
                     return val
-            except Exception:
-                pass
+            except (OSError, RuntimeError, ValueError, TypeError, KeyError, AttributeError) as err:
+                _LOG.debug("Ignoring settings_getter error while resolving repo root: %s", err)
         return str(getattr(agent_settings, "repo_root", "") or "").strip()
 
-    def build_readonly_servers(self, agent_settings: Any) -> Mapping[str, Any]:
+    def build_readonly_servers(self, agent_settings: object) -> Mapping[str, Any]:
         configured = self._configured_repo_root(agent_settings)
         root = detect_vq_repo_root(configured)
         if root is None:
@@ -505,7 +470,7 @@ class VqMcpExtensionProvider(McpExtensionProvider):
                 servers["vq_consult"] = consult_handler
         return servers
 
-    def system_prompt_fragment(self, agent_settings: Any = None) -> str:
+    def system_prompt_fragment(self, agent_settings: object = None) -> str:
         del agent_settings
         return (
             "Active platform plugin: Nissan/Infiniti VQ HR (Hitachi SH7058/SH7059) "

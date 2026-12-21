@@ -1,7 +1,8 @@
-"""Protocol constants, errors, dataclasses, backup, and preflight validators for Hitachi CAN flashing."""
+"""Protocol constants, errors, dataclasses, backup, and preflight checks for Hitachi flasher."""
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import logging
 import os
@@ -195,7 +196,7 @@ class EcuIdentity:
 
 @dataclass(frozen=True)
 class FlashWriteReport:
-    """Structured summary returned after ``write_rom``, ``write_calibrations``, or ``recover_ecu``."""
+    """Summary returned after ``write_rom``, ``write_calibrations``, or ``recover_ecu``."""
 
     ok: bool
     mode: WriteMode
@@ -237,14 +238,37 @@ def _fsync_dir(directory: Path) -> None:
     except OSError:
         return
     try:
-        os.fsync(dir_fd)
-    except OSError:
-        pass
+        with contextlib.suppress(OSError):
+            os.fsync(dir_fd)
     finally:
-        try:
+        with contextlib.suppress(OSError):
             os.close(dir_fd)
-        except OSError:
-            pass
+
+
+def _write_fd_and_fsync(fd: int, payload: bytes) -> None:
+    fd_owned = True
+    try:
+        handle_ctx = os.fdopen(fd, "wb")
+        fd_owned = False
+        with handle_ctx as handle:
+            handle.write(payload)
+            handle.flush()
+            os.fsync(handle.fileno())
+    except BaseException:
+        if fd_owned:
+            with contextlib.suppress(OSError):
+                os.close(fd)
+        raise
+
+
+def _write_exclusive_copy(target: Path, payload: bytes) -> None:
+    ex_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    ex_fd = os.open(str(target), ex_flags, 0o600)
+    try:
+        _write_fd_and_fsync(ex_fd, payload)
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
 
 
 def save_atomic_backup(
@@ -253,7 +277,7 @@ def save_atomic_backup(
     *,
     overwrite: bool = True,
 ) -> tuple[Path, str]:
-    """Atomically write ``data`` to ``dest``, fsync file and directory, and verify SHA-256 on read-back.
+    """Atomically write ``data`` to ``dest``, fsync file and directory, and verify SHA-256.
 
     When ``overwrite=False``, refuses to overwrite an existing file or symlink
     (raises ``FileExistsError``).
@@ -268,55 +292,23 @@ def save_atomic_backup(
         prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent)
     )
     tmp_path = Path(tmp_name)
-    fd_owned = True
     try:
-        handle_ctx = os.fdopen(fd, "wb")
-        fd_owned = False
-        with handle_ctx as handle:
-            handle.write(payload)
-            handle.flush()
-            os.fsync(handle.fileno())
+        _write_fd_and_fsync(fd, payload)
         if overwrite:
-            os.replace(tmp_path, target)
+            tmp_path.replace(target)
         else:
             try:
                 os.link(tmp_path, target)
             except FileExistsError:
                 raise
             except OSError:
-                ex_flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
-                ex_fd = os.open(str(target), ex_flags, 0o600)
-                ex_owned = True
-                try:
-                    ex_ctx = os.fdopen(ex_fd, "wb")
-                    ex_owned = False
-                    with ex_ctx as efh:
-                        efh.write(payload)
-                        efh.flush()
-                        os.fsync(efh.fileno())
-                except BaseException:
-                    if ex_owned:
-                        try:
-                            os.close(ex_fd)
-                        except OSError:
-                            pass
-                    target.unlink(missing_ok=True)
-                    raise
-            try:
+                _write_exclusive_copy(target, payload)
+            with contextlib.suppress(OSError):
                 tmp_path.unlink(missing_ok=True)
-            except OSError:
-                pass
         _fsync_dir(target.parent)
     except BaseException:
-        if fd_owned:
-            try:
-                os.close(fd)
-            except OSError:
-                pass
-        try:
+        with contextlib.suppress(OSError):
             tmp_path.unlink(missing_ok=True)
-        except OSError:
-            pass
         raise
     actual_sha = hashlib.sha256(target.read_bytes()).hexdigest()
     if actual_sha != expected_sha:
@@ -324,6 +316,43 @@ def save_atomic_backup(
             f"backup SHA-256 verification failed for {target}: {actual_sha} != {expected_sha}"
         )
     return target, actual_sha
+
+
+def _validate_reference_image(
+    raw: bytes,
+    reference_image: bytes | bytearray,
+    *,
+    mode: WriteMode,
+) -> None:
+    ref = bytes(reference_image)
+    if len(ref) < LOW_ROM_END:
+        raise FlashSafetyViolationError("reference image shorter than low-ROM boundary 0x8200")
+    if raw[:LOW_ROM_IMMUTABLE_END] != ref[:LOW_ROM_IMMUTABLE_END]:
+        raise FlashSafetyViolationError(
+            "target image differs from ECU/reference immutable low-ROM [0x0000..0x6FFF]; "
+            "low-ROM is never erased by 34 81/82 and mismatch indicates wrong ROM family "
+            "or corrupted header"
+        )
+    if mode != "cal_only":
+        return
+    if len(ref) != len(raw):
+        raise FlashSafetyViolationError(
+            f"calibration-only write requires reference size match "
+            f"(ref=0x{len(ref):X}, target=0x{len(raw):X})"
+        )
+    if (
+        raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+        != ref[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+    ):
+        raise FlashSafetyViolationError(
+            "target image embedded ROM ID block [0x008204..0x008219] differs from reference "
+            "image; calibration-only mode (34 81) cannot change ROM ID - use full write (34 82)"
+        )
+    if raw[CAL_END:] != ref[CAL_END:]:
+        raise FlashSafetyViolationError(
+            "target image modifies bytes at or above 0x020000; calibration-only mode (34 81) "
+            "only writes [0x008200..0x01FFFF] - use full write (34 82)"
+        )
 
 
 def validate_write_image(
@@ -383,32 +412,7 @@ def validate_write_image(
         )
 
     if reference_image is not None:
-        ref = bytes(reference_image)
-        if len(ref) < LOW_ROM_END:
-            raise FlashSafetyViolationError("reference image shorter than low-ROM boundary 0x8200")
-        if raw[:LOW_ROM_IMMUTABLE_END] != ref[:LOW_ROM_IMMUTABLE_END]:
-            raise FlashSafetyViolationError(
-                "target image differs from ECU/reference immutable low-ROM [0x0000..0x6FFF]; "
-                "low-ROM is never erased by 34 81/82 and mismatch indicates wrong ROM family or corrupted header"
-            )
-        if mode == "cal_only":
-            if len(ref) != len(raw):
-                raise FlashSafetyViolationError(
-                    f"calibration-only write requires reference size match (ref=0x{len(ref):X}, target=0x{len(raw):X})"
-                )
-            if (
-                raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
-                != ref[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
-            ):
-                raise FlashSafetyViolationError(
-                    "target image embedded ROM ID block [0x008204..0x008219] differs from reference image; "
-                    "calibration-only mode (34 81) cannot change ROM ID - use full write (34 82)"
-                )
-            if raw[CAL_END:] != ref[CAL_END:]:
-                raise FlashSafetyViolationError(
-                    "target image modifies bytes at or above 0x020000; "
-                    "calibration-only mode (34 81) only writes [0x008200..0x01FFFF] - use full write (34 82)"
-                )
+        _validate_reference_image(raw, reference_image, mode=mode)
 
     key32, a_val, _c_fa, c_ners = extract_rom_security_params(raw)
     return hashlib.sha256(raw).hexdigest(), key32, a_val, c_ners

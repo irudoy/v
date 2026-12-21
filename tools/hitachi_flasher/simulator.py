@@ -55,7 +55,7 @@ from tools.hitachi_flasher.simulator_eep import (
 )
 
 
-def build_synthetic_rom(
+def build_synthetic_rom(  # noqa: PLR0913
     *,
     rom_size: int = 0x100000,
     key32: int = 0xCA908466,
@@ -136,7 +136,7 @@ class FaultScript:
 class HitachiEcuSimulator(_HitachiBootloaderMixin):
     """Stateful CAN-frame-level simulator of Hitachi SH7058/SH7059 ECU + ``RawCanBus``."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         rom_bytes: bytes | bytearray,
         *,
@@ -211,6 +211,10 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         # Run initial power-on reset check (0x0000261C)
         self.power_on_reset()
 
+    @property
+    def has_pending_rx(self) -> bool:
+        return bool(self._rx_queue)
+
     # ------------------------------------------------------------------
     # Power-on reset / power-loss / reconnect controls
     # ------------------------------------------------------------------
@@ -257,12 +261,12 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
 
     def inject_stock_rpm_frame(self, rpm: float) -> None:
         """Enqueue one buffered passive stock Nissan CAN ``0x180`` RPM frame (``rpm * 8``)."""
-        raw = max(0, min(0xFFFE, int(round(float(rpm) * 8.0))))
+        raw = max(0, min(0xFFFE, round(float(rpm) * 8.0)))
         payload = struct.pack(">H", raw) + b"\x00\x00\x00\x00\x00\x00"
         self._rx_queue.append(CanFrame(arbitration_id=0x180, data=payload))
 
     def sniff_can_frame(self, can_id: int, timeout_s: float) -> bytes | None:
-        """Emit a fresh live passive CAN ``0x180`` frame based on current ECU state (survives flush)."""
+        """Emit a fresh live passive CAN ``0x180`` frame from ECU state (survives flush)."""
         del timeout_s
         if not self._bus_connected:
             raise TransportDisconnectedError("simulated CAN bus is disconnected")
@@ -273,12 +277,74 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
             live_rpm = self.engine_rpm
         if live_rpm is None:
             return None
-        raw = max(0, min(0xFFFE, int(round(float(live_rpm) * 8.0))))
+        raw = max(0, min(0xFFFE, round(float(live_rpm) * 8.0)))
         return struct.pack(">H", raw) + b"\x00\x00\x00\x00\x00\x00"
 
     # ------------------------------------------------------------------
     # RawCanBus implementation (ISO-TP peer)
     # ------------------------------------------------------------------
+
+    def _handle_isotp_fc(self, data: bytes) -> None:
+        fs = data[0] & 0x0F
+        if fs != FS_CTS:
+            return
+        bs = data[1]
+        sent = 0
+        while self._iso_tx_pending_cfs:
+            cf = self._iso_tx_pending_cfs.popleft()
+            self._rx_queue.append(CanFrame(arbitration_id=self.rx_id, data=pad_frame(cf)))
+            sent += 1
+            if bs > 0 and sent >= bs:
+                break
+
+    def _handle_isotp_ff(self, data: bytes) -> None:
+        total = ((data[0] & 0x0F) << 8) | data[1]
+        self._iso_rx_expected = total
+        self._iso_rx_buf = bytearray(data[2:])
+        self._iso_rx_next_sn = 1
+        if self.faults.fc_overflow_next_mf:
+            self.faults.fc_overflow_next_mf = False
+            self._rx_queue.append(
+                CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_OVERFLOW))
+            )
+            self._iso_rx_expected = 0
+            self._iso_rx_buf.clear()
+            return
+        if self.faults.fc_wait_frames_once > 0:
+            for _ in range(self.faults.fc_wait_frames_once):
+                self._rx_queue.append(
+                    CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_WAIT))
+                )
+            self.faults.fc_wait_frames_once = 0
+        # Low-ROM uses BS=1 (30 01 00), CAN App uses BS=0 (30 00 00).
+        bs = 1 if self.in_bootloader else 0
+        self._rx_queue.append(
+            CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_CTS, block_size=bs, st_min=0))
+        )
+
+    def _handle_isotp_cf(self, data: bytes) -> None:
+        if self._iso_rx_expected <= 0:
+            return
+        sn = data[0] & 0x0F
+        if sn != self._iso_rx_next_sn:
+            self._iso_rx_expected = 0
+            self._iso_rx_buf.clear()
+            return
+        self._iso_rx_next_sn = (sn + 1) & 0x0F
+        rem = self._iso_rx_expected - len(self._iso_rx_buf)
+        self._iso_rx_buf.extend(data[1 : 1 + rem])
+        if len(self._iso_rx_buf) >= self._iso_rx_expected:
+            pdu = bytes(self._iso_rx_buf[: self._iso_rx_expected])
+            self._iso_rx_expected = 0
+            self._iso_rx_buf.clear()
+            self._handle_pdu(pdu)
+        elif self.in_bootloader:
+            # Low-ROM BS=1 -> emit another FC 30 01 00 after every CF.
+            self._rx_queue.append(
+                CanFrame(
+                    arbitration_id=self.rx_id, data=encode_fc(fs=FS_CTS, block_size=1, st_min=0)
+                )
+            )
 
     def send(self, frame: CanFrame) -> None:
         if not self._bus_connected:
@@ -286,84 +352,19 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         if self._active_kernel is not None:
             self._active_kernel.send(frame)
             return
-        if frame.arbitration_id != self.tx_id:
+        if frame.arbitration_id != self.tx_id or not frame.data:
             return
         data = frame.data
-        if not data:
-            return
         pci = (data[0] >> 4) & 0x0F
-
         if pci == PCI_FC:
-            # Tester sent Flow Control for ECU's multi-frame TX -> flush pending CFs.
-            fs = data[0] & 0x0F
-            if fs == FS_CTS:
-                bs = data[1]
-                sent = 0
-                while self._iso_tx_pending_cfs:
-                    cf = self._iso_tx_pending_cfs.popleft()
-                    self._rx_queue.append(CanFrame(arbitration_id=self.rx_id, data=pad_frame(cf)))
-                    sent += 1
-                    if bs > 0 and sent >= bs:
-                        break
-            return
-
-        if pci == PCI_SF:
+            self._handle_isotp_fc(data)
+        elif pci == PCI_SF:
             n = data[0] & 0x0F
-            pdu = data[1 : 1 + n]
-            self._handle_pdu(pdu)
-            return
-
-        if pci == PCI_FF:
-            total = ((data[0] & 0x0F) << 8) | data[1]
-            self._iso_rx_expected = total
-            self._iso_rx_buf = bytearray(data[2:])
-            self._iso_rx_next_sn = 1
-            if self.faults.fc_overflow_next_mf:
-                self.faults.fc_overflow_next_mf = False
-                self._rx_queue.append(
-                    CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_OVERFLOW))
-                )
-                self._iso_rx_expected = 0
-                self._iso_rx_buf.clear()
-                return
-            if self.faults.fc_wait_frames_once > 0:
-                for _ in range(self.faults.fc_wait_frames_once):
-                    self._rx_queue.append(
-                        CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_WAIT))
-                    )
-                self.faults.fc_wait_frames_once = 0
-            # Low-ROM uses BS=1 (30 01 00), CAN App uses BS=0 (30 00 00).
-            bs = 1 if self.in_bootloader else 0
-            self._rx_queue.append(
-                CanFrame(
-                    arbitration_id=self.rx_id, data=encode_fc(fs=FS_CTS, block_size=bs, st_min=0)
-                )
-            )
-            return
-
-        if pci == PCI_CF:
-            if self._iso_rx_expected <= 0:
-                return
-            sn = data[0] & 0x0F
-            if sn != self._iso_rx_next_sn:
-                self._iso_rx_expected = 0
-                self._iso_rx_buf.clear()
-                return
-            self._iso_rx_next_sn = (sn + 1) & 0x0F
-            rem = self._iso_rx_expected - len(self._iso_rx_buf)
-            self._iso_rx_buf.extend(data[1 : 1 + rem])
-            if len(self._iso_rx_buf) >= self._iso_rx_expected:
-                pdu = bytes(self._iso_rx_buf[: self._iso_rx_expected])
-                self._iso_rx_expected = 0
-                self._iso_rx_buf.clear()
-                self._handle_pdu(pdu)
-            elif self.in_bootloader:
-                # Low-ROM BS=1 -> emit another FC 30 01 00 after every CF.
-                self._rx_queue.append(
-                    CanFrame(
-                        arbitration_id=self.rx_id, data=encode_fc(fs=FS_CTS, block_size=1, st_min=0)
-                    )
-                )
+            self._handle_pdu(data[1 : 1 + n])
+        elif pci == PCI_FF:
+            self._handle_isotp_ff(data)
+        elif pci == PCI_CF:
+            self._handle_isotp_cf(data)
 
     def recv(self, timeout_s: float) -> CanFrame | None:
         if not self._bus_connected:
@@ -372,7 +373,7 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
             return self._rx_queue.popleft()
         if self._active_kernel is not None:
             reply = self._active_kernel.recv(timeout_s)
-            if self._active_kernel.rebooted and not self._active_kernel._rx:
+            if self._active_kernel.rebooted and not self._active_kernel.has_pending_rx:
                 self.power_on_reset()
                 self.launched_ram_kernel_entry = None
             return reply
@@ -419,114 +420,116 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         else:
             self._handle_app_pdu(pdu)
 
+    def _handle_app_session(self, sub: int) -> None:
+        if sub == 0xFA and self.faults.reject_10_fa:
+            self._nrc(0x10, 0x12)
+            return
+        if sub in (0x81, 0x85, 0xC0, 0xFA, 0xFB):
+            self.session = sub
+            self._enqueue_response(bytes((0x50, sub)))
+        else:
+            self._nrc(0x10, 0x12)
+
+    def _handle_app_21(self, lid: int) -> None:
+        if lid == 0x10:
+            self._enqueue_response(b"\x61\x10" + self.part_number)
+        elif lid == 0x81:
+            self._enqueue_response(b"\x61\x81" + (b"\x00" * 19))
+        elif lid in (0xFE, 0xF0):
+            self._enqueue_response(bytes((0x61, lid)) + self.cal_id_record)
+        elif lid == 0x83:
+            rec = self.part_number[1:6].ljust(24, b"\x00")
+            self._enqueue_response(b"\x61\x83" + rec)
+        elif lid in (0xF1, 0xFF):
+            self._enqueue_response(bytes((0x61, lid)) + bytes(self.flash[0x6F18 : 0x6F18 + 24]))
+        else:
+            self._nrc(0x21, 0x12)
+
+    def _handle_app_22(self, did: int) -> None:
+        if did == 0x1103:
+            if self.session != 0xC0:
+                self._nrc(0x22, 0x80)
+                return
+            raw_v = max(0, min(255, round(self.battery_voltage_v / 0.08)))
+            self._enqueue_response(bytes((0x62, 0x11, 0x03, raw_v)))
+            return
+        if did == 0x1201:
+            if self.session != 0xC0:
+                self._nrc(0x22, 0x80)
+                return
+            raw_rpm = max(0, min(0xFFFF, round(self.engine_rpm / 12.5)))
+            self._enqueue_response(struct.pack(">BBBH", 0x62, 0x12, 0x01, raw_rpm))
+            return
+        self._nrc(0x22, 0x31)
+
+    def _handle_app_23(self, pdu: bytes) -> None:
+        if self.session != 0xFB:
+            self._nrc(0x23, 0x22)
+            return
+        addr = struct.unpack_from(">I", pdu, 1)[0]
+        length = struct.unpack_from(">H", pdu, 5)[0]
+        if not (1 <= length <= 0x3F):
+            self._nrc(0x23, 0x12)
+            return
+        # Fault injection: drop read response
+        rem_drops = self.faults.drop_read_addresses.get(addr, 0)
+        if rem_drops > 0:
+            self.faults.drop_read_addresses[addr] = rem_drops - 1
+            return
+        if addr + length <= self.rom_size:
+            self._enqueue_response(b"\x63" + bytes(self.flash[addr : addr + length]))
+        elif self.eeprom_virtual_base <= addr and addr + length <= self.eeprom_virtual_base + len(
+            self.eeprom
+        ):
+            self._handle_app_23_eeprom(addr, length)
+        elif (
+            addr >= 0xFFFE8000 and addr + length <= 0x100000000 and self.rom_size >= 0x180000
+        ) or (addr >= 0xFFFF0000 and addr + length <= 0x100000000):
+            self._enqueue_response(b"\x63" + (b"\x00" * length))
+        else:
+            self._nrc(0x23, 0x22)
+
+    def _handle_app_23_eeprom(self, addr: int, length: int) -> None:
+        if self.faults.eeprom_nrc23_polls > 0:
+            rem_polls = self._eeprom_pending_polls.get(addr)
+            if rem_polls is None:
+                rem_polls = self.faults.eeprom_nrc23_polls
+            if rem_polls > 0:
+                self._eeprom_pending_polls[addr] = rem_polls - 1
+                self._nrc(0x23, 0x23)
+                return
+            self._eeprom_pending_polls.pop(addr, None)
+        off = addr - self.eeprom_virtual_base
+        self._enqueue_response(b"\x63" + bytes(self.eeprom[off : off + length]))
+
+    def _handle_app_27(self, sub: int) -> None:
+        if (sub == 0x81 and self.session == 0x85) or (sub == 0xFA and self.session == 0xFA):
+            if self.faults.reject_27_preconditions:
+                self._nrc(0x27, 0x22)
+                return
+            # Handoff via trapa #62 to low-ROM bootloader!
+            self.in_bootloader = True
+            self.pending_seed_sub = sub
+            self._enqueue_response(bytes((0x67, sub)) + self.seed_fixed)
+            return
+        self._nrc(0x27, 0x12)
+
     def _handle_app_pdu(self, pdu: bytes) -> None:
         sid = pdu[0]
         if sid == 0x10 and len(pdu) == 2:
-            sub = pdu[1]
-            if sub == 0xFA and self.faults.reject_10_fa:
-                self._nrc(sid, 0x12)
-                return
-            if sub in (0x81, 0x85, 0xC0, 0xFA, 0xFB):
-                self.session = sub
-                self._enqueue_response(bytes((0x50, sub)))
-            else:
-                self._nrc(sid, 0x12)
-            return
-
-        if sid == 0x3E:
+            self._handle_app_session(pdu[1])
+        elif sid == 0x3E:
             self._enqueue_response(b"\x7e")
-            return
-
-        if sid == 0x21 and len(pdu) == 2:
-            lid = pdu[1]
-            if lid == 0x10:
-                self._enqueue_response(b"\x61\x10" + self.part_number)
-            elif lid == 0x81:
-                self._enqueue_response(b"\x61\x81" + (b"\x00" * 19))
-            elif lid in (0xFE, 0xF0):
-                self._enqueue_response(bytes((0x61, lid)) + self.cal_id_record)
-            elif lid == 0x83:
-                rec = self.part_number[1:6].ljust(24, b"\x00")
-                self._enqueue_response(b"\x61\x83" + rec)
-            elif lid in (0xF1, 0xFF):
-                self._enqueue_response(bytes((0x61, lid)) + bytes(self.flash[0x6F18 : 0x6F18 + 24]))
-            else:
-                self._nrc(sid, 0x12)
-            return
-
-        if sid == 0x22 and len(pdu) == 3:
-            did = (pdu[1] << 8) | pdu[2]
-            if did == 0x1103:
-                if self.session != 0xC0:
-                    self._nrc(sid, 0x80)
-                    return
-                raw_v = max(0, min(255, int(round(self.battery_voltage_v / 0.08))))
-                self._enqueue_response(bytes((0x62, 0x11, 0x03, raw_v)))
-                return
-            if did == 0x1201:
-                if self.session != 0xC0:
-                    self._nrc(sid, 0x80)
-                    return
-                raw_rpm = max(0, min(0xFFFF, int(round(self.engine_rpm / 12.5))))
-                self._enqueue_response(struct.pack(">BBBH", 0x62, 0x12, 0x01, raw_rpm))
-                return
-            self._nrc(sid, 0x31)
-            return
-
-        if sid == 0x23 and len(pdu) == 7:
-            if self.session != 0xFB:
-                self._nrc(sid, 0x22)
-                return
-            addr = struct.unpack_from(">I", pdu, 1)[0]
-            length = struct.unpack_from(">H", pdu, 5)[0]
-            if not (1 <= length <= 0x3F):
-                self._nrc(sid, 0x12)
-                return
-            # Fault injection: drop read response
-            rem_drops = self.faults.drop_read_addresses.get(addr, 0)
-            if rem_drops > 0:
-                self.faults.drop_read_addresses[addr] = rem_drops - 1
-                return
-            if addr + length <= self.rom_size:
-                self._enqueue_response(b"\x63" + bytes(self.flash[addr : addr + length]))
-            elif (
-                self.eeprom_virtual_base <= addr
-                and addr + length <= self.eeprom_virtual_base + len(self.eeprom)
-            ):
-                if self.faults.eeprom_nrc23_polls > 0:
-                    rem_polls = self._eeprom_pending_polls.get(addr)
-                    if rem_polls is None:
-                        rem_polls = self.faults.eeprom_nrc23_polls
-                    if rem_polls > 0:
-                        self._eeprom_pending_polls[addr] = rem_polls - 1
-                        self._nrc(sid, 0x23)
-                        return
-                    self._eeprom_pending_polls.pop(addr, None)
-                off = addr - self.eeprom_virtual_base
-                self._enqueue_response(b"\x63" + bytes(self.eeprom[off : off + length]))
-            elif (
-                addr >= 0xFFFE8000 and addr + length <= 0x100000000 and self.rom_size >= 0x180000
-            ) or (addr >= 0xFFFF0000 and addr + length <= 0x100000000):
-                self._enqueue_response(b"\x63" + (b"\x00" * length))
-            else:
-                self._nrc(sid, 0x22)
-            return
-
-        if sid == 0x27 and len(pdu) == 2:
-            sub = pdu[1]
-            if (sub == 0x81 and self.session == 0x85) or (sub == 0xFA and self.session == 0xFA):
-                if self.faults.reject_27_preconditions:
-                    self._nrc(sid, 0x22)
-                    return
-                # Handoff via trapa #62 to low-ROM bootloader!
-                self.in_bootloader = True
-                self.pending_seed_sub = sub
-                self._enqueue_response(bytes((0x67, sub)) + self.seed_fixed)
-                return
-            self._nrc(sid, 0x12)
-            return
-
-        self._nrc(sid, 0x11)
+        elif sid == 0x21 and len(pdu) == 2:
+            self._handle_app_21(pdu[1])
+        elif sid == 0x22 and len(pdu) == 3:
+            self._handle_app_22((pdu[1] << 8) | pdu[2])
+        elif sid == 0x23 and len(pdu) == 7:
+            self._handle_app_23(pdu)
+        elif sid == 0x27 and len(pdu) == 2:
+            self._handle_app_27(pdu[1])
+        else:
+            self._nrc(sid, 0x11)
 
 
 __all__ = [

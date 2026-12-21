@@ -3,9 +3,14 @@
 from __future__ import annotations
 
 import math
-from typing import Any
+from typing import Protocol
 
-from nulz.sdk import EventRecord, EventRule, EventRuleProvider
+from nulz.sdk import EventRecord, EventRule, EventRuleProvider  # ty: ignore[import-not-found]
+
+
+class _TelemetryModel(Protocol):
+    def value(self, key: str) -> object: ...
+
 
 KNOCK_RETARD_THRESHOLD_DEG = 1e-4
 
@@ -22,7 +27,7 @@ class _VqKnockEventRule(EventRule):
     def reset(self) -> None:
         self._active = None
 
-    def observe(self, time_s: float, model: Any) -> tuple[EventRecord, ...]:
+    def observe(self, time_s: float, model: _TelemetryModel) -> tuple[EventRecord, ...]:
         knock_count = model.value("knock_count_latched")
         knock_timing = model.value("knock_timing_state")
         has_signal = (
@@ -75,7 +80,7 @@ class _VqSelectedMapEventRule(EventRule):
     def reset(self) -> None:
         self._selected_map = None
 
-    def observe(self, time_s: float, model: Any) -> tuple[EventRecord, ...]:
+    def observe(self, time_s: float, model: _TelemetryModel) -> tuple[EventRecord, ...]:
         selected_map = getattr(model, "selected_map", None)
         if not isinstance(selected_map, int) or isinstance(selected_map, bool):
             val = model.value("selected_map")
@@ -112,7 +117,7 @@ class _VqLaunchControlEventRule(EventRule):
     def reset(self) -> None:
         self._phase = None
 
-    def observe(self, time_s: float, model: Any) -> tuple[EventRecord, ...]:
+    def observe(self, time_s: float, model: _TelemetryModel) -> tuple[EventRecord, ...]:
         phase = model.value("rolling_launch_phase")
         if not isinstance(phase, str) or not phase:
             return ()

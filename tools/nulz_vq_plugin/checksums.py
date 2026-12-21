@@ -7,13 +7,61 @@ from array import array
 from functools import reduce
 from hashlib import sha256
 from operator import xor
-from typing import Any
+from typing import TYPE_CHECKING, Protocol
 
-from nulz.sdk import (
+from nulz.sdk import (  # ty: ignore[import-not-found]
     ChecksumDomainStatus,
     ChecksumError,
     ChecksumReport,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    class _RomIdLike(Protocol):
+        xmlid: str
+        checksum_module: str | None
+
+    class _Sum16DomainLike(Protocol):
+        key: str
+        start: int
+        end: int
+        field: int
+        exclusions: frozenset[int]
+
+    class _Runtime32DomainLike(Protocol):
+        key: str
+        start: int
+        end: int
+        sum_field: int
+        xor_field: int
+        exclusions: frozenset[int]
+
+    class _StockPrefixLike(Protocol):
+        end: int
+        sha256: str
+        retained_sum16: str | None
+
+    class _ChecksumLayoutLike(Protocol):
+        key: str
+        rom_size: int
+        sum16_domains: Sequence[_Sum16DomainLike]
+        runtime32_domains: Sequence[_Runtime32DomainLike]
+        recalculation_order: Sequence[str]
+        build_stock_prefix: _StockPrefixLike | None
+
+    class _XmlChecksumEntryLike(Protocol):
+        type: str | None
+        start: int | None
+        end: int | None
+        sum_loc: int | None
+        xor_loc: int | None
+        skip_loc: int | None
+
+    class _RomDefinitionLike(Protocol):
+        rom_id: _RomIdLike
+        checksum_layout: _ChecksumLayoutLike | None
+        xml_checksums: Sequence[_XmlChecksumEntryLike]
 
 
 def _read_u(data: bytes | bytearray, offset: int, width: int) -> int:
@@ -40,7 +88,7 @@ def _words(
     end: int,
     width: int,
     exclusions: frozenset[int],
-) -> array | None:
+) -> array[int] | None:
     if not (0 <= start <= end <= len(data)) or (end - start) % width:
         return None
     buf = array("H" if width == 2 else "I")
@@ -63,7 +111,7 @@ def _calc_sum16(
 ) -> int:
     buf = _words(data, start, end, 2, exclusions)
     if buf is not None:
-        return sum(buf) & 0xFFFF
+        return int(sum(buf)) & 0xFFFF
     total = 0
     for offset in range(start, end, 2):
         if offset not in exclusions:
@@ -79,7 +127,7 @@ def _calc_runtime32(
 ) -> tuple[int, int]:
     buf = _words(data, start, end, 4, exclusions)
     if buf is not None:
-        return reduce(xor, buf, 0), sum(buf) & 0xFFFFFFFF
+        return int(reduce(xor, buf, 0)), int(sum(buf)) & 0xFFFFFFFF
     xor_val = 0
     sum_val = 0
     for offset in range(start, end, 4):
@@ -107,11 +155,10 @@ def _normalize_xml_end(start: int, end: int, width: int, img_len: int) -> int:
     )
 
 
-def _order_and_validate_domains(
-    layout_label: str,
-    domains: list[tuple[str, tuple[tuple[int, int], ...], int, int, frozenset[int], int]],
-) -> list[int]:
-    """Validate non-overlapping storage fields and topologically order checksum domains."""
+_TopoDomainSpec = tuple[str, tuple[tuple[int, int], ...], int, int, frozenset[int], int]
+
+
+def _check_domain_field_overlaps(layout_label: str, domains: list[_TopoDomainSpec]) -> None:
     occupied: list[tuple[int, int, str]] = []
     for key, fields, _start, _end_excl, _excl, _ww in domains:
         for f_addr, f_width in fields:
@@ -125,44 +172,35 @@ def _order_and_validate_domains(
                     )
             occupied.append((f_addr, f_end, key))
 
-    n = len(domains)
-    if n <= 1:
-        return list(range(n))
 
-    def _field_hits_coverage(
-        f_addr: int,
-        f_width: int,
-        start: int,
-        end_excl: int,
-        excluded: frozenset[int],
-        word_width: int,
-    ) -> bool:
-        f_end = f_addr + f_width
-        if f_end <= start or f_addr >= end_excl:
-            return False
-        first_word = start + ((max(f_addr, start) - start) // word_width) * word_width
-        last_byte = min(f_end, end_excl)
-        pos = first_word
-        while pos < last_byte:
-            if pos not in excluded:
-                return True
-            pos += word_width
+def _field_hits_coverage(
+    field_span: tuple[int, int],
+    coverage_span: tuple[int, int],
+    excluded: frozenset[int],
+    word_width: int,
+) -> bool:
+    f_addr, f_width = field_span
+    start, end_excl = coverage_span
+    f_end = f_addr + f_width
+    if f_end <= start or f_addr >= end_excl:
         return False
+    first_word = start + ((max(f_addr, start) - start) // word_width) * word_width
+    last_byte = min(f_end, end_excl)
+    pos = first_word
+    while pos < last_byte:
+        if pos not in excluded:
+            return True
+        pos += word_width
+    return False
 
-    deps: list[set[int]] = [set() for _ in range(n)]
-    rev: list[set[int]] = [set() for _ in range(n)]
-    for i in range(n):
-        _ki, fields_i, _si, _ei, _exi, _wi = domains[i]
-        for j in range(n):
-            if i == j:
-                continue
-            _kj, _fj, start_j, end_j, excl_j, ww_j = domains[j]
-            if any(
-                _field_hits_coverage(fa, fw, start_j, end_j, excl_j, ww_j) for fa, fw in fields_i
-            ):
-                deps[j].add(i)
-                rev[i].add(j)
 
+def _topo_sort_domains(
+    layout_label: str,
+    domains: list[_TopoDomainSpec],
+    deps: list[set[int]],
+    rev: list[set[int]],
+) -> list[int]:
+    n = len(domains)
     in_deg = [len(deps[i]) for i in range(n)]
 
     def _tie_key(idx: int) -> tuple[int, int, int]:
@@ -184,27 +222,56 @@ def _order_and_validate_domains(
     return order
 
 
-def _validate_layout_image(data: bytes | bytearray, layout: Any) -> None:
-    if layout.rom_size <= 0:
-        raise ChecksumError(f"layout {layout.key} has non-positive rom_size {layout.rom_size}")
-    if len(data) != layout.rom_size:
-        raise ChecksumError(
-            f"image size {len(data)} does not match layout {layout.key} ({layout.rom_size})"
-        )
-    seen_keys: set[str] = set()
-    sum16_by_key: dict[str, Any] = {}
-    field_ranges: list[tuple[int, int, str]] = []
+def _order_and_validate_domains(
+    layout_label: str,
+    domains: list[_TopoDomainSpec],
+) -> list[int]:
+    """Validate non-overlapping storage fields and topologically order checksum domains."""
+    _check_domain_field_overlaps(layout_label, domains)
+    n = len(domains)
+    if n <= 1:
+        return list(range(n))
 
-    def _register_field(start: int, width: int, label: str) -> None:
-        end = start + width
-        for other_start, other_end, other_label in field_ranges:
-            if start < other_end and other_start < end:
-                raise ChecksumError(
-                    f"{layout.key}: checksum fields {label!r} [{start:#x}, {end:#x}) and "
-                    f"{other_label!r} [{other_start:#x}, {other_end:#x}) overlap"
-                )
-        field_ranges.append((start, end, label))
+    deps: list[set[int]] = [set() for _ in range(n)]
+    rev: list[set[int]] = [set() for _ in range(n)]
+    for i in range(n):
+        fields_i = domains[i][1]
+        for j in range(n):
+            if i == j:
+                continue
+            _kj, _fj, start_j, end_j, excl_j, ww_j = domains[j]
+            if any(
+                _field_hits_coverage(field_spec, (start_j, end_j), excl_j, ww_j)
+                for field_spec in fields_i
+            ):
+                deps[j].add(i)
+                rev[i].add(j)
+    return _topo_sort_domains(layout_label, domains, deps, rev)
 
+
+def _register_layout_field(
+    layout_key: str,
+    field_ranges: list[tuple[int, int, str]],
+    start: int,
+    width: int,
+    label: str,
+) -> None:
+    end = start + width
+    for other_start, other_end, other_label in field_ranges:
+        if start < other_end and other_start < end:
+            raise ChecksumError(
+                f"{layout_key}: checksum fields {label!r} [{start:#x}, {end:#x}) and "
+                f"{other_label!r} [{other_start:#x}, {other_end:#x}) overlap"
+            )
+    field_ranges.append((start, end, label))
+
+
+def _validate_sum16_domains(
+    layout: _ChecksumLayoutLike,
+    seen_keys: set[str],
+    field_ranges: list[tuple[int, int, str]],
+) -> dict[str, _Sum16DomainLike]:
+    sum16_by_key: dict[str, _Sum16DomainLike] = {}
     for domain in layout.sum16_domains:
         if domain.key in seen_keys:
             raise ChecksumError(f"{layout.key}: duplicate checksum domain key {domain.key!r}")
@@ -228,8 +295,15 @@ def _validate_layout_image(data: bytes | bytearray, layout: Any) -> None:
                 raise ChecksumError(
                     f"{layout.key}: sum16 domain {domain.key!r} has invalid exclusion {ex:#x}"
                 )
-        _register_field(domain.field, 2, domain.key)
+        _register_layout_field(layout.key, field_ranges, domain.field, 2, domain.key)
+    return sum16_by_key
 
+
+def _validate_runtime32_domains(
+    layout: _ChecksumLayoutLike,
+    seen_keys: set[str],
+    field_ranges: list[tuple[int, int, str]],
+) -> None:
     for domain in layout.runtime32_domains:
         if domain.key in seen_keys:
             raise ChecksumError(f"{layout.key}: duplicate checksum domain key {domain.key!r}")
@@ -255,40 +329,61 @@ def _validate_layout_image(data: bytes | bytearray, layout: Any) -> None:
                 raise ChecksumError(
                     f"{layout.key}: runtime32 domain {domain.key!r} has invalid exclusion {ex:#x}"
                 )
-        _register_field(domain.sum_field, 4, f"{domain.key}_sum")
-        _register_field(domain.xor_field, 4, f"{domain.key}_xor")
+        _register_layout_field(layout.key, field_ranges, domain.sum_field, 4, f"{domain.key}_sum")
+        _register_layout_field(layout.key, field_ranges, domain.xor_field, 4, f"{domain.key}_xor")
 
+
+def _validate_stock_prefix(
+    data: bytes | bytearray,
+    layout: _ChecksumLayoutLike,
+    sum16_by_key: dict[str, _Sum16DomainLike],
+    field_ranges: list[tuple[int, int, str]],
+) -> None:
+    prefix = layout.build_stock_prefix
+    if prefix is None:
+        return
+    if not (0 <= prefix.end <= layout.rom_size):
+        raise ChecksumError(f"{layout.key}: stock prefix end {prefix.end:#x} out of bounds")
+    for fstart, fend, label in field_ranges:
+        if fstart < prefix.end < fend:
+            raise ChecksumError(
+                f"{layout.key}: stock prefix end {prefix.end:#x} splits "
+                f"checksum field {label!r} [{fstart:#x}, {fend:#x})"
+            )
+    if prefix.retained_sum16 is not None and prefix.retained_sum16:
+        retained = sum16_by_key.get(prefix.retained_sum16)
+        if retained is None:
+            raise ChecksumError(
+                f"{layout.key}: retained_sum16 {prefix.retained_sum16!r} is not a sum16 domain"
+            )
+        if retained.field + 2 > prefix.end:
+            raise ChecksumError(
+                f"{layout.key}: retained_sum16 {prefix.retained_sum16!r} field "
+                f"{retained.field:#x} lies outside stock prefix [0, {prefix.end:#x})"
+            )
+    digest = sha256(bytes(data[: prefix.end])).hexdigest()
+    if digest != prefix.sha256:
+        raise ChecksumError(f"{layout.key}: stock prefix below {prefix.end:#x} differs")
+
+
+def _validate_layout_image(data: bytes | bytearray, layout: _ChecksumLayoutLike) -> None:
+    if layout.rom_size <= 0:
+        raise ChecksumError(f"layout {layout.key} has non-positive rom_size {layout.rom_size}")
+    if len(data) != layout.rom_size:
+        raise ChecksumError(
+            f"image size {len(data)} does not match layout {layout.key} ({layout.rom_size})"
+        )
+    seen_keys: set[str] = set()
+    field_ranges: list[tuple[int, int, str]] = []
+    sum16_by_key = _validate_sum16_domains(layout, seen_keys, field_ranges)
+    _validate_runtime32_domains(layout, seen_keys, field_ranges)
     order = layout.recalculation_order
     if len(order) != len(set(order)) or set(order) != seen_keys:
         raise ChecksumError(
             f"{layout.key}: recalculation_order {list(order)!r} must list every "
             f"checksum domain key exactly once ({sorted(seen_keys)!r})"
         )
-
-    prefix = layout.build_stock_prefix
-    if prefix is not None:
-        if not (0 <= prefix.end <= layout.rom_size):
-            raise ChecksumError(f"{layout.key}: stock prefix end {prefix.end:#x} out of bounds")
-        for fstart, fend, label in field_ranges:
-            if fstart < prefix.end < fend:
-                raise ChecksumError(
-                    f"{layout.key}: stock prefix end {prefix.end:#x} splits "
-                    f"checksum field {label!r} [{fstart:#x}, {fend:#x})"
-                )
-        if prefix.retained_sum16:
-            retained = sum16_by_key.get(prefix.retained_sum16)
-            if retained is None:
-                raise ChecksumError(
-                    f"{layout.key}: retained_sum16 {prefix.retained_sum16!r} is not a sum16 domain"
-                )
-            if retained.field + 2 > prefix.end:
-                raise ChecksumError(
-                    f"{layout.key}: retained_sum16 {prefix.retained_sum16!r} field "
-                    f"{retained.field:#x} lies outside stock prefix [0, {prefix.end:#x})"
-                )
-        digest = sha256(bytes(data[: prefix.end])).hexdigest()
-        if digest != prefix.sha256:
-            raise ChecksumError(f"{layout.key}: stock prefix below {prefix.end:#x} differs")
+    _validate_stock_prefix(data, layout, sum16_by_key, field_ranges)
 
 
 class HitachiSh705xChecksumProvider:
@@ -303,10 +398,10 @@ class HitachiSh705xChecksumProvider:
         "sh705x",
     )
 
-    def can_handle(self, definition: Any) -> bool:
+    def can_handle(self, definition: _RomDefinitionLike) -> bool:
         return getattr(definition, "checksum_layout", None) is not None
 
-    def verify(self, image: bytes | bytearray, definition: Any) -> ChecksumReport:
+    def verify(self, image: bytes | bytearray, definition: _RomDefinitionLike) -> ChecksumReport:
         layout = getattr(definition, "checksum_layout", None)
         if layout is None:
             raise ChecksumError(f"{definition.rom_id.xmlid} has no Hitachi checksum layout")
@@ -358,7 +453,7 @@ class HitachiSh705xChecksumProvider:
             provider_id=self.provider_id,
         )
 
-    def recalculate(self, image: bytes | bytearray, definition: Any) -> bytes:
+    def recalculate(self, image: bytes | bytearray, definition: _RomDefinitionLike) -> bytes:
         layout = getattr(definition, "checksum_layout", None)
         if layout is None:
             raise ChecksumError(f"{definition.rom_id.xmlid} has no Hitachi checksum layout")
@@ -410,9 +505,11 @@ class NissanXmlChecksumProvider:
     )
     _TYPES: frozenset[str] = frozenset(aliases)
 
-    def _matching_entries(self, definition: Any) -> list[tuple[str, Any]]:
+    def _matching_entries(
+        self, definition: _RomDefinitionLike
+    ) -> list[tuple[str, _XmlChecksumEntryLike]]:
         mod = (getattr(definition.rom_id, "checksum_module", "") or "").strip().lower()
-        out: list[tuple[str, Any]] = []
+        out: list[tuple[str, _XmlChecksumEntryLike]] = []
         for cs in getattr(definition, "xml_checksums", ()):
             raw_type = (getattr(cs, "type", "") or "").strip().lower()
             eff_type = raw_type or (mod if mod in self._TYPES else "")
@@ -426,13 +523,55 @@ class NissanXmlChecksumProvider:
                 out.append((eff_type, cs))
         return out
 
-    def can_handle(self, definition: Any) -> bool:
+    def can_handle(self, definition: _RomDefinitionLike) -> bool:
         if getattr(definition, "checksum_layout", None) is not None:
             return False
         return bool(self._matching_entries(definition))
 
+    @staticmethod
+    def _parse_xml_entry(
+        xmlid: str,
+        entry_key: str,
+        entry: tuple[str, _XmlChecksumEntryLike],
+        img_len: int,
+    ) -> tuple[tuple[str, str, int, int, int, int | None, frozenset[int]], bool]:
+        ctype, cs = entry
+        if cs.start is None or cs.end is None or cs.sum_loc is None or cs.xor_loc is None:
+            raise ChecksumError(f"{xmlid}: incomplete Nissan XML checksum entry")
+        start = int(cs.start)
+        end_excl = _normalize_xml_end(start, int(cs.end), 4, img_len)
+        sum_loc = int(cs.sum_loc)
+        xor_loc = int(cs.xor_loc)
+        if (
+            not (0 <= sum_loc <= img_len - 4)
+            or sum_loc % 4 != 0
+            or not (0 <= xor_loc <= img_len - 4)
+            or xor_loc % 4 != 0
+            or sum_loc == xor_loc
+        ):
+            raise ChecksumError(
+                f"{xmlid}: invalid Nissan checksum fields sumloc={sum_loc:#x} xorloc={xor_loc:#x}"
+            )
+        excl: set[int] = {sum_loc, xor_loc}
+        if cs.skip_loc is not None:
+            skip_loc = int(cs.skip_loc)
+            if not (0 <= skip_loc <= img_len - 4) or skip_loc % 4 != 0:
+                raise ChecksumError(f"{xmlid}: invalid skiploc={skip_loc:#x}")
+            excl.add(skip_loc)
+        sum16_b_addr = 0x10000 if img_len == 0x80000 else 0x20000
+        add_sh_sum16 = False
+        if ctype in ("alt2", "nissan-alt2") and start in (0x8200, 0x8204):
+            if start <= 0x8200 < end_excl:
+                excl.add(0x8200)
+            if start <= sum16_b_addr < end_excl:
+                excl.add(sum16_b_addr)
+            if img_len in (0x80000, 0x100000, 0x180000, 0x200000) and end_excl == img_len:
+                add_sh_sum16 = True
+        domain = (entry_key, "runtime32", start, end_excl, sum_loc, xor_loc, frozenset(excl))
+        return domain, add_sh_sum16
+
     def _ordered_domains(
-        self, image: bytes | bytearray, definition: Any
+        self, image: bytes | bytearray, definition: _RomDefinitionLike
     ) -> list[tuple[str, str, int, int, int, int | None, frozenset[int]]]:
         entries = self._matching_entries(definition)
         if not entries:
@@ -445,38 +584,12 @@ class NissanXmlChecksumProvider:
         sum16_b_addr = 0x10000 if img_len == 0x80000 else 0x20000
 
         for idx, (ctype, cs) in enumerate(entries):
-            start = int(cs.start)
-            end_excl = _normalize_xml_end(start, int(cs.end), 4, img_len)
-            sum_loc = int(cs.sum_loc)
-            xor_loc = int(cs.xor_loc)
-            if (
-                not (0 <= sum_loc <= img_len - 4)
-                or sum_loc % 4 != 0
-                or not (0 <= xor_loc <= img_len - 4)
-                or xor_loc % 4 != 0
-                or sum_loc == xor_loc
-            ):
-                raise ChecksumError(
-                    f"{definition.rom_id.xmlid}: invalid Nissan checksum fields "
-                    f"sumloc={sum_loc:#x} xorloc={xor_loc:#x}"
-                )
-            excl: set[int] = {sum_loc, xor_loc}
-            if cs.skip_loc is not None:
-                skip_loc = int(cs.skip_loc)
-                if not (0 <= skip_loc <= img_len - 4) or skip_loc % 4 != 0:
-                    raise ChecksumError(f"{definition.rom_id.xmlid}: invalid skiploc={skip_loc:#x}")
-                excl.add(skip_loc)
-            if ctype in ("alt2", "nissan-alt2") and start in (0x8200, 0x8204):
-                if start <= 0x8200 < end_excl:
-                    excl.add(0x8200)
-                if start <= sum16_b_addr < end_excl:
-                    excl.add(sum16_b_addr)
-                if img_len in (0x80000, 0x100000, 0x180000, 0x200000) and end_excl == img_len:
-                    add_sh_sum16 = True
             key = f"{ctype}_{idx}" if len(entries) > 1 else ctype
-            raw_domains.append(
-                (key, "runtime32", start, end_excl, sum_loc, xor_loc, frozenset(excl))
+            domain, want_sum16 = self._parse_xml_entry(
+                definition.rom_id.xmlid, key, (ctype, cs), img_len
             )
+            add_sh_sum16 = add_sh_sum16 or want_sum16
+            raw_domains.append(domain)
 
         if add_sh_sum16 and sum16_b_addr + 2 <= img_len:
             raw_domains.append(
@@ -486,21 +599,20 @@ class NissanXmlChecksumProvider:
                 ("sum16_b", "sum16", sum16_b_addr + 2, img_len, sum16_b_addr, None, frozenset())
             )
 
-        topo_specs: list[
-            tuple[str, tuple[tuple[int, int], ...], int, int, frozenset[int], int]
-        ] = []
-        for key, kind, start, end_excl, loc1, loc2, excl in raw_domains:
+        topo_specs: list[_TopoDomainSpec] = []
+        for key, kind, start, end_excl, loc1, loc2, domain_excl in raw_domains:
             if kind == "runtime32":
-                assert loc2 is not None
-                topo_specs.append((key, ((loc1, 4), (loc2, 4)), start, end_excl, excl, 4))
+                if loc2 is None:
+                    raise ChecksumError(f"{definition.rom_id.xmlid}: missing xorloc for {key}")
+                topo_specs.append((key, ((loc1, 4), (loc2, 4)), start, end_excl, domain_excl, 4))
             else:
-                topo_specs.append((key, ((loc1, 2),), start, end_excl, excl, 2))
+                topo_specs.append((key, ((loc1, 2),), start, end_excl, domain_excl, 2))
         order = _order_and_validate_domains(
             f"{definition.rom_id.xmlid}:{self.provider_id}", topo_specs
         )
         return [raw_domains[i] for i in order]
 
-    def verify(self, image: bytes | bytearray, definition: Any) -> ChecksumReport:
+    def verify(self, image: bytes | bytearray, definition: _RomDefinitionLike) -> ChecksumReport:
         domains = self._ordered_domains(image, definition)
         statuses: list[ChecksumDomainStatus] = []
         for key, kind, start, end_excl, loc1, loc2, excl in domains:
@@ -517,7 +629,8 @@ class NissanXmlChecksumProvider:
                     )
                 )
             else:
-                assert loc2 is not None
+                if loc2 is None:
+                    raise ChecksumError(f"{definition.rom_id.xmlid}: missing xorloc for {key}")
                 stored_sum = _read_u(image, loc1, 4)
                 stored_xor = _read_u(image, loc2, 4)
                 calc_xor, calc_sum = _calc_runtime32(image, start, end_excl, excl)
@@ -545,15 +658,16 @@ class NissanXmlChecksumProvider:
             provider_id=self.provider_id,
         )
 
-    def recalculate(self, image: bytes | bytearray, definition: Any) -> bytes:
+    def recalculate(self, image: bytes | bytearray, definition: _RomDefinitionLike) -> bytes:
         data = bytearray(image)
         domains = self._ordered_domains(data, definition)
-        for _key, kind, start, end_excl, loc1, loc2, excl in domains:
+        for key, kind, start, end_excl, loc1, loc2, excl in domains:
             if kind == "sum16":
                 calc = _calc_sum16(data, start, end_excl, excl)
                 _write_u(data, loc1, 2, calc)
             else:
-                assert loc2 is not None
+                if loc2 is None:
+                    raise ChecksumError(f"{definition.rom_id.xmlid}: missing xorloc for {key}")
                 calc_xor, calc_sum = _calc_runtime32(data, start, end_excl, excl)
                 _write_u(data, loc1, 4, calc_sum)
                 _write_u(data, loc2, 4, calc_xor)

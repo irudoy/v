@@ -1,4 +1,4 @@
-"""Silicon-verified cryptographic, integrity, and image primitives for Hitachi SH7058/SH7059 CAN flashing.
+"""Silicon-verified crypto, integrity, and image primitives for Hitachi SH7058/SH7059 CAN flashing.
 
 Every algorithm in this module matches the low-ROM bootloader disassembly of
 SH7058 (``JK08A`` / ``JK00C`` / ``JK00D`` / ``JK78C``) and SH7059
@@ -30,7 +30,8 @@ from dataclasses import dataclass
 LOW_ROM_IMMUTABLE_END = (
     0x00007000  # 0x0000..0x6FFF: immutable low-ROM code, keys, and factory 21 F1 record
 )
-LOW_ROM_END = 0x00008200  # 0x0000..0x81FF is never erased by 34 81 / 34 82 (0x7000..0x81FF holds 34 83 log + boot flags)
+# 0x0000..0x81FF is never erased by 34 81 / 34 82 (0x7000..0x81FF holds 34 83 log + boot flags)
+LOW_ROM_END = 0x00008200
 CAL_START = 0x00008200
 CAL_END = 0x00020000
 CODE_START = 0x00020000
@@ -68,7 +69,7 @@ RAM_KERNEL_ENTRY_VECTOR_OFFSET = 0xFC  # *(u32*)0xFFFF85FC (VBR + 62*4)
 # ---------------------------------------------------------------------------
 
 
-def _build_crc16_table() -> tuple[int, ...]:
+def _build_crc16_table() -> list[int]:
     tbl: list[int] = []
     for byte in range(256):
         crc = byte
@@ -78,10 +79,10 @@ def _build_crc16_table() -> tuple[int, ...]:
             else:
                 crc >>= 1
         tbl.append(crc & 0xFFFF)
-    return tuple(tbl)
+    return tbl
 
 
-_CRC16_TABLE: tuple[int, ...] = _build_crc16_table()
+_CRC16_TABLE: list[int] = _build_crc16_table()
 
 
 def crc16_ccitt_reflected(data: bytes | bytearray | memoryview, *, init: int = 0xFFFF) -> int:
@@ -91,8 +92,11 @@ def crc16_ccitt_reflected(data: bytes | bytearray | memoryview, *, init: int = 0
     """
     crc = init & 0xFFFF
     table = _CRC16_TABLE
-    for byte in data:
+    raw = data if isinstance(data, bytes) else bytes(data)
+    for byte in raw:
         crc = (crc >> 8) ^ table[(crc ^ byte) & 0xFF]
+    if not isinstance(crc, int):
+        raise TypeError(f"unexpected CRC-16 accumulator type: {type(crc)!r}")
     return crc & 0xFFFF
 
 
@@ -194,7 +198,7 @@ def _feistel_f2(r: int, k_lo: int) -> int:
 
 
 def feistel_decrypt(data: bytes | bytearray, key32: int) -> bytes:
-    """Decrypt ``34 81`` / ``34 82`` payload (exact replica of ECU low-ROM ``0x44B8``/``0x44B0``)."""
+    """Decrypt ``34 81`` / ``34 82`` payload (exact replica of low-ROM ``0x44B8``/``0x44B0``)."""
     if len(data) % 4 != 0:
         raise ValueError(f"Feistel block input must be 4-byte aligned, got {len(data)} bytes")
     k_hi = (key32 >> 16) & 0xFFFF
@@ -210,7 +214,7 @@ def feistel_decrypt(data: bytes | bytearray, key32: int) -> bytes:
 
 
 def feistel_encrypt(data: bytes | bytearray, key32: int) -> bytes:
-    """Encrypt plaintext ROM chunk for ``34 81`` / ``34 82`` (exact inverse of ``feistel_decrypt``)."""
+    """Encrypt plaintext ROM chunk for ``34 81`` / ``34 82`` (inverse of ``feistel_decrypt``)."""
     if len(data) % 4 != 0:
         raise ValueError(f"Feistel block input must be 4-byte aligned, got {len(data)} bytes")
     k_hi = (key32 >> 16) & 0xFFFF

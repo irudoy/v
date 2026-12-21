@@ -8,9 +8,11 @@ from __future__ import annotations
 
 import logging
 import time
-from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 log = logging.getLogger("hitachi_flasher.isotp")
 
@@ -70,6 +72,13 @@ class PduTransport(Protocol):
     def flush(self) -> None: ...
 
 
+@runtime_checkable
+class CloseableResource(Protocol):
+    """Minimal closable handle returned alongside a live ``PduTransport``."""
+
+    def close(self) -> None: ...
+
+
 def pad_frame(data: bytes, *, pad_byte: int = 0x00, length: int = 8) -> bytes:
     if len(data) >= length:
         return data
@@ -108,7 +117,7 @@ class IsoTpTransport:
     - Strict sequence-number checking and zero-padding to 8 bytes.
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         bus: RawCanBus,
         *,
@@ -159,7 +168,10 @@ class IsoTpTransport:
         self.flush()
         bus_sniff = getattr(self.bus, "sniff_can_frame", None)
         if callable(bus_sniff):
-            return bus_sniff(can_id, timeout_s)
+            sniffed = bus_sniff(can_id, timeout_s)
+            if isinstance(sniffed, (bytes, bytearray, memoryview)):
+                return bytes(sniffed)
+            return None
         now = self._clock()
         deadline = now + max(0.0, float(timeout_s))
         empty_reads = 0
@@ -209,7 +221,8 @@ class IsoTpTransport:
                 # Re-check deadline (also handles virtual/fast clocks).
                 if self._clock() >= deadline:
                     raise TransportTimeoutError(
-                        f"ISO-TP timeout after {timeout_s:.3f}s waiting for CAN ID 0x{self.rx_id:03X}"
+                        f"ISO-TP timeout after {timeout_s:.3f}s waiting for "
+                        f"CAN ID 0x{self.rx_id:03X}"
                     )
                 continue
             if (
@@ -225,7 +238,8 @@ class IsoTpTransport:
             rem = deadline - self._clock()
             if rem <= 0.0:
                 raise TransportTimeoutError(
-                    f"ISO-TP N_Bs timeout after {self.n_bs_timeout_s:.3f}s waiting for Flow Control on 0x{self.rx_id:03X}"
+                    f"ISO-TP N_Bs timeout after {self.n_bs_timeout_s:.3f}s waiting for "
+                    f"Flow Control on 0x{self.rx_id:03X}"
                 )
             frame = self._recv_rx_frame(rem)
             if not frame.data:
@@ -283,7 +297,18 @@ class IsoTpTransport:
                 if offset < n and st_min_s > 0.0:
                     self._sleep(st_min_s)
 
-    def recv_pdu(self, *, timeout_s: float = 2.0) -> bytes:
+    def _send_rx_fc(self) -> None:
+        self._send_raw(
+            encode_fc(
+                fs=FS_CTS,
+                block_size=self.rx_block_size,
+                st_min=self.rx_st_min,
+                pad_byte=self.pad_byte,
+            )
+        )
+
+    def _recv_initial_frame(self, timeout_s: float) -> tuple[bool, bytes]:
+        """Receive either a Single Frame ``(True, payload)`` or First Frame ``(False, raw)``."""
         deadline = self._clock() + max(0.0, timeout_s)
         while True:
             rem = deadline - self._clock()
@@ -307,80 +332,74 @@ class IsoTpTransport:
                 length = first.data[0] & 0x0F
                 if length == 0 or length > len(first.data) - 1:
                     raise TransportError(f"invalid ISO-TP SF length {length} in {first.data.hex()}")
-                return first.data[1 : 1 + length]
+                return True, first.data[1 : 1 + length]
             if pci != PCI_FF:
                 raise TransportError(
                     f"unexpected ISO-TP PCI 0x{pci:X} starting RX ({first.data.hex()})"
                 )
-            break
+            return False, first.data
 
-        if len(first.data) < 8:
+    def _recv_consecutive_frame(self, expected_sn: int, need: int) -> bytes:
+        cf_deadline = self._clock() + max(0.0, self.n_cr_timeout_s)
+        while True:
+            rem_cf = cf_deadline - self._clock()
+            if rem_cf <= 0.0:
+                raise TransportTimeoutError(
+                    f"ISO-TP N_Cr timeout after {self.n_cr_timeout_s:.3f}s waiting for "
+                    f"CF on 0x{self.rx_id:03X}"
+                )
+            cf = self._recv_rx_frame(rem_cf)
+            if not cf.data:
+                raise TransportError("received empty CAN frame during ISO-TP multi-frame RX")
+            cf_pci = (cf.data[0] >> 4) & 0x0F
+            if cf_pci == PCI_FC:
+                # ISO 15765-2 Table 21: ignore unexpected FC frames during multi-frame RX.
+                continue
+            if cf_pci != PCI_CF:
+                raise TransportError(f"expected ISO-TP CF, got {cf.data.hex()}")
+            break
+        sn = cf.data[0] & 0x0F
+        if sn != expected_sn:
+            log.warning("ISO-TP CF sequence mismatch: got %d, expected %d", sn, expected_sn)
+            raise TransportError(f"ISO-TP CF sequence mismatch: got {sn}, expected {expected_sn}")
+        avail = len(cf.data) - 1
+        if avail < need:
             raise TransportError(
-                f"ISO-TP First Frame truncated ({len(first.data)} bytes, expected 8): {first.data.hex()}"
+                f"ISO-TP Consecutive Frame truncated: got {avail} data bytes, "
+                f"need {need} ({cf.data.hex()})"
             )
-        total_len = ((first.data[0] & 0x0F) << 8) | first.data[1]
+        return cf.data[1 : 1 + need]
+
+    def recv_pdu(self, *, timeout_s: float = 2.0) -> bytes:
+        is_sf, first_data = self._recv_initial_frame(timeout_s)
+        if is_sf:
+            return first_data
+
+        if len(first_data) < 8:
+            raise TransportError(
+                f"ISO-TP First Frame truncated ({len(first_data)} bytes, expected 8): "
+                f"{first_data.hex()}"
+            )
+        total_len = ((first_data[0] & 0x0F) << 8) | first_data[1]
         if total_len < 8 or total_len > 4095:
             raise TransportError(f"invalid ISO-TP FF length {total_len}")
 
-        buf = bytearray(first.data[2:8])
+        buf = bytearray(first_data[2:8])
         expected_sn = 1
-        self._send_raw(
-            encode_fc(
-                fs=FS_CTS,
-                block_size=self.rx_block_size,
-                st_min=self.rx_st_min,
-                pad_byte=self.pad_byte,
-            )
-        )
+        self._send_rx_fc()
         frames_since_fc = 0
 
         while len(buf) < total_len:
-            cf_deadline = self._clock() + max(0.0, self.n_cr_timeout_s)
-            while True:
-                rem_cf = cf_deadline - self._clock()
-                if rem_cf <= 0.0:
-                    raise TransportTimeoutError(
-                        f"ISO-TP N_Cr timeout after {self.n_cr_timeout_s:.3f}s waiting for CF on 0x{self.rx_id:03X}"
-                    )
-                cf = self._recv_rx_frame(rem_cf)
-                if not cf.data:
-                    raise TransportError("received empty CAN frame during ISO-TP multi-frame RX")
-                cf_pci = (cf.data[0] >> 4) & 0x0F
-                if cf_pci == PCI_FC:
-                    # ISO 15765-2 Table 21: ignore unexpected FC frames during multi-frame RX.
-                    continue
-                if cf_pci != PCI_CF:
-                    raise TransportError(f"expected ISO-TP CF, got {cf.data.hex()}")
-                break
-            sn = cf.data[0] & 0x0F
-            if sn != expected_sn:
-                log.warning("ISO-TP CF sequence mismatch: got %d, expected %d", sn, expected_sn)
-                raise TransportError(
-                    f"ISO-TP CF sequence mismatch: got {sn}, expected {expected_sn}"
-                )
+            need = min(7, total_len - len(buf))
+            buf.extend(self._recv_consecutive_frame(expected_sn, need))
             expected_sn = (expected_sn + 1) & 0x0F
-            rem = total_len - len(buf)
-            need = min(7, rem)
-            avail = len(cf.data) - 1
-            if avail < need:
-                raise TransportError(
-                    f"ISO-TP Consecutive Frame truncated: got {avail} data bytes, need {need} ({cf.data.hex()})"
-                )
-            buf.extend(cf.data[1 : 1 + need])
             frames_since_fc += 1
             if (
                 len(buf) < total_len
                 and self.rx_block_size > 0
                 and frames_since_fc >= self.rx_block_size
             ):
-                self._send_raw(
-                    encode_fc(
-                        fs=FS_CTS,
-                        block_size=self.rx_block_size,
-                        st_min=self.rx_st_min,
-                        pad_byte=self.pad_byte,
-                    )
-                )
+                self._send_rx_fc()
                 frames_since_fc = 0
 
         return bytes(buf[:total_len])
@@ -408,7 +427,8 @@ class IsoTpTransport:
                 rem_pending = pending_deadline - self._clock()
                 if rem_pending <= 0.0:
                     raise TransportTimeoutError(
-                        f"ECU stayed in NRC 0x78 ResponsePending for SID 0x{req_sid:02X} beyond {self.max_pending_s:.1f}s"
+                        f"ECU stayed in NRC 0x78 ResponsePending for SID 0x{req_sid:02X} "
+                        f"beyond {self.max_pending_s:.1f}s"
                     )
                 cur_timeout = min(max(cur_timeout, self.pending_timeout_s), rem_pending)
                 continue
@@ -419,8 +439,8 @@ class IsoTpTransport:
 class PythonCanBusAdapter:
     """Thin ``RawCanBus`` adapter over an open ``python-can`` ``BusABC`` instance."""
 
-    def __init__(self, bus: Any) -> None:
-        self._bus = bus
+    def __init__(self, bus: object) -> None:
+        self._bus: Any = bus
 
     @property
     def supports_nonblocking_flush(self) -> bool:
@@ -431,7 +451,8 @@ class PythonCanBusAdapter:
         )
 
     def send(self, frame: CanFrame) -> None:
-        import can  # lazy import so tests and dashboard plugin never require python-can
+        # Lazy import so tests and dashboard plugin never require python-can.
+        import can  # noqa: PLC0415  # ty: ignore[import-not-found]
 
         msg = can.Message(
             arbitration_id=frame.arbitration_id,
@@ -460,29 +481,71 @@ class PythonCanBusAdapter:
     def close(self) -> None:
         gs_dev = None
         try:
-            from tools.hitachi_flasher.candlelight_isotp import (
+            from tools.hitachi_flasher.candlelight_isotp import (  # noqa: PLC0415
                 extract_gs_usb_device_from_python_can,
             )
 
             gs_dev = extract_gs_usb_device_from_python_can(self._bus)
-        except Exception:
+        except Exception as exc:  # noqa: BLE001
+            log.debug("gs_usb device extraction skipped during close: %s", exc)
             gs_dev = None
         shutdown = getattr(self._bus, "shutdown", None)
         if callable(shutdown):
             try:
                 shutdown()
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001
+                log.debug("python-can bus shutdown error ignored: %s", exc)
         if gs_dev is not None:
             try:
-                import usb.util
+                import usb.util  # noqa: PLC0415
 
                 usb.util.dispose_resources(gs_dev)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001
+                log.debug("pyusb resource disposal error ignored: %s", exc)
 
 
-def open_python_can_transport(
+def _open_gs_usb_transport(
+    *,
+    channel: str,
+    bitrate: int,
+    can_ids: tuple[int, int, bool],
+    auto_hw_isotp: bool,
+) -> tuple[PduTransport, CloseableResource]:
+    tx_id, rx_id, is_extended_id = can_ids
+    from tools.hitachi_flasher.candlelight_isotp import (  # noqa: PLC0415
+        open_native_gs_usb_bus,
+        try_open_candlelight_isotp_transport,
+    )
+
+    if auto_hw_isotp:
+        hw = try_open_candlelight_isotp_transport(
+            channel=channel,
+            bitrate=bitrate,
+            tx_id=tx_id,
+            rx_id=rx_id,
+            is_extended_id=is_extended_id,
+        )
+        if hw is not None:
+            return hw, hw
+
+    native_bus = open_native_gs_usb_bus(channel=channel, bitrate=bitrate)
+    return (
+        IsoTpTransport(native_bus, tx_id=tx_id, rx_id=rx_id, is_extended_id=is_extended_id),
+        native_bus,
+    )
+
+
+def _build_rx_filters(rx_id: int, *, is_extended_id: bool) -> list[dict[str, Any]]:
+    can_mask = 0x1FFFFFFF if is_extended_id else 0x7FF
+    rx_filters: list[dict[str, Any]] = [
+        {"can_id": int(rx_id), "can_mask": can_mask, "extended": bool(is_extended_id)}
+    ]
+    if is_extended_id or int(rx_id) != 0x180:
+        rx_filters.append({"can_id": 0x180, "can_mask": 0x7FF, "extended": False})
+    return rx_filters
+
+
+def open_python_can_transport(  # noqa: PLR0913
     *,
     interface: str,
     channel: str,
@@ -491,8 +554,8 @@ def open_python_can_transport(
     rx_id: int = DEFAULT_RX_ID,
     is_extended_id: bool = False,
     auto_hw_isotp: bool = True,
-) -> tuple[PduTransport, Any]:
-    """Open a live CAN bus (e.g. ``pcan``, ``gs_usb``, ``socketcan``, ``slcan``) as a ``PduTransport``.
+) -> tuple[PduTransport, CloseableResource]:
+    """Open a live CAN bus (``pcan``, ``gs_usb``, ``socketcan``, ``slcan``) as ``PduTransport``.
 
     When ``interface == "gs_usb"`` and ``auto_hw_isotp=True`` (default), probes
     for the patched ``candleLight`` hardware ISO-TP extension first and uses it
@@ -507,7 +570,9 @@ def open_python_can_transport(
     """
     iface = interface.strip().lower()
     if iface in ("candlelight-isotp", "candlelight_isotp"):
-        from tools.hitachi_flasher.candlelight_isotp import open_candlelight_isotp_transport
+        from tools.hitachi_flasher.candlelight_isotp import (  # noqa: PLC0415
+            open_candlelight_isotp_transport,
+        )
 
         hw = open_candlelight_isotp_transport(
             channel=channel,
@@ -519,51 +584,32 @@ def open_python_can_transport(
         return hw, hw
 
     if iface == "gs_usb":
-        from tools.hitachi_flasher.candlelight_isotp import (
-            open_native_gs_usb_bus,
-            try_open_candlelight_isotp_transport,
+        return _open_gs_usb_transport(
+            channel=channel,
+            bitrate=bitrate,
+            can_ids=(tx_id, rx_id, is_extended_id),
+            auto_hw_isotp=auto_hw_isotp,
         )
 
-        if auto_hw_isotp:
-            hw = try_open_candlelight_isotp_transport(
-                channel=channel,
-                bitrate=bitrate,
-                tx_id=tx_id,
-                rx_id=rx_id,
-                is_extended_id=is_extended_id,
-            )
-            if hw is not None:
-                return hw, hw
-
-        native_bus = open_native_gs_usb_bus(channel=channel, bitrate=bitrate)
-        return IsoTpTransport(
-            native_bus, tx_id=tx_id, rx_id=rx_id, is_extended_id=is_extended_id
-        ), native_bus
-
     try:
-        import can  # lazy import
+        import can  # noqa: PLC0415  # ty: ignore[import-not-found]
     except ImportError as exc:
         raise TransportError(
-            "python-can is not installed (run with `uv run --with python-can ...` or install python-can)"
+            "python-can is not installed (run with `uv run --with python-can ...` "
+            "or install python-can)"
         ) from exc
 
-    can_mask = 0x1FFFFFFF if is_extended_id else 0x7FF
-    rx_filters = [{"can_id": int(rx_id), "can_mask": can_mask, "extended": bool(is_extended_id)}]
-    if is_extended_id or int(rx_id) != 0x180:
-        rx_filters.append({"can_id": 0x180, "can_mask": 0x7FF, "extended": False})
+    rx_filters = _build_rx_filters(rx_id, is_extended_id=is_extended_id)
     open_kwargs: dict[str, Any] = {
         "interface": interface,
         "channel": channel,
         "bitrate": bitrate,
         "receive_own_messages": False,
         "ignore_config": True,
-    }
-    if iface == "pcan":
         # MacCAN / PCBUSB can reject hardware acceptance filters during Initialize;
         # open unfiltered and apply software/driver filter best-effort afterwards.
-        open_kwargs["can_filters"] = None
-    else:
-        open_kwargs["can_filters"] = rx_filters
+        "can_filters": None if iface == "pcan" else rx_filters,
+    }
 
     try:
         try:
@@ -580,8 +626,8 @@ def open_python_can_transport(
         if callable(set_filters):
             try:
                 set_filters(rx_filters)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001
+                log.debug("post-open CAN filter setup skipped: %s", exc)
     adapter = PythonCanBusAdapter(bus)
     return IsoTpTransport(adapter, tx_id=tx_id, rx_id=rx_id, is_extended_id=is_extended_id), adapter
 

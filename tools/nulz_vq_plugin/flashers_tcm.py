@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 import hashlib
+import logging
 import struct
 import sys
 import threading
 import time
-from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING
 
-from nulz.sdk import (
+from nulz.sdk import (  # ty: ignore[import-not-found]
     ChecksumDomainStatus,
     ChecksumReport,
     FlashCapabilities,
@@ -32,6 +32,13 @@ from .kwp2000_kline import (
     KWP_TESTER_SOURCE_ADDR,
     Kwp2000KlineClient,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from .kwp2000_kline import _KlineConnection
+
+_LOG = logging.getLogger(__name__)
 
 _NULZ_ENV_REFS = (
     sys.modules.get("nulz.sdk"),
@@ -254,7 +261,7 @@ class NissanTcmFlashProvider:
             ),
         )
 
-    def _make_client(self, connection: Any) -> Kwp2000KlineClient:
+    def _make_client(self, connection: _KlineConnection) -> Kwp2000KlineClient:
         return Kwp2000KlineClient(
             connection,
             target_addr=self._config.target_addr,
@@ -271,15 +278,15 @@ class NissanTcmFlashProvider:
     def verify_image_checksums(self, image: bytes | bytearray) -> ChecksumReport:
         return verify_mpc555_image_checksums(image)
 
-    def identify_ecu(self, connection: Any) -> FlashEcuIdentity:
+    def identify_ecu(self, connection: _KlineConnection) -> FlashEcuIdentity:
         client = self._make_client(connection)
         vbat = None
         reader = getattr(connection, "read_battery_voltage", None)
         if callable(reader):
             try:
                 val = reader()
-                vbat = float(val) if val is not None else None
-            except Exception:
+                vbat = float(val) if isinstance(val, (int, float)) else None
+            except (OSError, RuntimeError, ValueError, TypeError, ProtocolError, TransportError):
                 vbat = None
         extra: dict[str, str] = {}
         sw_id = ""
@@ -296,17 +303,17 @@ class NissanTcmFlashProvider:
                         extra[key] = txt
                         if subfn == 0x81:
                             sw_id = txt
-                        elif subfn == 0x84:
+                        else:
                             cal_suffix = txt
-                except Exception:
-                    pass
+                except (ProtocolError, TransportError, OSError, ValueError) as exc:
+                    _LOG.debug("Optional TCM SID 0x1A subfn 0x%02X failed: %s", subfn, exc)
             try:
                 cal_hdr = _read_mpc555_chunk(client, 0x060080, 16)
                 cal_tag = _extract_ascii_tag(cal_hdr[:8])
                 if cal_tag:
                     extra["cal_header"] = cal_tag
-            except Exception:
-                pass
+            except (ProtocolError, TransportError, OSError, ValueError) as exc:
+                _LOG.debug("Optional TCM cal header read failed: %s", exc)
         finally:
             client.stop_communication()
         ecu_id = sw_id or cal_tag or "MPC555_TCM"
@@ -330,20 +337,20 @@ class NissanTcmFlashProvider:
         *,
         max_retries: int,
     ) -> bytes:
-        last_exc: Exception | None = None
+        last_err_text = ""
         for attempt in range(max_retries):
             try:
                 return _read_mpc555_chunk(client, offset, want)
             except (ProtocolError, TransportError) as exc:
-                last_exc = exc
+                last_err_text = str(exc)
                 client.flush()
                 if attempt + 1 < max_retries and self._config.post_baud_delay_s > 0:
                     self._sleep(float(self._config.post_baud_delay_s))
-        raise ProtocolError(f"Failed to read TCM flash at 0x{offset:06X}: {last_exc}")
+        raise ProtocolError(f"Failed to read TCM flash at 0x{offset:06X}: {last_err_text}")
 
     def read_rom(
         self,
-        connection: Any,
+        connection: _KlineConnection,
         *,
         on_progress: Callable[[int, int], None] | None = None,
     ) -> bytes:
@@ -392,7 +399,7 @@ class NissanTcmFlashProvider:
 
     def write_rom(
         self,
-        connection: Any,
+        connection: _KlineConnection,
         image: bytes,
         *,
         confirmed: bool = False,
@@ -407,7 +414,7 @@ class NissanTcmFlashProvider:
 
     def verify_rom(
         self,
-        connection: Any,
+        connection: _KlineConnection,
         image: bytes,
         *,
         on_progress: Callable[[int, int], None] | None = None,
@@ -416,7 +423,10 @@ class NissanTcmFlashProvider:
         if len(expected) != int(self._config.rom_size):
             return FlashResult(
                 ok=False,
-                detail=f"Expected image size {len(expected)} B != MPC555 flash size {self._config.rom_size} B",
+                detail=(
+                    f"Expected image size {len(expected)} B != "
+                    f"MPC555 flash size {self._config.rom_size} B"
+                ),
             )
         actual = self.read_rom(connection, on_progress=on_progress)
         sha_actual = hashlib.sha256(actual).hexdigest()

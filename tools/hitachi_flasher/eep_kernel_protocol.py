@@ -1,7 +1,8 @@
-"""Wire protocol, data types, and transport-agnostic client for the SH7058/SH7059 EEPROM RAM-kernel."""
+"""Wire protocol, data types, and transport-agnostic client for SH7058/SH7059 EEPROM RAM-kernel."""
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import logging
 import struct
@@ -74,7 +75,7 @@ class EepKernelError(RuntimeError):
 
 
 class RamKernelUnavailableError(EepKernelError):
-    """Raised when ``10 FA`` RAM-kernel entry is rejected before launch (safe to fall back to ``0x23``)."""
+    """Raised when ``10 FA`` RAM-kernel entry is rejected before launch (fall back to ``0x23``)."""
 
     def __init__(self, message: str, *, needs_reset_delay: bool = False) -> None:
         super().__init__(message)
@@ -90,7 +91,8 @@ class EepKernelNrcError(EepKernelError):
         self.raw = bytes(raw)
         name = EEP_ERR_NAMES.get(self.err_code, f"0x{self.err_code:02X}")
         super().__init__(
-            f"EEPROM kernel error for cmd 0x{self.cmd:02X}: {name} (0x{self.err_code:02X}, pdu={self.raw.hex()})"
+            f"EEPROM kernel error for cmd 0x{self.cmd:02X}: "
+            f"{name} (0x{self.err_code:02X}, pdu={self.raw.hex()})"
         )
 
 
@@ -190,7 +192,8 @@ class EepKernelClient:
             raise err
         if not resp or resp[0] != pos_id:
             raise EepKernelError(
-                f"unexpected response for cmd 0x{cmd:02X}: expected 0x{pos_id:02X}, got {resp.hex()}"
+                f"unexpected response for cmd 0x{cmd:02X}: "
+                f"expected 0x{pos_id:02X}, got {resp.hex()}"
             )
         return resp
 
@@ -277,7 +280,8 @@ class EepKernelClient:
             raise ValueError(f"READ_MEM chunk length must be 1..{EEP_MEM_READ_MAX}, got {length}")
         if addr < 0 or addr + length > EEP_MEM_MAX_END:
             raise ValueError(
-                f"READ_MEM range [0x{addr:06X}, 0x{addr + length:06X}) exceeds 0x{EEP_MEM_MAX_END:06X}"
+                f"READ_MEM range [0x{addr:06X}, 0x{addr + length:06X}) "
+                f"exceeds 0x{EEP_MEM_MAX_END:06X}"
             )
         req = bytes(
             (
@@ -295,7 +299,8 @@ class EepKernelClient:
                 resp = self.request(req)
                 if len(resp) != 2 + length or resp[1] != 0:
                     raise EepKernelError(
-                        f"malformed READ_MEM response at 0x{addr:06X} (got {len(resp)} B, expected {2 + length} B)"
+                        f"malformed READ_MEM response at 0x{addr:06X} "
+                        f"(got {len(resp)} B, expected {2 + length} B)"
                     )
                 return resp[2:]
             except TransportDisconnectedError:
@@ -316,7 +321,7 @@ class EepKernelClient:
         raise EepKernelError(f"READ_MEM failed at 0x{addr:06X}: {last_err}") from last_err
 
     def crc16_mem(self, addr: int, length: int) -> int:
-        """Compute reflected CRC-16-CCITT over internal ROM ``[addr, addr + length)`` via ``0xA9``."""
+        """Compute reflected CRC-16-CCITT over ROM ``[addr, addr + length)`` via ``0xA9``."""
         if length < 1 or addr < 0 or addr + length > EEP_MEM_MAX_END:
             raise ValueError(f"invalid CRC16_MEM range [0x{addr:06X}, 0x{addr + length:06X})")
         req = bytes(
@@ -345,7 +350,7 @@ class EepKernelClient:
         on_progress: ProgressCallback | None = None,
         cancel_check: Callable[[], bool] | None = None,
     ) -> FlashReadReport:
-        """Read ``rom_size`` bytes of internal ROM via ISO-TP MF ``0xA8`` and verify full CRC-16 via ``0xA9``."""
+        """Read ``rom_size`` bytes of ROM via ISO-TP MF ``0xA8`` and verify CRC-16 via ``0xA9``."""
         if rom_size < 1 or start_addr < 0 or start_addr + rom_size > EEP_MEM_MAX_END:
             raise ValueError(
                 f"invalid ROM read range [0x{start_addr:06X}, 0x{start_addr + rom_size:06X})"
@@ -512,6 +517,23 @@ class EepKernelClient:
             raise EepKernelError(f"malformed COMMIT_PAGE response at 0x{addr:04X}: {resp.hex()}")
         return resp[5]
 
+    def _resolve_write_baseline(
+        self,
+        current_image: bytes | bytearray | None,
+        *,
+        only_changed_pages: bool,
+    ) -> bytes | None:
+        if current_image is not None:
+            baseline = bytes(current_image)
+            if len(baseline) != EEP_TOTAL_SIZE:
+                raise ValueError(
+                    f"current_image must be {EEP_TOTAL_SIZE} bytes, got {len(baseline)}"
+                )
+            return baseline
+        if only_changed_pages:
+            return self.read_all().data
+        return None
+
     def write_image(
         self,
         image: bytes | bytearray,
@@ -520,22 +542,16 @@ class EepKernelClient:
         only_changed_pages: bool = True,
         on_progress: ProgressCallback | None = None,
     ) -> EepWriteReport:
-        """Write a 4096-byte EEPROM image page-by-page with immediate read-back and full CRC-16 verify."""
+        """Write 4096-byte EEPROM image page-by-page with read-back and full CRC-16 verify."""
         target = bytes(image)
         if len(target) != EEP_TOTAL_SIZE:
             raise ValueError(
                 f"EEPROM image must be exactly {EEP_TOTAL_SIZE} bytes, got {len(target)}"
             )
         t0 = self._clock()
-        baseline: bytes | None = None
-        if current_image is not None:
-            baseline = bytes(current_image)
-            if len(baseline) != EEP_TOTAL_SIZE:
-                raise ValueError(
-                    f"current_image must be {EEP_TOTAL_SIZE} bytes, got {len(baseline)}"
-                )
-        elif only_changed_pages:
-            baseline = self.read_all().data
+        baseline = self._resolve_write_baseline(
+            current_image, only_changed_pages=only_changed_pages
+        )
 
         pages_written = 0
         pages_skipped = 0
@@ -550,16 +566,19 @@ class EepKernelClient:
         try:
             for page_addr in range(0, EEP_TOTAL_SIZE, EEP_PAGE_SIZE):
                 page = target[page_addr : page_addr + EEP_PAGE_SIZE]
-                if only_changed_pages and baseline is not None:
-                    if baseline[page_addr : page_addr + EEP_PAGE_SIZE] == page:
-                        pages_skipped += 1
-                        if on_progress is not None:
-                            on_progress(
-                                page_addr + EEP_PAGE_SIZE,
-                                EEP_TOTAL_SIZE,
-                                f"Skipping unchanged page 0x{page_addr:04X}",
-                            )
-                        continue
+                if (
+                    only_changed_pages
+                    and baseline is not None
+                    and baseline[page_addr : page_addr + EEP_PAGE_SIZE] == page
+                ):
+                    pages_skipped += 1
+                    if on_progress is not None:
+                        on_progress(
+                            page_addr + EEP_PAGE_SIZE,
+                            EEP_TOTAL_SIZE,
+                            f"Skipping unchanged page 0x{page_addr:04X}",
+                        )
+                    continue
                 self.stage_page(page)
                 self.commit_page(page_addr, page)
                 pages_written += 1
@@ -572,10 +591,8 @@ class EepKernelClient:
                         f"Wrote & verified page 0x{page_addr:04X}",
                     )
         finally:
-            try:
+            with contextlib.suppress(EepKernelError, TransportError):
                 self.arm_write(enable=False)
-            except (EepKernelError, TransportError):
-                pass
 
         want_crc = crc16_ccitt_reflected(target)
         got_crc = self.crc16_range(0, EEP_TOTAL_SIZE)
@@ -584,12 +601,14 @@ class EepKernelClient:
                 "Post-write EEPROM CRC-16 mismatch: ecu=0x%04X want=0x%04X", got_crc, want_crc
             )
             raise EepKernelError(
-                f"post-write full EEPROM CRC-16 mismatch: ecu=0x{got_crc:04X} != expected=0x{want_crc:04X}"
+                f"post-write full EEPROM CRC-16 mismatch: "
+                f"ecu=0x{got_crc:04X} != expected=0x{want_crc:04X}"
             )
         elapsed_s = max(0.0, self._clock() - t0)
         sha = hashlib.sha256(target).hexdigest()
         log.info(
-            "EEPROM write complete: %d page(s) written, %d skipped, %d B, CRC16=0x%04X, sha256=%s (%.2fs)",
+            "EEPROM write complete: %d page(s) written, %d skipped, %d B, "
+            "CRC16=0x%04X, sha256=%s (%.2fs)",
             pages_written,
             pages_skipped,
             bytes_written,
