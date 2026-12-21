@@ -18,10 +18,12 @@ byte_order = "big"
 [ecu_signal_overrides.bfs]
 alias = "bfs"
 semantics = ["engine_load"]
+semantic_priority = 50
 
 [ecu_signal_overrides.normalized_load]
 alias = "eng_load"
 semantics = ["engine_load"]
+semantic_priority = 10
 
 [ecu_signal_overrides.apc_command]
 alias = "apc"
@@ -73,6 +75,7 @@ alias = "af_state"
 # Keep wire 0..4 index as canonical active_map_index for Live Tuning context;
 # 1-based display map number (1..5) is emitted as derived channel selected_map.
 semantics = ["active_map_slot"]
+semantic_priority = 10
 codec = { kind = "linear", factor = 1.0, offset = 0.0 }
 unit = "idx"
 label = "Active map slot index"
@@ -266,13 +269,13 @@ key = "rpm"
 offset = 0
 width = 2
 codec = { kind = "linear", factor = 0.125, invalid_raw = [65535] }
-channel = { label = "Engine speed", unit = "RPM", group = "Engine", digits = 0, alias = "rpm", semantics = ["engine_speed"], description = "Engine speed measured from crank events, carried on stock CAN frame 0x180 at 0.125 RPM per count (raw / 8)." }
+channel = { label = "Engine speed", unit = "RPM", group = "Engine", digits = 0, alias = "rpm", semantics = ["engine_speed"], semantic_priority = 10, description = "Engine speed measured from crank events, carried on stock CAN frame 0x180 at 0.125 RPM per count (raw / 8)." }
 [[stock_frames.signals]]
 key = "stock_rpm"
 offset = 0
 width = 2
 codec = { kind = "linear", factor = 0.125, invalid_raw = [65535] }
-channel = { label = "Stock CAN RPM", unit = "RPM", group = "Stock CAN", digits = 0, alias = "can_rpm", semantics = ["engine_speed"], description = "Engine speed from stock CAN frame 0x180 at 0.125 RPM per count (raw / 8)." }
+channel = { label = "Stock CAN RPM", unit = "RPM", group = "Stock CAN", digits = 0, alias = "can_rpm", semantics = ["engine_speed"], semantic_priority = 50, description = "Engine speed from stock CAN frame 0x180 at 0.125 RPM per count (raw / 8)." }
 [[stock_frames.signals]]
 key = "can_actual_torque"
 bit_offset = 16
@@ -433,13 +436,13 @@ key = "coolant_551_c"
 offset = 0
 width = 1
 codec = { kind = "linear", factor = 1.0, offset = -40.0 }
-channel = { label = "Coolant temperature", unit = "degC", group = "Temperatures", digits = 0, alias = "ect551", semantics = ["coolant_temp"], description = "Engine coolant temperature from stock CAN frame 0x551 byte 0 (raw - 40 degC)." }
+channel = { label = "Coolant temperature", unit = "degC", group = "Temperatures", digits = 0, alias = "ect551", semantics = ["coolant_temp"], semantic_priority = 50, description = "Engine coolant temperature from stock CAN frame 0x551 byte 0 (raw - 40 degC)." }
 [[stock_frames.signals]]
 key = "coolant"
 offset = 0
 width = 1
 codec = { kind = "linear", factor = 1.0, offset = -40.0 }
-channel = { label = "Coolant temperature", unit = "degC", group = "Temperatures", digits = 0, alias = "ect", semantics = ["coolant_temp"], description = "Engine coolant temperature from stock CAN frame 0x551 byte 0 (raw - 40 degC)." }
+channel = { label = "Coolant temperature", unit = "degC", group = "Temperatures", digits = 0, alias = "ect", semantics = ["coolant_temp"], semantic_priority = 10, description = "Engine coolant temperature from stock CAN frame 0x551 byte 0 (raw - 40 degC)." }
 [[stock_frames.signals]]
 key = "mil_on_551"
 bit_offset = 26

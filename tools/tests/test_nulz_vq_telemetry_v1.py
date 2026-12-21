@@ -49,6 +49,10 @@ def test_wire_schema_has_no_dead_tk_fields_and_preserves_crc16() -> None:
     by_key = {ch.key: ch for ch in tdef.all_channel_defs()}
     assert "active_map_slot" in by_key["active_map_index"].semantics
     assert "selected_map" in by_key
+    # Canonical semantic priorities win deterministically over secondary mirrors.
+    assert by_key["rpm"].semantic_priority < by_key["stock_rpm"].semantic_priority
+    assert by_key["coolant"].semantic_priority < by_key["coolant_551_c"].semantic_priority
+    assert by_key["normalized_load"].semantic_priority < by_key["bfs"].semantic_priority
 
 
 def test_vq_can_frame_decoder_all_derived_channels_and_enums(
@@ -162,6 +166,72 @@ def test_vq_dynamic_watch_provider_decodes_engineering_values_and_echo(
     assert cleared.active is False
     assert sent[-1][0] == 0x6FF and sent[-1][1][0] == 0x10
 
+    # After clear(), stale watch:* values are purged from decoder._latest_values.
+    decoder.decode_frame(0x180, struct.pack(">H", 16000) + bytes(6), timestamp=1.02)
+    assert "watch:calculated_load" not in decoder._latest_values
+
+
+def test_dynamic_watch_providers_fail_closed_on_invalid_addresses_and_tx_errors(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from nulz_telemetry import (
+        ChannelDef,
+        DynamicBinding,
+        DynamicSignalDef,
+        DynamicWatchPlan,
+        LinearCodec,
+    )
+
+    watch, _protocols = _load_plugin_telemetry_modules(monkeypatch)
+    vq_watch = watch.VqDynamicWatchProvider()
+
+    def _sig(name: str, addr: int, width: int) -> DynamicSignalDef:
+        return DynamicSignalDef(
+            channel=ChannelDef(key=name, label=name, unit="", group="Watch"),
+            codec=LinearCodec(1.0, 0.0),
+            binding=DynamicBinding(kind="ram", address=addr, width=width),
+        )
+
+    # Misaligned 2-byte RAM address must be rejected before encoding CAN frames.
+    bad_align = DynamicWatchPlan(
+        groups=((_sig("unaligned", 0xFFFF0001, 2),),), divider=1, generation=1
+    )
+    with pytest.raises(ValueError, match="aligned"):
+        vq_watch.encode_apply_frames(bad_align)
+
+    # Address outside 0xFFFF0000..0xFFFFBFFF must be rejected.
+    bad_range = DynamicWatchPlan(
+        groups=((_sig("flash_addr", 0x00001000, 1),),), divider=1, generation=1
+    )
+    with pytest.raises(ValueError, match="outside RAM window"):
+        vq_watch.encode_apply_frames(bad_range)
+
+    # Rejected send_frame (False) must record last_error and keep provider inactive.
+    good_plan = DynamicWatchPlan(
+        groups=((_sig("ok", 0xFFFF0000, 2),),), divider=1, generation=1
+    )
+
+    class _RejectConn:
+        def send_frame(self, _cid: int, _data: bytes) -> bool:
+            return False
+
+    with pytest.raises(RuntimeError, match="rejected"):
+        vq_watch.apply(_RejectConn(), good_plan)
+    assert vq_watch.status().active is False
+    assert "rejected" in vq_watch.status().last_error
+
+    # Nissan 0xAC provider rejects addresses outside 0xFFFF0000..0xFFFFFFFF and >62 bytes.
+    ncs_watch = watch.NissanNcsDynamicWatchProvider()
+    with pytest.raises(ValueError, match="outside"):
+        ncs_watch.expand_byte_addresses(bad_range)
+    too_many = DynamicWatchPlan(
+        groups=(tuple(_sig(f"s{i}", 0xFFFF0000 + i * 4, 4) for i in range(16)),),
+        divider=1,
+        generation=1,
+    )
+    with pytest.raises(ValueError, match="1..62"):
+        ncs_watch.expand_byte_addresses(too_many)
+
 
 def test_nissan_ncs_dynamic_watch_provider_expands_bytes_and_decodes(
     monkeypatch: pytest.MonkeyPatch,
@@ -239,3 +309,212 @@ def test_demo_generator_stock_and_ecu_parity_with_telemetry_model(
         "rear_wheel_slip_pct",
     ):
         assert dec._latest_values[key] == pytest.approx(dash.value(key), abs=1e-3), key
+
+
+def _install_presets_and_events_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
+    from dataclasses import dataclass, field
+    import types
+
+    sdk_mod = sys.modules["nulz.sdk"]
+
+    @dataclass(frozen=True)
+    class AxisBindingRule:
+        rule_id: str
+        channel_key: str
+        units_all: tuple[str, ...] = ()
+        units_any: tuple[str, ...] = ()
+        scale_expr: str = "1.0"
+        priority: int = 100
+
+    class PresetProvider:
+        pass
+
+    @dataclass(frozen=True)
+    class SessionPreset:
+        id: str
+        name: str
+        workspace: object
+        description: str = ""
+        builtin: bool = False
+
+    @dataclass(frozen=True)
+    class VehicleDynoProfile:
+        name: str
+        mass_kg: float
+        cd: float
+        frontal_area_m2: float
+        crr: float
+        gear_ratio: float
+        final_drive: float
+        tire_diameter_mm: float
+        max_rpm: float = 7500.0
+
+    @dataclass(frozen=True)
+    class VirtualParam:
+        id: str
+        name: str
+        alias: str
+        formula: str
+        unit: str = ""
+        digits: int = 2
+        description: str = ""
+
+    @dataclass(frozen=True)
+    class EventRecord:
+        time: float
+        kind: str
+        label: str
+        source: str = "auto"
+
+    class EventRule:
+        pass
+
+    class EventRuleProvider:
+        pass
+
+    @dataclass(frozen=True)
+    class WidgetSpec:
+        id: str
+        type: str
+        title: str
+        ids: tuple[str, ...]
+        x: int
+        y: int
+        w: int
+        h: int
+        options: dict = field(default_factory=dict)
+
+    @dataclass(frozen=True)
+    class TabSpec:
+        id: str
+        name: str
+        widgets: tuple[WidgetSpec, ...]
+
+    @dataclass(frozen=True)
+    class Workspace:
+        version: int
+        active_tab_id: str
+        tabs: tuple[TabSpec, ...]
+        color_mode: str = "significant"
+        colors: dict = field(default_factory=dict)
+        virtuals: tuple[VirtualParam, ...] = ()
+
+    @dataclass(frozen=True)
+    class ProtocolParameter:
+        key: str
+        param_id: str = ""
+        label: str = ""
+        group: str = ""
+        unit: str = ""
+        digits: int = 2
+        numeric: bool = True
+        description: str = ""
+        logparam: str | None = None
+
+    for name, obj in (
+        ("ProtocolParameter", ProtocolParameter),
+        ("AxisBindingRule", AxisBindingRule),
+        ("PresetProvider", PresetProvider),
+        ("SessionPreset", SessionPreset),
+        ("VehicleDynoProfile", VehicleDynoProfile),
+        ("VirtualParam", VirtualParam),
+        ("tire_diameter_mm_from_size", lambda w, a, r: float(w) * float(a) / 50.0 + float(r) * 25.4),
+        ("EventRecord", EventRecord),
+        ("EventRule", EventRule),
+        ("EventRuleProvider", EventRuleProvider),
+    ):
+        setattr(sdk_mod, name, obj)
+
+    ws_mod = types.ModuleType("nulz.workspace")
+    ws_mod.WORKSPACE_VERSION = 1
+    ws_mod.TabSpec = TabSpec
+    ws_mod.WidgetSpec = WidgetSpec
+    ws_mod.Workspace = Workspace
+    monkeypatch.setitem(sys.modules, "nulz.workspace", ws_mod)
+
+
+def test_presets_and_event_rules_match_decoder_catalog_and_trigger(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _install_nulz_diag_stubs(monkeypatch)
+    _install_presets_and_events_stubs(monkeypatch)
+    for mod_name in (
+        "tools.nulz_vq_plugin.watch",
+        "tools.nulz_vq_plugin.protocols",
+        "tools.nulz_vq_plugin.presets",
+        "tools.nulz_vq_plugin.events",
+    ):
+        monkeypatch.delitem(sys.modules, mod_name, raising=False)
+    protocols = importlib.import_module("tools.nulz_vq_plugin.protocols")
+    presets = importlib.import_module("tools.nulz_vq_plugin.presets")
+    events = importlib.import_module("tools.nulz_vq_plugin.events")
+
+    proto = protocols.VqTelemetryV3Protocol()
+    dec = protocols.VqCanFrameDecoder()
+    proto_keys = {p.key for p in proto.supported_parameters()}
+    dec_keys = {p.key for p in dec.supported_parameters()}
+    assert proto_keys == dec_keys
+    assert dec.channel_defs() == dec.supported_parameters()
+
+    # 1. Every channel referenced in VQ HR Standard preset tabs and alerts must exist.
+    preset_provider = presets.VqPresetProvider()
+    virtual_keys = {f"fx:{vp.alias}" for vp in preset_provider.default_virtuals()}
+    aliases = set(preset_provider.channel_aliases().values())
+    ws = presets.vq_standard_workspace()
+    knock_alert_values: list[str] = []
+    for tab in ws.tabs:
+        for widget in tab.widgets:
+            for ch_key in widget.ids:
+                if ch_key.startswith("fx:"):
+                    assert ch_key in virtual_keys, f"unknown virtual {ch_key} in {widget.id}"
+                else:
+                    assert ch_key in proto_keys, f"missing channel {ch_key} in {widget.id}"
+            for alert in widget.options.get("alerts") or ():
+                ach = alert.get("channel")
+                if ach and ach != "*" and not ach.startswith("fx:"):
+                    assert ach in proto_keys, f"missing alert channel {ach} in {widget.id}"
+                if ach == "knock_surface_state":
+                    knock_alert_values.append(str(alert.get("value")))
+    assert "HIGH_DETONATION" in knock_alert_values
+    # Every default virtual formula references known aliases from telemetry def.
+    for vp in preset_provider.default_virtuals():
+        for tok in ("mafb1", "mafb2", "stft1", "stft2", "afr1", "afr2", "cvtc_in1", "cvtc_in2"):
+            if tok in vp.formula:
+                assert tok in aliases, f"missing alias {tok} for virtual {vp.alias}"
+
+    # 2. Event rules fire cleanly on decoded CAN frames (MAP switch & Launch Control).
+    class _ModelView:
+        def __init__(self, values: dict[str, object]) -> None:
+            self._values = values
+
+        def value(self, key: str):
+            return self._values.get(key)
+
+    map_rule = events._VqSelectedMapEventRule()
+    lc_rule = events._VqLaunchControlEventRule()
+    knock_rule = events._VqKnockEventRule()
+
+    # Frame 3: active_map_index = 0 -> selected_map = 1, then active_map_index = 2 -> selected_map = 3.
+    dec.decode_frame(0x6F3, struct.pack(">HHHBB", 7350, 7350, 16384, 10, 0), timestamp=1.0)
+    assert map_rule.observe(1.0, _ModelView(dec._latest_values)) == ()
+    dec.decode_frame(0x6F3, struct.pack(">HHHBB", 7350, 7350, 16384, 10, 2), timestamp=1.5)
+    map_events = map_rule.observe(1.5, _ModelView(dec._latest_values))
+    assert len(map_events) == 1
+    assert map_events[0].label == "MAP 1 to MAP 3"
+
+    # Frame 2: rolling_launch_phase 0 (IDLE) -> 1 (ACTIVE), knock_surface_state = HIGH_DETONATION.
+    dec.decode_frame(0x6F2, struct.pack(">HHHBB", 500, 500, 100, 0x00, 0), timestamp=2.0)
+    assert lc_rule.observe(2.0, _ModelView(dec._latest_values)) == ()
+    dec.decode_frame(0x6F2, struct.pack(">HHHBB", 500, 500, 100, 0x40, 1), timestamp=2.5)
+    assert dec._latest_values["knock_surface_state"] == "HIGH_DETONATION"
+    lc_events = lc_rule.observe(2.5, _ModelView(dec._latest_values))
+    assert len(lc_events) == 1
+    assert lc_events[0].label == "Launch Control active"
+
+    # Frame 0/1: knock_count_latched 0 -> 2 fires Knock retard begins.
+    dec.decode_frame(0x6F1, struct.pack(">HHBBBB", 500, 1000, 128, 0, 0, 0), timestamp=3.0)
+    assert knock_rule.observe(3.0, _ModelView(dec._latest_values)) == ()
+    dec.decode_frame(0x6F1, struct.pack(">HHBBBB", 500, 1000, 128, 0, 2, 0), timestamp=3.5)
+    k_events = knock_rule.observe(3.5, _ModelView(dec._latest_values))
+    assert len(k_events) == 1
+    assert k_events[0].label == "Knock retard begins"

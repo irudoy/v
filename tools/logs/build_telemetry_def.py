@@ -140,6 +140,8 @@ def _build_ecu_frames(
                 ch["alias"] = str(ov["alias"])
             if ov.get("semantics"):
                 ch["semantics"] = list(ov["semantics"])
+            if "semantic_priority" in ov:
+                ch["semantic_priority"] = int(ov["semantic_priority"])
             if dash.get("hexadecimal"):
                 ch["hexadecimal"] = True
             sig: dict[str, Any] = {

@@ -223,6 +223,7 @@
             "group": "Fuel",
             "kind": "numeric",
             "label": "Base fuel schedule",
+            "semantic_priority": 50,
             "semantics": [
               "engine_load"
             ],
@@ -247,6 +248,7 @@
             "group": "Engine",
             "kind": "numeric",
             "label": "Engine load",
+            "semantic_priority": 10,
             "semantics": [
               "engine_load"
             ],
@@ -710,6 +712,7 @@
             "group": "Context",
             "kind": "numeric",
             "label": "Active map slot index",
+            "semantic_priority": 10,
             "semantics": [
               "active_map_slot"
             ],
@@ -1734,6 +1737,7 @@
             "digits": 0,
             "group": "Engine",
             "label": "Engine speed",
+            "semantic_priority": 10,
             "semantics": [
               "engine_speed"
             ],
@@ -1757,6 +1761,7 @@
             "digits": 0,
             "group": "Stock CAN",
             "label": "Stock CAN RPM",
+            "semantic_priority": 50,
             "semantics": [
               "engine_speed"
             ],
@@ -2220,6 +2225,7 @@
             "digits": 0,
             "group": "Temperatures",
             "label": "Coolant temperature",
+            "semantic_priority": 50,
             "semantics": [
               "coolant_temp"
             ],
@@ -2241,6 +2247,7 @@
             "digits": 0,
             "group": "Temperatures",
             "label": "Coolant temperature",
+            "semantic_priority": 10,
             "semantics": [
               "coolant_temp"
             ],
