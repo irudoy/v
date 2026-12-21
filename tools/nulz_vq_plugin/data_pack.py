@@ -22,6 +22,7 @@ VQ_DATA_PACK_SCHEMA_VERSION = "1.0"
 VQ_DATA_PACK_ENV_VAR = "NULZ_VQ_DATA_PACK"
 
 _DEFAULT_SCHEMA_NAME = "can-telemetry-schema.json"
+_DEFAULT_TELEMETRY_DEF_NAME = "vq-telemetry-def.json"
 _DEFAULT_WATCH_CATALOG_NAME = "can-telemetry-watch-catalog.json"
 _DEFAULT_ROM_DEFS_NAME = "vq-rom-defs.json"
 _DEFAULT_ROM_DEFS_DIR = "rom-defs"
@@ -30,6 +31,7 @@ _SHARDED_PACK_FORMAT = "sharded-v1"
 _ROMDEF_SUFFIX = ".romdef.json"
 
 _REPO_SCHEMA_REL = Path("patches") / _DEFAULT_SCHEMA_NAME
+_REPO_TELEMETRY_DEF_REL = Path("defs") / "telemetry" / _DEFAULT_TELEMETRY_DEF_NAME
 _REPO_WATCH_CATALOG_REL = Path("patches") / _DEFAULT_WATCH_CATALOG_NAME
 _REPO_ROM_DEFS_REL = Path("defs") / _DEFAULT_ROM_DEFS_NAME
 _REPO_ROM_DEFS_DIR_REL = Path("defs") / _DEFAULT_ROM_DEFS_DIR
@@ -201,11 +203,13 @@ class VqDataPack:
     pack_id: str
     version: str
     schema_path: Path | None = None
+    telemetry_def_path: Path | None = None
     watch_catalog_path: Path | None = None
     rom_defs_path: Path | None = None
     source_dir: Path | None = None
     zip_archive: Path | None = None
     zip_schema_member: str = ""
+    zip_telemetry_def_member: str = ""
     zip_watch_member: str = ""
     zip_rom_defs_member: str = ""
     zip_rom_defs_index_member: str = ""
@@ -217,6 +221,17 @@ class VqDataPack:
         return bool(
             (self.schema_path is not None and self.schema_path.is_file())
             or (self.zip_archive is not None and self.zip_archive.is_file() and self.zip_schema_member)
+        )
+
+    @property
+    def has_telemetry_def(self) -> bool:
+        return bool(
+            (self.telemetry_def_path is not None and self.telemetry_def_path.is_file())
+            or (
+                self.zip_archive is not None
+                and self.zip_archive.is_file()
+                and self.zip_telemetry_def_member
+            )
         )
 
     @property
@@ -258,6 +273,14 @@ class VqDataPack:
     def load_telemetry_schema(self) -> dict[str, Any] | None:
         """Load and decode ``can-telemetry-schema.json``, or return None if absent."""
         raw = self._read_bytes(self.schema_path, self.zip_schema_member)
+        if raw is None:
+            return None
+        parsed = json.loads(raw.decode("utf-8"))
+        return parsed if isinstance(parsed, dict) else None
+
+    def load_telemetry_def(self) -> dict[str, Any] | None:
+        """Load and decode ``vq-telemetry-def.json`` (``nulz.telemetry.v1``), or return None."""
+        raw = self._read_bytes(self.telemetry_def_path, self.zip_telemetry_def_member)
         if raw is None:
             return None
         parsed = json.loads(raw.decode("utf-8"))
@@ -515,6 +538,9 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
         schema_member = _resolve_zip_member(
             prefix, pack_tbl.get("telemetry_schema"), names, _DEFAULT_SCHEMA_NAME
         )
+        telemetry_def_member = _resolve_zip_member(
+            prefix, pack_tbl.get("telemetry_def"), names, _DEFAULT_TELEMETRY_DEF_NAME
+        )
         watch_member = _resolve_zip_member(
             prefix, pack_tbl.get("watch_catalog"), names, _DEFAULT_WATCH_CATALOG_NAME
         )
@@ -536,6 +562,7 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
         version=version,
         zip_archive=resolved,
         zip_schema_member=schema_member,
+        zip_telemetry_def_member=telemetry_def_member,
         zip_watch_member=watch_member,
         zip_rom_defs_member=rom_defs_member,
         zip_rom_defs_index_member=rom_defs_index_member,
@@ -563,6 +590,13 @@ def load_data_pack(path: Path | str) -> VqDataPack:
         schema_path = _resolve_optional_path(
             base_dir, pack_tbl.get("telemetry_schema"), field_name="telemetry_schema"
         )
+        telemetry_def_path = _resolve_optional_path(
+            base_dir, pack_tbl.get("telemetry_def"), field_name="telemetry_def"
+        )
+        if telemetry_def_path is None:
+            cand_td = base_dir / _DEFAULT_TELEMETRY_DEF_NAME
+            if cand_td.is_file():
+                telemetry_def_path = cand_td.resolve()
         watch_path = _resolve_optional_path(
             base_dir, pack_tbl.get("watch_catalog"), field_name="watch_catalog"
         )
@@ -573,6 +607,7 @@ def load_data_pack(path: Path | str) -> VqDataPack:
             pack_id=pack_id,
             version=version,
             schema_path=schema_path,
+            telemetry_def_path=telemetry_def_path,
             watch_catalog_path=watch_path,
             rom_defs_path=rom_defs_path,
             source_dir=base_dir,
@@ -601,6 +636,9 @@ def load_data_pack(path: Path | str) -> VqDataPack:
         pack_id=base_dir.name,
         version="local",
         schema_path=_first_existing(_DEFAULT_SCHEMA_NAME, _REPO_SCHEMA_REL),
+        telemetry_def_path=_first_existing(
+            _DEFAULT_TELEMETRY_DEF_NAME, _REPO_TELEMETRY_DEF_REL
+        ),
         watch_catalog_path=_first_existing(
             _DEFAULT_WATCH_CATALOG_NAME, _REPO_WATCH_CATALOG_REL
         ),
@@ -661,7 +699,7 @@ def discover_default_data_pack(
     zip_archive = _detect_zip_archive()
     if zip_archive is not None:
         pack = load_data_pack_from_zip(zip_archive)
-        if pack.has_telemetry_schema or pack.has_watch_catalog or pack.has_rom_defs:
+        if pack.has_telemetry_schema or pack.has_telemetry_def or pack.has_watch_catalog or pack.has_rom_defs:
             return pack
 
     # 5. Bundled data/ directory beside this plugin module
@@ -669,7 +707,7 @@ def discover_default_data_pack(
     bundled_dir = module_dir / "data"
     if bundled_dir.is_dir():
         pack = load_data_pack(bundled_dir)
-        if pack.has_telemetry_schema or pack.has_watch_catalog or pack.has_rom_defs:
+        if pack.has_telemetry_schema or pack.has_telemetry_def or pack.has_watch_catalog or pack.has_rom_defs:
             return pack
 
     # 6. Auto-discover from a local vq repository checkout

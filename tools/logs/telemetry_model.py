@@ -11,7 +11,7 @@ from typing import Iterable, Mapping
 
 from tools.logs.acceleration import AccelerationTimer
 from tools.logs.selected_map import MAP_COUNT, MapTracker
-from tools.logs import stock_can as stock
+from tools.logs import telemetry_def as stock
 from tools.logs import can_telemetry, can_telemetry_schema
 
 
@@ -24,15 +24,15 @@ DASHBOARD_STATE_ID = 0x551
 DEFAULT_CAN_ID = 0x6F0
 DEFAULT_BITRATE = 500_000
 BASE_TICK_SECONDS = can_telemetry.TICK_SECONDS
-OBSERVED_IDS = (
-    *stock.IDS,
+OBSERVED_IDS = tuple(dict.fromkeys((
+    *stock.STOCK_IDS,
     TCM_GEAR_ID,
     STOCK_RPM_ID,
     ASCD_BUTTON_ID,
     VEHICLE_SPEED_ID,
     PRND_ID,
     DASHBOARD_STATE_ID,
-)
+)))
 
 PRND_CODES = {
     0x08: "P",
@@ -71,7 +71,7 @@ KNOCK_MARGIN_FIELDS = (
 )
 KNOCK_MARGIN_FIELDS_SET = frozenset(KNOCK_MARGIN_FIELDS)
 _INJECTION_KEYS = ("injection_0", "injection_1")
-_STOCK_FIELD_KEYS = tuple(field.key for field in stock.FIELDS)
+_STOCK_FIELD_KEYS = tuple(field.key for field in stock.STOCK_FIELDS)
 HIGH_DETONATION_MASK = 0x40
 FUEL_INHIBIT_ALL = 0x3F
 STOICH_AFR = 14.7
@@ -435,7 +435,7 @@ class DashboardModel:
         self.gear = "?"
         self.gear_raw: int | None = None
         self.tcm_gear: int | None = None
-        for field in stock.FIELDS:
+        for field in stock.STOCK_FIELDS:
             setattr(self, field.key, None)
         self.ascd_button = "?"
         self.ascd_button_raw: int | None = None
@@ -959,11 +959,12 @@ class DashboardModel:
         self._decode_stock_context_raw(frame.arbitration_id, data, event_time=event_time)
 
     def _decode_stock_context_raw(self, can_id: int, data: bytes, *, event_time=None):
-        decoded = stock.decode(can_id, data)
+        decoded = stock.decode_stock_frame(can_id, data)
         if decoded:
             inst = self.__dict__
-            for key, value in decoded.items():
-                inst[key] = value
+            for key in _STOCK_FIELD_KEYS:
+                if key in decoded:
+                    inst[key] = decoded[key]
         if can_id == STOCK_RPM_ID and len(data) >= 2:
             self.stock_rpm = ((data[0] << 8) | data[1]) / 8.0
         elif can_id == TCM_GEAR_ID and len(data) >= 4:
@@ -980,7 +981,7 @@ class DashboardModel:
             self._set_dashboard_state(data[5])
 
     def _record_stock_context(self, values, *, event_time=None):
-        for field in stock.FIELDS:
+        for field in stock.STOCK_FIELDS:
             value = values.get(field.key)
             setattr(self, field.key, value if _finite(value) else None)
         if "stock_rpm" in values:

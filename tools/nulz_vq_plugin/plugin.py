@@ -41,6 +41,7 @@ from .protocols import (
     VqCanFrameDecoder,
     VqTelemetryV3Protocol,
 )
+from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
@@ -57,6 +58,7 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "diagnostics",
     "mcp_extension",
     "can_decoder",
+    "dynamic_watch",
 )
 
 
@@ -101,9 +103,17 @@ class VqPlatformPlugin:
         self.data_pack: VqDataPack = data_pack or discover_default_data_pack()
         self._base_can_id: int = VQ_DEFAULT_CAN_ID
         self._settings_snapshot: dict[str, Any] = {}
+        self.watch_provider = VqDynamicWatchProvider(
+            data_pack=self.data_pack,
+            base_can_id_getter=lambda: self._base_can_id,
+        )
+        self.ncs_watch_provider = NissanNcsDynamicWatchProvider(
+            data_pack=self.data_pack,
+        )
         self.can_decoder = VqCanFrameDecoder(
             base_can_id=self._base_can_id,
             data_pack=self.data_pack,
+            watch_provider=self.watch_provider,
         )
         self.telemetry_protocol = VqTelemetryV3Protocol(data_pack=self.data_pack)
         self.ncs_protocol = NissanNcsProtocol()
@@ -132,6 +142,8 @@ class VqPlatformPlugin:
         if self._explicit_data_pack is None:
             resolved = discover_default_data_pack(plugin_settings=self._settings_snapshot)
             self.data_pack = resolved
+            self.watch_provider.set_data_pack(resolved)
+            self.ncs_watch_provider.set_data_pack(resolved)
             self.can_decoder.set_data_pack(resolved)
             self.telemetry_protocol.set_data_pack(resolved)
 
@@ -143,6 +155,9 @@ class VqPlatformPlugin:
         ctx.register_protocol(self.ncs_protocol)
         ctx.register_protocol(self.tcm_kline_protocol)
         ctx.register_can_decoder(self.can_decoder)
+        if hasattr(ctx, "register_dynamic_watch"):
+            ctx.register_dynamic_watch(self.watch_provider)
+            ctx.register_dynamic_watch(self.ncs_watch_provider)
 
         ctx.register_checksum(HitachiSh705xChecksumProvider())
         ctx.register_checksum(NissanXmlChecksumProvider())
@@ -187,6 +202,7 @@ class VqPlatformPlugin:
                 (
                     "Bundled Assets",
                     f"schema={'yes' if self.data_pack.has_telemetry_schema else 'no'}, "
+                    f"telemetry_def={'yes' if self.data_pack.has_telemetry_def else 'no'}, "
                     f"watch={'yes' if self.data_pack.has_watch_catalog else 'no'}, "
                     f"rom_defs={'yes' if self.data_pack.has_rom_defs else 'no'}",
                 ),

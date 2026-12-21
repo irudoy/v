@@ -1,0 +1,2315 @@
+{
+  "base_can_id": "0x6F0",
+  "byte_order": "big",
+  "control": {
+    "can_id_offset": "0x0F",
+    "commands": {
+      "autostart_off": "030000000000C0F0",
+      "autostart_on": "0301000000006AA1",
+      "start": "0100000000004BB0",
+      "stop": "0200000000008550",
+      "watch_clear": "1000000000001494"
+    },
+    "dlc": 8,
+    "opcodes": {
+      "autostart": "0x03",
+      "start": "0x01",
+      "stop": "0x02",
+      "watch_clear": "0x10",
+      "watch_commit": "0x12",
+      "watch_slot": "0x11"
+    }
+  },
+  "derived": [
+    {
+      "channel": {
+        "digits": 4,
+        "group": "Transmission",
+        "label": "TCM output / turbine ratio",
+        "unit": "ratio"
+      },
+      "formula": "if(tcm_turbine_speed > 0, tcm_output_speed / tcm_turbine_speed, null)",
+      "key": "tcm_speed_ratio"
+    },
+    {
+      "channel": {
+        "digits": 0,
+        "group": "Transmission",
+        "label": "TCM shift code",
+        "unit": "index"
+      },
+      "formula": "if(tcm_shift_flag != 0, 15, tcm_shift_raw)",
+      "key": "tcm_shift_code"
+    },
+    {
+      "channel": {
+        "alias": "map",
+        "description": "Map slot selected through the ASCD switch (Maps 1..5).",
+        "digits": 0,
+        "group": "Context",
+        "label": "Selected map",
+        "unit": ""
+      },
+      "formula": "if(active_map_index >= 0 and active_map_index < 5, active_map_index + 1, 1)",
+      "key": "selected_map"
+    },
+    {
+      "channel": {
+        "alias": "inj",
+        "description": "Mean of calculated injection pulses in ms: compensated software commands, not measured injector-open times.",
+        "digits": 2,
+        "group": "Injection",
+        "label": "Injection pulse avg",
+        "unit": "ms"
+      },
+      "formula": "(injection_0 + injection_1) * 0.5",
+      "key": "injection_average_ms"
+    },
+    {
+      "channel": {
+        "alias": "tgt_afr",
+        "description": "Commanded target AFR derived from af_state_factor (14.7 / af_state_factor).",
+        "digits": 2,
+        "group": "Air and fuel",
+        "label": "Target AFR",
+        "semantics": [
+          "target_afr"
+        ],
+        "unit": "AFR"
+      },
+      "formula": "if(af_state_factor > 0.0, 14.7 / af_state_factor, null)",
+      "key": "target_afr"
+    },
+    {
+      "channel": {
+        "alias": "lam_err1",
+        "description": "Bank 1 closed-loop AFR error relative to target_afr (%).",
+        "digits": 1,
+        "group": "Air and fuel",
+        "label": "Lambda error B1",
+        "unit": "%"
+      },
+      "formula": "if(target_afr > 0.0, ((measured_afr_b1 / target_afr) - 1.0) * 100.0, null)",
+      "key": "lambda_error_b1_pct"
+    },
+    {
+      "channel": {
+        "alias": "lam_err2",
+        "description": "Bank 2 closed-loop AFR error relative to target_afr (%).",
+        "digits": 1,
+        "group": "Air and fuel",
+        "label": "Lambda error B2",
+        "unit": "%"
+      },
+      "formula": "if(target_afr > 0.0, ((measured_afr_b2 / target_afr) - 1.0) * 100.0, null)",
+      "key": "lambda_error_b2_pct"
+    },
+    {
+      "channel": {
+        "alias": "trim1",
+        "description": "Bank 1 combined short-term and long-term fuel trim (%).",
+        "digits": 1,
+        "group": "Fuel trims",
+        "label": "Total fuel trim B1",
+        "semantics": [
+          "total_fuel_trim_b1"
+        ],
+        "unit": "%"
+      },
+      "formula": "stft_b1 + ltft_b1",
+      "key": "total_fuel_trim_b1_pct"
+    },
+    {
+      "channel": {
+        "alias": "trim2",
+        "description": "Bank 2 combined short-term and long-term fuel trim (%).",
+        "digits": 1,
+        "group": "Fuel trims",
+        "label": "Total fuel trim B2",
+        "semantics": [
+          "total_fuel_trim_b2"
+        ],
+        "unit": "%"
+      },
+      "formula": "stft_b2 + ltft_b2",
+      "key": "total_fuel_trim_b2_pct"
+    },
+    {
+      "channel": {
+        "alias": "idc1",
+        "description": "Bank 1 estimated injector duty cycle from injection_0 and RPM (%).",
+        "digits": 1,
+        "group": "Injection",
+        "label": "Injector duty B1",
+        "unit": "%"
+      },
+      "formula": "injection_0 * stock_rpm / 1200.0",
+      "key": "idc_b1_pct"
+    },
+    {
+      "channel": {
+        "alias": "idc2",
+        "description": "Bank 2 estimated injector duty cycle from injection_1 and RPM (%).",
+        "digits": 1,
+        "group": "Injection",
+        "label": "Injector duty B2",
+        "unit": "%"
+      },
+      "formula": "injection_1 * stock_rpm / 1200.0",
+      "key": "idc_b2_pct"
+    },
+    {
+      "channel": {
+        "alias": "slip",
+        "description": "Rear-to-front average wheel speed slip ratio (%).",
+        "digits": 1,
+        "group": "Vehicle dynamics",
+        "label": "Rear wheel slip",
+        "unit": "%"
+      },
+      "formula": "if((wheel_speed_fl_kmh + wheel_speed_fr_kmh) * 0.5 < 5.0, 0.0, (((wheel_speed_rl_kmh + wheel_speed_rr_kmh) * 0.5 - (wheel_speed_fl_kmh + wheel_speed_fr_kmh) * 0.5) / ((wheel_speed_fl_kmh + wheel_speed_fr_kmh) * 0.5)) * 100.0)",
+      "key": "rear_wheel_slip_pct"
+    },
+    {
+      "channel": {
+        "alias": "lon_g",
+        "description": "Smoothed longitudinal acceleration derived from vehicle speed rate of change (g).",
+        "digits": 3,
+        "group": "Vehicle dynamics",
+        "label": "Longitudinal G",
+        "semantics": [
+          "longitudinal_g"
+        ],
+        "unit": "g"
+      },
+      "formula": "ema(clamp(deriv(vehicle_speed_kmh, 0.1) / 35.30394, -3.0, 3.0), 0.12)",
+      "key": "longitudinal_g"
+    }
+  ],
+  "display_name": "VQ HR CAN Telemetry v3 (0x6F0..0x6F9 + Stock Nissan CAN)",
+  "frames": [
+    {
+      "can_id_offset": 0,
+      "dlc_exact": 8,
+      "group": "ecu_stream",
+      "id": "ecu_fast_engine_timing",
+      "phase": 0,
+      "rate_div": 1,
+      "signals": [
+        {
+          "channel": {
+            "digits": 0,
+            "group": "Transport",
+            "kind": "numeric",
+            "label": "Sequence tick",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "seq8",
+          "offset": 0,
+          "raw_name": "seq8",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "bfs",
+            "description": "Base Fuel Schedule: the base injection time in ms for the measured air charge, before the fuel trims, the target-mixture factor, and the injector opening time. Normalized to its reference constant, it is the load axis of the ignition and CVTC maps, which Engine load shows.",
+            "digits": 3,
+            "group": "Fuel",
+            "kind": "numeric",
+            "label": "Base fuel schedule",
+            "semantics": [
+              "engine_load"
+            ],
+            "unit": "ms"
+          },
+          "codec": {
+            "factor": 0.00048828125,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "bfs",
+          "offset": 1,
+          "raw_name": "bfs_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "eng_load",
+            "description": "Engine load that indexes the ignition and CVTC target maps: the Base Fuel Schedule as a ratio to the reference constant of the ROM in steps of 1/128, as the ECU computes it for the snapshot. 100 percent is the reference schedule, and the value saturates at 199.2 percent. The live value feed sends it as VQ Engine Load.",
+            "digits": 1,
+            "group": "Engine",
+            "kind": "numeric",
+            "label": "Engine load",
+            "semantics": [
+              "engine_load"
+            ],
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.78125,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "normalized_load",
+          "offset": 3,
+          "raw_name": "normalized_load_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "apc",
+            "description": "Effective ignition timing command in degrees before TDC, as J1979 PID 0x0E reports it: 110 minus the APC byte. It follows the late override of a historical Rolling Launch endpoint and the stock modes that move the command away from the timing coordinate. A software command, not a measured spark angle.",
+            "digits": 0,
+            "group": "Ignition",
+            "kind": "numeric",
+            "label": "APC command",
+            "unit": "degBTDC"
+          },
+          "codec": {
+            "factor": -1.0,
+            "kind": "linear",
+            "offset": 110.0
+          },
+          "key": "apc_command",
+          "offset": 4,
+          "raw_name": "apc_command_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "ign",
+            "description": "Final ignition timing coordinate in degrees before TDC. A software command, not a measured spark angle. During the late override of a historical Rolling Launch endpoint it is the upstream stock coordinate, and APC command carries the effective value.",
+            "digits": 0,
+            "group": "Ignition",
+            "kind": "numeric",
+            "label": "Timing command",
+            "semantics": [
+              "ignition_timing"
+            ],
+            "unit": "degBTDC"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "final_timing",
+          "offset": 5,
+          "raw_name": "final_timing_raw",
+          "signed": true,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "knock_ret",
+            "description": "Signed timing state of the knock and high-detonation coordinator in 1/256 degree; its whole-number part enters the engine-event timing correction.",
+            "digits": 3,
+            "group": "Knock",
+            "kind": "numeric",
+            "label": "Knock timing state",
+            "semantics": [
+              "knock_retard"
+            ],
+            "unit": "deg"
+          },
+          "codec": {
+            "factor": 0.00390625,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "knock_timing_state",
+          "offset": 6,
+          "raw_name": "knock_timing_state_raw",
+          "signed": true,
+          "width": 2
+        }
+      ]
+    },
+    {
+      "can_id_offset": 1,
+      "dlc_exact": 8,
+      "group": "ecu_stream",
+      "id": "ecu_fast_air_throttle_knock",
+      "phase": 0,
+      "rate_div": 1,
+      "signals": [
+        {
+          "channel": {
+            "alias": "maf_total",
+            "description": "Total intake airflow of both banks in g/s from the ECU airflow model, the value J1979 PID 0x10 reports. A model output, not a direct sensor reading.",
+            "digits": 2,
+            "group": "Air",
+            "kind": "numeric",
+            "label": "Total airflow",
+            "semantics": [
+              "maf_total"
+            ],
+            "unit": "g/s"
+          },
+          "codec": {
+            "factor": 0.01,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "maf_total",
+          "offset": 0,
+          "raw_name": "maf_total_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "thr_tgt1",
+            "description": "Bank 1 throttle target as throttle opening above the learned closed position, on the percent scale the ECU publishes as J1979 absolute throttle. It is the coordinate of the throttle opening tables, published as a live telemetry axis channel.",
+            "digits": 2,
+            "group": "Throttle",
+            "kind": "numeric",
+            "label": "Throttle target channel 0",
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.030773387235753676,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "throttle_target_channel_0",
+          "offset": 2,
+          "raw_name": "throttle_target_channel_0_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "tps",
+            "description": "Absolute throttle position as J1979 PID 0x11 reports it, in percent of the byte range.",
+            "digits": 1,
+            "group": "Throttle",
+            "kind": "numeric",
+            "label": "Absolute throttle",
+            "semantics": [
+              "throttle_pos"
+            ],
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.39215686274509803,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "absolute_throttle",
+          "offset": 4,
+          "raw_name": "absolute_throttle_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "description": "Cylinders whose injection the ECU cuts at this moment: none, all for a complete fuel cut, or the list of cut cylinders.",
+            "digits": 0,
+            "group": "Injection",
+            "kind": "bitmask",
+            "label": "Fuel inhibit mask",
+            "unit": ""
+          },
+          "codec": {
+            "bits": {
+              "0": "CYLINDER_1",
+              "1": "CYLINDER_2",
+              "2": "CYLINDER_3",
+              "3": "CYLINDER_4",
+              "4": "CYLINDER_5",
+              "5": "CYLINDER_6"
+            },
+            "kind": "bitmask",
+            "separator": " | ",
+            "zero_label": "NONE"
+          },
+          "key": "fuel_inhibit_mask",
+          "offset": 5,
+          "raw_name": "fuel_inhibit_mask",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "knock_cnt",
+            "description": "Knock exceedances that the evaluator counted between two snapshots, saturating.",
+            "digits": 0,
+            "group": "Knock",
+            "kind": "numeric",
+            "label": "Knock interval count",
+            "semantics": [
+              "knock_count"
+            ],
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "knock_count_latched",
+          "offset": 6,
+          "raw_name": "knock_count_latched",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "description": "Knock channels that had an exceedance between two snapshots.",
+            "digits": 0,
+            "group": "Knock",
+            "kind": "numeric",
+            "label": "Knock channel mask",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "knock_channel_mask_latched",
+          "offset": 7,
+          "raw_name": "knock_channel_mask_latched",
+          "signed": false,
+          "width": 1
+        }
+      ]
+    },
+    {
+      "can_id_offset": 2,
+      "dlc_exact": 8,
+      "group": "ecu_stream",
+      "id": "ecu_fast_injection_flow_launch",
+      "phase": 0,
+      "rate_div": 1,
+      "signals": [
+        {
+          "channel": {
+            "alias": "inj0",
+            "description": "Calculated injection pulse of channel 0, which drives cylinder 1 by the diagnostic Power Balance order: the compensated software command in ms at 10 us per count, not a measured injector-open time.",
+            "digits": 2,
+            "group": "Injection",
+            "kind": "numeric",
+            "label": "Injection calc 0",
+            "unit": "ms"
+          },
+          "codec": {
+            "factor": 0.01,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "injection_0",
+          "offset": 0,
+          "raw_name": "injection_0_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "inj1",
+            "description": "Calculated injection pulse of channel 1, which drives cylinder 2 by the diagnostic Power Balance order: the compensated software command in ms at 10 us per count, not a measured injector-open time.",
+            "digits": 2,
+            "group": "Injection",
+            "kind": "numeric",
+            "label": "Injection calc 1",
+            "unit": "ms"
+          },
+          "codec": {
+            "factor": 0.01,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "injection_1",
+          "offset": 2,
+          "raw_name": "injection_1_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "description": "A uint16 forward-conversion column coordinate formed from raw opening-area-domain counts divided by engine speed. Displayed in stored counts. Catalog QH0 Flow Potential at x*0.00152588 percent. The percentage remains candidate coordinate presentation and does not claim a measured physical flow or a bound source on an unresolved layout.",
+            "digits": 0,
+            "group": "Throttle",
+            "kind": "numeric",
+            "label": "Requested-torque column count",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "request_flow",
+          "offset": 4,
+          "raw_name": "request_flow_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "description": "Hot ignition surface in use: HIGH OCTANE or HIGH DETONATION. The knock coordinator selects it through several gates, one of them a hysteresis on a knock state, and the same bit scales the target mixture.",
+            "digits": 0,
+            "group": "Knock",
+            "kind": "bitmask",
+            "label": "Knock surface state",
+            "unit": ""
+          },
+          "codec": {
+            "bits": {
+              "6": "HIGH_DETONATION"
+            },
+            "kind": "bitmask",
+            "separator": " | ",
+            "zero_label": "NONE"
+          },
+          "key": "knock_surface_state",
+          "offset": 6,
+          "raw_name": "knock_surface_state",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "description": "Phase of the Launch Control runtime (Stationary brake+gas or Rolling CANCEL): IDLE while evaluating activation gates, ACTIVE while holding target RPM or speed, and COOLDOWN until the trigger stays released for the rearm period.",
+            "digits": 0,
+            "group": "Context",
+            "kind": "enum",
+            "label": "Launch Control phase",
+            "semantics": [
+              "launch_control_phase"
+            ],
+            "unit": ""
+          },
+          "codec": {
+            "default": "0x{raw:02X}",
+            "kind": "enum",
+            "values": {
+              "0": "IDLE",
+              "1": "ACTIVE",
+              "2": "COOLDOWN"
+            }
+          },
+          "key": "rolling_launch_phase",
+          "offset": 7,
+          "raw_name": "rolling_launch_phase",
+          "signed": false,
+          "width": 1
+        }
+      ]
+    },
+    {
+      "can_id_offset": 3,
+      "dlc_exact": 8,
+      "group": "ecu_stream",
+      "id": "ecu_medium_afr_map",
+      "phase": 0,
+      "rate_div": 2,
+      "signals": [
+        {
+          "channel": {
+            "alias": "afr1",
+            "description": "ECU-converted front A/F sensor reading of bank 1 from common curve 0x148FA plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = 14.70 AFR).",
+            "digits": 2,
+            "group": "Fuel",
+            "kind": "numeric",
+            "label": "Measured AFR B1",
+            "semantics": [
+              "afr_b1"
+            ],
+            "unit": "AFR"
+          },
+          "codec": {
+            "factor": 0.002,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "measured_afr_b1",
+          "offset": 0,
+          "raw_name": "measured_afr_b1_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "afr2",
+            "description": "ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = 14.70 AFR).",
+            "digits": 2,
+            "group": "Fuel",
+            "kind": "numeric",
+            "label": "Measured AFR B2",
+            "semantics": [
+              "afr_b2"
+            ],
+            "unit": "AFR"
+          },
+          "codec": {
+            "factor": 0.002,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "measured_afr_b2",
+          "offset": 2,
+          "raw_name": "measured_afr_b2_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "af_state",
+            "description": "Commanded fuel multiplier against the stoichiometric base schedule. 1.0000 is the closed-loop stoichiometric target, and a larger value commands enrichment: the target map supplies 1.00..1.16. The commanded lambda is 1 / factor.",
+            "digits": 4,
+            "group": "Fuel",
+            "kind": "numeric",
+            "label": "A/F state factor",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 6.103515625e-05,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "af_state_factor",
+          "offset": 4,
+          "raw_name": "af_state_factor_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "description": "A byte curve-result coordinate derived from opening-area-domain counts divided by engine speed, used by the identified map consumer. Displayed in stored counts. Catalog QH0 Flow Quantity at x*0.390625 percent. The expression equals 100*x/256 numerically, but the physical quantity and reference are not established. The candidate percentage describes the retained catalog coordinate presentation, not a physical measurement or a universal target-layout consumer identity.",
+            "digits": 0,
+            "group": "Fuel",
+            "kind": "numeric",
+            "label": "Fuel-compensation column count",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "alpha_n_flow",
+          "offset": 6,
+          "raw_name": "alpha_n_flow_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "digits": 0,
+            "group": "Context",
+            "kind": "numeric",
+            "label": "Active map slot index",
+            "semantics": [
+              "active_map_slot"
+            ],
+            "unit": "idx"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "active_map_index",
+          "offset": 7,
+          "raw_name": "active_map_index",
+          "signed": false,
+          "width": 1
+        }
+      ]
+    },
+    {
+      "can_id_offset": 4,
+      "dlc_exact": 8,
+      "group": "ecu_stream",
+      "id": "ecu_medium_knock_margins",
+      "phase": 1,
+      "rate_div": 2,
+      "signals": [
+        {
+          "channel": {
+            "description": "Smallest knock margin of evaluator channel 1 since the previous capture of its context: the knock threshold minus the knock metric, in evaluator counts without a physical unit. A positive value is headroom below the threshold, and a negative value is an evaluation that the ECU counts as knock. The channel number is the cylinder number of the event that opens the knock window.",
+            "digits": 0,
+            "group": "Knock",
+            "kind": "numeric",
+            "label": "Knock margin ch 1",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "knock_margin_min_ch1",
+          "offset": 0,
+          "raw_name": "knock_margin_min_ch1_raw",
+          "signed": true,
+          "width": 2
+        },
+        {
+          "channel": {
+            "description": "Smallest knock margin of evaluator channel 2 since the previous capture of its context: the knock threshold minus the knock metric, in evaluator counts without a physical unit. A positive value is headroom below the threshold, and a negative value is an evaluation that the ECU counts as knock. The channel number is the cylinder number of the event that opens the knock window.",
+            "digits": 0,
+            "group": "Knock",
+            "kind": "numeric",
+            "label": "Knock margin ch 2",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "knock_margin_min_ch2",
+          "offset": 2,
+          "raw_name": "knock_margin_min_ch2_raw",
+          "signed": true,
+          "width": 2
+        },
+        {
+          "channel": {
+            "description": "Smallest knock margin of evaluator channel 4 since the previous capture of its context: the knock threshold minus the knock metric, in evaluator counts without a physical unit. A positive value is headroom below the threshold, and a negative value is an evaluation that the ECU counts as knock. The channel number is the cylinder number of the event that opens the knock window.",
+            "digits": 0,
+            "group": "Knock",
+            "kind": "numeric",
+            "label": "Knock margin ch 4",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "knock_margin_min_ch4",
+          "offset": 4,
+          "raw_name": "knock_margin_min_ch4_raw",
+          "signed": true,
+          "width": 2
+        },
+        {
+          "channel": {
+            "description": "Smallest knock margin of evaluator channel 6 since the previous capture of its context: the knock threshold minus the knock metric, in evaluator counts without a physical unit. A positive value is headroom below the threshold, and a negative value is an evaluation that the ECU counts as knock. The channel number is the cylinder number of the event that opens the knock window.",
+            "digits": 0,
+            "group": "Knock",
+            "kind": "numeric",
+            "label": "Knock margin ch 6",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "knock_margin_min_ch6",
+          "offset": 6,
+          "raw_name": "knock_margin_min_ch6_raw",
+          "signed": true,
+          "width": 2
+        }
+      ]
+    },
+    {
+      "can_id_offset": 5,
+      "dlc_exact": 8,
+      "group": "ecu_stream",
+      "id": "ecu_medium_cvtc",
+      "phase": 0,
+      "rate_div": 2,
+      "signals": [
+        {
+          "channel": {
+            "alias": "cvtc_in_tgt",
+            "description": "Intake camshaft advance target common to both banks, in crank degrees. The CVTC controller drives the measured positions toward it.",
+            "digits": 1,
+            "group": "CVTC",
+            "kind": "numeric",
+            "label": "Intake CVTC target",
+            "unit": "degCA"
+          },
+          "codec": {
+            "factor": 0.5,
+            "kind": "linear",
+            "offset": -64.0
+          },
+          "key": "intake_cvtc_target",
+          "offset": 0,
+          "raw_name": "intake_cvtc_target_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "cvtc_in1",
+            "description": "Measured intake camshaft advance of bank 1 in crank degrees, from the phase of the cam sensor edges; a larger value is more advance.",
+            "digits": 1,
+            "group": "CVTC",
+            "kind": "numeric",
+            "label": "Intake CVTC actual B1",
+            "unit": "degCA"
+          },
+          "codec": {
+            "factor": 0.5,
+            "kind": "linear",
+            "offset": -64.0
+          },
+          "key": "intake_cvtc_actual_b1",
+          "offset": 1,
+          "raw_name": "intake_cvtc_actual_b1_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "cvtc_in2",
+            "description": "Measured intake camshaft advance of bank 2 in crank degrees, from the phase of the cam sensor edges; a larger value is more advance.",
+            "digits": 1,
+            "group": "CVTC",
+            "kind": "numeric",
+            "label": "Intake CVTC actual B2",
+            "unit": "degCA"
+          },
+          "codec": {
+            "factor": 0.5,
+            "kind": "linear",
+            "offset": -64.0
+          },
+          "key": "intake_cvtc_actual_b2",
+          "offset": 2,
+          "raw_name": "intake_cvtc_actual_b2_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "cvtc_duty1",
+            "description": "Duty of the bank 1 intake valve timing solenoid, in percent of its PWM period; the output that moves the camshaft. A larger duty advances the camshaft.",
+            "digits": 1,
+            "group": "CVTC",
+            "kind": "numeric",
+            "label": "CVTC duty B1",
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.39,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "intake_cvtc_duty_b1",
+          "offset": 3,
+          "raw_name": "intake_cvtc_duty_b1_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "cvtc_duty2",
+            "description": "Duty of the bank 2 intake valve timing solenoid, in percent of its PWM period; the output that moves the camshaft. A larger duty advances the camshaft.",
+            "digits": 1,
+            "group": "CVTC",
+            "kind": "numeric",
+            "label": "CVTC duty B2",
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.39,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "intake_cvtc_duty_b2",
+          "offset": 4,
+          "raw_name": "intake_cvtc_duty_b2_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "cvtc_ex_tgt",
+            "description": "Exhaust camshaft target common to both banks, in crank degrees.",
+            "digits": 1,
+            "group": "CVTC",
+            "kind": "numeric",
+            "label": "Exhaust CVTC target",
+            "unit": "degCA"
+          },
+          "codec": {
+            "factor": 0.5,
+            "kind": "linear",
+            "offset": -64.0
+          },
+          "key": "exhaust_cvtc_target",
+          "offset": 5,
+          "raw_name": "exhaust_cvtc_target_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "cvtc_ex1",
+            "description": "Measured exhaust camshaft position of bank 1 in crank degrees, from the phase of the cam sensor edges.",
+            "digits": 1,
+            "group": "CVTC",
+            "kind": "numeric",
+            "label": "Exhaust CVTC actual B1",
+            "unit": "degCA"
+          },
+          "codec": {
+            "factor": 0.5,
+            "kind": "linear",
+            "offset": -64.0
+          },
+          "key": "exhaust_cvtc_actual_b1",
+          "offset": 6,
+          "raw_name": "exhaust_cvtc_actual_b1_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "cvtc_ex2",
+            "description": "Measured exhaust camshaft position of bank 2 in crank degrees, from the phase of the cam sensor edges.",
+            "digits": 1,
+            "group": "CVTC",
+            "kind": "numeric",
+            "label": "Exhaust CVTC actual B2",
+            "unit": "degCA"
+          },
+          "codec": {
+            "factor": 0.5,
+            "kind": "linear",
+            "offset": -64.0
+          },
+          "key": "exhaust_cvtc_actual_b2",
+          "offset": 7,
+          "raw_name": "exhaust_cvtc_actual_b2_raw",
+          "signed": false,
+          "width": 1
+        }
+      ]
+    },
+    {
+      "can_id_offset": 6,
+      "dlc_exact": 8,
+      "group": "ecu_stream",
+      "id": "ecu_medium_maf_stft",
+      "phase": 1,
+      "rate_div": 2,
+      "signals": [
+        {
+          "channel": {
+            "alias": "mafb1",
+            "description": "Mass airflow sensor signal of bank 1 in volts, the ten-bit ADC count after a unit-nominal trim. The ECU converts it to airflow through its sensor table.",
+            "digits": 3,
+            "group": "Air",
+            "kind": "numeric",
+            "label": "MAF bank 1",
+            "unit": "V"
+          },
+          "codec": {
+            "factor": 0.005,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "maf_b1",
+          "offset": 0,
+          "raw_name": "maf_b1_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "mafb2",
+            "description": "Mass airflow sensor signal of bank 2 in volts, the ten-bit ADC count after a unit-nominal trim. The ECU converts it to airflow through its sensor table.",
+            "digits": 3,
+            "group": "Air",
+            "kind": "numeric",
+            "label": "MAF bank 2",
+            "unit": "V"
+          },
+          "codec": {
+            "factor": 0.005,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "maf_b2",
+          "offset": 2,
+          "raw_name": "maf_b2_raw",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "stft1",
+            "description": "Short-term fuel trim of bank 1: the fast closed-loop correction from the A/F sensor, in percent. A positive value adds fuel.",
+            "digits": 2,
+            "group": "Fuel",
+            "kind": "numeric",
+            "label": "STFT bank 1",
+            "semantics": [
+              "stft_b1"
+            ],
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.00390625,
+            "kind": "linear",
+            "offset": -100.0
+          },
+          "key": "stft_b1",
+          "offset": 4,
+          "raw_name": "stft_b1_raw",
+          "signed": true,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "stft2",
+            "description": "Short-term fuel trim of bank 2: the fast closed-loop correction from the A/F sensor, in percent. A positive value adds fuel.",
+            "digits": 2,
+            "group": "Fuel",
+            "kind": "numeric",
+            "label": "STFT bank 2",
+            "semantics": [
+              "stft_b2"
+            ],
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.00390625,
+            "kind": "linear",
+            "offset": -100.0
+          },
+          "key": "stft_b2",
+          "offset": 6,
+          "raw_name": "stft_b2_raw",
+          "signed": true,
+          "width": 2
+        }
+      ]
+    },
+    {
+      "can_id_offset": 7,
+      "dlc_exact": 8,
+      "group": "ecu_stream",
+      "id": "ecu_slow_temp_ltft_launch",
+      "phase": 3,
+      "rate_div": 8,
+      "signals": [
+        {
+          "channel": {
+            "alias": "iat",
+            "description": "Intake air temperature.",
+            "digits": 0,
+            "group": "Temperature",
+            "kind": "numeric",
+            "label": "Intake air",
+            "semantics": [
+              "intake_air_temp"
+            ],
+            "unit": "degC"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": -50.0
+          },
+          "key": "iat",
+          "offset": 0,
+          "raw_name": "iat_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "oil_t",
+            "description": "Engine oil temperature.",
+            "digits": 0,
+            "group": "Temperature",
+            "kind": "numeric",
+            "label": "Oil temperature",
+            "semantics": [
+              "oil_temp"
+            ],
+            "unit": "degC"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": -50.0
+          },
+          "key": "oil_temperature_did_source",
+          "offset": 1,
+          "raw_name": "oil_temperature_did_source_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "vbat",
+            "description": "Battery voltage at the ECU supply.",
+            "digits": 2,
+            "group": "Context",
+            "kind": "numeric",
+            "label": "Battery voltage",
+            "semantics": [
+              "battery_voltage"
+            ],
+            "unit": "V"
+          },
+          "codec": {
+            "factor": 0.08,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "battery_voltage",
+          "offset": 2,
+          "raw_name": "battery_voltage_raw",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "description": "Reason code of the Launch Control runtime. In IDLE it names the first activation gate that fails, such as MAP DISABLED or PEDAL LOW. ACTIVE reads NONE, and COOLDOWN keeps the reason that ended the run, such as BRAKE RELEASED, BUTTON RELEASED, SPEED BELOW WINDOW, or TIMEOUT.",
+            "digits": 0,
+            "group": "Context",
+            "kind": "enum",
+            "label": "Launch Control reason",
+            "unit": ""
+          },
+          "codec": {
+            "default": "0x{raw:02X}",
+            "kind": "enum",
+            "values": {
+              "0": "NONE",
+              "1": "CONFIG_INVALID",
+              "10": "RPM_LOW",
+              "11": "PEDAL_LOW",
+              "12": "COOLANT_OUTSIDE",
+              "13": "SPEED_FRAME_STALE",
+              "14": "TIMEOUT",
+              "15": "MAP_REQUEST",
+              "16": "STATE_CORRUPT",
+              "17": "MAP_CHANGED",
+              "18": "BRAKE_RELEASED",
+              "19": "SPEED_HIGH",
+              "2": "MAP_INDEX_INVALID",
+              "20": "SPEED_ABOVE_WINDOW",
+              "21": "SPEED_BELOW_WINDOW",
+              "22": "SPEED_VALUE_INVALID",
+              "23": "SPEED_SOURCE_NOT_READY",
+              "24": "RPM_INPUT_INVALID",
+              "25": "CANCEL_CAPTURE_INVALID",
+              "26": "MENU_OPEN",
+              "3": "MAP_DISABLED",
+              "4": "SELECTOR_BUSY",
+              "5": "FEEDBACK_BUSY",
+              "6": "MAIN_PRESSED",
+              "7": "BUTTON_RELEASED",
+              "8": "BUTTON_INVALID",
+              "9": "SPEED_LOW"
+            }
+          },
+          "key": "rolling_launch_abort_reason",
+          "offset": 3,
+          "raw_name": "rolling_launch_abort_reason",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "ltft1",
+            "description": "Long-term fuel trim of bank 1 as diagnostics report it: the learned cell of the operating region plus the running adjustment, in percent. A positive value adds fuel.",
+            "digits": 2,
+            "group": "Fuel",
+            "kind": "numeric",
+            "label": "LTFT bank 1",
+            "semantics": [
+              "ltft_b1"
+            ],
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.00390625,
+            "kind": "linear",
+            "offset": -100.0
+          },
+          "key": "ltft_b1",
+          "offset": 4,
+          "raw_name": "ltft_b1_raw",
+          "signed": true,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "ltft2",
+            "description": "Long-term fuel trim of bank 2 as diagnostics report it: the learned cell of the operating region plus the running adjustment, in percent. A positive value adds fuel.",
+            "digits": 2,
+            "group": "Fuel",
+            "kind": "numeric",
+            "label": "LTFT bank 2",
+            "semantics": [
+              "ltft_b2"
+            ],
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.00390625,
+            "kind": "linear",
+            "offset": -100.0
+          },
+          "key": "ltft_b2",
+          "offset": 6,
+          "raw_name": "ltft_b2_raw",
+          "signed": true,
+          "width": 2
+        }
+      ]
+    },
+    {
+      "can_id_offset": 8,
+      "dlc_exact": 8,
+      "group": "ecu_stream",
+      "id": "ecu_health",
+      "phase": 7,
+      "rate_div": 8,
+      "signals": [
+        {
+          "channel": {
+            "description": "Telemetry protocol version that the ECU reports in the health context. Values are converted only when it matches the bundled schema.",
+            "digits": 0,
+            "group": "Transport",
+            "kind": "numeric",
+            "label": "Protocol version",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "protocol_version",
+          "offset": 0,
+          "raw_name": "protocol_version",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "description": "CRC-16/CCITT-FALSE of the canonical v3 Multi-ID wire layout reported in frame 0x6F8. Engineering values are converted only when it matches the bundled v3 schema.",
+            "digits": 0,
+            "group": "Transport",
+            "hexadecimal": true,
+            "kind": "numeric",
+            "label": "Schema CRC16",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "schema_crc16",
+          "offset": 1,
+          "raw_name": "schema_crc16",
+          "signed": false,
+          "width": 2
+        },
+        {
+          "channel": {
+            "digits": 0,
+            "group": "Transport",
+            "hexadecimal": true,
+            "kind": "numeric",
+            "label": "Telemetry status",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "telemetry_status",
+          "offset": 3,
+          "raw_name": "telemetry_status",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "digits": 0,
+            "group": "Transport",
+            "kind": "numeric",
+            "label": "Snapshot overrun count",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "snapshot_overrun_count",
+          "offset": 4,
+          "raw_name": "snapshot_overrun_count",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "digits": 0,
+            "group": "Transport",
+            "kind": "numeric",
+            "label": "TX abort count",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "tx_abort_count",
+          "offset": 5,
+          "raw_name": "tx_abort_count",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "description": "Active Dynamic Watch state: generation 1..63 in bits 0..5 (0 when off) and sub-group count minus one in bits 6..7.",
+            "digits": 0,
+            "group": "Transport",
+            "hexadecimal": true,
+            "kind": "numeric",
+            "label": "Watch state",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "watch_state",
+          "offset": 6,
+          "raw_name": "watch_state",
+          "signed": false,
+          "width": 1
+        },
+        {
+          "channel": {
+            "description": "Unified 0x6FF control command parser status: last error code in low nibble and wrapping rejected-frame count in high nibble.",
+            "digits": 0,
+            "group": "Transport",
+            "hexadecimal": true,
+            "kind": "numeric",
+            "label": "Command status",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": 0.0
+          },
+          "key": "cmd_status",
+          "offset": 7,
+          "raw_name": "cmd_status",
+          "signed": false,
+          "width": 1
+        }
+      ]
+    },
+    {
+      "can_id": "0x002",
+      "dlc_min": 3,
+      "group": "stock_bus",
+      "id": "stock_0x002_steering",
+      "signals": [
+        {
+          "byte_order": "little",
+          "channel": {
+            "alias": "steer",
+            "description": "Steering wheel angle from frame 0x002 bytes 0..1 (s16le * 0.1 deg).",
+            "digits": 1,
+            "group": "Vehicle dynamics",
+            "label": "Steering angle",
+            "semantics": [
+              "steering_angle"
+            ],
+            "unit": "deg"
+          },
+          "codec": {
+            "factor": 0.1,
+            "kind": "linear"
+          },
+          "key": "steering_angle_deg",
+          "offset": 0,
+          "signed": true,
+          "width": 2
+        },
+        {
+          "channel": {
+            "description": "Steering angular rate byte from frame 0x002 byte 2.",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "Steering rate",
+            "unit": "raw"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "steering_rate_raw",
+          "offset": 2,
+          "width": 1
+        }
+      ]
+    },
+    {
+      "can_id": "0x160",
+      "dlc_min": 3,
+      "group": "stock_bus",
+      "id": "stock_0x160_torque_limit",
+      "signals": [
+        {
+          "bit_length": 12,
+          "bit_offset": 0,
+          "channel": {
+            "digits": 0,
+            "group": "Torque",
+            "label": "CAN limited request word",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "invalid_raw": [
+              4095
+            ],
+            "kind": "linear"
+          },
+          "key": "can_limited_request"
+        },
+        {
+          "bit_length": 12,
+          "bit_offset": 12,
+          "channel": {
+            "digits": 0,
+            "group": "Torque",
+            "label": "CAN parallel torque word",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "invalid_raw": [
+              4095
+            ],
+            "kind": "linear"
+          },
+          "key": "can_parallel_torque"
+        }
+      ]
+    },
+    {
+      "can_id": "0x174",
+      "dlc_min": 4,
+      "group": "stock_bus",
+      "id": "stock_0x174_tcm_gear",
+      "signals": [
+        {
+          "bit_length": 12,
+          "bit_offset": 0,
+          "channel": {
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM word A",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcm_word_a"
+        },
+        {
+          "bit_length": 12,
+          "bit_offset": 12,
+          "channel": {
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM word B",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcm_word_b"
+        },
+        {
+          "bit_length": 4,
+          "bit_offset": 24,
+          "channel": {
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM target gear",
+            "semantics": [
+              "gear_target"
+            ],
+            "unit": "gear"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "valid_range": [
+              1,
+              7
+            ]
+          },
+          "key": "tcm_target_gear"
+        },
+        {
+          "bit_length": 4,
+          "bit_offset": 28,
+          "channel": {
+            "alias": "gear",
+            "description": "Current gear reported by the TCM in the low nibble of frame 0x174 byte 3 (high nibble carries target shift gear).",
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM gear",
+            "semantics": [
+              "gear_current"
+            ],
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "valid_range": [
+              1,
+              7
+            ]
+          },
+          "key": "tcm_gear"
+        },
+        {
+          "bit_length": 3,
+          "bit_offset": 32,
+          "channel": {
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM status",
+            "unit": "code"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "dlc_min": 5,
+          "key": "tcm_status"
+        }
+      ]
+    },
+    {
+      "can_id": "0x176",
+      "dlc_min": 4,
+      "group": "stock_bus",
+      "id": "stock_0x176_tcm_speeds",
+      "signals": [
+        {
+          "channel": {
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM output speed",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcm_output_speed",
+          "offset": 0,
+          "width": 2
+        },
+        {
+          "channel": {
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM turbine speed",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcm_turbine_speed",
+          "offset": 2,
+          "width": 2
+        }
+      ]
+    },
+    {
+      "can_id": "0x177",
+      "dlc_min": 6,
+      "group": "stock_bus",
+      "id": "stock_0x177_tcm_shift",
+      "signals": [
+        {
+          "bit_length": 3,
+          "bit_offset": 21,
+          "channel": {
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM gear phase",
+            "unit": "index"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcm_gear_phase"
+        },
+        {
+          "channel": {
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM reduction byte",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcm_reduction",
+          "offset": 4,
+          "width": 1
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 40,
+          "channel": {
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM shift override flag",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcm_shift_flag"
+        },
+        {
+          "bit_length": 4,
+          "bit_offset": 41,
+          "channel": {
+            "digits": 0,
+            "group": "Transmission",
+            "label": "TCM shift nibble",
+            "unit": "index"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "tcm_shift_raw"
+        }
+      ]
+    },
+    {
+      "can_id": "0x180",
+      "dlc_min": 2,
+      "group": "stock_bus",
+      "id": "stock_0x180_ecm_rpm_torque",
+      "signals": [
+        {
+          "channel": {
+            "alias": "rpm",
+            "description": "Engine speed measured from crank events, carried on stock CAN frame 0x180 at 0.125 RPM per count (raw / 8).",
+            "digits": 0,
+            "group": "Engine",
+            "label": "Engine speed",
+            "semantics": [
+              "engine_speed"
+            ],
+            "unit": "RPM"
+          },
+          "codec": {
+            "factor": 0.125,
+            "invalid_raw": [
+              65535
+            ],
+            "kind": "linear"
+          },
+          "key": "rpm",
+          "offset": 0,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "can_rpm",
+            "description": "Engine speed from stock CAN frame 0x180 at 0.125 RPM per count (raw / 8).",
+            "digits": 0,
+            "group": "Stock CAN",
+            "label": "Stock CAN RPM",
+            "semantics": [
+              "engine_speed"
+            ],
+            "unit": "RPM"
+          },
+          "codec": {
+            "factor": 0.125,
+            "invalid_raw": [
+              65535
+            ],
+            "kind": "linear"
+          },
+          "key": "stock_rpm",
+          "offset": 0,
+          "width": 2
+        },
+        {
+          "bit_length": 12,
+          "bit_offset": 16,
+          "channel": {
+            "digits": 0,
+            "group": "Torque",
+            "label": "CAN actual torque word",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "invalid_raw": [
+              4095
+            ],
+            "kind": "linear"
+          },
+          "dlc_min": 5,
+          "key": "can_actual_torque"
+        },
+        {
+          "bit_length": 12,
+          "bit_offset": 28,
+          "channel": {
+            "digits": 0,
+            "group": "Torque",
+            "label": "CAN pre-limiter request word",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "invalid_raw": [
+              4095
+            ],
+            "kind": "linear"
+          },
+          "dlc_min": 5,
+          "key": "can_request"
+        },
+        {
+          "bit_length": 10,
+          "bit_offset": 40,
+          "channel": {
+            "alias": "app",
+            "description": "Accelerator pedal position from stock CAN frame 0x180 (10-bit / 8 %).",
+            "digits": 1,
+            "group": "Throttle",
+            "label": "Accelerator pedal 0x180",
+            "semantics": [
+              "accel_pedal_pos"
+            ],
+            "unit": "%"
+          },
+          "codec": {
+            "factor": 0.125,
+            "kind": "linear"
+          },
+          "dlc_min": 7,
+          "key": "app_180_pct"
+        }
+      ]
+    },
+    {
+      "can_id": "0x182",
+      "dlc_min": 5,
+      "group": "stock_bus",
+      "id": "stock_0x182_throttle_monitor",
+      "signals": [
+        {
+          "channel": {
+            "description": "Throttle monitor byte from stock CAN frame 0x182 byte 4.",
+            "digits": 0,
+            "group": "Throttle",
+            "label": "Throttle monitor 0x182",
+            "unit": "cnt"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "throttle_monitor_182",
+          "offset": 4,
+          "width": 1
+        }
+      ]
+    },
+    {
+      "can_id": "0x239",
+      "dlc_min": 4,
+      "group": "stock_bus",
+      "id": "stock_0x239_ascd_button",
+      "signals": [
+        {
+          "channel": {
+            "description": "Cruise control (ASCD) switch input from frame 0x239 byte 3: RELEASE, MAIN, SET, RES, or CANCEL.",
+            "digits": 0,
+            "group": "Context",
+            "kind": "enum",
+            "label": "ASCD button",
+            "unit": ""
+          },
+          "codec": {
+            "default": "0x{raw:02X}",
+            "kind": "enum",
+            "values": {
+              "1": "MAIN",
+              "16": "RES",
+              "2": "CANCEL",
+              "32": "RELEASE",
+              "8": "SET"
+            }
+          },
+          "key": "ascd_button",
+          "offset": 3,
+          "width": 1
+        }
+      ]
+    },
+    {
+      "can_id": "0x280",
+      "dlc_min": 6,
+      "group": "stock_bus",
+      "id": "stock_0x280_vss",
+      "signals": [
+        {
+          "channel": {
+            "alias": "vss",
+            "description": "Vehicle speed from ABS frame 0x280 at 0.01 km/h per count. Reads 0 below approximately 1.5 km/h.",
+            "digits": 1,
+            "group": "Vehicle",
+            "label": "Vehicle speed",
+            "semantics": [
+              "vehicle_speed"
+            ],
+            "unit": "km/h"
+          },
+          "codec": {
+            "factor": 0.01,
+            "invalid_raw": [
+              65535
+            ],
+            "kind": "linear"
+          },
+          "key": "vehicle_speed_kmh",
+          "offset": 4,
+          "width": 2
+        }
+      ]
+    },
+    {
+      "can_id": "0x284",
+      "dlc_min": 6,
+      "group": "stock_bus",
+      "id": "stock_0x284_front_wheels",
+      "signals": [
+        {
+          "channel": {
+            "alias": "ws_fl",
+            "description": "Front-left wheel speed from VDC frame 0x284 bytes 0..1 (u16 / 200 km/h).",
+            "digits": 2,
+            "group": "Vehicle dynamics",
+            "label": "Wheel speed FL",
+            "semantics": [
+              "wheel_speed_fl"
+            ],
+            "unit": "km/h"
+          },
+          "codec": {
+            "factor": 0.005,
+            "invalid_raw": [
+              65535
+            ],
+            "kind": "linear"
+          },
+          "key": "wheel_speed_fl_kmh",
+          "offset": 0,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "ws_fr",
+            "description": "Front-right wheel speed from VDC frame 0x284 bytes 2..3 (u16 / 200 km/h).",
+            "digits": 2,
+            "group": "Vehicle dynamics",
+            "label": "Wheel speed FR",
+            "semantics": [
+              "wheel_speed_fr"
+            ],
+            "unit": "km/h"
+          },
+          "codec": {
+            "factor": 0.005,
+            "invalid_raw": [
+              65535
+            ],
+            "kind": "linear"
+          },
+          "key": "wheel_speed_fr_kmh",
+          "offset": 2,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "vss284",
+            "digits": 2,
+            "group": "Vehicle dynamics",
+            "label": "Vehicle speed 0x284",
+            "unit": "km/h"
+          },
+          "codec": {
+            "factor": 0.01,
+            "invalid_raw": [
+              65535
+            ],
+            "kind": "linear"
+          },
+          "key": "vehicle_speed_284_kmh",
+          "offset": 4,
+          "width": 2
+        }
+      ]
+    },
+    {
+      "can_id": "0x285",
+      "dlc_min": 4,
+      "group": "stock_bus",
+      "id": "stock_0x285_rear_wheels",
+      "signals": [
+        {
+          "channel": {
+            "alias": "ws_rl",
+            "description": "Rear-left wheel speed from VDC frame 0x285 bytes 0..1 (u16 / 200 km/h).",
+            "digits": 2,
+            "group": "Vehicle dynamics",
+            "label": "Wheel speed RL",
+            "semantics": [
+              "wheel_speed_rl"
+            ],
+            "unit": "km/h"
+          },
+          "codec": {
+            "factor": 0.005,
+            "invalid_raw": [
+              65535
+            ],
+            "kind": "linear"
+          },
+          "key": "wheel_speed_rl_kmh",
+          "offset": 0,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "ws_rr",
+            "description": "Rear-right wheel speed from VDC frame 0x285 bytes 2..3 (u16 / 200 km/h).",
+            "digits": 2,
+            "group": "Vehicle dynamics",
+            "label": "Wheel speed RR",
+            "semantics": [
+              "wheel_speed_rr"
+            ],
+            "unit": "km/h"
+          },
+          "codec": {
+            "factor": 0.005,
+            "invalid_raw": [
+              65535
+            ],
+            "kind": "linear"
+          },
+          "key": "wheel_speed_rr_kmh",
+          "offset": 2,
+          "width": 2
+        }
+      ]
+    },
+    {
+      "can_id": "0x2A0",
+      "dlc_min": 5,
+      "group": "stock_bus",
+      "id": "stock_0x2a0_imu",
+      "signals": [
+        {
+          "channel": {
+            "alias": "lat_g",
+            "description": "Lateral acceleration from VDC G-sensor frame 0x2A0 bytes 1..2 (g).",
+            "digits": 3,
+            "group": "Vehicle dynamics",
+            "label": "Lateral G",
+            "semantics": [
+              "lateral_g"
+            ],
+            "unit": "g"
+          },
+          "codec": {
+            "factor": -0.005,
+            "kind": "linear",
+            "offset": 163.84
+          },
+          "key": "lateral_g",
+          "offset": 1,
+          "width": 2
+        },
+        {
+          "channel": {
+            "alias": "yaw",
+            "description": "Yaw rate from VDC gyro frame 0x2A0 bytes 3..4 (deg/s).",
+            "digits": 2,
+            "group": "Vehicle dynamics",
+            "label": "Yaw rate",
+            "semantics": [
+              "yaw_rate"
+            ],
+            "unit": "deg/s"
+          },
+          "codec": {
+            "factor": -0.2,
+            "kind": "linear",
+            "offset": 6553.6
+          },
+          "key": "yaw_rate_deg_s",
+          "offset": 3,
+          "width": 2
+        }
+      ]
+    },
+    {
+      "can_id": "0x2B4",
+      "dlc_min": 2,
+      "group": "stock_bus",
+      "id": "stock_0x2b4_brake_pressure",
+      "signals": [
+        {
+          "channel": {
+            "description": "Master cylinder brake pressure count from VDC frame 0x2B4 bytes 0..1.",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "Brake pressure",
+            "unit": "raw"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "brake_pressure_raw",
+          "offset": 0,
+          "width": 2
+        }
+      ]
+    },
+    {
+      "can_id": "0x354",
+      "dlc_min": 7,
+      "group": "stock_bus",
+      "id": "stock_0x354_vdc_brake",
+      "signals": [
+        {
+          "channel": {
+            "description": "VDC status byte from frame 0x354 byte 5.",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "VDC status",
+            "unit": "raw"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "vdc_status_raw",
+          "offset": 5,
+          "width": 1
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 51,
+          "channel": {
+            "description": "Brake pedal switch bit from VDC frame 0x354 byte 6 bit 4.",
+            "digits": 0,
+            "group": "Vehicle dynamics",
+            "label": "Brake switch",
+            "semantics": [
+              "brake_switch"
+            ],
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "brake_switch"
+        }
+      ]
+    },
+    {
+      "can_id": "0x421",
+      "dlc_min": 1,
+      "group": "stock_bus",
+      "id": "stock_0x421_selector",
+      "signals": [
+        {
+          "channel": {
+            "alias": "selector",
+            "description": "Selector lever position from frame 0x421: P, R, N, D, DS, or manual gears M1..M5.",
+            "digits": 0,
+            "group": "Transmission",
+            "kind": "enum",
+            "label": "Selector",
+            "semantics": [
+              "selector_position"
+            ],
+            "unit": ""
+          },
+          "codec": {
+            "default": "0x{raw:02X}",
+            "kind": "enum",
+            "values": {
+              "0": "TRANSITION",
+              "128": "M1",
+              "136": "M2",
+              "144": "M3",
+              "152": "M4",
+              "16": "R",
+              "160": "M5",
+              "24": "N",
+              "32": "D",
+              "40": "DS",
+              "8": "P"
+            }
+          },
+          "key": "gear",
+          "offset": 0,
+          "width": 1
+        }
+      ]
+    },
+    {
+      "can_id": "0x551",
+      "dlc_min": 4,
+      "group": "stock_bus",
+      "id": "stock_0x551_coolant_status",
+      "signals": [
+        {
+          "channel": {
+            "alias": "ect551",
+            "description": "Engine coolant temperature from stock CAN frame 0x551 byte 0 (raw - 40 degC).",
+            "digits": 0,
+            "group": "Temperatures",
+            "label": "Coolant temperature",
+            "semantics": [
+              "coolant_temp"
+            ],
+            "unit": "degC"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": -40.0
+          },
+          "key": "coolant_551_c",
+          "offset": 0,
+          "width": 1
+        },
+        {
+          "channel": {
+            "alias": "ect",
+            "description": "Engine coolant temperature from stock CAN frame 0x551 byte 0 (raw - 40 degC).",
+            "digits": 0,
+            "group": "Temperatures",
+            "label": "Coolant temperature",
+            "semantics": [
+              "coolant_temp"
+            ],
+            "unit": "degC"
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear",
+            "offset": -40.0
+          },
+          "key": "coolant",
+          "offset": 0,
+          "width": 1
+        },
+        {
+          "bit_length": 1,
+          "bit_offset": 26,
+          "channel": {
+            "description": "Malfunction indicator lamp state from stock CAN frame 0x551 byte 3 bit 5.",
+            "digits": 0,
+            "group": "Diagnostics",
+            "label": "MIL active",
+            "unit": ""
+          },
+          "codec": {
+            "factor": 1.0,
+            "kind": "linear"
+          },
+          "key": "mil_on_551"
+        },
+        {
+          "channel": {
+            "description": "ASCD lamp state sent by the ECU to the combination meter in frame 0x551 byte 5.",
+            "digits": 0,
+            "group": "Context",
+            "kind": "enum",
+            "label": "Dashboard state",
+            "unit": ""
+          },
+          "codec": {
+            "default": "0x{raw:02X}",
+            "kind": "enum",
+            "values": {
+              "114": "ASCD STATE 7",
+              "2": "STOCK",
+              "66": "ASCD STATE 4",
+              "82": "ASCD STATE 5",
+              "98": "ASCD STATE 6"
+            }
+          },
+          "dlc_min": 6,
+          "key": "dashboard_state",
+          "offset": 5,
+          "width": 1
+        }
+      ]
+    }
+  ],
+  "generated_by": "uv run python tools/logs/build_telemetry_def.py",
+  "id": "nulz.vq.can_v3",
+  "schema": "nulz.telemetry.v1",
+  "transport": "can",
+  "variants": [],
+  "wire_identity": {
+    "algorithm": "crc16_ccitt_false",
+    "crc_key": "schema_crc16",
+    "expected_crc16": "0x94E7",
+    "frame_group": "ecu_stream",
+    "protocol_version": 3,
+    "version_key": "protocol_version"
+  }
+}

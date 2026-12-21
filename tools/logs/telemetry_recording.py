@@ -12,7 +12,7 @@ import tempfile
 from tools.logs import mlvlg
 from tools.logs import can_telemetry
 from tools.logs import telemetry_model as dashboard_model
-from tools.logs import stock_can as stock
+from tools.logs import telemetry_def as stock
 import json
 
 
@@ -316,7 +316,7 @@ def build_bindings(
             field.key,
             "attribute",
         )
-        for field in stock.FIELDS
+        for field in stock.STOCK_FIELDS
     )
     if watch_session is not None:
         watch_cals = can_telemetry.watch_calibrations(watch_session)

@@ -45,10 +45,7 @@
         "description": "Base Fuel Schedule: the base injection time in ms for the measured air charge, before the fuel trims, the target-mixture factor, and the injector opening time. Normalized to its reference constant, it is the load axis of the ignition and CVTC maps, which Engine load shows.",
         "digits": 3,
         "group": "Fuel",
-        "label": "Base fuel schedule",
-        "order": 30,
-        "panel": "Air and fuel",
-        "panel_label": "BFS"
+        "label": "Base fuel schedule"
       },
       "frame": 0,
       "name": "bfs_raw",
@@ -68,9 +65,7 @@
         "description": "Engine load that indexes the ignition and CVTC target maps: the Base Fuel Schedule as a ratio to the reference constant of the ROM in steps of 1/128, as the ECU computes it for the snapshot. 100 percent is the reference schedule, and the value saturates at 199.2 percent. The live value feed sends it as VQ Engine Load.",
         "digits": 1,
         "group": "Engine",
-        "label": "Engine load",
-        "order": 40,
-        "panel": "Air and fuel"
+        "label": "Engine load"
       },
       "frame": 0,
       "name": "normalized_load_raw",
@@ -90,9 +85,7 @@
         "description": "Effective ignition timing command in degrees before TDC, as J1979 PID 0x0E reports it: 110 minus the APC byte. It follows the late override of a historical Rolling Launch endpoint and the stock modes that move the command away from the timing coordinate. A software command, not a measured spark angle.",
         "digits": 0,
         "group": "Ignition",
-        "label": "APC command",
-        "order": 10,
-        "panel": "Ignition, throttle, and CVTC"
+        "label": "APC command"
       },
       "frame": 0,
       "name": "apc_command_raw",
@@ -132,9 +125,7 @@
         "description": "Signed timing state of the knock and high-detonation coordinator in 1/256 degree; its whole-number part enters the engine-event timing correction.",
         "digits": 3,
         "group": "Knock",
-        "label": "Knock timing state",
-        "order": 80,
-        "panel": "Injection and knock"
+        "label": "Knock timing state"
       },
       "frame": 0,
       "name": "knock_timing_state_raw",
@@ -174,10 +165,7 @@
         "description": "Bank 1 throttle target as throttle opening above the learned closed position, on the percent scale the ECU publishes as J1979 absolute throttle. It is the coordinate of the throttle opening tables, published as a live telemetry axis channel.",
         "digits": 2,
         "group": "Throttle",
-        "label": "Throttle target channel 0",
-        "order": 40,
-        "panel": "Ignition, throttle, and CVTC",
-        "panel_label": "Throttle target B1"
+        "label": "Throttle target channel 0"
       },
       "frame": 1,
       "name": "throttle_target_channel_0_raw",
@@ -197,9 +185,7 @@
         "description": "Absolute throttle position as J1979 PID 0x11 reports it, in percent of the byte range.",
         "digits": 1,
         "group": "Throttle",
-        "label": "Absolute throttle",
-        "order": 50,
-        "panel": "Ignition, throttle, and CVTC"
+        "label": "Absolute throttle"
       },
       "frame": 1,
       "name": "absolute_throttle_raw",
@@ -240,10 +226,7 @@
         "description": "Cylinders whose injection the ECU cuts at this moment: none, all for a complete fuel cut, or the list of cut cylinders.",
         "digits": 0,
         "group": "Injection",
-        "label": "Fuel inhibit mask",
-        "order": 70,
-        "panel": "Injection and knock",
-        "panel_label": "Fuel inhibit"
+        "label": "Fuel inhibit mask"
       },
       "frame": 1,
       "name": "fuel_inhibit_mask",
@@ -257,9 +240,7 @@
         "description": "Knock exceedances that the evaluator counted between two snapshots, saturating.",
         "digits": 0,
         "group": "Knock",
-        "label": "Knock interval count",
-        "order": 100,
-        "panel": "Injection and knock"
+        "label": "Knock interval count"
       },
       "frame": 1,
       "name": "knock_count_latched",
@@ -273,10 +254,7 @@
         "description": "Knock channels that had an exceedance between two snapshots.",
         "digits": 0,
         "group": "Knock",
-        "label": "Knock channel mask",
-        "order": 110,
-        "panel": "Injection and knock",
-        "panel_label": "Knock channels"
+        "label": "Knock channel mask"
       },
       "frame": 1,
       "name": "knock_channel_mask_latched",
@@ -295,9 +273,7 @@
         "description": "Calculated injection pulse of channel 0, which drives cylinder 1 by the diagnostic Power Balance order: the compensated software command in ms at 10 us per count, not a measured injector-open time.",
         "digits": 2,
         "group": "Injection",
-        "label": "Injection calc 0",
-        "order": 10,
-        "panel": "Injection and knock"
+        "label": "Injection calc 0"
       },
       "frame": 2,
       "name": "injection_0_raw",
@@ -317,9 +293,7 @@
         "description": "Calculated injection pulse of channel 1, which drives cylinder 2 by the diagnostic Power Balance order: the compensated software command in ms at 10 us per count, not a measured injector-open time.",
         "digits": 2,
         "group": "Injection",
-        "label": "Injection calc 1",
-        "order": 20,
-        "panel": "Injection and knock"
+        "label": "Injection calc 1"
       },
       "frame": 2,
       "name": "injection_1_raw",
@@ -339,9 +313,7 @@
         "description": "A uint16 forward-conversion column coordinate formed from raw opening-area-domain counts divided by engine speed. Displayed in stored counts. Catalog QH0 Flow Potential at x*0.00152588 percent. The percentage remains candidate coordinate presentation and does not claim a measured physical flow or a bound source on an unresolved layout.",
         "digits": 0,
         "group": "Throttle",
-        "label": "Requested-torque column count",
-        "order": 45,
-        "panel": "Air and fuel"
+        "label": "Requested-torque column count"
       },
       "frame": 2,
       "name": "request_flow_raw",
@@ -362,10 +334,7 @@
         "description": "Hot ignition surface in use: HIGH OCTANE or HIGH DETONATION. The knock coordinator selects it through several gates, one of them a hysteresis on a knock state, and the same bit scales the target mixture.",
         "digits": 0,
         "group": "Knock",
-        "label": "Knock surface state",
-        "order": 90,
-        "panel": "Injection and knock",
-        "panel_label": "Active hot surface"
+        "label": "Knock surface state"
       },
       "frame": 2,
       "name": "knock_surface_state",
@@ -379,10 +348,7 @@
         "description": "Phase of the Launch Control runtime (Stationary brake+gas or Rolling CANCEL): IDLE while evaluating activation gates, ACTIVE while holding target RPM or speed, and COOLDOWN until the trigger stays released for the rearm period.",
         "digits": 0,
         "group": "Context",
-        "label": "Launch Control phase",
-        "order": 80,
-        "panel": "Temperatures and context",
-        "panel_label": "Launch Control"
+        "label": "Launch Control phase"
       },
       "frame": 2,
       "name": "rolling_launch_phase",
@@ -415,9 +381,7 @@
         "description": "ECU-converted front A/F sensor reading of bank 1 from common curve 0x148FA plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = 14.70 AFR).",
         "digits": 2,
         "group": "Fuel",
-        "label": "Measured AFR B1",
-        "order": 60,
-        "panel": "Air and fuel"
+        "label": "Measured AFR B1"
       },
       "frame": 3,
       "name": "measured_afr_b1_raw",
@@ -437,9 +401,7 @@
         "description": "ECU-converted front A/F sensor reading of bank 2 from common curve 0x148FA plus 2D correction surface and A/F adjustment at raw * 0.002 AFR (7350 = 14.70 AFR).",
         "digits": 2,
         "group": "Fuel",
-        "label": "Measured AFR B2",
-        "order": 70,
-        "panel": "Air and fuel"
+        "label": "Measured AFR B2"
       },
       "frame": 3,
       "name": "measured_afr_b2_raw",
@@ -459,9 +421,7 @@
         "description": "Commanded fuel multiplier against the stoichiometric base schedule. 1.0000 is the closed-loop stoichiometric target, and a larger value commands enrichment: the target map supplies 1.00..1.16. The commanded lambda is 1 / factor.",
         "digits": 4,
         "group": "Fuel",
-        "label": "A/F state factor",
-        "order": 80,
-        "panel": "Air and fuel"
+        "label": "A/F state factor"
       },
       "frame": 3,
       "name": "af_state_factor_raw",
@@ -481,9 +441,7 @@
         "description": "A byte curve-result coordinate derived from opening-area-domain counts divided by engine speed, used by the identified map consumer. Displayed in stored counts. Catalog QH0 Flow Quantity at x*0.390625 percent. The expression equals 100*x/256 numerically, but the physical quantity and reference are not established. The candidate percentage describes the retained catalog coordinate presentation, not a physical measurement or a universal target-layout consumer identity.",
         "digits": 0,
         "group": "Fuel",
-        "label": "Fuel-compensation column count",
-        "order": 50,
-        "panel": "Air and fuel"
+        "label": "Fuel-compensation column count"
       },
       "frame": 3,
       "name": "alpha_n_flow_raw",
@@ -517,8 +475,6 @@
         "digits": 0,
         "group": "Knock",
         "label": "Knock margin ch 1",
-        "order": 120,
-        "panel": "Injection and knock",
         "unit": "cnt"
       },
       "frame": 4,
@@ -534,8 +490,6 @@
         "digits": 0,
         "group": "Knock",
         "label": "Knock margin ch 2",
-        "order": 130,
-        "panel": "Injection and knock",
         "unit": "cnt"
       },
       "frame": 4,
@@ -551,8 +505,6 @@
         "digits": 0,
         "group": "Knock",
         "label": "Knock margin ch 4",
-        "order": 150,
-        "panel": "Injection and knock",
         "unit": "cnt"
       },
       "frame": 4,
@@ -568,8 +520,6 @@
         "digits": 0,
         "group": "Knock",
         "label": "Knock margin ch 6",
-        "order": 170,
-        "panel": "Injection and knock",
         "unit": "cnt"
       },
       "frame": 4,
@@ -589,9 +539,7 @@
         "description": "Intake camshaft advance target common to both banks, in crank degrees. The CVTC controller drives the measured positions toward it.",
         "digits": 1,
         "group": "CVTC",
-        "label": "Intake CVTC target",
-        "order": 90,
-        "panel": "Ignition, throttle, and CVTC"
+        "label": "Intake CVTC target"
       },
       "frame": 5,
       "name": "intake_cvtc_target_raw",
@@ -611,9 +559,7 @@
         "description": "Measured intake camshaft advance of bank 1 in crank degrees, from the phase of the cam sensor edges; a larger value is more advance.",
         "digits": 1,
         "group": "CVTC",
-        "label": "Intake CVTC actual B1",
-        "order": 70,
-        "panel": "Ignition, throttle, and CVTC"
+        "label": "Intake CVTC actual B1"
       },
       "frame": 5,
       "name": "intake_cvtc_actual_b1_raw",
@@ -633,9 +579,7 @@
         "description": "Measured intake camshaft advance of bank 2 in crank degrees, from the phase of the cam sensor edges; a larger value is more advance.",
         "digits": 1,
         "group": "CVTC",
-        "label": "Intake CVTC actual B2",
-        "order": 80,
-        "panel": "Ignition, throttle, and CVTC"
+        "label": "Intake CVTC actual B2"
       },
       "frame": 5,
       "name": "intake_cvtc_actual_b2_raw",
@@ -655,9 +599,7 @@
         "description": "Duty of the bank 1 intake valve timing solenoid, in percent of its PWM period; the output that moves the camshaft. A larger duty advances the camshaft.",
         "digits": 1,
         "group": "CVTC",
-        "label": "CVTC duty B1",
-        "order": 110,
-        "panel": "Ignition, throttle, and CVTC"
+        "label": "CVTC duty B1"
       },
       "frame": 5,
       "name": "intake_cvtc_duty_b1_raw",
@@ -677,9 +619,7 @@
         "description": "Duty of the bank 2 intake valve timing solenoid, in percent of its PWM period; the output that moves the camshaft. A larger duty advances the camshaft.",
         "digits": 1,
         "group": "CVTC",
-        "label": "CVTC duty B2",
-        "order": 120,
-        "panel": "Ignition, throttle, and CVTC"
+        "label": "CVTC duty B2"
       },
       "frame": 5,
       "name": "intake_cvtc_duty_b2_raw",
@@ -699,9 +639,7 @@
         "description": "Exhaust camshaft target common to both banks, in crank degrees.",
         "digits": 1,
         "group": "CVTC",
-        "label": "Exhaust CVTC target",
-        "order": 100,
-        "panel": "Ignition, throttle, and CVTC"
+        "label": "Exhaust CVTC target"
       },
       "frame": 5,
       "name": "exhaust_cvtc_target_raw",
@@ -721,9 +659,7 @@
         "description": "Measured exhaust camshaft position of bank 1 in crank degrees, from the phase of the cam sensor edges.",
         "digits": 1,
         "group": "CVTC",
-        "label": "Exhaust CVTC actual B1",
-        "order": 130,
-        "panel": "Ignition, throttle, and CVTC"
+        "label": "Exhaust CVTC actual B1"
       },
       "frame": 5,
       "name": "exhaust_cvtc_actual_b1_raw",
@@ -743,9 +679,7 @@
         "description": "Measured exhaust camshaft position of bank 2 in crank degrees, from the phase of the cam sensor edges.",
         "digits": 1,
         "group": "CVTC",
-        "label": "Exhaust CVTC actual B2",
-        "order": 140,
-        "panel": "Ignition, throttle, and CVTC"
+        "label": "Exhaust CVTC actual B2"
       },
       "frame": 5,
       "name": "exhaust_cvtc_actual_b2_raw",
@@ -765,9 +699,7 @@
         "description": "Mass airflow sensor signal of bank 1 in volts, the ten-bit ADC count after a unit-nominal trim. The ECU converts it to airflow through its sensor table.",
         "digits": 3,
         "group": "Air",
-        "label": "MAF bank 1",
-        "order": 10,
-        "panel": "Air and fuel"
+        "label": "MAF bank 1"
       },
       "frame": 6,
       "name": "maf_b1_raw",
@@ -787,9 +719,7 @@
         "description": "Mass airflow sensor signal of bank 2 in volts, the ten-bit ADC count after a unit-nominal trim. The ECU converts it to airflow through its sensor table.",
         "digits": 3,
         "group": "Air",
-        "label": "MAF bank 2",
-        "order": 20,
-        "panel": "Air and fuel"
+        "label": "MAF bank 2"
       },
       "frame": 6,
       "name": "maf_b2_raw",
@@ -809,9 +739,7 @@
         "description": "Short-term fuel trim of bank 1: the fast closed-loop correction from the A/F sensor, in percent. A positive value adds fuel.",
         "digits": 2,
         "group": "Fuel",
-        "label": "STFT bank 1",
-        "order": 90,
-        "panel": "Air and fuel"
+        "label": "STFT bank 1"
       },
       "frame": 6,
       "name": "stft_b1_raw",
@@ -831,9 +759,7 @@
         "description": "Short-term fuel trim of bank 2: the fast closed-loop correction from the A/F sensor, in percent. A positive value adds fuel.",
         "digits": 2,
         "group": "Fuel",
-        "label": "STFT bank 2",
-        "order": 100,
-        "panel": "Air and fuel"
+        "label": "STFT bank 2"
       },
       "frame": 6,
       "name": "stft_b2_raw",
@@ -853,9 +779,7 @@
         "description": "Intake air temperature.",
         "digits": 0,
         "group": "Temperature",
-        "label": "Intake air",
-        "order": 10,
-        "panel": "Temperatures and context"
+        "label": "Intake air"
       },
       "frame": 7,
       "name": "iat_raw",
@@ -875,9 +799,7 @@
         "description": "Engine oil temperature.",
         "digits": 0,
         "group": "Temperature",
-        "label": "Oil temperature",
-        "order": 30,
-        "panel": "Temperatures and context"
+        "label": "Oil temperature"
       },
       "frame": 7,
       "name": "oil_temperature_did_source_raw",
@@ -897,9 +819,7 @@
         "description": "Battery voltage at the ECU supply.",
         "digits": 2,
         "group": "Context",
-        "label": "Battery voltage",
-        "order": 35,
-        "panel": "Temperatures and context"
+        "label": "Battery voltage"
       },
       "frame": 7,
       "name": "battery_voltage_raw",
@@ -914,9 +834,7 @@
         "description": "Reason code of the Launch Control runtime. In IDLE it names the first activation gate that fails, such as MAP DISABLED or PEDAL LOW. ACTIVE reads NONE, and COOLDOWN keeps the reason that ended the run, such as BRAKE RELEASED, BUTTON RELEASED, SPEED BELOW WINDOW, or TIMEOUT.",
         "digits": 0,
         "group": "Context",
-        "label": "Launch Control reason",
-        "order": 90,
-        "panel": "Temperatures and context"
+        "label": "Launch Control reason"
       },
       "frame": 7,
       "name": "rolling_launch_abort_reason",
@@ -1045,9 +963,7 @@
         "description": "Long-term fuel trim of bank 1 as diagnostics report it: the learned cell of the operating region plus the running adjustment, in percent. A positive value adds fuel.",
         "digits": 2,
         "group": "Fuel",
-        "label": "LTFT bank 1",
-        "order": 110,
-        "panel": "Air and fuel"
+        "label": "LTFT bank 1"
       },
       "frame": 7,
       "name": "ltft_b1_raw",
@@ -1067,9 +983,7 @@
         "description": "Long-term fuel trim of bank 2 as diagnostics report it: the learned cell of the operating region plus the running adjustment, in percent. A positive value adds fuel.",
         "digits": 2,
         "group": "Fuel",
-        "label": "LTFT bank 2",
-        "order": 120,
-        "panel": "Air and fuel"
+        "label": "LTFT bank 2"
       },
       "frame": 7,
       "name": "ltft_b2_raw",
@@ -1084,9 +998,7 @@
         "description": "Telemetry protocol version that the ECU reports in the health context. Values are converted only when it matches the bundled schema.",
         "digits": 0,
         "group": "Transport",
-        "label": "Protocol version",
-        "order": 10,
-        "panel": "Protocol and diagnostics"
+        "label": "Protocol version"
       },
       "frame": 8,
       "name": "protocol_version",
@@ -1101,9 +1013,7 @@
         "digits": 0,
         "group": "Transport",
         "hexadecimal": true,
-        "label": "Schema CRC16",
-        "order": 20,
-        "panel": "Protocol and diagnostics"
+        "label": "Schema CRC16"
       },
       "frame": 8,
       "name": "schema_crc16",
@@ -1117,9 +1027,7 @@
         "digits": 0,
         "group": "Transport",
         "hexadecimal": true,
-        "label": "Telemetry status",
-        "order": 30,
-        "panel": "Protocol and diagnostics"
+        "label": "Telemetry status"
       },
       "frame": 8,
       "name": "telemetry_status",
@@ -1132,9 +1040,7 @@
       "dashboard": {
         "digits": 0,
         "group": "Transport",
-        "label": "Snapshot overrun count",
-        "order": 35,
-        "panel": "Protocol and diagnostics"
+        "label": "Snapshot overrun count"
       },
       "frame": 8,
       "name": "snapshot_overrun_count",
@@ -1147,9 +1053,7 @@
       "dashboard": {
         "digits": 0,
         "group": "Transport",
-        "label": "TX abort count",
-        "order": 40,
-        "panel": "Protocol and diagnostics"
+        "label": "TX abort count"
       },
       "frame": 8,
       "name": "tx_abort_count",
@@ -1164,9 +1068,7 @@
         "digits": 0,
         "group": "Transport",
         "hexadecimal": true,
-        "label": "Watch state",
-        "order": 50,
-        "panel": "Protocol and diagnostics"
+        "label": "Watch state"
       },
       "frame": 8,
       "name": "watch_state",
@@ -1181,9 +1083,7 @@
         "digits": 0,
         "group": "Transport",
         "hexadecimal": true,
-        "label": "Command status",
-        "order": 60,
-        "panel": "Protocol and diagnostics"
+        "label": "Command status"
       },
       "frame": 8,
       "name": "cmd_status",

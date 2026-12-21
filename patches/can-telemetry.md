@@ -365,7 +365,7 @@ replay) decode `0x6F9` frames deterministically.
 ## Free stock CAN bus signals
 
 Signals already transmitted on primary HCAN1 by stock ECUs are decoded directly
-on the host (`tools/logs/stock_can.py`) rather than duplicated in custom
+on the host from the declarative telemetry definition (`defs/telemetry/nissan-stock-can.toml` -> `defs/telemetry/vq-telemetry-def.json`) rather than duplicated in custom
 ECU frames:
 
 - `0x180`: engine speed (`RPM * 8`), 10-bit accelerator pedal position (`app_180_pct`);

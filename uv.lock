@@ -95,6 +95,18 @@ requires-dist = [
 provides-extras = ["libusb", "dev"]
 
 [[package]]
+name = "nulz-telemetry"
+version = "0.1.1"
+source = { url = "https://github.com/nulz-org/telemetry/releases/download/v0.1.1/nulz_telemetry-0.1.1-py3-none-any.whl" }
+wheels = [
+    { url = "https://github.com/nulz-org/telemetry/releases/download/v0.1.1/nulz_telemetry-0.1.1-py3-none-any.whl", hash = "sha256:db7842b7316339065363447d1c78474f15c736865705cf08f6054d864e4e0a7f" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "pytest", marker = "extra == 'dev'", specifier = ">=8.3" }]
+provides-extras = ["dev"]
+
+[[package]]
 name = "packaging"
 version = "26.3"
 source = { registry = "https://pypi.org/simple" }
@@ -228,6 +240,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "kb" },
+    { name = "nulz-telemetry" },
 ]
 
 [package.dev-dependencies]
@@ -240,7 +253,10 @@ dev = [
 ]
 
 [package.metadata]
-requires-dist = [{ name = "kb", editable = "tools/kb" }]
+requires-dist = [
+    { name = "kb", editable = "tools/kb" },
+    { name = "nulz-telemetry", url = "https://github.com/nulz-org/telemetry/releases/download/v0.1.1/nulz_telemetry-0.1.1-py3-none-any.whl" },
+]
 
 [package.metadata.requires-dev]
 dev = [

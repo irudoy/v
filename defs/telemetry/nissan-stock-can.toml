@@ -1,0 +1,524 @@
+# Declarative Nissan/Infiniti VQ HR stock CAN frames, ECU signal metadata,
+# derived formulas, and platform variants.
+#
+# Combined with patches/can-telemetry-schema.json by
+# tools/logs/build_telemetry_def.py into defs/telemetry/vq-telemetry-def.json
+# (schema = "nulz.telemetry.v1").
+
+[meta]
+id = "nulz.vq.can_v3"
+display_name = "VQ HR CAN Telemetry v3 (0x6F0..0x6F9 + Stock Nissan CAN)"
+transport = "can"
+byte_order = "big"
+
+# ---------------------------------------------------------------------------
+# ECU Telemetry v3 signal enrichments (alias, standard semantics, codec overrides)
+# ---------------------------------------------------------------------------
+
+[ecu_signal_overrides.bfs]
+alias = "bfs"
+semantics = ["engine_load"]
+
+[ecu_signal_overrides.normalized_load]
+alias = "eng_load"
+semantics = ["engine_load"]
+
+[ecu_signal_overrides.apc_command]
+alias = "apc"
+
+[ecu_signal_overrides.final_timing]
+alias = "ign"
+semantics = ["ignition_timing"]
+
+[ecu_signal_overrides.knock_timing_state]
+alias = "knock_ret"
+semantics = ["knock_retard"]
+
+[ecu_signal_overrides.maf_total]
+alias = "maf_total"
+semantics = ["maf_total"]
+
+[ecu_signal_overrides.throttle_target_channel_0]
+alias = "thr_tgt1"
+
+[ecu_signal_overrides.absolute_throttle]
+alias = "tps"
+semantics = ["throttle_pos"]
+
+[ecu_signal_overrides.knock_count_latched]
+alias = "knock_cnt"
+semantics = ["knock_count"]
+
+[ecu_signal_overrides.injection_0]
+alias = "inj0"
+
+[ecu_signal_overrides.injection_1]
+alias = "inj1"
+
+[ecu_signal_overrides.rolling_launch_phase]
+semantics = ["launch_control_phase"]
+
+[ecu_signal_overrides.measured_afr_b1]
+alias = "afr1"
+semantics = ["afr_b1"]
+
+[ecu_signal_overrides.measured_afr_b2]
+alias = "afr2"
+semantics = ["afr_b2"]
+
+[ecu_signal_overrides.af_state_factor]
+alias = "af_state"
+
+[ecu_signal_overrides.active_map_index]
+# Keep wire 0..4 index as canonical active_map_index for Live Tuning context;
+# 1-based display map number (1..5) is emitted as derived channel selected_map.
+semantics = ["active_map_slot"]
+codec = { kind = "linear", factor = 1.0, offset = 0.0 }
+unit = "idx"
+label = "Active map slot index"
+
+[ecu_signal_overrides.intake_cvtc_target]
+alias = "cvtc_in_tgt"
+
+[ecu_signal_overrides.intake_cvtc_actual_b1]
+alias = "cvtc_in1"
+
+[ecu_signal_overrides.intake_cvtc_actual_b2]
+alias = "cvtc_in2"
+
+[ecu_signal_overrides.exhaust_cvtc_target]
+alias = "cvtc_ex_tgt"
+
+[ecu_signal_overrides.exhaust_cvtc_actual_b1]
+alias = "cvtc_ex1"
+
+[ecu_signal_overrides.exhaust_cvtc_actual_b2]
+alias = "cvtc_ex2"
+
+[ecu_signal_overrides.intake_cvtc_duty_b1]
+alias = "cvtc_duty1"
+
+[ecu_signal_overrides.intake_cvtc_duty_b2]
+alias = "cvtc_duty2"
+
+[ecu_signal_overrides.maf_b1]
+alias = "mafb1"
+
+[ecu_signal_overrides.maf_b2]
+alias = "mafb2"
+
+[ecu_signal_overrides.stft_b1]
+alias = "stft1"
+semantics = ["stft_b1"]
+
+[ecu_signal_overrides.stft_b2]
+alias = "stft2"
+semantics = ["stft_b2"]
+
+[ecu_signal_overrides.iat]
+alias = "iat"
+semantics = ["intake_air_temp"]
+
+[ecu_signal_overrides.oil_temperature_did_source]
+alias = "oil_t"
+semantics = ["oil_temp"]
+
+[ecu_signal_overrides.battery_voltage]
+alias = "vbat"
+semantics = ["battery_voltage"]
+
+[ecu_signal_overrides.ltft_b1]
+alias = "ltft1"
+semantics = ["ltft_b1"]
+
+[ecu_signal_overrides.ltft_b2]
+alias = "ltft2"
+semantics = ["ltft_b2"]
+
+# ---------------------------------------------------------------------------
+# Stock Nissan / Infiniti powertrain & chassis CAN frames
+# ---------------------------------------------------------------------------
+
+[[stock_frames]]
+id = "stock_0x002_steering"
+can_id = 0x002
+dlc_min = 3
+[[stock_frames.signals]]
+key = "steering_angle_deg"
+offset = 0
+width = 2
+byte_order = "little"
+signed = true
+codec = { kind = "linear", factor = 0.1 }
+channel = { label = "Steering angle", unit = "deg", group = "Vehicle dynamics", digits = 1, alias = "steer", semantics = ["steering_angle"], description = "Steering wheel angle from frame 0x002 bytes 0..1 (s16le * 0.1 deg)." }
+[[stock_frames.signals]]
+key = "steering_rate_raw"
+offset = 2
+width = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Steering rate", unit = "raw", group = "Vehicle dynamics", digits = 0, description = "Steering angular rate byte from frame 0x002 byte 2." }
+
+[[stock_frames]]
+id = "stock_0x160_torque_limit"
+can_id = 0x160
+dlc_min = 3
+[[stock_frames.signals]]
+key = "can_limited_request"
+bit_offset = 0
+bit_length = 12
+codec = { kind = "linear", factor = 1.0, invalid_raw = [4095] }
+channel = { label = "CAN limited request word", unit = "cnt", group = "Torque", digits = 0 }
+[[stock_frames.signals]]
+key = "can_parallel_torque"
+bit_offset = 12
+bit_length = 12
+codec = { kind = "linear", factor = 1.0, invalid_raw = [4095] }
+channel = { label = "CAN parallel torque word", unit = "cnt", group = "Torque", digits = 0 }
+
+[[stock_frames]]
+id = "stock_0x174_tcm_gear"
+can_id = 0x174
+dlc_min = 4
+[[stock_frames.signals]]
+key = "tcm_word_a"
+bit_offset = 0
+bit_length = 12
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM word A", unit = "cnt", group = "Transmission", digits = 0 }
+[[stock_frames.signals]]
+key = "tcm_word_b"
+bit_offset = 12
+bit_length = 12
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM word B", unit = "cnt", group = "Transmission", digits = 0 }
+[[stock_frames.signals]]
+key = "tcm_target_gear"
+bit_offset = 24
+bit_length = 4
+codec = { kind = "linear", factor = 1.0, valid_range = [1, 7] }
+channel = { label = "TCM target gear", unit = "gear", group = "Transmission", digits = 0, semantics = ["gear_target"] }
+[[stock_frames.signals]]
+key = "tcm_gear"
+bit_offset = 28
+bit_length = 4
+codec = { kind = "linear", factor = 1.0, valid_range = [1, 7] }
+channel = { label = "TCM gear", unit = "", group = "Transmission", digits = 0, alias = "gear", semantics = ["gear_current"], description = "Current gear reported by the TCM in the low nibble of frame 0x174 byte 3 (high nibble carries target shift gear)." }
+[[stock_frames.signals]]
+key = "tcm_status"
+bit_offset = 32
+bit_length = 3
+dlc_min = 5
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM status", unit = "code", group = "Transmission", digits = 0 }
+
+[[stock_frames]]
+id = "stock_0x176_tcm_speeds"
+can_id = 0x176
+dlc_min = 4
+[[stock_frames.signals]]
+key = "tcm_output_speed"
+offset = 0
+width = 2
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM output speed", unit = "cnt", group = "Transmission", digits = 0 }
+[[stock_frames.signals]]
+key = "tcm_turbine_speed"
+offset = 2
+width = 2
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM turbine speed", unit = "cnt", group = "Transmission", digits = 0 }
+
+[[stock_frames]]
+id = "stock_0x177_tcm_shift"
+can_id = 0x177
+dlc_min = 6
+[[stock_frames.signals]]
+key = "tcm_gear_phase"
+bit_offset = 21
+bit_length = 3
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM gear phase", unit = "index", group = "Transmission", digits = 0 }
+[[stock_frames.signals]]
+key = "tcm_reduction"
+offset = 4
+width = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM reduction byte", unit = "cnt", group = "Transmission", digits = 0 }
+[[stock_frames.signals]]
+key = "tcm_shift_flag"
+bit_offset = 40
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM shift override flag", unit = "", group = "Transmission", digits = 0 }
+[[stock_frames.signals]]
+key = "tcm_shift_raw"
+bit_offset = 41
+bit_length = 4
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "TCM shift nibble", unit = "index", group = "Transmission", digits = 0 }
+
+[[stock_frames]]
+id = "stock_0x180_ecm_rpm_torque"
+can_id = 0x180
+dlc_min = 2
+[[stock_frames.signals]]
+key = "rpm"
+offset = 0
+width = 2
+codec = { kind = "linear", factor = 0.125, invalid_raw = [65535] }
+channel = { label = "Engine speed", unit = "RPM", group = "Engine", digits = 0, alias = "rpm", semantics = ["engine_speed"], description = "Engine speed measured from crank events, carried on stock CAN frame 0x180 at 0.125 RPM per count (raw / 8)." }
+[[stock_frames.signals]]
+key = "stock_rpm"
+offset = 0
+width = 2
+codec = { kind = "linear", factor = 0.125, invalid_raw = [65535] }
+channel = { label = "Stock CAN RPM", unit = "RPM", group = "Stock CAN", digits = 0, alias = "can_rpm", semantics = ["engine_speed"], description = "Engine speed from stock CAN frame 0x180 at 0.125 RPM per count (raw / 8)." }
+[[stock_frames.signals]]
+key = "can_actual_torque"
+bit_offset = 16
+bit_length = 12
+dlc_min = 5
+codec = { kind = "linear", factor = 1.0, invalid_raw = [4095] }
+channel = { label = "CAN actual torque word", unit = "cnt", group = "Torque", digits = 0 }
+[[stock_frames.signals]]
+key = "can_request"
+bit_offset = 28
+bit_length = 12
+dlc_min = 5
+codec = { kind = "linear", factor = 1.0, invalid_raw = [4095] }
+channel = { label = "CAN pre-limiter request word", unit = "cnt", group = "Torque", digits = 0 }
+[[stock_frames.signals]]
+key = "app_180_pct"
+bit_offset = 40
+bit_length = 10
+dlc_min = 7
+codec = { kind = "linear", factor = 0.125 }
+channel = { label = "Accelerator pedal 0x180", unit = "%", group = "Throttle", digits = 1, alias = "app", semantics = ["accel_pedal_pos"], description = "Accelerator pedal position from stock CAN frame 0x180 (10-bit / 8 %)." }
+
+[[stock_frames]]
+id = "stock_0x182_throttle_monitor"
+can_id = 0x182
+dlc_min = 5
+[[stock_frames.signals]]
+key = "throttle_monitor_182"
+offset = 4
+width = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Throttle monitor 0x182", unit = "cnt", group = "Throttle", digits = 0, description = "Throttle monitor byte from stock CAN frame 0x182 byte 4." }
+
+[[stock_frames]]
+id = "stock_0x239_ascd_button"
+can_id = 0x239
+dlc_min = 4
+[[stock_frames.signals]]
+key = "ascd_button"
+offset = 3
+width = 1
+codec = { kind = "enum", values = { "32" = "RELEASE", "16" = "RES", "8" = "SET", "2" = "CANCEL", "1" = "MAIN" }, default = "0x{raw:02X}" }
+channel = { label = "ASCD button", unit = "", group = "Context", digits = 0, kind = "enum", description = "Cruise control (ASCD) switch input from frame 0x239 byte 3: RELEASE, MAIN, SET, RES, or CANCEL." }
+
+[[stock_frames]]
+id = "stock_0x280_vss"
+can_id = 0x280
+dlc_min = 6
+[[stock_frames.signals]]
+key = "vehicle_speed_kmh"
+offset = 4
+width = 2
+codec = { kind = "linear", factor = 0.01, invalid_raw = [65535] }
+channel = { label = "Vehicle speed", unit = "km/h", group = "Vehicle", digits = 1, alias = "vss", semantics = ["vehicle_speed"], description = "Vehicle speed from ABS frame 0x280 at 0.01 km/h per count. Reads 0 below approximately 1.5 km/h." }
+
+[[stock_frames]]
+id = "stock_0x284_front_wheels"
+can_id = 0x284
+dlc_min = 6
+[[stock_frames.signals]]
+key = "wheel_speed_fl_kmh"
+offset = 0
+width = 2
+codec = { kind = "linear", factor = 0.005, invalid_raw = [65535] }
+channel = { label = "Wheel speed FL", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_fl", semantics = ["wheel_speed_fl"], description = "Front-left wheel speed from VDC frame 0x284 bytes 0..1 (u16 / 200 km/h)." }
+[[stock_frames.signals]]
+key = "wheel_speed_fr_kmh"
+offset = 2
+width = 2
+codec = { kind = "linear", factor = 0.005, invalid_raw = [65535] }
+channel = { label = "Wheel speed FR", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_fr", semantics = ["wheel_speed_fr"], description = "Front-right wheel speed from VDC frame 0x284 bytes 2..3 (u16 / 200 km/h)." }
+[[stock_frames.signals]]
+key = "vehicle_speed_284_kmh"
+offset = 4
+width = 2
+codec = { kind = "linear", factor = 0.01, invalid_raw = [65535] }
+channel = { label = "Vehicle speed 0x284", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "vss284" }
+
+[[stock_frames]]
+id = "stock_0x285_rear_wheels"
+can_id = 0x285
+dlc_min = 4
+[[stock_frames.signals]]
+key = "wheel_speed_rl_kmh"
+offset = 0
+width = 2
+codec = { kind = "linear", factor = 0.005, invalid_raw = [65535] }
+channel = { label = "Wheel speed RL", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_rl", semantics = ["wheel_speed_rl"], description = "Rear-left wheel speed from VDC frame 0x285 bytes 0..1 (u16 / 200 km/h)." }
+[[stock_frames.signals]]
+key = "wheel_speed_rr_kmh"
+offset = 2
+width = 2
+codec = { kind = "linear", factor = 0.005, invalid_raw = [65535] }
+channel = { label = "Wheel speed RR", unit = "km/h", group = "Vehicle dynamics", digits = 2, alias = "ws_rr", semantics = ["wheel_speed_rr"], description = "Rear-right wheel speed from VDC frame 0x285 bytes 2..3 (u16 / 200 km/h)." }
+
+[[stock_frames]]
+id = "stock_0x2a0_imu"
+can_id = 0x2A0
+dlc_min = 5
+[[stock_frames.signals]]
+key = "lateral_g"
+offset = 1
+width = 2
+codec = { kind = "linear", factor = -0.005, offset = 163.84 }
+channel = { label = "Lateral G", unit = "g", group = "Vehicle dynamics", digits = 3, alias = "lat_g", semantics = ["lateral_g"], description = "Lateral acceleration from VDC G-sensor frame 0x2A0 bytes 1..2 (g)." }
+[[stock_frames.signals]]
+key = "yaw_rate_deg_s"
+offset = 3
+width = 2
+codec = { kind = "linear", factor = -0.20, offset = 6553.6 }
+channel = { label = "Yaw rate", unit = "deg/s", group = "Vehicle dynamics", digits = 2, alias = "yaw", semantics = ["yaw_rate"], description = "Yaw rate from VDC gyro frame 0x2A0 bytes 3..4 (deg/s)." }
+
+[[stock_frames]]
+id = "stock_0x2b4_brake_pressure"
+can_id = 0x2B4
+dlc_min = 2
+[[stock_frames.signals]]
+key = "brake_pressure_raw"
+offset = 0
+width = 2
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Brake pressure", unit = "raw", group = "Vehicle dynamics", digits = 0, description = "Master cylinder brake pressure count from VDC frame 0x2B4 bytes 0..1." }
+
+[[stock_frames]]
+id = "stock_0x354_vdc_brake"
+can_id = 0x354
+dlc_min = 7
+[[stock_frames.signals]]
+key = "vdc_status_raw"
+offset = 5
+width = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "VDC status", unit = "raw", group = "Vehicle dynamics", digits = 0, description = "VDC status byte from frame 0x354 byte 5." }
+[[stock_frames.signals]]
+key = "brake_switch"
+bit_offset = 51
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "Brake switch", unit = "", group = "Vehicle dynamics", digits = 0, semantics = ["brake_switch"], description = "Brake pedal switch bit from VDC frame 0x354 byte 6 bit 4." }
+
+[[stock_frames]]
+id = "stock_0x421_selector"
+can_id = 0x421
+dlc_min = 1
+[[stock_frames.signals]]
+key = "gear"
+offset = 0
+width = 1
+codec = { kind = "enum", values = { "0" = "TRANSITION", "8" = "P", "16" = "R", "24" = "N", "32" = "D", "40" = "DS", "128" = "M1", "136" = "M2", "144" = "M3", "152" = "M4", "160" = "M5" }, default = "0x{raw:02X}" }
+channel = { label = "Selector", unit = "", group = "Transmission", digits = 0, kind = "enum", alias = "selector", semantics = ["selector_position"], description = "Selector lever position from frame 0x421: P, R, N, D, DS, or manual gears M1..M5." }
+
+[[stock_frames]]
+id = "stock_0x551_coolant_status"
+can_id = 0x551
+dlc_min = 4
+[[stock_frames.signals]]
+key = "coolant_551_c"
+offset = 0
+width = 1
+codec = { kind = "linear", factor = 1.0, offset = -40.0 }
+channel = { label = "Coolant temperature", unit = "degC", group = "Temperatures", digits = 0, alias = "ect551", semantics = ["coolant_temp"], description = "Engine coolant temperature from stock CAN frame 0x551 byte 0 (raw - 40 degC)." }
+[[stock_frames.signals]]
+key = "coolant"
+offset = 0
+width = 1
+codec = { kind = "linear", factor = 1.0, offset = -40.0 }
+channel = { label = "Coolant temperature", unit = "degC", group = "Temperatures", digits = 0, alias = "ect", semantics = ["coolant_temp"], description = "Engine coolant temperature from stock CAN frame 0x551 byte 0 (raw - 40 degC)." }
+[[stock_frames.signals]]
+key = "mil_on_551"
+bit_offset = 26
+bit_length = 1
+codec = { kind = "linear", factor = 1.0 }
+channel = { label = "MIL active", unit = "", group = "Diagnostics", digits = 0, description = "Malfunction indicator lamp state from stock CAN frame 0x551 byte 3 bit 5." }
+[[stock_frames.signals]]
+key = "dashboard_state"
+offset = 5
+width = 1
+dlc_min = 6
+codec = { kind = "enum", values = { "2" = "STOCK", "66" = "ASCD STATE 4", "82" = "ASCD STATE 5", "98" = "ASCD STATE 6", "114" = "ASCD STATE 7" }, default = "0x{raw:02X}" }
+channel = { label = "Dashboard state", unit = "", group = "Context", digits = 0, kind = "enum", description = "ASCD lamp state sent by the ECU to the combination meter in frame 0x551 byte 5." }
+
+# ---------------------------------------------------------------------------
+# Declarative derived channels (evaluated by shared nulz_telemetry.DerivedEngine)
+# ---------------------------------------------------------------------------
+
+[[derived]]
+key = "tcm_speed_ratio"
+formula = "if(tcm_turbine_speed > 0, tcm_output_speed / tcm_turbine_speed, null)"
+channel = { label = "TCM output / turbine ratio", unit = "ratio", group = "Transmission", digits = 4 }
+
+[[derived]]
+key = "tcm_shift_code"
+formula = "if(tcm_shift_flag != 0, 15, tcm_shift_raw)"
+channel = { label = "TCM shift code", unit = "index", group = "Transmission", digits = 0 }
+
+[[derived]]
+key = "selected_map"
+formula = "if(active_map_index >= 0 and active_map_index < 5, active_map_index + 1, 1)"
+channel = { label = "Selected map", unit = "", group = "Context", digits = 0, alias = "map", description = "Map slot selected through the ASCD switch (Maps 1..5)." }
+
+[[derived]]
+key = "injection_average_ms"
+formula = "(injection_0 + injection_1) * 0.5"
+channel = { label = "Injection pulse avg", unit = "ms", group = "Injection", digits = 2, alias = "inj", description = "Mean of calculated injection pulses in ms: compensated software commands, not measured injector-open times." }
+
+[[derived]]
+key = "target_afr"
+formula = "if(af_state_factor > 0.0, 14.7 / af_state_factor, null)"
+channel = { label = "Target AFR", unit = "AFR", group = "Air and fuel", digits = 2, alias = "tgt_afr", semantics = ["target_afr"], description = "Commanded target AFR derived from af_state_factor (14.7 / af_state_factor)." }
+
+[[derived]]
+key = "lambda_error_b1_pct"
+formula = "if(target_afr > 0.0, ((measured_afr_b1 / target_afr) - 1.0) * 100.0, null)"
+channel = { label = "Lambda error B1", unit = "%", group = "Air and fuel", digits = 1, alias = "lam_err1", description = "Bank 1 closed-loop AFR error relative to target_afr (%)." }
+
+[[derived]]
+key = "lambda_error_b2_pct"
+formula = "if(target_afr > 0.0, ((measured_afr_b2 / target_afr) - 1.0) * 100.0, null)"
+channel = { label = "Lambda error B2", unit = "%", group = "Air and fuel", digits = 1, alias = "lam_err2", description = "Bank 2 closed-loop AFR error relative to target_afr (%)." }
+
+[[derived]]
+key = "total_fuel_trim_b1_pct"
+formula = "stft_b1 + ltft_b1"
+channel = { label = "Total fuel trim B1", unit = "%", group = "Fuel trims", digits = 1, alias = "trim1", semantics = ["total_fuel_trim_b1"], description = "Bank 1 combined short-term and long-term fuel trim (%)." }
+
+[[derived]]
+key = "total_fuel_trim_b2_pct"
+formula = "stft_b2 + ltft_b2"
+channel = { label = "Total fuel trim B2", unit = "%", group = "Fuel trims", digits = 1, alias = "trim2", semantics = ["total_fuel_trim_b2"], description = "Bank 2 combined short-term and long-term fuel trim (%)." }
+
+[[derived]]
+key = "idc_b1_pct"
+formula = "injection_0 * stock_rpm / 1200.0"
+channel = { label = "Injector duty B1", unit = "%", group = "Injection", digits = 1, alias = "idc1", description = "Bank 1 estimated injector duty cycle from injection_0 and RPM (%)." }
+
+[[derived]]
+key = "idc_b2_pct"
+formula = "injection_1 * stock_rpm / 1200.0"
+channel = { label = "Injector duty B2", unit = "%", group = "Injection", digits = 1, alias = "idc2", description = "Bank 2 estimated injector duty cycle from injection_1 and RPM (%)." }
+
+[[derived]]
+key = "rear_wheel_slip_pct"
+formula = "if((wheel_speed_fl_kmh + wheel_speed_fr_kmh) * 0.5 < 5.0, 0.0, (((wheel_speed_rl_kmh + wheel_speed_rr_kmh) * 0.5 - (wheel_speed_fl_kmh + wheel_speed_fr_kmh) * 0.5) / ((wheel_speed_fl_kmh + wheel_speed_fr_kmh) * 0.5)) * 100.0)"
+channel = { label = "Rear wheel slip", unit = "%", group = "Vehicle dynamics", digits = 1, alias = "slip", description = "Rear-to-front average wheel speed slip ratio (%)." }
+
+[[derived]]
+key = "longitudinal_g"
+formula = "ema(clamp(deriv(vehicle_speed_kmh, 0.1) / 35.30394, -3.0, 3.0), 0.12)"
+channel = { label = "Longitudinal G", unit = "g", group = "Vehicle dynamics", digits = 3, alias = "lon_g", semantics = ["longitudinal_g"], description = "Smoothed longitudinal acceleration derived from vehicle speed rate of change (g)." }
