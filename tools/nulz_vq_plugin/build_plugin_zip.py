@@ -55,8 +55,9 @@ DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
     ("patches/can-telemetry-schema.json", "data/can-telemetry-schema.json"),
     ("patches/can-telemetry-watch-catalog.json", "data/can-telemetry-watch-catalog.json"),
 )
-ROM_DEFS_REPO_REL = "defs/vq-rom-defs.json"
+ROM_DEFS_REPO_REL = "defs/rom-defs"
 ROM_DEFS_ZIP_DIR = "data/rom-defs"
+ROM_DEFS_INDEX_NAME = "index.json"
 
 _REWRITE_FROM_DOT = re.compile(r"^(\s*)from tools\.hitachi_flasher\.([A-Za-z0-9_]+)\b", re.MULTILINE)
 _REWRITE_FROM_ROOT = re.compile(r"^(\s*)from tools\.hitachi_flasher import\b", re.MULTILINE)
@@ -150,8 +151,80 @@ def _load_rom_layout_map(repo_root: Path) -> dict[str, str]:
     return mapping
 
 
+def _validate_shard_filename(raw: object, *, field_name: str) -> str:
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError(f"sharded index {field_name} must be a non-empty filename string")
+    name = raw.strip()
+    if (
+        "/" in name
+        or "\\" in name
+        or name in (".", "..")
+        or ".." in name
+        or name.startswith("._")
+        or not name.endswith(".json")
+    ):
+        raise ValueError(
+            f"sharded index {field_name} must be a plain .json filename, got {raw!r}"
+        )
+    return name
+
+
+def _collect_sharded_rom_defs(rom_defs_dir: Path) -> list[tuple[str, bytes]]:
+    """Collect ``defs/rom-defs/index.json`` and its referenced shards into ``data/rom-defs/``."""
+    index_path = rom_defs_dir / ROM_DEFS_INDEX_NAME
+    if index_path.is_symlink() or not index_path.is_file():
+        raise FileNotFoundError(
+            f"sharded ROM definitions directory {rom_defs_dir} is missing {ROM_DEFS_INDEX_NAME}"
+        )
+    index_bytes = index_path.read_bytes()
+    doc = json.loads(index_bytes.decode("utf-8"))
+    if not isinstance(doc, dict) or doc.get("pack_format") != "sharded-v1":
+        raise ValueError(
+            f"invalid sharded ROM definitions index in {index_path} (expected pack_format='sharded-v1')"
+        )
+    raw_shards = doc.get("shards")
+    if not isinstance(raw_shards, list) or not raw_shards:
+        raise ValueError(f"sharded index {index_path} contains no 'shards' entries")
+
+    referenced: list[str] = []
+    seen: set[str] = set()
+    for idx, entry in enumerate(raw_shards):
+        if not isinstance(entry, dict):
+            raise ValueError(f"{index_path}: shards[{idx}] must be an object")
+        fname = _validate_shard_filename(entry.get("file"), field_name=f"shards[{idx}].file")
+        if fname in seen:
+            raise ValueError(f"{index_path}: duplicate shard file {fname!r}")
+        seen.add(fname)
+        referenced.append(fname)
+
+    sup_raw = doc.get("supersessions_file")
+    if sup_raw is not None:
+        sup_name = _validate_shard_filename(sup_raw, field_name="supersessions_file")
+        if sup_name in seen:
+            raise ValueError(f"{index_path}: supersessions_file {sup_name!r} collides with shard")
+        seen.add(sup_name)
+        referenced.append(sup_name)
+
+    out: list[tuple[str, bytes]] = [(f"{ROM_DEFS_ZIP_DIR}/{ROM_DEFS_INDEX_NAME}", index_bytes)]
+    for fname in sorted(referenced):
+        src = rom_defs_dir / fname
+        if src.is_symlink() or not src.is_file():
+            raise FileNotFoundError(
+                f"sharded ROM definitions file {fname!r} referenced by {index_path} is missing"
+            )
+        out.append((f"{ROM_DEFS_ZIP_DIR}/{fname}", src.read_bytes()))
+    return out
+
+
+def _collect_rom_defs(rom_defs_path: Path, *, repo_root: Path) -> list[tuple[str, bytes]]:
+    """Package ROM definitions from a sharded directory or legacy single JSON file."""
+    if rom_defs_path.is_dir():
+        return _collect_sharded_rom_defs(rom_defs_path)
+    return _split_rom_defs(rom_defs_path, repo_root=repo_root)
+
+
 def _split_rom_defs(rom_defs_path: Path, *, repo_root: Path) -> list[tuple[str, bytes]]:
-    """Split ``defs/vq-rom-defs.json`` into per-layout ``data/rom-defs/*.romdef.json`` members."""
+    """Split a legacy single-file ROM defs JSON into ``data/rom-defs/`` members."""
     doc = json.loads(rom_defs_path.read_text(encoding="utf-8"))
     if not isinstance(doc, dict):
         raise ValueError(f"invalid ROM definitions root in {rom_defs_path}")
@@ -275,9 +348,9 @@ def build_plugin_archive(
             raise FileNotFoundError(f"required data-pack asset missing: {src}")
         entries.append((zip_rel, src.read_bytes()))
     rom_defs_src = rroot / ROM_DEFS_REPO_REL
-    if rom_defs_src.is_symlink() or not rom_defs_src.is_file():
+    if rom_defs_src.is_symlink() or not rom_defs_src.exists():
         raise FileNotFoundError(f"required data-pack asset missing: {rom_defs_src}")
-    entries.extend(_split_rom_defs(rom_defs_src, repo_root=rroot))
+    entries.extend(_collect_rom_defs(rom_defs_src, repo_root=rroot))
 
     # Enforce deterministic order and PluginHost safety caps before writing.
     entries.sort(key=lambda item: item[0])

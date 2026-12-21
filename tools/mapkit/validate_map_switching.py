@@ -17,6 +17,7 @@ from tools.mapkit import (
     build_rom_defs,
     definition_model,
     launch_control as launch_projection,
+    rom_defs_pack,
 )
 
 
@@ -154,20 +155,14 @@ def validate():
                     f"JSON definition lacks {name} at {address:#x}"
                 )
 
-    pack_path = ROOT / "defs" / "vq-rom-defs.json"
-    pack = json.loads(pack_path.read_text(encoding="utf-8"))
-    if any(
-        entry.get("rom_id", {}).get("xmlid") == "JK08A-MS5"
-        for entry in pack.get("roms", ())
-    ):
+    pack_path = ROOT / "defs" / "rom-defs"
+    pack = rom_defs_pack.load_resolved_pack(pack_path)
+    if "JK08A-MS5" in pack:
         raise ValueError("JSON definition pack contains a separate MS5 identity")
-    tracked_rom = next(
-        (entry for entry in pack["roms"] if entry["rom_id"]["xmlid"] == layout.rom),
-        None,
-    )
-    if tracked_rom != rom_json:
+    tracked_rom = pack.get(layout.rom)
+    if tracked_rom is None or rom_defs_pack.unfreeze(tracked_rom) != rom_json:
         raise ValueError(
-            "tracked defs/vq-rom-defs.json JK08A entry differs from the projection"
+            "tracked defs/rom-defs JK08A entry differs from the projection"
         )
 
     return {

@@ -317,9 +317,9 @@ def validate_manifest_completeness(manifest_paths=None, registry=DEFAULT_IMAGE_R
     if identity_path.is_file():
         with identity_path.open("rb") as source:
             identities = tomllib.load(source).get("rom", {})
-    pack_path = ROOT / "defs" / "vq-rom-defs.json"
+    pack_path = ROOT / "defs" / "rom-defs"
     pack_roms = {}
-    if pack_path.is_file():
+    if pack_path.exists():
         try:
             pack_roms = rom_defs_pack.load_resolved_pack(pack_path)
         except (OSError, json.JSONDecodeError, ValueError) as error:
@@ -344,7 +344,7 @@ def validate_manifest_completeness(manifest_paths=None, registry=DEFAULT_IMAGE_R
             declared_def = manifest.get("definition_pack") or manifest.get("published_definition")
             if not declared_def:
                 errors.append(
-                    f"{rel}: {rom} is present in defs/vq-rom-defs.json but neither definition_pack nor published_definition is declared"
+                    f"{rel}: {rom} is present in defs/rom-defs but neither definition_pack nor published_definition is declared"
                 )
         dtc_candidate = ROOT / "defs" / "registries" / f"{rom}.dtc.csv"
         if dtc_candidate.is_file() and "dtc" not in manifest:

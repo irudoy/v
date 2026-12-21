@@ -15,11 +15,11 @@ import pytest
 
 from patches import live_tuning as lt_patch
 from tools.logs import live_tuning_protocol as ltp
-from tools.mapkit import build_rom_defs
+from tools.mapkit import build_rom_defs, rom_defs_pack
 
 
 ROOT = Path(__file__).resolve().parents[2]
-ROM_DEFS_PATH = ROOT / "defs" / "vq-rom-defs.json"
+ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
 
 
 # ---------------------------------------------------------------------------
@@ -361,14 +361,13 @@ class _ModelTransport:
 
 
 def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
-    pack = json.loads(ROM_DEFS_PATH.read_text(encoding="utf-8"))
-    by_rom = build_rom_defs.resolve_pack_roms(pack)
+    by_rom = rom_defs_pack.load_resolved_pack(ROM_DEFS_PATH)
 
-    jk_entry = by_rom["JK08A"]
+    jk_entry = rom_defs_pack.unfreeze(by_rom["JK08A"])
     assert jk_entry["live_tuning"]["config_addr"] == lt_patch.JK08A_CONFIG_ADDR
     assert jk_entry["live_tuning"]["pool_size"] == lt_patch.JK08A_POOL_SIZE
 
-    me3b_entry = by_rom["1ME3B"]
+    me3b_entry = rom_defs_pack.unfreeze(by_rom["1ME3B"])
     meta = me3b_entry["live_tuning"]
     assert meta["protocol"] == "vq_ramtune_v1"
     assert meta["config_addr"] == lt_patch.ME3B_CONFIG_ADDR
@@ -488,8 +487,7 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
 
 
 def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
-    pack = json.loads(ROM_DEFS_PATH.read_text(encoding="utf-8"))
-    by_rom = build_rom_defs.resolve_pack_roms(pack)
+    by_rom = rom_defs_pack.load_resolved_pack(ROM_DEFS_PATH)
 
     jk_dtcs = {
         tbl["name"]: tbl
@@ -506,7 +504,7 @@ def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
         assert len(tbl["states"]) == 2
         seg_lists = [state.get("segments") for state in tbl["states"]]
         if any(seg_lists):
-            assert all(isinstance(segs, list) and len(segs) >= 2 for segs in seg_lists)
+            assert all(isinstance(segs, (list, tuple)) and len(segs) >= 2 for segs in seg_lists)
             assert [s["address"] for s in seg_lists[0]] == [s["address"] for s in seg_lists[1]]
             for segs in seg_lists:
                 assert all(seg["data_hex"].strip() for seg in segs)

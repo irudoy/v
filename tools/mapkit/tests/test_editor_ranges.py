@@ -156,8 +156,8 @@ def test_editor_without_runtime_uses_stock_checksum_domain():
 
 @pytest.fixture(scope="module")
 def rom_defs_pack():
-    raw = json.loads((ROOT / "defs/vq-rom-defs.json").read_text(encoding="utf-8"))
-    return build_rom_defs.resolve_pack_roms(raw)
+    from tools.mapkit import rom_defs_pack as _rdp
+    return _rdp.load_resolved_pack(ROOT / "defs/rom-defs")
 
 
 @pytest.mark.parametrize("rom", definition_targets.registered_targets())

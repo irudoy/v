@@ -66,7 +66,7 @@ Exclusions:
 - graphify is not connected. [Commands](#12-commands) and
   [Access guard](#15-access-guard) list the mechanisms `kb` takes over from
   it.
-- `defs/vq-rom-defs.json` and the host decoder
+- `defs/rom-defs/` and the host decoder
   stay generated files that anyone may read; `kb` does not replace them.
 
 ## 2. Terms
@@ -2003,7 +2003,7 @@ read = "guarded"
   complete run and supplies no reproduction evidence.
 - No projection is edited by hand: the access guard refuses the edit and the
   check reports the difference.
-- Editor definitions (`defs/vq-rom-defs.json`)
+- Editor definitions (`defs/rom-defs/`)
   and the host decoder are `open`. Ledgers and registries whose facts live in
   `kb/` are `guarded`.
 - A projection without consumers is removed.

@@ -4,7 +4,7 @@ Compiles calibration-layer graph facts (Memgraph), projected DTC registries
 (``defs/registries/<rom>.dtc.csv``), and presentation overrides
 (``defs/<rom>.overrides.toml``) into a validated ``TargetDefinitionModel``
 consumed by ``tools/mapkit/build_rom_defs.py`` to generate
-``defs/vq-rom-defs.json``.
+``defs/rom-defs/``.
 """
 
 import copy

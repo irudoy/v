@@ -66,7 +66,7 @@ labels when the stock reader selects a different grid.
 
 ## Generated editor definitions
 
-Generate the `defs/vq-rom-defs.json` pack and map ledger for every registered ROM:
+Generate the `defs/rom-defs/` pack and map ledger for every registered ROM:
 
 ```bash
 make defs-generate
@@ -76,7 +76,7 @@ make defs-generate
 `defs/rom-identities.toml`, reuses each canonical graph projection, builds each
 ROM via `definition_model.build_target_model()`, deduplicates identical table
 sets across exact-code siblings with single-hop `inherits_tables_from`, and
-validates every target before writing `defs/vq-rom-defs.json`.
+validates every target before writing `defs/rom-defs/`.
 The generator validates the selected ROM identity, inheritance or relocated
 projection hashes, canonical graph facts, definition gate, applicable target
 DTC storage, presentation schema, and each capability enabled for a relocated
@@ -87,9 +87,9 @@ Target-specific wording uses only the explicit
 are preserved verbatim.
 
 Change the tracked canonical source layer or target identity and run the
-generator again instead of editing `defs/vq-rom-defs.json` directly.
+generator again instead of editing `defs/rom-defs/` directly.
 
-For a runtime target, every writable extent in `defs/vq-rom-defs.json` must fit
+For a runtime target, every writable extent in `defs/rom-defs/` must fit
 a builder calibration range or a Rolling Launch or Rotational Idle
 configuration record transferred in a build profile. The generator checks
 complete table, axis, switch, mirror, and bitwise-switch extents before writing
@@ -99,7 +99,7 @@ editor support alone takes its writable window from the stock calibration
 SUM16 domain, with the identity and checksum fields excluded.
 
 An axis outside that storage, including the load axis of Engine Torque Surface,
-uses fixed read-only labels in `defs/vq-rom-defs.json`.
+uses fixed read-only labels in `defs/rom-defs/`.
 The labels are calculated from the selected ROM's SHA-bound stock bytes with
 the reviewed axis expression. They carry no writable ROM address and retain any
 applicable Logger binding. The artifact tests compare the labels against each
@@ -134,7 +134,7 @@ uv run python tools/mapkit/presentation_audit.py
 `make check` runs the same audit as `--check`, which prints one status line and
 fails on the same violations.
 
-Validate the live graph model against `defs/vq-rom-defs.json` without writing a ROM:
+Validate the live graph model against `defs/rom-defs/` without writing a ROM:
 
 ```bash
 uv run python tools/mapkit/validate_map_switching.py
@@ -148,7 +148,7 @@ ROM:
 uv run python tools/mapkit/definition_projections.py --check
 ```
 
-Compare `defs/vq-rom-defs.json`, the canonical map ledger, and projected DTC
+Compare `defs/rom-defs/`, the canonical map ledger, and projected DTC
 registries with the production renderers without replacing existing outputs:
 
 ```bash
@@ -225,7 +225,7 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
   address bounds are validated before emission.
 - Relocated definitions retain canonical provenance while applying only
   explicit target-address bindings.
-- `defs/vq-rom-defs.json` renders directly from the validated
+- `defs/rom-defs/` renders directly from the validated
   `TargetDefinitionModel`.
 - Single-cell (`1x1`) calibration scalars emit as native `1D` parameters with
   no synthetic axis (`x_axis = null, y_axis = null`).
@@ -244,7 +244,7 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
   `telemetry_unavailable` list of the target address profile: the target
   encodes such a field from a cleared zero source, so the channel reads zero
   there.
-- Canonical category paths use ` / ` internally and in `defs/vq-rom-defs.json`.
+- Canonical category paths use ` / ` internally and in `defs/rom-defs/`.
 - Map slots remain in their canonical functional categories and use the slot
   number in the editor name; each target retains its own ROM identity.
 - `presentation.default_emit` sets default visibility, and `emit = false` hides

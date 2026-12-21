@@ -5,7 +5,7 @@ annotation_source = "ey00e L0 kb bindings (exact-code sibling of EY00E), JK08A r
 image_registry = "rom-images/roms.csv"
 identity_registry = "defs/rom-identities.toml"
 dtc = "defs/registries/EY02E.dtc.csv"
-definition_pack = "defs/vq-rom-defs.json"
+definition_pack = "defs/rom-defs"
 checksum_registry = "patches/checksum-layouts.toml"
 
 [architecture]

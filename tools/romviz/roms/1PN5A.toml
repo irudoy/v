@@ -5,7 +5,7 @@ annotation_source = "1pn5a L0 kb bindings, JK08A reviewed relocation projection,
 image_registry = "rom-images/roms.csv"
 identity_registry = "defs/rom-identities.toml"
 dtc = "defs/registries/1PN5A.dtc.csv"
-definition_pack = "defs/vq-rom-defs.json"
+definition_pack = "defs/rom-defs"
 checksum_registry = "patches/checksum-layouts.toml"
 
 [architecture]

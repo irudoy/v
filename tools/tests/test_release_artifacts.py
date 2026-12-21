@@ -29,9 +29,14 @@ def repository(tmp_path):
 
 def test_definitions_package_contains_exact_committed_files(repository):
     root, git = repository
-    (root / "defs").mkdir()
+    (root / "defs" / "rom-defs").mkdir(parents=True)
     definitions = {
-        "defs/vq-rom-defs.json": b'{"schema_version": 1, "roms": []}\n',
+        "defs/rom-defs/index.json": (
+            b'{"schema_version": 1, "pack_format": "sharded-v1", '
+            b'"shards": [{"file": "7mfk.romdef.json", "roms": ["JK08A"]}], '
+            b'"roms": {"JK08A": {"shard": "7mfk.romdef.json"}}}\n'
+        ),
+        "defs/rom-defs/7mfk.romdef.json": b'{"schema_version": 1, "roms": []}\n',
         "defs/README.md": b"Definition documentation\n",
     }
     for name, data in definitions.items():
@@ -40,8 +45,8 @@ def test_definitions_package_contains_exact_committed_files(repository):
     git("-c", "core.autocrlf=false", "add", "defs")
     git("commit", "-qm", "test: add definitions")
     sha = git("rev-parse", "HEAD")
-    (root / "defs/vq-rom-defs.json").write_text("local changes", encoding="utf-8")
-    (root / "defs/local.json").write_text("{}", encoding="utf-8")
+    (root / "defs/rom-defs/7mfk.romdef.json").write_text("local changes", encoding="utf-8")
+    (root / "defs/rom-defs/local.romdef.json").write_text("{}", encoding="utf-8")
 
     archive = package_defs.build_package(root / "out/defs.zip", root=root)
     other = package_defs.build_package(root / "other.zip", root=root)

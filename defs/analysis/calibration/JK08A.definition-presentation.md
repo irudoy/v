@@ -2,7 +2,7 @@
 
 ## Purpose
 
-The presentation layer for `defs/vq-rom-defs.json` is `[editor]` of the `7mfk`
+The presentation layer for `defs/rom-defs/` is `[editor]` of the `7mfk`
 tables and axes and `[logparam]` of the `7mfk` RAM in `kb/`, with the default
 visibility, the switches, and the JK08A header metadata of
 `kb/feature/definitions.toml`. `uv run kb project` renders it into
@@ -125,5 +125,5 @@ uv run python tools/mapkit/presentation_audit.py
 uv run pytest -q tools/mapkit/tests
 ```
 
-The generated `defs/vq-rom-defs.json` pack must then be reproduced through
+The generated `defs/rom-defs/` pack must then be reproduced through
 `make defs-generate`; it is not an editable authority.

@@ -199,8 +199,8 @@ def test_published_definition_conflicts_with_a_definition_source(tmp_path):
     manifest = tmp_path / "1ND0A.toml"
     source = model.resolve_manifest("1ND0A").read_text()
     manifest.write_text(source.replace(
-        'definition_pack = "defs/vq-rom-defs.json"\n',
-        'definition_pack = "defs/vq-rom-defs.json"\npublished_definition = "defs/vq-rom-defs.json"\n'))
+        'definition_pack = "defs/rom-defs"\n',
+        'definition_pack = "defs/rom-defs"\npublished_definition = "defs/rom-defs"\n'))
     with pytest.raises(model.ModelError, match="published_definition conflicts"):
         model._load_manifest(manifest)
 
@@ -481,7 +481,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
     assert rom["registry"]["note"].startswith("owned bench read")
     assert rom["layout"] == "1me3b"
     assert rom["family"]["key"] == "sh7059_1me3b"
-    assert rom["published"]["source"] == "defs/vq-rom-defs.json"
+    assert rom["published"]["source"] == "defs/rom-defs"
     assert rom["family"]["fields"]["canonical"] == "1ME3B"
     assert {item["family"] for item in rom["family"]["relationships"]} == {
         "sh7059_1nd", "sh7058_jk78c", "sh7059_1bu4a", "sh7059_1ww3b", "sh7059_1mh2a"}
@@ -505,7 +505,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
         item for item in rom["objects"] if item["label"] == "MAF Factor"
     )
     assert maf_factor["start"] == 0x8965
-    assert maf_factor["source"] == "defs/vq-rom-defs.json"
+    assert maf_factor["source"] == "defs/rom-defs"
     immobilizer = next(
         item
         for item in rom["objects"]
@@ -518,7 +518,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
         if item["label"] == "VVEL Duration Target - Running [stored count]"
     )
     assert running_duration["start"] == 0x17276
-    assert running_duration["source"] == "defs/vq-rom-defs.json"
+    assert running_duration["source"] == "defs/rom-defs"
     assert all(
         item["source"].startswith("defs/registries/1ME3B.dtc.csv:")
         for item in rom["objects"]
@@ -639,7 +639,7 @@ def test_jk78c_model_includes_target_runtime_and_checksum_evidence(rom_models):
 def test_jk08a_publication_names_the_editor_tables_of_its_definition(rom_models):
     rom = rom_models["JK08A"]
 
-    assert rom["published"]["source"] == "defs/vq-rom-defs.json"
+    assert rom["published"]["source"] == "defs/rom-defs"
     names = [entry["name"] for entry in rom["published"]["tables"]["00009a1a"]]
     assert "Map 1 - Ignition Timing Surface - High-Octane State" in names
 
@@ -705,7 +705,7 @@ def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, 
     assert rom["metadata"]["ECU ID"] == f"1{rom_id}"
     assert rom["metadata"]["MCU"] == "SH7059"
     assert maf_factor["start"] == 0x08939
-    assert maf_factor["source"] == "defs/vq-rom-defs.json"
+    assert maf_factor["source"] == "defs/rom-defs"
     assert any(
         item["label"] == "Map 1 - Engine Speed Limit - Fuel Cut Caps"
         and item["start"] == 0x091D2
@@ -807,9 +807,9 @@ def test_relocated_definitions_use_target_map_addresses(
     )
 
     assert intake["start"] == intake_address
-    assert intake["source"] == "defs/vq-rom-defs.json"
+    assert intake["source"] == "defs/rom-defs"
     assert exhaust["start"] == exhaust_address
-    assert exhaust["source"] == "defs/vq-rom-defs.json"
+    assert exhaust["source"] == "defs/rom-defs"
     assert profile["patchStatus"] == "composed"
     assert profile["label"] == "Unified production runtime profile composed allocation"
     assert profile["description"] == (

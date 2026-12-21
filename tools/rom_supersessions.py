@@ -590,7 +590,7 @@ def validate_registry(
 
 
 def export_json(entries: dict[str, Supersession]) -> dict[str, dict]:
-    """Return deterministic JSON projection for ``defs/vq-rom-defs.json``."""
+    """Return deterministic JSON projection for ``defs/rom-defs/``."""
     return {
         source: {
             "source": entry.source,

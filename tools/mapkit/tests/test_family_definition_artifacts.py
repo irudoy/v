@@ -10,8 +10,8 @@ ROMS = ("JK00A", "JK03A", "JK03B", "JK08A")
 
 
 def _rom_defs_pack():
-    raw = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    return {"roms": build_rom_defs.resolve_pack_roms(raw)}
+    from tools.mapkit import rom_defs_pack
+    return {"roms": rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")}
 
 
 def _json_signature(rom_entry):

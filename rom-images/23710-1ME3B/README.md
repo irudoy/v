@@ -94,7 +94,7 @@ the tool boundary are in `../../defs/analysis/calibration/1ME3B.interp.md`.
 
 `../../defs/registries/JK08A-1ME3B.definition-addresses.csv` binds the reviewed `1ND`
 semantic set to this image, and `../../defs/definition-projections.toml`
-publishes the `1ME3B` entry in `../../defs/vq-rom-defs.json` from it. The
+publishes the `1ME3B` entry in `../../defs/rom-defs/` from it. The
 evidence rules, the row counts, the unsupported ignition surfaces, and the
 target-native publication are in `../../defs/README.md`.
 

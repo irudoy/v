@@ -3,18 +3,22 @@
 
 Compiles the registered ROM identities, shared tools/mapkit definition models,
 authoritative checksum layouts, and telemetry channel bindings directly into a
-self-contained ``defs/vq-rom-defs.json`` package (``schema_version = 1``)
-consumed by the project ROM editor.
+sharded ``defs/rom-defs/`` package (``schema_version = 1``,
+``pack_format = "sharded-v1"``) consumed by the project ROM editor.
 """
 
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 from contextlib import nullcontext
 import json
+import os
 from pathlib import Path
 import re
 import sys
+import tempfile
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -41,8 +45,9 @@ from tools.mapkit import (
 
 resolve_pack_roms = rom_defs_pack.resolve_pack_roms
 
-SCHEMA_VERSION = 1
-DEFAULT_OUTPUT = ROOT / "defs/vq-rom-defs.json"
+SCHEMA_VERSION = rom_defs_pack.SCHEMA_VERSION
+SHARDED_PACK_FORMAT = rom_defs_pack.SHARDED_PACK_FORMAT
+DEFAULT_OUTPUT = ROOT / "defs/rom-defs"
 GENERATOR_ID = "tools/mapkit/build_rom_defs.py"
 
 _DTC_SMALL_WORDS: frozenset[str] = frozenset(
@@ -1452,9 +1457,200 @@ def build_pack(*, graph=None, supersessions_path: Path | None = None) -> dict:
     return pack
 
 
+def _load_rom_layout_map(homology_path: Path | None = None) -> dict[str, str]:
+    """Map each ROM xmlid to its layout id from ``rom-images/homology.toml``."""
+    path = (
+        ROOT / "rom-images" / "homology.toml"
+        if homology_path is None
+        else Path(homology_path)
+    )
+    if not path.is_file():
+        return {}
+    doc = tomllib.loads(path.read_text(encoding="utf-8"))
+    mapping: dict[str, str] = {}
+    for family in (doc.get("family") or {}).values():
+        layouts = family.get("layouts") or {}
+        if not isinstance(layouts, dict) or not layouts:
+            continue
+        if len(layouts) == 1:
+            layout_id = str(next(iter(layouts)))
+            for member in family.get("members") or ():
+                mapping[str(member)] = layout_id
+        else:
+            for layout_id, layout_members in layouts.items():
+                members = (
+                    (layout_members,)
+                    if isinstance(layout_members, str)
+                    else tuple(layout_members)
+                )
+                for member in members:
+                    mapping[str(member)] = str(layout_id)
+    return mapping
+
+
+def _dump_compact_json(payload: Mapping) -> str:
+    return json.dumps(payload, separators=(",", ":"), ensure_ascii=True) + "\n"
+
+
+def build_sharded_pack(
+    pack: Mapping, *, homology_path: Path | None = None
+) -> dict[str, str]:
+    """Split a built ROM definition pack into deterministic ``sharded-v1`` files.
+
+    Returns ``{filename: json_text}`` containing ``index.json``, one
+    ``<layout>.romdef.json`` shard per layout, and ``supersessions.romdef.json``
+    when supersessions are present.
+    """
+    roms = pack.get("roms") or []
+    if not isinstance(roms, list) or not roms:
+        raise ValueError("definition pack contains no 'roms' entries")
+    schema_version = int(pack.get("schema_version", SCHEMA_VERSION))
+    generated_by = pack.get("generated_by") or GENERATOR_ID
+    supersessions = pack.get("supersessions") or {}
+
+    layout_map = _load_rom_layout_map(homology_path)
+    grouped: dict[str, list[dict]] = {}
+    for entry in roms:
+        xmlid = str(entry["rom_id"]["xmlid"]).strip()
+        raw_key = layout_map.get(xmlid)
+        if not raw_key:
+            raw_key = str(entry.get("inherits_tables_from") or xmlid)
+        key = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_key.strip()).lower()
+        if not key or key in ("supersessions", "index"):
+            raise ValueError(f"invalid layout shard key {key!r} for ROM {xmlid!r}")
+        grouped.setdefault(key, []).append(entry)
+
+    files: dict[str, str] = {}
+    shards_manifest: list[dict] = []
+    roms_index: dict[str, dict] = {}
+    for key in sorted(grouped):
+        shard_file = f"{key}{rom_defs_pack.ROMDEF_SUFFIX}"
+        shard_roms = grouped[key]
+        shard_payload = {
+            "schema_version": schema_version,
+            "generated_by": generated_by,
+            "roms": shard_roms,
+        }
+        files[shard_file] = _dump_compact_json(shard_payload)
+        shards_manifest.append(
+            {
+                "file": shard_file,
+                "roms": [entry["rom_id"]["xmlid"] for entry in shard_roms],
+            }
+        )
+        for entry in shard_roms:
+            xmlid = entry["rom_id"]["xmlid"]
+            rom_meta: dict[str, str] = {"shard": shard_file}
+            inherits_from = entry.get("inherits_tables_from")
+            if inherits_from:
+                rom_meta["inherits_tables_from"] = str(inherits_from)
+            roms_index[xmlid] = rom_meta
+
+    sup_file: str | None = None
+    if supersessions:
+        sup_file = rom_defs_pack.SUPERSESSIONS_FILENAME
+        sup_payload = {
+            "schema_version": schema_version,
+            "generated_by": generated_by,
+            "supersessions": supersessions,
+        }
+        files[sup_file] = _dump_compact_json(sup_payload)
+
+    index_payload: dict = {
+        "schema_version": schema_version,
+        "pack_format": SHARDED_PACK_FORMAT,
+        "generated_by": generated_by,
+        "shards": shards_manifest,
+    }
+    if sup_file is not None:
+        index_payload["supersessions_file"] = sup_file
+    index_payload["roms"] = roms_index
+
+    # Validate the generated index before returning.
+    rom_defs_pack.parse_sharded_index(index_payload)
+    files[rom_defs_pack.INDEX_FILENAME] = _dump_compact_json(index_payload)
+    return files
+
+
 def render_json(*, graph=None) -> str:
     pack = build_pack(graph=graph)
-    return json.dumps(pack, separators=(",", ":"), ensure_ascii=True) + "\n"
+    return _dump_compact_json(pack)
+
+
+def render_sharded_files(
+    *, graph=None, homology_path: Path | None = None
+) -> tuple[dict, dict[str, str]]:
+    pack = build_pack(graph=graph)
+    return pack, build_sharded_pack(pack, homology_path=homology_path)
+
+
+def check_sharded_pack(output_dir: Path, expected_files: Mapping[str, str]) -> list[str]:
+    """Compare ``output_dir`` against ``expected_files`` and return failure descriptions."""
+    if not output_dir.is_dir():
+        return [f"missing directory {output_dir}"]
+    failures: list[str] = []
+    existing_names: set[str] = set()
+    for entry in sorted(output_dir.iterdir(), key=lambda p: p.name):
+        if entry.name.startswith("._"):
+            continue
+        if entry.is_symlink() or not entry.is_file():
+            failures.append(f"unexpected non-file entry {entry.name}")
+            continue
+        existing_names.add(entry.name)
+    for stale in sorted(existing_names - set(expected_files)):
+        failures.append(f"stale file {stale}")
+    for name, expected_text in sorted(expected_files.items()):
+        target = output_dir / name
+        if not target.is_file() or target.is_symlink():
+            failures.append(f"missing {name}")
+            continue
+        current = target.read_text(encoding="utf-8")
+        if current != expected_text:
+            failures.append(f"out of date: {name}")
+    return failures
+
+
+def write_sharded_pack(
+    output_dir: Path, expected_files: Mapping[str, str]
+) -> tuple[int, int]:
+    """Write ``expected_files`` into ``output_dir`` atomically and prune stale shards.
+
+    Only rewrites files whose bytes changed. Returns ``(written_count, total_bytes)``.
+    """
+    output_dir.mkdir(parents=True, exist_ok=True)
+    written = 0
+    total_bytes = 0
+    for name, text in sorted(expected_files.items()):
+        data = text.encode("utf-8")
+        total_bytes += len(data)
+        target = output_dir / name
+        if target.is_file() and not target.is_symlink() and target.read_bytes() == data:
+            continue
+        fd, tmp_name = tempfile.mkstemp(dir=output_dir, prefix=f".{name}.")
+        try:
+            with os.fdopen(fd, "wb") as fh:
+                fh.write(data)
+            os.chmod(tmp_name, 0o644)
+            os.replace(tmp_name, target)
+        except Exception:
+            if os.path.exists(tmp_name):
+                os.unlink(tmp_name)
+            raise
+        written += 1
+
+    for entry in sorted(output_dir.iterdir(), key=lambda p: p.name):
+        if entry.name.startswith("._") or entry.name in expected_files:
+            continue
+        if entry.is_file() or entry.is_symlink():
+            entry.unlink()
+    return written, total_bytes
+
+
+def _display_output(path: Path) -> Path:
+    try:
+        return path.relative_to(ROOT)
+    except ValueError:
+        return path
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1463,7 +1659,10 @@ def main(argv: list[str] | None = None) -> int:
         "--output",
         type=Path,
         default=DEFAULT_OUTPUT,
-        help="Destination path for the JSON ROM definition pack.",
+        help=(
+            "Destination directory for the sharded ROM definition pack "
+            "(or a .json path for a legacy single-file bundle)."
+        ),
     )
     parser.add_argument(
         "--check",
@@ -1471,39 +1670,62 @@ def main(argv: list[str] | None = None) -> int:
         help="Verify that the tracked JSON definition pack matches its sources.",
     )
     args = parser.parse_args(argv)
-    rendered = render_json()
-    if args.check:
-        if not args.output.is_file():
-            print(
-                f"rom defs: missing {args.output.relative_to(ROOT)}; "
-                f"run uv run python {GENERATOR_ID}",
-                file=sys.stderr,
-            )
-            return 1
-        current = args.output.read_text(encoding="utf-8")
-        if current != rendered:
-            print(
-                f"rom defs: {args.output.relative_to(ROOT)} is out of date; "
-                f"run uv run python {GENERATOR_ID}",
-                file=sys.stderr,
-            )
-            return 1
+    shown_output = _display_output(args.output)
+
+    if args.output.suffix == ".json":
+        rendered = render_json()
+        if args.check:
+            if not args.output.is_file():
+                print(
+                    f"rom defs: missing {shown_output}; "
+                    f"run uv run python {GENERATOR_ID}",
+                    file=sys.stderr,
+                )
+                return 1
+            current = args.output.read_text(encoding="utf-8")
+            if current != rendered:
+                print(
+                    f"rom defs: {shown_output} is out of date; "
+                    f"run uv run python {GENERATOR_ID}",
+                    file=sys.stderr,
+                )
+                return 1
+            pack = json.loads(rendered)
+            print(f"status=PASS output={shown_output} roms={len(pack['roms'])}")
+            return 0
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(rendered, encoding="utf-8")
         pack = json.loads(rendered)
+        print(f"wrote {shown_output} ({len(pack['roms'])} ROMs, {len(rendered)} bytes)")
+        return 0
+
+    pack, files = render_sharded_files()
+    shard_count = sum(
+        1
+        for name in files
+        if name.endswith(rom_defs_pack.ROMDEF_SUFFIX)
+        and name != rom_defs_pack.SUPERSESSIONS_FILENAME
+    )
+    if args.check:
+        failures = check_sharded_pack(args.output, files)
+        if failures:
+            print(
+                f"rom defs: {shown_output} is out of date ({'; '.join(failures)}); "
+                f"run uv run python {GENERATOR_ID}",
+                file=sys.stderr,
+            )
+            return 1
         print(
-            f"status=PASS output={args.output.relative_to(ROOT)} "
-            f"roms={len(pack['roms'])}"
+            f"status=PASS output={shown_output} "
+            f"shards={shard_count} roms={len(pack['roms'])}"
         )
         return 0
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(rendered, encoding="utf-8")
-    pack = json.loads(rendered)
-    try:
-        shown_output = args.output.relative_to(ROOT)
-    except ValueError:
-        shown_output = args.output
+
+    written, total_bytes = write_sharded_pack(args.output, files)
     print(
         f"wrote {shown_output} "
-        f"({len(pack['roms'])} ROMs, {len(rendered)} bytes)"
+        f"({len(pack['roms'])} ROMs, {shard_count} shards, "
+        f"{written} updated, {total_bytes} bytes)"
     )
     return 0
 

@@ -260,7 +260,7 @@ because its declared executable address ranges are byte-identical. Only the
 explicit `{target_rom}` presentation token is materialized for a target;
 provenance paths and source labels are preserved unchanged.
 
-The JSON definition pack (`defs/vq-rom-defs.json`) that the editor loads is the
+The JSON definition pack (`defs/rom-defs/`) that the editor loads is the
 published definition of a ROM. `definition_pack` names it for a manifest that
 loads its maps from it, and `published_definition` names it for a manifest whose
 maps come from a canonical
@@ -272,7 +272,7 @@ title takes the `kb` editor name, then the meaning title, then a semantic
 meaning name; a generated name gives way to the first sentence of the summary.
 
 JK00C and JK00D do not inherit JK08A addresses. Their map, axis, and definition
-control objects are loaded from their entries in `defs/vq-rom-defs.json`, which
+control objects are loaded from their entries in `defs/rom-defs/`, which
 are backed by SHA-bound reviewed relocation
 registries. Their runtime address profiles are labeled `composed` because the
 production builder emits target-specific runtime payloads at those addresses.

@@ -9,7 +9,7 @@ import zipfile
 
 import pytest
 
-from tools.mapkit import build_rom_defs
+from tools.mapkit import build_rom_defs, rom_defs_pack
 from tools.nulz_vq_plugin import build_plugin_zip, data_pack
 
 
@@ -42,10 +42,11 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert summary.file_count <= build_plugin_zip.MAX_ZIP_MEMBERS
     assert summary.uncompressed_bytes <= build_plugin_zip.MAX_ZIP_UNCOMPRESSED_BYTES
 
-    tracked_doc = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
+    tracked_doc = rom_defs_pack.load_pack_document(DEFS / "rom-defs")
     with zipfile.ZipFile(summary.zip_path, "r") as zf:
         names = set(zf.namelist())
         assert "data/vq-rom-defs.json" not in names
+        assert "data/rom-defs/index.json" in names
         romdef_members = sorted(
             n for n in names if n.startswith("data/rom-defs/") and n.endswith(".romdef.json")
         )
@@ -57,10 +58,11 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         pack_toml = tomllib.loads(zf.read("data/pack.toml").decode("utf-8"))
         assert pack_toml["pack"]["rom_defs"] == "rom-defs"
 
-    # 1. Load directly from the split .zip archive via VqDataPack.
+    # 1. Load directly from the sharded .zip archive via VqDataPack.
     zip_pack = data_pack.load_data_pack_from_zip(summary.zip_path)
     assert zip_pack.has_rom_defs is True
     assert zip_pack.zip_rom_defs_member == ""
+    assert zip_pack.zip_rom_defs_index_member == "data/rom-defs/index.json"
     assert len(zip_pack.zip_rom_defs_members) >= 20
     merged_from_zip = zip_pack.load_rom_defs()
     assert merged_from_zip is not None
@@ -75,7 +77,7 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert merged_from_dir == merged_from_zip
     assert json.loads(dir_pack.load_rom_defs_bytes().decode("utf-8")) == merged_from_zip
 
-    # 3. Compare resolved ROMs & supersessions against tracked defs/vq-rom-defs.json.
+    # 3. Compare resolved ROMs & supersessions against tracked defs/rom-defs.
     assert build_rom_defs.resolve_pack_roms(merged_from_zip) == build_rom_defs.resolve_pack_roms(tracked_doc)
     assert merged_from_zip["supersessions"] == tracked_doc["supersessions"]
 

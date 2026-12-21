@@ -28,7 +28,7 @@ diagnostic bindings.
 | Intake/exhaust-CVTC target and reference model | `JK08A.cvtc.md` |
 | Exact target/source relationship | `rom-images/homology.toml` |
 | Measured catalog and open semantic work | Generated `JK08A.maps.csv` |
-| Editor definition output | Generated `vq-rom-defs.json` |
+| Editor definition output | Generated `rom-defs/` |
 | Hardware-derived image identities and outcomes | `patches/hardware-results.toml` |
 
 Evidence listings and decompilation are reproducible from the exact Ghidra

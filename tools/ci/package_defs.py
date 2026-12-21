@@ -28,9 +28,23 @@ def build_package(output, *, force=False, root=ROOT):
     def read_blob(path):
         return subprocess.check_output(["git", "cat-file", "blob", f"{commit}:{path}"], cwd=root)
 
+    rom_def_paths = [
+        line
+        for line in subprocess.check_output(
+            ["git", "ls-tree", "-r", "--name-only", commit, "--", "defs/rom-defs"],
+            cwd=root,
+            text=True,
+        ).splitlines()
+        if line
+    ]
+    if "defs/rom-defs/index.json" not in rom_def_paths:
+        raise FileNotFoundError(
+            f"commit {commit} is missing tracked sharded definition pack defs/rom-defs/index.json"
+        )
+
     members = {
         "defs/README.md": read_blob("defs/README.md"),
-        "defs/vq-rom-defs.json": read_blob("defs/vq-rom-defs.json"),
+        **{path: read_blob(path) for path in sorted(rom_def_paths)},
     }
 
     members["VERSION.txt"] = f"{commit}\n".encode("ascii")

@@ -132,8 +132,8 @@ def test_registry_refuses_a_byte_reading_of_a_word_curve(rom):
 def test_definitions_publish_the_word_curves_on_the_explicit_axis(rom):
     expected = END_OF_INJECTION[rom]
     axis_address = expected[AXIS][0]
-    pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    roms_by_id = build_rom_defs.resolve_pack_roms(pack)
+    from tools.mapkit import rom_defs_pack
+    roms_by_id = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
     json_tables = {table["name"]: table for table in roms_by_id[rom]["tables"]}
 
     for role in (BASE, CONDITIONAL):
@@ -149,8 +149,8 @@ def test_definitions_publish_the_word_curves_on_the_explicit_axis(rom):
 
 
 def test_jk08a_keeps_the_byte_curves_on_the_implicit_axis():
-    pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    roms_by_id = build_rom_defs.resolve_pack_roms(pack)
+    from tools.mapkit import rom_defs_pack
+    roms_by_id = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
     tables = {table["name"]: table for table in roms_by_id["JK08A"]["tables"]}
 
     for role, address in ((BASE, 0x12302), (CONDITIONAL, 0x1230A)):
@@ -206,8 +206,8 @@ def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
     )
     cvtc_axes = ("intake_cvtc_target_word_bfs_axis", "intake_cvtc_target_word_rpm_axis")
     registry = vq37_native_tables.load_registry()
-    pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    roms_by_id = build_rom_defs.resolve_pack_roms(pack)
+    from tools.mapkit import rom_defs_pack
+    roms_by_id = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
 
     for rom, (base_addr, axis_addr, cond_addr) in expected_eoi.items():
         target = registry[rom]

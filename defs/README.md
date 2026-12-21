@@ -1,7 +1,7 @@
 # ECU definition sources and projections
 
 `defs/` contains the project-native [`nulz`](https://github.com/nulz-org/studio)
-(`nulz.vq`) definition pack (`vq-rom-defs.json`) and its configuration. Machine-readable
+(`nulz.vq`) sharded definition pack (`rom-defs/`) and its configuration. Machine-readable
 ledgers and cross-ROM correspondences live under [registries/](registries/);
 subsystem mechanism specifications live under [analysis/](analysis/).
 
@@ -30,7 +30,7 @@ Editor outputs and top-level configuration files live directly in `defs/`.
 | `vq37-native-fuel-cut.toml` | Target-native VQ37 fuel-cut coordinator, state-machine, cap, curve, and RAM bindings | no, `kb` projection |
 | `vq37-native-tables.toml` | Target-native VQ37 calibration tables, axes, accessor bindings, and absent roles | no, `kb` projection |
 | `JK08A.maps.csv` | Catalog ledger projected from Memgraph | no, regenerate |
-| `vq-rom-defs.json` | Project-native multi-ROM definition pack for `nulz` (`nulz.vq`) | no, regenerate |
+| `rom-defs/` | Project-native sharded multi-ROM definition pack (`index.json`, `<layout>.romdef.json`, `supersessions.romdef.json`) for `nulz` (`nulz.vq`) | no, regenerate |
 
 The exact stock ROM supplies every map and axis value during ingestion;
 handwritten files must not duplicate image values. `tools/kb/projections.toml`
@@ -112,7 +112,8 @@ definition projection (`definition-projections.toml`), combining the Memgraph
 projection, DTC manifest, `JK08A.overrides.toml`, `rom-identities.toml`, stock
 image bytes, and patch layout manifests into a validated `TargetDefinitionModel`.
 `tools/mapkit/build_rom_defs.py` writes every registered model into
-`defs/vq-rom-defs.json` (with `1D` scalar parameters, synchronized mirrors,
+`defs/rom-defs/` (with `index.json`, per-layout `<layout>.romdef.json` shards,
+`supersessions.romdef.json`, `1D` scalar parameters, synchronized mirrors,
 atomic multi-segment DTC switches, and single-hop `inherits_tables_from`
 deduplication across exact-code siblings):
 
@@ -140,7 +141,7 @@ records uniquely after masking the descriptor byte-8 calibration-policy bits
 (`BYTE8_POLICY_MASK = 0x14`: Mode 0A permanent-queue clearing and
 monitor-completion-gated healing).
 
-`defs/vq-rom-defs.json` exposes atomic multi-segment switches covering both
+`defs/rom-defs/` exposes atomic multi-segment switches covering both
 descriptor and attribute storage for each record (distinct paths with duplicate
 public codes stay separate; there is no implicit all-DTC switch). A descriptor
 and its attribute reach different readers of the same record index, so neither
@@ -164,6 +165,6 @@ documented beside the patch specs:
 uv run pytest -q tools/mapkit/tests tools/memgraph/tests
 ```
 
-Regenerating `defs/vq-rom-defs.json` requires a synced Memgraph projection
+Regenerating `defs/rom-defs/` requires a synced Memgraph projection
 (`uv run kb sync`). Use `uv run python tools/mapkit/build_rom_defs.py --check`
 to verify the tracked pack matches current sources without rewriting it.

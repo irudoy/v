@@ -332,7 +332,7 @@ JK78C scans Runtime A.
 
 ## Editor checksum domain order
 
-`defs/vq-rom-defs.json` embeds the authoritative `checksum_layout` for each ROM
+`defs/rom-defs/` embeds the authoritative `checksum_layout` for each ROM
 from `patches/checksum-layouts.toml`, including explicit `recalculation_order`.
 
 On `7MFKAVN86`, self-test B (`0x2040C..0x2259C`, `sumloc=0x20404`,
@@ -345,7 +345,7 @@ On `1ND`, the layout declares one runtime domain (`0x8200..0x180000`,
 calibration and application SUM16 domains. The boot and vector SUM16 domains
 end at `0x8200`, below the lowest published 1ND entity at `0x8524`, so no
 editor session can reach their regions. `tools/mapkit/editor_ranges.py` enforces
-that every editable entity in `defs/vq-rom-defs.json` stays within the declared
+that every editable entity in `defs/rom-defs/` stays within the declared
 writable calibration ranges.
 
 ## Verified stock values

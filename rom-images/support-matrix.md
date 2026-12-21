@@ -110,7 +110,7 @@ board-qualified status is read only from `../patches/hardware-results.toml`.
 
 `tools/mapkit/dtc_projection.py` prints these counts per target.
 The `1EK7A` DTC projection carries the exact matching descriptors and stock
-attributes. Its `defs/vq-rom-defs.json` entry embeds the verified `1EK7A`
+attributes. Its `defs/rom-defs/` entry embeds the verified `1EK7A`
 checksum layout.
 
 The Cruise Control Switch sets the cruise control configuration byte, whose bit
@@ -207,7 +207,7 @@ Runtime capability does not imply complete source-map parity. Every visible
 canonical map and required axis either reaches a reviewed target address or is
 an established architectural removal. No canonical role is left unlocalised.
 
-`defs/vq-rom-defs.json` publishes the complete table, switch, and bitwise-switch
+`defs/rom-defs/` publishes the complete table, switch, and bitwise-switch
 set for every registered ROM, folding paired DTC descriptor/attribute pairs into
 atomic multi-segment switches and synchronized DBW validation copies into table
 mirrors.

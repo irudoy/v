@@ -133,11 +133,13 @@ def test_resolve_pack_roms_fails_closed(roms, match):
 
 
 def test_tracked_compact_json_inheritance():
-    doc = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
+    doc = rom_defs_pack.load_pack_document(DEFS / "rom-defs")
     raw_by_id = {entry["rom_id"]["xmlid"]: entry for entry in doc["roms"]}
-    resolved = build_rom_defs.resolve_pack_roms(doc)
+    resolved = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
 
     assert list(DEFS.glob("*.xml")) == []
+    assert not (DEFS / "vq-rom-defs.json").exists()
+    assert (DEFS / "rom-defs" / "index.json").is_file()
 
     expected_inherited = {
         "1ND3B": "1ND0A",
@@ -168,3 +170,57 @@ def test_tracked_compact_json_inheritance():
     for standalone in ("JK08A", "JK00A", "1ND0A", "JU66B", "1CA4A", "1CJ0A", "1CL0A", "1NH0C", "1UV1B", "1ME3B"):
         assert "inherits_tables_from" not in raw_by_id[standalone]
         assert len(raw_by_id[standalone]["tables"]) > 0
+
+
+def test_sharded_pack_lazy_loading_check_stale_and_single_layout_isolation(tmp_path):
+    pack_doc = {
+        "schema_version": 1,
+        "generated_by": "test",
+        "roms": [
+            _minimal_rom_entry(
+                "BASEA",
+                tables=[{"id": "0x08000:A", "type": "1D", "name": "A", "address": 0x8000}],
+            ),
+            _minimal_rom_entry("SIBA", inherits="BASEA"),
+            _minimal_rom_entry(
+                "BASEB",
+                tables=[{"id": "0x09000:B", "type": "1D", "name": "B", "address": 0x9000}],
+            ),
+        ],
+        "supersessions": {"OLDA": {"source": "OLDA", "target": "BASEA"}},
+    }
+    files = build_rom_defs.build_sharded_pack(pack_doc, homology_path=tmp_path / "none.toml")
+    out_dir = tmp_path / "rom-defs"
+    written, _total = build_rom_defs.write_sharded_pack(out_dir, files)
+    assert written == len(files)
+    assert build_rom_defs.check_sharded_pack(out_dir, files) == []
+
+    # Lazy loading: deleting an untouched shard does not break loading a ROM in another shard.
+    (out_dir / "baseb.romdef.json").unlink()
+    lazy_pack = rom_defs_pack.load_resolved_pack(out_dir)
+    assert "SIBA" in lazy_pack and "BASEB" in lazy_pack
+    assert lazy_pack["SIBA"]["tables"][0]["name"] == "A"
+    with pytest.raises(FileNotFoundError, match="baseb.romdef.json"):
+        _ = lazy_pack["BASEB"]
+
+    # Restore and verify stale shard detection in check_sharded_pack and pruning in write_sharded_pack.
+    build_rom_defs.write_sharded_pack(out_dir, files)
+    (out_dir / "obsolete.romdef.json").write_text("{}", encoding="utf-8")
+    failures = build_rom_defs.check_sharded_pack(out_dir, files)
+    assert any("stale file obsolete.romdef.json" in item for item in failures)
+    written_prune, _ = build_rom_defs.write_sharded_pack(out_dir, files)
+    assert written_prune == 0
+    assert not (out_dir / "obsolete.romdef.json").exists()
+    assert build_rom_defs.check_sharded_pack(out_dir, files) == []
+
+    # Single-layout edit isolation: modifying BASEB tables changes ONLY baseb.romdef.json.
+    pack_doc["roms"][2]["tables"][0]["name"] = "B-updated"
+    files_v2 = build_rom_defs.build_sharded_pack(pack_doc, homology_path=tmp_path / "none.toml")
+    changed_files = sorted(k for k in files_v2 if files_v2[k] != files.get(k))
+    assert changed_files == ["baseb.romdef.json"]
+    written_v2, _ = build_rom_defs.write_sharded_pack(out_dir, files_v2)
+    assert written_v2 == 1
+    assert rom_defs_pack.load_resolved_pack(out_dir)["BASEB"]["tables"][0]["name"] == "B-updated"
+    assert rom_defs_pack.load_supersessions(out_dir) == {
+        "OLDA": {"source": "OLDA", "target": "BASEA"}
+    }

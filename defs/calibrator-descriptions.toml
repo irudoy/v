@@ -1,7 +1,7 @@
 # Calibrator-oriented table, parameter, switch, and axis descriptions.
 #
 # This file is the single owner of human-readable calibrator descriptions
-# emitted into defs/vq-rom-defs.json.
+# emitted into defs/rom-defs/.
 # Reverse-engineering proof notes (RAM/ROM addresses, function calls,
 # disassembly chains) stay in kb/ and defs/analysis/ rather than here.
 #

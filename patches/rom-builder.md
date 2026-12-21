@@ -169,7 +169,7 @@ The common handler performs these operations in one invocation:
 
 Calibration edits, including Map 1 through Map 5 tables, the Developer
 Immobilizer bit, and the cruise control configuration byte of the Cruise
-Control Switch, are made on a built image through `defs/vq-rom-defs.json`.
+Control Switch, are made on a built image through `defs/rom-defs/`.
 Map 1 and the initial Map 2 through Map 5
 copies come from the selected stock image, never from JK08A. The builder does
 not call an Immobilizer patcher. Historical image identities and hardware
@@ -726,7 +726,7 @@ Concrete profiles remain local and are not versioned.
 
 ### Editor changes to map slots
 
-The ROM editor (`defs/vq-rom-defs.json`) exposes
+The ROM editor (`defs/rom-defs/`) exposes
 each map's Stationary RPM target and soft width in RPM, the Stationary and
 Rolling trims in degrees, the Rolling integral gain, and the timing floor in
 degrees ATDC. A zero soft width is the hard two-step.

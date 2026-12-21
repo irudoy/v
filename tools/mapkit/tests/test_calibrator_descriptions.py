@@ -38,8 +38,9 @@ def test_hygiene_gate_rejects_reverse_engineering_proof_tokens(bad_text, expecte
 
 
 def test_every_json_table_parameter_and_axis_has_clean_calibrator_description():
-    pack = json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    roms = list(build_rom_defs.resolve_pack_roms(pack).values())
+    from tools.mapkit import rom_defs_pack
+    pack = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
+    roms = list(pack.values())
     assert len(roms) > 0
     for rdef in roms:
         rid = rdef["rom_id"]["xmlid"]

@@ -7,7 +7,7 @@ stages, claim-specific provenance, and output invariants.
 
 Memgraph is a rebuildable query and relationship index. It is not the durable
 authority for a claim. Technical facts live in tracked source files and exact
-ROM bytes; generated graph nodes, `defs/vq-rom-defs.json`, ledgers, and counts
+ROM bytes; generated graph nodes, `defs/rom-defs/`, ledgers, and counts
 are projections.
 
 ## Data flow
@@ -20,7 +20,7 @@ stock ROM + tracked source registries
   -> code, diagnostic, catalog, and homology review
   -> canonical CSV/TOML claim updates
   -> repeat ingest and strict provenance audit
-  -> `defs/vq-rom-defs.json` and ledger projections
+  -> `defs/rom-defs/` and ledger projections
 ```
 
 ## Tracked source inputs
@@ -275,7 +275,7 @@ explicit applicability contract.
 ### 8. Generate projections
 
 After a successful audit, regenerate the canonical map ledger and primary
-`defs/vq-rom-defs.json` definition pack. Review their diff as a projection of
+`defs/rom-defs/` definition pack. Review their diff as a projection of
 the source change.
 
 ## Definition generator contract
@@ -289,7 +289,7 @@ the source change.
 - exact ROM bytes selected by `roms.csv`.
 
 `tools/mapkit/build_rom_defs.py` projects all registered models directly into
-`defs/vq-rom-defs.json`, carrying calibration geometry, names, categories,
+`defs/rom-defs/`, carrying calibration geometry, names, categories,
 views, switches, native `1D` scalar representation, synchronized mirrors,
 checksum layouts, telemetry channel bindings, and exact stock validation.
 
@@ -302,7 +302,7 @@ address, or an explicitly visible table that fails a gate stops generation.
 `tools/maps/build_tracker.py` renders `defs/registries/<rom>.maps.csv` from the graph as a
 reviewable catalog snapshot. Open work is represented by its role, confidence,
 and empty semantics; no parallel status field is maintained. The ledger and
-`defs/vq-rom-defs.json` must never be edited manually.
+`defs/rom-defs/` must never be edited manually.
 
 The commands, the presentation and Logger declarations, the DTC switch and
 patch policy, the map-switching and Rolling Launch projections, and the
@@ -322,7 +322,7 @@ complete invariant list are in [`mapkit/README.md`](mapkit/README.md).
 - Firmware confidence, physical scaling confidence, diagnostic applicability,
   and hardware result are independent dimensions.
 - Loaders own graph mutation; direct graph changes are disposable.
-- `defs/vq-rom-defs.json`, ledgers, vendor catalogs, and diagnostic tables
+- `defs/rom-defs/`, ledgers, vendor catalogs, and diagnostic tables
   identify themselves as generated projections and reproduce from declared inputs.
 - A presentation change cannot replace an addressed technical fact.
 - Only hardware evidence can establish silicon behavior. Software and graph

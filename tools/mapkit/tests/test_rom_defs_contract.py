@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from tools import rom_supersessions
-from tools.mapkit import build_rom_defs, definition_targets
+from tools.mapkit import build_rom_defs, definition_targets, rom_defs_pack
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
@@ -16,12 +16,12 @@ CAL_TYPES = {"1D", "2D", "3D"}
 
 @pytest.fixture(scope="module")
 def rom_defs_document():
-    return json.loads((DEFS / "vq-rom-defs.json").read_text(encoding="utf-8"))
+    return rom_defs_pack.load_pack_document(DEFS / "rom-defs")
 
 
 @pytest.fixture(scope="module")
-def rom_defs_pack(rom_defs_document):
-    return build_rom_defs.resolve_pack_roms(rom_defs_document)
+def rom_defs_resolved():
+    return rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
 
 
 def test_json_pack_projects_supersessions(rom_defs_document):
@@ -31,14 +31,14 @@ def test_json_pack_projects_supersessions(rom_defs_document):
     assert rom_defs_document["supersessions"] == expected
 
 
-def test_json_pack_covers_every_registered_rom(rom_defs_pack):
-    assert sorted(rom_defs_pack) == ROMS
+def test_json_pack_covers_every_registered_rom(rom_defs_resolved):
+    assert sorted(rom_defs_resolved) == ROMS
 
 
 @pytest.mark.parametrize("rom", ROMS)
-def test_dbw_validation_pairs_are_folded_into_synchronized_mirrors(rom, rom_defs_pack):
-    by_name = {table["name"]: table for table in rom_defs_pack[rom]["tables"]}
-    for table in rom_defs_pack[rom]["tables"]:
+def test_dbw_validation_pairs_are_folded_into_synchronized_mirrors(rom, rom_defs_resolved):
+    by_name = {table["name"]: table for table in rom_defs_resolved[rom]["tables"]}
+    for table in rom_defs_resolved[rom]["tables"]:
         if table["type"] in CAL_TYPES:
             assert not table["name"].endswith(" - Validation Copy"), (rom, table["name"])
             assert ", Second Copy" not in table["name"], (rom, table["name"])
@@ -54,8 +54,8 @@ def test_dbw_validation_pairs_are_folded_into_synchronized_mirrors(rom, rom_defs
 
 
 @pytest.mark.parametrize("rom", ROMS)
-def test_scalar_parameters_emit_as_native_1d_without_synthetic_axes(rom, rom_defs_pack):
-    rom_entry = rom_defs_pack[rom]
+def test_scalar_parameters_emit_as_native_1d_without_synthetic_axes(rom, rom_defs_resolved):
+    rom_entry = rom_defs_resolved[rom]
     scalars = [
         table for table in rom_entry["tables"]
         if table["type"] in CAL_TYPES and table["size_x"] == 1 and table["size_y"] == 1
@@ -68,10 +68,10 @@ def test_scalar_parameters_emit_as_native_1d_without_synthetic_axes(rom, rom_def
 
 
 @pytest.mark.parametrize("rom", ROMS)
-def test_json_dtc_switches_are_unified_with_clean_titles(rom, rom_defs_pack):
+def test_json_dtc_switches_are_unified_with_clean_titles(rom, rom_defs_resolved):
     dtc_tables = [
         table
-        for table in rom_defs_pack[rom]["tables"]
+        for table in rom_defs_resolved[rom]["tables"]
         if table["type"] == "Switch" and table["category"] == "Diagnostics / DTC"
     ]
     assert dtc_tables, f"{rom}: expected at least one DTC switch"
@@ -91,6 +91,6 @@ def test_json_dtc_switches_are_unified_with_clean_titles(rom, rom_defs_pack):
         else:
             for st in table["states"]:
                 segs = st.get("segments")
-                assert isinstance(segs, list) and len(segs) == 2
+                assert isinstance(segs, (list, tuple)) and len(segs) == 2
                 assert len(bytes.fromhex(segs[0]["data_hex"])) == 12
                 assert len(bytes.fromhex(segs[1]["data_hex"])) == 2

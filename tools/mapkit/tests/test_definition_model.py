@@ -120,8 +120,10 @@ def slot_name(slot, name):
 
 
 def load_jk08a_rom():
-    raw = json.loads((ROOT / "defs" / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    return build_rom_defs.resolve_pack_roms(raw)["JK08A"]
+    from tools.mapkit import rom_defs_pack
+    return rom_defs_pack.unfreeze(
+        rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")["JK08A"]
+    )
 
 
 class DefinitionModelStaticAxesTest(unittest.TestCase):

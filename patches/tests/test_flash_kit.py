@@ -48,7 +48,8 @@ def test_build_flash_kit_from_previous_image_in_one_pass(tmp_path):
     assert (kit_dir / "firmware" / "1JK08A-prev.bin").is_file()
     assert (kit_dir / "firmware" / "1JK08A-next.calibration.toml").is_file()
     assert (kit_dir / "dashboard" / "session.json").is_file()
-    assert (kit_dir / "defs" / "vq-rom-defs.json").is_file()
+    assert (kit_dir / "defs" / "rom-defs" / "index.json").is_file()
+    assert (kit_dir / "defs" / "rom-defs" / "7mfk.romdef.json").is_file()
     assert (kit_dir / "guide.md").is_file()
 
     # SHA256SUMS.txt matches every file in the kit.
@@ -71,7 +72,19 @@ def test_build_flash_kit_downloads_release_assets(tmp_path):
                 archive = tmp_path / "dl" / "vq-defs-test.zip"
                 archive.parent.mkdir(parents=True, exist_ok=True)
                 with zipfile.ZipFile(archive, "w") as zf:
-                    zf.writestr("defs/vq-rom-defs.json", "{}")
+                    zf.writestr(
+                        "defs/rom-defs/index.json",
+                        json.dumps({
+                            "schema_version": 1,
+                            "pack_format": "sharded-v1",
+                            "shards": [{"file": "7mfk.romdef.json", "roms": ["JK08A"]}],
+                            "roms": {"JK08A": {"shard": "7mfk.romdef.json"}},
+                        }),
+                    )
+                    zf.writestr(
+                        "defs/rom-defs/7mfk.romdef.json",
+                        json.dumps({"schema_version": 1, "roms": []}),
+                    )
                     zf.writestr("defs/README.md", "docs\n")
                 (tmp_path / "dl" / "vq-defs-test.zip").replace(
                     f"{out_dir}/vq-defs-test.zip"
@@ -103,8 +116,9 @@ def test_build_flash_kit_downloads_release_assets(tmp_path):
     assert rc == 0
     assert (kit_dir / "dashboard" / "nulz-plugin-vq-v1.0.0.zip").is_file()
     assert not (kit_dir / "dashboard" / "nulz-v1.0.0-windows-x64-setup.exe").exists()
-    assert (kit_dir / "defs" / "vq-rom-defs.json").is_file()
-    assert list((kit_dir / "defs").iterdir()) == [kit_dir / "defs" / "vq-rom-defs.json"]
+    assert (kit_dir / "defs" / "rom-defs" / "index.json").is_file()
+    assert (kit_dir / "defs" / "rom-defs" / "7mfk.romdef.json").is_file()
+    assert list((kit_dir / "defs").iterdir()) == [kit_dir / "defs" / "rom-defs"]
 
     kit_with_studio = tmp_path / "kit-release-studio"
     rc = flash_kit.main(
@@ -150,10 +164,11 @@ def test_build_flash_kit_packages_json_defs_for_exact_code_sibling(tmp_path):
         runner=Runner(),
     )
     assert result.rom == "JK03A"
-    assert (kit_dir / "defs" / "vq-rom-defs.json").is_file()
-    assert list((kit_dir / "defs").iterdir()) == [kit_dir / "defs" / "vq-rom-defs.json"]
+    assert (kit_dir / "defs" / "rom-defs" / "index.json").is_file()
+    assert (kit_dir / "defs" / "rom-defs" / "7mfk.romdef.json").is_file()
+    assert list((kit_dir / "defs").iterdir()) == [kit_dir / "defs" / "rom-defs"]
 
-    # Release download fails closed if vq-rom-defs.json is absent from vq-defs-*.zip.
+    # Release download fails closed if defs/rom-defs/index.json is absent from vq-defs-*.zip.
     def missing_json_runner(command, **kwargs):
         if command[:3] == ["gh", "release", "download"]:
             out_dir = command[command.index("--dir") + 1]
@@ -170,7 +185,7 @@ def test_build_flash_kit_packages_json_defs_for_exact_code_sibling(tmp_path):
             return SimpleNamespace(returncode=0, stdout="", stderr="")
         return Runner()(command, **kwargs)
 
-    with pytest.raises(flash_kit.FlashKitError, match="missing vq-rom-defs.json"):
+    with pytest.raises(flash_kit.FlashKitError, match="missing defs/rom-defs/index.json"):
         flash_kit.build_flash_kit(
             rom="JK03A",
             output_dir=tmp_path / "jk03a-missing",

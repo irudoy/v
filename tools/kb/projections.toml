@@ -674,7 +674,7 @@ consumers = ["patches/runtime_bindings.py", "patches/runtime_targets.py"]
 read = "open"
 
 [[projection]]
-path = "defs/vq-rom-defs.json"
+path = "defs/rom-defs/*.json"
 generator = "uv run python tools/mapkit/build_rom_defs.py"
 check = ["uv","run","python","tools/mapkit/build_rom_defs.py","--check"]
 inputs = [

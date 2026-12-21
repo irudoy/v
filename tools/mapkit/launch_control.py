@@ -2,7 +2,7 @@
 
 Projects the 110-byte LCCF v1 head controls, independent Stationary and Rolling
 per-map enable masks, and five map slots into the definition model
-(`defs/vq-rom-defs.json`) backed by
+(`defs/rom-defs/`) backed by
 patches/launch-control-layout.toml.
 The efficiency table E[0..40] derived from stock F and reserved bytes stay hidden;
 refresh E after editing F with patches/refresh_launch_control.py.

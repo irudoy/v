@@ -88,8 +88,8 @@ def stream_fields():
 
 
 def load_resolved_pack():
-    raw = json.loads((ROOT / "defs" / "vq-rom-defs.json").read_text(encoding="utf-8"))
-    return build_rom_defs.resolve_pack_roms(raw)
+    from tools.mapkit import rom_defs_pack
+    return rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")
 
 
 class AxisChannelRuleTest(unittest.TestCase):

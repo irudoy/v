@@ -32,6 +32,7 @@ from patches import calibration_file
 from patches import extract_calibration
 from patches import preflash
 from patches import runtime_targets
+from tools.mapkit import rom_defs_pack
 
 DEFAULT_REPO = "nulz-org/vq"
 DEFAULT_STUDIO_REPO = "nulz-org/studio"
@@ -149,33 +150,67 @@ def _download_release_assets(
         archives = sorted(tmp_dir.glob("vq-defs-*.zip"))
         if not archives:
             raise FlashKitError(f"release {release} contained no vq-defs-*.zip archive")
-        want = {"vq-rom-defs.json"}
-        found: set[str] = set()
+        rom_defs_out = defs_dir / "rom-defs"
+        rom_defs_out.mkdir(parents=True, exist_ok=True)
+        index_member = "defs/rom-defs/index.json"
         with zipfile.ZipFile(archives[0]) as zf:
-            for member in zf.namelist():
-                name = Path(member).name
-                if name in want:
-                    (defs_dir / name).write_bytes(zf.read(member))
-                    found.add(name)
-        if "vq-rom-defs.json" not in found:
-            raise FlashKitError(
-                f"release archive {archives[0].name} is missing vq-rom-defs.json"
-            )
+            names = set(zf.namelist())
+            if index_member not in names:
+                raise FlashKitError(
+                    f"release archive {archives[0].name} is missing defs/rom-defs/index.json"
+                )
+            index_bytes = zf.read(index_member)
+            index_doc = json.loads(index_bytes.decode("utf-8"))
+            try:
+                shards, sup_file, _exact, _upper = rom_defs_pack.parse_sharded_index(
+                    index_doc, source_label=index_member
+                )
+            except ValueError as error:
+                raise FlashKitError(
+                    f"release archive {archives[0].name} has invalid rom-defs index: {error}"
+                ) from error
+            (rom_defs_out / rom_defs_pack.INDEX_FILENAME).write_bytes(index_bytes)
+            needed = [fname for fname, _roms in shards]
+            if sup_file is not None:
+                needed.append(sup_file)
+            for fname in needed:
+                member = f"defs/rom-defs/{fname}"
+                if member not in names:
+                    raise FlashKitError(
+                        f"release archive {archives[0].name} is missing {member}"
+                    )
+                (rom_defs_out / fname).write_bytes(zf.read(member))
 
 
 def _copy_local_defs(rom: str, defs_dir: Path) -> None:
-    defs_root = ROOT / "defs"
-    required = [
-        defs_root / "vq-rom-defs.json",
-    ]
-    missing = [path.name for path in required if not path.is_file()]
+    defs_root = ROOT / "defs" / "rom-defs"
+    index_path = defs_root / rom_defs_pack.INDEX_FILENAME
+    if not index_path.is_file():
+        raise FlashKitError(
+            f"missing required local sharded definition pack {index_path} for {rom}"
+        )
+    index_doc = json.loads(index_path.read_text(encoding="utf-8"))
+    try:
+        shards, sup_file, _exact, _upper = rom_defs_pack.parse_sharded_index(
+            index_doc, source_label=str(index_path)
+        )
+    except ValueError as error:
+        raise FlashKitError(
+            f"invalid local sharded definition index {index_path}: {error}"
+        ) from error
+    needed = [rom_defs_pack.INDEX_FILENAME, *(fname for fname, _roms in shards)]
+    if sup_file is not None:
+        needed.append(sup_file)
+    missing = [name for name in needed if not (defs_root / name).is_file()]
     if missing:
         raise FlashKitError(
             f"missing required local definition file(s) under {defs_root} for {rom}: "
             + ", ".join(missing)
         )
-    for path in required:
-        _copy_if_distinct(path, defs_dir / path.name)
+    rom_defs_out = defs_dir / "rom-defs"
+    rom_defs_out.mkdir(parents=True, exist_ok=True)
+    for name in needed:
+        _copy_if_distinct(defs_root / name, rom_defs_out / name)
 
 
 def write_sha256sums(output_dir: Path) -> list[tuple[str, str]]:

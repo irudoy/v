@@ -222,7 +222,7 @@ HEADER = """\
 # scaling, and confidence do not belong here. The graph carries them, and sources
 # diverge precisely when one fact is declared twice.
 #
-# Read by tools/mapkit/definition_model.py for defs/vq-rom-defs.json. The merge
+# Read by tools/mapkit/definition_model.py for defs/rom-defs/. The merge
 # key is the graph map or axis address: eight lowercase hexadecimal digits.
 """
 # The file spellings of the keys of section 7.8.
