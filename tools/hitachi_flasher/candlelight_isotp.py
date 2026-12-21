@@ -279,24 +279,120 @@ def compute_gs_usb_bittiming(
     return best[2], best[3], best[4], best[5], best[6]
 
 
-def probe_candlelight_isotp(
+class _UsbControlTransferHungError(TimeoutError):
+    """Raised when a macOS USB EP0 control transfer ignores its timeout and blocks."""
+
+
+def _format_usb_dev_addr(dev: Any) -> str:
+    bus = getattr(dev, "bus", None)
+    addr = getattr(dev, "address", None)
+    if bus is not None and addr is not None:
+        return f"{int(bus)}:{int(addr)}"
+    return "unknown"
+
+
+def _run_with_hard_timeout(
+    fn: Callable[[], Any],
+    *,
+    hard_timeout_s: float,
+    desc: str,
+) -> Any:
+    done = threading.Event()
+    result_box: list[Any] = []
+    exc_box: list[BaseException] = []
+
+    def _worker() -> None:
+        try:
+            result_box.append(fn())
+        except BaseException as exc:  # noqa: BLE001
+            exc_box.append(exc)
+        finally:
+            done.set()
+
+    worker = threading.Thread(target=_worker, name="vq-usb-ep0-probe", daemon=True)
+    worker.start()
+    if not done.wait(max(0.05, float(hard_timeout_s))):
+        raise _UsbControlTransferHungError(
+            f"{desc} did not complete within {hard_timeout_s:.1f}s "
+            "(unresponsive macOS USB handle or stale virtual port; reconnect the adapter or restart the USB bridge)"
+        )
+    if exc_box:
+        raise exc_box[0]
+    return result_box[0]
+
+
+def _ctrl_transfer_bounded(
+    usb_dev: UsbDeviceLike,
+    bm_request_type: int,
+    b_request: int,
+    w_value: int,
+    w_index: int,
+    data_or_wlength: Any,
+    *,
+    timeout_ms: int = 500,
+    hard_timeout_s: float | None = None,
+) -> Any:
+    """Invoke ``ctrl_transfer`` with an OS-independent watchdog on macOS.
+
+    On macOS, ``libusb`` delegates control-transfer timeouts to IOKit. When a
+    USB handle becomes unresponsive (for example, a stale ``AppleUSBUserHCI``
+    virtual port), ``DeviceRequestAsyncTO`` never completes or times out,
+    blocking ``libusb_control_transfer`` indefinitely.
+    """
+    eff_timeout_ms = int(timeout_ms)
+    if hard_timeout_s is None and sys.platform != "darwin":
+        return usb_dev.ctrl_transfer(
+            bm_request_type,
+            b_request,
+            w_value,
+            w_index,
+            data_or_wlength,
+            timeout=eff_timeout_ms,
+        )
+    eff_hard_s = (
+        float(hard_timeout_s)
+        if hard_timeout_s is not None
+        else max(1.5, (eff_timeout_ms / 1000.0) + 1.0)
+    )
+    return _run_with_hard_timeout(
+        lambda: usb_dev.ctrl_transfer(
+            bm_request_type,
+            b_request,
+            w_value,
+            w_index,
+            data_or_wlength,
+            timeout=eff_timeout_ms,
+        ),
+        hard_timeout_s=eff_hard_s,
+        desc=(
+            f"USB EP0 ctrl_transfer(0x{bm_request_type:02X}/0x{b_request:02X}) "
+            f"on {_format_usb_dev_addr(usb_dev)}"
+        ),
+    )
+
+
+def _probe_candlelight_isotp_checked(
     usb_dev: UsbDeviceLike,
     *,
     channel: int = 0,
     timeout_ms: int = 500,
+    hard_timeout_s: float | None = None,
 ) -> CandleLightIsoTpInfo | None:
-    """Probe whether an open ``gs_usb`` USB device supports the hardware ISO-TP extension."""
     try:
         raw = bytes(
-            usb_dev.ctrl_transfer(
+            _ctrl_transfer_bounded(
+                usb_dev,
                 USB_REQ_VENDOR_IFACE_IN,
                 GS_USB_BREQ_ISOTP_INFO,
                 int(channel) & 0xFFFF,
                 0,
                 _INFO_STRUCT.size,
-                timeout=int(timeout_ms),
+                timeout_ms=timeout_ms,
+                hard_timeout_s=hard_timeout_s,
             )
         )
+    except _UsbControlTransferHungError:
+        raise
     except Exception:
         return None
     if len(raw) != _INFO_STRUCT.size:
@@ -311,6 +407,20 @@ def probe_candlelight_isotp(
         active=bool(active),
         usb_mps=usb_mps or 32,
     )
+
+
+def probe_candlelight_isotp(
+    usb_dev: UsbDeviceLike,
+    *,
+    channel: int = 0,
+    timeout_ms: int = 500,
+) -> CandleLightIsoTpInfo | None:
+    """Probe whether an open ``gs_usb`` USB device supports the hardware ISO-TP extension."""
+    try:
+        return _probe_candlelight_isotp_checked(usb_dev, channel=channel, timeout_ms=timeout_ms)
+    except _UsbControlTransferHungError as exc:
+        logger.warning("%s", exc)
+        return None
 
 
 class CandleLightIsoTpTransport:
@@ -846,6 +956,7 @@ def try_open_candlelight_isotp_transport(
         return None
 
     live_seen = 0
+    hung_addrs: list[str] = []
     for dev in devs:
         try:
             release = _claim_usb_interface(dev)
@@ -855,12 +966,31 @@ def try_open_candlelight_isotp_transport(
                     return None
                 live_seen += 1
             continue
-        info = probe_candlelight_isotp(dev, channel=0)
+        try:
+            info = _probe_candlelight_isotp_checked(dev, channel=0)
+        except _UsbControlTransferHungError as exc:
+            # Do not call release()/dispose_resources() while the daemon probe thread
+            # is still blocked inside libusb_control_transfer on this handle.
+            logger.warning("%s", exc)
+            hung_addrs.append(_format_usb_dev_addr(dev))
+            continue
         if info is None:
             # Verify whether this handle is alive (stock candleLight) or a dead ghost USB entry.
             try:
-                dev.ctrl_transfer(USB_REQ_VENDOR_IFACE_IN, GS_USB_BREQ_BT_CONST, 0, 0, _BT_CONST_STRUCT.size, timeout=300)
+                _ctrl_transfer_bounded(
+                    dev,
+                    USB_REQ_VENDOR_IFACE_IN,
+                    GS_USB_BREQ_BT_CONST,
+                    0,
+                    0,
+                    _BT_CONST_STRUCT.size,
+                    timeout_ms=300,
+                )
                 is_alive = True
+            except _UsbControlTransferHungError as exc:
+                logger.warning("%s", exc)
+                hung_addrs.append(_format_usb_dev_addr(dev))
+                continue
             except Exception:
                 is_alive = False
             release()
@@ -890,6 +1020,12 @@ def try_open_candlelight_isotp_transport(
         except Exception:
             release()
             raise
+    if hung_addrs:
+        joined = ", ".join(hung_addrs)
+        raise TransportError(
+            f"gs_usb USB device(s) at {joined} did not complete EP0 control transfer "
+            "(unresponsive macOS USB handle or stale virtual port; reconnect the adapter or restart the USB bridge)"
+        )
     return None
 
 
@@ -917,6 +1053,7 @@ def open_candlelight_isotp_transport(
 
     live_seen = 0
     last_claim_err: Exception | None = None
+    hung_addrs: list[str] = []
     for dev in devs:
         try:
             release = _claim_usb_interface(dev)
@@ -929,11 +1066,28 @@ def open_candlelight_isotp_transport(
                     ) from exc
                 live_seen += 1
             continue
-        info = probe_candlelight_isotp(dev, channel=0)
+        try:
+            info = _probe_candlelight_isotp_checked(dev, channel=0)
+        except _UsbControlTransferHungError as exc:
+            logger.warning("%s", exc)
+            hung_addrs.append(_format_usb_dev_addr(dev))
+            continue
         if info is None:
             try:
-                dev.ctrl_transfer(USB_REQ_VENDOR_IFACE_IN, GS_USB_BREQ_BT_CONST, 0, 0, _BT_CONST_STRUCT.size, timeout=300)
+                _ctrl_transfer_bounded(
+                    dev,
+                    USB_REQ_VENDOR_IFACE_IN,
+                    GS_USB_BREQ_BT_CONST,
+                    0,
+                    0,
+                    _BT_CONST_STRUCT.size,
+                    timeout_ms=300,
+                )
                 is_alive = True
+            except _UsbControlTransferHungError as exc:
+                logger.warning("%s", exc)
+                hung_addrs.append(_format_usb_dev_addr(dev))
+                continue
             except Exception:
                 is_alive = False
             release()
@@ -967,6 +1121,12 @@ def open_candlelight_isotp_transport(
             release()
             raise
 
+    if hung_addrs:
+        joined = ", ".join(hung_addrs)
+        raise TransportError(
+            f"candleLight/gs_usb USB device(s) at {joined} did not complete EP0 control transfer "
+            "(unresponsive macOS USB handle or stale virtual port; reconnect the adapter or restart the USB bridge)"
+        )
     if last_claim_err is not None:
         raise TransportError(f"failed to claim candleLight USB interface 0: {last_claim_err}") from last_claim_err
     raise TransportError(f"no active candleLight/gs_usb USB device found for channel {channel!r}")
@@ -1007,6 +1167,21 @@ def patch_gs_usb_macos_start() -> bool:
 
         if getattr(GsUsb.start, "_macos_no_usb_reset_patched", False):
             return True
+
+        orig_dev_cap = getattr(GsUsb, "device_capability", None)
+        if isinstance(orig_dev_cap, property) and orig_dev_cap.fget is not None:
+            orig_cap_fget = orig_dev_cap.fget
+
+            def _macos_bounded_device_capability(self: Any) -> Any:
+                if getattr(self, "capability", None) is not None:
+                    return self.capability
+                return _run_with_hard_timeout(
+                    lambda: orig_cap_fget(self),
+                    hard_timeout_s=2.5,
+                    desc=f"gs_usb device_capability on {_format_usb_dev_addr(getattr(self, 'gs_usb', None))}",
+                )
+
+            GsUsb.device_capability = property(_macos_bounded_device_capability)  # type: ignore[assignment]
 
         def _macos_safe_start(self: Any, flags: int = (GS_CAN_MODE_NORMAL | GS_CAN_MODE_HW_TIMESTAMP)) -> None:
             try:

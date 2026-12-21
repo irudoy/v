@@ -577,3 +577,118 @@ def test_isotp_transport_flush_skips_zero_timeout_on_gs_usb_adapter() -> None:
     assert adapter.supports_nonblocking_flush is False
     IsoTpTransport(adapter).flush()
     assert recv_calls == []
+
+
+def test_hung_ep0_ghost_device_skipped_without_release_and_all_hung_fails_fast() -> None:
+    import threading
+    from tools.hitachi_flasher.candlelight_isotp import (
+        _ctrl_transfer_bounded,
+        try_open_candlelight_isotp_transport,
+    )
+
+    unblock = threading.Event()
+    released: list[str] = []
+
+    class _HungDev:
+        bus = 128
+        address = 2
+
+        def ctrl_transfer(self, *_args: Any, **_kwargs: Any) -> bytes:
+            unblock.wait(5.0)
+            return b""
+
+    live_dev = FakeCandleLightUsb(isotp_supported=True)
+    live_dev.bus = 128  # type: ignore[attr-defined]
+    live_dev.address = 3  # type: ignore[attr-defined]
+    hung_dev = _HungDev()
+
+    def _fast_bounded(usb_dev: Any, *args: Any, **kwargs: Any) -> Any:
+        kwargs["hard_timeout_s"] = 0.08
+        return _ctrl_transfer_bounded(usb_dev, *args, **kwargs)
+
+    def _claim(dev: Any) -> Any:
+        tag = f"{dev.bus}:{dev.address}"
+        return lambda: released.append(tag)
+
+    try:
+        # 1) Hung ghost followed by live adapter: ghost is skipped WITHOUT calling release(), live opens cleanly.
+        with (
+            patch.dict("sys.modules", {"usb": object(), "usb.core": object()}),
+            patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[hung_dev, live_dev]),
+            patch("tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim),
+            patch("tools.hitachi_flasher.candlelight_isotp._ctrl_transfer_bounded", side_effect=_fast_bounded),
+        ):
+            tr = try_open_candlelight_isotp_transport(channel="0")
+            assert tr is not None
+            tr.close()
+        assert "128:2" not in released
+        assert "128:3" in released
+
+        # 2) Only hung ghost present: raises TransportError fail-fast instead of returning None into GsUsbBus.
+        with (
+            patch.dict("sys.modules", {"usb": object(), "usb.core": object()}),
+            patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[hung_dev]),
+            patch("tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim),
+            patch("tools.hitachi_flasher.candlelight_isotp._ctrl_transfer_bounded", side_effect=_fast_bounded),
+        ):
+            with pytest.raises(TransportError, match="128:2.*did not complete EP0 control transfer"):
+                try_open_candlelight_isotp_transport(channel="0")
+    finally:
+        unblock.set()
+
+
+def test_patch_gs_usb_macos_start_bounds_hung_device_capability() -> None:
+    import threading
+    import types
+    from tools.hitachi_flasher.candlelight_isotp import (
+        _UsbControlTransferHungError,
+        _run_with_hard_timeout,
+        patch_gs_usb_macos_start,
+    )
+
+    unblock = threading.Event()
+
+    class _FakeGsUsb:
+        def __init__(self) -> None:
+            self.gs_usb = types.SimpleNamespace(bus=128, address=2)
+            self.capability = None
+
+        @property
+        def device_capability(self) -> Any:
+            unblock.wait(5.0)
+            return types.SimpleNamespace(feature=0)
+
+        def start(self, flags: int = 0) -> None:
+            raise AssertionError("original start must be replaced")
+
+    fake_gs_mod = types.SimpleNamespace(
+        GS_CAN_MODE_HW_TIMESTAMP=1,
+        GS_CAN_MODE_NORMAL=0,
+        GS_CAN_MODE_START=1,
+        GsUsb=_FakeGsUsb,
+    )
+    fake_struct_mod = types.SimpleNamespace(DeviceMode=lambda mode, flags: types.SimpleNamespace(pack=lambda: b""))
+
+    def _fast_timeout(fn: Any, *, hard_timeout_s: float, desc: str) -> Any:
+        return _run_with_hard_timeout(fn, hard_timeout_s=0.08, desc=desc)
+
+    try:
+        with (
+            patch("tools.hitachi_flasher.candlelight_isotp.sys.platform", "darwin"),
+            patch("tools.hitachi_flasher.candlelight_isotp._run_with_hard_timeout", side_effect=_fast_timeout),
+            patch.dict(
+                "sys.modules",
+                {
+                    "gs_usb": types.SimpleNamespace(),
+                    "gs_usb.gs_usb": fake_gs_mod,
+                    "gs_usb.gs_usb_structures": fake_struct_mod,
+                },
+            ),
+        ):
+            assert patch_gs_usb_macos_start() is True
+            assert patch_gs_usb_macos_start() is True  # idempotent
+            inst = _FakeGsUsb()
+            with pytest.raises(_UsbControlTransferHungError, match="128:2"):
+                _ = inst.device_capability
+    finally:
+        unblock.set()
