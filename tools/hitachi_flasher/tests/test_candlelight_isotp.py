@@ -562,7 +562,6 @@ def test_isotp_transport_flush_skips_zero_timeout_on_gs_usb_adapter() -> None:
 def test_hung_ep0_ghost_device_skipped_without_release_and_all_hung_fails_fast() -> None:
     import threading
     from tools.hitachi_flasher.candlelight_isotp import (
-        _ctrl_transfer_bounded,
         try_open_candlelight_isotp_transport,
     )
 
@@ -582,10 +581,6 @@ def test_hung_ep0_ghost_device_skipped_without_release_and_all_hung_fails_fast()
     live_dev.address = 3  # type: ignore[attr-defined]
     hung_dev = _HungDev()
 
-    def _fast_bounded(usb_dev: Any, *args: Any, **kwargs: Any) -> Any:
-        kwargs["hard_timeout_s"] = 0.08
-        return _ctrl_transfer_bounded(usb_dev, *args, **kwargs)
-
     def _claim(dev: Any) -> Any:
         tag = f"{dev.bus}:{dev.address}"
         return lambda: released.append(tag)
@@ -596,9 +591,8 @@ def test_hung_ep0_ghost_device_skipped_without_release_and_all_hung_fails_fast()
             patch.dict("sys.modules", {"usb": object(), "usb.core": object()}),
             patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[hung_dev, live_dev]),
             patch("tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim),
-            patch("tools.hitachi_flasher.candlelight_isotp._ctrl_transfer_bounded", side_effect=_fast_bounded),
         ):
-            tr = try_open_candlelight_isotp_transport(channel="0")
+            tr = try_open_candlelight_isotp_transport(channel="0", ep0_hard_timeout_s=0.08)
             assert tr is not None
             tr.close()
         assert "128:2" not in released
@@ -609,10 +603,9 @@ def test_hung_ep0_ghost_device_skipped_without_release_and_all_hung_fails_fast()
             patch.dict("sys.modules", {"usb": object(), "usb.core": object()}),
             patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[hung_dev]),
             patch("tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim),
-            patch("tools.hitachi_flasher.candlelight_isotp._ctrl_transfer_bounded", side_effect=_fast_bounded),
         ):
             with pytest.raises(TransportError, match="128:2.*did not complete EP0 control transfer"):
-                try_open_candlelight_isotp_transport(channel="0")
+                try_open_candlelight_isotp_transport(channel="0", ep0_hard_timeout_s=0.08)
     finally:
         unblock.set()
 
@@ -759,7 +752,7 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
             ep0_hard_timeout_s=0.08,
             macos_ep1_recover=False,
         )
-        bus_hung_alt._macos_ep1_recover = True
+        bus_hung_alt._inner._macos_ep1_recover = True
         dev_hung_alt.set_interface_altsetting = lambda _i, _a: unblock.wait(2.0)  # type: ignore[method-assign]
         with pytest.raises(TransportDisconnectedError):
             bus_hung_alt.recv(0.05)
