@@ -9,10 +9,17 @@ import os
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from tools.logs import can_telemetry, mlvlg
 from tools.logs import telemetry_def as stock
 from tools.logs import telemetry_model as dashboard_model
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+    from typing import BinaryIO
+
+    from tools.logs.can_telemetry_schema import WatchSlotSpec
 
 DEFAULT_SCHEMA = can_telemetry.DEFAULT_SCHEMA
 MAX_GAP_SECONDS = 0.3
@@ -54,10 +61,34 @@ class RecoverySummary:
 
 def _publish_recording(temporary: Path, output: Path, *, force: bool = False) -> None:
     if force:
-        os.replace(temporary, output)
+        temporary.replace(output)
     else:
         os.link(temporary, output)
         temporary.unlink()
+
+
+def _copy_prefix(source: Path, destination: BinaryIO, valid_bytes: int) -> None:
+    with source.open("rb") as original:
+        remaining = valid_bytes
+        while remaining:
+            chunk = original.read(min(remaining, 1024 * 1024))
+            if not chunk:
+                raise mlvlg.MlvlgError("recording became shorter during recovery")
+            if destination.write(chunk) != len(chunk):
+                raise OSError("short recording recovery write")
+            remaining -= len(chunk)
+        destination.flush()
+        os.fsync(destination.fileno())
+
+
+def _validate_recovered_prefix(
+    temporary: Path,
+    expected: mlvlg.ValidationSummary,
+) -> mlvlg.ValidationSummary:
+    validation = mlvlg.validate_mlg(temporary)
+    if validation != expected:
+        raise mlvlg.MlvlgError("copied recording prefix differs from its validation")
+    return validation
 
 
 def recover_recording(source: Path, output: Path) -> RecoverySummary:
@@ -75,20 +106,9 @@ def recover_recording(source: Path, output: Path) -> RecoverySummary:
     )
     temporary = Path(name)
     try:
-        with os.fdopen(descriptor, "wb") as destination, source.open("rb") as original:
-            remaining = prefix.valid_bytes
-            while remaining:
-                chunk = original.read(min(remaining, 1024 * 1024))
-                if not chunk:
-                    raise mlvlg.MlvlgError("recording became shorter during recovery")
-                if destination.write(chunk) != len(chunk):
-                    raise OSError("short recording recovery write")
-                remaining -= len(chunk)
-            destination.flush()
-            os.fsync(destination.fileno())
-        validation = mlvlg.validate_mlg(temporary)
-        if validation != prefix.validation:
-            raise mlvlg.MlvlgError("copied recording prefix differs from its validation")
+        with os.fdopen(descriptor, "wb") as destination:
+            _copy_prefix(source, destination, prefix.valid_bytes)
+        validation = _validate_recovered_prefix(temporary, prefix.validation)
         _publish_recording(temporary, output)
     except Exception:
         try:
@@ -115,7 +135,7 @@ def current_channel_name(name: str) -> str:
     return name.replace("*", "").strip()
 
 
-def mlg_scaling(calibration) -> tuple[float, float]:
+def mlg_scaling(calibration: can_telemetry.Calibration | None) -> tuple[float, float]:
     """Return the MLVLG scale and transform of one field calibration.
 
     MegaLogViewer evaluates ``(raw + transform) * scale``, so the transform is
@@ -128,7 +148,10 @@ def mlg_scaling(calibration) -> tuple[float, float]:
     return calibration.factor, calibration.offset / calibration.factor
 
 
-def _field_binding(field, calibration) -> FieldBinding:
+def _field_binding(
+    field: Mapping[str, Any],
+    calibration: can_telemetry.Calibration | None,
+) -> FieldBinding:
     """The MLVLG channel of one telemetry field.
 
     The name, digits, and category are the presentation of the field in the
@@ -170,7 +193,10 @@ def load_watch_sidecar(path: Path) -> can_telemetry.WatchSession | None:
     return can_telemetry.WatchSession.from_dict(raw)
 
 
-def _watch_slot_binding(slot, calibration=None) -> FieldBinding:
+def _watch_slot_binding(
+    slot: WatchSlotSpec,
+    calibration: can_telemetry.Calibration | None = None,
+) -> FieldBinding:
     scale, transform = mlg_scaling(calibration)
     return FieldBinding(
         spec=mlvlg.FieldSpec(
@@ -188,12 +214,104 @@ def _watch_slot_binding(slot, calibration=None) -> FieldBinding:
     )
 
 
+def _fit_mlg_text(text: str, max_bytes: int) -> str:
+    ascii_val = mlvlg.ascii_text(str(text or ""))
+    if len(ascii_val) <= max_bytes:
+        return ascii_val
+    return ascii_val[:max_bytes].rstrip()
+
+
+def _unique_mlg_name(base_name: str, seen_names: set[str]) -> str:
+    name = base_name
+    suffix = 2
+    while name in seen_names:
+        tag = f" {suffix}"
+        name = _fit_mlg_text(base_name, mlvlg.MLG_FIELD_NAME_SIZE - 1 - len(tag)) + tag
+        suffix += 1
+    seen_names.add(name)
+    return name
+
+
+def _external_channel_bindings(
+    external_channels: Sequence[Any],
+    seen_names: set[str],
+) -> list[FieldBinding]:
+    bindings: list[FieldBinding] = []
+    seen_keys: set[str] = set()
+    for ch in external_channels:
+        ext_key = str(ch.key).strip()
+        if not ext_key or ext_key in seen_keys:
+            continue
+        seen_keys.add(ext_key)
+        base_name = _fit_mlg_text(ch.label or ext_key, mlvlg.MLG_FIELD_NAME_SIZE - 1) or (
+            _fit_mlg_text(ext_key, mlvlg.MLG_FIELD_NAME_SIZE - 1)
+        )
+        name = _unique_mlg_name(base_name, seen_names)
+        unit = _fit_mlg_text(ch.unit or "", mlvlg.MLG_FIELD_UNITS_SIZE - 1)
+        group = (
+            _fit_mlg_text(ch.group or "External Sensors", mlvlg.MLG_FIELD_CATEGORY_SIZE - 1)
+            or "External"
+        )
+        bindings.append(
+            FieldBinding(
+                mlvlg.FieldSpec(
+                    name,
+                    unit,
+                    group,
+                    mlvlg.MLG_F32,
+                    digits=int(ch.digits),
+                ),
+                ext_key,
+                "external",
+            )
+        )
+    return bindings
+
+
+def _protocol_channel_bindings(
+    protocol_channels: Sequence[Any],
+    seen_names: set[str],
+) -> list[FieldBinding]:
+    bindings: list[FieldBinding] = []
+    seen_keys: set[str] = set()
+    for ch in protocol_channels:
+        p_key = str(getattr(ch, "key", "")).strip()
+        if not p_key or p_key in seen_keys:
+            continue
+        seen_keys.add(p_key)
+        base_name = _fit_mlg_text(
+            getattr(ch, "label", "") or p_key, mlvlg.MLG_FIELD_NAME_SIZE - 1
+        ) or _fit_mlg_text(p_key, mlvlg.MLG_FIELD_NAME_SIZE - 1)
+        name = _unique_mlg_name(base_name, seen_names)
+        unit = _fit_mlg_text(getattr(ch, "unit", "") or "", mlvlg.MLG_FIELD_UNITS_SIZE - 1)
+        group = (
+            _fit_mlg_text(
+                getattr(ch, "group", "") or "Diagnostics", mlvlg.MLG_FIELD_CATEGORY_SIZE - 1
+            )
+            or "Diagnostics"
+        )
+        bindings.append(
+            FieldBinding(
+                mlvlg.FieldSpec(
+                    name,
+                    unit,
+                    group,
+                    mlvlg.MLG_F32,
+                    digits=int(getattr(ch, "digits", 2)),
+                ),
+                p_key,
+                "external" if p_key.startswith("ext:") else "protocol",
+            )
+        )
+    return bindings
+
+
 def build_bindings(
     schema_path: Path = DEFAULT_SCHEMA,
     *,
     watch_session: can_telemetry.WatchSession | None = None,
-    external_channels: tuple = (),
-    protocol_channels: tuple = (),
+    external_channels: Sequence[Any] = (),
+    protocol_channels: Sequence[Any] = (),
 ) -> tuple[FieldBinding, ...]:
     schema = can_telemetry.load_schema(schema_path)
     calibrations = can_telemetry.calibrations(schema)
@@ -314,122 +432,58 @@ def build_bindings(
         bindings.extend(
             _watch_slot_binding(slot, watch_cals.get(slot.name)) for slot in watch_session.slots
         )
-    seen_ext_names: set[str] = {b.spec.name for b in bindings}
-    seen_ext_keys: set[str] = set()
-    for ch in external_channels:
-        ext_key = str(ch.key).strip()
-        if not ext_key or ext_key in seen_ext_keys:
-            continue
-        seen_ext_keys.add(ext_key)
-
-        def _fit_mlg(text: str, max_bytes: int) -> str:
-            ascii_val = mlvlg._ascii_text(str(text or ""))
-            if len(ascii_val) <= max_bytes:
-                return ascii_val
-            return ascii_val[:max_bytes].rstrip()
-
-        base_name = _fit_mlg(ch.label or ext_key, mlvlg.MLG_FIELD_NAME_SIZE - 1) or _fit_mlg(
-            ext_key, mlvlg.MLG_FIELD_NAME_SIZE - 1
-        )
-        name = base_name
-        suffix = 2
-        while name in seen_ext_names:
-            tag = f" {suffix}"
-            name = _fit_mlg(base_name, mlvlg.MLG_FIELD_NAME_SIZE - 1 - len(tag)) + tag
-            suffix += 1
-        seen_ext_names.add(name)
-        unit = _fit_mlg(ch.unit or "", mlvlg.MLG_FIELD_UNITS_SIZE - 1)
-        group = (
-            _fit_mlg(ch.group or "External Sensors", mlvlg.MLG_FIELD_CATEGORY_SIZE - 1)
-            or "External"
-        )
-        bindings.append(
-            FieldBinding(
-                mlvlg.FieldSpec(
-                    name,
-                    unit,
-                    group,
-                    mlvlg.MLG_F32,
-                    digits=int(ch.digits),
-                ),
-                ext_key,
-                "external",
-            )
-        )
-    seen_proto_keys: set[str] = set()
-    for ch in protocol_channels:
-        p_key = str(getattr(ch, "key", "")).strip()
-        if not p_key or p_key in seen_proto_keys:
-            continue
-        seen_proto_keys.add(p_key)
-
-        def _fit_proto(text: str, max_bytes: int) -> str:
-            ascii_val = mlvlg._ascii_text(str(text or ""))
-            if len(ascii_val) <= max_bytes:
-                return ascii_val
-            return ascii_val[:max_bytes].rstrip()
-
-        base_name = _fit_proto(
-            getattr(ch, "label", "") or p_key, mlvlg.MLG_FIELD_NAME_SIZE - 1
-        ) or _fit_proto(p_key, mlvlg.MLG_FIELD_NAME_SIZE - 1)
-        name = base_name
-        suffix = 2
-        while name in seen_ext_names:
-            tag = f" {suffix}"
-            name = _fit_proto(base_name, mlvlg.MLG_FIELD_NAME_SIZE - 1 - len(tag)) + tag
-            suffix += 1
-        seen_ext_names.add(name)
-        unit = _fit_proto(getattr(ch, "unit", "") or "", mlvlg.MLG_FIELD_UNITS_SIZE - 1)
-        group = (
-            _fit_proto(getattr(ch, "group", "") or "Diagnostics", mlvlg.MLG_FIELD_CATEGORY_SIZE - 1)
-            or "Diagnostics"
-        )
-        bindings.append(
-            FieldBinding(
-                mlvlg.FieldSpec(
-                    name,
-                    unit,
-                    group,
-                    mlvlg.MLG_F32,
-                    digits=int(getattr(ch, "digits", 2)),
-                ),
-                p_key,
-                "external" if p_key.startswith("ext:") else "protocol",
-            )
-        )
+    seen_names: set[str] = {b.spec.name for b in bindings}
+    bindings.extend(_external_channel_bindings(external_channels, seen_names))
+    bindings.extend(_protocol_channel_bindings(protocol_channels, seen_names))
     return tuple(bindings)
+
+
+def _coerce_numeric(value: object) -> int | float:
+    if isinstance(value, (int, float)):
+        return value
+    return math.nan
 
 
 def capture_row_values(
     bindings: tuple[FieldBinding, ...],
     start_epoch: float,
-    model,
+    model: object,
     elapsed: float,
 ) -> tuple[int | float, ...]:
     """Sample an immutable MLG row from the current model on the caller thread."""
-    values = []
+    values: list[int | float] = []
     for binding in bindings:
         if binding.source_kind == "synthetic":
             if binding.source == "date":
-                value = math.floor(start_epoch + elapsed + 1e-9)
+                value: int | float = math.floor(start_epoch + elapsed + 1e-9)
             elif binding.source == "elapsed":
                 value = elapsed
             else:
                 raise AssertionError(binding.source)
         elif binding.source_kind == "attribute":
-            value = getattr(model, binding.source, None)
-            if value is None:
-                value = math.nan
+            value = _coerce_numeric(getattr(model, binding.source, None))
         elif binding.source_kind == "watch":
-            value = model.watch_raw.get(binding.source.removeprefix("watch:"), math.nan)
+            watch_vals = getattr(model, "watch_raw", None)
+            raw_watch = (
+                watch_vals.get(binding.source.removeprefix("watch:"), math.nan)
+                if watch_vals is not None
+                else math.nan
+            )
+            value = _coerce_numeric(raw_watch)
         elif binding.source_kind == "external":
             ext_vals = getattr(model, "external_values", None)
-            value = ext_vals.get(binding.source, math.nan) if ext_vals is not None else math.nan
+            raw_ext = ext_vals.get(binding.source, math.nan) if ext_vals is not None else math.nan
+            value = _coerce_numeric(raw_ext)
         elif binding.source_kind == "protocol":
             proto_vals = getattr(model, "protocol_values", None)
-            value = proto_vals.get(binding.source, math.nan) if proto_vals is not None else math.nan
+            raw_proto = (
+                proto_vals.get(binding.source, math.nan) if proto_vals is not None else math.nan
+            )
+            value = _coerce_numeric(raw_proto)
         else:
-            value = model.raw.get(binding.source, math.nan)
+            raw_vals = getattr(model, "raw", None)
+            raw_val = raw_vals.get(binding.source, math.nan) if raw_vals is not None else math.nan
+            value = _coerce_numeric(raw_val)
         values.append(value)
     return tuple(values)
 
@@ -437,7 +491,7 @@ def capture_row_values(
 class TelemetryMlgRecorder:
     """Write atomic MLVLG files from complete dashboard snapshots."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         output: Path,
         start_epoch: float,
@@ -445,9 +499,9 @@ class TelemetryMlgRecorder:
         force: bool = False,
         schema_path: Path = DEFAULT_SCHEMA,
         watch_session: can_telemetry.WatchSession | None = None,
-        external_channels: tuple = (),
-        protocol_channels: tuple = (),
-    ):
+        external_channels: Sequence[Any] = (),
+        protocol_channels: Sequence[Any] = (),
+    ) -> None:
         if not math.isfinite(start_epoch) or start_epoch < 0:
             raise ValueError(f"invalid recording start time: {start_epoch!r}")
         self.output = Path(output)
@@ -495,7 +549,7 @@ class TelemetryMlgRecorder:
         self.retained_path: Path | None = self.temporary
         self.close_error: OSError | None = None
 
-    def _values(self, model, elapsed: float) -> tuple[int | float, ...]:
+    def _values(self, model: object, elapsed: float) -> tuple[int | float, ...]:
         return capture_row_values(self.bindings, self.start_epoch, model, elapsed)
 
     def _bridge_values(self, elapsed: float) -> tuple[int | float, ...]:
@@ -506,7 +560,7 @@ class TelemetryMlgRecorder:
         values[1] = elapsed
         return tuple(values)
 
-    def append(self, model, elapsed: float) -> None:
+    def append(self, model: object, elapsed: float) -> None:
         self.append_values(self._values(model, elapsed), elapsed)
 
     def append_marker(self, message: str, elapsed: float) -> None:
@@ -569,6 +623,17 @@ class TelemetryMlgRecorder:
             self._stream.flush()
             os.fsync(self._stream.fileno())
 
+    def _validate_written_file(self) -> None:
+        validation = mlvlg.validate_mlg(self.temporary)
+        if validation.fields != len(self.fields):
+            raise mlvlg.MlvlgError("validated MLVLG field count differs from the writer")
+        if validation.record_length != self._writer.record_length:
+            raise mlvlg.MlvlgError("validated MLVLG record length differs from the writer")
+        if validation.data_records != self._writer.data_records:
+            raise mlvlg.MlvlgError("validated MLVLG record count differs from the writer")
+        if validation.marker_records != self._writer.marker_records:
+            raise mlvlg.MlvlgError("validated MLVLG marker count differs from the writer")
+
     def close(self) -> RecordingSummary:
         if self._closed:
             raise ValueError("recording is already closed")
@@ -596,15 +661,7 @@ class TelemetryMlgRecorder:
             )
 
         try:
-            validation = mlvlg.validate_mlg(self.temporary)
-            if validation.fields != len(self.fields):
-                raise mlvlg.MlvlgError("validated MLVLG field count differs from the writer")
-            if validation.record_length != self._writer.record_length:
-                raise mlvlg.MlvlgError("validated MLVLG record length differs from the writer")
-            if validation.data_records != self._writer.data_records:
-                raise mlvlg.MlvlgError("validated MLVLG record count differs from the writer")
-            if validation.marker_records != self._writer.marker_records:
-                raise mlvlg.MlvlgError("validated MLVLG marker count differs from the writer")
+            self._validate_written_file()
             _publish_recording(self.temporary, self.output, force=self.force)
             self.retained_path = self.output.absolute()
             if self.watch_session is not None:

@@ -22,13 +22,17 @@ import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import can_telemetry, mlvlg
-from tools.logs.telemetry_model import BASE_TICK_SECONDS
+from tools.logs import can_telemetry, mlvlg  # noqa: E402
+from tools.logs.telemetry_model import BASE_TICK_SECONDS  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
 
 SEQ_CHANNEL = "Sequence tick"
 SEQ_MODULUS = 0x100
@@ -61,8 +65,8 @@ class _Channel:
     size: int
 
 
-def _channels(specs) -> dict[str, _Channel]:
-    channels = {}
+def _channels(specs: Iterable[mlvlg.FieldSpec]) -> dict[str, _Channel]:
+    channels: dict[str, _Channel] = {}
     offset = 0
     for spec in specs:
         fmt = mlvlg.FIELD_STRUCTS[spec.field_type]
@@ -72,12 +76,17 @@ def _channels(specs) -> dict[str, _Channel]:
     return channels
 
 
-def _read(data: bytes, base: int, channel: _Channel):
+def _read(data: bytes | bytearray, base: int, channel: _Channel) -> float:
     start = base + channel.offset
-    return struct.unpack(channel.format, data[start : start + channel.size])[0]
+    return float(struct.unpack(channel.format, data[start : start + channel.size])[0])
 
 
-def unwrap_ticks(values, times=None, *, modulus=TICK_MODULUS) -> list[int]:
+def unwrap_ticks(
+    values: Iterable[float],
+    times: Iterable[float] | None = None,
+    *,
+    modulus: int = TICK_MODULUS,
+) -> list[int]:
     """Return the tick sequence unwrapped over its wire modulus.
 
     ``times`` holds the recorded seconds of the values. With them a tick
@@ -85,12 +94,13 @@ def unwrap_ticks(values, times=None, *, modulus=TICK_MODULUS) -> list[int]:
     well as a step back into the opening window (can_telemetry.tick_step).
     """
 
-    unwrapped = []
+    unwrapped: list[int] = []
     offset = 0
-    previous = previous_time = None
-    times = None if times is None else iter(times)
+    previous: int | None = None
+    previous_time: float | None = None
+    time_iter = None if times is None else iter(times)
     for value in values:
-        time = None if times is None else next(times)
+        time_value = None if time_iter is None else next(time_iter)
         tick = int(value)
         if not 0 <= tick < modulus:
             raise mlvlg.MlvlgError(f"telemetry tick is out of range: {value!r}")
@@ -98,7 +108,7 @@ def unwrap_ticks(values, times=None, *, modulus=TICK_MODULUS) -> list[int]:
             step = can_telemetry.tick_step(
                 previous,
                 tick,
-                can_telemetry.receive_gap(previous_time, time),
+                can_telemetry.receive_gap(previous_time, time_value),
                 modulus=modulus,
             )
             if step is can_telemetry.TickStep.RESTART:
@@ -113,26 +123,95 @@ def unwrap_ticks(values, times=None, *, modulus=TICK_MODULUS) -> list[int]:
         if tick != previous:
             # A bridge record repeats the tick; the step of the next tick
             # counts from the record that carried it first.
-            previous, previous_time = tick, time
+            previous, previous_time = tick, time_value
     return unwrapped
 
 
-def measure_period(ticks, recorded) -> float:
+def measure_period(ticks: Sequence[int], recorded: Sequence[float]) -> float:
     """Return the tick period over the running snapshots of a recording.
 
     The pause floors depend on the period, so the measurement starts from the
     nominal tick and repeats with the measured period until it settles.
     """
 
-    period = BASE_TICK_SECONDS
+    period = float(BASE_TICK_SECONDS)
     for _ in range(PERIOD_ITERATIONS):
         pauses = can_telemetry.stream_pauses(ticks, recorded, period)
-        measured = (recorded[-1] - recorded[0] - sum(pauses)) / (ticks[-1] - ticks[0])
+        measured = float((recorded[-1] - recorded[0] - sum(pauses)) / (ticks[-1] - ticks[0]))
         settled = measured == period
         period = measured
         if settled:
             break
     return period
+
+
+def _resolve_retime_channels(
+    channels: Mapping[str, _Channel],
+    path: Path,
+) -> tuple[_Channel, int, _Channel, _Channel]:
+    if TICK_CHANNEL in channels:
+        tick_name, tick_modulus = TICK_CHANNEL, TICK_MODULUS
+    elif SEQ_CHANNEL in channels:
+        tick_name, tick_modulus = SEQ_CHANNEL, SEQ_MODULUS
+    else:
+        raise mlvlg.MlvlgError(
+            f"{path}: no {SEQ_CHANNEL!r} or {TICK_CHANNEL!r} channel to retime from"
+        )
+    for name in (ELAPSED_CHANNEL, DATE_CHANNEL):
+        if name not in channels:
+            raise mlvlg.MlvlgError(f"{path}: no {name!r} channel to retime from")
+    return channels[tick_name], tick_modulus, channels[ELAPSED_CHANNEL], channels[DATE_CHANNEL]
+
+
+def _collect_record_starts(
+    data: bytearray,
+    path: Path,
+    data_begin: int,
+    record_length: int,
+) -> list[int]:
+    block = record_length + 5
+    starts: list[int] = []
+    offset = data_begin
+    while offset + block <= len(data):
+        if data[offset] != 0x00:
+            raise mlvlg.MlvlgError(f"{path}: only field-data blocks can be retimed")
+        starts.append(offset + 4)
+        offset += block
+    if len(starts) < 2:
+        raise mlvlg.MlvlgError(f"{path}: too few records to retime")
+    return starts
+
+
+@dataclass(frozen=True)
+class _PatchSpec:
+    elapsed: _Channel
+    date: _Channel
+    start_epoch: int
+    record_length: int
+
+
+def _patch_retimed_records(
+    data: bytearray,
+    starts: Sequence[int],
+    times: Sequence[float],
+    spec: _PatchSpec,
+) -> None:
+    for base, value in zip(starts, times, strict=True):
+        struct.pack_into(spec.elapsed.format, data, base + spec.elapsed.offset, value)
+        struct.pack_into(
+            spec.date.format,
+            data,
+            base + spec.date.offset,
+            math.floor(spec.start_epoch + value + 1e-9),
+        )
+        payload = bytes(data[base : base + spec.record_length])
+        struct.pack_into(
+            ">H",
+            data,
+            base - 2,
+            round(value * mlvlg.TIMESTAMP_TICKS_PER_SECOND) & 0xFFFF,
+        )
+        data[base + spec.record_length] = sum(payload) & 0xFF
 
 
 def retime(
@@ -161,46 +240,22 @@ def retime(
     specs = mlvlg.read_fields(path)
     if len(specs) != field_count:
         raise mlvlg.MlvlgError(f"{path}: field count does not match the header")
-    channels = _channels(specs)
-    if TICK_CHANNEL in channels:
-        tick_name, tick_modulus = TICK_CHANNEL, TICK_MODULUS
-    elif SEQ_CHANNEL in channels:
-        tick_name, tick_modulus = SEQ_CHANNEL, SEQ_MODULUS
-    else:
-        raise mlvlg.MlvlgError(
-            f"{path}: no {SEQ_CHANNEL!r} or {TICK_CHANNEL!r} channel to retime from"
-        )
-    for name in (ELAPSED_CHANNEL, DATE_CHANNEL):
-        if name not in channels:
-            raise mlvlg.MlvlgError(f"{path}: no {name!r} channel to retime from")
+    tick, tick_modulus, elapsed, date = _resolve_retime_channels(_channels(specs), path)
+    starts = _collect_record_starts(data, path, data_begin, record_length)
 
-    block = record_length + 5
-    starts = []
-    offset = data_begin
-    while offset + block <= len(data):
-        if data[offset] != 0x00:
-            raise mlvlg.MlvlgError(f"{path}: only field-data blocks can be retimed")
-        starts.append(offset + 4)
-        offset += block
-    if len(starts) < 2:
-        raise mlvlg.MlvlgError(f"{path}: too few records to retime")
-
-    tick = channels[tick_name]
-    elapsed = channels[ELAPSED_CHANNEL]
-    date = channels[DATE_CHANNEL]
     recorded = [_read(data, base, elapsed) for base in starts]
     ticks = unwrap_ticks(
         (_read(data, base, tick) for base in starts),
         recorded,
         modulus=tick_modulus,
     )
-    repeats = sum(1 for before, after in zip(ticks, ticks[1:]) if after <= before)
+    repeats = sum(1 for before, after in itertools.pairwise(ticks) if after <= before)
     if repeats:
         raise mlvlg.MlvlgError(
             f"{path}: {repeats} records repeat a telemetry tick, so the tick "
             "index cannot order them"
         )
-    collapsed_before = sum(1 for before, after in zip(recorded, recorded[1:]) if after == before)
+    collapsed_before = sum(1 for before, after in itertools.pairwise(recorded) if after == before)
 
     if period_seconds is None:
         period_seconds = measure_period(ticks, recorded)
@@ -210,32 +265,27 @@ def retime(
 
     times = [
         recorded[0] + (value - ticks[0]) * period_seconds + offset
-        for value, offset in zip(ticks, itertools.accumulate(pauses))
+        for value, offset in zip(ticks, itertools.accumulate(pauses), strict=True)
     ]
     collapsed_after = sum(
         1
-        for before, after in zip(times, times[1:])
+        for before, after in itertools.pairwise(times)
         if round(after * mlvlg.TIMESTAMP_TICKS_PER_SECOND)
         == round(before * mlvlg.TIMESTAMP_TICKS_PER_SECOND)
     )
 
     if not dry_run:
-        for base, value in zip(starts, times):
-            struct.pack_into(elapsed.format, data, base + elapsed.offset, value)
-            struct.pack_into(
-                date.format,
-                data,
-                base + date.offset,
-                math.floor(start_epoch + value + 1e-9),
-            )
-            payload = bytes(data[base : base + record_length])
-            struct.pack_into(
-                ">H",
-                data,
-                base - 2,
-                round(value * mlvlg.TIMESTAMP_TICKS_PER_SECOND) & 0xFFFF,
-            )
-            data[base + record_length] = sum(payload) & 0xFF
+        _patch_retimed_records(
+            data,
+            starts,
+            times,
+            _PatchSpec(
+                elapsed=elapsed,
+                date=date,
+                start_epoch=start_epoch,
+                record_length=record_length,
+            ),
+        )
         _write(output, bytes(data))
 
     return RetimeSummary(
@@ -263,7 +313,7 @@ def _write(output: Path, payload: bytes) -> None:
             stream.flush()
             os.fsync(stream.fileno())
         mlvlg.validate_mlg(temporary)
-        os.replace(temporary, output)
+        temporary.replace(output)
     except Exception:
         temporary.unlink(missing_ok=True)
         raise
@@ -273,7 +323,7 @@ def default_output(path: Path) -> Path:
     return path.with_name(f"{path.stem}{OUTPUT_SUFFIX}{path.suffix}")
 
 
-def main(argv=None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("logs", nargs="+", type=Path, help="MLVLG files")
     parser.add_argument(

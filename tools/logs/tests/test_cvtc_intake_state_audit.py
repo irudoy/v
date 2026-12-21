@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from tools.logs import cvtc_intake_state_audit as audit
-from tools.logs import cvtc_target_audit
+from tools.logs import cvtc_target_audit, mlg_relation_audit
 
 CALIBRATION = audit.load_state_calibration()
 REARM = 4
@@ -357,7 +357,13 @@ class RecordIndexTest(unittest.TestCase):
             "iat_raw": [70.0] * 4,
             "battery_voltage_raw": [170.0] * 4,
         }
-        recording = SimpleNamespace(path=Path("synthetic.mlg"), columns=columns, record_count=4)
+        recording = mlg_relation_audit.Recording(
+            path=Path("synthetic.mlg"),
+            sha256="",
+            fields=(),
+            columns=columns,
+            record_count=4,
+        )
         _events, bridges, samples = cvtc_target_audit._recording_samples(recording, "tuning")
         self.assertEqual(bridges, 1)
         self.assertEqual([item.record_index for item in samples], [0, 2, 3])

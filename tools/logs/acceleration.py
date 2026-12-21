@@ -11,9 +11,13 @@ for 2 s, exceeds its time limit, or meets a gap in the samples is discarded.
 
 from __future__ import annotations
 
+import copy
 import math
-from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
 
 DROP_KMH = 2.0
 STALL_SECONDS = 2.0
@@ -69,7 +73,11 @@ class RunResult:
     finished_at: float
 
 
-def _crossing(previous, current, speed):
+def _crossing(
+    previous: tuple[float, float],
+    current: tuple[float, float],
+    speed: float,
+) -> float:
     (time0, speed0), (time1, speed1) = previous, current
     if speed1 == speed0:
         return time1
@@ -79,93 +87,96 @@ def _crossing(previous, current, speed):
 class SpeedRun:
     """Time one speed interval, keeping the last and the best result."""
 
-    def __init__(self, name, start_kmh, end_kmh, arm_below_kmh, max_seconds):
+    def __init__(
+        self,
+        name: str,
+        start_kmh: float,
+        end_kmh: float,
+        arm_below_kmh: float,
+        max_seconds: float,
+    ) -> None:
         self.name = name
         self.start_kmh = start_kmh
         self.end_kmh = end_kmh
         self.arm_below_kmh = arm_below_kmh
         self.max_seconds = max_seconds
         self.state = "idle"
-        self.started_at = None
-        self.now = None
-        self.last = None
-        self.best = None
-        self._sample = None
-        self._peak = None
-        self._peak_at = None
+        self.started_at: float | None = None
+        self.now: float | None = None
+        self.last: RunResult | None = None
+        self.best: RunResult | None = None
+        self._sample: tuple[float, float] | None = None
+        self._peak: float | None = None
+        self._peak_at: float | None = None
 
     def clone(self) -> SpeedRun:
         """Return a fast copy of run state for replay checkpoints."""
-        copy_obj = SpeedRun.__new__(SpeedRun)
-        copy_obj.name = self.name
-        copy_obj.start_kmh = self.start_kmh
-        copy_obj.end_kmh = self.end_kmh
-        copy_obj.arm_below_kmh = self.arm_below_kmh
-        copy_obj.max_seconds = self.max_seconds
-        copy_obj.state = self.state
-        copy_obj.started_at = self.started_at
-        copy_obj.now = self.now
-        copy_obj.last = self.last
-        copy_obj.best = self.best
-        copy_obj._sample = self._sample
-        copy_obj._peak = self._peak
-        copy_obj._peak_at = self._peak_at
-        return copy_obj
+        return copy.copy(self)
 
-    def _armed_by(self, kmh):
+    def _armed_by(self, kmh: float) -> bool:
         if self.start_kmh == 0:
             return kmh <= 0
         return kmh < self.arm_below_kmh
 
-    def _idle(self, kmh):
+    def _idle(self, kmh: float) -> None:
         self.started_at = None
         self.state = "armed" if self._armed_by(kmh) else "idle"
 
-    def _start(self, time, started_at, kmh):
+    def _start(self, time: float, started_at: float, kmh: float) -> None:
         self.state = "running"
         self.started_at = started_at
         self._peak = kmh
         self._peak_at = time
 
-    def elapsed(self):
+    def elapsed(self) -> float | None:
         """Seconds of the running run up to its latest sample, else None."""
-        if self.state != "running" or self.now is None:
+        if self.state != "running" or self.now is None or self.started_at is None:
             return None
         return max(0.0, self.now - self.started_at)
 
-    def reset_results(self):
+    def reset_results(self) -> None:
         self.last = None
         self.best = None
 
-    def update(self, time, kmh):
+    def _update_running(
+        self,
+        previous: tuple[float, float] | None,
+        current: tuple[float, float],
+    ) -> None:
+        time, kmh = current
+        if self.started_at is None or self._peak is None or self._peak_at is None:
+            self._idle(kmh)
+            return
+        if self.start_kmh == 0 and kmh <= 0:
+            self._idle(kmh)
+            return
+        if kmh > self._peak:
+            self._peak = kmh
+            self._peak_at = time
+        elif self._peak - kmh > DROP_KMH or time - self._peak_at > STALL_SECONDS:
+            self._idle(kmh)
+            return
+        if time - self.started_at > self.max_seconds:
+            self._idle(kmh)
+            return
+        if previous is not None and previous[1] < self.end_kmh <= kmh:
+            finished = _crossing(previous, current, self.end_kmh)
+            result = RunResult(finished - self.started_at, finished)
+            self.last = result
+            if self.best is None or result.seconds < self.best.seconds:
+                self.best = result
+            self._idle(kmh)
+
+    def update(self, time: float, kmh: float) -> None:
         previous = self._sample
         current = (time, kmh)
         self._sample = current
         self.now = time
         if previous is not None and not (0.0 <= time - previous[0] <= MAX_SAMPLE_GAP_SECONDS):
-            previous = None
             self._idle(kmh)
             return
         if self.state == "running":
-            if self.start_kmh == 0 and kmh <= 0:
-                self._idle(kmh)
-                return
-            if kmh > self._peak:
-                self._peak = kmh
-                self._peak_at = time
-            elif self._peak - kmh > DROP_KMH or time - self._peak_at > STALL_SECONDS:
-                self._idle(kmh)
-                return
-            if time - self.started_at > self.max_seconds:
-                self._idle(kmh)
-                return
-            if previous is not None and previous[1] < self.end_kmh <= kmh:
-                finished = _crossing(previous, current, self.end_kmh)
-                result = RunResult(finished - self.started_at, finished)
-                self.last = result
-                if self.best is None or result.seconds < self.best.seconds:
-                    self.best = result
-                self._idle(kmh)
+            self._update_running(previous, current)
             return
         if self.state == "idle":
             self._idle(kmh)
@@ -180,7 +191,7 @@ class SpeedRun:
 class AccelerationTimer:
     """Run arbitrary speed-interval timers on one speed stream."""
 
-    def __init__(self, ranges: Sequence[tuple[float, float]] | None = None):
+    def __init__(self, ranges: Sequence[tuple[float, float]] | None = None) -> None:
         specs = DEFAULT_RANGES if ranges is None else tuple(ranges)
         seen: set[str] = set()
         runs: list[SpeedRun] = []
@@ -217,17 +228,17 @@ class AccelerationTimer:
         self.runs = (*self.runs, *added)
         return True
 
-    def speed(self, time, kmh):
+    def speed(self, time: float, kmh: float) -> None:
         for run in self.runs:
             run.update(time, kmh)
 
-    def reset_results(self, names: Iterable[str] | None = None):
+    def reset_results(self, names: Iterable[str] | None = None) -> None:
         selected = None if names is None else set(names)
         for run in self.runs:
             if selected is None or run.name in selected:
                 run.reset_results()
 
-    def run(self, name):
+    def run(self, name: str) -> SpeedRun:
         for run in self.runs:
             if run.name == name:
                 return run

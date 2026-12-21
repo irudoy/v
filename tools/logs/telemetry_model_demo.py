@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from typing import TYPE_CHECKING, Any
 
 from tools.logs import can_telemetry, can_telemetry_schema
 from tools.logs.telemetry_model_support import (
@@ -17,15 +18,19 @@ from tools.logs.telemetry_model_support import (
     FrameRecord,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
+
 
 class DemoGenerator:
     """Generate wire-valid v3 Multi-ID groups (`0x6F0..0x6F9`) and stock bus frames."""
 
     def __init__(
         self,
-        can_id=0x6F0,
-        schema_path=can_telemetry.DEFAULT_SCHEMA,
-    ):
+        can_id: int = 0x6F0,
+        schema_path: Path | str = can_telemetry.DEFAULT_SCHEMA,
+    ) -> None:
         self.can_id = can_id
         self.schema = can_telemetry.load_schema(schema_path)
         self.fields = can_telemetry.schema_fields(self.schema)
@@ -55,7 +60,95 @@ class DemoGenerator:
         self.cmd_status &= 0xF0
         return True
 
-    def control(self, payload) -> bool:
+    def _control_simple(self, op: int, data: bytes) -> bool | None:
+        if op in (
+            can_telemetry_schema.OPCODE_START,
+            can_telemetry_schema.OPCODE_STOP,
+            can_telemetry_schema.OPCODE_WATCH_CLEAR,
+        ):
+            if any(data[1:6]):
+                return self._record_cmd_error(3)
+            if op == can_telemetry_schema.OPCODE_START:
+                self.stream_enabled = True
+            elif op == can_telemetry_schema.OPCODE_STOP:
+                self.stream_enabled = False
+            else:
+                self.watch_gen = 0
+                self.watch_groups = ()
+                self.watch_sub_group = 0
+                self._staged_gen = 0
+                self._staged_slots.clear()
+            return self._record_cmd_ok()
+        if op == can_telemetry_schema.OPCODE_AUTOSTART:
+            if any(data[2:6]) or data[1] not in (0, 1):
+                return self._record_cmd_error(3)
+            self.autostart_enabled = bool(data[1])
+            self.autostart_saved = True
+            return self._record_cmd_ok()
+        return None
+
+    def _control_watch_slot(self, data: bytes) -> bool:
+        gen = data[1]
+        meta = data[2]
+        grp = (meta >> 6) & 0x03
+        idx = (meta >> 3) & 0x07
+        width = meta & 0x07
+        addr24 = int.from_bytes(data[3:6], "big")
+        if (
+            not 1 <= gen <= 63
+            or idx >= 7
+            or width not in (1, 2, 4)
+            or (addr24 & (width - 1)) != 0
+            or not 0x00FF0000 <= addr24 <= 0x00FFC000 - width
+        ):
+            return self._record_cmd_error(4)
+        if self._staged_gen != gen:
+            self._staged_gen = gen
+            self._staged_slots.clear()
+        self._staged_slots[(grp, idx)] = (width, 0xFF000000 | addr24)
+        return self._record_cmd_ok()
+
+    def _control_watch_commit(self, data: bytes) -> bool:
+        gen = data[1]
+        div_pow2 = (data[2] >> 4) & 0x0F
+        groups = data[2] & 0x0F
+        counts = (
+            (data[3] >> 4) & 0x0F,
+            data[3] & 0x0F,
+            (data[4] >> 4) & 0x0F,
+            data[4] & 0x0F,
+        )
+        if (
+            not 1 <= gen <= 63
+            or gen != self._staged_gen
+            or data[5] != 0
+            or div_pow2 > 3
+            or not 1 <= groups <= 4
+        ):
+            return self._record_cmd_error(5)
+        built = []
+        for g in range(4):
+            cnt = counts[g]
+            present = sorted(idx for (grp, idx) in self._staged_slots if grp == g)
+            if g >= groups:
+                if cnt != 0 or present:
+                    return self._record_cmd_error(5)
+                continue
+            if not 1 <= cnt <= 7 or present != list(range(cnt)):
+                return self._record_cmd_error(5)
+            slots = tuple(self._staged_slots[(g, idx)] for idx in range(cnt))
+            if sum(w for w, _a in slots) > 7:
+                return self._record_cmd_error(5)
+            built.append(slots)
+        self.watch_gen = gen
+        self.watch_groups = tuple(built)
+        self.watch_div_mask = (1 << div_pow2) - 1
+        self.watch_sub_group = 0
+        self._staged_gen = 0
+        self._staged_slots.clear()
+        return self._record_cmd_ok()
+
+    def control(self, payload: bytes | bytearray | memoryview) -> bool:
         """Apply one v3 unified `0x6FF` control frame identically to SH-2E firmware."""
         data = bytes(payload)
         if len(data) != 8:
@@ -64,90 +157,13 @@ class DemoGenerator:
         if crc != int.from_bytes(data[6:8], "big"):
             return self._record_cmd_error(1)
         op = data[0]
-        if op == can_telemetry_schema.OPCODE_START:
-            if any(data[1:6]):
-                return self._record_cmd_error(3)
-            self.stream_enabled = True
-            return self._record_cmd_ok()
-        if op == can_telemetry_schema.OPCODE_STOP:
-            if any(data[1:6]):
-                return self._record_cmd_error(3)
-            self.stream_enabled = False
-            return self._record_cmd_ok()
-        if op == can_telemetry_schema.OPCODE_AUTOSTART:
-            if any(data[2:6]) or data[1] not in (0, 1):
-                return self._record_cmd_error(3)
-            self.autostart_enabled = bool(data[1])
-            self.autostart_saved = True
-            return self._record_cmd_ok()
-        if op == can_telemetry_schema.OPCODE_WATCH_CLEAR:
-            if any(data[1:6]):
-                return self._record_cmd_error(3)
-            self.watch_gen = 0
-            self.watch_groups = ()
-            self.watch_sub_group = 0
-            self._staged_gen = 0
-            self._staged_slots.clear()
-            return self._record_cmd_ok()
+        simple = self._control_simple(op, data)
+        if simple is not None:
+            return simple
         if op == can_telemetry_schema.OPCODE_WATCH_SLOT:
-            gen = data[1]
-            meta = data[2]
-            grp = (meta >> 6) & 0x03
-            idx = (meta >> 3) & 0x07
-            width = meta & 0x07
-            addr24 = int.from_bytes(data[3:6], "big")
-            if (
-                not 1 <= gen <= 63
-                or idx >= 7
-                or width not in (1, 2, 4)
-                or (addr24 & (width - 1)) != 0
-                or not 0x00FF0000 <= addr24 <= 0x00FFC000 - width
-            ):
-                return self._record_cmd_error(4)
-            if self._staged_gen != gen:
-                self._staged_gen = gen
-                self._staged_slots.clear()
-            self._staged_slots[(grp, idx)] = (width, 0xFF000000 | addr24)
-            return self._record_cmd_ok()
+            return self._control_watch_slot(data)
         if op == can_telemetry_schema.OPCODE_WATCH_COMMIT:
-            gen = data[1]
-            div_pow2 = (data[2] >> 4) & 0x0F
-            groups = data[2] & 0x0F
-            counts = (
-                (data[3] >> 4) & 0x0F,
-                data[3] & 0x0F,
-                (data[4] >> 4) & 0x0F,
-                data[4] & 0x0F,
-            )
-            if (
-                not 1 <= gen <= 63
-                or gen != self._staged_gen
-                or data[5] != 0
-                or div_pow2 > 3
-                or not 1 <= groups <= 4
-            ):
-                return self._record_cmd_error(5)
-            built = []
-            for g in range(4):
-                cnt = counts[g]
-                present = sorted(idx for (grp, idx) in self._staged_slots if grp == g)
-                if g >= groups:
-                    if cnt != 0 or present:
-                        return self._record_cmd_error(5)
-                    continue
-                if not 1 <= cnt <= 7 or present != list(range(cnt)):
-                    return self._record_cmd_error(5)
-                slots = tuple(self._staged_slots[(g, idx)] for idx in range(cnt))
-                if sum(w for w, _a in slots) > 7:
-                    return self._record_cmd_error(5)
-                built.append(slots)
-            self.watch_gen = gen
-            self.watch_groups = tuple(built)
-            self.watch_div_mask = (1 << div_pow2) - 1
-            self.watch_sub_group = 0
-            self._staged_gen = 0
-            self._staged_slots.clear()
-            return self._record_cmd_ok()
+            return self._control_watch_commit(data)
         return self._record_cmd_error(2)
 
     @property
@@ -157,15 +173,20 @@ class DemoGenerator:
         return ((len(self.watch_groups) - 1) << 6) | (self.watch_gen & 0x3F)
 
     @staticmethod
-    def _encode(payload, offset, field, value):
+    def _encode(
+        payload: bytearray,
+        offset: int,
+        field: Mapping[str, Any],
+        value: float,
+    ) -> None:
         width = field["width"]
         signed = field["signed"]
         minimum = -(1 << (width * 8 - 1)) if signed else 0
         maximum = (1 << (width * 8 - (1 if signed else 0))) - 1
-        value = max(minimum, min(maximum, int(round(value))))
-        payload[offset : offset + width] = value.to_bytes(width, "big", signed=signed)
+        encoded = max(minimum, min(maximum, round(value)))
+        payload[offset : offset + width] = encoded.to_bytes(width, "big", signed=signed)
 
-    def _values(self, elapsed):
+    def _values(self, elapsed: float) -> dict[str, float]:
         wave = (math.sin(elapsed * 0.9) + 1.0) / 2.0
         rpm = 850.0 + 3100.0 * wave
         load = 18.0 + 62.0 * wave
@@ -244,12 +265,12 @@ class DemoGenerator:
         offset = 1
         wave = (math.sin(elapsed * 1.1) + 1.0) / 2.0
         for width, addr in self.watch_groups[sub]:
-            raw = int(round((addr & 0xFF) + 100.0 * wave)) & ((1 << (8 * width)) - 1)
+            raw = round((addr & 0xFF) + 100.0 * wave) & ((1 << (8 * width)) - 1)
             payload[offset : offset + width] = raw.to_bytes(width, "big")
             offset += width
         return FrameRecord(self.can_id + self._watch_offset, bytes(payload), elapsed)
 
-    def group(self, tick, elapsed=None):
+    def group(self, tick: int, elapsed: float | None = None) -> tuple[FrameRecord, ...]:
         """Emit the staggered v3 Multi-ID frames for one tick (`seq8 = tick & 0xFF`)."""
         if not self.stream_enabled:
             return ()
@@ -275,11 +296,17 @@ class DemoGenerator:
             records.append(FrameRecord(self.can_id + idx, bytes(payload), elapsed))
         return tuple(records)
 
-    def stock_context(self, tick, elapsed=None, *, bus_detail=False):
+    def stock_context(
+        self,
+        tick: int,
+        elapsed: float | None = None,
+        *,
+        bus_detail: bool = False,
+    ) -> tuple[FrameRecord, ...]:
         elapsed = tick * BASE_TICK_SECONDS if elapsed is None else elapsed
         wave = (math.sin(elapsed * 0.9) + 1.0) / 2.0
         rpm = int(850.0 + 3100.0 * wave)
-        app_raw = int(round((10.0 + 75.0 * wave) * 8.0))
+        app_raw = round((10.0 + 75.0 * wave) * 8.0)
         rpm_payload = bytearray(8)
         rpm_payload[0:2] = int(rpm * 8).to_bytes(2, "big")
         rpm_payload[5] = (app_raw >> 2) & 0xFF
@@ -300,13 +327,11 @@ class DemoGenerator:
         w285[0:2] = int(rear_kmh * 200.0).to_bytes(2, "big")
         w285[2:4] = int(rear_kmh * 200.0).to_bytes(2, "big")
         steer = bytearray(8)
-        steer[0:2] = int(round(35.0 * math.sin(elapsed * 0.7) * 10.0)).to_bytes(
-            2, "little", signed=True
-        )
+        steer[0:2] = round(35.0 * math.sin(elapsed * 0.7) * 10.0).to_bytes(2, "little", signed=True)
         steer[2] = 4
         gsens = bytearray(8)
-        lat_raw = int(round(0x8000 - (0.45 * math.sin(elapsed * 0.7)) / 0.005))
-        yaw_raw = int(round(0x8000 - (12.0 * math.sin(elapsed * 0.7)) / 0.20))
+        lat_raw = round(0x8000 - (0.45 * math.sin(elapsed * 0.7)) / 0.005)
+        yaw_raw = round(0x8000 - (12.0 * math.sin(elapsed * 0.7)) / 0.20)
         gsens[1:3] = lat_raw.to_bytes(2, "big")
         gsens[3:5] = yaw_raw.to_bytes(2, "big")
         brake_p = bytearray(8)

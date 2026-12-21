@@ -7,9 +7,11 @@ import statistics
 import tomllib
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from patches import launch_control as rolling_launch
 from tools.logs.rolling_launch_calibration import (
+    HoldSlot,
     _bit,
     run_slot,
     stock_apc_command,
@@ -21,6 +23,12 @@ from tools.logs.rolling_launch_capture import (
     _context_refresh_snapshots,
 )
 from tools.logs.telemetry_model import BASE_TICK_SECONDS
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
+
+    from tools.logs.rolling_launch_calibration import HoldCalibration
+    from tools.logs.rolling_launch_capture import Sample
 
 THRESHOLD_SCHEMA_VERSION = 1
 # The shortest band segment, in seconds, whose DFT bins resolve the band
@@ -60,18 +68,15 @@ class Thresholds:
     repeats: int
 
 
-def _threshold_number(value, context):
+def _threshold_number(value: object, context: str) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError(f"{context} is not a number")
+        raise ValueError(f"{context} is not a number")  # noqa: TRY004
     if not math.isfinite(value) or value < 0:
         raise ValueError(f"{context} is not a finite value >= 0")
     return float(value)
 
 
-def load_thresholds(path: Path) -> Thresholds:
-    """Read the strict TOML schema 1 thresholds file of a session."""
-    with Path(path).open("rb") as source:
-        raw = tomllib.load(source)
+def _load_threshold_sections(path: Path, raw: Mapping[str, object]) -> dict[str, object]:
     expected = {"schema_version", *THRESHOLD_KEYS}
     if set(raw) != expected:
         raise ValueError(
@@ -85,7 +90,7 @@ def load_thresholds(path: Path) -> Thresholds:
         or version != THRESHOLD_SCHEMA_VERSION
     ):
         raise ValueError(f"{path}: unsupported thresholds schema {raw['schema_version']!r}")
-    values = {}
+    values: dict[str, object] = {}
     for table, keys in THRESHOLD_KEYS.items():
         section = raw[table]
         found = set(section) if isinstance(section, dict) else set()
@@ -97,24 +102,53 @@ def load_thresholds(path: Path) -> Thresholds:
             )
         for key in keys:
             values[key] = section.get(key)
+    return values
+
+
+def load_thresholds(path: Path) -> Thresholds:
+    """Read the strict TOML schema 1 thresholds file of a session."""
+    with Path(path).open("rb") as source:
+        raw = tomllib.load(source)
+    values = _load_threshold_sections(path, raw)
     band = values["band_hz"]
     if not isinstance(band, list) or len(band) != 2:
         raise ValueError(f"{path}: window.band_hz is not a pair of frequencies")
-    low, high = (_threshold_number(item, f"{path}: window.band_hz") for item in band)
+    low = _threshold_number(band[0], f"{path}: window.band_hz")
+    high = _threshold_number(band[1], f"{path}: window.band_hz")
     if not 0 < low < high:
         raise ValueError(f"{path}: window.band_hz needs 0 < low < high")
-    values["band_hz"] = (low, high)
     repeats = values["repeats"]
     if isinstance(repeats, bool) or not isinstance(repeats, int) or repeats < 1:
         raise ValueError(f"{path}: series.repeats is not an integer >= 1")
-    for key, value in values.items():
-        if key not in ("band_hz", "repeats") and value is not None:
-            values[key] = _threshold_number(value, f"{path}: {key}")
-    if values["band_min_s"] < BAND_MIN_SECONDS:
+    band_min_s = _threshold_number(values["band_min_s"], f"{path}: band_min_s")
+    if band_min_s < BAND_MIN_SECONDS:
         raise ValueError(
             f"{path}: window.band_min_s needs >= {BAND_MIN_SECONDS:.1f} s to resolve band_hz"
         )
-    return Thresholds(**values)
+    rpm_spread_raw = values["rpm_spread_rpm"]
+    rpm_spread = (
+        None
+        if rpm_spread_raw is None
+        else _threshold_number(rpm_spread_raw, f"{path}: rpm_spread_rpm")
+    )
+    return Thresholds(
+        steady_after_s=_threshold_number(values["steady_after_s"], f"{path}: steady_after_s"),
+        min_steady_s=_threshold_number(values["min_steady_s"], f"{path}: min_steady_s"),
+        band_hz=(low, high),
+        band_min_s=band_min_s,
+        p5_below_soft_rpm=_threshold_number(
+            values["p5_below_soft_rpm"], f"{path}: p5_below_soft_rpm"
+        ),
+        p5_below_hard_rpm=_threshold_number(
+            values["p5_below_hard_rpm"], f"{path}: p5_below_hard_rpm"
+        ),
+        p95_above_rpm=_threshold_number(values["p95_above_rpm"], f"{path}: p95_above_rpm"),
+        peak_above_rpm=_threshold_number(values["peak_above_rpm"], f"{path}: peak_above_rpm"),
+        mean_error_kmh=_threshold_number(values["mean_error_kmh"], f"{path}: mean_error_kmh"),
+        speed_spread_kmh=_threshold_number(values["speed_spread_kmh"], f"{path}: speed_spread_kmh"),
+        rpm_spread_rpm=rpm_spread,
+        repeats=repeats,
+    )
 
 
 @dataclass(frozen=True)
@@ -131,14 +165,19 @@ class Spread:
         return self.p95 - self.p5
 
 
-def _spread(values) -> Spread | None:
+def _spread(values: Sequence[float]) -> Spread | None:
     if len(values) < 2:
         return None
     cuts = statistics.quantiles(values, n=20, method="inclusive")
     return Spread(cuts[0], cuts[-1])
 
 
-def band_rms(values, period_s, low_hz, high_hz) -> float | None:
+def band_rms(
+    values: Sequence[float],
+    period_s: float,
+    low_hz: float,
+    high_hz: float,
+) -> float | None:
     """The RMS of the DFT bins of `values` from `low_hz` to `high_hz`;
     None without a bin in the band. A least-squares line is removed and a
     Hann window bounds the leakage of slower components, and the power is
@@ -173,10 +212,15 @@ def band_rms(values, period_s, low_hz, high_hz) -> float | None:
     return math.sqrt(2 * power / (count * sum(item * item for item in window)))
 
 
-def _longest_segment(samples, value):
+def _longest_segment(
+    samples: Sequence[Sample],
+    value: Callable[[Sample], float | None],
+) -> list[float]:
     """The values of the longest tick-contiguous segment where `value`
     reads a number."""
-    best, current, previous = [], [], None
+    best: list[float] = []
+    current: list[float] = []
+    previous: int | None = None
     for sample in samples:
         item = value(sample)
         if item is None or (previous is not None and sample.tick != previous + 1):
@@ -223,7 +267,7 @@ class Acceptance:
     reasons: tuple[str, ...] = ()
 
 
-def run_map(samples, start, end):
+def run_map(samples: Sequence[Sample], start: int, end: int) -> int | None:
     """The selected map index of a run, or None without one."""
     first = max(0, start - _context_refresh_snapshots(samples, start))
     indices = {
@@ -232,10 +276,15 @@ def run_map(samples, start, end):
     return indices.pop() if len(indices) == 1 else None
 
 
-def _floor_clipped(sample, slot, calibration, kind):
+def _floor_clipped(
+    sample: Sample,
+    slot: rolling_launch.Slot | HoldSlot,
+    calibration: HoldCalibration,
+    kind: int | None,
+) -> bool | None:
     """Whether the floor command clips the trim of a snapshot, or None."""
     if calibration.table is not None:
-        if sample.mode_trim is None or kind is None:
+        if sample.mode_trim is None or kind is None or not isinstance(slot, rolling_launch.Slot):
             return None
         trim = (
             slot.stationary_trim if kind == rolling_launch.Branch.STATIONARY else slot.rolling_trim
@@ -244,22 +293,23 @@ def _floor_clipped(sample, slot, calibration, kind):
         ready = _bit(sample.mode_trim, MODE_TRIM_READY_BIT)
         if not ready or trim <= 0:
             return False
-        if 0 < applied < trim:
-            return True
-        if applied == 0:
-            stock = (
-                sample.stock_command
-                if sample.stock_command is not None
-                else stock_apc_command(sample.final_timing_raw)
-            )
-            return stock >= slot.floor_command
-        return False
-    if not calibration.hold or not slot.max_trim:
+        stock = (
+            sample.stock_command
+            if sample.stock_command is not None
+            else stock_apc_command(sample.final_timing_raw)
+        )
+        return 0 < applied < trim or (applied == 0 and stock >= slot.floor_command)
+    if not calibration.hold or not isinstance(slot, HoldSlot) or not slot.max_trim:
         return None
     return stock_apc_command(sample.final_timing_raw) + slot.max_trim > slot.floor_command
 
 
-def _speed_error_kmh(sample, target, *, use_speed_sample=False):
+def _speed_error_kmh(
+    sample: Sample,
+    target: int | None,
+    *,
+    use_speed_sample: bool = False,
+) -> float | None:
     if sample.control_error is not None:
         return sample.control_error / 10
     if sample.speed_error is not None:
@@ -273,7 +323,7 @@ def _speed_error_kmh(sample, target, *, use_speed_sample=False):
     return sample.speed_kmh - target / 10
 
 
-def _zero_speed_target(samples, start, end):
+def _zero_speed_target(samples: Sequence[Sample], start: int, end: int) -> bool:
     """Whether the speed target of a run is 0: its one selected target, or
     else the median of the targets that the speed and the published error
     of its snapshots imply, within `ZERO_TARGET_TOLERANCE`."""
@@ -289,15 +339,130 @@ def _zero_speed_target(samples, start, end):
     return bool(implied) and abs(statistics.median(implied)) <= ZERO_TARGET_TOLERANCE
 
 
-def run_acceptance(samples, start, end, calibration, kind, thresholds) -> Acceptance:
-    """The Acceptance of the run `start`..`end` of regulator `kind`."""
+def _rpm_acceptance_checks(
+    run: Sequence[Sample],
+    rpm_values: Sequence[float],
+    result: Acceptance,
+    slot: rolling_launch.Slot | HoldSlot,
+    thresholds: Thresholds,
+) -> tuple[Acceptance, list[tuple[bool | None, str]]]:
+    if not isinstance(slot, rolling_launch.Slot):
+        raise TypeError("stationary RPM acceptance requires a rolling_launch.Slot")
+    selected = {s.selected_target for s in run if s.selected_target is not None}
+    launch_native = next(iter(selected)) if len(selected) == 1 else slot.stationary_rpm_native
+    launch = launch_native * RPM_PER_COUNT
+    width = slot.stationary_soft_width_native * RPM_PER_COUNT
+    result = replace(
+        result,
+        peak_above=max(rpm_values) - launch,
+        mean_error=statistics.fmean(rpm_values) - launch,
+    )
+    checks: list[tuple[bool | None, str]] = []
+    if result.rpm is not None:
+        # A slot without a soft zone is a hard two-step, whose cut saws
+        # the engine speed below the launch RPM.
+        bound = launch - (
+            width + thresholds.p5_below_soft_rpm if width else thresholds.p5_below_hard_rpm
+        )
+        checks.append((result.rpm.p5 >= bound, f"RPM P5 {result.rpm.p5:.0f} below {bound:.0f}"))
+        bound = launch + thresholds.p95_above_rpm
+        checks.append((result.rpm.p95 <= bound, f"RPM P95 {result.rpm.p95:.0f} above {bound:.0f}"))
+    else:
+        checks.append((None, "no RPM spread"))
+    bound = launch + thresholds.peak_above_rpm
+    checks.append((max(rpm_values) <= bound, f"RPM peak {max(rpm_values):.0f} above {bound:.0f}"))
+    return result, checks
+
+
+def _speed_acceptance_checks(
+    run: Sequence[Sample],
+    window: Sequence[Sample],
+    result: Acceptance,
+    thresholds: Thresholds,
+    *,
+    zero_target: bool,
+) -> tuple[Acceptance, list[tuple[bool | None, str]]]:
+    speeds = [sample.speed_kmh for sample in window if sample.speed_kmh is not None]
+    still = all(speed == 0 for speed in speeds)
+    targets = {sample.selected_target for sample in run if sample.selected_target is not None}
+    target = targets.pop() if len(targets) == 1 else None
+    use_speed_sample = any(sample.speed_sample is not None for sample in run)
+    errors = [
+        value
+        for value in (
+            _speed_error_kmh(s, target, use_speed_sample=use_speed_sample) for s in window
+        )
+        if value is not None
+    ]
+    result = replace(
+        result,
+        mean_error=statistics.fmean(errors) if errors else None,
+        speed=_spread(speeds),
+        speed_error=_spread(errors),
+    )
+    checks: list[tuple[bool | None, str]] = []
+    if zero_target and still:
+        # At a target of 0 a window at 0 km/h has a speed error and a
+        # speed width of 0 by construction.
+        checks.append((None, "speed checks do not apply at a standing target of 0"))
+    else:
+        if result.mean_error is None:
+            checks.append((None, "no speed error"))
+        else:
+            checks.append(
+                (
+                    abs(result.mean_error) <= thresholds.mean_error_kmh,
+                    (
+                        f"mean speed error {result.mean_error:+.2f} km/h beyond"
+                        f" {thresholds.mean_error_kmh:.2f}"
+                    ),
+                )
+            )
+        if result.speed is None:
+            checks.append((None, "no speed spread"))
+        elif still:
+            # The width of a logger speed of 0 at a moving target is 0
+            # by construction.
+            checks.append(
+                (None, "the logger speed reads 0 km/h throughout at a target other than 0")
+            )
+        else:
+            checks.append(
+                (
+                    result.speed.width <= thresholds.speed_spread_kmh,
+                    (
+                        f"speed spread {result.speed.width:.2f} km/h above"
+                        f" {thresholds.speed_spread_kmh:.2f}"
+                    ),
+                )
+            )
+    # Without a bound the engine-speed width is reported only.
+    limit = thresholds.rpm_spread_rpm
+    if limit is not None:
+        if result.rpm is None:
+            checks.append((None, "no RPM spread"))
+        else:
+            checks.append(
+                (result.rpm.width <= limit, f"RPM spread {result.rpm.width:.0f} above {limit:.0f}")
+            )
+    return result, checks
+
+
+def run_acceptance(
+    samples: Sequence[Sample],
+    span: tuple[int, int],
+    calibration: HoldCalibration,
+    kind: int | None,
+    thresholds: Thresholds,
+) -> Acceptance:
+    """The Acceptance of the run `span` (`(start, end)`) of regulator `kind`."""
+    start, end = span
+    run = samples[start : end + 1]
     period = BASE_TICK_SECONDS
     offset = math.ceil(thresholds.steady_after_s / period - 1e-9)
     first_tick = samples[start].tick + offset
-    window = [sample for sample in samples[start : end + 1] if sample.tick >= first_tick]
-    run_speeds = [
-        sample.speed_kmh for sample in samples[start : end + 1] if sample.speed_kmh is not None
-    ]
+    window = [sample for sample in run if sample.tick >= first_tick]
+    run_speeds = [sample.speed_kmh for sample in run if sample.speed_kmh is not None]
     zero_target = kind == rolling_launch.Branch.ROLLING and _zero_speed_target(samples, start, end)
     result = Acceptance(
         map_index=run_map(samples, start, end),
@@ -319,8 +484,6 @@ def run_acceptance(samples, start, end, calibration, kind, thresholds) -> Accept
     low, high = thresholds.band_hz
     min_band = math.ceil(thresholds.band_min_s / period - 1e-9)
     rpm_values = [sample.rpm_raw * RPM_PER_COUNT for sample in window]
-    speeds = [sample.speed_kmh for sample in window if sample.speed_kmh is not None]
-    still = all(speed == 0 for speed in speeds)
     rpm_segment = _longest_segment(window, lambda s: s.rpm_raw * RPM_PER_COUNT)
     speed_segment = _longest_segment(window, lambda s: s.speed_kmh)
     clipped = [
@@ -339,115 +502,12 @@ def run_acceptance(samples, start, end, calibration, kind, thresholds) -> Accept
             band_rms(speed_segment, period, low, high) if len(speed_segment) >= min_band else None
         ),
     )
-    checks = []
     if kind == rolling_launch.Branch.STATIONARY:
-        selected = {
-            s.selected_target for s in samples[start : end + 1] if s.selected_target is not None
-        }
-        launch_native = next(iter(selected)) if len(selected) == 1 else slot.stationary_rpm_native
-        launch = launch_native * RPM_PER_COUNT
-        width = slot.stationary_soft_width_native * RPM_PER_COUNT
-        result = replace(
-            result,
-            peak_above=max(rpm_values) - launch,
-            mean_error=statistics.fmean(rpm_values) - launch,
-        )
-        if result.rpm is not None:
-            # A slot without a soft zone is a hard two-step, whose cut saws
-            # the engine speed below the launch RPM.
-            bound = launch - (
-                width + thresholds.p5_below_soft_rpm if width else thresholds.p5_below_hard_rpm
-            )
-            checks.append(
-                (
-                    result.rpm.p5 >= bound,
-                    f"RPM P5 {result.rpm.p5:.0f} below {bound:.0f}",
-                )
-            )
-            bound = launch + thresholds.p95_above_rpm
-            checks.append(
-                (
-                    result.rpm.p95 <= bound,
-                    f"RPM P95 {result.rpm.p95:.0f} above {bound:.0f}",
-                )
-            )
-        else:
-            checks.append((None, "no RPM spread"))
-        bound = launch + thresholds.peak_above_rpm
-        checks.append(
-            (
-                max(rpm_values) <= bound,
-                f"RPM peak {max(rpm_values):.0f} above {bound:.0f}",
-            )
-        )
+        result, checks = _rpm_acceptance_checks(run, rpm_values, result, slot, thresholds)
     else:
-        targets = {
-            sample.selected_target
-            for sample in samples[start : end + 1]
-            if sample.selected_target is not None
-        }
-        target = targets.pop() if len(targets) == 1 else None
-        use_speed_sample = any(
-            sample.speed_sample is not None for sample in samples[start : end + 1]
+        result, checks = _speed_acceptance_checks(
+            run, window, result, thresholds, zero_target=zero_target
         )
-        errors = [
-            value
-            for value in (
-                _speed_error_kmh(s, target, use_speed_sample=use_speed_sample) for s in window
-            )
-            if value is not None
-        ]
-        result = replace(
-            result,
-            mean_error=statistics.fmean(errors) if errors else None,
-            speed=_spread(speeds),
-            speed_error=_spread(errors),
-        )
-        if zero_target and still:
-            # At a target of 0 a window at 0 km/h has a speed error and a
-            # speed width of 0 by construction.
-            checks.append((None, "speed checks do not apply at a standing target of 0"))
-        else:
-            if result.mean_error is None:
-                checks.append((None, "no speed error"))
-            else:
-                checks.append(
-                    (
-                        abs(result.mean_error) <= thresholds.mean_error_kmh,
-                        f"mean speed error {result.mean_error:+.2f} km/h beyond"
-                        f" {thresholds.mean_error_kmh:.2f}",
-                    )
-                )
-            if result.speed is None:
-                checks.append((None, "no speed spread"))
-            elif still:
-                # The width of a logger speed of 0 at a moving target is 0
-                # by construction.
-                checks.append(
-                    (
-                        None,
-                        "the logger speed reads 0 km/h throughout at a target other than 0",
-                    )
-                )
-            else:
-                checks.append(
-                    (
-                        result.speed.width <= thresholds.speed_spread_kmh,
-                        f"speed spread {result.speed.width:.2f} km/h above"
-                        f" {thresholds.speed_spread_kmh:.2f}",
-                    )
-                )
-        # Without a bound the engine-speed width is reported only.
-        limit = thresholds.rpm_spread_rpm
-        if limit is not None and result.rpm is None:
-            checks.append((None, "no RPM spread"))
-        elif limit is not None:
-            checks.append(
-                (
-                    result.rpm.width <= limit,
-                    f"RPM spread {result.rpm.width:.0f} above {limit:.0f}",
-                )
-            )
     failed = tuple(reason for passed, reason in checks if passed is False)
     missing = tuple(reason for passed, reason in checks if passed is None)
     verdict = "FAIL" if failed else ("n/a" if missing else "PASS")
@@ -469,11 +529,14 @@ class SeriesVerdict:
     verdict: str
 
 
-def series_verdicts(acceptances, repeats) -> tuple[SeriesVerdict, ...]:
-    groups = {}
+def series_verdicts(
+    acceptances: Sequence[Acceptance],
+    repeats: int,
+) -> tuple[SeriesVerdict, ...]:
+    groups: dict[tuple[int | None, int | None, bool], list[Acceptance]] = {}
     for item in acceptances:
         groups.setdefault((item.map_index, item.kind, item.standstill), []).append(item)
-    result = []
+    result: list[SeriesVerdict] = []
     for (map_index, kind, standstill), items in groups.items():
         judged = [item for item in items if item.verdict != "n/a"]
         passed = sum(item.verdict == "PASS" for item in judged)
@@ -486,19 +549,19 @@ def series_verdicts(acceptances, repeats) -> tuple[SeriesVerdict, ...]:
     return tuple(result)
 
 
-def _kind_name(kind):
+def _kind_name(kind: int | None) -> str:
     return "unknown" if kind is None else rolling_launch.Branch(kind).name
 
 
 def _acceptance_summary(item: Acceptance) -> str:
     """One line of the steady-window metrics and the verdict of a run."""
 
-    def number(value, digits=0, sign=False):
+    def number(value: float | None, digits: int = 0, *, sign: bool = False) -> str:
         if value is None:
             return "n/a"
         return f"{value:{'+' if sign else ''}.{digits}f}"
 
-    def spread(value, digits=0):
+    def spread(value: Spread | None, digits: int = 0) -> str:
         if value is None:
             return "n/a"
         return f"{value.p5:.{digits}f}..{value.p95:.{digits}f} width={value.width:.{digits}f}"

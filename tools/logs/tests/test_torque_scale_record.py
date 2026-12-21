@@ -51,8 +51,14 @@ class TorqueScaleRecordTest(unittest.TestCase):
         self.assertEqual(result["image_sha256"], self.session["image_sha256"])
         self.assertEqual(self.session["capture_registry"], result["capture_registry"])
         named = (
-            list(zip(result["capture_name"], result["capture_sha256"]))
-            + list(zip(result["remainder_capture_name"], result["remainder_capture_sha256"]))
+            list(zip(result["capture_name"], result["capture_sha256"], strict=True))
+            + list(
+                zip(
+                    result["remainder_capture_name"],
+                    result["remainder_capture_sha256"],
+                    strict=True,
+                )
+            )
             + [(result["cruise_capture_name"], result["cruise_capture_sha256"])]
         )
         for name, digest in named:
@@ -82,7 +88,7 @@ class TorqueScaleRecordTest(unittest.TestCase):
         self.assertEqual(result["locked_gear"], audit.LOCKED_GEAR)
         locked_ratio = result["gear_ratios"][result["locked_gear"] - 1]
         expected = audit.gear_speed_ratios(result["locked_rpm_per_kmh"])
-        for gear, value in zip(audit.RE5R05A_RATIOS, result["gear_rpm_per_kmh"]):
+        for gear, value in zip(audit.RE5R05A_RATIOS, result["gear_rpm_per_kmh"], strict=True):
             self.assertAlmostEqual(value, expected[gear], delta=0.002)
             self.assertAlmostEqual(
                 value,
@@ -116,7 +122,9 @@ class TorqueScaleRecordTest(unittest.TestCase):
         ):
             self.assertEqual(len(result[key]), count, key)
         self.assertEqual(sum(result["segment_point_count"]), result["point_count"])
-        for start, end in zip(result["segment_start_seconds"], result["segment_end_seconds"]):
+        for start, end in zip(
+            result["segment_start_seconds"], result["segment_end_seconds"], strict=True
+        ):
             self.assertGreaterEqual(end - start, audit.MIN_SEGMENT_SECONDS)
         self.assertAlmostEqual(
             result["ratio_nominal"], statistics.median(result["ratio_by_segment"]), delta=0.001
@@ -143,6 +151,7 @@ class TorqueScaleRecordTest(unittest.TestCase):
             result["candidate_median_grade_percent"],
             result["candidate_median_grade_percent_box"],
             result["candidate_segment_grade_percent"],
+            strict=True,
         ):
             self.assertEqual(len(grades), len(result["segment_capture_name"]))
             self.assertAlmostEqual(nominal, statistics.median(grades), delta=0.01)
@@ -167,7 +176,7 @@ class TorqueScaleRecordTest(unittest.TestCase):
         self.assertEqual(status["net_word_replay"], "pass")
         self.assertLess(abs(result["word_gap_median_raw"]), audit.CAN_TORQUE_DIVISOR)
         for (low, high), nominal in zip(
-            result["gear_pair_scale_box"], result["gear_pair_scale_nominal"]
+            result["gear_pair_scale_box"], result["gear_pair_scale_nominal"], strict=True
         ):
             self.assertLessEqual(low, nominal)
             self.assertLessEqual(nominal, high)

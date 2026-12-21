@@ -71,6 +71,7 @@ class PeakTrcAuditTest(unittest.TestCase):
         self.assertEqual(by_id[0x160].median_period_ms, 15)
         self.assertEqual(by_id[0x160].maximum_period_ms, 20)
         self.assertEqual(by_id[0x160].unique_payloads, 2)
+        assert audit.load is not None
         self.assertGreater(audit.load.average_max_percent, 0)
 
     def test_classical_can_bit_bounds(self):
@@ -100,7 +101,7 @@ class PeakTrcAuditTest(unittest.TestCase):
         self.assertEqual(audit.remote_count, 1)
         self.assertEqual(audit.warning_count, 1)
         self.assertEqual(audit.error_count, 1)
-        remote = [frame for frame in trace.frames if frame.remote][0]
+        remote = next(frame for frame in trace.frames if frame.remote)
         self.assertEqual(remote.dlc, 8)
         self.assertEqual(peak_trc_audit.frame_bit_bounds(remote), (47, 55))
 
@@ -173,6 +174,7 @@ class PeakTrcAuditTest(unittest.TestCase):
                     trace = peak_trc_audit.load_trace(path)
                 self.assertEqual(len(trace.frames), 4)
                 tail = trace.incomplete_tail
+                assert tail is not None
                 self.assertEqual((tail.line_number, tail.size), (10, len(cut)))
                 records = peak_trc_audit.iter_records(path)
                 with self.assertWarns(peak_trc_audit.IncompleteTailWarning):
@@ -206,9 +208,11 @@ class PeakTrcAuditTest(unittest.TestCase):
 
     def test_a_trace_of_only_a_cut_row_has_no_frames(self):
         path = self.write((TRACE.split("     1)", maxsplit=1)[0] + CUT_ROWS[0]).encode("ascii"))
-        with self.assertWarns(peak_trc_audit.IncompleteTailWarning):
-            with self.assertRaisesRegex(peak_trc_audit.TraceError, "no supported CAN frames"):
-                peak_trc_audit.load_trace(path)
+        with (
+            self.assertWarns(peak_trc_audit.IncompleteTailWarning),
+            self.assertRaisesRegex(peak_trc_audit.TraceError, "no supported CAN frames"),
+        ):
+            peak_trc_audit.load_trace(path)
 
     @pytest.mark.slow
     def test_streaming_memory_does_not_grow_with_the_capture(self):

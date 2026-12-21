@@ -7,8 +7,12 @@ import json
 import math
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from tools.logs import can_telemetry_schema
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_SCHEMA = ROOT / "patches" / "can-telemetry-schema.json"
@@ -40,7 +44,13 @@ class TickStep(enum.Enum):
     STALE = "stale"
 
 
-def tick_step(previous_seq8, seq8, elapsed=None, *, modulus=256):
+def tick_step(
+    previous_seq8: int,
+    seq8: int,
+    elapsed: float | None = None,
+    *,
+    modulus: int = 256,
+) -> TickStep:
     """Classify ``seq8`` (0..modulus-1) against the previous accepted tick.
 
     ``elapsed`` is the receive time in seconds since that tick, or None when
@@ -50,23 +60,30 @@ def tick_step(previous_seq8, seq8, elapsed=None, *, modulus=256):
     half = modulus >> 1
     restart_window = PRODUCER_RUN_TICK_MAX if modulus <= 256 else 0x100
     delta = (seq8 - previous_seq8) & mask
-    timed = elapsed is not None and math.isfinite(elapsed) and elapsed >= 0
+    valid_elapsed = (
+        elapsed if elapsed is not None and math.isfinite(elapsed) and elapsed >= 0 else None
+    )
     if delta == 0:
-        if timed and elapsed > RESTART_GAP_SECONDS:
-            return TickStep.RESTART
-        return TickStep.STALE
+        return (
+            TickStep.RESTART
+            if valid_elapsed is not None and valid_elapsed > RESTART_GAP_SECONDS
+            else TickStep.STALE
+        )
     if delta >= half:
-        if timed and elapsed > RESTART_GAP_SECONDS:
-            return TickStep.RESTART
-        if seq8 <= restart_window:
+        if (
+            valid_elapsed is not None and valid_elapsed > RESTART_GAP_SECONDS
+        ) or seq8 <= restart_window:
             return TickStep.RESTART
         return TickStep.STALE
-    if timed and delta > (elapsed + QUEUE_TOLERANCE_SECONDS) / TICK_SECONDS + 1:
+    if (
+        valid_elapsed is not None
+        and delta > (valid_elapsed + QUEUE_TOLERANCE_SECONDS) / TICK_SECONDS + 1
+    ):
         return TickStep.RESTART
     return TickStep.FORWARD
 
 
-def receive_gap(previous_time, time):
+def receive_gap(previous_time: float | None, time: float | None) -> float | None:
     """The receive time between two snapshots, or None without both times."""
     if previous_time is None or time is None:
         return None
@@ -77,10 +94,14 @@ def receive_gap(previous_time, time):
     return gap if math.isfinite(gap) else None
 
 
-def stream_pauses(ticks, times, tick_seconds):
+def stream_pauses(
+    ticks: Sequence[int],
+    times: Sequence[float],
+    tick_seconds: float,
+) -> list[float]:
     """Return the recorded pause time that precedes each snapshot."""
     count = len(times)
-    lag = [time - tick * tick_seconds for tick, time in zip(ticks, times)]
+    lag = [time - tick * tick_seconds for tick, time in zip(ticks, times, strict=True)]
     candidates = [
         index for index in range(1, count) if times[index] - times[index - 1] > STREAM_GAP_SECONDS
     ]
@@ -143,7 +164,7 @@ class WatchSession:
             return None
         return gen, sub_group, values
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         return {
             "generation": self.generation,
             "divider": self.divider,
@@ -168,7 +189,7 @@ class WatchSession:
         }
 
     @classmethod
-    def from_dict(cls, data: dict) -> WatchSession:
+    def from_dict(cls, data: Mapping[str, Any]) -> WatchSession:
         groups = tuple(
             tuple(
                 can_telemetry_schema.WatchSlotSpec(
@@ -232,11 +253,11 @@ class Snapshot:
     watch_sub_group: int | None = None
 
 
-_SCHEMA_CACHE: dict[tuple[str, int, int], dict] = {}
-_CATALOG_CACHE: dict[tuple[str, int, int], dict] = {}
+_SCHEMA_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
+_CATALOG_CACHE: dict[tuple[str, int, int], dict[str, Any]] = {}
 
 
-def load_schema(path=DEFAULT_SCHEMA):
+def load_schema(path: Path | str = DEFAULT_SCHEMA) -> dict[str, Any]:
     """Load and validate a v3 wire schema document."""
     path = Path(path)
     try:
@@ -259,7 +280,7 @@ def load_schema(path=DEFAULT_SCHEMA):
     return parsed
 
 
-def load_watch_catalog(path=DEFAULT_WATCH_CATALOG):
+def load_watch_catalog(path: Path | str = DEFAULT_WATCH_CATALOG) -> dict[str, Any]:
     """Load the generated Dynamic Watch RAM parameter catalog."""
     path = Path(path)
     try:
@@ -288,8 +309,9 @@ def load_watch_catalog(path=DEFAULT_WATCH_CATALOG):
     return raw
 
 
-def parse_schema(raw):
-    """Validate a CAN Telemetry v3 schema document and attach derived lookup tables."""
+def _validate_schema_root(
+    raw: object,
+) -> tuple[dict[str, Any], int, list[Any], list[Any], dict[str, Any]]:
     if not isinstance(raw, dict):
         raise DecodeError("telemetry schema root must be an object")
     protocol_version = raw.get("protocol_version")
@@ -297,9 +319,12 @@ def parse_schema(raw):
     frames = raw.get("frames")
     fields = raw.get("fields")
     watch = raw.get("watch")
+    raw_crc = raw.get("schema_crc16")
+    if not isinstance(raw_crc, str):
+        raise DecodeError("telemetry schema has an invalid schema_crc16")
     try:
-        crc16 = int(raw.get("schema_crc16"), 0)
-    except (TypeError, ValueError) as error:
+        crc16 = int(raw_crc, 0)
+    except ValueError as error:
         raise DecodeError("telemetry schema has an invalid schema_crc16") from error
     if (
         raw.get("schema_version") != can_telemetry_schema.SCHEMA_VERSION
@@ -316,8 +341,11 @@ def parse_schema(raw):
         or not isinstance(watch, dict)
     ):
         raise DecodeError("telemetry v3 schema transport contract differs")
+    return raw, crc16, frames, fields, watch
 
-    frame_by_index = {}
+
+def _parse_frames(frames: list[Any]) -> dict[int, dict[str, Any]]:
+    frame_by_index: dict[int, dict[str, Any]] = {}
     for index, row in enumerate(frames):
         ctx = f"frames[{index}]"
         if (
@@ -336,10 +364,16 @@ def parse_schema(raw):
         frame_by_index[row["frame"]] = row
     if set(frame_by_index) != set(range(len(frames))):
         raise DecodeError("frames must be numbered contiguously from 0")
+    return frame_by_index
 
-    occupied = {}
-    field_names = set()
-    by_frame: dict[int, list[dict]] = {idx: [] for idx in frame_by_index}
+
+def _parse_fields(
+    fields: list[Any],
+    frame_by_index: dict[int, dict[str, Any]],
+) -> tuple[dict[int, list[dict[str, Any]]], dict[tuple[int, int], str], set[str]]:
+    occupied: dict[tuple[int, int], str] = {}
+    field_names: set[str] = set()
+    by_frame: dict[int, list[dict[str, Any]]] = {idx: [] for idx in frame_by_index}
     for index, field in enumerate(fields):
         ctx = f"fields[{index}]"
         _validate_schema_field(field, ctx)
@@ -368,6 +402,25 @@ def parse_schema(raw):
         missing = [offset for offset in range(8) if (frame_idx, offset) not in occupied]
         if missing:
             raise DecodeError(f"frame {frame_idx} lacks bytes {missing}")
+    return by_frame, occupied, field_names
+
+
+def _build_phase_frames(frame_by_index: dict[int, dict[str, Any]]) -> dict[int, tuple[int, ...]]:
+    return {
+        phase: tuple(
+            idx
+            for idx in sorted(frame_by_index)
+            if phase % frame_by_index[idx]["rate_div"] == frame_by_index[idx]["phase"]
+        )
+        for phase in range(8)
+    }
+
+
+def parse_schema(raw: object) -> dict[str, Any]:
+    """Validate a CAN Telemetry v3 schema document and attach derived lookup tables."""
+    raw_dict, crc16, frames, fields, watch = _validate_schema_root(raw)
+    frame_by_index = _parse_frames(frames)
+    by_frame, occupied, field_names = _parse_fields(fields, frame_by_index)
 
     if "seq8" not in field_names or occupied.get((0, 0)) != "seq8":
         raise DecodeError("frame 0 byte 0 must carry seq8")
@@ -378,35 +431,25 @@ def parse_schema(raw):
     if not {"protocol_version", "schema_crc16"} <= health_names:
         raise DecodeError("health frame lacks protocol_version or schema_crc16")
 
-    if can_telemetry_schema.schema_crc16(raw) != crc16:
+    if can_telemetry_schema.schema_crc16(raw_dict) != crc16:
         raise DecodeError("schema_crc16 does not match the canonical wire layout")
     _validate_presentation(fields, "schema")
 
-    # Precompute expected core frames and terminator for each of the 8 phases.
-    phase_frames: dict[int, tuple[int, ...]] = {}
-    for phase in range(8):
-        due = tuple(
-            idx
-            for idx in sorted(frame_by_index)
-            if phase % frame_by_index[idx]["rate_div"] == frame_by_index[idx]["phase"]
-        )
-        phase_frames[phase] = due
-
-    document = dict(raw)
+    document = dict(raw_dict)
     document["_crc16"] = crc16
     document["_health_frame"] = health_frame
     document["_frame_by_index"] = frame_by_index
     document["_fields_by_frame"] = {
         idx: tuple(sorted(rows, key=lambda f: f["offset"])) for idx, rows in by_frame.items()
     }
-    document["_phase_frames"] = phase_frames
+    document["_phase_frames"] = _build_phase_frames(frame_by_index)
     document["_watch_offset"] = int(
         watch.get("frame_offset", can_telemetry_schema.WATCH_FRAME_OFFSET)
     )
     return document
 
 
-def _validate_schema_field(field, context):
+def _validate_schema_field(field: object, context: str) -> None:
     if not isinstance(field, dict):
         raise DecodeError(f"{context} must be an object")
     name = field.get("name")
@@ -441,15 +484,15 @@ def _validate_schema_field(field, context):
         _validate_dashboard(dashboard, terms, f"{context}.dashboard")
 
 
-def _text(value):
+def _text(value: object) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
-def _number(value):
+def _number(value: object) -> bool:
     return type(value) in (int, float)
 
 
-def _validate_dashboard(dashboard, terms, context):
+def _validate_dashboard(dashboard: object, terms: Mapping[str, Any], context: str) -> None:
     if not isinstance(dashboard, dict) or not set(dashboard) <= DASHBOARD_KEYS:
         raise DecodeError(f"{context} must be an object of presentation keys")
     optional_text = ("unit", "description")
@@ -466,8 +509,8 @@ def _validate_dashboard(dashboard, terms, context):
         raise DecodeError(f"{context} states a unit that the scale states")
 
 
-def _validate_presentation(fields, context):
-    seen = set()
+def _validate_presentation(fields: Sequence[Mapping[str, Any]], context: str) -> None:
+    seen: set[str] = set()
     for field in fields:
         dashboard = field.get("dashboard")
         if dashboard is None:
@@ -478,7 +521,7 @@ def _validate_presentation(fields, context):
         seen.add(label)
 
 
-def _decode_value(payload, field):
+def _decode_value(payload: bytes | bytearray | memoryview, field: Mapping[str, Any]) -> int:
     start = field["offset"]
     end = start + field["width"]
     if start < 0 or end > len(payload):

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
 
 from tools.logs.load_axis_audit import (
@@ -194,7 +195,7 @@ class TraceCvtcAudit:
     alignments: tuple[AlignmentSummary, ...]
 
 
-def _sha256_file(path: Path) -> str:
+def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with Path(path).open("rb") as source:
         for chunk in iter(lambda: source.read(1024 * 1024), b""):
@@ -202,7 +203,16 @@ def _sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _load_map(image, address, size, row_axis_address, column_axis_address):
+_sha256_file = sha256_file
+
+
+def _load_map(
+    image: romkit.Image,
+    address: int,
+    size: int,
+    row_axis_address: int,
+    column_axis_address: int,
+) -> ExplicitU8Map:
     return ExplicitU8Map(
         address=address,
         row_axis=tuple(image.values(row_axis_address, size, "uint8")),
@@ -330,7 +340,7 @@ def _axis_position(axis: tuple[int, ...], key: int, *, axis_shift: int) -> tuple
         raise ValueError("axis must contain 2..256 points")
     if any(type(value) is not int or not 0 <= value <= 0xFF for value in axis):
         raise ValueError("axis points must be unsigned 8-bit integers")
-    if any(first > second for first, second in zip(axis, axis[1:])):
+    if any(first > second for first, second in pairwise(axis)):
         raise ValueError("axis points must be nondecreasing")
 
     first = axis[0] << axis_shift

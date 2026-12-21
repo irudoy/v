@@ -1,9 +1,9 @@
-#!/usr/bin/env python3
 """Audit the exact JK08A internal-load and diagnostic-load formulas in a TRC."""
 
 from __future__ import annotations
 
 import argparse
+import itertools
 import statistics
 import sys
 from dataclasses import dataclass
@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import peak_trc_audit
-from tools.logs.telemetry_model import DashboardModel, FrameRecord
-from tools.mapkit import rom as romkit
+from tools.logs import peak_trc_audit  # noqa: E402
+from tools.logs.telemetry_model import DashboardModel, FrameRecord  # noqa: E402
+from tools.mapkit import rom as romkit  # noqa: E402
 
 INTERNAL_LOAD_SCALER_ADDRESS = 0x9534
 CALCULATED_LOAD_REFERENCE_ADDRESS = 0x1491A
@@ -145,9 +145,13 @@ def _error_summary(errors: list[int]) -> ErrorSummary:
     )
 
 
-def _samples(trace, profile: str, can_id: int, tick_divisor: int):
+def _samples(
+    trace: peak_trc_audit.Trace,
+    can_id: int,
+    tick_divisor: int,
+) -> tuple[DashboardModel, list[LoadSample]]:
     model = DashboardModel(can_id=can_id, tick_divisor=tick_divisor)
-    samples = []
+    samples: list[LoadSample] = []
     for frame in trace.frames:
         timestamp = frame.offset_ms / 1000.0
         snapshot = model.process_frame(
@@ -186,14 +190,13 @@ def audit_trace(
     source: Path,
     *,
     rom: str = "JK08A",
-    profile: str = "tuning",
     can_id: int = 0x6F0,
     tick_divisor: int = 1,
 ) -> TraceLoadAudit:
     source = Path(source)
     trace = peak_trc_audit.load_trace(source)
     calibration = load_calibration(rom)
-    model, samples = _samples(trace, profile, can_id, tick_divisor)
+    model, samples = _samples(trace, can_id, tick_divisor)
     if len(samples) < 2:
         raise ValueError(f"{source}: fewer than two verified load snapshots")
 
@@ -208,7 +211,7 @@ def audit_trace(
         for sample in samples
     ]
     prior_errors = []
-    for previous, current in zip(samples, samples[1:]):
+    for previous, current in itertools.pairwise(samples):
         if current.run != previous.run or current.tick - previous.tick != tick_divisor:
             continue
         prediction = calculated_load_raw(
@@ -266,7 +269,6 @@ def main(argv: list[str] | None = None) -> int:
             result = audit_trace(
                 source,
                 rom="JK08A",
-                profile="tuning",
                 can_id=args.can_id,
                 tick_divisor=args.tick_divisor,
             )

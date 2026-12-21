@@ -10,9 +10,13 @@ from collections import Counter
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from tools.logs import can_telemetry, mlg_relation_audit, mlg_retime
 from tools.mapkit import rom as romkit
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 NEUTRAL = 0x6400
 TICK_SECONDS = 0.01024
@@ -113,7 +117,7 @@ class Snapshots:
     unverified_record_count: int
     bridge_record_count: int
     ticks: tuple[int, ...]
-    columns: dict[str, list]
+    columns: dict[str, list[Any]]
 
     def __len__(self) -> int:
         return len(self.ticks)
@@ -179,10 +183,34 @@ def load_calibration(rom: str = "JK08A", image: Path | None = None) -> Calibrati
     )
 
 
-def _value(value):
-    if value is None or (isinstance(value, float) and math.isnan(value)):
+def _value(value: float | None) -> int | None:
+    if value is None or math.isnan(value):
         return None
-    return int(round(value))
+    return round(value)
+
+
+def _float_value(value: float | None) -> float | None:
+    if value is None or math.isnan(value):
+        return None
+    return float(value)
+
+
+def _select_column(
+    columns: dict[str, list[float]], name: str, kept: list[int], record_count: int
+) -> list[Any]:
+    if name == "coolant_raw" and name not in columns and "coolant_551_c" in columns:
+        coolant = columns["coolant_551_c"]
+        return [None if math.isnan(coolant[i]) else round(coolant[i] + 40.0) for i in kept]
+    if name == PHASE_SOURCE:
+        phase_key = next((key for key in PHASE_SOURCES if key in columns), name)
+        source: Sequence[float | None] = columns[phase_key]
+    elif name in OPTIONAL_COLUMNS:
+        source = columns.get(name, [None] * record_count)
+    else:
+        source = columns[name]
+    if name in FLOAT_COLUMNS:
+        return [_float_value(source[index]) for index in kept]
+    return [_value(source[index]) for index in kept]
 
 
 def read_snapshots(path: Path) -> Snapshots:
@@ -191,7 +219,7 @@ def read_snapshots(path: Path) -> Snapshots:
     columns = recording.columns
     tick_key = "tick16" if "tick16" in columns else "seq8"
     tick_modulus = 65536 if tick_key == "tick16" else 256
-    rows = []
+    rows: list[int] = []
     unverified = 0
     for index, tick in enumerate(columns[tick_key]):
         if _value(tick) is None or _value(columns["schema_verified"][index]) != 1:
@@ -204,40 +232,18 @@ def read_snapshots(path: Path) -> Snapshots:
         None if elapsed is None else [elapsed[index] for index in rows],
         modulus=tick_modulus,
     )
-    kept = []
-    kept_ticks = []
+    kept: list[int] = []
+    kept_ticks: list[int] = []
     bridges = 0
-    for index, tick in zip(rows, ticks):
+    for index, tick in zip(rows, ticks, strict=True):
         if kept_ticks and tick == kept_ticks[-1]:
             bridges += 1
             continue
         kept.append(index)
         kept_ticks.append(tick)
-    selected = {}
-    for name in COLUMNS:
-        if name == PHASE_SOURCE:
-            phase_key = next((key for key in PHASE_SOURCES if key in columns), name)
-            source = columns[phase_key]
-        elif name == "coolant_raw" and name not in columns and "coolant_551_c" in columns:
-            selected[name] = [
-                None
-                if columns["coolant_551_c"][index] is None
-                or math.isnan(columns["coolant_551_c"][index])
-                else int(round(columns["coolant_551_c"][index] + 40.0))
-                for index in kept
-            ]
-            continue
-        elif name in OPTIONAL_COLUMNS:
-            source = columns.get(name, [None] * recording.record_count)
-        else:
-            source = columns[name]
-        if name in FLOAT_COLUMNS:
-            selected[name] = [
-                None if source[index] is None or math.isnan(source[index]) else float(source[index])
-                for index in kept
-            ]
-        else:
-            selected[name] = [_value(source[index]) for index in kept]
+    selected: dict[str, list[Any]] = {
+        name: _select_column(columns, name, kept, recording.record_count) for name in COLUMNS
+    }
     rpm = mlg_relation_audit.engine_speed_counts(recording)
     if rpm is None:
         raise ValueError(f"{Path(path).name}: the MLG carries no engine speed")
@@ -255,7 +261,7 @@ def read_snapshots(path: Path) -> Snapshots:
 
 def refresh_phase(snapshots: Snapshots) -> dict[int, int]:
     """Map each context tag to the tick residue on which it refreshes."""
-    residues = Counter()
+    residues: Counter[int] = Counter()
     words = snapshots.columns[PHASE_SOURCE]
     ticks = snapshots.ticks
     for index in range(1, len(snapshots)):
@@ -282,13 +288,13 @@ def published_value(calibration: Calibration, learned: int, adjustment: int) -> 
 
 def publication_relation(
     snapshots: Snapshots, phase: dict[int, int], calibration: Calibration, bank: int = 1
-) -> Counter:
+) -> Counter[str]:
     columns = snapshots.columns
     position = {tick: index for index, tick in enumerate(snapshots.ticks)}
     published = columns[f"ltft_b{bank}_raw"]
     learned = columns[f"ltft_learned_b{bank}_raw"]
     adjustment = columns[f"ltft_adjustment_b{bank}_raw"]
-    result = Counter()
+    result: Counter[str] = Counter()
     for index in refreshes(snapshots, phase, PUBLISHED_TAG):
         word = published[index]
         if word is None:
@@ -321,30 +327,41 @@ def publication_relation(
     return result
 
 
+def _select_axis_index(
+    axis: tuple[int, ...],
+    value: int,
+    hysteresis: int,
+    prior_index: int | None,
+    *,
+    shift: int = 0,
+) -> int:
+    index = 0
+    while index < AXIS_POINTS - 1 and value >= axis[index + 1] << shift:
+        index += 1
+    if prior_index is not None and index != prior_index:
+        if prior_index < index:
+            if value < (axis[prior_index + 1] + hysteresis) << shift:
+                index -= 1
+        elif (axis[prior_index] - hysteresis) << shift < value:
+            index += 1
+    return index
+
+
 def select_cell(calibration: Calibration, bfs: int, rpm_byte: int, prior: int | None) -> int:
     """Return the packed FUN 0005796C index row * 8 + column."""
-    bfs_axis = calibration.bfs_axis
-    rpm_axis = calibration.rpm_axis
-    column = 0
-    while column < AXIS_POINTS - 1 and bfs >= bfs_axis[column + 1] << 8:
-        column += 1
-    if prior is not None and column != prior & 7:
-        prior_column = prior & 7
-        if prior_column < column:
-            if bfs < (bfs_axis[prior_column + 1] + calibration.bfs_hysteresis) << 8:
-                column -= 1
-        elif (bfs_axis[prior_column] - calibration.bfs_hysteresis) << 8 < bfs:
-            column += 1
-    row = 0
-    while row < AXIS_POINTS - 1 and rpm_byte >= rpm_axis[row + 1]:
-        row += 1
-    if prior is not None and row != prior >> 3:
-        prior_row = prior >> 3
-        if prior_row < row:
-            if rpm_byte < rpm_axis[prior_row + 1] + calibration.rpm_hysteresis:
-                row -= 1
-        elif rpm_axis[prior_row] - calibration.rpm_hysteresis < rpm_byte:
-            row += 1
+    column = _select_axis_index(
+        calibration.bfs_axis,
+        bfs,
+        calibration.bfs_hysteresis,
+        None if prior is None else prior & 7,
+        shift=8,
+    )
+    row = _select_axis_index(
+        calibration.rpm_axis,
+        rpm_byte,
+        calibration.rpm_hysteresis,
+        None if prior is None else prior >> 3,
+    )
     return row * 8 + column
 
 
@@ -383,8 +400,8 @@ def in_hysteresis_band(calibration: Calibration, bfs: int | None, rpm: int | Non
 
 
 def update_bound(snapshots: Snapshots, calibration: Calibration, bank: int = 1) -> int:
-    deviations = [
-        abs(value - NEUTRAL)
+    deviations: list[int] = [
+        abs(int(value) - NEUTRAL)
         for value in snapshots.columns[f"stft_b{bank}_raw"]
         if value is not None
     ]
@@ -399,7 +416,7 @@ def visit_changes(
     ticks = snapshots.ticks
     segments = snapshots.segments
     learned = snapshots.columns[f"ltft_learned_b{bank}_raw"]
-    stable = []
+    stable: list[int] = []
     visit_start = 0
     for index in range(len(snapshots)):
         if index and (cells[index] != cells[index - 1] or not snapshots.contiguous(index)):
@@ -413,7 +430,7 @@ def visit_changes(
             stable.append(index)
     return [
         (first, second)
-        for first, second in zip(stable, stable[1:])
+        for first, second in itertools.pairwise(stable)
         if cells[first] == cells[second]
         and ticks[second] - ticks[first] == TAG_COUNT
         and segments[second] == segments[first]
@@ -423,7 +440,7 @@ def visit_changes(
 
 def learning_changes(
     snapshots: Snapshots, phase: dict[int, int], calibration: Calibration, bank: int = 1
-) -> dict:
+) -> dict[str, int]:
     columns = snapshots.columns
     ticks = snapshots.ticks
     segments = snapshots.segments
@@ -432,7 +449,7 @@ def learning_changes(
     gear = columns["gear_raw"]
     samples = [i for i in refreshes(snapshots, phase, LEARNED_TAG) if learned[i] is not None]
     pairs = changes = park_pairs = park_changes = 0
-    for first, second in zip(samples, samples[1:]):
+    for first, second in itertools.pairwise(samples):
         if ticks[second] - ticks[first] == TAG_COUNT and segments[second] == segments[first]:
             pairs += 1
             changes += learned[first] != learned[second]
@@ -448,7 +465,9 @@ def learning_changes(
         if abs(step) > bound:
             continue
         updates += 1
-        row0 += cells[second] < 8
+        cell = cells[second]
+        if cell is not None and cell < 8:
+            row0 += 1
         if stft[second] is None or stft[second] == NEUTRAL:
             neutral_stft += 1
         else:

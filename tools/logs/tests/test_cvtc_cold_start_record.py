@@ -1,5 +1,6 @@
 import tomllib
 import unittest
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -78,7 +79,7 @@ class CvtcColdStartRecordTest(unittest.TestCase):
         )
         self.assertEqual(result["warm_band_coolant_raw"], [warm_threshold + 1, high])
         spans = [result[f"{band}_band_elapsed_seconds"] for band in cvtc_target_audit.COOLANT_BANDS]
-        for (start, end), (next_start, _next_end) in zip(spans, spans[1:]):
+        for (start, end), (next_start, _next_end) in pairwise(spans):
             self.assertLessEqual(start, end)
             self.assertLess(end, next_start)
         compared = sum(
@@ -176,6 +177,7 @@ class CvtcColdStartRecordTest(unittest.TestCase):
             for exact, comparisons in zip(
                 result["warm_trc_intake_stable_active_16_exact_count"],
                 result["warm_trc_intake_stable_active_16_comparison_count"],
+                strict=True,
             )
         ]
         warm_share = _percent(
@@ -198,7 +200,9 @@ class CvtcColdStartRecordTest(unittest.TestCase):
         result = self.result
         self.assertTrue((ROOT / result["state_tool"]).is_file())
         self.assertEqual(result["state_class_names"], list(state_audit.CLASSES))
-        classes = dict(zip(result["state_class_names"], result["cold_state_class_counts"]))
+        classes = dict(
+            zip(result["state_class_names"], result["cold_state_class_counts"], strict=True)
+        )
         named = ("neutral_target_0x80", "idle_exact", "idle_rise", "idle_other")
         self.assertEqual(sum(classes[name] for name in named), result["cold_comparison_count"])
         self.assertEqual(sum(classes.values()), result["cold_comparison_count"])
@@ -237,6 +241,7 @@ class CvtcColdStartRecordTest(unittest.TestCase):
         self.assertEqual(output.records, result["record_count"])
         (band,) = output.bands
         self.assertEqual(band.comparisons, result["cold_comparison_count"])
+        assert band.coolant_raw_range is not None
         self.assertEqual(list(band.coolant_raw_range), result["cold_band_coolant_raw"])
         self.assertEqual(
             [replay.latch_initial for replay in output.replays],
@@ -822,15 +827,16 @@ class IntakeIdleSourceCodeTest(unittest.TestCase):
 
     def test_stock_tables_match_the_published_values(self):
         source = cvtc_target_audit.load_calibration(target="intake").alternate_source
+        assert source is not None
         rpm = [50 * point for point in source.speed_axis]
         self.assertEqual(rpm, list(range(800, 2201, 200)))
-        speed = dict(zip(rpm, source.speed_table))
+        speed = dict(zip(rpm, source.speed_table, strict=True))
         self.assertEqual({speed[value] for value in rpm if value <= 1200}, {128})
         self.assertEqual(speed[1400], 148)
         self.assertEqual({speed[value] for value in rpm if 1600 <= value <= 2000}, {168})
         self.assertEqual({speed[value] for value in rpm if value >= 2200}, {128})
         step = cvtc_target_audit.INTAKE_ALTERNATE_WEIGHT_STEP
-        weight = dict(zip(range(0, 256, step), source.coolant_weight))
+        weight = dict(zip(range(0, 256, step), source.coolant_weight, strict=True))
         self.assertEqual({weight[index] for index in (96, 112, 128)}, {128})
         self.assertEqual(
             {value for index, value in weight.items() if not 80 < index < 144},

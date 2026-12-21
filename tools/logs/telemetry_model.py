@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 from collections import deque
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from tools.logs import can_telemetry, can_telemetry_schema
 from tools.logs import telemetry_def as stock
@@ -64,26 +65,96 @@ from tools.logs.telemetry_model_support import (
 )
 from tools.logs.telemetry_model_values import _DashboardValuesMixin
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
+
 DEFAULT_CAN_ID = 0x6F0
 
+__all__ = [
+    "ASCD_BUTTON_CODES",
+    "ASCD_BUTTON_ID",
+    "BASE_TICK_SECONDS",
+    "CMD_ERROR_LABELS",
+    "CODE_DISPLAYS",
+    "DASHBOARD_STATE_CODES",
+    "DASHBOARD_STATE_ID",
+    "DEFAULT_BITRATE",
+    "DEFAULT_CAN_ID",
+    "DERIVED_KEYS",
+    "DERIVED_SPECS",
+    "FRAME_CLOCK_TOLERANCE_SECONDS",
+    "FUEL_INHIBIT_ALL",
+    "GRAVITY_M_S2",
+    "HIGH_DETONATION_MASK",
+    "KNOCK_MARGIN_FIELDS",
+    "KNOCK_MARGIN_FIELDS_SET",
+    "KNOCK_MARGIN_IDLE",
+    "MAP_COUNT",
+    "OBSERVED_IDS",
+    "PRND_CODES",
+    "PRND_ID",
+    "RATE_WINDOW_SECONDS",
+    "RPM_PER_COUNT",
+    "STOCK_RPM_ID",
+    "STOICH_AFR",
+    "TCM_GEARS",
+    "TCM_GEAR_ID",
+    "VEHICLE_SPEED_ID",
+    "_INJECTION_KEYS",
+    "_STOCK_FIELD_KEYS",
+    "AccelerationTimer",
+    "DashboardModel",
+    "DemoGenerator",
+    "DriveObserver",
+    "FrameClock",
+    "FrameRecord",
+    "LiveStats",
+    "MapTracker",
+    "SnapshotRecord",
+    "_finite",
+    "_packed_display",
+    "_set_bits",
+    "_spelled",
+    "_trim_window",
+    "_window_rate",
+    "can_telemetry_schema",
+    "field_display",
+    "format_cmd_status",
+    "format_watch_state",
+    "inhibited_cylinders",
+    "knock_channels",
+    "knock_surface_mode",
+    "rpm_counts",
+    "speed_counts",
+]
 
-class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
+
+class DashboardModel(_DashboardValuesMixin, _DashboardRecordsMixin):
     """Retain latest Multi-ID core fields, Dynamic Watch slots, stock bus, and derived math."""
 
     def __init__(
         self,
-        can_id=DEFAULT_CAN_ID,
-        tick_divisor=1,
-        schema_path=can_telemetry.DEFAULT_SCHEMA,
-        timer_ranges=None,
+        can_id: int = DEFAULT_CAN_ID,
+        tick_divisor: int = 1,
+        schema_path: Path | str = can_telemetry.DEFAULT_SCHEMA,
+        timer_ranges: Sequence[tuple[float, float]] | None = None,
         watch_session: can_telemetry.WatchSession | None = None,
-    ):
+    ) -> None:
         if type(tick_divisor) is not int or not 1 <= tick_divisor <= 0xFF:
             raise ValueError("tick_divisor must be in 1..255")
         self.can_id = can_id
         self.tick_divisor = tick_divisor
         self.schema_path = Path(schema_path)
         self.decoder = can_telemetry.Decoder(can_id, self.schema_path, watch_session=watch_session)
+        self._init_telemetry_state()
+        self._init_context_state(can_id, timer_ranges)
+        self._init_schema_displays()
+        self._snapshot_times: deque[float] = deque()
+        self._telemetry_frame_times: deque[float] = deque()
+        if watch_session is not None:
+            self.set_watch_session(watch_session)
+
+    def _init_telemetry_state(self) -> None:
         self.raw: dict[str, int] = {}
         self.engineering: dict[str, object] = {}
         self.updated_at: dict[str, float] = {}
@@ -108,6 +179,12 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         self.missed_snapshots = 0
         self.unexpected_tick_steps = 0
         self.error_frames = 0
+
+    def _init_context_state(
+        self,
+        can_id: int,
+        timer_ranges: Sequence[tuple[float, float]] | None,
+    ) -> None:
         self.stock_rpm: float | None = None
         self.vehicle_speed_raw: int | None = None
         self.vehicle_speed_kmh: float | None = None
@@ -126,7 +203,7 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         self.longitudinal_g: float | None = None
         self._last_speed_sample: tuple[float, float] | None = None
         self.drive = DriveObserver(can_id, timer_ranges=timer_ranges)
-        self.clock = None
+        self.clock: FrameClock | None = None
         self.recorded_groups = 0
         self._recorded_selected_map: int | None = None
         self._record_seq8: int | None = None
@@ -134,8 +211,9 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         self._record_run = 0
         self._record_unwrapped: int | None = None
 
+    def _init_schema_displays(self) -> None:
         fields = can_telemetry.schema_fields(self.decoder.schema)
-        self._field_names = tuple(field["name"] for field in fields)
+        self._field_names: tuple[str, ...] = tuple(field["name"] for field in fields)
         self._csv_meta_keys: frozenset[str] = frozenset(
             set(_STOCK_FIELD_KEYS)
             | {
@@ -158,8 +236,8 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         self._known_stock_or_meta: frozenset[str] = self._csv_meta_keys | frozenset(
             self._field_names
         )
-        self._displays: dict[str, tuple[str, object]] = {}
-        self._displays_by_raw: dict[str, tuple[str, object]] = {}
+        self._displays: dict[str, tuple[str, Callable[[int], Any]]] = {}
+        self._displays_by_raw: dict[str, tuple[str, Callable[[int], Any]]] = {}
         self._raw_keys: dict[str, str] = {}
         for field in fields:
             name = field["name"]
@@ -170,10 +248,6 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
             else:
                 self._displays[key] = (name, display)
                 self._displays_by_raw[name] = (key, display)
-        self._snapshot_times = deque()
-        self._telemetry_frame_times = deque()
-        if watch_session is not None:
-            self.set_watch_session(watch_session)
 
     @property
     def watch_session(self) -> can_telemetry.WatchSession | None:
@@ -190,7 +264,7 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         self._numeric_cache = None
 
     def is_telemetry_id(self, can_id: int) -> bool:
-        return self.can_id <= can_id <= self.can_id + self.decoder.watch_offset
+        return bool(self.can_id <= can_id <= self.can_id + int(self.decoder.watch_offset))
 
     def _update_longitudinal_g(self, event_time: float | None, speed_kmh: float) -> None:
         if event_time is None or not _finite(event_time):
@@ -211,7 +285,11 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         else:
             self.longitudinal_g = 0.7 * self.longitudinal_g + 0.3 * raw_g
 
-    def process_frame(self, frame, now=None):
+    def process_frame(
+        self,
+        frame: FrameRecord,
+        now: float | None = None,
+    ) -> can_telemetry.Snapshot | None:
         """Consume a source-neutral frame and return a completed snapshot."""
         if not isinstance(frame, FrameRecord):
             raise TypeError("frame must be FrameRecord")
@@ -233,7 +311,7 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         event_time = self._event_time(frame, now)
         if event_time is not None:
             self.drive.frame(event_time, can_id, data)
-        is_telem = self.can_id <= can_id <= self.can_id + self.decoder.watch_offset
+        is_telem = self.is_telemetry_id(can_id)
         if not is_telem:
             self._decode_stock_context_raw(can_id, data, event_time=event_time)
             return None
@@ -257,16 +335,16 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         can_id: int,
         data: bytes,
         timestamp: float,
-        is_error: bool,
+        is_error: bool,  # noqa: FBT001
         now: float,
-    ):
+    ) -> can_telemetry.Snapshot | None:
         """Fast allocation-free frame ingestion for bulk TRC replay analysis."""
         if is_error:
             self.error_frames += 1
             return None
         self._numeric_cache = None
         self.drive.frame(timestamp, can_id, data)
-        if not (self.can_id <= can_id <= self.can_id + self.decoder.watch_offset):
+        if not self.is_telemetry_id(can_id):
             self._decode_stock_context_raw(can_id, data, event_time=timestamp)
             return None
         self._telemetry_frame_times.append(now)
@@ -280,12 +358,12 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         self._accept_snapshot(snapshot, now)
         return snapshot
 
-    def _event_time(self, frame, now):
+    def _event_time(self, frame: FrameRecord, now: float) -> float | None:
         if self.clock is not None:
             return self.clock.elapsed(frame, now)
         return frame.timestamp if _finite(frame.timestamp) else now
 
-    def _accept_snapshot(self, snapshot, now):
+    def _update_snapshot_counters(self, snapshot: can_telemetry.Snapshot, now: float) -> None:
         if snapshot.run != self.last_run or snapshot.schema_verified != self.schema_verified:
             self._clear_telemetry()
         if self.last_run is not None and snapshot.run != self.last_run:
@@ -302,9 +380,8 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         self._snapshot_times.append(now)
         _trim_window(self._snapshot_times, now)
         self.schema_verified = snapshot.schema_verified
-        knock_set = KNOCK_MARGIN_FIELDS_SET
-        idle = KNOCK_MARGIN_IDLE
-        snap_fields = snapshot.fields
+
+    def _update_snapshot_metadata(self, snap_fields: Mapping[str, int]) -> None:
         if "protocol_version" in snap_fields:
             self.protocol_version = snap_fields["protocol_version"]
         if "schema_crc16" in snap_fields:
@@ -319,12 +396,15 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         if "cmd_status" in snap_fields:
             self.cmd_status = snap_fields["cmd_status"]
 
+    def _store_snapshot_fields(self, snapshot: can_telemetry.Snapshot, now: float) -> None:
+        knock_set = KNOCK_MARGIN_FIELDS_SET
+        idle = KNOCK_MARGIN_IDLE
         raw = self.raw
         updated_at = self.updated_at
         if self.schema_verified:
             eng = self.engineering
             displays_by_raw = self._displays_by_raw
-            for name, value in snap_fields.items():
+            for name, value in snapshot.fields.items():
                 if name in knock_set and value == idle:
                     continue
                 prev = raw.get(name)
@@ -338,14 +418,19 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
                 self.watch_updated_at[name] = now
                 cal = self._watch_calibrations.get(name)
                 self.watch_engineering[name] = cal.apply(value) if cal is not None else value
-        else:
-            for name, value in snap_fields.items():
-                if name in knock_set and value == idle:
-                    continue
-                raw[name] = value
-                updated_at[name] = now
+            return
+        for name, value in snapshot.fields.items():
+            if name in knock_set and value == idle:
+                continue
+            raw[name] = value
+            updated_at[name] = now
 
-    def _clear_telemetry(self):
+    def _accept_snapshot(self, snapshot: can_telemetry.Snapshot, now: float) -> None:
+        self._update_snapshot_counters(snapshot, now)
+        self._update_snapshot_metadata(snapshot.fields)
+        self._store_snapshot_fields(snapshot, now)
+
+    def _clear_telemetry(self) -> None:
         self.raw.clear()
         self.engineering.clear()
         self.updated_at.clear()
@@ -367,7 +452,7 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
     @property
     def watch_active_groups(self) -> int:
         gen = self.watch_active_generation
-        if not gen or self.watch_state is None:
+        if gen is None or gen == 0 or self.watch_state is None:
             return 0
         return ((self.watch_state >> 6) & 0x03) + 1
 
@@ -383,23 +468,23 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
             return None
         return (self.cmd_status >> 4) & 0x0F
 
-    def _set_gear(self, code):
+    def _set_gear(self, code: int) -> None:
         self.gear_raw = code
         self.gear = "TRANSITION" if code == 0 else PRND_CODES.get(code, f"0x{code:02X}")
 
-    def _set_tcm_gear(self, code):
+    def _set_tcm_gear(self, code: int) -> None:
         current = code & 0x0F
         self.tcm_gear = current if current in TCM_GEARS else None
 
-    def _set_ascd_button(self, code):
+    def _set_ascd_button(self, code: int) -> None:
         self.ascd_button_raw = code
         self.ascd_button = ASCD_BUTTON_CODES.get(code, f"0x{code:02X}")
 
-    def _set_dashboard_state(self, code):
+    def _set_dashboard_state(self, code: int) -> None:
         self.dashboard_state_raw = code
         self.dashboard_state = DASHBOARD_STATE_CODES.get(code, f"0x{code:02X}")
 
-    def stats(self, now=None):
+    def stats(self, now: float | None = None) -> LiveStats:
         now = time.monotonic() if now is None else now
         snapshot_hz = _window_rate(self._snapshot_times, now)
         frame_hz = _window_rate(self._telemetry_frame_times, now)
@@ -420,7 +505,7 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
             last_snapshot_age=age,
         )
 
-    def field_age(self, name, now=None):
+    def field_age(self, name: str, now: float | None = None) -> float | None:
         now = time.monotonic() if now is None else now
         updated = self.updated_at.get(name)
         if updated is None:

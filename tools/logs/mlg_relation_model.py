@@ -8,6 +8,7 @@ import statistics
 import struct
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, TypeVar
 
 from tools.logs import mlvlg
 from tools.logs import telemetry_recording as recording
@@ -15,11 +16,15 @@ from tools.logs.load_axis_audit import (
     CALCULATED_LOAD_REFERENCE_ADDRESS,
     CALCULATED_LOAD_REFERENCE_POINTS,
     INTERNAL_LOAD_SCALER_ADDRESS,
-    calculated_load_raw,
     interpolate_implicit_u16,
 )
 from tools.logs.telemetry_model import rpm_counts
 from tools.mapkit import rom as romkit
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+
+_NumericT = TypeVar("_NumericT", bound=float)
 
 MAF_CURVE_B1_ADDRESS = 0x14274
 MAF_CURVE_B2_ADDRESS = 0x141F4
@@ -222,7 +227,7 @@ def common_pulse_gain_raw(
     return factor * calibration.pulse_gain_scalar >> 8
 
 
-def pulse_reference_raw(
+def pulse_reference_raw(  # noqa: PLR0913, PLR0917
     calibration: RelationCalibration,
     bfs_raw: int,
     gain_raw: int,
@@ -301,7 +306,7 @@ def _source_by_channel_name() -> dict[str, str]:
     }
 
 
-def missing_channels(recording_: Recording, sources) -> list[str]:
+def missing_channels(recording_: Recording, sources: Iterable[str]) -> list[str]:
     """Name each source that a recording lacks with its expected channel.
 
     The channel is the current label of the source, or the earlier label
@@ -330,7 +335,7 @@ def read_recording(path: Path, *, extra_sources: dict[str, str] | None = None) -
     )
     columns: dict[str, list[float]] = {}
     source_names = _source_by_channel_name()
-    if extra_sources:
+    if extra_sources is not None:
         source_names.update(extra_sources)
     sources = []
     for field in fields:
@@ -345,7 +350,7 @@ def read_recording(path: Path, *, extra_sources: dict[str, str] | None = None) -
         if block_type == 0:
             payload = data[offset + 4 : offset + 4 + record_length]
             values = record_struct.unpack(payload)
-            for source, value in zip(sources, values):
+            for source, value in zip(sources, values, strict=True):
                 if source is not None:
                     columns[source].append(value)
             records += 1
@@ -366,13 +371,13 @@ def _ints(recording_: Recording, source: str) -> list[int | None] | None:
     column = recording_.columns.get(source)
     if column is None:
         return None
-    values = [int(round(value)) if math.isfinite(value) else None for value in column]
+    values = [round(value) if math.isfinite(value) else None for value in column]
     if all(value is None for value in values):
         return None
     return values
 
 
-def _present(*values) -> bool:
+def _present(*values: object) -> bool:
     return all(value is not None for value in values)
 
 
@@ -407,7 +412,7 @@ def steady_mask(columns: list[list[int | None]], hold: int) -> list[bool]:
     return mask
 
 
-def percentile_nearest_rank(values: list[int | float], percentile: float):
+def percentile_nearest_rank(values: Sequence[_NumericT], percentile: float) -> _NumericT:
     ordered = sorted(values)
     rank = max(1, math.ceil(percentile / 100 * len(ordered)))
     return ordered[rank - 1]
@@ -422,7 +427,7 @@ def pearson(xs: list[float], ys: list[float]) -> float:
         return 0.0
     mean_x = statistics.fmean(xs)
     mean_y = statistics.fmean(ys)
-    covariance = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys))
+    covariance = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys, strict=True))
     variance_x = sum((x - mean_x) ** 2 for x in xs)
     variance_y = sum((y - mean_y) ** 2 for y in ys)
     if variance_x == 0 or variance_y == 0:
@@ -436,5 +441,5 @@ def linear_fit(xs: list[float], ys: list[float]) -> tuple[float, float]:
     variance = sum((x - mean_x) ** 2 for x in xs)
     if variance == 0:
         return 0.0, mean_y
-    slope = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys)) / variance
+    slope = sum((x - mean_x) * (y - mean_y) for x, y in zip(xs, ys, strict=True)) / variance
     return slope, mean_y - slope * mean_x

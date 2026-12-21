@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Replay JK08A hot ignition surfaces against a verified tuning TRC."""
 
 from __future__ import annotations
@@ -10,21 +9,48 @@ import sys
 from bisect import bisect_right
 from collections import Counter
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches.map_switching_layout import load_layout
-from tools.logs import can_telemetry, peak_trc_audit
-from tools.logs.cvtc_target_audit import (
+from patches.map_switching_layout import load_layout  # noqa: E402
+from tools.logs import can_telemetry, peak_trc_audit  # noqa: E402
+from tools.logs.cvtc_target_audit import (  # noqa: E402
     explicit_axis_position,
     scaled_rpm_axis_position,
 )
-from tools.logs.load_axis_audit import internal_load_raw
-from tools.logs.telemetry_model import DashboardModel, FrameRecord
-from tools.mapkit import rom as romkit
+from tools.logs.load_axis_audit import internal_load_raw  # noqa: E402
+from tools.logs.telemetry_model import DashboardModel, FrameRecord  # noqa: E402
+from tools.mapkit import rom as romkit  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from typing import Protocol
+
+    class _ButtonFrame(Protocol):
+        @property
+        def extended(self) -> bool: ...
+
+        @property
+        def remote(self) -> bool: ...
+
+        @property
+        def can_id(self) -> int: ...
+
+        @property
+        def data(self) -> bytes: ...
+
+        @property
+        def offset_ms(self) -> float: ...
+
+    class _TraceFrames(Protocol):
+        @property
+        def frames(self) -> Sequence[_ButtonFrame]: ...
+
 
 INTERNAL_LOAD_SCALER_ADDRESS = 0x9534
 HIGH_OCTANE_TIMING_STATE_MAP_ADDRESS = 0x9A1A
@@ -143,7 +169,7 @@ class TraceIgnitionAudit:
     high_detonation_selected: int
     knock_event_samples: int
     knock_event_total: int
-    quiet_state_steps: DistributionSummary
+    quiet_state_steps: DistributionSummary | None
     event_state_steps: DistributionSummary | None
     negative_quiet_recovery: ExpectationSummary | None
     event_response: ExpectationSummary | None
@@ -170,7 +196,7 @@ def _signed_u16(value: int) -> int:
     return value - 0x10000 if value & 0x8000 else value
 
 
-def _load_map(image, address: int) -> ExplicitU8Map:
+def _load_map(image: romkit.Image, address: int) -> ExplicitU8Map:
     return ExplicitU8Map(
         address=address,
         row_axis=tuple(image.values(IGNITION_RPM_AXIS_ADDRESS, IGNITION_MAP_SIZE, "uint8")),
@@ -262,12 +288,41 @@ def interpolate_ignition_u8(
     return first | (base & 0x80)
 
 
-def detect_map_commits(trace) -> tuple[MapCommit, ...]:
+def _step_selector_state(
+    phase: str,
+    count: int,
+    previous: int,
+    current: int,
+    timestamp: float,
+) -> tuple[str, int, MapCommit | None]:
+    next_state: tuple[str, int, MapCommit | None] = ("idle", 0, None)
+    if phase == "idle":
+        next_state = (
+            ("set", 0, None)
+            if previous == RELEASED and current == SET_COAST
+            else ("idle", count, None)
+        )
+    elif phase == "set":
+        if current == CANCEL:
+            next_state = ("cancel", count, None)
+        elif current == RELEASED:
+            commit = MapCommit(timestamp, count) if 1 <= count <= SLOT_COUNT else None
+            next_state = ("idle", 0, commit)
+        elif current == SET_COAST:
+            next_state = ("set", count, None)
+    elif current == SET_COAST:
+        next_state = ("set", count + 1, None)
+    elif current == CANCEL:
+        next_state = (phase, count, None)
+    return next_state
+
+
+def detect_map_commits(trace: _TraceFrames) -> tuple[MapCommit, ...]:
     """Recover complete released/SET/CANCEL/SET/released selector gestures."""
-    previous = None
+    previous: int | None = None
     phase = "idle"
     count = 0
-    commits = []
+    commits: list[MapCommit] = []
     for frame in trace.frames:
         if frame.extended or frame.remote or frame.can_id != ASCD_BUTTON_ID or len(frame.data) < 4:
             continue
@@ -275,30 +330,10 @@ def detect_map_commits(trace) -> tuple[MapCommit, ...]:
         if current == previous:
             continue
         timestamp = frame.offset_ms / 1000.0
-        if previous is None:
-            previous = current
-            continue
-        if phase == "idle":
-            if previous == RELEASED and current == SET_COAST:
-                phase = "set"
-                count = 0
-        elif phase == "set":
-            if current == CANCEL:
-                phase = "cancel"
-            elif current == RELEASED:
-                if 1 <= count <= SLOT_COUNT:
-                    commits.append(MapCommit(timestamp, count))
-                phase = "idle"
-                count = 0
-            elif current != SET_COAST:
-                phase = "idle"
-                count = 0
-        elif current == SET_COAST:
-            count += 1
-            phase = "set"
-        elif current != CANCEL:
-            phase = "idle"
-            count = 0
+        if previous is not None:
+            phase, count, commit = _step_selector_state(phase, count, previous, current, timestamp)
+            if commit is not None:
+                commits.append(commit)
         previous = current
     return tuple(commits)
 
@@ -312,10 +347,15 @@ def _map_number_at(
     return 1 if index < 0 else commits[index].map_number
 
 
-def _samples(trace, commits, profile: str, can_id: int, tick_divisor: int):
+def _samples(
+    trace: peak_trc_audit.Trace,
+    commits: tuple[MapCommit, ...],
+    can_id: int,
+    tick_divisor: int,
+) -> tuple[DashboardModel, list[IgnitionSample]]:
     model = DashboardModel(can_id=can_id, tick_divisor=tick_divisor)
     commit_times = tuple(commit.timestamp for commit in commits)
-    samples = []
+    samples: list[IgnitionSample] = []
     required = (
         "bfs_raw",
         "knock_timing_state_raw",
@@ -362,14 +402,14 @@ def _samples(trace, commits, profile: str, can_id: int, tick_divisor: int):
     return model, samples
 
 
-def branch_input_counts(samples):
+def branch_input_counts(samples: Sequence[IgnitionSample]) -> tuple[int, int]:
     """Use current scheduler state and the prior coordinator output.
 
     The coordinator tests bit 7 before updating it. A lost or decimated
     snapshot cannot recover that input from its captured output.
     """
     pairs = selected = 0
-    for previous, current in zip(samples, samples[1:]):
+    for previous, current in pairwise(samples):
         if (
             previous.run != current.run
             or current.tick - previous.tick != 1
@@ -441,17 +481,23 @@ def _expectation(errors: list[int]) -> ExpectationSummary | None:
 
 
 def _state_dynamics(
-    samples: list[IgnitionSample],
+    samples: Sequence[IgnitionSample],
     recovery_step_q8: int,
     event_step_q8: int,
     tick_divisor: int,
-):
-    quiet_steps = []
-    event_steps = []
-    recovery_errors = []
-    event_errors = []
-    commit_steps = []
-    for previous, current in zip(samples, samples[1:]):
+) -> tuple[
+    DistributionSummary | None,
+    DistributionSummary | None,
+    ExpectationSummary | None,
+    ExpectationSummary | None,
+    DistributionSummary | None,
+]:
+    quiet_steps: list[int] = []
+    event_steps: list[int] = []
+    recovery_errors: list[int] = []
+    event_errors: list[int] = []
+    commit_steps: list[int] = []
+    for previous, current in pairwise(samples):
         if current.run != previous.run or current.tick - previous.tick != tick_divisor:
             continue
         delta = current.state_q8 - previous.state_q8
@@ -508,11 +554,11 @@ def _alignment_summary(
         implied_direct_base_range=(min(bases), max(bases)),
         high_octane_vs_stock_differences=sum(
             (point.high_octane_raw & 0x7F) != (stock.high_octane_raw & 0x7F)
-            for point, stock in zip(points, stock_points)
+            for point, stock in zip(points, stock_points, strict=True)
         ),
         high_detonation_vs_stock_differences=sum(
             (point.high_detonation_raw & 0x7F) != (stock.high_detonation_raw & 0x7F)
-            for point, stock in zip(points, stock_points)
+            for point, stock in zip(points, stock_points, strict=True)
         ),
         high_octane_flagged_results=sum(bool(point.high_octane_raw & 0x80) for point in points),
         high_detonation_flagged_results=sum(
@@ -521,7 +567,7 @@ def _alignment_summary(
     )
 
 
-def audit_trace(
+def audit_trace(  # noqa: PLR0913
     source: Path,
     *,
     rom: str = "JK08A",
@@ -531,6 +577,7 @@ def audit_trace(
     tick_divisor: int = 1,
     source_lags: tuple[int, ...] = (0, 1, 2),
 ) -> TraceIgnitionAudit:
+    del profile
     source = Path(source)
     source_sha256 = _sha256_file(source)
     trace = peak_trc_audit.load_trace(source)
@@ -538,7 +585,7 @@ def audit_trace(
         raise ValueError(f"{source}: capture changed while it was being parsed")
     commits = detect_map_commits(trace)
     calibration = load_calibration(rom, calibration_image)
-    model, samples = _samples(trace, commits, profile, can_id, tick_divisor)
+    model, samples = _samples(trace, commits, can_id, tick_divisor)
     if len(samples) < 3:
         raise ValueError(f"{source}: fewer than three verified ignition snapshots")
     if not source_lags or any(type(lag) is not int or lag < 0 for lag in source_lags):

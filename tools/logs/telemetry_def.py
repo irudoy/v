@@ -96,9 +96,8 @@ def _build_stock_fields(tdef: TelemetryDef) -> tuple[StockField, ...]:
 def _build_stock_ids(tdef: TelemetryDef) -> tuple[int, ...]:
     ids: list[int] = []
     for frame in tdef.frames:
-        if frame.group == "stock_bus" and frame.can_id is not None:
-            if frame.can_id not in ids:
-                ids.append(frame.can_id)
+        if frame.group == "stock_bus" and frame.can_id is not None and frame.can_id not in ids:
+            ids.append(frame.can_id)
     return tuple(ids)
 
 
@@ -126,7 +125,7 @@ def decode_stock_frame(can_id: int, data: bytes) -> dict[str, Any]:
     with _STOCK_DECODER_LOCK:
         _STOCK_DECODER_TEMPLATE.reset()
         decoded = _STOCK_DECODER_TEMPLATE.decode_frame(can_id, data)
-        out = dict(decoded) if decoded else {}
+        out = dict(decoded) if decoded is not None else {}
         if can_id == 0x176 and len(data) >= 4:
             out.setdefault("tcm_speed_ratio", None)
         elif can_id == 0x174 and len(data) >= 4:

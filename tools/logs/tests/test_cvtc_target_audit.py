@@ -5,7 +5,6 @@ import math
 import tempfile
 import unittest
 from pathlib import Path
-from types import SimpleNamespace
 
 from tools.logs import cvtc_target_audit, mlg_relation_audit, trc_to_mlg
 from tools.logs import telemetry_model as model
@@ -43,8 +42,9 @@ class CvtcDemoGenerator(model.DemoGenerator):
             if frame.arbitration_id == 0x551:
                 data = bytearray(frame.data)
                 data[0] = coolant_raw
-                frame = dataclasses.replace(frame, data=bytes(data))
-            updated.append(frame)
+                updated.append(dataclasses.replace(frame, data=bytes(data)))
+            else:
+                updated.append(frame)
         return tuple(updated)
 
 
@@ -95,8 +95,10 @@ def recording_with(**overrides):
         "intake_cvtc_actual_b2_raw": [150.0, 150.0, 150.0],
     }
     columns.update(overrides)
-    return SimpleNamespace(
+    return mlg_relation_audit.Recording(
         path=Path("synthetic.mlg"),
+        sha256="",
+        fields=(),
         columns=columns,
         record_count=len(columns["tick16"]),
     )
@@ -210,6 +212,7 @@ class CvtcTargetFormulaTest(unittest.TestCase):
 
     def test_intake_calibration_carries_the_ffff1553_source(self):
         intake = cvtc_target_audit.load_calibration()
+        assert intake.alternate_source is not None
         self.assertEqual(
             intake.alternate_source.speed_axis,
             (16, 20, 24, 28, 32, 36, 40, 44),
@@ -281,6 +284,8 @@ class CvtcTargetFormulaTest(unittest.TestCase):
 
         self.assertEqual(summary.conditioned_neutralization_count, 1)
         self.assertEqual(summary.conditioned_neutralization_runs, 1)
+        assert summary.without_conditioned_neutralization is not None
+        assert summary.active_to_active is not None
         self.assertEqual(summary.without_conditioned_neutralization.comparisons, 5)
         self.assertEqual(summary.active_to_active.exact, 5)
         self.assertIsNone(summary.cold_dependent_active_to_active)
@@ -361,6 +366,7 @@ class CvtcTargetFormulaTest(unittest.TestCase):
             (),
             "reference_b_raw",
         )
+        assert summary.active_to_active is not None
         self.assertEqual(summary.active_to_active.exact, 1)
         self.assertIsNone(summary.alternate_source_to_reference)
         self.assertIsNone(summary.alternate_source_active_to_active)
@@ -415,11 +421,15 @@ class CvtcTargetFormulaTest(unittest.TestCase):
         self.assertEqual(cold.comparisons, 4)
         self.assertEqual(cold.coolant_band_counts, (("cold", 4),))
         self.assertEqual(cold.selected_to_reference_a.exact, 0)
+        assert cold.alternate_source_to_reference is not None
+        assert cold.alternate_source_active_to_active is not None
         self.assertEqual(cold.alternate_source_to_reference.exact, 3)
         self.assertEqual(cold.alternate_source_to_reference.comparisons, 4)
         self.assertEqual(cold.alternate_source_active_to_active.exact, 2)
         self.assertEqual(cold.alternate_source_active_to_active.comparisons, 2)
         every_band = cvtc_target_audit._alignment_summary(samples, points, 0, 1, ())
+        assert every_band.alternate_source_to_reference is not None
+        assert every_band.alternate_source_active_to_active is not None
         self.assertEqual(every_band.selected_to_reference_a.exact, 2)
         self.assertEqual(every_band.alternate_source_to_reference.exact, 3)
         self.assertEqual(every_band.alternate_source_active_to_active.comparisons, 2)
@@ -465,6 +475,8 @@ class CvtcTargetFormulaTest(unittest.TestCase):
         self.assertEqual([p.coolant_selected_raw for p in points], [159, 155, 170, 159])
         samples = [sample(tick, reference) for tick, reference in enumerate((159, 155, 170, 128))]
         summary = cvtc_target_audit._alignment_summary(samples, points, 0, 1, ())
+        assert summary.active_to_active is not None
+        assert summary.cold_dependent_active_to_active is not None
         self.assertEqual(summary.active_to_active.exact, 3)
         self.assertEqual(summary.cold_dependent_active_to_active.comparisons, 2)
         self.assertEqual(summary.cold_dependent_active_to_active.exact, 2)

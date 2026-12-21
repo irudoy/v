@@ -290,7 +290,7 @@ class LtftLearningRecordTest(unittest.TestCase):
         calibration = audit.load_calibration(image=IMAGE)
         self.assertEqual(calibration.image_sha256, result["image_sha256"])
         outputs = {}
-        for row, path in zip(rows, logs):
+        for row, path in zip(rows, logs, strict=True):
             output = audit.audit(path, calibration)
             self.assertEqual(
                 output["capture_sha256"], row["converted_mlg_sha256"], row["capture_name"]

@@ -18,13 +18,17 @@ import sys
 import tempfile
 from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import mlvlg
-from tools.logs import telemetry_recording as recording
+from tools.logs import mlvlg  # noqa: E402
+from tools.logs import telemetry_recording as recording  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 @dataclass(frozen=True)
@@ -86,7 +90,7 @@ def restamp(
 
     changed = []
     unmatched = []
-    for index, (before, binding) in enumerate(zip(fields, targets)):
+    for index, (before, binding) in enumerate(zip(fields, targets, strict=True)):
         start = mlvlg.MLG_HEADER_SIZE + index * mlvlg.MLG_FIELD_SIZE
         end = start + mlvlg.MLG_FIELD_SIZE
         if binding is None:
@@ -116,7 +120,7 @@ def restamp(
                 stream.flush()
                 os.fsync(stream.fileno())
             mlvlg.validate_mlg(temporary)
-            os.replace(temporary, path)
+            temporary.replace(path)
         except Exception:
             temporary.unlink(missing_ok=True)
             raise
@@ -150,7 +154,7 @@ def _format_change(change: FieldChange) -> str:
     return f"  [{change.index:2d}] {after.name}: " + ", ".join(parts)
 
 
-def main(argv=None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("logs", nargs="+", type=Path, help="MLVLG files")
     parser.add_argument(

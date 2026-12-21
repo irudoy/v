@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Audit PEAK PCAN-View TRC 1.1 classical-CAN captures."""
 
 from __future__ import annotations
@@ -13,6 +12,11 @@ import warnings
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator, Sequence
+    from typing import BinaryIO, Self
 
 FRAME_RE = re.compile(
     r"^\s*(?P<number>\d+)\)\s+"
@@ -91,11 +95,11 @@ class Frame:
     declared_dlc: int | None = None
 
     @property
-    def dlc(self):
+    def dlc(self) -> int:
         return len(self.data) if self.declared_dlc is None else self.declared_dlc
 
     @property
-    def extended(self):
+    def extended(self) -> bool:
         return self.is_extended
 
 
@@ -183,7 +187,7 @@ class TraceAudit:
     identifiers: tuple[IdentifierAudit, ...]
 
 
-def _comment_text(raw):
+def _comment_text(raw: bytes) -> str:
     """Decode a comment row in the locale of the capturing PC.
 
     PCAN-View writes comments in the Windows ANSI code page; CP1251 keeps
@@ -192,24 +196,44 @@ def _comment_text(raw):
     return raw.decode(COMMENT_ENCODING, errors="replace")
 
 
-def _rows(stream):
+def _rows(stream: BinaryIO) -> Iterator[tuple[int, bytes, bool]]:
     """Yield the number, the content, and whether a line terminator ends it,
     of each row; only the last row of a file can lack one."""
     for line_number, raw in enumerate(stream, start=1):
         yield line_number, raw.rstrip(b"\r\n"), raw.endswith(b"\n")
 
 
-def _read_header(path, rows):
+def _parse_unix_start(
+    path: Path,
+    line_number: int,
+    text: str,
+    current: float | None,
+) -> float:
+    try:
+        value = float(text.strip())
+    except ValueError:
+        value = math.nan
+    if not math.isfinite(value) or not 0 <= value <= 0xFFFFFFFF:
+        raise TraceError(f"{path}:{line_number}: invalid Unix start seconds")
+    if current is not None and value != current:
+        raise TraceError(f"{path}:{line_number}: conflicting Unix start seconds")
+    return value
+
+
+def _read_header(
+    path: Path,
+    rows: Iterator[tuple[int, bytes, bool]],
+) -> tuple[TraceHeader, tuple[int, bytes, bool] | None]:
     """Consume the comment rows before the first record.
 
     Returns the header and the first record row, or None for a capture
     without records.
     """
-    headers = {}
-    start_description = None
-    generator = None
-    unix_start_seconds = None
-    pending = None
+    headers: dict[str, str] = {}
+    start_description: str | None = None
+    generator: str | None = None
+    unix_start_seconds: float | None = None
+    pending: tuple[int, bytes, bool] | None = None
     for line_number, raw, terminated in rows:
         if not raw.strip():
             continue
@@ -217,29 +241,16 @@ def _read_header(path, rows):
             pending = line_number, raw, terminated
             break
         line = _comment_text(raw)
-        unix_start = UNIX_START_RE.match(line)
-        if unix_start:
-            try:
-                value = float(unix_start.group("value").strip())
-            except ValueError:
-                value = math.nan
-            if not math.isfinite(value) or not 0 <= value <= 0xFFFFFFFF:
-                raise TraceError(f"{path}:{line_number}: invalid Unix start seconds")
-            if unix_start_seconds is not None and value != unix_start_seconds:
-                raise TraceError(f"{path}:{line_number}: conflicting Unix start seconds")
-            unix_start_seconds = value
-            continue
-        header = HEADER_RE.match(line)
-        if header:
+        if unix_start := UNIX_START_RE.match(line):
+            unix_start_seconds = _parse_unix_start(
+                path, line_number, unix_start.group("value"), unix_start_seconds
+            )
+        elif header := HEADER_RE.match(line):
             headers[header.group("key")] = header.group("value").strip()
-            continue
-        start = START_RE.match(line)
-        if start:
-            start_description = start.group("value").strip()
-            continue
-        generated = GENERATOR_RE.match(line)
-        if generated:
-            generator = generated.group("value").strip()
+        elif start := START_RE.match(line):
+            start_description = str(start.group("value")).strip()
+        elif generated := GENERATOR_RE.match(line):
+            generator = str(generated.group("value")).strip()
     if headers.get("FILEVERSION") != "1.1":
         raise TraceError(
             f"{path}: expected PEAK TRC file version 1.1, got {headers.get('FILEVERSION')!r}"
@@ -254,7 +265,7 @@ def _read_header(path, rows):
     ), pending
 
 
-def _parse_record(path, line_number, raw):
+def _parse_record(path: Path, line_number: int, raw: bytes) -> Frame | StatusRecord:
     try:
         line = raw.decode("ascii")
     except UnicodeDecodeError as error:
@@ -309,7 +320,7 @@ def _parse_record(path, line_number, raw):
     )
 
 
-def read_header(path):
+def read_header(path: Path | str) -> TraceHeader:
     """Return the header of one capture without reading its records."""
     path = Path(path)
     try:
@@ -331,18 +342,18 @@ class RecordStream:
     a TraceError.
     """
 
-    def __init__(self, path):
+    def __init__(self, path: Path | str) -> None:
         self.path = Path(path)
         self.incomplete_tail: IncompleteTail | None = None
         self._records = self._read()
 
-    def __iter__(self):
+    def __iter__(self) -> Self:
         return self
 
-    def __next__(self):
+    def __next__(self) -> Frame | StatusRecord:
         return next(self._records)
 
-    def _read(self):
+    def _read(self) -> Iterator[Frame | StatusRecord]:
         path = self.path
         frames = 0
         try:
@@ -385,17 +396,17 @@ class RecordStream:
             raise TraceError(f"{path}: trace contains no supported CAN frames")
 
 
-def iter_records(path):
+def iter_records(path: Path | str) -> RecordStream:
     """Stream the frames and status records of one capture; see RecordStream."""
     return RecordStream(path)
 
 
-def load_trace(path):
+def load_trace(path: Path | str) -> Trace:
     """Read one whole capture; streaming consumers use iter_records."""
     path = Path(path)
     header = read_header(path)
-    frames = []
-    status_records = []
+    frames: list[Frame] = []
+    status_records: list[StatusRecord] = []
     records = iter_records(path)
     for record in records:
         if isinstance(record, StatusRecord):
@@ -415,7 +426,7 @@ def load_trace(path):
     )
 
 
-def frame_bit_bounds(frame):
+def frame_bit_bounds(frame: Frame) -> tuple[int, int]:
     """Return unstuffed and conservative maximum-stuffed frame lengths."""
     payload_bits = 0 if frame.remote else 8 * frame.dlc
     if frame.extended:
@@ -427,7 +438,7 @@ def frame_bit_bounds(frame):
     return base, base + (stuffable - 1) // 4
 
 
-def percentile(values, fraction):
+def percentile(values: Sequence[float], fraction: float) -> float | None:
     if not values:
         return None
     ordered = sorted(values)
@@ -438,13 +449,13 @@ def percentile(values, fraction):
     return ordered[lower] * (1 - weight) + ordered[upper] * weight
 
 
-def _identifier_audits(frames):
-    grouped = defaultdict(list)
+def _identifier_audits(frames: Sequence[Frame]) -> tuple[IdentifierAudit, ...]:
+    grouped: dict[tuple[bool, int], list[Frame]] = defaultdict(list)
     for frame in frames:
         grouped[(frame.extended, frame.can_id)].append(frame)
-    result = []
+    result: list[IdentifierAudit] = []
     for (extended, can_id), items in sorted(grouped.items()):
-        periods = [right.offset_ms - left.offset_ms for left, right in zip(items, items[1:])]
+        periods = [right.offset_ms - left.offset_ms for left, right in itertools.pairwise(items)]
         result.append(
             IdentifierAudit(
                 can_id=can_id,
@@ -464,11 +475,15 @@ def _identifier_audits(frames):
     return tuple(result)
 
 
-def _peak_window_bits(frames, window_ms, select):
+def _peak_window_bits(
+    frames: Sequence[Frame],
+    window_ms: float,
+    select: Callable[[tuple[int, int]], int],
+) -> int:
     left = 0
     current = 0
     maximum = 0
-    for right, frame in enumerate(frames):
+    for frame in frames:
         current += select(frame_bit_bounds(frame))
         while frame.offset_ms - frames[left].offset_ms >= window_ms:
             current -= select(frame_bit_bounds(frames[left]))
@@ -477,7 +492,7 @@ def _peak_window_bits(frames, window_ms, select):
     return maximum
 
 
-def _load_audit(frames, duration_ms, bitrate):
+def _load_audit(frames: Sequence[Frame], duration_ms: float, bitrate: int) -> LoadAudit:
     if type(bitrate) is not int or bitrate <= 0:
         raise TraceError("bitrate must be a positive integer")
     if duration_ms <= 0:
@@ -486,7 +501,7 @@ def _load_audit(frames, duration_ms, bitrate):
     maximum_bits = sum(frame_bit_bounds(frame)[1] for frame in frames)
     capacity = bitrate * duration_ms / 1000
 
-    def percent(bits, window_ms):
+    def percent(bits: int, window_ms: float) -> float:
         return 100 * bits / (bitrate * window_ms / 1000)
 
     return LoadAudit(
@@ -504,7 +519,12 @@ def _load_audit(frames, duration_ms, bitrate):
     )
 
 
-def audit_trace(trace, *, candidate_id=0x6F0, bitrate=None):
+def audit_trace(
+    trace: Trace,
+    *,
+    candidate_id: int = 0x6F0,
+    bitrate: int | None = None,
+) -> TraceAudit:
     if not 0 <= candidate_id <= 0x1FFFFFFF:
         raise TraceError("candidate CAN ID is out of range")
     offsets = [frame.offset_ms for frame in trace.frames]
@@ -541,11 +561,11 @@ def audit_trace(trace, *, candidate_id=0x6F0, bitrate=None):
     )
 
 
-def _format_period(value):
+def _format_period(value: float | None) -> str:
     return "-" if value is None else f"{value:.3f}"
 
 
-def format_audit(audit, *, all_ids=False):
+def format_audit(audit: TraceAudit, *, all_ids: bool = False) -> str:
     lines = [
         f"TRACE path={audit.path}",
         (
@@ -597,11 +617,11 @@ def format_audit(audit, *, all_ids=False):
     return "\n".join(lines)
 
 
-def _json_data(audit):
+def _json_data(audit: TraceAudit) -> dict[str, Any]:
     return asdict(audit)
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("traces", nargs="+", type=Path)
     parser.add_argument("--candidate-id", type=lambda value: int(value, 0), default=0x6F0)

@@ -7,8 +7,9 @@ import statistics
 import tomllib
 from collections import deque
 from dataclasses import dataclass
-from datetime import datetime, time, timedelta
+from datetime import UTC, datetime, time, timedelta
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from tools.logs import mlg_relation_audit, peak_trc_audit
 from tools.logs.telemetry_model import RPM_PER_COUNT
@@ -16,10 +17,14 @@ from tools.logs.torque_scale_capture import (
     CAN_TORQUE_INVALID,
     CANDIDATE_SCALES_NM,
     Capture,
+    Sample,
     _optional,
     read_trc,
     word_torque,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 # Steady CONSULT points against the 0x180 words.
 CONSULT_TOLERANCE_S = 15.0
@@ -49,7 +54,7 @@ CONSULT_POINT_KEYS = frozenset(
         "note",
     }
 )
-OLE_AUTOMATION_EPOCH = datetime(1899, 12, 30)
+OLE_AUTOMATION_EPOCH = datetime(1899, 12, 30, tzinfo=UTC)
 
 
 @dataclass(frozen=True)
@@ -92,7 +97,11 @@ def load_consult_points(path: Path) -> tuple[ConsultLimits, list[ConsultPoint]]:
     if unknown:
         raise ValueError(f"{path}: unknown keys {', '.join(sorted(unknown))}")
     limits = ConsultLimits(
-        **{key: kind(data[key]) for key, kind in CONSULT_LIMIT_KEYS.items() if key in data}
+        tolerance_s=float(data.get("tolerance_s", CONSULT_TOLERANCE_S)),
+        min_seconds=float(data.get("min_seconds", CONSULT_MIN_SECONDS)),
+        word_spread=int(data.get("word_spread", CONSULT_WORD_SPREAD)),
+        rpm_spread=float(data.get("rpm_spread", CONSULT_RPM_SPREAD)),
+        app1_spread=int(data.get("app1_spread", CONSULT_APP1_SPREAD)),
     )
     if limits.tolerance_s <= 0 or limits.min_seconds <= 0 or min(limits.spreads) < 0:
         raise ValueError(
@@ -142,16 +151,26 @@ def hint_offset(point: ConsultPoint, start: datetime) -> float:
     than twelve hours."""
     if point.offset_s is not None:
         return point.offset_s
-    moment = datetime.combine(start.date(), time.fromisoformat(point.time))
+    if point.time is None:
+        raise ValueError("point must specify either offset_s or time")
+    moment = datetime.combine(start.date(), time.fromisoformat(point.time), tzinfo=start.tzinfo)
     offset = (moment - start).total_seconds()
     return offset + 86400 if offset < -43200 else offset
 
 
-def _steady_values(sample) -> tuple[int, float, int]:
+def _offset_s(sample: Sample) -> float:
+    if sample.offset_s is None:
+        raise ValueError("steady sample requires offset_s")
+    return sample.offset_s
+
+
+def _steady_values(sample: Sample) -> tuple[int, float, int]:
+    if sample.actual_word is None:
+        raise ValueError("steady sample requires actual_word")
     return (sample.actual_word, sample.rpm_raw * RPM_PER_COUNT, sample.app1_raw)
 
 
-def _steady_usable(sample, rpm_target=None) -> bool:
+def _steady_usable(sample: Sample, rpm_target: float | None = None) -> bool:
     return (
         sample.actual_word is not None
         and sample.actual_word != CAN_TORQUE_INVALID
@@ -163,8 +182,51 @@ def _steady_usable(sample, rpm_target=None) -> bool:
     )
 
 
+def _push_monotonic(
+    highs: list[deque[tuple[int, float]]],
+    lows: list[deque[tuple[int, float]]],
+    index: int,
+    current: tuple[int, float, int],
+) -> None:
+    for position, value in enumerate(current):
+        high, low = highs[position], lows[position]
+        while high and high[-1][1] <= value:
+            high.pop()
+        high.append((index, value))
+        while low and low[-1][1] >= value:
+            low.pop()
+        low.append((index, value))
+
+
+def _evict_before(
+    highs: list[deque[tuple[int, float]]],
+    lows: list[deque[tuple[int, float]]],
+    start: int,
+) -> None:
+    for queue in (*highs, *lows):
+        while queue and queue[0][0] < start:
+            queue.popleft()
+
+
+def _maximal_intervals(
+    samples: Sequence[Sample], starts: Sequence[int | None], min_seconds: float
+) -> list[tuple[int, int]]:
+    intervals: list[tuple[int, int]] = []
+    for index, first in enumerate(starts):
+        if first is None:
+            continue
+        following = starts[index + 1] if index + 1 < len(starts) else None
+        if following == first:
+            continue
+        if _offset_s(samples[index]) - _offset_s(samples[first]) >= min_seconds:
+            intervals.append((first, index))
+    return intervals
+
+
 def steady_intervals(
-    samples, rpm_target=None, limits: ConsultLimits = ConsultLimits()
+    samples: Sequence[Sample],
+    rpm_target: float | None = None,
+    limits: ConsultLimits = ConsultLimits(),
 ) -> list[tuple[int, int]]:
     """Index ranges of the maximal steady intervals of samples that last
     `limits.min_seconds` or more.
@@ -175,15 +237,14 @@ def steady_intervals(
     within CONSULT_RPM_MATCH of it.
     """
     spreads = limits.spreads
-    highs = [deque() for _ in spreads]
-    lows = [deque() for _ in spreads]
+    highs: list[deque[tuple[int, float]]] = [deque() for _ in spreads]
+    lows: list[deque[tuple[int, float]]] = [deque() for _ in spreads]
     starts: list[int | None] = []
     start = 0
-    values = _steady_values
 
     for index, sample in enumerate(samples):
         usable = _steady_usable(sample, rpm_target)
-        boundary = index and (sample.paused or sample.run != samples[index - 1].run)
+        boundary = index > 0 and (sample.paused or sample.run != samples[index - 1].run)
         if not usable or boundary:
             for queue in (*highs, *lows):
                 queue.clear()
@@ -192,43 +253,24 @@ def steady_intervals(
             starts.append(None)
             start = index + 1
             continue
-        current = values(sample)
-        for position, value in enumerate(current):
-            high, low = highs[position], lows[position]
-            while high and values(samples[high[-1]])[position] <= value:
-                high.pop()
-            high.append(index)
-            while low and values(samples[low[-1]])[position] >= value:
-                low.pop()
-            low.append(index)
-        while any(
-            values(samples[highs[k][0]])[k] - values(samples[lows[k][0]])[k] > spreads[k]
-            for k in range(len(spreads))
-        ):
+        _push_monotonic(highs, lows, index, _steady_values(sample))
+        while any(highs[k][0][1] - lows[k][0][1] > spreads[k] for k in range(len(spreads))):
             start += 1
-            for queue in (*highs, *lows):
-                while queue and queue[0] < start:
-                    queue.popleft()
+            _evict_before(highs, lows, start)
         starts.append(start)
-    intervals = []
-    for index, first in enumerate(starts):
-        if first is None:
-            continue
-        following = starts[index + 1] if index + 1 < len(starts) else None
-        if following == first:
-            continue
-        if samples[index].offset_s - samples[first].offset_s >= limits.min_seconds:
-            intervals.append((first, index))
-    return intervals
+    return _maximal_intervals(samples, starts, limits.min_seconds)
 
 
 def nearest_steady(
-    samples, hint: float, rpm_target=None, limits: ConsultLimits = ConsultLimits()
+    samples: Sequence[Sample],
+    hint: float,
+    rpm_target: float | None = None,
+    limits: ConsultLimits = ConsultLimits(),
 ) -> tuple[int, int] | None:
     """The steady interval nearest to TRC offset `hint`, the longer on a tie."""
 
-    def rank(interval):
-        first, last = samples[interval[0]].offset_s, samples[interval[1]].offset_s
+    def rank(interval: tuple[int, int]) -> tuple[float, float]:
+        first, last = _offset_s(samples[interval[0]]), _offset_s(samples[interval[1]])
         distance = max(0.0, first - hint, hint - last)
         return distance, -(last - first)
 
@@ -236,19 +278,11 @@ def nearest_steady(
     return min(intervals, key=rank) if intervals else None
 
 
-def steady_candidate(samples, hint: float, limits: ConsultLimits = ConsultLimits()) -> dict | None:
-    """The window of `limits.min_seconds` that the thresholds reject by the
-    least, without the engine speed of the point.
-
-    Windows hold consecutive usable samples without a stream pause or a new
-    run. The candidate has the smallest largest ratio of a spread to its
-    threshold, a zero threshold making any spread infinite, and among equal
-    ratios lies nearest to TRC offset `hint`.
-    """
-    segments: list[list] = []
-    current: list = []
+def _usable_segments(samples: Sequence[Sample]) -> list[list[Sample]]:
+    segments: list[list[Sample]] = []
+    current: list[Sample] = []
     for index, sample in enumerate(samples):
-        if index and (sample.paused or sample.run != samples[index - 1].run):
+        if index > 0 and (sample.paused or sample.run != samples[index - 1].run):
             segments.append(current)
             current = []
         if _steady_usable(sample):
@@ -257,59 +291,78 @@ def steady_candidate(samples, hint: float, limits: ConsultLimits = ConsultLimits
             segments.append(current)
             current = []
     segments.append(current)
+    return segments
 
-    def ratio(spread, limit):
-        if limit:
-            return spread / limit
-        return math.inf if spread else 0.0
 
-    best = None
-    for segment in segments:
-        values = [_steady_values(sample) for sample in segment]
-        highs = [deque() for _ in range(3)]
-        lows = [deque() for _ in range(3)]
-        last = -1
-        for first in range(len(segment)):
-            for queue in (*highs, *lows):
-                while queue and queue[0] < first:
-                    queue.popleft()
-            while last < first or (
-                segment[last].offset_s - segment[first].offset_s < limits.min_seconds
-                and last + 1 < len(segment)
-            ):
-                last += 1
-                for k in range(3):
-                    while highs[k] and values[highs[k][-1]][k] <= values[last][k]:
-                        highs[k].pop()
-                    highs[k].append(last)
-                    while lows[k] and values[lows[k][-1]][k] >= values[last][k]:
-                        lows[k].pop()
-                    lows[k].append(last)
-            if segment[last].offset_s - segment[first].offset_s < limits.min_seconds:
-                break
-            spreads = [values[highs[k][0]][k] - values[lows[k][0]][k] for k in range(3)]
-            start_s, end_s = segment[first].offset_s, segment[last].offset_s
-            score = (
-                max(ratio(spread, limit) for spread, limit in zip(spreads, limits.spreads)),
-                max(0.0, start_s - hint, hint - end_s),
-            )
-            if best is None or score < best[0]:
-                best = (score, segment[first : last + 1], spreads)
+def _spread_ratio(spread: float, limit: float) -> float:
+    if limit:
+        return spread / limit
+    return math.inf if spread else 0.0
+
+
+def _best_segment_candidate(
+    segment: Sequence[Sample], hint: float, limits: ConsultLimits
+) -> tuple[tuple[float, float], Sequence[Sample], list[float]] | None:
+    values = [_steady_values(sample) for sample in segment]
+    highs: list[deque[tuple[int, float]]] = [deque() for _ in range(3)]
+    lows: list[deque[tuple[int, float]]] = [deque() for _ in range(3)]
+    best: tuple[tuple[float, float], Sequence[Sample], list[float]] | None = None
+    last = -1
+    for first in range(len(segment)):
+        _evict_before(highs, lows, first)
+        while last < first or (
+            _offset_s(segment[last]) - _offset_s(segment[first]) < limits.min_seconds
+            and last + 1 < len(segment)
+        ):
+            last += 1
+            _push_monotonic(highs, lows, last, values[last])
+        if _offset_s(segment[last]) - _offset_s(segment[first]) < limits.min_seconds:
+            break
+        spreads = [highs[k][0][1] - lows[k][0][1] for k in range(3)]
+        start_s, end_s = _offset_s(segment[first]), _offset_s(segment[last])
+        score = (
+            max(
+                _spread_ratio(spread, limit)
+                for spread, limit in zip(spreads, limits.spreads, strict=True)
+            ),
+            max(0.0, start_s - hint, hint - end_s),
+        )
+        if best is None or score < best[0]:
+            best = (score, segment[first : last + 1], spreads)
+    return best
+
+
+def steady_candidate(
+    samples: Sequence[Sample], hint: float, limits: ConsultLimits = ConsultLimits()
+) -> dict[str, Any] | None:
+    """The window of `limits.min_seconds` that the thresholds reject by the
+    least, without the engine speed of the point.
+
+    Windows hold consecutive usable samples without a stream pause or a new
+    run. The candidate has the smallest largest ratio of a spread to its
+    threshold, a zero threshold making any spread infinite, and among equal
+    ratios lies nearest to TRC offset `hint`.
+    """
+    best: tuple[tuple[float, float], Sequence[Sample], list[float]] | None = None
+    for segment in _usable_segments(samples):
+        candidate = _best_segment_candidate(segment, hint, limits)
+        if candidate is not None and (best is None or candidate[0] < best[0]):
+            best = candidate
     if best is None:
         return None
     _, window, spreads = best
     return {
-        "start_s": window[0].offset_s,
-        "seconds": window[-1].offset_s - window[0].offset_s,
+        "start_s": _offset_s(window[0]),
+        "seconds": _offset_s(window[-1]) - _offset_s(window[0]),
         "word_spread": spreads[0],
         "rpm_spread": spreads[1],
         "app1_spread": spreads[2],
-        "word": statistics.median_low(sample.actual_word for sample in window),
+        "word": statistics.median_low(_steady_values(sample)[0] for sample in window),
         "rpm": statistics.median(sample.rpm_raw * RPM_PER_COUNT for sample in window),
     }
 
 
-def scale_fit(pairs) -> dict | None:
+def scale_fit(pairs: Sequence[tuple[float, float]]) -> dict[str, Any] | None:
     """Least-squares Nm = slope * raw + intercept over (raw, Nm) pairs, the
     fit through the origin, and the largest deviation of each candidate."""
     if len(pairs) < 2:
@@ -335,11 +388,13 @@ def scale_fit(pairs) -> dict | None:
     }
 
 
-def consult_audit(path: Path) -> dict:
+def consult_audit(path: Path) -> dict[str, Any]:
     """Per-point steady words of a CONSULT point file and the scale fits."""
     limits, points = load_consult_points(path)
     captures: dict[Path, tuple[Capture, datetime]] = {}
-    rows = []
+    rows: list[dict[str, Any]] = []
+    fit_pairs: list[tuple[float, float]] = []
+    demand: list[tuple[float, float]] = []
     for point in points:
         if point.capture not in captures:
             captures[point.capture] = (read_trc(point.capture), trace_start(point.capture))
@@ -351,7 +406,7 @@ def consult_audit(path: Path) -> dict:
             if sample.offset_s is not None and abs(sample.offset_s - hint) <= limits.tolerance_s
         ]
         found = nearest_steady(nearby, hint, point.engine_speed_rpm, limits)
-        row = {"capture": point.capture.name, "hint_s": hint, "point": point}
+        row: dict[str, Any] = {"capture": point.capture.name, "hint_s": hint, "point": point}
         if found is None:
             rows.append(
                 {
@@ -362,51 +417,50 @@ def consult_audit(path: Path) -> dict:
             )
             continue
         steady = nearby[found[0] : found[1] + 1]
-        word = statistics.median_low(sample.actual_word for sample in steady)
+        word = statistics.median_low(_steady_values(sample)[0] for sample in steady)
+        raw = word_torque(word)
         requests = [sample.request_word for sample in steady if sample.request_word is not None]
         request = statistics.median_low(requests) if requests else None
+        request_raw = None if request is None else word_torque(request)
+        fit_pairs.append((raw, point.engine_torque_nm))
+        if request_raw is not None and point.eng_torque_d_nm is not None:
+            demand.append((request_raw, point.eng_torque_d_nm))
         rows.append(
             {
                 **row,
                 "status": "ok",
-                "start_s": steady[0].offset_s,
-                "seconds": steady[-1].offset_s - steady[0].offset_s,
+                "start_s": _offset_s(steady[0]),
+                "seconds": _offset_s(steady[-1]) - _offset_s(steady[0]),
                 "word": word,
-                "raw": word_torque(word),
+                "raw": raw,
                 "request_word": request,
-                "request_raw": None if request is None else word_torque(request),
+                "request_raw": request_raw,
                 "rpm": statistics.median(sample.rpm_raw * RPM_PER_COUNT for sample in steady),
                 "app1": statistics.median_low(sample.app1_raw for sample in steady),
             }
         )
-    accepted = [row for row in rows if row["status"] == "ok"]
-    demand = [
-        (row["request_raw"], row["point"].eng_torque_d_nm)
-        for row in accepted
-        if row["request_raw"] is not None and row["point"].eng_torque_d_nm is not None
-    ]
     return {
-        "captures": {path.name: capture.sha256 for path, (capture, _) in captures.items()},
+        "captures": {cap_path.name: capture.sha256 for cap_path, (capture, _) in captures.items()},
         "limits": limits,
         "rows": rows,
-        "fit": scale_fit([(row["raw"], row["point"].engine_torque_nm) for row in accepted]),
+        "fit": scale_fit(fit_pairs),
         "demand_fit": scale_fit(demand) if len(demand) >= CONSULT_MIN_DEMAND_POINTS else None,
     }
 
 
-def consult_lines(result: dict) -> list[str]:
+def consult_lines(result: dict[str, Any]) -> list[str]:
     """Figures of a CONSULT comparison as `key = value` lines in TOML syntax."""
     rows = result["rows"]
     accepted = [row for row in rows if row["status"] == "ok"]
 
-    def column(key, digits=None):
+    def column(key: str, digits: int | None = None) -> list[Any]:
         values = [row[key] for row in accepted]
         if digits is not None:
             values = [None if value is None else round(value, digits) for value in values]
         return [-1 if value is None else value for value in values]
 
-    def candidate(key, digits=None):
-        values = []
+    def candidate(key: str, digits: int | None = None) -> list[Any]:
+        values: list[Any] = []
         for row in rows:
             found = row.get("candidate")
             value = -1 if found is None else found[key]

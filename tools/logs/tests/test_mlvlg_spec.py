@@ -86,6 +86,7 @@ class RetainedPrefixTest(unittest.TestCase):
             self.assertEqual(prefix.valid_bytes, len(data))
             self.assertEqual(prefix.validation.data_records, 3)
             self.assertEqual(prefix.validation.marker_records, 0)
+            assert prefix.tail_error is not None
             self.assertIn("marker", prefix.tail_error)
 
     def test_recovery_does_not_skip_damage_to_accept_later_records(self):
@@ -98,6 +99,7 @@ class RetainedPrefixTest(unittest.TestCase):
             prefix = mlvlg.scan_mlg_prefix(source)
             self.assertEqual(prefix.valid_bytes, first)
             self.assertEqual(prefix.validation.data_records, 1)
+            assert prefix.tail_error is not None
             self.assertIn("CRC", prefix.tail_error)
 
     def test_invalid_header_and_empty_prefix_are_not_recoverable(self):

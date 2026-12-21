@@ -8,6 +8,7 @@ import math
 import statistics
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, TypeVar
 
 from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit
 from tools.logs.telemetry_model import (
@@ -16,6 +17,11 @@ from tools.logs.telemetry_model import (
     FrameRecord,
 )
 from tools.mapkit import rom as romkit
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+
+_T = TypeVar("_T")
 
 # RE5R05A gear ratios, 2007 Infiniti G35 Sedan service manual, section TM,
 # Service Data and Specifications.
@@ -187,13 +193,15 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _optional(value, kind):
+def _optional(value: float | str | None, kind: Callable[[float | str], _T]) -> _T | None:
     if value is None or (isinstance(value, float) and math.isnan(value)):
         return None
     return kind(value)
 
 
-def new_tick_records(ticks, times=None):
+def new_tick_records(
+    ticks: Iterable[int | float], times: Sequence[float] | None = None
+) -> Iterator[tuple[int, int, int]]:
     """Yield (index, run, unwrapped tick) for each record with a new tick.
 
     A bridge record repeats the preceding tick. A producer restart opens a new
@@ -225,20 +233,20 @@ def new_tick_records(ticks, times=None):
         yield index, run, offset + tick
 
 
-def timed_samples(rows):
+def timed_samples(rows: Iterable[tuple[int, int, float, dict[str, Any]]]) -> tuple[Sample, ...]:
     """Samples of (run, tick, recorded seconds, fields) rows in capture order.
 
     The tick times the samples of a running stream; a stream pause keeps its
     recorded duration.
     """
-    samples = []
-    for run, group in itertools.groupby(rows, key=lambda row: row[0]):
-        group = list(group)
+    samples: list[Sample] = []
+    for run, raw_group in itertools.groupby(rows, key=lambda row: row[0]):
+        group = list(raw_group)
         ticks = [tick for _run, tick, _time, _fields in group]
         times = [time for _run, _tick, time, _fields in group]
         pauses = can_telemetry.stream_pauses(ticks, times, BASE_TICK_SECONDS)
         offsets = itertools.accumulate(pauses)
-        for (_run, tick, _time, values), pause, offset in zip(group, pauses, offsets):
+        for (_run, tick, _time, values), pause, offset in zip(group, pauses, offsets, strict=True):
             samples.append(
                 Sample(
                     seconds=tick * BASE_TICK_SECONDS + offset,
@@ -270,29 +278,30 @@ def read_mlg(path: Path) -> Capture:
     rpm = mlg_relation_audit.engine_speed_counts(recording_)
     if rpm is None:
         missing.append("engine speed")
-    if missing:
+    if missing or rpm is None:
         raise ValueError(f"{path}: missing channels {', '.join(missing)}")
-    rows = []
+    rows: list[tuple[int, int, float, dict[str, Any]]] = []
     for index, run, tick in new_tick_records(columns["tick16"], columns["elapsed"]):
-        if columns["schema_verified"][index] != 1 or rpm[index] is None:
+        rpm_raw = rpm[index]
+        if columns["schema_verified"][index] != 1 or rpm_raw is None:
             continue
         rows.append(
             (
                 run,
                 tick,
                 float(columns["elapsed"][index]),
-                dict(
-                    speed_kmh=_optional(columns["vehicle_speed_kmh"][index], float),
-                    stock_rpm=_optional(columns["stock_rpm"][index], float),
-                    rpm_raw=rpm[index],
-                    app1_raw=int(columns["app1_raw"][index]),
-                    timing_raw=int(columns["final_timing_raw"][index]),
-                    torque_raw=int(columns["engine_torque_state_raw"][index]),
-                    bfs_raw=int(columns["bfs_raw"][index]),
-                    selector=_optional(columns["gear_raw"][index], int),
-                    actual_word=None,
-                    fuel_inhibit_mask=int(columns["fuel_inhibit_mask"][index]),
-                ),
+                {
+                    "speed_kmh": _optional(columns["vehicle_speed_kmh"][index], float),
+                    "stock_rpm": _optional(columns["stock_rpm"][index], float),
+                    "rpm_raw": rpm_raw,
+                    "app1_raw": int(columns["app1_raw"][index]),
+                    "timing_raw": int(columns["final_timing_raw"][index]),
+                    "torque_raw": int(columns["engine_torque_state_raw"][index]),
+                    "bfs_raw": int(columns["bfs_raw"][index]),
+                    "selector": _optional(columns["gear_raw"][index], int),
+                    "actual_word": None,
+                    "fuel_inhibit_mask": int(columns["fuel_inhibit_mask"][index]),
+                },
             )
         )
     return Capture(Path(path), recording_.sha256, timed_samples(rows))
@@ -318,12 +327,14 @@ def word_torque(word: int) -> float:
     return 0.0
 
 
-def read_trc(path: Path, *, profile="tuning", can_id=0x6F0, tick_divisor=1) -> Capture:
+def read_trc(
+    path: Path, *, profile: str = "tuning", can_id: int = 0x6F0, tick_divisor: int = 1
+) -> Capture:
     """Replay a PEAK TRC into snapshots with the latest 0x180 actual-torque word."""
     path = Path(path)
     model = DashboardModel(can_id=can_id, tick_divisor=tick_divisor)
     core_names = ("final_timing_raw", "bfs_raw", "fuel_inhibit_mask")
-    rows = []
+    rows: list[tuple[int, int, float, dict[str, Any]]] = []
     word = None
     request = None
     pedal_180 = None
@@ -369,20 +380,20 @@ def read_trc(path: Path, *, profile="tuning", can_id=0x6F0, tick_divisor=1) -> C
                 snapshot.run,
                 snapshot.unwrapped_tick,
                 timestamp,
-                dict(
-                    speed_kmh=model.vehicle_speed_kmh,
-                    stock_rpm=model.stock_rpm,
-                    rpm_raw=rpm_raw,
-                    app1_raw=int(app1_raw),
-                    timing_raw=int(model.raw["final_timing_raw"]),
-                    torque_raw=int(torque_raw),
-                    bfs_raw=int(model.raw["bfs_raw"]),
-                    selector=model.gear_raw,
-                    actual_word=word,
-                    fuel_inhibit_mask=int(model.raw["fuel_inhibit_mask"]),
-                    offset_s=timestamp,
-                    request_word=request,
-                ),
+                {
+                    "speed_kmh": model.vehicle_speed_kmh,
+                    "stock_rpm": model.stock_rpm,
+                    "rpm_raw": rpm_raw,
+                    "app1_raw": int(app1_raw),
+                    "timing_raw": int(model.raw["final_timing_raw"]),
+                    "torque_raw": int(torque_raw),
+                    "bfs_raw": int(model.raw["bfs_raw"]),
+                    "selector": model.gear_raw,
+                    "actual_word": word,
+                    "fuel_inhibit_mask": int(model.raw["fuel_inhibit_mask"]),
+                    "offset_s": timestamp,
+                    "request_word": request,
+                },
             )
         )
     if not rows:
@@ -396,9 +407,15 @@ def read_capture(path: Path) -> Capture:
     return read_mlg(path)
 
 
-def line_fit(ts, xs, center, half, minimum=5):
+def line_fit(
+    ts: Sequence[float],
+    xs: Sequence[float],
+    center: float,
+    half: float,
+    minimum: int = 5,
+) -> tuple[float, float] | None:
     """Least-squares line over |t - center| <= half: (value at center, slope)."""
-    pairs = [(t, x) for t, x in zip(ts, xs) if abs(t - center) <= half]
+    pairs = [(t, x) for t, x in zip(ts, xs, strict=True) if abs(t - center) <= half]
     if len(pairs) < minimum:
         return None
     mean_t = sum(t for t, _ in pairs) / len(pairs)
@@ -410,7 +427,11 @@ def line_fit(ts, xs, center, half, minimum=5):
     return mean_x + slope * (center - mean_t), slope
 
 
-def gear_speed_ratios(locked_rpm_per_kmh, ratios=RE5R05A_RATIOS, locked_gear=LOCKED_GEAR):
+def gear_speed_ratios(
+    locked_rpm_per_kmh: float,
+    ratios: Mapping[int, float] = RE5R05A_RATIOS,
+    locked_gear: int = LOCKED_GEAR,
+) -> dict[int, float]:
     """Engine RPM per CAN km/h of a coupled turbine in every gear."""
     return {
         gear: locked_rpm_per_kmh * ratio / ratios[locked_gear] for gear, ratio in ratios.items()
@@ -421,7 +442,12 @@ def engine_rad_per_metre(rpm_per_kmh: float) -> float:
     return rpm_per_kmh * 3.6 * 2 * math.pi / 60
 
 
-def classify_gear(speed_kmh, rpm, rpm_per_kmh, coupling=COUPLING_RANGE):
+def classify_gear(
+    speed_kmh: float | None,
+    rpm: float,
+    rpm_per_kmh: Mapping[int, float],
+    coupling: tuple[float, float] = COUPLING_RANGE,
+) -> tuple[int, float] | None:
     """Return (gear, turbine/engine speed ratio) inside the coupling range, or None."""
     if speed_kmh is None or rpm <= 0:
         return None
@@ -432,9 +458,9 @@ def classify_gear(speed_kmh, rpm, rpm_per_kmh, coupling=COUPLING_RANGE):
     return None
 
 
-def runs(flags):
+def runs(flags: Sequence[bool]) -> list[tuple[int, int]]:
     """Maximal half-open index runs where the flag is set."""
-    result = []
+    result: list[tuple[int, int]] = []
     start = None
     for index, flag in enumerate(flags):
         if flag and start is None:
@@ -447,11 +473,12 @@ def runs(flags):
     return result
 
 
-def stream_runs(samples, flags):
+def stream_runs(samples: Sequence[Sample], flags: Sequence[bool]) -> list[tuple[int, int]]:
     """Maximal half-open index runs where the flag is set and the stream did not pause."""
-    result = []
-    for start, stop in runs(flags):
-        for index in range(start + 1, stop):
+    result: list[tuple[int, int]] = []
+    for run_start, stop in runs(flags):
+        start = run_start
+        for index in range(run_start + 1, stop):
             if samples[index].paused:
                 result.append((start, index))
                 start = index
@@ -459,16 +486,20 @@ def stream_runs(samples, flags):
     return result
 
 
-def run_samples(capture: Capture):
-    by_run = {}
+def run_samples(capture: Capture) -> list[list[Sample]]:
+    by_run: dict[int, list[Sample]] = {}
     for sample in capture.samples:
         by_run.setdefault(sample.run, []).append(sample)
     return [by_run[run] for run in sorted(by_run)]
 
 
-def full_pedal_segments(samples, app1_min=FULL_PEDAL_APP1, min_seconds=MIN_SEGMENT_SECONDS):
+def full_pedal_segments(
+    samples: Sequence[Sample],
+    app1_min: int = FULL_PEDAL_APP1,
+    min_seconds: float = MIN_SEGMENT_SECONDS,
+) -> list[tuple[float, float]]:
     """(start, end) seconds of full-pedal intervals of one producer run."""
-    result = []
+    result: list[tuple[float, float]] = []
     for start, stop in stream_runs(samples, [s.app1_raw >= app1_min for s in samples]):
         first, last = samples[start].seconds, samples[stop - 1].seconds
         if last - first >= min_seconds:
@@ -477,36 +508,43 @@ def full_pedal_segments(samples, app1_min=FULL_PEDAL_APP1, min_seconds=MIN_SEGME
 
 
 def locked_ratio(
-    samples,
+    samples: Sequence[Sample],
     *,
-    min_speed=LOCKED_MIN_SPEED_KMH,
-    window=LOCKED_WINDOW_SECONDS,
-    tolerance=LOCKED_RATIO_TOLERANCE,
-):
+    min_speed: float = LOCKED_MIN_SPEED_KMH,
+    window: float = LOCKED_WINDOW_SECONDS,
+    tolerance: float = LOCKED_RATIO_TOLERANCE,
+) -> dict[str, int | float] | None:
     """Median stock RPM per CAN km/h over steady converter-locked windows.
 
     A window qualifies when every sample carries speed and stock RPM, the speed
     stays at or above min_speed, and every sample ratio lies within the
     relative tolerance of the window median.
     """
-    usable = [s for s in samples if s.speed_kmh and s.stock_rpm]
+    usable = [
+        (s.seconds, s.speed_kmh, s.stock_rpm)
+        for s in samples
+        if s.speed_kmh is not None
+        and s.speed_kmh != 0.0
+        and s.stock_rpm is not None
+        and s.stock_rpm != 0.0
+    ]
     if not usable:
         return None
-    ratios = []
-    start = usable[0].seconds
-    block = []
-    for sample in usable:
-        if sample.seconds - start >= window:
+    ratios: list[list[tuple[float, float, float]]] = []
+    start = usable[0][0]
+    block: list[tuple[float, float, float]] = []
+    for item in usable:
+        if item[0] - start >= window:
             ratios.append(block)
             block = []
-            start = sample.seconds
-        block.append(sample)
+            start = item[0]
+        block.append(item)
     ratios.append(block)
-    medians = []
+    medians: list[float] = []
     for block in ratios:
-        if len(block) < 10 or any(s.speed_kmh < min_speed for s in block):
+        if len(block) < 10 or any(speed < min_speed for _, speed, _ in block):
             continue
-        values = [s.stock_rpm / s.speed_kmh for s in block]
+        values = [rpm / speed for _, speed, rpm in block]
         centre = statistics.median(values)
         if all(abs(v / centre - 1) <= tolerance for v in values):
             medians.append(centre)

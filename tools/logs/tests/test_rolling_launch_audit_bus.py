@@ -8,7 +8,7 @@ import struct
 import tempfile
 import unittest
 from dataclasses import replace
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -98,6 +98,7 @@ class VetoTest(unittest.TestCase):
                 samples = configure(simulation(), *RL6_INPUTS)
                 (run,) = audit.audit_hold(samples, settings)
                 veto = run.veto
+                assert veto is not None
                 active = run.end_tick - run.start_tick + 1
                 self.assertTrue(veto.shared_command)
                 self.assertEqual((veto.active_ticks, veto.covered_ticks), (active, active))
@@ -106,11 +107,14 @@ class VetoTest(unittest.TestCase):
                 self.assertEqual(veto.classified_share, 0)
                 self.assertIsNone(veto.classified_rpm)
                 self.assertIsNone(veto.requests)
+                assert veto.minimum is not None
                 self.assertEqual(veto.minimum.dwell, DWELL)
         (run,) = audit.audit_hold(configure(speed_run(), *RL6_INPUTS), SPEED_SETTINGS)
         # The trim of 20 takes the stock command 90 to 110: the reset edge
         # 142 arms on the tooth at 120, ten degrees after the spark.
+        assert run.veto is not None
         point = run.veto.minimum
+        assert point is not None
         self.assertEqual((point.margin, point.primary, point.stock), (10, 110, 90))
         self.assertEqual(point.rpm_raw, RPM)
 
@@ -120,6 +124,8 @@ class VetoTest(unittest.TestCase):
         group0 = next(i for i in active[2:-2] if samples[i].dwell is not None)
         late = changed(samples, group0, dwell=112)
         (run,) = audit.audit_hold(late, SPEED_SETTINGS)
+        assert run.veto is not None
+        assert run.veto.minimum is not None
         self.assertEqual(run.veto.late, 3)
         self.assertEqual(run.veto.classified, 3)
         self.assertEqual(
@@ -131,6 +137,7 @@ class VetoTest(unittest.TestCase):
         self.assertEqual(run.failures, ())
         coincident = [replace(s, dwell=105) if s.dwell is not None else s for s in samples]
         (run,) = audit.audit_hold(coincident, SPEED_SETTINGS)
+        assert run.veto is not None
         self.assertEqual(run.veto.coincident, run.veto.covered_ticks)
         self.assertEqual(run.veto.classified, run.veto.covered_ticks)
         self.assertEqual(run.veto.classified_share, 1)
@@ -140,6 +147,7 @@ class VetoTest(unittest.TestCase):
         active = active_indices(samples)
         group1 = next(i for i in active[2:-2] if samples[i].effective_command is not None)
         (run,) = audit.audit_hold(changed(samples, group1, effective_command=None), SPEED_SETTINGS)
+        assert run.veto is not None
         self.assertEqual(run.veto.missing, 1)
         # A missing pair is a coverage gap: it leaves the share of the placed
         # snapshots and the verdict of the run.
@@ -155,10 +163,12 @@ class VetoTest(unittest.TestCase):
             configure(simulated, *RL6_LAW)[:middle] + configure(simulated, *RL6_INPUTS)[middle:]
         )
         (run,) = audit.audit_hold(samples, SPEED_SETTINGS)
+        assert run.veto is not None
         self.assertEqual(run.veto.covered_ticks, active[-1] - middle + 1)
         self.assertEqual(run.veto.active_ticks, len(active))
         self.assertEqual(run.veto.classified, 0)
         (run,) = audit.audit_hold(configure(simulated, *RL6_LAW), SPEED_SETTINGS)
+        assert run.veto is not None
         self.assertEqual(run.veto.covered_ticks, 0)
         self.assertIsNone(run.veto.classified_share)
 
@@ -179,6 +189,9 @@ class VetoTest(unittest.TestCase):
                     samples = configuration(simulate(SPEEDS, dwell=dwell))
                     (run,) = audit.audit_hold(samples, trimmed)
                     veto = run.veto
+                    assert veto is not None
+                    assert veto.minimum is not None
+                    assert veto.requests is not None
                     self.assertFalse(veto.shared_command)
                     self.assertEqual(getattr(veto, name), veto.covered_ticks)
                     self.assertEqual(veto.covered_ticks, veto.active_ticks)
@@ -227,6 +240,7 @@ class VetoTest(unittest.TestCase):
                 ]
                 (run,) = audit.audit_hold(samples, settings)
                 self.assertEqual(run.failures, ())
+                assert run.veto is not None
                 classified = run.veto.classified_ticks
                 self.assertTrue(classified)
                 rpm = kind == model.Branch.STATIONARY
@@ -240,7 +254,7 @@ class VetoTest(unittest.TestCase):
                     )
                 )
 
-                def errors(members):
+                def errors(members, *, rpm=rpm, target=target):
                     values = (
                         [s.rpm_raw - target for s in members]
                         if rpm
@@ -254,11 +268,14 @@ class VetoTest(unittest.TestCase):
                 inside = [s for s in members if s.tick in classified]
                 outside = [s for s in members if s.tick not in classified]
                 regulation = run.regulation
+                assert regulation is not None
                 self.assertEqual(regulation["classified"].ticks, len(inside))
                 self.assertEqual(regulation["other"].ticks, len(outside))
                 for key, group in (("classified", inside), ("other", outside)):
                     expected = errors(group)
-                    for actual, wanted in zip(regulation[key].error, expected):
+                    reg_error = regulation[key].error
+                    assert reg_error is not None
+                    for actual, wanted in zip(reg_error, expected, strict=True):
                         self.assertAlmostEqual(actual, wanted)
                     # Configuration 5 publishes no q.
                     self.assertIsNone(regulation[key].q)
@@ -270,14 +287,18 @@ class VetoTest(unittest.TestCase):
         for configuration in (RL6_LAW, RL6_ACTUATION):
             samples = configure(speed_run(), *configuration)
             (run,) = audit.audit_hold(samples, SPEED_SETTINGS)
+            assert run.regulation is not None
             other = run.regulation["other"]
             members = [samples[index] for index in active_indices(samples)]
             self.assertEqual(run.regulation["classified"].ticks, 0)
             self.assertEqual(other.ticks, len(members))
-            errors = [s.control_error for s in members if s.control_error is not None]
+            control_errors = [s.control_error for s in members if s.control_error is not None]
             fractions = [s.cut_fraction for s in members if s.cut_fraction is not None]
-            if errors:
-                self.assertEqual(other.error, (min(errors), statistics.fmean(errors), max(errors)))
+            if control_errors:
+                self.assertEqual(
+                    other.error,
+                    (min(control_errors), statistics.fmean(control_errors), max(control_errors)),
+                )
             if fractions:
                 self.assertEqual(
                     other.q, (min(fractions), statistics.fmean(fractions), max(fractions))
@@ -299,6 +320,7 @@ class VetoTest(unittest.TestCase):
         active = [samples[index] for index in active_indices(samples)]
         target = next(s.selected_target for s in active if s.selected_target is not None)
         expected = [s.speed_sample - target for s in active if s.speed_sample is not None]
+        assert run.regulation is not None
         self.assertEqual(
             run.regulation["other"].error,
             (min(expected), statistics.fmean(expected), max(expected)),
@@ -497,9 +519,9 @@ class DemoRecordingTest(unittest.TestCase):
                             )
                         elif preset_id == "lc_actuation":
                             self.assertGreater(run.actuation_ticks, 0)
-                        elif preset_id == "lc_inputs":
+                        else:
                             self.assertGreater(run.input_ticks, 0)
-                            self.assertIsNotNone(run.veto)
+                            assert run.veto is not None
                             self.assertGreater(run.veto.covered_ticks, 0)
 
     def test_read_mlg_decodes_dynamic_watch_channels_from_sidecar(self):
@@ -565,6 +587,7 @@ class BusJoinTest(unittest.TestCase):
                 return_value=SimpleNamespace(frames=frames, incomplete_tail=None),
             ):
                 capture = audit.read_trc(path)
+        assert capture.timing is not None
         self.assertEqual(capture.timing.bus_frames[0x284], ((10, b"\x00" * 8),))
 
     def test_a_cut_last_trc_row_is_excluded_and_reported(self):
@@ -578,6 +601,8 @@ class BusJoinTest(unittest.TestCase):
             path.write_text("\n".join(rows) + "\n" + cut, encoding="ascii")
             with self.assertWarns(audit.peak_trc_audit.IncompleteTailWarning):
                 capture = audit.read_trc(path)
+        assert capture.timing is not None
+        assert capture.incomplete_tail is not None
         self.assertEqual(len(capture.timing.bus_frames[0x284]), 2)
         self.assertEqual(
             (capture.incomplete_tail.line_number, capture.incomplete_tail.size), (6, len(cut))
@@ -678,7 +703,10 @@ class BusJoinTest(unittest.TestCase):
             audit.audit_bus(unrelated, (), reference=reference)
 
     def test_speed_error_selects_the_constant_target_of_284(self):
-        samples = [replace(s, speed_error=e) for s, e in zip(simulate(SPEEDS), (0, 10, 20))]
+        samples = [
+            replace(s, speed_error=e)
+            for s, e in zip(simulate(SPEEDS)[:3], (0, 10, 20), strict=True)
+        ]
 
         def speed(word):
             return b"\x00" * 4 + word.to_bytes(2, "big")

@@ -19,7 +19,9 @@ the gesture, or that the tracker cannot count, makes the map unknown.
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from tools.logs.can_telemetry import (
     PRODUCER_RUN_TICK_MAX,
@@ -27,6 +29,9 @@ from tools.logs.can_telemetry import (
     receive_gap,
     tick_step,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 MAP_COUNT = 5
 BUTTON_RELEASED = 0x20
@@ -46,7 +51,7 @@ BUS_SILENCE_SECONDS = 1.0
 UNKNOWN_REASON = "no controller start or confirmed selection observed"
 
 
-def display_state(code):
+def display_state(code: int) -> int:
     """Return the three-bit ASCD display state of 0x551 byte 5."""
     return (code >> 4) & 0x07
 
@@ -64,58 +69,44 @@ class SelectionObservation:
 class MapTracker:
     """Infer the one-based active map, or None while it is unknown."""
 
-    def __init__(self, on_selection=None):
+    def __init__(
+        self,
+        on_selection: Callable[[SelectionObservation], None] | None = None,
+    ) -> None:
         self.on_selection = on_selection
-        self.number = None
+        self.number: int | None = None
         self.reason = UNKNOWN_REASON
-        self.since = None
+        self.since: float | None = None
         self._last_activity = 0.0
         self._awaiting_tick = False
-        self._tick = None
-        self._tick_time = None
-        self._button = None
-        self._gesture = None
+        self._tick: int | None = None
+        self._tick_time: float | None = None
+        self._button: int | None = None
+        self._gesture: int | None = None
         self._cancel_held = False
-        self._commit = None
+        self._commit: tuple[int, float] | None = None
         self._pulses = 0
         self._phase_on = False
-        self._phase_since = None
-        self._first_pulse = None
+        self._phase_since: float | None = None
+        self._first_pulse: float | None = None
 
     def clone(self) -> MapTracker:
         """Return a fast shallow-equivalent copy of tracker state for replay checkpoints."""
-        copy_obj = MapTracker.__new__(MapTracker)
-        copy_obj.on_selection = self.on_selection
-        copy_obj.number = self.number
-        copy_obj.reason = self.reason
-        copy_obj.since = self.since
-        copy_obj._last_activity = self._last_activity
-        copy_obj._awaiting_tick = self._awaiting_tick
-        copy_obj._tick = self._tick
-        copy_obj._tick_time = self._tick_time
-        copy_obj._button = self._button
-        copy_obj._gesture = self._gesture
-        copy_obj._cancel_held = self._cancel_held
-        copy_obj._commit = self._commit
-        copy_obj._pulses = self._pulses
-        copy_obj._phase_on = self._phase_on
-        copy_obj._phase_since = self._phase_since
-        copy_obj._first_pulse = self._first_pulse
-        return copy_obj
+        return copy.copy(self)
 
-    def _report(self, status, time):
+    def _report(self, status: str, time: float) -> None:
         if self.on_selection is not None and self._commit is not None:
             count, released = self._commit
             self.on_selection(
                 SelectionObservation(count, released, time, status, self._pulses, self._first_pulse)
             )
 
-    def _select(self, number, reason, time):
+    def _select(self, number: int | None, reason: str, time: float) -> None:
         self.number = number
         self.reason = reason
         self.since = time
 
-    def _clear_selector(self):
+    def _clear_selector(self) -> None:
         self._gesture = None
         self._cancel_held = False
         self._commit = None
@@ -124,13 +115,13 @@ class MapTracker:
         self._phase_since = None
         self._first_pulse = None
 
-    def activity(self, time):
+    def activity(self, time: float) -> None:
         """Record one frame or record of any kind at its source time."""
         if time - self._last_activity >= BUS_SILENCE_SECONDS:
             self._awaiting_tick = True
         self._last_activity = time
 
-    def tick(self, time, tick16):
+    def tick(self, time: float, tick16: int) -> None:
         """Consume the tick16 of one telemetry group."""
         previous, previous_time = self._tick, self._tick_time
         opening = self._awaiting_tick and tick16 <= PRODUCER_RUN_TICK_MAX
@@ -150,7 +141,7 @@ class MapTracker:
             self._clear_selector()
             self._select(1, "controller start observed", time)
 
-    def button(self, time, code):
+    def button(self, time: float, code: int) -> None:
         """Consume the ASCD input code of 0x239 byte 3."""
         previous = self._button
         self._button = code
@@ -186,7 +177,31 @@ class MapTracker:
             self._report("requested", time)
         self._gesture = None
 
-    def dashboard(self, time, code):
+    def _dashboard_first_pulse(self, released: float, time: float, *, on: bool) -> None:
+        if on:
+            self._pulses = 1
+            self._phase_on = True
+            self._phase_since = time
+            self._first_pulse = time
+        elif time - released > FEEDBACK_START_SECONDS:
+            # The runtime did not commit the gesture.
+            self._report("not_observed", time)
+            self._clear_selector()
+
+    def _dashboard_phase_on(self, count: int, time: float, state: int, *, on: bool) -> None:
+        if on:
+            if (
+                self._phase_since is not None
+                and time - self._phase_since > FEEDBACK_PHASE_MAX_SECONDS
+            ):
+                self._unconfirmed(count, time)
+        elif state == DISPLAY_STATE_OFF:
+            self._phase_on = False
+            self._phase_since = time
+        else:
+            self._unconfirmed(count, time)
+
+    def dashboard(self, time: float, code: int) -> None:
         """Consume the ASCD display code of 0x551 byte 5."""
         if self._commit is None:
             return
@@ -194,25 +209,10 @@ class MapTracker:
         state = display_state(code)
         on = state == DISPLAY_STATE_ON
         if self._pulses == 0:
-            if on:
-                self._pulses = 1
-                self._phase_on = True
-                self._phase_since = time
-                self._first_pulse = time
-            elif time - released > FEEDBACK_START_SECONDS:
-                # The runtime did not commit the gesture.
-                self._report("not_observed", time)
-                self._clear_selector()
+            self._dashboard_first_pulse(released, time, on=on)
             return
         if self._phase_on:
-            if on:
-                if time - self._phase_since > FEEDBACK_PHASE_MAX_SECONDS:
-                    self._unconfirmed(count, time)
-            elif state == DISPLAY_STATE_OFF:
-                self._phase_on = False
-                self._phase_since = time
-            else:
-                self._unconfirmed(count, time)
+            self._dashboard_phase_on(count, time, state, on=on)
             return
         if on:
             self._pulses += 1
@@ -221,10 +221,12 @@ class MapTracker:
                 return
             self._phase_on = True
             self._phase_since = time
-        elif state != DISPLAY_STATE_OFF or time - self._phase_since >= FEEDBACK_END_SECONDS:
+        elif state != DISPLAY_STATE_OFF or (
+            self._phase_since is not None and time - self._phase_since >= FEEDBACK_END_SECONDS
+        ):
             self._finish(count, time)
 
-    def _finish(self, count, time):
+    def _finish(self, count: int, time: float) -> None:
         pulses = self._pulses
         self._report("confirmed" if pulses == count else "mismatched", time)
         self._clear_selector()
@@ -242,7 +244,7 @@ class MapTracker:
                 time,
             )
 
-    def _unconfirmed(self, count, time):
+    def _unconfirmed(self, count: int, time: float) -> None:
         self._report("uncountable", time)
         self._clear_selector()
         self._select(

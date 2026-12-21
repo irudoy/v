@@ -6,8 +6,35 @@ import hashlib
 import math
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from tools.mapkit import rom as romkit
+
+if TYPE_CHECKING:
+    from collections.abc import Collection, Sequence
+    from typing import Protocol
+
+    class _TargetSample(Protocol):
+        @property
+        def run(self) -> int: ...
+
+        @property
+        def tick(self) -> int: ...
+
+        @property
+        def reference_a_raw(self) -> int: ...
+
+    class _BandPoint(Protocol):
+        @property
+        def coolant_band(self) -> str: ...
+
+    class _ClassifyPoint(Protocol):
+        @property
+        def coolant_selected_raw(self) -> int: ...
+
+        @property
+        def alternate_source_raw(self) -> int | None: ...
+
 
 # Idle-source terms of FUN_000BD20A; each flag adds its offset while set.
 IDLE_RPM_HOLD_ADDRESS = 0x8715  # ffff11b2 >= 112 holds the term
@@ -243,6 +270,23 @@ def speed_byte(vehicle_speed_kmh: float) -> int:
     return min(0xFF, math.floor(vehicle_speed_kmh * 10) // SPEED_BYTE_DIVISOR)
 
 
+@dataclass
+class _ReplayFlags:
+    idle_rpm: bool = False
+    idle_cool_low: bool = False
+    idle_cool_high: bool = False
+    idle_oil_low: bool = False
+    idle_oil_high: bool = False
+    idle_iat_low: bool = False
+    idle_iat_high: bool = False
+    coolant_ceiling: bool = False
+    coolant_latched: bool = False
+    coolant_unlatched: bool = False
+    engine_speed: bool = False
+    activated: bool = False
+    last_failure: int | None = None
+
+
 def replay_states(
     inputs: list[StateInput],
     calibration: StateCalibration,
@@ -259,78 +303,95 @@ def replay_states(
     rearm_snapshots ticks after the last failing pass.
     """
     cal = calibration
-    states = []
+    states: list[IntakeState] = []
     latch = latch_initial
-    previous = None
+    previous: StateInput | None = None
+    flags = _ReplayFlags()
+    offset = IDLE_TEMPERATURE_OFFSET
     for sample in inputs:
-        if previous is None or sample.run != previous.run:
-            idle_rpm = idle_cool_low = idle_cool_high = False
-            idle_oil_low = idle_oil_high = False
-            idle_iat_low = idle_iat_high = False
-            coolant_ceiling = coolant_latched = coolant_unlatched = False
-            engine_speed = False
-            activated = False
-            last_failure = None
+        if previous is not None and sample.run != previous.run:
+            flags = _ReplayFlags()
         previous = sample
         rpm = min(0xFF, sample.rpm_raw)
         coolant = sample.coolant_raw
-        offset = IDLE_TEMPERATURE_OFFSET
 
         # Prologue flags: ffff24a9 bits 3, 6, and 0, ffff24a8 bit 4, latch.
-        coolant_unlatched = (
-            coolant + (offset if coolant_unlatched else 0) > cal.coolant_unlatched_min
+        flags.coolant_unlatched = (
+            coolant + (offset if flags.coolant_unlatched else 0) > cal.coolant_unlatched_min
         )
-        coolant_ceiling = coolant - (offset if coolant_ceiling else 0) <= cal.coolant_ceiling
-        engine_speed = rpm + (ENGINE_SPEED_OFFSET if engine_speed else 0) >= cal.engine_speed_min
-        coolant_latched = coolant + (offset if coolant_latched else 0) > cal.coolant_latched_min
+        flags.coolant_ceiling = (
+            coolant - (offset if flags.coolant_ceiling else 0) <= cal.coolant_ceiling
+        )
+        flags.engine_speed = (
+            rpm + (ENGINE_SPEED_OFFSET if flags.engine_speed else 0) >= cal.engine_speed_min
+        )
+        flags.coolant_latched = (
+            coolant + (offset if flags.coolant_latched else 0) > cal.coolant_latched_min
+        )
         if coolant >= LATCH_SET_COOLANT:
             latch = True
         if coolant < LATCH_CLEAR_COOLANT:
             latch = False
 
         # Idle-source terms.
-        idle_rpm = rpm >= cal.idle_rpm_hold + (0 if idle_rpm else cal.idle_rpm_set_offset)
-        idle_cool_low = coolant + (offset if idle_cool_low else 0) > cal.idle_coolant_min
-        idle_cool_high = coolant - (offset if idle_cool_high else 0) <= cal.idle_coolant_max
-        idle_oil_low = sample.oil_raw + (offset if idle_oil_low else 0) > cal.idle_oil_min
-        idle_oil_high = sample.oil_raw - (offset if idle_oil_high else 0) <= cal.idle_oil_max
-        idle_iat_low = sample.iat_raw + (offset if idle_iat_low else 0) >= cal.idle_iat_min
-        idle_iat_high = sample.iat_raw - (offset if idle_iat_high else 0) < cal.idle_iat_max
+        flags.idle_rpm = rpm >= cal.idle_rpm_hold + (
+            0 if flags.idle_rpm else cal.idle_rpm_set_offset
+        )
+        flags.idle_cool_low = (
+            coolant + (offset if flags.idle_cool_low else 0) > cal.idle_coolant_min
+        )
+        flags.idle_cool_high = (
+            coolant - (offset if flags.idle_cool_high else 0) <= cal.idle_coolant_max
+        )
+        flags.idle_oil_low = (
+            sample.oil_raw + (offset if flags.idle_oil_low else 0) > cal.idle_oil_min
+        )
+        flags.idle_oil_high = (
+            sample.oil_raw - (offset if flags.idle_oil_high else 0) <= cal.idle_oil_max
+        )
+        flags.idle_iat_low = (
+            sample.iat_raw + (offset if flags.idle_iat_low else 0) >= cal.idle_iat_min
+        )
+        flags.idle_iat_high = (
+            sample.iat_raw - (offset if flags.idle_iat_high else 0) < cal.idle_iat_max
+        )
         closed_throttle = sample.app1_raw <= app1_released_max
         battery = cal.battery_min_exclusive < sample.battery_raw <= cal.battery_max
         idle_terms = {
             "battery": battery,
-            "rpm": idle_rpm,
+            "rpm": flags.idle_rpm,
             "bfs": sample.bfs_raw >= cal.idle_bfs_min,
-            "coolant": idle_cool_low and idle_cool_high,
-            "oil": not cal.idle_oil_enabled or (idle_oil_low and idle_oil_high),
-            "iat": not cal.idle_iat_enabled or (idle_iat_low and idle_iat_high),
+            "coolant": flags.idle_cool_low and flags.idle_cool_high,
+            "oil": not cal.idle_oil_enabled or (flags.idle_oil_low and flags.idle_oil_high),
+            "iat": not cal.idle_iat_enabled or (flags.idle_iat_low and flags.idle_iat_high),
             "closed_throttle": closed_throttle,
             "speed": speed_byte(sample.vehicle_speed_kmh) <= cal.idle_speed_byte_max,
         }
         failing_idle = tuple(name for name, value in idle_terms.items() if not value)
         if failing_idle:
             idle_bit = False
-            last_failure = sample.tick
+            flags.last_failure = sample.tick
         elif (
-            activated and last_failure is not None and sample.tick - last_failure <= rearm_snapshots
+            flags.activated
+            and flags.last_failure is not None
+            and sample.tick - flags.last_failure <= rearm_snapshots
         ):
             idle_bit = False
             failing_idle = ("rearm_wait",)
         else:
             # The set path stores 0 to 0xFFFF2527 at 0xBD9CA.
             idle_bit = True
-            activated = True
-            last_failure = None
+            flags.activated = True
+            flags.last_failure = None
 
         operating_terms = {
             "battery": battery,
             "pedal_applied": not (closed_throttle and cal.closed_throttle_clears_operating),
-            "coolant_ceiling": coolant_ceiling,
+            "coolant_ceiling": flags.coolant_ceiling,
             "coolant_latched" if latch else "coolant_unlatched": (
-                coolant_latched if latch else coolant_unlatched
+                flags.coolant_latched if latch else flags.coolant_unlatched
             ),
-            "engine_speed": engine_speed,
+            "engine_speed": flags.engine_speed,
         }
         failing_operating = tuple(name for name, value in operating_terms.items() if not value)
         states.append(
@@ -345,7 +406,7 @@ def replay_states(
     return states
 
 
-def rise_indices(samples, rise_period: int) -> set[int]:
+def rise_indices(samples: Sequence[_TargetSample], rise_period: int) -> set[int]:
     """Return the snapshots of every rise of one count per countdown period.
 
     A rise holds at least RISE_MIN_STEPS one-count steps of the target spaced
@@ -359,7 +420,7 @@ def rise_indices(samples, rise_period: int) -> set[int]:
         and samples[index].tick - samples[index - 1].tick == 1
         and samples[index].reference_a_raw == samples[index - 1].reference_a_raw + 1
     ]
-    rises = []
+    rises: list[list[int]] = []
     for index in steps:
         if (
             rises
@@ -369,7 +430,7 @@ def rise_indices(samples, rise_period: int) -> set[int]:
             rises[-1].append(index)
         else:
             rises.append([index])
-    covered = set()
+    covered: set[int] = set()
     for rise in rises:
         if len(rise) < RISE_MIN_STEPS:
             continue
@@ -382,7 +443,11 @@ def rise_indices(samples, rise_period: int) -> set[int]:
     return covered
 
 
-def comparison_indices(samples, bands, points) -> list[int]:
+def comparison_indices(
+    samples: Sequence[_TargetSample],
+    bands: Collection[str],
+    points: Sequence[_BandPoint],
+) -> list[int]:
     return [
         index
         for index in range(1, len(samples))
@@ -392,7 +457,11 @@ def comparison_indices(samples, bands, points) -> list[int]:
     ]
 
 
-def start_unresolved(samples, states, rises) -> set[int]:
+def start_unresolved(
+    samples: Sequence[_TargetSample],
+    states: Sequence[IntakeState],
+    rises: Collection[int],
+) -> set[int]:
     """Return the leading comparisons that the unobservable start terms decide.
 
     When the first snapshots of the first run already pass every observable
@@ -403,7 +472,7 @@ def start_unresolved(samples, states, rises) -> set[int]:
     if not rises:
         return set()
     first_rise = min(rises)
-    unresolved = set()
+    unresolved: set[int] = set()
     for index in range(1, first_rise):
         if (
             samples[index].run != samples[0].run
@@ -415,11 +484,27 @@ def start_unresolved(samples, states, rises) -> set[int]:
     return unresolved
 
 
-def classify(index, samples, points, states, rises, unresolved) -> str:
+def _classify_map_target(target: int, selected: int) -> str:
+    if target == selected:
+        return "map_exact_active" if selected != 0x80 else "map_exact_0x80"
+    if target == 0x80:
+        return "map_target_0x80"
+    if abs(target - selected) <= 3:
+        return "map_within_3"
+    return "map_other"
+
+
+def classify(  # noqa: PLR0913, PLR0917
+    index: int,
+    samples: Sequence[_TargetSample],
+    points: Sequence[_ClassifyPoint],
+    states: Sequence[IntakeState],
+    rises: Collection[int],
+    unresolved: Collection[int],
+) -> str:
     target = samples[index].reference_a_raw
     point = points[index - 1]
     state = states[index - 1]
-    selected = point.coolant_selected_raw
     if index in unresolved:
         return "start_unresolved"
     if not state.operating_bit:
@@ -428,10 +513,4 @@ def classify(index, samples, points, states, rises, unresolved) -> str:
         if target == point.alternate_source_raw:
             return "idle_exact"
         return "idle_rise" if index in rises else "idle_other"
-    if target == selected:
-        return "map_exact_active" if selected != 0x80 else "map_exact_0x80"
-    if target == 0x80:
-        return "map_target_0x80"
-    if abs(target - selected) <= 3:
-        return "map_within_3"
-    return "map_other"
+    return _classify_map_target(target, point.coolant_selected_raw)
