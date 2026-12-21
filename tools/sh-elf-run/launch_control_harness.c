@@ -805,10 +805,20 @@ static void test_engine_branches_exhaustive(void) {
     step_tick(); /* tick 5: run_ticks==4 >= timeout(4) -> TIMEOUT (14) */
     check(R8(LC_BASE) == 2u && R8(LC_BASE + 0x01u) == 14u,
           "stat timeout enters COOLDOWN with TIMEOUT (14)", R8(LC_BASE + 0x01u), 14u);
-    /* While brake still held in COOLDOWN, rearm counter must stay 0! */
+    /* While brake + pedal still held in COOLDOWN, rearm counter must stay 0! */
     step_tick();
     check(R8(LC_BASE) == 2u && R16(LC_BASE + 0x08u) == 0u,
-          "stat COOLDOWN holds rearm at 0 until brake released", R16(LC_BASE + 0x08u), 0u);
+          "stat COOLDOWN holds rearm at 0 while brake+pedal held", R16(LC_BASE + 0x08u), 0u);
+    /* Releasing pedal while still holding brake advances rearm counter. */
+    R16(RAM_PEDAL) = 10u;
+    step_tick();
+    check(R8(LC_BASE) == 2u && R16(LC_BASE + 0x08u) == 1u,
+          "stat COOLDOWN advances rearm when pedal released with brake held", R16(LC_BASE + 0x08u), 1u);
+    /* Re-pressing pedal with brake held resets rearm counter to 0. */
+    R16(RAM_PEDAL) = 150u;
+    step_tick();
+    check(R8(LC_BASE) == 2u && R16(LC_BASE + 0x08u) == 0u,
+          "stat COOLDOWN resets rearm when pedal re-pressed with brake held", R16(LC_BASE + 0x08u), 0u);
     /* Invalid config during COOLDOWN resets rearm and sets CONFIG_INVALID (1) */
     ROM32(LC_CONFIG_ROM) = 0u;
     step_tick();
@@ -994,7 +1004,10 @@ static void test_engine_branches_exhaustive(void) {
     R8(RAM_BUTTON) = 0x02u; /* button != 0x20 holds rearm at 0 */
     step_tick();
     check(R16(LC_BASE + 0x08u) == 0u, "branch==0 COOLDOWN holds rearm while button!=0x20", R16(LC_BASE + 0x08u), 0u);
-    R8(RAM_BUTTON) = 0x20u; /* button == 0x20 && !brake advances rearm */
+    R8(RAM_BUTTON) = 0x20u; R8(RAM_BRAKE_FLAGS) = 0x80u; /* button == 0x20 && brake holds rearm at 0 */
+    step_tick();
+    check(R16(LC_BASE + 0x08u) == 0u, "branch==0 COOLDOWN holds rearm while brake held", R16(LC_BASE + 0x08u), 0u);
+    R8(RAM_BRAKE_FLAGS) = 0x00u; /* button == 0x20 && !brake advances rearm */
     step_tick();
     check(R16(LC_BASE + 0x08u) == 1u, "branch==0 COOLDOWN advances rearm on 0x20 && !brake", R16(LC_BASE + 0x08u), 1u);
 

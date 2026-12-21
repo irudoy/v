@@ -145,7 +145,7 @@ def test_stationary_brake_gas_activation_approach_trim_and_brake_release():
     assert res.state.branch == lc.Branch.NONE
 
 
-def test_stationary_timeout_requires_brake_release_before_rearm():
+def test_stationary_timeout_requires_trigger_release_before_rearm():
     cal = _calibration(stationary_timeout_ticks=3, rearm_ticks=2)
     table = _table()
     state = lc.RuntimeState()
@@ -157,17 +157,52 @@ def test_stationary_timeout_requires_brake_release_before_rearm():
     assert state.phase == lc.Phase.COOLDOWN
     assert state.abort_reason == lc.AbortReason.TIMEOUT
 
-    # Keeping brake held keeps rearm_ticks pinned at 0 (AT converter protection).
+    # Keeping both brake and accelerator held keeps rearm_ticks pinned at 0 (AT converter protection).
     state = lc.step(state, inp, cal, table).state
     assert state.phase == lc.Phase.COOLDOWN
     assert state.rearm_ticks == 0
 
-    # Releasing brake allows rearm to finish in 2 ticks.
+    # Releasing brake while keeping pedal pressed allows rearm to finish in 2 ticks.
     released = _stationary_inputs(rpm_native=200, brake_pressed=False)
     state = lc.step(state, released, cal, table).state
     assert state.phase == lc.Phase.COOLDOWN and state.rearm_ticks == 1
     state = lc.step(state, released, cal, table).state
     assert state.phase == lc.Phase.IDLE
+
+
+def test_stationary_cooldown_rearms_when_pedal_released_with_brake_held():
+    cal = _calibration(rearm_ticks=3)
+    table = _table()
+    state = lc.RuntimeState()
+
+    # Enter Stationary ACTIVE, then abort via PEDAL_LOW while keeping brake held.
+    state = lc.step(state, _stationary_inputs(rpm_native=240, pedal=150), cal, table).state
+    assert state.phase == lc.Phase.ACTIVE
+    pedal_off = _stationary_inputs(rpm_native=240, brake_pressed=True, pedal=10, accel_pressed=False)
+    state = lc.step(state, pedal_off, cal, table).state
+    assert state.phase == lc.Phase.COOLDOWN
+    assert state.abort_reason == lc.AbortReason.PEDAL_LOW
+
+    # Holding brake with pedal released advances rearm_ticks toward IDLE.
+    state = lc.step(state, pedal_off, cal, table).state
+    assert state.phase == lc.Phase.COOLDOWN and state.rearm_ticks == 1
+
+    # Re-pressing pedal before rearm completes resets rearm_ticks to 0 (no boundary chatter).
+    state = lc.step(state, _stationary_inputs(rpm_native=240, brake_pressed=True, pedal=150), cal, table).state
+    assert state.phase == lc.Phase.COOLDOWN and state.rearm_ticks == 0
+
+    # Keeping pedal released for full rearm_ticks returns to IDLE even with brake still held.
+    for tick in range(1, cal.rearm_ticks):
+        state = lc.step(state, pedal_off, cal, table).state
+        assert state.phase == lc.Phase.COOLDOWN and state.rearm_ticks == tick
+    state = lc.step(state, pedal_off, cal, table).state
+    assert state.phase == lc.Phase.IDLE
+    assert state.branch == lc.Branch.NONE
+
+    # Immediate re-entry on next throttle press without ever releasing the brake.
+    state = lc.step(state, _stationary_inputs(rpm_native=240, brake_pressed=True, pedal=150), cal, table).state
+    assert state.phase == lc.Phase.ACTIVE
+    assert state.branch == lc.Branch.STATIONARY
 
 
 def test_rolling_integrator_never_winds_up_positive():

@@ -149,14 +149,14 @@ bra lc_cd_store_rearm
 nop
 lc_cd_valid:
 // Release condition depends on branch:
-//   STATIONARY (1): !brake
+//   STATIONARY (1): !brake || pedal < stationary_min_pedal
 //   ROLLING    (2): button == 0x20
 //   NONE       (0): button == 0x20 && !brake
 mov.b @(0x5,r8),r0
-cmp/eq 0x1,r0
-bt lc_cd_check_brake
 cmp/eq 0x2,r0
 bt lc_cd_check_button
+cmp/eq 0x1,r0
+bt lc_cd_check_brake
 mov r3,r0
 cmp/eq 0x20,r0
 bf lc_cd_not_released
@@ -164,8 +164,18 @@ lc_cd_check_brake:
 mov.l @(lc_eng_brake_addr,pc),r1
 mov.b @r1,r0
 tst 0x80,r0
+bt lc_cd_released
+mov.b @(0x5,r8),r0
+cmp/eq 0x1,r0
 bf lc_cd_not_released
-bra lc_cd_released
+mov.l @(lc_eng_cd_pedal_addr,pc),r1
+mov.w @r1,r0
+extu.w r0,r1
+mov.w @(0x12,r10),r0
+extu.w r0,r0
+cmp/hs r0,r1
+bf lc_cd_released
+bra lc_cd_not_released
 nop
 lc_cd_check_button:
 mov r3,r0
@@ -239,6 +249,8 @@ lc_eng_button_addr:
 .long 0xFFFF2A85
 lc_eng_brake_addr:
 .long 0xFFFF2451
+lc_eng_cd_pedal_addr:
+.long 0xFFFF2672
 
 // Select branch r14 and Rolling target_speed r6.
 lc_branch_select:

@@ -62,10 +62,15 @@ IDLE -> ACTIVE (STATIONARY or ROLLING) -> COOLDOWN -> IDLE
   enters `COOLDOWN`.
 - **`COOLDOWN`:** retains the branch and controller diagnostics for inspection,
   keeps `q = 0` and stock ignition timing, and counts `rearm_ticks` while the
-  branch release condition holds:
+  branch trigger release condition holds:
   - after **Rolling**: `button == BUTTON_RELEASED` (`0x20`);
-  - after **Stationary**: `brake_pressed == False` (the driver may keep the
-    accelerator fully pressed during launch acceleration).
+  - after **Stationary**: `brake_pressed == False` or
+    `pedal < stationary_min_pedal` (so either releasing the brake to launch or
+    releasing the accelerator while holding the brake rearms back to `IDLE`,
+    while holding both brake and accelerator after `TIMEOUT` keeps `rearm_ticks`
+    at `0`);
+  - after **`Branch.NONE`** (e.g. `STATE_CORRUPT`):
+    `button == BUTTON_RELEASED` and `brake_pressed == False`.
   - Returning to `IDLE` clears `branch`, `run_ticks`, `rearm_ticks`,
     `active_max_trim`, and `flags`.
 

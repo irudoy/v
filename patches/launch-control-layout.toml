@@ -5,7 +5,7 @@ rom = "JK08A"
 byte_order = "big"
 source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b23"
 base_composition_sha256 = "9ec07b2c237f4464233fd3402b9b1336dd0a0a88a87003895f49ce443e651865"
-expected_composition_sha256 = "65c6d4282d15b614e8f6aec4c385f79dcfbfebd8601a571b801ba8cfdd78880d"
+expected_composition_sha256 = "edf8152b6b74380f2f69f3dfffce30ec48f45eb2ba08e12507867bfeeb8b1fa9"
 free_rom_start = 0x000D3860
 free_rom_end = 0x000E1C2A
 configuration_address = 0x000D6320
@@ -265,9 +265,9 @@ start = 0x000d9400
 end = 0x000d9b00
 fill = 0xFF
 language = "SuperH:BE:32:SH-2A"
-expected_sha256 = "868e246b65351e0e8c40e42a05648592aaf83f943244e3f66dd19f5923594ce1"
-instruction_count = 786
-data_bytes = 100
+expected_sha256 = "24d694fe9acb3c36378338548e15103128f31251831c29947899928162019efc"
+instruction_count = 796
+data_bytes = 104
 code_regions = ["engine"]
 
 [[assembly_unit]]

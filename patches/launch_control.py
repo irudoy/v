@@ -1080,7 +1080,7 @@ def engine_step(
                 replace(state, abort_reason=AbortReason.CONFIG_INVALID, flags=Flag(0), rearm_ticks=0)
             )
         if state.branch == Branch.STATIONARY:
-            released = not inputs.brake_pressed
+            released = not inputs.brake_pressed or inputs.pedal < calibration.stationary_min_pedal
         elif state.branch == Branch.ROLLING:
             released = inputs.button == BUTTON_RELEASED
         else:
