@@ -90,6 +90,12 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
 - Reviews adding functions, maps, or calculations update
   `defs/registries/JK08A.architecture.toml` in the same commit
   (`tools/romviz/architecture.py suggest|check`; enforced by `make check`).
+- Any change to `tools/nulz_vq_plugin/` or its bundled data-pack assets
+  (`defs/telemetry/`, `defs/rom-defs/`, `patches/can-telemetry-schema.json`,
+  `patches/can-telemetry-watch-catalog.json`) must bump the plugin SemVer in
+  both `tools/nulz_vq_plugin/plugin.toml` (`version`) and
+  `tools/nulz_vq_plugin/plugin.py` (`VQ_PLUGIN_VERSION`) in the same
+  commit/PR so `nulz studio` Plugin Manager offers the update cleanly.
 - Commit coherent single-subsystem changes locally on `master` without waiting
   (explain cross-subsystem exceptions in the body; leave unrelated/other-session
   changes unstaged). Use Conventional Commits (`type(scope): concise

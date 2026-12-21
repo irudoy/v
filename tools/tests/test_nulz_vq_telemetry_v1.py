@@ -641,13 +641,18 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds(
         dec2.base_can_id = 0x7F8
     assert dec2.base_can_id == 0x6F0
 
-    # 11. plugin.toml capabilities stay in sync with VQ_PLUGIN_CAPABILITIES.
+    # 11. plugin.toml capabilities and version stay in sync with plugin.py.
     toml_doc = tomllib.loads((ROOT / "tools" / "nulz_vq_plugin" / "plugin.toml").read_text())
     plugin_ast = ast.parse((ROOT / "tools" / "nulz_vq_plugin" / "plugin.py").read_text())
     py_caps: set[str] | None = None
+    py_ver: str | None = None
     for node in plugin_ast.body:
         if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == "VQ_PLUGIN_CAPABILITIES":
             py_caps = set(ast.literal_eval(node.value))
-            break
+        elif isinstance(node, ast.Assign):
+            for tgt in node.targets:
+                if isinstance(tgt, ast.Name) and tgt.id == "VQ_PLUGIN_VERSION":
+                    py_ver = str(ast.literal_eval(node.value))
     assert py_caps is not None
     assert set(toml_doc["plugin"]["capabilities"]) == py_caps
+    assert py_ver is not None and toml_doc["plugin"]["version"] == py_ver

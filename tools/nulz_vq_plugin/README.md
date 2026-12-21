@@ -72,22 +72,29 @@ python3 tools/nulz_vq_plugin/build_plugin_zip.py --output dist/nulz-plugin-vq
 
 This creates two deterministic release artifacts:
 
-- `dist/nulz-plugin-vq/nulz-plugin-vq-v1.0.0.zip` - Self-contained plugin
+- `dist/nulz-plugin-vq/nulz-plugin-vq-v<version>.zip` - Self-contained plugin
   package bundling the Python plugin modules, relocatable `hitachi_flasher/`,
   self-contained `live_tuning_protocol.py`, and `data/` (`pack.toml`,
-  `can-telemetry-schema.json`, `can-telemetry-watch-catalog.json`,
-  `rom-defs/*.romdef.json`).
+  `can-telemetry-schema.json`, `vq-telemetry-def.json`,
+  `can-telemetry-watch-catalog.json`, `rom-defs/*.romdef.json`).
 - `dist/nulz-plugin-vq/SHA256SUMS.txt` - Fail-closed SHA-256 manifest required
   by the `nulz` plugin catalog installer.
 
-## Publishing to GitHub Releases
+## Versioning and Publishing to GitHub Releases
+
+Every change to `tools/nulz_vq_plugin/` or its bundled `data/` assets
+(`defs/telemetry/`, `defs/rom-defs/`, `patches/can-telemetry-*`) must bump the
+plugin SemVer in both `tools/nulz_vq_plugin/plugin.toml` (`version`) and
+`tools/nulz_vq_plugin/plugin.py` (`VQ_PLUGIN_VERSION`) before merging to
+`master`:
 
 1. Bump `version` in `tools/nulz_vq_plugin/plugin.toml` and `VQ_PLUGIN_VERSION`
-   in `tools/nulz_vq_plugin/plugin.py`.
-2. Build the archive and checksums with `build_plugin_zip.py`.
-3. Create a GitHub Release in `nulz-org/vq` (for example tag
-   `nulz-plugin-vq-v1.0.0` or `v1.0.0`) and upload both
-   `nulz-plugin-vq-v<version>.zip` and `SHA256SUMS.txt` as release assets.
+   in `tools/nulz_vq_plugin/plugin.py` (patch for fixes, minor for features/data
+   additions, major for breaking host compatibility).
+2. Build the archive and checksums with `build_plugin_zip.py` (also automated
+   by the `Release artifacts` GitHub Actions workflow on `master`).
+3. Upload both `nulz-plugin-vq-v<version>.zip` and `SHA256SUMS.txt` as release
+   assets.
 
 ## Installing in `nulz`
 
