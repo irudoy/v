@@ -24,10 +24,13 @@ CAN ECUs (``JK08A``, ``JK00C``, ``JK00D``, ``JK78C``, ``1ME3B``, ``1ND0A``):
 
 from __future__ import annotations
 
+import contextlib
 import struct
 import time
-from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 from tools.hitachi_flasher.crypto import (
     CAL_END,
@@ -46,7 +49,7 @@ from tools.hitachi_flasher.isotp import (
     TransportError,
     TransportTimeoutError,
 )
-from tools.hitachi_flasher.protocol_ners import _HitachiNersMixin
+from tools.hitachi_flasher.protocol_ners import _HitachiNersMixin, _NersProgramOptions
 from tools.hitachi_flasher.protocol_probe import _HitachiProbeMixin
 from tools.hitachi_flasher.protocol_read import _HitachiReadMixin
 from tools.hitachi_flasher.protocol_types import (
@@ -61,30 +64,20 @@ from tools.hitachi_flasher.protocol_types import (
     ENGINE_SPEED_SCALE,
     MAX_EXTRA_PATCH_PROBES,
     MAX_READ_CHUNK_SIZE,
-    NRC_CONDITIONS_NOT_CORRECT,
-    NRC_INCORRECT_LENGTH,
-    NRC_INVALID_KEY,
-    NRC_REQUEST_OUT_OF_RANGE,
     NRC_ROUTINE_NOT_COMPLETE,
-    NRC_SECURITY_ACCESS_DENIED,
-    NRC_SERVICE_NOT_SUPPORTED,
-    NRC_SUBFUNCTION_NOT_SUPPORTED,
     PATCH_CONFIG_MAGICS,
     SESSION_DEFAULT,
     SESSION_ENGINEERING,
-    SESSION_EXTENDED,
     SESSION_NERS_PROG,
     SESSION_RAM_KERNEL,
     SH7058_CANONICAL_MSCF_ADDRS,
     SH7059_CANONICAL_MSCF_ADDRS,
     SID_DOWNLOAD,
-    SID_READ_DID,
     SID_READ_LOCAL_ID,
     SID_READ_MEM,
     SID_ROUTINE,
     SID_SECURITY,
     SID_SESSION,
-    SID_TESTER_PRESENT,
     STOCK_CAN_RPM_ID,
     STOCK_CAN_RPM_SCALE,
     CancelCheck,
@@ -102,9 +95,6 @@ from tools.hitachi_flasher.protocol_types import (
     VoltageCallback,
     VoltageReader,
     WriteMode,
-    _decode_ascii_clean,
-    _fsync_dir,
-    _mcu_for_rom_size,
     log,
     save_atomic_backup,
     validate_write_image,
@@ -114,7 +104,7 @@ from tools.hitachi_flasher.protocol_types import (
 class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin):
     """High-level native CAN flasher for Hitachi SH7058 and SH7059 ECUs."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         transport: PduTransport,
         *,
@@ -133,6 +123,14 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         self.last_battery_voltage_v: float | None = None
         self._can_vbat_supported: bool = True
 
+    @property
+    def clock(self) -> Callable[[], float]:
+        return self._clock
+
+    @property
+    def sleep(self) -> Callable[[float], None]:
+        return self._sleep
+
     # ------------------------------------------------------------------
     # Low-level PDU helpers
     # ------------------------------------------------------------------
@@ -147,9 +145,13 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         expected_sid = (pdu[0] + 0x40) & 0xFF
         if resp[0] != expected_sid:
             raise FlashProtocolError(
-                f"{context}: unexpected response SID 0x{resp[0]:02X} (expected 0x{expected_sid:02X}): {resp.hex()}"
+                f"{context}: unexpected response SID 0x{resp[0]:02X} "
+                f"(expected 0x{expected_sid:02X}): {resp.hex()}"
             )
         return resp
+
+    def enter_session(self, session: int, *, quiet: bool = False) -> None:
+        self._enter_session(session, quiet=quiet)
 
     def _enter_session(self, session: int, *, quiet: bool = False) -> None:
         resp = self._req(bytes((SID_SESSION, session & 0xFF)), context=f"10 {session:02X}")
@@ -228,7 +230,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
     # Public write / recovery entry points
     # ------------------------------------------------------------------
 
-    def write_rom(
+    def write_rom(  # noqa: PLR0913
         self,
         image: bytes | bytearray,
         *,
@@ -238,10 +240,10 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         cancel_check: CancelCheck | None = None,
         auto_cal_only: bool = False,
         baseline_image: bytes | bytearray | None = None,
-        rom_checksum_layout: Any = None,
+        rom_checksum_layout: object = None,
         allow_engine_running: bool = False,
     ) -> FlashWriteReport:
-        """Flash ROM via native low-ROM ``34 82`` (or auto-selected ``34 81`` Cal-Only when ``auto_cal_only=True``).
+        """Flash ROM via ``34 82`` (or auto-selected ``34 81`` Cal-Only when ``auto_cal_only``).
 
         When ``auto_cal_only=True`` and ``reference_image is None``, fast
         code-region probing (``probe_cal_only_eligible()``) is only performed
@@ -317,16 +319,18 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         return self._program_ners(
             image,
             mode=selected_mode,
-            reference_image=effective_reference,
-            extra_checksum_validator=extra_checksum_validator,
-            on_progress=on_progress,
-            cancel_check=cancel_check,
-            allow_engine_running=allow_engine_running,
-            _engine_checked=engine_checked,
-            _ident=pre_ident,
+            options=_NersProgramOptions(
+                reference_image=effective_reference,
+                extra_checksum_validator=extra_checksum_validator,
+                on_progress=on_progress,
+                cancel_check=cancel_check,
+                allow_engine_running=allow_engine_running,
+                engine_checked=engine_checked,
+                ident=pre_ident,
+            ),
         )
 
-    def write_calibrations(
+    def write_calibrations(  # noqa: PLR0913
         self,
         image: bytes | bytearray,
         *,
@@ -344,11 +348,13 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         return self._program_ners(
             image,
             mode="cal_only",
-            reference_image=reference_image,
-            extra_checksum_validator=extra_checksum_validator,
-            on_progress=on_progress,
-            cancel_check=cancel_check,
-            allow_engine_running=allow_engine_running,
+            options=_NersProgramOptions(
+                reference_image=reference_image,
+                extra_checksum_validator=extra_checksum_validator,
+                on_progress=on_progress,
+                cancel_check=cancel_check,
+                allow_engine_running=allow_engine_running,
+            ),
         )
 
     def recover_ecu(
@@ -370,18 +376,127 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         return self._program_ners(
             backup_image,
             mode="recovery",
-            reference_image=None,
-            extra_checksum_validator=extra_checksum_validator,
-            on_progress=on_progress,
-            cancel_check=cancel_check,
-            allow_engine_running=allow_engine_running,
+            options=_NersProgramOptions(
+                reference_image=None,
+                extra_checksum_validator=extra_checksum_validator,
+                on_progress=on_progress,
+                cancel_check=cancel_check,
+                allow_engine_running=allow_engine_running,
+            ),
         )
 
     # ------------------------------------------------------------------
     # Native CAN RAM-kernel upload & launch (10 FA -> 34 80 -> 31 82)
     # ------------------------------------------------------------------
 
-    def upload_ram_kernel(
+    def _upload_ram_kernel_chunk(self, addr: int, chunk: bytes) -> None:
+        step = len(chunk)
+        pdu = append_crc16_f0b8(
+            bytes(
+                (
+                    SID_DOWNLOAD,
+                    0x80,
+                    (addr >> 16) & 0xFF,
+                    (addr >> 8) & 0xFF,
+                    addr & 0xFF,
+                    step,
+                )
+            )
+            + chunk
+        )
+        last_err: Exception | None = None
+        for attempt in range(self.config.max_block_retries + 1):
+            try:
+                resp = self._req(pdu, context=f"34 80 0x{addr:08X}[{step}]")
+            except TransportDisconnectedError:
+                raise
+            except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
+                last_err = exc
+                if attempt >= self.config.max_block_retries:
+                    break
+                self.transport.flush()
+                continue
+            if len(resp) >= 2 and resp[1] == 0x02:
+                return
+            if len(resp) >= 2 and resp[1] == 0x0A:
+                last_err = FlashProtocolError(f"34 80 CRC error (74 0A) at 0x{addr:08X}")
+                if attempt >= self.config.max_block_retries:
+                    break
+                self.transport.flush()
+                continue
+            raise FlashProtocolError(f"34 80 failed at 0x{addr:08X}: {resp.hex()}")
+        raise FlashProtocolError(f"34 80 upload failed at 0x{addr:08X}: {last_err}") from last_err
+
+    def _poll_ram_kernel_launch(self, entry_vector: int) -> int:
+        deadline = self._clock() + self.config.verify_timeout_s
+        consecutive_timeouts = 0
+        while True:
+            if self._clock() >= deadline:
+                raise FlashProtocolError("31 82 RAM-kernel RIPEMD-160 check timed out")
+            if self.config.verify_poll_interval_s > 0:
+                self._sleep(self.config.verify_poll_interval_s)
+            try:
+                poll = self._req(bytes((SID_ROUTINE, 0x82, 0x01)), context="31 82 01 (launch)")
+                consecutive_timeouts = 0
+            except TransportDisconnectedError:
+                raise
+            except TransportTimeoutError as exc:
+                consecutive_timeouts += 1
+                if consecutive_timeouts > self.config.max_verify_poll_timeouts:
+                    raise FlashProtocolError(
+                        f"31 82 01 RAM-kernel launch lost contact after "
+                        f"{consecutive_timeouts} timeouts: {exc}"
+                    ) from exc
+                self.transport.flush()
+                continue
+            if len(poll) < 3 or poll[1] != 0x82:
+                raise FlashProtocolError(f"malformed 31 82 01 response: {poll.hex()}")
+            if poll[2] == 0x02:
+                log.info(
+                    "RAM-kernel RIPEMD-160 verified and launched (entry=0x%08X)",
+                    entry_vector,
+                )
+                return entry_vector
+            if poll[2] == 0x01:
+                continue
+            log.error("RAM-kernel RIPEMD-160 rejected (status=0x%02X)", poll[2])
+            raise FlashProtocolError(
+                f"ECU rejected RAM-kernel RIPEMD-160 with status 0x{poll[2]:02X}"
+            )
+
+    def _verify_and_launch_ram_kernel(self, entry_vector: int) -> int:
+        start_resp = self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00 (RIPEMD-160)")
+        if len(start_resp) < 3 or start_resp[1] != 0x82:
+            raise FlashProtocolError(f"malformed 31 82 00 response: {start_resp.hex()}")
+        if start_resp[2] == 0x02:
+            return entry_vector
+        if start_resp[2] != 0x01:
+            raise FlashProtocolError(
+                f"ECU rejected RAM-kernel RIPEMD-160 immediately with status 0x{start_resp[2]:02X}"
+            )
+        return self._poll_ram_kernel_launch(entry_vector)
+
+    def _upload_ram_kernel_body(
+        self,
+        raw: bytes,
+        *,
+        on_progress: ProgressCallback | None,
+        cancel_check: CancelCheck | None,
+    ) -> None:
+        chunk_max = max(1, min(0xF0, int(self.config.ram_kernel_chunk_size)))
+        done = 0
+        total = len(raw)
+        while done < total:
+            if cancel_check is not None and cancel_check():
+                raise FlashCancelledError(f"RAM-kernel upload cancelled at offset 0x{done:X}")
+            step = min(chunk_max, total - done)
+            addr = RAM_KERNEL_BASE + done
+            self._upload_ram_kernel_chunk(addr, raw[done : done + step])
+            done += step
+            if on_progress is not None:
+                on_progress(done, total, f"Uploading RAM kernel 0x{addr:08X}")
+
+    def upload_ram_kernel(  # noqa: PLR0913
         self,
         kernel_image: bytes | bytearray,
         *,
@@ -408,7 +523,8 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
             )
         if RAM_KERNEL_BASE + len(raw) > RAM_KERNEL_END:
             raise FlashSafetyViolationError(
-                f"RAM-kernel size {len(raw)} exceeds window 0x{RAM_KERNEL_BASE:08X}..0x{RAM_KERNEL_END:08X}"
+                f"RAM-kernel size {len(raw)} exceeds window "
+                f"0x{RAM_KERNEL_BASE:08X}..0x{RAM_KERNEL_END:08X}"
             )
         if cancel_check is not None and cancel_check():
             raise FlashCancelledError("RAM-kernel upload cancelled before session entry")
@@ -421,112 +537,13 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         self._enter_session(SESSION_RAM_KERNEL)
         try:
             self._unlock_security(seed_sub=0xFA, key_sub=0xFB, a_val=a_val, c_val=c_val)
-
-            chunk_max = max(1, min(0xF0, int(self.config.ram_kernel_chunk_size)))
-            done = 0
-            total = len(raw)
-            while done < total:
-                if cancel_check is not None and cancel_check():
-                    raise FlashCancelledError(f"RAM-kernel upload cancelled at offset 0x{done:X}")
-                step = min(chunk_max, total - done)
-                addr = RAM_KERNEL_BASE + done
-                pdu = append_crc16_f0b8(
-                    bytes(
-                        (
-                            SID_DOWNLOAD,
-                            0x80,
-                            (addr >> 16) & 0xFF,
-                            (addr >> 8) & 0xFF,
-                            addr & 0xFF,
-                            step,
-                        )
-                    )
-                    + raw[done : done + step]
-                )
-                ok_chunk = False
-                last_err: Exception | None = None
-                for attempt in range(self.config.max_block_retries + 1):
-                    try:
-                        resp = self._req(pdu, context=f"34 80 0x{addr:08X}[{step}]")
-                    except TransportDisconnectedError:
-                        raise
-                    except (TransportTimeoutError, TransportError, FlashProtocolError) as exc:
-                        last_err = exc
-                        if attempt >= self.config.max_block_retries:
-                            break
-                        self.transport.flush()
-                        continue
-                    if len(resp) >= 2 and resp[1] == 0x02:
-                        ok_chunk = True
-                        break
-                    if len(resp) >= 2 and resp[1] == 0x0A:
-                        last_err = FlashProtocolError(f"34 80 CRC error (74 0A) at 0x{addr:08X}")
-                        if attempt >= self.config.max_block_retries:
-                            break
-                        self.transport.flush()
-                        continue
-                    raise FlashProtocolError(f"34 80 failed at 0x{addr:08X}: {resp.hex()}")
-                if not ok_chunk:
-                    raise FlashProtocolError(
-                        f"34 80 upload failed at 0x{addr:08X}: {last_err}"
-                    ) from last_err
-                done += step
-                if on_progress is not None:
-                    on_progress(done, total, f"Uploading RAM kernel 0x{addr:08X}")
-
-            # Trigger RIPEMD-160 check and jump (31 82 00 -> 31 82 01).
-            start_resp = self._req(
-                bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00 (RIPEMD-160)"
-            )
-            if len(start_resp) < 3 or start_resp[1] != 0x82:
-                raise FlashProtocolError(f"malformed 31 82 00 response: {start_resp.hex()}")
-            if start_resp[2] == 0x02:
-                return entry_vector
-            if start_resp[2] != 0x01:
-                raise FlashProtocolError(
-                    f"ECU rejected RAM-kernel RIPEMD-160 immediately with status 0x{start_resp[2]:02X}"
-                )
-            deadline = self._clock() + self.config.verify_timeout_s
-            consecutive_timeouts = 0
-            while True:
-                if self._clock() >= deadline:
-                    raise FlashProtocolError("31 82 RAM-kernel RIPEMD-160 check timed out")
-                if self.config.verify_poll_interval_s > 0:
-                    self._sleep(self.config.verify_poll_interval_s)
-                try:
-                    poll = self._req(bytes((SID_ROUTINE, 0x82, 0x01)), context="31 82 01 (launch)")
-                    consecutive_timeouts = 0
-                except TransportDisconnectedError:
-                    raise
-                except TransportTimeoutError as exc:
-                    consecutive_timeouts += 1
-                    if consecutive_timeouts > self.config.max_verify_poll_timeouts:
-                        raise FlashProtocolError(
-                            f"31 82 01 RAM-kernel launch lost contact after {consecutive_timeouts} timeouts: {exc}"
-                        ) from exc
-                    self.transport.flush()
-                    continue
-                if len(poll) >= 3 and poll[1] == 0x82:
-                    if poll[2] == 0x02:
-                        log.info(
-                            "RAM-kernel RIPEMD-160 verified and launched (entry=0x%08X)",
-                            entry_vector,
-                        )
-                        return entry_vector
-                    if poll[2] == 0x01:
-                        continue
-                    log.error("RAM-kernel RIPEMD-160 rejected (status=0x%02X)", poll[2])
-                    raise FlashProtocolError(
-                        f"ECU rejected RAM-kernel RIPEMD-160 with status 0x{poll[2]:02X}"
-                    )
-                raise FlashProtocolError(f"malformed 31 82 01 response: {poll.hex()}")
+            self._upload_ram_kernel_body(raw, on_progress=on_progress, cancel_check=cancel_check)
+            return self._verify_and_launch_ram_kernel(entry_vector)
         except Exception as exc:
             # RAM-kernel upload does not modify flash; exit 10 FA cleanly via WDT reset.
             if not isinstance(exc, TransportDisconnectedError):
-                try:
+                with contextlib.suppress(FlashProtocolError, TransportError):
                     self._enter_session(SESSION_DEFAULT)
-                except (FlashProtocolError, TransportError):
-                    pass
             raise
 
 

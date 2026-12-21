@@ -249,9 +249,9 @@ _CANDLELIGHT_EXPORTS = frozenset(
 )
 
 
-def __getattr__(name: str):
+def __getattr__(name: str) -> object:
     if name in _CANDLELIGHT_EXPORTS:
-        from tools.hitachi_flasher import candlelight_isotp as _candlelight_isotp
+        from tools.hitachi_flasher import candlelight_isotp as _candlelight_isotp  # noqa: PLC0415
 
         value = getattr(_candlelight_isotp, name)
         globals()[name] = value

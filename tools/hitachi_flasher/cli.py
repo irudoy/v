@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import logging
 import sys
 import time
-from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from tools.hitachi_flasher.isotp import (
     DEFAULT_RX_ID,
@@ -26,6 +28,18 @@ from tools.hitachi_flasher.protocol import (
     validate_write_image,
 )
 from tools.hitachi_flasher.simulator import HitachiEcuSimulator, build_synthetic_rom
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+
+log = logging.getLogger("hitachi_flasher.cli")
+
+
+@dataclass(frozen=True)
+class _CliLocalInputs:
+    target_bytes: bytes | None = None
+    ref_bytes: bytes | None = None
+    backup_path: Path | None = None
 
 
 def _make_progress_printer(
@@ -69,7 +83,8 @@ def _make_progress_printer(
             eta_s = (total - done) / (done / elapsed) if done > 0 and done < total else 0.0
             eta_str = f" ETA {eta_s:.0f}s" if done > 0 and done < total else ""
             print(
-                f"\r[{label}] {pct:3d}% ({done}/{total} B, {rate_kib:.2f} KiB/s{eta_str}{_vbat_tag()}) {msg}",
+                f"\r[{label}] {pct:3d}% ({done}/{total} B, {rate_kib:.2f} KiB/s"
+                f"{eta_str}{_vbat_tag()}) {msg}",
                 end="",
                 file=sys.stderr,
                 flush=True,
@@ -87,7 +102,8 @@ def _make_voltage_watcher(warn_v: float) -> Callable[[float, str], None]:
         if voltage < warn_v and not warned_low[0]:
             warned_low[0] = True
             print(
-                f"\n[WARN] ECU battery voltage {voltage:.2f}V is below recommended {warn_v:.2f}V (stage={stage})",
+                f"\n[WARN] ECU battery voltage {voltage:.2f}V is below recommended "
+                f"{warn_v:.2f}V (stage={stage})",
                 file=sys.stderr,
                 flush=True,
             )
@@ -194,7 +210,10 @@ def _open_flasher(args: argparse.Namespace) -> tuple[HitachiCanFlasher, Callable
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m tools.hitachi_flasher",
-        description="Hitachi SH7058/SH7059 Native CAN Flasher (10 FB / 0x23 read, 10 85 / 34 81-82 write & recovery)",
+        description=(
+            "Hitachi SH7058/SH7059 Native CAN Flasher "
+            "(10 FB / 0x23 read, 10 85 / 34 81-82 write & recovery)"
+        ),
     )
     parser.add_argument(
         "--interface",
@@ -204,7 +223,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--channel",
         default=None,
-        help="python-can channel (default: 0 for gs_usb/candlelight-isotp, can0 for socketcan, PCAN_USBBUS1 for pcan)",
+        help=(
+            "python-can channel (default: 0 for gs_usb/candlelight-isotp, "
+            "can0 for socketcan, PCAN_USBBUS1 for pcan)"
+        ),
     )
     parser.add_argument(
         "--bitrate", type=int, default=500_000, help="CAN bitrate (default: 500000)"
@@ -283,7 +305,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_write.add_argument(
         "--overwrite-backup",
         action="store_true",
-        help="Allow overwriting an existing --backup file (disabled by default to protect stock dumps)",
+        help="Allow overwriting existing --backup file (disabled by default to keep stock dumps)",
     )
     p_write.add_argument(
         "--skip-backup",
@@ -292,19 +314,22 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p_write.add_argument(
         "--reference",
-        help="Existing local ECU dump used as reference for --cal-only / low-ROM check when --skip-backup is set",
+        help=(
+            "Existing local ECU dump used as reference for --cal-only / low-ROM check "
+            "when --skip-backup is set"
+        ),
     )
     p_write.add_argument(
         "--min-voltage",
         type=float,
         default=HitachiFlasherConfig.min_battery_voltage_v,
-        help="Minimum ECU battery voltage (V) required before erase/write (0 disables check; default: 11.0)",
+        help="Minimum ECU battery voltage (V) before erase/write (0 disables; default: 11.0)",
     )
     p_write.add_argument(
         "--max-voltage",
         type=float,
         default=HitachiFlasherConfig.max_battery_voltage_v,
-        help="Maximum ECU battery voltage (V) allowed before erase/write (0 disables check; default: 15.5)",
+        help="Maximum ECU battery voltage (V) before erase/write (0 disables; default: 15.5)",
     )
 
     p_rec = sub.add_parser(
@@ -320,16 +345,256 @@ def build_parser() -> argparse.ArgumentParser:
         "--min-voltage",
         type=float,
         default=HitachiFlasherConfig.min_battery_voltage_v,
-        help="Minimum ECU battery voltage (V) required when measurable (0 disables check; default: 11.0)",
+        help="Minimum ECU battery voltage (V) when measurable (0 disables; default: 11.0)",
     )
     p_rec.add_argument(
         "--max-voltage",
         type=float,
         default=HitachiFlasherConfig.max_battery_voltage_v,
-        help="Maximum ECU battery voltage (V) allowed when measurable (0 disables check; default: 15.5)",
+        help="Maximum ECU battery voltage (V) when measurable (0 disables; default: 15.5)",
     )
 
     return parser
+
+
+def _preflight_write_cli(args: argparse.Namespace) -> tuple[int, _CliLocalInputs]:
+    backup_path: Path | None = None
+    if not args.dry_run:
+        if not args.allow_write:
+            print(
+                "Refusing live write without --allow-write (use --dry-run to validate only).",
+                file=sys.stderr,
+            )
+            return 3, _CliLocalInputs()
+        if not args.skip_backup and not args.backup:
+            print(
+                "Refusing live write without --backup <path> "
+                "(pass --skip-backup to explicitly bypass).",
+                file=sys.stderr,
+            )
+            return 3, _CliLocalInputs()
+        if args.backup and not args.skip_backup:
+            backup_path = Path(args.backup)
+            if not args.overwrite_backup and (backup_path.exists() or backup_path.is_symlink()):
+                print(
+                    f"Refusing to overwrite existing backup file {backup_path} "
+                    "(choose a new path or pass --overwrite-backup).",
+                    file=sys.stderr,
+                )
+                return 3, _CliLocalInputs()
+    target_bytes = Path(args.image).read_bytes()
+    ref_bytes = Path(args.reference).read_bytes() if args.reference else None
+    mode = "cal_only" if args.cal_only else "full"
+    pre_mode = mode if (ref_bytes is not None or args.dry_run) else "full"
+    validate_write_image(target_bytes, expected_size=None, mode=pre_mode, reference_image=ref_bytes)
+    return 0, _CliLocalInputs(
+        target_bytes=target_bytes, ref_bytes=ref_bytes, backup_path=backup_path
+    )
+
+
+def _preflight_local_inputs(args: argparse.Namespace) -> tuple[int, _CliLocalInputs]:
+    try:
+        if args.command == "verify":
+            return 0, _CliLocalInputs(target_bytes=Path(args.image).read_bytes())
+        if args.command == "write":
+            return _preflight_write_cli(args)
+        if args.command == "recover":
+            if not args.allow_write:
+                print("Refusing live recovery write without --allow-write.", file=sys.stderr)
+                return 3, _CliLocalInputs()
+            target_bytes = Path(args.backup_image).read_bytes()
+            validate_write_image(target_bytes, expected_size=None, mode="recovery")
+            return 0, _CliLocalInputs(target_bytes=target_bytes)
+    except (FlashProtocolError, OSError) as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        return 1, _CliLocalInputs()
+    return 0, _CliLocalInputs()
+
+
+def _cmd_ident(flasher: HitachiCanFlasher) -> int:
+    ident = flasher.identify()
+    print(f"Part Number : {ident.part_number or '(unavailable)'}")
+    print(f"ROM ID      : {ident.rom_id or '(unknown)'}")
+    print(f"Cal ID      : {ident.cal_id or '(unavailable)'}")
+    print(f"HW ID       : {ident.hw_id or '(unavailable)'}")
+    print(f"MCU / Size  : {ident.mcu or '?'} (0x{ident.rom_size:X})")
+    bl_status = (
+        "YES (stuck in low-ROM - recovery needed)" if ident.in_bootloader else "NO (application)"
+    )
+    print(f"Bootloader  : {bl_status}")
+    if ident.battery_voltage_v is not None:
+        low_note = (
+            f" [LOW < {flasher.config.warn_battery_voltage_v:.2f} V]"
+            if ident.battery_voltage_v < flasher.config.warn_battery_voltage_v
+            else ""
+        )
+        print(f"Battery     : {ident.battery_voltage_v:.2f} V{low_note}")
+    if ident.key32_5fe0 is not None:
+        print(f"Key32 @5FE0 : 0x{ident.key32_5fe0:08X}")
+    if ident.sec27_a_6f2e is not None:
+        print(f"Sec27 a     : 0x{ident.sec27_a_6f2e:04X}")
+    if ident.sec27_c_ners is not None:
+        print(f"Sec27 c NERS: 0x{ident.sec27_c_ners:04X}")
+    return 0
+
+
+def _cmd_verify(
+    flasher: HitachiCanFlasher,
+    target_bytes: bytes,
+    get_v: Callable[[], float | None],
+) -> int:
+    ident = flasher.identify()
+    if ident.in_bootloader:
+        raise FlashSafetyViolationError(
+            "ECU is in low-ROM bootloader mode where SID 0x23 verify is unavailable; use recover"
+        )
+    if ident.rom_size > 0 and ident.rom_size != len(target_bytes):
+        raise FlashSafetyViolationError(
+            f"image size 0x{len(target_bytes):X} does not match ECU ROM size 0x{ident.rom_size:X}"
+        )
+    ecu = flasher.read_rom(
+        rom_size=ident.rom_size or len(target_bytes),
+        on_progress=_make_progress_printer("VERIFY", get_voltage=get_v),
+    )
+    if ecu == target_bytes:
+        digest = hashlib.sha256(target_bytes).hexdigest()
+        print(f"MATCH: {len(target_bytes)} bytes identical (sha256={digest})")
+        return 0
+    diffs = sum(1 for a, b in zip(ecu, target_bytes, strict=False) if a != b) + abs(
+        len(ecu) - len(target_bytes)
+    )
+    print(f"MISMATCH: {diffs} differing byte(s)", file=sys.stderr)
+    return 2
+
+
+def _cmd_write(
+    flasher: HitachiCanFlasher,
+    args: argparse.Namespace,
+    inputs: _CliLocalInputs,
+    get_v: Callable[[], float | None],
+) -> int:
+    if inputs.target_bytes is None:
+        raise FlashProtocolError("target image missing for write command")
+    target_bytes = inputs.target_bytes
+    mode = "cal_only" if args.cal_only else "full"
+    ident = flasher.identify()
+    if ident.in_bootloader:
+        raise FlashSafetyViolationError(
+            "ECU is in low-ROM bootloader mode (previous flash likely interrupted); "
+            "use the 'recover' command with a known-good backup image"
+        )
+    expected = ident.rom_size if ident.rom_size > 0 else None
+    pre_mode = mode if (inputs.ref_bytes is not None or args.dry_run) else "full"
+    sha, key32, _, _ = validate_write_image(
+        target_bytes, expected_size=expected, mode=pre_mode, reference_image=inputs.ref_bytes
+    )
+    if ident.key32_5fe0 is not None and ident.key32_5fe0 != key32:
+        raise FlashSafetyViolationError(
+            f"key32 mismatch: image=0x{key32:08X} != ecu=0x{ident.key32_5fe0:08X}"
+        )
+    flasher.check_battery_voltage_for_write(ident.battery_voltage_v)
+    if args.dry_run:
+        v_tag = (
+            f" vbat={ident.battery_voltage_v:.2f}V" if ident.battery_voltage_v is not None else ""
+        )
+        print(
+            f"DRY-RUN OK ({mode}): size=0x{len(target_bytes):X} "
+            f"key32=0x{key32:08X}{v_tag} sha256={sha}"
+        )
+        return 0
+
+    reference: bytes | None = inputs.ref_bytes
+    if not args.skip_backup or (args.cal_only and reference is None):
+        reference = flasher.read_rom(
+            rom_size=ident.rom_size or len(target_bytes),
+            on_progress=_make_progress_printer("BACKUP", get_voltage=get_v),
+        )
+        if inputs.backup_path is not None:
+            bpath, bsha = save_atomic_backup(
+                reference,
+                inputs.backup_path,
+                overwrite=bool(args.overwrite_backup),
+            )
+            print(f"Backup saved to {bpath} (sha256={bsha})")
+
+    if args.cal_only:
+        if reference is None:
+            raise FlashSafetyViolationError("calibration-only write requires a reference image")
+        report = flasher.write_calibrations(
+            target_bytes,
+            reference_image=reference,
+            on_progress=_make_progress_printer("WRITE-CAL", get_voltage=get_v),
+        )
+    else:
+        report = flasher.write_rom(
+            target_bytes,
+            reference_image=reference,
+            on_progress=_make_progress_printer("WRITE", get_voltage=get_v),
+        )
+    print(report.detail)
+    return 0
+
+
+def _cmd_read(
+    flasher: HitachiCanFlasher,
+    args: argparse.Namespace,
+    get_v: Callable[[], float | None],
+) -> int:
+    data = flasher.read_rom(
+        rom_size=args.rom_size,
+        on_progress=_make_progress_printer("READ", get_voltage=get_v),
+        use_ram_kernel=not bool(args.legacy_read),
+    )
+    out_path, sha = save_atomic_backup(data, Path(args.output))
+    print(f"Saved {len(data)} bytes to {out_path} (sha256={sha})")
+    return 0
+
+
+def _cmd_read_eeprom(
+    flasher: HitachiCanFlasher,
+    args: argparse.Namespace,
+    get_v: Callable[[], float | None],
+) -> int:
+    data = flasher.read_eeprom(on_progress=_make_progress_printer("EEPROM", get_voltage=get_v))
+    out_path, sha = save_atomic_backup(data, Path(args.output))
+    print(f"Saved {len(data)} bytes EEPROM mirror to {out_path} (sha256={sha})")
+    return 0
+
+
+def _dispatch_command(
+    parser: argparse.ArgumentParser,
+    args: argparse.Namespace,
+    flasher: HitachiCanFlasher,
+    inputs: _CliLocalInputs,
+) -> int:
+    def _get_v() -> float | None:
+        return flasher.last_battery_voltage_v
+
+    rc = 2
+    if args.command == "ident":
+        rc = _cmd_ident(flasher)
+    elif args.command == "read":
+        rc = _cmd_read(flasher, args, _get_v)
+    elif args.command == "read-eeprom":
+        rc = _cmd_read_eeprom(flasher, args, _get_v)
+    elif args.command == "verify":
+        if inputs.target_bytes is None:
+            raise FlashProtocolError("target image missing for verify command")
+        rc = _cmd_verify(flasher, inputs.target_bytes, _get_v)
+    elif args.command == "write":
+        rc = _cmd_write(flasher, args, inputs, _get_v)
+    elif args.command == "recover":
+        if inputs.target_bytes is None:
+            raise FlashProtocolError("backup image missing for recover command")
+        report = flasher.recover_ecu(
+            inputs.target_bytes,
+            on_progress=_make_progress_printer("RECOVER", get_voltage=_get_v),
+        )
+        print(report.detail)
+        rc = 0
+    else:
+        parser.error(f"unknown command: {args.command}")
+    return rc
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -337,202 +602,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     # Validate CLI flags and local files BEFORE opening the CAN interface.
-    target_bytes: bytes | None = None
-    ref_bytes: bytes | None = None
-    backup_path: Path | None = None
-    try:
-        if args.command == "verify":
-            target_bytes = Path(args.image).read_bytes()
-        elif args.command == "write":
-            if not args.dry_run:
-                if not args.allow_write:
-                    print(
-                        "Refusing live write without --allow-write (use --dry-run to validate only).",
-                        file=sys.stderr,
-                    )
-                    return 3
-                if not args.skip_backup and not args.backup:
-                    print(
-                        "Refusing live write without --backup <path> (pass --skip-backup to explicitly bypass).",
-                        file=sys.stderr,
-                    )
-                    return 3
-                if args.backup and not args.skip_backup:
-                    backup_path = Path(args.backup)
-                    if not args.overwrite_backup and (
-                        backup_path.exists() or backup_path.is_symlink()
-                    ):
-                        print(
-                            f"Refusing to overwrite existing backup file {backup_path} "
-                            "(choose a new path or pass --overwrite-backup).",
-                            file=sys.stderr,
-                        )
-                        return 3
-            target_bytes = Path(args.image).read_bytes()
-            if args.reference:
-                ref_bytes = Path(args.reference).read_bytes()
-            mode = "cal_only" if args.cal_only else "full"
-            pre_mode = mode if (ref_bytes is not None or args.dry_run) else "full"
-            validate_write_image(
-                target_bytes, expected_size=None, mode=pre_mode, reference_image=ref_bytes
-            )
-        elif args.command == "recover":
-            if not args.allow_write:
-                print("Refusing live recovery write without --allow-write.", file=sys.stderr)
-                return 3
-            target_bytes = Path(args.backup_image).read_bytes()
-            validate_write_image(target_bytes, expected_size=None, mode="recovery")
-    except (FlashProtocolError, OSError) as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        return 1
+    rc, inputs = _preflight_local_inputs(args)
+    if rc != 0:
+        return rc
 
     close_fn: Callable[[], None] | None = None
     try:
         flasher, close_fn = _open_flasher(args)
-        get_v = lambda: flasher.last_battery_voltage_v  # noqa: E731
-        if args.command == "ident":
-            ident = flasher.identify()
-            print(f"Part Number : {ident.part_number or '(unavailable)'}")
-            print(f"ROM ID      : {ident.rom_id or '(unknown)'}")
-            print(f"Cal ID      : {ident.cal_id or '(unavailable)'}")
-            print(f"HW ID       : {ident.hw_id or '(unavailable)'}")
-            print(f"MCU / Size  : {ident.mcu or '?'} (0x{ident.rom_size:X})")
-            print(
-                f"Bootloader  : {'YES (stuck in low-ROM - recovery needed)' if ident.in_bootloader else 'NO (application)'}"
-            )
-            if ident.battery_voltage_v is not None:
-                low_note = (
-                    f" [LOW < {flasher.config.warn_battery_voltage_v:.2f} V]"
-                    if ident.battery_voltage_v < flasher.config.warn_battery_voltage_v
-                    else ""
-                )
-                print(f"Battery     : {ident.battery_voltage_v:.2f} V{low_note}")
-            if ident.key32_5fe0 is not None:
-                print(f"Key32 @5FE0 : 0x{ident.key32_5fe0:08X}")
-            if ident.sec27_a_6f2e is not None:
-                print(f"Sec27 a     : 0x{ident.sec27_a_6f2e:04X}")
-            if ident.sec27_c_ners is not None:
-                print(f"Sec27 c NERS: 0x{ident.sec27_c_ners:04X}")
-            return 0
-
-        if args.command == "read":
-            data = flasher.read_rom(
-                rom_size=args.rom_size,
-                on_progress=_make_progress_printer("READ", get_voltage=get_v),
-                use_ram_kernel=not bool(args.legacy_read),
-            )
-            out_path, sha = save_atomic_backup(data, Path(args.output))
-            print(f"Saved {len(data)} bytes to {out_path} (sha256={sha})")
-            return 0
-
-        if args.command == "read-eeprom":
-            data = flasher.read_eeprom(
-                on_progress=_make_progress_printer("EEPROM", get_voltage=get_v)
-            )
-            out_path, sha = save_atomic_backup(data, Path(args.output))
-            print(f"Saved {len(data)} bytes EEPROM mirror to {out_path} (sha256={sha})")
-            return 0
-
-        if args.command == "verify":
-            assert target_bytes is not None
-            ident = flasher.identify()
-            if ident.in_bootloader:
-                raise FlashSafetyViolationError(
-                    "ECU is in low-ROM bootloader mode where SID 0x23 verify is unavailable; use recover"
-                )
-            if ident.rom_size > 0 and ident.rom_size != len(target_bytes):
-                raise FlashSafetyViolationError(
-                    f"image size 0x{len(target_bytes):X} does not match ECU ROM size 0x{ident.rom_size:X}"
-                )
-            ecu = flasher.read_rom(
-                rom_size=ident.rom_size or len(target_bytes),
-                on_progress=_make_progress_printer("VERIFY", get_voltage=get_v),
-            )
-            if ecu == target_bytes:
-                print(
-                    f"MATCH: {len(target_bytes)} bytes identical (sha256={hashlib.sha256(target_bytes).hexdigest()})"
-                )
-                return 0
-            diffs = sum(1 for a, b in zip(ecu, target_bytes) if a != b) + abs(
-                len(ecu) - len(target_bytes)
-            )
-            print(f"MISMATCH: {diffs} differing byte(s)", file=sys.stderr)
-            return 2
-
-        if args.command == "write":
-            assert target_bytes is not None
-            mode = "cal_only" if args.cal_only else "full"
-            ident = flasher.identify()
-            if ident.in_bootloader:
-                raise FlashSafetyViolationError(
-                    "ECU is in low-ROM bootloader mode (previous flash likely interrupted); "
-                    "use the 'recover' command with a known-good backup image"
-                )
-            expected = ident.rom_size if ident.rom_size > 0 else None
-            pre_mode = mode if (ref_bytes is not None or args.dry_run) else "full"
-            sha, key32, _, _ = validate_write_image(
-                target_bytes, expected_size=expected, mode=pre_mode, reference_image=ref_bytes
-            )
-            if ident.key32_5fe0 is not None and ident.key32_5fe0 != key32:
-                raise FlashSafetyViolationError(
-                    f"key32 mismatch: image=0x{key32:08X} != ecu=0x{ident.key32_5fe0:08X}"
-                )
-            flasher._check_battery_voltage_for_write(ident.battery_voltage_v)
-            if args.dry_run:
-                v_tag = (
-                    f" vbat={ident.battery_voltage_v:.2f}V"
-                    if ident.battery_voltage_v is not None
-                    else ""
-                )
-                print(
-                    f"DRY-RUN OK ({mode}): size=0x{len(target_bytes):X} key32=0x{key32:08X}{v_tag} sha256={sha}"
-                )
-                return 0
-
-            reference: bytes | None = ref_bytes
-            if not args.skip_backup or (args.cal_only and reference is None):
-                reference = flasher.read_rom(
-                    rom_size=ident.rom_size or len(target_bytes),
-                    on_progress=_make_progress_printer("BACKUP", get_voltage=get_v),
-                )
-                if backup_path is not None:
-                    bpath, bsha = save_atomic_backup(
-                        reference,
-                        backup_path,
-                        overwrite=bool(args.overwrite_backup),
-                    )
-                    print(f"Backup saved to {bpath} (sha256={bsha})")
-
-            if args.cal_only:
-                assert reference is not None
-                report = flasher.write_calibrations(
-                    target_bytes,
-                    reference_image=reference,
-                    on_progress=_make_progress_printer("WRITE-CAL", get_voltage=get_v),
-                )
-            else:
-                report = flasher.write_rom(
-                    target_bytes,
-                    reference_image=reference,
-                    on_progress=_make_progress_printer("WRITE", get_voltage=get_v),
-                )
-            print(report.detail)
-            return 0
-
-        if args.command == "recover":
-            assert target_bytes is not None
-            report = flasher.recover_ecu(
-                target_bytes, on_progress=_make_progress_printer("RECOVER", get_voltage=get_v)
-            )
-            print(report.detail)
-            return 0
-
-        parser.error(f"unknown command: {args.command}")
-        return 2
+        result = _dispatch_command(parser, args, flasher, inputs)
     except FlashWriteInterruptedError as exc:
         print(
             f"WRITE INTERRUPTED during {exc.phase} (bytes_written={exc.bytes_written}, "
-            f"last_addr=0x{exc.last_address:06X}, ecu_in_bootloader={exc.ecu_in_bootloader}): {exc}",
+            f"last_addr=0x{exc.last_address:06X}, "
+            f"ecu_in_bootloader={exc.ecu_in_bootloader}): {exc}",
             file=sys.stderr,
         )
         return 4
@@ -545,12 +627,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     except (TransportError, OSError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 1
+    else:
+        return result
     finally:
         if close_fn is not None:
             try:
                 close_fn()
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001
+                log.debug("transport close failed: %s", exc)
 
 
 if __name__ == "__main__":

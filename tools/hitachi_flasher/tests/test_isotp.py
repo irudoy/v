@@ -1,15 +1,14 @@
-"""ISO 15765-2 framing, Flow Control, NRC 0x78, and timeout tests for ``tools.hitachi_flasher.isotp``."""
+"""ISO 15765-2 framing, Flow Control, NRC 0x78, and timeout tests for ``hitachi_flasher.isotp``."""
 
 from __future__ import annotations
 
 from collections import deque
+from typing import TYPE_CHECKING
 
 import pytest
 
 from tools.hitachi_flasher.isotp import (
     DEFAULT_RX_ID,
-    DEFAULT_TX_ID,
-    FS_OVERFLOW,
     FS_WAIT,
     CanFrame,
     IsoTpTransport,
@@ -21,6 +20,9 @@ from tools.hitachi_flasher.isotp import (
     parse_st_min_s,
 )
 from tools.hitachi_flasher.simulator import FaultScript, HitachiEcuSimulator, build_synthetic_rom
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class _ScriptedBus:
@@ -43,7 +45,7 @@ class _ScriptedBus:
         return None
 
 
-def _fast_clock() -> callable:
+def _fast_clock() -> Callable[[], float]:
     t = [0.0]
 
     def _clk() -> float:
@@ -174,7 +176,7 @@ def test_isotp_ignores_stale_non_fc_extended_id_and_rejects_truncated_frames() -
 
 
 def test_isotp_recv_ignores_stale_cf_fc_and_caps_nrc78_deadline() -> None:
-    # Stale CF and FC before a valid SF, and stray FC mid-multi-frame RX are ignored per ISO 15765-2.
+    # Stale CF and FC before a valid SF, and stray FC mid-MF RX, are ignored per ISO 15765-2.
     stale_bus = _ScriptedBus(
         [
             CanFrame(DEFAULT_RX_ID, pad_frame(b"\x21\xaa\xbb\xcc\xdd\xee\xff\x00")),  # stale CF

@@ -10,11 +10,10 @@ import hashlib
 import sys
 import time
 import weakref
-from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from nulz.sdk import (
+from nulz.sdk import (  # ty: ignore[import-not-found]
     FlashCapabilities,
     FlashEcuIdentity,
     FlashResult,
@@ -23,18 +22,22 @@ from nulz.sdk import (
     TransportConnection,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Generator, Iterable
+    from types import ModuleType
+
 _NULZ_ENV_REFS = (
     sys.modules.get("nulz.sdk"),
     sys.modules.get("nulz.protocols.uds"),
     sys.modules.get("nulz.transport.isotp"),
 )
 for _sub in ("kwp2000_kline", "flashers_tcm", "flashers_hitachi_support"):
-    _full = f"{__package__}.{_sub}" if __package__ else _sub
+    _full = f"{__package__}.{_sub}" if (__package__ is not None and __package__) else _sub
     _mod = sys.modules.get(_full)
     if _mod is not None and getattr(_mod, "_NULZ_ENV_REFS", _NULZ_ENV_REFS) != _NULZ_ENV_REFS:
         sys.modules.pop(_full, None)
 
-from .flashers_hitachi_support import (
+from .flashers_hitachi_support import (  # noqa: E402
     _AUTO_BLOCK_SIZE,
     _AUTO_CAL_BLOCK_INDICES,
     _EXPLICIT_CAL_BLOCK_INDICES,
@@ -56,7 +59,7 @@ from .flashers_hitachi_support import (
     _NulzIsoTpAdapter,
     ensure_hitachi_flasher_log_bridge,
 )
-from .flashers_tcm import (
+from .flashers_tcm import (  # noqa: E402
     _AT_IK2_TIMING_SET_PDU,
     MPC555_APP_START,
     MPC555_BAUD_IDS,
@@ -77,7 +80,7 @@ from .flashers_tcm import (
     crc16_xmodem,
     verify_mpc555_image_checksums,
 )
-from .kwp2000_kline import (
+from .kwp2000_kline import (  # noqa: E402
     KWP_INIT_BAUDRATE,
     KWP_NRC_RESPONSE_PENDING,
     KWP_SESSION_DEFAULT,
@@ -97,6 +100,29 @@ from .kwp2000_kline import (
     _encode_kwp2000_frame,
     _kwp_checksum,
 )
+
+
+def _wrap_voltage_reader(raw_reader: object) -> Callable[[], float | None] | None:
+    if not callable(raw_reader):
+        return None
+
+    def _read() -> float | None:
+        val = raw_reader()
+        return float(val) if isinstance(val, (int, float)) else None
+
+    return _read
+
+
+def _flash_error_result(exc: Exception) -> FlashResult:
+    interrupted_bytes = getattr(exc, "bytes_written", 0)
+    if isinstance(interrupted_bytes, int) and interrupted_bytes > 0:
+        return FlashResult(
+            ok=False,
+            bytes_transferred=interrupted_bytes,
+            detail=str(exc),
+            ecu_modified=True,
+        )
+    return FlashResult(ok=False, detail=str(exc), ecu_modified=False)
 
 
 class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
@@ -175,29 +201,36 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             eeprom_description="4 KB ST M95320 Serial EEPROM (10 FA RAM-kernel)",
             supports_reboot=True,
             notes=(
-                "Native Hitachi CAN protocol (10 FA fast RAM-kernel ROM/EEPROM read + 10 FB / 0x23 fallback, "
-                "10 85 / 34 81-82 write & low-ROM recovery)."
+                "Native Hitachi CAN protocol (10 FA fast RAM-kernel ROM/EEPROM read + "
+                "10 FB / 0x23 fallback, 10 85 / 34 81-82 write & low-ROM recovery)."
                 if self.config.hardware_qualified
-                else "Native Hitachi CAN protocol (read-only by default; hardware qualification required for live write)."
+                else (
+                    "Native Hitachi CAN protocol (read-only by default; "
+                    "hardware qualification required for live write)."
+                )
             ),
         )
 
-    def _flasher_config(self, hf: Any) -> Any:
-        return self.config.flasher if self.config.flasher is not None else hf.HitachiFlasherConfig()
+    def _flasher_config(self, hf: ModuleType) -> object:
+        hf_mod: Any = hf
+        return (
+            self.config.flasher
+            if self.config.flasher is not None
+            else hf_mod.HitachiFlasherConfig()
+        )
 
-    def _build_flasher(self, connection: Any, hf: Any) -> Any:
-        if isinstance(connection, hf.HitachiCanFlasher):
+    def _build_flasher(self, connection: object, hf: ModuleType) -> object:
+        hf_mod: Any = hf
+        if isinstance(connection, hf_mod.HitachiCanFlasher):
             return connection
         voltage_reader: Callable[[], float | None] | None = None
-        if isinstance(connection, hf.PduTransport):
+        if isinstance(connection, hf_mod.PduTransport):
             transport = connection
         elif isinstance(connection, IsoTpRequestClient):
             transport = _NulzIsoTpAdapter(connection, hf)
-            read_vbatt = getattr(
-                getattr(connection, "connection", None), "read_battery_voltage", None
+            voltage_reader = _wrap_voltage_reader(
+                getattr(getattr(connection, "connection", None), "read_battery_voltage", None)
             )
-            if callable(read_vbatt):
-                voltage_reader = read_vbatt
         elif isinstance(connection, TransportConnection):
             client = IsoTpRequestClient(
                 connection,
@@ -207,11 +240,9 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 sleep=self._sleep,
             )
             transport = _NulzIsoTpAdapter(client, hf)
-            read_vbatt = getattr(connection, "read_battery_voltage", None)
-            if callable(read_vbatt):
-                voltage_reader = read_vbatt
-        elif isinstance(connection, hf.RawCanBus):
-            transport = hf.IsoTpTransport(
+            voltage_reader = _wrap_voltage_reader(getattr(connection, "read_battery_voltage", None))
+        elif isinstance(connection, hf_mod.RawCanBus):
+            transport = hf_mod.IsoTpTransport(
                 connection,
                 tx_id=int(self.config.tx_id),
                 rx_id=int(self.config.rx_id),
@@ -223,7 +254,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 f"Hitachi CAN flasher requires TransportConnection, IsoTpRequestClient, "
                 f"PduTransport, or RawCanBus, got {type(connection).__name__}"
             )
-        return hf.HitachiCanFlasher(
+        return hf_mod.HitachiCanFlasher(
             transport,
             config=self._flasher_config(hf),
             clock=self._clock,
@@ -231,25 +262,28 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             voltage_reader=voltage_reader,
         )
 
-    def _try_borrow_candlelight_isotp(self, connection: Any, hf: Any) -> tuple[Any, Any] | None:
+    def _try_borrow_candlelight_isotp(
+        self, connection: object, hf: ModuleType
+    ) -> tuple[Any, Callable[[], float | None] | None] | None:
+        hf_mod: Any = hf
         base_conn = getattr(connection, "connection", connection)
         if getattr(getattr(base_conn, "config", None), "listen_only", False):
             return None
         bus = getattr(base_conn, "bus", None)
         if bus is None:
             return None
-        usb_dev = hf.extract_gs_usb_device_from_python_can(bus)
+        usb_dev = hf_mod.extract_gs_usb_device_from_python_can(bus)
         if usb_dev is None:
             return None
         raw_ch = getattr(bus, "channel", 0)
         bus_ch = raw_ch if isinstance(raw_ch, int) and raw_ch >= 0 else 0
-        info = hf.probe_candlelight_isotp(usb_dev, channel=bus_ch)
+        info = hf_mod.probe_candlelight_isotp(usb_dev, channel=bus_ch)
         if info is None:
             return None
         tx_id = int(getattr(connection, "tx_id", self.config.tx_id))
         rx_id = int(getattr(connection, "rx_id", self.config.rx_id))
         is_ext = bool(getattr(connection, "is_extended_id", False))
-        hw_transport = hf.CandleLightIsoTpTransport(
+        hw_transport = hf_mod.CandleLightIsoTpTransport(
             usb_dev,
             info=info,
             channel=bus_ch,
@@ -259,17 +293,18 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             manage_bus=False,
             clock=self._clock,
         )
-        voltage_reader = getattr(base_conn, "read_battery_voltage", None)
-        return hw_transport, (voltage_reader if callable(voltage_reader) else None)
+        voltage_reader = _wrap_voltage_reader(getattr(base_conn, "read_battery_voltage", None))
+        return hw_transport, voltage_reader
 
     @contextmanager
-    def _open_flasher(self, connection: Any) -> Iterator[tuple[Any, Any]]:
+    def _open_flasher(self, connection: object) -> Generator[tuple[Any, Any], None, None]:
         ensure_hitachi_flasher_log_bridge()
         hf = _import_hitachi_flasher()
+        hf_mod: Any = hf
         borrowed = self._try_borrow_candlelight_isotp(connection, hf)
         if borrowed is not None:
             hw_transport, voltage_reader = borrowed
-            flasher = hf.HitachiCanFlasher(
+            flasher = hf_mod.HitachiCanFlasher(
                 hw_transport,
                 config=self._flasher_config(hf),
                 clock=self._clock,
@@ -278,7 +313,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             )
             self._active_flasher = flasher
             try:
-                yield flasher, hf
+                yield flasher, hf_mod
             finally:
                 v = getattr(flasher, "last_battery_voltage_v", None)
                 if isinstance(v, (int, float)):
@@ -289,7 +324,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         flasher = self._build_flasher(connection, hf)
         self._active_flasher = flasher
         try:
-            yield flasher, hf
+            yield flasher, hf_mod
         finally:
             v = getattr(flasher, "last_battery_voltage_v", None)
             if isinstance(v, (int, float)):
@@ -328,7 +363,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
 
         return _cb
 
-    def identify_ecu(self, connection: Any) -> FlashEcuIdentity:
+    def identify_ecu(self, connection: object) -> FlashEcuIdentity:
         with self._open_flasher(connection) as (flasher, _hf):
             ident = flasher.identify()
         extra: dict[str, str] = {}
@@ -355,19 +390,19 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
 
     def read_rom(
         self,
-        connection: Any,
+        connection: object,
         *,
         on_progress: Callable[[int, int], None] | None = None,
     ) -> bytes:
         with self._open_flasher(connection) as (flasher, _hf):
-            data = flasher.read_rom(on_progress=self._wrap_progress(on_progress))
+            data = bytes(flasher.read_rom(on_progress=self._wrap_progress(on_progress)))
         try:
             self._last_read = (weakref.ref(connection), data)
         except TypeError:
             self._last_read = None
         return data
 
-    def _matching_reference(self, connection: Any, image_len: int) -> bytes | None:
+    def _matching_reference(self, connection: object, image_len: int) -> bytes | None:
         if self._last_read is None:
             return None
         conn_ref, data = self._last_read
@@ -375,7 +410,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             return data
         return None
 
-    def prime_reference(self, connection: Any, reference_image: bytes | bytearray) -> None:
+    def prime_reference(self, connection: object, reference_image: bytes | bytearray) -> None:
         try:
             self._last_read = (weakref.ref(connection), bytes(reference_image))
         except TypeError:
@@ -383,7 +418,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
 
     def verify_rom(
         self,
-        connection: Any,
+        connection: object,
         image: bytes,
         *,
         on_progress: Callable[[int, int], None] | None = None,
@@ -413,7 +448,8 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 sha256=ecu_sha,
                 detail=(
                     f"Hitachi CAN writable flash [0x{HITACHI_CAL_START:X}..end] verified "
-                    f"(SHA-256: {writable_sha[:12]}; immutable low-ROM < 0x{HITACHI_CAL_START:X} differs)."
+                    f"(SHA-256: {writable_sha[:12]}; immutable low-ROM "
+                    f"< 0x{HITACHI_CAL_START:X} differs)."
                 ),
             )
         return FlashResult(
@@ -423,16 +459,16 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             detail=f"Hitachi CAN ROM mismatch: ecu={ecu_sha[:12]} image={img_sha[:12]}",
         )
 
-    def write_rom(
+    def write_rom(  # noqa: PLR0913
         self,
-        connection: Any,
+        connection: object,
         image: bytes,
         *,
         confirmed: bool = False,
         on_progress: Callable[[int, int], None] | None = None,
         auto_cal_only: bool = False,
         baseline_image: bytes | bytearray | None = None,
-        rom_checksum_layout: Any = None,
+        rom_checksum_layout: object = None,
     ) -> FlashResult:
         if not confirmed:
             return FlashResult(
@@ -458,48 +494,38 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 bytes_transferred=rep.bytes_written,
                 sha256=rep.sha256,
                 detail=rep.detail,
-                ecu_modified=True if rep.bytes_written > 0 else False,
+                ecu_modified=rep.bytes_written > 0,
             )
-        except Exception as exc:
-            interrupted_bytes = getattr(exc, "bytes_written", 0)
-            if isinstance(interrupted_bytes, int) and interrupted_bytes > 0:
-                return FlashResult(
-                    ok=False,
-                    bytes_transferred=interrupted_bytes,
-                    detail=str(exc),
-                    ecu_modified=True,
-                )
-            return FlashResult(ok=False, detail=str(exc), ecu_modified=False)
+        except Exception as exc:  # noqa: BLE001
+            return _flash_error_result(exc)
         finally:
             if wrote_ok:
                 self.prime_reference(connection, image)
             else:
                 self._last_read = None
 
-    def write_blocks(
+    def _validate_write_blocks(
         self,
-        connection: Any,
         image: bytes,
         blocks: Iterable[int],
         *,
-        confirmed: bool = False,
-        on_progress: Callable[[int, int], None] | None = None,
-    ) -> FlashResult:
+        confirmed: bool,
+    ) -> tuple[set[int], FlashResult | None]:
         if not confirmed:
-            return FlashResult(
+            return set(), FlashResult(
                 ok=False,
                 detail="Hitachi CAN block write rejected: confirmed=True required.",
                 ecu_modified=False,
             )
         if not image:
-            return FlashResult(
+            return set(), FlashResult(
                 ok=False,
                 detail="Hitachi CAN block write rejected: image is empty.",
                 ecu_modified=False,
             )
         block_set = {int(b) for b in blocks}
         if not block_set:
-            return FlashResult(
+            return set(), FlashResult(
                 ok=True,
                 bytes_transferred=0,
                 sha256=hashlib.sha256(image).hexdigest(),
@@ -511,20 +537,35 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             len(caps.erase_blocks) if caps.erase_blocks else (len(image) // _AUTO_BLOCK_SIZE)
         )
         if total_blocks <= 0 or any(b < 0 or b >= total_blocks for b in block_set):
-            return FlashResult(
+            return set(), FlashResult(
                 ok=False,
                 detail="Hitachi CAN block write rejected: block indices out of range.",
                 ecu_modified=False,
             )
-        if block_set & _LOW_ROM_BLOCK_INDICES:
-            return FlashResult(
+        protected = sorted(block_set & _LOW_ROM_BLOCK_INDICES)
+        if protected:
+            return set(), FlashResult(
                 ok=False,
                 detail=(
-                    f"Hitachi CAN block write rejected: blocks {sorted(block_set & _LOW_ROM_BLOCK_INDICES)} "
+                    f"Hitachi CAN block write rejected: blocks {protected} "
                     "overlap protected low-ROM [0x0000..0x7FFF]."
                 ),
                 ecu_modified=False,
             )
+        return block_set, None
+
+    def write_blocks(
+        self,
+        connection: object,
+        image: bytes,
+        blocks: Iterable[int],
+        *,
+        confirmed: bool = False,
+        on_progress: Callable[[int, int], None] | None = None,
+    ) -> FlashResult:
+        block_set, early = self._validate_write_blocks(image, blocks, confirmed=confirmed)
+        if early is not None:
+            return early
         ref = self._matching_reference(connection, len(image))
         cal_blocks = (
             _AUTO_CAL_BLOCK_INDICES if self._mcu_mode() == "AUTO" else _EXPLICIT_CAL_BLOCK_INDICES
@@ -550,18 +591,10 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 bytes_transferred=rep.bytes_written,
                 sha256=rep.sha256,
                 detail=rep.detail,
-                ecu_modified=True if rep.bytes_written > 0 else False,
+                ecu_modified=rep.bytes_written > 0,
             )
-        except Exception as exc:
-            interrupted_bytes = getattr(exc, "bytes_written", 0)
-            if isinstance(interrupted_bytes, int) and interrupted_bytes > 0:
-                return FlashResult(
-                    ok=False,
-                    bytes_transferred=interrupted_bytes,
-                    detail=str(exc),
-                    ecu_modified=True,
-                )
-            return FlashResult(ok=False, detail=str(exc), ecu_modified=False)
+        except Exception as exc:  # noqa: BLE001
+            return _flash_error_result(exc)
         finally:
             if wrote_ok:
                 self.prime_reference(connection, image)
@@ -570,7 +603,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
 
     def recover_ecu(
         self,
-        connection: Any,
+        connection: object,
         backup_image: bytes,
         *,
         confirmed: bool = False,
@@ -595,18 +628,10 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 bytes_transferred=rep.bytes_written,
                 sha256=rep.sha256,
                 detail=rep.detail,
-                ecu_modified=True if rep.bytes_written > 0 else False,
+                ecu_modified=rep.bytes_written > 0,
             )
-        except Exception as exc:
-            interrupted_bytes = getattr(exc, "bytes_written", 0)
-            if isinstance(interrupted_bytes, int) and interrupted_bytes > 0:
-                return FlashResult(
-                    ok=False,
-                    bytes_transferred=interrupted_bytes,
-                    detail=str(exc),
-                    ecu_modified=True,
-                )
-            return FlashResult(ok=False, detail=str(exc), ecu_modified=False)
+        except Exception as exc:  # noqa: BLE001
+            return _flash_error_result(exc)
         finally:
             if wrote_ok:
                 self.prime_reference(connection, backup_image)
@@ -620,18 +645,48 @@ __all__ = [
     "HITACHI_CODE_START",
     "HITACHI_ECU_PART_PREFIXES",
     "HITACHI_EEP_SIZE",
+    "KWP_INIT_BAUDRATE",
+    "KWP_NRC_RESPONSE_PENDING",
+    "KWP_SESSION_DEFAULT",
+    "KWP_SID_ACCESS_TIMING",
+    "KWP_SID_NEGATIVE_RESPONSE",
+    "KWP_SID_READ_ECU_ID",
+    "KWP_SID_READ_MEM_BY_ADDR",
+    "KWP_SID_START_COMM",
+    "KWP_SID_START_SESSION",
+    "KWP_SID_STOP_COMM",
+    "KWP_SID_TESTER_PRESENT",
+    "KWP_TCM_TARGET_ADDR",
+    "KWP_TESTER_SOURCE_ADDR",
+    "MPC555_APP_START",
+    "MPC555_BAUD_IDS",
+    "MPC555_BLOCK_DESCRIPTOR_OFFSETS",
+    "MPC555_BOOT_SIZE",
+    "MPC555_CAL_START",
+    "MPC555_DEFAULT_READ_CHUNK",
     "MPC555_ERASE_BLOCKS",
+    "MPC555_MAX_READ_CHUNK",
+    "MPC555_READ_BAUD_OPTIONS",
     "MPC555_ROM_SIZE",
     "NISSAN_TCM_MPC555_PROVIDER_ID",
     "SH7058_ERASE_BLOCKS",
     "SH7058_ROM_SIZE",
     "SH7059_ERASE_BLOCKS",
     "SH7059_ROM_SIZE",
+    "_AT_IK2_TIMING_SET_PDU",
     "HitachiCanFlashProvider",
     "HitachiCanPluginConfig",
     "Kwp2000KlineClient",
+    "KwpFrame",
     "NissanTcmFlashProvider",
     "NissanTcmMpc555Config",
+    "_NulzFlasherBridgeHandler",
+    "_decode_kwp2000_frame",
+    "_encode_kwp2000_frame",
+    "_extract_ascii_tag",
+    "_kwp_checksum",
+    "_parse_sid1a_text",
+    "_read_mpc555_chunk",
     "crc16_xmodem",
     "ensure_hitachi_flasher_log_bridge",
     "verify_mpc555_image_checksums",

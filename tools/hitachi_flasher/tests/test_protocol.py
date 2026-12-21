@@ -1,9 +1,10 @@
-"""End-to-end protocol and CLI tests for SH7058, SH7059, cal-only, RAM kernel, and real stock ROMs."""
+"""End-to-end protocol and CLI tests for SH7058, SH7059, cal-only, RAM kernel, and stock ROMs."""
 
 from __future__ import annotations
 
 import struct
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -20,7 +21,6 @@ from tools.hitachi_flasher.isotp import IsoTpTransport
 from tools.hitachi_flasher.protocol import (
     EEPROM_VIRTUAL_SIZE,
     FlashNegativeResponseError,
-    FlashProtocolError,
     FlashSafetyViolationError,
     HitachiCanFlasher,
     HitachiFlasherConfig,
@@ -39,12 +39,12 @@ JK08A_STOCK = REPO_ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.
 ME3B_STOCK = REPO_ROOT / "rom-images" / "23710-1ME3B" / "11ME3B-20260825-stock.bin"
 
 
-def _fast_config(**overrides) -> HitachiFlasherConfig:
-    defaults = dict(
-        erase_poll_interval_s=0.0,
-        verify_poll_interval_s=0.0,
-        post_reset_delay_s=0.0,
-    )
+def _fast_config(**overrides: Any) -> HitachiFlasherConfig:
+    defaults: dict[str, Any] = {
+        "erase_poll_interval_s": 0.0,
+        "verify_poll_interval_s": 0.0,
+        "post_reset_delay_s": 0.0,
+    }
     defaults.update(overrides)
     return HitachiFlasherConfig(**defaults)
 
@@ -203,7 +203,7 @@ def test_cli_simulated_commands(tmp_path: Path) -> None:
     assert len(eep_out.read_bytes()) == EEPROM_VIRTUAL_SIZE
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "verify", str(rom_file)]) == 0
 
-    # Write without --allow-write fails closed (rc=3); without --backup fails closed (rc=3); --dry-run succeeds (rc=0)
+    # Write without --allow-write or --backup fails closed (rc=3); --dry-run succeeds (rc=0)
     assert cli_main(["--simulate", "--sim-rom", str(rom_file), "write", str(rom_file)]) == 3
     assert (
         cli_main(
@@ -248,7 +248,7 @@ def test_cli_simulated_commands(tmp_path: Path) -> None:
     )
     assert backup_out.read_bytes() == sim_rom
 
-    # Existing --backup file is protected against accidental overwrite unless --overwrite-backup is passed.
+    # Existing --backup file is protected unless --overwrite-backup is passed.
     assert (
         cli_main(
             [
@@ -367,7 +367,7 @@ def test_read_eeprom_sh7059_virtual_base_and_async_nrc23_polling() -> None:
 
 
 def test_cal_only_rejects_embedded_rom_id_change_even_when_code_region_matches() -> None:
-    """Same-code supersession (v2 -> v3) must be blocked by cal_only (34 81) and allowed only in full mode (34 82)."""
+    """Same-code supersession (v2 -> v3) is blocked by cal_only (34 81) and allowed in 34 82."""
     v2 = bytearray(
         build_synthetic_rom(rom_size=0x180000, key32=0xF8F6B875, part_tag=b"13LW0A00000")
     )
@@ -379,14 +379,14 @@ def test_cal_only_rejects_embedded_rom_id_change_even_when_code_region_matches()
     with pytest.raises(FlashSafetyViolationError, match="requires reference_image"):
         validate_write_image(bytes(v2), mode="cal_only", reference_image=None)
 
-    # Same-code v3: identical low-ROM [:0x8200] AND identical code [0x20000:], differing only in cal & embedded ROM ID.
+    # Same-code v3: identical low-ROM [:0x8200] & code [0x20000:], differing only in cal & ROM ID.
     v3_spliced = bytearray(v2)
     v3_spliced[0x8204:0x820F] = b"13LW0C00000"
     v3_spliced[0x820F:0x821A] = b"13LW0C00000"
     v3_spliced[0x8500] ^= 0x33
     recalc_dual_sum16(v3_spliced)
 
-    # Copy-2-only mutation at [0x820F..0x821A) (Copy 1 unchanged!) must also fail closed in cal_only.
+    # Copy-2-only mutation at [0x820F..0x821A) (Copy 1 unchanged!) must also fail in cal_only.
     copy2_only = bytearray(v2)
     copy2_only[0x820F:0x821A] = b"13LW0C00000"
     recalc_dual_sum16(copy2_only)

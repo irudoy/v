@@ -9,8 +9,10 @@ hierarchy (``TransportError``, ``TransportTimeoutError``,
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 import nulz_gsusb as _gs
 from nulz_gsusb import (
@@ -118,7 +120,7 @@ def _translate_error(exc: GsUsbError) -> TransportError:
     return TransportError(str(exc))
 
 
-def compute_gs_usb_bittiming(
+def compute_gs_usb_bittiming(  # noqa: PLR0913
     fclk_can: int,
     bitrate: int,
     *,
@@ -154,9 +156,9 @@ def compute_gs_usb_bittiming(
 class CandleLightIsoTpTransport:
     """``PduTransport`` driving hardware ISO-TP inside patched ``candleLight`` firmware."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
-        usb_dev: UsbDeviceLike,
+        usb_dev: UsbDeviceLike | None = None,
         *,
         info: CandleLightIsoTpInfo | None = None,
         channel: int = 0,
@@ -183,6 +185,10 @@ class CandleLightIsoTpTransport:
         if _inner is not None:
             self._inner = _inner
         else:
+            if usb_dev is None:
+                raise TransportError(
+                    "usb_dev is required when constructing CandleLightIsoTpTransport directly"
+                )
             kwargs: dict[str, Any] = {
                 "info": info,
                 "channel": channel,
@@ -212,8 +218,8 @@ class CandleLightIsoTpTransport:
                 raise _translate_error(exc) from exc
 
     @classmethod
-    def _from_inner(cls, inner: _gs.CandleLightIsoTpTransport) -> CandleLightIsoTpTransport:
-        return cls(inner._dev, _inner=inner)
+    def from_inner(cls, inner: _gs.CandleLightIsoTpTransport) -> CandleLightIsoTpTransport:
+        return cls(_inner=inner)
 
     @property
     def tx_id(self) -> int:
@@ -260,7 +266,7 @@ class CandleLightIsoTpTransport:
         self._inner.close()
 
 
-def try_open_candlelight_isotp_transport(
+def try_open_candlelight_isotp_transport(  # noqa: PLR0913
     *,
     channel: str | int = "0",
     bitrate: int = 500_000,
@@ -289,10 +295,10 @@ def try_open_candlelight_isotp_transport(
         raise _translate_error(exc) from exc
     if inner is None:
         return None
-    return CandleLightIsoTpTransport._from_inner(inner)
+    return CandleLightIsoTpTransport.from_inner(inner)
 
 
-def open_candlelight_isotp_transport(
+def open_candlelight_isotp_transport(  # noqa: PLR0913
     *,
     channel: str | int = "0",
     bitrate: int = 500_000,
@@ -319,7 +325,7 @@ def open_candlelight_isotp_transport(
         )
     except GsUsbError as exc:
         raise _translate_error(exc) from exc
-    return CandleLightIsoTpTransport._from_inner(inner)
+    return CandleLightIsoTpTransport.from_inner(inner)
 
 
 class NativeGsUsbBus:
@@ -327,7 +333,7 @@ class NativeGsUsbBus:
 
     supports_nonblocking_flush = False
 
-    def __init__(
+    def __init__(  # noqa: PLR0913
         self,
         usb_dev: UsbDeviceLike | None = None,
         *,
@@ -365,7 +371,7 @@ class NativeGsUsbBus:
                 raise _translate_error(exc) from exc
 
     @classmethod
-    def _from_inner(cls, inner: _gs.NativeGsUsbBus) -> NativeGsUsbBus:
+    def from_inner(cls, inner: _gs.NativeGsUsbBus) -> NativeGsUsbBus:
         return cls(_inner=inner)
 
     @property
@@ -422,7 +428,7 @@ class NativeGsUsbBus:
         self._inner.shutdown()
 
 
-def open_native_gs_usb_bus(
+def open_native_gs_usb_bus(  # noqa: PLR0913
     *,
     channel: str | int = "0",
     bitrate: int = 500_000,
@@ -448,7 +454,7 @@ def open_native_gs_usb_bus(
         )
     except GsUsbError as exc:
         raise _translate_error(exc) from exc
-    return NativeGsUsbBus._from_inner(inner)
+    return NativeGsUsbBus.from_inner(inner)
 
 
 __all__: Sequence[str] = (

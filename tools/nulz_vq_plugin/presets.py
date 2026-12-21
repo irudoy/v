@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
-from nulz.sdk import (
+from nulz.sdk import (  # ty: ignore[import-not-found]
     AxisBindingRule,
     PresetProvider,
     SessionPreset,
@@ -12,7 +12,7 @@ from nulz.sdk import (
     VirtualParam,
     tire_diameter_mm_from_size,
 )
-from nulz.workspace import (
+from nulz.workspace import (  # ty: ignore[import-not-found]
     WORKSPACE_VERSION,
     TabSpec,
     WidgetSpec,
@@ -21,6 +21,9 @@ from nulz.workspace import (
 from nulz_telemetry import load_telemetry_def
 
 from .data_pack import VqDataPack, discover_default_data_pack
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 VQ_PRESET_ID = "vq-hr-standard"
 VQ_PRESET_NAME = "VQ HR Standard"
@@ -54,10 +57,13 @@ def _load_telemetry_channel_metadata(
     return descriptions, aliases
 
 
+VQ_CHANNEL_DESCRIPTIONS: dict[str, str] = {}
+VQ_CHANNEL_ALIASES: dict[str, str] = {}
 try:
     VQ_CHANNEL_DESCRIPTIONS, VQ_CHANNEL_ALIASES = _load_telemetry_channel_metadata()
-except Exception:
-    VQ_CHANNEL_DESCRIPTIONS, VQ_CHANNEL_ALIASES = {}, {}
+except (OSError, ValueError, KeyError, TypeError):
+    VQ_CHANNEL_DESCRIPTIONS = {}
+    VQ_CHANNEL_ALIASES = {}
 
 VQ_QH0_AXIS_RULES: tuple[AxisBindingRule, ...] = (
     AxisBindingRule(
@@ -168,16 +174,14 @@ def default_virtuals() -> tuple[VirtualParam, ...]:
 
 
 def _w(
-    widget_id: str,
-    widget_type: str,
-    title: str,
+    header: tuple[str, str, str],
     ids: tuple[str, ...] | list[str],
-    x: int,
-    y: int,
-    w: int,
-    h: int,
-    options: dict | None = None,
+    rect: tuple[int, int, int, int],
+    *,
+    options: dict[str, object] | None = None,
 ) -> WidgetSpec:
+    widget_id, widget_type, title = header
+    x, y, w, h = rect
     return WidgetSpec(
         id=widget_id,
         type=widget_type,
@@ -194,72 +198,47 @@ def _w(
 def _starter_hero(prefix: str) -> tuple[WidgetSpec, ...]:
     """Top 7-instrument strip spanning 28 columns x 3 rows."""
     return (
-        _w(f"{prefix}-rpm", "scale", "ENGINE SPEED", ("rpm",), 0, 0, 4, 3, {"face": "scale"}),
         _w(
-            f"{prefix}-vss",
-            "instrument",
-            "VEHICLE SPEED",
+            (f"{prefix}-rpm", "scale", "ENGINE SPEED"),
+            ("rpm",),
+            (0, 0, 4, 3),
+            options={"face": "scale"},
+        ),
+        _w(
+            (f"{prefix}-vss", "instrument", "VEHICLE SPEED"),
             ("vehicle_speed_kmh",),
-            4,
-            0,
-            4,
-            3,
-            {"face": "history"},
+            (4, 0, 4, 3),
+            options={"face": "history"},
         ),
         _w(
-            f"{prefix}-load",
-            "instrument",
-            "NORMALIZED LOAD",
+            (f"{prefix}-load", "instrument", "NORMALIZED LOAD"),
             ("normalized_load",),
-            8,
-            0,
-            4,
-            3,
-            {"face": "history"},
+            (8, 0, 4, 3),
+            options={"face": "history"},
         ),
         _w(
-            f"{prefix}-ign",
-            "instrument",
-            "TIMING COMMAND",
+            (f"{prefix}-ign", "instrument", "TIMING COMMAND"),
             ("final_timing",),
-            12,
-            0,
-            4,
-            3,
-            {"face": "history"},
+            (12, 0, 4, 3),
+            options={"face": "history"},
         ),
         _w(
-            f"{prefix}-maf",
-            "instrument",
-            "TOTAL AIRFLOW",
+            (f"{prefix}-maf", "instrument", "TOTAL AIRFLOW"),
             ("maf_total",),
-            16,
-            0,
-            4,
-            3,
-            {"face": "history"},
+            (16, 0, 4, 3),
+            options={"face": "history"},
         ),
         _w(
-            f"{prefix}-inj",
-            "instrument",
-            "INJECTION CALC",
+            (f"{prefix}-inj", "instrument", "INJECTION CALC"),
             ("injection_average_ms",),
-            20,
-            0,
-            4,
-            3,
-            {"face": "history"},
+            (20, 0, 4, 3),
+            options={"face": "history"},
         ),
         _w(
-            f"{prefix}-ect",
-            "instrument",
-            "COOLANT",
+            (f"{prefix}-ect", "instrument", "COOLANT"),
             ("coolant",),
-            24,
-            0,
-            4,
-            3,
-            {
+            (24, 0, 4, 3),
+            options={
                 "face": "history",
                 "alerts": [{"channel": "coolant", "op": ">", "value": "100"}],
             },
@@ -271,20 +250,13 @@ def _primary_tab() -> TabSpec:
     widgets = (
         *_starter_hero("pri"),
         _w(
-            "pri-maf-plot",
-            "plot",
-            "Mass airflow",
+            ("pri-maf-plot", "plot", "Mass airflow"),
             ("maf_b1", "maf_b2"),
-            0,
-            3,
-            19,
-            8,
-            {"panes": [["maf_b1", "maf_b2"]]},
+            (0, 3, 19, 8),
+            options={"panes": [["maf_b1", "maf_b2"]]},
         ),
         _w(
-            "pri-banks",
-            "table",
-            "Bank comparison",
+            ("pri-banks", "table", "Bank comparison"),
             (
                 "maf_b1",
                 "maf_b2",
@@ -295,16 +267,11 @@ def _primary_tab() -> TabSpec:
                 "ltft_b1",
                 "ltft_b2",
             ),
-            19,
-            3,
-            9,
-            8,
-            {"paired": True},
+            (19, 3, 9, 8),
+            options={"paired": True},
         ),
         _w(
-            "pri-air-fuel",
-            "table",
-            "Air and fuel",
+            ("pri-air-fuel", "table", "Air and fuel"),
             (
                 "maf_b1",
                 "maf_b2",
@@ -319,16 +286,10 @@ def _primary_tab() -> TabSpec:
                 "total_fuel_trim_b1_pct",
                 "total_fuel_trim_b2_pct",
             ),
-            0,
-            11,
-            7,
-            15,
-            {},
+            (0, 11, 7, 15),
         ),
         _w(
-            "pri-ign-cvtc",
-            "table",
-            "Ignition, throttle, and CVTC",
+            ("pri-ign-cvtc", "table", "Ignition, throttle, and CVTC"),
             (
                 "apc_command",
                 "app_180_pct",
@@ -341,16 +302,10 @@ def _primary_tab() -> TabSpec:
                 "intake_cvtc_duty_b1",
                 "intake_cvtc_duty_b2",
             ),
-            7,
-            11,
-            7,
-            15,
-            {},
+            (7, 11, 7, 15),
         ),
         _w(
-            "pri-inj-knock",
-            "table",
-            "Injection and knock",
+            ("pri-inj-knock", "table", "Injection and knock"),
             (
                 "injection_0",
                 "injection_1",
@@ -362,11 +317,8 @@ def _primary_tab() -> TabSpec:
                 "knock_count_latched",
                 "knock_channel_mask_latched",
             ),
-            14,
-            11,
-            7,
-            9,
-            {
+            (14, 11, 7, 9),
+            options={
                 "alerts": [
                     {"channel": "knock_timing_state", "op": "<", "value": "0"},
                     {"channel": "knock_surface_state", "op": "==", "value": "HIGH_DETONATION"},
@@ -374,15 +326,10 @@ def _primary_tab() -> TabSpec:
             },
         ),
         _w(
-            "pri-knock-bars",
-            "bars",
-            "Knock margins",
+            ("pri-knock-bars", "bars", "Knock margins"),
             KNOCK_MARGIN_KEYS,
-            14,
-            20,
-            7,
-            6,
-            {
+            (14, 20, 7, 6),
+            options={
                 "orientation": "vertical",
                 "scaleMode": "fixed",
                 "min": 0.0,
@@ -391,9 +338,7 @@ def _primary_tab() -> TabSpec:
             },
         ),
         _w(
-            "pri-temp-ctx",
-            "table",
-            "Temperatures and context",
+            ("pri-temp-ctx", "table", "Temperatures and context"),
             (
                 "coolant",
                 "iat",
@@ -408,11 +353,7 @@ def _primary_tab() -> TabSpec:
                 "ascd_button",
                 "dashboard_state",
             ),
-            21,
-            11,
-            7,
-            15,
-            {},
+            (21, 11, 7, 15),
         ),
     )
     return TabSpec(id="tab-primary", name="Primary", widgets=widgets)
@@ -422,9 +363,7 @@ def _extended_tab() -> TabSpec:
     widgets = (
         *_starter_hero("ext"),
         _w(
-            "ext-tcm",
-            "table",
-            "Transmission and torque",
+            ("ext-tcm", "table", "Transmission and torque"),
             (
                 "request_flow",
                 "tcm_gear",
@@ -437,16 +376,10 @@ def _extended_tab() -> TabSpec:
                 "can_limited_request",
                 "can_parallel_torque",
             ),
-            0,
-            3,
-            10,
-            16,
-            {},
+            (0, 3, 10, 16),
         ),
         _w(
-            "ext-trims",
-            "table",
-            "Trims and supply",
+            ("ext-trims", "table", "Trims and supply"),
             (
                 "stft_b1",
                 "stft_b2",
@@ -457,33 +390,22 @@ def _extended_tab() -> TabSpec:
                 "af_state_factor",
                 "battery_voltage",
             ),
-            10,
-            3,
-            9,
-            13,
-            {
+            (10, 3, 9, 13),
+            options={
                 "alerts": [{"channel": "battery_voltage", "op": "<", "value": "12.2"}],
             },
         ),
         _w(
-            "ext-cvtc",
-            "table",
-            "CVTC detail",
+            ("ext-cvtc", "table", "CVTC detail"),
             (
                 "exhaust_cvtc_actual_b1",
                 "exhaust_cvtc_actual_b2",
                 "fx:cvtc_in_delta",
             ),
-            10,
-            16,
-            9,
-            6,
-            {},
+            (10, 16, 9, 6),
         ),
         _w(
-            "ext-proto",
-            "table",
-            "Protocol and diagnostics",
+            ("ext-proto", "table", "Protocol and diagnostics"),
             (
                 "protocol_version",
                 "schema_crc16",
@@ -494,11 +416,7 @@ def _extended_tab() -> TabSpec:
                 "cmd_status",
                 "mil_on_551",
             ),
-            19,
-            3,
-            9,
-            14,
-            {},
+            (19, 3, 9, 14),
         ),
     )
     return TabSpec(id="tab-extended", name="Extended", widgets=widgets)
@@ -508,15 +426,10 @@ def _dynamics_tab() -> TabSpec:
     widgets = (
         *_starter_hero("dyn"),
         _w(
-            "dyn-g-plot",
-            "plot",
-            "Vehicle dynamics",
+            ("dyn-g-plot", "plot", "Vehicle dynamics"),
             ("lateral_g", "longitudinal_g", "yaw_rate_deg_s", "steering_angle_deg"),
-            0,
-            3,
-            18,
-            9,
-            {
+            (0, 3, 18, 9),
+            options={
                 "panes": [
                     ["lateral_g", "longitudinal_g"],
                     ["yaw_rate_deg_s", "steering_angle_deg"],
@@ -524,36 +437,24 @@ def _dynamics_tab() -> TabSpec:
             },
         ),
         _w(
-            "dyn-wheels-bars",
-            "bars",
-            "Wheel speeds",
+            ("dyn-wheels-bars", "bars", "Wheel speeds"),
             (
                 "wheel_speed_fl_kmh",
                 "wheel_speed_fr_kmh",
                 "wheel_speed_rl_kmh",
                 "wheel_speed_rr_kmh",
             ),
-            18,
-            3,
-            10,
-            5,
-            {"orientation": "horizontal", "scaleMode": "auto"},
+            (18, 3, 10, 5),
+            options={"orientation": "horizontal", "scaleMode": "auto"},
         ),
         _w(
-            "dyn-timers",
-            "timers",
-            "Accel timers",
+            ("dyn-timers", "timers", "Accel timers"),
             ("vehicle_speed_kmh",),
-            18,
-            8,
-            10,
-            4,
-            {"ranges": [{"from": 0.0, "to": 100.0}, {"from": 100.0, "to": 200.0}]},
+            (18, 8, 10, 4),
+            options={"ranges": [{"from": 0.0, "to": 100.0}, {"from": 100.0, "to": 200.0}]},
         ),
         _w(
-            "dyn-chassis-table",
-            "table",
-            "Chassis and brakes",
+            ("dyn-chassis-table", "table", "Chassis and brakes"),
             (
                 "lateral_g",
                 "longitudinal_g",
@@ -564,16 +465,10 @@ def _dynamics_tab() -> TabSpec:
                 "brake_switch",
                 "vdc_status_raw",
             ),
-            0,
-            12,
-            14,
-            10,
-            {},
+            (0, 12, 14, 10),
         ),
         _w(
-            "dyn-watch-table",
-            "table",
-            "Stream and Watch status",
+            ("dyn-watch-table", "table", "Stream and Watch status"),
             (
                 "watch_state",
                 "cmd_status",
@@ -581,11 +476,7 @@ def _dynamics_tab() -> TabSpec:
                 "snapshot_overrun_count",
                 "tx_abort_count",
             ),
-            14,
-            12,
-            14,
-            10,
-            {},
+            (14, 12, 14, 10),
         ),
     )
     return TabSpec(id="tab-dynamics", name="Dynamics", widgets=widgets)
@@ -615,9 +506,12 @@ class VqPresetProvider(PresetProvider):
     display_name = "VQ HR Workspace Presets"
     default_preset_id = VQ_PRESET_ID
 
+    _data_pack: VqDataPack | None
+    _cached_meta: tuple[dict[str, str], dict[str, str]] | None
+
     def __init__(self, *, data_pack: VqDataPack | None = None) -> None:
         self._data_pack = data_pack
-        self._cached_meta: tuple[dict[str, str], dict[str, str]] | None = None
+        self._cached_meta = None
 
     def set_data_pack(self, data_pack: VqDataPack | None) -> None:
         self._data_pack = data_pack

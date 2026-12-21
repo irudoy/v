@@ -1,9 +1,11 @@
-"""Battery voltage, engine-off KOEO preflight, and ECU identification mixin for ``HitachiCanFlasher``."""
+"""Battery voltage, KOEO preflight, and ECU identification mixin for ``HitachiCanFlasher``."""
 
 from __future__ import annotations
 
+import contextlib
 import math
 import struct
+from typing import TYPE_CHECKING
 
 from tools.hitachi_flasher.crypto import (
     FEISTEL_KEY_OFFSET,
@@ -43,9 +45,59 @@ from tools.hitachi_flasher.protocol_types import (
     log,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from tools.hitachi_flasher.isotp import PduTransport
+    from tools.hitachi_flasher.protocol_types import (
+        HitachiFlasherConfig,
+        VoltageCallback,
+        VoltageReader,
+    )
+
+
+def _decode_rpm_payload(data: object) -> float | None:
+    if not isinstance(data, (bytes, bytearray, memoryview)) or len(data) < 2:
+        return None
+    raw_rpm = (data[0] << 8) | data[1]
+    if raw_rpm == 0xFFFF:
+        return None
+    return round(raw_rpm * STOCK_CAN_RPM_SCALE, 1)
+
+
+def _call_sniff_fn(sniff_fn: Callable[[int, float], object], sniff_s: float) -> float | None:
+    try:
+        data = sniff_fn(STOCK_CAN_RPM_ID, sniff_s)
+    except (TransportDisconnectedError, TransportError):
+        raise
+    except Exception as exc:  # noqa: BLE001
+        log.debug("passive CAN RPM sniff failed: %s", exc)
+        return None
+    return _decode_rpm_payload(data)
+
 
 class _HitachiProbeMixin:
     """Voltage monitoring, KOEO engine-off safety checks, and ECU identification."""
+
+    if TYPE_CHECKING:
+        transport: PduTransport
+        config: HitachiFlasherConfig
+        last_battery_voltage_v: float | None
+        _can_vbat_supported: bool
+        _clock: Callable[[], float]
+        _sleep: Callable[[float], None]
+        _voltage_reader: VoltageReader | None
+        _on_voltage: VoltageCallback | None
+
+        def _req(
+            self, pdu: bytes, *, context: str = "", timeout_s: float | None = None
+        ) -> bytes: ...
+
+        def _enter_session(self, session: int, *, quiet: bool = False) -> None: ...
+
+        def _read_21(self, lid: int) -> bytes | None: ...
+
+        def _read_mem_once(self, address: int, length: int) -> bytes: ...
 
     # ------------------------------------------------------------------
     # Battery voltage monitoring (external adapter or CAN SID 0x22 1103)
@@ -65,8 +117,8 @@ class _HitachiProbeMixin:
         if self._on_voltage is not None:
             try:
                 self._on_voltage(val, stage)
-            except Exception:
-                pass
+            except Exception as exc:  # noqa: BLE001
+                log.debug("voltage callback raised and was ignored: %s", exc)
         return val
 
     def _read_external_voltage(self) -> float | None:
@@ -74,7 +126,8 @@ class _HitachiProbeMixin:
             return None
         try:
             return self._voltage_reader()
-        except Exception:
+        except Exception as exc:  # noqa: BLE001
+            log.debug("external voltage reader raised and was ignored: %s", exc)
             return None
 
     def _read_battery_voltage_22(self) -> float | None:
@@ -106,7 +159,7 @@ class _HitachiProbeMixin:
         return None
 
     def read_battery_voltage(self, *, stage: str = "probe") -> float | None:
-        """Read ECU battery voltage from external adapter (if provided) or CAN ``10 C0 -> 22 11 03``."""
+        """Read ECU battery voltage from external adapter or CAN ``10 C0 -> 22 11 03``."""
         ext = self._read_external_voltage()
         if ext is not None:
             return self._record_voltage(ext, stage)
@@ -121,10 +174,8 @@ class _HitachiProbeMixin:
             v = None
         finally:
             if entered:
-                try:
+                with contextlib.suppress(FlashProtocolError, TransportError):
                     self._enter_session(SESSION_DEFAULT)
-                except (FlashProtocolError, TransportError):
-                    pass
         return self._record_voltage(v, stage)
 
     def _sample_voltage_in_read_session(self, stage: str) -> float | None:
@@ -148,6 +199,9 @@ class _HitachiProbeMixin:
             self._enter_session(SESSION_ENGINEERING, quiet=True)
         return self._record_voltage(v, stage)
 
+    def check_battery_voltage_for_write(self, voltage: float | None) -> None:
+        self._check_battery_voltage_for_write(voltage)
+
     def _check_battery_voltage_for_write(self, voltage: float | None) -> None:
         if voltage is None:
             return
@@ -156,19 +210,55 @@ class _HitachiProbeMixin:
         if min_v is not None and voltage < min_v:
             log.error("VBAT check failed: %.2fV < min %.2fV", voltage, min_v)
             raise FlashSafetyViolationError(
-                f"ECU battery voltage {voltage:.2f}V is below minimum safe write threshold {min_v:.2f}V "
-                "(stabilize power supply before flashing)"
+                f"ECU battery voltage {voltage:.2f}V is below minimum safe write threshold "
+                f"{min_v:.2f}V (stabilize power supply before flashing)"
             )
         if max_v is not None and voltage > max_v:
             log.error("VBAT check failed: %.2fV > max %.2fV", voltage, max_v)
             raise FlashSafetyViolationError(
-                f"ECU battery voltage {voltage:.2f}V exceeds maximum safe write threshold {max_v:.2f}V"
+                f"ECU battery voltage {voltage:.2f}V exceeds maximum safe write threshold "
+                f"{max_v:.2f}V"
             )
         log.info("VBAT check passed: %.2fV", voltage)
 
     # ------------------------------------------------------------------
     # Engine-off (RPM == 0 / KOEO) preflight safety check
     # ------------------------------------------------------------------
+
+    def _sniff_bus_frames_for_rpm(
+        self, recv_fn: Callable[[float], object], sniff_s: float
+    ) -> float | None:
+        now = self._clock()
+        deadline = now + sniff_s
+        empty_reads = 0
+        for _ in range(2048):
+            rem = deadline - now
+            if rem <= 0.0:
+                break
+            t_before = now
+            try:
+                frame = recv_fn(min(rem, 0.02))
+            except (TransportDisconnectedError, TransportError):
+                raise
+            except Exception as exc:  # noqa: BLE001
+                log.debug("raw bus recv failed during RPM sniff: %s", exc)
+                return None
+            now = self._clock()
+            if frame is None:
+                if now <= t_before:
+                    break
+                empty_reads += 1
+                if empty_reads >= 4:
+                    break
+                continue
+            empty_reads = 0
+            if getattr(frame, "arbitration_id", None) == STOCK_CAN_RPM_ID and not bool(
+                getattr(frame, "is_extended_id", False)
+            ):
+                rpm = _decode_rpm_payload(getattr(frame, "data", b""))
+                if rpm is not None:
+                    return rpm
+        return None
 
     def _probe_passive_can_rpm(self) -> float | None:
         """Sniff raw CAN bus briefly for universal Nissan stock CAN ``0x180`` RPM frame."""
@@ -178,17 +268,7 @@ class _HitachiProbeMixin:
 
         sniff_fn = getattr(self.transport, "sniff_can_frame", None)
         if callable(sniff_fn):
-            try:
-                data = sniff_fn(STOCK_CAN_RPM_ID, sniff_s)
-            except (TransportDisconnectedError, TransportError):
-                raise
-            except Exception:
-                data = None
-            if data is not None and len(data) >= 2:
-                raw_rpm = (data[0] << 8) | data[1]
-                if raw_rpm != 0xFFFF:
-                    return round(raw_rpm * STOCK_CAN_RPM_SCALE, 1)
-            return None
+            return _call_sniff_fn(sniff_fn, sniff_s)
 
         bus = getattr(self.transport, "bus", None)
         recv_fn = getattr(bus, "recv", None)
@@ -204,56 +284,14 @@ class _HitachiProbeMixin:
                     flush_fn()
                 except (TransportDisconnectedError, TransportError):
                     raise
-                except Exception:
-                    pass
+                except Exception as exc:  # noqa: BLE001
+                    log.debug("nonblocking flush failed before RPM sniff: %s", exc)
 
         bus_sniff = getattr(bus, "sniff_can_frame", None)
         if callable(bus_sniff):
-            try:
-                data = bus_sniff(STOCK_CAN_RPM_ID, sniff_s)
-            except (TransportDisconnectedError, TransportError):
-                raise
-            except Exception:
-                data = None
-            if data is not None and len(data) >= 2:
-                raw_rpm = (data[0] << 8) | data[1]
-                if raw_rpm != 0xFFFF:
-                    return round(raw_rpm * STOCK_CAN_RPM_SCALE, 1)
-            return None
+            return _call_sniff_fn(bus_sniff, sniff_s)
 
-        now = self._clock()
-        deadline = now + sniff_s
-        empty_reads = 0
-        for _ in range(2048):
-            rem = deadline - now
-            if rem <= 0.0:
-                break
-            t_before = now
-            try:
-                frame = recv_fn(min(rem, 0.02))
-            except (TransportDisconnectedError, TransportError):
-                raise
-            except Exception:
-                return None
-            now = self._clock()
-            if frame is None:
-                if now <= t_before:
-                    break
-                empty_reads += 1
-                if empty_reads >= 4:
-                    break
-                continue
-            empty_reads = 0
-            if (
-                getattr(frame, "arbitration_id", None) == STOCK_CAN_RPM_ID
-                and not bool(getattr(frame, "is_extended_id", False))
-                and len(getattr(frame, "data", b"")) >= 2
-            ):
-                fdata = frame.data
-                raw_rpm = (fdata[0] << 8) | fdata[1]
-                if raw_rpm != 0xFFFF:
-                    return round(raw_rpm * STOCK_CAN_RPM_SCALE, 1)
-        return None
+        return self._sniff_bus_frames_for_rpm(recv_fn, sniff_s)
 
     def _read_engine_speed_22(self) -> float | None:
         """Read ECU engine speed via ``22 12 01`` (12.5 RPM/LSB) in active ``10 C0`` session."""
@@ -290,10 +328,23 @@ class _HitachiProbeMixin:
             return None
         finally:
             if entered:
-                try:
+                with contextlib.suppress(FlashProtocolError, TransportError):
                     self._enter_session(SESSION_DEFAULT, quiet=True)
-                except (FlashProtocolError, TransportError):
-                    pass
+
+    def check_engine_off(
+        self,
+        *,
+        allow_engine_running: bool = False,
+        ident: EcuIdentity | None = None,
+        check_passive: bool = True,
+        query_sid22: bool = True,
+    ) -> None:
+        self._check_engine_off(
+            allow_engine_running=allow_engine_running,
+            ident=ident,
+            check_passive=check_passive,
+            query_sid22=query_sid22,
+        )
 
     def _check_engine_off(
         self,
@@ -303,7 +354,7 @@ class _HitachiProbeMixin:
         check_passive: bool = True,
         query_sid22: bool = True,
     ) -> None:
-        """Fail-closed KOEO preflight: reject reading/flashing if RPM > 0 on CAN 0x180 or SID 0x22."""
+        """Fail-closed KOEO preflight: reject reading/flashing if RPM > 0 on 0x180 or SID 0x22."""
         if allow_engine_running or not self.config.check_engine_off:
             return
 
@@ -345,62 +396,53 @@ class _HitachiProbeMixin:
     # Identification (application + stuck-in-bootloader detection)
     # ------------------------------------------------------------------
 
-    def _identify_once(self, *, abort_if_engine_running: bool = False) -> EcuIdentity:
-        self.transport.flush()
+    def _read_identity_21_records(self) -> tuple[dict[int, bytes], str, str, str]:
         raw_21: dict[int, bytes] = {}
-        part_number = ""
-        cal_id = ""
-        hw_id = ""
-
-        # Enter 10 C0 if possible (accepted by both CAN App and low-ROM).
-        # Note: in low-ROM, if the ECU was still in active 10 85 or 10 FA
-        # session (e.g. after an interrupted write without power cycle), 10 C0
-        # triggers a WDT reset (0x0000047A) immediately after 50 C0.
-        entered_session = False
-        try:
-            self._enter_session(SESSION_EXTENDED)
-            entered_session = True
-        except FlashProtocolError:
-            pass
-
         for lid in (0x10, 0x81, 0xFE, 0x83, 0xF1):
             val = self._read_21(lid)
             if val is not None:
                 raw_21[lid] = val
 
-        if 0x10 in raw_21:
-            part_number = _decode_ascii_clean(raw_21[0x10])
+        part_number = _decode_ascii_clean(raw_21[0x10]) if 0x10 in raw_21 else ""
+        cal_id = ""
         if 0xFE in raw_21:
             cal_id = _decode_ascii_clean(raw_21[0xFE][9:18]) or _decode_ascii_clean(raw_21[0xFE])
         elif 0x83 in raw_21:
             cal_id = _decode_ascii_clean(raw_21[0x83][:5])
-        if 0xF1 in raw_21:
-            hw_id = _decode_ascii_clean(raw_21[0xF1][5:15])
+        hw_id = _decode_ascii_clean(raw_21[0xF1][5:15]) if 0xF1 in raw_21 else ""
+        return raw_21, part_number, cal_id, hw_id
 
-        # Read ECU battery voltage & engine speed while already in 10 C0 (zero extra session switch).
-        vbat = self._read_external_voltage()
-        if vbat is None and entered_session:
-            vbat = self._read_battery_voltage_22()
-        vbat = self._record_voltage(vbat, "ident")
-        engine_rpm = self._read_engine_speed_22() if entered_session else None
+    def _read_engineering_security_and_size(self) -> tuple[int, int, int, int, int]:
+        key_bytes = self._read_mem_once(FEISTEL_KEY_OFFSET, 4)
+        key32 = struct.unpack(">I", key_bytes)[0]
+        a_val = struct.unpack(">H", self._read_mem_once(SEC27_A_OFFSET, 2))[0]
+        c_fa = struct.unpack(">H", self._read_mem_once(SEC27_FA_SLOT_OFFSET, 2))[0]
+        c_ners = 0xFFFF
+        for off in SEC27_NERS_SLOT_OFFSETS:
+            slot_val = struct.unpack(">H", self._read_mem_once(off, 2))[0]
+            if slot_val == 0xFFFF:
+                break
+            c_ners = slot_val
 
-        if abort_if_engine_running and engine_rpm is not None and engine_rpm > 0.0:
-            if entered_session:
-                try:
-                    self._enter_session(SESSION_DEFAULT, quiet=True)
-                except (FlashProtocolError, TransportError):
-                    pass
-            msg = (
-                f"Engine is running ({engine_rpm:.0f} RPM). "
-                "Stop the engine (KOEO) before reading or flashing."
-            )
-            log.error("Engine-off check failed during identify (SID 0x22 1201): %s", msg)
-            raise EngineRunningError(msg)
+        rom_size = 0
+        for candidate_size in KNOWN_ROM_SIZES:
+            probe_addr = candidate_size - TAIL_MAGIC_FROM_END
+            try:
+                magic = self._read_mem_once(probe_addr, 4)
+            except FlashNegativeResponseError:
+                continue
+            if magic == TAIL_MAGIC:
+                rom_size = candidate_size
+                break
+        return rom_size, key32, a_val, c_fa, c_ners
 
-        # Probe engineering session 10 FB + SID 0x23.
-        # In low-ROM bootloader, 0x23 is NOT in the service table -> returns NRC 0x11.
+    def _probe_engineering_security_and_size(
+        self,
+        raw_21: dict[int, bytes],
+        *,
+        entered_session: bool,
+    ) -> tuple[bool, int, int | None, int | None, int | None, int | None]:
         in_bootloader = False
-        transport_broken = False
         rom_size = 0
         key32: int | None = None
         a_val: int | None = None
@@ -410,26 +452,7 @@ class _HitachiProbeMixin:
         try:
             self._enter_session(SESSION_ENGINEERING, quiet=True)
             entered_session = True
-            key_bytes = self._read_mem_once(FEISTEL_KEY_OFFSET, 4)
-            key32 = struct.unpack(">I", key_bytes)[0]
-            a_val = struct.unpack(">H", self._read_mem_once(SEC27_A_OFFSET, 2))[0]
-            c_fa = struct.unpack(">H", self._read_mem_once(SEC27_FA_SLOT_OFFSET, 2))[0]
-            c_ners = 0xFFFF
-            for off in SEC27_NERS_SLOT_OFFSETS:
-                slot_val = struct.unpack(">H", self._read_mem_once(off, 2))[0]
-                if slot_val == 0xFFFF:
-                    break
-                c_ners = slot_val
-
-            for candidate_size in KNOWN_ROM_SIZES:
-                probe_addr = candidate_size - TAIL_MAGIC_FROM_END
-                try:
-                    magic = self._read_mem_once(probe_addr, 4)
-                except FlashNegativeResponseError:
-                    continue
-                if magic == TAIL_MAGIC:
-                    rom_size = candidate_size
-                    break
+            rom_size, key32, a_val, c_fa, c_ners = self._read_engineering_security_and_size()
         except FlashNegativeResponseError as exc:
             if exc.sid == SID_READ_MEM and exc.nrc == NRC_SERVICE_NOT_SUPPORTED:
                 in_bootloader = True
@@ -437,16 +460,61 @@ class _HitachiProbeMixin:
                 if 0xF1 in raw_21 and len(raw_21[0xF1]) >= 24:
                     a_val = struct.unpack_from(">H", raw_21[0xF1], 22)[0]
             else:
+                if entered_session:
+                    with contextlib.suppress(FlashProtocolError, TransportError):
+                        self._enter_session(SESSION_DEFAULT, quiet=True)
                 raise
         except TransportDisconnectedError:
-            transport_broken = True
             raise
-        finally:
-            if entered_session and not in_bootloader and not transport_broken:
-                try:
+        except BaseException:
+            if entered_session:
+                with contextlib.suppress(FlashProtocolError, TransportError):
                     self._enter_session(SESSION_DEFAULT, quiet=True)
-                except (FlashProtocolError, TransportError):
-                    pass
+            raise
+
+        if entered_session and not in_bootloader:
+            with contextlib.suppress(FlashProtocolError, TransportError):
+                self._enter_session(SESSION_DEFAULT, quiet=True)
+
+        return in_bootloader, rom_size, key32, a_val, c_fa, c_ners
+
+    def _identify_once(self, *, abort_if_engine_running: bool = False) -> EcuIdentity:
+        self.transport.flush()
+
+        # Enter 10 C0 if possible (accepted by both CAN App and low-ROM).
+        # Note: in low-ROM, if the ECU was still in active 10 85 or 10 FA
+        # session (e.g. after an interrupted write without power cycle), 10 C0
+        # triggers a WDT reset (0x0000047A) immediately after 50 C0.
+        entered_session = False
+        with contextlib.suppress(FlashProtocolError):
+            self._enter_session(SESSION_EXTENDED)
+            entered_session = True
+
+        raw_21, part_number, cal_id, hw_id = self._read_identity_21_records()
+
+        # Read ECU battery voltage & engine speed in 10 C0 (zero extra session switch).
+        vbat = self._read_external_voltage()
+        if vbat is None and entered_session:
+            vbat = self._read_battery_voltage_22()
+        vbat = self._record_voltage(vbat, "ident")
+        engine_rpm = self._read_engine_speed_22() if entered_session else None
+
+        if abort_if_engine_running and engine_rpm is not None and engine_rpm > 0.0:
+            if entered_session:
+                with contextlib.suppress(FlashProtocolError, TransportError):
+                    self._enter_session(SESSION_DEFAULT, quiet=True)
+            msg = (
+                f"Engine is running ({engine_rpm:.0f} RPM). "
+                "Stop the engine (KOEO) before reading or flashing."
+            )
+            log.error("Engine-off check failed during identify (SID 0x22 1201): %s", msg)
+            raise EngineRunningError(msg)
+
+        # Probe engineering session 10 FB + SID 0x23.
+        # In low-ROM bootloader, 0x23 is NOT in the service table -> returns NRC 0x11.
+        in_bootloader, rom_size, key32, a_val, c_fa, c_ners = (
+            self._probe_engineering_security_and_size(raw_21, entered_session=entered_session)
+        )
 
         ident = EcuIdentity(
             part_number=part_number,
@@ -504,5 +572,6 @@ class _HitachiProbeMixin:
                 if self.config.post_reset_delay_s > 0:
                     self._sleep(self.config.post_reset_delay_s)
                 self.transport.flush()
-        assert last_exc is not None
-        raise last_exc
+        if last_exc is not None:
+            raise last_exc
+        raise TransportTimeoutError("ECU identification failed without timeout exception")

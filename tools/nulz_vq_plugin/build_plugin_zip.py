@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build a self-contained distribution archive for the ``nulz.vq`` external plugin.
 
 Produces:
@@ -25,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.mapkit import rom_defs_pack
+from tools.mapkit import rom_defs_pack  # noqa: E402
 
 MAX_ZIP_MEMBERS = 512
 MAX_ZIP_UNCOMPRESSED_BYTES = 32 * 1024 * 1024
@@ -124,8 +123,7 @@ class BuildSummary:
 def _rewrite_hitachi_imports(source_text: str) -> str:
     """Rewrite ``from tools.hitachi_flasher...`` imports to relative imports for bundling."""
     text = _REWRITE_FROM_DOT.sub(r"\1from .\2", source_text)
-    text = _REWRITE_FROM_ROOT.sub(r"\1from . import", text)
-    return text
+    return _REWRITE_FROM_ROOT.sub(r"\1from . import", text)
 
 
 def _rewrite_live_tuning_protocol(source_text: str) -> str:
@@ -218,7 +216,7 @@ def _split_rom_defs(rom_defs_path: Path, *, repo_root: Path) -> list[tuple[str, 
     """Split a legacy single-file ROM defs JSON into ``data/rom-defs/`` members."""
     doc = json.loads(rom_defs_path.read_text(encoding="utf-8"))
     if not isinstance(doc, dict):
-        raise ValueError(f"invalid ROM definitions root in {rom_defs_path}")
+        raise TypeError(f"invalid ROM definitions root in {rom_defs_path}")
     schema_version = doc.get("schema_version", 1)
     generated_by = doc.get("generated_by")
     roms = doc.get("roms") or []
@@ -227,11 +225,11 @@ def _split_rom_defs(rom_defs_path: Path, *, repo_root: Path) -> list[tuple[str, 
     supersessions = doc.get("supersessions") or {}
 
     layout_map = _load_rom_layout_map(repo_root)
-    grouped: dict[str, list[dict]] = {}
+    grouped: dict[str, list[dict[str, object]]] = {}
     for entry in roms:
         xmlid = str(entry["rom_id"]["xmlid"])
         raw_key = layout_map.get(xmlid)
-        if not raw_key:
+        if raw_key is None or not raw_key:
             raw_key = str(entry.get("inherits_tables_from") or xmlid)
         key = re.sub(r"[^A-Za-z0-9._-]+", "_", raw_key.strip()).lower()
         if not key or key == "supersessions":
@@ -240,7 +238,7 @@ def _split_rom_defs(rom_defs_path: Path, *, repo_root: Path) -> list[tuple[str, 
 
     out: list[tuple[str, bytes]] = []
     for key in sorted(grouped):
-        payload: dict = {"schema_version": schema_version}
+        payload: dict[str, object] = {"schema_version": schema_version}
         if generated_by:
             payload["generated_by"] = generated_by
         payload["roms"] = grouped[key]
@@ -248,7 +246,7 @@ def _split_rom_defs(rom_defs_path: Path, *, repo_root: Path) -> list[tuple[str, 
         out.append((f"{ROM_DEFS_ZIP_DIR}/{key}.romdef.json", raw))
 
     if supersessions:
-        sup_payload: dict = {"schema_version": schema_version}
+        sup_payload: dict[str, object] = {"schema_version": schema_version}
         if generated_by:
             sup_payload["generated_by"] = generated_by
         sup_payload["supersessions"] = supersessions
@@ -268,6 +266,81 @@ def _sha256_file(path: Path) -> str:
                 break
             h.update(chunk)
     return h.hexdigest().lower()
+
+
+def _collect_plugin_root_entries(
+    plugin_dir: Path,
+    *,
+    ver: str,
+    override_version: bool,
+) -> list[tuple[str, bytes]]:
+    entries: list[tuple[str, bytes]] = []
+    for rel_name in PLUGIN_ROOT_FILES:
+        src = plugin_dir / rel_name
+        if src.is_symlink() or not src.is_file():
+            raise FileNotFoundError(f"required plugin file missing or symlink: {src}")
+        raw_bytes = src.read_bytes()
+        if rel_name == "plugin.toml" and override_version:
+            raw_text = raw_bytes.decode("utf-8")
+            raw_text = re.sub(
+                r'(?m)^version\s*=\s*"[^"]*"',
+                f'version = "{ver}"',
+                raw_text,
+                count=1,
+            )
+            raw_bytes = raw_text.encode("utf-8")
+        entries.append((rel_name, raw_bytes))
+    return entries
+
+
+def _collect_hitachi_flasher_entries(repo_root: Path) -> list[tuple[str, bytes]]:
+    hf_dir = repo_root / "tools" / "hitachi_flasher"
+    if not hf_dir.is_dir():
+        raise FileNotFoundError(f"tools/hitachi_flasher directory not found under {repo_root}")
+    entries: list[tuple[str, bytes]] = []
+    for mod_name in HITACHI_FLASHER_MODULES:
+        src = hf_dir / mod_name
+        if src.is_symlink() or not src.is_file():
+            raise FileNotFoundError(f"required hitachi_flasher module missing: {src}")
+        rewritten = _rewrite_hitachi_imports(src.read_text(encoding="utf-8"))
+        entries.append((f"hitachi_flasher/{mod_name}", rewritten.encode("utf-8")))
+    return entries
+
+
+def _collect_data_pack_entries(repo_root: Path, *, ver: str) -> list[tuple[str, bytes]]:
+    entries: list[tuple[str, bytes]] = [("data/pack.toml", _build_pack_toml(ver))]
+    for repo_rel, zip_rel in DATA_PACK_ASSETS:
+        src = repo_root / repo_rel
+        if src.is_symlink() or not src.is_file():
+            raise FileNotFoundError(f"required data-pack asset missing: {src}")
+        entries.append((zip_rel, src.read_bytes()))
+    rom_defs_src = repo_root / ROM_DEFS_REPO_REL
+    if rom_defs_src.is_symlink() or not rom_defs_src.exists():
+        raise FileNotFoundError(f"required data-pack asset missing: {rom_defs_src}")
+    entries.extend(_collect_rom_defs(rom_defs_src, repo_root=repo_root))
+    return entries
+
+
+def _write_deterministic_zip(zip_path: Path, entries: list[tuple[str, bytes]]) -> int:
+    entries.sort(key=lambda item: item[0])
+    total_files = len(entries)
+    total_uncompressed = sum(len(payload) for _name, payload in entries)
+    if total_files > MAX_ZIP_MEMBERS:
+        raise ValueError(
+            f"archive member count {total_files} exceeds PluginHost limit {MAX_ZIP_MEMBERS}"
+        )
+    if total_uncompressed > MAX_ZIP_UNCOMPRESSED_BYTES:
+        raise ValueError(
+            f"archive uncompressed size {total_uncompressed} bytes exceeds "
+            f"PluginHost limit {MAX_ZIP_UNCOMPRESSED_BYTES} bytes"
+        )
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
+        for arcname, payload in entries:
+            info = zipfile.ZipInfo(filename=arcname, date_time=DETERMINISTIC_ZIP_DATE)
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o100644 << 16
+            zf.writestr(info, payload)
+    return total_uncompressed
 
 
 def build_plugin_archive(
@@ -290,78 +363,22 @@ def build_plugin_archive(
     zip_path = out_dir / zip_name
     checksums_path = out_dir / "SHA256SUMS.txt"
 
-    entries: list[tuple[str, bytes]] = []
-
-    # 1. Plugin root modules & plugin.toml
-    for rel_name in PLUGIN_ROOT_FILES:
-        src = pdir / rel_name
-        if src.is_symlink() or not src.is_file():
-            raise FileNotFoundError(f"required plugin file missing or symlink: {src}")
-        raw_bytes = src.read_bytes()
-        if rel_name == "plugin.toml" and version is not None:
-            raw_text = raw_bytes.decode("utf-8")
-            raw_text = re.sub(
-                r'(?m)^version\s*=\s*"[^"]*"',
-                f'version = "{ver}"',
-                raw_text,
-                count=1,
-            )
-            raw_bytes = raw_text.encode("utf-8")
-        entries.append((rel_name, raw_bytes))
-
-    # 2. Bundled hitachi_flasher package (with self-contained relative imports)
-    hf_dir = rroot / "tools" / "hitachi_flasher"
-    if not hf_dir.is_dir():
-        raise FileNotFoundError(f"tools/hitachi_flasher directory not found under {rroot}")
-    for mod_name in HITACHI_FLASHER_MODULES:
-        src = hf_dir / mod_name
-        if src.is_symlink() or not src.is_file():
-            raise FileNotFoundError(f"required hitachi_flasher module missing: {src}")
-        rewritten = _rewrite_hitachi_imports(src.read_text(encoding="utf-8"))
-        entries.append((f"hitachi_flasher/{mod_name}", rewritten.encode("utf-8")))
-
-    # 2b. Bundled live_tuning_protocol.py (self-contained with zero tools.logs imports)
     lt_proto_src = rroot / "tools" / "logs" / "live_tuning_protocol.py"
     if lt_proto_src.is_symlink() or not lt_proto_src.is_file():
         raise FileNotFoundError(
             f"required live_tuning_protocol.py missing or symlink: {lt_proto_src}"
         )
     lt_proto_rewritten = _rewrite_live_tuning_protocol(lt_proto_src.read_text(encoding="utf-8"))
+
+    entries: list[tuple[str, bytes]] = []
+    entries.extend(
+        _collect_plugin_root_entries(pdir, ver=ver, override_version=version is not None)
+    )
+    entries.extend(_collect_hitachi_flasher_entries(rroot))
     entries.append(("live_tuning_protocol.py", lt_proto_rewritten.encode("utf-8")))
+    entries.extend(_collect_data_pack_entries(rroot, ver=ver))
 
-    # 3. Bundled data pack (pack.toml + telemetry schema + watch catalog + split ROM defs)
-    entries.append(("data/pack.toml", _build_pack_toml(ver)))
-    for repo_rel, zip_rel in DATA_PACK_ASSETS:
-        src = rroot / repo_rel
-        if src.is_symlink() or not src.is_file():
-            raise FileNotFoundError(f"required data-pack asset missing: {src}")
-        entries.append((zip_rel, src.read_bytes()))
-    rom_defs_src = rroot / ROM_DEFS_REPO_REL
-    if rom_defs_src.is_symlink() or not rom_defs_src.exists():
-        raise FileNotFoundError(f"required data-pack asset missing: {rom_defs_src}")
-    entries.extend(_collect_rom_defs(rom_defs_src, repo_root=rroot))
-
-    # Enforce deterministic order and PluginHost safety caps before writing.
-    entries.sort(key=lambda item: item[0])
-    total_files = len(entries)
-    total_uncompressed = sum(len(payload) for _name, payload in entries)
-    if total_files > MAX_ZIP_MEMBERS:
-        raise ValueError(
-            f"archive member count {total_files} exceeds PluginHost limit {MAX_ZIP_MEMBERS}"
-        )
-    if total_uncompressed > MAX_ZIP_UNCOMPRESSED_BYTES:
-        raise ValueError(
-            f"archive uncompressed size {total_uncompressed} bytes exceeds "
-            f"PluginHost limit {MAX_ZIP_UNCOMPRESSED_BYTES} bytes"
-        )
-
-    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
-        for arcname, payload in entries:
-            info = zipfile.ZipInfo(filename=arcname, date_time=DETERMINISTIC_ZIP_DATE)
-            info.compress_type = zipfile.ZIP_DEFLATED
-            info.external_attr = 0o100644 << 16
-            zf.writestr(info, payload)
-
+    total_uncompressed = _write_deterministic_zip(zip_path, entries)
     digest = _sha256_file(zip_path)
     checksums_path.write_text(f"{digest}  {zip_name}\n", encoding="utf-8")
 
@@ -370,7 +387,7 @@ def build_plugin_archive(
         checksums_path=checksums_path,
         version=ver,
         sha256=digest,
-        file_count=total_files,
+        file_count=len(entries),
         uncompressed_bytes=total_uncompressed,
         compressed_bytes=zip_path.stat().st_size,
     )

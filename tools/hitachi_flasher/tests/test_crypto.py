@@ -1,4 +1,4 @@
-"""Golden cryptographic, integrity, and real-stock-ROM tests for ``tools.hitachi_flasher.crypto``."""
+"""Golden crypto, integrity, and real-stock-ROM tests for ``tools.hitachi_flasher.crypto``."""
 
 from __future__ import annotations
 

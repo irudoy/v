@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from nulz.sdk import DiagnosticsExtensionProvider
+from nulz.sdk import DiagnosticsExtensionProvider  # ty: ignore[import-not-found]
 
 try:
-    from nulz.sdk import DiagnosticTargetSpec
+    from nulz.sdk import DiagnosticTargetSpec  # ty: ignore[import-not-found]
 except ImportError:  # pragma: no cover - backward compatibility with older nulz.sdk
     DiagnosticTargetSpec = None  # type: ignore[assignment,misc]
 
 from .protocols import NISSAN_NCS_PROTOCOL_ID, NISSAN_TCM_KLINE_PROTOCOL_ID
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 # Nissan VQ HR / RE5R05A / chassis / body / CAN manufacturer DTC descriptions
 # cross-checked against CONSULT-III Plus definitions (avoids duplicating generic

@@ -116,7 +116,7 @@ def test_end_to_end_10fa_upload_eeprom_clone_and_reboot_same_pdu_transport() -> 
 
     ecu = HitachiEcuSimulator(stock_rom, eeprom_bytes=orig_eep, part_number=b"11ME3B00000")
     bridge = _HandoffCanBus(ecu)
-    # Single unified PduTransport (identical interface to CandleLightIsoTpTransport and IsoTpTransport).
+    # Unified PduTransport (identical interface to CandleLightIsoTpTransport and IsoTpTransport).
     transport = IsoTpTransport(bridge, clock=lambda: 0.0, sleep=lambda _s: None)
     flasher = HitachiCanFlasher(
         transport,
@@ -140,7 +140,7 @@ def test_end_to_end_10fa_upload_eeprom_clone_and_reboot_same_pdu_transport() -> 
     assert entry == 0xFFFF8900
     assert bridge.kernel_bus is not None
 
-    # 2. Same PduTransport drives EepKernelClient directly (works identically on hw candleLight ISO-TP).
+    # 2. Same PduTransport drives EepKernelClient directly (works identically on hw candleLight).
     client = EepKernelClient(transport, timeout_s=0.1)
     assert client.ping().write_armed is False
     read_rep = client.read_all()
@@ -361,7 +361,7 @@ def test_run_eeprom_kernel_write_enforces_vbat_cancel_and_bootloader_roundtrip(t
     assert bytes(ecu.eeprom) == orig_eep
     assert bridge.kernel_bus is None  # clean reboot after cancel
 
-    # 3. ECU initially stuck in low-ROM bootloader writes EEPROM and succeeds without false in_bootloader error.
+    # 3. ECU stuck in bootloader writes EEPROM and succeeds without false in_bootloader error.
     ecu.flash[0x8200:] = b"\xff" * (len(ecu.flash) - 0x8200)
     ecu.power_on_reset()
     assert ecu.in_bootloader is True
@@ -426,7 +426,7 @@ def test_eeprom_kernel_no_wdt_on_error_session_reuse_and_explicit_reboot(tmp_pat
     assert bridge.kernel_bus is not None
     assert bridge.kernel_bus.rebooted is False
 
-    # 2. Clear fault and re-run with auto_reboot=False: reuses active RAM-kernel without 10 FA upload.
+    # 2. Clear fault and re-run with auto_reboot=False: reuses active RAM-kernel without 10 FA.
     bridge.kernel_bus.fail_commit_at = None
     upload_calls = 0
     orig_upload = flasher.upload_ram_kernel
@@ -484,7 +484,10 @@ def test_fast_ram_kernel_read_mem_sf_mf_retry_and_max_pdu_clamp() -> None:
         now[0] += 0.01
         return now[0]
 
-    transport = IsoTpTransport(bus, clock=clock, sleep=lambda _s: None)
+    class _MaxPduIsoTpTransport(IsoTpTransport):
+        info: SimpleNamespace | None = None
+
+    transport = _MaxPduIsoTpTransport(bus, clock=clock, sleep=lambda _s: None)
     client = EepKernelClient(transport, timeout_s=0.05, max_retries=3, clock=clock)
 
     # SF boundary (1 B and 5 B) and MF boundary (6 B and 496 B)
@@ -497,7 +500,7 @@ def test_fast_ram_kernel_read_mem_sf_mf_retry_and_max_pdu_clamp() -> None:
     )
 
     # Transport advertising max_pdu_size=128 clamps chunk_size to 126
-    transport.info = SimpleNamespace(max_pdu_size=128)  # type: ignore[attr-defined]
+    transport.info = SimpleNamespace(max_pdu_size=128)
     rep = client.read_flash(len(fake_rom))
     assert rep.chunk_size == 126
     assert rep.data == fake_rom

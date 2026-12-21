@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-if not __package__:
+if __package__ is None or not __package__:
     # When PluginHost loads a directory plugin with entrypoint "plugin:create_plugin",
     # __package__ is empty. Promoting this module into a package rooted at its own
     # directory makes relative imports work identically across directory, .zip, and
@@ -15,7 +14,7 @@ if not __package__:
     __path__ = [str(Path(__file__).resolve().parent)]  # type: ignore[name-defined]
     __package__ = __name__
 
-from nulz.sdk import (
+from nulz.sdk import (  # ty: ignore[import-not-found]
     PLUGIN_API_VERSION,
     PluginContext,
     PluginManifest,
@@ -43,6 +42,9 @@ from .protocols import (
     VqTelemetryV3Protocol,
 )
 from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
@@ -186,9 +188,36 @@ class VqPlatformPlugin:
         ctx.register_diagnostics(VqDiagnosticsProvider())
         ctx.register_mcp_extension(self.mcp_extension)
 
+    def _protocol_info_rows(self) -> tuple[list[tuple[str, str]], str]:
+        exp_ver, exp_crc = self.can_decoder.expected_identity
+        rep = self.can_decoder.reported_identity
+        rep_text = f"v{rep[0]} / 0x{rep[1]:04X}" if rep is not None else "waiting"
+        rows = [
+            ("VQ Platform Plugin", f"{VQ_PLUGIN_ID} v{VQ_PLUGIN_VERSION}"),
+            ("Telemetry v3 Schema", f"v{exp_ver} / 0x{exp_crc:04X} (ECU: {rep_text})"),
+            (
+                "Telemetry CAN IDs",
+                (
+                    f"0x{self._base_can_id:03X}..0x{self._base_can_id + 9:03X} "
+                    f"(ctrl 0x{self._base_can_id + 0x0F:03X})"
+                ),
+            ),
+            (
+                "Bundled Assets",
+                (
+                    f"schema={'yes' if self.data_pack.has_telemetry_schema else 'no'}, "
+                    f"telemetry_def={'yes' if self.data_pack.has_telemetry_def else 'no'}, "
+                    f"watch={'yes' if self.data_pack.has_watch_catalog else 'no'}, "
+                    f"rom_defs={'yes' if self.data_pack.has_rom_defs else 'no'}"
+                ),
+            ),
+        ]
+        note = "Nissan VQ HR / Hitachi SH7058/SH7059 external platform plugin."
+        return (rows, note)
+
     def register_ui(self, ctx: UiPluginContext) -> None:
         """Register optional Qt settings and protocol info hooks via public UI APIs."""
-        from PySide6.QtWidgets import (
+        from PySide6.QtWidgets import (  # noqa: PLC0415  # ty: ignore[import-not-found]
             QFormLayout,
             QLabel,
             QLineEdit,
@@ -196,30 +225,8 @@ class VqPlatformPlugin:
             QWidget,
         )
 
-        def _protocol_info_rows() -> tuple[list[tuple[str, str]], str]:
-            exp_ver, exp_crc = self.can_decoder.expected_identity
-            rep = self.can_decoder.reported_identity
-            rep_text = f"v{rep[0]} / 0x{rep[1]:04X}" if rep is not None else "waiting"
-            rows = [
-                ("VQ Platform Plugin", f"{VQ_PLUGIN_ID} v{VQ_PLUGIN_VERSION}"),
-                ("Telemetry v3 Schema", f"v{exp_ver} / 0x{exp_crc:04X} (ECU: {rep_text})"),
-                (
-                    "Telemetry CAN IDs",
-                    f"0x{self._base_can_id:03X}..0x{self._base_can_id + 9:03X} "
-                    f"(ctrl 0x{self._base_can_id + 0x0F:03X})",
-                ),
-                (
-                    "Bundled Assets",
-                    f"schema={'yes' if self.data_pack.has_telemetry_schema else 'no'}, "
-                    f"telemetry_def={'yes' if self.data_pack.has_telemetry_def else 'no'}, "
-                    f"watch={'yes' if self.data_pack.has_watch_catalog else 'no'}, "
-                    f"rom_defs={'yes' if self.data_pack.has_rom_defs else 'no'}",
-                ),
-            ]
-            note = "Nissan VQ HR / Hitachi SH7058/SH7059 external platform plugin."
-            return (rows, note)
-
-        ctx.register_protocol_info_contributor("nulz.vq.info", _protocol_info_rows)
+        ctx.register_protocol_info_contributor("nulz.vq.info", self._protocol_info_rows)
+        page_edits: dict[int, tuple[QLineEdit, QLineEdit, QLineEdit]] = {}
 
         def _build_settings_page(parent: QWidget) -> QWidget:
             page = QWidget(parent)
@@ -256,27 +263,22 @@ class VqPlatformPlugin:
             outer.addLayout(form)
             outer.addStretch(1)
 
-            page._vq_can_id_edit = can_id_edit  # type: ignore[attr-defined]
-            page._vq_data_pack_edit = data_pack_edit  # type: ignore[attr-defined]
-            page._vq_repo_root_edit = repo_root_edit  # type: ignore[attr-defined]
+            page_edits[id(page)] = (can_id_edit, data_pack_edit, repo_root_edit)
             return page
 
         def _validate_settings(page: QWidget) -> None:
-            can_edit = getattr(page, "_vq_can_id_edit", None)
-            if can_edit is not None:
-                _parse_can_id(can_edit.text())
+            edits = page_edits.get(id(page))
+            if edits is not None:
+                _parse_can_id(edits[0].text())
 
         def _apply_ui_settings(page: QWidget) -> None:
-            can_edit = getattr(page, "_vq_can_id_edit", None)
-            dp_edit = getattr(page, "_vq_data_pack_edit", None)
-            repo_edit = getattr(page, "_vq_repo_root_edit", None)
+            edits = page_edits.get(id(page))
             updated = dict(ctx.get_plugin_settings())
-            if can_edit is not None:
+            if edits is not None:
+                can_edit, dp_edit, repo_edit = edits
                 parsed = _parse_can_id(can_edit.text())
                 updated["base_can_id"] = f"0x{parsed:03X}"
-            if dp_edit is not None:
                 updated["data_pack_path"] = dp_edit.text().strip()
-            if repo_edit is not None:
                 updated["vq_repo_root"] = repo_edit.text().strip()
             ctx.set_plugin_settings(updated)
             self._apply_settings(updated)

@@ -6,15 +6,19 @@ on repository-internal packages.
 
 from __future__ import annotations
 
+import contextlib
 import math
 import sys
 import threading
 import time
 from collections.abc import Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from nulz.protocols.uds import UDS_DEFAULT_RX_ID, UDS_DEFAULT_TX_ID
-from nulz.sdk import (
+from nulz.protocols.uds import (  # ty: ignore[import-not-found]
+    UDS_DEFAULT_RX_ID,
+    UDS_DEFAULT_TX_ID,
+)
+from nulz.sdk import (  # ty: ignore[import-not-found]
     EcuInfo,
     IsoTpRequestClient,
     ProtocolCapabilities,
@@ -32,20 +36,22 @@ from nulz_telemetry import (
 )
 
 from .data_pack import VqDataPack, discover_default_data_pack
-from .watch import VqDynamicWatchProvider
+
+if TYPE_CHECKING:
+    from .watch import VqDynamicWatchProvider
 
 _NULZ_ENV_REFS = (
     sys.modules.get("nulz.sdk"),
     sys.modules.get("nulz.protocols.uds"),
     sys.modules.get("nulz.transport.isotp"),
 )
-for _sub in ("protocols_ncs", "protocols_tcm"):
-    _full = f"{__package__}.{_sub}" if __package__ else _sub
+for _sub in ("kwp2000_kline", "protocols_ncs", "protocols_tcm"):
+    _full = f"{__package__}.{_sub}" if (__package__ is not None and __package__) else _sub
     _mod = sys.modules.get(_full)
     if _mod is not None and getattr(_mod, "_NULZ_ENV_REFS", _NULZ_ENV_REFS) != _NULZ_ENV_REFS:
         sys.modules.pop(_full, None)
 
-from .protocols_ncs import (
+from .protocols_ncs import (  # noqa: E402
     NISSAN_DYNAMIC_LID,
     NISSAN_DYNAMIC_LID_MAX_BYTES,
     NISSAN_DYNAMIC_TXM_CONTINUOUS,
@@ -61,9 +67,9 @@ from .protocols_ncs import (
     NissanNcsProtocol,
     NissanNcsSession,
     _clean_ascii,
-    _decode_kwp_dtc_status_label,
+    _decode_kwp_dtc_status_label,  # noqa: F401
 )
-from .protocols_tcm import (
+from .protocols_tcm import (  # noqa: E402
     NISSAN_TCM_KLINE_PROTOCOL_ID,
     NissanTcmKlineProtocol,
     NissanTcmKlineSession,
@@ -96,13 +102,12 @@ VQ_STOCK_CAN_IDS: tuple[int, ...] = (
     0x551,
 )
 
-_CACHED_STOCK_DECODER: TelemetryFrameDecoder | None = None
+_STOCK_DECODER_CACHE: list[TelemetryFrameDecoder] = []
 _STOCK_DECODER_LOCK = threading.Lock()
 
 
 def _default_stock_decoder() -> TelemetryFrameDecoder:
-    global _CACHED_STOCK_DECODER
-    if _CACHED_STOCK_DECODER is None:
+    if not _STOCK_DECODER_CACHE:
         raw_doc = discover_default_data_pack().load_telemetry_def()
         if raw_doc is None:
             raise RuntimeError("vq-telemetry-def.json is missing from the active VQ data pack")
@@ -116,8 +121,8 @@ def _default_stock_decoder() -> TelemetryFrameDecoder:
                 d for d in full.derived if d.key in ("tcm_speed_ratio", "tcm_shift_code")
             ),
         )
-        _CACHED_STOCK_DECODER = TelemetryFrameDecoder(stock_only)
-    return _CACHED_STOCK_DECODER
+        _STOCK_DECODER_CACHE.append(TelemetryFrameDecoder(stock_only))
+    return _STOCK_DECODER_CACHE[0]
 
 
 def decode_stock_nissan_frame(can_id: int, data: bytes) -> dict[str, Any]:
@@ -126,7 +131,7 @@ def decode_stock_nissan_frame(can_id: int, data: bytes) -> dict[str, Any]:
         dec = _default_stock_decoder()
         dec.reset()
         out = dec.decode_frame(can_id, data)
-        result = dict(out) if out else {}
+        result = dict(out) if out is not None else {}
         if can_id == 0x176 and len(data) >= 4:
             result.setdefault("tcm_speed_ratio", None)
         elif can_id == 0x174 and len(data) >= 4:
@@ -360,34 +365,35 @@ class VqCanFrameDecoder:
             offset += width
         return out
 
-    def decode_frame(
+    def latest_value(self, key: str) -> object:
+        return self._latest_values.get(key)
+
+    def _record_decoded_values(self, decoded: Mapping[str, Any]) -> None:
+        for k, v in decoded.items():
+            if v is None:
+                self._latest_values.pop(k, None)
+            else:
+                self._latest_values[k] = v
+
+    def _decode_watch_channel(self, payload: bytes) -> Mapping[str, Any] | None:
+        decoded: dict[str, Any] = {}
+        if self._watch_provider is not None:
+            decoded = self._watch_provider.decode_watch_frame(payload)
+        if not decoded and self._watch_generation is not None:
+            decoded = self._decode_legacy_watch_frame(payload)
+        if not decoded:
+            return None
+        self._record_decoded_values(decoded)
+        return decoded
+
+    def _decode_engine_frame(
         self,
         can_id: int,
-        data: bytes,
+        payload: bytes,
         *,
-        is_extended_id: bool = False,
-        timestamp: float = 0.0,
+        is_extended_id: bool,
+        timestamp: float,
     ) -> Mapping[str, Any] | None:
-        if is_extended_id:
-            return None
-        payload = bytes(data)
-        self._sync_watch_provider_state()
-
-        if can_id == self._base_can_id + self._watch_offset:
-            decoded: dict[str, Any] = {}
-            if self._watch_provider is not None:
-                decoded = self._watch_provider.decode_watch_frame(payload)
-            if not decoded and self._watch_generation is not None:
-                decoded = self._decode_legacy_watch_frame(payload)
-            if not decoded:
-                return None
-            for k, v in decoded.items():
-                if v is None:
-                    self._latest_values.pop(k, None)
-                else:
-                    self._latest_values[k] = v
-            return decoded
-
         if self._engine is None:
             return None
         if (
@@ -400,7 +406,7 @@ class VqCanFrameDecoder:
         raw_out = self._engine.decode_frame(
             can_id, payload, is_extended_id=is_extended_id, timestamp=timestamp
         )
-        if not raw_out:
+        if raw_out is None or not raw_out:
             return None
         decoded = {
             k: v for k, v in raw_out.items() if not (v is None and k in _HOLD_LAST_ON_NONE_KEYS)
@@ -412,23 +418,40 @@ class VqCanFrameDecoder:
             if isinstance(ws, (int, float)):
                 self._watch_provider.update_watch_state_echo(int(ws))
                 self._sync_watch_provider_state()
-        for k, v in decoded.items():
-            if v is None:
-                self._latest_values.pop(k, None)
-            else:
-                self._latest_values[k] = v
+        self._record_decoded_values(decoded)
         return decoded
 
-    def start_stream(self, connection: Any, **options: Any) -> bool:
+    def decode_frame(
+        self,
+        can_id: int,
+        data: bytes,
+        *,
+        is_extended_id: bool = False,
+        timestamp: float = 0.0,
+    ) -> Mapping[str, Any] | None:
+        if is_extended_id:
+            return None
+        payload = bytes(data)
+        self._sync_watch_provider_state()
+        if can_id == self._base_can_id + self._watch_offset:
+            return self._decode_watch_channel(payload)
+        return self._decode_engine_frame(
+            can_id,
+            payload,
+            is_extended_id=is_extended_id,
+            timestamp=timestamp,
+        )
+
+    def start_stream(self, connection: object, **options: object) -> bool:
         if self._engine is None:
             return False
         return self._engine.start_stream(connection, **options)
 
-    def stop_stream(self, connection: Any) -> None:
+    def stop_stream(self, connection: object) -> None:
         if self._engine is not None:
             self._engine.stop_stream(connection)
 
-    def handle_control(self, command: str, payload: Any = None) -> bytes | None:
+    def handle_control(self, command: str, payload: object = None) -> bytes | None:
         if self._engine is None:
             return None
         return self._engine.handle_control(command, payload)
@@ -461,6 +484,50 @@ class VqTelemetryV3Session(ProtocolSession):
     def available_parameters(self) -> tuple[ProtocolParameter, ...]:
         return self._parameters
 
+    def _probe_obd_cal_id(self, client: IsoTpRequestClient, timeout_s: float) -> EcuInfo | None:
+        with contextlib.suppress(Exception):
+            resp = client.request(b"\x09\x04", timeout_s=timeout_s, handle_nrc78=False)
+            if len(resp) >= 4 and resp[0] == 0x49 and resp[1] == 0x04:
+                cal = _clean_ascii(resp[3:])
+                if cal:
+                    return EcuInfo(
+                        protocol_id=self.protocol_id,
+                        cal_id=cal,
+                        ecu_id=cal,
+                    )
+        return None
+
+    def _probe_ncs_ecu_info(self, client: IsoTpRequestClient, timeout_s: float) -> EcuInfo | None:
+        session_opened = False
+        try:
+            for open_ncs in (False, True):
+                if open_ncs:
+                    opened = False
+                    with contextlib.suppress(Exception):
+                        sresp = client.request(
+                            bytes((0x10, NISSAN_NCS_SESSION_EXTENDED)),
+                            timeout_s=timeout_s,
+                        )
+                        opened = len(sresp) >= 2 and sresp[0] == 0x50
+                    if not opened:
+                        break
+                    session_opened = True
+                with contextlib.suppress(Exception):
+                    resp = client.request(b"\x21\x10", timeout_s=timeout_s)
+                    if len(resp) >= 3 and resp[0] == 0x61 and resp[1] == 0x10:
+                        txt = _clean_ascii(resp[2:]) or resp[2:].hex().upper()
+                        return EcuInfo(
+                            protocol_id=self.protocol_id,
+                            cal_id=txt,
+                            ecu_id=txt,
+                            part_number=txt,
+                        )
+        finally:
+            if session_opened:
+                with contextlib.suppress(Exception):
+                    client.send_only(bytes((0x10, NISSAN_NCS_SESSION_DEFAULT)))
+        return None
+
     def read_ecu_info(self, *, timeout_s: float = 1.0) -> EcuInfo:
         """Probe ECU calibration/part identity via OBD 09 04 -> Nissan 21 10 -> 10 C0 / 21 10."""
         client = IsoTpRequestClient(
@@ -470,51 +537,12 @@ class VqTelemetryV3Session(ProtocolSession):
             pad_byte=0x00,
         )
         per_step = max(0.05, min(0.4, float(timeout_s) / 3.0))
-        # 1. Try OBD-II Mode 09 PID 04 (Calibration ID)
-        try:
-            resp = client.request(b"\x09\x04", timeout_s=per_step, handle_nrc78=False)
-            if len(resp) >= 4 and resp[0] == 0x49 and resp[1] == 0x04:
-                cal = _clean_ascii(resp[3:])
-                if cal:
-                    return EcuInfo(
-                        protocol_id=self.protocol_id,
-                        cal_id=cal,
-                        ecu_id=cal,
-                    )
-        except Exception:
-            pass
-        # 2. Try Nissan KWP2000 0x21 0x10 (optionally opening 0x10 0xC0 session first)
-        session_opened = False
-        try:
-            for open_ncs in (False, True):
-                if open_ncs:
-                    try:
-                        sresp = client.request(
-                            bytes((0x10, NISSAN_NCS_SESSION_EXTENDED)),
-                            timeout_s=per_step,
-                        )
-                        if len(sresp) >= 2 and sresp[0] == 0x50:
-                            session_opened = True
-                    except Exception:
-                        break
-                try:
-                    resp = client.request(b"\x21\x10", timeout_s=per_step)
-                    if len(resp) >= 3 and resp[0] == 0x61 and resp[1] == 0x10:
-                        txt = _clean_ascii(resp[2:]) or resp[2:].hex().upper()
-                        return EcuInfo(
-                            protocol_id=self.protocol_id,
-                            cal_id=txt,
-                            ecu_id=txt,
-                            part_number=txt,
-                        )
-                except Exception:
-                    continue
-        finally:
-            if session_opened:
-                try:
-                    client.send_only(bytes((0x10, NISSAN_NCS_SESSION_DEFAULT)))
-                except Exception:
-                    pass
+        obd_info = self._probe_obd_cal_id(client, per_step)
+        if obd_info is not None:
+            return obd_info
+        ncs_info = self._probe_ncs_ecu_info(client, per_step)
+        if ncs_info is not None:
+            return ncs_info
         return EcuInfo(protocol_id=self.protocol_id)
 
     def poll_once(self, *, timeout_s: float = 1.0) -> ProtocolSample:
@@ -539,7 +567,7 @@ class VqTelemetryV3Session(ProtocolSession):
         selected = self.selected_parameters() or tuple(p.key for p in self._parameters)
         values: dict[str, float] = {}
         for key in selected:
-            val = self.decoder._latest_values.get(key)
+            val = self.decoder.latest_value(key)
             if isinstance(val, (int, float)) and not isinstance(val, bool) and math.isfinite(val):
                 values[key] = float(val)
         return ProtocolSample(
@@ -566,6 +594,7 @@ class VqTelemetryV3Protocol(ProtocolProvider):
         work_support=False,
         supported_transports=("can",),
     )
+    _data_pack: VqDataPack
 
     def __init__(
         self,
@@ -573,7 +602,7 @@ class VqTelemetryV3Protocol(ProtocolProvider):
         data_pack: VqDataPack | None = None,
         watch_provider: VqDynamicWatchProvider | None = None,
     ) -> None:
-        self._data_pack = data_pack or discover_default_data_pack()
+        self._data_pack: VqDataPack = data_pack or discover_default_data_pack()
         self._watch_provider = watch_provider
         self._cached_params: tuple[ProtocolParameter, ...] | None = None
 
@@ -588,11 +617,17 @@ class VqTelemetryV3Protocol(ProtocolProvider):
     def create_session(
         self,
         connection: TransportConnection,
-        **options: Any,
+        **options: object,
     ) -> VqTelemetryV3Session:
+        raw_can_id = options.get("can_id", VQ_DEFAULT_CAN_ID)
+        can_id = (
+            int(raw_can_id)
+            if isinstance(raw_can_id, (int, float, str)) and not isinstance(raw_can_id, bool)
+            else VQ_DEFAULT_CAN_ID
+        )
         return VqTelemetryV3Session(
             connection,
-            can_id=int(options.get("can_id", VQ_DEFAULT_CAN_ID)),
+            can_id=can_id,
             data_pack=self._data_pack,
             parameters=self.supported_parameters(),
             watch_provider=self._watch_provider,
@@ -643,9 +678,17 @@ class VqTelemetryV3Protocol(ProtocolProvider):
 
 
 __all__ = [
+    "NISSAN_DYNAMIC_LID",
+    "NISSAN_DYNAMIC_LID_MAX_BYTES",
+    "NISSAN_DYNAMIC_TXM_CONTINUOUS",
+    "NISSAN_DYNAMIC_TXM_SINGLE",
     "NISSAN_NCS_PROTOCOL_ID",
+    "NISSAN_NCS_SESSION_ENGINEERING",
     "NISSAN_NCS_STANDARD_DIDS",
     "NISSAN_TCM_KLINE_PROTOCOL_ID",
+    "NISSAN_WORK_SUPPORT_APPLY",
+    "NISSAN_WORK_SUPPORT_FINISH",
+    "NISSAN_WORK_SUPPORT_STORE",
     "VQ_CAN_DECODER_ID",
     "VQ_CONTROL_OFFSET",
     "VQ_DEFAULT_CAN_ID",
