@@ -80,8 +80,33 @@ def build_lanes(
         ("payloads", ["tools/sh-elf-run/generate-targets.sh", "--all", "--check"]),
     ]
 
-    # Lane C: independent offline source and projection checks.
+    # Lane C: independent offline source, static analysis, and projection checks.
     offline_checks = [
+        ("ruff-check", [*uv, "run", "ruff", "check", "."]),
+        ("ruff-format", [*uv, "run", "ruff", "format", "--check", "."]),
+        ("ty-check", [*uv, "run", "ty", "check"]),
+        ("deptry-root", [*uv, "run", "deptry", "."]),
+        (
+            "deptry-kb",
+            [*uv, "run", "deptry", "--config", "tools/kb/pyproject.toml", "tools/kb/src"],
+        ),
+        ("vulture", [*uv, "run", "vulture"]),
+        ("file-limits", [*py, "tools/check_file_limits.py"]),
+        (
+            "shellcheck",
+            [
+                *uv,
+                "run",
+                "shellcheck",
+                "tools/ghidra/decompile.sh",
+                "tools/ghidra/export-l0.sh",
+                "tools/ghidra/headless-analyze.sh",
+                "tools/sh-elf-run/generate-targets.sh",
+                "tools/sh-elf-run/run-npkern.sh",
+                "tools/sh-elf-run/run.sh",
+            ],
+        ),
+        ("actionlint", [*uv, "run", "actionlint"]),
         ("projection-contract", [*py, "tools/check_projection_contract.py"]),
         ("version-index", [*py, "tools/version_index.py", "--check"]),
         ("vendor-catalog", [*py, "tools/vendor/build_catalog.py", "--check"]),

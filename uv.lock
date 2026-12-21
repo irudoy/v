@@ -475,6 +475,8 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "kb" },
+    { name = "neo4j" },
+    { name = "nulz-gsusb" },
     { name = "nulz-telemetry" },
 ]
 
@@ -482,8 +484,6 @@ dependencies = [
 dev = [
     { name = "actionlint-py" },
     { name = "deptry" },
-    { name = "neo4j" },
-    { name = "nulz-gsusb" },
     { name = "pre-commit" },
     { name = "pytest" },
     { name = "pytest-xdist" },
@@ -497,6 +497,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "kb", editable = "tools/kb" },
+    { name = "neo4j", specifier = ">=5.28,<7" },
+    { name = "nulz-gsusb", url = "https://github.com/nulz-org/gs-usb/releases/download/v0.1.0/nulz_gsusb-0.1.0-py3-none-any.whl" },
     { name = "nulz-telemetry", url = "https://github.com/nulz-org/telemetry/releases/download/v0.1.1/nulz_telemetry-0.1.1-py3-none-any.whl" },
 ]
 
@@ -504,8 +506,6 @@ requires-dist = [
 dev = [
     { name = "actionlint-py", specifier = ">=1.7.12.25" },
     { name = "deptry", specifier = ">=0.25.1" },
-    { name = "neo4j", specifier = ">=5.28,<7" },
-    { name = "nulz-gsusb", url = "https://github.com/nulz-org/gs-usb/releases/download/v0.1.0/nulz_gsusb-0.1.0-py3-none-any.whl" },
     { name = "pre-commit", specifier = ">=4.7.0" },
     { name = "pytest", specifier = ">=9,<10" },
     { name = "pytest-xdist", specifier = ">=3.6,<4" },

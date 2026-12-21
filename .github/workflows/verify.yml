@@ -1,6 +1,8 @@
 name: Verify
 
 on:
+  pull_request:
+    branches: [master]
   push:
     branches: [master]
   workflow_dispatch:
@@ -21,8 +23,57 @@ env:
   GATE_IMAGE: vq-sh-elf-run:ci
 
 jobs:
+  changes:
+    name: Detect affected paths
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      firmware: ${{ steps.filter.outputs.firmware }}
+    steps:
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        name: Check whether firmware paths changed
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            echo "firmware=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+          if grep -Eq '^(patches/|tools/sh-elf-run/|rom-images/|\.github/actions/gate-image/|Makefile$|\.github/workflows/verify\.yml$)' <<< "$changed"; then
+            echo "firmware=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "firmware=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  static-analysis:
+    name: Static analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          enable-cache: true
+      - name: Install the locked environment
+        run: uv sync --frozen
+      - name: make static-check
+        run: make static-check
+
   firmware:
     name: Firmware gate
+    needs: changes
+    if: needs.changes.outputs.firmware == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -72,14 +123,14 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .kb/cache/match
-          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
+          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
           restore-keys: kb-match-v2-
       - id: l0-normal-cache
         name: Restore L0 normal-form cache
         uses: actions/cache/restore@v6
         with:
           path: .kb/cache/l0-normal.json
-          key: kb-l0-normal-v2-${{ hashFiles('l0/**', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/sh2.py') }}
+          key: kb-l0-normal-v2-${{ hashFiles('l0/**', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py') }}
       - id: graph-key
         name: Fingerprint the graph inputs
         run: |
@@ -148,13 +199,13 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .kb/cache/match
-          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
+          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
       - name: Cache L0 normal-form cache
         if: ${{ !cancelled() && steps.check.outcome == 'success' && steps.l0-normal-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
         with:
           path: .kb/cache/l0-normal.json
-          key: kb-l0-normal-v2-${{ hashFiles('l0/**', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/sh2.py') }}
+          key: kb-l0-normal-v2-${{ hashFiles('l0/**', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py') }}
       - name: Collect the Memgraph log
         if: failure()
         run: sudo chown -R "$(id -u):$(id -g)" tools/memgraph/data/log || true
@@ -175,12 +226,12 @@ jobs:
       matrix:
         include:
           - shard: kb-core
-            paths: tools/kb/tests --ignore=tools/kb/tests/test_write.py --ignore=tools/kb/tests/test_architecture_write.py
+            paths: tools/kb/tests --ignore=tools/kb/tests/test_write.py --ignore=tools/kb/tests/test_write_ops.py --ignore=tools/kb/tests/test_write_probe.py --ignore=tools/kb/tests/test_architecture_write.py
             workers: "auto"
             run_js: false
             need_match_cache: true
           - shard: kb-write
-            paths: tools/kb/tests/test_write.py tools/kb/tests/test_architecture_write.py
+            paths: tools/kb/tests/test_write.py tools/kb/tests/test_write_ops.py tools/kb/tests/test_write_probe.py tools/kb/tests/test_architecture_write.py
             workers: "2"
             run_js: false
             need_match_cache: true
@@ -215,7 +266,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .kb/cache/match
-          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
+          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
           restore-keys: kb-match-v2-
       - name: Offline Python tests
         env:

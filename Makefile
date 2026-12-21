@@ -33,7 +33,8 @@ CORRESPONDENCE_ARGS ?=
 PROFILE_OPTION = $(if $(strip $(PROFILE)),--profile "$(PROFILE)",)
 CALIBRATION_OPTION = $(if $(strip $(CALIBRATION)),--calibration "$(CALIBRATION)",)
 
-.PHONY: help setup check test-python test-js test verify-firmware verify-npkern verify vendor-catalog
+.PHONY: help setup check static-check lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows hooks-install
+.PHONY: test-python test-js test verify-firmware verify-npkern verify vendor-catalog
 .PHONY: test-python-fast test-full test-changed test-hardware-records
 .PHONY: romviz defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash flash-kit
 
@@ -44,9 +45,20 @@ help:
 		'Targets:' \
 		'  help              Show this help.' \
 		'  setup             Install dependencies and build the graph.' \
-		'  check             Validate versions, tracked sources, L0 exports, projections, the kb' \
-		'                    benchmark answers, and the firmware architecture model, and rebuild' \
-		'                    the ROM atlas from them.' \
+		'  check             Validate static analysis, versions, tracked sources, L0 exports,' \
+		'                    projections, the kb benchmark answers, and the firmware architecture' \
+		'                    model, and rebuild the ROM atlas from them.' \
+		'  static-check      Run ruff, ruff format, ty, deptry, vulture, file limits, shellcheck,' \
+		'                    and actionlint.' \
+		'  lint              Run ruff check across the repository.' \
+		'  format-check      Run ruff format --check across the repository.' \
+		'  typecheck         Run strict ty type checking across tools/ and patches/.' \
+		'  check-deps        Run deptry dependency checks on root and tools/kb.' \
+		'  check-deadcode    Run vulture dead-code detection.' \
+		'  check-file-limits Enforce [tool.file_limits] physical line-count limits.' \
+		'  check-shell       Run shellcheck on tracked shell scripts.' \
+		'  check-workflows   Run actionlint (with shellcheck) on GitHub Actions workflows.' \
+		'  hooks-install     Install the local pre-commit hooks from .pre-commit-config.yaml.' \
 		'  test-python       Run the complete Python test contract.' \
 		'  test-python-fast  Run Python tests without the slow marker.' \
 		'  test-js           Run the pin-tracer test contract.' \
@@ -103,6 +115,36 @@ setup:
 
 check:
 	$(PYTHON) tools/run_checks.py --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)" --romviz-output "$(ROMVIZ_OUTPUT)"
+
+lint:
+	$(UV) run ruff check .
+
+format-check:
+	$(UV) run ruff format --check .
+
+typecheck:
+	$(UV) run ty check
+
+check-deps:
+	$(UV) run deptry .
+	$(UV) run deptry --config tools/kb/pyproject.toml tools/kb/src
+
+check-deadcode:
+	$(UV) run vulture
+
+check-file-limits:
+	$(PYTHON) tools/check_file_limits.py
+
+check-shell:
+	$(UV) run shellcheck tools/ghidra/*.sh tools/sh-elf-run/*.sh
+
+check-workflows:
+	$(UV) run actionlint
+
+static-check: lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows
+
+hooks-install:
+	$(UV) run pre-commit install
 
 test-python:
 	$(PYTEST) -q -n $(PYTEST_JOBS) --dist loadgroup -m "not hardware_record"

@@ -238,7 +238,7 @@ def command_set_link(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     selector = {
         name: getattr(args, name) for name in ("slot", "offset") if getattr(args, name) is not None
     }
-    return _write(
+    return cli._write(  # noqa: SLF001
         args,
         [
             {

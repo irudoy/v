@@ -7,6 +7,8 @@ description = "Reverse-engineering and firmware verification tools for Nissan an
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "kb",
+    "neo4j>=5.28,<7",
+    "nulz-gsusb @ https://github.com/nulz-org/gs-usb/releases/download/v0.1.0/nulz_gsusb-0.1.0-py3-none-any.whl",
     "nulz-telemetry @ https://github.com/nulz-org/telemetry/releases/download/v0.1.1/nulz_telemetry-0.1.1-py3-none-any.whl",
 ]
 
@@ -14,8 +16,6 @@ dependencies = [
 dev = [
     "actionlint-py>=1.7.12.25",
     "deptry>=0.25.1",
-    "neo4j>=5.28,<7",
-    "nulz-gsusb @ https://github.com/nulz-org/gs-usb/releases/download/v0.1.0/nulz_gsusb-0.1.0-py3-none-any.whl",
     "pre-commit>=4.7.0",
     "pytest>=9,<10",
     "pytest-xdist>=3.6,<4",
@@ -177,7 +177,10 @@ extra-paths = [
 
 [tool.ty.src]
 include = ["tools", "patches"]
-exclude = ["tools/hitachi_flasher/eep_kernel_payload.py"]
+exclude = [
+    "tools/hitachi_flasher/eep_kernel_payload.py",
+    "tools/vulture_whitelist.py",
+]
 
 [tool.ty.rules]
 all = "error"
@@ -192,15 +195,71 @@ extend_exclude = [
     "tmp",
     ".kb",
     "refs",
+    "tools/kb/src",
     "tools/hitachi_flasher/eep_kernel_payload.py",
     "tools/vulture_whitelist.py",
 ]
 known_first_party = [
     "patches",
     "tools",
-    "kb",
     "hitachi_flasher",
+    # Standalone script sibling modules imported via sys.path in tools/kb/hook.py,
+    # tools/sh-elf-run/, tools/memgraph/, tools/mapkit/, and top-level tools/.
+    "_hook_bash",
+    "_hook_commands",
+    "_hook_diagnostics",
+    "_hook_lang",
+    "_hook_patch",
+    "_hook_search",
+    "_hook_shell",
+    "_generate_runtime_targets_locks",
+    "_verify_can_telemetry_coverage",
+    "_verify_live_tuning_1me3b_asm",
+    "_verify_live_tuning_1me3b_checks",
+    "_verify_live_tuning_fixture",
+    "_verify_map_switching_consumers",
+    "_verify_map_switching_coverage",
+    "_verify_map_switching_harness",
+    "_verify_runtime_targets_fixture",
+    "_verify_runtime_targets_measure",
+    "_verify_runtime_targets_warm",
+    "backup",
+    "census_homology",
+    "elf_storage_layout",
+    "execution_report",
+    "gate_paths",
+    "generate_runtime_targets",
+    "image_inputs",
+    "ingest",
+    "load_code",
+    "load_diagnostic_bindings",
+    "load_maps",
+    "mapkit",
+    "memgraph",
+    "provenance",
+    "rom_homology",
+    "rom_sources",
+    "verify_can_telemetry",
+    "verify_eep_kernel",
+    "verify_ignition_consumers",
+    "verify_launch_control",
+    "verify_live_tuning",
+    "verify_live_tuning_1me3b",
+    "verify_map_switching",
+    "verify_rotational_idle",
+    "verify_runtime_targets",
+    "verify_sh7059_ram_test",
+    "verify_simulator_irq",
+    "verify_simulator_memory",
 ]
+
+[tool.deptry.per_rule_ignores]
+# Optional host/hardware backends provided outside the repository environment.
+DEP001 = ["nulz", "PySide6", "can"]
+# pyusb is a transitive runtime dependency of nulz-gsusb; tomlkit comes from workspace member kb.
+DEP003 = ["usb", "tomlkit"]
+# Test-only dependencies imported inside subsystem tests/ directories.
+DEP004 = ["pytest", "yaml"]
 
 [tool.vulture]
 paths = ["tools", "patches", "tools/vulture_whitelist.py"]
