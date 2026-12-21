@@ -19,7 +19,9 @@ PATCHES = ROOT / "patches"
 VERIFIER_SPEC = importlib.util.spec_from_file_location(
     "verify_map_switching_sym", ROOT / "tools/sh-elf-run/verify_map_switching.py"
 )
+assert VERIFIER_SPEC is not None and VERIFIER_SPEC.loader is not None
 VERIFIER = importlib.util.module_from_spec(VERIFIER_SPEC)
+sys.modules["verify_map_switching_sym"] = VERIFIER
 VERIFIER_SPEC.loader.exec_module(VERIFIER)
 
 SHARED_TEMPLATES = (

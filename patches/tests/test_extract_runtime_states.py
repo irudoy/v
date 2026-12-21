@@ -7,7 +7,7 @@ the spans of the current layout.
 """
 
 from dataclasses import replace
-from functools import cache, lru_cache
+from functools import cache
 from unittest import mock
 
 import pytest
@@ -310,7 +310,7 @@ def edited_runtime(rom, *, rolling=False, telemetry=False):
     edited = bytearray(built(rom))
     if rolling:
         span = target(rom).rolling_layout.configuration
-        record = launch_control.Calibration.from_bytes(edited[span.start : span.end])
+        record = launch_control.Calibration.from_bytes(bytes(edited[span.start : span.end]))
         slots = list(record.slots)
         slots[1] = replace(slots[1], rolling_ki=3)  # Map 2 Ki.
         # Editor fields of the current Launch Control record: Map 2 enabled,
@@ -874,6 +874,7 @@ def test_editor_settings_need_their_profile_or_an_explicit_replacement(rom, comp
     extraction = extract_calibration.extract(source, rom=rom)
     profile = build_rom.builtin_profile(target(rom).family)
     if component == "rolling_launch":
+        assert extraction.rolling is not None
         assert extraction.rolling.stationary_enable_mask == 0x02
         assert extraction.rolling.rolling_enable_mask == 0x02
         assert extraction.rolling.rolling_min_speed == 400

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validated ROM, RAM, hook, DID, and composition layout for JK08A Launch Control (LCCF v1)."""
 
 from __future__ import annotations
@@ -7,15 +6,19 @@ import hashlib
 import sys
 import tomllib
 from dataclasses import dataclass
-from functools import cache, lru_cache
+from functools import cache
+from itertools import pairwise
 from pathlib import Path
+from typing import Literal
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import launch_control
-from patches import map_switching_layout as common
+from patches import launch_control  # noqa: E402
+from patches import map_switching_layout as common  # noqa: E402
+
+ByteOrder = Literal["big", "little"]
 
 DEFAULT_MANIFEST = Path(__file__).with_name("launch-control-layout.toml")
 
@@ -54,7 +57,7 @@ class RestoredWord:
 class Layout:
     schema_version: int
     rom: str
-    byte_order: str
+    byte_order: ByteOrder
     source_sha256: str
     base_composition_sha256: str
     expected_composition_sha256: str
@@ -120,7 +123,7 @@ def validate_structure(layout: Layout) -> None:
         ("efficiency", layout.efficiency),
     ]
     spans.sort(key=lambda item: item[1].start)
-    for (k1, s1), (k2, s2) in zip(spans, spans[1:]):
+    for (k1, s1), (k2, s2) in pairwise(spans):
         if s1.end > s2.start:
             raise ValueError(f"overlapping ROM spans {k1} ({s1}) and {k2} ({s2})")
         if not layout.free_rom.contains(s1):
@@ -132,7 +135,7 @@ def validate_structure(layout: Layout) -> None:
     for span in ram_spans:
         if not layout.ram.proven_free.contains(span):
             raise ValueError(f"RAM span {span} lies outside proven_free ({layout.ram.proven_free})")
-    for s1, s2 in zip(ram_spans, ram_spans[1:]):
+    for s1, s2 in pairwise(ram_spans):
         if s1.end > s2.start:
             raise ValueError(f"overlapping RAM spans {s1} and {s2}")
 
@@ -252,14 +255,19 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         ("efficiency", common.AddressRange(eff_start, eff_start + eff_size, "efficiency")),
     ]
     spans.sort(key=lambda item: item[1].start)
-    for (k1, s1), (k2, s2) in zip(spans, spans[1:]):
+    for (k1, s1), (k2, s2) in pairwise(spans):
         if s1.end > s2.start:
             raise ValueError(f"{path}: overlapping ROM spans {k1} ({s1}) and {k2} ({s2})")
+
+    raw_byte_order = raw["byte_order"]
+    if raw_byte_order not in ("big", "little"):
+        raise ValueError(f"{path}: unsupported byte_order {raw_byte_order!r}")
+    byte_order: ByteOrder = "big" if raw_byte_order == "big" else "little"
 
     return Layout(
         schema_version=raw["schema_version"],
         rom=raw["rom"],
-        byte_order=raw["byte_order"],
+        byte_order=byte_order,
         source_sha256=raw["source_sha256"],
         base_composition_sha256=raw["base_composition_sha256"],
         expected_composition_sha256=raw["expected_composition_sha256"],

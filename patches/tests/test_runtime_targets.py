@@ -1,5 +1,4 @@
 import copy
-import re
 import subprocess
 import sys
 from dataclasses import replace
@@ -7,7 +6,6 @@ from dataclasses import replace
 import pytest
 
 from patches import (
-    can_telemetry_assembly,
     launch_control,
     map_switching_assembly,
     runtime_bindings,
@@ -119,7 +117,7 @@ def test_the_ignition_state_template_uses_symbolic_equ_bindings():
     template = runtime_targets.ignition_state_template()
     assert set(template) == set(runtime_targets.IGNITION_STATE_FAMILY_NAMES)
     assert syms["MS_IGNITION_STATE_STOCK_LOOKUP"] == runtime_targets.IGNITION_STATE_TEMPLATE_LOOKUP
-    for idx, (family_key, (table, pointers)) in enumerate(
+    for idx, (_family_key, (table, pointers)) in enumerate(
         (
             ("ignition_surface_state_3", template["ignition_surface_state_3"]),
             ("ignition_surface_state_4", template["ignition_surface_state_4"]),
@@ -196,6 +194,7 @@ def test_relocated_8mfk_target_has_complete_projected_runtime(rom):
     assert set(target.map_payloads) == {unit.key for unit in target.map_layout.assembly_units}
 
     exhaust = target.map_layout.family_by_key["exhaust_cvtc_target"]
+    assert profile.extra_cvtc_storage is not None
     assert exhaust.canonical_address == profile.map_family_by_key["exhaust_cvtc_target"]
     assert exhaust.copies == profile.extra_cvtc_storage.copies
     assert exhaust.pointer_table == profile.extra_cvtc_storage.pointer_table
@@ -348,7 +347,7 @@ def test_projected_hook_must_remain_bound_to_profile():
     first = target.map_layout.hooks[0]
     damaged_layout = replace(
         target.map_layout,
-        hooks=(replace(first, address=first.address + 4),) + target.map_layout.hooks[1:],
+        hooks=(replace(first, address=first.address + 4), *target.map_layout.hooks[1:]),
     )
     damaged = replace(target, map_layout=damaged_layout)
     locks = runtime_targets.load_payload_locks()["JK00C"]
@@ -486,6 +485,7 @@ def test_sh7059_state_code_ignition_families_use_their_own_adapter(rom):
         }
     )
 
+    assert storage is not None
     assert tuple(item.key for item in storage.families) == tuple(expected)
     for item in storage.families:
         family = families[item.key]
@@ -554,6 +554,7 @@ def test_1me3b_binds_only_the_live_coordinator_literals():
     data = bytes(target.stock_image.data)
     routine = profile.ignition_unreferenced_routine
 
+    assert routine is not None
     assert (routine.start, routine.end) == (0x000791A4, 0x000797CC)
     assert {
         item.key for item in target.map_layout.hooks if item.key.startswith("ignition_lookup_")

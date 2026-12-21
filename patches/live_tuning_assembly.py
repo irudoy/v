@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Static source parser, SH-2E mnemonic auditor, and payload manifest helpers
 for exact JK08A Live Tuning (`LTCF` v1).
 """
@@ -8,13 +7,17 @@ from __future__ import annotations
 import sys
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import live_tuning_layout as layout_model
-from patches import map_switching_assembly as common
+from patches import live_tuning_layout as layout_model  # noqa: E402
+from patches import map_switching_assembly as common  # noqa: E402
+
+if TYPE_CHECKING:
+    from patches import map_switching_layout
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("live-tuning-payloads.toml")
 ME3B_PAYLOADS = Path(__file__).with_name("live-tuning-1me3b-payloads.toml")
@@ -130,32 +133,37 @@ def source_labels_for_rom(rom: str) -> dict[str, str]:
     raise ValueError(f"unsupported Live Tuning ROM {rom!r}")
 
 
-def load_payloads(layout=None, path=None) -> dict[str, bytes]:
+def load_payloads(
+    layout: layout_model.Layout | None = None,
+    path: str | Path | None = None,
+) -> dict[str, bytes]:
     layout = layout or layout_model.load_layout()
-    path = default_payloads_for_rom(layout.rom) if path is None else Path(path)
-    with path.open("rb") as source:
+    resolved_path = default_payloads_for_rom(layout.rom) if path is None else Path(path)
+    with resolved_path.open("rb") as source:
         document = tomllib.load(source)
     keys = set(document)
     if not ({"schema_version", "units"} <= keys <= {"schema_version", "payloads_ready", "units"}):
         raise ValueError(
-            f"{path}: expected only schema_version, optional payloads_ready, and units"
+            f"{resolved_path}: expected only schema_version, optional payloads_ready, and units"
         )
     if document["schema_version"] != 1:
-        raise ValueError(f"{path}: unsupported schema_version")
+        raise ValueError(f"{resolved_path}: unsupported schema_version")
     doc_ready = document.get("payloads_ready", True)
-    if not isinstance(doc_ready, bool):
-        raise ValueError(f"{path}: payloads_ready must be a boolean")
+    if type(doc_ready) is not bool:
+        raise ValueError(f"{resolved_path}: payloads_ready must be a boolean")
     if layout.payloads_ready and not doc_ready:
-        raise ValueError(f"{path}: payloads_ready=False while layout requires locked payloads")
+        raise ValueError(
+            f"{resolved_path}: payloads_ready=False while layout requires locked payloads"
+        )
     units_raw = document["units"]
     expected = set(layout.assembly_unit_by_key)
     if not isinstance(units_raw, dict) or set(units_raw) != expected:
-        raise ValueError(f"{path}: payload unit set differs from layout")
+        raise ValueError(f"{resolved_path}: payload unit set differs from layout")
     result: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         raw_text = units_raw[unit.key]
         if not isinstance(raw_text, str):
-            raise ValueError(f"{path}: {unit.key} payload is not text")
+            raise ValueError(f"{resolved_path}: {unit.key} payload is not text")  # noqa: TRY004
         raw_bytes = bytes.fromhex("".join(raw_text.split()))
         result[unit.key] = layout_model.validate_assembled_blob(
             unit, raw_bytes, payloads_ready=layout.payloads_ready
@@ -163,7 +171,7 @@ def load_payloads(layout=None, path=None) -> dict[str, bytes]:
     return result
 
 
-def render_payloads(layout, blobs: dict[str, bytes]) -> str:
+def render_payloads(layout: layout_model.Layout, blobs: dict[str, bytes]) -> str:
     expected = set(layout.assembly_unit_by_key)
     if set(blobs) != expected:
         raise ValueError("payload unit set differs from layout")
@@ -187,7 +195,7 @@ def render_payloads(layout, blobs: dict[str, bytes]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _expected_standalone_ctrl0_literals(layout) -> dict[str, int]:
+def _expected_standalone_ctrl0_literals(layout: layout_model.Layout) -> dict[str, int]:
     if layout.can is None:
         raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
     return {
@@ -198,12 +206,15 @@ def _expected_standalone_ctrl0_literals(layout) -> dict[str, int]:
 
 
 def validate_standalone_can_literals(
-    layout,
+    layout: layout_model.Layout,
     parsed_wrappers: common.ParsedSource,
     blob: bytes | None = None,
 ) -> None:
     if not layout.standalone_can:
         return
+    can_cfg = layout.can
+    if can_cfg is None:
+        raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
     expected = _expected_standalone_ctrl0_literals(layout)
     unit = layout.assembly_unit_by_key["wrappers"]
     stmts = parsed_wrappers.statement_by_address
@@ -220,7 +231,7 @@ def validate_standalone_can_literals(
         if source_word != expected_word:
             raise ValueError(
                 f"wrappers: {label} source literal {source_word:#06x} != "
-                f"expected {expected_word:#06x} for base_can_id={layout.can.base_can_id:#05x}"
+                f"expected {expected_word:#06x} for base_can_id={can_cfg.base_can_id:#05x}"
             )
         if blob is not None:
             offset = addr - unit.span.start
@@ -228,11 +239,52 @@ def validate_standalone_can_literals(
             if blob_word != expected_word:
                 raise ValueError(
                     f"wrappers: {label} payload literal {blob_word:#06x} != "
-                    f"expected {expected_word:#06x} for base_can_id={layout.can.base_can_id:#05x}"
+                    f"expected {expected_word:#06x} for base_can_id={can_cfg.base_can_id:#05x}"
                 )
 
 
-def validate_assembly_sources(layout=None) -> dict[str, common.ParsedSource]:
+def _validate_unit_source(
+    unit: map_switching_layout.AssemblyUnit,
+    layout: layout_model.Layout,
+    source_labels: dict[str, str],
+    patches_dir: Path,
+) -> common.ParsedSource:
+    path = patches_dir / unit.source
+    parsed_unit = common.parse_source(path, unit.span.start, unit.span.end)
+    for statement in parsed_unit.statements:
+        if statement.kind != "instruction":
+            continue
+        mnemonic = statement.text.split()[0].lower()
+        if mnemonic not in common.SH7058S_SH2E_MNEMONICS:
+            raise ValueError(
+                f"{path}:{statement.line_number}: mnemonic {mnemonic!r} is "
+                "outside the audited SH7058S SH-2E subset"
+            )
+    common.validate_delay_slots(parsed_unit, allow_tail_restore=True)
+    for region_key in unit.code_regions:
+        label = source_labels[region_key]
+        region = layout.code_region_by_key[region_key]
+        actual = parsed_unit.labels.get(label)
+        if actual != region.entry:
+            actual_str = f"{actual:#010x}" if actual is not None else "None"
+            raise ValueError(
+                f"{unit.key}: label {label} at {actual_str}, expected {region.entry:#010x}"
+            )
+    if unit.instruction_count and parsed_unit.instruction_count != unit.instruction_count:
+        raise ValueError(
+            f"{unit.key}: instruction_count={parsed_unit.instruction_count}, "
+            f"expected {unit.instruction_count}"
+        )
+    if unit.data_bytes and parsed_unit.data_bytes != unit.data_bytes:
+        raise ValueError(
+            f"{unit.key}: data_bytes={parsed_unit.data_bytes}, expected {unit.data_bytes}"
+        )
+    return parsed_unit
+
+
+def validate_assembly_sources(
+    layout: layout_model.Layout | None = None,
+) -> dict[str, common.ParsedSource]:
     layout = layout or layout_model.load_layout()
     source_labels = source_labels_for_rom(layout.rom)
     if set(source_labels) != set(layout.code_region_by_key):
@@ -242,47 +294,17 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedSource]:
             f"extra={sorted(set(source_labels) - set(layout.code_region_by_key))}"
         )
     patches_dir = Path(__file__).resolve().parent
-    parsed: dict[str, common.ParsedSource] = {}
-    for unit in layout.assembly_units:
-        path = patches_dir / unit.source
-        parsed_unit = common.parse_source(path, unit.span.start, unit.span.end)
-        for statement in parsed_unit.statements:
-            if statement.kind != "instruction":
-                continue
-            mnemonic = statement.text.split()[0].lower()
-            if mnemonic not in common.SH7058S_SH2E_MNEMONICS:
-                raise ValueError(
-                    f"{path}:{statement.line_number}: mnemonic {mnemonic!r} is "
-                    "outside the audited SH7058S SH-2E subset"
-                )
-        common._validate_delay_slots(parsed_unit, allow_tail_restore=True)
-        for region_key in unit.code_regions:
-            label = source_labels[region_key]
-            region = layout.code_region_by_key[region_key]
-            actual = parsed_unit.labels.get(label)
-            if actual != region.entry:
-                actual_str = f"{actual:#010x}" if actual is not None else "None"
-                raise ValueError(
-                    f"{unit.key}: label {label} at {actual_str}, expected {region.entry:#010x}"
-                )
-        if unit.instruction_count:
-            actual_ic = parsed_unit.instruction_count
-            if actual_ic != unit.instruction_count:
-                raise ValueError(
-                    f"{unit.key}: instruction_count={actual_ic}, expected {unit.instruction_count}"
-                )
-        if unit.data_bytes:
-            actual_db = parsed_unit.data_bytes
-            if actual_db != unit.data_bytes:
-                raise ValueError(f"{unit.key}: data_bytes={actual_db}, expected {unit.data_bytes}")
-        parsed[unit.key] = parsed_unit
+    parsed: dict[str, common.ParsedSource] = {
+        unit.key: _validate_unit_source(unit, layout, source_labels, patches_dir)
+        for unit in layout.assembly_units
+    }
     if layout.standalone_can:
         validate_standalone_can_literals(layout, parsed["wrappers"])
     return parsed
 
 
 def validate_instruction_semantics(
-    layout,
+    layout: layout_model.Layout,
     parsed_by_unit: dict[str, common.ParsedSource],
     blobs: dict[str, bytes],
 ) -> common.InstructionAudit:

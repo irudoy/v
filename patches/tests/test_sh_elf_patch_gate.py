@@ -73,28 +73,28 @@ def pipeline(driver, monkeypatch, tmp_path):
     def invoke(name, **kwargs):
         events.append(name)
         if name == "verify_runtime_targets":
-            return [dict(dynamic_cases=31)]
+            return [{"dynamic_cases": 31}]
         if name == "verify_rotational_idle":
-            return dict(instruction_count=1268, covered_instructions=1252)
+            return {"instruction_count": 1268, "covered_instructions": 1252}
         if name == "verify_live_tuning":
-            return dict(
-                instruction_count=480,
-                covered_instructions=480,
-                entries=27,
-                covered_entries=27,
-                cases=40,
-            )
+            return {
+                "instruction_count": 480,
+                "covered_instructions": 480,
+                "entries": 27,
+                "covered_entries": 27,
+                "cases": 40,
+            }
         if name == "verify_live_tuning_1me3b":
-            return dict(
-                instruction_count=2134,
-                covered_instructions=2129,
-                entries=51,
-                covered_entries=51,
-                cases=22453,
-            )
+            return {
+                "instruction_count": 2134,
+                "covered_instructions": 2129,
+                "entries": 51,
+                "covered_entries": 51,
+                "cases": 22453,
+            }
         if name == "verify_launch_control":
-            return dict(instruction_count=2163, covered_instructions=2163)
-        return dict(audit=SimpleNamespace(instructions=1245), dynamic_cases=19)
+            return {"instruction_count": 2163, "covered_instructions": 2163}
+        return {"audit": SimpleNamespace(instructions=1245), "dynamic_cases": 19}
 
     for name in (
         "verify_launch_control",
@@ -197,6 +197,7 @@ def test_failed_launch_control_prevents_telemetry_and_target_execution(
     execution = importlib.import_module("execution_report")
     rows = execution.read(capsys.readouterr().out)
     assert rows[-1]["start"]["name"] == "launch_control"
+    assert rows[-1]["finish"] is not None
     assert rows[-1]["finish"]["status"] == "failed"
 
 
@@ -206,7 +207,7 @@ def test_relocated_rom_scope_runs_its_target_only(pipeline, monkeypatch, capsys)
 
     def runtime(**kwargs):
         requested.append(kwargs["roms"])
-        return [dict(dynamic_cases=31)]
+        return [{"dynamic_cases": 31}]
 
     monkeypatch.setattr(sys.modules["verify_runtime_targets"], "verify", runtime)
     assert driver.main(["--rom", "JK00D"]) == 0
@@ -232,7 +233,7 @@ def test_1me3b_rom_scope_runs_runtime_target_and_live_tuning_1me3b(pipeline, mon
 
     def runtime(**kwargs):
         requested.append(kwargs["roms"])
-        return [dict(dynamic_cases=31)]
+        return [{"dynamic_cases": 31}]
 
     monkeypatch.setattr(sys.modules["verify_runtime_targets"], "verify", runtime)
     assert driver.main(["--rom", "1ME3B"]) == 0
@@ -290,6 +291,7 @@ def test_failed_simulator_memory_probe_prevents_patch_execution(pipeline, monkey
     execution = importlib.import_module("execution_report")
     rows = execution.read(report)
     assert rows[-1]["start"]["name"] == "simulator_memory"
+    assert rows[-1]["finish"] is not None
     assert rows[-1]["finish"]["status"] == "failed"
 
 
@@ -303,15 +305,15 @@ def test_irq_probe_environment_is_disabled_by_default(driver, monkeypatch):
     assert not (set(simulator.VARIABLES) & child.keys())
     assert all(os.environ[name] == "inherited request" for name in simulator.VARIABLES)
     requested = simulator.environment(
-        dict(PC="1234", COUNT=3, LEVEL=8, VECTOR=80, REPORT="irq.report")
+        {"PC": "1234", "COUNT": 3, "LEVEL": 8, "VECTOR": 80, "REPORT": "irq.report"}
     )
-    assert {name: requested[name] for name in simulator.VARIABLES} == dict(
-        VQ_SH_IRQ_PC="1234",
-        VQ_SH_IRQ_COUNT="3",
-        VQ_SH_IRQ_LEVEL="8",
-        VQ_SH_IRQ_VECTOR="80",
-        VQ_SH_IRQ_REPORT="irq.report",
-    )
+    assert {name: requested[name] for name in simulator.VARIABLES} == {
+        "VQ_SH_IRQ_PC": "1234",
+        "VQ_SH_IRQ_COUNT": "3",
+        "VQ_SH_IRQ_LEVEL": "8",
+        "VQ_SH_IRQ_VECTOR": "80",
+        "VQ_SH_IRQ_REPORT": "irq.report",
+    }
 
 
 def test_irq_wrapper_preserves_the_original_probe_failure(driver, monkeypatch):
@@ -338,6 +340,7 @@ def test_failed_irq_probe_prevents_patch_execution(pipeline, monkeypatch, capsys
     execution = importlib.import_module("execution_report")
     rows = execution.read(report)
     assert rows[-1]["start"]["name"] == "simulator_irq"
+    assert rows[-1]["finish"] is not None
     assert rows[-1]["finish"]["status"] == "failed"
 
 
@@ -417,7 +420,8 @@ class NoKnowledge(importlib.abc.MetaPathFinder):
   if fullname=='kb' or fullname.startswith('kb.'):
    raise AssertionError('patch gate imports '+fullname)
 sys.meta_path.insert(0,NoKnowledge())
-import docker_lifecycle,verify_map_switching,verify_launch_control,verify_can_telemetry,verify_live_tuning,verify_live_tuning_1me3b
+import docker_lifecycle,verify_map_switching,verify_launch_control,verify_can_telemetry
+import verify_live_tuning,verify_live_tuning_1me3b
 import verify_runtime_targets,verify_ignition_consumers
 if {load_targets!r}:
  targets=verify_runtime_targets.runtime_targets
@@ -429,7 +433,12 @@ assert not any(name=='kb' or name.startswith('kb.') for name in sys.modules)
 assert 'verify_stock_code' not in sys.modules
 """
     result = subprocess.run(
-        [sys.executable, "-I", "-c", script], cwd=ROOT, capture_output=True, text=True, timeout=60
+        [sys.executable, "-I", "-c", script],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
 
@@ -439,13 +448,13 @@ def small_fixture(consumers):
     image = bytes(range(64))
     baseline = bytearray(image)
     baseline[24:28] = bytes.fromhex("12345678")
-    declared = dict(
-        code=((8, 12),),
-        pools=(24,),
-        source=consumers.SOURCES[1],
-        stock_lookups=(consumers.contract.STATE_LOOKUP, consumers.contract.LOOKUP),
-        windows=[dict(end=12, literal=24, adapter=0x12345678)],
-    )
+    declared = {
+        "code": ((8, 12),),
+        "pools": (24,),
+        "source": consumers.SOURCES[1],
+        "stock_lookups": (consumers.contract.STATE_LOOKUP, consumers.contract.LOOKUP),
+        "windows": [{"end": 12, "literal": 24, "adapter": 0x12345678}],
+    }
     return declared, image, bytes(baseline)
 
 
@@ -634,7 +643,10 @@ def lt_1me3b(driver):
         ),
         (
             "register-copy-base",
-            "mov.l @(hcan_mb26,pc),r1\nmov r1,r2\nmov.l r0,@r2\n.align 4\nhcan_mb26:\n.long 0xFFFFDC40\n",
+            (
+                "mov.l @(hcan_mb26,pc),r1\nmov r1,r2\nmov.l r0,@r2\n"
+                ".align 4\nhcan_mb26:\n.long 0xFFFFDC40\n"
+            ),
         ),
         (
             "pre-decrement-store",

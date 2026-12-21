@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import replace
+from itertools import pairwise
 from pathlib import Path
 
 from patches import apply_map_switching, map_switching_assembly
@@ -34,7 +35,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
             self.layout.reserved_rom_ranges(),
             key=lambda item: (item.start, item.end),
         )
-        for left, right in zip(ranges, ranges[1:]):
+        for left, right in pairwise(ranges):
             with self.subTest(left=left.key, right=right.key):
                 self.assertLessEqual(left.end, right.start)
 
@@ -72,7 +73,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
         )
         layout = replace(
             self.layout,
-            hooks=(overlapping,) + self.layout.hooks[1:],
+            hooks=(overlapping, *self.layout.hooks[1:]),
         )
         with self.assertRaisesRegex(ValueError, "read-only anchor overlaps writable range"):
             layout_model.validate_structure(layout)
@@ -322,7 +323,9 @@ class MapSwitchingLayoutTest(unittest.TestCase):
             )
         changed = {
             index
-            for index, (stock, projected) in enumerate(zip(self.image.data, materialized))
+            for index, (stock, projected) in enumerate(
+                zip(self.image.data, materialized, strict=True)
+            )
             if stock != projected
         }
         self.assertTrue(changed)
@@ -360,7 +363,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
         )
         layout = replace(
             self.layout,
-            families=(self.layout.families[0], corrupted) + self.layout.families[2:],
+            families=(self.layout.families[0], corrupted, *self.layout.families[2:]),
         )
         with self.assertRaisesRegex(ValueError, "ROM allocations overlap"):
             layout_model.validate_structure(layout)
@@ -369,7 +372,7 @@ class MapSwitchingLayoutTest(unittest.TestCase):
         corrupted = replace(self.layout.hooks[0], replacement=0x00123456)
         layout = replace(
             self.layout,
-            hooks=(corrupted,) + self.layout.hooks[1:],
+            hooks=(corrupted, *self.layout.hooks[1:]),
         )
         with self.assertRaisesRegex(ValueError, "neither a code entry nor reserved RAM"):
             layout_model.validate_structure(layout)

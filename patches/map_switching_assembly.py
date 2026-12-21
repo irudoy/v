@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Static contract checks for the JK08A map-switching SH assembly slices.
 
 Ghidra remains the assembler and round-trip decoder. This module checks the
@@ -14,12 +13,17 @@ import argparse
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches._map_switching_assembly_parse import (
+from patches import target_symbols  # noqa: E402
+from patches._map_switching_assembly_literals import (  # noqa: E402
+    _expected_long_literals,
+)
+from patches._map_switching_assembly_parse import (  # noqa: E402
     ALLOWED_REGISTERS,
     CONTROL_RE,
     DEFINE_RE,
@@ -39,26 +43,18 @@ from patches._map_switching_assembly_parse import (
     InstructionAudit,
     ParsedSource,
     SourceStatement,
-    _eval_expr,
-    _format_hex,
     _header_symbols,
-    _instruction_texts,
-    _labeled_literals,
     _long_literals,
     _number,
     _strip_comment,
-    _substitute_symbols_in_line,
     _validate_sh7058s_instruction_subset,
-    _values,
     _word_literals,
     expand_c_includes,
     expand_includes,
     parse_source,
     parse_source_text,
 )
-from patches._map_switching_assembly_units import (
-    _expected_long_literals,
-    _hook_stock_for_adapter,
+from patches._map_switching_assembly_units import (  # noqa: E402
     _validate_cruise_free_feedback,
     _validate_cruise_free_menu,
     _validate_cruise_free_selector,
@@ -72,12 +68,22 @@ from patches._map_switching_assembly_units import (
     _validate_selector_host,
     _validate_startup_wrapper,
 )
-from patches.map_switching_layout import (
+from patches.map_switching_layout import (  # noqa: E402
     DEFAULT_MANIFEST,
     VQ37_VARIANTS,
+    AssemblyUnit,
+    Layout,
     load_layout,
     validate_assembled_blob,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
+
+header_symbols = _header_symbols
+strip_comment = _strip_comment
+long_literals = _long_literals
+word_literals = _word_literals
 
 __all__ = [
     "ALLOWED_REGISTERS",
@@ -104,27 +110,32 @@ __all__ = [
     "SourceStatement",
     "expand_c_includes",
     "expand_includes",
+    "header_symbols",
     "load_layout",
+    "long_literals",
     "main",
     "parse_source",
     "parse_source_text",
+    "strip_comment",
     "validate_assembled_blob",
     "validate_assembly_sources",
+    "validate_delay_slots",
     "validate_instruction_semantics",
     "validate_source_blob",
+    "word_literals",
 ]
 
 
-def _mnemonic(statement):
+def _mnemonic(statement: SourceStatement) -> str:
     return statement.text.split(None, 1)[0].lower()
 
 
-def _sign_extend(value, bits):
+def _sign_extend(value: int, bits: int) -> int:
     sign = 1 << (bits - 1)
     return (value ^ sign) - sign
 
 
-def _source_target(parsed, statement):
+def _source_target(parsed: ParsedSource, statement: SourceStatement) -> int:
     operand = statement.text.split(None, 1)[1].strip()
     if operand in parsed.labels:
         return parsed.labels[operand]
@@ -136,7 +147,7 @@ def _source_target(parsed, statement):
         ) from error
 
 
-def _validate_delay_slots(parsed, *, allow_tail_restore=False):
+def validate_delay_slots(parsed: ParsedSource, *, allow_tail_restore: bool = False) -> None:
     """Require an audited instruction after every delayed SH-2E transfer."""
     statements = parsed.statement_by_address
     for statement in parsed.statements:
@@ -161,7 +172,14 @@ def _validate_delay_slots(parsed, *, allow_tail_restore=False):
             )
 
 
-def _validate_direct_branch_encoding(parsed, statement, word):
+_validate_delay_slots = validate_delay_slots
+
+
+def _validate_direct_branch_encoding(
+    parsed: ParsedSource,
+    statement: SourceStatement,
+    word: int,
+) -> int:
     mnemonic = _mnemonic(statement)
     if mnemonic in {"bra", "bsr"}:
         expected_prefix = 0xA000 if mnemonic == "bra" else 0xB000
@@ -194,7 +212,7 @@ def _validate_direct_branch_encoding(parsed, statement, word):
     return actual
 
 
-def _register_number(text, prefix):
+def _register_number(text: str, prefix: str) -> int:
     match = re.fullmatch(
         re.escape(prefix) + r"\s+@?r(?P<register>1[0-5]|[0-9])",
         text,
@@ -205,7 +223,11 @@ def _register_number(text, prefix):
     return int(match.group("register"))
 
 
-def _validate_indirect_control_encoding(parsed, statement, word):
+def _validate_indirect_control_encoding(
+    parsed: ParsedSource,
+    statement: SourceStatement,
+    word: int,
+) -> None:
     mnemonic = _mnemonic(statement)
     text = statement.text.lower()
     if mnemonic == "rts":
@@ -228,7 +250,40 @@ def _validate_indirect_control_encoding(parsed, statement, word):
         )
 
 
-def _validate_pc_relative_encoding(parsed, statement, word):
+def _decode_pc_relative_target(
+    parsed: ParsedSource,
+    statement: SourceStatement,
+    word: int,
+    mnemonic: str,
+    register: int,
+) -> tuple[int, str | None]:
+    displacement = word & 0xFF
+    if mnemonic == "mov.w":
+        if word & 0xF000 != 0x9000 or (word >> 8) & 0xF != register:
+            raise ValueError(
+                f"{parsed.path}:{statement.line_number}: MOV.W PC-relative "
+                f"machine word is {word:#06x}"
+            )
+        return statement.address + 4 + displacement * 2, "word"
+    if mnemonic == "mov.l":
+        if word & 0xF000 != 0xD000 or (word >> 8) & 0xF != register:
+            raise ValueError(
+                f"{parsed.path}:{statement.line_number}: MOV.L PC-relative "
+                f"machine word is {word:#06x}"
+            )
+        return ((statement.address + 4) & ~3) + displacement * 4, "long"
+    if word & 0xFF00 != 0xC700 or register != 0:
+        raise ValueError(
+            f"{parsed.path}:{statement.line_number}: MOVA PC-relative machine word is {word:#06x}"
+        )
+    return ((statement.address + 4) & ~3) + displacement * 4, None
+
+
+def _validate_pc_relative_encoding(
+    parsed: ParsedSource,
+    statement: SourceStatement,
+    word: int,
+) -> bool:
     match = PC_RELATIVE_RE.fullmatch(statement.text)
     if match is None:
         return False
@@ -239,31 +294,7 @@ def _validate_pc_relative_encoding(parsed, statement, word):
         )
     mnemonic = _mnemonic(statement)
     register = int(match.group("register")[1:])
-    displacement = word & 0xFF
-    if mnemonic == "mov.w":
-        if word & 0xF000 != 0x9000 or (word >> 8) & 0xF != register:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: MOV.W PC-relative "
-                f"machine word is {word:#06x}"
-            )
-        actual = statement.address + 4 + displacement * 2
-        expected_kind = "word"
-    elif mnemonic == "mov.l":
-        if word & 0xF000 != 0xD000 or (word >> 8) & 0xF != register:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: MOV.L PC-relative "
-                f"machine word is {word:#06x}"
-            )
-        actual = ((statement.address + 4) & ~3) + displacement * 4
-        expected_kind = "long"
-    else:
-        if word & 0xFF00 != 0xC700 or register != 0:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: MOVA PC-relative "
-                f"machine word is {word:#06x}"
-            )
-        actual = ((statement.address + 4) & ~3) + displacement * 4
-        expected_kind = None
+    actual, expected_kind = _decode_pc_relative_target(parsed, statement, word, mnemonic, register)
     expected = parsed.labels[label]
     if actual != expected:
         raise ValueError(
@@ -288,17 +319,17 @@ def _validate_pc_relative_encoding(parsed, statement, word):
 
 
 def validate_source_blob(
-    parsed,
-    blob,
-    start,
-    valid_instruction_addresses=None,
+    parsed: ParsedSource,
+    blob: bytes | bytearray | memoryview,
+    start: int,
+    valid_instruction_addresses: Iterable[int] | None = None,
     *,
-    allow_tail_restore=False,
-):
+    allow_tail_restore: bool = False,
+) -> InstructionAudit:
     """Independently audit control flow and PC-relative machine encodings."""
     blob = bytes(blob)
     _validate_sh7058s_instruction_subset(parsed)
-    _validate_delay_slots(parsed, allow_tail_restore=allow_tail_restore)
+    validate_delay_slots(parsed, allow_tail_restore=allow_tail_restore)
     instruction_addresses = {
         statement.address for statement in parsed.statements if statement.kind == "instruction"
     }
@@ -363,7 +394,11 @@ def validate_source_blob(
     )
 
 
-def validate_instruction_semantics(layout, parsed_by_unit, blobs):
+def validate_instruction_semantics(
+    layout: Layout,
+    parsed_by_unit: Mapping[str, ParsedSource],
+    blobs: Mapping[str, bytes | bytearray | memoryview | str | Path],
+) -> InstructionAudit:
     """Audit every tracked instruction against the SHA-locked raw blobs."""
     all_instruction_addresses = {
         statement.address
@@ -391,7 +426,68 @@ def validate_instruction_semantics(layout, parsed_by_unit, blobs):
     )
 
 
-def validate_assembly_sources(layout=None):
+_LAYOUT_UNIT_VALIDATORS = {
+    "selector_host": _validate_selector_host,
+    "cruise_feedback_engine": _validate_feedback_engine,
+    "cruise_free_selector": _validate_cruise_free_selector,
+    "cruise_free_feedback": _validate_cruise_free_feedback,
+    "cruise_free_menu": _validate_cruise_free_menu,
+    "eeprom_persistence": _validate_eeprom_persistence,
+    "startup_wrapper": _validate_startup_wrapper,
+}
+_SIMPLE_UNIT_VALIDATORS = {
+    "cruise_feedback_wrapper": _validate_feedback_wrapper,
+    "secondary_cvtc_adapter": _validate_secondary_cvtc_adapter,
+    "ignition_state_adapter": _validate_ignition_state_adapter,
+}
+_ADAPTER_HELPER_UNITS = frozenset(
+    {
+        "adapter_select_helper",
+        "lookup_adapters",
+        "full_dfco_adapter",
+        "idle_ignition_adapter",
+    }
+)
+
+
+def _validate_unit_abi(parsed: ParsedSource, unit: AssemblyUnit, layout: Layout) -> None:
+    if unit.key in _LAYOUT_UNIT_VALIDATORS:
+        _LAYOUT_UNIT_VALIDATORS[unit.key](parsed, layout)
+    elif unit.key in _SIMPLE_UNIT_VALIDATORS:
+        _SIMPLE_UNIT_VALIDATORS[unit.key](parsed)
+    elif unit.key in _ADAPTER_HELPER_UNITS:
+        _validate_registers_and_control_flow(
+            parsed,
+            layout.code_region_by_key["adapter_select_helper"].entry,
+            allowed_jump_registers=(
+                ("r0", "r3") if unit.key == "idle_ignition_adapter" else ("r3",)
+            ),
+        )
+    elif unit.key == "limiter_commit":
+        _validate_limiter_commit(parsed, layout.variant)
+    else:
+        raise ValueError(f"{unit.key}: no source-level ABI validator is registered")
+
+
+def _parse_unit_source(
+    unit: AssemblyUnit,
+    source_dir: Path,
+    source_texts: Mapping[str, str],
+    rom_symbols: Mapping[str, int],
+) -> ParsedSource:
+    source_path = source_dir / unit.source
+    if unit.key in source_texts:
+        return parse_source_text(
+            source_texts[unit.key],
+            source_path,
+            unit.span.start,
+            unit.span.end,
+            symbols=rom_symbols,
+        )
+    return parse_source(source_path, unit.span.start, unit.span.end, symbols=rom_symbols)
+
+
+def validate_assembly_sources(layout: Layout | None = None) -> dict[str, ParsedSource]:
     """Cross-check all implemented source slices with the exact layout."""
     layout = layout or load_layout()
     source_dir = DEFAULT_MANIFEST.parent
@@ -401,29 +497,16 @@ def validate_assembly_sources(layout=None):
         if literal_by_unit
         else _expected_long_literals(layout)
     )
-    actual_literals = {}
-    parsed_by_unit = {}
+    actual_literals: dict[str, int] = {}
+    parsed_by_unit: dict[str, ParsedSource] = {}
     source_texts = layout.source_text_by_unit
-
-    from patches import target_symbols
-
     rom_symbols = target_symbols.symbols_for_rom(layout.rom)
 
     for unit in layout.assembly_units:
-        source_path = source_dir / unit.source
-        if unit.key in source_texts:
-            parsed = parse_source_text(
-                source_texts[unit.key],
-                source_path,
-                unit.span.start,
-                unit.span.end,
-                symbols=rom_symbols,
-            )
-        else:
-            parsed = parse_source(source_path, unit.span.start, unit.span.end, symbols=rom_symbols)
+        parsed = _parse_unit_source(unit, source_dir, source_texts, rom_symbols)
         parsed_by_unit[unit.key] = parsed
         _validate_sh7058s_instruction_subset(parsed)
-        _validate_delay_slots(parsed)
+        validate_delay_slots(parsed)
         if parsed.instruction_count != unit.instruction_count:
             raise ValueError(
                 f"{unit.key}: source has {parsed.instruction_count} "
@@ -437,47 +520,12 @@ def validate_assembly_sources(layout=None):
             entry = layout.code_region_by_key[key].entry
             if parsed.labels.get(key) != entry:
                 raise ValueError(f"{unit.key}: label {key} does not match entry {entry:#x}")
-        if unit.key == "selector_host":
-            _validate_selector_host(parsed, layout)
-        elif unit.key == "cruise_feedback_wrapper":
-            _validate_feedback_wrapper(parsed)
-        elif unit.key == "cruise_feedback_engine":
-            _validate_feedback_engine(parsed, layout)
-        elif unit.key == "cruise_free_selector":
-            _validate_cruise_free_selector(parsed, layout)
-        elif unit.key == "cruise_free_feedback":
-            _validate_cruise_free_feedback(parsed, layout)
-        elif unit.key == "cruise_free_menu":
-            _validate_cruise_free_menu(parsed, layout)
-        elif unit.key == "eeprom_persistence":
-            _validate_eeprom_persistence(parsed, layout)
-        elif unit.key in {
-            "adapter_select_helper",
-            "lookup_adapters",
-            "full_dfco_adapter",
-            "idle_ignition_adapter",
-        }:
-            _validate_registers_and_control_flow(
-                parsed,
-                layout.code_region_by_key["adapter_select_helper"].entry,
-                allowed_jump_registers=(
-                    ("r0", "r3") if unit.key == "idle_ignition_adapter" else ("r3",)
-                ),
-            )
-        elif unit.key == "limiter_commit":
-            _validate_limiter_commit(parsed, layout.variant)
-        elif unit.key == "startup_wrapper":
-            _validate_startup_wrapper(parsed, layout)
-        elif unit.key == "secondary_cvtc_adapter":
-            _validate_secondary_cvtc_adapter(parsed)
-        elif unit.key == "ignition_state_adapter":
-            _validate_ignition_state_adapter(parsed)
-        else:
-            raise ValueError(f"{unit.key}: no source-level ABI validator is registered")
-        overlap = actual_literals.keys() & _long_literals(parsed).keys()
+        _validate_unit_abi(parsed, unit, layout)
+        unit_literals = _long_literals(parsed)
+        overlap = actual_literals.keys() & unit_literals.keys()
         if overlap:
             raise ValueError("assembly literal labels repeat: " + ", ".join(sorted(overlap)))
-        actual_literals.update(_long_literals(parsed))
+        actual_literals.update(unit_literals)
 
     if actual_literals != expected_literals:
         missing = expected_literals.keys() - actual_literals.keys()
@@ -496,14 +544,14 @@ def validate_assembly_sources(layout=None):
     return parsed_by_unit
 
 
-def _blob_argument(text):
+def _blob_argument(text: str) -> tuple[str, Path]:
     key, separator, path = text.partition("=")
     if not separator or not key or not path:
         raise argparse.ArgumentTypeError("expected KEY=PATH")
     return key, Path(path)
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--blob",
@@ -517,8 +565,8 @@ def main(argv=None):
     layout = load_layout()
     parsed = validate_assembly_sources(layout)
     unit_by_key = layout.assembly_unit_by_key
-    seen = set()
-    blobs = {}
+    seen: set[str] = set()
+    blobs: dict[str, bytes] = {}
     all_instruction_addresses = {
         statement.address
         for unit_source in parsed.values()

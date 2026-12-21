@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Apply a local calibration file over a fresh stock build.
 
 The input must be byte-identical to a build of the registered stock image of
@@ -25,12 +24,13 @@ import json
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     apply_map_switching,
     build_rom,
     byte_diff,
@@ -46,6 +46,9 @@ from patches import (
     rotational_idle,
     runtime_targets,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 MANIFEST_SCHEMA_VERSION = 1
 TOOL_NAME = "patches/apply_calibration.py"
@@ -68,16 +71,16 @@ class Application:
     checksum_changed_bytes: int
 
 
-def sha256(data):
+def sha256(data: bytes | bytearray) -> str:
     return hashlib.sha256(bytes(data)).hexdigest()
 
 
-def md5(data):
-    return hashlib.md5(bytes(data)).hexdigest()
+def md5(data: bytes | bytearray) -> str:
+    return hashlib.md5(bytes(data), usedforsecurity=False).hexdigest()
 
 
-def _records(target, data):
-    records = {}
+def _records(target: runtime_targets.RuntimeTarget, data: bytes) -> dict[str, bytes]:
+    records: dict[str, bytes] = {}
     if target.telemetry_layout is not None:
         telemetry = target.telemetry_layout.configuration
         records["can_telemetry"] = bytes(data[telemetry.start : telemetry.end])
@@ -99,7 +102,19 @@ def _records(target, data):
     return records
 
 
-def _require_fresh_build(source, target, rom, source_name):
+def _decode_live_tuning_record(rom: str, raw: bytes) -> live_tuning.LiveTuningConfig:
+    cfg = live_tuning.require_structural_config_for_rom(rom, live_tuning.decode_config(raw))
+    if live_tuning.encode_config(cfg) != raw:
+        raise ValueError("Live Tuning configuration record does not round trip")
+    return cfg
+
+
+def _require_fresh_build(
+    source: bytes,
+    target: runtime_targets.RuntimeTarget,
+    rom: str,
+    source_name: str,
+) -> dict[str, bytes]:
     """Rebuild the stock image with the settings of ``source`` and require
     the same bytes."""
     records = _records(target, source)
@@ -130,18 +145,10 @@ def _require_fresh_build(source, target, rom, source_name):
             else rotational_idle.Calibration()
         )
         live_tuning_cfg = (
-            live_tuning.require_structural_config_for_rom(
-                rom,
-                live_tuning.decode_config(records["live_tuning"]),
-            )
+            _decode_live_tuning_record(rom, records["live_tuning"])
             if "live_tuning" in records
-            else build_rom._default_live_tuning_for_scope(rom)
+            else build_rom.default_live_tuning_for_scope(rom)
         )
-        if (
-            "live_tuning" in records
-            and live_tuning.encode_config(live_tuning_cfg) != records["live_tuning"]
-        ):
-            raise ValueError("Live Tuning configuration record does not round trip")
     except (TypeError, ValueError) as error:
         raise ApplicationError(
             f"{source_name}: is not a fresh build of the {rom} stock image: {error}"
@@ -195,7 +202,7 @@ def _require_fresh_build(source, target, rom, source_name):
     return records
 
 
-def _require_misfire_calibration(target, data):
+def _require_misfire_calibration(target: runtime_targets.RuntimeTarget, data: bytes) -> None:
     """Refuse a misfire-latch calibration equal to the spark-cut marker."""
     layout = target.rolling_layout
     if (
@@ -210,7 +217,65 @@ def _require_misfire_calibration(target, data):
         )
 
 
-def apply(source, calibration, *, replace_settings=False, source_name="<memory>"):
+def _match_settings(
+    calibration: calibration_file.CalibrationFile,
+    records: dict[str, bytes],
+    *,
+    replace_settings: bool,
+    source_name: str,
+) -> tuple[tuple[str, str], ...]:
+    settings: list[tuple[str, str]] = []
+    differing: list[str] = []
+    for component, digest in calibration.settings:
+        if component not in records:
+            differing.append(component)
+            settings.append((component, "replaced"))
+        elif sha256(records[component]) == digest:
+            settings.append((component, "matched"))
+        else:
+            differing.append(component)
+            settings.append((component, "replaced"))
+    if differing and not replace_settings:
+        raise ApplicationError(
+            f"{source_name}: build settings differ from the extracted "
+            f"settings: {', '.join(differing)}; build with the extracted "
+            "profile or pass --replace-settings to replace them"
+        )
+    return tuple(settings)
+
+
+def _apply_and_recalculate(
+    source: bytes,
+    target: runtime_targets.RuntimeTarget,
+    calibration: calibration_file.CalibrationFile,
+) -> tuple[bytes, rom_checksums.ChecksumValues, frozenset[int]]:
+    buf = bytearray(source)
+    for element in calibration.elements:
+        buf[element.address : element.end] = element.data
+    efficiency_offsets: frozenset[int] = frozenset()
+    if target.rolling_layout is not None:
+        # The transferred F table derives the efficiency table.
+        try:
+            efficiency_offsets = build_rom.write_efficiency_table(buf, target.rolling_layout)
+        except build_rom.BuildError as error:
+            raise ApplicationError(str(error)) from error
+    data = bytes(rom_checksums.recalculate(buf, target.checksum_layout))
+    try:
+        output_checksums = rom_checksums.require_valid(
+            data, target.checksum_layout, "calibrated output"
+        ).stored
+    except rom_checksums.ChecksumError as error:
+        raise ApplicationError(str(error)) from error
+    return data, output_checksums, efficiency_offsets
+
+
+def apply(
+    source: bytes | bytearray,
+    calibration: calibration_file.CalibrationFile,
+    *,
+    replace_settings: bool = False,
+    source_name: str = "<memory>",
+) -> Application:
     """Apply ``calibration`` over the fresh build ``source`` in memory."""
     source = bytes(source)
     rom = calibration.rom
@@ -235,42 +300,11 @@ def apply(source, calibration, *, replace_settings=False, source_name="<memory>"
     except rom_checksums.ChecksumError as error:
         raise ApplicationError(str(error)) from error
     records = _require_fresh_build(source, target, rom, source_name)
+    settings = _match_settings(
+        calibration, records, replace_settings=replace_settings, source_name=source_name
+    )
 
-    settings = []
-    differing = []
-    for component, digest in calibration.settings:
-        if component not in records:
-            differing.append(component)
-            settings.append((component, "replaced"))
-        elif sha256(records[component]) == digest:
-            settings.append((component, "matched"))
-        else:
-            differing.append(component)
-            settings.append((component, "replaced"))
-    if differing and not replace_settings:
-        raise ApplicationError(
-            f"{source_name}: build settings differ from the extracted "
-            f"settings: {', '.join(differing)}; build with the extracted "
-            "profile or pass --replace-settings to replace them"
-        )
-
-    data = bytearray(source)
-    for element in calibration.elements:
-        data[element.address : element.end] = element.data
-    efficiency_offsets = frozenset()
-    if target.rolling_layout is not None:
-        # The transferred F table derives the efficiency table.
-        try:
-            efficiency_offsets = build_rom.write_efficiency_table(data, target.rolling_layout)
-        except build_rom.BuildError as error:
-            raise ApplicationError(str(error)) from error
-    data = bytes(rom_checksums.recalculate(data, target.checksum_layout))
-    try:
-        output_checksums = rom_checksums.require_valid(
-            data, target.checksum_layout, "calibrated output"
-        ).stored
-    except rom_checksums.ChecksumError as error:
-        raise ApplicationError(str(error)) from error
+    data, output_checksums, efficiency_offsets = _apply_and_recalculate(source, target, calibration)
 
     ranges = calibration_ranges.load(rom)
     permitted = ranges.offsets() | ranges.checksum_offsets | efficiency_offsets
@@ -291,7 +325,7 @@ def apply(source, calibration, *, replace_settings=False, source_name="<memory>"
         data=data,
         rom=rom,
         calibration=calibration,
-        settings=tuple(settings),
+        settings=settings,
         input_sha256=sha256(source),
         input_checksums=dict(input_checksums.items()),
         output_checksums=dict(output_checksums.items()),
@@ -300,7 +334,13 @@ def apply(source, calibration, *, replace_settings=False, source_name="<memory>"
     )
 
 
-def manifest_data(result, input_path, calibration_path, calibration_sha256, output_path):
+def manifest_data(
+    result: Application,
+    input_path: Path | str,
+    calibration_path: Path | str,
+    calibration_sha256: str,
+    output_path: Path | str,
+) -> dict[str, object]:
     """Return the deterministic JSON manifest payload for one output."""
     calibration = result.calibration
     return {
@@ -333,7 +373,13 @@ def manifest_data(result, input_path, calibration_path, calibration_sha256, outp
     }
 
 
-def artifact_contents(result, input_path, calibration_path, calibration_sha256, output_path):
+def artifact_contents(
+    result: Application,
+    input_path: Path | str,
+    calibration_path: Path | str,
+    calibration_sha256: str,
+    output_path: Path | str,
+) -> dict[Path, bytes]:
     output_path = Path(output_path)
     manifest = (
         json.dumps(
@@ -355,7 +401,7 @@ def artifact_contents(result, input_path, calibration_path, calibration_sha256, 
     }
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="fresh build of a stock image")
     parser.add_argument("--calibration", type=Path, required=True, help="local calibration file")
@@ -389,7 +435,7 @@ def main(argv=None):
             sha256(calibration_bytes),
             output_path,
         )
-        created = apply_map_switching._publish_artifacts(artifacts, output_path)
+        created = apply_map_switching.publish_artifacts(artifacts, output_path)
     except (
         OSError,
         UnicodeError,

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Executable reference model for the JK08A map selector contract.
 
 This module does not patch a ROM. It defines the state transitions and the
@@ -8,6 +7,7 @@ implementation must match.
 
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import Protocol
 
 from patches.map_switching_layout import load_layout
 
@@ -63,6 +63,13 @@ SELECTOR_DIAGNOSTIC_BIT = 0x80
 FEEDBACK_STATUS_MASK = LAYOUT.feedback.status_mask
 FEEDBACK_LAMP_ON_VALUE = LAYOUT.feedback.lamp_on_value
 FEEDBACK_LAMP_OFF_VALUE = LAYOUT.feedback.lamp_off_value
+
+
+class _HasRomData(Protocol):
+    data: bytes | bytearray | memoryview
+
+
+RomSource = bytes | bytearray | memoryview | _HasRomData
 
 
 class Phase(IntEnum):
@@ -122,14 +129,14 @@ class FeedbackState:
     phase_ticks: int = 0
 
 
-def reset_transient(active_index=0):
+def reset_transient(active_index: int = 0) -> SelectorState:
     """Return an idle state while retaining a validated active map."""
     if not 0 <= active_index < SLOT_COUNT:
         active_index = 0
     return SelectorState(active_index=active_index)
 
 
-def _validate_state(state):
+def _validate_state(state: SelectorState) -> tuple[SelectorState, bool]:
     active_index = state.active_index
     if not 0 <= active_index < SLOT_COUNT:
         return reset_transient(0), False
@@ -137,14 +144,16 @@ def _validate_state(state):
         phase = Phase(state.phase)
     except ValueError:
         return reset_transient(active_index), False
-    if not 0 <= state.selection_count <= SLOT_COUNT:
-        return reset_transient(active_index), False
-    if not 0 <= state.elapsed_ticks < TIMEOUT_TICKS:
-        return reset_transient(active_index), False
-    if phase == Phase.IDLE:
-        if state.selection_count != 0 or state.elapsed_ticks != 0:
-            return reset_transient(active_index), False
-    elif state.elapsed_ticks == 0:
+    counts_valid = (
+        0 <= state.selection_count <= SLOT_COUNT
+        and 0 <= state.elapsed_ticks < TIMEOUT_TICKS
+        and (
+            (state.selection_count == 0 and state.elapsed_ticks == 0)
+            if phase == Phase.IDLE
+            else state.elapsed_ticks != 0
+        )
+    )
+    if not counts_valid:
         return reset_transient(active_index), False
     return (
         SelectorState(
@@ -157,73 +166,44 @@ def _validate_state(state):
     )
 
 
-def advance_selector_decision(
-    state,
-    previous_code,
-    current_code,
-    *,
-    main_pressed=False,
-):
-    """Evaluate one selector invocation without publishing a new map index.
-
-    The caller supplies the stock debounced previous/current ASCD one-hot pair
-    and, as ``main_pressed``, the MAIN switch bit of the stock ASCD flag byte,
-    which is set while the MAIN switch is pressed. An armed gesture is
-    accepted only while that bit is clear. Timeout expiration, corrupt state,
-    unexpected transitions, and count overflow retain the validated active map
-    and reset the transient state. A valid release returns a commit request
-    while the returned state still contains the old index.
-    """
-    state, valid = _validate_state(state)
-    if not valid:
-        return SelectorDecision(state)
-    if main_pressed:
-        return SelectorDecision(reset_transient(state.active_index))
-
-    if state.phase == Phase.IDLE:
-        if previous_code == RELEASED and current_code == SET_COAST:
-            return SelectorDecision(
-                SelectorState(
-                    active_index=state.active_index,
-                    phase=Phase.SET_HELD,
-                    selection_count=0,
-                    elapsed_ticks=1,
-                )
+def _advance_set_held(
+    state: SelectorState,
+    previous_code: int,
+    current_code: int,
+    elapsed_ticks: int,
+) -> SelectorDecision:
+    if previous_code == SET_COAST and current_code == SET_COAST:
+        return SelectorDecision(
+            SelectorState(
+                state.active_index,
+                Phase.SET_HELD,
+                state.selection_count,
+                elapsed_ticks,
             )
-        return SelectorDecision(state)
-
-    elapsed_ticks = state.elapsed_ticks + 1
-    if elapsed_ticks >= TIMEOUT_TICKS:
-        return SelectorDecision(reset_transient(state.active_index))
-
-    if state.phase == Phase.SET_HELD:
-        if previous_code == SET_COAST and current_code == SET_COAST:
-            return SelectorDecision(
-                SelectorState(
-                    state.active_index,
-                    Phase.SET_HELD,
-                    state.selection_count,
-                    elapsed_ticks,
-                )
+        )
+    if previous_code == SET_COAST and current_code == CANCEL:
+        return SelectorDecision(
+            SelectorState(
+                state.active_index,
+                Phase.CANCEL_HELD,
+                state.selection_count,
+                elapsed_ticks,
             )
-        if previous_code == SET_COAST and current_code == CANCEL:
-            return SelectorDecision(
-                SelectorState(
-                    state.active_index,
-                    Phase.CANCEL_HELD,
-                    state.selection_count,
-                    elapsed_ticks,
-                )
-            )
-        if previous_code == SET_COAST and current_code == RELEASED:
-            if 1 <= state.selection_count <= SLOT_COUNT:
-                return SelectorDecision(
-                    reset_transient(state.active_index),
-                    state.selection_count - 1,
-                )
-            return SelectorDecision(reset_transient(state.active_index))
-        return SelectorDecision(reset_transient(state.active_index))
+        )
+    if previous_code == SET_COAST and current_code == RELEASED:
+        commit_index = (
+            state.selection_count - 1 if 1 <= state.selection_count <= SLOT_COUNT else None
+        )
+        return SelectorDecision(reset_transient(state.active_index), commit_index)
+    return SelectorDecision(reset_transient(state.active_index))
 
+
+def _advance_cancel_held(
+    state: SelectorState,
+    previous_code: int,
+    current_code: int,
+    elapsed_ticks: int,
+) -> SelectorDecision:
     if previous_code == CANCEL and current_code == CANCEL:
         return SelectorDecision(
             SelectorState(
@@ -248,13 +228,63 @@ def advance_selector_decision(
     return SelectorDecision(reset_transient(state.active_index))
 
 
-def advance_selector(
-    state,
-    previous_code,
-    current_code,
+def _advance_idle(
+    state: SelectorState,
+    previous_code: int,
+    current_code: int,
+) -> SelectorDecision:
+    if previous_code == RELEASED and current_code == SET_COAST:
+        return SelectorDecision(
+            SelectorState(
+                active_index=state.active_index,
+                phase=Phase.SET_HELD,
+                selection_count=0,
+                elapsed_ticks=1,
+            )
+        )
+    return SelectorDecision(state)
+
+
+def advance_selector_decision(
+    state: SelectorState,
+    previous_code: int,
+    current_code: int,
     *,
-    main_pressed=False,
-):
+    main_pressed: bool = False,
+) -> SelectorDecision:
+    """Evaluate one selector invocation without publishing a new map index.
+
+    The caller supplies the stock debounced previous/current ASCD one-hot pair
+    and, as ``main_pressed``, the MAIN switch bit of the stock ASCD flag byte,
+    which is set while the MAIN switch is pressed. An armed gesture is
+    accepted only while that bit is clear. Timeout expiration, corrupt state,
+    unexpected transitions, and count overflow retain the validated active map
+    and reset the transient state. A valid release returns a commit request
+    while the returned state still contains the old index.
+    """
+    state, valid = _validate_state(state)
+    if not valid:
+        return SelectorDecision(state)
+    if main_pressed:
+        return SelectorDecision(reset_transient(state.active_index))
+    if state.phase == Phase.IDLE:
+        return _advance_idle(state, previous_code, current_code)
+
+    elapsed_ticks = state.elapsed_ticks + 1
+    if elapsed_ticks >= TIMEOUT_TICKS:
+        return SelectorDecision(reset_transient(state.active_index))
+    if state.phase == Phase.SET_HELD:
+        return _advance_set_held(state, previous_code, current_code, elapsed_ticks)
+    return _advance_cancel_held(state, previous_code, current_code, elapsed_ticks)
+
+
+def advance_selector(
+    state: SelectorState,
+    previous_code: int,
+    current_code: int,
+    *,
+    main_pressed: bool = False,
+) -> SelectorState:
     """Advance one complete selector invocation as an atomic state model."""
     decision = advance_selector_decision(
         state,
@@ -267,7 +297,7 @@ def advance_selector(
     return reset_transient(decision.commit_index)
 
 
-def select_calibration_base(requested_base, active_index):
+def select_calibration_base(requested_base: int, active_index: int) -> int:
     """Select any adapter-backed family and pass every other base unchanged."""
     bases = ADAPTER_FAMILY_BASES.get(requested_base)
     if bases is None:
@@ -277,23 +307,25 @@ def select_calibration_base(requested_base, active_index):
     return bases[active_index]
 
 
-def _rom_bytes(rom):
-    return rom.data if hasattr(rom, "data") else bytes(rom)
+def _rom_bytes(rom: RomSource) -> bytes:
+    if isinstance(rom, (bytes, bytearray, memoryview)):
+        return bytes(rom)
+    return bytes(rom.data)
 
 
-def _read_exact(data, address, size, label):
+def _read_exact(data: bytes, address: int, size: int, label: str) -> bytes:
     value = data[address : address + size]
     if len(value) != size:
         raise ValueError(f"{label}: [{address:#x}, {address + size:#x}) exceeds ROM")
     return value
 
 
-def normalized_index(active_index):
+def normalized_index(active_index: int) -> int:
     """Resolve every invalid index to map 1."""
     return active_index if 0 <= active_index < SLOT_COUNT else 0
 
 
-def prepare_calibration_commit(rom, active_index):
+def prepare_calibration_commit(rom: RomSource, active_index: int) -> PreparedCalibration:
     """Build complete limiter shadows before publishing the active index.
 
     The fuel-cut shadow preserves the two stock alternate words after its 2x2
@@ -348,7 +380,10 @@ def prepare_calibration_commit(rom, active_index):
     )
 
 
-def publish_calibration_commit(previous, prepared):
+def publish_calibration_commit(
+    previous: CalibrationRuntime,
+    prepared: PreparedCalibration,
+) -> CalibrationRuntime:
     """Publish prepared shadows and the active index as one model transition.
 
     The SH-2E implementation must write both RAM shadows and
@@ -383,7 +418,10 @@ def publish_calibration_commit(previous, prepared):
     )
 
 
-def initialize_calibration_runtime(rom, active_index=0):
+def initialize_calibration_runtime(
+    rom: RomSource,
+    active_index: int = 0,
+) -> CalibrationRuntime:
     """Initialize all direct-access shadows with fail-closed index handling."""
     prepared = prepare_calibration_commit(rom, active_index)
     seed = CalibrationRuntime(
@@ -395,15 +433,15 @@ def initialize_calibration_runtime(rom, active_index=0):
     return publish_calibration_commit(seed, prepared)
 
 
-def advance_calibration_system(
-    state,
-    runtime,
-    rom,
-    previous_code,
-    current_code,
+def advance_calibration_system(  # noqa: PLR0913
+    state: SelectorState,
+    runtime: object,
+    rom: RomSource,
+    previous_code: int,
+    current_code: int,
     *,
-    main_pressed=False,
-):
+    main_pressed: bool = False,
+) -> tuple[SelectorState, CalibrationRuntime, bool]:
     """Advance selector and runtime with shadow preparation before publication.
 
     Returns ``(selector_state, calibration_runtime, committed)``. Divergent
@@ -432,7 +470,7 @@ def advance_calibration_system(
     return reset_transient(runtime.active_index), runtime, True
 
 
-def mirror_active_index(status_byte, active_index):
+def mirror_active_index(status_byte: int, active_index: int) -> int:
     """Mirror non-default selection in bit 7 while preserving stock bits."""
     value = status_byte & ~SELECTOR_DIAGNOSTIC_BIT
     if 0 < active_index < SLOT_COUNT:
@@ -440,14 +478,14 @@ def mirror_active_index(status_byte, active_index):
     return value
 
 
-def visual_confirmation_count(active_index):
+def visual_confirmation_count(active_index: int) -> int:
     """Return the lamp pulse count, with corrupt state shown as map 1."""
     if not 0 <= active_index < SLOT_COUNT:
         active_index = 0
     return active_index + 1
 
 
-def queue_visual_feedback(active_index):
+def queue_visual_feedback(active_index: int) -> FeedbackState:
     """Queue one through five pulses after a completed calibration commit."""
     return FeedbackState(
         pulses_remaining=visual_confirmation_count(active_index),
@@ -456,7 +494,7 @@ def queue_visual_feedback(active_index):
     )
 
 
-def _validate_feedback_state(state):
+def _validate_feedback_state(state: object) -> tuple[FeedbackState, bool]:
     if not isinstance(state, FeedbackState):
         return FeedbackState(), False
     try:
@@ -475,25 +513,25 @@ def _validate_feedback_state(state):
     ), True
 
 
-def feedback_active(state):
+def feedback_active(state: FeedbackState) -> bool:
     """Return true only for a structurally valid active feedback sequence."""
     state, valid = _validate_feedback_state(state)
     return valid and state.phase != FeedbackPhase.IDLE
 
 
-def _override_feedback_status(stock_status_byte, value):
+def _override_feedback_status(stock_status_byte: int, value: int) -> int:
     if not 0 <= stock_status_byte <= 0xFF:
         raise ValueError("stock CAN status byte must fit in one byte")
     return (stock_status_byte & (~FEEDBACK_STATUS_MASK & 0xFF)) | value
 
 
 def advance_visual_feedback(
-    state,
-    stock_status_byte,
+    state: FeedbackState,
+    stock_status_byte: int,
     *,
-    on_ticks,
-    off_ticks,
-):
+    on_ticks: int,
+    off_ticks: int,
+) -> tuple[FeedbackState, int]:
     """Advance feedback once per stock CAN 0x551 serializer invocation.
 
     Returns ``(next_state, outgoing_status_byte)``. The exact serializer runs
@@ -550,12 +588,12 @@ def advance_visual_feedback(
 
 
 def advance_configured_visual_feedback(
-    state,
-    stock_status_byte,
+    state: FeedbackState,
+    stock_status_byte: int,
     *,
-    on_ticks=None,
-    off_ticks=None,
-):
+    on_ticks: int | None = None,
+    off_ticks: int | None = None,
+) -> tuple[FeedbackState, int]:
     """Advance feedback using manifest defaults or an explicit bench config.
 
     A zero/zero configuration remains the fail-closed disabled state: it clears
@@ -580,16 +618,16 @@ def advance_configured_visual_feedback(
     )
 
 
-def advance_calibration_system_with_feedback(
-    state,
-    runtime,
-    feedback,
-    rom,
-    previous_code,
-    current_code,
+def advance_calibration_system_with_feedback(  # noqa: PLR0913, PLR0917
+    state: SelectorState,
+    runtime: object,
+    feedback: FeedbackState,
+    rom: RomSource,
+    previous_code: int,
+    current_code: int,
     *,
-    main_pressed=False,
-):
+    main_pressed: bool = False,
+) -> tuple[SelectorState, CalibrationRuntime, FeedbackState, bool]:
     """Advance selection and queue visual feedback after atomic publication.
 
     A valid active feedback sequence blocks selector input. Corrupt feedback

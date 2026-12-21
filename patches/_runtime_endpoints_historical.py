@@ -3,16 +3,26 @@
 from __future__ import annotations
 
 import struct
+from itertools import pairwise
+from typing import TYPE_CHECKING
 
 from patches._runtime_endpoints_catalog import (
     HISTORICAL_MODE_NAMES,
     HISTORICAL_ROLLING_DIDS,
     EndpointError,
+    _byte_order,
     _historical_rolling_offsets,
     historical_endpoint,
     read_integer,
     sha256,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from patches import can_telemetry_layout, launch_control_layout, map_switching_layout
+    from patches._runtime_endpoints_catalog import RollingEndpointSignature
+    from patches._runtime_targets_types import RuntimeTarget
 
 HISTORICAL_SCHEMA_FORMATS = {
     1: ">H8B6H5sBHH",
@@ -75,30 +85,45 @@ HISTORICAL_RL_END_MARKER = 0xA55A
 HISTORICAL_RL_SLOT_COUNT = 5
 
 
-def _speed_hold_fields(configuration, schema_version):
+def _speed_hold_fields(
+    configuration: bytes | bytearray | memoryview,
+    schema_version: int,
+) -> tuple[dict[str, int], tuple[dict[str, int], ...]] | None:
     """Return the named values of a schema 4 or 5 record, or None when its
     size or format differs."""
     try:
         values = struct.unpack(SPEED_HOLD_SCHEMA_FORMATS[schema_version], bytes(configuration))
     except (TypeError, struct.error):
         return None
-    head = dict(zip(SPEED_HOLD_HEAD_FIELDS, values))
+    head_len = len(SPEED_HOLD_HEAD_FIELDS)
+    head = {
+        name: int(value)
+        for name, value in zip(SPEED_HOLD_HEAD_FIELDS, values[:head_len], strict=True)
+    }
     if schema_version == 4:
         return head, ()
     slot_size = len(SPEED_HOLD_SLOT_FIELDS)
     slots = tuple(
-        dict(zip(SPEED_HOLD_SLOT_FIELDS, values[start : start + slot_size]))
+        {
+            name: int(value)
+            for name, value in zip(
+                SPEED_HOLD_SLOT_FIELDS, values[start : start + slot_size], strict=True
+            )
+        }
         for start in range(
-            len(SPEED_HOLD_HEAD_FIELDS),
-            len(SPEED_HOLD_HEAD_FIELDS) + slot_size * SPEED_HOLD_SLOT_COUNT,
+            head_len,
+            head_len + slot_size * SPEED_HOLD_SLOT_COUNT,
             slot_size,
         )
     )
-    head["slot_end_marker"] = values[-1]
+    head["slot_end_marker"] = int(values[-1])
     return head, slots
 
 
-def _speed_hold_record_is_valid(configuration, schema_version):
+def _speed_hold_record_is_valid(
+    configuration: bytes | bytearray | memoryview,
+    schema_version: int,
+) -> bool:
     parsed = _speed_hold_fields(configuration, schema_version)
     if parsed is None:
         return False
@@ -149,14 +174,20 @@ def _speed_hold_record_is_valid(configuration, schema_version):
     )
 
 
-def historical_configuration_fields(configuration, schema_version):
+def historical_configuration_fields(
+    configuration: bytes | bytearray | memoryview,
+    schema_version: int,
+) -> dict[str, object]:
     """Return the named settings of a valid historical Rolling Launch record,
     which the current profile schema cannot express."""
     if not historical_configuration_is_valid(configuration, schema_version):
         raise EndpointError(f"no valid schema {schema_version} Rolling Launch record")
     if schema_version in SPEED_HOLD_SCHEMA_FORMATS:
-        head, slots = _speed_hold_fields(configuration, schema_version)
-        fields = {
+        parsed = _speed_hold_fields(configuration, schema_version)
+        if parsed is None:
+            raise EndpointError(f"no valid schema {schema_version} Rolling Launch record")
+        head, slots = parsed
+        fields: dict[str, object] = {
             name: value
             for name, value in head.items()
             if name
@@ -202,7 +233,7 @@ def historical_configuration_fields(configuration, schema_version):
         return fields
     fields.update(
         {
-            ("speed_padding" if schema_version == 1 else "retard_ramp_native"): (values[8]),
+            ("speed_padding" if schema_version == 1 else "retard_ramp_native"): values[8],
             "min_rpm_native": values[9],
             "min_pedal": values[10],
             "rpm_offset_native": values[11],
@@ -215,7 +246,10 @@ def historical_configuration_fields(configuration, schema_version):
     return fields
 
 
-def historical_configuration_is_valid(configuration, schema_version):
+def historical_configuration_is_valid(
+    configuration: bytes | bytearray | memoryview,
+    schema_version: int,
+) -> bool:
     """Check a historical record against the contract of its schema."""
     if schema_version in SPEED_HOLD_SCHEMA_FORMATS:
         return _speed_hold_record_is_valid(configuration, schema_version)
@@ -268,7 +302,7 @@ def historical_configuration_is_valid(configuration, schema_version):
         )
     )
     if schema_version == 1:
-        return common and 0 < values[7] <= 0xFF and values[8] == 0
+        return bool(common and 0 < values[7] <= 0xFF and values[8] == 0)
     return all(
         (
             common,
@@ -279,17 +313,18 @@ def historical_configuration_is_valid(configuration, schema_version):
     )
 
 
-def configuration_record(source, layout, state):
+def configuration_record(
+    source: bytes | bytearray | memoryview,
+    layout: launch_control_layout.Layout,
+    state: str,
+) -> bytes:
     """Return the Rolling Launch record of an endpoint state: the current
     record, or the record in the span of a historical endpoint."""
-    if state == "current":
-        span = layout.configuration
-    else:
-        span = historical_endpoint(state).record
+    span = layout.configuration if state == "current" else historical_endpoint(state).record
     return bytes(source[span.start : span.end])
 
 
-def require_valid_signature(endpoint):
+def require_valid_signature(endpoint: RollingEndpointSignature) -> None:
     """Check that a signature names each unit, hook and DID of its own
     addresses once, with lowercase SHA-256 text, and that its writes do not
     overlap."""
@@ -320,18 +355,23 @@ def require_valid_signature(endpoint):
     )
     if valid:
         ranges = endpoint.write_ranges()
-        valid = not any(left.overlaps(right) for left, right in zip(ranges, ranges[1:]))
+        valid = not any(left.overlaps(right) for left, right in pairwise(ranges))
     if not valid:
         raise EndpointError(
             f"internal historical Rolling Launch endpoint {endpoint.key!r} is invalid"
         )
 
 
-def _layout_stock_bytes(layout, *, include_hooks=True):
+def _layout_stock_bytes(
+    layout: launch_control_layout.Layout,
+    *,
+    include_hooks: bool = True,
+) -> dict[int, int]:
     """Return the stock byte of every offset that the layout writes: erased
     claimed ROM and records, the stock hook words and DID slots, and the stock
     words that the layout restores."""
-    stock = {}
+    order = _byte_order(layout.byte_order)
+    stock: dict[int, int] = {}
     for span in (
         *layout.claimed_rom_ranges,
         layout.configuration,
@@ -343,27 +383,35 @@ def _layout_stock_bytes(layout, *, include_hooks=True):
             stock.update(
                 zip(
                     range(hook.address, hook.address + hook.width),
-                    hook.stock.to_bytes(hook.width, layout.byte_order),
+                    hook.stock.to_bytes(hook.width, order),
+                    strict=True,
                 )
             )
     for item in layout.diagnostics:
         stock.update(
             zip(
                 range(item.pointer_address, item.pointer_address + 4),
-                item.stock.to_bytes(4, layout.byte_order),
+                item.stock.to_bytes(4, order),
+                strict=True,
             )
         )
     for item in layout.restored_words:
         stock.update(
             zip(
                 range(item.address, item.address + item.width),
-                item.value.to_bytes(item.width, layout.byte_order),
+                item.value.to_bytes(item.width, order),
+                strict=True,
             )
         )
     return stock
 
 
-def _hook_matches_stock(source, hook, byte_order, alternate_stock_hooks):
+def _hook_matches_stock(
+    source: bytes | bytearray | memoryview,
+    hook: map_switching_layout.Hook,
+    byte_order: str,
+    alternate_stock_hooks: Mapping[int, int] | None,
+) -> bool:
     actual = read_integer(source, hook.address, hook.width, byte_order)
     if actual == hook.stock:
         return True
@@ -372,7 +420,13 @@ def _hook_matches_stock(source, hook, byte_order, alternate_stock_hooks):
     return False
 
 
-def _matches_historical(source, layout, endpoint, *, alternate_stock_hooks=None):
+def _matches_historical(
+    source: bytes | bytearray | memoryview,
+    layout: launch_control_layout.Layout,
+    endpoint: RollingEndpointSignature,
+    *,
+    alternate_stock_hooks: Mapping[int, int] | None = None,
+) -> bool:
     """Return whether ``source`` holds exactly the endpoint: its units, hooks,
     DIDs and a valid record at its own addresses, and stock bytes at every
     other offset that the current layout writes."""
@@ -412,7 +466,7 @@ def _matches_historical(source, layout, endpoint, *, alternate_stock_hooks=None)
     )
 
 
-def _current_write_offsets(layout):
+def _current_write_offsets(layout: launch_control_layout.Layout) -> set[int]:
     """Return the offsets that the current runtime composes: its units,
     records, efficiency table, hook words, DID slots and restored words."""
     spans = [(unit.span.start, unit.span.end) for unit in layout.assembly_units]
@@ -431,7 +485,7 @@ def _current_write_offsets(layout):
     return {offset for start, end in spans for offset in range(start, end)}
 
 
-def _telemetry_layout_offsets(layout):
+def _telemetry_layout_offsets(layout: can_telemetry_layout.Layout) -> set[int]:
     """Return the offsets that the current CAN telemetry layout writes or
     keeps erased."""
     spans = [(unit.span.start, unit.span.end) for unit in layout.assembly_units]
@@ -441,12 +495,19 @@ def _telemetry_layout_offsets(layout):
     return {offset for start, end in spans for offset in range(start, end)}
 
 
-def _require_stock_outside_history(source, target, state, telemetry_state, context):
+def _require_stock_outside_history(
+    source: bytes | bytearray | memoryview,
+    target: RuntimeTarget,
+    state: str,
+    context: str,
+) -> None:
     """Refuse the bytes of another registered Rolling Launch or CAN telemetry
     endpoint that lie outside the offsets that the classified states
     verified: for each layer the current composition, or the current layout
     and the endpoint's own writes."""
     layout = target.rolling_layout
+    if layout is None:
+        return
     if state == "current":
         covered = _current_write_offsets(layout)
     else:
@@ -459,9 +520,10 @@ def _require_stock_outside_history(source, target, state, telemetry_state, conte
     # holds the Map Switching replacement; every other byte is stock.
     below = bytearray(target.stock_image.data)
     map_layout = target.map_layout
+    map_order = _byte_order(map_layout.byte_order)
     for hook in map_layout.hooks:
         below[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
-            hook.width, map_layout.byte_order
+            hook.width, map_order
         )
     if any(
         source[offset] != below[offset]

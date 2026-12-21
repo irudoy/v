@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
-from functools import cache, lru_cache
+from dataclasses import dataclass, field
+from functools import cache
 from itertools import chain
+from typing import TYPE_CHECKING
 
 from patches import (
     byte_diff,
@@ -17,16 +18,28 @@ from patches import (
     live_tuning,
     live_tuning_compose,
     map_switching_compose,
-    map_switching_cruise_free,
-    map_switching_eeprom,
     map_switching_layout,
     rom_checksums,
-    rotational_idle,
     rotational_idle_compose,
     runtime_targets,
 )
 from patches import jk08a_checksums as canonical_checksums
+from patches.map_switching_cruise_free import CruiseFreeConfig
+from patches.map_switching_eeprom import EepromPersistenceConfig
+from patches.rotational_idle import Calibration as RotationalIdleCalibration
 from tools import rom_homology
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
+    from pathlib import Path
+
+    from patches import (
+        can_telemetry_layout,
+        launch_control_layout,
+        live_tuning_layout,
+        rotational_idle_layout,
+    )
+    from patches.live_tuning import LiveTuningConfig
 
 AUTO_ROM = "auto"
 ROM_SERIES = "sh7058_7mfkavn86"
@@ -160,7 +173,7 @@ class SeriesContext:
     images: dict[str, rom_homology.Image]
 
 
-def _default_live_tuning_for_scope(rom):
+def default_live_tuning_for_scope(rom: str) -> LiveTuningConfig:
     """Return the canonical default Live Tuning config for ``rom`` or family."""
     key = str(rom).strip()
     if (
@@ -171,7 +184,15 @@ def _default_live_tuning_for_scope(rom):
     return live_tuning.default_jk08a_config()
 
 
-def _make_live_tuning_for_scope(rom, *, build_fingerprint, session_key):
+_default_live_tuning_for_scope = default_live_tuning_for_scope
+
+
+def _make_live_tuning_for_scope(
+    rom: str,
+    *,
+    build_fingerprint: int,
+    session_key: int | None,
+) -> LiveTuningConfig:
     """Build a Live Tuning config matching ``rom`` or family with overrides."""
     key = str(rom).strip()
     if (
@@ -196,22 +217,18 @@ class Profile:
     telemetry: can_telemetry.Configuration
     source: str
     sha256: str | None
-    map_switching: map_switching_cruise_free.CruiseFreeConfig = (
-        map_switching_cruise_free.CruiseFreeConfig()
-    )
-    map_switching_eeprom: map_switching_eeprom.EepromPersistenceConfig = (
-        map_switching_eeprom.EepromPersistenceConfig()
-    )
+    map_switching: CruiseFreeConfig = field(default_factory=CruiseFreeConfig)
+    map_switching_eeprom: EepromPersistenceConfig = field(default_factory=EepromPersistenceConfig)
     map_switching_explicit: bool = False
     map_switching_eeprom_explicit: bool = False
-    rotational_idle: rotational_idle.Calibration = rotational_idle.Calibration()
+    rotational_idle: RotationalIdleCalibration = field(default_factory=RotationalIdleCalibration)
     rotational_idle_explicit: bool = False
-    live_tuning: live_tuning.LiveTuningConfig | None = None
+    live_tuning: LiveTuningConfig | None = None
     live_tuning_explicit: bool = False
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.live_tuning is None:
-            object.__setattr__(self, "live_tuning", _default_live_tuning_for_scope(self.rom))
+            object.__setattr__(self, "live_tuning", default_live_tuning_for_scope(self.rom))
 
 
 @dataclass(frozen=True)
@@ -240,7 +257,7 @@ class BuildResult:
     telemetry_instruction_count: int
     telemetry_code_entry_count: int
     diagnostic_count: int
-    calibration_transfer: dict | None = None
+    calibration_transfer: dict[str, object] | None = None
     rolling_efficiency: bytes = b""
     retained_checksum_calculations: tuple[tuple[str, int], ...] = ()
     map_switching_configuration: bytes = b""
@@ -254,19 +271,88 @@ class BuildResult:
     live_tuning_configuration: bytes = b""
     live_tuning_instruction_count: int = 0
     live_tuning_code_entry_count: int = 0
-    supersession: dict | None = None
+    supersession: dict[str, object] | None = None
 
 
-def sha256(data):
+@dataclass(frozen=True)
+class _ExpectedFamily:
+    kind: str
+    canonical: str
+    mcu: str
+    flash_size: int
+    same_address_inheritance: bool
+    members: tuple[str, ...]
+
+
+_EXPECTED_FAMILIES: dict[str, _ExpectedFamily] = {
+    runtime_targets.EXACT_FAMILY: _ExpectedFamily(
+        kind="exact-code",
+        canonical=CANONICAL_ROM,
+        mcu="SH7058",
+        flash_size=0x100000,
+        same_address_inheritance=True,
+        members=runtime_targets.EXACT_ROMS,
+    ),
+    runtime_targets.RELOCATED_8MFK_FAMILY: _ExpectedFamily(
+        kind="near-code",
+        canonical="JK00D",
+        mcu="SH7058",
+        flash_size=0x100000,
+        same_address_inheritance=False,
+        members=runtime_targets.RELOCATED_8MFK_ROMS,
+    ),
+    runtime_targets.SH7059_1ND_FAMILY: _ExpectedFamily(
+        kind="exact-code",
+        canonical="1ND0A",
+        mcu="SH7059",
+        flash_size=0x180000,
+        same_address_inheritance=True,
+        members=runtime_targets.SH7059_1ND_ROMS,
+    ),
+    runtime_targets.SH7059_1ME3B_FAMILY: _ExpectedFamily(
+        kind="distinct-code",
+        canonical="1ME3B",
+        mcu="SH7059",
+        flash_size=0x180000,
+        same_address_inheritance=False,
+        members=runtime_targets.SH7059_1ME3B_ROMS,
+    ),
+    runtime_targets.SH7059_1EK7A_FAMILY: _ExpectedFamily(
+        kind="distinct-code",
+        canonical="1EK7A",
+        mcu="SH7059",
+        flash_size=0x180000,
+        same_address_inheritance=False,
+        members=runtime_targets.SH7059_1EK7A_ROMS,
+    ),
+    runtime_targets.SH7058_JK78C_FAMILY: _ExpectedFamily(
+        kind="distinct-code",
+        canonical="JK78C",
+        mcu="SH7058",
+        flash_size=0x100000,
+        same_address_inheritance=False,
+        members=runtime_targets.SH7058_JK78C_ROMS,
+    ),
+}
+
+
+def sha256(data: bytes | bytearray) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def md5(data):
-    return hashlib.md5(data).hexdigest()
+def md5(data: bytes | bytearray) -> str:
+    return hashlib.md5(data, usedforsecurity=False).hexdigest()
+
+
+def _family_members(row: dict[str, object]) -> tuple[str, ...]:
+    raw = row.get("members", ())
+    if not isinstance(raw, (list, tuple)):
+        return ()
+    return tuple(item for item in raw if isinstance(item, str))
 
 
 @cache
-def _series_context(rom=CANONICAL_ROM):
+def _series_context(rom: str = CANONICAL_ROM) -> SeriesContext:
     """Load and validate the registered runtime family for one exact ROM."""
     try:
         images = rom_homology.load_images()
@@ -278,93 +364,53 @@ def _series_context(rom=CANONICAL_ROM):
 
     rom = str(rom).upper()
     family_key = next(
-        (key for key, row in families.items() if rom in row.get("members", ())),
+        (key for key, row in families.items() if rom in _family_members(row)),
         None,
     )
+    if family_key is None:
+        raise BuildError(f"ROM family registry has no runtime family for {rom}")
     family = families.get(family_key)
     if not isinstance(family, dict):
         raise BuildError(f"ROM family registry has no runtime family for {rom}")
-    members = tuple(family.get("members", ()))
-    expected = {
-        runtime_targets.EXACT_FAMILY: {
-            "kind": "exact-code",
-            "canonical": CANONICAL_ROM,
-            "mcu": "SH7058",
-            "flash_size": 0x100000,
-            "same_address_inheritance": True,
-            "members": runtime_targets.EXACT_ROMS,
-        },
-        runtime_targets.RELOCATED_8MFK_FAMILY: {
-            "kind": "near-code",
-            "canonical": "JK00D",
-            "mcu": "SH7058",
-            "flash_size": 0x100000,
-            "same_address_inheritance": False,
-            "members": runtime_targets.RELOCATED_8MFK_ROMS,
-        },
-        runtime_targets.SH7059_1ND_FAMILY: {
-            "kind": "exact-code",
-            "canonical": "1ND0A",
-            "mcu": "SH7059",
-            "flash_size": 0x180000,
-            "same_address_inheritance": True,
-            "members": runtime_targets.SH7059_1ND_ROMS,
-        },
-        runtime_targets.SH7059_1ME3B_FAMILY: {
-            "kind": "distinct-code",
-            "canonical": "1ME3B",
-            "mcu": "SH7059",
-            "flash_size": 0x180000,
-            "same_address_inheritance": False,
-            "members": runtime_targets.SH7059_1ME3B_ROMS,
-        },
-        runtime_targets.SH7059_1EK7A_FAMILY: {
-            "kind": "distinct-code",
-            "canonical": "1EK7A",
-            "mcu": "SH7059",
-            "flash_size": 0x180000,
-            "same_address_inheritance": False,
-            "members": runtime_targets.SH7059_1EK7A_ROMS,
-        },
-        runtime_targets.SH7058_JK78C_FAMILY: {
-            "kind": "distinct-code",
-            "canonical": "JK78C",
-            "mcu": "SH7058",
-            "flash_size": 0x100000,
-            "same_address_inheritance": False,
-            "members": runtime_targets.SH7058_JK78C_ROMS,
-        },
-    }.get(family_key)
+    members = _family_members(family)
+    expected = _EXPECTED_FAMILIES.get(family_key)
     if expected is None or any(
         (
-            family.get("kind") != expected["kind"],
-            family.get("canonical") != expected["canonical"],
-            family.get("mcu") != expected["mcu"],
-            family.get("flash_size") != expected["flash_size"],
-            family.get("same_address_inheritance") is not expected["same_address_inheritance"],
-            members != expected["members"],
+            family.get("kind") != expected.kind,
+            family.get("canonical") != expected.canonical,
+            family.get("mcu") != expected.mcu,
+            family.get("flash_size") != expected.flash_size,
+            family.get("same_address_inheritance") is not expected.same_address_inheritance,
+            members != expected.members,
         )
     ):
         raise BuildError("ROM family registry differs from the locked builder contract")
     return SeriesContext(
         key=family_key,
-        canonical_rom=expected["canonical"],
+        canonical_rom=expected.canonical,
         members=members,
-        images={rom: images[rom] for rom in members},
+        images={member: images[member] for member in members},
     )
 
 
-def _require_exact_keys(table, expected, context):
+def _require_exact_keys(
+    table: object,
+    expected: Iterable[str],
+    context: str,
+) -> dict[str, object]:
     if not isinstance(table, dict):
         raise BuildError(f"{context}: expected a TOML table")
     actual = set(table)
-    if actual != set(expected):
-        missing = sorted(set(expected) - actual)
-        extra = sorted(actual - set(expected))
+    expected_set = set(expected)
+    if actual != expected_set:
+        missing = sorted(expected_set - actual)
+        extra = sorted(actual - expected_set)
         raise BuildError(f"{context}: fields differ; missing={missing}; extra={extra}")
+    result: dict[str, object] = {key: value for key, value in table.items() if isinstance(key, str)}
+    return result
 
 
-def efficiency_table(image):
+def efficiency_table(image: bytes | bytearray) -> launch_control.EfficiencyTable:
     """Return the derived efficiency table E of ``image``: E[0] = 1000 and
     E[z] = (256 - F(z)) * 1000 // 256 for every applied trim z = 1..40."""
     try:
@@ -373,7 +419,11 @@ def efficiency_table(image):
         raise BuildError(f"derived trim efficiency table is invalid: {error}") from error
 
 
-def write_efficiency_table(data, layout, image=None):
+def write_efficiency_table(
+    data: bytearray,
+    layout: launch_control_layout.Layout,
+    image: bytes | bytearray | None = None,
+) -> frozenset[int]:
     """Write E derived from F of ``image`` (default ``data``) into the
     efficiency span of ``layout`` and return the written offsets."""
     span = layout.efficiency
@@ -381,7 +431,12 @@ def write_efficiency_table(data, layout, image=None):
     return frozenset(range(span.start, span.end))
 
 
-def _slot_values(values, key, path, default=0):
+def _slot_values(
+    values: dict[str, object],
+    key: str,
+    path: Path | str,
+    default: int = 0,
+) -> tuple[int, ...]:
     value = values.get(key, default)
     if isinstance(value, list):
         if len(value) != launch_control.SLOT_COUNT:
@@ -390,23 +445,24 @@ def _slot_values(values, key, path, default=0):
     return (_require_integer(value, key),) * launch_control.SLOT_COUNT
 
 
-def _parse_enabled_maps(raw_list, field_name, path):
+def _parse_enabled_maps(raw_list: object, field_name: str, path: Path | str) -> int:
     if not isinstance(raw_list, list) or any(type(item) is not int for item in raw_list):
         raise BuildError(f"{path}: {field_name} must be an integer array")
-    if len(raw_list) != len(set(raw_list)):
+    items = [item for item in raw_list if isinstance(item, int)]
+    if len(items) != len(set(items)):
         raise BuildError(f"{path}: {field_name} contains duplicates")
-    if any(item < 1 or item > launch_control.SLOT_COUNT for item in raw_list):
+    if any(item < 1 or item > launch_control.SLOT_COUNT for item in items):
         raise BuildError(f"{path}: {field_name} values must be in 1..5")
-    return sum(1 << (item - 1) for item in raw_list)
+    return sum(1 << (item - 1) for item in items)
 
 
-def _require_integer(value, context):
-    if type(value) is not int:
+def _require_integer(value: object, context: str) -> int:
+    if not isinstance(value, int) or type(value) is not int:
         raise BuildError(f"{context}: expected an integer")
     return value
 
 
-def builtin_profile(rom=ROM_SERIES):
+def builtin_profile(rom: str = ROM_SERIES) -> Profile:
     """Return the built-in profile with Launch Control disabled on all maps."""
     return Profile(
         name=DISABLED_PROFILE_NAME,
@@ -418,17 +474,17 @@ def builtin_profile(rom=ROM_SERIES):
     )
 
 
-def _range_offsets(ranges):
+def _range_offsets(ranges: Iterable[map_switching_layout.AddressRange]) -> set[int]:
     return set(chain.from_iterable(range(item.start, item.end) for item in ranges))
 
 
 def _component_ranges(
-    map_layout,
-    launch_layout,
-    telemetry_layout=None,
-    ri_layout=None,
-    lt_layout=None,
-):
+    map_layout: map_switching_layout.Layout,
+    launch_layout: launch_control_layout.Layout | None,
+    telemetry_layout: can_telemetry_layout.Layout | None = None,
+    ri_layout: rotational_idle_layout.Layout | None = None,
+    lt_layout: live_tuning_layout.Layout | None = None,
+) -> tuple[map_switching_layout.AddressRange, ...]:
     return (
         map_switching_compose.composition_write_ranges(map_layout)
         + (
@@ -446,14 +502,15 @@ def _component_ranges(
     )
 
 
-def _component_offsets(
-    map_layout,
-    launch_layout,
-    telemetry_layout=None,
-    checksum_layout=None,
-    ri_layout=None,
-    lt_layout=None,
-):
+def _component_offsets(  # noqa: PLR0913
+    map_layout: map_switching_layout.Layout,
+    launch_layout: launch_control_layout.Layout | None,
+    telemetry_layout: can_telemetry_layout.Layout | None = None,
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+    *,
+    ri_layout: rotational_idle_layout.Layout | None = None,
+    lt_layout: live_tuning_layout.Layout | None = None,
+) -> set[int]:
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     result = _range_offsets(
         _component_ranges(map_layout, launch_layout, telemetry_layout, ri_layout, lt_layout)
@@ -464,7 +521,11 @@ def _component_offsets(
     return result
 
 
-def _require_stock(source, source_name, target):
+def _require_stock(
+    source: bytes,
+    source_name: str,
+    target: runtime_targets.RuntimeTarget,
+) -> rom_checksums.ChecksumVerification:
     """Require the registered stock image of ``target`` and return the
     verification of its checksums."""
     if target.family == runtime_targets.EXACT_FAMILY:
@@ -481,7 +542,7 @@ def _require_stock(source, source_name, target):
         raise BuildError(str(error)) from error
 
 
-def _probe_rom(source, rom, images):
+def _probe_rom(source: bytes, rom: str, images: dict[str, rom_homology.Image]) -> bool:
     stock = images[rom].data
     if len(source) != len(stock):
         return False
@@ -490,7 +551,7 @@ def _probe_rom(source, rom, images):
     return source[start:end] == stock[start:end]
 
 
-def _rom_probes():
+def _rom_probes() -> dict[str, Callable[[bytes], bool]]:
     """Return the immutable-byte probe registry."""
     _series_context(CANONICAL_ROM)
     _series_context("JK00D")
@@ -501,7 +562,7 @@ def _rom_probes():
     }
 
 
-def select_rom(source, selector=AUTO_ROM):
+def select_rom(source: bytes | bytearray, selector: str = AUTO_ROM) -> tuple[str, str]:
     """Return ``(ROM, detection mode)`` after immutable-byte selection."""
     source = bytes(source)
     requested = str(selector).strip()
@@ -530,7 +591,12 @@ def select_rom(source, selector=AUTO_ROM):
     return selected, "explicit"
 
 
-def _validate_preservation(source, output, component_offsets, checksum_layout=None):
+def _validate_preservation(
+    source: bytes,
+    output: bytes,
+    component_offsets: set[int] | frozenset[int],
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+) -> tuple[int, int, int]:
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     checksum_offsets = set(rom_checksums.checksum_byte_offsets(checksum_layout))
     permitted = component_offsets | checksum_offsets

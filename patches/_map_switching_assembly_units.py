@@ -3,96 +3,99 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
-from patches._map_switching_assembly_literals import (
-    _expected_long_literals,
-    _hook_stock_for_adapter,
-)
 from patches._map_switching_assembly_parse import (
     ALLOWED_REGISTERS,
     CONTROL_RE,
     REGISTER_RE,
+    ParsedSource,
+    SourceStatement,
     _instruction_texts,
     _number,
     _word_literals,
 )
 from patches.map_switching_layout import VQ37_VARIANTS
 
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
-def _validate_registers_and_control_flow(parsed, helper_entry, *, allowed_jump_registers=("r3",)):
+    from patches._map_switching_layout_types import Layout
+
+
+def _check_allowed_registers(
+    parsed: ParsedSource,
+    instructions: Sequence[SourceStatement],
+    allowed: set[str],
+    unit_label: str,
+) -> None:
+    for statement in instructions:
+        forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
+        if forbidden:
+            raise ValueError(
+                f"{parsed.path}:{statement.line_number}: {unit_label} "
+                f"uses protected registers: {', '.join(sorted(forbidden))}"
+            )
+
+
+def _validate_adapter_control(
+    parsed: ParsedSource,
+    instructions: Sequence[SourceStatement],
+    index: int,
+    helper_entry: int,
+    allowed_jump_registers: tuple[str, ...],
+) -> None:
+    statement = instructions[index]
+    text = statement.text.lower()
+    control = CONTROL_RE.match(text)
+    if not control:
+        return
+    mnemonic = control.group(1)
+    if mnemonic in {"bsr", "jsr", "rts"}:
+        raise ValueError(
+            f"{parsed.path}:{statement.line_number}: {mnemonic} changes the adapter call contract"
+        )
+    if mnemonic == "bra":
+        operand = text.split(None, 1)[1]
+        if _number(operand) != helper_entry:
+            raise ValueError(
+                f"{parsed.path}:{statement.line_number}: "
+                "external branch does not target the shared helper"
+            )
+        if index + 1 >= len(instructions) or instructions[index + 1].text.lower() != "nop":
+            raise ValueError(f"{parsed.path}:{statement.line_number}: BRA delay slot is not NOP")
+    elif mnemonic == "jmp":
+        if text not in {f"jmp @{register}" for register in allowed_jump_registers}:
+            raise ValueError(
+                f"{parsed.path}:{statement.line_number}: tail jump uses an unapproved register"
+            )
+        if index + 1 >= len(instructions) or instructions[index + 1].text.lower() != "nop":
+            raise ValueError(f"{parsed.path}:{statement.line_number}: JMP delay slot is not NOP")
+
+
+def _validate_registers_and_control_flow(
+    parsed: ParsedSource,
+    helper_entry: int,
+    *,
+    allowed_jump_registers: tuple[str, ...] = ("r3",),
+) -> None:
     instructions = [item for item in parsed.statements if item.kind == "instruction"]
     for index, statement in enumerate(instructions):
         text = statement.text.lower()
-        registers = set(REGISTER_RE.findall(text))
-        forbidden = registers - ALLOWED_REGISTERS
+        forbidden = set(REGISTER_RE.findall(text)) - ALLOWED_REGISTERS
         if forbidden:
             raise ValueError(
                 f"{parsed.path}:{statement.line_number}: protected "
                 f"registers used: {', '.join(sorted(forbidden))}"
             )
-        control = CONTROL_RE.match(text)
-        if not control:
-            continue
-        mnemonic = control.group(1)
-        if mnemonic in {"bsr", "jsr", "rts"}:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: "
-                f"{mnemonic} changes the adapter call contract"
-            )
-        if mnemonic == "bra":
-            operand = text.split(None, 1)[1]
-            if _number(operand) != helper_entry:
-                raise ValueError(
-                    f"{parsed.path}:{statement.line_number}: "
-                    "external branch does not target the shared helper"
-                )
-            if index + 1 >= len(instructions) or (instructions[index + 1].text.lower() != "nop"):
-                raise ValueError(
-                    f"{parsed.path}:{statement.line_number}: BRA delay slot is not NOP"
-                )
-        elif mnemonic == "jmp":
-            if text not in {f"jmp @{register}" for register in allowed_jump_registers}:
-                raise ValueError(
-                    f"{parsed.path}:{statement.line_number}: tail jump uses an unapproved register"
-                )
-            if index + 1 >= len(instructions) or (instructions[index + 1].text.lower() != "nop"):
-                raise ValueError(
-                    f"{parsed.path}:{statement.line_number}: JMP delay slot is not NOP"
-                )
+        _validate_adapter_control(parsed, instructions, index, helper_entry, allowed_jump_registers)
 
 
-def _validate_limiter_commit(parsed, variant="single-cvtc"):
-    instructions = [item for item in parsed.statements if item.kind == "instruction"]
-    texts = [item.text.lower() for item in instructions]
-    allowed = {f"r{number}" for number in range(8)} | {"sr"}
-    for statement in instructions:
-        forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
-        if forbidden:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: limiter commit "
-                f"uses protected registers: {', '.join(sorted(forbidden))}"
-            )
-    if texts[0] != "stc sr,r7" or texts[-2:] != ["rts", "nop"]:
-        raise ValueError(
-            f"{parsed.path}: limiter commit does not save SR first and return through RTS/NOP"
-        )
-    if any(text.startswith(("jsr ", "bsr ")) for text in texts):
-        raise ValueError(f"{parsed.path}: limiter commit must be a leaf")
-    try:
-        mask = texts.index("ldc r0,sr")
-        publish = texts.index("mov.b r4,@r5")
-        restore = texts.index("ldc r7,sr")
-    except ValueError as error:
-        raise ValueError(f"{parsed.path}: limiter commit lacks mask/publish/restore") from error
-    stores = [
-        index for index, text in enumerate(texts) if re.match(r"^mov\.[bwl]\s+r[0-7],@", text)
-    ]
-    if not stores or not mask < stores[0] <= stores[-1] == publish < restore:
-        raise ValueError(
-            f"{parsed.path}: runtime writes are outside the SR-protected publication interval"
-        )
-    if texts.count("mov.b r4,@r5") != 1:
-        raise ValueError(f"{parsed.path}: active index must be published exactly once")
+def _validate_limiter_commit_copies(
+    parsed: ParsedSource,
+    texts: Sequence[str],
+    variant: str,
+) -> None:
     if variant in VQ37_VARIANTS:
         if (
             texts.count("mov.w @r2,r0") != 1
@@ -122,32 +125,41 @@ def _validate_limiter_commit(parsed, variant="single-cvtc"):
         raise ValueError(f"{parsed.path}: the 2-byte-aligned fuel cluster must use word copies")
 
 
-def _validate_startup_wrapper(parsed, layout):
+def _validate_limiter_commit(parsed: ParsedSource, variant: str = "single-cvtc") -> None:
     instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
-    allowed = {"r0", "r1", "r4", "r15", "pr"}
-    for statement in instructions:
-        forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
-        if forbidden:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: startup wrapper "
-                f"uses protected registers: {', '.join(sorted(forbidden))}"
-            )
-    if texts[0] != "sts.l pr,@-r15":
-        raise ValueError(f"{parsed.path}: startup wrapper does not save PR")
-    if texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]:
-        raise ValueError(f"{parsed.path}: startup wrapper does not restore PR")
-    jsr_indexes = [index for index, text in enumerate(texts) if text == "jsr @r0"]
-    if layout.eeprom_persistence is not None:
-        expected_calls = 5
-    elif layout.cruise_free is not None:
-        expected_calls = 3
-    else:
-        expected_calls = 2
-    if len(jsr_indexes) != expected_calls or any(
-        index + 1 >= len(texts) or texts[index + 1] != "nop" for index in jsr_indexes
-    ):
-        raise ValueError(f"{parsed.path}: startup calls need {expected_calls} JSR/NOP pairs")
+    allowed = {f"r{number}" for number in range(8)} | {"sr"}
+    _check_allowed_registers(parsed, instructions, allowed, "limiter commit")
+    if texts[0] != "stc sr,r7" or texts[-2:] != ["rts", "nop"]:
+        raise ValueError(
+            f"{parsed.path}: limiter commit does not save SR first and return through RTS/NOP"
+        )
+    if any(text.startswith(("jsr ", "bsr ")) for text in texts):
+        raise ValueError(f"{parsed.path}: limiter commit must be a leaf")
+    try:
+        mask = texts.index("ldc r0,sr")
+        publish = texts.index("mov.b r4,@r5")
+        restore = texts.index("ldc r7,sr")
+    except ValueError as error:
+        raise ValueError(f"{parsed.path}: limiter commit lacks mask/publish/restore") from error
+    stores = [
+        index for index, text in enumerate(texts) if re.match(r"^mov\.[bwl]\s+r[0-7],@", text)
+    ]
+    if not stores or not mask < stores[0] <= stores[-1] == publish < restore:
+        raise ValueError(
+            f"{parsed.path}: runtime writes are outside the SR-protected publication interval"
+        )
+    if texts.count("mov.b r4,@r5") != 1:
+        raise ValueError(f"{parsed.path}: active index must be published exactly once")
+    _validate_limiter_commit_copies(parsed, texts, variant)
+
+
+def _validate_startup_call_order(
+    parsed: ParsedSource,
+    layout: Layout,
+    texts: Sequence[str],
+    jsr_indexes: Sequence[int],
+) -> None:
     if layout.eeprom_persistence is not None:
         if texts.count("mov #0x0,r0") != 1:
             raise ValueError(
@@ -189,17 +201,35 @@ def _validate_startup_wrapper(parsed, layout):
             raise ValueError(f"{parsed.path}: map-1 startup publication/commit order differs")
 
 
-def _validate_selector_host(parsed, layout):
+def _validate_startup_wrapper(parsed: ParsedSource, layout: Layout) -> None:
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
+    texts = [item.text.lower() for item in instructions]
+    _check_allowed_registers(
+        parsed, instructions, {"r0", "r1", "r4", "r15", "pr"}, "startup wrapper"
+    )
+    if texts[0] != "sts.l pr,@-r15":
+        raise ValueError(f"{parsed.path}: startup wrapper does not save PR")
+    if texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]:
+        raise ValueError(f"{parsed.path}: startup wrapper does not restore PR")
+    jsr_indexes = [index for index, text in enumerate(texts) if text == "jsr @r0"]
+    if layout.eeprom_persistence is not None:
+        expected_calls = 5
+    elif layout.cruise_free is not None:
+        expected_calls = 3
+    else:
+        expected_calls = 2
+    if len(jsr_indexes) != expected_calls or any(
+        index + 1 >= len(texts) or texts[index + 1] != "nop" for index in jsr_indexes
+    ):
+        raise ValueError(f"{parsed.path}: startup calls need {expected_calls} JSR/NOP pairs")
+    _validate_startup_call_order(parsed, layout, texts, jsr_indexes)
+
+
+def _validate_selector_host(parsed: ParsedSource, layout: Layout) -> None:
     instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(8)} | {"r15", "pr"}
-    for statement in instructions:
-        forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
-        if forbidden:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: selector host "
-                f"uses protected registers: {', '.join(sorted(forbidden))}"
-            )
+    _check_allowed_registers(parsed, instructions, allowed, "selector host")
     if texts[0] != "sts.l pr,@-r15":
         raise ValueError(f"{parsed.path}: selector host does not save PR")
     if texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]:
@@ -214,17 +244,10 @@ def _validate_selector_host(parsed, layout):
         raise ValueError(f"{parsed.path}: diagnostic mirror must have one byte store")
 
 
-def _validate_feedback_wrapper(parsed):
+def _validate_feedback_wrapper(parsed: ParsedSource) -> None:
     instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
-    allowed = {"r0", "r15", "pr"}
-    for statement in instructions:
-        forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
-        if forbidden:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: feedback wrapper "
-                f"uses protected registers: {', '.join(sorted(forbidden))}"
-            )
+    _check_allowed_registers(parsed, instructions, {"r0", "r15", "pr"}, "feedback wrapper")
     if texts[0] != "sts.l pr,@-r15":
         raise ValueError(f"{parsed.path}: feedback wrapper does not save PR")
     if texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]:
@@ -236,58 +259,69 @@ def _validate_feedback_wrapper(parsed):
         raise ValueError(f"{parsed.path}: feedback calls need two JSR/NOP pairs")
 
 
-def _validate_feedback_engine(parsed, layout):
+def _validate_cf_feedback_engine_body(
+    parsed: ParsedSource,
+    layout: Layout,
+    texts: Sequence[str],
+) -> None:
+    cf = layout.cruise_free
+    if cf is None:
+        raise ValueError(f"{parsed.path}: cruise_free layout is required")
+    if texts[0] != "sts.l pr,@-r15":
+        raise ValueError(f"{parsed.path}: feedback engine does not save PR")
+    if texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]:
+        raise ValueError(f"{parsed.path}: feedback engine does not restore PR")
+    jsr_indexes = [index for index, text in enumerate(texts) if text == "jsr @r0"]
+    if len(jsr_indexes) != 1:
+        raise ValueError(
+            f"{parsed.path}: feedback engine needs one JSR to cruise_free_feedback_ext"
+        )
+    if texts.count("mov.b r0,@r4") != 1:
+        raise ValueError(f"{parsed.path}: MIL-only feedback engine must have one byte store")
+    mil_clear = (~cf.mil_mask) & 0xFF
+    canonical_mil = (
+        texts.count(f"and {mil_clear:#x},r0") == 1 and texts.count(f"mov #{cf.mil_mask:#x},r0") == 1
+    )
+    preserving_mil = (
+        texts.count(f"or {cf.mil_mask:#x},r0") == 1 and texts.count(f"and {mil_clear:#x},r0") == 0
+    )
+    valid_mil = canonical_mil if layout.rom == "JK08A" else preserving_mil
+    if not valid_mil:
+        raise ValueError(f"{parsed.path}: MIL mask handling differs")
+
+
+def _validate_standard_feedback_engine_body(
+    parsed: ParsedSource,
+    layout: Layout,
+    texts: Sequence[str],
+) -> None:
+    if any(text.startswith(("jsr ", "bsr ")) for text in texts):
+        raise ValueError(f"{parsed.path}: feedback engine must be a leaf")
+    if texts[-2:] != ["rts", "nop"]:
+        raise ValueError(f"{parsed.path}: feedback engine lacks RTS/NOP")
+    if texts.count("mov.b r0,@r4") != 1:
+        raise ValueError(f"{parsed.path}: feedback status must have one byte store")
+    clear_mask = (~layout.feedback.status_mask) & 0xFF
+    if texts.count(f"and {clear_mask:#x},r0") != 1:
+        raise ValueError(f"{parsed.path}: feedback status clear mask differs")
+    if texts.count(f"mov #{layout.feedback.lamp_on_value:#x},r0") != 1:
+        raise ValueError(f"{parsed.path}: feedback lamp-on value differs")
+    if layout.feedback.lamp_off_value != 0:
+        raise ValueError(f"{parsed.path}: feedback lamp-off value must be zero")
+
+
+def _validate_feedback_engine(parsed: ParsedSource, layout: Layout) -> None:
     instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     has_cf = layout.cruise_free is not None
     allowed = {f"r{number}" for number in range(8)} | ({"r15", "pr"} if has_cf else set())
-    for statement in instructions:
-        forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
-        if forbidden:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: feedback engine "
-                f"uses protected registers: {', '.join(sorted(forbidden))}"
-            )
+    _check_allowed_registers(parsed, instructions, allowed, "feedback engine")
     if has_cf:
-        if texts[0] != "sts.l pr,@-r15":
-            raise ValueError(f"{parsed.path}: feedback engine does not save PR")
-        if texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]:
-            raise ValueError(f"{parsed.path}: feedback engine does not restore PR")
-        jsr_indexes = [index for index, text in enumerate(texts) if text == "jsr @r0"]
-        if len(jsr_indexes) != 1:
-            raise ValueError(
-                f"{parsed.path}: feedback engine needs one JSR to cruise_free_feedback_ext"
-            )
-        if texts.count("mov.b r0,@r4") != 1:
-            raise ValueError(f"{parsed.path}: MIL-only feedback engine must have one byte store")
-        mil_clear = (~layout.cruise_free.mil_mask) & 0xFF
-        canonical_mil = (
-            texts.count(f"and {mil_clear:#x},r0") == 1
-            and texts.count(f"mov #{layout.cruise_free.mil_mask:#x},r0") == 1
-        )
-        preserving_mil = (
-            texts.count(f"or {layout.cruise_free.mil_mask:#x},r0") == 1
-            and texts.count(f"and {mil_clear:#x},r0") == 0
-        )
-        valid_mil = canonical_mil if layout.rom == "JK08A" else preserving_mil
-        if not valid_mil:
-            raise ValueError(f"{parsed.path}: MIL mask handling differs")
+        _validate_cf_feedback_engine_body(parsed, layout, texts)
     else:
-        if any(text.startswith(("jsr ", "bsr ")) for text in texts):
-            raise ValueError(f"{parsed.path}: feedback engine must be a leaf")
-        if texts[-2:] != ["rts", "nop"]:
-            raise ValueError(f"{parsed.path}: feedback engine lacks RTS/NOP")
-        if texts.count("mov.b r0,@r4") != 1:
-            raise ValueError(f"{parsed.path}: feedback status must have one byte store")
-        clear_mask = (~layout.feedback.status_mask) & 0xFF
-        if texts.count(f"and {clear_mask:#x},r0") != 1:
-            raise ValueError(f"{parsed.path}: feedback status clear mask differs")
-        if texts.count(f"mov #{layout.feedback.lamp_on_value:#x},r0") != 1:
-            raise ValueError(f"{parsed.path}: feedback lamp-on value differs")
-        if layout.feedback.lamp_off_value != 0:
-            raise ValueError(f"{parsed.path}: feedback lamp-off value must be zero")
+        _validate_standard_feedback_engine_body(parsed, layout, texts)
     config_address = parsed.labels.get("feedback_phase_counts")
-    statement = parsed.statement_by_address.get(config_address)
+    statement = None if config_address is None else parsed.statement_by_address.get(config_address)
     expected = layout.feedback.payload_on_frames << 8 | layout.feedback.payload_off_frames
     if (
         config_address != layout.feedback.phase_counts_address
@@ -298,20 +332,16 @@ def _validate_feedback_engine(parsed, layout):
         raise ValueError(f"{parsed.path}: feedback frame-count configuration differs")
 
 
-def _validate_cruise_free_selector(parsed, layout):
+def _validate_cruise_free_selector(parsed: ParsedSource, layout: Layout) -> None:
+    cf = layout.cruise_free
+    if cf is None:
+        raise ValueError(f"{parsed.path}: cruise_free_selector requires [cruise_free]")
     instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(8)} | {"r15", "pr"}
-    for statement in instructions:
-        forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
-        if forbidden:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: cruise_free_selector "
-                f"uses protected registers: {', '.join(sorted(forbidden))}"
-            )
+    _check_allowed_registers(parsed, instructions, allowed, "cruise_free_selector")
     if texts.count("mov.b r0,@r1") != 1:
         raise ValueError(f"{parsed.path}: diagnostic mirror must have one byte store")
-    cf = layout.cruise_free
     if parsed.labels.get("cf_validate_cfg_local") != cf.config.start + 0x2E8:
         raise ValueError(f"{parsed.path}: cf_validate_cfg_local anchor differs")
     live_call = f"bsr 0x{cf.config.start + 0x51C:08x}"
@@ -325,18 +355,14 @@ def _validate_cruise_free_selector(parsed, layout):
         raise ValueError(f"{parsed.path}: cruise_free_selector call structure differs")
 
 
-def _validate_cruise_free_feedback(parsed, layout):
+def _validate_cruise_free_feedback(parsed: ParsedSource, layout: Layout) -> None:
+    cf = layout.cruise_free
+    if cf is None:
+        raise ValueError(f"{parsed.path}: cruise_free_feedback requires [cruise_free]")
     instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(8)} | {"r15", "pr", "macl"}
-    for statement in instructions:
-        forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
-        if forbidden:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: cruise_free_feedback "
-                f"uses protected registers: {', '.join(sorted(forbidden))}"
-            )
-    cf = layout.cruise_free
+    _check_allowed_registers(parsed, instructions, allowed, "cruise_free_feedback")
     if parsed.labels.get("cf_stationary_live") != cf.config.start + 0x51C:
         raise ValueError(f"{parsed.path}: cf_stationary_live anchor differs")
     if parsed.labels.get("cf_accel_pressed") != cf.config.start + 0x55C:
@@ -358,18 +384,14 @@ def _validate_cruise_free_feedback(parsed, layout):
         raise ValueError(f"{parsed.path}: tach_wire_step literal must be 0x1F40")
 
 
-def _validate_cruise_free_menu(parsed, layout):
+def _validate_cruise_free_menu(parsed: ParsedSource, layout: Layout) -> None:
+    cf = layout.cruise_free
+    if cf is None:
+        raise ValueError(f"{parsed.path}: cruise_free_menu requires [cruise_free]")
     instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(8)} | {"r15", "pr"}
-    for statement in instructions:
-        forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
-        if forbidden:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: cruise_free_menu "
-                f"uses protected registers: {', '.join(sorted(forbidden))}"
-            )
-    cf = layout.cruise_free
+    _check_allowed_registers(parsed, instructions, allowed, "cruise_free_menu")
     if parsed.labels.get("cf_commit_with_mil") != cf.config.start + 0x7C8:
         raise ValueError(f"{parsed.path}: cf_commit_with_mil anchor differs")
     ascd_call = f"bsr 0x{cf.config.start + 0x3A0:08x}"
@@ -387,20 +409,14 @@ def _validate_cruise_free_menu(parsed, layout):
         raise ValueError(f"{parsed.path}: cruise_free_menu call structure differs")
 
 
-def _validate_eeprom_persistence(parsed, layout):
+def _validate_eeprom_persistence(parsed: ParsedSource, layout: Layout) -> None:
     ee = layout.eeprom_persistence
     if ee is None:
         raise ValueError(f"{parsed.path}: eeprom_persistence unit requires [eeprom_persistence]")
     instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(13)} | {"r15", "pr"}
-    for statement in instructions:
-        forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
-        if forbidden:
-            raise ValueError(
-                f"{parsed.path}:{statement.line_number}: eeprom_persistence "
-                f"uses protected registers: {', '.join(sorted(forbidden))}"
-            )
+    _check_allowed_registers(parsed, instructions, allowed, "eeprom_persistence")
     words = _word_literals(parsed)
     expected_words = {
         "ee_page_a_const": ee.page_a_address,
@@ -441,7 +457,7 @@ def _validate_eeprom_persistence(parsed, layout):
         )
 
 
-def _validate_secondary_cvtc_adapter(parsed):
+def _validate_secondary_cvtc_adapter(parsed: ParsedSource) -> None:
     _validate_registers_and_control_flow(parsed, 0)
     texts = _instruction_texts(parsed)
     required = {
@@ -459,7 +475,7 @@ def _validate_secondary_cvtc_adapter(parsed):
         raise ValueError(f"{parsed.path}: second CVTC adapter tail count differs")
 
 
-def _validate_ignition_state_adapter(parsed):
+def _validate_ignition_state_adapter(parsed: ParsedSource) -> None:
     _validate_registers_and_control_flow(parsed, 0)
     texts = _instruction_texts(parsed)
     required = {

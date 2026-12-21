@@ -1,6 +1,6 @@
 """Prepared checksum words preserve independent scalar arithmetic and live input."""
 
-import random
+import hashlib
 from unittest import mock
 
 import pytest
@@ -31,11 +31,11 @@ def scalar(data, start, end, width, excluded):
 def test_full_and_unaligned_word_ranges_match_independent_scalar_arithmetic(
     width, prefix, excluded
 ):
-    generator = random.Random(8127)
+    stream = hashlib.shake_256(b"8127").digest(256 * width)
     words = [0, 1, 255, 256, 32767, 32768, 65534, 65535]
     if width == 4:
         words += [65536, 0x7FFFFFFF, 0x80000000, 0xFFFFFFFE, 0xFFFFFFFF]
-    words += [generator.randrange(1 << (8 * width)) for _ in range(256)]
+    words += [int.from_bytes(stream[i * width : (i + 1) * width], "big") for i in range(256)]
     data = b"X" * prefix + b"".join(value.to_bytes(width, "big") for value in words) + b"Y"
     end = len(data) - 1
     expected, xor_value = scalar(data, prefix, end, width, excluded)
@@ -59,6 +59,7 @@ def test_exclusions_zero_only_visited_words_and_preserve_input(width):
     original = bytes(data)
     excluded = frozenset([1, 1 + 2 * width, 2, len(data), -1])
     prepared = checksums._native_words(data, 1, len(data) - 1, width, excluded)
+    assert prepared is not None
     assert list(prepared) == [0, words[1], 0, 7]
     assert bytes(data) == original
     prepared[-1] = 0
@@ -71,6 +72,7 @@ def test_every_call_recomputes_current_bytes_without_sharing_a_result(width):
     first = checksums._native_words(data, 0, len(data), width, frozenset())
     data[-1] = 3
     second = checksums._native_words(data, 0, len(data), width, frozenset())
+    assert first is not None and second is not None
     assert list(first) == [1, 2] and list(second) == [1, 3]
     expected, xor_value = scalar(data, 0, len(data), width, frozenset())
     if width == 2:

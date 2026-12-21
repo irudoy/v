@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from patches import (
     can_telemetry,
@@ -34,6 +35,7 @@ from patches._runtime_endpoints_catalog import (
     LIVE_TUNING_LOWER_LAYER_HOOK_KEYS,
     LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS,
     EndpointError,
+    _byte_order,
     _erased,
     _expected_pointer_table,
     historical_endpoints,
@@ -45,10 +47,29 @@ from patches._runtime_endpoints_historical import (
     configuration_record,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
-def require_coherent_rolling_endpoint(
-    source, layout, payloads, context, rom, *, alternate_stock_hooks=None
-):
+    from patches import (
+        can_telemetry_layout,
+        launch_control_layout,
+        live_tuning_layout,
+        map_switching_layout,
+        rotational_idle_layout,
+    )
+
+ImageBytes = bytes | bytearray | memoryview
+
+
+def require_coherent_rolling_endpoint(  # noqa: PLR0913
+    source: ImageBytes,
+    layout: launch_control_layout.Layout,
+    payloads: Mapping[str, bytes],
+    context: str,
+    rom: str,
+    *,
+    alternate_stock_hooks: Mapping[int, int] | None = None,
+) -> str:
     """Accept only an absent, current, or registered historical endpoint of
     the ROM."""
     expected_units = set(layout.assembly_unit_by_key)
@@ -106,7 +127,7 @@ def require_coherent_rolling_endpoint(
         try:
             current_configuration = launch_control.Calibration.from_bytes(configuration).is_valid()
             current_efficiency = launch_control.EfficiencyTable.from_bytes(
-                source[layout.efficiency.start : layout.efficiency.end]
+                bytes(source[layout.efficiency.start : layout.efficiency.end])
             ).is_valid()
         except (TypeError, ValueError):
             current_configuration = False
@@ -123,9 +144,14 @@ def require_coherent_rolling_endpoint(
     raise EndpointError(f"{context}: partial or unknown Rolling Launch state")
 
 
-def require_coherent_telemetry_endpoint(
-    source, layout, payloads, context, launch_layout=None, rom=None
-):
+def require_coherent_telemetry_endpoint(  # noqa: PLR0913, PLR0917
+    source: ImageBytes,
+    layout: can_telemetry_layout.Layout | None,
+    payloads: Mapping[str, bytes],
+    context: str,
+    launch_layout: launch_control_layout.Layout | None = None,
+    rom: str | None = None,  # noqa: ARG001
+) -> str:
     """Accept an absent or current CAN telemetry endpoint."""
     if layout is None:
         return "absent"
@@ -151,11 +177,11 @@ def require_coherent_telemetry_endpoint(
         hook.key: read_integer(source, hook.address, hook.width, layout.byte_order)
         for hook in layout.hooks
     }
-    lower_hook_values = {}
+    lower_hook_values: dict[int, int] = {}
     if launch_layout is not None:
         lower_hook_values = {hook.address: hook.stock for hook in launch_layout.hooks}
 
-    def hook_is_lower(hook):
+    def hook_is_lower(hook: map_switching_layout.Hook) -> bool:
         allowed = {hook.stock}
         if hook.address in lower_hook_values:
             allowed.add(lower_hook_values[hook.address])
@@ -165,7 +191,8 @@ def require_coherent_telemetry_endpoint(
     hooks_current = all(hook_values[hook.key] == hook.replacement for hook in layout.hooks)
     record_start = layout.mailbox_record_address
     mailbox_record = source[record_start : record_start + 4]
-    stock_mailbox_record = layout.mailbox_record_stock.to_bytes(4, layout.byte_order)
+    order = _byte_order(layout.byte_order)
+    stock_mailbox_record = layout.mailbox_record_stock.to_bytes(4, order)
     if all(
         (
             erased_units,
@@ -197,13 +224,19 @@ def require_coherent_telemetry_endpoint(
     raise EndpointError(f"{context}: partial or unknown CAN telemetry state")
 
 
-def strip_telemetry_endpoint(source, layout, state, checksum_layout=None):
+def strip_telemetry_endpoint(
+    source: ImageBytes,
+    layout: can_telemetry_layout.Layout | None,
+    state: str,
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+) -> bytes:
     """Restore the exact lower-layer bytes used by endpoint validation."""
     if state == "absent" or layout is None:
         return bytes(source)
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     if state != "current":
         raise EndpointError(f"unsupported CAN telemetry endpoint {state!r}")
+    order = _byte_order(layout.byte_order)
     data = bytearray(source)
     for unit in layout.assembly_units:
         data[unit.span.start : unit.span.end] = bytes([0xFF]) * unit.span.size
@@ -211,25 +244,17 @@ def strip_telemetry_endpoint(source, layout, state, checksum_layout=None):
         bytes([0xFF]) * layout.configuration.size
     )
     for hook in layout.hooks:
-        data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(
-            hook.width, layout.byte_order
-        )
+        data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(hook.width, order)
     start = layout.mailbox_record_address
-    data[start : start + 4] = layout.mailbox_record_stock.to_bytes(4, layout.byte_order)
+    data[start : start + 4] = layout.mailbox_record_stock.to_bytes(4, order)
     return bytes(rom_checksums.recalculate(data, checksum_layout))
 
 
-def require_complete_map_endpoint(
-    source,
-    map_layout,
-    launch_layout,
-    map_payloads,
-    launch_payloads,
-    context,
-    rom,
-):
-    """Accept one current or pre-cruise-free map endpoint with an optional
-    Rolling Launch layer."""
+def _detect_legacy_map_state(
+    source: ImageBytes,
+    map_layout: map_switching_layout.Layout,
+    context: str,
+) -> tuple[bool, bool]:
     legacy_pre_cf = False
     legacy_pre_eeprom = False
     if map_layout.cruise_free is not None:
@@ -269,70 +294,117 @@ def require_complete_map_endpoint(
                     f"{context}: partial or unknown patch state; "
                     "EEPROM persistence configuration record is invalid"
                 )
+    return legacy_pre_cf, legacy_pre_eeprom
 
-    historical_cf_pair = False
-    if not legacy_pre_cf and map_layout.cruise_free is not None:
-        allowed_pairs = HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM.get(rom)
-        if allowed_pairs:
-            cf_sel = map_layout.assembly_unit_by_key["cruise_free_selector"]
-            cf_fb = map_layout.assembly_unit_by_key["cruise_free_feedback"]
-            pair = (
-                sha256(source[cf_sel.span.start : cf_sel.span.end]),
-                sha256(source[cf_fb.span.start : cf_fb.span.end]),
-            )
-            historical_cf_pair = pair in allowed_pairs
 
-    for unit in map_layout.assembly_units:
-        actual = source[unit.span.start : unit.span.end]
-        if historical_cf_pair and unit.key in CRUISE_FREE_UNIT_KEYS:
-            continue
-        if legacy_pre_cf:
-            if unit.key in CRUISE_FREE_UNIT_KEYS | EEPROM_UNIT_KEYS:
-                if not _erased(source, unit.span):
-                    raise EndpointError(
-                        f"{context}: partial or unknown patch state; map unit {unit.key} differs"
-                    )
-                continue
-            if unit.key in LEGACY_JK08A_MAP_UNITS_SHA256:
-                if sha256(actual) in LEGACY_JK08A_MAP_UNITS_SHA256[unit.key]:
-                    continue
-                raise EndpointError(
-                    f"{context}: partial or unknown patch state; map unit {unit.key} differs"
-                )
-        elif legacy_pre_eeprom:
-            if unit.key in EEPROM_UNIT_KEYS:
-                if not _erased(source, unit.span):
-                    raise EndpointError(
-                        f"{context}: partial or unknown patch state; map unit {unit.key} differs"
-                    )
-                continue
-            if unit.key == "startup_wrapper":
-                if sha256(actual) == LEGACY_PRE_EEPROM_STARTUP_WRAPPER_SHA256:
-                    continue
-                raise EndpointError(
-                    f"{context}: partial or unknown patch state; map unit {unit.key} differs"
-                )
-        expected = map_switching_compose.endpoint_unit_bytes(map_layout, map_payloads, unit)
-        if actual != expected and unit.key == "cruise_feedback_engine":
-            offset = map_layout.feedback.phase_counts_address - unit.span.start
-            historical = []
-            for on_frames, off_frames in HISTORICAL_FEEDBACK_FRAME_COUNTS:
-                candidate = bytearray(expected)
-                candidate[offset : offset + 2] = bytes((on_frames, off_frames))
-                historical.append(bytes(candidate))
-            if actual in historical or (
-                map_layout.cruise_free is None
-                and sha256(actual) in HISTORICAL_FEEDBACK_ENGINE_SHA256
-            ):
-                continue
-        if actual != expected:
+def _has_historical_cruise_free_pair(
+    source: ImageBytes,
+    map_layout: map_switching_layout.Layout,
+    rom: str,
+    *,
+    legacy_pre_cf: bool,
+) -> bool:
+    if legacy_pre_cf or map_layout.cruise_free is None:
+        return False
+    allowed_pairs = HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM.get(rom)
+    if allowed_pairs is None:
+        return False
+    cf_sel = map_layout.assembly_unit_by_key["cruise_free_selector"]
+    cf_fb = map_layout.assembly_unit_by_key["cruise_free_feedback"]
+    pair = (
+        sha256(source[cf_sel.span.start : cf_sel.span.end]),
+        sha256(source[cf_fb.span.start : cf_fb.span.end]),
+    )
+    return pair in allowed_pairs
+
+
+def _matches_pre_cf_map_unit(
+    source: ImageBytes,
+    unit: map_switching_layout.AssemblyUnit,
+    context: str,
+) -> bool:
+    if unit.key in CRUISE_FREE_UNIT_KEYS | EEPROM_UNIT_KEYS:
+        if not _erased(source, unit.span):
             raise EndpointError(
                 f"{context}: partial or unknown patch state; map unit {unit.key} differs"
             )
+        return True
+    if unit.key in LEGACY_JK08A_MAP_UNITS_SHA256:
+        actual = source[unit.span.start : unit.span.end]
+        if sha256(actual) in LEGACY_JK08A_MAP_UNITS_SHA256[unit.key]:
+            return True
+        raise EndpointError(
+            f"{context}: partial or unknown patch state; map unit {unit.key} differs"
+        )
+    return False
 
+
+def _matches_pre_eeprom_map_unit(
+    source: ImageBytes,
+    unit: map_switching_layout.AssemblyUnit,
+    context: str,
+) -> bool:
+    if unit.key in EEPROM_UNIT_KEYS:
+        if not _erased(source, unit.span):
+            raise EndpointError(
+                f"{context}: partial or unknown patch state; map unit {unit.key} differs"
+            )
+        return True
+    if unit.key == "startup_wrapper":
+        actual = source[unit.span.start : unit.span.end]
+        if sha256(actual) == LEGACY_PRE_EEPROM_STARTUP_WRAPPER_SHA256:
+            return True
+        raise EndpointError(
+            f"{context}: partial or unknown patch state; map unit {unit.key} differs"
+        )
+    return False
+
+
+def _matches_legacy_map_unit(
+    source: ImageBytes,
+    unit: map_switching_layout.AssemblyUnit,
+    *,
+    legacy_pre_cf: bool,
+    legacy_pre_eeprom: bool,
+    context: str,
+) -> bool:
+    if legacy_pre_cf:
+        return _matches_pre_cf_map_unit(source, unit, context)
+    if legacy_pre_eeprom:
+        return _matches_pre_eeprom_map_unit(source, unit, context)
+    return False
+
+
+def _matches_historical_feedback_engine(
+    map_layout: map_switching_layout.Layout,
+    unit: map_switching_layout.AssemblyUnit,
+    actual: ImageBytes,
+    expected: bytes,
+) -> bool:
+    offset = map_layout.feedback.phase_counts_address - unit.span.start
+    historical = []
+    for on_frames, off_frames in HISTORICAL_FEEDBACK_FRAME_COUNTS:
+        candidate = bytearray(expected)
+        candidate[offset : offset + 2] = bytes((on_frames, off_frames))
+        historical.append(bytes(candidate))
+    return actual in historical or (
+        map_layout.cruise_free is None and sha256(actual) in HISTORICAL_FEEDBACK_ENGINE_SHA256
+    )
+
+
+def _validate_map_hooks(  # noqa: PLR0913
+    source: ImageBytes,
+    map_layout: map_switching_layout.Layout,
+    launch_layout: launch_control_layout.Layout | None,
+    rom: str,
+    context: str,
+    *,
+    legacy_pre_cf: bool,
+    legacy_pre_eeprom: bool,
+) -> None:
     # A Rolling Launch layer may own a map hook word: the current layer with
     # its replacement, or a registered historical endpoint with its value.
-    rolling_hook_values = {}
+    rolling_hook_values: dict[int, set[int]] = {}
     if launch_layout is not None:
         for hook in launch_layout.hooks:
             rolling_hook_values.setdefault(hook.address, set()).add(hook.replacement)
@@ -354,6 +426,54 @@ def require_complete_map_endpoint(
             raise EndpointError(
                 f"{context}: partial or unknown patch state; map hook {hook.key} is {actual:#x}"
             )
+
+
+def require_complete_map_endpoint(  # noqa: PLR0913, PLR0917
+    source: ImageBytes,
+    map_layout: map_switching_layout.Layout,
+    launch_layout: launch_control_layout.Layout | None,
+    map_payloads: Mapping[str, bytes],
+    launch_payloads: Mapping[str, bytes],
+    context: str,
+    rom: str,
+) -> str:
+    """Accept one current or pre-cruise-free map endpoint with an optional
+    Rolling Launch layer."""
+    legacy_pre_cf, legacy_pre_eeprom = _detect_legacy_map_state(source, map_layout, context)
+    historical_cf_pair = _has_historical_cruise_free_pair(
+        source, map_layout, rom, legacy_pre_cf=legacy_pre_cf
+    )
+
+    for unit in map_layout.assembly_units:
+        if historical_cf_pair and unit.key in CRUISE_FREE_UNIT_KEYS:
+            continue
+        if _matches_legacy_map_unit(
+            source,
+            unit,
+            legacy_pre_cf=legacy_pre_cf,
+            legacy_pre_eeprom=legacy_pre_eeprom,
+            context=context,
+        ):
+            continue
+        actual = source[unit.span.start : unit.span.end]
+        expected = map_switching_compose.endpoint_unit_bytes(map_layout, map_payloads, unit)
+        if actual != expected and not (
+            unit.key == "cruise_feedback_engine"
+            and _matches_historical_feedback_engine(map_layout, unit, actual, expected)
+        ):
+            raise EndpointError(
+                f"{context}: partial or unknown patch state; map unit {unit.key} differs"
+            )
+
+    _validate_map_hooks(
+        source,
+        map_layout,
+        launch_layout,
+        rom,
+        context,
+        legacy_pre_cf=legacy_pre_cf,
+        legacy_pre_eeprom=legacy_pre_eeprom,
+    )
 
     for family in map_layout.families:
         start = family.pointer_table
@@ -383,7 +503,12 @@ def require_complete_map_endpoint(
     )
 
 
-def require_coherent_rotational_idle_endpoint(source, layout, payloads, context):
+def require_coherent_rotational_idle_endpoint(
+    source: ImageBytes,
+    layout: rotational_idle_layout.Layout,
+    payloads: Mapping[str, bytes],
+    context: str,
+) -> str:
     """Classify the optional Rotational Idle layer as 'absent', 'current', or a
     registered historical endpoint key."""
     erased_units = all(_erased(source, unit.span) for unit in layout.assembly_units)
@@ -418,7 +543,7 @@ def require_coherent_rotational_idle_endpoint(source, layout, payloads, context)
         return "absent"
 
     try:
-        model = rotational_idle.Calibration.from_bytes(configuration)
+        model = rotational_idle.Calibration.from_bytes(bytes(configuration))
         configuration_current = model.is_valid() and model.to_bytes() == configuration
     except (TypeError, ValueError):
         configuration_current = False
@@ -453,13 +578,19 @@ def require_coherent_rotational_idle_endpoint(source, layout, payloads, context)
     raise EndpointError(f"{context}: partial or unknown Rotational Idle state")
 
 
-def strip_rotational_idle_endpoint(source, layout, state, checksum_layout=None):
+def strip_rotational_idle_endpoint(
+    source: ImageBytes,
+    layout: rotational_idle_layout.Layout,
+    state: str,
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+) -> bytes:
     """Restore the exact lower-layer bytes below the Rotational Idle layer."""
     if state == "absent":
         return bytes(source)
     if state != "current" and state not in HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS:
         raise EndpointError(f"unsupported Rotational Idle endpoint {state!r}")
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
+    order = _byte_order(layout.byte_order)
     data = bytearray(source)
     for unit in layout.assembly_units:
         data[unit.span.start : unit.span.end] = bytes([0xFF]) * unit.span.size
@@ -467,18 +598,16 @@ def strip_rotational_idle_endpoint(source, layout, state, checksum_layout=None):
         bytes([0xFF]) * layout.configuration.size
     )
     for hook in layout.hooks:
-        data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(
-            hook.width, layout.byte_order
-        )
+        data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(hook.width, order)
     for diag in layout.diagnostics:
-        data[diag.pointer_address : diag.pointer_address + 4] = diag.stock.to_bytes(
-            4, layout.byte_order
-        )
+        data[diag.pointer_address : diag.pointer_address + 4] = diag.stock.to_bytes(4, order)
     return bytes(rom_checksums.recalculate(data, checksum_layout))
 
 
 @cache
-def _parsed_live_tuning_wrappers(source_name, start, end):
+def _parsed_live_tuning_wrappers(
+    source_name: str, start: int, end: int
+) -> map_switching_assembly.ParsedSource:
     return map_switching_assembly.parse_source(
         Path(__file__).resolve().parent / source_name,
         start,
@@ -486,7 +615,12 @@ def _parsed_live_tuning_wrappers(source_name, start, end):
     )
 
 
-def require_coherent_live_tuning_endpoint(source, lt_layout, lt_payloads, context="image"):
+def require_coherent_live_tuning_endpoint(
+    source: ImageBytes,
+    lt_layout: live_tuning_layout.Layout | None,
+    lt_payloads: Mapping[str, bytes] | None,
+    context: str = "image",
+) -> str:
     """Classify the optional Live Tuning layer as 'absent' or 'current'."""
     if lt_layout is None:
         return "absent"
@@ -532,7 +666,7 @@ def require_coherent_live_tuning_endpoint(source, lt_layout, lt_payloads, contex
     )
     if lt_layout.standalone_can:
         try:
-            live_tuning_compose._validate_standalone_can_ids(source, lt_layout)
+            live_tuning_compose.validate_standalone_can_ids(bytes(source), lt_layout)
             wrappers_unit = lt_layout.assembly_unit_by_key["wrappers"]
             parsed_wrappers = _parsed_live_tuning_wrappers(
                 wrappers_unit.source,
@@ -564,19 +698,23 @@ def require_coherent_live_tuning_endpoint(source, lt_layout, lt_payloads, contex
     raise EndpointError(f"{context}: partial or unknown Live Tuning state")
 
 
-def strip_live_tuning_endpoint(source, lt_layout, state, checksum_layout=None):
+def strip_live_tuning_endpoint(
+    source: ImageBytes,
+    lt_layout: live_tuning_layout.Layout | None,
+    state: str,
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+) -> bytes:
     """Restore the exact lower-layer bytes below the Live Tuning layer."""
     if state == "absent" or lt_layout is None:
         return bytes(source)
     if state != "current":
         raise EndpointError(f"unsupported Live Tuning endpoint {state!r}")
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
+    order = _byte_order(lt_layout.byte_order)
     data = bytearray(source)
     data[lt_layout.owned_rom.start : lt_layout.owned_rom.end] = (
         bytes([0xFF]) * lt_layout.owned_rom.size
     )
     for hook in lt_layout.hooks:
-        data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(
-            hook.width, lt_layout.byte_order
-        )
+        data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(hook.width, order)
     return bytes(rom_checksums.recalculate(data, checksum_layout))

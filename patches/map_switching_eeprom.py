@@ -84,7 +84,10 @@ EEPROM_CONFIG_VERSION = 1
 EEPROM_CONFIG_SENTINEL = 0x5AA5A55A
 EEPROM_CONFIG_SIZE = 16
 EEPROM_CONFIG_FORMAT = struct.Struct(">4sBBHBBHI")
-assert EEPROM_CONFIG_FORMAT.size == EEPROM_CONFIG_SIZE
+if EEPROM_CONFIG_FORMAT.size != EEPROM_CONFIG_SIZE:
+    raise RuntimeError(
+        f"EEPROM_CONFIG_FORMAT size {EEPROM_CONFIG_FORMAT.size} != {EEPROM_CONFIG_SIZE}"
+    )
 
 EEPROM_FLAG_ENABLED = 0x01
 VALID_EEPROM_FLAGS_MASK = EEPROM_FLAG_ENABLED
@@ -263,28 +266,29 @@ def crc32_ieee(data: bytes) -> int:
     return crc ^ 0xFFFFFFFF
 
 
+def _decode_record_state(version: int, raw_state: int) -> tuple[int, bool] | None:
+    if version == RECORD_VERSION_V1:
+        return (raw_state, False) if raw_state in SLOTS else None
+    if raw_state & STATE_RESERVED_MASK:
+        return None
+    slot = raw_state & STATE_SLOT_MASK
+    if slot not in SLOTS:
+        return None
+    return slot, bool(raw_state & STATE_AUTOSTART_MASK)
+
+
 def decode_record(raw: bytes) -> PersistenceRecord | None:
     """Validate and decode a 16-byte record prefix, or return None if invalid."""
-    if len(raw) < RECORD_SIZE:
-        return None
-    if raw[BODY_SIZE:RECORD_SIZE] != VALID_MARKER_BYTES:
+    if len(raw) < RECORD_SIZE or raw[BODY_SIZE:RECORD_SIZE] != VALID_MARKER_BYTES:
         return None
     header = raw[: RECORD_HEADER.size]
     magic, version, raw_state, generation = RECORD_HEADER.unpack(header)
     if magic != RECORD_MAGIC or version not in SUPPORTED_RECORD_VERSIONS:
         return None
-    if version == RECORD_VERSION_V1:
-        if raw_state not in SLOTS:
-            return None
-        slot = raw_state
-        telemetry_autostart = False
-    else:
-        if raw_state & STATE_RESERVED_MASK:
-            return None
-        slot = raw_state & STATE_SLOT_MASK
-        if slot not in SLOTS:
-            return None
-        telemetry_autostart = bool(raw_state & STATE_AUTOSTART_MASK)
+    decoded_state = _decode_record_state(version, raw_state)
+    if decoded_state is None:
+        return None
+    slot, telemetry_autostart = decoded_state
     stored_crc = RECORD_CRC.unpack(raw[RECORD_HEADER.size : BODY_SIZE])[0]
     if stored_crc != crc32_ieee(header):
         return None
@@ -308,8 +312,7 @@ def recover_pages(page_a: bytes, page_b: bytes) -> RecoveryResult:
             ambiguous=False,
             telemetry_autostart=False,
         )
-    if rec_a is None:
-        assert rec_b is not None
+    if rec_a is None and rec_b is not None:
         return RecoveryResult(
             active_page=PAGE_INDEX_B,
             slot=rec_b.slot,
@@ -317,7 +320,7 @@ def recover_pages(page_a: bytes, page_b: bytes) -> RecoveryResult:
             ambiguous=False,
             telemetry_autostart=rec_b.telemetry_autostart,
         )
-    if rec_b is None:
+    if rec_b is None and rec_a is not None:
         return RecoveryResult(
             active_page=PAGE_INDEX_A,
             slot=rec_a.slot,
@@ -325,8 +328,10 @@ def recover_pages(page_a: bytes, page_b: bytes) -> RecoveryResult:
             ambiguous=False,
             telemetry_autostart=rec_a.telemetry_autostart,
         )
+    if rec_a is None or rec_b is None:
+        raise RuntimeError("unreachable recovery state")
     distance = (rec_b.generation - rec_a.generation) & U32_MASK
-    if distance == 0 or distance == 0x80000000:
+    if distance in {0, 0x80000000}:
         return RecoveryResult(
             active_page=PAGE_NONE,
             slot=1,
@@ -567,7 +572,180 @@ def _abort_write(state: PersistenceState, error: int) -> None:
         state.retry_count += 1
 
 
-def step_persistence(
+@dataclass(frozen=True)
+class _IdleStepConfig:
+    active_slot_index: int
+    desired_autostart: bool
+    enabled: bool
+    stock_busy: bool
+    inhibited: bool
+    write_delay_ticks: int
+    max_retries_per_slot: int
+
+
+def _advance_debounce(
+    state: PersistenceState,
+    desired_slot: int,
+    write_delay_ticks: int,
+    *,
+    desired_autostart: bool,
+) -> bool:
+    if state.pending_slot != desired_slot or state.pending_autostart != desired_autostart:
+        state.pending_slot = desired_slot
+        state.pending_autostart = desired_autostart
+        state.debounce_ticks = 1
+        if state.retry_slot != desired_slot or state.retry_autostart != desired_autostart:
+            state.retry_slot = desired_slot
+            state.retry_autostart = desired_autostart
+            state.retry_count = 0
+    else:
+        state.debounce_ticks += 1
+    return state.debounce_ticks >= write_delay_ticks
+
+
+def _step_idle_phase(state: PersistenceState, cfg: _IdleStepConfig) -> None:
+    if (
+        not cfg.enabled
+        or cfg.stock_busy
+        or not state.boot_ok
+        or state.boot_ambiguous
+        or not (0 <= cfg.active_slot_index <= 4)
+    ):
+        return
+    desired_slot = cfg.active_slot_index + 1
+    if state.committed_slot == desired_slot and state.committed_autostart == cfg.desired_autostart:
+        state.autostart_saved = True
+        state.pending_slot = 0
+        state.pending_autostart = False
+        state.debounce_ticks = 0
+        return
+    state.autostart_saved = bool(state.committed_slot) and (
+        state.committed_autostart == cfg.desired_autostart
+    )
+    if cfg.inhibited:
+        state.debounce_ticks = 0
+        return
+    if (
+        state.retry_slot == desired_slot
+        and state.retry_autostart == cfg.desired_autostart
+        and state.retry_count >= cfg.max_retries_per_slot
+    ):
+        return
+    if not _advance_debounce(
+        state,
+        desired_slot,
+        cfg.write_delay_ticks,
+        desired_autostart=cfg.desired_autostart,
+    ):
+        return
+    state.dest_page = PAGE_INDEX_B if state.active_page == PAGE_INDEX_A else PAGE_INDEX_A
+    state.staged_generation = (
+        0 if state.active_page == PAGE_NONE else (state.active_generation + 1) & U32_MASK
+    )
+    rec = PersistenceRecord(
+        slot=desired_slot,
+        generation=state.staged_generation,
+        telemetry_autostart=cfg.desired_autostart,
+    )
+    state.staged_record = rec.record_bytes(valid=True)
+    state.wip_ticks = 0
+    state.phase = PHASE_WAIT_PRE_WIP
+
+
+def _write_eeprom_phase(
+    device: M95320Device,
+    state: PersistenceState,
+    address: int,
+    payload: bytes,
+    next_phase: int,
+) -> None:
+    device.wren()
+    device.write(address, payload)
+    device.wrdi()
+    state.wip_ticks = 0
+    state.phase = next_phase
+
+
+def _step_commit_phase(device: M95320Device, state: PersistenceState, dest_addr: int) -> None:
+    readback = device.read(dest_addr, RECORD_SIZE)
+    if readback != state.staged_record:
+        _abort_write(state, ERR_VERIFY_COMMIT)
+        return
+    state.active_page = state.dest_page
+    state.committed_slot = state.pending_slot
+    state.committed_autostart = state.pending_autostart
+    state.active_generation = state.staged_generation
+    state.phase = PHASE_IDLE
+    state.pending_slot = 0
+    state.pending_autostart = False
+    state.debounce_ticks = 0
+    state.wip_ticks = 0
+    state.retry_count = 0
+    state.last_error = ERR_NONE
+    state.write_count += 1
+    if state.autostart_enabled == state.committed_autostart:
+        state.autostart_saved = True
+
+
+def _step_wait_inval_phase(
+    device: M95320Device,
+    state: PersistenceState,
+    dest_addr: int,
+    *,
+    inhibited: bool,
+) -> None:
+    if device.read(dest_addr + BODY_SIZE, MARKER_SIZE) != INVALID_MARKER_BYTES:
+        _abort_write(state, ERR_VERIFY_INVAL)
+        return
+    if inhibited:
+        _abort_write(state, ERR_INHIBITED)
+        return
+    _write_eeprom_phase(device, state, dest_addr, state.staged_record[:BODY_SIZE], PHASE_WAIT_BODY)
+
+
+def _step_wait_body_phase(
+    device: M95320Device,
+    state: PersistenceState,
+    dest_addr: int,
+    *,
+    inhibited: bool,
+) -> None:
+    readback = device.read(dest_addr, RECORD_SIZE)
+    if (
+        readback[:BODY_SIZE] != state.staged_record[:BODY_SIZE]
+        or readback[BODY_SIZE:RECORD_SIZE] != INVALID_MARKER_BYTES
+    ):
+        _abort_write(state, ERR_VERIFY_BODY)
+        return
+    if inhibited:
+        _abort_write(state, ERR_INHIBITED)
+        return
+    _write_eeprom_phase(device, state, dest_addr + BODY_SIZE, VALID_MARKER_BYTES, PHASE_WAIT_COMMIT)
+
+
+def _step_write_phase(
+    device: M95320Device,
+    state: PersistenceState,
+    dest_addr: int,
+    *,
+    inhibited: bool,
+) -> None:
+    if state.phase == PHASE_WAIT_PRE_WIP:
+        if inhibited:
+            _abort_write(state, ERR_INHIBITED)
+            return
+        _write_eeprom_phase(
+            device, state, dest_addr + BODY_SIZE, INVALID_MARKER_BYTES, PHASE_WAIT_INVAL
+        )
+    elif state.phase == PHASE_WAIT_INVAL:
+        _step_wait_inval_phase(device, state, dest_addr, inhibited=inhibited)
+    elif state.phase == PHASE_WAIT_BODY:
+        _step_wait_body_phase(device, state, dest_addr, inhibited=inhibited)
+    elif state.phase == PHASE_WAIT_COMMIT:
+        _step_commit_phase(device, state, dest_addr)
+
+
+def step_persistence(  # noqa: PLR0913
     device: M95320Device,
     state: PersistenceState,
     *,
@@ -586,134 +764,34 @@ def step_persistence(
     )
     state.autostart_enabled = desired_autostart
     if state.phase == PHASE_IDLE:
-        if not enabled or stock_busy or not state.boot_ok or state.boot_ambiguous:
-            return
-        if not (0 <= active_slot_index <= 4):
-            return
-        desired_slot = active_slot_index + 1
-        if state.committed_slot == desired_slot and state.committed_autostart == desired_autostart:
-            state.autostart_saved = True
-            state.pending_slot = 0
-            state.pending_autostart = False
-            state.debounce_ticks = 0
-            return
-        state.autostart_saved = bool(state.committed_slot) and (
-            state.committed_autostart == desired_autostart
+        _step_idle_phase(
+            state,
+            _IdleStepConfig(
+                active_slot_index=active_slot_index,
+                desired_autostart=desired_autostart,
+                enabled=enabled,
+                stock_busy=stock_busy,
+                inhibited=inhibited,
+                write_delay_ticks=write_delay_ticks,
+                max_retries_per_slot=max_retries_per_slot,
+            ),
         )
-        if inhibited:
-            state.debounce_ticks = 0
-            return
-        if (
-            state.retry_slot == desired_slot
-            and state.retry_autostart == desired_autostart
-            and state.retry_count >= max_retries_per_slot
-        ):
-            return
-        if state.pending_slot != desired_slot or state.pending_autostart != desired_autostart:
-            state.pending_slot = desired_slot
-            state.pending_autostart = desired_autostart
-            state.debounce_ticks = 1
-            if state.retry_slot != desired_slot or state.retry_autostart != desired_autostart:
-                state.retry_slot = desired_slot
-                state.retry_autostart = desired_autostart
-                state.retry_count = 0
-            if state.debounce_ticks < write_delay_ticks:
-                return
-        else:
-            state.debounce_ticks += 1
-            if state.debounce_ticks < write_delay_ticks:
-                return
-        state.dest_page = PAGE_INDEX_B if state.active_page == PAGE_INDEX_A else PAGE_INDEX_A
-        state.staged_generation = (
-            0 if state.active_page == PAGE_NONE else (state.active_generation + 1) & U32_MASK
-        )
-        rec = PersistenceRecord(
-            slot=desired_slot,
-            generation=state.staged_generation,
-            telemetry_autostart=desired_autostart,
-        )
-        state.staged_record = rec.record_bytes(valid=True)
-        state.wip_ticks = 0
-        state.phase = PHASE_WAIT_PRE_WIP
         return
 
     dest_addr = PAGES[state.dest_page]
     status = device.rdsr()
     if status & 0x01:
-        if state.phase == PHASE_QUARANTINE:
-            return
-        state.wip_ticks += 1
-        if state.wip_ticks >= wip_timeout_ticks:
-            _abort_write(state, ERR_WIP_TIMEOUT)
+        if state.phase != PHASE_QUARANTINE:
+            state.wip_ticks += 1
+            if state.wip_ticks >= wip_timeout_ticks:
+                _abort_write(state, ERR_WIP_TIMEOUT)
         return
 
     if state.phase == PHASE_QUARANTINE:
         if status & 0x02:
             device.wrdi()
-            return
-        state.phase = PHASE_IDLE
+        else:
+            state.phase = PHASE_IDLE
         return
 
-    if state.phase == PHASE_WAIT_PRE_WIP:
-        if inhibited:
-            _abort_write(state, ERR_INHIBITED)
-            return
-        device.wren()
-        device.write(dest_addr + BODY_SIZE, INVALID_MARKER_BYTES)
-        device.wrdi()
-        state.wip_ticks = 0
-        state.phase = PHASE_WAIT_INVAL
-        return
-
-    if state.phase == PHASE_WAIT_INVAL:
-        marker = device.read(dest_addr + BODY_SIZE, MARKER_SIZE)
-        if marker != INVALID_MARKER_BYTES:
-            _abort_write(state, ERR_VERIFY_INVAL)
-            return
-        if inhibited:
-            _abort_write(state, ERR_INHIBITED)
-            return
-        device.wren()
-        device.write(dest_addr, state.staged_record[:BODY_SIZE])
-        device.wrdi()
-        state.wip_ticks = 0
-        state.phase = PHASE_WAIT_BODY
-        return
-
-    if state.phase == PHASE_WAIT_BODY:
-        readback = device.read(dest_addr, RECORD_SIZE)
-        if (
-            readback[:BODY_SIZE] != state.staged_record[:BODY_SIZE]
-            or readback[BODY_SIZE:RECORD_SIZE] != INVALID_MARKER_BYTES
-        ):
-            _abort_write(state, ERR_VERIFY_BODY)
-            return
-        if inhibited:
-            _abort_write(state, ERR_INHIBITED)
-            return
-        device.wren()
-        device.write(dest_addr + BODY_SIZE, VALID_MARKER_BYTES)
-        device.wrdi()
-        state.wip_ticks = 0
-        state.phase = PHASE_WAIT_COMMIT
-        return
-
-    if state.phase == PHASE_WAIT_COMMIT:
-        readback = device.read(dest_addr, RECORD_SIZE)
-        if readback != state.staged_record:
-            _abort_write(state, ERR_VERIFY_COMMIT)
-            return
-        state.active_page = state.dest_page
-        state.committed_slot = state.pending_slot
-        state.committed_autostart = state.pending_autostart
-        state.active_generation = state.staged_generation
-        state.phase = PHASE_IDLE
-        state.pending_slot = 0
-        state.pending_autostart = False
-        state.debounce_ticks = 0
-        state.wip_ticks = 0
-        state.retry_count = 0
-        state.last_error = ERR_NONE
-        state.write_count += 1
-        if state.autostart_enabled == state.committed_autostart:
-            state.autostart_saved = True
+    _step_write_phase(device, state, dest_addr, inhibited=inhibited)

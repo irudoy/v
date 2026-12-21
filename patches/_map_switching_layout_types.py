@@ -4,6 +4,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, Literal, TypeVar
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Mapping
+
+_T = TypeVar("_T")
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_MANIFEST = Path(__file__).with_name("map-switching-layout.toml")
@@ -29,7 +35,7 @@ IGNITION_STATE_FAMILY_KEYS = (
 )
 
 
-def compatible_protected_ranges(rom_size):
+def compatible_protected_ranges(rom_size: int) -> tuple[tuple[int, int], tuple[int, int]]:
     """Return immutable ranges for one complete supported ROM image."""
     if rom_size < COMPATIBLE_CALIBRATION_END:
         raise ValueError("compatible ROM is smaller than the calibration window")
@@ -45,20 +51,20 @@ class AddressRange:
     end: int
     key: str = ""
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.start < 0 or self.end <= self.start:
             raise ValueError(
                 f"{self.key or 'range'}: invalid half-open range [{self.start:#x}, {self.end:#x})"
             )
 
     @property
-    def size(self):
+    def size(self) -> int:
         return self.end - self.start
 
-    def contains(self, other):
+    def contains(self, other: AddressRange) -> bool:
         return self.start <= other.start and other.end <= self.end
 
-    def overlaps(self, other):
+    def overlaps(self, other: AddressRange) -> bool:
         return self.start < other.end and other.start < self.end
 
 
@@ -122,18 +128,18 @@ class Family:
     runtime_shadow_address: int | None
 
     @property
-    def element_size(self):
+    def element_size(self) -> int:
         return STORAGE_BYTES[self.storage_type]
 
     @property
-    def byte_length(self):
+    def byte_length(self) -> int:
         return self.width * self.height * self.element_size
 
     @property
-    def all_slot_addresses(self):
-        return (self.canonical_address,) + self.copies
+    def all_slot_addresses(self) -> tuple[int, ...]:
+        return (self.canonical_address, *self.copies)
 
-    def slot_address(self, active_index):
+    def slot_address(self, active_index: int) -> int:
         if not 0 <= active_index < len(self.all_slot_addresses):
             active_index = 0
         return self.all_slot_addresses[active_index]
@@ -150,7 +156,7 @@ class RamLayout:
     extension: AddressRange | None = None
 
     @property
-    def active_spans(self):
+    def active_spans(self) -> tuple[AddressRange, ...]:
         if self.extension is None:
             return (self.reservation,)
         return (self.reservation, self.extension)
@@ -238,7 +244,7 @@ class FeedbackLayout:
     default_off_frames: int
     encoding_evidence: str
 
-    def counts_bytes(self, *, payload=False):
+    def counts_bytes(self, *, payload: bool = False) -> bytes:
         on_frames = self.payload_on_frames if payload else self.default_on_frames
         off_frames = self.payload_off_frames if payload else self.default_off_frames
         return bytes((on_frames, off_frames))
@@ -250,7 +256,7 @@ class Layout:
     rom: str
     source_sha256: str
     slot_count: int
-    byte_order: str
+    byte_order: Literal["big", "little"]
     free_rom: AddressRange
     claimed_rom: AddressRange
     ram: RamLayout
@@ -269,65 +275,65 @@ class Layout:
     source_literals: tuple[tuple[str, tuple[tuple[str, int], ...]], ...] = ()
 
     @property
-    def claimed_rom_ranges(self):
-        return (self.claimed_rom,) + self.claimed_rom_extensions
+    def claimed_rom_ranges(self) -> tuple[AddressRange, ...]:
+        return (self.claimed_rom, *self.claimed_rom_extensions)
 
     @property
-    def free_rom_ranges(self):
-        return (self.free_rom,) + self.free_rom_extensions
+    def free_rom_ranges(self) -> tuple[AddressRange, ...]:
+        return (self.free_rom, *self.free_rom_extensions)
 
-    def claimed_contains(self, span):
+    def claimed_contains(self, span: AddressRange) -> bool:
         return any(part.contains(span) for part in self.claimed_rom_ranges)
 
     @property
-    def family_by_key(self):
+    def family_by_key(self) -> dict[str, Family]:
         return {family.key: family for family in self.families}
 
     @property
-    def family_by_address(self):
+    def family_by_address(self) -> dict[int, Family]:
         return {family.canonical_address: family for family in self.families}
 
     @property
-    def code_region_by_key(self):
+    def code_region_by_key(self) -> dict[str, CodeRegion]:
         return {region.key: region for region in self.code_regions}
 
     @property
-    def pointer_table_size(self):
+    def pointer_table_size(self) -> int:
         return self.slot_count * 4
 
     @property
-    def assembly_unit_by_key(self):
+    def assembly_unit_by_key(self) -> dict[str, AssemblyUnit]:
         return {unit.key: unit for unit in self.assembly_units}
 
     @property
-    def anchor_by_key(self):
+    def anchor_by_key(self) -> dict[str, Anchor]:
         return {anchor.key: anchor for anchor in self.anchors}
 
     @property
-    def assembled_region_keys(self):
+    def assembled_region_keys(self) -> frozenset[str]:
         return frozenset(key for unit in self.assembly_units for key in unit.code_regions)
 
     @property
-    def unassembled_region_keys(self):
+    def unassembled_region_keys(self) -> frozenset[str]:
         return frozenset(self.code_region_by_key) - self.assembled_region_keys
 
     @property
-    def assembled_instruction_count(self):
+    def assembled_instruction_count(self) -> int:
         return sum(unit.instruction_count for unit in self.assembly_units)
 
     @property
-    def assembled_data_bytes(self):
+    def assembled_data_bytes(self) -> int:
         return sum(unit.data_bytes for unit in self.assembly_units)
 
     @property
-    def source_text_by_unit(self):
+    def source_text_by_unit(self) -> dict[str, str]:
         return dict(self.source_texts)
 
     @property
-    def source_literal_by_unit(self):
+    def source_literal_by_unit(self) -> dict[str, dict[str, int]]:
         return {key: dict(values) for key, values in self.source_literals}
 
-    def reserved_rom_ranges(self):
+    def reserved_rom_ranges(self) -> tuple[AddressRange, ...]:
         ranges = [
             AddressRange(region.span.start, region.span.end, region.key)
             for region in self.code_regions
@@ -355,14 +361,14 @@ class Layout:
         return tuple(ranges)
 
 
-def _require_keys(table, keys, context):
+def _require_keys(table: Mapping[str, Any], keys: Iterable[str], context: str) -> None:
     missing = [key for key in keys if key not in table]
     if missing:
         raise ValueError(f"{context}: missing fields {', '.join(missing)}")
 
 
-def _unique(items, key, context):
-    seen = set()
+def _unique(items: Iterable[_T], key: Callable[[_T], Any], context: str) -> None:
+    seen: set[Any] = set()
     for item in items:
         value = key(item)
         if value in seen:

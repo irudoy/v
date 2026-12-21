@@ -33,13 +33,13 @@ def test_irq_stack_collision_stops_before_an_enabled_run(monkeypatch, kind, offs
     def control(elf, request=None):
         assert request is None, "an overlapping frame reaches an enabled simulator"
         controls.append(elf)
-        return None, dict(hits=0, expected_sp=sp)
+        return None, {"hits": 0, "expected_sp": sp}
 
     def enabled(*args):
         pytest.fail("an overlapping frame reaches an enabled probe")
 
     monkeypatch.setattr(verifier, "compile_probe", compiled)
-    monkeypatch.setattr(verifier, "symbols", lambda elf: dict(irq_stack_bytes=16))
+    monkeypatch.setattr(verifier, "symbols", lambda elf: {"irq_stack_bytes": 16})
     monkeypatch.setattr(verifier, "run_probe", control)
     monkeypatch.setattr(verifier, "check_positive", enabled)
     with pytest.raises(storage.ELFStorageError, match="intersects declared RAM"):

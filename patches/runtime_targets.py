@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Project and validate production runtime layouts for registered ROMs.
 
 The canonical SH-2E sources and layouts remain in JK08A coordinates. Exact
@@ -16,20 +15,19 @@ from __future__ import annotations
 
 import argparse
 import sys
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     apply_map_switching,
     can_telemetry_assembly,
     can_telemetry_compose,
     can_telemetry_layout,
-    can_telemetry_profile,
-    ignition_literal_consumers,
     launch_control_assembly,
     launch_control_compose,
     launch_control_layout,
@@ -43,27 +41,14 @@ from patches import (
     rotational_idle_assembly,
     rotational_idle_layout,
     runtime_bindings,
-    target_symbols,
 )
-from patches._runtime_targets_project_map import _project_map
-from patches._runtime_targets_render import (
-    _add_mapping,
+from patches._runtime_targets_project_map import _project_map  # noqa: E402
+from patches._runtime_targets_render import (  # noqa: E402
     _address_mapping,
-    _bind_target_source,
-    _canonical_telemetry_fields,
-    _move_field_bits,
-    _project_value,
-    _projected_unit,
-    _read_source,
-    _render_harness_text,
-    _render_relocated_telemetry_tables,
-    _replace_source_once,
-    _shift_range,
-    _source_literals,
     can_dynamic_window_overrides,
     render_target_text,
 )
-from patches._runtime_targets_types import (
+from patches._runtime_targets_types import (  # noqa: E402
     ASCD_STATE,
     BANK_PAGE_BYTES,
     BIT_MOVE_REACH,
@@ -99,9 +84,6 @@ from patches._runtime_targets_types import (
     PayloadLocks,
     RuntimeTarget,
     RuntimeTargetError,
-    _binding,
-    _decode_payloads,
-    _require_sha256,
     _sha256,
     ascd_main_mask,
     bit_moves,
@@ -111,17 +93,19 @@ from patches._runtime_targets_types import (
     load_payload_locks,
     map_hook_keys,
 )
-from patches._runtime_targets_validate import (
+from patches._runtime_targets_validate import (  # noqa: E402
     _aligned_literal_sites,
-    _literal_loaders,
     _project_can,
     _validate_ignition_state_pool,
     _validate_projected_bindings,
     _validate_state_dispatch_coordinator,
     _validate_vq37_ignition_halves,
 )
-from tools import rom_homology
-from tools.mapkit import rom as romkit
+from tools import rom_homology  # noqa: E402
+from tools.mapkit import rom as romkit  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 __all__ = [
     "ASCD_STATE",
@@ -160,6 +144,10 @@ __all__ = [
     "PayloadLocks",
     "RuntimeTarget",
     "RuntimeTargetError",
+    "_aligned_literal_sites",
+    "_validate_ignition_state_pool",
+    "_validate_state_dispatch_coordinator",
+    "_validate_vq37_ignition_halves",
     "ascd_main_mask",
     "bit_moves",
     "can_dynamic_window_overrides",
@@ -172,12 +160,13 @@ __all__ = [
     "map_hook_keys",
     "project_relocated_target",
     "render_target_text",
+    "runtime_bindings",
     "validate_all_relocated_targets",
     "validate_relocated_target",
 ]
 
 
-def project_relocated_target(rom, locks=None):
+def project_relocated_target(rom: str, locks: PayloadLocks | None = None) -> RuntimeTarget:
     rom = str(rom).upper()
     if rom not in RELOCATED_ROMS:
         raise RuntimeTargetError(f"no relocated runtime target for {rom}")
@@ -188,20 +177,19 @@ def project_relocated_target(rom, locks=None):
     stock_sha256 = _sha256(stock.data)
     if locks is not None and locks.stock_sha256 != stock_sha256:
         raise RuntimeTargetError(f"{rom}: payload lock stock SHA-256 differs")
-    mapping = _address_mapping(profile)
+    _address_mapping(profile)
     map_payloads = None if locks is None else locks.map_payloads
     telemetry_payloads = None if locks is None else locks.telemetry_payloads
-    map_layout = _project_map(profile, stock_sha256, mapping, map_payloads)
+    map_layout = _project_map(profile, stock_sha256, map_payloads)
     # A relocated target carries no Rolling Launch stage, and telemetry
     # composes on the map stage only when capabilities.can_telemetry is True.
     if profile.capabilities.can_telemetry:
         telemetry_layout = _project_can(
             profile,
             stock_sha256,
-            mapping,
-            telemetry_payloads,
-            ZERO_SHA256 if locks is None else locks.map_stage_sha256,
-            ZERO_SHA256 if locks is None else locks.telemetry_stage_sha256,
+            payloads=telemetry_payloads,
+            rolling_stage_sha256=ZERO_SHA256 if locks is None else locks.map_stage_sha256,
+            telemetry_stage_sha256=ZERO_SHA256 if locks is None else locks.telemetry_stage_sha256,
         )
     else:
         telemetry_layout = None
@@ -222,14 +210,14 @@ def project_relocated_target(rom, locks=None):
         telemetry_layout=telemetry_layout,
         map_payloads={} if map_payloads is None else map_payloads,
         rolling_payloads={},
-        telemetry_payloads=({} if telemetry_payloads is None else telemetry_payloads),
+        telemetry_payloads={} if telemetry_payloads is None else telemetry_payloads,
         live_tuning_layout=lt_layout,
         live_tuning_payloads=lt_payloads,
     )
 
 
 @cache
-def load_runtime_target(rom, payload_path=DEFAULT_PAYLOADS):
+def load_runtime_target(rom: str, payload_path: Path | str = DEFAULT_PAYLOADS) -> RuntimeTarget:
     rom = str(rom).upper()
     images = rom_homology.load_images()
     if rom in EXACT_ROMS:
@@ -263,7 +251,7 @@ def load_runtime_target(rom, payload_path=DEFAULT_PAYLOADS):
     )
 
 
-def validate_relocated_target(target, locks):
+def validate_relocated_target(target: RuntimeTarget, locks: PayloadLocks) -> RuntimeTarget:
     """Validate one projected target through all three raw compositions."""
     _validate_projected_bindings(target)
     map_switching_layout.validate_structure(target.map_layout)
@@ -282,7 +270,7 @@ def validate_relocated_target(target, locks):
     map_switching_assembly.validate_instruction_semantics(
         target.map_layout, map_parsed, target.map_payloads
     )
-    if target.telemetry_layout is not None:
+    if target.telemetry_layout is not None and telemetry_parsed is not None:
         can_telemetry_assembly.validate_instruction_semantics(
             target.telemetry_layout,
             telemetry_parsed,
@@ -318,7 +306,7 @@ def validate_relocated_target(target, locks):
     actual = (
         map_result.sha256,
         telemetry_base_sha256,
-        (telemetry_result.sha256 if telemetry_result is not None else telemetry_base_sha256),
+        telemetry_result.sha256 if telemetry_result is not None else telemetry_base_sha256,
     )
     expected = (
         locks.map_stage_sha256,
@@ -332,7 +320,9 @@ def validate_relocated_target(target, locks):
     return target
 
 
-def validate_all_relocated_targets(path=DEFAULT_PAYLOADS):
+def validate_all_relocated_targets(
+    path: Path | str = DEFAULT_PAYLOADS,
+) -> dict[str, RuntimeTarget]:
     """Validate all registered relocated target layouts and payloads."""
     locks = load_payload_locks(Path(path))
     profiles = rom_address_profiles.validate_all_stock_profiles()
@@ -344,7 +334,7 @@ def validate_all_relocated_targets(path=DEFAULT_PAYLOADS):
     }
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--payloads", type=Path, default=DEFAULT_PAYLOADS)

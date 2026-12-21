@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import struct
 from dataclasses import dataclass
+from typing import Self
 
 from patches import can_telemetry_profile
 
@@ -22,7 +23,7 @@ class Configuration:
     can_id: int = 0x6F0
     tick_divisor: int = 1
 
-    def is_valid(self, manifest=None):
+    def is_valid(self, manifest: can_telemetry_profile.Manifest | None = None) -> bool:
         manifest = manifest or can_telemetry_profile.load_manifest()
         return all(
             (
@@ -35,7 +36,7 @@ class Configuration:
             )
         )
 
-    def to_bytes(self, manifest=None):
+    def to_bytes(self, manifest: can_telemetry_profile.Manifest | None = None) -> bytes:
         manifest = manifest or can_telemetry_profile.load_manifest()
         if not self.is_valid(manifest):
             raise ValueError("CAN telemetry configuration is invalid")
@@ -54,7 +55,11 @@ class Configuration:
         )
 
     @classmethod
-    def from_bytes(cls, data, manifest=None):
+    def from_bytes(
+        cls,
+        data: bytes | bytearray | memoryview,
+        manifest: can_telemetry_profile.Manifest | None = None,
+    ) -> Self:
         manifest = manifest or can_telemetry_profile.load_manifest()
         data = bytes(data)
         if len(data) != CONFIG_SIZE:
@@ -94,16 +99,16 @@ class Configuration:
             raise ValueError("CAN telemetry decoded configuration is invalid")
         return result
 
-    def mailbox_record(self):
+    def mailbox_record(self) -> bytes:
         encoded_id = self.can_id << 5
         return bytes((0x04, 0x08, encoded_id >> 8, encoded_id & 0xFF))
 
     @property
-    def control_can_id(self):
+    def control_can_id(self) -> int:
         return self.can_id + CONTROL_CAN_ID_OFFSET
 
 
-def default_configuration():
+def default_configuration() -> Configuration:
     manifest = can_telemetry_profile.load_manifest()
     return Configuration(
         enabled=False,

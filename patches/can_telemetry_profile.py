@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate the exact JK08A CAN Telemetry v3 producer binding and generate
 wire artifacts (pointer tables, host schema, C identity header, Dynamic Watch
 catalog, and specification slot tables)."""
@@ -7,22 +6,25 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import stat
 import sys
 import tempfile
 import tomllib
 from dataclasses import dataclass
 from dataclasses import field as dataclass_field
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry_watch_catalog
-from tools.logs import can_telemetry, can_telemetry_schema
+from patches import can_telemetry_watch_catalog  # noqa: E402
+from tools.logs import can_telemetry, can_telemetry_schema  # noqa: E402
 
 DEFAULT_SOURCE = Path(__file__).with_name("can-telemetry-profile.toml")
 DEFAULT_TABLES = Path(__file__).with_name("can-telemetry-tables.s")
@@ -44,7 +46,7 @@ class FrameSpec:
     rate_div: int
     phase: int
 
-    def wire(self):
+    def wire(self) -> dict[str, int | str]:
         return {
             "frame": self.frame,
             "name": self.name,
@@ -63,10 +65,10 @@ class Field:
     kind: str
     signed: bool
     scale: str
-    dashboard: dict | None = dataclass_field(default=None, compare=False)
+    dashboard: dict[str, object] | None = dataclass_field(default=None, compare=False)
 
     @property
-    def byte_sources(self):
+    def byte_sources(self) -> tuple[int, ...]:
         return tuple(self.source + index for index in range(self.width))
 
 
@@ -95,12 +97,12 @@ class Manifest:
     schema_crc16: int
 
     @property
-    def frame_by_index(self):
+    def frame_by_index(self) -> dict[int, FrameSpec]:
         return {item.frame: item for item in self.frames}
 
     @property
-    def frame_sources(self):
-        slots = {
+    def frame_sources(self) -> tuple[int | None, ...]:
+        slots: dict[tuple[int, int], int | None] = {
             (frame, offset): None for frame in range(self.core_frame_count) for offset in range(8)
         }
         for field in self.fields:
@@ -111,26 +113,33 @@ class Manifest:
         )
 
 
-def _require_keys(table, required, optional, context):
+def _require_keys(
+    table: object,
+    required: Iterable[str],
+    optional: Iterable[str],
+    context: str,
+) -> None:
     if not isinstance(table, dict):
-        raise ValueError(f"{context}: expected a TOML table")
+        raise ValueError(f"{context}: expected a TOML table")  # noqa: TRY004
     actual = set(table)
-    required = set(required)
-    allowed = required | set(optional)
-    if not required <= actual or not actual <= allowed:
+    required_set = set(required)
+    allowed = required_set | set(optional)
+    if not required_set <= actual or not actual <= allowed:
         raise ValueError(
-            f"{context}: fields differ; missing={sorted(required - actual)}; "
+            f"{context}: fields differ; missing={sorted(required_set - actual)}; "
             f"extra={sorted(actual - allowed)}"
         )
 
 
-def _active_ram(path=RESERVATIONS):
+def _active_ram(path: Path | str = RESERVATIONS) -> tuple[tuple[str, int, int], ...]:
     with Path(path).open("rb") as source:
         ledger = tomllib.load(source)
-    return tuple((row["owner"], row["start"], row["end"]) for row in ledger["active_ram"])
+    return tuple(
+        (str(row["owner"]), int(row["start"]), int(row["end"])) for row in ledger["active_ram"]
+    )
 
 
-def _runtime_state_spans(path=RESERVATIONS):
+def _runtime_state_spans(path: Path | str = RESERVATIONS) -> tuple[tuple[int, int], ...]:
     allocations = _active_ram(path)
     spans = tuple(
         (start, end) for owner, start, end in allocations if owner in RUNTIME_STATE_OWNERS
@@ -141,37 +150,55 @@ def _runtime_state_spans(path=RESERVATIONS):
     return spans
 
 
-def _parse_field(raw, *, context, core_frame_count, config_addr, runtime_spans):
+def _parse_field(
+    raw: Mapping[str, object],
+    *,
+    context: str,
+    core_frame_count: int,
+    config_addr: int,
+    runtime_spans: Sequence[tuple[int, int]],
+) -> Field:
     required = {"name", "frame", "offset", "width", "source", "kind", "signed", "scale"}
     _require_keys(raw, required, ("dashboard",), context)
-    field = Field(
-        name=raw["name"],
-        frame=raw["frame"],
-        offset=raw["offset"],
-        width=raw["width"],
-        source=raw["source"],
-        kind=raw["kind"],
-        signed=raw["signed"],
-        scale=raw["scale"],
-        dashboard=raw.get("dashboard"),
-    )
+    name = raw["name"]
+    frame = raw["frame"]
+    offset = raw["offset"]
+    width = raw["width"]
+    source = raw["source"]
+    kind = raw["kind"]
+    signed = raw["signed"]
+    scale = raw["scale"]
+    dashboard = raw.get("dashboard")
     if (
-        not isinstance(field.name, str)
-        or not field.name
-        or type(field.frame) is not int
-        or not 0 <= field.frame < core_frame_count
-        or type(field.offset) is not int
-        or not 0 <= field.offset <= 7
-        or type(field.width) is not int
-        or not 1 <= field.width <= 4
-        or field.offset + field.width > 8
-        or type(field.source) is not int
-        or type(field.signed) is not bool
-        or not isinstance(field.scale, str)
-        or not field.scale
-        or field.kind not in {"ecu_ram", "telemetry_state", "runtime_state", "rom_configuration"}
+        not isinstance(name, str)
+        or not name
+        or type(frame) is not int
+        or not 0 <= frame < core_frame_count
+        or type(offset) is not int
+        or not 0 <= offset <= 7
+        or type(width) is not int
+        or not 1 <= width <= 4
+        or offset + width > 8
+        or type(source) is not int
+        or type(signed) is not bool
+        or not isinstance(scale, str)
+        or not scale
+        or not isinstance(kind, str)
+        or kind not in {"ecu_ram", "telemetry_state", "runtime_state", "rom_configuration"}
+        or (dashboard is not None and not isinstance(dashboard, dict))
     ):
         raise ValueError(f"{context}: invalid field contract")
+    field = Field(
+        name=name,
+        frame=frame,
+        offset=offset,
+        width=width,
+        source=source,
+        kind=kind,
+        signed=signed,
+        scale=scale,
+        dashboard=dashboard,
+    )
     if field.kind == "ecu_ram" and not (
         field.source >= 0xFFFF1000 and field.source + field.width <= 0xFFFF5D00
     ):
@@ -192,23 +219,23 @@ def _parse_field(raw, *, context, core_frame_count, config_addr, runtime_spans):
     return field
 
 
-def load_manifest(path=DEFAULT_SOURCE):
+def load_manifest(path: Path | str = DEFAULT_SOURCE) -> Manifest:
     path = Path(path)
     st = path.stat()
     res_path = Path(RESERVATIONS)
     res_st = res_path.stat()
     return _load_manifest_cached(
-        path.resolve(),
-        st.st_mtime_ns,
-        st.st_size,
-        res_path.resolve(),
-        res_st.st_mtime_ns,
-        res_st.st_size,
+        (path.resolve(), st.st_mtime_ns, st.st_size),
+        (res_path.resolve(), res_st.st_mtime_ns, res_st.st_size),
     )
 
 
 @cache
-def _load_manifest_cached(path, _mtime_ns, _size, _res_path, _res_mtime_ns, _res_size):
+def _load_manifest_cached(
+    source_key: tuple[Path, int, int],
+    _res_key: tuple[Path, int, int],
+) -> Manifest:
+    path = source_key[0]
     with path.open("rb") as source:
         raw = tomllib.load(source)
     root_keys = {
@@ -256,7 +283,7 @@ def _load_manifest_cached(path, _mtime_ns, _size, _res_path, _res_mtime_ns, _res
     ):
         raise ValueError(f"{path.name}: fixed transport contract differs")
 
-    frames = []
+    frame_list: list[FrameSpec] = []
     for index, item in enumerate(raw["frame"]):
         _require_keys(item, {"frame", "name", "rate_div", "phase"}, (), f"frame[{index}]")
         spec = FrameSpec(item["frame"], item["name"], item["rate_div"], item["phase"])
@@ -270,8 +297,8 @@ def _load_manifest_cached(path, _mtime_ns, _size, _res_path, _res_mtime_ns, _res
             or not 0 <= spec.phase < spec.rate_div
         ):
             raise ValueError(f"frame[{index}]: invalid schedule contract")
-        frames.append(spec)
-    frames = tuple(frames)
+        frame_list.append(spec)
+    frames = tuple(frame_list)
     if len(frames) != raw["core_frame_count"]:
         raise ValueError("frame count does not match core_frame_count")
 
@@ -330,8 +357,8 @@ def _load_manifest_cached(path, _mtime_ns, _size, _res_path, _res_mtime_ns, _res
     return manifest
 
 
-def _validate_coverage(manifest):
-    occupied = {}
+def _validate_coverage(manifest: Manifest) -> None:
+    occupied: dict[tuple[int, int], str] = {}
     for field in manifest.fields:
         for index in range(field.width):
             key = (field.frame, field.offset + index)
@@ -348,7 +375,7 @@ def _validate_coverage(manifest):
         raise ValueError("core frame pointer table is incomplete")
 
 
-def render_tables(manifest):
+def render_tables(manifest: Manifest) -> str:
     lines = [
         "// Generated from can-telemetry-profile.toml. Do not edit.",
         "// 9 core Multi-ID frames x 8 byte-source pointers = 72 pointers (288 bytes).",
@@ -359,7 +386,10 @@ def render_tables(manifest):
     ]
     for frame in manifest.frames:
         start = frame.frame * 8
-        values = manifest.frame_sources[start : start + 8]
+        raw_values = manifest.frame_sources[start : start + 8]
+        values = [value for value in raw_values if value is not None]
+        if len(values) != 8:
+            raise ValueError(f"frame {frame.frame} pointer table is incomplete")
         lines.append(
             f"// Frame {frame.frame} (base+0x{frame.frame:X}, {frame.name}, "
             f"div={frame.rate_div}, phase={frame.phase})"
@@ -371,12 +401,12 @@ def render_tables(manifest):
 _DEAD_TK_DASHBOARD_KEYS = frozenset({"feed", "order", "panel", "panel_label"})
 
 
-def _field_json(field):
+def _field_json(field: Field) -> dict[str, object]:
     try:
         terms = can_telemetry_schema.scale_terms(field.scale)
     except ValueError as error:
         raise ValueError(f"{field.name}: {error}") from error
-    result = {
+    result: dict[str, object] = {
         "name": field.name,
         "frame": field.frame,
         "offset": field.offset,
@@ -392,7 +422,7 @@ def _field_json(field):
     return result
 
 
-def render_schema(manifest):
+def render_schema(manifest: Manifest) -> str:
     commands = {
         name: payload.hex().upper()
         for name, payload in sorted(can_telemetry_schema.STATIC_CONTROL_PAYLOADS.items())
@@ -443,8 +473,8 @@ def render_schema(manifest):
     return json.dumps(document, indent=2, sort_keys=True) + "\n"
 
 
-def render_identity(manifest):
-    from patches import can_telemetry as cfg_mod
+def render_identity(manifest: Manifest) -> str:
+    from patches import can_telemetry as cfg_mod  # noqa: PLC0415  # circular with patches.can_telemetry
 
     record = cfg_mod.Configuration(
         enabled=True,
@@ -470,7 +500,7 @@ def render_identity(manifest):
     return "\n".join(lines) + "\n"
 
 
-def _source_label(field, allocations):
+def _source_label(field: Field, allocations: Sequence[tuple[str, int, int]]) -> str:
     if field.kind in SOURCE_LABELS:
         where = SOURCE_LABELS[field.kind]
     else:
@@ -485,7 +515,7 @@ def _source_label(field, allocations):
     return f"{where} `0x{field.source:08X}`"
 
 
-def render_specification(manifest, reservations=RESERVATIONS):
+def render_specification(manifest: Manifest, reservations: Path | str = RESERVATIONS) -> str:
     allocations = _active_ram(reservations)
     base_hz = manifest.pphi_hz / manifest.base_tick_numerator
     lines = [
@@ -517,7 +547,7 @@ def render_specification(manifest, reservations=RESERVATIONS):
     return "\n".join(lines) + "\n"
 
 
-def update_section(path, section, body):
+def update_section(path: Path | str, section: str, body: str) -> str:
     begin = f"<!-- {section}:begin -->"
     end = f"<!-- {section}:end -->"
     text = Path(path).read_text(encoding="utf-8")
@@ -539,24 +569,24 @@ def _write_bytes_atomic(path: Path, data: bytes) -> None:
         ) as handle:
             tmp_path = Path(handle.name)
             handle.write(data)
-        os.chmod(tmp_path, mode)
-        os.replace(tmp_path, path)
+        tmp_path.chmod(mode)
+        tmp_path.replace(path)
     except BaseException:
         if tmp_path is not None:
             tmp_path.unlink(missing_ok=True)
         raise
 
 
-def generate(
+def generate(  # noqa: PLR0913
     *,
-    source=DEFAULT_SOURCE,
-    tables=DEFAULT_TABLES,
-    schema=DEFAULT_SCHEMA,
-    identity=DEFAULT_IDENTITY,
-    watch_catalog=DEFAULT_WATCH_CATALOG,
-    specification=DEFAULT_SPECIFICATION,
-    check=False,
-):
+    source: Path | str = DEFAULT_SOURCE,
+    tables: Path | str = DEFAULT_TABLES,
+    schema: Path | str = DEFAULT_SCHEMA,
+    identity: Path | str = DEFAULT_IDENTITY,
+    watch_catalog: Path | str = DEFAULT_WATCH_CATALOG,
+    specification: Path | str = DEFAULT_SPECIFICATION,
+    check: bool = False,
+) -> Manifest:
     manifest = load_manifest(source)
     outputs = (
         (Path(tables), render_tables(manifest)),
@@ -586,7 +616,7 @@ def generate(
     return manifest
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--tables", type=Path, default=DEFAULT_TABLES)

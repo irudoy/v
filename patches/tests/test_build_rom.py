@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 from unittest import mock
 
 import pytest
@@ -14,6 +15,7 @@ import pytest
 from patches import (
     build_rom,
     can_telemetry,
+    can_telemetry_layout,
     launch_control,
     launch_control_layout,
     live_tuning,
@@ -84,11 +86,11 @@ def parse(text):
 
 
 def hold_slot(**fields):
-    values = dict(
-        stationary_rpm_native=360,
-        stationary_soft_width_native=16,
-        rolling_ki=3,
-    )
+    values = {
+        "stationary_rpm_native": 360,
+        "stationary_soft_width_native": 16,
+        "rolling_ki": 3,
+    }
     values.update(fields)
     return launch_control.Slot(**values)
 
@@ -136,9 +138,11 @@ class ProfileSchemaTest(unittest.TestCase):
 
     def test_retired_and_old_schema_keys_are_refused(self):
         for key in ("mode", "max_trim", "launch_speed_threshold", "integral_gain"):
-            with self.subTest(key=key):
-                with self.assertRaisesRegex(build_rom.BuildError, "unexpected keys"):
-                    parse(profile_text(**{key: "8"}))
+            with (
+                self.subTest(key=key),
+                self.assertRaisesRegex(build_rom.BuildError, "unexpected keys"),
+            ):
+                parse(profile_text(**{key: "8"}))
         old = profile_text().replace("schema_version = 5", "schema_version = 4")
         with self.assertRaisesRegex(build_rom.BuildError, "unsupported profile schema 4"):
             parse(old)
@@ -210,7 +214,11 @@ class ProfileSchemaTest(unittest.TestCase):
             build_rom.efficiency_table(tuned).to_bytes(),
         )
         self.assertEqual(
-            [offset for offset, pair in enumerate(zip(self.stock, data)) if pair[0] != pair[1]],
+            [
+                offset
+                for offset, pair in enumerate(zip(self.stock, data, strict=True))
+                if pair[0] != pair[1]
+            ],
             [offset for offset in sorted(written) if self.stock[offset] != data[offset]],
         )
 
@@ -262,7 +270,7 @@ class ProfileSchemaTest(unittest.TestCase):
         self.assertIn("session_key = 0xCAFEBABE", rendered)
         self.assertEqual(parse(rendered).live_tuning, custom.live_tuning)
 
-        # Fail-closed validation on unknown fields, zero key/fingerprint, bad types, out-of-range u32.
+        # Fail-closed validation on unknown fields, zero key/fp, bad types, out-of-range u32.
         invalid_cases = (
             ({"unknown_field": "1"}, "unsupported fields"),
             ({"session_key": "0"}, "session_key"),
@@ -273,9 +281,11 @@ class ProfileSchemaTest(unittest.TestCase):
             ({"build_fingerprint": '"abc"'}, "expected an integer"),
         )
         for section, pattern in invalid_cases:
-            with self.subTest(section=section):
-                with self.assertRaisesRegex(build_rom.BuildError, pattern):
-                    parse(profile_text(live_tuning=section))
+            with (
+                self.subTest(section=section),
+                self.assertRaisesRegex(build_rom.BuildError, pattern),
+            ):
+                parse(profile_text(live_tuning=section))
 
     def test_1me3b_live_tuning_profile_section_defaults_and_round_trips(self):
         default_lt = live_tuning.default_1me3b_config()
@@ -357,7 +367,7 @@ class BuildRomTest(unittest.TestCase):
 
     def test_exact_family_builds_preserve_each_target_identity_and_calibration(self):
         launch_layout = launch_control_layout.load_layout()
-        telemetry_layout = build_rom.can_telemetry_layout.load_layout()
+        telemetry_layout = can_telemetry_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
         lt_layout = live_tuning_layout.load_layout()
         component_offsets = build_rom._component_offsets(
@@ -393,7 +403,7 @@ class BuildRomTest(unittest.TestCase):
                 self.assertEqual(result.data[identity], source[identity])
                 changed = {
                     offset
-                    for offset, (before, after) in enumerate(zip(source, result.data))
+                    for offset, (before, after) in enumerate(zip(source, result.data, strict=True))
                     if before != after
                 }
                 self.assertEqual(changed - permitted, set())
@@ -461,6 +471,7 @@ class BuildRomTest(unittest.TestCase):
                 self.assertEqual(result.telemetry_instruction_count, 0)
                 if rom in runtime_targets.SH7059_1ME3B_ROMS:
                     self.assertIsNotNone(target.live_tuning_layout)
+                    assert target.live_tuning_layout is not None
                     self.assertTrue(target.live_tuning_layout.standalone_can)
                     self.assertEqual(result.live_tuning_instruction_count, 2134)
                 else:
@@ -485,7 +496,7 @@ class BuildRomTest(unittest.TestCase):
 
                 changed = {
                     offset
-                    for offset, pair in enumerate(zip(source, result.data))
+                    for offset, pair in enumerate(zip(source, result.data, strict=True))
                     if pair[0] != pair[1]
                 }
                 self.assertEqual(changed - permitted, set())
@@ -508,7 +519,7 @@ class BuildRomTest(unittest.TestCase):
 
     def test_1ek7a_manifest_reports_the_retained_checksum_reference(self):
         result = self.relocated_results["1EK7A"]
-        manifest = build_rom.manifest_data(result, "stock.bin", "output.bin")
+        manifest: dict[str, Any] = build_rom.manifest_data(result, "stock.bin", "output.bin")
         self.assertEqual(manifest["output"]["checksums"]["vector_sum16"], 0x7C56)
         self.assertEqual(
             manifest["audit"]["retained_checksums"],
@@ -565,7 +576,7 @@ class BuildRomTest(unittest.TestCase):
             live_tuning.encode_config(live_tuning.default_jk08a_config()),
         )
         self.assertNotEqual(result.rotational_idle_stage_sha256, result.output_sha256)
-        manifest = build_rom.manifest_data(result, "stock.bin", "output.bin")
+        manifest: dict[str, Any] = build_rom.manifest_data(result, "stock.bin", "output.bin")
         self.assertEqual(
             manifest["stages"]["rotational_idle_sha256"],
             result.rotational_idle_stage_sha256,
@@ -599,7 +610,7 @@ class BuildRomTest(unittest.TestCase):
             live_tuning.encode_config(live_tuning.default_1me3b_config()),
         )
         self.assertNotEqual(result.map_stage_sha256, result.output_sha256)
-        manifest = build_rom.manifest_data(result, "stock.bin", "output.bin")
+        manifest: dict[str, Any] = build_rom.manifest_data(result, "stock.bin", "output.bin")
         self.assertEqual(
             manifest["stages"]["live_tuning_sha256"],
             result.output_sha256,
@@ -680,7 +691,7 @@ class BuildRomTest(unittest.TestCase):
         self.assertTrue(checksums.verify(result.data).valid)
         map_layout = map_switching_layout.load_layout()
         launch_layout = launch_control_layout.load_layout()
-        telemetry_layout = build_rom.can_telemetry_layout.load_layout()
+        telemetry_layout = can_telemetry_layout.load_layout()
         ri_layout = rotational_idle_layout.load_layout()
         lt_layout = live_tuning_layout.load_layout()
         permitted = build_rom._component_offsets(
@@ -692,7 +703,7 @@ class BuildRomTest(unittest.TestCase):
         ) | set(checksums.checksum_byte_offsets())
         changed = {
             offset
-            for offset, (before, after) in enumerate(zip(self.stock, result.data))
+            for offset, (before, after) in enumerate(zip(self.stock, result.data, strict=True))
             if before != after
         }
         self.assertEqual(changed - permitted, set())
@@ -713,6 +724,7 @@ class BuildRomTest(unittest.TestCase):
                 record = target.telemetry_layout.configuration
                 corrupt[record.start] ^= 0xA5
             else:
+                assert target.map_layout.cruise_free is not None
                 corrupt[target.map_layout.cruise_free.config.start] ^= 0xA5
             cases = {
                 "built image": result.data,
@@ -810,7 +822,7 @@ class BuildRomTest(unittest.TestCase):
             result.telemetry_mailbox_record,
             result.profile.telemetry.mailbox_record(),
         )
-        layout = build_rom.can_telemetry_layout.load_layout()
+        layout = can_telemetry_layout.load_layout()
         self.assertTrue(
             all(
                 result.data[unit.span.start : unit.span.end] != bytes([0xFF]) * unit.span.size
@@ -850,7 +862,7 @@ class BuildRomTest(unittest.TestCase):
         tree = ast.parse(source)
         imports = []
         for node in ast.walk(tree):
-            if isinstance(node, ast.Import) or isinstance(node, ast.ImportFrom):
+            if isinstance(node, (ast.Import, ast.ImportFrom)):
                 imports.extend(alias.name for alias in node.names)
         self.assertFalse(any(name.startswith("build_map_switching_") for name in imports))
 
@@ -905,10 +917,12 @@ class BuildArtifactsTest(unittest.TestCase):
                 build_rom.write_artifacts(self.base_result, input_path, output_path)
 
     def test_default_output_path_is_adjacent_and_non_destructive(self):
-        self.assertEqual(
-            build_rom.default_output_path(Path("/tmp/input.bin")),
-            Path("/tmp/input-complete.bin"),
-        )
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.bin"
+            self.assertEqual(
+                build_rom.default_output_path(source),
+                Path(directory) / "input-complete.bin",
+            )
 
     def test_all_sidecars_are_complete_before_rom_publication(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -943,9 +957,11 @@ class BuildArtifactsTest(unittest.TestCase):
                     raise OSError("injected manifest staging failure")
                 fsync(fd)
 
-            with mock.patch.object(build_rom.apply_map_switching.os, "fsync", side_effect=sync):
-                with self.assertRaisesRegex(OSError, "manifest staging failure"):
-                    build_rom.write_artifacts(self.base_result, STOCK, output)
+            with (
+                mock.patch.object(build_rom.apply_map_switching.os, "fsync", side_effect=sync),
+                self.assertRaisesRegex(OSError, "manifest staging failure"),
+            ):
+                build_rom.write_artifacts(self.base_result, STOCK, output)
             self.assertEqual(list(Path(directory).iterdir()), [])
             self.assertEqual(len(build_rom.write_artifacts(self.base_result, STOCK, output)), 4)
 
@@ -959,7 +975,7 @@ class BuildArtifactsTest(unittest.TestCase):
                 manifest = Path(f"{output}.manifest.json")
                 link = os.link
 
-                def publish(source, destination):
+                def publish(source, destination, manifest=manifest, failure=failure, link=link):
                     if destination == manifest:
                         raise failure("injected publication failure")
                     link(source, destination)
@@ -998,18 +1014,18 @@ class BuildArtifactsTest(unittest.TestCase):
             self.assertEqual(manifest["output"]["path"], str(output_path.resolve()))
 
     def test_stock_input_requires_explicit_output_but_allows_verify_only(self):
-        with mock.patch.object(build_rom, "build_image", return_value=self.base_result):
-            with (
-                contextlib.redirect_stdout(io.StringIO()),
-                contextlib.redirect_stderr(io.StringIO()),
-            ):
-                with mock.patch.object(build_rom, "write_artifacts") as write:
-                    with self.assertRaises(SystemExit) as stopped:
-                        build_rom.main([str(STOCK)])
-                    self.assertEqual(stopped.exception.code, 2)
-                    write.assert_not_called()
-                    self.assertEqual(build_rom.main([str(STOCK), "--verify-only"]), 0)
-                    write.assert_not_called()
+        with (
+            mock.patch.object(build_rom, "build_image", return_value=self.base_result),
+            contextlib.redirect_stdout(io.StringIO()),
+            contextlib.redirect_stderr(io.StringIO()),
+            mock.patch.object(build_rom, "write_artifacts") as write,
+        ):
+            with self.assertRaises(SystemExit) as stopped:
+                build_rom.main([str(STOCK)])
+            self.assertEqual(stopped.exception.code, 2)
+            write.assert_not_called()
+            self.assertEqual(build_rom.main([str(STOCK), "--verify-only"]), 0)
+            write.assert_not_called()
 
 
 class SupersessionBuildTest(unittest.TestCase):
@@ -1027,7 +1043,8 @@ class SupersessionBuildTest(unittest.TestCase):
     def _synthetic_unregistered_v2(
         base_stock: bytes, source_id: str, stamp_xor: int = 0x5A
     ) -> bytes:
-        """Create a synthetic unregistered v2 backup sharing [0x0000..0x6EFE) with distinct [0x7000..0x702F] stamp."""
+        """Create a synthetic unregistered v2 backup sharing [0x0000..0x6EFE)
+        with a distinct [0x7000..0x702F] stamp."""
         raw = bytearray(base_stock)
         # Distinct HIEOLPG/low-ROM stamp outside [0x0000..0x6EFE)
         raw[0x7010] ^= stamp_xor
@@ -1099,7 +1116,7 @@ class SupersessionBuildTest(unittest.TestCase):
         self.assertNotEqual(result.data[:0x8200], self.jk08a[:0x8200])
         self.assertEqual(result.data[0x8200:], built_v3.data[0x8200:])
 
-        manifest = build_rom.manifest_data(result, Path("/tmp/v2.bin"), Path("/tmp/v3.bin"))
+        manifest: dict[str, Any] = build_rom.manifest_data(result, Path("v2.bin"), Path("v3.bin"))
         self.assertIn("supersession", manifest)
         sup = manifest["supersession"]
         self.assertEqual(sup["source_rom_id"], "JK99A")
@@ -1127,9 +1144,10 @@ class SupersessionBuildTest(unittest.TestCase):
                 evidence="Synthetic 2FZ35YN21 prefix test",
             )
         }
-        # Confirm v2's [:0x8200] prefix SHA-256 differs from stock 1EK7A's pinned build_stock_prefix.
+        # Confirm v2's [:0x8200] prefix SHA-256 differs from 1EK7A's pinned build_stock_prefix.
         target = runtime_targets.load_runtime_target("1EK7A")
         self.assertIsNotNone(target.checksum_layout.build_stock_prefix)
+        assert target.checksum_layout.build_stock_prefix is not None
         self.assertNotEqual(
             build_rom.sha256(v2[:0x8200]),
             target.checksum_layout.build_stock_prefix.sha256,
@@ -1168,6 +1186,7 @@ class SupersessionBuildTest(unittest.TestCase):
             self.jk00c, source_name="jk00c-stock.bin", supersessions=registry
         )
         self.assertEqual(clean.data[:0x8200], self.jk00c[:0x8200])
+        assert clean.supersession is not None
         self.assertFalse(clean.supersession["discard_source_calibrations"])
 
         # Modified calibration in registered source fails without --discard-source-calibrations.
@@ -1221,7 +1240,7 @@ class SupersessionBuildTest(unittest.TestCase):
                 supersessions=registry,
             )
 
-        # Corrupt boot_sum16 (at 0x5FFE, which lies inside [0x0000..0x6EFE), so allow its bl_sha explicitly).
+        # Corrupt boot_sum16 (at 0x5FFE inside [0x0000..0x6EFE), so allow its bl_sha explicitly).
         bad_boot = bytearray(self.jk00c)
         bad_boot[0x5FFE] ^= 0x01
         bad_boot_reg = {
@@ -1274,7 +1293,7 @@ class SupersessionBuildTest(unittest.TestCase):
                 supersessions=ek_reg,
             )
 
-        # Unvalidated/incompatible local registry entry targeting 1EK7A with 1WW3A key/bl fails closed.
+        # Incompatible local registry entry targeting 1EK7A with 1WW3A key/bl fails closed.
         ww3a = self.images["1WW3A"].data
         incompat_reg = {
             "1WW3A": rom_supersessions.Supersession(

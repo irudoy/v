@@ -1,14 +1,13 @@
-#!/usr/bin/env python3
 """Unit tests for Rotational Idle configuration, rotator uniformity, FSM, and composition."""
 
 from __future__ import annotations
 
 import unittest
 from dataclasses import replace
+from typing import Any
 from unittest import mock
 
 from patches import (
-    apply_calibration,
     build_rom,
     extract_calibration,
     rom_checksums,
@@ -21,25 +20,25 @@ from patches import (
 from patches import rotational_idle as ri
 
 
-def _base_inputs(**overrides) -> ri.TickInputs:
-    defaults = dict(
-        current_map_slot=0,
-        ascd_main_on=False,
-        rl_phase=0,
-        menu_open=False,
-        resume_accel_held=False,
-        stationary_ok=True,
-        pedal_pressed=False,
-        brake_pressed=False,
-        pn_ok=True,
-        rpm_native=96,  # 1200 RPM
-        p0335_fault=False,
-    )
+def _base_inputs(**overrides: Any) -> ri.TickInputs:
+    defaults: dict[str, Any] = {
+        "current_map_slot": 0,
+        "ascd_main_on": False,
+        "rl_phase": 0,
+        "menu_open": False,
+        "resume_accel_held": False,
+        "stationary_ok": True,
+        "pedal_pressed": False,
+        "brake_pressed": False,
+        "pn_ok": True,
+        "rpm_native": 96,  # 1200 RPM
+        "p0335_fault": False,
+    }
     defaults.update(overrides)
     return ri.TickInputs(**defaults)
 
 
-def _active_cal(**overrides) -> ri.Calibration:
+def _active_cal(**overrides: Any) -> ri.Calibration:
     slots = (
         ri.SlotConfig(target_rpm_native=56, air_add_native=180, fixed_ign_cmd=100),
         ri.SlotConfig(target_rpm_native=88, air_add_native=240, fixed_ign_cmd=95),
@@ -47,13 +46,13 @@ def _active_cal(**overrides) -> ri.Calibration:
         ri.SlotConfig(target_rpm_native=56, air_add_native=180, fixed_ign_cmd=100),
         ri.SlotConfig(target_rpm_native=56, air_add_native=180, fixed_ign_cmd=100),
     )
-    defaults = dict(
-        enabled_maps=0b00011,  # Maps 1 and 2 enabled
-        q_max=192,
-        kp_q8=32,
-        ki_q8=8,
-        slots=slots,
-    )
+    defaults: dict[str, Any] = {
+        "enabled_maps": 0b00011,  # Maps 1 and 2 enabled
+        "q_max": 192,
+        "kp_q8": 32,
+        "ki_q8": 8,
+        "slots": slots,
+    }
     defaults.update(overrides)
     return ri.Calibration(**defaults)
 
@@ -83,15 +82,15 @@ class RotationalIdleConfigTests(unittest.TestCase):
         self.assertFalse(replace(_active_cal(), kp_q8=1025).is_valid())
         bad_slot = replace(_active_cal().slots[0], fixed_ign_cmd=121)
         self.assertFalse(
-            replace(_active_cal(), slots=(bad_slot,) + _active_cal().slots[1:]).is_valid()
+            replace(_active_cal(), slots=(bad_slot, *_active_cal().slots[1:])).is_valid()
         )
         bad_air = replace(_active_cal().slots[0], air_add_native=501)
         self.assertFalse(
-            replace(_active_cal(), slots=(bad_air,) + _active_cal().slots[1:]).is_valid()
+            replace(_active_cal(), slots=(bad_air, *_active_cal().slots[1:])).is_valid()
         )
         bad_rpm = replace(_active_cal().slots[0], target_rpm_native=31)
         self.assertFalse(
-            replace(_active_cal(), slots=(bad_rpm,) + _active_cal().slots[1:]).is_valid()
+            replace(_active_cal(), slots=(bad_rpm, *_active_cal().slots[1:])).is_valid()
         )
 
 
@@ -231,15 +230,15 @@ class StateMachineTests(unittest.TestCase):
     def test_safety_gates_fail_closed(self):
         cal = _active_cal()
         cases = (
-            (dict(ascd_main_on=True), ri.AbortReason.ASCD_MAIN_ON),
-            (dict(rl_phase=1), ri.AbortReason.RL_NOT_IDLE),
-            (dict(stationary_ok=False), ri.AbortReason.NOT_STATIONARY),
-            (dict(pedal_pressed=True), ri.AbortReason.PEDAL_PRESSED),
-            (dict(brake_pressed=True), ri.AbortReason.BRAKE_PRESSED),
-            (dict(pn_ok=False), ri.AbortReason.NOT_PN),
-            (dict(rpm_native=31), ri.AbortReason.RPM_LOW),
-            (dict(rpm_native=241), ri.AbortReason.RPM_HIGH),
-            (dict(p0335_fault=True), ri.AbortReason.ECU_FAULT),
+            ({"ascd_main_on": True}, ri.AbortReason.ASCD_MAIN_ON),
+            ({"rl_phase": 1}, ri.AbortReason.RL_NOT_IDLE),
+            ({"stationary_ok": False}, ri.AbortReason.NOT_STATIONARY),
+            ({"pedal_pressed": True}, ri.AbortReason.PEDAL_PRESSED),
+            ({"brake_pressed": True}, ri.AbortReason.BRAKE_PRESSED),
+            ({"pn_ok": False}, ri.AbortReason.NOT_PN),
+            ({"rpm_native": 31}, ri.AbortReason.RPM_LOW),
+            ({"rpm_native": 241}, ri.AbortReason.RPM_HIGH),
+            ({"p0335_fault": True}, ri.AbortReason.ECU_FAULT),
         )
         for overrides, expected in cases:
             state = ri.RuntimeState()
@@ -321,6 +320,7 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             "current",
             self.target.checksum_layout,
         )
+        assert self.target.rotational_idle_layout is not None
         legacy = runtime_endpoints.strip_rotational_idle_endpoint(
             without_lt,
             self.target.rotational_idle_layout,
@@ -334,6 +334,7 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
         self.assertEqual(upgraded.data, built)
 
     def test_damaged_rotational_idle_is_rejected(self):
+        assert self.target.rotational_idle_layout is not None
         built = bytearray(build_rom.build_image(self.stock, rom="JK08A").data)
         built[self.target.rotational_idle_layout.configuration.start] ^= 0xFF
         damaged = bytes(rom_checksums.recalculate(built, self.target.checksum_layout))
@@ -345,6 +346,7 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
 
     def test_historical_rotational_idle_endpoint_classifies_and_upgrades(self):
         layout = self.target.rotational_idle_layout
+        assert layout is not None
         unit_keys = {u.key for u in layout.assembly_units}
         registered = runtime_endpoints.HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS
         self.assertIn("ricf-v2-pre-can-pn", registered)
@@ -375,10 +377,11 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
         built_pre_isc[
             wrappers_unit.span.start : wrappers_unit.span.start + len(pre_tail_jump_startup)
         ] = pre_tail_jump_startup
+        self.assertEqual(layout.byte_order, "big")
         for hook_key in ("isc_learning", "isc_feedback"):
             hook = layout.hook_by_key[hook_key]
             built_pre_isc[hook.address : hook.address + hook.width] = hook.stock.to_bytes(
-                hook.width, layout.byte_order
+                hook.width, "big"
             )
         pre_isc_image = bytes(rom_checksums.recalculate(built_pre_isc, self.target.checksum_layout))
         pre_isc_digests = {

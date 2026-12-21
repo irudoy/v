@@ -21,14 +21,14 @@ def lifecycle(monkeypatch):
 
 
 def row(root, *, identity="a" * 64, labels=None, status="running", running=True, restart="no"):
-    return dict(
-        id=identity,
-        labels=labels or {},
-        status=status,
-        running=running,
-        restart=restart,
-        mounts=[dict(Type="bind", Source=str(root), Destination="/workspace")],
-    )
+    return {
+        "id": identity,
+        "labels": labels or {},
+        "status": status,
+        "running": running,
+        "restart": restart,
+        "mounts": [{"Type": "bind", "Source": str(root), "Destination": "/workspace"}],
+    }
 
 
 class ControlledDocker:
@@ -45,7 +45,7 @@ class ControlledDocker:
 
     def inventory(self):
         self.reads += 1
-        if self.fail_read == self.reads or self.fail_read == "all":
+        if self.fail_read in {self.reads, "all"}:
             raise self.module.DockerStateUnknown("controlled unknown daemon state")
         return deepcopy(self.rows)
 
@@ -345,7 +345,9 @@ class Controlled:
   os.kill(os.getpid(),{int(signal_number)})
 Lifecycle(root,Controlled()).execute('controlled-image',120,[],skip_build=True)
 """)
-    terminal = subprocess.run([sys.executable, str(script)], capture_output=True, timeout=10)
+    terminal = subprocess.run(
+        [sys.executable, str(script)], capture_output=True, timeout=10, check=False
+    )
     assert terminal.returncode == -signal_number
     docker = ControlledDocker(lifecycle, tmp_path)
     docker.rows = json.loads(state.read_text())
@@ -374,7 +376,7 @@ def test_docker_inventory_uses_bounded_primary_context_and_projected_fields(
     assert lifecycle.Docker(tmp_path).inventory() == [expected]
     assert all(
         arguments[:3] == ["docker", "--context", "default"]
-        and options == dict(cwd=tmp_path, capture_output=True, text=True, timeout=15)
+        and options == {"cwd": tmp_path, "capture_output": True, "text": True, "timeout": 15}
         for arguments, options in calls
     )
     assert calls[1][0][-1] == "a" * 64
@@ -445,17 +447,20 @@ INPUTS = "vhrev.sh-elf-run.inputs"
     "output,expected",
     [
         (
-            dict(id=IDENTITY, config=dict(Labels={INPUTS: "sha256:" + "e" * 64, "other": "x"})),
+            {
+                "id": IDENTITY,
+                "config": {"Labels": {INPUTS: "sha256:" + "e" * 64, "other": "x"}},
+            },
             (IDENTITY, "sha256:" + "e" * 64),
         ),
-        (dict(id=IDENTITY, config=dict(Labels=None)), (IDENTITY, None)),
-        (dict(id=IDENTITY, config=dict(Cmd=["sh"])), (IDENTITY, None)),
-        (dict(id=IDENTITY, config=dict(Labels={"other": "x"})), (IDENTITY, None)),
-        (dict(id="sha256:short", config={}), None),
-        (dict(id=IDENTITY, config=dict(Labels=[])), None),
-        (dict(id=IDENTITY, config=dict(Labels={INPUTS: 7})), None),
-        (dict(id=IDENTITY, config=None), None),
-        (dict(id=IDENTITY), None),
+        ({"id": IDENTITY, "config": {"Labels": None}}, (IDENTITY, None)),
+        ({"id": IDENTITY, "config": {"Cmd": ["sh"]}}, (IDENTITY, None)),
+        ({"id": IDENTITY, "config": {"Labels": {"other": "x"}}}, (IDENTITY, None)),
+        ({"id": "sha256:short", "config": {}}, None),
+        ({"id": IDENTITY, "config": {"Labels": []}}, None),
+        ({"id": IDENTITY, "config": {"Labels": {INPUTS: 7}}}, None),
+        ({"id": IDENTITY, "config": None}, None),
+        ({"id": IDENTITY}, None),
         ('"' + IDENTITY + '"', None),
         ("unknown", None),
         ("null", None),
@@ -572,6 +577,7 @@ def test_primary_shell_preserves_arguments_timeout_and_default_context(tmp_path,
         capture_output=True,
         text=True,
         timeout=10,
+        check=False,
     )
     assert terminal.returncode == 0
     actual = json.loads(received.read_text())
@@ -584,8 +590,8 @@ def test_primary_shell_preserves_arguments_timeout_and_default_context(tmp_path,
     ]
     if skip_build:
         expected.append("--skip-build")
-    assert actual == dict(
-        arguments=[*expected, "--", "--can-copy-witness", "--sid22-witness"],
-        context="default",
-        host=None,
-    )
+    assert actual == {
+        "arguments": [*expected, "--", "--can-copy-witness", "--sid22-witness"],
+        "context": "default",
+        "host": None,
+    }

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Static source parser, SH-2E mnemonic auditor, and payload manifest helpers
 for JK08A Launch Control (LCCF v1).
 """
@@ -8,14 +7,18 @@ from __future__ import annotations
 import sys
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import launch_control_layout as layout_model
-from patches import map_switching_assembly as common
-from patches import map_switching_layout as base_layout_model
+from patches import launch_control_layout as layout_model  # noqa: E402
+from patches import map_switching_assembly as common  # noqa: E402
+from patches import map_switching_layout as base_layout_model  # noqa: E402
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("launch-control-payloads.toml")
 ALLOWED_MNEMONICS = common.SH7058S_SH2E_MNEMONICS | {"bsr"}
@@ -69,7 +72,9 @@ EXTERNAL_MAP_SWITCHING_ENTRIES = (
 )
 
 
-def load_payloads(layout=None, path: Path = DEFAULT_PAYLOADS) -> dict[str, bytes]:
+def load_payloads(
+    layout: layout_model.Layout | None = None, path: Path | str = DEFAULT_PAYLOADS
+) -> dict[str, bytes]:
     layout = layout or layout_model.load_layout()
     path = Path(path)
     with path.open("rb") as source:
@@ -88,7 +93,7 @@ def load_payloads(layout=None, path: Path = DEFAULT_PAYLOADS) -> dict[str, bytes
     }
 
 
-def render_payloads(layout, blobs: dict[str, bytes]) -> str:
+def render_payloads(layout: layout_model.Layout, blobs: Mapping[str, bytes]) -> str:
     expected = set(layout.assembly_unit_by_key)
     if set(blobs) != expected:
         raise ValueError("payload unit set differs from layout")
@@ -109,36 +114,38 @@ def render_payloads(layout, blobs: dict[str, bytes]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def validate_assembly_sources(layout=None) -> dict[str, common.ParsedUnit]:
-    layout = layout or layout_model.load_layout()
-    patches_dir = Path(__file__).resolve().parent
-    parsed: dict[str, common.ParsedUnit] = {}
-    for unit in layout.assembly_units:
-        path = patches_dir / unit.source
-        pu = common.parse_source(path, unit.span.start, unit.span.end)
-        for st in pu.statements:
-            if st.kind == "instruction":
-                mn = st.text.split()[0].lower()
-                if mn not in ALLOWED_MNEMONICS:
-                    raise ValueError(
-                        f"{path}:{st.line_number}: mnemonic {mn!r} outside audited SH-2E subset"
-                    )
-        for rkey in unit.code_regions:
-            label = SOURCE_LABELS[rkey]
-            region = layout.code_region_by_key[rkey]
-            actual = pu.labels.get(label)
-            if actual != region.entry:
+def _validate_unit_source(
+    unit: base_layout_model.AssemblyUnit,
+    layout: layout_model.Layout,
+    patches_dir: Path,
+) -> common.ParsedSource:
+    path = patches_dir / unit.source
+    pu = common.parse_source(path, unit.span.start, unit.span.end)
+    for st in pu.statements:
+        if st.kind == "instruction":
+            mn = st.text.split()[0].lower()
+            if mn not in ALLOWED_MNEMONICS:
                 raise ValueError(
-                    f"{unit.key}: label {label} at {actual}, expected {region.entry:#010x}"
+                    f"{path}:{st.line_number}: mnemonic {mn!r} outside audited SH-2E subset"
                 )
-        ic = sum(1 for st in pu.statements if st.kind == "instruction")
-        db = sum(st.size for st in pu.statements if st.kind != "instruction")
-        if ic != unit.instruction_count or db != unit.data_bytes:
+    for rkey in unit.code_regions:
+        label = SOURCE_LABELS[rkey]
+        region = layout.code_region_by_key[rkey]
+        actual = pu.labels.get(label)
+        if actual != region.entry:
             raise ValueError(
-                f"{unit.key}: counts ic={ic}/{unit.instruction_count} db={db}/{unit.data_bytes}"
+                f"{unit.key}: label {label} at {actual}, expected {region.entry:#010x}"
             )
-        parsed[unit.key] = pu
+    ic = sum(1 for st in pu.statements if st.kind == "instruction")
+    db = sum(st.size for st in pu.statements if st.kind != "instruction")
+    if ic != unit.instruction_count or db != unit.data_bytes:
+        raise ValueError(
+            f"{unit.key}: counts ic={ic}/{unit.instruction_count} db={db}/{unit.data_bytes}"
+        )
+    return pu
 
+
+def _validate_literal_links(parsed: dict[str, common.ParsedSource]) -> None:
     # Verify every cross-unit literal equals the exact target label address.
     for src_unit, lit_label, dst_unit, dst_label in INTERNAL_ENTRIES:
         src_pu = parsed[src_unit]
@@ -149,7 +156,8 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedUnit]:
         actual = int(lit_stmt.text.split()[-1], 0)
         if actual != dst_addr:
             raise ValueError(
-                f"{src_unit}:{lit_label} = {actual:#010x}, expected {dst_unit}:{dst_label} = {dst_addr:#010x}"
+                f"{src_unit}:{lit_label} = {actual:#010x}, "
+                f"expected {dst_unit}:{dst_label} = {dst_addr:#010x}"
             )
 
     # Verify every cross-layer literal against Map Switching layout entries.
@@ -164,6 +172,18 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedUnit]:
         expected = ms_regions[ms_region_key]
         if actual != expected:
             raise ValueError(
-                f"{src_unit}:{lit_label} = {actual:#010x}, expected map_switching:{ms_region_key} = {expected:#010x}"
+                f"{src_unit}:{lit_label} = {actual:#010x}, "
+                f"expected map_switching:{ms_region_key} = {expected:#010x}"
             )
+
+
+def validate_assembly_sources(
+    layout: layout_model.Layout | None = None,
+) -> dict[str, common.ParsedSource]:
+    layout = layout or layout_model.load_layout()
+    patches_dir = Path(__file__).resolve().parent
+    parsed = {
+        unit.key: _validate_unit_source(unit, layout, patches_dir) for unit in layout.assembly_units
+    }
+    _validate_literal_links(parsed)
     return parsed

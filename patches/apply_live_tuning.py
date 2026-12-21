@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Apply a validated Live Tuning (`LTCF` v1) layout to a Rotational Idle + CAN Telemetry ROM."""
 
 from __future__ import annotations
@@ -8,12 +7,13 @@ import sys
 from dataclasses import dataclass
 from itertools import chain
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     byte_diff,
     can_telemetry,
     can_telemetry_assembly,
@@ -28,8 +28,12 @@ from patches import (
     rotational_idle,
     rotational_idle_assembly,
     rotational_idle_layout,
+    runtime_targets,
 )
-from patches import jk08a_checksums as canonical_checksums
+from patches import jk08a_checksums as canonical_checksums  # noqa: E402
+
+if TYPE_CHECKING:
+    from patches import live_tuning, map_switching_layout
 
 
 class PatchError(ValueError):
@@ -55,23 +59,24 @@ class PatchResult:
     hook_count: int
 
 
-def sha256(data) -> str:
+def sha256(data: bytes | bytearray | memoryview) -> str:
     return hashlib.sha256(bytes(data)).hexdigest()
 
 
 def _read_integer(data: bytes, address: int, width: int, byte_order: str = "big") -> int:
-    return int.from_bytes(data[address : address + width], byte_order)
+    if byte_order not in ("big", "little"):
+        raise PatchError(f"unsupported byte order {byte_order!r}")
+    order: Literal["big", "little"] = "big" if byte_order == "big" else "little"
+    return int.from_bytes(data[address : address + width], order)
 
 
-def _require_base_endpoints(
+def _require_telemetry_base_endpoints(
     source: bytes,
-    telemetry_layout,
-    telemetry_payloads,
-    ri_layout,
-    ri_payloads,
+    telemetry_layout: can_telemetry_layout.Layout,
+    telemetry_payloads: dict[str, bytes],
+    ri_hook_addresses: set[int],
     context: str,
 ) -> None:
-    ri_hook_addresses = {hook.address for hook in ri_layout.hooks}
     for unit in telemetry_layout.assembly_units:
         actual = source[unit.span.start : unit.span.end]
         if actual != telemetry_payloads[unit.key]:
@@ -87,11 +92,9 @@ def _require_base_endpoints(
     ]
     try:
         parsed_telemetry_cfg = can_telemetry.Configuration.from_bytes(telemetry_cfg)
-        telemetry_valid = parsed_telemetry_cfg.is_valid()
     except (TypeError, ValueError):
         parsed_telemetry_cfg = None
-        telemetry_valid = False
-    if not telemetry_valid:
+    if parsed_telemetry_cfg is None or not parsed_telemetry_cfg.is_valid():
         raise PatchError(f"{context}: CAN telemetry configuration is invalid")
     mb_addr = telemetry_layout.mailbox_record_address
     expected_mb_record = parsed_telemetry_cfg.mailbox_record()
@@ -101,6 +104,13 @@ def _require_base_endpoints(
             f"ROM record at {mb_addr:#010x} differs"
         )
 
+
+def _require_ri_base_endpoints(
+    source: bytes,
+    ri_layout: rotational_idle_layout.Layout,
+    ri_payloads: dict[str, bytes],
+    context: str,
+) -> None:
     for unit in ri_layout.assembly_units:
         actual = source[unit.span.start : unit.span.end]
         if actual != ri_payloads[unit.key]:
@@ -118,22 +128,11 @@ def _require_base_endpoints(
         raise PatchError(f"{context}: Rotational Idle configuration is invalid")
 
 
-def _require_mscf_base_endpoints(
+def _require_mscf_optional_configs(
     source: bytes,
-    map_layout,
-    map_payloads,
-    lt_layout: live_tuning_layout.Layout,
+    map_layout: map_switching_layout.Layout,
     context: str,
 ) -> None:
-    for unit in map_layout.assembly_units:
-        actual = source[unit.span.start : unit.span.end]
-        expected = map_switching_compose.endpoint_unit_bytes(map_layout, map_payloads, unit)
-        if actual != expected:
-            raise PatchError(f"{context}: Map Switching unit {unit.key} differs")
-    for hook in map_layout.hooks:
-        actual = _read_integer(source, hook.address, hook.width, map_layout.byte_order)
-        if actual != hook.replacement:
-            raise PatchError(f"{context}: Map Switching hook {hook.key} differs")
     if map_layout.cruise_free is not None:
         cf_span = map_layout.cruise_free.config
         try:
@@ -156,6 +155,13 @@ def _require_mscf_base_endpoints(
             raise PatchError(
                 f"{context}: Map Switching EEPROM persistence configuration is invalid"
             )
+
+
+def _require_standalone_can_mailboxes(
+    source: bytes,
+    lt_layout: live_tuning_layout.Layout,
+    context: str,
+) -> None:
     can_cfg = lt_layout.can
     if can_cfg is None:
         raise PatchError(f"{context}: standalone_can layout missing [can] config")
@@ -171,85 +177,118 @@ def _require_mscf_base_endpoints(
             )
 
 
-def _final_write_offsets(layout: live_tuning_layout.Layout, checksum_layout=None):
-    if checksum_layout is None:
-        checksum_layout = (
-            canonical_checksums.LAYOUT
-            if layout.rom == "JK08A"
-            else rom_checksums.layout_for_rom(layout.rom)
-        )
+def _require_mscf_base_endpoints(
+    source: bytes,
+    map_layout: map_switching_layout.Layout,
+    map_payloads: dict[str, bytes],
+    lt_layout: live_tuning_layout.Layout,
+    context: str,
+) -> None:
+    for unit in map_layout.assembly_units:
+        actual = source[unit.span.start : unit.span.end]
+        expected = map_switching_compose.endpoint_unit_bytes(map_layout, map_payloads, unit)
+        if actual != expected:
+            raise PatchError(f"{context}: Map Switching unit {unit.key} differs")
+    for hook in map_layout.hooks:
+        actual = _read_integer(source, hook.address, hook.width, map_layout.byte_order)
+        if actual != hook.replacement:
+            raise PatchError(f"{context}: Map Switching hook {hook.key} differs")
+    _require_mscf_optional_configs(source, map_layout, context)
+    _require_standalone_can_mailboxes(source, lt_layout, context)
+
+
+def _resolve_checksum_layout(
+    layout: live_tuning_layout.Layout,
+    checksum_layout: rom_checksums.ChecksumLayout | None,
+) -> rom_checksums.ChecksumLayout:
+    if checksum_layout is not None:
+        return checksum_layout
+    if layout.rom == "JK08A":
+        return canonical_checksums.LAYOUT
+    return rom_checksums.layout_for_rom(layout.rom)
+
+
+def _final_write_offsets(
+    layout: live_tuning_layout.Layout,
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+) -> tuple[set[int], set[int]]:
+    resolved_checksum = _resolve_checksum_layout(layout, checksum_layout)
     composition = set(
         chain.from_iterable(
             range(item.start, item.end)
             for item in live_tuning_compose.composition_write_ranges(layout)
         )
     )
-    checksum = set(rom_checksums.checksum_byte_offsets(checksum_layout))
+    checksum = set(rom_checksums.checksum_byte_offsets(resolved_checksum))
     overlap = composition & checksum
     if overlap:
         raise PatchError(f"checksum overlaps Live Tuning write set at {min(overlap):#x}")
     return composition | checksum, checksum
 
 
-def patch_image(
-    image_bytes,
-    *,
-    configuration=None,
-    scalar_table=None,
-    layout=None,
-    blobs=None,
-    telemetry_layout=None,
-    telemetry_payloads=None,
-    ri_layout=None,
-    ri_payloads=None,
-    map_layout=None,
-    map_payloads=None,
-    require_base_endpoints: bool = True,
-    source_name: str = "<memory>",
-    expected_source_sha256: str | None = None,
-    checksum_layout=None,
-) -> PatchResult:
-    lt_layout = layout or live_tuning_layout.load_layout()
-    if checksum_layout is None:
-        checksum_layout = (
-            canonical_checksums.LAYOUT
-            if lt_layout.rom == "JK08A"
-            else rom_checksums.layout_for_rom(lt_layout.rom)
+def _resolve_lt_payloads(
+    lt_layout: live_tuning_layout.Layout,
+    blobs: dict[str, bytes] | None,
+) -> dict[str, bytes]:
+    if blobs is None:
+        return live_tuning_assembly.load_payloads(lt_layout)
+    expected_units = set(lt_layout.assembly_unit_by_key)
+    if set(blobs) != expected_units:
+        raise ValueError(
+            f"assembly blob set differs; missing={sorted(expected_units - set(blobs))}; "
+            f"extra={sorted(set(blobs) - expected_units)}"
         )
-    try:
-        if blobs is None:
-            lt_payloads = live_tuning_assembly.load_payloads(lt_layout)
-        else:
-            expected_units = set(lt_layout.assembly_unit_by_key)
-            if set(blobs) != expected_units:
-                raise ValueError(
-                    f"assembly blob set differs; missing={sorted(expected_units - set(blobs))}; "
-                    f"extra={sorted(set(blobs) - expected_units)}"
-                )
-            lt_payloads = {
-                unit.key: live_tuning_layout.validate_assembled_blob(
-                    unit, blobs[unit.key], payloads_ready=lt_layout.payloads_ready
-                )
-                for unit in lt_layout.assembly_units
-            }
-        if require_base_endpoints:
-            if lt_layout.standalone_can:
-                if map_layout is None or map_payloads is None:
-                    from patches import runtime_targets
+    return {
+        unit.key: live_tuning_layout.validate_assembled_blob(
+            unit, blobs[unit.key], payloads_ready=lt_layout.payloads_ready
+        )
+        for unit in lt_layout.assembly_units
+    }
 
-                    target = runtime_targets.load_runtime_target(lt_layout.rom)
-                    map_layout = map_layout or target.map_layout
-                    map_payloads = map_payloads or target.map_payloads
-            else:
-                telemetry_layout = telemetry_layout or can_telemetry_layout.load_layout()
-                telemetry_payloads = telemetry_payloads or can_telemetry_assembly.load_payloads(
-                    telemetry_layout
-                )
-                ri_layout = ri_layout or rotational_idle_layout.load_layout()
-                ri_payloads = ri_payloads or rotational_idle_assembly.load_payloads(ri_layout)
-    except (KeyError, OSError, ValueError) as error:
-        raise PatchError(str(error)) from error
 
+@dataclass(frozen=True)
+class _BaseEndpoints:
+    map_layout: map_switching_layout.Layout | None = None
+    map_payloads: dict[str, bytes] | None = None
+    telemetry_layout: can_telemetry_layout.Layout | None = None
+    telemetry_payloads: dict[str, bytes] | None = None
+    ri_layout: rotational_idle_layout.Layout | None = None
+    ri_payloads: dict[str, bytes] | None = None
+
+
+def _resolve_base_endpoints(
+    lt_layout: live_tuning_layout.Layout,
+    overrides: _BaseEndpoints,
+) -> _BaseEndpoints:
+    if lt_layout.standalone_can:
+        map_layout = overrides.map_layout
+        map_payloads = overrides.map_payloads
+        if map_layout is None or map_payloads is None:
+            target = runtime_targets.load_runtime_target(lt_layout.rom)
+            map_layout = map_layout or target.map_layout
+            map_payloads = map_payloads or target.map_payloads
+        return _BaseEndpoints(map_layout=map_layout, map_payloads=map_payloads)
+
+    telemetry_layout = overrides.telemetry_layout or can_telemetry_layout.load_layout()
+    telemetry_payloads = overrides.telemetry_payloads or can_telemetry_assembly.load_payloads(
+        telemetry_layout
+    )
+    ri_layout = overrides.ri_layout or rotational_idle_layout.load_layout()
+    ri_payloads = overrides.ri_payloads or rotational_idle_assembly.load_payloads(ri_layout)
+    return _BaseEndpoints(
+        telemetry_layout=telemetry_layout,
+        telemetry_payloads=telemetry_payloads,
+        ri_layout=ri_layout,
+        ri_payloads=ri_payloads,
+    )
+
+
+def _validate_source_image(
+    image_bytes: bytes | bytearray,
+    checksum_layout: rom_checksums.ChecksumLayout,
+    source_name: str,
+    expected_source_sha256: str | None,
+) -> tuple[bytes, str, rom_checksums.ChecksumVerification]:
     source = bytes(image_bytes)
     if len(source) != checksum_layout.rom_size:
         raise PatchError(
@@ -264,41 +303,56 @@ def patch_image(
         source_verification = rom_checksums.require_valid(source, checksum_layout, source_name)
     except rom_checksums.ChecksumError as error:
         raise PatchError(str(error)) from error
+    return source, source_digest, source_verification
 
-    if require_base_endpoints:
-        if lt_layout.standalone_can:
-            _require_mscf_base_endpoints(
-                source,
-                map_layout,
-                map_payloads,
-                lt_layout,
-                source_name,
-            )
-        else:
-            _require_base_endpoints(
-                source,
-                telemetry_layout,
-                telemetry_payloads,
-                ri_layout,
-                ri_payloads,
-                source_name,
-            )
 
-    try:
-        composed = live_tuning_compose.compose(
-            base=source,
-            layout=lt_layout,
-            blobs=lt_payloads,
-            configuration=configuration,
-            scalar_table=scalar_table,
+def _verify_base_endpoints(
+    source: bytes,
+    lt_layout: live_tuning_layout.Layout,
+    endpoints: _BaseEndpoints,
+    source_name: str,
+) -> None:
+    if lt_layout.standalone_can:
+        if endpoints.map_layout is None or endpoints.map_payloads is None:
+            raise PatchError(f"{source_name}: missing Map Switching base endpoints")
+        _require_mscf_base_endpoints(
+            source,
+            endpoints.map_layout,
+            endpoints.map_payloads,
+            lt_layout,
+            source_name,
         )
-        patched = bytes(rom_checksums.recalculate(composed.data, checksum_layout))
-        output_verification = rom_checksums.require_valid(
-            patched, checksum_layout, "Live Tuning output"
-        )
-    except (rom_checksums.ChecksumError, ValueError) as error:
-        raise PatchError(str(error)) from error
+        return
+    if (
+        endpoints.telemetry_layout is None
+        or endpoints.telemetry_payloads is None
+        or endpoints.ri_layout is None
+        or endpoints.ri_payloads is None
+    ):
+        raise PatchError(f"{source_name}: missing legacy base endpoints")
+    ri_hook_addresses = {hook.address for hook in endpoints.ri_layout.hooks}
+    _require_telemetry_base_endpoints(
+        source,
+        endpoints.telemetry_layout,
+        endpoints.telemetry_payloads,
+        ri_hook_addresses,
+        source_name,
+    )
+    _require_ri_base_endpoints(
+        source,
+        endpoints.ri_layout,
+        endpoints.ri_payloads,
+        source_name,
+    )
 
+
+def _verify_final_output(
+    source: bytes,
+    composed: live_tuning_compose.Composition,
+    patched: bytes,
+    lt_layout: live_tuning_layout.Layout,
+    checksum_layout: rom_checksums.ChecksumLayout,
+) -> tuple[int, int, int]:
     permitted, checksum_offsets = _final_write_offsets(lt_layout, checksum_layout)
     changed = byte_diff.diff_offsets(source, patched)
     outside = changed - permitted
@@ -316,6 +370,69 @@ def patch_image(
         raise PatchError("final Live Tuning configuration differs")
     if patched[lt_layout.scalar_table.start : lt_layout.scalar_table.end] != composed.scalar_table:
         raise PatchError("final Live Tuning scalar table differs")
+    return len(changed), len(permitted), len(changed & checksum_offsets)
+
+
+def patch_image(  # noqa: PLR0913
+    image_bytes: bytes | bytearray,
+    *,
+    configuration: bytes | live_tuning.LiveTuningConfig | None = None,
+    scalar_table: bytes | tuple[live_tuning.DirectScalarSpec, ...] | None = None,
+    layout: live_tuning_layout.Layout | None = None,
+    blobs: dict[str, bytes] | None = None,
+    telemetry_layout: can_telemetry_layout.Layout | None = None,
+    telemetry_payloads: dict[str, bytes] | None = None,
+    ri_layout: rotational_idle_layout.Layout | None = None,
+    ri_payloads: dict[str, bytes] | None = None,
+    map_layout: map_switching_layout.Layout | None = None,
+    map_payloads: dict[str, bytes] | None = None,
+    require_base_endpoints: bool = True,
+    source_name: str = "<memory>",
+    expected_source_sha256: str | None = None,
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+) -> PatchResult:
+    lt_layout = layout or live_tuning_layout.load_layout()
+    resolved_checksum = _resolve_checksum_layout(lt_layout, checksum_layout)
+    overrides = _BaseEndpoints(
+        map_layout=map_layout,
+        map_payloads=map_payloads,
+        telemetry_layout=telemetry_layout,
+        telemetry_payloads=telemetry_payloads,
+        ri_layout=ri_layout,
+        ri_payloads=ri_payloads,
+    )
+    try:
+        lt_payloads = _resolve_lt_payloads(lt_layout, blobs)
+        endpoints = (
+            _resolve_base_endpoints(lt_layout, overrides) if require_base_endpoints else None
+        )
+    except (KeyError, OSError, ValueError) as error:
+        raise PatchError(str(error)) from error
+
+    source, source_digest, source_verification = _validate_source_image(
+        image_bytes, resolved_checksum, source_name, expected_source_sha256
+    )
+    if endpoints is not None:
+        _verify_base_endpoints(source, lt_layout, endpoints, source_name)
+
+    try:
+        composed = live_tuning_compose.compose(
+            base=source,
+            layout=lt_layout,
+            blobs=lt_payloads,
+            configuration=configuration,
+            scalar_table=scalar_table,
+        )
+        patched = bytes(rom_checksums.recalculate(composed.data, resolved_checksum))
+        output_verification = rom_checksums.require_valid(
+            patched, resolved_checksum, "Live Tuning output"
+        )
+    except (rom_checksums.ChecksumError, ValueError) as error:
+        raise PatchError(str(error)) from error
+
+    final_changed_bytes, permitted_write_bytes, checksum_changed_bytes = _verify_final_output(
+        source, composed, patched, lt_layout, resolved_checksum
+    )
 
     return PatchResult(
         data=patched,
@@ -327,9 +444,9 @@ def patch_image(
         source_checksums=source_verification.stored,
         output_checksums=output_verification.stored,
         composition_changed_bytes=composed.changed_bytes,
-        final_changed_bytes=len(changed),
-        permitted_write_bytes=len(permitted),
-        checksum_changed_bytes=len(changed & checksum_offsets),
+        final_changed_bytes=final_changed_bytes,
+        permitted_write_bytes=permitted_write_bytes,
+        checksum_changed_bytes=checksum_changed_bytes,
         instruction_count=composed.instruction_count,
         code_entry_count=composed.code_entry_count,
         hook_count=composed.hook_count,

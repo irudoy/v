@@ -12,9 +12,12 @@ the monitor instructions, and the calibration transfer of the ROM builder.
 from __future__ import annotations
 
 import csv
-import json
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 import pytest
 
@@ -141,14 +144,15 @@ IMAGES = [site[0] for site in SITES]
 
 def _layouts() -> dict[str, str]:
     families = tomllib.loads(HOMOLOGY_PATH.read_text(encoding="utf-8"))["family"]
-    layouts = {}
+    layouts: dict[str, str] = {}
     for family in families.values():
-        for layout, image in family.get("layouts", {}).items():
-            layouts[image] = layout
+        layouts.update(
+            {str(image): str(layout) for layout, image in family.get("layouts", {}).items()}
+        )
         if family.get("same_address_inheritance"):
             (layout,) = family["layouts"]
             for member in family["members"]:
-                layouts.setdefault(member, layout)
+                layouts.setdefault(str(member), str(layout))
     return layouts
 
 
@@ -165,7 +169,7 @@ def _patched(data: bytes, changes: dict[int, int]) -> bytes:
 
 
 def _image(image: str, state: str | None = None) -> bytes:
-    data = romkit.load(image).data
+    data = bytes(romkit.load(image).data)
     if state is None:
         return data
     return _patched(data, {_site(image)[2]: STATES[state]})
@@ -409,9 +413,9 @@ def test_dtc_group_byte_and_the_monitors_that_read_it() -> None:
     assert any("P1564" in row for row in rows)
 
 
-def _resolve_json_roms(pack_raw: dict) -> dict[str, dict]:
+def _resolve_json_roms(pack_raw: dict[str, Any]) -> dict[str, dict[str, Any]]:
     by_id = {rom["rom_id"]["xmlid"]: rom for rom in pack_raw["roms"]}
-    resolved: dict[str, dict] = {}
+    resolved: dict[str, dict[str, Any]] = {}
     for xmlid, entry in by_id.items():
         base_id = entry.get("inherits_tables_from")
         if base_id is not None:
@@ -421,7 +425,9 @@ def _resolve_json_roms(pack_raw: dict) -> dict[str, dict]:
     return resolved
 
 
-def _json_switches(pack_by_rom: dict, image: str) -> list[dict]:
+def _json_switches(
+    pack_by_rom: Mapping[str, Mapping[Any, Any]], image: str
+) -> list[dict[str, Any]]:
     return [
         table
         for table in pack_by_rom[image]["tables"]

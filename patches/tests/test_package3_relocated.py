@@ -43,6 +43,7 @@ def test_package3_no_thunk_layout_and_hooks_match_matrix(rom):
     assert ee.config.start == e_start and ee.config.end == e_start + 0x10
     assert cf.ram.start == cr_start and cf.ram.size == 32
     assert ee.ram.start == er_start and ee.ram.size == 64
+    assert layout.ram.extension is not None
     assert layout.ram.extension.start == cr_start
     assert layout.ram.extension.end == er_start + 64
     assert layout.claimed_rom_extensions[0].start == c_start
@@ -50,7 +51,7 @@ def test_package3_no_thunk_layout_and_hooks_match_matrix(rom):
     assert layout.claimed_rom_extensions[1].start == e_start
     assert layout.claimed_rom_extensions[1].end == e_end
 
-    # Direct startup_wrapper in C+0x5C0..C+0x620 and cruise_free_menu in C+0x620..C+0x800 (no thunk).
+    # Direct startup_wrapper in C+0x5C0..C+0x620 and cruise_free_menu in C+0x620..C+0x800.
     sw = code["startup_wrapper"]
     assert sw.entry == c_start + 0x5C0
     assert sw.span.start == c_start + 0x5C0
@@ -85,6 +86,7 @@ def test_8mfk_feedback_uses_fixed_0x2a_payload_offset_and_preserving_mil(
     fb = target.map_layout.feedback
     assert fb.payload_offset == 0x2A
     assert fb.status_byte_address == expected_status
+    assert target.map_layout.cruise_free is not None
     assert target.map_layout.cruise_free.mil_byte_address == expected_mil
 
     engine_src = target.map_layout.source_text_by_unit["cruise_feedback_engine"]
@@ -121,6 +123,7 @@ def test_relocated_feedback_validator_rejects_stock_clearing_mil_block():
 def test_stock_profile_rejects_warm_pr_substituted_for_cold_pr():
     profile = rom_address_profiles.profile_for_rom("JK78C")
     stock = runtime_targets.load_runtime_target("JK78C").stock_image.data
+    assert profile.eeprom_persistence is not None
     bad_ee = replace(
         profile.eeprom_persistence,
         startup_cold_return_pc=profile.eeprom_persistence.startup_warm_return_pc,

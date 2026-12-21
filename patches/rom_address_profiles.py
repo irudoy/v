@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Load and verify exact stock-address profiles for relocated runtimes.
 
 The registry has no implicit ROM selection. A caller must request one exact
@@ -12,33 +11,25 @@ import argparse
 import sys
 import tomllib
 from dataclasses import replace
-from functools import cache, lru_cache
+from functools import cache
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry_layout, can_telemetry_profile, map_switching_layout
-from patches._rom_address_profiles_parse import (
-    _address_table,
-    _capabilities,
-    _cruise_free_profile,
-    _diagnostics,
-    _eeprom_persistence_profile,
-    _extra_storage,
-    _hooks,
-    _ignition_state_storage,
-    _parse_profile,
-    _profile_fields,
-    _require_table,
-    _sint,
-    _telemetry_source_keys,
-    _telemetry_unavailable,
-    _uint,
-    _unreferenced_routine,
+from patches import (  # noqa: E402
+    can_telemetry_layout,
+    can_telemetry_profile,
+    map_switching_layout,
 )
-from patches._rom_address_profiles_schema import (
+from patches._rom_address_profiles_parse import (  # noqa: E402
+    _address_table,
+    _parse_profile,
+    _require_table,
+)
+from patches._rom_address_profiles_schema import (  # noqa: E402
     CAN_COMPLETION_VARIANTS,
     CAN_HOOK_KEYS,
     CAN_SYMBOL_KEYS_BY_VARIANT,
@@ -97,21 +88,12 @@ from patches._rom_address_profiles_schema import (
     HookBinding,
     IgnitionStateStorage,
 )
-from patches._rom_address_profiles_stock import (
-    _read_u32,
-    _validate_unreferenced_routine,
-    validate_stock_profile,
-)
-from patches._rom_address_profiles_structure import (
-    _map_family_sources,
-    _rebased,
-    _validate_can_bindings,
-    _validate_extra_storage,
-    _validate_ignition_state_storage,
-    _validate_map_bindings,
-    _validate_structure,
-)
-from tools import rom_homology
+from patches._rom_address_profiles_stock import validate_stock_profile  # noqa: E402
+from patches._rom_address_profiles_structure import _validate_structure  # noqa: E402
+from tools import rom_homology  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 __all__ = [
     "CAN_COMPLETION_VARIANTS",
@@ -184,9 +166,18 @@ __all__ = [
     "validate_stock_profile",
 ]
 
+_INHERITED_CAN_OVERRIDE_KEYS = frozenset(
+    {
+        "mailbox_data",
+        "mailbox_index",
+        "mailbox_mask",
+        "mailbox_record_address",
+    }
+)
+
 
 @cache
-def load_registry(path=DEFAULT_REGISTRY):
+def load_registry(path: Path | str = DEFAULT_REGISTRY) -> dict[str, AddressProfile]:
     """Load all exact profiles without selecting a default ROM."""
     path = Path(path)
     try:
@@ -199,17 +190,38 @@ def load_registry(path=DEFAULT_REGISTRY):
     return parse_registry(document, str(path))
 
 
-def parse_registry(document, source):
+def _apply_inheritance(
+    rom: str,
+    row: dict[str, object],
+    base_profile: AddressProfile,
+    context: str,
+) -> AddressProfile:
+    if "can_symbols" not in row:
+        return replace(base_profile, rom=rom)
+    overrides = dict(
+        _address_table(
+            row["can_symbols"],
+            _INHERITED_CAN_OVERRIDE_KEYS,
+            f"{context}.can_symbols",
+        )
+    )
+    merged_can = tuple((key, overrides.get(key, value)) for key, value in base_profile.can_symbols)
+    profile = replace(base_profile, rom=rom, can_symbols=merged_can)
+    _validate_structure(profile)
+    return profile
+
+
+def parse_registry(document: object, source: str) -> dict[str, AddressProfile]:
     """Parse an explicit current projection without using the file-load cache."""
-    _require_table(document, {"schema_version", "profile"}, source)
-    if document["schema_version"] != 2:
+    root = _require_table(document, {"schema_version", "profile"}, source)
+    if root["schema_version"] != 2:
         raise AddressProfileError(f"{source}: unsupported schema_version")
-    rows = document["profile"]
+    rows = root["profile"]
     if not isinstance(rows, dict) or not rows:
         raise AddressProfileError(f"{source}: no exact profiles")
-    profiles = {}
+    profiles: dict[str, AddressProfile] = {}
 
-    def resolve(rom, stack=()):
+    def resolve(rom: str, stack: tuple[str, ...] = ()) -> AddressProfile:
         if rom in profiles:
             return profiles[rom]
         if rom not in rows:
@@ -223,30 +235,7 @@ def parse_registry(document, source):
             base_rom = row["inherits"]
             if not isinstance(base_rom, str) or not base_rom:
                 raise AddressProfileError(f"{context}.inherits: expected a ROM label")
-            base_profile = resolve(base_rom, (*stack, rom))
-            if "can_symbols" in row:
-                override_keys = frozenset(
-                    {
-                        "mailbox_data",
-                        "mailbox_index",
-                        "mailbox_mask",
-                        "mailbox_record_address",
-                    }
-                )
-                overrides = dict(
-                    _address_table(
-                        row["can_symbols"],
-                        override_keys,
-                        f"{context}.can_symbols",
-                    )
-                )
-                merged_can = tuple(
-                    (key, overrides.get(key, value)) for key, value in base_profile.can_symbols
-                )
-                profile = replace(base_profile, rom=rom, can_symbols=merged_can)
-                _validate_structure(profile)
-            else:
-                profile = replace(base_profile, rom=rom)
+            profile = _apply_inheritance(rom, row, resolve(base_rom, (*stack, rom)), context)
         else:
             profile = _parse_profile(rom, row, context)
         profiles[rom] = profile
@@ -257,7 +246,7 @@ def parse_registry(document, source):
     return profiles
 
 
-def profile_for_rom(rom, path=DEFAULT_REGISTRY):
+def profile_for_rom(rom: str, path: Path | str = DEFAULT_REGISTRY) -> AddressProfile:
     """Return one explicitly selected profile or reject the ROM label."""
     if not isinstance(rom, str) or not rom:
         raise AddressProfileError("an exact ROM label is required")
@@ -268,13 +257,19 @@ def profile_for_rom(rom, path=DEFAULT_REGISTRY):
         raise AddressProfileError(f"no runtime address profile is registered for {rom}") from error
 
 
-def validate_all_stock_profiles(path=DEFAULT_REGISTRY):
+def validate_all_stock_profiles(path: Path | str = DEFAULT_REGISTRY) -> dict[str, AddressProfile]:
     """Verify the registry, ROM identities, family membership, and anchors."""
     profiles = load_registry(Path(path))
     images = rom_homology.load_images()
     _settings, families, _relationships = rom_homology.load_homology()
     rom_homology.validate_families(images, families)
-    family_by_rom = {rom: key for key, row in families.items() for rom in row["members"]}
+    family_by_rom: dict[str, str] = {}
+    for key, row in families.items():
+        members = row["members"]
+        if isinstance(members, (list, tuple)):
+            for rom_name in members:
+                if isinstance(rom_name, str):
+                    family_by_rom[rom_name] = key
     for rom, profile in profiles.items():
         if rom not in images:
             raise AddressProfileError(f"{rom}: stock image is not registered")
@@ -286,7 +281,7 @@ def validate_all_stock_profiles(path=DEFAULT_REGISTRY):
     return profiles
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="verify all profiles")
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Compose the validated JK08A Launch Control (LCCF v1) stage for the ROM builder.
 
 Applies all 13 SH-2E units, 8 hook words, 12 diagnostic DID pointers, one
@@ -15,13 +14,17 @@ import tomllib
 from dataclasses import dataclass
 from itertools import chain
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import apply_map_switching as map_runtime
-from patches import (
+from patches import apply_map_switching as map_runtime  # noqa: E402
+from patches import (  # noqa: E402
     byte_diff,
     launch_control,
     launch_control_assembly,
@@ -29,27 +32,36 @@ from patches import (
     launch_control_layout,
     rom_checksums,
 )
-from patches import jk08a_checksums as canonical_checksums
-from patches import map_switching_compose as map_composer
-from patches import map_switching_layout as map_layout_model
+from patches import jk08a_checksums as canonical_checksums  # noqa: E402
+from patches import map_switching_compose as map_composer  # noqa: E402
+from patches import map_switching_layout as map_layout_model  # noqa: E402
 
 HARDWARE_RESULTS_PATH = Path(__file__).with_name("hardware-results.toml")
+
+
+def _extract_base_digest(data: dict[str, object]) -> str:
+    map_switching = data["map_switching"]
+    if not isinstance(map_switching, dict):
+        raise TypeError("map_switching table must be a mapping")
+    stages = [
+        stage
+        for stage in map_switching["stages"]
+        if isinstance(stage, dict) and stage.get("use") == "rolling_launch_base"
+    ]
+    if len(stages) != 1:
+        raise KeyError("one map-switching stage with use rolling_launch_base")
+    value = stages[0]["sha256"]
+    if not isinstance(value, str):
+        raise TypeError("sha256 must be a string")
+    return value
 
 
 def _load_base_digest() -> str:
     try:
         data = tomllib.loads(HARDWARE_RESULTS_PATH.read_text(encoding="utf-8"))
-        stages = [
-            stage
-            for stage in data["map_switching"]["stages"]
-            if stage.get("use") == "rolling_launch_base"
-        ]
-        if len(stages) != 1:
-            raise KeyError("one map-switching stage with use rolling_launch_base")
-        value = stages[0]["sha256"]
+        return _extract_base_digest(data)
     except (OSError, KeyError, TypeError, tomllib.TOMLDecodeError) as error:
         raise RuntimeError(f"cannot load {HARDWARE_RESULTS_PATH}: {error}") from error
-    return value
 
 
 LOCKED_MAP_SWITCHING_SOURCE_SHA256 = _load_base_digest()
@@ -82,14 +94,22 @@ def sha256(data: bytes) -> str:
 
 
 def md5(data: bytes) -> str:
-    return hashlib.md5(data).hexdigest()
+    return hashlib.md5(data, usedforsecurity=False).hexdigest()
 
 
 def _read_integer(data: bytes, address: int, width: int, byte_order: str) -> int:
-    return int.from_bytes(data[address : address + width], byte_order)
+    if byte_order not in ("big", "little"):
+        raise PatchError(f"unsupported byte order {byte_order!r}")
+    order: Literal["big", "little"] = "big" if byte_order == "big" else "little"
+    return int.from_bytes(data[address : address + width], order)
 
 
-def _require_map_switching_endpoint(source, layout, payloads, context):
+def _require_map_switching_endpoint(
+    source: bytes,
+    layout: map_layout_model.Layout,
+    payloads: Mapping[str, bytes],
+    context: str,
+) -> None:
     for unit in layout.assembly_units:
         actual = source[unit.span.start : unit.span.end]
         expected = map_composer.endpoint_unit_bytes(layout, payloads, unit)
@@ -104,7 +124,7 @@ def _require_map_switching_endpoint(source, layout, payloads, context):
             )
 
 
-def _require_launch_base(source, layout: launch_control_layout.Layout, context: str):
+def _require_launch_base(source: bytes, layout: launch_control_layout.Layout, context: str) -> None:
     for span in layout.claimed_rom_ranges:
         erased = bytes([0xFF]) * span.size
         actual = source[span.start : span.end]
@@ -123,7 +143,9 @@ def _require_launch_base(source, layout: launch_control_layout.Layout, context: 
             raise PatchError(f"{context}: DID {item.did:#06x} pointer is occupied")
 
 
-def _validate_calibration(calibration):
+def _validate_calibration(
+    calibration: launch_control.Calibration,
+) -> tuple[launch_control.Calibration, bytes]:
     if not isinstance(calibration, launch_control.Calibration):
         raise PatchError("calibration must be a Launch Control Calibration")
     if not calibration.is_valid():
@@ -134,7 +156,10 @@ def _validate_calibration(calibration):
     return calibration, configuration
 
 
-def _final_write_offsets(layout: launch_control_layout.Layout, checksum_layout=None):
+def _final_write_offsets(
+    layout: launch_control_layout.Layout,
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+) -> tuple[set[int], set[int]]:
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     composition = set(
         chain.from_iterable(
@@ -149,43 +174,37 @@ def _final_write_offsets(layout: launch_control_layout.Layout, checksum_layout=N
     return composition | checksum, checksum
 
 
-def patch_image(
-    source,
-    *,
-    calibration,
-    efficiency,
-    map_layout=None,
-    rolling_layout=None,
-    launch_layout=None,
-    map_payloads=None,
-    rolling_payloads=None,
-    launch_payloads=None,
-    source_name="<memory>",
-    expected_source_sha256=LOCKED_MAP_SWITCHING_SOURCE_SHA256,
-    checksum_layout=None,
-) -> PatchResult:
-    """Return one checksum-valid Launch Control image after strict checks."""
-    map_layout = map_layout or map_layout_model.load_layout()
-    layout = launch_layout or rolling_layout or launch_control_layout.load_layout()
-    checksum_layout = checksum_layout or canonical_checksums.LAYOUT
+def _load_validated_payloads(
+    map_layout: map_layout_model.Layout,
+    layout: launch_control_layout.Layout,
+    map_payloads: Mapping[str, bytes] | None,
+    blobs: Mapping[str, bytes] | None,
+) -> tuple[dict[str, bytes], dict[str, bytes]]:
     try:
-        map_payloads = map_payloads or map_runtime.load_payloads(map_layout)
-        blobs = launch_payloads or rolling_payloads or launch_control_assembly.load_payloads(layout)
+        resolved_map = map_payloads or map_runtime.load_payloads(map_layout)
+        resolved_blobs = blobs or launch_control_assembly.load_payloads(layout)
     except (OSError, ValueError, map_runtime.PatchError) as error:
         raise PatchError(str(error)) from error
 
-    if set(map_payloads) != set(map_layout.assembly_unit_by_key):
+    if set(resolved_map) != set(map_layout.assembly_unit_by_key):
         raise PatchError("map-switching payload set differs from layout")
     try:
-        map_payloads = {
-            unit.key: map_layout_model.validate_assembled_blob(unit, map_payloads[unit.key])
+        checked_map = {
+            unit.key: map_layout_model.validate_assembled_blob(unit, resolved_map[unit.key])
             for unit in map_layout.assembly_units
         }
-        blobs = launch_control_compose._validated_blobs(layout, blobs)
+        checked_blobs = launch_control_compose.validated_blobs(layout, resolved_blobs)
     except (OSError, ValueError) as error:
         raise PatchError(str(error)) from error
+    return checked_map, checked_blobs
 
-    source = bytes(source)
+
+def _validate_source_image(
+    source: bytes,
+    checksum_layout: rom_checksums.ChecksumLayout,
+    source_name: str,
+    expected_source_sha256: str | None,
+) -> tuple[str, rom_checksums.ChecksumValues]:
     if len(source) != checksum_layout.rom_size:
         raise PatchError(
             f"{source_name}: source has {len(source)} bytes, expected {checksum_layout.rom_size}"
@@ -199,19 +218,69 @@ def patch_image(
         source_verification = rom_checksums.require_valid(source, checksum_layout, source_name)
     except rom_checksums.ChecksumError as error:
         raise PatchError(str(error)) from error
+    return source_digest, source_verification.stored
 
-    _require_map_switching_endpoint(source, map_layout, map_payloads, source_name)
-    _require_launch_base(source, layout, source_name)
+
+def _verify_patched_output(
+    source: bytes,
+    composed: bytes,
+    patched: bytes,
+    layout: launch_control_layout.Layout,
+    checksum_layout: rom_checksums.ChecksumLayout,
+) -> tuple[int, int, int]:
+    permitted, checksum_offsets = _final_write_offsets(layout, checksum_layout)
+    changed = byte_diff.diff_offsets(source, patched)
+    outside = changed - permitted
+    if outside:
+        raise PatchError(f"final image changes undeclared source byte at {min(outside):#x}")
+    outside_checksum = byte_diff.diff_offsets(composed, patched) - checksum_offsets
+    if outside_checksum:
+        raise PatchError(
+            f"checksum recalculation changed payload byte at {min(outside_checksum):#x}"
+        )
+    return len(changed), len(permitted), len(changed & checksum_offsets)
+
+
+def patch_image(  # noqa: PLR0913
+    source: bytes | bytearray,
+    *,
+    calibration: launch_control.Calibration,
+    efficiency: bytes | bytearray | launch_control.EfficiencyTable,
+    map_layout: map_layout_model.Layout | None = None,
+    rolling_layout: launch_control_layout.Layout | None = None,
+    launch_layout: launch_control_layout.Layout | None = None,
+    map_payloads: Mapping[str, bytes] | None = None,
+    rolling_payloads: Mapping[str, bytes] | None = None,
+    launch_payloads: Mapping[str, bytes] | None = None,
+    source_name: str = "<memory>",
+    expected_source_sha256: str | None = LOCKED_MAP_SWITCHING_SOURCE_SHA256,
+    checksum_layout: rom_checksums.ChecksumLayout | None = None,
+) -> PatchResult:
+    """Return one checksum-valid Launch Control image after strict checks."""
+    map_layout = map_layout or map_layout_model.load_layout()
+    layout = launch_layout or rolling_layout or launch_control_layout.load_layout()
+    checksum_layout = checksum_layout or canonical_checksums.LAYOUT
+    checked_map, blobs = _load_validated_payloads(
+        map_layout, layout, map_payloads, launch_payloads or rolling_payloads
+    )
+
+    source_bytes = bytes(source)
+    source_digest, source_checksums = _validate_source_image(
+        source_bytes, checksum_layout, source_name, expected_source_sha256
+    )
+
+    _require_map_switching_endpoint(source_bytes, map_layout, checked_map, source_name)
+    _require_launch_base(source_bytes, layout, source_name)
     calibration, configuration = _validate_calibration(calibration)
     try:
-        eff_bytes = launch_control_compose._validate_efficiency(layout, efficiency)
+        eff_bytes = launch_control_compose.validate_efficiency(layout, efficiency)
     except (TypeError, ValueError) as error:
         raise PatchError(f"Launch Control efficiency table is invalid: {error}") from error
 
     try:
         comp = launch_control_compose.compose(
             layout=layout,
-            base=source,
+            base=source_bytes,
             blobs=blobs,
             configuration=configuration,
             efficiency=eff_bytes,
@@ -224,16 +293,9 @@ def patch_image(
     except (rom_checksums.ChecksumError, ValueError) as error:
         raise PatchError(str(error)) from error
 
-    permitted, checksum_offsets = _final_write_offsets(layout, checksum_layout)
-    changed = byte_diff.diff_offsets(source, patched)
-    outside = changed - permitted
-    if outside:
-        raise PatchError(f"final image changes undeclared source byte at {min(outside):#x}")
-    outside_checksum = byte_diff.diff_offsets(comp.data, patched) - checksum_offsets
-    if outside_checksum:
-        raise PatchError(
-            f"checksum recalculation changed payload byte at {min(outside_checksum):#x}"
-        )
+    final_changed_bytes, permitted_write_bytes, checksum_changed_bytes = _verify_patched_output(
+        source_bytes, comp.data, patched, layout, checksum_layout
+    )
     if patched[layout.configuration.start : layout.configuration.end] != configuration:
         raise PatchError("final Launch Control configuration differs")
     if patched[layout.efficiency.start : layout.efficiency.end] != eff_bytes:
@@ -245,12 +307,12 @@ def patch_image(
         efficiency=eff_bytes,
         source_sha256=source_digest,
         output_sha256=sha256(patched),
-        source_checksums=source_verification.stored,
+        source_checksums=source_checksums,
         output_checksums=output_verification.stored,
         composition_changed_bytes=comp.changed_bytes,
-        final_changed_bytes=len(changed),
-        permitted_write_bytes=len(permitted),
-        checksum_changed_bytes=len(changed & checksum_offsets),
+        final_changed_bytes=final_changed_bytes,
+        permitted_write_bytes=permitted_write_bytes,
+        checksum_changed_bytes=checksum_changed_bytes,
         instruction_count=comp.instruction_count,
         code_entry_count=comp.code_entry_count,
         diagnostic_count=comp.diagnostic_count,

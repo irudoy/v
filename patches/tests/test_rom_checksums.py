@@ -216,9 +216,11 @@ class RomChecksumsTest(unittest.TestCase):
             rom_checksums.calculate_values(fixed, layout),
         )
         for check in (rom_checksums.require_valid, rom_checksums.recalculate):
-            with self.subTest(check=check.__name__):
-                with self.assertRaisesRegex(rom_checksums.ChecksumError, "bytes below 0x8200"):
-                    check(edited, layout)
+            with (
+                self.subTest(check=check.__name__),
+                self.assertRaisesRegex(rom_checksums.ChecksumError, "bytes below 0x8200"),
+            ):
+                check(edited, layout)
 
     def test_1pn5a_cluster_reproduces_checksums_and_stock_prefixes(self):
         cases = (
@@ -684,7 +686,7 @@ class RomChecksumsTest(unittest.TestCase):
                 permitted = rom_checksums.checksum_byte_offsets(layout)
                 actual = {
                     offset
-                    for offset, (before, after) in enumerate(zip(changed, fixed))
+                    for offset, (before, after) in enumerate(zip(changed, fixed, strict=True))
                     if before != after
                 }
                 self.assertLessEqual(actual, permitted)

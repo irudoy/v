@@ -457,7 +457,7 @@ def test_1me3b_model_16k_pool_bounds_limiter_edge_cases_and_reverts():
     assert _reply(model, proto.build_scalar_revert(9))[1] == proto.Status.OK
     assert model.ms_limiter_shadow[4:36] == model.ms_fuel_cut_curves[0]
 
-    # LT_SCALAR_REVERT(0xFF) restores direct scalars 0..6 and all 1ME3B MSCF limiters, stays unlocked.
+    # LT_SCALAR_REVERT(0xFF) restores scalars 0..6 and all 1ME3B MSCF limiters, stays unlocked.
     model.active_map_slot = 3
     assert _reply(model, proto.build_scalar_set(0, 0, 0x5555, width=2))[1] == proto.Status.OK
     assert _reply(model, proto.build_scalar_set(1, 0, 0x88, width=1))[1] == proto.Status.OK

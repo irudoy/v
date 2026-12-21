@@ -4,6 +4,8 @@
 supported ROM, its family, or its layout; cases that name no ROM still run.
 """
 
+from typing import cast
+
 from patches import runtime_targets
 from tools import rom_homology
 
@@ -22,8 +24,8 @@ def rom_names():
     _settings, families, _relationships = rom_homology.load_homology()
     names = {}
     for family, declaration in families.items():
-        layouts = declaration.get("layouts", {})
-        for rom in declaration["members"]:
+        layouts = cast("dict[str, str]", declaration.get("layouts", {}))
+        for rom in cast("list[str]", declaration["members"]):
             if rom not in runtime_targets.SUPPORTED_ROMS:
                 continue
             own = [key for key, owner in layouts.items() if owner == rom]

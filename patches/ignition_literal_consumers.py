@@ -5,7 +5,15 @@ or exclude arbitrary computed consumers. Literal coverage must not depend on
 classifying the earlier coordinator as unreachable.
 """
 
+from __future__ import annotations
+
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Collection, Iterable, Iterator
+
+    from patches._rom_address_profiles_schema import AddressProfile
 
 ROM = "1ME3B"
 LOOKUP = 0x00029BA8
@@ -33,11 +41,11 @@ class Consumer:
     stack_store: int | None = None
 
     @property
-    def end(self):
+    def end(self) -> int:
         return self.call + 4
 
     @property
-    def start(self):
+    def start(self) -> int:
         return self.load - 6 if self.first_axis_load is None else self.first_axis_load
 
 
@@ -245,20 +253,20 @@ class LiteralConsumerError(ValueError):
     """The image or a declaration changes a required lookup-call operand."""
 
 
-def binding_for_rom(rom):
+def binding_for_rom(rom: str) -> IgnitionBinding:
     try:
         return BINDINGS[rom]
     except KeyError as error:
         raise LiteralConsumerError(f"{rom}: no exact ignition lookup consumer binding") from error
 
 
-def _word(data, address, size=2):
+def _word(data: bytes, address: int, size: int = 2) -> int:
     if type(address) is not int or address < 0 or address + size > len(data):
         raise LiteralConsumerError("ignition lookup consumer is outside the image")
     return int.from_bytes(data[address : address + size], "big")
 
 
-def _require_long_load(data, address, register, literal):
+def _require_long_load(data: bytes, address: int, register: int, literal: int) -> None:
     displacement = literal - ((address & ~3) + 4)
     if displacement % 4 or not 0 <= displacement <= 1020:
         raise LiteralConsumerError("ignition lookup consumer has an invalid PC-relative operand")
@@ -269,7 +277,12 @@ def _require_long_load(data, address, register, literal):
         )
 
 
-def _require_call(data, consumer, axes, stack_r7_displacement=0):
+def _require_call(
+    data: bytes,
+    consumer: Consumer,
+    axes: tuple[int, int],
+    stack_r7_displacement: int = 0,
+) -> None:
     _require_long_load(data, consumer.load, consumer.register, consumer.literal)
     _require_long_load(data, consumer.load - 2, 4, consumer.table_pool)
     _require_long_load(data, consumer.load - 4, 5, consumer.second_axis_pool)
@@ -312,17 +325,17 @@ def _require_call(data, consumer, axes, stack_r7_displacement=0):
         )
 
 
-def require_consumers(data, rom=ROM):
+def require_consumers(data: bytes | bytearray | memoryview, rom: str = ROM) -> None:
     """Bind declared call operands; grant no reachability or execution verdict."""
-    data = bytes(data)
+    raw = bytes(data)
     binding = binding_for_rom(rom)
-    _require_lookup_words(data, binding.literals, binding.lookup)
+    _require_lookup_words(raw, binding.literals, binding.lookup)
     for consumer in binding.consumers:
-        _require_call(data, consumer, binding.axes, binding.stack_r7_displacement)
-    _require_literal_loads(data, binding.literals, binding.consumers)
+        _require_call(raw, consumer, binding.axes, binding.stack_r7_displacement)
+    _require_literal_loads(raw, binding.literals, binding.consumers)
 
 
-def _require_lookup_words(data, literals, lookup):
+def _require_lookup_words(data: bytes, literals: Iterable[int], lookup: int) -> None:
     for literal in literals:
         if _word(data, literal, 4) != lookup:
             raise LiteralConsumerError(
@@ -330,9 +343,11 @@ def _require_lookup_words(data, literals, lookup):
             )
 
 
-def _require_literal_loads(data, literals, consumers):
+def _require_literal_loads(
+    data: bytes, literals: Collection[int], consumers: Iterable[Consumer]
+) -> None:
     # The encoding inventory is independent of instruction-boundary recovery.
-    found = []
+    found: list[tuple[int, int, int]] = []
     for address in range(0, len(data) - 1, 2):
         word = _word(data, address)
         if word >> 12 == 0xD:
@@ -355,7 +370,7 @@ def _require_literal_loads(data, literals, consumers):
         )
 
 
-def require_hooks(profile, adapter_entry):
+def require_hooks(profile: AddressProfile, adapter_entry: int) -> None:
     """Require every declared site to redirect to the same existing adapter."""
     binding = binding_for_rom(profile.rom)
     hooks = tuple(hook for hook in profile.map_hooks if hook.key.startswith("ignition_lookup_"))
@@ -372,14 +387,57 @@ def require_hooks(profile, adapter_entry):
         )
 
 
-def paired_state_loads(data, bases, hook_sites, rom=ROM):
+def _collect_state_base_loads(
+    data: bytes, base: int, hook_sites: Collection[int]
+) -> list[tuple[int, int, int, int, int]]:
+    sites = tuple(_aligned_literal_sites(data, base))
+    if not sites:
+        raise LiteralConsumerError("ignition state-family base has no literal site")
+    found: list[tuple[int, int, int, int, int]] = []
+    for site in sites:
+        loaders = [
+            pc
+            for pc in range(max(0, site - 1024), site, 2)
+            if (word := _word(data, pc)) >> 12 == 0xD and (pc & ~3) + 4 + (word & 255) * 4 == site
+        ]
+        if not loaders:
+            raise LiteralConsumerError(
+                "ignition state-family base lacks its declared PC-relative consumer"
+            )
+        for pc in loaders:
+            if _word(data, pc) >> 8 != 0xD4:
+                raise LiteralConsumerError(
+                    "ignition state-family base is not the lookup R4 argument"
+                )
+            word = _word(data, pc + 2)
+            lookup_site = ((pc + 2) & ~3) + 4 + (word & 255) * 4
+            register = word >> 8 & 15
+            if (
+                word >> 12 != 0xD
+                or lookup_site not in hook_sites
+                or _word(data, pc + 4) != 0x400B | register << 8
+                or _word(data, pc + 6) != 0x677D
+            ):
+                raise LiteralConsumerError(
+                    "ignition state-family consumer bypasses its declared lookup hook"
+                )
+            found.append((base, site, pc, lookup_site, pc + 4))
+    return found
+
+
+def paired_state_loads(
+    data: bytes | bytearray | memoryview,
+    bases: Collection[int],
+    hook_sites: Collection[int],
+    rom: str = ROM,
+) -> tuple[tuple[int, int, int, int, int], ...]:
     """Bind each encoded state-base load to an explicit hooked lookup load.
 
     Multiple copies of a family base are allowed when each has this positive
     operand relation. No region address supplies an exemption. The caller
     separately binds stock identity, hook replacement and executable coverage.
     """
-    data = bytes(data)
+    raw = bytes(data)
     binding = binding_for_rom(rom)
     if (
         tuple(sorted(bases)) != tuple(sorted(binding.state_bases))
@@ -388,56 +446,26 @@ def paired_state_loads(data, bases, hook_sites, rom=ROM):
         raise LiteralConsumerError(
             "ignition state lookup coverage changes its exact bases or hook sites"
         )
-    _require_lookup_words(data, hook_sites, binding.state_lookup)
+    _require_lookup_words(raw, hook_sites, binding.state_lookup)
     for consumer in binding.state_consumers:
-        _require_call(data, consumer, binding.state_axes)
+        _require_call(raw, consumer, binding.state_axes)
     if binding.reference_consumers:
         for consumer in binding.reference_consumers:
-            _require_call(data, consumer, binding.reference_axes)
+            _require_call(raw, consumer, binding.reference_axes)
         literals = set(hook_sites) | {row.literal for row in binding.reference_consumers}
-        stock_sites = set(_aligned_literal_sites(data, binding.state_lookup))
+        stock_sites = set(_aligned_literal_sites(raw, binding.state_lookup))
         if stock_sites != literals:
             raise LiteralConsumerError("ignition state lookup changes its stock literal inventory")
         _require_literal_loads(
-            data, literals, (*binding.state_consumers, *binding.reference_consumers)
+            raw, literals, (*binding.state_consumers, *binding.reference_consumers)
         )
-    found = []
+    found: list[tuple[int, int, int, int, int]] = []
     for base in bases:
-        sites = tuple(_aligned_literal_sites(data, base))
-        for site in sites:
-            loaders = []
-            for pc in range(max(0, site - 1024), site, 2):
-                word = _word(data, pc)
-                if word >> 12 == 0xD and (pc & ~3) + 4 + (word & 255) * 4 == site:
-                    loaders.append(pc)
-            if not loaders:
-                raise LiteralConsumerError(
-                    "ignition state-family base lacks its declared PC-relative consumer"
-                )
-            for pc in loaders:
-                if _word(data, pc) >> 8 != 0xD4:
-                    raise LiteralConsumerError(
-                        "ignition state-family base is not the lookup R4 argument"
-                    )
-                word = _word(data, pc + 2)
-                lookup_site = ((pc + 2) & ~3) + 4 + (word & 255) * 4
-                register = word >> 8 & 15
-                if (
-                    word >> 12 != 0xD
-                    or lookup_site not in hook_sites
-                    or _word(data, pc + 4) != 0x400B | register << 8
-                    or _word(data, pc + 6) != 0x677D
-                ):
-                    raise LiteralConsumerError(
-                        "ignition state-family consumer bypasses its declared lookup hook"
-                    )
-                found.append((base, site, pc, lookup_site, pc + 4))
-        if not sites:
-            raise LiteralConsumerError("ignition state-family base has no literal site")
+        found.extend(_collect_state_base_loads(raw, base, hook_sites))
     return tuple(found)
 
 
-def _aligned_literal_sites(data, value):
+def _aligned_literal_sites(data: bytes, value: int) -> Iterator[int]:
     needle = value.to_bytes(4, "big")
     position = data.find(needle)
     while position != -1:
@@ -446,7 +474,7 @@ def _aligned_literal_sites(data, value):
         position = data.find(needle, position + 1)
 
 
-def require_state_hooks(profile, adapter_entry):
+def require_state_hooks(profile: AddressProfile, adapter_entry: int) -> None:
     """Bind both state lookup pointers without excluding the earlier region."""
     binding = binding_for_rom(profile.rom)
     keys = ("ignition_state_lookup", "ignition_state_lookup_earlier")

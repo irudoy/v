@@ -4,13 +4,18 @@ from __future__ import annotations
 
 import hashlib
 import json
+import subprocess
 import zipfile
-from types import SimpleNamespace
+from typing import TYPE_CHECKING
 
 import pytest
 
 from patches import flash_kit
 from patches.tests.test_preflash import COMMIT, RUN_URL, Runner, built, edited, map_edits
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from pathlib import Path
 
 
 def test_build_flash_kit_from_previous_image_in_one_pass(tmp_path):
@@ -64,7 +69,15 @@ def test_build_flash_kit_downloads_release_assets(tmp_path):
     base_runner = Runner()
     commands = []
 
-    def runner(command, **kwargs):
+    def runner(
+        args: Sequence[str],
+        *,
+        cwd: Path | None = None,
+        capture_output: bool = False,
+        text: bool = False,
+        check: bool = False,
+    ) -> subprocess.CompletedProcess[str]:
+        command = list(args)
         commands.append(command)
         if command[:3] == ["gh", "release", "download"]:
             out_dir = command[command.index("--dir") + 1]
@@ -99,8 +112,8 @@ def test_build_flash_kit_downloads_release_assets(tmp_path):
                 ):
                     (tmp_path / "_dummy").write_bytes(b"studio-bin")
                     (tmp_path / "_dummy").replace(f"{out_dir}/{fname}")
-            return SimpleNamespace(returncode=0, stdout="", stderr="")
-        return base_runner(command, **kwargs)
+            return subprocess.CompletedProcess(command, 0, "", "")
+        return base_runner(command, cwd=cwd, capture_output=capture_output, text=text, check=check)
 
     kit_dir = tmp_path / "kit-release"
     rc = flash_kit.main(
@@ -175,7 +188,15 @@ def test_build_flash_kit_packages_json_defs_for_exact_code_sibling(tmp_path):
     assert list((kit_dir / "defs").iterdir()) == [kit_dir / "defs" / "rom-defs"]
 
     # Release download fails closed if defs/rom-defs/index.json is absent from vq-defs-*.zip.
-    def missing_json_runner(command, **kwargs):
+    def missing_json_runner(
+        args: Sequence[str],
+        *,
+        cwd: Path | None = None,
+        capture_output: bool = False,
+        text: bool = False,
+        check: bool = False,
+    ) -> subprocess.CompletedProcess[str]:
+        command = list(args)
         if command[:3] == ["gh", "release", "download"]:
             out_dir = command[command.index("--dir") + 1]
             if "vq-defs-*.zip" in command:
@@ -188,8 +209,8 @@ def test_build_flash_kit_packages_json_defs_for_exact_code_sibling(tmp_path):
                 dummy = tmp_path / "_dummy"
                 dummy.write_bytes(b"plugin-zip")
                 dummy.replace(f"{out_dir}/nulz-plugin-vq-v1.0.0.zip")
-            return SimpleNamespace(returncode=0, stdout="", stderr="")
-        return Runner()(command, **kwargs)
+            return subprocess.CompletedProcess(command, 0, "", "")
+        return Runner()(command, cwd=cwd, capture_output=capture_output, text=text, check=check)
 
     with pytest.raises(flash_kit.FlashKitError, match="missing defs/rom-defs/index.json"):
         flash_kit.build_flash_kit(

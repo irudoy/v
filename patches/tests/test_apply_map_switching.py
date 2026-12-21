@@ -73,7 +73,9 @@ class ApplyMapSwitchingTest(unittest.TestCase):
         permitted.update(checksums.checksum_byte_offsets())
         changed_outside = {
             offset
-            for offset, (source, output) in enumerate(zip(self.tuned, self.result.data))
+            for offset, (source, output) in enumerate(
+                zip(self.tuned, self.result.data, strict=True)
+            )
             if source != output and offset not in permitted
         }
         self.assertEqual(changed_outside, set())
@@ -178,11 +180,12 @@ class ApplyMapSwitchingTest(unittest.TestCase):
                 patcher.write_output(output, self.result.data)
 
     def test_default_output_path_is_adjacent_and_non_destructive(self):
-        source = Path("/tmp/example.bin")
-        self.assertEqual(
-            patcher.default_output_path(source),
-            Path("/tmp/example-map-switching.bin"),
-        )
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "example.bin"
+            self.assertEqual(
+                patcher.default_output_path(source),
+                Path(directory) / "example-map-switching.bin",
+            )
 
     def test_each_cli_refuses_foreign_md5_before_publishing_a_rom(self):
         rolling_result = apply_launch_control.patch_image(
@@ -254,7 +257,7 @@ class ArtifactPublicationTest(unittest.TestCase):
                 fsync = os.fsync
                 calls = 0
 
-                def sync(fd):
+                def sync(fd, truncate=truncate, fsync=fsync):
                     nonlocal calls
                     calls += 1
                     if calls == 2:
@@ -263,9 +266,11 @@ class ArtifactPublicationTest(unittest.TestCase):
                         os.ftruncate(fd, 1)
                     fsync(fd)
 
-                with mock.patch.object(patcher.os, "fsync", side_effect=sync):
-                    with self.assertRaises((OSError, patcher.PatchError)):
-                        patcher.write_output_with_md5(output, self.image)
+                with (
+                    mock.patch.object(patcher.os, "fsync", side_effect=sync),
+                    self.assertRaises((OSError, patcher.PatchError)),
+                ):
+                    patcher.write_output_with_md5(output, self.image)
                 self.assertEqual(list(Path(directory).iterdir()), [])
                 self.assertTrue(patcher.write_output_with_md5(output, self.image))
 
@@ -278,14 +283,16 @@ class ArtifactPublicationTest(unittest.TestCase):
                     patcher.write_md5_sidecar(output, self.image)
                 link = os.link
 
-                def publish(source, destination):
+                def publish(source, destination, output=output, link=link):
                     if destination == output:
                         raise OSError("injected publication failure")
                     link(source, destination)
 
-                with mock.patch.object(patcher.os, "link", side_effect=publish):
-                    with self.assertRaisesRegex(OSError, "publication failure"):
-                        patcher.write_output_with_md5(output, self.image)
+                with (
+                    mock.patch.object(patcher.os, "link", side_effect=publish),
+                    self.assertRaisesRegex(OSError, "publication failure"),
+                ):
+                    patcher.write_output_with_md5(output, self.image)
                 self.assertEqual(list(Path(directory).iterdir()), [sidecar] if existing else [])
                 self.assertTrue(patcher.write_output_with_md5(output, self.image))
 
@@ -309,9 +316,11 @@ class ArtifactPublicationTest(unittest.TestCase):
                     output.write_bytes(b"foreign ROM")
                 link(source, destination)
 
-            with mock.patch.object(patcher.os, "link", side_effect=publish):
-                with self.assertRaisesRegex(patcher.PatchError, "artifact differs"):
-                    patcher.write_output_with_md5(output, self.image)
+            with (
+                mock.patch.object(patcher.os, "link", side_effect=publish),
+                self.assertRaisesRegex(patcher.PatchError, "artifact differs"),
+            ):
+                patcher.write_output_with_md5(output, self.image)
             self.assertEqual(list(Path(directory).iterdir()), [output])
             self.assertEqual(output.read_bytes(), b"foreign ROM")
 
@@ -322,7 +331,9 @@ class ArtifactPublicationTest(unittest.TestCase):
                 sidecar = Path(f"{output}.md5")
                 link = os.link
 
-                def publish(source, destination):
+                def publish(
+                    source, destination, output=output, sidecar=sidecar, replace=replace, link=link
+                ):
                     if destination == output:
                         content = sidecar.read_bytes() if replace else b"foreign data"
                         if replace:
@@ -331,9 +342,11 @@ class ArtifactPublicationTest(unittest.TestCase):
                         raise OSError("injected publication failure")
                     link(source, destination)
 
-                with mock.patch.object(patcher.os, "link", side_effect=publish):
-                    with self.assertRaises(OSError):
-                        patcher.write_output_with_md5(output, self.image)
+                with (
+                    mock.patch.object(patcher.os, "link", side_effect=publish),
+                    self.assertRaises(OSError),
+                ):
+                    patcher.write_output_with_md5(output, self.image)
                 self.assertEqual(list(Path(directory).iterdir()), [sidecar])
                 if not replace:
                     self.assertEqual(sidecar.read_bytes(), b"foreign data")
@@ -344,9 +357,11 @@ class ArtifactPublicationTest(unittest.TestCase):
             alias.symlink_to(STOCK.parent, target_is_directory=True)
             for module in (patcher, apply_can_telemetry):
                 for source in (STOCK, alias / STOCK.name):
-                    with self.subTest(module=module.__name__, source=source):
-                        with self.assertRaisesRegex(patcher.PatchError, "explicit --output"):
-                            module.default_output_path(source)
+                    with (
+                        self.subTest(module=module.__name__, source=source),
+                        self.assertRaisesRegex(patcher.PatchError, "explicit --output"),
+                    ):
+                        module.default_output_path(source)
 
 
 if __name__ == "__main__":

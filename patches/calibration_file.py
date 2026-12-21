@@ -15,12 +15,17 @@ repository or to a path that Git ignores.
 from __future__ import annotations
 
 import re
+import shutil
 import subprocess
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from patches import calibration_ranges, runtime_targets
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA_VERSION = 1
@@ -41,7 +46,7 @@ class Element:
     data: bytes
 
     @property
-    def end(self):
+    def end(self) -> int:
         return self.address + len(self.data)
 
 
@@ -54,13 +59,18 @@ class CalibrationFile:
     elements: tuple[Element, ...]
 
 
-def require_local_path(path):
+def require_local_path(path: Path | str) -> Path:
     """Refuse an output path that Git would track inside the repository."""
     path = Path(path).resolve()
     if not path.is_relative_to(ROOT):
         return path
-    result = subprocess.run(
-        ["git", "-C", str(ROOT), "check-ignore", "-q", "--", str(path.relative_to(ROOT))],
+    git_bin = shutil.which("git")
+    if git_bin is None:
+        raise CalibrationFileError(
+            f"{path}: cannot check the Git ignore rules: git executable not found"
+        )
+    result = subprocess.run(  # noqa: S603
+        [git_bin, "-C", str(ROOT), "check-ignore", "-q", "--", str(path.relative_to(ROOT))],
         check=False,
         capture_output=True,
     )
@@ -77,7 +87,7 @@ def require_local_path(path):
     return path
 
 
-def dumps(calibration):
+def dumps(calibration: CalibrationFile) -> str:
     """Return the TOML text of a calibration file."""
     lines = [
         f"schema_version = {SCHEMA_VERSION}",
@@ -100,69 +110,48 @@ def dumps(calibration):
     return "\n".join(lines) + "\n"
 
 
-def _require_keys(table, expected, context, optional=frozenset()):
+def _require_keys(
+    table: object,
+    expected: Iterable[str],
+    context: str,
+    optional: frozenset[str] = frozenset(),
+) -> dict[str, object]:
     if not isinstance(table, dict):
         raise CalibrationFileError(f"{context}: expected a TOML table")
-    missing = sorted(set(expected) - optional - set(table))
-    extra = sorted(set(table) - set(expected))
+    expected_set = set(expected)
+    missing = sorted(expected_set - optional - set(table))
+    extra = sorted(set(table) - expected_set)
     if missing or extra:
         raise CalibrationFileError(f"{context}: fields differ; missing={missing}; extra={extra}")
+    result: dict[str, object] = {key: value for key, value in table.items() if isinstance(key, str)}
+    return result
 
 
-def _require_sha256(value, context):
+def _require_sha256(value: object, context: str) -> str:
     if not isinstance(value, str) or not SHA256.fullmatch(value):
         raise CalibrationFileError(f"{context}: expected a SHA-256 digest")
     return value
 
 
-def loads(text, context):
-    """Parse and validate a calibration file against its calibration ranges."""
-    try:
-        raw = tomllib.loads(text)
-    except tomllib.TOMLDecodeError as error:
-        raise CalibrationFileError(f"{context}: {error}") from error
-    _require_keys(raw, ROOT_KEYS, context, optional=frozenset(("element",)))
-    if type(raw["schema_version"]) is not int or raw["schema_version"] != SCHEMA_VERSION:
-        raise CalibrationFileError(
-            f"{context}: unsupported calibration schema {raw['schema_version']!r}"
-        )
-    rom = raw["rom"]
-    if rom not in runtime_targets.SUPPORTED_ROMS:
-        raise CalibrationFileError(f"{context}: unsupported ROM {rom!r}")
-    stock_sha256 = _require_sha256(raw["stock_sha256"], f"{context}: stock_sha256")
-
-    _require_keys(raw["source"], SOURCE_KEYS, f"{context} [source]")
-    source = tuple(
-        (key, raw["source"][key])
-        for key in ("sha256", "map_switching", "rolling_launch", "can_telemetry")
-    )
-    _require_sha256(raw["source"]["sha256"], f"{context}: source.sha256")
-    for key, value in source[1:]:
-        if not isinstance(value, str) or not value:
-            raise CalibrationFileError(f"{context}: source.{key} must be a string")
-
-    _require_keys(
-        raw["settings"],
-        SETTING_COMPONENTS,
-        f"{context} [settings]",
-        optional=frozenset(SETTING_COMPONENTS),
-    )
-    settings = tuple(
-        (key, _require_sha256(raw["settings"][key], f"{context}: settings.{key}"))
-        for key in SETTING_COMPONENTS
-        if key in raw["settings"]
-    )
-
+def _parse_elements(raw_elements: object, rom: str, context: str) -> tuple[Element, ...]:
+    if not isinstance(raw_elements, list):
+        raise CalibrationFileError(f"{context}: element must be a list of tables")
     ranges = calibration_ranges.load(rom)
-    elements = []
-    for index, item in enumerate(raw.get("element", [])):
+    elements: list[Element] = []
+    for index, item in enumerate(raw_elements):
         label = f"{context}: element {index}"
-        _require_keys(item, ELEMENT_KEYS, label)
-        address, size, data = item["address"], item["size"], item["data"]
-        if type(address) is not int or type(size) is not int or size <= 0:
+        entry = _require_keys(item, ELEMENT_KEYS, label)
+        address, size, raw_data = entry["address"], entry["size"], entry["data"]
+        if (
+            not isinstance(address, int)
+            or type(address) is not int
+            or not isinstance(size, int)
+            or type(size) is not int
+            or size <= 0
+        ):
             raise CalibrationFileError(f"{label}: invalid address or size")
         try:
-            data = bytes.fromhex(data) if isinstance(data, str) else None
+            data = bytes.fromhex(raw_data) if isinstance(raw_data, str) else None
         except ValueError:
             data = None
         if data is None or len(data) != size:
@@ -178,16 +167,60 @@ def loads(text, context):
                 f"{label} at {address:#x} overlaps or precedes the previous element"
             )
         elements.append(element)
+    return tuple(elements)
+
+
+def loads(text: str, context: str) -> CalibrationFile:
+    """Parse and validate a calibration file against its calibration ranges."""
+    try:
+        raw = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        raise CalibrationFileError(f"{context}: {error}") from error
+    raw_table = _require_keys(raw, ROOT_KEYS, context, optional=frozenset(("element",)))
+    if (
+        type(raw_table["schema_version"]) is not int
+        or raw_table["schema_version"] != SCHEMA_VERSION
+    ):
+        raise CalibrationFileError(
+            f"{context}: unsupported calibration schema {raw_table['schema_version']!r}"
+        )
+    rom = raw_table["rom"]
+    if not isinstance(rom, str) or rom not in runtime_targets.SUPPORTED_ROMS:
+        raise CalibrationFileError(f"{context}: unsupported ROM {rom!r}")
+    stock_sha256 = _require_sha256(raw_table["stock_sha256"], f"{context}: stock_sha256")
+
+    source_table = _require_keys(raw_table["source"], SOURCE_KEYS, f"{context} [source]")
+    source_sha = _require_sha256(source_table["sha256"], f"{context}: source.sha256")
+    source_pairs: list[tuple[str, str]] = [("sha256", source_sha)]
+    for key in ("map_switching", "rolling_launch", "can_telemetry"):
+        value = source_table[key]
+        if not isinstance(value, str) or not value:
+            raise CalibrationFileError(f"{context}: source.{key} must be a string")
+        source_pairs.append((key, value))
+
+    settings_table = _require_keys(
+        raw_table["settings"],
+        SETTING_COMPONENTS,
+        f"{context} [settings]",
+        optional=frozenset(SETTING_COMPONENTS),
+    )
+    settings = tuple(
+        (key, _require_sha256(settings_table[key], f"{context}: settings.{key}"))
+        for key in SETTING_COMPONENTS
+        if key in settings_table
+    )
+
+    elements = _parse_elements(raw_table.get("element", []), rom, context)
     return CalibrationFile(
         rom=rom,
         stock_sha256=stock_sha256,
-        source=source,
+        source=tuple(source_pairs),
         settings=settings,
-        elements=tuple(elements),
+        elements=elements,
     )
 
 
-def load(path):
+def load(path: Path | str) -> CalibrationFile:
     path = Path(path)
     try:
         text = path.read_text(encoding="utf-8")

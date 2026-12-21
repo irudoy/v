@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import sys
 from dataclasses import dataclass
+from typing import Literal
 
 from patches import map_switching_layout, runtime_targets
 from patches._runtime_endpoints_legacy import (
@@ -26,25 +27,99 @@ from patches._runtime_endpoints_legacy import (
     PRE_ISC_FREEZE_STOCK_HOOKS,
 )
 
+__all__ = [
+    "BOUNDED_SPEED_CONTROLLER_SHA256",
+    "CRUISE_FREE_HOOK_KEYS",
+    "CRUISE_FREE_UNIT_KEYS",
+    "EEPROM_HOOK_KEYS",
+    "EEPROM_UNIT_KEYS",
+    "ERASED_FEEDBACK_ARBITER_SHA256",
+    "ERASED_FUEL_CUT_WRAPPER_SHA256",
+    "ERASED_ISC_FREEZE_SHA256",
+    "ERASED_RPM_CEILING_SHA256",
+    "ERASED_SPARK_CUT_SHA256",
+    "ERASED_SPEED_CONTROLLER_SHA256",
+    "ERASED_TRIM_SHA256",
+    "EXACT_ENDPOINT_ADDRESSES",
+    "FUEL_CUT_WRAPPER_ROLLING_HOOK_VALUES",
+    "FUEL_SHADOW_ROLLING_HOOK_VALUES",
+    "FUEL_SHADOW_WRAPPERS_SHA256",
+    "GUARDED_SPEED_CONTROLLER_SHA256",
+    "HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM",
+    "HISTORICAL_FEEDBACK_ENGINE_SHA256",
+    "HISTORICAL_FEEDBACK_FRAME_COUNTS",
+    "HISTORICAL_JK08A_CRUISE_FREE_PAIRS",
+    "HISTORICAL_MODE_NAMES",
+    "HISTORICAL_ROLLING_DIDS",
+    "HISTORICAL_ROLLING_ENDPOINTS",
+    "HISTORICAL_ROTATIONAL_IDLE_ENDPOINTS",
+    "HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS",
+    "LEGACY_JK08A_MAP_UNITS_SHA256",
+    "LEGACY_PRE_EEPROM_STARTUP_WRAPPER_SHA256",
+    "LIVE_TUNING_LOWER_LAYER_HOOK_KEYS",
+    "LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS",
+    "PRE_FEEDBACK_ROLLING_HOOK_VALUES",
+    "PRE_ISC_FREEZE_STOCK_HOOKS",
+    "SCHEMA_2_SPEED_CONTROLLER_SHA256",
+    "SPARK_CUT_ROLLING_DIDS",
+    "SPARK_CUT_ROLLING_HOOK_VALUES",
+    "TELEMETRY_LOWER_ROLLING_STATES",
+    "ByteOrder",
+    "Classification",
+    "EndpointAddresses",
+    "EndpointDid",
+    "EndpointError",
+    "EndpointHook",
+    "EndpointUnit",
+    "RollingEndpointSignature",
+    "historical_endpoint",
+    "historical_endpoints",
+    "historical_write_offsets",
+    "read_integer",
+    "sha256",
+]
+
+ByteOrder = Literal["little", "big"]
+
 
 class EndpointError(ValueError):
     """Raised when an image holds a partial or unknown runtime state."""
 
 
-def sha256(data):
+def _byte_order(value: str) -> ByteOrder:
+    if value == "big":
+        return "big"
+    if value == "little":
+        return "little"
+    raise EndpointError(f"unsupported byte_order {value!r}")
+
+
+def sha256(data: bytes | bytearray | memoryview) -> str:
     return hashlib.sha256(bytes(data)).hexdigest()
 
 
-def read_integer(data, address, width, byte_order="big"):
-    return int.from_bytes(data[address : address + width], byte_order)
+def read_integer(
+    data: bytes | bytearray | memoryview,
+    address: int,
+    width: int,
+    byte_order: str = "big",
+) -> int:
+    return int.from_bytes(data[address : address + width], _byte_order(byte_order))
 
 
-def _erased(source, span):
+def _erased(
+    source: bytes | bytearray | memoryview,
+    span: map_switching_layout.AddressRange,
+) -> bool:
     return source[span.start : span.end] == bytes([0xFF]) * span.size
 
 
-def _expected_pointer_table(layout, family):
-    return b"".join(address.to_bytes(4, layout.byte_order) for address in family.all_slot_addresses)
+def _expected_pointer_table(
+    layout: map_switching_layout.Layout,
+    family: map_switching_layout.Family,
+) -> bytes:
+    order = _byte_order(layout.byte_order)
+    return b"".join(address.to_bytes(4, order) for address in family.all_slot_addresses)
 
 
 @dataclass(frozen=True)
@@ -153,17 +228,17 @@ class RollingEndpointSignature:
     addresses: EndpointAddresses = EXACT_ENDPOINT_ADDRESSES
 
     @property
-    def units(self):
+    def units(self) -> tuple[EndpointUnit, ...]:
         spans = {key: (start, end) for key, start, end in self.addresses.unit_spans}
         return tuple(EndpointUnit(key, *spans[key], digest) for key, digest in self.unit_sha256)
 
     @property
-    def hooks(self):
+    def hooks(self) -> tuple[EndpointHook, ...]:
         words = {key: (address, width) for key, address, width in self.addresses.hook_words}
         return tuple(EndpointHook(key, *words[key], value) for key, value in self.hook_values)
 
     @property
-    def dids(self):
+    def dids(self) -> tuple[EndpointDid, ...]:
         published = HISTORICAL_ROLLING_DIDS if self.published_dids is None else self.published_dids
         return tuple(
             EndpointDid(did, pointer, target)
@@ -172,7 +247,7 @@ class RollingEndpointSignature:
         )
 
     @property
-    def record(self):
+    def record(self) -> map_switching_layout.AddressRange:
         """Return the span of the endpoint's configuration record."""
         for schema, start, size in self.addresses.record_spans:
             if schema == self.configuration_schema_version:
@@ -183,7 +258,7 @@ class RollingEndpointSignature:
             f"internal historical Rolling Launch endpoint {self.key!r} has no record span"
         )
 
-    def write_ranges(self):
+    def write_ranges(self) -> tuple[map_switching_layout.AddressRange, ...]:
         """Return every span that the endpoint writes or keeps erased."""
         ranges = [
             map_switching_layout.AddressRange(unit.start, unit.end, f"unit.{unit.key}")
@@ -204,7 +279,7 @@ class RollingEndpointSignature:
         ranges.append(self.record)
         return tuple(sorted(ranges, key=lambda item: (item.start, item.end)))
 
-    def write_offsets(self):
+    def write_offsets(self) -> frozenset[int]:
         return frozenset(
             offset for item in self.write_ranges() for offset in range(item.start, item.end)
         )
@@ -602,14 +677,16 @@ class Classification:
     live_tuning: str = "absent"
 
 
-def _active_rolling_endpoints():
+def _active_rolling_endpoints() -> tuple[RollingEndpointSignature, ...]:
     facade = sys.modules.get("patches.runtime_endpoints")
     if facade is not None:
-        return facade.HISTORICAL_ROLLING_ENDPOINTS
+        endpoints = getattr(facade, "HISTORICAL_ROLLING_ENDPOINTS", None)
+        if isinstance(endpoints, tuple):
+            return tuple(item for item in endpoints if isinstance(item, RollingEndpointSignature))
     return HISTORICAL_ROLLING_ENDPOINTS
 
 
-def historical_endpoint(key):
+def historical_endpoint(key: str) -> RollingEndpointSignature:
     """Return the registered historical Rolling Launch endpoint of a key."""
     for endpoint in _active_rolling_endpoints():
         if endpoint.key == key:
@@ -617,21 +694,21 @@ def historical_endpoint(key):
     raise EndpointError(f"unknown historical Rolling Launch endpoint {key!r}")
 
 
-def historical_endpoints(rom):
+def historical_endpoints(rom: str) -> tuple[RollingEndpointSignature, ...]:
     """Return the registered historical Rolling Launch endpoints of a ROM."""
     return tuple(endpoint for endpoint in _active_rolling_endpoints() if rom in endpoint.roms)
 
 
-def _historical_rolling_offsets(rom):
+def _historical_rolling_offsets(rom: str) -> frozenset[int]:
     """Return every offset that a registered historical Rolling Launch
     endpoint of the ROM writes or keeps erased."""
-    offsets = set()
+    offsets: set[int] = set()
     for endpoint in historical_endpoints(rom):
         offsets |= endpoint.write_offsets()
     return frozenset(offsets)
 
 
-def historical_write_offsets(rom):
+def historical_write_offsets(rom: str) -> frozenset[int]:
     """Return every offset that a registered historical Rolling Launch
     endpoint of the ROM writes or keeps erased."""
     return _historical_rolling_offsets(rom)

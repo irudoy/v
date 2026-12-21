@@ -1,5 +1,6 @@
 import unittest
 from dataclasses import replace
+from typing import Any
 
 from patches import map_switching_cruise_free as cf
 
@@ -16,48 +17,48 @@ MOVING = cf.StationaryState(
 
 
 def menu_step(state, **overrides):
-    inputs = dict(
-        active_index=0,
-        current_code=cf.BUTTON_CANCEL,
-        previous_code=cf.BUTTON_CANCEL,
-        feedback_active=False,
-        stationary=STATIONARY,
-        port_ready=True,
-        hcan1_ready=True,
-        app1=151,
-        app2=151,
-        config=cf.DEFAULT_CONFIG,
-    )
+    inputs: dict[str, Any] = {
+        "active_index": 0,
+        "current_code": cf.BUTTON_CANCEL,
+        "previous_code": cf.BUTTON_CANCEL,
+        "feedback_active": False,
+        "stationary": STATIONARY,
+        "port_ready": True,
+        "hcan1_ready": True,
+        "app1": 151,
+        "app2": 151,
+        "config": cf.DEFAULT_CONFIG,
+    }
     inputs.update(overrides)
     return cf.advance_stationary_menu(state, **inputs)
 
 
 def brake_app_step(state, *, app=151, **overrides):
-    inputs = dict(
-        active_index=0,
-        stationary=STATIONARY,
-        port_ready=True,
-        hcan1_ready=True,
-        rpm_fine=0,
-        rpm_coarse=0,
-        brake_held=True,
-        app1=app,
-        app2=app,
-        config=cf.DEFAULT_CONFIG,
-    )
+    inputs: dict[str, Any] = {
+        "active_index": 0,
+        "stationary": STATIONARY,
+        "port_ready": True,
+        "hcan1_ready": True,
+        "rpm_fine": 0,
+        "rpm_coarse": 0,
+        "brake_held": True,
+        "app1": app,
+        "app2": app,
+        "config": cf.DEFAULT_CONFIG,
+    }
     inputs.update(overrides)
     return cf.advance_cruise_free(state, **inputs)
 
 
 def tach_step(state, **overrides):
-    inputs = dict(
-        stationary=STATIONARY,
-        port_ready=True,
-        hcan1_ready=True,
-        rpm_fine=0,
-        rpm_coarse=0,
-        config=cf.DEFAULT_CONFIG,
-    )
+    inputs: dict[str, Any] = {
+        "stationary": STATIONARY,
+        "port_ready": True,
+        "hcan1_ready": True,
+        "rpm_fine": 0,
+        "rpm_coarse": 0,
+        "config": cf.DEFAULT_CONFIG,
+    }
     inputs.update(overrides)
     return cf.tach_wire_word(state, **inputs)
 
@@ -143,7 +144,11 @@ class CruiseFreeModelTest(unittest.TestCase):
         runtime = cf.CruiseFreeRuntime()
 
         def receive(runtime, *, raw_speed=0, new_frame=True, **overrides):
-            inputs = dict(port_ready=True, hcan1_ready=True, config=cf.DEFAULT_CONFIG)
+            inputs: dict[str, Any] = {
+                "port_ready": True,
+                "hcan1_ready": True,
+                "config": cf.DEFAULT_CONFIG,
+            }
             inputs.update(overrides)
             return runtime.step_stationary(raw_speed=raw_speed, new_frame=new_frame, **inputs)
 
@@ -514,7 +519,7 @@ class CruiseFreeModelTest(unittest.TestCase):
                 active_source=2,
             ),
         )
-        gates = dict(port_ready=True, hcan1_ready=True)
+        gates: dict[str, Any] = {"port_ready": True, "hcan1_ready": True}
         for bad in (None, replace(cf.DEFAULT_CONFIG, age_limit_ticks=0xFF)):
             with self.subTest(config=bad):
                 rx = seeded.step_stationary(new_frame=True, raw_speed=0, config=bad, **gates)

@@ -128,7 +128,7 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
             ),
         ):
             self.assertEqual(
-                [round(a + b, 3) for a, b in zip(result[baseline], theory)],
+                [round(a + b, 3) for a, b in zip(result[baseline], theory, strict=True)],
                 result[planned],
             )
 

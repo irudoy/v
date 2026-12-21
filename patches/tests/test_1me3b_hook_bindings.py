@@ -24,6 +24,7 @@ def test_1me3b_profile_binds_every_declared_lookup_literal():
     target = runtime_targets.load_runtime_target("1ME3B")
     adapter = target.map_layout.code_region_by_key["ignition_adapter"].entry
     ignition_literal_consumers.require_hooks(profile, adapter)
+    assert profile.ignition_state_storage is not None
     ignition_literal_consumers.require_state_hooks(
         profile, profile.ignition_state_storage.adapter.start
     )

@@ -17,8 +17,9 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from dataclasses import dataclass
-from functools import cache, lru_cache
+from functools import cache
 from itertools import chain
+from typing import TYPE_CHECKING
 
 from patches import (
     can_telemetry_compose,
@@ -30,6 +31,9 @@ from patches import (
     rotational_idle_compose,
     runtime_targets,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 WINDOW_START = map_switching_layout.COMPATIBLE_CALIBRATION_START
 WINDOW_END = map_switching_layout.COMPATIBLE_CALIBRATION_END
@@ -45,13 +49,13 @@ class CalibrationRanges:
     checksum_offsets: frozenset[int]
 
     @property
-    def ranges(self):
+    def ranges(self) -> tuple[map_switching_layout.AddressRange, ...]:
         return tuple(sorted(self.window + self.map_copies))
 
-    def offsets(self):
+    def offsets(self) -> frozenset[int]:
         return frozenset(chain.from_iterable(range(item.start, item.end) for item in self.ranges))
 
-    def containing(self, offset):
+    def containing(self, offset: int) -> map_switching_layout.AddressRange | None:
         """Return the calibration range that holds ``offset``, or None."""
         ranges = self.ranges
         index = bisect_right([item.start for item in ranges], offset) - 1
@@ -60,11 +64,11 @@ class CalibrationRanges:
         return None
 
 
-def _offsets(spans):
+def _offsets(spans: Iterable[tuple[int, int]]) -> frozenset[int]:
     return frozenset(chain.from_iterable(range(start, start + size) for start, size in spans))
 
 
-def write_offsets(target):
+def write_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int]:
     """Return every byte that the builder composes for ``target``."""
     ranges = map_switching_compose.composition_write_ranges(target.map_layout)
     if target.rolling_layout is not None:
@@ -78,7 +82,7 @@ def write_offsets(target):
     return _offsets((item.start, item.size) for item in ranges)
 
 
-def stock_pinned_offsets(target):
+def stock_pinned_offsets(target: runtime_targets.RuntimeTarget) -> frozenset[int]:
     """Return the bytes that the build layouts require to hold stock values."""
     map_layout = target.map_layout
     feedback = map_layout.feedback
@@ -136,8 +140,8 @@ def stock_pinned_offsets(target):
     return _offsets(spans)
 
 
-def _runs(offsets):
-    runs = []
+def _runs(offsets: Iterable[int]) -> tuple[map_switching_layout.AddressRange, ...]:
+    runs: list[list[int]] = []
     for offset in sorted(offsets):
         if runs and runs[-1][1] == offset:
             runs[-1][1] = offset + 1
@@ -146,7 +150,9 @@ def _runs(offsets):
     return tuple(map_switching_layout.AddressRange(start, end, WINDOW_KEY) for start, end in runs)
 
 
-def stock_window(checksum_layout):
+def stock_window(
+    checksum_layout: rom_checksums.ChecksumLayout,
+) -> tuple[map_switching_layout.AddressRange, ...]:
     """Return editor storage for a ROM with a stock checksum layout."""
     identity = frozenset(
         range(
@@ -160,7 +166,7 @@ def stock_window(checksum_layout):
     return _runs(offset for offset in range(start, end) if offset not in excluded)
 
 
-def build_ranges(target):
+def build_ranges(target: runtime_targets.RuntimeTarget) -> CalibrationRanges:
     """Return the calibration ranges of one runtime target."""
     writes = write_offsets(target)
     checksums = rom_checksums.checksum_byte_offsets(target.checksum_layout)
@@ -190,6 +196,6 @@ def build_ranges(target):
 
 
 @cache
-def load(rom):
+def load(rom: str) -> CalibrationRanges:
     """Return the calibration ranges of a registered ROM."""
     return build_ranges(runtime_targets.load_runtime_target(rom))

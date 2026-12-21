@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validated ROM, RAM, hook, and reserve model for CAN Telemetry v3 targets."""
 
 from __future__ import annotations
@@ -7,17 +6,42 @@ import hashlib
 import sys
 import tomllib
 from dataclasses import dataclass
-from functools import cache, lru_cache
+from functools import cache
+from itertools import pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal, TypeVar
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable, Mapping
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry, can_telemetry_profile
-from patches import map_switching_layout as common
+from patches import can_telemetry, can_telemetry_profile  # noqa: E402
+from patches import map_switching_layout as common  # noqa: E402
 
 DEFAULT_MANIFEST = Path(__file__).with_name("can-telemetry-layout.toml")
+_T = TypeVar("_T")
+
+_REQUIRED_HOOKS = {
+    "coherent_snapshot_call",
+    "knock_interval_latch",
+    "knock_margin_latch",
+    "startup_state_clear",
+    "hcan1_sle1_vector",
+    "hcan1_primary_init",
+    "hcan1_recovery_init",
+}
+_CANONICAL_HOOKS = {
+    "coherent_snapshot_call": (0x28090, 0x20DFE, 0xD4280),
+    "knock_interval_latch": (0x21A70, 0x493E8, 0xD42B0),
+    "knock_margin_latch": (0x4A9C0, 0x4A238, 0xD4600),
+    "startup_state_clear": (0x27D28, 0xD38A0, 0xD42F0),
+    "hcan1_sle1_vector": (0x203A0, 0xC7914, 0xD4800),
+    "hcan1_primary_init": (0x2D7FC, 0xC338A, 0xD4E10),
+    "hcan1_recovery_init": (0xC3B10, 0xC338A, 0xD4E10),
+}
 
 
 @dataclass(frozen=True)
@@ -59,101 +83,105 @@ class Layout:
     source_literals: tuple[tuple[str, tuple[tuple[str, int], ...]], ...] = ()
 
     @property
-    def code_region_by_key(self):
+    def code_region_by_key(self) -> dict[str, common.CodeRegion]:
         return {item.key: item for item in self.code_regions}
 
     @property
-    def assembly_unit_by_key(self):
+    def assembly_unit_by_key(self) -> dict[str, common.AssemblyUnit]:
         return {item.key: item for item in self.assembly_units}
 
     @property
-    def hook_by_key(self):
+    def hook_by_key(self) -> dict[str, common.Hook]:
         return {item.key: item for item in self.hooks}
 
     @property
-    def assembled_instruction_count(self):
+    def assembled_instruction_count(self) -> int:
         return sum(item.instruction_count for item in self.assembly_units)
 
     @property
-    def assembled_data_bytes(self):
+    def assembled_data_bytes(self) -> int:
         return sum(item.data_bytes for item in self.assembly_units)
 
     @property
-    def source_text_by_unit(self):
+    def source_text_by_unit(self) -> dict[str, str]:
         return dict(self.source_texts)
 
     @property
-    def mailbox_address(self):
+    def mailbox_address(self) -> int:
         return 0xFFFFD900 + self.mailbox_index * 0x20
 
     @property
-    def mailbox_data_address(self):
+    def mailbox_data_address(self) -> int:
         return self.mailbox_address + 8
 
     @property
-    def mailbox_mask(self):
+    def mailbox_mask(self) -> int:
         return 1 << (self.mailbox_index & 15)
 
     @property
-    def mailbox_register_offset(self):
+    def mailbox_register_offset(self) -> int:
         return 0 if self.mailbox_index >= 16 else 2
 
     @property
-    def txpr_address(self):
+    def txpr_address(self) -> int:
         return 0xFFFFD820 + self.mailbox_register_offset
 
     @property
-    def txack_address(self):
+    def txack_address(self) -> int:
         return 0xFFFFD830 + self.mailbox_register_offset
 
     @property
-    def aback_address(self):
+    def aback_address(self) -> int:
         return 0xFFFFD838 + self.mailbox_register_offset
 
     @property
-    def control_mailbox_address(self):
+    def control_mailbox_address(self) -> int:
         return 0xFFFFD900 + self.control_mailbox * 0x20
 
     @property
-    def control_mailbox_mask(self):
+    def control_mailbox_mask(self) -> int:
         return 1 << (self.control_mailbox & 15)
 
     @property
-    def control_register_offset(self):
+    def control_register_offset(self) -> int:
         return 0 if self.control_mailbox >= 16 else 2
 
     @property
-    def control_rxpr_address(self):
+    def control_rxpr_address(self) -> int:
         return 0xFFFFD840 + self.control_register_offset
 
     @property
-    def control_rfpr_address(self):
+    def control_rfpr_address(self) -> int:
         return 0xFFFFD848 + self.control_register_offset
 
     @property
-    def control_mbimr_address(self):
+    def control_mbimr_address(self) -> int:
         return 0xFFFFD850 + self.control_register_offset
 
     @property
-    def control_umsr_address(self):
+    def control_umsr_address(self) -> int:
         return 0xFFFFD858 + self.control_register_offset
 
     @property
-    def source_literal_by_unit(self):
+    def source_literal_by_unit(self) -> dict[str, dict[str, int]]:
         return {key: dict(values) for key, values in self.source_literals}
 
 
-def _require_keys(table, keys, context):
+def _byte_order(value: str) -> Literal["big", "little"]:
+    if value == "big":
+        return "big"
+    if value == "little":
+        return "little"
+    raise ValueError(f"unsupported byte order {value!r}")
+
+
+def _require_keys(table: Mapping[str, object], keys: Iterable[str], context: str) -> None:
     missing = sorted(set(keys) - set(table))
     if missing:
         raise ValueError(f"{context}: missing fields {missing}")
 
 
-def _range(raw, start, end, key):
-    return common.AddressRange(raw[start], raw[end], key)
-
-
-def _sha(value, context):
+def _sha(value: object, context: str) -> None:
     if not isinstance(value, str) or len(value) != 64:
         raise ValueError(f"{context}: expected 64 hexadecimal digits")
     try:
@@ -162,13 +190,13 @@ def _sha(value, context):
         raise ValueError(f"{context}: digest is not hexadecimal") from error
 
 
-def _unique(items, key, context):
+def _unique(items: Iterable[_T], key: Callable[[_T], object], context: str) -> None:
     values = [key(item) for item in items]
     if len(values) != len(set(values)):
         raise ValueError(f"{context}: duplicate values")
 
 
-def load_layout(path=DEFAULT_MANIFEST):
+def load_layout(path: Path | str = DEFAULT_MANIFEST) -> Layout:
     path = Path(path)
     st = path.stat()
     profile_st = can_telemetry_profile.DEFAULT_SOURCE.stat()
@@ -182,7 +210,13 @@ def load_layout(path=DEFAULT_MANIFEST):
 
 
 @cache
-def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size):
+def _load_layout_cached(
+    path: Path,
+    _mtime_ns: int,
+    _size: int,
+    _profile_mtime_ns: int,
+    _profile_size: int,
+) -> Layout:
     with path.open("rb") as source:
         raw = tomllib.load(source)
     _require_keys(
@@ -237,11 +271,15 @@ def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size
         f"{path.name} [ram]",
     )
     ram = RamLayout(
-        proven_free=_range(ram_raw, "proven_free_start", "proven_free_end", "ram.proven_free"),
+        proven_free=common.AddressRange(
+            ram_raw["proven_free_start"], ram_raw["proven_free_end"], "ram.proven_free"
+        ),
         lower_runtime_end=ram_raw["lower_runtime_end"],
-        reservation=_range(ram_raw, "reservation_start", "reservation_end", "ram.reservation"),
-        active=_range(ram_raw, "active_start", "active_end", "ram.active"),
-        future=_range(ram_raw, "future_start", "future_end", "ram.future"),
+        reservation=common.AddressRange(
+            ram_raw["reservation_start"], ram_raw["reservation_end"], "ram.reservation"
+        ),
+        active=common.AddressRange(ram_raw["active_start"], ram_raw["active_end"], "ram.active"),
+        future=common.AddressRange(ram_raw["future_start"], ram_raw["future_end"], "ram.future"),
         state=common.AddressRange(
             ram_raw["state_start"], ram_raw["state_start"] + ram_raw["state_size"], "ram.state"
         ),
@@ -285,9 +323,11 @@ def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size
         source_sha256=raw["source_sha256"],
         base_composition_sha256=raw["base_composition_sha256"],
         expected_composition_sha256=raw["expected_composition_sha256"],
-        free_rom=_range(raw, "free_rom_start", "free_rom_end", "free_rom"),
-        owned_rom=_range(raw, "owned_rom_start", "owned_rom_end", "owned_rom"),
-        reserved_rom=_range(raw, "reserved_rom_start", "reserved_rom_end", "reserved_rom"),
+        free_rom=common.AddressRange(raw["free_rom_start"], raw["free_rom_end"], "free_rom"),
+        owned_rom=common.AddressRange(raw["owned_rom_start"], raw["owned_rom_end"], "owned_rom"),
+        reserved_rom=common.AddressRange(
+            raw["reserved_rom_start"], raw["reserved_rom_end"], "reserved_rom"
+        ),
         configuration=common.AddressRange(
             raw["configuration_address"],
             raw["configuration_address"] + raw["configuration_size"],
@@ -306,7 +346,7 @@ def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size
     return layout
 
 
-def validate_structure(layout):
+def _validate_mailboxes_and_header(layout: Layout) -> None:
     if (
         type(layout.mailbox_index) is not int
         or not 1 <= layout.mailbox_index <= 31
@@ -336,6 +376,9 @@ def validate_structure(layout):
     _sha(layout.source_sha256, "source_sha256")
     _sha(layout.base_composition_sha256, "base_composition_sha256")
     _sha(layout.expected_composition_sha256, "expected_composition_sha256")
+
+
+def _validate_rom_bounds(layout: Layout) -> None:
     if not layout.free_rom.contains(layout.owned_rom):
         raise ValueError("owned ROM lies outside the audited free region")
     if not layout.owned_rom.contains(layout.reserved_rom):
@@ -356,76 +399,75 @@ def validate_structure(layout):
     ):
         raise ValueError("fixed canonical ROM ownership differs")
 
+
+def _validate_unit_regions(
+    unit: common.AssemblyUnit,
+    code: Mapping[str, common.CodeRegion],
+    owned_code: set[str],
+) -> None:
+    regions = [code[key].span for key in unit.code_regions]
+    if unit.key == "tables":
+        if regions or unit.instruction_count != 0:
+            raise ValueError("generated tables unit must contain only data")
+    else:
+        if not regions or regions[0].start != unit.span.start or regions[-1].end != unit.span.end:
+            raise ValueError(f"{unit.key}: code regions do not cover its span")
+        for left, right in pairwise(regions):
+            if left.end != right.start:
+                raise ValueError(f"{unit.key}: code regions are not contiguous")
+    for key in unit.code_regions:
+        if key in owned_code:
+            raise ValueError(f"{unit.key}: code region {key} has multiple owners")
+        owned_code.add(key)
+
+
+def _validate_single_unit(
+    layout: Layout,
+    unit: common.AssemblyUnit,
+    code: Mapping[str, common.CodeRegion],
+    owned_code: set[str],
+) -> None:
+    if not layout.owned_rom.contains(unit.span):
+        raise ValueError(f"{unit.key}: assembly lies outside owned ROM")
+    if unit.span.overlaps(layout.reserved_rom) or unit.span.overlaps(layout.configuration):
+        raise ValueError(f"{unit.key}: assembly overlaps configuration or reserve")
+    if Path(unit.source).name != unit.source or not unit.source.endswith(".s"):
+        raise ValueError(f"{unit.key}: source must be one local .s file")
+    if unit.fill != 0xFF or unit.language != "SuperH:BE:32:SH-2A":
+        raise ValueError(f"{unit.key}: unsupported fill or language")
+    _sha(unit.expected_sha256, f"{unit.key} SHA-256")
+    if unit.instruction_count < 0 or unit.data_bytes < 0:
+        raise ValueError(f"{unit.key}: invalid instruction or data count")
+    _validate_unit_regions(unit, code, owned_code)
+
+
+def _validate_assembly_units(layout: Layout) -> None:
     _unique(layout.code_regions, lambda item: item.key, "code regions")
     _unique(layout.code_regions, lambda item: item.entry, "code entries")
     _unique(layout.assembly_units, lambda item: item.key, "assembly units")
-    _unique(layout.hooks, lambda item: item.key, "hooks")
-    _unique(layout.hooks, lambda item: item.address, "hook addresses")
     code = layout.code_region_by_key
-    owned_code = set()
-    spans = []
+    owned_code: set[str] = set()
+    spans: list[common.AddressRange] = []
     for unit in layout.assembly_units:
-        if not layout.owned_rom.contains(unit.span):
-            raise ValueError(f"{unit.key}: assembly lies outside owned ROM")
-        if unit.span.overlaps(layout.reserved_rom) or unit.span.overlaps(layout.configuration):
-            raise ValueError(f"{unit.key}: assembly overlaps configuration or reserve")
-        if Path(unit.source).name != unit.source or not unit.source.endswith(".s"):
-            raise ValueError(f"{unit.key}: source must be one local .s file")
-        if unit.fill != 0xFF or unit.language != "SuperH:BE:32:SH-2A":
-            raise ValueError(f"{unit.key}: unsupported fill or language")
-        _sha(unit.expected_sha256, f"{unit.key} SHA-256")
-        if unit.instruction_count < 0 or unit.data_bytes < 0:
-            raise ValueError(f"{unit.key}: invalid instruction or data count")
-        regions = [code[key].span for key in unit.code_regions]
-        if unit.key == "tables":
-            if regions or unit.instruction_count != 0:
-                raise ValueError("generated tables unit must contain only data")
-        else:
-            if (
-                not regions
-                or regions[0].start != unit.span.start
-                or regions[-1].end != unit.span.end
-            ):
-                raise ValueError(f"{unit.key}: code regions do not cover its span")
-            for left, right in zip(regions, regions[1:]):
-                if left.end != right.start:
-                    raise ValueError(f"{unit.key}: code regions are not contiguous")
-        for key in unit.code_regions:
-            if key in owned_code:
-                raise ValueError(f"{unit.key}: code region {key} has multiple owners")
-            owned_code.add(key)
+        _validate_single_unit(layout, unit, code, owned_code)
         spans.append(unit.span)
     if owned_code != set(code):
         raise ValueError("not every code region has one assembly owner")
-    active_spans = sorted(spans + [layout.configuration], key=lambda item: item.start)
+    active_spans = sorted([*spans, layout.configuration], key=lambda item: item.start)
     if active_spans[0].start != layout.owned_rom.start:
         raise ValueError("active ROM does not start at the owned boundary")
-    for left, right in zip(active_spans, active_spans[1:]):
+    for left, right in pairwise(active_spans):
         if left.end != right.start:
             raise ValueError("active ROM spans are not contiguous")
     if active_spans[-1].end != layout.reserved_rom.start:
         raise ValueError("canonical active ROM does not end at the reserve")
 
-    required_hooks = {
-        "coherent_snapshot_call",
-        "knock_interval_latch",
-        "knock_margin_latch",
-        "startup_state_clear",
-        "hcan1_sle1_vector",
-        "hcan1_primary_init",
-        "hcan1_recovery_init",
-    }
-    if set(layout.hook_by_key) != required_hooks:
+
+def _validate_hooks(layout: Layout) -> None:
+    _unique(layout.hooks, lambda item: item.key, "hooks")
+    _unique(layout.hooks, lambda item: item.address, "hook addresses")
+    if set(layout.hook_by_key) != _REQUIRED_HOOKS:
         raise ValueError("CAN telemetry hook set differs")
-    canonical_hooks = {
-        "coherent_snapshot_call": (0x28090, 0x20DFE, 0xD4280),
-        "knock_interval_latch": (0x21A70, 0x493E8, 0xD42B0),
-        "knock_margin_latch": (0x4A9C0, 0x4A238, 0xD4600),
-        "startup_state_clear": (0x27D28, 0xD38A0, 0xD42F0),
-        "hcan1_sle1_vector": (0x203A0, 0xC7914, 0xD4800),
-        "hcan1_primary_init": (0x2D7FC, 0xC338A, 0xD4E10),
-        "hcan1_recovery_init": (0xC3B10, 0xC338A, 0xD4E10),
-    }
     entries = {item.entry for item in layout.code_regions}
     for hook in layout.hooks:
         if (
@@ -433,10 +475,12 @@ def validate_structure(layout):
             or hook.width != 4
             or hook.replacement not in entries
             or not hook.purpose
-            or (hook.address, hook.stock, hook.replacement) != canonical_hooks[hook.key]
+            or (hook.address, hook.stock, hook.replacement) != _CANONICAL_HOOKS[hook.key]
         ):
             raise ValueError(f"{hook.key}: canonical hook binding differs")
 
+
+def _validate_ram(layout: Layout) -> None:
     ram = layout.ram
     if not ram.proven_free.contains(ram.reservation):
         raise ValueError("telemetry RAM lies outside the proven free range")
@@ -455,28 +499,40 @@ def validate_structure(layout):
     partitions = (ram.state, ram.bank_a, ram.bank_b, ram.watch)
     if partitions[0].start != ram.active.start or partitions[-1].end != ram.active.end:
         raise ValueError("active RAM partition boundaries differ")
-    for left, right in zip(partitions, partitions[1:]):
+    for left, right in pairwise(partitions):
         if left.end != right.start:
             raise ValueError("active RAM partitions are not contiguous")
     if tuple(item.size for item in partitions) != (32, 72, 72, 0xF0):
         raise ValueError("active RAM partition sizes differ")
 
+
+def _validate_profile_binding(layout: Layout) -> None:
     profile = can_telemetry_profile.load_manifest()
     if (
         profile.table_address != layout.assembly_unit_by_key["tables"].span.start
         or profile.table_end != layout.assembly_unit_by_key["tables"].span.end
         or profile.configuration_address != layout.configuration.start
-        or profile.state_address != ram.state.start
+        or profile.state_address != layout.ram.state.start
     ):
         raise ValueError("wire profile addresses differ from the layout")
 
 
-def validate_base_composition(layout, data):
+def validate_structure(layout: Layout) -> None:
+    _validate_mailboxes_and_header(layout)
+    _validate_rom_bounds(layout)
+    _validate_assembly_units(layout)
+    _validate_hooks(layout)
+    _validate_ram(layout)
+    _validate_profile_binding(layout)
+
+
+def validate_base_composition(layout: Layout, data: bytes | bytearray | memoryview) -> bytes:
     data = bytes(data)
     digest = hashlib.sha256(data).hexdigest()
     if digest != layout.base_composition_sha256:
         raise ValueError(
-            f"base Rolling Launch composition SHA-256 is {digest}, expected {layout.base_composition_sha256}"
+            f"base Rolling Launch composition SHA-256 is {digest}, "
+            f"expected {layout.base_composition_sha256}"
         )
     for unit in layout.assembly_units:
         if data[unit.span.start : unit.span.end] != bytes([0xFF]) * unit.span.size:
@@ -491,19 +547,22 @@ def validate_base_composition(layout, data):
         != bytes([0xFF]) * layout.reserved_rom.size
     ):
         raise ValueError("base telemetry reserve is not erased")
+    order = _byte_order(layout.byte_order)
     for hook in layout.hooks:
-        actual = int.from_bytes(data[hook.address : hook.address + hook.width], layout.byte_order)
+        actual = int.from_bytes(data[hook.address : hook.address + hook.width], order)
         if actual != hook.stock:
             raise ValueError(f"{hook.key}: base hook value is {actual:#x}")
     actual_record = int.from_bytes(
-        data[layout.mailbox_record_address : layout.mailbox_record_address + 4], layout.byte_order
+        data[layout.mailbox_record_address : layout.mailbox_record_address + 4], order
     )
     if actual_record != layout.mailbox_record_stock:
         raise ValueError("base telemetry mailbox record differs")
     return data
 
 
-def validate_assembled_blob(unit, blob):
+def validate_assembled_blob(
+    unit: common.AssemblyUnit, blob: bytes | bytearray | memoryview
+) -> bytes:
     return common.validate_assembled_blob(unit, blob)
 
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build one complete production ROM with every supported firmware runtime.
 
 The CLI detects the exact ROM identity from immutable image bytes by default or
@@ -22,13 +21,15 @@ from __future__ import annotations
 
 import argparse
 import sys
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     apply_can_telemetry,
     apply_launch_control,
     apply_live_tuning,
@@ -36,7 +37,6 @@ from patches import (
     apply_rotational_idle,
     can_telemetry,
     can_telemetry_profile,
-    launch_control,
     live_tuning,
     map_switching_cruise_free,
     map_switching_eeprom,
@@ -44,8 +44,12 @@ from patches import (
     rotational_idle,
     runtime_targets,
 )
-from patches._build_rom_profile import load_profile, parse_profile, profile_text
-from patches._build_rom_types import (
+from patches._build_rom_profile import (  # noqa: E402
+    load_profile,
+    parse_profile,
+    profile_text,
+)
+from patches._build_rom_types import (  # noqa: E402
     AUTO_ROM,
     CANONICAL_ROM,
     DISABLED_PROFILE_NAME,
@@ -76,31 +80,19 @@ from patches._build_rom_types import (
     Profile,
     SeriesContext,
     _component_offsets,
-    _component_ranges,
-    _default_live_tuning_for_scope,
-    _make_live_tuning_for_scope,
-    _parse_enabled_maps,
-    _probe_rom,
-    _range_offsets,
-    _require_exact_keys,
-    _require_integer,
     _require_stock,
-    _rom_probes,
     _series_context,
-    _slot_values,
     _validate_preservation,
     builtin_profile,
+    default_live_tuning_for_scope,
     efficiency_table,
     md5,
     select_rom,
     sha256,
     write_efficiency_table,
 )
-from patches._build_rom_workflows import (
-    _checksum_dict,
+from patches._build_rom_workflows import (  # noqa: E402
     _format_checksums,
-    _runtime_configuration_data,
-    _scan_runtime_magics,
     artifact_contents,
     build_superseded_image,
     default_output_path,
@@ -108,6 +100,11 @@ from patches._build_rom_workflows import (
     upgrade_image,
     write_artifacts,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+_default_live_tuning_for_scope = default_live_tuning_for_scope
 
 __all__ = [
     "AUTO_ROM",
@@ -149,6 +146,7 @@ __all__ = [
     "build_image",
     "build_superseded_image",
     "builtin_profile",
+    "default_live_tuning_for_scope",
     "default_output_path",
     "efficiency_table",
     "load_profile",
@@ -165,23 +163,28 @@ __all__ = [
 ]
 
 
-def build_image(
-    source,
-    *,
-    rom=AUTO_ROM,
-    profile=None,
-    source_name="<memory>",
-):
-    """Build and verify one complete ROM from its registered stock image
-    without writing files."""
-    source = bytes(source)
-    selected_rom, detection = select_rom(source, rom)
-    context = _series_context(selected_rom)
-    try:
-        target = runtime_targets.load_runtime_target(selected_rom)
-    except runtime_targets.RuntimeTargetError as error:
-        raise BuildError(str(error)) from error
-    source_verification = _require_stock(source, source_name, target)
+@dataclass(frozen=True)
+class _StageOutputs:
+    map_stage: bytes
+    rolling_stage: bytes
+    telemetry_stage: bytes
+    rotational_idle_stage: bytes
+    final_data: bytes
+    launch_result: apply_launch_control.PatchResult | None
+    telemetry_result: apply_can_telemetry.PatchResult | None
+    ri_result: apply_rotational_idle.PatchResult | None
+    lt_result: apply_live_tuning.PatchResult | None
+    efficiency_bytes: bytes
+    cruise_free_bytes: bytes
+    eeprom_bytes: bytes
+
+
+def _validate_profile(
+    profile: Profile | None,
+    selected_rom: str,
+    context: SeriesContext,
+    target: runtime_targets.RuntimeTarget,
+) -> Profile:
     if profile is None:
         profile = builtin_profile(context.key)
     if not isinstance(profile, Profile):
@@ -206,6 +209,34 @@ def build_image(
             f"{selected_rom}: Launch Control is unsupported; profile "
             "must leave stationary_enabled_maps and rolling_enabled_maps empty"
         )
+    _validate_profile_extensions(profile, selected_rom, target)
+    return profile
+
+
+def _validate_live_tuning_profile(
+    profile: Profile,
+    selected_rom: str,
+    target: runtime_targets.RuntimeTarget,
+) -> None:
+    if not isinstance(profile.live_tuning, live_tuning.LiveTuningConfig):
+        raise BuildError("profile Live Tuning configuration is invalid")
+    if target.live_tuning_layout is None:
+        if profile.live_tuning_explicit or profile.live_tuning != default_live_tuning_for_scope(
+            selected_rom
+        ):
+            raise BuildError(f"{selected_rom}: Live Tuning settings are not supported on this ROM")
+        return
+    try:
+        live_tuning.require_structural_config_for_rom(selected_rom, profile.live_tuning)
+    except ValueError as error:
+        raise BuildError(f"profile Live Tuning configuration is invalid: {error}") from error
+
+
+def _validate_profile_extensions(
+    profile: Profile,
+    selected_rom: str,
+    target: runtime_targets.RuntimeTarget,
+) -> None:
     if (
         not isinstance(profile.map_switching, map_switching_cruise_free.CruiseFreeConfig)
         or not profile.map_switching.is_valid()
@@ -244,18 +275,23 @@ def build_image(
         and profile.rotational_idle != rotational_idle.Calibration()
     ):
         raise BuildError(f"{selected_rom}: Rotational Idle settings are not supported on this ROM")
-    if not isinstance(profile.live_tuning, live_tuning.LiveTuningConfig):
-        raise BuildError("profile Live Tuning configuration is invalid")
-    if target.live_tuning_layout is None:
-        if profile.live_tuning_explicit or profile.live_tuning != _default_live_tuning_for_scope(
-            selected_rom
-        ):
-            raise BuildError(f"{selected_rom}: Live Tuning settings are not supported on this ROM")
-    else:
-        try:
-            live_tuning.require_structural_config_for_rom(selected_rom, profile.live_tuning)
-        except ValueError as error:
-            raise BuildError(f"profile Live Tuning configuration is invalid: {error}") from error
+    _validate_live_tuning_profile(profile, selected_rom, target)
+
+
+def _compose_stages(
+    source: bytes,
+    target: runtime_targets.RuntimeTarget,
+    profile: Profile,
+    *,
+    source_name: str,
+    selected_rom: str,
+) -> _StageOutputs:
+    map_layout = target.map_layout
+    launch_layout = target.rolling_layout
+    telemetry_layout = target.telemetry_layout
+    ri_layout = target.rotational_idle_layout
+    lt_layout = target.live_tuning_layout
+    checksum_layout = target.checksum_layout
     cruise_free_bytes = (
         profile.map_switching.to_bytes() if map_layout.cruise_free is not None else None
     )
@@ -264,118 +300,156 @@ def build_image(
         if map_layout.eeprom_persistence is not None
         else None
     )
-    launch_layout = target.rolling_layout
-    telemetry_layout = target.telemetry_layout
-    ri_layout = target.rotational_idle_layout
-    lt_layout = target.live_tuning_layout
-    map_payloads = target.map_payloads
-    launch_payloads = target.rolling_payloads
-    telemetry_payloads = target.telemetry_payloads
-    ri_payloads = target.rotational_idle_payloads
-    lt_payloads = target.live_tuning_payloads
-    checksum_layout = target.checksum_layout
+
+    map_result = apply_map_switching.patch_image(
+        source,
+        layout=map_layout,
+        blobs=target.map_payloads,
+        source_name=f"{source_name} {selected_rom}",
+        stock_image=target.stock_image,
+        checksum_layout=checksum_layout,
+        cruise_free_config=cruise_free_bytes,
+        eeprom_config=eeprom_bytes,
+    )
+    map_stage = map_result.data
+
+    launch_result = None
+    efficiency_bytes = b""
+    if launch_layout is not None:
+        # A build starts from the stock image, whose F derives E; a
+        # calibration transfer derives E again from the transferred F.
+        efficiency = efficiency_table(source)
+        efficiency_bytes = efficiency.to_bytes()
+        launch_result = apply_launch_control.patch_image(
+            map_stage,
+            calibration=profile.calibration,
+            efficiency=efficiency,
+            map_layout=map_layout,
+            rolling_layout=launch_layout,
+            map_payloads=target.map_payloads,
+            rolling_payloads=target.rolling_payloads,
+            source_name=f"{source_name} complete map stage",
+            expected_source_sha256=sha256(map_stage),
+            checksum_layout=checksum_layout,
+        )
+        rolling_stage = launch_result.data
+    else:
+        rolling_stage = map_stage
+
+    telemetry_result = None
+    if telemetry_layout is not None:
+        telemetry_result = apply_can_telemetry.patch_image(
+            rolling_stage,
+            configuration=profile.telemetry,
+            telemetry_layout=telemetry_layout,
+            telemetry_payloads=target.telemetry_payloads,
+            launch_layout=launch_layout,
+            launch_payloads=target.rolling_payloads,
+            source_name=f"{source_name} complete lower runtime stage",
+            expected_source_sha256=sha256(rolling_stage),
+            checksum_layout=checksum_layout,
+            require_rolling_endpoint=launch_layout is not None,
+        )
+        telemetry_stage = telemetry_result.data
+    else:
+        telemetry_stage = rolling_stage
+
+    ri_result = None
+    if ri_layout is not None:
+        ri_result = apply_rotational_idle.patch_image(
+            telemetry_stage,
+            calibration=profile.rotational_idle,
+            ri_layout=ri_layout,
+            ri_payloads=target.rotational_idle_payloads,
+            telemetry_layout=telemetry_layout,
+            telemetry_payloads=target.telemetry_payloads,
+            source_name=f"{source_name} complete CAN telemetry stage",
+            expected_source_sha256=sha256(telemetry_stage),
+            checksum_layout=checksum_layout,
+        )
+        rotational_idle_stage = ri_result.data
+    else:
+        rotational_idle_stage = telemetry_stage
+
+    lt_result = None
+    if lt_layout is not None:
+        lt_result = apply_live_tuning.patch_image(
+            rotational_idle_stage,
+            configuration=profile.live_tuning,
+            layout=lt_layout,
+            blobs=target.live_tuning_payloads,
+            telemetry_layout=telemetry_layout,
+            telemetry_payloads=target.telemetry_payloads,
+            ri_layout=ri_layout,
+            ri_payloads=target.rotational_idle_payloads,
+            map_layout=map_layout,
+            map_payloads=target.map_payloads,
+            source_name=(
+                f"{source_name} complete Map Switching stage"
+                if lt_layout.standalone_can
+                else f"{source_name} complete Rotational Idle stage"
+            ),
+            expected_source_sha256=sha256(rotational_idle_stage),
+            checksum_layout=checksum_layout,
+        )
+        final_data = lt_result.data
+    else:
+        final_data = rotational_idle_stage
+
+    return _StageOutputs(
+        map_stage=map_stage,
+        rolling_stage=rolling_stage,
+        telemetry_stage=telemetry_stage,
+        rotational_idle_stage=rotational_idle_stage,
+        final_data=final_data,
+        launch_result=launch_result,
+        telemetry_result=telemetry_result,
+        ri_result=ri_result,
+        lt_result=lt_result,
+        efficiency_bytes=efficiency_bytes,
+        cruise_free_bytes=cruise_free_bytes or b"",
+        eeprom_bytes=eeprom_bytes or b"",
+    )
+
+
+def build_image(
+    source: bytes | bytearray,
+    *,
+    rom: str = AUTO_ROM,
+    profile: Profile | None = None,
+    source_name: str = "<memory>",
+) -> BuildResult:
+    """Build and verify one complete ROM from its registered stock image
+    without writing files."""
+    source = bytes(source)
+    selected_rom, detection = select_rom(source, rom)
+    context = _series_context(selected_rom)
+    try:
+        target = runtime_targets.load_runtime_target(selected_rom)
+    except runtime_targets.RuntimeTargetError as error:
+        raise BuildError(str(error)) from error
+    source_verification = _require_stock(source, source_name, target)
+    validated_profile = _validate_profile(profile, selected_rom, context, target)
+
     try:
         component_offsets = _component_offsets(
-            map_layout,
-            launch_layout,
-            telemetry_layout,
-            checksum_layout,
-            ri_layout=ri_layout,
-            lt_layout=lt_layout,
+            target.map_layout,
+            target.rolling_layout,
+            target.telemetry_layout,
+            target.checksum_layout,
+            ri_layout=target.rotational_idle_layout,
+            lt_layout=target.live_tuning_layout,
         )
-        map_result = apply_map_switching.patch_image(
+        stages = _compose_stages(
             source,
-            layout=map_layout,
-            blobs=map_payloads,
-            source_name=f"{source_name} {selected_rom}",
-            stock_image=target.stock_image,
-            checksum_layout=checksum_layout,
-            cruise_free_config=cruise_free_bytes,
-            eeprom_config=eeprom_bytes,
+            target,
+            validated_profile,
+            source_name=source_name,
+            selected_rom=selected_rom,
         )
-        map_stage = map_result.data
-
-        launch_result = None
-        efficiency = b""
-        if launch_layout is not None:
-            # A build starts from the stock image, whose F derives E; a
-            # calibration transfer derives E again from the transferred F.
-            efficiency = efficiency_table(source)
-            launch_result = apply_launch_control.patch_image(
-                map_stage,
-                calibration=profile.calibration,
-                efficiency=efficiency,
-                map_layout=map_layout,
-                rolling_layout=launch_layout,
-                map_payloads=map_payloads,
-                rolling_payloads=launch_payloads,
-                source_name=f"{source_name} complete map stage",
-                expected_source_sha256=sha256(map_stage),
-                checksum_layout=checksum_layout,
-            )
-            rolling_stage = launch_result.data
-        else:
-            rolling_stage = map_stage
-        telemetry_result = None
-        if telemetry_layout is not None:
-            telemetry_result = apply_can_telemetry.patch_image(
-                rolling_stage,
-                configuration=profile.telemetry,
-                telemetry_layout=telemetry_layout,
-                telemetry_payloads=telemetry_payloads,
-                launch_layout=launch_layout,
-                launch_payloads=launch_payloads,
-                source_name=f"{source_name} complete lower runtime stage",
-                expected_source_sha256=sha256(rolling_stage),
-                checksum_layout=checksum_layout,
-                require_rolling_endpoint=launch_layout is not None,
-            )
-            telemetry_stage = telemetry_result.data
-        else:
-            telemetry_stage = rolling_stage
-        ri_result = None
-        if ri_layout is not None:
-            ri_result = apply_rotational_idle.patch_image(
-                telemetry_stage,
-                calibration=profile.rotational_idle,
-                ri_layout=ri_layout,
-                ri_payloads=ri_payloads,
-                telemetry_layout=telemetry_layout,
-                telemetry_payloads=telemetry_payloads,
-                source_name=f"{source_name} complete CAN telemetry stage",
-                expected_source_sha256=sha256(telemetry_stage),
-                checksum_layout=checksum_layout,
-            )
-            rotational_idle_stage = ri_result.data
-        else:
-            rotational_idle_stage = telemetry_stage
-        lt_result = None
-        if lt_layout is not None:
-            lt_result = apply_live_tuning.patch_image(
-                rotational_idle_stage,
-                configuration=profile.live_tuning,
-                layout=lt_layout,
-                blobs=lt_payloads,
-                telemetry_layout=telemetry_layout,
-                telemetry_payloads=telemetry_payloads,
-                ri_layout=ri_layout,
-                ri_payloads=ri_payloads,
-                map_layout=map_layout,
-                map_payloads=map_payloads,
-                source_name=(
-                    f"{source_name} complete Map Switching stage"
-                    if lt_layout.standalone_can
-                    else f"{source_name} complete Rotational Idle stage"
-                ),
-                expected_source_sha256=sha256(rotational_idle_stage),
-                checksum_layout=checksum_layout,
-            )
-            final_data = lt_result.data
-        else:
-            final_data = rotational_idle_stage
         output_verification = rom_checksums.require_valid(
-            final_data,
-            checksum_layout,
+            stages.final_data,
+            target.checksum_layout,
             f"complete {selected_rom} output",
         )
     except (
@@ -394,15 +468,19 @@ def build_image(
         raise BuildError(str(error)) from error
 
     changed, permitted, checksum_changed = _validate_preservation(
-        source, final_data, component_offsets, checksum_layout
+        source, stages.final_data, component_offsets, target.checksum_layout
     )
+    launch_result = stages.launch_result
+    telemetry_result = stages.telemetry_result
+    ri_result = stages.ri_result
+    lt_result = stages.lt_result
 
     return BuildResult(
-        data=final_data,
+        data=stages.final_data,
         rom=selected_rom,
         series=context.key,
         detection=detection,
-        profile=profile,
+        profile=validated_profile,
         configuration=(b"" if launch_result is None else launch_result.configuration),
         telemetry_configuration=(
             b"" if telemetry_result is None else telemetry_result.configuration
@@ -411,10 +489,10 @@ def build_image(
             b"" if telemetry_result is None else telemetry_result.mailbox_record
         ),
         source_sha256=sha256(source),
-        map_stage_sha256=sha256(map_stage),
-        rolling_stage_sha256=sha256(rolling_stage),
-        output_sha256=sha256(final_data),
-        output_md5=md5(final_data),
+        map_stage_sha256=sha256(stages.map_stage),
+        rolling_stage_sha256=sha256(stages.rolling_stage),
+        output_sha256=sha256(stages.final_data),
+        output_md5=md5(stages.final_data),
         source_checksums=source_verification.stored,
         output_checksums=output_verification.stored,
         retained_checksum_calculations=tuple(
@@ -424,7 +502,7 @@ def build_image(
         changed_bytes=changed,
         permitted_write_bytes=permitted,
         checksum_changed_bytes=checksum_changed,
-        map_instruction_count=map_layout.assembled_instruction_count,
+        map_instruction_count=target.map_layout.assembled_instruction_count,
         rolling_instruction_count=(0 if launch_result is None else launch_result.instruction_count),
         rolling_code_entry_count=(0 if launch_result is None else launch_result.code_entry_count),
         telemetry_instruction_count=(
@@ -434,22 +512,22 @@ def build_image(
             0 if telemetry_result is None else telemetry_result.code_entry_count
         ),
         diagnostic_count=(0 if launch_result is None else launch_result.diagnostic_count),
-        rolling_efficiency=(b"" if launch_layout is None else efficiency.to_bytes()),
-        map_switching_configuration=cruise_free_bytes or b"",
-        map_switching_eeprom_configuration=eeprom_bytes or b"",
-        telemetry_stage_sha256=sha256(telemetry_stage),
+        rolling_efficiency=stages.efficiency_bytes,
+        map_switching_configuration=stages.cruise_free_bytes,
+        map_switching_eeprom_configuration=stages.eeprom_bytes,
+        telemetry_stage_sha256=sha256(stages.telemetry_stage),
         rotational_idle_configuration=(b"" if ri_result is None else ri_result.configuration),
         rotational_idle_instruction_count=(0 if ri_result is None else ri_result.instruction_count),
         rotational_idle_code_entry_count=(0 if ri_result is None else ri_result.code_entry_count),
         rotational_idle_diagnostic_count=(0 if ri_result is None else ri_result.diagnostic_count),
-        rotational_idle_stage_sha256=sha256(rotational_idle_stage),
+        rotational_idle_stage_sha256=sha256(stages.rotational_idle_stage),
         live_tuning_configuration=(b"" if lt_result is None else lt_result.configuration),
         live_tuning_instruction_count=(0 if lt_result is None else lt_result.instruction_count),
         live_tuning_code_entry_count=(0 if lt_result is None else lt_result.code_entry_count),
     )
 
 
-def main(argv=None):
+def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="input ROM image")
     parser.add_argument(
@@ -501,37 +579,10 @@ def main(argv=None):
             "and build on the clean target stock baseline"
         ),
     )
-    args = parser.parse_args(argv)
-    if args.disable_launch_control and (not args.upgrade or args.profile):
-        parser.error("--disable-launch-control takes --upgrade and no --profile")
-    if args.discard_source_calibrations and not args.allow_supersession:
-        parser.error("--discard-source-calibrations requires --allow-supersession")
-    if args.allow_supersession and args.upgrade:
-        parser.error("--allow-supersession cannot be combined with --upgrade")
+    return parser
 
-    try:
-        source = args.input.read_bytes()
-        profile = load_profile(args.profile) if args.profile else None
-        if args.disable_launch_control:
-            selected, _detection = select_rom(source, args.rom)
-            profile = builtin_profile(_series_context(selected).key)
-        if args.allow_supersession:
-            result = build_superseded_image(
-                source,
-                rom=args.rom,
-                profile=profile,
-                source_name=str(args.input),
-                discard_source_calibrations=args.discard_source_calibrations,
-            )
-        elif args.upgrade:
-            result = upgrade_image(
-                source, rom=args.rom, source_name=str(args.input), profile=profile
-            )
-        else:
-            result = build_image(source, rom=args.rom, profile=profile, source_name=str(args.input))
-    except (OSError, BuildError) as error:
-        parser.error(str(error))
 
+def _print_build_summary(result: BuildResult, input_path: Path) -> None:
     calibration = result.profile.calibration
     print(f"status=PASS series={result.series} rom={result.rom} detection={result.detection}")
     if result.supersession is not None:
@@ -542,7 +593,7 @@ def main(argv=None):
             f"discard_source_calibrations={str(sup['discard_source_calibrations']).lower()}"
         )
     print(
-        f"source={args.input} source_sha256={result.source_sha256} "
+        f"source={input_path} source_sha256={result.source_sha256} "
         f"source_checksums={_format_checksums(result.source_checksums)}"
     )
     print(
@@ -576,6 +627,43 @@ def main(argv=None):
         f"permitted_write_bytes={result.permitted_write_bytes} "
         f"checksum_changed_bytes={result.checksum_changed_bytes}"
     )
+
+
+def _run_build_mode(args: argparse.Namespace) -> BuildResult:
+    source = args.input.read_bytes()
+    profile = load_profile(args.profile) if args.profile else None
+    if args.disable_launch_control:
+        selected, _detection = select_rom(source, args.rom)
+        profile = builtin_profile(_series_context(selected).key)
+    if args.allow_supersession:
+        return build_superseded_image(
+            source,
+            rom=args.rom,
+            profile=profile,
+            source_name=str(args.input),
+            discard_source_calibrations=args.discard_source_calibrations,
+        )
+    if args.upgrade:
+        return upgrade_image(source, rom=args.rom, source_name=str(args.input), profile=profile)
+    return build_image(source, rom=args.rom, profile=profile, source_name=str(args.input))
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = _build_parser()
+    args = parser.parse_args(argv)
+    if args.disable_launch_control and (not args.upgrade or args.profile):
+        parser.error("--disable-launch-control takes --upgrade and no --profile")
+    if args.discard_source_calibrations and not args.allow_supersession:
+        parser.error("--discard-source-calibrations requires --allow-supersession")
+    if args.allow_supersession and args.upgrade:
+        parser.error("--allow-supersession cannot be combined with --upgrade")
+
+    try:
+        result = _run_build_mode(args)
+    except (OSError, BuildError) as error:
+        parser.error(str(error))
+
+    _print_build_summary(result, args.input)
 
     if args.verify_only:
         print("no ROM file was written")

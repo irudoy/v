@@ -2,8 +2,13 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
 
-def _hook_stock_for_adapter(layout, adapter_key):
+if TYPE_CHECKING:
+    from patches._map_switching_layout_types import Layout
+
+
+def _hook_stock_for_adapter(layout: Layout, adapter_key: str) -> int:
     entry = layout.code_region_by_key[adapter_key].entry
     stocks = {hook.stock for hook in layout.hooks if hook.replacement == entry}
     if len(stocks) != 1:
@@ -11,13 +16,19 @@ def _hook_stock_for_adapter(layout, adapter_key):
     return stocks.pop()
 
 
-def _expected_long_literals(layout):
+def _expected_long_literals(layout: Layout) -> dict[str, int]:
     family = layout.family_by_key
     hooks = {hook.key: hook for hook in layout.hooks}
     code = layout.code_region_by_key
     fuel_cut = family["rev_limit_fuel_cut"]
     throttle = family["rev_limit_throttle_cut"]
-    literals = {
+    if (
+        fuel_cut.shadow_start is None
+        or throttle.shadow_start is None
+        or throttle.runtime_shadow_address is None
+    ):
+        raise ValueError("canonical limiter families require shadow and runtime addresses")
+    literals: dict[str, int] = {
         "host_stock_function": hooks["selector_host_call"].stock,
         "host_selector_state": layout.ram.selector.start,
         "host_current_code": 0xFFFF2A85,
@@ -141,6 +152,8 @@ def _expected_long_literals(layout):
         ee = layout.eeprom_persistence
         literals.pop("startup_cruise_free_init")
         if ee.startup_cold_return_pc is not None:
+            if ee.startup_can_return_pc is None:
+                raise ValueError("eeprom_persistence requires startup_can_return_pc")
             literals.update(
                 {
                     "startup_can_pr": ee.startup_can_return_pc,
