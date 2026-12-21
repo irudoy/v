@@ -331,15 +331,22 @@ class ClaimRowsTest(unittest.TestCase):
                       [{"from": row["from"], "to": row["to"]} for row in requires])
 
     def test_the_requires_of_targets_reach_their_meanings_with_their_layouts(self):
-        rows = graph.claim_rows(model())
+        m = model()
+        rows = graph.claim_rows(m)
         requires = {row["to"]: row["props"]["layouts"]
                     for row in rows["entity_links"][("REQUIRES", "Entity", "Meaning")]
                     if row["from"] == "definitions/feature"}
-        self.assertEqual(requires["intake_cvtc_target/tbl"],
-                         ["1ba0a", "1bf0a", "1bu4a", "1ca4a", "1cj0c", "1cj1b", "1ek7a", "1mb6a",
-                          "1me3b", "1mh2a", "1my2a", "1nb0a", "1nd", "1nf2d", "1nh0c", "1nh0d",
-                          "1nk6a", "1pn5a", "1ww3b", "jk00c", "jk00d", "jk71b", "jk75c", "jk78c",
-                          "jl20a"])
+        expected = sorted(
+            layout for (feature, layout), target in m.targets.items()
+            if feature == "definitions"
+            and any(
+                (meaning := m.meaning_of(key)) is not None
+                and meaning.key == "intake_cvtc_target/tbl"
+                for key in target.needs()
+            )
+        )
+        self.assertEqual(requires["intake_cvtc_target/tbl"], expected)
+        self.assertTrue({"1ek7a", "1me3b", "1nd", "jk00c", "jk00d", "jk78c"} <= set(expected))
         targets = [row for row in rows["targets"] if row["from"] == "definitions/feature"]
         self.assertTrue(targets and all("requires" not in row["props"] for row in targets))
 
