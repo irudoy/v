@@ -365,11 +365,15 @@ def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
     assert romid["case_id"] == "9FZ3V5DD1"
     assert romid["memmodel"] == "SH7059"
     assert romid["file_size"] == 1536 * 1024
-    assert set(rt) == {"runtime_a"}
+    assert set(rt) == {"runtime_a", "runtime_b"}
     assert rt["runtime_a"]["start"] == 0x8200
     assert rt["runtime_a"]["end"] == 0x180000
     assert rt["runtime_a"]["sum_field"] == 0x96FC
     assert rt["runtime_a"]["xor_field"] == 0x96F4
+    assert rt["runtime_b"]["start"] == 0x2040C
+    assert rt["runtime_b"]["end"] == 0x229CC
+    assert rt["runtime_b"]["sum_field"] == 0x20404
+    assert rt["runtime_b"]["xor_field"] == 0x20408
     assert len(rom_entry["tables"]) == len(jtables) > 0
     assert "Engine Speed Limit - Throttle Request - Oil Temperature" in jtables
     assert any(name.startswith("DTC ") for name in jtables)
