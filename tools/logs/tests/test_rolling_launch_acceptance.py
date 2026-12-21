@@ -12,7 +12,7 @@ from unittest import mock
 
 from patches import launch_control as model
 from tools.logs import rolling_launch_audit as audit
-from tools.logs.tests.test_rolling_launch_audit import (
+from tools.logs.tests.rolling_launch_audit_helpers import (
     HISTORICAL,
     RPM_CALIBRATION,
     RPM_SETTINGS,
@@ -60,7 +60,7 @@ def thresholds(steady=1.0, minimum=1.0, text=None):
 
 def snapshot(tick, rpm, speed=None, **values):
     native = round(rpm / audit.RPM_PER_COUNT)
-    fields = dict(
+    base = audit.Sample(
         tick=tick,
         button=None,
         dashboard=None,
@@ -78,8 +78,7 @@ def snapshot(tick, rpm, speed=None, **values):
         phase=model.Phase.ACTIVE,
         map_index=0,
     )
-    fields.update(values)
-    return audit.Sample(**fields)
+    return replace(base, **values) if values else base
 
 
 def sine(count, amplitude, k, offset=0.0):
@@ -129,14 +128,18 @@ class BandTest(unittest.TestCase):
         # 256 ticks of 10.24 ms: bin 13 is 4.96 Hz, bin 3 is 1.14 Hz. The
         # removed line takes a fraction of a percent of either sine.
         rms = 40 / math.sqrt(2)
-        self.assertAlmostEqual(
-            audit.band_rms(sine(256, 40, 13, 3500), PERIOD, 3, 7), rms, delta=0.01 * rms
-        )
-        self.assertLess(audit.band_rms(sine(256, 40, 3), PERIOD, 3, 7), 0.01 * rms)
+        in_band = audit.band_rms(sine(256, 40, 13, 3500), PERIOD, 3, 7)
+        assert in_band is not None
+        self.assertAlmostEqual(in_band, rms, delta=0.01 * rms)
+        out_of_band = audit.band_rms(sine(256, 40, 3), PERIOD, 3, 7)
+        assert out_of_band is not None
+        self.assertLess(out_of_band, 0.01 * rms)
 
     def test_a_drift_leaves_the_band(self):
         drift = [3000 + 2 * n for n in range(256)]
-        self.assertAlmostEqual(audit.band_rms(drift, PERIOD, 3, 7), 0, places=6)
+        drift_rms = audit.band_rms(drift, PERIOD, 3, 7)
+        assert drift_rms is not None
+        self.assertAlmostEqual(drift_rms, 0, places=6)
 
     def test_a_segment_without_a_band_bin_has_no_value(self):
         self.assertIsNone(audit.band_rms([1.0, 2.0, 3.0, 4.0], PERIOD, 3, 7))
@@ -147,7 +150,7 @@ def rpm_window(values, start_tick=1000):
 
 
 def accept(samples, calibration, kind, values):
-    return audit.run_acceptance(samples, 0, len(samples) - 1, calibration, kind, values)
+    return audit.run_acceptance(samples, (0, len(samples) - 1), calibration, kind, values)
 
 
 class RunAcceptanceTest(unittest.TestCase):
@@ -330,7 +333,7 @@ class RunAcceptanceTest(unittest.TestCase):
         def hold(speeds, errors):
             return [
                 snapshot(7000 + index, 3000, speed, control_error=error)
-                for index, (speed, error) in enumerate(zip(speeds, errors))
+                for index, (speed, error) in enumerate(zip(speeds, errors, strict=True))
             ]
 
         cycle = range(120)

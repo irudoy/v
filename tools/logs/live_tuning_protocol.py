@@ -394,7 +394,7 @@ class HelloPage2:
         return bool(self.cap_flags & CAP_AXIS_MONO_CHECK)
 
 
-def encode_hello_page0(
+def encode_hello_page0(  # noqa: PLR0913
     protocol_version: int,
     pool_size: int,
     *,

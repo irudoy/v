@@ -1,3 +1,4 @@
+import itertools
 import struct
 import tempfile
 import unittest
@@ -71,7 +72,7 @@ def stream_log(path, records=601, pause=None, stall=None):
 
 
 def steps(rows):
-    return [b["Elapsed"] - a["Elapsed"] for a, b in zip(rows, rows[1:])]
+    return [b["Elapsed"] - a["Elapsed"] for a, b in itertools.pairwise(rows)]
 
 
 def channels(path):
@@ -88,7 +89,7 @@ def channels(path):
         stamps.append(struct.unpack(">H", data[offset + 2 : offset + 4])[0])
         base = offset + 4
         row = {}
-        for name, fmt in zip(names, formats):
+        for name, fmt in zip(names, formats, strict=True):
             size = struct.calcsize(fmt)
             row[name] = struct.unpack(fmt, data[base : base + size])[0]
             base += size
@@ -115,9 +116,11 @@ class MlgRetimeTest(unittest.TestCase):
 
             after, stamps = channels(output)
             self.assertEqual(len(set(stamps)), len(stamps))
-            steps = [round((b["Elapsed"] - a["Elapsed"]) * 1e6) for a, b in zip(after, after[1:])]
+            steps = [
+                round((b["Elapsed"] - a["Elapsed"]) * 1e6) for a, b in itertools.pairwise(after)
+            ]
             self.assertEqual(set(steps), {round(PERIOD * 1e6)})
-            for index, (a, b) in enumerate(zip(before, after)):
+            for index, (a, b) in enumerate(zip(before, after, strict=True)):
                 with self.subTest(record=index):
                     self.assertEqual(a["Telemetry tick"], b["Telemetry tick"])
                     self.assertEqual(a["Engine speed"], b["Engine speed"])
@@ -221,9 +224,11 @@ class MlgRetimeTest(unittest.TestCase):
             [0x2820, 0x2821, 0x10300],
         )
         for ticks in ((0x2820, 0x2821, 0x0300), (0x9000, 0x9001, 0x0300)):
-            with self.subTest(ticks=ticks):
-                with self.assertRaisesRegex(mlvlg.MlvlgError, "more than one producer run"):
-                    mlg_retime.unwrap_ticks(ticks, [10.0, 10.01, 11.0])
+            with (
+                self.subTest(ticks=ticks),
+                self.assertRaisesRegex(mlvlg.MlvlgError, "more than one producer run"),
+            ):
+                mlg_retime.unwrap_ticks(ticks, [10.0, 10.01, 11.0])
 
     def test_unwrap_times_a_step_from_the_first_record_of_a_tick(self):
         # The bridge record repeats tick 0x2821 with a later time; the step

@@ -7,9 +7,13 @@ import hashlib
 import math
 import re
 from dataclasses import dataclass
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 from tools.logs import mlvlg
+
+if TYPE_CHECKING:
+    from pathlib import Path
+    from typing import TextIO
 
 MLG_FORMAT_VERSION = mlvlg.MLG_FORMAT_VERSION
 MLG_HEADER_SIZE = mlvlg.MLG_HEADER_SIZE
@@ -73,7 +77,7 @@ class SourceField:
     def observe(self, value: float) -> None:
         if value not in (0.0, 1.0):
             self.all_binary = False
-        if not value.is_integer():
+        if isinstance(value, float) and not value.is_integer():
             self.all_integer = False
 
 
@@ -161,7 +165,7 @@ def _optional_coordinate(
     return value
 
 
-def _open_reader(path: Path):
+def _open_reader(path: Path) -> tuple[TextIO, csv.DictReader[str]]:
     stream = path.open(encoding="utf-8-sig", newline="")
     reader = csv.DictReader(stream, delimiter=";")
     missing = REQUIRED_COLUMNS - set(reader.fieldnames or ())
@@ -170,6 +174,28 @@ def _open_reader(path: Path):
         names = ", ".join(sorted(missing))
         raise ConversionError(f"{path}: missing CSV columns: {names}")
     return stream, reader
+
+
+def _observe_row_field(
+    fields: dict[str, SourceField],
+    row: dict[str, str],
+    line_number: int,
+) -> str:
+    source_name = row["PID"].strip()
+    if not source_name:
+        raise ConversionError(f"line {line_number}: PID is empty")
+    units = row["UNITS"].strip()
+    field = fields.get(source_name)
+    if field is None:
+        field = SourceField(source_name=source_name, units=units)
+        fields[source_name] = field
+    elif field.units != units:
+        raise ConversionError(
+            f"line {line_number}: PID {source_name!r} changed units "
+            f"from {field.units!r} to {units!r}"
+        )
+    field.observe(_parse_number(row["VALUE"], "VALUE", line_number))
+    return source_name
 
 
 def scan_csv(path: Path) -> ScanResult:
@@ -202,24 +228,10 @@ def scan_csv(path: Path) -> ScanResult:
                 current_seconds = seconds
                 current_pids.clear()
 
-            source_name = row["PID"].strip()
-            if not source_name:
-                raise ConversionError(f"line {line_number}: PID is empty")
+            source_name = _observe_row_field(fields, row, line_number)
             if source_name in current_pids:
                 duplicate_pid_updates += 1
             current_pids.add(source_name)
-
-            units = row["UNITS"].strip()
-            field = fields.get(source_name)
-            if field is None:
-                field = SourceField(source_name=source_name, units=units)
-                fields[source_name] = field
-            elif field.units != units:
-                raise ConversionError(
-                    f"line {line_number}: PID {source_name!r} changed units "
-                    f"from {field.units!r} to {units!r}"
-                )
-            field.observe(_parse_number(row["VALUE"], "VALUE", line_number))
 
             if (
                 _optional_coordinate(row["LATITUDE"], "LATITUDE", line_number, -90.0, 90.0)
@@ -287,7 +299,7 @@ def _unique_name(value: str, source_identity: str, used: set[str]) -> str:
         used.add(candidate)
         return candidate
 
-    digest = hashlib.sha1(source_identity.encode("utf-8")).hexdigest()[:8]
+    digest = hashlib.sha1(source_identity.encode("utf-8"), usedforsecurity=False).hexdigest()[:8]
     suffix = f"~{digest}"
     prefix_limit = MLG_FIELD_NAME_SIZE - 1 - len(suffix)
     candidate = f"{_ascii_text(value)[:prefix_limit]}{suffix}"

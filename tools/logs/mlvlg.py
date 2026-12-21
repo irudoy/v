@@ -13,10 +13,13 @@ from __future__ import annotations
 
 import math
 import struct
-from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import BinaryIO
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
+    from typing import BinaryIO
 
 MLG_FORMAT_VERSION = 2
 MLG_HEADER_SIZE = 24
@@ -106,7 +109,7 @@ class PrefixSummary:
     tail_error: str | None
 
 
-def _ascii_text(value: str) -> str:
+def ascii_text(value: str) -> str:
     replacements = {
         "\u00b0": "deg",
         "\u2103": "degC",
@@ -121,8 +124,11 @@ def _ascii_text(value: str) -> str:
     return value.encode("ascii", "replace").decode("ascii")
 
 
+_ascii_text = ascii_text
+
+
 def encode_text(value: str, size: int) -> bytes:
-    encoded = _ascii_text(value).encode("ascii")
+    encoded = ascii_text(value).encode("ascii")
     if len(encoded) >= size:
         raise MlvlgError(f"MLVLG text field exceeds {size - 1} bytes: {value!r}")
     return encoded + bytes(size - len(encoded))
@@ -131,7 +137,7 @@ def encode_text(value: str, size: int) -> bytes:
 def encode_field(field: FieldSpec) -> bytes:
     if not -128 <= field.digits <= 127:
         raise MlvlgError(f"digits is outside signed-byte range: {field.digits}")
-    field.data_size
+    _ = field.data_size
     result = b"".join(
         (
             struct.pack(">B", field.field_type),
@@ -292,7 +298,7 @@ def encode_value(field: FieldSpec, value: float) -> bytes:
 def encode_record_data(fields: Sequence[FieldSpec], values: Sequence[int | float]) -> bytes:
     if len(values) != len(fields):
         raise MlvlgError(f"record has {len(values)} values for {len(fields)} fields")
-    return b"".join(encode_value(field, value) for field, value in zip(fields, values))
+    return b"".join(encode_value(field, value) for field, value in zip(fields, values, strict=True))
 
 
 def encode_data_block(
@@ -361,7 +367,7 @@ class StreamWriter:
         destination: BinaryIO,
         fields: Sequence[FieldSpec],
         start_timestamp: int,
-    ):
+    ) -> None:
         self.destination = destination
         self.fields = tuple(fields)
         self.record_length = record_length(self.fields)
@@ -414,79 +420,99 @@ def _descriptor_record_length(descriptors: bytes, field_count: int) -> int:
     return total
 
 
+def _read_stream_header(path: Path, stream: BinaryIO) -> tuple[int, int, int]:
+    header = stream.read(MLG_HEADER_SIZE)
+    if len(header) != MLG_HEADER_SIZE:
+        raise MlvlgError(f"{path}: truncated MLVLG header")
+    (
+        file_format,
+        version,
+        _timestamp,
+        info_data_start,
+        data_begin,
+        declared_record_length,
+        field_count,
+    ) = struct.unpack(">6sHIIIHH", header)
+    if file_format != b"MLVLG\x00":
+        raise MlvlgError(f"{path}: invalid MLVLG signature")
+    if version != MLG_FORMAT_VERSION:
+        raise MlvlgError(f"{path}: unsupported MLVLG version {version}")
+    if info_data_start != 0:
+        raise MlvlgError(f"{path}: unexpected MLVLG info-data section")
+    expected_data_begin = MLG_HEADER_SIZE + field_count * MLG_FIELD_SIZE
+    if data_begin != expected_data_begin:
+        raise MlvlgError(f"{path}: data begins at {data_begin}, expected {expected_data_begin}")
+    descriptors = stream.read(field_count * MLG_FIELD_SIZE)
+    if len(descriptors) != field_count * MLG_FIELD_SIZE:
+        raise MlvlgError(f"{path}: truncated MLVLG field descriptors")
+    actual_record_length = _descriptor_record_length(descriptors, field_count)
+    if declared_record_length != actual_record_length:
+        raise MlvlgError(
+            f"{path}: record length is {declared_record_length}, "
+            f"descriptors require {actual_record_length}"
+        )
+    return data_begin, declared_record_length, field_count
+
+
+def _read_next_block(
+    path: Path,
+    stream: BinaryIO,
+    declared_record_length: int,
+    block_counter: int,
+    data_records: int,
+) -> tuple[int, int] | None:
+    prefix = stream.read(4)
+    if not prefix:
+        return None
+    if len(prefix) != 4:
+        raise MlvlgError(f"{path}: truncated MLVLG block header")
+    block_type, counter = prefix[0], prefix[1]
+    if counter != block_counter % BLOCK_COUNTER_MODULUS:
+        raise MlvlgError(f"{path}: invalid block counter at block {block_counter}")
+    if block_type == 0:
+        data = stream.read(declared_record_length)
+        crc = stream.read(1)
+        if len(data) != declared_record_length or len(crc) != 1:
+            raise MlvlgError(f"{path}: truncated MLVLG data block")
+        if sum(data) & 0xFF != crc[0]:
+            raise MlvlgError(f"{path}: CRC mismatch at data record {data_records}")
+        return 0, 4 + declared_record_length + 1
+    if block_type == 1:
+        message = stream.read(MLG_MARKER_MESSAGE_SIZE)
+        if len(message) != MLG_MARKER_MESSAGE_SIZE:
+            raise MlvlgError(f"{path}: truncated MLVLG marker block")
+        return 1, 4 + MLG_MARKER_MESSAGE_SIZE
+    raise MlvlgError(f"{path}: unsupported MLVLG block type {block_type}")
+
+
 def _scan_mlg(path: Path, *, require_data: bool, allow_tail: bool) -> PrefixSummary:
     path = Path(path)
     with path.open("rb") as stream:
-        header = stream.read(MLG_HEADER_SIZE)
-        if len(header) != MLG_HEADER_SIZE:
-            raise MlvlgError(f"{path}: truncated MLVLG header")
-        (
-            file_format,
-            version,
-            _timestamp,
-            info_data_start,
-            data_begin,
-            declared_record_length,
-            field_count,
-        ) = struct.unpack(">6sHIIIHH", header)
-        if file_format != b"MLVLG\x00":
-            raise MlvlgError(f"{path}: invalid MLVLG signature")
-        if version != MLG_FORMAT_VERSION:
-            raise MlvlgError(f"{path}: unsupported MLVLG version {version}")
-        if info_data_start != 0:
-            raise MlvlgError(f"{path}: unexpected MLVLG info-data section")
-        expected_data_begin = MLG_HEADER_SIZE + field_count * MLG_FIELD_SIZE
-        if data_begin != expected_data_begin:
-            raise MlvlgError(f"{path}: data begins at {data_begin}, expected {expected_data_begin}")
-        descriptors = stream.read(field_count * MLG_FIELD_SIZE)
-        if len(descriptors) != field_count * MLG_FIELD_SIZE:
-            raise MlvlgError(f"{path}: truncated MLVLG field descriptors")
-        actual_record_length = _descriptor_record_length(descriptors, field_count)
-        if declared_record_length != actual_record_length:
-            raise MlvlgError(
-                f"{path}: record length is {declared_record_length}, "
-                f"descriptors require {actual_record_length}"
-            )
-
+        data_begin, declared_record_length, field_count = _read_stream_header(path, stream)
         data_records = 0
         marker_records = 0
         block_counter = 0
         valid_bytes = data_begin
-        tail_error = None
+        tail_error: str | None = None
         while True:
             try:
-                prefix = stream.read(4)
-                if not prefix:
-                    break
-                if len(prefix) != 4:
-                    raise MlvlgError(f"{path}: truncated MLVLG block header")
-                block_type, counter = prefix[0], prefix[1]
-                if counter != block_counter % BLOCK_COUNTER_MODULUS:
-                    raise MlvlgError(f"{path}: invalid block counter at block {block_counter}")
-                if block_type == 0:
-                    data = stream.read(declared_record_length)
-                    crc = stream.read(1)
-                    if len(data) != declared_record_length or len(crc) != 1:
-                        raise MlvlgError(f"{path}: truncated MLVLG data block")
-                    if sum(data) & 0xFF != crc[0]:
-                        raise MlvlgError(f"{path}: CRC mismatch at data record {data_records}")
-                    data_records += 1
-                elif block_type == 1:
-                    message = stream.read(MLG_MARKER_MESSAGE_SIZE)
-                    if len(message) != MLG_MARKER_MESSAGE_SIZE:
-                        raise MlvlgError(f"{path}: truncated MLVLG marker block")
-                    marker_records += 1
-                else:
-                    raise MlvlgError(f"{path}: unsupported MLVLG block type {block_type}")
+                block = _read_next_block(
+                    path, stream, declared_record_length, block_counter, data_records
+                )
             except MlvlgError as error:
                 if not allow_tail:
                     raise
                 tail_error = str(error)
                 break
+            if block is None:
+                break
+            block_type, block_bytes = block
+            if block_type == 0:
+                data_records += 1
+            else:
+                marker_records += 1
             block_counter += 1
-            valid_bytes += 4 + (
-                declared_record_length + 1 if block_type == 0 else MLG_MARKER_MESSAGE_SIZE
-            )
+            valid_bytes += block_bytes
 
     if require_data and data_records == 0:
         raise MlvlgError(f"{path}: MLVLG contains no data records")

@@ -1,5 +1,7 @@
 import unittest
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 from tools.logs import ignition_surface_audit
 
@@ -84,7 +86,8 @@ class IgnitionSurfaceFormulaTest(unittest.TestCase):
         self.assertEqual(scaled_rpm_axis_position(axis, 48), (1, 0))
         self.assertEqual(scaled_rpm_axis_position(axis, 65535), (1, 0))
         self.assertEqual(scaled_rpm_axis_position((8, 10, 10, 12), 40), (2, 0))
-        for bad in (-1, 65536, True, 34.0):
+        bad_values: tuple[Any, ...] = (-1, 65536, True, 34.0)
+        for bad in bad_values:
             with self.assertRaises(ValueError):
                 scaled_rpm_axis_position(axis, bad)
 
@@ -101,7 +104,7 @@ class IgnitionSurfaceFormulaTest(unittest.TestCase):
             table=((0, 0), (0, 0)),
         )
         cal = ignition_surface_audit.IgnitionCalibration(
-            image_source=None,
+            image_source=Path("synthetic.bin"),
             image_sha256="0" * 64,
             load_scaler=0x8000,
             high_octane_by_slot=(ho,) * 5,
@@ -242,6 +245,11 @@ class IgnitionSurfaceFormulaTest(unittest.TestCase):
         quiet, event, recovery, response, commit = ignition_surface_audit._state_dynamics(
             samples, 13, 307, 1
         )
+        assert quiet is not None
+        assert event is not None
+        assert recovery is not None
+        assert response is not None
+        assert commit is not None
         self.assertEqual(quiet.common_values, ((13, 2),))
         self.assertEqual(event.common_values, ((-307, 1),))
         self.assertEqual(recovery.exact, 2)

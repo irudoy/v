@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Bound the physical scale of the JK08A engine-torque domain with road runs.
 
 Telemetry field `engine_torque_state_raw` carries gross engine-torque state
@@ -32,25 +31,23 @@ The output is one `key = value` line per figure in TOML syntax.
 from __future__ import annotations
 
 import argparse
-import itertools
-import math
 import statistics
 import sys
-from dataclasses import fields, replace
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit
-from tools.logs.telemetry_model import (
+from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit  # noqa: E402
+from tools.logs.telemetry_model import (  # noqa: E402
     BASE_TICK_SECONDS,
     RPM_PER_COUNT,
     DashboardModel,
     FrameRecord,
 )
-from tools.logs.torque_scale_capture import (
+from tools.logs.torque_scale_capture import (  # noqa: E402
     ACTUAL_TORQUE_ID,
     BASE_AXIS_ADDRESS,
     BASE_POINTS,
@@ -115,7 +112,7 @@ from tools.logs.torque_scale_capture import (
     timed_samples,
     word_torque,
 )
-from tools.logs.torque_scale_consult import (
+from tools.logs.torque_scale_consult import (  # noqa: E402
     CONSULT_APP1_SPREAD,
     CONSULT_LIMIT_KEYS,
     CONSULT_MIN_DEMAND_POINTS,
@@ -140,284 +137,143 @@ from tools.logs.torque_scale_consult import (
     steady_intervals,
     trace_start,
 )
-from tools.mapkit import rom as romkit
+from tools.logs.torque_scale_model import (  # noqa: E402
+    _rpm,
+    box_corners,
+    candidate_grades,
+    coast_grades,
+    consistent_scale,
+    flywheel_torque,
+    gear_pair_scales,
+    implied_grade,
+    ratio_summary,
+    remainder_pairs,
+    segment_medians,
+    segment_points,
+    sensitivity,
+    shift_instants,
+)
+from tools.mapkit import rom as romkit  # noqa: E402
+
+__all__ = [
+    "ACTUAL_TORQUE_ID",
+    "BASE_AXIS_ADDRESS",
+    "BASE_POINTS",
+    "BASE_TABLE_ADDRESS",
+    "BASE_TICK_SECONDS",
+    "BFS_SCALER_ADDRESS",
+    "BFS_TERM_NUMERATOR_ADDRESS",
+    "CANDIDATE_SCALES_NM",
+    "CANDIDATE_SCALE_NM",
+    "CAN_TORQUE_DIVISOR",
+    "CAN_TORQUE_INVALID",
+    "CAN_TORQUE_ZERO",
+    "COAST_MAX_APP1",
+    "COAST_MIN_SECONDS",
+    "COAST_MIN_SPEED_KMH",
+    "COAST_WINDOW_SECONDS",
+    "CONSULT_APP1_SPREAD",
+    "CONSULT_LIMIT_KEYS",
+    "CONSULT_MIN_DEMAND_POINTS",
+    "CONSULT_MIN_SECONDS",
+    "CONSULT_POINT_KEYS",
+    "CONSULT_RPM_MATCH",
+    "CONSULT_RPM_SPREAD",
+    "CONSULT_TOLERANCE_S",
+    "CONSULT_WORD_SPREAD",
+    "COUPLING_RANGE",
+    "FIT_HALF_SECONDS",
+    "FULL_PEDAL_APP1",
+    "LOCKED_GEAR",
+    "LOCKED_MIN_SPEED_KMH",
+    "LOCKED_RATIO_TOLERANCE",
+    "LOCKED_WINDOW_SECONDS",
+    "MANUAL_SELECTOR_GEAR",
+    "MIN_POINT_RPM",
+    "MIN_SEGMENT_SECONDS",
+    "MIN_TIMING_RAW",
+    "NOMINAL",
+    "OLE_AUTOMATION_EPOCH",
+    "POINT_STEP_SECONDS",
+    "RE5R05A_RATIOS",
+    "REMAINDER_MIN_APP1",
+    "REMAINDER_MIN_TIMING_RAW",
+    "ROOT",
+    "RPM_BANDS",
+    "RPM_PER_COUNT",
+    "SELECTOR_NEUTRAL",
+    "SHIFT_DROP_RPM_PER_S",
+    "SHIFT_FIT_HALF_SECONDS",
+    "SHIFT_GUARD_SECONDS",
+    "TICK_MODULUS",
+    "VEHICLE_BOX",
+    "BaseTerm",
+    "Capture",
+    "ConsultLimits",
+    "ConsultPoint",
+    "DashboardModel",
+    "FrameRecord",
+    "G",
+    "Point",
+    "Sample",
+    "Vehicle",
+    "_optional",
+    "_rpm",
+    "_steady_usable",
+    "_steady_values",
+    "actual_torque_word",
+    "audit",
+    "box_corners",
+    "can_telemetry",
+    "candidate_grades",
+    "classify_gear",
+    "coast_grades",
+    "consistent_scale",
+    "consult_audit",
+    "consult_lines",
+    "engine_rad_per_metre",
+    "flywheel_torque",
+    "full_pedal_segments",
+    "gear_pair_scales",
+    "gear_speed_ratios",
+    "hint_offset",
+    "implied_grade",
+    "line_fit",
+    "load_consult_points",
+    "locked_ratio",
+    "main",
+    "mlg_relation_audit",
+    "nearest_steady",
+    "new_tick_records",
+    "peak_trc_audit",
+    "ratio_summary",
+    "read_capture",
+    "read_mlg",
+    "read_trc",
+    "remainder_pairs",
+    "request_torque_word",
+    "result_lines",
+    "romkit",
+    "run_samples",
+    "runs",
+    "scale_fit",
+    "segment_medians",
+    "segment_points",
+    "sensitivity",
+    "sha256_file",
+    "shift_instants",
+    "steady_candidate",
+    "steady_intervals",
+    "stream_runs",
+    "timed_samples",
+    "trace_start",
+    "word_torque",
+]
 
 
-def _rpm(sample: Sample) -> float:
-    return sample.stock_rpm
-
-
-def shift_instants(samples, start, end):
-    """Centres of 0.05 s fits whose engine speed falls faster than the shift threshold."""
-    ts = [s.seconds for s in samples if start - 0.1 <= s.seconds <= end + 0.1]
-    rs = [_rpm(s) for s in samples if start - 0.1 <= s.seconds <= end + 0.1]
-    result = []
-    centre = start + SHIFT_FIT_HALF_SECONDS
-    while centre <= end - SHIFT_FIT_HALF_SECONDS:
-        fit = line_fit(ts, rs, centre, SHIFT_FIT_HALF_SECONDS)
-        if fit and fit[1] < SHIFT_DROP_RPM_PER_S:
-            result.append(centre)
-        centre += 0.02
-    return result
-
-
-def segment_points(
-    capture_name,
-    segment_index,
-    samples,
-    start,
-    end,
-    rpm_per_kmh,
-    base_term: BaseTerm,
-    remainder: float,
-    *,
-    step=POINT_STEP_SECONDS,
-    half=FIT_HALF_SECONDS,
-    coupling=COUPLING_RANGE,
-):
-    """Smoothed kinematic points of one full-pedal segment outside gear changes."""
-    inside = [s for s in samples if start <= s.seconds <= end]
-    speed = [(s.seconds, s.speed_kmh / 3.6) for s in inside if s.speed_kmh is not None]
-    speed_t = [t for t, _ in speed]
-    speed_v = [v for _, v in speed]
-    rpm_t = [s.seconds for s in inside]
-    rpm_v = [_rpm(s) for s in inside]
-    shifts = shift_instants(samples, start, end)
-    before, after = SHIFT_GUARD_SECONDS
-    points = []
-    centre = start + half
-    while centre <= end - half + 1e-9:
-        window = [s for s in inside if abs(s.seconds - centre) <= half]
-        speed_fit = line_fit(speed_t, speed_v, centre, half)
-        rpm_fit = line_fit(rpm_t, rpm_v, centre, half)
-        near_shift = any(f - before <= centre <= f + after for f in shifts)
-        if (
-            window
-            and speed_fit
-            and rpm_fit
-            and not near_shift
-            and min(s.timing_raw for s in window) >= MIN_TIMING_RAW
-            and not any(s.fuel_inhibit_mask for s in window)
-            and rpm_fit[0] >= MIN_POINT_RPM
-        ):
-            state = classify_gear(speed_fit[0] * 3.6, rpm_fit[0], rpm_per_kmh, coupling)
-            manual = {MANUAL_SELECTOR_GEAR.get(s.selector) for s in window}
-            if state is not None and len(manual) == 1 and manual != {None}:
-                # A manual position holds its gear: a coupled lower-gear match
-                # is a converter multiplying in the held gear.
-                if state[0] != next(iter(manual)):
-                    state = None
-            elif state is not None and len(manual) > 1:
-                state = None
-            if state is not None:
-                gross = statistics.fmean(s.torque_raw for s in window)
-                base = statistics.fmean(base_term.value(s.rpm_raw, s.bfs_raw) for s in window)
-                words = [s.actual_word for s in window]
-                actual = None
-                if all(w is not None and w != CAN_TORQUE_INVALID for w in words):
-                    actual = statistics.fmean(word_torque(w) for w in words)
-                points.append(
-                    Point(
-                        capture=capture_name,
-                        segment=segment_index,
-                        seconds=centre,
-                        speed_mps=speed_fit[0],
-                        accel=speed_fit[1],
-                        rpm=rpm_fit[0],
-                        engine_accel=rpm_fit[1] * 2 * math.pi / 60,
-                        gear=state[0],
-                        speed_ratio=state[1],
-                        gross=gross,
-                        base=base,
-                        net=gross - base - remainder,
-                        actual_word_torque=actual,
-                    )
-                )
-        centre += step
-    return points
-
-
-def remainder_pairs(samples, base_term: BaseTerm):
-    """gross - base - 0x180 net for pedal-open samples outside torque reduction."""
-    result = []
-    for sample in samples:
-        word = sample.actual_word
-        if word is None or word == CAN_TORQUE_INVALID:
-            continue
-        if sample.app1_raw < REMAINDER_MIN_APP1 or sample.timing_raw < REMAINDER_MIN_TIMING_RAW:
-            continue
-        if sample.fuel_inhibit_mask:
-            continue
-        base = base_term.value(sample.rpm_raw, sample.bfs_raw)
-        result.append(
-            (sample.rpm_raw * RPM_PER_COUNT, sample.torque_raw - base - word_torque(word))
-        )
-    return result
-
-
-def flywheel_torque(point: Point, vehicle: Vehicle, rpm_per_kmh, grade=0.0) -> float:
-    """Flywheel torque (Nm) that the force balance of one point requires.
-
-    grade is the sine of the road angle, positive uphill. speed_scale is CAN
-    speed divided by true speed.
-    """
-    k = vehicle.speed_scale
-    rad_can = engine_rad_per_metre(rpm_per_kmh[point.gear])
-    rad_true = rad_can * k
-    speed = point.speed_mps / k
-    accel = point.accel / k
-    force = (
-        (vehicle.mass_kg + vehicle.rotating_mass_kg) * accel
-        + vehicle.rolling_n
-        + vehicle.aero_n_per_m2s2 * speed * speed
-        + vehicle.mass_kg * G * grade
-    )
-    turbine_accel = rad_can * point.accel
-    return (
-        force / (rad_true * vehicle.efficiency)
-        + vehicle.engine_inertia * point.engine_accel
-        + vehicle.turbine_inertia * turbine_accel
-    )
-
-
-def implied_grade(point: Point, vehicle: Vehicle, rpm_per_kmh, scale: float, word="net") -> float:
-    """Road grade (sine) that makes the force balance hold for a candidate scale."""
-    torque = scale * getattr(point, word)
-    k = vehicle.speed_scale
-    rad_true = engine_rad_per_metre(rpm_per_kmh[point.gear]) * k
-    at_zero = flywheel_torque(point, vehicle, rpm_per_kmh, 0.0)
-    return (torque - at_zero) * rad_true * vehicle.efficiency / (vehicle.mass_kg * G)
-
-
-def coast_grades(samples, vehicle: Vehicle = NOMINAL):
-    """Grade (sine) of each 1 s window of neutral coasting at nominal road load."""
-    flags = [
-        s.selector == SELECTOR_NEUTRAL
-        and s.speed_kmh is not None
-        and s.speed_kmh >= COAST_MIN_SPEED_KMH
-        and s.app1_raw <= COAST_MAX_APP1
-        for s in samples
-    ]
-    result = []
-    for start, stop in stream_runs(samples, flags):
-        block = samples[start:stop]
-        if block[-1].seconds - block[0].seconds < COAST_MIN_SECONDS:
-            continue
-        ts = [s.seconds for s in block]
-        vs = [s.speed_kmh / 3.6 for s in block]
-        centre = ts[0] + COAST_WINDOW_SECONDS / 2
-        while centre <= ts[-1] - COAST_WINDOW_SECONDS / 2:
-            fit = line_fit(ts, vs, centre, COAST_WINDOW_SECONDS / 2)
-            if fit:
-                speed, accel = fit
-                load = vehicle.rolling_n + vehicle.aero_n_per_m2s2 * speed * speed
-                grade = -((vehicle.mass_kg + vehicle.rotating_mass_kg) * accel + load) / (
-                    vehicle.mass_kg * G
-                )
-                result.append((centre, speed * 3.6, accel, grade))
-            centre += COAST_WINDOW_SECONDS
-    return result
-
-
-def box_corners(box=VEHICLE_BOX, nominal=NOMINAL):
-    names = list(box)
-    for values in itertools.product(*(box[name] for name in names)):
-        yield replace(nominal, **dict(zip(names, values)))
-
-
-def segment_medians(points, value):
-    by_segment = {}
-    for point in points:
-        by_segment.setdefault((point.capture, point.segment), []).append(value(point))
-    return {key: statistics.median(values) for key, values in by_segment.items()}
-
-
-def ratio_summary(points, vehicle, rpm_per_kmh, scale=CANDIDATE_SCALE_NM, word="net"):
-    """Median over segments of the segment-median flywheel/candidate torque ratio."""
-    medians = segment_medians(
-        points,
-        lambda p: flywheel_torque(p, vehicle, rpm_per_kmh) / (scale * getattr(p, word)),
-    )
-    return statistics.median(medians.values()), medians
-
-
-def sensitivity(points, rpm_per_kmh, box=VEHICLE_BOX, nominal=NOMINAL):
-    """Ratio summary with one constant at each end of its box range."""
-    return {
-        name: tuple(
-            ratio_summary(points, replace(nominal, **{name: value}), rpm_per_kmh)[0]
-            for value in ends
-        )
-        for name, ends in box.items()
-    }
-
-
-def candidate_grades(points, rpm_per_kmh, scale, word="net"):
-    grades = segment_medians(points, lambda p: implied_grade(p, NOMINAL, rpm_per_kmh, scale, word))
-    corner_medians = []
-    for vehicle in box_corners():
-        medians = segment_medians(
-            points, lambda p: implied_grade(p, vehicle, rpm_per_kmh, scale, word)
-        )
-        corner_medians.append(statistics.median(medians.values()))
-    return {
-        "segment_grade_nominal": grades,
-        "median_grade_nominal": statistics.median(grades.values()),
-        "median_grade_box": (min(corner_medians), max(corner_medians)),
-    }
-
-
-def consistent_scale(first, second, vehicle, rpm_per_kmh, word="net"):
-    """Scale at which two point sets imply the same mean road grade.
-
-    The implied grade of a point is linear in the scale, so equal means give
-    one scale. Two gears of one run share a stretch of road a few hundred
-    metres long, which removes the grade from the comparison.
-    """
-
-    def coefficients(points):
-        slope = statistics.fmean(
-            getattr(p, word)
-            * engine_rad_per_metre(rpm_per_kmh[p.gear])
-            * vehicle.speed_scale
-            * vehicle.efficiency
-            / (vehicle.mass_kg * G)
-            for p in points
-        )
-        offset = statistics.fmean(implied_grade(p, vehicle, rpm_per_kmh, 0.0, word) for p in points)
-        return slope, offset
-
-    slope_a, offset_a = coefficients(first)
-    slope_b, offset_b = coefficients(second)
-    return (offset_b - offset_a) / (slope_a - slope_b)
-
-
-def gear_pair_scales(points, rpm_per_kmh, minimum=5):
-    """Grade-free scale of each pair of adjacent gears inside one segment."""
-    result = []
-    for key in sorted({(p.capture, p.segment) for p in points}, key=lambda k: k[1]):
-        chosen = [p for p in points if (p.capture, p.segment) == key]
-        gears = sorted({p.gear for p in chosen})
-        for low, high in zip(gears, gears[1:]):
-            first = [p for p in chosen if p.gear == low]
-            second = [p for p in chosen if p.gear == high]
-            if len(first) < minimum or len(second) < minimum:
-                continue
-            corners = [consistent_scale(first, second, v, rpm_per_kmh) for v in box_corners()]
-            result.append(
-                {
-                    "capture": key[0],
-                    "segment": key[1],
-                    "gears": (low, high),
-                    "points": (len(first), len(second)),
-                    "scale_nominal": consistent_scale(first, second, NOMINAL, rpm_per_kmh),
-                    "scale_box": (min(corners), max(corners)),
-                }
-            )
-    return result
-
-
-def audit(image: Path, cruise: Path, captures: list[Path], remainder_captures: list[Path]):
+def audit(
+    image: Path, cruise: Path, captures: list[Path], remainder_captures: list[Path]
+) -> dict[str, Any]:
     base_term = BaseTerm.from_image(image)
     cruise_capture = read_capture(cruise)
     locked = locked_ratio(cruise_capture.samples)
@@ -427,9 +283,9 @@ def audit(image: Path, cruise: Path, captures: list[Path], remainder_captures: l
             f"window at {LOCKED_MIN_SPEED_KMH:g} km/h or more keeps the stock RPM "
             f"per km/h within {LOCKED_RATIO_TOLERANCE:.1%}"
         )
-    rpm_per_kmh = gear_speed_ratios(locked["median"])
-    pairs = []
-    loaded = {}
+    rpm_per_kmh = gear_speed_ratios(float(locked["median"]))
+    pairs: list[tuple[float, float]] = []
+    loaded: dict[Path, Capture] = {}
     for path in remainder_captures:
         loaded[path] = read_capture(path)
         pairs.extend(remainder_pairs(loaded[path].samples, base_term))
@@ -440,9 +296,9 @@ def audit(image: Path, cruise: Path, captures: list[Path], remainder_captures: l
             "torque reduction, so the remainder has no pair"
         )
     remainder = statistics.median(value for _, value in pairs)
-    points = []
-    segments = []
-    coasts = []
+    points: list[Point] = []
+    segments: list[dict[str, Any]] = []
+    coasts: list[tuple[float, float, float, float]] = []
     for path in captures:
         capture = loaded.get(path) or read_capture(path)
         for samples in run_samples(capture):
@@ -471,7 +327,7 @@ def audit(image: Path, cruise: Path, captures: list[Path], remainder_captures: l
     nominal, per_segment = ratio_summary(points, NOMINAL, rpm_per_kmh)
     corners = [ratio_summary(points, vehicle, rpm_per_kmh)[0] for vehicle in box_corners()]
     gross_nominal, _ = ratio_summary(points, NOMINAL, rpm_per_kmh, word="gross")
-    bands = {}
+    bands: dict[tuple[int, int], tuple[int, int, float]] = {}
     for gear in sorted({p.gear for p in points}):
         for low in RPM_BANDS:
             chosen = [p for p in points if p.gear == gear and low <= p.rpm < low + 500]
@@ -483,8 +339,7 @@ def audit(image: Path, cruise: Path, captures: list[Path], remainder_captures: l
         scale: candidate_grades(points, rpm_per_kmh, scale) for scale in CANDIDATE_SCALES_NM
     }
     gross_candidate = candidate_grades(points, rpm_per_kmh, CANDIDATE_SCALE_NM, "gross")
-    word_points = [p for p in points if p.actual_word_torque is not None]
-    word_gap = [p.net - p.actual_word_torque for p in word_points]
+    word_gap = [p.net - p.actual_word_torque for p in points if p.actual_word_torque is not None]
     coast_values = [g for *_, g in coasts]
     return {
         "locked": locked,
@@ -502,7 +357,7 @@ def audit(image: Path, cruise: Path, captures: list[Path], remainder_captures: l
         "gross_candidate": gross_candidate,
         "sensitivity": sensitivity(points, rpm_per_kmh),
         "gear_pairs": gear_pair_scales(points, rpm_per_kmh),
-        "word_point_count": len(word_points),
+        "word_point_count": len(word_gap),
         "word_gap_median": statistics.median(word_gap) if word_gap else None,
         "coast_windows": len(coasts),
         "coast_grade_range": (min(coast_values), max(coast_values)) if coasts else None,
@@ -510,7 +365,7 @@ def audit(image: Path, cruise: Path, captures: list[Path], remainder_captures: l
     }
 
 
-def _toml(value):
+def _toml(value: object) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, str):
@@ -522,7 +377,7 @@ def _toml(value):
     return repr(value)
 
 
-def result_lines(result):
+def result_lines(result: dict[str, Any]) -> list[str]:
     """Figures of one audit as `key = value` lines in TOML syntax."""
     locked = result["locked"]
     segments = result["segments"]

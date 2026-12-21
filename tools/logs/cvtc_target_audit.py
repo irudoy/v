@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Replay JK08A intake- or exhaust-CVTC target maps against a tuning TRC or MLG."""
 
 from __future__ import annotations
@@ -11,8 +10,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit
-from tools.logs.cvtc_target_replay import (
+from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit  # noqa: E402
+from tools.logs.cvtc_target_replay import (  # noqa: E402
     COOLANT_BANDS,
     CVTC_COLD_LOAD_AXIS_ADDRESS,
     CVTC_COLD_MAP_ADDRESS,
@@ -73,8 +72,9 @@ from tools.logs.cvtc_target_replay import (
     load_calibration,
     replay_point,
     scaled_rpm_axis_position,
+    sha256_file,
 )
-from tools.logs.cvtc_target_samples import (
+from tools.logs.cvtc_target_samples import (  # noqa: E402
     _alignment_summary,
     _error_summary,
     _optional_error_summary,
@@ -84,16 +84,99 @@ from tools.logs.cvtc_target_samples import (
     _same_record_value,
     _trace_samples,
     is_mlg,
+    recording_samples,
 )
-from tools.logs.load_axis_audit import (
+from tools.logs.load_axis_audit import (  # noqa: E402
     internal_load_raw,
     interpolate_implicit_u16,
 )
-from tools.logs.telemetry_model import DashboardModel, FrameRecord
-from tools.mapkit import rom as romkit
+from tools.logs.telemetry_model import DashboardModel, FrameRecord  # noqa: E402
+from tools.mapkit import rom as romkit  # noqa: E402
+
+__all__ = [
+    "COOLANT_BANDS",
+    "CVTC_COLD_LOAD_AXIS_ADDRESS",
+    "CVTC_COLD_MAP_ADDRESS",
+    "CVTC_COLD_RPM_AXIS_ADDRESS",
+    "CVTC_COLD_SIZE",
+    "CVTC_COLD_THRESHOLD_ADDRESS",
+    "CVTC_CORRECTION_LOAD_AXIS_ADDRESS",
+    "CVTC_CORRECTION_MAP_ADDRESS",
+    "CVTC_CORRECTION_RPM_AXIS_ADDRESS",
+    "CVTC_CORRECTION_SIZE",
+    "CVTC_CORRECTION_STATE_MASK",
+    "CVTC_INPUT_FIELDS",
+    "CVTC_MAIN_LOAD_AXIS_ADDRESS",
+    "CVTC_MAIN_MAP_ADDRESS",
+    "CVTC_MAIN_RPM_AXIS_ADDRESS",
+    "CVTC_MAIN_SIZE",
+    "CVTC_WARM_THRESHOLD_ADDRESS",
+    "EXHAUST_CVTC_COLD_LOAD_AXIS_ADDRESS",
+    "EXHAUST_CVTC_COLD_MAP_ADDRESS",
+    "EXHAUST_CVTC_COLD_RPM_AXIS_ADDRESS",
+    "EXHAUST_CVTC_CORRECTION_LOAD_AXIS_ADDRESS",
+    "EXHAUST_CVTC_CORRECTION_MAP_ADDRESS",
+    "EXHAUST_CVTC_CORRECTION_RPM_AXIS_ADDRESS",
+    "EXHAUST_CVTC_MAIN_LOAD_AXIS_ADDRESS",
+    "EXHAUST_CVTC_MAIN_MAP_ADDRESS",
+    "EXHAUST_CVTC_MAIN_RPM_AXIS_ADDRESS",
+    "INTAKE_ALTERNATE_AXIS_ADDRESS",
+    "INTAKE_ALTERNATE_POINTS",
+    "INTAKE_ALTERNATE_TABLE_ADDRESS",
+    "INTAKE_ALTERNATE_WEIGHT_ADDRESS",
+    "INTAKE_ALTERNATE_WEIGHT_POINTS",
+    "INTAKE_ALTERNATE_WEIGHT_STEP",
+    "INTERNAL_LOAD_SCALER_ADDRESS",
+    "MLG_BRIDGE_TIME_SOURCES",
+    "MLG_SIGNATURE",
+    "AlignmentSummary",
+    "CvtcCalibration",
+    "CvtcSample",
+    "DashboardModel",
+    "ErrorSummary",
+    "ExplicitU8Map",
+    "FrameRecord",
+    "IntakeAlternateSource",
+    "ReplayPoint",
+    "StableActiveSummary",
+    "TraceCvtcAudit",
+    "_alignment_summary",
+    "_axis_position",
+    "_error_summary",
+    "_linear_u8",
+    "_load_map",
+    "_optional_error_summary",
+    "_percentile_nearest_rank",
+    "_raw_limits",
+    "_recording_samples",
+    "_require_u8",
+    "_require_u16",
+    "_same_record_value",
+    "_sha256_file",
+    "_trace_samples",
+    "_trunc_div",
+    "audit_trace",
+    "can_telemetry",
+    "conditional_main_target",
+    "coolant_index",
+    "coolant_selected_target",
+    "explicit_axis_position",
+    "intake_alternate_target",
+    "internal_load_raw",
+    "interpolate_explicit_u8",
+    "interpolate_implicit_u16",
+    "is_mlg",
+    "load_calibration",
+    "main",
+    "recording_samples",
+    "replay_point",
+    "romkit",
+    "scaled_rpm_axis_position",
+    "sha256_file",
+]
 
 
-def audit_trace(
+def audit_trace(  # noqa: PLR0913
     source: Path,
     *,
     rom: str = "JK08A",
@@ -113,22 +196,22 @@ def audit_trace(
     age of retained context values; ``can_id`` applies only to a TRC.
     """
     source = Path(source)
-    source_sha256 = _sha256_file(source)
+    source_sha256 = sha256_file(source)
     if not coolant_bands or any(band not in COOLANT_BANDS for band in coolant_bands):
         raise ValueError(f"coolant bands must be drawn from {','.join(COOLANT_BANDS)}")
     if is_mlg(source):
         recording = mlg_relation_audit.read_recording(source)
         if recording.sha256 != source_sha256:
             raise ValueError(f"{source}: capture changed while it was being parsed")
-        complete_snapshots, bridge_records, samples = _recording_samples(recording, profile)
+        complete_snapshots, bridge_records, samples = recording_samples(recording, profile)
         source_format = "mlg"
         source_frames = None
         source_records = recording.record_count
     else:
         trace = peak_trc_audit.load_trace(source)
-        if _sha256_file(source) != source_sha256:
+        if sha256_file(source) != source_sha256:
             raise ValueError(f"{source}: capture changed while it was being parsed")
-        model, samples = _trace_samples(trace, profile, can_id, tick_divisor)
+        model, samples = _trace_samples(trace, can_id, tick_divisor)
         complete_snapshots = model.decoder.completed_groups
         source_format = "trc"
         source_frames = len(trace.frames)

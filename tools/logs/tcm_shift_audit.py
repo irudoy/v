@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Audit the JK08A transmission interface frames in road TRC captures.
 
 The TCM sends frames 0x174, 0x176, and 0x177 back to back every 10 ms. The
@@ -62,12 +61,13 @@ import csv
 import statistics
 import sys
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import (
+from tools.logs import (  # noqa: E402
     can_telemetry,
     mlg_relation_audit,
     peak_trc_audit,
@@ -156,6 +156,104 @@ from tools.logs.telemetry_model import (  # noqa: E402
     FrameRecord,
 )
 from tools.logs.torque_scale_audit import FULL_PEDAL_APP1, RE5R05A_RATIOS  # noqa: E402
+
+__all__ = [
+    "ACTUAL_ID",
+    "BINDING_FRAMES",
+    "BINDING_WINDOW_S",
+    "BURST_MARGIN_S",
+    "BURST_REFERENCE_S",
+    "BURST_UPSHIFT_KEYS",
+    "BURST_ZERO_GAP",
+    "CLOSED_PEDAL_APP1",
+    "CODE_WINDOWS",
+    "DIVERGENCE_TAIL_S",
+    "DRIVE_SELECTORS",
+    "EPISODE_GAP_S",
+    "EPISODE_KEYS",
+    "EPISODE_MARGIN_S",
+    "EVENT_COLUMNS",
+    "FULL_PEDAL_APP1",
+    "GEAR_ID",
+    "HOLD_BLOCK_BYTES",
+    "IDLE_CODE_INDEX",
+    "IDLE_SHIFT_CODE",
+    "LATCH_BYTES",
+    "LIMITED_ID",
+    "MANUAL_SELECTORS",
+    "PACK_DIVISOR",
+    "PACK_MAX",
+    "PACK_ZERO",
+    "PER_CAPTURE_KEYS",
+    "PHASE_ID",
+    "RAMP_SETTLE_FRAMES",
+    "RATIO_MIN_OUTPUT",
+    "RATIO_MIN_TURBINE",
+    "RATIO_TOLERANCE",
+    "RE5R05A_RATIOS",
+    "REDUCTION_FIELD",
+    "REDUCTION_RUN_KEYS",
+    "ROOT",
+    "RPM_PER_COUNT",
+    "SCALAR_LOAD",
+    "SCHEDULER_PASS_S",
+    "SELECTOR_ID",
+    "SNAPSHOT_FIELDS",
+    "SPEED_ID",
+    "STATE_KEYS",
+    "STATUS_EPISODE_VALUE",
+    "STATUS_LATCH_BYTES",
+    "STOCK_ROM",
+    "TCM_GROUP_MS",
+    "TELEMETRY_ID",
+    "TRANSITION_FIELD",
+    "TRANSITION_GAP_S",
+    "TRANSITION_RUN_KEYS",
+    "Capture",
+    "DashboardModel",
+    "Episode",
+    "FrameRecord",
+    "Hex",
+    "Pass",
+    "ShiftEvent",
+    "Snapshot",
+    "TcmFrame",
+    "_before",
+    "_between",
+    "_frame_at",
+    "_optional",
+    "_pc_literal",
+    "_pc_word",
+    "_rounded",
+    "_run_count",
+    "_same",
+    "_snapshot_at",
+    "_u16",
+    "audit",
+    "audit_capture",
+    "can_telemetry",
+    "combine",
+    "interface_code",
+    "join_passes",
+    "main",
+    "mechanical_gear",
+    "mlg_relation_audit",
+    "pack",
+    "peak_trc_audit",
+    "pedal_class",
+    "read_trc",
+    "reduction_bursts",
+    "reduction_relation",
+    "result_lines",
+    "selector_name",
+    "sha256_file",
+    "shift_code_index",
+    "shift_events",
+    "snapshot_runs",
+    "status_episodes",
+    "unpack",
+    "write_events",
+]
 
 PER_CAPTURE_KEYS = (
     "snapshot_count",
@@ -316,11 +414,11 @@ EVENT_COLUMNS = (
 )
 
 
-def _column(value):
+def _column(value: object) -> object:
     return _rounded(value) if isinstance(value, float) else value
 
 
-def combine(results: list[dict]) -> dict:
+def combine(results: list[dict[str, Any]]) -> dict[str, Any]:
     """Figures of several captures in the order given."""
     episodes = [(index, row) for index, result in enumerate(results) for row in result["episodes"]]
     upshifts = [
@@ -405,7 +503,7 @@ def combine(results: list[dict]) -> dict:
     return combined
 
 
-def write_events(results: list[dict], path: Path) -> None:
+def write_events(results: list[dict[str, Any]], path: Path) -> None:
     """One CSV row per shift event of every capture; an existing file is refused."""
     with Path(path).open("x", encoding="utf-8", newline="") as stream:
         writer = csv.writer(stream)
@@ -418,11 +516,13 @@ def write_events(results: list[dict], path: Path) -> None:
                 )
 
 
-def result_lines(result: dict) -> list[str]:
+def result_lines(result: dict[str, Any]) -> list[str]:
     return [f"{key} = {mlg_relation_audit.format_value(value)}" for key, value in result.items()]
 
 
-def audit(captures: list[Path], rom: Path = STOCK_ROM, events: Path | None = None) -> dict:
+def audit(
+    captures: list[Path], rom: Path = STOCK_ROM, events: Path | None = None
+) -> dict[str, Any]:
     """ROM identity, the path facts of that ROM, and the combined capture
     figures; `events` names the CSV of the shift events."""
     data = Path(rom).read_bytes()

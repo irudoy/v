@@ -3,6 +3,7 @@ import hashlib
 import tomllib
 import unittest
 from fractions import Fraction
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -245,7 +246,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
         cls.captures = {row["capture_name"]: row for row in cls.registry[section][CAPTURES]}
 
     def classes(self, key="cold_state_class_counts"):
-        return dict(zip(self.result["state_class_names"], self.result[key]))
+        return dict(zip(self.result["state_class_names"], self.result[key], strict=True))
 
     def test_record_belongs_to_the_registered_drive(self):
         result = self.result
@@ -273,7 +274,7 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
         self.assertEqual(result["warm_band_coolant_raw"], [warm_threshold + 1, high])
         spans = [result[f"{band}_band_elapsed_seconds"] for band in cvtc_target_audit.COOLANT_BANDS]
         self.assertEqual(spans[0][0], 0.0)
-        for (start, end), (next_start, _next_end) in zip(spans, spans[1:]):
+        for (start, end), (next_start, _next_end) in pairwise(spans):
             self.assertLessEqual(start, end)
             self.assertLess(end, next_start)
         self.assertLess(spans[-1][1], self.captures[result["capture_name"]]["span_seconds"])
@@ -370,7 +371,11 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
             result["cold_state_predicted_neutral_count"],
         )
         differ = dict(
-            zip(result["state_class_names"], result["cold_differ_from_both_class_counts"])
+            zip(
+                result["state_class_names"],
+                result["cold_differ_from_both_class_counts"],
+                strict=True,
+            )
         )
         self.assertEqual(sum(differ.values()), result["cold_differ_from_both_count"])
         for name, count in differ.items():
@@ -432,12 +437,16 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
 
     def test_published_state_replay_matches_the_registry(self):
         result = self.result
-        cold_low, cold_high = result["cold_band_coolant_raw"]
+        _cold_low, cold_high = result["cold_band_coolant_raw"]
         # The cold band ends below the set threshold, so no pass of this drive
         # set the latch before or during the band.
         self.assertLess(cold_high, state_audit.LATCH_SET_COOLANT)
         differ = dict(
-            zip(result["state_class_names"], result["cold_differ_from_both_class_counts"])
+            zip(
+                result["state_class_names"],
+                result["cold_differ_from_both_class_counts"],
+                strict=True,
+            )
         )
         neutral = differ["neutral_target_0x80"] + differ["neutral_target_active"]
         self.assertEqual(
@@ -553,6 +562,9 @@ class CvtcMovingColdStartRecordTest(unittest.TestCase):
         for span in output.bands:
             with self.subTest(band=span.band):
                 self.assertEqual(span.comparisons, result[f"{span.band}_comparison_count"])
+                assert span.elapsed_range is not None
+                assert span.coolant_raw_range is not None
+                assert span.vehicle_speed_kmh_max is not None
                 self.assertEqual(
                     [round(value, 3) for value in span.elapsed_range],
                     result[f"{span.band}_band_elapsed_seconds"],

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Replay the JK08A intake-CVTC operating and idle-source bits against an MLG.
 
 FUN_000BD20A writes intake operating bit 0xFFFF246B bit 6 at 0xBD9D6 and
@@ -26,14 +25,16 @@ import argparse
 import math
 import sys
 from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import cvtc_target_audit, mlg_relation_audit
-from tools.logs.cvtc_intake_state_replay import (
+from tools.logs import cvtc_target_audit, mlg_relation_audit  # noqa: E402
+from tools.logs.cvtc_intake_state_replay import (  # noqa: E402
     BATTERY_MAX_ADDRESS,
     BATTERY_MIN_EXCLUSIVE_ADDRESS,
     CLASSES,
@@ -83,15 +84,116 @@ from tools.logs.cvtc_intake_state_replay import (
     speed_byte,
     start_unresolved,
 )
-from tools.mapkit import rom as romkit
+from tools.mapkit import rom as romkit  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Collection, Sequence
+    from typing import Protocol
+
+    from tools.logs.cvtc_target_replay import CvtcSample, ReplayPoint
+    from tools.logs.mlg_relation_model import Recording
+
+    class _SpanSample(Protocol):
+        @property
+        def timestamp(self) -> float: ...
+
+        @property
+        def coolant_raw(self) -> int: ...
+
+    class _TargetSample(Protocol):
+        @property
+        def reference_a_raw(self) -> int: ...
+
+    class _DiscriminationPoint(Protocol):
+        @property
+        def coolant_selected_raw(self) -> int: ...
+
+        @property
+        def main_selected_raw(self) -> int: ...
+
+        @property
+        def alternate_source_raw(self) -> int | None: ...
 
 
-def _partition(band, rows, samples, points, states, rises, unresolved):
-    classes = Counter()
-    differ_alternate = Counter()
-    differ = Counter()
-    blockers = Counter()
-    map_active = []
+__all__ = [
+    "BATTERY_MAX_ADDRESS",
+    "BATTERY_MIN_EXCLUSIVE_ADDRESS",
+    "CLASSES",
+    "CLOSED_THROTTLE_OPTION_ADDRESS",
+    "COOLANT_CEILING_ADDRESS",
+    "COOLANT_LATCHED_MIN_ADDRESS",
+    "COOLANT_UNLATCHED_MIN_ADDRESS",
+    "ENGINE_SPEED_MIN_ADDRESS",
+    "ENGINE_SPEED_OFFSET",
+    "IDLE_BFS_MIN_ADDRESS",
+    "IDLE_COOLANT_MAX_ADDRESS",
+    "IDLE_COOLANT_MIN_ADDRESS",
+    "IDLE_IAT_MAX_ADDRESS",
+    "IDLE_IAT_MIN_ADDRESS",
+    "IDLE_IAT_OPTION_ADDRESS",
+    "IDLE_OIL_MAX_ADDRESS",
+    "IDLE_OIL_MIN_ADDRESS",
+    "IDLE_OIL_OPTION_ADDRESS",
+    "IDLE_REARM_RELOAD_ADDRESS",
+    "IDLE_RPM_HOLD_ADDRESS",
+    "IDLE_RPM_SET_OFFSET_ADDRESS",
+    "IDLE_SPEED_BYTE_MAX_ADDRESS",
+    "IDLE_TEMPERATURE_OFFSET",
+    "LATCH_CLEAR_COOLANT",
+    "LATCH_SET_COOLANT",
+    "LATCH_STATES",
+    "RISE_MIN_STEPS",
+    "RISE_OPTION_ADDRESS",
+    "RISE_RELOAD_ADDRESS",
+    "RISE_RELOAD_ALTERNATE_ADDRESS",
+    "RISE_RELOAD_POINTS",
+    "SPEED_BYTE_DIVISOR",
+    "STATE_FIELDS",
+    "BandPartition",
+    "BandSpan",
+    "Discrimination",
+    "IntakeState",
+    "IntakeStateAudit",
+    "LatchReplay",
+    "StateCalibration",
+    "StateInput",
+    "audit_recording",
+    "classify",
+    "comparison_indices",
+    "load_state_calibration",
+    "main",
+    "replay_states",
+    "rise_indices",
+    "romkit",
+    "speed_byte",
+    "start_unresolved",
+]
+
+
+@dataclass(frozen=True)
+class _PartitionContext:
+    samples: Sequence[CvtcSample]
+    points: Sequence[ReplayPoint]
+    states: Sequence[IntakeState]
+    rises: Collection[int]
+    unresolved: Collection[int]
+
+
+def _partition(
+    band: str,
+    rows: Sequence[int],
+    context: _PartitionContext,
+) -> BandPartition:
+    samples = context.samples
+    points = context.points
+    states = context.states
+    rises = context.rises
+    unresolved = context.unresolved
+    classes: Counter[str] = Counter()
+    differ_alternate: Counter[str] = Counter()
+    differ: Counter[str] = Counter()
+    blockers: Counter[str] = Counter()
+    map_active: list[int] = []
     for index in rows:
         name = classify(index, samples, points, states, rises, unresolved)
         classes[name] += 1
@@ -125,7 +227,7 @@ def _partition(band, rows, samples, points, states, rises, unresolved):
         if points[index - 1].coolant_selected_raw != 0x80 and samples[index].reference_a_raw == 0x80
     ]
 
-    def equal(indices, attribute):
+    def equal(indices: Sequence[int], attribute: str) -> int:
         return sum(
             samples[index].reference_a_raw == getattr(points[index - 1], attribute)
             for index in indices
@@ -158,7 +260,12 @@ def _partition(band, rows, samples, points, states, rises, unresolved):
     )
 
 
-def _band_span(band, rows, samples, inputs) -> BandSpan:
+def _band_span(
+    band: str,
+    rows: Sequence[int],
+    samples: Sequence[_SpanSample],
+    inputs: Sequence[StateInput],
+) -> BandSpan:
     sources = [index - 1 for index in rows]
     if not sources:
         return BandSpan(band, 0, None, None, None)
@@ -177,7 +284,15 @@ def _band_span(band, rows, samples, inputs) -> BandSpan:
     )
 
 
-def _discrimination(band, rows, samples, points, inputs, app1_released_max, cells):
+def _discrimination(  # noqa: PLR0913, PLR0917
+    band: str,
+    rows: Sequence[int],
+    samples: Sequence[_TargetSample],
+    points: Sequence[_DiscriminationPoint],
+    inputs: Sequence[StateInput],
+    app1_released_max: int,
+    cells: Collection[int],
+) -> Discrimination:
     """Count comparisons whose coolant-selected byte is unlike every other path.
 
     The selected byte differs from 0x80, from the main-surface byte, and from
@@ -185,7 +300,7 @@ def _discrimination(band, rows, samples, points, inputs, app1_released_max, cell
     band without any reconstructed bit. An equal target whose byte is no cell
     value of the cold surface also follows its interpolation.
     """
-    counts = Counter()
+    counts: Counter[str] = Counter()
     for index in rows:
         point = points[index - 1]
         selected = point.coolant_selected_raw
@@ -221,17 +336,21 @@ def _discrimination(band, rows, samples, points, inputs, app1_released_max, cell
     )
 
 
-def _state_inputs(recording, samples) -> list[StateInput]:
+def _state_inputs(recording: Recording, samples: Sequence[CvtcSample]) -> list[StateInput]:
     columns = recording.columns
     missing = mlg_relation_audit.missing_channels(recording, STATE_FIELDS)
     if missing:
         raise ValueError(f"{recording.path}: MLG lacks {', '.join(missing)}")
-    inputs = []
+    inputs: list[StateInput] = []
     for sample in samples:
         index = sample.record_index
+        if index is None:
+            raise ValueError(f"{recording.path}: CVTC snapshot lacks MLG record index")
         values = {name: columns[name][index] for name in STATE_FIELDS}
         for name, value in values.items():
-            if not math.isfinite(value) or (name != "vehicle_speed_kmh" and not value.is_integer()):
+            if not math.isfinite(value) or (
+                name != "vehicle_speed_kmh" and not float(value).is_integer()
+            ):
                 raise ValueError(f"{recording.path}: record {index} carries {name}={value!r}")
         inputs.append(
             StateInput(
@@ -250,7 +369,7 @@ def _state_inputs(recording, samples) -> list[StateInput]:
     return inputs
 
 
-def audit_recording(
+def audit_recording(  # noqa: PLR0913
     source: Path,
     *,
     rom: str = "JK08A",
@@ -271,11 +390,11 @@ def audit_recording(
         raise ValueError(f"latch states must be drawn from {','.join(LATCH_STATES)}")
     if rearm_snapshots < 0:
         raise ValueError("the re-arm delay must be nonnegative")
-    source_sha256 = cvtc_target_audit._sha256_file(source)
+    source_sha256 = cvtc_target_audit.sha256_file(source)
     recording = mlg_relation_audit.read_recording(source)
     if recording.sha256 != source_sha256:
         raise ValueError(f"{source}: capture changed while it was being parsed")
-    _events, bridge_records, samples = cvtc_target_audit._recording_samples(recording, "tuning")
+    _events, bridge_records, samples = cvtc_target_audit.recording_samples(recording, "tuning")
     if len(samples) < 3:
         raise ValueError(f"{source}: fewer than three verified CVTC snapshots")
     replay = cvtc_target_audit.load_calibration(rom, calibration_image, "intake")
@@ -290,7 +409,7 @@ def audit_recording(
         _discrimination(band, rows, samples, points, inputs, app1_released_max, cells)
         for band, rows in rows_by_band.items()
     )
-    replays = []
+    replays: list[LatchReplay] = []
     for name in latch_initial:
         states = replay_states(
             inputs,
@@ -300,6 +419,7 @@ def audit_recording(
             latch_initial=name == "set",
         )
         unresolved = start_unresolved(samples, states, rises)
+        context = _PartitionContext(samples, points, states, rises, unresolved)
         replays.append(
             LatchReplay(
                 latch_initial=name,
@@ -308,8 +428,7 @@ def audit_recording(
                     None,
                 ),
                 partitions=tuple(
-                    _partition(band, rows, samples, points, states, rises, unresolved)
-                    for band, rows in rows_by_band.items()
+                    _partition(band, rows, context) for band, rows in rows_by_band.items()
                 ),
             )
         )
@@ -332,11 +451,11 @@ def audit_recording(
     )
 
 
-def _counts(pairs) -> str:
+def _counts(pairs: Sequence[tuple[str, int]]) -> str:
     return ", ".join(f"{name}={count}" for name, count in pairs)
 
 
-def _tail(pairs) -> str:
+def _tail(pairs: Sequence[tuple[str, int]]) -> str:
     return f", {_counts(pairs)}" if pairs else ""
 
 
@@ -425,7 +544,7 @@ def main(argv: list[str] | None = None) -> int:
                 f"rise_period={cal.rise_period}"
             )
             for span in result.bands:
-                if span.elapsed_range is None:
+                if span.elapsed_range is None or span.coolant_raw_range is None:
                     print(f"  band={span.band}: n=0")
                     continue
                 print(
@@ -445,11 +564,10 @@ def main(argv: list[str] | None = None) -> int:
                     f"main={item.main}, other={item.other}"
                 )
             for replay in result.replays:
-                print(
-                    f"  latch_initial={replay.latch_initial}: "
-                    "first_idle_activation="
-                    f"{'none' if replay.first_idle_activation is None else replay.first_idle_activation}"
+                first_idle = (
+                    "none" if replay.first_idle_activation is None else replay.first_idle_activation
                 )
+                print(f"  latch_initial={replay.latch_initial}: first_idle_activation={first_idle}")
                 for part in replay.partitions:
                     print(f"    band={part.band}: n={part.comparisons}")
                     print(f"      classes: {_counts(part.classes)}")

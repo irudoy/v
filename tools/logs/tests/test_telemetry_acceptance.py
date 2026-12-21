@@ -62,21 +62,23 @@ def write_capture(
         if mutate:
             group = mutate(tick, group)
         for offset, frame in enumerate(group):
-            frame = replace(
+            ts = time + offset * 0.00005
+            stamped = replace(
                 frame,
-                timestamp=time + offset * 0.00005,
-                received_monotonic=time + offset * 0.00005,
+                timestamp=ts,
+                received_monotonic=ts,
             )
-            frames.append(frame)
-            rows.append(raw_log.row(len(frames), frame.timestamp, frame))
-            if not dashboard.is_telemetry_id(frame.arbitration_id):
-                stock_rows.append(raw_log.row(len(stock_rows), frame.timestamp, frame))
+            frames.append(stamped)
+            rows.append(raw_log.row(len(frames), ts, stamped))
+            if not dashboard.is_telemetry_id(stamped.arbitration_id):
+                stock_rows.append(raw_log.row(len(stock_rows), ts, stamped))
     trc.write_text("".join(rows), encoding="ascii")
     baseline.write_text("".join(stock_rows), encoding="ascii")
     writer = recording.TelemetryMlgRecorder(
         mlg, epoch, schema_path=schema, watch_session=watch_session
     )
     for frame in frames:
+        assert frame.timestamp is not None
         snapshot = dashboard.process_frame(frame, now=frame.timestamp)
         if snapshot is not None:
             if mlg_mutate is not None:

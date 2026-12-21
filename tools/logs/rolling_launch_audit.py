@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Audit the Rolling Launch hold of a JK08A tuning MLG or TRC capture.
 
 The reader returns the verified snapshots of a capture. Each snapshot carries
@@ -109,19 +108,20 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (
+from patches import (  # noqa: E402
     build_rom,
     calibration_ranges,
     runtime_endpoints,
     runtime_targets,
 )
 from patches import launch_control as rolling_launch  # noqa: E402
-from tools.logs import (
+from tools.logs import (  # noqa: E402
     can_telemetry,
     mlg_relation_audit,
     mlg_retime,
@@ -270,6 +270,154 @@ from tools.logs.telemetry_model import (  # noqa: E402
     FrameRecord,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+__all__ = [
+    "ASCD_BUTTON_ID",
+    "BAND_MIN_SECONDS",
+    "BASE_TICK_SECONDS",
+    "BRAKE_FRAME_ID",
+    "BUS_IDS",
+    "CONFIGURATION_ID_MASK",
+    "CONTEXT_REFRESH_SNAPSHOTS",
+    "CONTEXT_REFRESH_SNAPSHOTS_V2",
+    "CONTEXT_REFRESH_SNAPSHOTS_V3",
+    "CONTEXT_SOURCES",
+    "CURRENT_VETO_CONFIGURATIONS",
+    "CURRENT_VIEWS",
+    "CUTS_ABOVE",
+    "CUTS_BELOW",
+    "DASHBOARD_STATE_ID",
+    "EFFICIENCY_READY_BIT",
+    "EFFICIENCY_SPEED_BIT",
+    "EFFICIENCY_VALUE_MASK",
+    "EVENTS_PER_COUNT_TICK",
+    "EVENT_DEGREES",
+    "EVENT_TEETH",
+    "FIRST_TOOTH_DEGREES",
+    "HISTORICAL_VETO_CONFIGURATIONS",
+    "HISTORICAL_VIEWS",
+    "HOLD_SOURCES",
+    "MODE_TRIM_READY_BIT",
+    "MODE_TRIM_SPEED_BIT",
+    "MODE_TRIM_VALUE_MASK",
+    "NORMALIZED_GAP_STEPS",
+    "OPTIONAL_THRESHOLD_KEYS",
+    "RESET_OFFSET_BASE",
+    "ROOT",
+    "RPM_PER_COUNT",
+    "SPEED_SAMPLE_MAX",
+    "STATUS_BUTTON_MASK",
+    "STATUS_CANCEL_BIT",
+    "STATUS_INPUTS_MASK",
+    "STATUS_KIND_MASK",
+    "STATUS_READY_BIT",
+    "STATUS_RELEASED_BIT",
+    "STOCK_RPM_MARGIN",
+    "TELEMETRY_SOURCES",
+    "THRESHOLD_KEYS",
+    "THRESHOLD_SCHEMA_VERSION",
+    "TICK_MS",
+    "TOOTH_PITCH_DEGREES",
+    "WATCH_HOLD_ALIASES",
+    "ZERO_TARGET_TOLERANCE",
+    "_OFFSET_CUTS",
+    "Acceptance",
+    "Capture",
+    "CoverageGap",
+    "DashboardModel",
+    "DynamicPage",
+    "FrameRecord",
+    "HoldCalibration",
+    "HoldRun",
+    "HoldSlot",
+    "Regulation",
+    "Sample",
+    "SeriesVerdict",
+    "Spread",
+    "Thresholds",
+    "TraceTiming",
+    "VetoCheck",
+    "VetoPoint",
+    "_BusIndex",
+    "_abort_reason",
+    "_acceptance_summary",
+    "_accepted_cancel",
+    "_bit",
+    "_cancel_capture",
+    "_cancel_edge",
+    "_consumed_cuts",
+    "_context_refresh_snapshots",
+    "_contiguous",
+    "_current_run",
+    "_floor_clipped",
+    "_gap_run",
+    "_gap_summary",
+    "_kind_name",
+    "_longest_segment",
+    "_optional_float",
+    "_optional_int",
+    "_owed_cuts",
+    "_predecessor",
+    "_published_kinds",
+    "_range",
+    "_reason_name",
+    "_reference_ticks",
+    "_regulation_summary",
+    "_release_cuts",
+    "_released",
+    "_replay",
+    "_run",
+    "_sample",
+    "_sha256_file",
+    "_speed_error",
+    "_speed_error_kmh",
+    "_speed_sources",
+    "_speed_targets",
+    "_spread",
+    "_statistics",
+    "_stock_speed_bounds",
+    "_tcm_groups",
+    "_threshold_number",
+    "_veto_summary",
+    "_watch_extra_sources",
+    "_zero_speed_target",
+    "audit_bus",
+    "audit_hold",
+    "band_rms",
+    "build_rom",
+    "calibration_ranges",
+    "can_telemetry",
+    "decode_speed_word",
+    "endpoint_calibration",
+    "load_thresholds",
+    "main",
+    "mlg_relation_audit",
+    "mlg_retime",
+    "peak_trc_audit",
+    "read_calibration",
+    "read_capture",
+    "read_mlg",
+    "read_trc",
+    "ready_status_consistent",
+    "release_cut_request_timing",
+    "reset_arming",
+    "rolling_launch",
+    "run_acceptance",
+    "run_map",
+    "run_regulation",
+    "run_slot",
+    "runtime_endpoints",
+    "runtime_targets",
+    "series_verdicts",
+    "stock_apc_command",
+    "stock_speed_pairs",
+    "tcm_shift_audit",
+    "veto_check",
+    "veto_margin",
+]
+
 
 def _veto_summary(veto: VetoCheck) -> str:
     """One line of the veto check of a run: the verdict of a historical
@@ -308,6 +456,8 @@ def _veto_summary(veto: VetoCheck) -> str:
 
 def _regulation_summary(run: HoldRun) -> str:
     """One line of the regulation of the classes of a current run."""
+    if run.regulation is None:
+        return "regulation none"
     rpm = run.kind == rolling_launch.Branch.STATIONARY
     name, scale, unit = ("rpm_error", RPM_PER_COUNT, "rpm") if rpm else ("speed_error", 0.1, "km/h")
     parts = []
@@ -334,6 +484,115 @@ def _gap_summary(gap: CoverageGap) -> str:
         f"coverage gap: {gap.ticks} of {gap.snapshots} ACTIVE snapshots carry"
         f" no hold field, configuration {configurations}; the run is unchecked"
     )
+
+
+def _print_run_report(
+    run: HoldRun,
+    capture: Capture,
+    positions: Mapping[int, int],
+    calibration: HoldCalibration,
+    thresholds: Thresholds | None,
+) -> Acceptance | None:
+    target = (
+        "none"
+        if run.target_speed is None
+        else f"{run.target_speed[0]:.0f}..{run.target_speed[1]:.0f}"
+    )
+    requested = "n/a"
+    if run.requested_cuts is not None and run.owed is not None:
+        low, high = run.owed
+        requested = f"{run.requested_cuts} owed ({low:.2f}, {high:.2f}]"
+    kind = "unknown" if run.kind is None else rolling_launch.Branch(run.kind).name
+    release = "n/a" if run.release_cuts is None else str(run.release_cuts)
+    target_check = run.target_check or "n/a"
+    sources = "n/a" if run.speed_source_ticks is None else str(run.speed_source_ticks)
+    print(
+        f"  ticks {run.start_tick}..{run.end_tick}"
+        f" kind={kind}"
+        f" abort={_reason_name(run.abort_reason)}"
+        f" law_ticks={run.law_ticks}"
+        f" actuation_ticks={run.actuation_ticks}"
+        f" input_ticks={run.input_ticks}"
+        f" failed_ticks={len({tick for tick, _ in run.failures})}"
+        f" target={target}"
+        f" selected_target={target_check}"
+        f" speed_source_ticks={sources}"
+        f" requested_cuts={requested}"
+        f" floor_ticks={run.floor_ticks}"
+        f" release_cuts={release}"
+    )
+    if run.gap is not None:
+        print(f"    {_gap_summary(run.gap)}")
+    for tick, failure in run.failures:
+        print(f"    tick {tick}: {failure}")
+    if run.veto is not None:
+        print(f"    {_veto_summary(run.veto)}")
+    if run.regulation is not None:
+        print(f"    {_regulation_summary(run)}")
+    if thresholds is None:
+        return None
+    item = run_acceptance(
+        capture.samples,
+        (positions[run.start_tick], positions[run.end_tick]),
+        calibration,
+        run.kind,
+        thresholds,
+    )
+    print(f"    {_acceptance_summary(item)}")
+    for reason in item.reasons:
+        print(f"      acceptance: {reason}")
+    return item
+
+
+def _audit_capture(
+    path: Path,
+    calibration: HoldCalibration,
+    thresholds: Thresholds | None,
+    bus_json: Path | None,
+    reference_mlg: Path | None,
+) -> bool:
+    capture = read_capture(path)
+    runs = audit_hold(capture.samples, calibration, timing=capture.timing)
+    print(f"{capture.path.name} sha256={capture.sha256} runs={len(runs)}")
+    if capture.incomplete_tail is not None:
+        tail = capture.incomplete_tail
+        print(f"  incomplete last row {tail.line_number} of {tail.size} bytes excluded")
+    # A capture without a run, or a run without a checked fraction,
+    # checks nothing and cannot pass.
+    failed = not runs
+    positions = {sample.tick: index for index, sample in enumerate(capture.samples)}
+    acceptances: list[Acceptance] = []
+    for run in runs:
+        item = _print_run_report(run, capture, positions, calibration, thresholds)
+        if item is not None:
+            acceptances.append(item)
+        failed |= bool(run.failures) or run.requested_cuts_inside is False or not run.checked_ticks
+    # The classification of the current runtime is a report: a capture
+    # without configuration 5 is a coverage gap. The check of a
+    # historical endpoint is informational.
+    if thresholds is not None:
+        for series in series_verdicts(acceptances, thresholds.repeats):
+            label = "unknown" if series.map_index is None else str(series.map_index + 1)
+            print(
+                f"  series map={label} kind={_kind_name(series.kind)}"
+                f" standstill={'yes' if series.standstill else 'no'}"
+                f" runs={series.runs} judged={series.judged}"
+                f" passed={series.passed} verdict={series.verdict}"
+                f" (repeats {thresholds.repeats})"
+            )
+    checks = [run.veto for run in runs if run.veto is not None]
+    if checks and checks[0].shared_command and not any(check.covered_ticks for check in checks):
+        print("  id5 coverage gap: no ACTIVE snapshot of configuration 5")
+    if bus_json is not None:
+        reference = read_mlg(reference_mlg) if reference_mlg else capture
+        reference_runs = audit_hold(reference.samples, calibration, timing=reference.timing)
+        failed |= not reference_runs or any(
+            run.failures or run.requested_cuts_inside is False or not run.checked_ticks
+            for run in reference_runs
+        )
+        result = audit_bus(capture, reference_runs, reference=reference)
+        bus_json.write_text(json.dumps(result, indent=2) + "\n")
+    return failed
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -365,94 +624,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"{args.image.name} rolling_launch={calibration.endpoint}")
     failed = False
     for path in args.captures:
-        capture = read_capture(path)
-        runs = audit_hold(capture.samples, calibration, timing=capture.timing)
-        print(f"{capture.path.name} sha256={capture.sha256} runs={len(runs)}")
-        if capture.incomplete_tail is not None:
-            tail = capture.incomplete_tail
-            print(f"  incomplete last row {tail.line_number} of {tail.size} bytes excluded")
-        # A capture without a run, or a run without a checked fraction,
-        # checks nothing and cannot pass.
-        failed |= not runs
-        positions = {sample.tick: index for index, sample in enumerate(capture.samples)}
-        acceptances = []
-        for run in runs:
-            target = (
-                "none"
-                if run.target_speed is None
-                else f"{run.target_speed[0]:.0f}..{run.target_speed[1]:.0f}"
-            )
-            requested = "n/a"
-            if run.requested_cuts is not None:
-                low, high = run.owed
-                requested = f"{run.requested_cuts} owed ({low:.2f}, {high:.2f}]"
-            kind = "unknown" if run.kind is None else rolling_launch.Branch(run.kind).name
-            release = "n/a" if run.release_cuts is None else str(run.release_cuts)
-            target_check = run.target_check or "n/a"
-            sources = "n/a" if run.speed_source_ticks is None else str(run.speed_source_ticks)
-            print(
-                f"  ticks {run.start_tick}..{run.end_tick}"
-                f" kind={kind}"
-                f" abort={_reason_name(run.abort_reason)}"
-                f" law_ticks={run.law_ticks}"
-                f" actuation_ticks={run.actuation_ticks}"
-                f" input_ticks={run.input_ticks}"
-                f" failed_ticks={len({tick for tick, _ in run.failures})}"
-                f" target={target}"
-                f" selected_target={target_check}"
-                f" speed_source_ticks={sources}"
-                f" requested_cuts={requested}"
-                f" floor_ticks={run.floor_ticks}"
-                f" release_cuts={release}"
-            )
-            if run.gap is not None:
-                print(f"    {_gap_summary(run.gap)}")
-            for tick, failure in run.failures:
-                print(f"    tick {tick}: {failure}")
-            if run.veto is not None:
-                print(f"    {_veto_summary(run.veto)}")
-            if run.regulation is not None:
-                print(f"    {_regulation_summary(run)}")
-            if thresholds is not None:
-                item = run_acceptance(
-                    capture.samples,
-                    positions[run.start_tick],
-                    positions[run.end_tick],
-                    calibration,
-                    run.kind,
-                    thresholds,
-                )
-                acceptances.append(item)
-                print(f"    {_acceptance_summary(item)}")
-                for reason in item.reasons:
-                    print(f"      acceptance: {reason}")
-            failed |= (
-                bool(run.failures) or run.requested_cuts_inside is False or not run.checked_ticks
-            )
-        # The classification of the current runtime is a report: a capture
-        # without configuration 5 is a coverage gap. The check of a
-        # historical endpoint is informational.
-        for series in series_verdicts(acceptances, thresholds.repeats if thresholds else 0):
-            label = "unknown" if series.map_index is None else str(series.map_index + 1)
-            print(
-                f"  series map={label} kind={_kind_name(series.kind)}"
-                f" standstill={'yes' if series.standstill else 'no'}"
-                f" runs={series.runs} judged={series.judged}"
-                f" passed={series.passed} verdict={series.verdict}"
-                f" (repeats {thresholds.repeats})"
-            )
-        checks = [run.veto for run in runs if run.veto is not None]
-        if checks and checks[0].shared_command and not any(check.covered_ticks for check in checks):
-            print("  id5 coverage gap: no ACTIVE snapshot of configuration 5")
-        if args.bus_json:
-            reference = read_mlg(args.reference_mlg) if args.reference_mlg else capture
-            reference_runs = audit_hold(reference.samples, calibration, timing=reference.timing)
-            failed |= not reference_runs or any(
-                run.failures or run.requested_cuts_inside is False or not run.checked_ticks
-                for run in reference_runs
-            )
-            result = audit_bus(capture, reference_runs, reference=reference)
-            args.bus_json.write_text(json.dumps(result, indent=2) + "\n")
+        failed |= _audit_capture(path, calibration, thresholds, args.bus_json, args.reference_mlg)
     return 1 if failed else 0
 
 

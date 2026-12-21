@@ -21,7 +21,7 @@ def synthetic_values(calibration, index):
     knock = -307 if 100 <= index < 110 else 0
     if index >= 110:
         knock = min(0, -307 + 13 * ((index - 110) // 10 + 1))
-    values = {
+    return {
         # The RPM/12.5 coordinate of the pass, which no channel records, and
         # the stock engine-speed frame that carries it.
         "engine_speed_counts": rpm,
@@ -57,7 +57,6 @@ def synthetic_values(calibration, index):
         "iat_raw": 80 + index % 5,
         "battery_voltage_raw": 165,
     }
-    return values
 
 
 def sparse_values(calibration, index):

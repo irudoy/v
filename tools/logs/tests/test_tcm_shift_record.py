@@ -52,7 +52,7 @@ class TcmShiftRecordTest(unittest.TestCase):
         self.assertEqual(result["rom_sha256"], result["image_sha256"])
         self.assertEqual(self.session["capture_registry"], result["capture_registry"])
         self.assertEqual(len(result["captures"]), len(result["capture_sha256"]))
-        for name, digest in zip(result["captures"], result["capture_sha256"]):
+        for name, digest in zip(result["captures"], result["capture_sha256"], strict=True):
             self.assertTrue(name.endswith(".trc"), name)
             self.assertEqual(self.captures[name]["capture_sha256"], digest, name)
         for key in audit.PER_CAPTURE_KEYS:
@@ -185,7 +185,9 @@ class TcmShiftRecordTest(unittest.TestCase):
         result = self.result
         drive = [
             words
-            for selector, words in zip(result["episode_selector"], result["episode_word_b_during"])
+            for selector, words in zip(
+                result["episode_selector"], result["episode_word_b_during"], strict=True
+            )
             if selector in audit.DRIVE_SELECTORS
         ]
         self.assertEqual(len(drive), 1)

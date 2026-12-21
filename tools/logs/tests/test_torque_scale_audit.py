@@ -4,8 +4,9 @@ import tempfile
 import tomllib
 import unittest
 from dataclasses import replace
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import ClassVar
 from unittest import mock
 
 from tools.logs import mlvlg
@@ -101,7 +102,7 @@ class BaseTermTest(unittest.TestCase):
             self.assertEqual(audit.BaseTerm.from_image(path), BASE)
 
     def test_lookup_interpolates_with_a_q16_fraction(self):
-        for rpm_raw, value in zip(STOCK_AXIS, STOCK_TABLE):
+        for rpm_raw, value in zip(STOCK_AXIS, STOCK_TABLE, strict=True):
             self.assertEqual(BASE.lookup(rpm_raw), value)
         self.assertEqual(BASE.lookup(0), STOCK_TABLE[0])
         self.assertEqual(BASE.lookup(1000), STOCK_TABLE[-1])
@@ -150,7 +151,9 @@ class KinematicsTest(unittest.TestCase):
             self.assertAlmostEqual(RPM_PER_KMH[gear], LOCKED_RPM_PER_KMH * ratio / 0.839)
 
     def test_classify_gear_requires_the_coupling_range(self):
-        gear, ratio = audit.classify_gear(50.0, RPM_PER_KMH[2] * 50.0 / 0.95, RPM_PER_KMH)
+        classified = audit.classify_gear(50.0, RPM_PER_KMH[2] * 50.0 / 0.95, RPM_PER_KMH)
+        assert classified is not None
+        gear, ratio = classified
         self.assertEqual(gear, 2)
         self.assertAlmostEqual(ratio, 0.95)
         self.assertIsNone(audit.classify_gear(50.0, RPM_PER_KMH[2] * 50.0 / 0.80, RPM_PER_KMH))
@@ -160,7 +163,9 @@ class KinematicsTest(unittest.TestCase):
     def test_line_fit_recovers_a_line_and_needs_five_samples(self):
         ts = [index * STEP for index in range(40)]
         xs = [3.0 + 2.5 * t for t in ts]
-        value, slope = audit.line_fit(ts, xs, 0.2, 0.1)
+        fit = audit.line_fit(ts, xs, 0.2, 0.1)
+        assert fit is not None
+        value, slope = fit
         self.assertAlmostEqual(value, 3.5)
         self.assertAlmostEqual(slope, 2.5)
         self.assertIsNone(audit.line_fit(ts[:4], xs[:4], 0.0, 1.0))
@@ -190,17 +195,17 @@ class KinematicsTest(unittest.TestCase):
         self.assertAlmostEqual(segments[0][0], 0.0)
         self.assertAlmostEqual(segments[0][1], 199 * STEP)
 
-    FULL_PEDAL = dict(
-        speed_kmh=None,
-        stock_rpm=None,
-        rpm_raw=0,
-        app1_raw=940,
-        timing_raw=30,
-        torque_raw=2500,
-        bfs_raw=20000,
-        selector=None,
-        actual_word=None,
-    )
+    FULL_PEDAL: ClassVar[dict[str, object]] = {
+        "speed_kmh": None,
+        "stock_rpm": None,
+        "rpm_raw": 0,
+        "app1_raw": 940,
+        "timing_raw": 30,
+        "torque_raw": 2500,
+        "bfs_raw": 20000,
+        "selector": None,
+        "actual_word": None,
+    }
 
     def test_a_stream_pause_keeps_its_time_and_splits_segments(self):
         pause = 5.0
@@ -246,6 +251,7 @@ class KinematicsTest(unittest.TestCase):
             for index in range(200)
         ]
         result = audit.locked_ratio(steady + slipping + slow)
+        assert result is not None
         self.assertEqual(result["window_count"], 3)
         self.assertAlmostEqual(result["median"], LOCKED_RPM_PER_KMH)
 
@@ -498,7 +504,8 @@ def consult_rows():
                 fraction = (step + 1) / (ramp + 1)
                 rows.append(
                     tuple(
-                        round(a + (b - a) * fraction) for a, b in zip(previous, (rpm, word, app1))
+                        round(a + (b - a) * fraction)
+                        for a, b in zip(previous, (rpm, word, app1), strict=True)
                     )
                 )
         starts.append(len(rows))
@@ -592,7 +599,7 @@ class ConsultTest(unittest.TestCase):
             [row["request_word"] for row in rows[:3]],
             [level[2] + REQUEST_GAP for level in LEVELS[:3]],
         )
-        for row, start, level in zip(rows, self.starts, LEVELS):
+        for row, start, level in zip(rows, self.starts, LEVELS, strict=True):
             if row["status"] == "ok":
                 self.assertAlmostEqual(row["start_s"], start, delta=0.05)
                 self.assertGreaterEqual(row["seconds"], level[0] - 0.1)
@@ -607,13 +614,13 @@ class ConsultTest(unittest.TestCase):
         self.assertAlmostEqual(result["demand_fit"]["slope"], DEMAND_SCALE, places=4)
 
     def test_local_time_resolves_against_the_capture_start(self):
-        start = datetime(2026, 8, 17, 12, 0, 0)
+        start = datetime(2026, 8, 17, 12, 0, 0, tzinfo=UTC)
         point = audit.ConsultPoint(Path("x.trc"), "12:00:07.5", None, 100.0)
         self.assertAlmostEqual(audit.hint_offset(point, start), 7.5)
         early = audit.ConsultPoint(Path("x.trc"), "11:59:58", None, 100.0)
         self.assertAlmostEqual(audit.hint_offset(early, start), -2.0)
         next_day = audit.ConsultPoint(Path("x.trc"), "00:00:10", None, 100.0)
-        late = datetime(2026, 8, 17, 23, 59, 0)
+        late = datetime(2026, 8, 17, 23, 59, 0, tzinfo=UTC)
         self.assertAlmostEqual(audit.hint_offset(next_day, late), 70.0)
         self.assertEqual(audit.trace_start(self.root / "block5.trc").time().hour, 12)
 
@@ -635,8 +642,10 @@ class ConsultTest(unittest.TestCase):
         cases = (
             ('[[point]]\ncapture = "a.trc"\nengine_torque_nm = 1\n', "exactly one of time"),
             (
-                '[[point]]\ncapture = "a.trc"\ntime = "12:00:00"\noffset_s = 1\n'
-                "engine_torque_nm = 1\n",
+                (
+                    '[[point]]\ncapture = "a.trc"\ntime = "12:00:00"\noffset_s = 1\n'
+                    "engine_torque_nm = 1\n"
+                ),
                 "exactly one of time",
             ),
             ('[[point]]\ncapture = "a.trc"\noffset_s = 1\n', "engine_torque_nm are required"),

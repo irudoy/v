@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import statistics
 from dataclasses import dataclass
+from itertools import pairwise
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from patches import build_rom, calibration_ranges, runtime_endpoints, runtime_targets
 from patches import launch_control as rolling_launch
@@ -21,6 +23,11 @@ from tools.logs.rolling_launch_capture import (
     TOOTH_PITCH_DEGREES,
     _context_refresh_snapshots,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Mapping, Sequence
+
+    from tools.logs.rolling_launch_capture import Sample
 
 
 @dataclass(frozen=True)
@@ -67,10 +74,10 @@ class VetoCheck:
     coincident: int
     late: int
     missing: int
-    requests: dict | None
+    requests: dict[str, int] | None
     minimum: VetoPoint | None
     shared_command: bool
-    classified_ticks: frozenset = frozenset()
+    classified_ticks: frozenset[int] = frozenset()
     classified_rpm: tuple[int, int] | None = None
 
     @property
@@ -177,7 +184,7 @@ class HoldRun:
     veto: VetoCheck | None = None
     target_check: str | None = None
     speed_source_ticks: int | None = None
-    regulation: dict | None = None
+    regulation: dict[str, Regulation] | None = None
     gap: CoverageGap | None = None
 
     @property
@@ -220,21 +227,21 @@ class HoldCalibration:
     integrator_limit: int
     abort_above: int
     abort_below: int
-    slots: tuple
+    slots: tuple[rolling_launch.Slot | HoldSlot, ...]
     schema: int = rolling_launch.CONFIG_SCHEMA_VERSION
     table: rolling_launch.EfficiencyTable | None = None
     speed_frame_age_limit: int | None = None
     target_speed_offset: int | None = None
 
-    def slot(self, index):
+    def slot(self, index: int) -> rolling_launch.Slot | HoldSlot:
         return self.slots[index]
 
 
-def _bit(value, bit):
+def _bit(value: int, bit: int) -> bool:
     return bool(value >> bit & 1)
 
 
-def _reason_name(reason):
+def _reason_name(reason: int | None) -> str:
     if reason is None:
         return "unknown"
     try:
@@ -274,6 +281,36 @@ def veto_margin(primary: int, secondary: int, dwell: int) -> int:
     return reset_arming(secondary + RESET_OFFSET_BASE - dwell) - primary
 
 
+def _int_field(fields: Mapping[str, object], key: str) -> int:
+    value = fields[key]
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise TypeError(f"historical field {key!r} is not an int")
+    return value
+
+
+def _hold_slots(fields: Mapping[str, object], schema: int) -> tuple[HoldSlot, ...]:
+    if schema == 4:
+        return (HoldSlot(_int_field(fields, "integral_gain")),) * (
+            runtime_endpoints.SPEED_HOLD_SLOT_COUNT
+        )
+    raw_slots = fields["slots"]
+    if not isinstance(raw_slots, (list, tuple)):
+        raise TypeError("historical slots field is not a sequence")
+    result: list[HoldSlot] = []
+    for raw_slot in raw_slots:
+        if not isinstance(raw_slot, dict):
+            raise TypeError("historical slot entry is not a mapping")
+        result.append(
+            HoldSlot(
+                integral_gain=_int_field(raw_slot, "integral_gain"),
+                max_trim=_int_field(raw_slot, "max_trim"),
+                floor_command=_int_field(raw_slot, "floor_command"),
+                trim_efficiency=_int_field(raw_slot, "trim_efficiency"),
+            )
+        )
+    return tuple(result)
+
+
 def endpoint_calibration(record: bytes, state: str, table: bytes | None = None) -> HoldCalibration:
     """Return the hold settings of the Rolling Launch record of an endpoint
     state: "current" with the bytes of its efficiency table, or the key of a
@@ -310,20 +347,16 @@ def endpoint_calibration(record: bytes, state: str, table: bytes | None = None) 
     if schema not in runtime_endpoints.SPEED_HOLD_SCHEMA_FORMATS:
         raise ValueError(f"the schema {schema} record of endpoint {state!r} has no speed hold")
     fields = runtime_endpoints.historical_configuration_fields(record, schema)
-    if schema == 4:
-        slots = (HoldSlot(fields["integral_gain"]),) * (runtime_endpoints.SPEED_HOLD_SLOT_COUNT)
-    else:
-        slots = tuple(HoldSlot(**slot) for slot in fields["slots"])
     return HoldCalibration(
         endpoint=state,
         hold=fields["mode"] == "hold",
-        window_top=fields["window_top"],
-        window_width=fields["window_width"],
-        u_rate_limit=fields["u_rate_limit"],
-        integrator_limit=fields["integrator_limit"],
-        abort_above=fields["abort_above"],
-        abort_below=fields["abort_below"],
-        slots=slots,
+        window_top=_int_field(fields, "window_top"),
+        window_width=_int_field(fields, "window_width"),
+        u_rate_limit=_int_field(fields, "u_rate_limit"),
+        integrator_limit=_int_field(fields, "integrator_limit"),
+        abort_above=_int_field(fields, "abort_above"),
+        abort_below=_int_field(fields, "abort_below"),
+        slots=_hold_slots(fields, schema),
         schema=schema,
     )
 
@@ -360,7 +393,12 @@ def read_calibration(image: Path) -> HoldCalibration:
         raise ValueError(f"{image}: {error}") from None
 
 
-def run_slot(samples, start, end, calibration):
+def run_slot(
+    samples: Sequence[Sample],
+    start: int,
+    end: int,
+    calibration: HoldCalibration,
+) -> rolling_launch.Slot | HoldSlot:
     """The map slot of an ACTIVE run: the slot of the selected map that the
     context refresh reports within the run and the snapshots before it."""
     slots = set(calibration.slots)
@@ -378,13 +416,120 @@ def run_slot(samples, start, end, calibration):
     return calibration.slot(indices.pop())
 
 
-def _predecessor(samples, index):
+def _predecessor(samples: Sequence[Sample], index: int) -> Sample | None:
     if index and samples[index - 1].tick == samples[index].tick - 1:
         return samples[index - 1]
     return None
 
 
-def veto_check(samples, start, end, calibration) -> VetoCheck | None:
+def _veto_covered(sample: Sample, *, current: bool) -> bool:
+    if sample.configuration is None:
+        return current and (
+            sample.dwell is not None
+            or (sample.effective_command is not None and sample.stock_command is not None)
+        )
+    configurations = CURRENT_VETO_CONFIGURATIONS if current else HISTORICAL_VETO_CONFIGURATIONS
+    return sample.configuration & CONFIGURATION_ID_MASK in configurations
+
+
+def _veto_commands(
+    sample: Sample,
+    *,
+    current: bool,
+    slot: HoldSlot | None,
+) -> tuple[int, int, int, int] | None:
+    """(primary, secondary, stock, RPM) of a snapshot, or None."""
+    if current:
+        if sample.effective_command is None or sample.stock_command is None:
+            return None
+        rpm = sample.rpm_sample if sample.rpm_sample is not None else sample.rpm_raw
+        # The effective command reaches the primary scheduler and,
+        # through 0xFFFF2022, reset builder 0x0004E080.
+        return sample.effective_command, sample.effective_command, sample.stock_command, rpm
+    if slot is None:
+        raise TypeError("historical veto check requires a HoldSlot")
+    stock = stock_apc_command(sample.final_timing_raw)
+    primary = max(stock, min(stock + slot.max_trim, slot.floor_command)) if slot.max_trim else stock
+    # The adapter of a historical endpoint changes the primary command
+    # alone; the reset builder reads the stock byte at 0xFFFF2022.
+    return primary, stock, stock, sample.rpm_raw
+
+
+def _veto_neighbours(
+    samples: Sequence[Sample],
+    index: int,
+    *,
+    current: bool,
+) -> Iterator[Sample]:
+    for other in (index - 1, index + 1):
+        if (
+            0 <= other < len(samples)
+            and abs(samples[other].tick - samples[index].tick) == 1
+            and _veto_covered(samples[other], current=current)
+        ):
+            yield samples[other]
+
+
+def _veto_snapshot_point(
+    samples: Sequence[Sample],
+    index: int,
+    *,
+    current: bool,
+    slot: HoldSlot | None,
+) -> VetoPoint | None:
+    sample = samples[index]
+    own = _veto_commands(sample, current=current, slot=slot)
+    pairs: list[tuple[tuple[int, int, int, int], int]] = []
+    if own is not None and sample.dwell is not None:
+        pairs.append((own, sample.dwell))
+    else:
+        for other in _veto_neighbours(samples, index, current=current):
+            if own is not None and other.dwell is not None:
+                pairs.append((own, other.dwell))
+            elif own is None and sample.dwell is not None:
+                found = _veto_commands(other, current=current, slot=slot)
+                if found is not None:
+                    pairs.append((found, sample.dwell))
+    points: list[VetoPoint] = []
+    for (primary, secondary, stock, rpm), dwell in pairs:
+        try:
+            margin = veto_margin(primary, secondary, dwell)
+        except ValueError:
+            continue
+        points.append(VetoPoint(sample.tick, margin, rpm, dwell, primary, stock))
+    return min(points, key=lambda item: item.margin) if points else None
+
+
+def _veto_requests(
+    samples: Sequence[Sample],
+    start: int,
+    end: int,
+    classes: Mapping[int, str],
+    count_keys: Sequence[str],
+) -> dict[str, int] | None:
+    if start <= 0 or end + 1 >= len(samples):
+        return None
+    raw_counters = [sample.cut_requests for sample in samples[start - 1 : end + 2]]
+    counters = [counter for counter in raw_counters if counter is not None]
+    if len(counters) != len(raw_counters):
+        return None
+    requests = dict.fromkeys((*count_keys, "unchecked"), 0)
+    deltas = [(after - before) & 0xFF for before, after in pairwise(counters)]
+    # The requests up to the first inactive snapshot follow the
+    # geometry of the last ACTIVE one.
+    exit_delta = deltas.pop()
+    deltas[-1] += exit_delta
+    for index, delta in zip(range(start, end + 1), deltas, strict=True):
+        requests[classes.get(index, "unchecked")] += delta
+    return requests
+
+
+def veto_check(
+    samples: Sequence[Sample],
+    start: int,
+    end: int,
+    calibration: HoldCalibration,
+) -> VetoCheck | None:
     """Place the reset arming of cylinder n + 1 against the spark of
     cylinder n for every ACTIVE snapshot of a hold-mode run of a veto
     configuration; None outside hold mode.
@@ -400,77 +545,21 @@ def veto_check(samples, start, end, calibration) -> VetoCheck | None:
     if not calibration.hold:
         return None
     current = calibration.table is not None
-    configurations = CURRENT_VETO_CONFIGURATIONS if current else HISTORICAL_VETO_CONFIGURATIONS
-    slot = None if current else run_slot(samples, start, end, calibration)
-
-    def covered(sample):
-        if sample.configuration is None:
-            return current and (
-                sample.dwell is not None
-                or (sample.effective_command is not None and sample.stock_command is not None)
-            )
-        return sample.configuration & CONFIGURATION_ID_MASK in configurations
-
-    def commands(sample):
-        """(primary, secondary, stock, RPM) of a snapshot, or None."""
-        if current:
-            if sample.effective_command is None or sample.stock_command is None:
-                return None
-            rpm = sample.rpm_sample if sample.rpm_sample is not None else sample.rpm_raw
-            if rpm is None:
-                return None
-            # The effective command reaches the primary scheduler and,
-            # through 0xFFFF2022, reset builder 0x0004E080.
-            return sample.effective_command, sample.effective_command, sample.stock_command, rpm
-        stock = stock_apc_command(sample.final_timing_raw)
-        primary = (
-            max(stock, min(stock + slot.max_trim, slot.floor_command)) if slot.max_trim else stock
-        )
-        # The adapter of a historical endpoint changes the primary command
-        # alone; the reset builder reads the stock byte at 0xFFFF2022.
-        return primary, stock, stock, sample.rpm_raw
-
-    def neighbours(index):
-        for other in (index - 1, index + 1):
-            if (
-                0 <= other < len(samples)
-                and abs(samples[other].tick - samples[index].tick) == 1
-                and covered(samples[other])
-            ):
-                yield samples[other]
-
-    classes = {}
+    raw_slot = None if current else run_slot(samples, start, end, calibration)
+    slot = raw_slot if isinstance(raw_slot, HoldSlot) else None
+    classes: dict[int, str] = {}
     counts = dict.fromkeys(("on_time", "coincident", "late", "missing"), 0)
-    minimum = None
-    classified = {}
+    minimum: VetoPoint | None = None
+    classified: dict[int, int] = {}
     for index in range(start, end + 1):
         sample = samples[index]
-        if not covered(sample):
+        if not _veto_covered(sample, current=current):
             continue
-        own = commands(sample)
-        pairs = []
-        if own is not None and sample.dwell is not None:
-            pairs.append((own, sample.dwell))
-        else:
-            for other in neighbours(index):
-                if own is not None and other.dwell is not None:
-                    pairs.append((own, other.dwell))
-                elif own is None and sample.dwell is not None:
-                    found = commands(other)
-                    if found is not None:
-                        pairs.append((found, sample.dwell))
-        points = []
-        for (primary, secondary, stock, rpm), dwell in pairs:
-            try:
-                margin = veto_margin(primary, secondary, dwell)
-            except ValueError:
-                continue
-            points.append(VetoPoint(sample.tick, margin, rpm, dwell, primary, stock))
-        if not points:
+        point = _veto_snapshot_point(samples, index, current=current, slot=slot)
+        if point is None:
             classes[index] = "missing"
             counts["missing"] += 1
             continue
-        point = min(points, key=lambda item: item.margin)
         name = "late" if point.margin < 0 else "coincident" if point.margin == 0 else "on_time"
         classes[index] = name
         counts[name] += 1
@@ -478,21 +567,12 @@ def veto_check(samples, start, end, calibration) -> VetoCheck | None:
             classified[sample.tick] = point.rpm_raw
         if minimum is None or point.margin < minimum.margin:
             minimum = point
-    requests = None
-    if start > 0 and end + 1 < len(samples):
-        counters = [sample.cut_requests for sample in samples[start - 1 : end + 2]]
-        if None not in counters:
-            requests = dict.fromkeys((*counts, "unchecked"), 0)
-            deltas = [(after - before) & 0xFF for before, after in zip(counters, counters[1:])]
-            # The requests up to the first inactive snapshot follow the
-            # geometry of the last ACTIVE one.
-            exit_delta = deltas.pop()
-            deltas[-1] += exit_delta
-            for index, delta in zip(range(start, end + 1), deltas):
-                requests[classes.get(index, "unchecked")] += delta
+    requests = _veto_requests(samples, start, end, classes, tuple(counts))
     return VetoCheck(
         active_ticks=end - start + 1,
-        covered_ticks=sum(covered(sample) for sample in samples[start : end + 1]),
+        covered_ticks=sum(
+            _veto_covered(sample, current=current) for sample in samples[start : end + 1]
+        ),
         on_time=counts["on_time"],
         coincident=counts["coincident"],
         late=counts["late"],
@@ -507,23 +587,30 @@ def veto_check(samples, start, end, calibration) -> VetoCheck | None:
     )
 
 
-def _statistics(values):
+def _statistics(values: Sequence[float]) -> tuple[float, float, float] | None:
     if not values:
         return None
     return min(values), statistics.fmean(values), max(values)
 
 
-def run_regulation(samples, start, end, kind, target, classified_ticks):
+def run_regulation(
+    samples: Sequence[Sample],
+    span: tuple[int, int],
+    kind: int,
+    target: int | None,
+    classified_ticks: frozenset[int],
+) -> dict[str, Regulation]:
     """The Regulation of the classified and the other ACTIVE snapshots of
     a current run of one regulator `kind` and `target`: the launch RPM of
     the map slot, or the selected speed target, or None when the run
     publishes none."""
+    start, end = span
     rpm = kind == rolling_launch.Branch.STATIONARY
     has_speed_sample = not rpm and any(
         sample.speed_sample is not None for sample in samples[start : end + 1]
     )
 
-    def error(sample):
+    def error(sample: Sample) -> float | None:
         if sample.control_error is not None:
             return sample.control_error
         if target is None:
@@ -536,7 +623,7 @@ def run_regulation(samples, start, end, kind, target, classified_ticks):
             return None
         return sample.speed_kmh * 10 - target
 
-    groups = {"classified": [], "other": []}
+    groups: dict[str, list[Sample]] = {"classified": [], "other": []}
     for sample in samples[start : end + 1]:
         name = "classified" if sample.tick in classified_ticks else "other"
         groups[name].append(sample)

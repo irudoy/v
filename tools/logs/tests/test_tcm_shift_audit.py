@@ -652,7 +652,9 @@ class DriveCaptureTest(unittest.TestCase):
         self.assertEqual(
             [row["preceding"] for row in transitions], ["reduction", "reduction", "none"]
         )
-        for row, reduction, transition in zip(transitions[:2], DRIVE_REDUCTIONS, DRIVE_TRANSITIONS):
+        for row, reduction, transition in zip(
+            transitions[:2], DRIVE_REDUCTIONS[:2], DRIVE_TRANSITIONS[:2], strict=True
+        ):
             self.assertAlmostEqual(
                 row["onset_lag_s"], (transition[0] - reduction[0]) * TICK_MS / 1000
             )

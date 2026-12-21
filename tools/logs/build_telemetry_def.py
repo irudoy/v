@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build ``defs/telemetry/vq-telemetry-def.json`` (``nulz.telemetry.v1``).
 
 Combines the ECU wire contract (``patches/can-telemetry-schema.json``) with the
@@ -17,11 +16,9 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
 from nulz_telemetry import TELEMETRY_DEF_SCHEMA, compute_wire_crc16, load_telemetry_def
+
+ROOT = Path(__file__).resolve().parents[2]
 
 DEFAULT_WIRE_SCHEMA = ROOT / "patches" / "can-telemetry-schema.json"
 DEFAULT_STOCK_SOURCE = ROOT / "defs" / "telemetry" / "nissan-stock-can.toml"
@@ -112,7 +109,8 @@ def _build_ecu_frames(
             key = _engineering_key(raw_name)
             ov = ecu_overrides.get(key) or {}
             codec = dict(ov["codec"]) if "codec" in ov else _codec_for_wire_field(fld)
-            dash = fld.get("dashboard") if isinstance(fld.get("dashboard"), Mapping) else {}
+            raw_dash = fld.get("dashboard")
+            dash: Mapping[str, Any] = raw_dash if isinstance(raw_dash, Mapping) else {}
             codec_kind = str(codec.get("kind", "linear"))
             kind = codec_kind if codec_kind in ("enum", "bitmask", "packed") else "numeric"
             ch: dict[str, Any] = {

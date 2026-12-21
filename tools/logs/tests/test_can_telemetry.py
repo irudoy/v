@@ -324,7 +324,8 @@ class DynamicWatchAndControlTest(unittest.TestCase):
         from tools.logs import telemetry_model as tm
 
         model = tm.DashboardModel()
-        # Drive a full 8-tick cycle so schema identity (frame 8) and STFT/LTFT (frames 6 & 7) decode.
+        # Drive a full 8-tick cycle so schema identity (frame 8) and
+        # STFT/LTFT (frames 6 & 7) decode.
         # 0x6400 = 25600 -> 25600/256 - 100 = 0.0% (nominal zero correction).
         # 0x6700 = 26368 -> +3.0%; 0x66CC = 26316 -> +2.796875%.
         # 0x6500 = 25856 -> +1.0%; 0x65B3 = 26035 -> +1.69921875%.
@@ -354,8 +355,14 @@ class DynamicWatchAndControlTest(unittest.TestCase):
         feed_cycle(0x6400, 0x6400, 0x6400, 0x6400, 0)
         feed_cycle(0x6400, 0x6400, 0x6400, 0x6400, 8)
         self.assertTrue(model.schema_verified)
-        self.assertAlmostEqual(model.engineering["stft_b1"], 0.0, places=4)
-        self.assertAlmostEqual(model.engineering["ltft_b1"], 0.0, places=4)
+        stft_b1 = model.engineering["stft_b1"]
+        ltft_b1 = model.engineering["ltft_b1"]
+        assert isinstance(stft_b1, float)
+        assert isinstance(ltft_b1, float)
+        self.assertAlmostEqual(stft_b1, 0.0, places=4)
+        self.assertAlmostEqual(ltft_b1, 0.0, places=4)
+        assert model.total_fuel_trim_b1_pct is not None
+        assert model.total_fuel_trim_b2_pct is not None
         self.assertAlmostEqual(model.total_fuel_trim_b1_pct, 0.0, places=4)
         self.assertAlmostEqual(model.total_fuel_trim_b2_pct, 0.0, places=4)
         derived_nom = model.derived_values()
@@ -363,6 +370,8 @@ class DynamicWatchAndControlTest(unittest.TestCase):
         self.assertAlmostEqual(derived_nom["total_fuel_trim_b2_pct"], 0.0, places=4)
 
         feed_cycle(0x6700, 0x6500, 0x66CC, 0x65B3, 16)
+        assert model.total_fuel_trim_b1_pct is not None
+        assert model.total_fuel_trim_b2_pct is not None
         self.assertAlmostEqual(
             model.total_fuel_trim_b1_pct, 3.0 + (0x66CC / 256.0 - 100.0), places=4
         )

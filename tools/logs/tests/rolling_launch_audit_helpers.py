@@ -63,7 +63,8 @@ RPM_SLOT = model.Slot(
 RPM_CALIBRATION = replace(MODEL_CALIBRATION, slots=(RPM_SLOT,) * model.SLOT_COUNT)
 RPMS = (320, 310, 302, 299, 290, 281, 268, 275, 288, 297, 301, 305)
 # The schema 6 views of every snapshot, and the historical slots.
-VIEWS = audit.CURRENT_VIEWS + (
+VIEWS = (
+    *audit.CURRENT_VIEWS,
     "integrator",
     "speed_error",
     "torque_fraction",
@@ -133,7 +134,7 @@ def simulate(
                 brake_pressed=brake,
                 pedal=active_pedal,
             )
-            for speed, rpm in zip(speeds, rpms)
+            for speed, rpm in zip(speeds, rpms, strict=True)
         ]
         + [inputs(speeds[-1], model.BUTTON_RELEASED, active_index, rpms[-1])] * released_after
     )

@@ -1,12 +1,10 @@
-import math
 import struct
 import tempfile
 import tracemalloc
 import unittest
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
-from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -165,8 +163,8 @@ class TrcToMlgTest(unittest.TestCase):
 
     def test_ambiguous_and_nonexistent_local_start_times_are_rejected(self):
         local_times = (
-            datetime(2026, 11, 1, 1, 30),
-            datetime(2026, 3, 8, 2, 30),
+            datetime(2026, 11, 1, 1, 30, tzinfo=UTC),
+            datetime(2026, 3, 8, 2, 30, tzinfo=UTC),
         )
         for local_start in local_times:
             ole_days = (local_start - trc_to_mlg.OLE_AUTOMATION_EPOCH).total_seconds() / 86_400

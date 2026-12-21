@@ -55,7 +55,7 @@ class StockSpeedBracketRecordTest(unittest.TestCase):
         if missing:
             self.skipTest(f"missing captures: {', '.join(missing)}")
         record = self.record
-        for index, (row, path) in enumerate(zip(self.captures, paths)):
+        for index, (row, path) in enumerate(zip(self.captures, paths, strict=True)):
             with self.subTest(capture=path.name):
                 capture = audit.read_capture(path)
                 self.assertEqual(capture.sha256, row["converted_mlg_sha256"])

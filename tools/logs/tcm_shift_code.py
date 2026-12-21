@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 STOCK_ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
@@ -17,13 +18,17 @@ CODE_WINDOWS = (
     # the field block, byte 4 bits 5..7 into field block + 0x6A.
     (
         0xC47F4,
-        "d474 da77 6243 7270 6620 6243 7270 dc6f 656c 9671 4508 dd73 4508 2569 "
-        "6643 7670 8461 660c 9069 4609 4609 666c 356c 0a55",
+        (
+            "d474 da77 6243 7270 6620 6243 7270 dc6f 656c 9671 4508 dd73 4508 2569 "
+            "6643 7670 8461 660c 9069 4609 4609 666c 356c 0a55"
+        ),
     ),
     (
         0xC4824,
-        "e60f 8421 4618 656d c90f 6203 4218 2259 6523 6243 7270 8422 6243 7270 "
-        "660c 9055 356c d665 0a55",
+        (
+            "e60f 8421 4618 656d c90f 6203 4218 2259 6523 6243 7270 8422 6243 7270 "
+            "660c 9055 356c d665 0a55"
+        ),
     ),
     (0xC49EC, "6243 7270 8424 6243 7270 600c 4009 4009 4001 c907 6603 e06a 0a64"),
     # FUN_0007724C: status 3 ORs 0x18 into GBR + 7; words A and B become
@@ -31,9 +36,11 @@ CODE_WINDOWS = (
     (0x77254, "d07f 401e d17f e06a 041c c407 644c 6c03 c400 6e03 6043 8803 8b05 60c3 cb18 c007"),
     (
         0x772B4,
-        "9069 9269 0d1d 9768 6ddd 66d3 4608 36dc 362c 3677 8b00 6673 d463 e0f4 "
-        "600c 925b 0465 905b 051d 655d 6653 4608 365c 362c 3677 8b00 6673 e0f6 "
-        "d55c 600c 0465",
+        (
+            "9069 9269 0d1d 9768 6ddd 66d3 4608 36dc 362c 3677 8b00 6673 d463 e0f4 "
+            "600c 925b 0465 905b 051d 655d 6653 4608 365c 362c 3677 8b00 6673 e0f6 "
+            "d55c 600c 0465"
+        ),
     ),
     # FUN_00020DFE: block copier 0x22558 copies r0 bytes from @r2 to @r1.
     (0x20EEA, "db82"),
@@ -47,8 +54,10 @@ CODE_WINDOWS = (
     (0x20596, "9855 6082 7001 880a 8d02 2802 a182 0009"),
     (
         0x205F2,
-        "d51d e4c3 644c 6253 324c 3522 8d0c 6653 6260 2228 8903 6260 72ff 622c "
-        "2620 7601 6253 324c 3622 8bf3",
+        (
+            "d51d e4c3 644c 6253 324c 3522 8d0c 6653 6260 2228 8903 6260 72ff 622c "
+            "2620 7601 6253 324c 3622 8bf3"
+        ),
     ),
     # Selection of FUN_00077892 and the tail call of FUN_000777FA.
     (0x77364, "d640 6060 c801 8b0c d63f 6060 c880 8b03 b28d 0009"),
@@ -58,9 +67,11 @@ CODE_WINDOWS = (
     (0x778B2, "dd1a"),
     (
         0x7799E,
-        "d676 8097 8467 c810 8919 d574 6650 8451 3600 8914 8497 c840 8b11 d671 "
-        "60e3 cb02 d86d 6260 e4ff d66f 644c 8096 e04c 0624 9088 0e8c 6eec 3e43 "
-        "8908 a005 7e01 60e3 c9fd 8096 ee00 d863 907c 08e4",
+        (
+            "d676 8097 8467 c810 8919 d574 6650 8451 3600 8914 8497 c840 8b11 d671 "
+            "60e3 cb02 d86d 6260 e4ff d66f 644c 8096 e04c 0624 9088 0e8c 6eec 3e43 "
+            "8908 a005 7e01 60e3 c9fd 8096 ee00 d863 907c 08e4"
+        ),
     ),
     (0x779EA, "8496 c902 2008 8f08 6a03 d663 e04c 026c 2228 8b02 60c3 a002 c9f7 60c3 cb08 80d1"),
     # FUN_00077892: cap of the gear-indexed target at the throttle-limit scalar.
@@ -68,26 +79,32 @@ CODE_WINDOWS = (
     # FUN_00077892: shift-code floor of the neutralized passes.
     (
         0x77A0A,
-        "e0ae dc5e 600c e50f 06cc 666c 3657 8b00 e60f d25b 646c 8421 c904 2008 "
-        "8f06 80f4 d259 d559 8521 6251 3026 8916 d558 6043 6eec 025c 622c 3e27 "
-        "890f 2aa8 890d e010 d654 2b0b e058 4400 0db4 6043 066d e480 9043 4418 "
-        "364c a009 0865 60b3 c9ef 6b03 e058 0db4 e280 9038 4218 0825",
+        (
+            "e0ae dc5e 600c e50f 06cc 666c 3657 8b00 e60f d25b 646c 8421 c904 2008 "
+            "8f06 80f4 d259 d559 8521 6251 3026 8916 d558 6043 6eec 025c 622c 3e27 "
+            "890f 2aa8 890d e010 d654 2b0b e058 4400 0db4 6043 066d e480 9043 4418 "
+            "364c a009 0865 60b3 c9ef 6b03 e058 0db4 e280 9038 4218 0825"
+        ),
     ),
     # FUN_00077892: candidate 0xFFFF4162 with and without the neutralizer.
     (0x77B24, "2aa8 8f02 0825 a0fb 0009"),
     (
         0x77CE6,
-        "905b 068d 3e63 8b00 66e3 d73b 857a 3607 8d01 6203 6263 6523 d239 6020 "
-        "c801 8908 e0f6 600c 02cd 3527 8b02 6523 a001 1f24 1f54 e480 4418 3543 "
-        "890a a009 6543 903d 058d e0f6 600c 06cd 3657 8900 6563 d72a 6aac e03e "
-        "2aa8 8d06 0755",
+        (
+            "905b 068d 3e63 8b00 66e3 d73b 857a 3607 8d01 6203 6263 6523 d239 6020 "
+            "c801 8908 e0f6 600c 02cd 3527 8b02 6523 a001 1f24 1f54 e480 4418 3543 "
+            "890a a009 6543 903d 058d e0f6 600c 06cd 3657 8900 6563 d72a 6aac e03e "
+            "2aa8 8d06 0755"
+        ),
     ),
     # FUN_000777FA: request bounds while the request-select bit is set.
     (0x777FE, "d144"),
     (
         0x77818,
-        "d23f d440 6020 c901 6603 8441 c808 8913 2668 8903 d53c e03e a002 0d5d "
-        "9026 0d1d 9025 d539 071d e03e 065d 3677 8900 6763",
+        (
+            "d23f d440 6020 c901 6603 8441 c808 8913 2668 8903 d53c e03e a002 0d5d "
+            "9026 0d1d 9025 d539 071d e03e 065d 3677 8900 6763"
+        ),
     ),
     (0x77864, "9011 01d5 9010 0175"),
     # FUN_00079030: lower bound by maximum, upper bound by minimum, and the
@@ -100,8 +117,10 @@ CODE_WINDOWS = (
     (0xC4ADE, "db70"),
     (
         0xC4C5E,
-        "d316 c90f 6603 e084 600c 0264 62b3 7266 8424 62b3 7266 6603 e0c0 600c "
-        "0364 8425 600c 4009 4001 c810 8927 d30b e0ae e20f 600c 0324",
+        (
+            "d316 c90f 6603 e084 600c 0264 62b3 7266 8424 62b3 7266 6603 e0c0 600c "
+            "0364 8425 600c 4009 4001 c810 8927 d30b e0ae e20f 600c 0324"
+        ),
     ),
     (0xC4CD8, "7b66 d37d 84b5 600c 4009 4001 c90f 6603 e0ae 600c 0364"),
     # FUN_0006425A: latched byte 4 into 0xFFFF3373 under ROM option bit 4.
@@ -121,11 +140,11 @@ class Hex(int):
         return f"0x{int(self):X}"
 
 
-def _u16(data: bytes, address: int) -> int:
+def _u16(data: bytes | bytearray, address: int) -> int:
     return int.from_bytes(data[address : address + 2], "big")
 
 
-def _pc_literal(data: bytes, address: int) -> int:
+def _pc_literal(data: bytes | bytearray, address: int) -> int:
     """The 32-bit literal that mov.l @(disp,pc) at `address` loads."""
     opcode = _u16(data, address)
     if opcode >> 12 != 0xD:
@@ -134,7 +153,7 @@ def _pc_literal(data: bytes, address: int) -> int:
     return int.from_bytes(data[literal : literal + 4], "big")
 
 
-def _pc_word(data: bytes, address: int) -> int:
+def _pc_word(data: bytes | bytearray, address: int) -> int:
     """The sign-extended word that mov.w @(disp,pc) at `address` loads."""
     opcode = _u16(data, address)
     if opcode >> 12 != 0x9:
@@ -149,7 +168,7 @@ def _same(label: str, *values: int) -> int:
     return values[0]
 
 
-def interface_code(data: bytes) -> dict:
+def interface_code(data: bytes) -> dict[str, Any]:
     """Check the TCM interface path in a JK08A ROM and derive its addresses.
 
     Every value comes from a literal, displacement, or table that one of the

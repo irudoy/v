@@ -10,7 +10,6 @@ from tools.logs import rolling_launch_audit as audit
 from tools.logs.tests.rolling_launch_audit_helpers import (
     CALIBRATION,
     DEFAULT_PAGE,
-    DWELL,
     HISTORICAL,
     KINDS,
     LAUNCH_LAW,
@@ -21,16 +20,12 @@ from tools.logs.tests.rolling_launch_audit_helpers import (
     RL6_LAW,
     RL6_RELEASE,
     RPM,
-    RPM_CALIBRATION,
     RPM_SETTINGS,
     RPM_SLOT,
-    RPMS,
     SLOT,
     SPEED_SETTINGS,
     SPEEDS,
-    TABLE,
     TRIM_CALIBRATION,
-    TRIM_SLOT,
     TRIM_TABLE,
     VIEWS,
     active_indices,
@@ -39,12 +34,10 @@ from tools.logs.tests.rolling_launch_audit_helpers import (
     current_calibration,
     failed_ticks,
     historical_calibration,
-    inputs,
     launch_law,
     launch_law_integrator,
     rpm_run,
     run_main,
-    sample,
     simulate,
     speed_run,
     with_target,
@@ -63,6 +56,7 @@ class HoldAuditTest(unittest.TestCase):
         self.assertEqual(run.failures, ())
         self.assertEqual(run.abort_reason, model.AbortReason.BUTTON_RELEASED)
         self.assertEqual(run.target_speed, (500.0, 500.0))
+        assert run.requested_cuts is not None
         self.assertGreater(run.requested_cuts, 0)
         self.assertTrue(run.requested_cuts_inside)
 
@@ -153,6 +147,7 @@ class HoldAuditTest(unittest.TestCase):
         }
         page = audit.DynamicPage.of(legacy_profile)
         self.assertEqual(page.field, "telemetry_page_configuration")
+        assert page.field is not None
         values = dict.fromkeys((*audit.TELEMETRY_SOURCES, *audit.HOLD_SOURCES), 7)
         expected = {
             0: set(),
@@ -169,7 +164,7 @@ class HoldAuditTest(unittest.TestCase):
         for selector, carried in expected.items():
             with self.subTest(configuration=selector):
                 values[page.field] = selector
-                sample_row = audit._sample(0, lambda name: values.get(name), RPM, page)
+                sample_row = audit._sample(0, values.get, RPM, page)
                 self.assertEqual(sample_row.configuration, selector)
                 self.assertEqual(sample_row.phase, 7)
                 self.assertEqual(
@@ -361,6 +356,8 @@ class HoldAuditTest(unittest.TestCase):
             slots=(audit.HoldSlot(3, 20, 120, 824),) * model.SLOT_COUNT
         )
         (run,) = audit.audit_hold(samples, trimmed)
+        assert run.owed is not None
+        assert stock.owed is not None
         self.assertLess(run.owed[1], stock.owed[1])
 
     def test_cut_bounds_follow_the_accumulator_offsets(self):
@@ -472,6 +469,7 @@ class CurrentRunTest(unittest.TestCase):
                     (run,) = audit.audit_hold(samples, settings)
                     self.assertEqual(run.failures, ())
                     self.assertGreater(run.actuation_ticks, 0)
+                    assert run.requested_cuts is not None
                     self.assertGreater(run.requested_cuts, 0)
                     self.assertTrue(run.requested_cuts_inside)
 

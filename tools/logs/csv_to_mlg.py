@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Convert long-form diagnostic CSV logs to MLVLG v2 files."""
 
 from __future__ import annotations
@@ -9,18 +8,18 @@ import os
 import struct
 import sys
 import tempfile
-from collections.abc import Iterator
+from dataclasses import dataclass
 from datetime import date, datetime, time
 from pathlib import Path
-from typing import BinaryIO
+from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import mlvlg
-from tools.logs.csv_to_mlg_scan import (
+from tools.logs import mlvlg  # noqa: E402
+from tools.logs.csv_to_mlg_scan import (  # noqa: E402
     DATE_PREFIX,
     MLG_DATE,
     MLG_F32,
@@ -53,6 +52,52 @@ from tools.logs.csv_to_mlg_scan import (
     build_field_specs,
     scan_csv,
 )
+
+__all__ = [
+    "BLOCK_COUNTER_MODULUS",
+    "DATE_PREFIX",
+    "DEFAULT_MAX_GAP_SECONDS",
+    "MAX_SAFE_GAP_SECONDS",
+    "MLG_DATE",
+    "MLG_F32",
+    "MLG_FIELD_CATEGORY_SIZE",
+    "MLG_FIELD_NAME_SIZE",
+    "MLG_FIELD_SIZE",
+    "MLG_FIELD_UNITS_SIZE",
+    "MLG_FLOAT",
+    "MLG_FORMAT_VERSION",
+    "MLG_HEADER_SIZE",
+    "MLG_ON_OFF",
+    "MLG_U32",
+    "REQUIRED_COLUMNS",
+    "ROOT",
+    "TIMESTAMP_TICKS_PER_SECOND",
+    "UNIT_DIGITS",
+    "ConversionError",
+    "ConversionSummary",
+    "FieldSpec",
+    "ScanResult",
+    "SourceField",
+    "ValidationSummary",
+    "_ascii_text",
+    "_compact_text",
+    "_normalise_source_name",
+    "_normalise_units",
+    "_open_reader",
+    "_optional_coordinate",
+    "_optional_number",
+    "_parse_number",
+    "_unique_name",
+    "build_field_specs",
+    "convert_csv",
+    "main",
+    "scan_csv",
+    "validate_mlg",
+]
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+    from typing import BinaryIO
 
 # UltraLog recognizes a u16 timestamp wrap only when the raw drop exceeds
 # 30,000 ticks. Keeping every interval at or below 0.3 seconds makes each
@@ -118,29 +163,35 @@ def _iter_groups(path: Path) -> Iterator[tuple[float, list[dict[str, str]]]]:
         stream.close()
 
 
-def _record_data(
-    fields: tuple[FieldSpec, ...],
-    current: dict[str, float],
-    seconds: float,
-    first_seconds: float,
-    midnight_epoch: float,
-    latitude: float,
-    longitude: float,
-) -> bytes:
-    unix_seconds = math.floor(midnight_epoch + seconds + 1e-9)
+@dataclass(frozen=True)
+class _BlockContext:
+    fields: tuple[FieldSpec, ...]
+    first_seconds: float
+    midnight_epoch: float
+
+
+@dataclass
+class _RowState:
+    current: dict[str, float]
+    latitude: float = math.nan
+    longitude: float = math.nan
+
+
+def _record_data(ctx: _BlockContext, state: _RowState, seconds: float) -> bytes:
+    unix_seconds = math.floor(ctx.midnight_epoch + seconds + 1e-9)
     if not 0 <= unix_seconds <= 0xFFFFFFFF:
         raise ConversionError(f"Unix timestamp is outside the MLG U32 range: {unix_seconds}")
 
     parts = [struct.pack(">I", unix_seconds)]
-    for field in fields[1:]:
+    for field in ctx.fields[1:]:
         if field.name == "Elapsed":
-            value = seconds - first_seconds
+            value = seconds - ctx.first_seconds
         elif field.name == "gps_lat":
-            value = latitude
+            value = state.latitude
         elif field.name == "gps_lon":
-            value = longitude
+            value = state.longitude
         elif field.source_name is not None:
-            value = current[field.source_name]
+            value = state.current[field.source_name]
         else:
             raise AssertionError(f"unknown synthetic field: {field.name}")
         parts.append(struct.pack(">f", value))
@@ -149,29 +200,17 @@ def _record_data(
 
 def _write_block(
     output: BinaryIO,
-    fields: tuple[FieldSpec, ...],
-    current: dict[str, float],
+    ctx: _BlockContext,
+    state: _RowState,
     seconds: float,
-    first_seconds: float,
-    midnight_epoch: float,
-    latitude: float,
-    longitude: float,
     record_index: int,
 ) -> None:
-    data = _record_data(
-        fields,
-        current,
-        seconds,
-        first_seconds,
-        midnight_epoch,
-        latitude,
-        longitude,
-    )
+    data = _record_data(ctx, state, seconds)
     output.write(
         mlvlg.encode_payload_block(
             data,
             record_index,
-            seconds - first_seconds,
+            seconds - ctx.first_seconds,
         )
     )
 
@@ -188,7 +227,88 @@ def validate_mlg(path: Path) -> ValidationSummary:
     )
 
 
-def convert_csv(
+def _resolve_zone(timezone_name: str) -> ZoneInfo:
+    try:
+        return ZoneInfo(timezone_name)
+    except ZoneInfoNotFoundError as exc:
+        raise ConversionError(f"unknown timezone: {timezone_name}") from exc
+
+
+def _apply_rows(state: _RowState, rows: list[dict[str, str]]) -> None:
+    for row in rows:
+        line_number = int(row["_line_number"])
+        source_name = row["PID"].strip()
+        state.current[source_name] = _parse_number(row["VALUE"], "VALUE", line_number)
+        row_latitude = _optional_coordinate(row["LATITUDE"], "LATITUDE", line_number, -90.0, 90.0)
+        row_longitude = _optional_coordinate(
+            row["LONGTITUDE"], "LONGTITUDE", line_number, -180.0, 180.0
+        )
+        if row_latitude is not None:
+            state.latitude = row_latitude
+        if row_longitude is not None:
+            state.longitude = row_longitude
+
+
+def _write_mlg_records(
+    source: Path,
+    destination: BinaryIO,
+    ctx: _BlockContext,
+    max_gap_seconds: float,
+) -> tuple[int, int, int]:
+    state = _RowState(
+        current={
+            field.source_name: math.nan for field in ctx.fields if field.source_name is not None
+        }
+    )
+    event_records = 0
+    bridge_records = 0
+    record_index = 0
+    previous_seconds: float | None = None
+
+    for seconds, rows in _iter_groups(source):
+        if previous_seconds is not None:
+            bridge_seconds = previous_seconds + max_gap_seconds
+            while bridge_seconds < seconds - 1e-12:
+                _write_block(destination, ctx, state, bridge_seconds, record_index)
+                record_index += 1
+                bridge_records += 1
+                bridge_seconds += max_gap_seconds
+
+        _apply_rows(state, rows)
+        _write_block(destination, ctx, state, seconds, record_index)
+        record_index += 1
+        event_records += 1
+        previous_seconds = seconds
+
+    destination.flush()
+    os.fsync(destination.fileno())
+    return event_records, bridge_records, record_index
+
+
+def _verify_and_publish(
+    temporary: Path,
+    output: Path,
+    source: Path,
+    expected: tuple[int, int, int],
+    *,
+    force: bool,
+) -> None:
+    expected_fields, expected_record_length, expected_records = expected
+    validated = validate_mlg(temporary)
+    if validated.fields != expected_fields:
+        raise AssertionError("validated MLG field count changed")
+    if validated.record_length != expected_record_length:
+        raise AssertionError("validated MLG record length changed")
+    if validated.records != expected_records:
+        raise AssertionError("validated MLG record count changed")
+    if output.exists() and not force:
+        raise ConversionError(f"{output}: output appeared during conversion; use --force")
+    output_mode = source.stat().st_mode & 0o666
+    temporary.chmod(output_mode or 0o600)
+    temporary.replace(output)
+
+
+def convert_csv(  # noqa: PLR0913
     source: Path,
     output: Path,
     *,
@@ -205,10 +325,7 @@ def convert_csv(
         raise ConversionError(f"{source}: source file does not exist")
     if output.exists() and not force:
         raise ConversionError(f"{output}: output already exists; use --force to replace it")
-    try:
-        zone = ZoneInfo(timezone_name)
-    except ZoneInfoNotFoundError as exc:
-        raise ConversionError(f"unknown timezone: {timezone_name}") from exc
+    zone = _resolve_zone(timezone_name)
 
     scan = scan_csv(source)
     fields = build_field_specs(scan)
@@ -237,93 +354,27 @@ def convert_csv(
     )
     os.close(descriptor)
     temporary = Path(temporary_name)
-
-    current = {field.source_name: math.nan for field in fields if field.source_name is not None}
-    latitude = math.nan
-    longitude = math.nan
-    event_records = 0
-    bridge_records = 0
-    record_index = 0
-    previous_seconds: float | None = None
+    ctx = _BlockContext(
+        fields=fields,
+        first_seconds=scan.first_seconds,
+        midnight_epoch=midnight_epoch,
+    )
 
     try:
         with temporary.open("wb") as destination:
             destination.write(header)
             for field in fields:
                 destination.write(_encode_field(field))
-
-            for seconds, rows in _iter_groups(source):
-                if previous_seconds is not None:
-                    bridge_seconds = previous_seconds + max_gap_seconds
-                    while bridge_seconds < seconds - 1e-12:
-                        _write_block(
-                            destination,
-                            fields,
-                            current,
-                            bridge_seconds,
-                            scan.first_seconds,
-                            midnight_epoch,
-                            latitude,
-                            longitude,
-                            record_index,
-                        )
-                        record_index += 1
-                        bridge_records += 1
-                        bridge_seconds += max_gap_seconds
-
-                for row in rows:
-                    line_number = int(row["_line_number"])
-                    source_name = row["PID"].strip()
-                    current[source_name] = _parse_number(row["VALUE"], "VALUE", line_number)
-                    row_latitude = _optional_coordinate(
-                        row["LATITUDE"],
-                        "LATITUDE",
-                        line_number,
-                        -90.0,
-                        90.0,
-                    )
-                    row_longitude = _optional_coordinate(
-                        row["LONGTITUDE"],
-                        "LONGTITUDE",
-                        line_number,
-                        -180.0,
-                        180.0,
-                    )
-                    if row_latitude is not None:
-                        latitude = row_latitude
-                    if row_longitude is not None:
-                        longitude = row_longitude
-
-                _write_block(
-                    destination,
-                    fields,
-                    current,
-                    seconds,
-                    scan.first_seconds,
-                    midnight_epoch,
-                    latitude,
-                    longitude,
-                    record_index,
-                )
-                record_index += 1
-                event_records += 1
-                previous_seconds = seconds
-
-            destination.flush()
-            os.fsync(destination.fileno())
-
-        validated = validate_mlg(temporary)
-        if validated.fields != len(fields):
-            raise AssertionError("validated MLG field count changed")
-        if validated.record_length != record_length:
-            raise AssertionError("validated MLG record length changed")
-        if validated.records != record_index:
-            raise AssertionError("validated MLG record count changed")
-        if output.exists() and not force:
-            raise ConversionError(f"{output}: output appeared during conversion; use --force")
-        output_mode = source.stat().st_mode & 0o666
-        os.chmod(temporary, output_mode or 0o600)
-        os.replace(temporary, output)
+            event_records, bridge_records, record_index = _write_mlg_records(
+                source, destination, ctx, max_gap_seconds
+            )
+        _verify_and_publish(
+            temporary,
+            output,
+            source,
+            (len(fields), record_length, record_index),
+            force=force,
+        )
     except Exception:
         temporary.unlink(missing_ok=True)
         raise
