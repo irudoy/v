@@ -48,9 +48,13 @@ from tools.kb.tests.write_test_support import (
     THROTTLE_JK78C,
     assign,
     bind,
+    isolated_feature_model,  # noqa: F401
+    isolated_model,  # noqa: F401
     merge,
     new,
+    preserved_full_models,  # noqa: F401
     rename,
+    source_order,  # noqa: F401
 )
 
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses", "source_order")
@@ -494,7 +498,9 @@ class SuggestedEvidenceTest(unittest.TestCase):
         """The evidence items of the candidate at `address` in the JSON of
         `kb suggest <reference> --layout jk78c`, by kind."""
         meaning = next(meaning for meaning in self.base.meanings if meaning.key == reference)
-        result = match.search(self.base, meaning.home_symbol, "jk78c")
+        home_symbol = meaning.home_symbol
+        assert home_symbol is not None
+        result = match.search(self.base, home_symbol, "jk78c")
         channels = json.loads(
             json.dumps(suggest.symbol_channels(result), default=cli._json_default)
         )
@@ -513,11 +519,9 @@ class SuggestedEvidenceTest(unittest.TestCase):
             root=self.base.root,
         )
         name, kind = reference.split("/")
-        [entry] = [
-            entry
-            for entry in tomllib.loads(texts[store.path_of(kind, name)])["symbol"]
-            if entry["layout"] == "jk78c"
-        ]
+        text = texts[store.path_of(kind, name)]
+        assert text is not None
+        [entry] = [entry for entry in tomllib.loads(text)["symbol"] if entry["layout"] == "jk78c"]
         return entry["evidence"]
 
     @pytest.mark.slow
@@ -557,7 +561,7 @@ def _candidate(layout, address, *extra, level="candidate"):
 
 
 @pytest.fixture(scope="module")
-def candidate_model(isolated_model):
+def candidate_model(isolated_model):  # noqa: F811
     """The isolated base with candidate symbols that a retained site states:
     THROTTLE holds one on 1ND alone, one on 1ME3B that a specification also
     grounds, and one on JK00C that states the level code; INHIBIT holds one
@@ -779,9 +783,12 @@ class NewTest(unittest.TestCase):
             with self.subTest(reference=reference):
                 meaning, symbol = change.resolve(reference)
                 self.assertEqual(meaning.key, "probe_cell/ram")
+                assert symbol is not None
                 self.assertEqual(symbol.key, SymbolKey("jk00d", "ram", 0xFFFF0FF2))
         change.run(assign("probe_cell/ram/jk00d", {"width": 16}))
-        self.assertEqual(change.resolve("jk00d:ffff0ff2")[1].props["width"], 16)
+        resolved_sym = change.resolve("jk00d:ffff0ff2")[1]
+        assert resolved_sym is not None
+        self.assertEqual(resolved_sym.props["width"], 16)
 
     def test_a_new_location_does_not_shadow_an_existing_kind(self):
         change = write.Change(self.base, write.model_resolver(self.base), root=self.base.root)
@@ -1258,9 +1265,15 @@ class TestPendingBindings:
         for name in (FLOW, "alpha_n_flow"):
             assert change.resolve(name) == (source, None)
         meaning, symbol = change.resolve(reference)
-        assert meaning is source and symbol.key == self.KEY and symbol.meaning is source
+        assert (
+            meaning is source
+            and symbol is not None
+            and symbol.key == self.KEY
+            and symbol.meaning is source
+        )
         change.run(assign(reference, self.OVERRIDE))
         current = change.resolve(reference)[1]
+        assert current is not None
         assert all(current.value(key) == value for key, value in self.OVERRIDE.items())
         assert convert.dump(base) == before
         assert self.KEY not in base.symbols and "jk78c" not in source.symbols
@@ -1272,11 +1285,14 @@ class TestPendingBindings:
             self.operations(), base, write.model_resolver(base), root=base.root
         )
         source = result.meaning_of(self.KEY)
+        assert source is not None
         assert source.props["scale"] == "x/128"
         assert source.symbols["7mfk"].value("scale") == "x/128"
         assert source.symbols["jk78c"].value("scale") == "x"
         assert source.symbols["jk78c"].value("scale_level") == "candidate"
-        document = tomllib.loads(texts[store.path_of("ram", "alpha_n_flow")])
+        flow_text = texts[store.path_of("ram", "alpha_n_flow")]
+        assert flow_text is not None
+        document = tomllib.loads(flow_text)
         assert document["scale"] == "x/128"
         assert next(s for s in document["symbol"] if s["layout"] == "jk78c")["scale"] == "x"
         assert convert.dump(base) == before
@@ -1294,12 +1310,16 @@ class TestPendingBindings:
             "astute-toad/tbl/jk78c-00030004",
             f"{name}/tbl/jk78c-00030005",
         ):
-            assert change.resolve(ref)[0].key == TABLE
-            assert change.resolve(ref)[1].key == SymbolKey("jk78c", "tbl", 0x30004)
+            resolved_meaning, resolved_sym = change.resolve(ref)
+            assert resolved_meaning.key == TABLE
+            assert resolved_sym is not None
+            assert resolved_sym.key == SymbolKey("jk78c", "tbl", 0x30004)
         change.run(assign(f"{name}/tbl", {"note": "Target-only qualification."}))
         assert "note" not in document
         assert "note" not in next(s for s in document["symbol"] if s["layout"] == "7mfk")
-        assert change.resolve("jk78c:00030004")[1].props["note"] == "Target-only qualification."
+        qualified = change.resolve("jk78c:00030004")[1]
+        assert qualified is not None
+        assert qualified.props["note"] == "Target-only qualification."
 
     @pytest.mark.parametrize(
         "duplicate",

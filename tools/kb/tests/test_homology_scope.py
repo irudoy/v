@@ -104,7 +104,7 @@ def test_only_an_explicit_identity_candidate_is_exempt_from_the_anchor(props):
 def test_candidate_retains_invalid_terminal_and_homology_failures(item):
     model, symbol = unanchored_model({"level": "candidate"}, evidence=[item])
     failure = match.verify(model, symbol, item)
-    assert failure
+    assert failure is not None
     assert any(failure in issue.message for issue in filtered(model, {symbol.key.key}))
 
 
@@ -131,7 +131,7 @@ def test_default_full_retains_complete_issue_records_and_order():
     model = controlled_model()
     symbol = model.symbols[SymbolKey("7mfk", "ram", support.INJECTION)]
     failure = match.verify(model, symbol, MISSING)
-    assert failure and not checks._owned(model, symbol)
+    assert failure is not None and not checks._owned(model, symbol)
     expected = [
         Issue("homology", "fixture.csv", symbol.key.key, f"{checks._item(MISSING)}: {failure}")
     ]

@@ -79,7 +79,9 @@ def observe_inputs(observer: Callable[[Path, str], Any]) -> Generator[None, None
 
 
 def record_input(root: Path, path: str) -> None:
-    READ.add(path)
+    from kb import match  # noqa: PLC0415
+
+    match.READ.add(path)
     observer = _READ_OBSERVER.get()
     if observer is not None:
         observer(root, path)
@@ -136,7 +138,7 @@ def words_setting(config: Mapping[str, Any]) -> int:
 
 
 def _cache_key(layout: repo.Layout, root: Path, gram: int) -> str:
-    from kb import fingerprint  # noqa: PLC0415
+    from kb import fingerprint, match  # noqa: PLC0415
 
     plan = l0.census(layout.id, root)
     base = repo.L0 / layout.id
@@ -150,7 +152,9 @@ def _cache_key(layout: repo.Layout, root: Path, gram: int) -> str:
     paths = (image.path.relative_to(root), Path(plan.interp), *(base / name for name in names))
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
-    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
+    pairs.extend(
+        (name, fingerprint.blob((match.PACKAGE / name).read_bytes())) for name in match.SOURCES
+    )
     hashes.save()
     return str(
         fingerprint.digest(

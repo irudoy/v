@@ -4,6 +4,7 @@ import contextlib
 import io
 from copy import deepcopy
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import patch
 
 import pytest
@@ -152,7 +153,7 @@ def test_changed_claims_or_invalid_records_never_gain_an_updated_binding(tmp_pat
 def test_cli_dry_run_prints_the_diff_and_keeps_the_owner_on_disk(tmp_path):
     subject, path = declared(tmp_path)
     before = path.read_text()
-    change = write.Change(subject, lambda ref: None, tmp_path)
+    change = write.Change(subject, cast("Any", lambda ref: None), tmp_path)
     with export(NEW):
         change.run({"cmd": "rebase-reviews", "layout": "7mfk", "from_l0": OLD})
     output = io.StringIO()
@@ -248,8 +249,8 @@ def test_rebasing_cannot_accept_claim_edits_in_the_same_batch():
                 {"cmd": "rebase-reviews", "layout": "7mfk", "from_l0": OLD},
                 {"cmd": "set", "ref": "test/ram", "keys": {"width": 16}},
             ],
-            None,
-            None,
+            cast("Any", None),
+            cast("Any", None),
         )
 
 
@@ -326,10 +327,12 @@ def test_multiple_layout_operations_keep_the_prior_operation_in_the_owner_overla
         ].unwrap()
         return result
 
-    change = write.Change(subject, lambda ref: None, tmp_path)
+    change = write.Change(subject, cast("Any", lambda ref: None), tmp_path)
     with export(NEW), patch.object(write.compile, "build", side_effect=build):
         for layout in ("7mfk", "jk78c"):
             change.run({"cmd": "rebase-reviews", "layout": layout, "from_l0": OLD})
-    updated = tomlkit.parse(change.texts()[repo.OWNER_CONFIG])["reconciliation"]["review"]
+    owner_text = change.texts()[repo.OWNER_CONFIG]
+    assert owner_text is not None
+    updated = tomlkit.parse(owner_text)["reconciliation"]["review"]
     assert len(updated) == 2 and all(record["l0"] == NEW for record in updated)
     assert all(record["l0"] == OLD for record in subject.config["reconciliation"]["review"])

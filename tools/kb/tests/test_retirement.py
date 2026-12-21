@@ -37,10 +37,12 @@ def source_model(tmp_path):
 
 def test_retirement_keeps_the_entire_owner_and_emits_only_the_inactive_index(tmp_path):
     model, path, original = source_model(tmp_path)
-    change = write.Change(model, None, tmp_path)
+    change = write.Change(model, cast("Any", None), tmp_path)
     change.run({"cmd": "retire", "ref": "unused/block"})
     texts = change.texts()
-    assert tomllib.loads(texts[path]) == {**original, "retired": True}
+    text = texts[path]
+    assert text is not None
+    assert tomllib.loads(text) == {**original, "retired": True}
     assert tomllib.loads((tmp_path / path).read_text()) == original
     builder = Builder({}, {}, {}, {}, {})
     builder.overlay = texts
@@ -65,7 +67,9 @@ def test_remaining_consumers_refuse_before_any_source_write(tmp_path, consumer):
     else:
         entity.props["catalog"] = [{"original": "retained"}]
     with pytest.raises(KbError) as error:
-        write.Change(model, None, tmp_path).run({"cmd": "retire", "ref": "unused/block"})
+        write.Change(model, cast("Any", None), tmp_path).run(
+            {"cmd": "retire", "ref": "unused/block"}
+        )
     assert error.value.code == 3
     assert tomllib.loads((tmp_path / path).read_text()) == original
 
@@ -122,14 +126,16 @@ def test_field_retirement_drops_only_the_automatic_telemetry_requirement(tmp_pat
         model.entities["feature", "consumer"] = Entity(
             "feature", "consumer", refs={"requires": [("field", "channel")]}
         )
-    change = write.Change(model, None, tmp_path)
+    change = write.Change(model, cast("Any", None), tmp_path)
     if explicit:
         with pytest.raises(KbError, match="retirement has consumers"):
             change.run({"cmd": "retire", "ref": "channel/field"})
         assert tomllib.loads((tmp_path / path).read_text()) == document
     else:
         change.run({"cmd": "retire", "ref": "channel/field"})
-        assert tomllib.loads(change.texts()[path]) == {**document, "retired": True}
+        text = change.texts()[path]
+        assert text is not None
+        assert tomllib.loads(text) == {**document, "retired": True}
 
 
 @pytest.mark.parametrize("mutation", ["remove", "reactivate", "rewrite"])

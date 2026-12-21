@@ -33,6 +33,7 @@ LiteralString
 
 # Pytest fixture parameters referenced by name in tools/kb/tests/
 isolated_compiler_cache
+isolated_feature_model
 isolated_literal_pair_cache
 isolated_match_cache
 reuse_kb_source_parses

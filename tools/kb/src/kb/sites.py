@@ -56,7 +56,7 @@ from kb._sites_ledger import (  # noqa: F401
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Mapping
+    from collections.abc import Callable, Container, Iterator, Mapping
 
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
@@ -167,7 +167,7 @@ def delay_slot(data: bytes, site: int, flows: tuple[str, ...]) -> sh2.Insn | Non
     return sh2.decode(derive._word(data, site + 2), site + 2)  # noqa: SLF001
 
 
-def forwards_in_slot(data: bytes, site: int, owned: Mapping[int, set[int]]) -> bool:
+def forwards_in_slot(data: bytes, site: int, owned: Container[int]) -> bool:
     """Whether `site` is the delay slot of a transfer of an L0 body that
     derives a register from registers alone."""
     if site - 2 not in owned:

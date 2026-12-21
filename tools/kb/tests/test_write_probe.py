@@ -20,12 +20,16 @@ from tools.kb.tests.write_test_support import (
     SPEC,
     assign,
     bind,
+    isolated_feature_model,  # noqa: F401
+    isolated_model,  # noqa: F401
     link,
     merge,
     move,
     new,
     planned,
+    preserved_full_models,  # noqa: F401
     probe,
+    source_order,  # noqa: F401
     stored,
 )
 
@@ -59,8 +63,11 @@ def test_binds_on_later_layouts_keep_the_home_of_a_named_meaning(native_meaning_
         write.model_resolver(base),
         root=base.root,
     )
-    assert tomllib.loads(texts[path])["home"] == "jk78c"
+    text = texts[path]
+    assert text is not None
+    assert tomllib.loads(text)["home"] == "jk78c"
     meaning = result.meaning_of(SymbolKey("jk78c", "ram", 0xFFFF2000))
+    assert meaning is not None
     assert (meaning.home, sorted(meaning.symbols)) == ("jk78c", ["1me3b", "1nd", "jk78c"])
 
 
@@ -704,7 +711,7 @@ class ArgumentsTest(unittest.TestCase):
             self.assertEqual(caught.exception.code, 2)
 
     def test_the_commands_pass_their_operations_to_apply(self):
-        stub = write.Change(mock.Mock(names=[]), None)
+        stub = write.Change(mock.Mock(names=[]), cast("Any", None))
         stub.lines = ["bind x"]
         path = Path("kb/ram/x.toml")
         with mock.patch.object(write, "apply", return_value=(stub, {path: "a\n"})) as applied:
@@ -741,7 +748,7 @@ class ArgumentsTest(unittest.TestCase):
         self.assertFalse(applied.call_args.kwargs["dry_run"])
 
     def test_merge_prints_the_files_it_removes(self):
-        stub = write.Change(mock.Mock(names=[]), None)
+        stub = write.Change(mock.Mock(names=[]), cast("Any", None))
         stub.lines = ["merge y"]
         texts = {Path("kb/fn/x.toml"): "a\n", Path("kb/fn/y.toml"): None}
         with mock.patch.object(write, "apply", return_value=(stub, texts)) as applied:
@@ -756,7 +763,7 @@ class ArgumentsTest(unittest.TestCase):
         )
 
     def test_set_and_move_pass_their_operations_to_apply(self):
-        stub = write.Change(mock.Mock(names=[]), None)
+        stub = write.Change(mock.Mock(names=[]), cast("Any", None))
         with (
             mock.patch.object(write, "apply", return_value=(stub, {})) as applied,
             contextlib.redirect_stdout(io.StringIO()),
@@ -800,7 +807,7 @@ class ArgumentsTest(unittest.TestCase):
         )
 
     def test_new_link_unlink_and_rename_pass_their_operations_to_apply(self):
-        stub = write.Change(mock.Mock(names=[]), None)
+        stub = write.Change(mock.Mock(names=[]), cast("Any", None))
         with (
             mock.patch.object(write, "apply", return_value=(stub, {})) as applied,
             contextlib.redirect_stdout(io.StringIO()),
@@ -922,7 +929,7 @@ class ApplyTest(unittest.TestCase):
             mock.patch.object(write.store, "write") as written,
             mock.patch.object(write.graph, "sync_held") as synced,
         ):
-            write.apply(["op"], Path("/root"), dry_run=dry_run, log=print)
+            write.apply(cast("Any", ["op"]), Path("/root"), dry_run=dry_run, log=print)
         # A write refuses the census issues of its change.
         plan.assert_called_once_with(
             ["op"], mock.sentinel.base, "resolve", Path("/root"), census=True

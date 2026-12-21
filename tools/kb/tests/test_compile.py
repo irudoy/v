@@ -1295,7 +1295,9 @@ class InterpFilesTest(unittest.TestCase):
                 ("l0", "jk00c:00026fc8", None),
             ],
         )
-        _, entry = match.interp_entry(m, symbol)
+        found_entry = match.interp_entry(m, symbol)
+        assert found_entry is not None
+        _, entry = found_entry
         self.assertEqual(match.kernel_calls(m, symbol, entry)[0], 0x00026FC8)
         self.assertTrue(all(source.startswith("kb/fn/") for source in symbol.sources))
 

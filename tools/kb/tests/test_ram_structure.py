@@ -774,7 +774,7 @@ def verify_indexed_state_longword_path(data, symbol, item):
 def stock_images():
     # match.images only needs these public model attributes. A compiler is not
     # needed to load images or to reject any of the byte mutations below.
-    image_model = SimpleNamespace(root=repo.ROOT, layouts=repo.layouts())
+    image_model: Any = SimpleNamespace(root=repo.ROOT, layouts=repo.layouts())
     images = dict(match.images(image_model, "7mfk"))
     assert set(images) == set(IMAGES)
     owned = derive.image_bytes(repo.layout("7mfk"))

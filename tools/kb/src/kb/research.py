@@ -284,9 +284,11 @@ def preservation(
         if entity.kind != "chain":
             continue
         replacement = after.entities.get(key)
-        before_home = str(entity.props.get("home", "7mfk"))
+        before_home = str(getattr(entity, "props", {}).get("home", "7mfk"))
         after_home = (
-            str(replacement.props.get("home", "7mfk")) if replacement is not None else "7mfk"
+            str(getattr(replacement, "props", {}).get("home", "7mfk"))
+            if replacement is not None
+            else "7mfk"
         )
         for index, step in enumerate(entity.steps):
             held = step.get("research")

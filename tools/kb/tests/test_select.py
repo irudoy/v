@@ -523,7 +523,7 @@ class SelectTest(unittest.TestCase):
 
 class SelectArgumentsTest(unittest.TestCase):
     def test_cli_passes_the_selected_claim_and_dry_run_to_apply(self):
-        change = write.Change(mock.Mock(names=[]), None)
+        change = write.Change(mock.Mock(names=[]), cast("Any", None))
         with (
             mock.patch.object(write, "apply", return_value=(change, {})) as applied,
             contextlib.redirect_stdout(io.StringIO()),
