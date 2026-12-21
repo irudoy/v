@@ -359,7 +359,10 @@ def _pair_digest(layout_id: str, root: Path) -> str:
         image.path.relative_to(root),
         Path("tools/kb/src/kb/derive.py"),
         Path("tools/kb/src/kb/l0_store.py"),
+        Path("tools/kb/src/kb/_l0_store_ranges.py"),
+        Path("tools/kb/src/kb/_l0_store_refs.py"),
         Path("tools/kb/src/kb/sh2.py"),
+        Path("tools/kb/src/kb/_sh2_disasm.py"),
         Path("tools/kb/src/kb/repo.py"),
     )
     hashes = fingerprint.Hashes(root)

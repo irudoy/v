@@ -503,6 +503,7 @@ def test_green_run_checks_exact_commit_first():
     runner = Runner()
     assert preflash.green_run(COMMIT, runner)["url"] == RUN_URL
     [command] = runner.commands
+    assert command[command.index("--branch") + 1] == "master"
     assert command[command.index("--commit") + 1] == COMMIT
     assert command[command.index("--workflow") + 1] == "Verify"
 

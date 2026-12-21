@@ -76,3 +76,16 @@ def test_main_checks_explicit_paths_and_reports_exit_code(
     assert check_file_limits.main(["--root", str(tmp_path), "bad.py"]) == 1
     captured = capsys.readouterr()
     assert "bad.py: 6 lines exceeds prod limit of 5" in captured.err
+
+
+def test_check_files_skips_explicit_symlinks_and_counts_non_utf8_lines(tmp_path: Path) -> None:
+    _write_pyproject(tmp_path, max_lines=3, test_max_lines=10)
+    target = tmp_path / "target.py"
+    target.write_bytes(b"# coding: latin-1\nx = '\xe9'\ny = 2\nz = 3\n")
+    link = tmp_path / "link.py"
+    link.symlink_to(target)
+
+    cfg = check_file_limits.load_config(tmp_path / "pyproject.toml")
+    assert check_file_limits.check_files(tmp_path, cfg, ["link.py"]) == []
+    violations = check_file_limits.check_files(tmp_path, cfg, ["target.py"])
+    assert [(v.path.as_posix(), v.lines) for v in violations] == [("target.py", 4)]

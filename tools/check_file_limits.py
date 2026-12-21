@@ -77,7 +77,7 @@ def is_test_file(rel_path: Path) -> bool:
 
 
 def count_physical_lines(path: Path) -> int:
-    with path.open("r", encoding="utf-8") as fh:
+    with path.open("rb") as fh:
         return sum(1 for _ in fh)
 
 
@@ -86,29 +86,30 @@ def discover_python_files(root: Path, exclude: tuple[str, ...]) -> list[Path]:
     git_bin = shutil.which("git")
     if git_dir.exists() and git_bin is not None:
         proc = subprocess.run(  # noqa: S603
-            [git_bin, "ls-files", "--cached", "--others", "--exclude-standard", "*.py"],
+            [git_bin, "ls-files", "-z", "--cached", "--others", "--exclude-standard", "*.py"],
             cwd=root,
             capture_output=True,
-            text=True,
             check=False,
         )
         if proc.returncode == 0:
-            files: list[Path] = []
-            for raw in proc.stdout.splitlines():
-                rel = Path(raw)
+            files: set[Path] = set()
+            for raw_bytes in proc.stdout.split(b"\0"):
+                if not raw_bytes:
+                    continue
+                rel = Path(raw_bytes.decode("utf-8", errors="surrogateescape"))
                 full = root / rel
                 if full.is_file() and not full.is_symlink() and not is_excluded(rel, exclude):
-                    files.append(rel)
+                    files.add(rel)
             return sorted(files)
 
-    files = []
+    discovered: list[Path] = []
     for path in root.rglob("*.py"):
         if path.is_symlink() or not path.is_file():
             continue
         rel = path.relative_to(root)
         if not is_excluded(rel, exclude):
-            files.append(rel)
-    return sorted(files)
+            discovered.append(rel)
+    return sorted(discovered)
 
 
 def check_files(
@@ -117,14 +118,18 @@ def check_files(
     explicit_paths: list[str] | None = None,
 ) -> list[Violation]:
     if explicit_paths is not None:
+        resolved_root = root.resolve()
         candidates: list[Path] = []
         for raw in explicit_paths:
             path = Path(raw)
-            resolved = path.resolve() if path.is_absolute() else (root / path).resolve()
+            candidate = path if path.is_absolute() else root / path
+            if candidate.is_symlink():
+                continue
+            resolved = candidate.resolve()
             if not resolved.is_file() or resolved.suffix != ".py":
                 continue
             try:
-                rel = resolved.relative_to(root.resolve())
+                rel = resolved.relative_to(resolved_root)
             except ValueError:
                 continue
             if not is_excluded(rel, config.exclude):

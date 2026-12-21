@@ -44,9 +44,15 @@ ACCESS_SITES_SOURCES = (
     "l0graph.py",
     "derive.py",
     "sites.py",
+    "_sites_ledger.py",
     "sh2.py",
+    "_sh2_disasm.py",
     "l0.py",
+    "_l0_core.py",
+    "_l0_check.py",
     "l0_store.py",
+    "_l0_store_ranges.py",
+    "_l0_store_refs.py",
     "repo.py",
 )
 

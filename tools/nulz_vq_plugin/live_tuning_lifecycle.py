@@ -14,7 +14,6 @@ from nulz.sdk import (  # ty: ignore[import-not-found]
 )
 
 from .live_tuning_types import (
-    LiveTuningTransportError,
     _extract_rom_ltcf_fingerprint,
     _status_name,
     _status_or_none,
@@ -420,13 +419,7 @@ class _VqLiveTuningLifecycleMixin:
         if should_lock and self._connected and eff_key is not None:
             try:
                 st = self._provider.unlock(eff_key, ltp.UNLOCK_MODE_LOCK_KEEP_RAM)
-            except (
-                LiveTuningError,
-                LiveTuningTransportError,
-                OSError,
-                RuntimeError,
-                TimeoutError,
-            ) as exc:
+            except Exception as exc:  # noqa: BLE001
                 self._locked_keep_ram = False
                 self._last_error = f"LOCK_KEEP_RAM failed: {exc}"
             else:
@@ -608,13 +601,7 @@ class _VqLiveTuningLifecycleMixin:
         if self._armed or self._connected:
             try:
                 h0 = self._provider.hello(0)
-            except (
-                LiveTuningError,
-                LiveTuningTransportError,
-                OSError,
-                RuntimeError,
-                TimeoutError,
-            ):
+            except Exception:  # noqa: BLE001
                 h0 = None
             if isinstance(h0, ltp.HelloPage0) and (not h0.locked or h0.active_count > 0):
                 # ECU still holds an active session or live redirect slots;

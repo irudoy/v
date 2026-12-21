@@ -9,7 +9,6 @@ from nulz.sdk import LiveSyncState, LiveTuningError  # ty: ignore[import-not-fou
 
 from .live_tuning_types import (
     _POOL_CAPABILITIES,
-    LiveTuningTransportError,
     _coalesce_runs,
     _OwnedRegion,
     _status_name,
@@ -82,13 +81,7 @@ class _VqLiveTuningPoolMixin:
                 actual = self._provider.read_bytes(
                     ltp.READ_REGION_POOL, alloc.pool_off, alloc.length
                 )
-            except (
-                LiveTuningError,
-                LiveTuningTransportError,
-                OSError,
-                RuntimeError,
-                TimeoutError,
-            ) as exc:
+            except Exception as exc:  # noqa: BLE001
                 all_ok = False
                 errors.append(f"slot {alloc.slot} ({alloc.table_name}): read error {exc}")
                 for pos in range(alloc.rom_addr, alloc.rom_addr + alloc.length):
@@ -125,13 +118,7 @@ class _VqLiveTuningPoolMixin:
             expected = bytes(self._session.working[rom_off : rom_off + width])
             try:
                 actual = self._provider.read_bytes(region, read_off, width)
-            except (
-                LiveTuningError,
-                LiveTuningTransportError,
-                OSError,
-                RuntimeError,
-                TimeoutError,
-            ) as exc:
+            except Exception as exc:  # noqa: BLE001
                 all_ok = False
                 errors.append(f"scalar {scalar_id}+{wire_sub_off}: read error {exc}")
                 for pos in range(rom_off, rom_off + width):

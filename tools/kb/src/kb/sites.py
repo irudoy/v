@@ -60,7 +60,20 @@ if TYPE_CHECKING:
 
 CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
-SOURCES = ("sites.py", "derive.py", "sh2.py", "l0.py", "l0_store.py", "repo.py")
+SOURCES = (
+    "sites.py",
+    "_sites_ledger.py",
+    "derive.py",
+    "sh2.py",
+    "_sh2_disasm.py",
+    "l0.py",
+    "_l0_core.py",
+    "_l0_check.py",
+    "l0_store.py",
+    "_l0_store_ranges.py",
+    "_l0_store_refs.py",
+    "repo.py",
+)
 
 SITE_RE = re.compile(r"\bsite:([0-9a-f]{8})\b")
 ADDRESS_RE = re.compile(r"(?<![0-9A-Za-z_])([0-9a-f]{8})(?![0-9A-Za-z_])")
@@ -238,7 +251,17 @@ def _bodies_cache_key(layout_id: str, root: Path) -> str:
     ]
     pairs.extend(
         (name, fingerprint.blob((PACKAGE / name).read_bytes()))
-        for name in ("sites.py", "derive.py", "l0_store.py", "sh2.py", "repo.py")
+        for name in (
+            "sites.py",
+            "_sites_ledger.py",
+            "derive.py",
+            "l0_store.py",
+            "_l0_store_ranges.py",
+            "_l0_store_refs.py",
+            "sh2.py",
+            "_sh2_disasm.py",
+            "repo.py",
+        )
     )
     hashes.save()
     return str(fingerprint.digest([*pairs, ("sites_bodies", "v2")]))
