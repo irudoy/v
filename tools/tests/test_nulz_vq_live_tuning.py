@@ -46,44 +46,30 @@ def _ensure_nulz_sdk(monkeypatch: pytest.MonkeyPatch):
             self.status = status
 
     @dataclass(frozen=True)
-    class LiveSlotAllocation:
-        slot: int
-        rom_addr: int
-        pool_off: int
-        length: int
-        flags: int
-        gen: int
-        table_name: str = ""
+    class LiveResourceUsage:
+        label: str
+        used: int
+        total: int
+        unit: str = ""
 
     @dataclass(frozen=True)
-    class LiveTuningDirectScalarMeta:
-        scalar_id: int
-        name: str
-        rom_addr: int | None
-        shadow_off: int
-        width: int
-        total_bytes: int
-        allowed_sub_offs: tuple[int, ...] = (0,)
-        reject_zero: bool = False
-        requires_mscf: bool = False
+    class LiveAllocationItem:
+        item_id: str
+        table_name: str
+        rom_addr: int
+        length: int
+        state: str = "active"
+        detail: str = ""
+        protocol_meta: dict = field(default_factory=dict)
 
     @dataclass(frozen=True)
     class LiveTuningRomMeta:
         protocol: str = ""
-        config_addr: int = 0x000DBF00
-        pool_size: int = 0
-        pool_base: int = 0
-        max_slots: int = 16
-        max_slot_length: int = 1024
-        staging_size: int = 64
         allowed_windows: tuple[tuple[int, int], ...] = ()
-        direct_scalars: tuple[LiveTuningDirectScalarMeta, ...] = ()
-
-        def scalar_by_id(self, scalar_id: int) -> LiveTuningDirectScalarMeta | None:
-            for spec in self.direct_scalars:
-                if spec.scalar_id == scalar_id:
-                    return spec
-            return None
+        capabilities: tuple[str, ...] = ()
+        bus_coexistence: str = "shared"
+        safety_semantics: str = "volatile_ram_overlay"
+        protocol_meta: dict = field(default_factory=dict)
 
         def contains_rom_range(self, addr: int, length: int) -> bool:
             return length > 0 and any(
@@ -93,30 +79,36 @@ def _ensure_nulz_sdk(monkeypatch: pytest.MonkeyPatch):
 
     @dataclass(frozen=True)
     class LiveTuningTableMeta:
-        capability: str = "flash_only"
-        scalar_id: int | None = None
-        sub_off: int | None = None
-        linked_addresses: tuple[int, ...] = ()
+        live_tunable: bool = False
+        mode: str = "flash_only"
         axis_mono: str | None = None
-        map_slot: int | None = None
+        context_selector: dict = field(default_factory=dict)
+        protocol_meta: dict = field(default_factory=dict)
+
+        @property
+        def is_live_tunable(self) -> bool:
+            return bool(self.live_tunable) and self.mode != "flash_only"
 
     @dataclass(frozen=True)
     class LiveTuningStatus:
-        armed: bool
-        locked_keep_ram: bool
-        connected: bool
-        ram_diverged: bool
-        active_slots: tuple[LiveSlotAllocation, ...]
-        pool_used: int
-        pool_size: int
-        last_error: str
-        fingerprint_hex: str
+        armed: bool = False
+        locked_keep_ram: bool = False
+        connected: bool = False
+        ram_diverged: bool = False
+        allocations: tuple[LiveAllocationItem, ...] = ()
+        resources: tuple[LiveResourceUsage, ...] = ()
+        last_error: str = ""
+        fingerprint_hex: str = ""
+
+        @property
+        def active_allocation_count(self) -> int:
+            return len(self.allocations)
 
     nulz_pkg = types.ModuleType("nulz")
     sdk_mod = types.ModuleType("nulz.sdk")
-    sdk_mod.LiveSlotAllocation = LiveSlotAllocation
+    sdk_mod.LiveAllocationItem = LiveAllocationItem
+    sdk_mod.LiveResourceUsage = LiveResourceUsage
     sdk_mod.LiveSyncState = LiveSyncState
-    sdk_mod.LiveTuningDirectScalarMeta = LiveTuningDirectScalarMeta
     sdk_mod.LiveTuningError = LiveTuningError
     sdk_mod.LiveTuningRomMeta = LiveTuningRomMeta
     sdk_mod.LiveTuningStateListener = object
@@ -364,55 +356,77 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
     by_rom = rom_defs_pack.load_resolved_pack(ROM_DEFS_PATH)
 
     jk_entry = rom_defs_pack.unfreeze(by_rom["JK08A"])
-    assert jk_entry["live_tuning"]["config_addr"] == lt_patch.JK08A_CONFIG_ADDR
-    assert jk_entry["live_tuning"]["pool_size"] == lt_patch.JK08A_POOL_SIZE
+    assert jk_entry["live_tuning"]["protocol_meta"]["config_addr"] == lt_patch.JK08A_CONFIG_ADDR
+    assert jk_entry["live_tuning"]["protocol_meta"]["pool_size"] == lt_patch.JK08A_POOL_SIZE
 
     me3b_entry = rom_defs_pack.unfreeze(by_rom["1ME3B"])
     meta = me3b_entry["live_tuning"]
+    pm = meta["protocol_meta"]
     assert meta["protocol"] == "vq_ramtune_v1"
-    assert meta["config_addr"] == lt_patch.ME3B_CONFIG_ADDR
-    assert meta["pool_size"] == lt_patch.ME3B_POOL_SIZE == 16384
-    assert meta["pool_base"] == lt_patch.ME3B_POOL_BASE == 0xFFFF1180
-    assert meta["max_slots"] == 16
-    assert meta["max_slot_length"] == 1024
-    assert meta["staging_size"] == 64
     assert [tuple(w) for w in meta["allowed_windows"]] == list(lt_patch.ME3B_ALLOWED_WINDOWS)
-    assert len(meta["direct_scalars"]) == 10
-    assert [s["scalar_id"] for s in meta["direct_scalars"]] == list(range(10))
-    assert meta["direct_scalars"][7]["name"] == "rev_limit_fuel_cut_caps"
-    assert meta["direct_scalars"][8]["name"] == "rev_limit_throttle_cut"
-    assert meta["direct_scalars"][9]["name"] == "rev_limit_fuel_cut_curves"
+    assert "ram_overlay" in meta["capabilities"]
+    assert pm["config_addr"] == lt_patch.ME3B_CONFIG_ADDR
+    assert pm["pool_size"] == lt_patch.ME3B_POOL_SIZE == 16384
+    assert pm["pool_base"] == lt_patch.ME3B_POOL_BASE == 0xFFFF1180
+    assert pm["max_slots"] == 16
+    assert pm["max_slot_length"] == 1024
+    assert pm["staging_size"] == 64
+    assert len(pm["direct_scalars"]) == 10
+    assert [s["scalar_id"] for s in pm["direct_scalars"]] == list(range(10))
+    assert pm["direct_scalars"][7]["name"] == "rev_limit_fuel_cut_caps"
+    assert pm["direct_scalars"][8]["name"] == "rev_limit_throttle_cut"
+    assert pm["direct_scalars"][9]["name"] == "rev_limit_fuel_cut_curves"
 
     by_addr = {tbl["address"]: tbl for tbl in me3b_entry["tables"]}
 
     # Dual MAF linked pair on 1ME3B.
     assert by_addr[0x00015996]["live_tuning"] == {
-        "capability": "hooked_implicit_1d",
-        "linked_addresses": [0x00015916],
+        "live_tunable": True,
+        "mode": "ram_overlay",
+        "protocol_meta": {
+            "capability": "hooked_implicit_1d",
+            "linked_addresses": [0x00015916],
+        },
     }
     assert by_addr[0x00015916]["live_tuning"] == {
-        "capability": "hooked_implicit_1d",
-        "linked_addresses": [0x00015996],
+        "live_tunable": True,
+        "mode": "ram_overlay",
+        "protocol_meta": {
+            "capability": "hooked_implicit_1d",
+            "linked_addresses": [0x00015996],
+        },
     }
 
     # All 3 VQ37 MSCF limiter families across 5 map slots -> 15 ms_limiter_shadow tables.
     limiters = [
         tbl for tbl in me3b_entry["tables"]
-        if tbl["live_tuning"]["capability"] == "ms_limiter_shadow"
+        if (tbl["live_tuning"].get("protocol_meta") or {}).get("capability") == "ms_limiter_shadow"
     ]
     assert len(limiters) == 15
     for sid in (7, 8, 9):
         slots = sorted(
-            tbl["live_tuning"]["map_slot"]
+            tbl["live_tuning"]["context_selector"]["active_map_slot"]
             for tbl in limiters
-            if tbl["live_tuning"]["scalar_id"] == sid
+            if tbl["live_tuning"]["protocol_meta"]["scalar_id"] == sid
         )
         assert slots == [0, 1, 2, 3, 4]
 
     # Direct scalars 0..2 present in 1ME3B ROM defs.
-    assert by_addr[0x00009170]["live_tuning"] == {"capability": "direct_scalar", "scalar_id": 0, "sub_off": 0}
-    assert by_addr[0x00008965]["live_tuning"] == {"capability": "direct_scalar", "scalar_id": 1, "sub_off": 0}
-    assert by_addr[0x000094D4]["live_tuning"] == {"capability": "direct_scalar", "scalar_id": 2, "sub_off": 0}
+    assert by_addr[0x00009170]["live_tuning"] == {
+        "live_tunable": True,
+        "mode": "direct_scalar",
+        "protocol_meta": {"capability": "direct_scalar", "scalar_id": 0, "sub_off": 0},
+    }
+    assert by_addr[0x00008965]["live_tuning"] == {
+        "live_tunable": True,
+        "mode": "direct_scalar",
+        "protocol_meta": {"capability": "direct_scalar", "scalar_id": 1, "sub_off": 0},
+    }
+    assert by_addr[0x000094D4]["live_tuning"] == {
+        "live_tunable": True,
+        "mode": "direct_scalar",
+        "protocol_meta": {"capability": "direct_scalar", "scalar_id": 2, "sub_off": 0},
+    }
 
     # Verified non-hooked / direct-indexed tables remain flash_only.
     for flash_addr in (
@@ -424,7 +438,7 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
         0x0000FA7C,  # Requested Torque Conversion by QH0 (direct inverse search reads)
         0x00014832,  # Throttle Angle-to-Area Conversion (direct Flash reads)
     ):
-        assert by_addr[flash_addr]["live_tuning"] == {"capability": "flash_only"}
+        assert by_addr[flash_addr]["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
 
     # Direct-read ETCS/DBW tables also downgrade their ROM axes to flash_only.
     for dbw_addr in (0x0000FA7C, 0x00014832):
@@ -432,7 +446,7 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
         for ax_key in ("x_axis", "y_axis"):
             ax = tbl.get(ax_key)
             if ax is not None and ax.get("kind") == "rom":
-                assert ax["live_tuning"] == {"capability": "flash_only"}
+                assert ax["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
 
     # Ignition Engine Load X-axis (0x00013716) has a direct top-breakpoint clamp
     # at 0x0743B8 -> downgraded to flash_only even on live 2d_finisher ignition maps.
@@ -442,27 +456,28 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
     ]
     assert ign_tables_1me3b
     for tbl in ign_tables_1me3b:
-        assert tbl["x_axis"]["live_tuning"] == {"capability": "flash_only"}
-        if tbl["live_tuning"]["capability"] == "2d_finisher":
-            assert tbl["y_axis"]["live_tuning"]["capability"] == "explicit_axis"
+        assert tbl["x_axis"]["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
+        if (tbl["live_tuning"].get("protocol_meta") or {}).get("capability") == "2d_finisher":
+            assert tbl["y_axis"]["live_tuning"]["mode"] == "ram_overlay"
+            assert tbl["y_axis"]["live_tuning"]["protocol_meta"]["capability"] == "explicit_axis"
 
     # No flash_only table on 1ME3B may expose a live ROM axis.
     for tbl in me3b_entry["tables"]:
-        if tbl["live_tuning"]["capability"] == "flash_only":
+        if tbl["live_tuning"]["mode"] == "flash_only":
             for ax_key in ("x_axis", "y_axis"):
                 ax = tbl.get(ax_key)
                 if ax is not None and ax.get("kind") == "rom":
-                    assert ax["live_tuning"] == {"capability": "flash_only"}
+                    assert ax["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
 
     # Symmetric JK08A counterparts: direct-read ETCS/DBW tables & Ignition Load axis.
     jk_by_addr = {tbl["address"]: tbl for tbl in jk_entry["tables"]}
     for jk_flash_addr in (0x0000E98E, 0x00013202):
         tbl = jk_by_addr[jk_flash_addr]
-        assert tbl["live_tuning"] == {"capability": "flash_only"}
+        assert tbl["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
         for ax_key in ("x_axis", "y_axis"):
             ax = tbl.get(ax_key)
             if ax is not None and ax.get("kind") == "rom":
-                assert ax["live_tuning"] == {"capability": "flash_only"}
+                assert ax["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
 
     ign_tables_jk08a = [
         tbl for tbl in jk_entry["tables"]
@@ -470,16 +485,17 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
     ]
     assert ign_tables_jk08a
     for tbl in ign_tables_jk08a:
-        assert tbl["x_axis"]["live_tuning"] == {"capability": "flash_only"}
-        if tbl["live_tuning"]["capability"] == "2d_finisher":
-            assert tbl["y_axis"]["live_tuning"]["capability"] == "explicit_axis"
+        assert tbl["x_axis"]["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
+        if (tbl["live_tuning"].get("protocol_meta") or {}).get("capability") == "2d_finisher":
+            assert tbl["y_axis"]["live_tuning"]["mode"] == "ram_overlay"
+            assert tbl["y_axis"]["live_tuning"]["protocol_meta"]["capability"] == "explicit_axis"
 
     for tbl in jk_entry["tables"]:
-        if tbl["live_tuning"]["capability"] == "flash_only":
+        if tbl["live_tuning"]["mode"] == "flash_only":
             for ax_key in ("x_axis", "y_axis"):
                 ax = tbl.get(ax_key)
                 if ax is not None and ax.get("kind") == "rom":
-                    assert ax["live_tuning"] == {"capability": "flash_only"}
+                    assert ax["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
 
     # Non-live-tuning ROM emits no live_tuning block.
     jk00d_entry = by_rom["JK00D"]
@@ -564,27 +580,30 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
 
     rom_meta = sdk.LiveTuningRomMeta(
         protocol="vq_ramtune_v1",
-        config_addr=lt_patch.ME3B_CONFIG_ADDR,
-        pool_size=cfg.pool_size,
-        pool_base=lt_patch.ME3B_POOL_BASE,
-        max_slots=cfg.max_slots,
-        max_slot_length=ltp.MAX_SLOT_LENGTH,
-        staging_size=ltp.STAGING_SIZE,
         allowed_windows=cfg.allowed_windows,
-        direct_scalars=tuple(
-            sdk.LiveTuningDirectScalarMeta(
-                scalar_id=s.scalar_id,
-                name=s.name,
-                rom_addr=s.rom_addr,
-                shadow_off=s.shadow_off,
-                width=s.width,
-                total_bytes=s.total_bytes,
-                allowed_sub_offs=s.allowed_sub_offs,
-                reject_zero=s.reject_zero,
-                requires_mscf=s.requires_mscf,
-            )
-            for s in lt_patch.ME3B_DIRECT_SCALARS
-        ),
+        capabilities=("table_overlay", "axis_overlay", "direct_scalar", "context_scalar"),
+        protocol_meta={
+            "config_addr": lt_patch.ME3B_CONFIG_ADDR,
+            "pool_size": cfg.pool_size,
+            "pool_base": lt_patch.ME3B_POOL_BASE,
+            "max_slots": cfg.max_slots,
+            "max_slot_length": ltp.MAX_SLOT_LENGTH,
+            "staging_size": ltp.STAGING_SIZE,
+            "direct_scalars": [
+                {
+                    "scalar_id": s.scalar_id,
+                    "name": s.name,
+                    "rom_addr": s.rom_addr,
+                    "shadow_off": s.shadow_off,
+                    "width": s.width,
+                    "total_bytes": s.total_bytes,
+                    "allowed_sub_offs": list(s.allowed_sub_offs),
+                    "reject_zero": s.reject_zero,
+                    "requires_mscf": s.requires_mscf,
+                }
+                for s in lt_patch.ME3B_DIRECT_SCALARS
+            ],
+        },
     )
 
     tables = [
@@ -595,8 +614,12 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
             byte_length=128,
             element_width=2,
             live_tuning=sdk.LiveTuningTableMeta(
-                capability="hooked_implicit_1d",
-                linked_addresses=(0x00015916,),
+                live_tunable=True,
+                mode="table_overlay",
+                protocol_meta={
+                    "capability": "hooked_implicit_1d",
+                    "linked_addresses": [0x00015916],
+                },
             ),
         ),
         _FakeTableDef(
@@ -606,8 +629,12 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
             byte_length=128,
             element_width=2,
             live_tuning=sdk.LiveTuningTableMeta(
-                capability="hooked_implicit_1d",
-                linked_addresses=(0x00015996,),
+                live_tunable=True,
+                mode="table_overlay",
+                protocol_meta={
+                    "capability": "hooked_implicit_1d",
+                    "linked_addresses": [0x00015996],
+                },
             ),
         ),
         _FakeTableDef(
@@ -617,10 +644,14 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
             byte_length=4,
             element_width=2,
             live_tuning=sdk.LiveTuningTableMeta(
-                capability="ms_limiter_shadow",
-                scalar_id=7,
-                sub_off=0,
-                map_slot=0,
+                live_tunable=True,
+                mode="context_scalar",
+                context_selector={"active_map_slot": 0},
+                protocol_meta={
+                    "capability": "ms_limiter_shadow",
+                    "scalar_id": 7,
+                    "sub_off": 0,
+                },
             ),
         ),
         _FakeTableDef(
@@ -630,10 +661,14 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
             byte_length=2,
             element_width=2,
             live_tuning=sdk.LiveTuningTableMeta(
-                capability="ms_limiter_shadow",
-                scalar_id=8,
-                sub_off=0,
-                map_slot=0,
+                live_tunable=True,
+                mode="context_scalar",
+                context_selector={"active_map_slot": 0},
+                protocol_meta={
+                    "capability": "ms_limiter_shadow",
+                    "scalar_id": 8,
+                    "sub_off": 0,
+                },
             ),
         ),
         _FakeTableDef(
@@ -643,10 +678,14 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
             byte_length=32,
             element_width=2,
             live_tuning=sdk.LiveTuningTableMeta(
-                capability="ms_limiter_shadow",
-                scalar_id=9,
-                sub_off=0,
-                map_slot=0,
+                live_tunable=True,
+                mode="context_scalar",
+                context_selector={"active_map_slot": 0},
+                protocol_meta={
+                    "capability": "ms_limiter_shadow",
+                    "scalar_id": 9,
+                    "sub_off": 0,
+                },
             ),
         ),
         _FakeTableDef(
@@ -655,7 +694,7 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
             address=0x00015D54,
             byte_length=16,
             element_width=2,
-            live_tuning=sdk.LiveTuningTableMeta(capability="flash_only"),
+            live_tuning=sdk.LiveTuningTableMeta(live_tunable=False, mode="flash_only"),
         ),
     ]
     rom_def = _FakeRomDef(
@@ -683,8 +722,11 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
     # Arm extracts 1ME3B fingerprint from 0x00142300 and binds 16 KiB pool.
     status = mgr.arm()
     assert status.armed is True
-    assert status.pool_size == 16384
+    assert mgr.pool_size == 16384
+    assert [r.label for r in status.resources] == ["Slots", "RAM Pool"]
+    assert status.resources[1].total == 16384
     assert status.fingerprint_hex == f"0x{cfg.build_fingerprint:08X}"
+    assert mgr.required_telemetry_semantics() == frozenset({"active_map_slot"})
 
     # Dual MAF Bank 1 edit maps BOTH Bank 1 and Bank 2 into the 16 KiB pool.
     session.write(0x00015996 + 4, struct.pack(">H", 0x2233))
@@ -705,13 +747,19 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
     assert mgr.readback_verify_all() is True
 
     # Reconnect sync recovers Region 2 scalar_id 7, 8, and 9 alongside Dual MAF slots.
-    recovered = mgr.reconnect_sync()
-    assert len(recovered) == 2
+    recovered_status = mgr.reconnect_sync()
+    assert recovered_status.active_allocation_count == 2
     assert mgr.ram_diverged is False
     assert mgr.cell_state(0x000172B6 + 30) == sdk.LiveSyncState.SYNCED
 
-    # Changing active Map Switching slot clears SYNCED state on scalar_id 7, 8, AND 9.
-    mgr.on_active_map_slot_changed(1)
+    # Vendor-neutral unmap_item unmaps Dual MAF pair atomically.
+    first_item_id = recovered_status.allocations[0].item_id
+    after_unmap = mgr.unmap_item(first_item_id)
+    assert after_unmap.active_allocation_count == 0
+
+    # Changing active Map Switching slot via vendor-neutral telemetry context clears SYNCED.
+    mgr.on_telemetry_context({"active_map_slot": 1})
+    assert mgr.active_map_slot == 1
     assert mgr.cell_state(0x00009266 + 2) == sdk.LiveSyncState.IDLE
     assert mgr.cell_state(0x0000935E) == sdk.LiveSyncState.IDLE
     assert mgr.cell_state(0x000172B6 + 30) == sdk.LiveSyncState.IDLE
@@ -744,14 +792,16 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
     # to 1ME3B pool_base (0xFFFF1180) and 10 1ME3B scalar specs.
     synth_meta = sdk.LiveTuningRomMeta(
         protocol="vq_ramtune_v1",
-        config_addr=0,
-        pool_size=cfg.pool_size,
-        pool_base=0,
-        max_slots=cfg.max_slots,
-        max_slot_length=ltp.MAX_SLOT_LENGTH,
-        staging_size=ltp.STAGING_SIZE,
         allowed_windows=cfg.allowed_windows,
-        direct_scalars=(),
+        protocol_meta={
+            "config_addr": 0,
+            "pool_size": cfg.pool_size,
+            "pool_base": 0,
+            "max_slots": cfg.max_slots,
+            "max_slot_length": ltp.MAX_SLOT_LENGTH,
+            "staging_size": ltp.STAGING_SIZE,
+            "direct_scalars": [],
+        },
     )
     synth_def = _FakeRomDef(
         rom_id=types.SimpleNamespace(xmlid="1ME3B"),
@@ -788,27 +838,30 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatc
 
     rom_meta = sdk.LiveTuningRomMeta(
         protocol="vq_ramtune_v1",
-        config_addr=lt_patch.ME3B_CONFIG_ADDR,
-        pool_size=cfg.pool_size,
-        pool_base=lt_patch.ME3B_POOL_BASE,
-        max_slots=cfg.max_slots,
-        max_slot_length=ltp.MAX_SLOT_LENGTH,
-        staging_size=ltp.STAGING_SIZE,
         allowed_windows=cfg.allowed_windows,
-        direct_scalars=tuple(
-            sdk.LiveTuningDirectScalarMeta(
-                scalar_id=s.scalar_id,
-                name=s.name,
-                rom_addr=s.rom_addr,
-                shadow_off=s.shadow_off,
-                width=s.width,
-                total_bytes=s.total_bytes,
-                allowed_sub_offs=s.allowed_sub_offs,
-                reject_zero=s.reject_zero,
-                requires_mscf=s.requires_mscf,
-            )
-            for s in lt_patch.ME3B_DIRECT_SCALARS
-        ),
+        capabilities=("table_overlay", "axis_overlay", "direct_scalar", "context_scalar"),
+        protocol_meta={
+            "config_addr": lt_patch.ME3B_CONFIG_ADDR,
+            "pool_size": cfg.pool_size,
+            "pool_base": lt_patch.ME3B_POOL_BASE,
+            "max_slots": cfg.max_slots,
+            "max_slot_length": ltp.MAX_SLOT_LENGTH,
+            "staging_size": ltp.STAGING_SIZE,
+            "direct_scalars": [
+                {
+                    "scalar_id": s.scalar_id,
+                    "name": s.name,
+                    "rom_addr": s.rom_addr,
+                    "shadow_off": s.shadow_off,
+                    "width": s.width,
+                    "total_bytes": s.total_bytes,
+                    "allowed_sub_offs": list(s.allowed_sub_offs),
+                    "reject_zero": s.reject_zero,
+                    "requires_mscf": s.requires_mscf,
+                }
+                for s in lt_patch.ME3B_DIRECT_SCALARS
+            ],
+        },
     )
 
     mono_axis = _FakeAxisDef(
@@ -818,8 +871,10 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatc
         byte_length=8,
         element_width=2,
         live_tuning=sdk.LiveTuningTableMeta(
-            capability="explicit_axis",
+            live_tunable=True,
+            mode="axis_overlay",
             axis_mono="u16",
+            protocol_meta={"capability": "explicit_axis"},
         ),
     )
     tables = [
@@ -829,7 +884,7 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatc
             address=0x00014832,
             byte_length=16,
             element_width=2,
-            live_tuning=sdk.LiveTuningTableMeta(capability="flash_only"),
+            live_tuning=sdk.LiveTuningTableMeta(live_tunable=False, mode="flash_only"),
         ),
         _FakeTableDef(
             id="dtc_p0420",
@@ -837,7 +892,7 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatc
             address=0x0001942C,
             byte_length=14,
             element_width=1,
-            live_tuning=sdk.LiveTuningTableMeta(capability="flash_only"),
+            live_tuning=sdk.LiveTuningTableMeta(live_tunable=False, mode="flash_only"),
             switch_regions=((0x0001942C, 12), (0x0001603A, 2)),
         ),
         _FakeTableDef(
@@ -846,7 +901,11 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatc
             address=0x0000A0F4,
             byte_length=16,
             element_width=1,
-            live_tuning=sdk.LiveTuningTableMeta(capability="2d_finisher"),
+            live_tuning=sdk.LiveTuningTableMeta(
+                live_tunable=True,
+                mode="table_overlay",
+                protocol_meta={"capability": "2d_finisher"},
+            ),
             x_axis=mono_axis,
         ),
         _FakeTableDef(
@@ -855,7 +914,11 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatc
             address=0x00005000,
             byte_length=8,
             element_width=1,
-            live_tuning=sdk.LiveTuningTableMeta(capability="2d_finisher"),
+            live_tuning=sdk.LiveTuningTableMeta(
+                live_tunable=True,
+                mode="table_overlay",
+                protocol_meta={"capability": "2d_finisher"},
+            ),
         ),
         _FakeTableDef(
             id="k_value",
@@ -864,9 +927,13 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatc
             byte_length=2,
             element_width=2,
             live_tuning=sdk.LiveTuningTableMeta(
-                capability="direct_scalar",
-                scalar_id=0,
-                sub_off=0,
+                live_tunable=True,
+                mode="direct_scalar",
+                protocol_meta={
+                    "capability": "direct_scalar",
+                    "scalar_id": 0,
+                    "sub_off": 0,
+                },
             ),
         ),
         _FakeTableDef(
@@ -876,10 +943,14 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatc
             byte_length=4,
             element_width=2,
             live_tuning=sdk.LiveTuningTableMeta(
-                capability="ms_limiter_shadow",
-                scalar_id=7,
-                sub_off=0,
-                map_slot=1,
+                live_tunable=True,
+                mode="context_scalar",
+                context_selector={"active_map_slot": 1},
+                protocol_meta={
+                    "capability": "ms_limiter_shadow",
+                    "scalar_id": 7,
+                    "sub_off": 0,
+                },
             ),
         ),
     ]
