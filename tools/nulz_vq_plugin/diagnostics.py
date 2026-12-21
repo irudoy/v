@@ -258,7 +258,7 @@ def _build_vq_diagnostic_targets() -> tuple[Any, ...]:
             transport_hint="can",
             protocol_options={"tx_id": 0x7E0, "rx_id": 0x7E8},
             supports_clear=True,
-            supports_freeze_frame=True,
+            supports_freeze_frame=False,
             description="Hitachi SH7058/SH7059 ECM via Nissan NCS/KWP2000 (0x10 0xC0 / 0x17 / 0x14)",
             order=20,
         ),

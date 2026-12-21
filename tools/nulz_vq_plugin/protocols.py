@@ -848,6 +848,17 @@ class NissanNcsSession(UdsSession):
 
     def close(self) -> None:
         with self._lock:
+            was_extended = (
+                self.is_open
+                and self._active_session not in (0x01, NISSAN_NCS_SESSION_DEFAULT)
+                and getattr(self.connection, "is_open", False)
+                and not getattr(self.connection.config, "listen_only", True)
+            )
+            if was_extended:
+                try:
+                    self.uds_request(0x10, bytes((NISSAN_NCS_SESSION_DEFAULT,)), timeout_s=0.25)
+                except Exception:
+                    pass
             self._nissan_lid_configured_sig = ()
             self._nissan_lid_supported = None
             super().close()
@@ -1063,17 +1074,18 @@ class NissanNcsSession(UdsSession):
         with self._lock:
             self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
             group_bytes = (int(group_of_dtc) & 0xFFFF).to_bytes(2, "big")
+            fallback_nrcs = (0x11, 0x12, 0x13, 0x31, 0x7E, 0x7F)
             try:
                 body = self.uds_request(0x17, group_bytes, timeout_s=timeout_s)
                 return self._decode_kwp_dtc_records(body)
             except NegativeResponseError as exc:
-                if exc.nrc not in (0x11, 0x12, 0x7E, 0x7F):
+                if exc.nrc not in fallback_nrcs:
                     raise
             try:
                 body = self.uds_request(0x18, b"\x00" + group_bytes, timeout_s=timeout_s)
                 return self._decode_kwp_dtc_records(body)
             except NegativeResponseError as exc:
-                if exc.nrc not in (0x11, 0x12, 0x7E, 0x7F):
+                if exc.nrc not in fallback_nrcs:
                     raise
             return super().read_dtcs(status_mask=status_mask, timeout_s=timeout_s)
 
@@ -1261,16 +1273,16 @@ class NissanTcmKlineSession(ProtocolSession):
         if not self._comm_started:
             client.start_communication()
             self._comm_started = True
-            try:
-                resp = client.request(
-                    bytes((0x10, self.session_type)),
-                    timeout_s=min(float(timeout_s), 1.0),
-                )
-                if resp and resp[0] == 0x7F and len(resp) >= 3:
-                    # Stay in default KWP2000 session if explicit 0x10 is rejected.
+            # StartCommunication (0x81) already enters default session 0x81 on RE5R05A;
+            # only issue 0x10 when an explicit non-default session type was requested.
+            if self.session_type != 0x81:
+                try:
+                    client.request(
+                        bytes((0x10, self.session_type)),
+                        timeout_s=min(float(timeout_s), 1.0),
+                    )
+                except Exception:
                     pass
-            except Exception:
-                pass
         return client
 
     def _kwp_request(self, sid: int, data: bytes = b"", *, timeout_s: float) -> bytes:
@@ -1280,8 +1292,9 @@ class NissanTcmKlineSession(ProtocolSession):
         if not resp:
             raise ProtocolError(f"empty KWP2000 response for SID 0x{sid:02X}")
         if resp[0] == 0x7F:
+            err_sid = resp[1] if len(resp) >= 2 else sid
             nrc = resp[2] if len(resp) >= 3 else 0x00
-            raise NegativeResponseError(sid, nrc)
+            raise NegativeResponseError(err_sid, nrc)
         expected = (sid + 0x40) & 0xFF
         if resp[0] != expected:
             raise ProtocolError(
@@ -1310,14 +1323,19 @@ class NissanTcmKlineSession(ProtocolSession):
         with self._lock:
             self._require_open_tx("read TCM DTCs")
             group_bytes = (int(group_of_dtc) & 0xFFFF).to_bytes(2, "big")
-            try:
-                body = self._kwp_request(
-                    0x18, bytes((int(status_mask) & 0xFF,)) + group_bytes, timeout_s=timeout_s
-                )
-                return NissanNcsSession._decode_kwp_dtc_records(body)
-            except NegativeResponseError as exc:
-                if exc.nrc not in (0x11, 0x12, 0x13, 0x7E, 0x7F):
-                    raise
+            fallback_nrcs = (0x11, 0x12, 0x13, 0x31, 0x7E, 0x7F)
+            masks = [int(status_mask) & 0xFF]
+            if masks[0] == 0x00:
+                masks.append(0x02)
+            for mask in masks:
+                try:
+                    body = self._kwp_request(
+                        0x18, bytes((mask,)) + group_bytes, timeout_s=timeout_s
+                    )
+                    return NissanNcsSession._decode_kwp_dtc_records(body)
+                except NegativeResponseError as exc:
+                    if exc.nrc not in fallback_nrcs:
+                        raise
             body = self._kwp_request(0x17, group_bytes, timeout_s=timeout_s)
             return NissanNcsSession._decode_kwp_dtc_records(body)
 
@@ -1347,7 +1365,8 @@ class NissanTcmKlineSession(ProtocolSession):
             extra: dict[str, str] = {}
             for label, sid, sub in (
                 ("part_number", 0x1A, 0x80),
-                ("ecu_id_81", 0x1A, 0x81),
+                ("hw_id", 0x1A, 0x81),
+                ("cal_id", 0x1A, 0x84),
                 ("nissan_id", 0x21, 0x83),
             ):
                 try:

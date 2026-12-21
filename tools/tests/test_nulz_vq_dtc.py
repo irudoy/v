@@ -347,13 +347,15 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
         assert [(d.code, d.status) for d in dtcs] == [("P1089", "confirmed"), ("U1000", "pending")]
         assert (0x10, b"\xC0") in sess.uds_calls
         assert sess.clear_dtcs() is True
+    # Closing an extended 0xC0 session restores default session 0x81 best-effort.
+    assert (0x10, b"\x81") in sess.uds_calls
 
-    # 2) Fallback 0x17 NRC 0x11 -> 0x18 00 FF 00; Clear 14 FF 00 NRC 0x13 -> 14 FF FF FF
+    # 2) Fallback 0x17 NRC 0x13 (incorrectMessageLength) -> 0x18 00 FF 00; Clear 14 FF 00 NRC 0x13 -> 14 FF FF FF
     def _ncs_kwp18(sid: int, data: bytes) -> bytes:
         if sid == 0x10:
             raise NegativeResponseError(sid, 0x12)
         if sid == 0x17:
-            raise NegativeResponseError(sid, 0x11)
+            raise NegativeResponseError(sid, 0x13)
         if sid == 0x18 and data == b"\x00\xFF\x00":
             return bytes((1, 0x51, 0x30, 0xE0))  # C1130
         if sid == 0x14 and data == b"\xFF\x00":
@@ -369,9 +371,11 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
         assert sess2.clear_dtcs() is True
         assert (0x14, b"\xFF\xFF\xFF") in sess2.uds_calls
 
-    # 3) Fallback 0x17 + 0x18 NRC 0x11 -> UDS 0x19 0x02 0xFF
+    # 3) Fallback 0x17 (NRC 0x31) + 0x18 (NRC 0x11) -> UDS 0x19 0x02 0xFF
     def _ncs_uds19(sid: int, data: bytes) -> bytes:
-        if sid in (0x10, 0x17, 0x18):
+        if sid == 0x17:
+            raise NegativeResponseError(sid, 0x31)
+        if sid in (0x10, 0x18):
             raise NegativeResponseError(sid, 0x11)
         if sid == 0x19 and data[:1] == b"\x02":
             return bytes((0x02, 0xFF, 0x90, 0x15, 0x00, 0x08))  # B1015
@@ -409,6 +413,8 @@ def test_nissan_tcm_kline_session_read_clear_and_ecu_info(
             return b"\x54\xFF\x00"
         if sid == 0x1A and payload == b"\x1A\x80":
             return b"\x5A\x8031036-JK00A"
+        if sid == 0x1A and payload == b"\x1A\x84":
+            return b"\x5A\x84CAL-JK00A"
         if sid == 0x82:
             return b"\xC2"
         return bytes((0x7F, sid, 0x11))
@@ -420,9 +426,28 @@ def test_nissan_tcm_kline_session_read_clear_and_ecu_info(
         assert [(d.code, d.status) for d in dtcs] == [("P1757", "confirmed"), ("P1715", "pending")]
         info = sess.read_ecu_info()
         assert info.part_number == "31036-JK00A"
+        assert info.extra.get("cal_id") == "CAL-JK00A"
         assert sess.clear_dtcs() is True
     assert conn.fast_init_calls == 1
+    assert b"\x10\x81" not in conn.sent_payloads
     assert b"\x82" in conn.sent_payloads
+
+    # Fallback 0x18 0x00 (NRC 0x12) -> 0x18 0x02 FF 00
+    def _tcm_mask02_handler(payload: bytes) -> bytes:
+        sid = payload[0]
+        if sid == 0x81:
+            return bytes((0xC1, 0xEF, 0x8F))
+        if sid == 0x18 and payload == b"\x18\x00\xFF\x00":
+            return bytes((0x7F, 0x18, 0x12))
+        if sid == 0x18 and payload == b"\x18\x02\xFF\x00":
+            return bytes((0x58, 1, 0x17, 0x52, 0xE0))  # P1752
+        if sid == 0x82:
+            return b"\xC2"
+        return bytes((0x7F, sid, 0x11))
+
+    conn_m2 = _FakeKlineConnection(_tcm_mask02_handler)
+    with protocols_mod.NissanTcmKlineProtocol().create_session(conn_m2) as sess_m2:
+        assert [d.code for d in sess_m2.read_dtcs()] == ["P1752"]
 
     # Fallback 0x18 NRC 0x11 -> 0x17 FF 00 and 14 FF 00 NRC 0x13 -> 14 FF FF FF
     def _tcm_fallback_handler(payload: bytes) -> bytes:
@@ -468,6 +493,7 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions(
     assert len(by_id) == len(targets) == 8
     assert by_id["nissan.vq.ecm"].protocol_id == protocols_mod.NISSAN_NCS_PROTOCOL_ID
     assert by_id["nissan.vq.ecm"].protocol_options == {"tx_id": 0x7E0, "rx_id": 0x7E8}
+    assert by_id["nissan.vq.ecm"].supports_freeze_frame is False
     assert by_id["nissan.vq.tcm_can"].protocol_options == {"tx_id": 0x7E1, "rx_id": 0x7E9}
     assert by_id["nissan.vq.abs"].protocol_options == {"tx_id": 0x740, "rx_id": 0x760}
     assert by_id["nissan.vq.meter"].protocol_options == {"tx_id": 0x743, "rx_id": 0x763}
