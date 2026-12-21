@@ -322,6 +322,55 @@ class DynamicWatchAndControlTest(unittest.TestCase):
         self.assertEqual(len(decoded), 8)
         self.assertTrue(decoded[-1]["schema_verified"])
 
+    def test_total_fuel_trim_uses_v3_zero_centered_schema(self):
+        from tools.logs import telemetry_model as tm
+
+        model = tm.DashboardModel()
+        # Drive a full 8-tick cycle so schema identity (frame 8) and STFT/LTFT (frames 6 & 7) decode.
+        # 0x6400 = 25600 -> 25600/256 - 100 = 0.0% (nominal zero correction).
+        # 0x6700 = 26368 -> +3.0%; 0x66CC = 26316 -> +2.796875%.
+        # 0x6500 = 25856 -> +1.0%; 0x65B3 = 26035 -> +1.69921875%.
+        f8_ident = (3, 0x94E7, 0x20, 0, 0, 0, 0)
+
+        def feed_cycle(stft1_raw, stft2_raw, ltft1_raw, ltft2_raw, base_tick):
+            import struct
+
+            for t in range(8):
+                seq8 = (base_tick + t) & 0xFF
+                phase = seq8 & 7
+                frames = {
+                    0: struct.pack(">BHHBBB", seq8, 0, 0, 0, 0, 0),
+                    1: bytes(8),
+                    2: bytes(8),
+                    3: bytes(8),
+                    4: bytes(8),
+                    5: bytes(8),
+                    6: struct.pack(">HHHH", 0, 0, stft1_raw, stft2_raw),
+                    7: struct.pack(">BBBBHH", 0x50, 0x50, 0xAA, 0, ltft1_raw, ltft2_raw),
+                    8: struct.pack(">BHBBBBB", *f8_ident),
+                }
+                ts = (base_tick + t) * 0.01
+                for offset in model.decoder._phase_frames[phase]:
+                    model.process_frame_raw(0x6F0 + offset, frames[offset], ts, False, ts)
+
+        feed_cycle(0x6400, 0x6400, 0x6400, 0x6400, 0)
+        feed_cycle(0x6400, 0x6400, 0x6400, 0x6400, 8)
+        self.assertTrue(model.schema_verified)
+        self.assertAlmostEqual(model.engineering["stft_b1"], 0.0, places=4)
+        self.assertAlmostEqual(model.engineering["ltft_b1"], 0.0, places=4)
+        self.assertAlmostEqual(model.total_fuel_trim_b1_pct, 0.0, places=4)
+        self.assertAlmostEqual(model.total_fuel_trim_b2_pct, 0.0, places=4)
+        derived_nom = model.derived_values()
+        self.assertAlmostEqual(derived_nom["total_fuel_trim_b1_pct"], 0.0, places=4)
+        self.assertAlmostEqual(derived_nom["total_fuel_trim_b2_pct"], 0.0, places=4)
+
+        feed_cycle(0x6700, 0x6500, 0x66CC, 0x65B3, 16)
+        self.assertAlmostEqual(model.total_fuel_trim_b1_pct, 3.0 + (0x66CC / 256.0 - 100.0), places=4)
+        self.assertAlmostEqual(model.total_fuel_trim_b2_pct, 1.0 + (0x65B3 / 256.0 - 100.0), places=4)
+        derived_pos = model.derived_values()
+        self.assertAlmostEqual(derived_pos["total_fuel_trim_b1_pct"], model.total_fuel_trim_b1_pct, places=4)
+        self.assertAlmostEqual(derived_pos["total_fuel_trim_b2_pct"], model.total_fuel_trim_b2_pct, places=4)
+
 
 if __name__ == "__main__":
     unittest.main()

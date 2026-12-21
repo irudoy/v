@@ -1106,7 +1106,7 @@ class DashboardModel:
         ltft = self.engineering.get("ltft_b1")
         if not (_finite(stft) and _finite(ltft)):
             return None
-        return (float(stft) - 100.0) + (float(ltft) - 100.0)
+        return float(stft) + float(ltft)
 
     @property
     def total_fuel_trim_b2_pct(self) -> float | None:
@@ -1116,7 +1116,7 @@ class DashboardModel:
         ltft = self.engineering.get("ltft_b2")
         if not (_finite(stft) and _finite(ltft)):
             return None
-        return (float(stft) - 100.0) + (float(ltft) - 100.0)
+        return float(stft) + float(ltft)
 
     @property
     def idc_b1_pct(self) -> float | None:
@@ -1186,7 +1186,7 @@ class DashboardModel:
                 and type(ltft1) in (int, float)
                 and isfinite(ltft1)
             ):
-                out["total_fuel_trim_b1_pct"] = (float(stft1) - 100.0) + (float(ltft1) - 100.0)
+                out["total_fuel_trim_b1_pct"] = float(stft1) + float(ltft1)
 
             stft2 = eng.get("stft_b2")
             ltft2 = eng.get("ltft_b2")
@@ -1196,7 +1196,7 @@ class DashboardModel:
                 and type(ltft2) in (int, float)
                 and isfinite(ltft2)
             ):
-                out["total_fuel_trim_b2_pct"] = (float(stft2) - 100.0) + (float(ltft2) - 100.0)
+                out["total_fuel_trim_b2_pct"] = float(stft2) + float(ltft2)
 
             srpm = self.stock_rpm
             if type(srpm) in (int, float) and isfinite(srpm):

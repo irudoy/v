@@ -468,7 +468,7 @@ class VqCanFrameDecoder:
             stft = vals.get(f"stft_{bank}")
             ltft = vals.get(f"ltft_{bank}")
             if isinstance(stft, (int, float)) and isinstance(ltft, (int, float)):
-                updated[f"total_fuel_trim_{bank}_pct"] = (float(stft) - 100.0) + (float(ltft) - 100.0)
+                updated[f"total_fuel_trim_{bank}_pct"] = float(stft) + float(ltft)
         fl = vals.get("wheel_speed_fl_kmh")
         fr = vals.get("wheel_speed_fr_kmh")
         rl = vals.get("wheel_speed_rl_kmh")

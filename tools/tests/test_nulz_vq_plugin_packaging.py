@@ -195,3 +195,82 @@ def test_data_pack_directory_skips_symlinks_and_appledouble_and_fails_closed_on_
     )
     with pytest.raises(ValueError, match="duplicate ROM definition"):
         data_pack.load_data_pack(dup_dir).load_rom_defs()
+
+
+def test_vq_can_frame_decoder_total_fuel_trim_zero_centered(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Nominal 0x6400 STFT/LTFT wire words must decode to 0.0% total_fuel_trim."""
+    import struct
+    import sys
+    import types
+
+    if "nulz" not in sys.modules:
+        nulz_pkg = types.ModuleType("nulz")
+        nulz_pkg.__path__ = []  # type: ignore[attr-defined]
+        proto_pkg = types.ModuleType("nulz.protocols")
+        proto_pkg.__path__ = []  # type: ignore[attr-defined]
+        uds_mod = types.ModuleType("nulz.protocols.uds")
+        sdk_mod = types.ModuleType("nulz.sdk")
+        tr_pkg = types.ModuleType("nulz.transport")
+        tr_pkg.__path__ = []  # type: ignore[attr-defined]
+        isotp_mod = types.ModuleType("nulz.transport.isotp")
+        setattr(isotp_mod, "IsoTpTimeoutError", type("IsoTpTimeoutError", (Exception,), {}))
+        for attr in ("UDS_DDDI_DEFAULT_ID", "UDS_DEFAULT_RX_ID", "UDS_DEFAULT_TX_ID"):
+            setattr(uds_mod, attr, 0)
+        setattr(uds_mod, "UDS_STANDARD_INFO_DIDS", ())
+        _stub_base = type("_Stub", (), {"__init__": lambda self, *a, **kw: None})
+        for cls_name in ("UdsDidSpec", "UdsProtocol", "UdsSession"):
+            setattr(uds_mod, cls_name, type(cls_name, (_stub_base,), {}))
+        for cls_name in (
+            "DtcEntry",
+            "EcuInfo",
+            "IsoTpRequestClient",
+            "NegativeResponseError",
+            "ProtocolCapabilities",
+            "ProtocolError",
+            "ProtocolParameter",
+            "ProtocolProvider",
+            "ProtocolSample",
+            "ProtocolSession",
+            "TransportConnection",
+        ):
+            setattr(sdk_mod, cls_name, type(cls_name, (_stub_base,), {}))
+        setattr(sdk_mod, "decode_j2012_dtc", lambda *a, **kw: "")
+        nulz_pkg.protocols = proto_pkg  # type: ignore[attr-defined]
+        nulz_pkg.sdk = sdk_mod  # type: ignore[attr-defined]
+        nulz_pkg.transport = tr_pkg  # type: ignore[attr-defined]
+        proto_pkg.uds = uds_mod  # type: ignore[attr-defined]
+        tr_pkg.isotp = isotp_mod  # type: ignore[attr-defined]
+        for mod_name, mod in (
+            ("nulz", nulz_pkg),
+            ("nulz.protocols", proto_pkg),
+            ("nulz.protocols.uds", uds_mod),
+            ("nulz.sdk", sdk_mod),
+            ("nulz.transport", tr_pkg),
+            ("nulz.transport.isotp", isotp_mod),
+        ):
+            monkeypatch.setitem(sys.modules, mod_name, mod)
+        monkeypatch.delitem(sys.modules, "tools.nulz_vq_plugin.protocols", raising=False)
+
+    from tools.nulz_vq_plugin.protocols import VqCanFrameDecoder
+
+    decoder = VqCanFrameDecoder()
+    # Frame 6 (0x6F6): maf_b1, maf_b2, stft_b1_raw, stft_b2_raw
+    # Frame 7 (0x6F7): iat, oil, batt, rl_reason, ltft_b1_raw, ltft_b2_raw
+    out = decoder.decode_frame(0x6F6, struct.pack(">HHHH", 0, 0, 0x6400, 0x6400))
+    assert out is not None
+    assert out["stft_b1"] == pytest.approx(0.0, abs=1e-4)
+    assert out["stft_b2"] == pytest.approx(0.0, abs=1e-4)
+
+    out = decoder.decode_frame(0x6F7, struct.pack(">BBBBHH", 0x50, 0x50, 0xAA, 0, 0x6400, 0x6400))
+    assert out is not None
+    assert out["ltft_b1"] == pytest.approx(0.0, abs=1e-4)
+    assert out["ltft_b2"] == pytest.approx(0.0, abs=1e-4)
+    assert out["total_fuel_trim_b1_pct"] == pytest.approx(0.0, abs=1e-4)
+    assert out["total_fuel_trim_b2_pct"] == pytest.approx(0.0, abs=1e-4)
+
+    # Non-zero positive trims: +3.0% STFT1 + +2.796875% LTFT1 -> +5.796875%
+    decoder.decode_frame(0x6F6, struct.pack(">HHHH", 0, 0, 0x6700, 0x6500))
+    out2 = decoder.decode_frame(0x6F7, struct.pack(">BBBBHH", 0x50, 0x50, 0xAA, 0, 0x66CC, 0x65B3))
+    assert out2 is not None
+    assert out2["total_fuel_trim_b1_pct"] == pytest.approx(3.0 + (0x66CC / 256.0 - 100.0), abs=1e-4)
+    assert out2["total_fuel_trim_b2_pct"] == pytest.approx(1.0 + (0x65B3 / 256.0 - 100.0), abs=1e-4)
