@@ -5,12 +5,11 @@ from __future__ import annotations
 import sys
 from typing import TYPE_CHECKING
 
-from nulz.sdk import LiveSyncState, LiveTuningError  # ty: ignore[import-not-found]
+from nulz.sdk import LiveSyncState  # ty: ignore[import-not-found]
 
 from .live_tuning_types import (
     _POOL_CAPABILITIES,
     _SCALAR_CAPABILITIES,
-    LiveTuningTransportError,
     _is_axis_monotonic,
     _OwnedRegion,
 )
@@ -404,14 +403,7 @@ class _VqLiveTuningTxMixin:
                     self._sync_axis_region(owner)
                 else:
                     self._sync_pool_region(owner, offsets)
-        except (
-            LiveTuningError,
-            LiveTuningTransportError,
-            OSError,
-            RuntimeError,
-            TimeoutError,
-            ValueError,
-        ) as exc:
+        except Exception as exc:  # noqa: BLE001
             self._last_error = str(exc)
             for pos in active_offsets:
                 if self._cell_states.get(pos) == LiveSyncState.PENDING:

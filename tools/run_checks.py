@@ -98,12 +98,11 @@ def build_lanes(
                 *uv,
                 "run",
                 "shellcheck",
-                "tools/ghidra/decompile.sh",
-                "tools/ghidra/export-l0.sh",
-                "tools/ghidra/headless-analyze.sh",
-                "tools/sh-elf-run/generate-targets.sh",
-                "tools/sh-elf-run/run-npkern.sh",
-                "tools/sh-elf-run/run.sh",
+                *(
+                    path.relative_to(ROOT).as_posix()
+                    for directory in (ROOT / "tools" / "ghidra", ROOT / "tools" / "sh-elf-run")
+                    for path in sorted(directory.glob("*.sh"))
+                ),
             ],
         ),
         ("actionlint", [*uv, "run", "actionlint"]),

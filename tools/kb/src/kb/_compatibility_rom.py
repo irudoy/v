@@ -35,9 +35,13 @@ MODULES = (
     "tools/rom_sources.py",
     "tools/mapkit/rom.py",
     "tools/memgraph/load_maps.py",
+    "tools/memgraph/_load_maps_catalog.py",
     "tools/memgraph/load_code.py",
+    "tools/memgraph/_load_code_sources.py",
     "tools/memgraph/load_diagnostic_bindings.py",
     "tools/memgraph/ingest_diagnostics.py",
+    "tools/memgraph/_ingest_diagnostics_catalog.py",
+    "tools/memgraph/_ingest_diagnostics_projection.py",
     "tools/memgraph/load_vendor.py",
     "tools/memgraph/provenance.py",
     "tools/diagnostics/catalog.py",
@@ -52,14 +56,22 @@ EXTERNAL = (
 )
 FRAMEWORK = (
     "tools/kb/src/kb/compatibility.py",
+    "tools/kb/src/kb/_compatibility_rom.py",
     "tools/kb/src/kb/compatibility_state.py",
     "tools/memgraph/docker-compose.yml",
 )
-CORPUS_CODE = ("tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/catalog.py")
+CORPUS_CODE = (
+    "tools/memgraph/ingest_diagnostics.py",
+    "tools/memgraph/_ingest_diagnostics_catalog.py",
+    "tools/memgraph/_ingest_diagnostics_projection.py",
+    "tools/diagnostics/catalog.py",
+)
 EXTERNAL_CODE = ("tools/memgraph/load_vendor.py",)
 ROM_CODE = (
     *(path for path in MODULES if path not in (*CORPUS_CODE, *EXTERNAL_CODE)),
     "tools/kb/src/kb/l0.py",
+    "tools/kb/src/kb/_l0_core.py",
+    "tools/kb/src/kb/_l0_check.py",
     "tools/kb/src/kb/repo.py",
 )
 ROM_LABELS = ("DiagnosticBinding", "Map", "Axis", "Interp", "Reg", "Func")

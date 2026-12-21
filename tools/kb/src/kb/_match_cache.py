@@ -58,12 +58,22 @@ CACHE = repo.STATE / "cache" / "match"
 PACKAGE = Path(__file__).resolve().parent
 SOURCES = (
     "match.py",
+    "_match_bin_reader.py",
     "_match_cache.py",
+    "_match_search.py",
+    "_match_verifiers.py",
+    "_match_verify.py",
     "derive.py",
     "sh2.py",
+    "_sh2_disasm.py",
     "sites.py",
+    "_sites_ledger.py",
     "l0.py",
+    "_l0_core.py",
+    "_l0_check.py",
     "l0_store.py",
+    "_l0_store_ranges.py",
+    "_l0_store_refs.py",
     "repo.py",
 )
 
