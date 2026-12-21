@@ -32,14 +32,22 @@ and `dids` the DIDs that return each observed meaning, in the order of
 `observes` and by number.
 """
 
+from __future__ import annotations
+
 import tomllib
 from collections import defaultdict
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kb import repo, store, vocab
 from kb.adapters import telemetry
 from kb.model import MEANING_REF, Ref, SymbolKey
 from kb.repo import KbError
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
+
+    from kb.model import Builder, Entity, Model, Target
 
 SIGNALS = Path("defs/registries/JK08A.tuning-signals.toml")
 SCHEMA_VERSION = 1
@@ -65,21 +73,83 @@ SIGNAL_KEYS = frozenset(
 SOURCE_KINDS = ("ram", "reg")
 
 
-def inputs(root):
+def inputs(root: Path) -> list[str]:
+    _ = root
     return [SIGNALS.as_posix()]
 
 
-def _dids(numbers):
+def _dids(numbers: Iterable[int]) -> str:
     return ", ".join(f"{number:04x}" for number in sorted(numbers)) or "none"
 
 
-def declare(b, root):
+def declare(b: Builder, root: Path) -> None:
     declare_signals(
         b, tomllib.loads((root / SIGNALS).read_text(encoding="utf-8")), SIGNALS.as_posix()
     )
 
 
-def declare_signals(b, document, src):
+def _declare_signal_item(
+    b: Builder,
+    src: str,
+    index: int,
+    item: Mapping[str, object],
+    owners: dict[str, str],
+) -> tuple[str, tuple[tuple[int, int], ...], frozenset[int], frozenset[str]] | None:
+    subject = f"signal.{item.get('id', index)}"
+    if set(item) != SIGNAL_KEYS:
+        b.issue(
+            "schema",
+            src,
+            subject,
+            f"missing {sorted(SIGNAL_KEYS - set(item))}; unknown {sorted(set(item) - SIGNAL_KEYS)}",
+        )
+        return None
+    signal_id = str(item["id"])
+    if ("signal", signal_id) in b.entities:
+        b.issue("schema", src, subject, "a second signal of the id")
+        return None
+    sources_list = item["sources"] if isinstance(item["sources"], list) else []
+    widths_list = item["widths"] if isinstance(item["widths"], list) else []
+    if len(sources_list) != len(widths_list):
+        b.issue("schema", src, subject, "sources and widths differ in length")
+        return None
+    b.entity(
+        "signal",
+        signal_id,
+        src,
+        props={
+            "title": item["label"],
+            "domain": item["domain"],
+            "priority": item["priority"],
+            "coverage": item["coverage"],
+            "basis": item["evidence"],
+            "note": item["note"],
+        },
+    )
+    current_fields = [
+        str(name)
+        for name in (item["current_fields"] if isinstance(item["current_fields"], list) else ())
+    ]
+    for name in current_fields:
+        if name in owners:
+            b.issue(
+                "schema",
+                src,
+                subject,
+                f"field {name} belongs to both {owners[name]} and {signal_id}",
+            )
+            continue
+        owners[name] = signal_id
+    dids_list = [int(n) for n in (item["dids"] if isinstance(item["dids"], list) else ())]
+    return (
+        signal_id,
+        tuple(zip((int(s) for s in sources_list), (int(w) for w in widths_list), strict=True)),
+        frozenset(dids_list),
+        frozenset(current_fields),
+    )
+
+
+def declare_signals(b: Builder, document: Mapping[str, object], src: str) -> None:
     if document.get("schema_version") != SCHEMA_VERSION:
         b.issue(
             "schema",
@@ -100,90 +170,60 @@ def declare_signals(b, document, src):
         src,
         props={name: document[name] for name in FEATURE_KEYS if name in document},
     )
-    pending, owners = [], {}
-    for index, item in enumerate(document.get("signal", ())):
-        subject = f"signal.{item.get('id', index)}"
-        if set(item) != SIGNAL_KEYS:
-            b.issue(
-                "schema",
-                src,
-                subject,
-                f"missing {sorted(SIGNAL_KEYS - set(item))}; "
-                f"unknown {sorted(set(item) - SIGNAL_KEYS)}",
-            )
+    pending: list[tuple[str, tuple[tuple[int, int], ...], frozenset[int], frozenset[str]]] = []
+    owners: dict[str, str] = {}
+    raw_signals = document.get("signal", ())
+    items = raw_signals if isinstance(raw_signals, list) else ()
+    for index, raw_item in enumerate(items):
+        if not isinstance(raw_item, dict):
             continue
-        if ("signal", item["id"]) in b.entities:
-            b.issue("schema", src, subject, "a second signal of the id")
-            continue
-        if len(item["sources"]) != len(item["widths"]):
-            b.issue("schema", src, subject, "sources and widths differ in length")
-            continue
-        b.entity(
-            "signal",
-            item["id"],
-            src,
-            props={
-                "title": item["label"],
-                "domain": item["domain"],
-                "priority": item["priority"],
-                "coverage": item["coverage"],
-                "basis": item["evidence"],
-                "note": item["note"],
-            },
+        entry = _declare_signal_item(
+            b, src, index, {str(k): v for k, v in raw_item.items()}, owners
         )
-        for name in item["current_fields"]:
-            if name in owners:
-                b.issue(
-                    "schema",
-                    src,
-                    subject,
-                    f"field {name} belongs to both {owners[name]} and {item['id']}",
-                )
-                continue
-            owners[name] = item["id"]
-        pending.append(
-            (
-                item["id"],
-                tuple(zip(item["sources"], item["widths"])),
-                frozenset(item["dids"]),
-                frozenset(item["current_fields"]),
-            )
-        )
+        if entry is not None:
+            pending.append(entry)
     b.stash["signals"] = (src, pending)
     b.stash["signal_fields"] = owners
 
 
-def allocations(targets):
+def allocations(
+    targets: Mapping[tuple[str, str], Target],
+) -> dict[int, list[tuple[str, int]]]:
     """{address: [(reference, width)]} of the allocations of the feature
     targets on the canonical layout."""
-    found = defaultdict(list)
+    found: dict[int, list[tuple[str, int]]] = defaultdict(list)
     for (feature, layout), target in sorted(targets.items()):
         if layout == CANONICAL:
             for name, entry in sorted(target.props.get("allocations", {}).items()):
-                found[int(entry["address"], 16)].append((f"{feature}.{name}", entry["width"]))
+                found[int(entry["address"], 16)].append((f"{feature}.{name}", int(entry["width"])))
     return found
 
 
-def served(entities):
+def served(entities: Mapping[tuple[str, str], Entity]) -> dict[str, set[str]]:
     """{signal slug: the fields whose `signal` names it}."""
-    found = defaultdict(set)
+    found: dict[str, set[str]] = defaultdict(set)
     for (kind, name), entity in entities.items():
         if kind != "field":
             continue
         for ref in entity.refs.get("signal", ()):
             match = MEANING_REF.fullmatch(ref.text) if isinstance(ref, Ref) else None
-            if match and match.group("kind") == "signal":
+            if match is not None and match.group("kind") == "signal":
                 found[match.group("name")].add(name)
             elif isinstance(ref, tuple) and ref[0] == "signal":
-                found[ref[1]].add(name)
+                found[str(ref[1])].add(name)
     return found
 
 
-def relate(b, root):
+def relate(b: Builder, root: Path) -> None:
+    _ = root
     relate_signals(b, allocations(b.targets), served(b.entities))
 
 
-def relate_signals(b, held, serving):
+def relate_signals(
+    b: Builder,
+    held: Mapping[int, Sequence[tuple[str, int]]],
+    serving: Mapping[str, set[str]],
+) -> None:
     """Resolve the observed symbols and the allocations of `held` ({address:
     [(reference, width)]}), and audit the fields of `serving` ({signal: the
     fields whose `signal` names it}); the DIDs come from `did_sources` of the
@@ -194,7 +234,9 @@ def relate_signals(b, held, serving):
     feature_ram = b.stash.get("feature_ram", ())
     for slug, sources, dids, current in pending:
         subject = f"signal.{slug}"
-        observed, allocated, order = [], [], []
+        observed_keys: list[SymbolKey] = []
+        allocated: list[str] = []
+        order: list[object] = []
         for address, width in sources:
             owner = next(
                 (feature for start, end, feature in feature_ram if start <= address < end), None
@@ -225,7 +267,7 @@ def relate_signals(b, held, serving):
                 continue
             key = b.symbol(key.layout, key.kind, key.address, src)
             b.keys(key, {"width": 8 * width}, src)
-            observed.append(key)
+            observed_keys.append(key)
             order.append(key)
         b.entity(
             "signal",
@@ -234,7 +276,9 @@ def relate_signals(b, held, serving):
             props={"observes": allocated} if allocated else None,
             refs={"observes": order} if order else None,
         )
-        derived = set().union(*(returned.get(key, ()) for key in observed))
+        derived: set[int] = set()
+        for key in observed_keys:
+            derived.update(int(number) for number in returned.get(key, ()))
         if derived != dids:
             b.issue(
                 "audit",
@@ -243,13 +287,14 @@ def relate_signals(b, held, serving):
                 f"dids {_dids(dids)} differ from the DIDs that "
                 f"return an observed meaning: {_dids(derived)}",
             )
-        if serving[slug] != current:
+        served_fields = serving.get(slug, set())
+        if served_fields != current:
             b.issue(
                 "audit",
                 src,
                 subject,
                 f"current_fields {sorted(current)} differ from the "
-                f"fields whose signal it is: {sorted(serving[slug])}",
+                f"fields whose signal it is: {sorted(served_fields)}",
             )
 
 
@@ -283,37 +328,39 @@ SIGNAL_ORDER = (
 HEXADECIMAL = {"sources": "0x{:08X}", "dids": "0x{:04X}"}
 
 
-def place(entity):
+def place(entity: Entity) -> tuple[str, int, str]:
     """The place of a signal in the catalog: by domain, by priority from
     `core` to `research`, and by slug."""
     ranks = vocab.ENTITY_VOCABULARY["signal"]["priority"]
     priority = entity.props.get("priority")
+    domain = entity.props.get("domain", "")
     return (
-        entity.props.get("domain", ""),
-        ranks.index(priority) if priority in ranks else len(ranks),
+        domain if isinstance(domain, str) else str(domain),
+        ranks.index(priority) if isinstance(priority, str) and priority in ranks else len(ranks),
         entity.slug,
     )
 
 
-def returned(model):
+def returned(model: Model) -> dict[str, set[int]]:
     """{meaning key: the numbers of the DIDs whose `source` is the meaning}."""
-    found = defaultdict(set)
+    found: dict[str, set[int]] = defaultdict(set)
     for link in model.links:
-        if (
-            link.type == "source"
-            and link.owner.kind == "did"
-            and isinstance(link.owner.props.get("number"), int)
-        ):
-            found[link.to.key].add(link.owner.props["number"])
+        number = link.owner.props.get("number")
+        if link.type == "source" and link.owner.kind == "did" and isinstance(number, int):
+            found[link.to.key].add(number)
     return found
 
 
-def observed(model, entity, entries):
+def observed(
+    model: Model,
+    entity: Entity,
+    entries: Mapping[str, Mapping[str, object]],
+) -> list[tuple[str, int, int]]:
     """[(source, address, width in bytes)] of what a signal observes, in the
     order of `observes`: the key of the meaning of a `7mfk` symbol with the
     address and the width of the symbol, or an allocation reference with the
     address and the width of the allocation."""
-    found = []
+    found: list[tuple[str, int, int]] = []
     for item in entity.refs.get("observes", ()):
         if isinstance(item, SymbolKey):
             symbol = model.symbols.get(item)
@@ -332,26 +379,31 @@ def observed(model, entity, entries):
                 )
             found.append((symbol.meaning.key, item.address, width // 8))
             continue
-        entry = entries.get(item)
+        item_key = item if isinstance(item, str) else ""
+        entry = entries.get(item_key)
         if entry is None:
             raise KbError(
                 f"{entity.key}: {item!r} is no allocation of a {CANONICAL} target", code=3
             )
-        found.append((item, int(entry["address"], 16), entry["width"]))
+        width_val = entry["width"]
+        if not isinstance(width_val, int):
+            raise KbError(f"{entity.key}: {item!r} has non-integer width", code=3)
+        found.append((item_key, int(str(entry["address"]), 16), width_val))
     return found
 
 
-def _source(model, field):
+def _source(model: Model, field: Entity) -> str | None:
     """The meaning key of the source of an `ecu_ram` field, or else the
     allocation reference of its source."""
     keys = field.refs.get("source", ())
     if keys and isinstance(keys[0], SymbolKey):
         meaning = model.meaning_of(keys[0])
         return meaning.key if meaning is not None else None
-    return field.props.get("source")
+    source = field.props.get("source")
+    return source if isinstance(source, str) else None
 
 
-def catalog_document(model):
+def catalog_document(model: Model) -> dict[str, object]:
     """The document of the catalog from the signals, the fields, and the
     `can_telemetry` feature."""
     feature = model.entities.get(("feature", FEATURE))
@@ -364,22 +416,24 @@ def catalog_document(model):
         for name, entry in target.props.get("allocations", {}).items()
     }
     numbers = returned(model)
-    serving = defaultdict(list)
+    serving: dict[str, list[Entity]] = defaultdict(list)
     for field in telemetry.fields(model):
         for ref in field.refs.get("signal", ()):
             if isinstance(ref, tuple) and ref[0] == "signal":
-                serving[ref[1]].append(field)
-    document = {
+                serving[str(ref[1])].append(field)
+    signal_entries: list[dict[str, object]] = []
+    document: dict[str, object] = {
         "schema_version": SCHEMA_VERSION,
         "rom": model.layouts[CANONICAL].image,
         **{key: feature.props.get(key) for key in FEATURE_KEYS},
-        "signal": [],
+        "signal": signal_entries,
     }
     found = [entity for (kind, _), entity in model.entities.items() if kind == "signal"]
     for entity in sorted(found, key=place):
         props = entity.props
         sources = observed(model, entity, entries)
-        fields, dids = [], []
+        fields: list[str] = []
+        dids: list[int] = []
         for source, _, _ in sources:
             fields += [
                 field.slug
@@ -394,7 +448,7 @@ def catalog_document(model):
                 f"{entity.key}: the catalog holds one note of a signal, and it has {len(notes)}",
                 code=3,
             )
-        document["signal"].append(
+        signal_entries.append(
             {
                 "id": entity.slug,
                 "domain": props.get("domain"),
@@ -412,7 +466,7 @@ def catalog_document(model):
     return document
 
 
-def _toml(key, value):
+def _toml(key: str, value: object) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
@@ -426,30 +480,40 @@ def _toml(key, value):
     raise KbError(f"no catalog form of {key} = {value!r}", code=3)
 
 
-def _block(header, item, order, subject):
+def _block(
+    header: str | None,
+    item: Mapping[str, object],
+    order: Sequence[str],
+    subject: str,
+) -> str:
     """The lines of one table of the catalog with the keys of `order`."""
     unknown = sorted(set(item) - set(order) - {"signal"})
     missing = [key for key in order if item.get(key) is None]
     if unknown or missing:
         raise KbError(f"{subject}: unknown keys {unknown}, no value of {missing}", code=3)
     return "\n".join(
-        ([header] if header else []) + [f"{key} = {_toml(key, item[key])}" for key in order]
+        ([header] if header is not None else [])
+        + [f"{key} = {_toml(key, item[key])}" for key in order]
     )
 
 
-def render_catalog(document):
+def render_catalog(document: Mapping[str, object]) -> str:
     """The text of `defs/registries/JK08A.tuning-signals.toml` from its document."""
     top = {key: value for key, value in document.items() if key != "signal"}
     blocks = [HEADER + "\n" + _block(None, top, TOP, "catalog")]
-    blocks += [
-        _block("[[signal]]", item, SIGNAL_ORDER, f"signal.{item.get('id')}")
-        for item in document.get("signal", ())
-    ]
+    raw_signals = document.get("signal", ())
+    signal_items = raw_signals if isinstance(raw_signals, list) else ()
+    for item in signal_items:
+        if isinstance(item, dict):
+            typed_item: dict[str, object] = {str(k): v for k, v in item.items()}
+            blocks.append(
+                _block("[[signal]]", typed_item, SIGNAL_ORDER, f"signal.{typed_item.get('id')}")
+            )
     return "\n\n".join(blocks) + "\n"
 
 
-def catalog(root=repo.ROOT):
+def catalog(root: Path = repo.ROOT) -> str:
     """The text of `defs/registries/JK08A.tuning-signals.toml` from the model."""
-    from kb import compile
+    from kb import compile as kb_compile  # noqa: PLC0415
 
-    return render_catalog(catalog_document(compile.cached(root)))
+    return render_catalog(catalog_document(kb_compile.cached(root)))

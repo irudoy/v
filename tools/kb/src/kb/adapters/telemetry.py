@@ -18,15 +18,24 @@
   declares.
 """
 
+from __future__ import annotations
+
 import re
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kb import repo, store
 from kb.adapters import layouts
 from kb.model import SymbolKey
 from kb.repo import KbError
 from kb.values import hexed
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from kb.model import Builder, Entity, Model
 
 PROFILE = Path("patches/can-telemetry-profile.toml")
 LAYOUT = Path("patches/can-telemetry-layout.toml")
@@ -80,19 +89,33 @@ NAMED = {"value": ENUMERATION, "bit": BITS}
 ENTRY = re.compile(r"(\d+) ([A-Z][A-Z0-9_]*)")
 
 
-def inputs(root):
+@dataclass(frozen=True)
+class _ProfileCtx:
+    b: Builder
+    regions: Mapping[str, Sequence[tuple[int, int, str]]]
+    src: str
+    units: frozenset[str]
+    owners: Mapping[str, str]
+    scaled: set[SymbolKey]
+
+
+def inputs(root: Path) -> list[str]:
+    _ = root
     return [PROFILE.as_posix(), LAYOUT.as_posix(), RESERVATIONS.as_posix()]
 
 
-def parse_scale(text, units):
+def parse_scale(text: str, units: frozenset[str] | set[str]) -> dict[str, object] | None:
     """The keys that the scale of an `ecu_ram` field gives its source meaning,
     or None for a string that the parser cannot split."""
     match = SCALE.fullmatch(text)
-    if match:
+    if match is not None:
         arithmetic, unit, rest = match["arithmetic"], match["unit"], match["rest"]
         if len(RAW.findall(arithmetic)) != 1 or unit not in units or SECOND.search(rest):
             return None
-        keys = {"scale": re.sub(r"\s+", "", arithmetic).replace("raw", "x"), "unit": unit}
+        keys: dict[str, object] = {
+            "scale": re.sub(r"\s+", "", arithmetic).replace("raw", "x"),
+            "unit": unit,
+        }
         if match["candidate"]:
             keys["scale_level"] = "candidate"
         if rest:
@@ -100,21 +123,25 @@ def parse_scale(text, units):
         return keys
     for key, prefix in NAMED.items():
         if text.startswith(prefix):
-            entries = [ENTRY.fullmatch(item) for item in text[len(prefix) :].split(", ")]
-            if all(entries):
-                return {key: [{key: int(item[1]), "name": item[2].lower()} for item in entries]}
+            parts = text[len(prefix) :].split(", ")
+            matches = [ENTRY.fullmatch(item) for item in parts]
+            matched = [item for item in matches if item is not None]
+            if len(matched) == len(parts):
+                return {key: [{key: int(item[1]), "name": item[2].lower()} for item in matched]}
     return None
 
 
-def _regions(b, root):
+def _regions(b: Builder, root: Path) -> dict[str, list[tuple[int, int, str]]]:
     layout = tomllib.loads((root / LAYOUT).read_text(encoding="utf-8"))
     ledger = tomllib.loads((root / RESERVATIONS).read_text(encoding="utf-8"))
-    active = [(row["start"], row["end"], row["owner"]) for row in ledger["active_ram"]]
+    active = [
+        (int(row["start"]), int(row["end"]), str(row["owner"])) for row in ledger["active_ram"]
+    ]
     b.stash.setdefault("feature_ram", active)
     return layouts.origin_regions(layout, active)
 
 
-def declare(b, root):
+def declare(b: Builder, root: Path) -> None:
     declare_profile(
         b,
         tomllib.loads((root / PROFILE).read_text(encoding="utf-8")),
@@ -123,22 +150,18 @@ def declare(b, root):
     )
 
 
-def declare_profile(b, document, regions, src):
-    if document.get("schema_version") != SCHEMA_VERSION:
-        b.issue(
-            "schema",
-            src,
-            "schema_version",
-            f"schema_version {document.get('schema_version')!r}; the adapter reads {SCHEMA_VERSION}",
-        )
-        return
-    for name in sorted(set(document) - DOCUMENT_KEYS):
-        b.issue("schema", src, name, "unknown key")
-    if document.get("rom") not in b.layouts[CANONICAL].images:
-        b.issue("schema", src, "rom", f"{document.get('rom')!r} is no image of {CANONICAL}")
-        return
-    frames = []
-    for index, item in enumerate(document.get("frame", ())):
+def _declare_frames(
+    b: Builder,
+    document: Mapping[str, object],
+    src: str,
+) -> list[dict[str, object]]:
+    frames: list[dict[str, object]] = []
+    raw_frames = document.get("frame", ())
+    items = raw_frames if isinstance(raw_frames, list) else ()
+    for index, raw_item in enumerate(items):
+        if not isinstance(raw_item, dict):
+            continue
+        item: dict[str, object] = {str(k): v for k, v in raw_item.items()}
         if set(item) != FRAME_KEYS:
             b.issue(
                 "schema",
@@ -147,7 +170,111 @@ def declare_profile(b, document, regions, src):
                 f"keys {sorted(item)}; the adapter reads {sorted(FRAME_KEYS)}",
             )
             continue
-        frames.append(dict(item))
+        frames.append(item)
+    return frames
+
+
+def _declare_ecu_field(
+    ctx: _ProfileCtx,
+    item: Mapping[str, object],
+    subject: str,
+    props: dict[str, object],
+    refs: dict[str, list[object]],
+) -> bool:
+    key = _ecu_source(ctx.b, item, ctx.src, subject)
+    if key is None:
+        return False
+    refs["source"] = [key]
+    scale_val = str(item["scale"])
+    if scale_val == STORED_COUNT_SCALE:
+        props["scale"] = STORED_COUNT_SCALE
+        parsed: dict[str, object] | None = {}
+    else:
+        parsed = parse_scale(scale_val, ctx.units)
+    if parsed is None:
+        ctx.b.issue(
+            "fields",
+            ctx.src,
+            subject,
+            f"scale {item['scale']!r} gives the source meaning no keys",
+        )
+    else:
+        ctx.b.props(key, parsed, ctx.src)
+        if "unit" in parsed:
+            ctx.scaled.add(key)
+    return True
+
+
+def _declare_field(
+    ctx: _ProfileCtx,
+    item: Mapping[str, object],
+    seen: set[str],
+) -> tuple[str, str] | None:
+    name = item.get("name")
+    subject = f"field.{name}"
+    missing = FIELD_KEYS - set(item)
+    unknown = set(item) - FIELD_KEYS - OPTIONAL_FIELD_KEYS
+    if missing or unknown or not isinstance(name, str):
+        ctx.b.issue(
+            "schema", ctx.src, subject, f"missing {sorted(missing)}; unknown {sorted(unknown)}"
+        )
+        return None
+    if name in seen:
+        ctx.b.issue("schema", ctx.src, subject, "a second field of the name")
+        return None
+    seen.add(name)
+    kind = item["kind"]
+    props: dict[str, object] = {
+        "origin": kind,
+        "width": item["width"],
+        "signed": item["signed"],
+        "frame": item["frame"],
+        "offset": item["offset"],
+    }
+    if "dashboard" in item:
+        props["dashboard"] = item["dashboard"]
+    refs: dict[str, list[object]] = {}
+    signal = ctx.owners.get(name)
+    if signal is not None:
+        refs["signal"] = [("signal", signal)]
+    elif kind == "ecu_ram":
+        ctx.b.issue("fields", ctx.src, subject, "an ecu_ram field that no signal lists")
+    if kind == "ecu_ram":
+        if not _declare_ecu_field(ctx, item, subject, props, refs):
+            return None
+    elif isinstance(kind, str) and kind in ctx.regions:
+        source = _allocation(ctx.b, item, ctx.regions[kind], ctx.src, subject)
+        if source is None:
+            return None
+        props.update(source=source, scale=item["scale"])
+    else:
+        ctx.b.issue("schema", ctx.src, subject, f"kind {kind!r}")
+        return None
+    ctx.b.entity("field", name, ctx.src, props=props, refs=refs)
+    return ("field", name)
+
+
+def declare_profile(
+    b: Builder,
+    document: Mapping[str, object],
+    regions: Mapping[str, Sequence[tuple[int, int, str]]],
+    src: str,
+) -> None:
+    if document.get("schema_version") != SCHEMA_VERSION:
+        b.issue(
+            "schema",
+            src,
+            "schema_version",
+            f"schema_version {document.get('schema_version')!r}; "
+            f"the adapter reads {SCHEMA_VERSION}",
+        )
+        return
+    for name in sorted(set(document) - DOCUMENT_KEYS):
+        b.issue("schema", src, name, "unknown key")
+    if document.get("rom") not in b.layouts[CANONICAL].images:
+        b.issue("schema", src, "rom", f"{document.get('rom')!r} is no image of {CANONICAL}")
+        return
+    frames = _declare_frames(b, document, src)
     b.entity(
         "feature",
         FEATURE,
@@ -169,66 +296,18 @@ def declare_profile(b, document, regions, src):
     units = frozenset(b.config.get("vocab", {}).get("unit", ()))
     owners = b.stash.get("signal_fields", {})
     scaled = b.stash.setdefault("telemetry_units", set())
-    seen, declared = set(), []
-    for item in document.get("field", ()):
-        name = item.get("name")
-        subject = f"field.{name}"
-        missing = FIELD_KEYS - set(item)
-        unknown = set(item) - FIELD_KEYS - OPTIONAL_FIELD_KEYS
-        if missing or unknown:
-            b.issue("schema", src, subject, f"missing {sorted(missing)}; unknown {sorted(unknown)}")
+    ctx = _ProfileCtx(b, regions, src, units, owners, scaled)
+    seen: set[str] = set()
+    declared: list[tuple[str, str]] = []
+    raw_fields = document.get("field", ())
+    field_items = raw_fields if isinstance(raw_fields, list) else ()
+    for raw_item in field_items:
+        if not isinstance(raw_item, dict):
             continue
-        if name in seen:
-            b.issue("schema", src, subject, "a second field of the name")
-            continue
-        seen.add(name)
-        kind = item["kind"]
-        props = {
-            "origin": kind,
-            "width": item["width"],
-            "signed": item["signed"],
-            "frame": item["frame"],
-            "offset": item["offset"],
-        }
-        if "dashboard" in item:
-            props["dashboard"] = item["dashboard"]
-        refs = {}
-        signal = owners.get(name)
-        if signal is not None:
-            refs["signal"] = [("signal", signal)]
-        elif kind == "ecu_ram":
-            b.issue("fields", src, subject, "an ecu_ram field that no signal lists")
-        if kind == "ecu_ram":
-            key = _ecu_source(b, item, src, subject)
-            if key is None:
-                continue
-            refs["source"] = [key]
-            if item["scale"] == STORED_COUNT_SCALE:
-                props["scale"] = STORED_COUNT_SCALE
-                parsed = {}
-            else:
-                parsed = parse_scale(item["scale"], units)
-            if parsed is None:
-                b.issue(
-                    "fields",
-                    src,
-                    subject,
-                    f"scale {item['scale']!r} gives the source meaning no keys",
-                )
-            else:
-                b.props(key, parsed, src)
-                if "unit" in parsed:
-                    scaled.add(key)
-        elif kind in regions:
-            source = _allocation(b, item, regions[kind], src, subject)
-            if source is None:
-                continue
-            props.update(source=source, scale=item["scale"])
-        else:
-            b.issue("schema", src, subject, f"kind {kind!r}")
-            continue
-        b.entity("field", name, src, props=props, refs=refs)
-        declared.append(("field", name))
+        item: dict[str, object] = {str(k): v for k, v in raw_item.items()}
+        entity_ref = _declare_field(ctx, item, seen)
+        if entity_ref is not None:
+            declared.append(entity_ref)
     b.entity("feature", FEATURE, src, refs={"requires": declared})
     for name, signal in sorted(owners.items()):
         if name not in seen:
@@ -240,8 +319,12 @@ def declare_profile(b, document, regions, src):
             )
 
 
-def _ecu_source(b, item, src, subject):
-    address = item["source"]
+def _ecu_source(b: Builder, item: Mapping[str, object], src: str, subject: str) -> SymbolKey | None:
+    raw_address = item["source"]
+    if not isinstance(raw_address, int):
+        b.issue("fields", src, subject, f"ecu_ram source {raw_address!r} is not an integer")
+        return None
+    address = raw_address
     kind = b.data_kind(CANONICAL, address)
     inside = any(start <= address < end for start, end, _ in b.stash.get("feature_ram", ()))
     if kind is None or inside:
@@ -249,18 +332,29 @@ def _ecu_source(b, item, src, subject):
             "fields",
             src,
             subject,
-            f"ecu_ram source {address:08x} lies outside the RAM and peripherals of the stock program",
+            f"ecu_ram source {address:08x} lies outside the RAM and peripherals "
+            "of the stock program",
         )
         return None
-    name = item["name"]
+    name = str(item["name"])
     group = (kind, "field", name)
     key = b.symbol(CANONICAL, kind, address, src, group=group, strength="field")
     b.name(group, name.removesuffix("_raw"), "field", src)
     return key
 
 
-def _allocation(b, item, spans, src, subject):
-    address, width = item["source"], item["width"]
+def _allocation(
+    b: Builder,
+    item: Mapping[str, object],
+    spans: Sequence[tuple[int, int, str]],
+    src: str,
+    subject: str,
+) -> str | None:
+    raw_address, raw_width = item["source"], item["width"]
+    if not isinstance(raw_address, int) or not isinstance(raw_width, int):
+        b.issue("fields", src, subject, f"{item['kind']} source/width must be integers")
+        return None
+    address, width = raw_address, raw_width
     owner = next(
         (feature for start, end, feature in spans if start <= address and address + width <= end),
         None,
@@ -274,7 +368,7 @@ def _allocation(b, item, spans, src, subject):
             f"{', '.join(f'{start:08x}-{end:08x}' for start, end, _ in spans)}",
         )
         return None
-    name = item["name"].removesuffix("_raw")
+    name = str(item["name"]).removesuffix("_raw")
     entry = {"address": hexed(address), "width": width}
     allocations = b.target(owner, CANONICAL, src).props.setdefault("allocations", {})
     if allocations.setdefault(name, entry) != entry:
@@ -287,7 +381,7 @@ def _allocation(b, item, spans, src, subject):
     return f"{owner}.{name}"
 
 
-def relate(b, root):
+def relate(b: Builder, root: Path) -> None:
     pass
 
 
@@ -312,10 +406,10 @@ HEXADECIMAL = {
     "source": "0x{:08X}",
     **dict.fromkeys(ADDRESS_KEYS, "0x{:08X}"),
 }
-TOKEN = re.compile(r"x|\d+(?:\.\d+)?|[-+*/]")
+EXPR_PART = re.compile(r"x|\d+(?:\.\d+)?|[-+*/]")
 
 
-def fields(model):
+def fields(model: Model) -> list[Entity]:
     """The field entities in wire order: by frame, then byte offset."""
     found = [entity for (kind, _), entity in sorted(model.entities.items()) if kind == "field"]
     return sorted(
@@ -323,25 +417,26 @@ def fields(model):
     )
 
 
-def scale_text(props):
+def scale_text(props: Mapping[str, object]) -> str | None:
     """The profile string of the scale of a meaning."""
     scale, unit = props.get("scale"), props.get("unit")
     if isinstance(scale, str) and isinstance(unit, str):
-        tokens = TOKEN.findall(scale)
-        if "".join(tokens) != re.sub(r"\s+", "", scale):
+        parts = [match.group(0) for match in EXPR_PART.finditer(scale)]
+        if "".join(parts) != re.sub(r"\s+", "", scale):
             return None
-        text = " ".join("raw" if token == "x" else token for token in tokens) + f" {unit}"
+        text = " ".join("raw" if part == "x" else part for part in parts) + f" {unit}"
         return f"candidate {text}" if props.get("scale_level") == "candidate" else text
     for key, prefix in NAMED.items():
-        if props.get(key):
+        entries = props.get(key)
+        if isinstance(entries, list) and entries:
             return prefix + ", ".join(
-                f"{item[key]} {item['name'].upper()}"
-                for item in sorted(props[key], key=lambda item: item[key])
+                f"{item[key]} {str(item['name']).upper()}"
+                for item in sorted(entries, key=lambda item: item[key])
             )
     return None
 
 
-def profile_document(model):
+def profile_document(model: Model) -> dict[str, object]:
     """The document of the v3 profile from the fields, feature, and 7mfk target."""
     feature = model.entities.get(("feature", FEATURE))
     target = model.targets.get((FEATURE, CANONICAL))
@@ -353,18 +448,19 @@ def profile_document(model):
         if layout == CANONICAL
         for name, entry in held.props.get("allocations", {}).items()
     }
-    document = {
+    field_entries: list[dict[str, object]] = []
+    document: dict[str, object] = {
         "schema_version": SCHEMA_VERSION,
         "rom": model.layouts[CANONICAL].image,
         "mailbox": target.props.get("mailbox_index"),
         **{key: feature.props.get(key) for key in WIRE_KEYS},
         **{key: int(target.props[key], 16) for key in ADDRESS_KEYS if key in target.props},
         "frame": [dict(item) for item in feature.props.get("frames", ())],
-        "field": [],
+        "field": field_entries,
     }
     for entity in fields(model):
         props = entity.props
-        item = {
+        item: dict[str, object] = {
             "name": entity.slug,
             "frame": props.get("frame"),
             "offset": props.get("offset"),
@@ -375,28 +471,32 @@ def profile_document(model):
         }
         if props.get("dashboard"):
             item["dashboard"] = props["dashboard"]
-        document["field"].append(item)
+        field_entries.append(item)
     return document
 
 
-def _source(model, entity, allocations):
+def _source(
+    model: Model,
+    entity: Entity,
+    allocations: Mapping[str, Mapping[str, object]],
+) -> dict[str, object]:
     props = entity.props
     if props.get("origin") != "ecu_ram":
-        entry = allocations.get(props.get("source"))
+        source_name = props.get("source")
+        entry = allocations.get(source_name) if isinstance(source_name, str) else None
         if entry is None:
             raise KbError(
-                f"{entity.key}: source {props.get('source')!r} is no allocation of a "
-                f"{CANONICAL} target",
+                f"{entity.key}: source {source_name!r} is no allocation of a {CANONICAL} target",
                 code=3,
             )
-        return {"source": int(entry["address"], 16), "scale": props.get("scale")}
+        return {"source": int(str(entry["address"]), 16), "scale": props.get("scale")}
     keys = entity.refs.get("source", ())
     if len(keys) != 1 or not isinstance(keys[0], SymbolKey) or keys[0].layout != CANONICAL:
         raise KbError(f"{entity.key}: the source names no {CANONICAL} symbol", code=3)
     if props.get("scale") == STORED_COUNT_SCALE:
         return {"source": keys[0].address, "scale": STORED_COUNT_SCALE}
     meaning = model.meaning_of(keys[0])
-    scale = scale_text(meaning.props) if meaning else None
+    scale = scale_text(meaning.props) if meaning is not None else None
     if meaning is not None and not any(
         key in meaning.props for key in ("scale", "unit", "value", "bit")
     ):
@@ -404,7 +504,7 @@ def _source(model, entity, allocations):
     return {"source": keys[0].address, "scale": scale}
 
 
-def _toml(key, value):
+def _toml(key: str, value: object) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
@@ -416,28 +516,36 @@ def _toml(key, value):
     raise KbError(f"no profile form of {key} = {value!r}", code=3)
 
 
-def _assignment(key, value):
+def _assignment(key: str, value: object) -> list[str]:
     if isinstance(value, str) and len(value) > store.SHORT:
-        return store.string_lines(value, f"{key} = ", "")
+        return list(store.string_lines(value, f"{key} = ", ""))
     return [f"{key} = {_toml(key, value)}"]
 
 
-def _block(header, item, order, subject, optional=False):
+def _block(
+    header: str | None,
+    item: Mapping[str, object],
+    order: Sequence[str],
+    subject: str,
+    *,
+    optional: bool = False,
+) -> str:
     unknown = sorted(set(item) - set(order) - {"dashboard"})
     missing = [] if optional else [key for key in order if item.get(key) is None]
     if unknown or missing:
         raise KbError(f"{subject}: unknown keys {unknown}, no value of {missing}", code=3)
-    lines = [header] if header else []
+    lines = [header] if header is not None else []
     for key in order:
         if item.get(key) is not None:
             lines += _assignment(key, item[key])
     blocks = ["\n".join(lines)]
-    table = header.strip("[]") if header else None
-    if item.get("dashboard"):
+    table = header.strip("[]") if header is not None else None
+    dashboard = item.get("dashboard")
+    if isinstance(dashboard, dict) and dashboard:
         blocks.append(
             _block(
                 f"[{table}.dashboard]",
-                item["dashboard"],
+                {str(k): v for k, v in dashboard.items()},
                 DASHBOARD_ORDER,
                 f"{subject}.dashboard",
                 optional=True,
@@ -446,35 +554,66 @@ def _block(header, item, order, subject, optional=False):
     return "\n\n".join(blocks)
 
 
-def render_profile(document):
+def render_profile(document: Mapping[str, object]) -> str:
     """The text of `patches/can-telemetry-profile.toml` from its document."""
     top = {key: value for key, value in document.items() if key not in ("frame", "field")}
     blocks = [HEADER + "\n" + _block(None, top, TOP, "profile")]
-    blocks += [
-        _block("[[frame]]", item, FRAME_ORDER, f"frame.{item.get('frame')}")
-        for item in document.get("frame", ())
-    ]
-    blocks += [
-        _block("[[field]]", item, FIELD_ORDER, f"field.{item.get('name')}")
-        for item in document.get("field", ())
-    ]
+    raw_frames = document.get("frame", ())
+    if isinstance(raw_frames, list):
+        for item in raw_frames:
+            if isinstance(item, dict):
+                typed_frame: dict[str, object] = {str(k): v for k, v in item.items()}
+                blocks.append(
+                    _block(
+                        "[[frame]]",
+                        typed_frame,
+                        FRAME_ORDER,
+                        f"frame.{typed_frame.get('frame')}",
+                    )
+                )
+    raw_fields = document.get("field", ())
+    if isinstance(raw_fields, list):
+        for item in raw_fields:
+            if isinstance(item, dict):
+                typed_field: dict[str, object] = {str(k): v for k, v in item.items()}
+                blocks.append(
+                    _block(
+                        "[[field]]",
+                        typed_field,
+                        FIELD_ORDER,
+                        f"field.{typed_field.get('name')}",
+                    )
+                )
     return "\n\n".join(blocks) + "\n"
 
 
-def _scales(document):
-    scales = {}
+def _scales(document: Mapping[str, object]) -> tuple[dict[str, object], dict[object, object]]:
+    scales: dict[object, object] = {}
 
-    def strip(item):
+    def strip(item: Mapping[str, object]) -> dict[str, object]:
         if item.get("kind") != "ecu_ram":
-            return item
+            return dict(item)
         scales[item.get("name")] = item.get("scale")
         return {key: value for key, value in item.items() if key != "scale"}
 
-    found = {**document, "field": [strip(item) for item in document.get("field", ())]}
+    raw_fields = document.get("field", ())
+    field_list = (
+        [
+            strip({str(k): v for k, v in item.items()})
+            for item in raw_fields
+            if isinstance(item, dict)
+        ]
+        if isinstance(raw_fields, list)
+        else []
+    )
+    found: dict[str, object] = {**document, "field": field_list}
     return found, scales
 
 
-def scale_changes(text, document):
+def scale_changes(
+    text: str,
+    document: Mapping[str, object],
+) -> list[tuple[object, object, object]]:
     held = tomllib.loads(text)
     if render_profile(held) != text:
         raise KbError(f"{PROFILE.as_posix()} is not in the form of its projection", code=3)
@@ -485,11 +624,11 @@ def scale_changes(text, document):
             f"the model changes {PROFILE.as_posix()} beyond the scales of its ecu_ram fields",
             code=3,
         )
-    return [(name, old[name], new[name]) for name in old if old[name] != new.get(name)]
+    return [(name, old[name], new.get(name)) for name in old if old[name] != new.get(name)]
 
 
-def profile(root=repo.ROOT):
+def profile(root: Path = repo.ROOT) -> str:
     """The text of `patches/can-telemetry-profile.toml` from the model."""
-    from kb import compile
+    from kb import compile as kb_compile  # noqa: PLC0415
 
-    return render_profile(profile_document(compile.cached(root)))
+    return render_profile(profile_document(kb_compile.cached(root)))

@@ -27,12 +27,21 @@
   generator; `[sources]` is dropped, since the compiler knows its inputs.
 """
 
+from __future__ import annotations
+
 import re
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kb import vocab
 from kb.model import SymbolKey
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from kb.model import Builder
 
 ARCHITECTURE = Path("defs/registries/JK08A.architecture.toml")
 SCHEMA_VERSION = 1
@@ -49,6 +58,15 @@ ENDPOINT_KEYS = frozenset(
 )
 CHAIN_KEYS = frozenset({"id", "name", "summary", "quantity", "output", "specs", "step"})
 STEP_KEYS = frozenset({"from", "to", "effect", "sign", "via", "note", "specs", "research"})
+SECTION_KEYS: dict[str, tuple[frozenset[str], frozenset[str]]] = {
+    "stage": (STAGE_KEYS, STAGE_KEYS),
+    "block": (BLOCK_KEYS, frozenset({"id", "name", "stage", "summary", "functions"})),
+    "endpoint": (
+        ENDPOINT_KEYS,
+        frozenset({"id", "name", "direction", "block", "peripheral", "summary"}),
+    ),
+    "chain": (CHAIN_KEYS, CHAIN_KEYS - {"specs"}),
+}
 REFERENCE = re.compile(r"(?:(function|map|axis|signal|register):)?([0-9a-f]{8})")
 PREFIXES = {"function": "fn", "map": "tbl", "axis": "axis", "signal": "ram", "register": "reg"}
 CHAIN_KINDS = ("fn", "tbl", "axis", "ram", "reg", "const")
@@ -56,45 +74,53 @@ CHAIN_KINDS = ("fn", "tbl", "axis", "ram", "reg", "const")
 BLOCK_LISTS = {"functions": ("fn",), "signals": ("ram", "reg"), "maps": ("tbl", "axis")}
 
 
-def inputs(root):
+@dataclass(frozen=True)
+class _RefCtx:
+    b: Builder
+    src: str
+    subject: str
+
+
+def _as_entries(value: object) -> Sequence[dict[str, object]]:
+    if not isinstance(value, list):
+        return ()
+    return [{str(k): v for k, v in item.items()} for item in value if isinstance(item, dict)]
+
+
+def _as_strings(value: object) -> Sequence[object]:
+    if isinstance(value, list):
+        return value
+    return ()
+
+
+def inputs(root: Path) -> list[str]:
+    _ = root
     return [ARCHITECTURE.as_posix()]
 
 
-def slug(identifier):
+def slug(identifier: str) -> str:
     return identifier.replace("-", "_")
 
 
-def declare(b, root):
+def declare(b: Builder, root: Path) -> None:
     """The architecture resolves in `relate`, when every symbol is declared."""
     b.stash[__name__] = tomllib.loads((root / ARCHITECTURE).read_text(encoding="utf-8"))
 
 
-def relate(b, root):
+def relate(b: Builder, root: Path) -> None:
+    _ = root
     relate_architecture(b, b.stash.get(__name__, {}), ARCHITECTURE.as_posix())
 
 
-def relate_architecture(b, document, src):
-    if document.get("schema_version") != SCHEMA_VERSION:
-        b.issue(
-            "schema",
-            src,
-            "schema_version",
-            f"schema_version {document.get('schema_version')!r}; the adapter reads "
-            f"{SCHEMA_VERSION}",
-        )
-        return
-    for name in sorted(set(document) - DOCUMENT_KEYS):
-        b.issue("schema", src, name, "unknown key")
-    if document.get("rom") not in b.layouts[CANONICAL].images:
-        b.issue("schema", src, "rom", f"{document.get('rom')!r} is no image of {CANONICAL}")
-        return
-    stages = set()
-    for order, item in enumerate(document.get("stage", ()), start=1):
-        if _keys(b, src, "stage", item, STAGE_KEYS, STAGE_KEYS):
-            stages.add(slug(item["id"]))
+def _relate_stages(b: Builder, document: Mapping[str, object], src: str) -> set[str]:
+    stages: set[str] = set()
+    for order, item in enumerate(_as_entries(document.get("stage")), start=1):
+        if _keys(b, src, "stage", item):
+            item_id = str(item["id"])
+            stages.add(slug(item_id))
             b.entity(
                 "stage",
-                slug(item["id"]),
+                slug(item_id),
                 src,
                 props={
                     "title": item["name"],
@@ -103,18 +129,27 @@ def relate_architecture(b, document, src):
                     "order": order,
                 },
             )
-    blocks = set()
-    for order, item in enumerate(document.get("block", ()), start=1):
-        if not _keys(
-            b, src, "block", item, BLOCK_KEYS, {"id", "name", "stage", "summary", "functions"}
-        ):
+    return stages
+
+
+def _relate_blocks(
+    b: Builder,
+    document: Mapping[str, object],
+    src: str,
+    stages: set[str],
+) -> set[str]:
+    blocks: set[str] = set()
+    for order, item in enumerate(_as_entries(document.get("block")), start=1):
+        if not _keys(b, src, "block", item):
             continue
-        name = slug(item["id"])
-        subject = f"block.{item['id']}"
+        item_id = str(item["id"])
+        name = slug(item_id)
+        subject = f"block.{item_id}"
         blocks.add(name)
-        refs = {}
-        if slug(item["stage"]) in stages:
-            refs["stage"] = [("stage", slug(item["stage"]))]
+        refs: dict[str, list[tuple[str, str]]] = {}
+        stage_slug = slug(str(item["stage"]))
+        if stage_slug in stages:
+            refs["stage"] = [("stage", stage_slug)]
         else:
             b.issue("references", src, subject, f"stage {item['stage']!r} is no stage")
         b.entity(
@@ -132,36 +167,40 @@ def relate_architecture(b, document, src):
             refs=refs,
         )
         for field, kinds in BLOCK_LISTS.items():
-            for text in item.get(field, ()):
-                key = _listed(b, src, f"{subject}.{field}", text, kinds)
+            for text in _as_strings(item.get(field)):
+                key = _listed(_RefCtx(b, src, f"{subject}.{field}"), text, kinds)
                 if key is not None:
                     b.props(key, {"block": f"{name}/block"}, src)
-    for order, item in enumerate(document.get("endpoint", ()), start=1):
-        if not _keys(
-            b,
-            src,
-            "endpoint",
-            item,
-            ENDPOINT_KEYS,
-            {"id", "name", "direction", "block", "peripheral", "summary"},
-        ):
+    return blocks
+
+
+def _relate_endpoints(
+    b: Builder,
+    document: Mapping[str, object],
+    src: str,
+    blocks: set[str],
+) -> None:
+    for order, item in enumerate(_as_entries(document.get("endpoint")), start=1):
+        if not _keys(b, src, "endpoint", item):
             continue
-        subject = f"endpoint.{item['id']}"
-        refs = {
+        item_id = str(item["id"])
+        subject = f"endpoint.{item_id}"
+        refs: dict[str, list[object]] = {
             field: [
                 key
-                for text in item.get(field, ())
-                if (key := _listed(b, src, f"{subject}.{field}", text, kinds))
+                for text in _as_strings(item.get(field))
+                if (key := _listed(_RefCtx(b, src, f"{subject}.{field}"), text, kinds))
             ]
             for field, kinds in (("registers", ("reg", "ram")), ("functions", ("fn",)))
         }
-        if slug(item["block"]) in blocks:
-            refs["block"] = [("block", slug(item["block"]))]
+        block_slug = slug(str(item["block"]))
+        if block_slug in blocks:
+            refs["block"] = [("block", block_slug)]
         else:
             b.issue("references", src, subject, f"block {item['block']!r} is no block")
         b.entity(
             "endpoint",
-            slug(item["id"]),
+            slug(item_id),
             src,
             props={
                 "title": item["name"],
@@ -173,27 +212,49 @@ def relate_architecture(b, document, src):
             },
             refs={name: keys for name, keys in refs.items() if keys},
         )
-    for order, item in enumerate(document.get("chain", ()), start=1):
-        if _keys(b, src, "chain", item, CHAIN_KEYS, CHAIN_KEYS - {"specs"}):
+
+
+def relate_architecture(b: Builder, document: Mapping[str, object], src: str) -> None:
+    if document.get("schema_version") != SCHEMA_VERSION:
+        b.issue(
+            "schema",
+            src,
+            "schema_version",
+            f"schema_version {document.get('schema_version')!r}; the adapter reads "
+            f"{SCHEMA_VERSION}",
+        )
+        return
+    for name in sorted(set(document) - DOCUMENT_KEYS):
+        b.issue("schema", src, name, "unknown key")
+    if document.get("rom") not in b.layouts[CANONICAL].images:
+        b.issue("schema", src, "rom", f"{document.get('rom')!r} is no image of {CANONICAL}")
+        return
+    stages = _relate_stages(b, document, src)
+    blocks = _relate_blocks(b, document, src, stages)
+    _relate_endpoints(b, document, src, blocks)
+    for order, item in enumerate(_as_entries(document.get("chain")), start=1):
+        if _keys(b, src, "chain", item):
             _chain(b, src, item, order)
 
 
-def _keys(b, src, kind, item, known, required):
+def _keys(b: Builder, src: str, kind: str, item: Mapping[str, object]) -> bool:
+    known, required = SECTION_KEYS[kind]
     subject = f"{kind}.{item.get('id', '?')}"
     unknown, missing = sorted(set(item) - known), sorted(required - set(item))
     if unknown or missing:
         b.issue("schema", src, subject, f"missing {missing}; unknown {unknown}")
         return False
-    if (kind, slug(item["id"])) in b.entities:
+    if (kind, slug(str(item["id"]))) in b.entities:
         b.issue("schema", src, subject, f"a second {kind} of the id")
         return False
     return True
 
 
-def _chain(b, src, item, order=1):
-    name = slug(item["id"])
-    subject = f"chain.{item['id']}"
-    output = _reference(b, src, f"{subject}.output", item["output"], CHAIN_KINDS)
+def _chain(b: Builder, src: str, item: Mapping[str, object], order: int = 1) -> None:
+    item_id = str(item["id"])
+    name = slug(item_id)
+    subject = f"chain.{item_id}"
+    output = _reference(_RefCtx(b, src, f"{subject}.output"), item["output"], CHAIN_KINDS)
     entity = b.entity(
         "chain",
         name,
@@ -208,8 +269,8 @@ def _chain(b, src, item, order=1):
         },
         refs={"output": [output]} if output else None,
     )
-    for order, step in enumerate(item["step"], start=1):
-        where = f"{subject}.step.{order}"
+    for step_order, step in enumerate(_as_entries(item.get("step")), start=1):
+        where = f"{subject}.step.{step_order}"
         unknown = sorted(set(step) - STEP_KEYS)
         missing = sorted({"from", "to", "effect", "sign"} - set(step))
         if unknown or missing:
@@ -219,10 +280,13 @@ def _chain(b, src, item, order=1):
             if step[field] not in allowed:
                 b.issue("schema", src, where, f"{field} {step[field]!r}")
         ends = [
-            _reference(b, src, f"{where}.{field}", step[field], CHAIN_KINDS)
+            _reference(_RefCtx(b, src, f"{where}.{field}"), step[field], CHAIN_KINDS)
             for field in ("from", "to")
         ]
-        via = [_reference(b, src, f"{where}.via", text, ("fn",)) for text in step.get("via", ())]
+        via = [
+            _reference(_RefCtx(b, src, f"{where}.via"), text, ("fn",))
+            for text in _as_strings(step.get("via"))
+        ]
         if None in ends or None in via:
             continue
         entity.steps.append(
@@ -240,60 +304,76 @@ def _chain(b, src, item, order=1):
             entity.steps[-1]["research"] = step["research"]
 
 
-def _parse(b, src, subject, text):
+def _parse(ctx: _RefCtx, text: object) -> tuple[str | None, int | None]:
     match = REFERENCE.fullmatch(text if isinstance(text, str) else "")
     if match is None:
-        b.issue("schema", src, subject, f"reference {text!r}")
+        ctx.b.issue("schema", ctx.src, ctx.subject, f"reference {text!r}")
         return None, None
-    return match[1], int(match[2], 16)
+    prefix = match.group(1)
+    return prefix if isinstance(prefix, str) else None, int(match.group(2), 16)
 
 
-def _prefixed(b, src, subject, text, prefix, address, kinds):
+def _prefixed(
+    ctx: _RefCtx,
+    text: object,
+    prefix: str,
+    address: int,
+    kinds: Sequence[str],
+) -> SymbolKey | None:
     kind = PREFIXES[prefix]
     if kind not in kinds:
-        b.issue(
-            "references", src, subject, f"{text} names a {kind}; the list holds {'/'.join(kinds)}"
+        ctx.b.issue(
+            "references",
+            ctx.src,
+            ctx.subject,
+            f"{text} names a {kind}; the list holds {'/'.join(kinds)}",
         )
         return None
-    if SymbolKey(CANONICAL, kind, address) not in b.at(CANONICAL, address):
-        b.issue("references", src, subject, f"no {kind} symbol of {CANONICAL} at {address:08x}")
+    if SymbolKey(CANONICAL, kind, address) not in ctx.b.at(CANONICAL, address):
+        ctx.b.issue(
+            "references",
+            ctx.src,
+            ctx.subject,
+            f"no {kind} symbol of {CANONICAL} at {address:08x}",
+        )
         return None
-    return b.symbol(CANONICAL, kind, address, src)
+    return ctx.b.symbol(CANONICAL, kind, address, ctx.src)
 
 
-def _listed(b, src, subject, text, kinds):
+def _listed(ctx: _RefCtx, text: object, kinds: Sequence[str]) -> SymbolKey | None:
     """The declared symbol that an entry of a block or endpoint list names."""
-    prefix, address = _parse(b, src, subject, text)
+    prefix, address = _parse(ctx, text)
     if address is None:
         return None
-    if prefix:
-        return _prefixed(b, src, subject, text, prefix, address, kinds)
-    present = {key.kind for key in b.at(CANONICAL, address)}
+    if prefix is not None:
+        return _prefixed(ctx, text, prefix, address, kinds)
+    present = {key.kind for key in ctx.b.at(CANONICAL, address)}
     kind = next((kind for kind in kinds if kind in present), None)
     if kind is None:
-        b.issue(
+        ctx.b.issue(
             "references",
-            src,
-            subject,
+            ctx.src,
+            ctx.subject,
             f"no {' or '.join(kinds)} symbol of {CANONICAL} at {address:08x}",
         )
         return None
-    return b.symbol(CANONICAL, kind, address, src)
+    return ctx.b.symbol(CANONICAL, kind, address, ctx.src)
 
 
-def _reference(b, src, subject, text, kinds):
+def _reference(ctx: _RefCtx, text: object, kinds: Sequence[str]) -> SymbolKey | None:
     """The symbol that a chain names, implicit where no registry declares it."""
-    prefix, address = _parse(b, src, subject, text)
+    prefix, address = _parse(ctx, text)
     if address is None:
         return None
-    if prefix:
-        return _prefixed(b, src, subject, text, prefix, address, kinds)
-    key = b.resolve(CANONICAL, address, kinds, src)
+    if prefix is not None:
+        return _prefixed(ctx, text, prefix, address, kinds)
+    key = ctx.b.resolve(CANONICAL, address, kinds, ctx.src)
     if key is None:
-        b.issue(
+        ctx.b.issue(
             "references",
-            src,
-            subject,
+            ctx.src,
+            ctx.subject,
             f"{address:08x} admits no {'/'.join(kinds)} symbol of {CANONICAL}",
         )
+        return None
     return key

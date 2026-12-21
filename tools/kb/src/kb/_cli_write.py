@@ -1,18 +1,29 @@
 """Write-command handlers for `kb.cli`."""
 
+from __future__ import annotations
+
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from kb import repo
+from kb import legacy_reservation, repo
 from kb.repo import KbError
 
+if TYPE_CHECKING:
+    import argparse
+    from collections.abc import Sequence
 
-def _write(args, ops, root=repo.ROOT):
+
+def _write(
+    args: argparse.Namespace,
+    ops: Sequence[dict[str, object]],
+    root: Path = repo.ROOT,
+) -> int:
     """Apply write operations as one change and print the files it writes and
     one line per operation; a dry run prints the diff instead of writing."""
-    from kb import cli
+    from kb import cli  # noqa: PLC0415
 
-    change, texts = cli.write.apply(ops, root, dry_run=args.dry_run, log=cli._stderr)
+    change, texts = cli.write.apply(ops, root, dry_run=args.dry_run, log=cli.stderr)
     for path, text in texts.items():
         done = "written" if text is not None else "removed"
         print(f"{path.as_posix()}: {'would be ' + done if args.dry_run else done}")
@@ -23,11 +34,11 @@ def _write(args, ops, root=repo.ROOT):
     return 0
 
 
-def command_new(args, root=repo.ROOT):
-    from kb import cli
+def command_new(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
     place = "symbol" if cli.refs.LOCATION.fullmatch(args.ref.strip()) else "slug"
-    return cli._write(
+    return _write(
         args,
         [
             {
@@ -44,30 +55,26 @@ def command_new(args, root=repo.ROOT):
     )
 
 
-def command_set(args, root=repo.ROOT):
-    from kb import cli
+def command_set(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
     keys, unset = cli.write.parse_assignments(args.assignments)
-    return cli._write(
+    return _write(
         args,
         [{"cmd": "set", "ref": args.ref, "layout": args.layout, "keys": keys, "unset": unset}],
         root,
     )
 
 
-def command_retire(args, root=repo.ROOT):
-    from kb import cli
-
-    operation = {"cmd": "retire", "ref": args.ref}
+def command_retire(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    operation: dict[str, object] = {"cmd": "retire", "ref": args.ref}
     if getattr(args, "withdraw_ledger", None):
         operation["withdraw_ledger"] = args.withdraw_ledger
-    return cli._write(args, [operation], root)
+    return _write(args, [operation], root)
 
 
-def command_rebase_reviews(args, root=repo.ROOT):
-    from kb import cli
-
-    return cli._write(
+def command_rebase_reviews(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    return _write(
         args,
         [
             {
@@ -81,14 +88,17 @@ def command_rebase_reviews(args, root=repo.ROOT):
     )
 
 
-def command_family(args, root=repo.ROOT):
-    from kb import cli
+def command_family(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
-    metadata = None
+    metadata: dict[str, object] | None = None
     if args.operation == "new":
-        metadata = dict(
-            kind=args.kind, mcu=args.mcu, flash_size=args.flash_size, software_ids=args.software_id
-        )
+        metadata = {
+            "kind": args.kind,
+            "mcu": args.mcu,
+            "flash_size": args.flash_size,
+            "software_ids": args.software_id,
+        }
         if args.kind == "exact-code":
             if not args.calibration_region or not args.exact_range:
                 raise KbError(
@@ -113,16 +123,16 @@ def command_family(args, root=repo.ROOT):
             root=root,
             dry_run=args.dry_run,
             batch=getattr(args, "batch", None),
-            log=cli._stderr,
+            log=cli.stderr,
         )
     )
     return 0
 
 
-def command_bind(args, root=repo.ROOT):
-    from kb import cli
+def command_bind(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
-    return cli._write(
+    return _write(
         args,
         [
             {
@@ -139,10 +149,10 @@ def command_bind(args, root=repo.ROOT):
     )
 
 
-def command_absent(args, root=repo.ROOT):
-    from kb import cli
+def command_absent(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
-    return cli._write(
+    return _write(
         args,
         [
             {
@@ -157,10 +167,8 @@ def command_absent(args, root=repo.ROOT):
     )
 
 
-def command_unresolved(args, root=repo.ROOT):
-    from kb import cli
-
-    return cli._write(
+def command_unresolved(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    return _write(
         args,
         [
             {
@@ -179,19 +187,19 @@ def command_unresolved(args, root=repo.ROOT):
     )
 
 
-def _link_keys(args):
-    from kb import cli
+def _link_keys(args: argparse.Namespace) -> dict[str, object]:
+    from kb import cli  # noqa: PLC0415
 
     keys, unset = cli.write.parse_assignments(args.assignments)
     if unset:
         raise repo.KbError(f"a link key takes a value: {', '.join(unset)}", code=2)
-    return keys
+    return {str(key): value for key, value in keys.items()}
 
 
-def command_link(args, root=repo.ROOT):
-    from kb import cli
+def command_link(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
-    return cli._write(
+    return _write(
         args,
         [
             {
@@ -199,7 +207,7 @@ def command_link(args, root=repo.ROOT):
                 "meaning": args.meaning,
                 "type": args.type,
                 "to": args.to,
-                "keys": cli._link_keys(args),
+                "keys": _link_keys(args),
                 "evidence": [cli.write.parse_evidence(text) for text in args.evidence or ()],
             }
         ],
@@ -207,10 +215,8 @@ def command_link(args, root=repo.ROOT):
     )
 
 
-def command_unlink(args, root=repo.ROOT):
-    from kb import cli
-
-    return cli._write(
+def command_unlink(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    return _write(
         args,
         [
             {
@@ -218,21 +224,21 @@ def command_unlink(args, root=repo.ROOT):
                 "meaning": args.meaning,
                 "type": args.type,
                 "to": args.to,
-                "keys": cli._link_keys(args),
+                "keys": _link_keys(args),
             }
         ],
         root,
     )
 
 
-def command_set_link(args, root=repo.ROOT):
-    from kb import cli
+def command_set_link(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
     keys, unset = cli.write.parse_assignments(args.assignments)
     selector = {
         name: getattr(args, name) for name in ("slot", "offset") if getattr(args, name) is not None
     }
-    return cli._write(
+    return _write(
         args,
         [
             {
@@ -249,13 +255,13 @@ def command_set_link(args, root=repo.ROOT):
     )
 
 
-def command_select(args, root=repo.ROOT):
-    from kb import cli
+def command_select(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
     keys, unset = cli.write.parse_assignments(args.assignments)
     if unset:
         raise repo.KbError(f"a dependency key takes a value: {', '.join(unset)}", code=2)
-    return cli._write(
+    return _write(
         args,
         [
             {
@@ -270,10 +276,10 @@ def command_select(args, root=repo.ROOT):
     )
 
 
-def command_merge(args, root=repo.ROOT):
-    from kb import cli
+def command_merge(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
-    return cli._write(
+    return _write(
         args,
         [
             {
@@ -288,22 +294,18 @@ def command_merge(args, root=repo.ROOT):
     )
 
 
-def command_rename(args, root=repo.ROOT):
-    from kb import cli
-
-    return cli._write(args, [{"cmd": "rename", "meaning": args.meaning, "name": args.name}], root)
+def command_rename(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    return _write(args, [{"cmd": "rename", "meaning": args.meaning, "name": args.name}], root)
 
 
-def command_move(args, root=repo.ROOT):
-    from kb import cli
+def command_move(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
     if args.legacy_reservation:
         if args.evidence or args.source or args.level or args.note:
             raise KbError("--legacy-reservation takes no evidence, from, level or note", code=2)
-        from kb import legacy_reservation
-
         change, texts = legacy_reservation.apply(
-            args.symbol, args.to, root, dry_run=args.dry_run, log=cli._stderr
+            args.symbol, args.to, root, dry_run=args.dry_run, log=cli.stderr
         )
         for path in texts:
             print(f"{path.as_posix()}: {'would be written' if args.dry_run else 'written'}")
@@ -312,7 +314,7 @@ def command_move(args, root=repo.ROOT):
         if args.dry_run:
             sys.stdout.write(change.diff(texts))
         return 0
-    return cli._write(
+    return _write(
         args,
         [
             {
@@ -329,7 +331,7 @@ def command_move(args, root=repo.ROOT):
     )
 
 
-def command_apply(args, root=repo.ROOT):
-    from kb import cli
+def command_apply(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
+    from kb import cli  # noqa: PLC0415
 
-    return cli._write(args, cli.write.read_batch(Path(args.batch)), root)
+    return _write(args, cli.write.read_batch(Path(args.batch)), root)

@@ -44,17 +44,26 @@ From their conversion the registries are projections of the files:
   feature.
 """
 
+from __future__ import annotations
+
 import csv
 import io
 import re
 import textwrap
 import tomllib
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kb import match, repo
 from kb.model import SymbolKey
 from kb.repo import KbError
 from kb.values import hexed
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from kb.model import Builder, Model, Symbol, Target
 
 PROJECTIONS = Path("defs/definition-projections.toml")
 DEFS = Path("defs")
@@ -87,24 +96,36 @@ FIELDS = ("entity", "source", "target", "variant", "status", "sites", "function_
 COMMENT_WIDTH = 79
 
 
-def inputs(root):
+@dataclass(frozen=True)
+class _RowCtx:
+    b: Builder
+    path: str
+    where: str
+    subject: str
+    layout: str
+    kind: str
+    origin: SymbolKey
+
+
+def inputs(root: Path) -> list[str]:
     return [PROJECTIONS.as_posix()] + [
         path.relative_to(root).as_posix() for path in sorted((root / DEFS).glob(ADDRESSES))
     ]
 
 
-def address_file(source, layout):
+def address_file(source: str, layout: str) -> str:
     """The name of the address file of a layout whose definitions relocate
     the image `source`."""
     return f"registries/{source}-{layout.upper()}.definition-addresses.csv"
 
 
-def declare(b, root):
+def declare(b: Builder, root: Path) -> None:
     src = PROJECTIONS.as_posix()
     document = tomllib.loads((root / PROJECTIONS).read_text(encoding="utf-8"))
     layout_of = {rom: layout.id for layout in b.layouts.values() for rom in layout.images}
     catalog = repo.images(root)
-    images, files = {}, {}
+    images: dict[str, dict[str, dict[str, object]]] = {}
+    files: dict[str, str] = {}
     for rom, projection in sorted(document.get("projection", {}).items()):
         subject = f"projection.{rom}"
         layout = layout_of.get(rom)
@@ -113,18 +134,19 @@ def declare(b, root):
             continue
         for key in sorted(set(projection) - PROJECTION_KEYS):
             b.issue("schema", src, subject, f"unknown key {key}")
-        if layout_of.get(projection.get("source")) != CANONICAL:
+        source_rom = projection.get("source")
+        if layout_of.get(source_rom) != CANONICAL:
             b.issue(
                 "schema",
                 src,
                 subject,
-                f"source {projection.get('source')!r} is no image of {CANONICAL}",
+                f"source {source_rom!r} is no image of {CANONICAL}",
             )
-        for key, image in (("source_sha256", projection.get("source")), ("target_sha256", rom)):
+        for key, image in (("source_sha256", source_rom), ("target_sha256", rom)):
             known = catalog.get(image)
             if known is None or projection.get(key) != known.sha256:
                 b.issue("audit", src, subject, f"{key} disagrees with the image catalog")
-        derived = address_file(projection.get("source"), layout)
+        derived = address_file(str(source_rom), layout)
         if projection.get("addresses") != derived:
             b.issue(
                 "schema",
@@ -136,14 +158,14 @@ def declare(b, root):
             continue
         path = (DEFS / derived).as_posix()
         files[path] = layout
-        entry = {key: projection[key] for key in IMAGE_KEYS if key in projection}
+        entry: dict[str, object] = {key: projection[key] for key in IMAGE_KEYS if key in projection}
         entry["switch"] = hexed(dict(projection.get("switch", {})))
         entry["note"] = " ".join(projection.get("comment", "").split())
         entry["basis"] = projection.get("evidence")
         images.setdefault(layout, {})[rom] = entry
     for layout in sorted(images):
         paths = sorted(path for path, owner in files.items() if owner == layout)
-        found = {"requires": [], "variants": [], "omitted": []}
+        found: dict[str, list[object]] = {"requires": [], "variants": [], "omitted": []}
         for path in paths:
             _declare_rows(b, root, path, layout, found)
         b.entity("feature", FEATURE, src)
@@ -153,9 +175,107 @@ def declare(b, root):
         target.sources.update(paths)
 
 
-def _declare_rows(b, root, path, layout, found):
+def _declare_unsupported_row(
+    ctx: _RowCtx,
+    row: Mapping[str, str],
+    found: dict[str, list[object]],
+) -> None:
+    text, stated = row["evidence"], row["function_kinds"]
+    if stated == INERT:
+        surface = SURFACE.search(text)
+        if surface is None:
+            ctx.b.issue(
+                "schema", ctx.where, ctx.subject, "the evidence names no homologous surface"
+            )
+            return
+        symbol = ctx.b.symbol(
+            ctx.layout,
+            ctx.kind,
+            int(surface.group(1), 16),
+            ctx.path,
+            evidence=[
+                {
+                    "kind": "l0",
+                    "supports": "homology",
+                    "to": ctx.origin,
+                    "note": text,
+                    "legacy": INERT,
+                }
+            ],
+        )
+        ctx.b.join(ctx.origin, symbol, ctx.where)
+        found["omitted"].append({"symbol": symbol, "reason": INERT})
+    elif stated in STATES:
+        ctx.b.status(
+            ctx.origin,
+            ctx.layout,
+            stated,
+            ctx.path,
+            props={"note": text},
+            evidence=[
+                {
+                    "kind": "registry",
+                    "supports": "identity",
+                    "path": ctx.path,
+                    "key": ctx.subject,
+                    "note": text,
+                }
+            ],
+        )
+    else:
+        ctx.b.issue("schema", ctx.where, ctx.subject, f"unknown state {stated}")
+
+
+def _declare_supported_row(
+    ctx: _RowCtx,
+    row: Mapping[str, str],
+    found: dict[str, list[object]],
+) -> None:
+    status, text, stated = row["status"], row["evidence"], row["function_kinds"]
+    if not row["target"]:
+        ctx.b.issue("schema", ctx.where, ctx.subject, f"a {status} row without target")
+        return
+    if status == HOMOLOGOUS:
+        if stated not in HOMOLOGY_KINDS:
+            ctx.b.issue("schema", ctx.where, ctx.subject, f"a homologous row of the kind {stated}")
+            return
+        evidence: list[dict[str, object]] = [
+            {
+                "kind": stated,
+                "supports": "homology",
+                "to": ctx.origin,
+                "note": text,
+                "legacy": f"{status}:{stated}",
+            }
+        ]
+    elif status == REVIEWED:
+        if stated != "l0":
+            ctx.b.issue(
+                "schema", ctx.where, ctx.subject, f"a reviewed-target row of the kind {stated}"
+            )
+            return
+        evidence = [{"kind": "l0", "supports": "identity", "note": text, "legacy": REVIEWED}]
+    else:
+        ctx.b.issue("schema", ctx.where, ctx.subject, f"unknown status {status}")
+        return
+    symbol = ctx.b.symbol(ctx.layout, ctx.kind, int(row["target"], 16), ctx.path, evidence=evidence)
+    ctx.b.join(ctx.origin, symbol, ctx.where)
+    if row["variant"]:
+        found["variants"].append({"symbol": symbol, "variant": row["variant"]})
+
+
+def _declare_rows(
+    b: Builder,
+    root: Path,
+    path: str,
+    layout: str,
+    found: dict[str, list[object]],
+) -> None:
     with (root / path).open(newline="", encoding="utf-8") as source:
-        rows = list(csv.DictReader(source))
+        rows = [
+            {str(k): "" if v is None else str(v) for k, v in item.items() if k is not None}
+            for item in csv.DictReader(source)
+        ]
     for number, row in enumerate(rows, start=2):
         where = f"{path}:{number}"
         subject = f"{row['entity']}:{row['source']}"
@@ -166,88 +286,21 @@ def _declare_rows(b, root, path, layout, found):
         origin = b.symbol(CANONICAL, kind, int(row["source"], 16), path)
         if origin not in found["requires"]:
             found["requires"].append(origin)
-        status, text, stated = row["status"], row["evidence"], row["function_kinds"]
-        if status == UNSUPPORTED:
-            if stated == INERT:
-                surface = SURFACE.search(text)
-                if surface is None:
-                    b.issue("schema", where, subject, "the evidence names no homologous surface")
-                    continue
-                symbol = b.symbol(
-                    layout,
-                    kind,
-                    int(surface.group(1), 16),
-                    path,
-                    evidence=[
-                        {
-                            "kind": "l0",
-                            "supports": "homology",
-                            "to": origin,
-                            "note": text,
-                            "legacy": INERT,
-                        }
-                    ],
-                )
-                b.join(origin, symbol, where)
-                found["omitted"].append({"symbol": symbol, "reason": INERT})
-            elif stated in STATES:
-                b.status(
-                    origin,
-                    layout,
-                    stated,
-                    path,
-                    props={"note": text},
-                    evidence=[
-                        {
-                            "kind": "registry",
-                            "supports": "identity",
-                            "path": path,
-                            "key": subject,
-                            "note": text,
-                        }
-                    ],
-                )
-            else:
-                b.issue("schema", where, subject, f"unknown state {stated}")
-            continue
-        if not row["target"]:
-            b.issue("schema", where, subject, f"a {status} row without target")
-            continue
-        if status == HOMOLOGOUS:
-            if stated not in HOMOLOGY_KINDS:
-                b.issue("schema", where, subject, f"a homologous row of the kind {stated}")
-                continue
-            evidence = [
-                {
-                    "kind": stated,
-                    "supports": "homology",
-                    "to": origin,
-                    "note": text,
-                    "legacy": f"{status}:{stated}",
-                }
-            ]
-        elif status == REVIEWED:
-            if stated != "l0":
-                b.issue("schema", where, subject, f"a reviewed-target row of the kind {stated}")
-                continue
-            evidence = [{"kind": "l0", "supports": "identity", "note": text, "legacy": REVIEWED}]
+        ctx = _RowCtx(b, path, where, subject, layout, kind, origin)
+        if row["status"] == UNSUPPORTED:
+            _declare_unsupported_row(ctx, row, found)
         else:
-            b.issue("schema", where, subject, f"unknown status {status}")
-            continue
-        symbol = b.symbol(layout, kind, int(row["target"], 16), path, evidence=evidence)
-        b.join(origin, symbol, where)
-        if row["variant"]:
-            found["variants"].append({"symbol": symbol, "variant": row["variant"]})
+            _declare_supported_row(ctx, row, found)
 
 
-def relate(b, root):
+def relate(b: Builder, root: Path) -> None:
     pass
 
 
 # Projections ---------------------------------------------------------------
 
 
-def _targets(model):
+def _targets(model: Model) -> list[tuple[str, Target]]:
     """The `definitions` targets of the layouts that relocate a definition;
     the target of `7mfk` holds the source image."""
     return [
@@ -257,49 +310,56 @@ def _targets(model):
     ]
 
 
-def _toward(item):
+def _toward(item: Mapping[str, object]) -> str | None:
     """The layout that the `to` of an evidence item locates."""
     to = item.get("to")
     if isinstance(to, SymbolKey):
         return to.layout
     found = match.location(to)
-    return found[0] if found else None
+    return str(found[0]) if found else None
 
 
-def row_item(symbol):
+def row_item(symbol: Symbol) -> tuple[str | None, dict[str, object] | None]:
     """(status, item) of the row of a target symbol: its first evidence item
     that is homology evidence toward the `7mfk` symbol of its meaning (or
     `bin-reader` homology toward another donor layout of its meaning),
     `homologous`, or `l0` identity evidence on its own layout,
     `reviewed-target`; (None, None) without one."""
     for item in symbol.evidence:
-        kind, supports = item.get("kind"), item.get("supports", "identity")
+        typed_item: dict[str, object] = {str(k): v for k, v in item.items()}
+        kind, supports = typed_item.get("kind"), typed_item.get("supports", "identity")
         if supports == "homology" and kind in HOMOLOGY_KINDS:
-            toward = _toward(item)
+            toward = _toward(typed_item)
             if toward == CANONICAL or (
                 kind == "bin-reader"
                 and symbol.meaning is not None
                 and toward in symbol.meaning.symbols
             ):
-                return HOMOLOGOUS, item
+                return HOMOLOGOUS, typed_item
         if supports == "identity" and kind == "l0":
-            at = match.location(item.get("at"))
+            at = match.location(typed_item.get("at"))
             if at is not None and at[0] == symbol.layout:
-                return REVIEWED, item
+                return REVIEWED, typed_item
     return None, None
 
 
-def _note(text, subject):
+def _note(text: object, subject: str) -> str:
     if not isinstance(text, str) or not text.strip():
         raise KbError(f"the row of {subject} has no note", code=3)
     return text
 
 
-def _row(model, layout, key, omitted, variants):
+def _row(
+    model: Model,
+    layout: str,
+    key: object,
+    omitted: Mapping[SymbolKey, str],
+    variants: Mapping[SymbolKey, str],
+) -> tuple[str, ...]:
     """The address row of a meaning that the target of a layout requires."""
     meaning = model.meaning_of(key)
     origin = meaning.symbols.get(CANONICAL) if meaning is not None else None
-    if origin is None or meaning.kind not in ENTITIES:
+    if meaning is None or origin is None or meaning.kind not in ENTITIES:
         raise KbError(
             f"the {FEATURE} target of {layout} requires "
             f"{key.key if isinstance(key, SymbolKey) else key}, which is no tbl or "
@@ -323,11 +383,11 @@ def _row(model, layout, key, omitted, variants):
             "",
             UNSUPPORTED,
             "0",
-            status.state,
+            str(status.state),
             _note(status.props.get("note"), subject),
         )
     state, item = row_item(symbol)
-    if item is None:
+    if state is None or item is None:
         raise KbError(
             f"{symbol.key.key} has neither homology evidence toward {CANONICAL} nor "
             f"l0 identity evidence on {layout}",
@@ -342,12 +402,12 @@ def _row(model, layout, key, omitted, variants):
         variants.get(symbol.key, ""),
         state,
         str(len(match.touching(model, symbol))),
-        item["kind"],
+        str(item["kind"]),
         note,
     )
 
 
-def _source(layout, target):
+def _source(layout: str, target: Target) -> str:
     sources = {entry.get("source") for entry in target.props.get("images", {}).values()}
     if len(sources) != 1:
         raise KbError(
@@ -356,18 +416,23 @@ def _source(layout, target):
             "belongs to one source",
             code=3,
         )
-    return sources.pop()
+    source = sources.pop()
+    if not isinstance(source, str):
+        raise KbError(f"the {FEATURE} target of {layout} has non-string source {source!r}", code=3)
+    return source
 
 
-def render_addresses(model):
+def render_addresses(model: Model) -> dict[str, str]:
     """{path: text} of the address file of every `definitions` target."""
-    found = {}
+    found: dict[str, str] = {}
     for layout, target in _targets(model):
         omitted = {
-            entry["symbol"]: entry.get("reason", INERT) for entry in target.props.get("omitted", ())
+            entry["symbol"]: str(entry.get("reason", INERT))
+            for entry in target.props.get("omitted", ())
         }
         variants = {
-            entry["symbol"]: entry.get("variant", "") for entry in target.props.get("variants", ())
+            entry["symbol"]: str(entry.get("variant", ""))
+            for entry in target.props.get("variants", ())
         }
         rows = sorted(
             (
@@ -384,7 +449,7 @@ def render_addresses(model):
     return found
 
 
-def _scalar(value):
+def _scalar(value: object) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
@@ -392,7 +457,7 @@ def _scalar(value):
     return '"' + str(value).replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
-def render_projections(model):
+def render_projections(model: Model) -> str:
     """The text of `defs/definition-projections.toml`: `[projection.<ROM>]`
     for each image of a `definitions` target, in the order of the ROM keys."""
     images = {
@@ -406,11 +471,13 @@ def render_projections(model):
     blocks = [f"schema_version = {SCHEMA_VERSION}"]
     for rom in sorted(images):
         layout, entry = images[rom]
-        values = {**entry, "addresses": address_file(entry.get("source"), layout)}
+        values = {**entry, "addresses": address_file(str(entry.get("source")), layout)}
         lines = [f"[projection.{rom}]"]
-        for key in ("source", "source_sha256", "target_sha256", "addresses", *IMAGE_KEYS[3:]):
-            if key in values:
-                lines.append(f"{key} = {_scalar(values[key])}")
+        lines.extend(
+            f"{key} = {_scalar(values[key])}"
+            for key in ("source", "source_sha256", "target_sha256", "addresses", *IMAGE_KEYS[3:])
+            if key in values
+        )
         if entry.get("note"):
             note = textwrap.fill(
                 entry["note"], COMMENT_WIDTH, break_long_words=False, break_on_hyphens=False
@@ -432,19 +499,19 @@ def render_projections(model):
     return "\n\n".join(blocks) + "\n"
 
 
-def _address(value):
-    return value if isinstance(value, int) else int(str(value), 16)
+def _address(value: object) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) else int(str(value), 16)
 
 
-def addresses(root=repo.ROOT):
+def addresses(root: Path = repo.ROOT) -> dict[str, str]:
     """{path: text} of the address file of every `definitions` target."""
-    from kb import compile
+    from kb import compile as kb_compile  # noqa: PLC0415
 
-    return render_addresses(compile.cached(root))
+    return render_addresses(kb_compile.cached(root))
 
 
-def projections(root=repo.ROOT):
+def projections(root: Path = repo.ROOT) -> str:
     """The text of `defs/definition-projections.toml` from the model."""
-    from kb import compile
+    from kb import compile as kb_compile  # noqa: PLC0415
 
-    return render_projections(compile.cached(root))
+    return render_projections(kb_compile.cached(root))

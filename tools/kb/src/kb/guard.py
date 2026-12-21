@@ -8,10 +8,16 @@ edit in every tree, an edit of a file of every projection, and a read of every
 guarded projection.
 """
 
+from __future__ import annotations
+
 import json
 from pathlib import Path
+from typing import TYPE_CHECKING, Protocol, cast
 
 from kb import project, repo
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 SETTINGS = Path(".claude/settings.json")
 CODEX_SETTINGS = Path(".codex/hooks.json")
@@ -37,10 +43,17 @@ AGY_TOOLS = (
 )
 
 
-def _registered(root, settings_path=SETTINGS):
+class _GuardInstance(Protocol):
+    trees: Sequence[str]
+    projections: Sequence[dict[str, object]]
+
+    def decide(self, tool: str, arguments: dict[str, object]) -> object: ...
+
+
+def _registered(root: Path, settings_path: Path = SETTINGS) -> set[str]:
     """The tools whose PreToolUse hooks run the guard."""
     settings = json.loads((root / settings_path).read_text(encoding="utf-8"))
-    covered = set()
+    covered: set[str] = set()
     for group in settings.get("hooks", {}).get("PreToolUse", []):
         if any(
             item.get("type") == "command"
@@ -52,12 +65,12 @@ def _registered(root, settings_path=SETTINGS):
     return covered
 
 
-def _registered_agy(root, settings_path=AGY_SETTINGS):
+def _registered_agy(root: Path, settings_path: Path = AGY_SETTINGS) -> set[str]:
     """The tools whose enabled Antigravity PreToolUse hooks run the guard."""
     settings = json.loads((root / settings_path).read_text(encoding="utf-8"))
     if not isinstance(settings, dict):
-        raise ValueError("hooks.json root must be a JSON object")
-    covered = set()
+        raise TypeError("hooks.json root must be a JSON object")
+    covered: set[str] = set()
     for spec in settings.values():
         if not isinstance(spec, dict) or spec.get("enabled", True) is False:
             continue
@@ -76,11 +89,9 @@ def _registered_agy(root, settings_path=AGY_SETTINGS):
     return covered
 
 
-def check(root=repo.ROOT):
-    """Failure lines of the `guard` check."""
-    failures = []
-    files = project.tracked(root)
-    configs = (
+def _check_settings(root: Path, files: Sequence[str]) -> list[str]:
+    failures: list[str] = []
+    configs: tuple[tuple[Path, tuple[str, ...], Callable[[Path, Path], set[str]]], ...] = (
         (SETTINGS, TOOLS, _registered),
         (CODEX_SETTINGS, CODEX_TOOLS, _registered),
         (AGY_SETTINGS, AGY_TOOLS, _registered_agy),
@@ -93,7 +104,7 @@ def check(root=repo.ROOT):
         try:
             registered = reader(root, settings)
             missing = [tool for tool in tools if tool not in registered]
-        except (OSError, ValueError) as error:
+        except (OSError, ValueError, TypeError) as error:
             missing = list(tools)
             failures.append(f"{settings.as_posix()}: {error}")
         if missing:
@@ -101,27 +112,37 @@ def check(root=repo.ROOT):
                 f"{settings.as_posix()}: PreToolUse does not run {HOOK.as_posix()} "
                 f"before {', '.join(missing)} (fix: add them to the matcher)"
             )
-    guard = project.hook.Guard(root)
+    return failures
+
+
+def _check_ignore(
+    root: Path,
+    guard: _GuardInstance,
+    guarded: list[dict[str, object]],
+) -> list[str]:
     ignored = {
         line.strip()
         for line in (root / IGNORE).read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.startswith("#")
     }
-    guarded = [entry for entry in guard.projections if entry.get("read") == "guarded"]
     wanted = [f"/{tree}/" for tree in guard.trees]
-    wanted += [
+    wanted.extend(
         f"/{option}"
         for entry in guarded
-        for option in project.hook.expand(project.split(entry["path"])[0])
+        for option in project.hook.expand(project.split(str(entry["path"]))[0])
+    )
+    return [
+        f"{IGNORE.as_posix()}: {line} is not listed (fix: uv run kb project .ignore)"
+        for line in wanted
+        if line not in ignored
     ]
-    for line in wanted:
-        if line not in ignored:
-            failures.append(
-                f"{IGNORE.as_posix()}: {line} is not listed (fix: uv run kb project .ignore)"
-            )
+
+
+def _check_trees(root: Path, guard: _GuardInstance, files: Sequence[str]) -> list[str]:
+    failures: list[str] = []
     for tree in guard.trees:
         sample = next((name for name in files if name.startswith(tree + "/")), f"{tree}/x")
-        for tool, arguments in (
+        checks: tuple[tuple[str, dict[str, object]], ...] = (
             ("Read", {"file_path": str(root / sample)}),
             ("Edit", {"file_path": str(root / sample)}),
             (
@@ -131,54 +152,69 @@ def check(root=repo.ROOT):
             ("read_file", {"Path": str(root / sample)}),
             ("edit_file", {"Path": str(root / sample), "Target": "", "Replacement": ""}),
             ("write_file", {"Path": str(root / sample), "Content": ""}),
-        ):
-            if guard.decide(tool, arguments) is None:
-                failures.append(
-                    f"{HOOK.as_posix()}: {tool} of {sample} passes the guard of "
-                    f"{tree}/ (fix: [guard] trees of tools/kb/config.toml)"
-                )
+        )
+        failures.extend(
+            f"{HOOK.as_posix()}: {tool} of {sample} passes the guard of "
+            f"{tree}/ (fix: [guard] trees of tools/kb/config.toml)"
+            for tool, arguments in checks
+            if guard.decide(tool, arguments) is None
+        )
+    return failures
+
+
+def _check_projections(
+    root: Path,
+    guard: _GuardInstance,
+    files: Sequence[str],
+    guarded: list[dict[str, object]],
+) -> list[str]:
+    failures: list[str] = []
+    fix = project.PATH.as_posix()
     for entry in guard.projections:
-        file, section = project.split(entry["path"])
+        entry_path = str(entry["path"])
+        file, section = project.split(entry_path)
         sample = next((name for name in files if project.matches(file, name)), None)
         if sample is None:
             continue
-        edit = {"file_path": str(root / sample)}
-        agy_edit = {"Path": str(root / sample), "Target": "", "Replacement": ""}
+        edit: dict[str, object] = {"file_path": str(root / sample)}
+        agy_edit: dict[str, object] = {"Path": str(root / sample), "Target": "", "Replacement": ""}
         if section:
             text = (root / sample).read_text(encoding="utf-8")
             span = project.section_span(text, section)
             snippet = text[span[0] : span[1]] if span else ""
             edit.update(old_string=snippet, new_string="")
             agy_edit["Target"] = snippet
-        if guard.decide("Edit", edit) is None:
-            failures.append(
-                f"{HOOK.as_posix()}: an edit of {entry['path']} passes the guard "
-                f"(fix: {project.PATH.as_posix()})"
+        patch = f"*** Begin Patch\n*** Delete File: {sample}\n*** End Patch\n"
+        probes: list[tuple[str, str, dict[str, object]]] = [
+            ("an edit", "Edit", edit),
+            ("edit_file", "edit_file", agy_edit),
+            ("write_file", "write_file", {"Path": str(root / sample), "Content": ""}),
+            ("apply_patch", "apply_patch", {"command": patch}),
+        ]
+        if entry in guarded:
+            probes.extend(
+                (
+                    ("a read of guarded", "Read", {"file_path": str(root / sample)}),
+                    ("read_file of guarded", "read_file", {"Path": str(root / sample)}),
+                )
             )
-        if guard.decide("edit_file", agy_edit) is None:
-            failures.append(
-                f"{HOOK.as_posix()}: edit_file of {entry['path']} passes the guard "
-                f"(fix: {project.PATH.as_posix()})"
-            )
-        if guard.decide("write_file", {"Path": str(root / sample), "Content": ""}) is None:
-            failures.append(
-                f"{HOOK.as_posix()}: write_file of {entry['path']} passes the guard "
-                f"(fix: {project.PATH.as_posix()})"
-            )
-        patch = "*** Begin Patch\n" + f"*** Delete File: {sample}\n*** End Patch\n"
-        if guard.decide("apply_patch", {"command": patch}) is None:
-            failures.append(
-                f"{HOOK.as_posix()}: apply_patch of {entry['path']} passes the "
-                f"guard (fix: {project.PATH.as_posix()})"
-            )
-        if entry in guarded and guard.decide("Read", {"file_path": str(root / sample)}) is None:
-            failures.append(
-                f"{HOOK.as_posix()}: a read of guarded {entry['path']} passes the "
-                f"guard (fix: {project.PATH.as_posix()})"
-            )
-        if entry in guarded and guard.decide("read_file", {"Path": str(root / sample)}) is None:
-            failures.append(
-                f"{HOOK.as_posix()}: read_file of guarded {entry['path']} passes the "
-                f"guard (fix: {project.PATH.as_posix()})"
-            )
+        for label, tool, arguments in probes:
+            if guard.decide(tool, arguments) is None:
+                qualifier = (
+                    f"{label} {entry_path}" if "guarded" in label else f"{label} of {entry_path}"
+                )
+                failures.append(f"{HOOK.as_posix()}: {qualifier} passes the guard (fix: {fix})")
     return failures
+
+
+def check(root: Path = repo.ROOT) -> list[str]:
+    """Failure lines of the `guard` check."""
+    files = project.tracked(root)
+    guard = cast("_GuardInstance", project.hook.Guard(root))
+    guarded = [entry for entry in guard.projections if entry.get("read") == "guarded"]
+    return [
+        *_check_settings(root, files),
+        *_check_ignore(root, guard, guarded),
+        *_check_trees(root, guard, files),
+        *_check_projections(root, guard, files, guarded),
+    ]

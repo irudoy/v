@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import csv
 import struct
-from collections.abc import Iterable, Iterator
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kb import repo, sh2
 from kb._l0_store_ranges import (
@@ -24,8 +25,43 @@ from kb._l0_store_ranges import (
     resolve_image_bytes,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator
 
-def _extract_raw_ref_quad(row) -> tuple[int, int, int, str]:
+RangesMap = dict[int, tuple[tuple[int, int], ...]]
+RefSortKey = tuple[str, str, int, str, str, int, str, str]
+
+
+@dataclass(frozen=True)
+class _OpcodeContext:
+    mn_table: tuple[str, ...]
+    mn_delay_table: tuple[str, ...]
+    width_table: bytes
+    delayed_table: bytes
+    synth_kind: bytes
+    synth_disp: tuple[int, ...]
+
+
+@dataclass(frozen=True)
+class _SynthOptions:
+    include_pool_reads: bool
+    include_flow_refs: bool
+    need_ordinal: bool
+
+
+def _load_opcodes() -> _OpcodeContext:
+    return _OpcodeContext(*_opcode_tables())
+
+
+def _parse_addr_value(value: object, context: str) -> int:
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    if isinstance(value, str):
+        return _parse_addr(value, context)
+    raise L0StoreError(f"{context}: invalid address value {value!r}")
+
+
+def _extract_raw_ref_quad(row: object) -> tuple[int, int, int, str]:
     if isinstance(row, Reference):
         return (
             _parse_addr(row.func_addr, "reference.func_addr"),
@@ -43,13 +79,15 @@ def _extract_raw_ref_quad(row) -> tuple[int, int, int, str]:
             raise L0StoreError(f"reference dict missing required key {error}") from error
         if not isinstance(rt, str):
             raise L0StoreError(f"invalid ref_type {rt!r}")
+        if not isinstance(fa_s, str) or not isinstance(ia_s, str) or not isinstance(ra_s, str):
+            raise L0StoreError("reference dict addresses must be strings")
         return (
             _parse_addr(fa_s, "reference.func_addr"),
             _parse_addr(ia_s, "reference.ins_addr"),
             _parse_addr(ra_s, "reference.ref_addr"),
             rt,
         )
-    if isinstance(row, (tuple, list)):
+    if isinstance(row, tuple | list):
         if len(row) == 8:
             fa, ia, _ord, _mn, ra, _w, _val, rt = row
         elif len(row) == 4:
@@ -59,17 +97,17 @@ def _extract_raw_ref_quad(row) -> tuple[int, int, int, str]:
         if not isinstance(rt, str):
             raise L0StoreError(f"invalid ref_type {rt!r}")
         return (
-            fa if isinstance(fa, int) else _parse_addr(fa, "reference.func_addr"),
-            ia if isinstance(ia, int) else _parse_addr(ia, "reference.ins_addr"),
-            ra if isinstance(ra, int) else _parse_addr(ra, "reference.ref_addr"),
+            _parse_addr_value(fa, "reference.func_addr"),
+            _parse_addr_value(ia, "reference.ins_addr"),
+            _parse_addr_value(ra, "reference.ref_addr"),
             rt,
         )
     raise L0StoreError(f"unsupported reference row type {type(row).__name__}")
 
 
 def compact_references(
-    raw_rows: Iterable,
-    ranges: dict[int, tuple[tuple[int, int], ...]],
+    raw_rows: Iterable[object],
+    ranges: RangesMap,
     image_data: bytes,
 ) -> list[tuple[str, str, str, str]]:
     """Compact full instruction references to 4 columns with lossless `-<type>` tombstones.
@@ -95,8 +133,7 @@ def compact_references(
                 synth = _synthesized_ref(word, pc, data_len)
                 if synth is not None:
                     expected[(fa, pc)] = synth
-                step = _step_at(image_data, pc, end)
-                pc += step
+                pc += _step_at(image_data, pc, end)
 
     seen: set[tuple[int, int]] = set()
     kept: set[tuple[str, str, str, str]] = set()
@@ -120,7 +157,7 @@ def compact_references(
     return sorted(kept)
 
 
-def _reference_sort_key(ref: Reference):
+def _reference_sort_key(ref: Reference) -> RefSortKey:
     # 8-char lowercase hex strings sort identically to uint32 values.
     return (
         ref.func_addr,
@@ -135,176 +172,189 @@ def _reference_sort_key(ref: Reference):
 
 
 def _build_ref_fast(
-    fa_s: str,
-    ia_s: str,
-    ia: int,
-    ra_s: str,
-    ra: int,
-    rt: str,
+    quad: tuple[int, int, int, str],
     image_data: bytes,
-    data_len: int,
+    opcodes: _OpcodeContext,
+    *,
     is_delay: bool,
     ordinal: int | None,
-    mn_table: tuple[str, ...],
-    mn_delay_table: tuple[str, ...],
-    width_table: bytes,
 ) -> Reference:
+    fa, ia, ra, rt = quad
+    data_len = len(image_data)
     if ia < 0 or ia + 2 > data_len:
         raise L0StoreError(f"reference ins_addr {ia:08x} exceeds image size 0x{data_len:x}")
     word = (image_data[ia] << 8) | image_data[ia + 1]
-    mn = mn_delay_table[word] if is_delay else mn_table[word]
-    if ra < ROM_HI:
-        width = width_table[word]
-        if width and ra + width <= data_len:
-            value_hex = image_data[ra : ra + width].hex()
-        else:
-            width = 0
-            value_hex = ""
+    mn = opcodes.mn_delay_table[word] if is_delay else opcodes.mn_table[word]
+    width = opcodes.width_table[word] if ra < ROM_HI else 0
+    if width and ra + width <= data_len:
+        value_hex = image_data[ra : ra + width].hex()
     else:
         width = 0
         value_hex = ""
     return Reference(
-        func_addr=fa_s,
-        ins_addr=ia_s,
+        func_addr=f"{fa:08x}",
+        ins_addr=f"{ia:08x}",
         ordinal=ordinal,
         mnemonic=mn,
-        ref_addr=ra_s,
+        ref_addr=f"{ra:08x}",
         width=width,
         value_hex=value_hex,
         ref_type=rt,
     )
 
 
+@dataclass(frozen=True)
+class _SpanSynthCtx:
+    fa: int
+    fa_s: str
+    image_data: bytes
+    suppressed: set[tuple[int, int, int, str]]
+    opcodes: _OpcodeContext
+
+
+def _synth_pool_ref(
+    ctx: _SpanSynthCtx,
+    insn: tuple[int, int, int],
+    *,
+    ordinal: int | None,
+    prev_delayed: bool,
+) -> Reference | None:
+    kind, pc, word = insn
+    data_len = len(ctx.image_data)
+    size = 2 if kind == 1 else 4
+    base_pc = pc if kind == 1 else (pc & ~3)
+    target = (base_pc + ctx.opcodes.synth_disp[word]) & sh2.MASK
+    if (
+        target >= ROM_HI
+        or target + size > data_len
+        or (ctx.fa, pc, target, "read") in ctx.suppressed
+    ):
+        return None
+    mn = ctx.opcodes.mn_delay_table[word] if prev_delayed else ctx.opcodes.mn_table[word]
+    return Reference(
+        ctx.fa_s,
+        f"{pc:08x}",
+        ordinal,
+        mn,
+        f"{target:08x}",
+        size,
+        ctx.image_data[target : target + size].hex(),
+        "read",
+    )
+
+
+def _synth_flow_ref(
+    ctx: _SpanSynthCtx,
+    insn: tuple[int, int, int],
+    *,
+    ordinal: int | None,
+    prev_delayed: bool,
+) -> Reference | None:
+    kind, pc, word = insn
+    target = (pc + ctx.opcodes.synth_disp[word]) & sh2.MASK
+    if target >= ROM_HI or target >= len(ctx.image_data):
+        return None
+    rt = (
+        "conditional_jump"
+        if kind == 3
+        else ("unconditional_jump" if kind == 4 else "unconditional_call")
+    )
+    if (ctx.fa, pc, target, rt) in ctx.suppressed:
+        return None
+    mn = ctx.opcodes.mn_delay_table[word] if prev_delayed else ctx.opcodes.mn_table[word]
+    return Reference(ctx.fa_s, f"{pc:08x}", ordinal, mn, f"{target:08x}", 0, "", rt)
+
+
+def _is_four_byte_kind(kind: int, idx: int, words: tuple[int, ...]) -> bool:
+    if kind == 6:
+        return True
+    if idx + 1 >= len(words):
+        return False
+    nxt_top = words[idx + 1] >> 12
+    return (kind == 7 and nxt_top <= 0x9) or (kind == 8 and nxt_top in sh2.SH2A_BIT_SUBOPS)
+
+
+def _iter_span_synthesized_refs(
+    fa: int,
+    span: tuple[int, int],
+    ordinal: int,
+    image_data: bytes,
+    ctx: tuple[_RangeIndex, set[tuple[int, int, int, str]], _OpcodeContext, _SynthOptions],
+) -> tuple[list[Reference], int]:
+    range_index, suppressed, opcodes, options = ctx
+    start, length = span
+    span_ctx = _SpanSynthCtx(fa, f"{fa:08x}", image_data, suppressed, opcodes)
+    words = struct.unpack_from(f">{length >> 1}H", image_data, start)
+    prev_delayed = range_index.is_delay_slot(start, image_data, opcodes.delayed_table, fa)
+    skip_next = False
+    pc = start
+    emitted: list[Reference] = []
+    for idx, word in enumerate(words):
+        if skip_next:
+            skip_next = False
+            pc += 2
+            continue
+        kind = opcodes.synth_kind[word]
+        if kind >= 6:
+            skip_next = _is_four_byte_kind(kind, idx, words)
+            prev_delayed = False
+            pc += 2
+            ordinal += 1
+            continue
+        ref_ord = ordinal if options.need_ordinal else None
+        if kind in (1, 2) and options.include_pool_reads:
+            ref = _synth_pool_ref(
+                span_ctx, (kind, pc, word), ordinal=ref_ord, prev_delayed=prev_delayed
+            )
+            if ref is not None:
+                emitted.append(ref)
+        elif kind >= 3 and options.include_flow_refs:
+            ref = _synth_flow_ref(
+                span_ctx, (kind, pc, word), ordinal=ref_ord, prev_delayed=prev_delayed
+            )
+            if ref is not None:
+                emitted.append(ref)
+        prev_delayed = bool(opcodes.delayed_table[word])
+        pc += 2
+        ordinal += 1
+    return emitted, ordinal
+
+
 def _iter_synthesized_refs(
-    ranges: dict[int, tuple[tuple[int, int], ...]],
+    ranges: RangesMap,
     image_data: bytes,
     range_index: _RangeIndex,
     suppressed: set[tuple[int, int, int, str]],
-    *,
-    include_pool_reads: bool,
-    include_flow_refs: bool,
-    need_ordinal: bool,
-    mn_table: tuple[str, ...],
-    mn_delay_table: tuple[str, ...],
-    width_table: bytes,
-    delayed_table: bytes,
-    synth_kind: bytes,
-    synth_disp: tuple[int, ...],
+    options: _SynthOptions,
 ) -> Iterator[Reference]:
-    data_len = len(image_data)
-    unpack_from = struct.unpack_from
-    ref_cls = Reference
-    mask = sh2.MASK
-    rom_hi = ROM_HI
-    has_suppressed = bool(suppressed)
-    sh2a_bit_subops = sh2.SH2A_BIT_SUBOPS
+    opcodes = _load_opcodes()
+    ctx = (range_index, suppressed, opcodes, options)
     for fa, spans in ranges.items():
-        fa_s = f"{fa:08x}"
+        ordinal = 0
+        for span in spans:
+            emitted, ordinal = _iter_span_synthesized_refs(fa, span, ordinal, image_data, ctx)
+            yield from emitted
+
+
+def _build_func_ordinals(ranges: RangesMap, image_data: bytes) -> dict[int, dict[int, int]]:
+    func_ord: dict[int, dict[int, int]] = {}
+    for fa, spans in ranges.items():
+        ord_map: dict[int, int] = {}
         ordinal = 0
         for start, length in spans:
-            words = unpack_from(f">{length >> 1}H", image_data, start)
-            n_words = len(words)
-            prev_delayed = range_index.is_delay_slot(start, image_data, delayed_table, fa)
-            skip_next = False
+            end = start + length
             pc = start
-            for idx, word in enumerate(words):
-                if skip_next:
-                    skip_next = False
-                    pc += 2
-                    continue
-                kind = synth_kind[word]
-                if kind:
-                    if kind == 6:
-                        skip_next = True
-                        prev_delayed = False
-                        pc += 2
-                        ordinal += 1
-                        continue
-                    if kind >= 7:
-                        if idx + 1 < n_words:
-                            nxt_top = words[idx + 1] >> 12
-                            if (kind == 7 and nxt_top <= 0x9) or (
-                                kind == 8 and nxt_top in sh2a_bit_subops
-                            ):
-                                skip_next = True
-                                prev_delayed = False
-                                pc += 2
-                                ordinal += 1
-                                continue
-                        prev_delayed = False
-                        pc += 2
-                        ordinal += 1
-                        continue
-                    if kind <= 2:
-                        if include_pool_reads:
-                            if kind == 1:
-                                target = (pc + synth_disp[word]) & mask
-                                if target < rom_hi and target + 2 <= data_len:
-                                    if (
-                                        not has_suppressed
-                                        or (fa, pc, target, "read") not in suppressed
-                                    ):
-                                        mn = (
-                                            mn_delay_table[word] if prev_delayed else mn_table[word]
-                                        )
-                                        yield ref_cls(
-                                            fa_s,
-                                            f"{pc:08x}",
-                                            ordinal if need_ordinal else None,
-                                            mn,
-                                            f"{target:08x}",
-                                            2,
-                                            image_data[target : target + 2].hex(),
-                                            "read",
-                                        )
-                            else:
-                                target = ((pc & ~3) + synth_disp[word]) & mask
-                                if target < rom_hi and target + 4 <= data_len:
-                                    if (
-                                        not has_suppressed
-                                        or (fa, pc, target, "read") not in suppressed
-                                    ):
-                                        mn = (
-                                            mn_delay_table[word] if prev_delayed else mn_table[word]
-                                        )
-                                        yield ref_cls(
-                                            fa_s,
-                                            f"{pc:08x}",
-                                            ordinal if need_ordinal else None,
-                                            mn,
-                                            f"{target:08x}",
-                                            4,
-                                            image_data[target : target + 4].hex(),
-                                            "read",
-                                        )
-                    elif include_flow_refs:
-                        target = (pc + synth_disp[word]) & mask
-                        if target < rom_hi and target < data_len:
-                            rt = (
-                                "conditional_jump"
-                                if kind == 3
-                                else ("unconditional_jump" if kind == 4 else "unconditional_call")
-                            )
-                            if not has_suppressed or (fa, pc, target, rt) not in suppressed:
-                                mn = mn_delay_table[word] if prev_delayed else mn_table[word]
-                                yield ref_cls(
-                                    fa_s,
-                                    f"{pc:08x}",
-                                    ordinal if need_ordinal else None,
-                                    mn,
-                                    f"{target:08x}",
-                                    0,
-                                    "",
-                                    rt,
-                                )
-                prev_delayed = bool(delayed_table[word])
-                pc += 2
+            while pc < end:
+                ord_map[pc] = ordinal
+                pc += _step_at(image_data, pc, end)
                 ordinal += 1
+        func_ord[fa] = ord_map
+    return func_ord
 
 
-def expand_references_4col(
-    compacted_rows: Iterable,
-    ranges: dict[int, tuple[tuple[int, int], ...]],
+def expand_references_4col(  # noqa: PLR0913
+    compacted_rows: Iterable[object],
+    ranges: RangesMap,
     image_data: bytes,
     *,
     need_ordinal: bool = True,
@@ -312,24 +362,10 @@ def expand_references_4col(
     include_flow_refs: bool = True,
 ) -> tuple[Reference, ...]:
     """Expand 4-column compacted references back into sorted 8-column `Reference` rows."""
-    data_len = len(image_data)
-    _validate_ranges_bounds(ranges, data_len)
-    mn_table, mn_delay_table, width_table, delayed_table, synth_kind, synth_disp = _opcode_tables()
+    _validate_ranges_bounds(ranges, len(image_data))
+    opcodes = _load_opcodes()
     range_index = _RangeIndex(ranges)
-
-    func_ord: dict[int, dict[int, int]] = {}
-    if need_ordinal:
-        for fa, spans in ranges.items():
-            ord_map: dict[int, int] = {}
-            ordinal = 0
-            for start, length in spans:
-                end = start + length
-                pc = start
-                while pc < end:
-                    ord_map[pc] = ordinal
-                    pc += _step_at(image_data, pc, end)
-                    ordinal += 1
-            func_ord[fa] = ord_map
+    func_ord = _build_func_ordinals(ranges, image_data) if need_ordinal else {}
 
     suppressed: set[tuple[int, int, int, str]] = set()
     rebuilt: set[Reference] = set()
@@ -350,52 +386,100 @@ def expand_references_4col(
                     f"reference ins_addr {ia:08x} is outside body of function {fa:08x}"
                 )
             ordinal = ord_map[ia]
-        is_delay = range_index.is_delay_slot(ia, image_data, delayed_table, fa)
+        is_delay = range_index.is_delay_slot(ia, image_data, opcodes.delayed_table, fa)
         rebuilt.add(
             _build_ref_fast(
-                f"{fa:08x}",
-                f"{ia:08x}",
-                ia,
-                f"{ra:08x}",
-                ra,
-                rt,
-                image_data,
-                data_len,
-                is_delay,
-                ordinal,
-                mn_table,
-                mn_delay_table,
-                width_table,
+                (fa, ia, ra, rt), image_data, opcodes, is_delay=is_delay, ordinal=ordinal
             )
         )
 
     if include_pool_reads or include_flow_refs:
-        rebuilt.update(
-            _iter_synthesized_refs(
-                ranges,
-                image_data,
-                range_index,
-                suppressed,
-                include_pool_reads=include_pool_reads,
-                include_flow_refs=include_flow_refs,
-                need_ordinal=need_ordinal,
-                mn_table=mn_table,
-                mn_delay_table=mn_delay_table,
-                width_table=width_table,
-                delayed_table=delayed_table,
-                synth_kind=synth_kind,
-                synth_disp=synth_disp,
-            )
+        options = _SynthOptions(
+            include_pool_reads=include_pool_reads,
+            include_flow_refs=include_flow_refs,
+            need_ordinal=need_ordinal,
         )
+        rebuilt.update(_iter_synthesized_refs(ranges, image_data, range_index, suppressed, options))
 
     return tuple(sorted(rebuilt, key=_reference_sort_key))
 
 
-def iter_references_from_dir(
+def _read_raw_v2_rows(
+    reader: Iterator[list[str]], ref_path: Path
+) -> list[tuple[int, int, int, str]]:
+    raw_v2: list[tuple[int, int, int, str]] = []
+    try:
+        for row_num, raw in enumerate(reader, 2):
+            context = f"{ref_path}:{row_num}"
+            if len(raw) != 4:
+                raise L0StoreError(f"{context}: expected 4 columns, got {len(raw)}")
+            fa = _parse_addr(raw[0], context)
+            ia = _parse_addr(raw[1], context)
+            ra = _parse_addr(raw[2], context)
+            rt = raw[3]
+            if not rt:
+                raise L0StoreError(f"{context}: empty ref_type")
+            raw_v2.append((fa, ia, ra, rt))
+    except (OSError, UnicodeDecodeError, csv.Error) as error:
+        raise L0StoreError(f"{ref_path}: error reading v2 references") from error
+    return raw_v2
+
+
+def _parse_stream_row(raw: list[str], ref_path: Path, row_num: int) -> tuple[int, int, int, str]:
+    if len(raw) != 4:
+        raise L0StoreError(f"{ref_path}:{row_num}: expected 4 columns, got {len(raw)}")
+    fa_s, ia_s, ra_s, rt = raw
+    if len(fa_s) != 8 or len(ia_s) != 8 or len(ra_s) != 8 or not rt:
+        raise L0StoreError(f"{ref_path}:{row_num}: malformed v2 reference row")
+    try:
+        fa = int(fa_s, 16)
+        ia = int(ia_s, 16)
+        ra = int(ra_s, 16)
+    except ValueError as error:
+        raise L0StoreError(
+            f"{ref_path}:{row_num}: invalid hex address in v2 reference row"
+        ) from error
+    if f"{fa:08x}" != fa_s or f"{ia:08x}" != ia_s or f"{ra:08x}" != ra_s:
+        raise L0StoreError(f"{ref_path}:{row_num}: non-canonical hex address in v2 reference row")
+    return fa, ia, ra, rt
+
+
+def _stream_explicit_v2_rows(
+    reader: Iterator[list[str]],
+    ref_path: Path,
+    img: bytes,
+    range_index: _RangeIndex,
+    suppressed: set[tuple[int, int, int, str]],
+) -> Iterator[Reference]:
+    opcodes = _load_opcodes()
+    data_len = len(img)
+    try:
+        for row_num, raw in enumerate(reader, 2):
+            fa, ia, ra, rt = _parse_stream_row(raw, ref_path, row_num)
+            if rt[0] == "-":
+                if len(rt) == 1:
+                    raise L0StoreError(f"{ref_path}:{row_num}: invalid tombstone {rt!r}")
+                suppressed.add((fa, ia, ra, rt[1:]))
+                continue
+            if ia + 2 > data_len:
+                raise L0StoreError(
+                    f"{ref_path}:{row_num}: ins_addr {ia:08x} exceeds image size 0x{data_len:x}"
+                )
+            is_delay = (
+                ia >= 2
+                and bool(opcodes.delayed_table[(img[ia - 2] << 8) | img[ia - 1]])
+                and range_index.contains_insn(ia - 2, img, fa)
+            )
+            yield _build_ref_fast((fa, ia, ra, rt), img, opcodes, is_delay=is_delay, ordinal=None)
+    except (OSError, UnicodeDecodeError, csv.Error) as error:
+        raise L0StoreError(f"{ref_path}: error reading v2 references") from error
+
+
+def iter_references_from_dir(  # noqa: PLR0913
     export_dir: str | Path,
     *,
     data: bytes | None = None,
-    ranges: dict[int, tuple[tuple[int, int], ...]] | None = None,
+    ranges: RangesMap | None = None,
     need_ordinal: bool = False,
     include_pool_reads: bool = True,
     include_flow_refs: bool = True,
@@ -425,25 +509,10 @@ def iter_references_from_dir(
 
         img = data if data is not None else resolve_image_bytes(export_dir, root)
         rng = ranges if ranges is not None else read_ranges(export_dir)
-        data_len = len(img)
-        _validate_ranges_bounds(rng, data_len, str(export_dir))
+        _validate_ranges_bounds(rng, len(img), str(export_dir))
 
         if sorted_output or need_ordinal:
-            raw_v2: list[tuple[int, int, int, str]] = []
-            try:
-                for row_num, raw in enumerate(reader, 2):
-                    context = f"{ref_path}:{row_num}"
-                    if len(raw) != 4:
-                        raise L0StoreError(f"{context}: expected 4 columns, got {len(raw)}")
-                    fa = _parse_addr(raw[0], context)
-                    ia = _parse_addr(raw[1], context)
-                    ra = _parse_addr(raw[2], context)
-                    rt = raw[3]
-                    if not rt:
-                        raise L0StoreError(f"{context}: empty ref_type")
-                    raw_v2.append((fa, ia, ra, rt))
-            except (OSError, UnicodeDecodeError, csv.Error) as error:
-                raise L0StoreError(f"{ref_path}: error reading v2 references") from error
+            raw_v2 = _read_raw_v2_rows(reader, ref_path)
             yield from expand_references_4col(
                 raw_v2,
                 rng,
@@ -454,95 +523,27 @@ def iter_references_from_dir(
             )
             return
 
-        # True streaming path (`sorted_output=False`, `need_ordinal=False`):
-        # single pass over CSV yielding explicit rows directly, holding only tombstones,
-        # followed by a single pass over ranges yielding unsuppressed synthesized rows.
-        mn_table, mn_delay_table, width_table, delayed_table, synth_kind, synth_disp = (
-            _opcode_tables()
-        )
         range_index = _RangeIndex(rng)
-        contains_insn = range_index.contains_insn
         suppressed: set[tuple[int, int, int, str]] = set()
-        ref_cls = Reference
-        rom_hi = ROM_HI
-        try:
-            for row_num, raw in enumerate(reader, 2):
-                if len(raw) != 4:
-                    raise L0StoreError(f"{ref_path}:{row_num}: expected 4 columns, got {len(raw)}")
-                fa_s, ia_s, ra_s, rt = raw
-                if len(fa_s) != 8 or len(ia_s) != 8 or len(ra_s) != 8 or not rt:
-                    raise L0StoreError(f"{ref_path}:{row_num}: malformed v2 reference row")
-                try:
-                    fa = int(fa_s, 16)
-                    ia = int(ia_s, 16)
-                    ra = int(ra_s, 16)
-                except ValueError as error:
-                    raise L0StoreError(
-                        f"{ref_path}:{row_num}: invalid hex address in v2 reference row"
-                    ) from error
-                if f"{fa:08x}" != fa_s or f"{ia:08x}" != ia_s or f"{ra:08x}" != ra_s:
-                    raise L0StoreError(
-                        f"{ref_path}:{row_num}: non-canonical hex address in v2 reference row"
-                    )
-                if rt[0] == "-":
-                    if len(rt) == 1:
-                        raise L0StoreError(f"{ref_path}:{row_num}: invalid tombstone {rt!r}")
-                    suppressed.add((fa, ia, ra, rt[1:]))
-                    continue
-                if ia + 2 > data_len:
-                    raise L0StoreError(
-                        f"{ref_path}:{row_num}: ins_addr {ia:08x} exceeds image size 0x{data_len:x}"
-                    )
-                word = (img[ia] << 8) | img[ia + 1]
-                if (
-                    ia >= 2
-                    and delayed_table[(img[ia - 2] << 8) | img[ia - 1]]
-                    and contains_insn(ia - 2, img, fa)
-                ):
-                    mn = mn_delay_table[word]
-                else:
-                    mn = mn_table[word]
-                if ra < rom_hi:
-                    w = width_table[word]
-                    if w and ra + w <= data_len:
-                        val = img[ra : ra + w].hex()
-                    else:
-                        w = 0
-                        val = ""
-                else:
-                    w = 0
-                    val = ""
-                yield ref_cls(fa_s, ia_s, None, mn, ra_s, w, val, rt)
-        except (OSError, UnicodeDecodeError, csv.Error) as error:
-            raise L0StoreError(f"{ref_path}: error reading v2 references") from error
-
+        yield from _stream_explicit_v2_rows(reader, ref_path, img, range_index, suppressed)
         if include_pool_reads or include_flow_refs:
-            yield from _iter_synthesized_refs(
-                rng,
-                img,
-                range_index,
-                suppressed,
+            options = _SynthOptions(
                 include_pool_reads=include_pool_reads,
                 include_flow_refs=include_flow_refs,
                 need_ordinal=False,
-                mn_table=mn_table,
-                mn_delay_table=mn_delay_table,
-                width_table=width_table,
-                delayed_table=delayed_table,
-                synth_kind=synth_kind,
-                synth_disp=synth_disp,
             )
+            yield from _iter_synthesized_refs(rng, img, range_index, suppressed, options)
 
 
 _iter_references_from_dir = iter_references_from_dir
 
 
-def iter_references(
+def iter_references(  # noqa: PLR0913
     layout_id: str,
     root: str | Path = repo.ROOT,
     *,
     data: bytes | None = None,
-    ranges: dict[int, tuple[tuple[int, int], ...]] | None = None,
+    ranges: RangesMap | None = None,
     need_ordinal: bool = False,
     include_pool_reads: bool = True,
     include_flow_refs: bool = True,
@@ -564,7 +565,7 @@ def iter_references(
     )
 
 
-def read_references(
+def read_references(  # noqa: PLR0913
     export_dir: str | Path,
     image_data: bytes | None = None,
     root: str | Path = repo.ROOT,
@@ -588,9 +589,58 @@ def read_references(
     )
 
 
+def _check_compact_synth(
+    raw: tuple[str, str, str, str],
+    ia: int,
+    ra: int,
+    image_data: bytes,
+    context: str,
+) -> str | None:
+    fa_s, ia_s, ra_s, rt = raw
+    word = (image_data[ia] << 8) | image_data[ia + 1]
+    synth = _synthesized_ref(word, ia, len(image_data))
+    if rt[0] == "-":
+        base_rt = rt[1:]
+        if not base_rt or synth is None or synth[0] != ra or synth[1] != base_rt:
+            return f"{context}: invalid tombstone {rt!r} at {fa_s}:{ia_s} -> {ra_s}"
+    elif synth is not None and synth[0] == ra and synth[1] == rt:
+        return f"{context}: unelided trivial {rt} reference at {fa_s}:{ia_s} -> {ra_s}"
+    return None
+
+
+def _check_compact_row(
+    raw: list[str],
+    context: str,
+    seen: set[tuple[int, int, int, str]],
+    range_index: _RangeIndex,
+    image_data: bytes,
+) -> str | None:
+    if len(raw) != 4:
+        return f"{context}: expected 4 columns, got {len(raw)}"
+    fa_s, ia_s, ra_s, rt = raw
+    if (
+        not _ADDR_RE.fullmatch(fa_s)
+        or not _ADDR_RE.fullmatch(ia_s)
+        or not _ADDR_RE.fullmatch(ra_s)
+        or not rt
+    ):
+        return f"{context}: malformed v2 reference row"
+    fa, ia, ra = int(fa_s, 16), int(ia_s, 16), int(ra_s, 16)
+    key = (fa, ia, ra, rt)
+    if key in seen:
+        return f"{context}: duplicate reference row {fa_s}:{ia_s} -> {ra_s} ({rt})"
+    seen.add(key)
+    data_len = len(image_data)
+    if ia + 2 > data_len:
+        return f"{context}: ins_addr {ia_s} exceeds image size 0x{data_len:x}"
+    if not range_index.contains_func_insn(fa, ia, image_data):
+        return f"{context}: ins_addr {ia_s} is outside body of function {fa_s}"
+    return _check_compact_synth((fa_s, ia_s, ra_s, rt), ia, ra, image_data, context)
+
+
 def check_compact_references(
     export_dir: str | Path,
-    ranges: dict[int, tuple[tuple[int, int], ...]],
+    ranges: RangesMap,
     image_data: bytes,
     *,
     limit: int = 10,
@@ -607,18 +657,10 @@ def check_compact_references(
     """
     export_dir = Path(export_dir)
     ref_path = export_dir / "function_references.csv"
-    data_len = len(image_data)
-    _validate_ranges_bounds(ranges, data_len, str(export_dir))
+    _validate_ranges_bounds(ranges, len(image_data), str(export_dir))
     range_index = _RangeIndex(ranges)
     errors: list[str] = []
     extra_errors = 0
-
-    def record(message: str) -> None:
-        nonlocal extra_errors
-        if len(errors) < limit:
-            errors.append(message)
-        else:
-            extra_errors += 1
 
     try:
         seen: set[tuple[int, int, int, str]] = set()
@@ -628,41 +670,14 @@ def check_compact_references(
             if header is None or tuple(header) != REFERENCE_FIELDS_V2:
                 return [f"{ref_path}: header {header!r}; expected {list(REFERENCE_FIELDS_V2)}"]
             for row_num, raw in enumerate(reader, 2):
-                context = f"{ref_path}:{row_num}"
-                if len(raw) != 4:
-                    record(f"{context}: expected 4 columns, got {len(raw)}")
-                    continue
-                fa_s, ia_s, ra_s, rt = raw
-                if (
-                    not _ADDR_RE.fullmatch(fa_s)
-                    or not _ADDR_RE.fullmatch(ia_s)
-                    or not _ADDR_RE.fullmatch(ra_s)
-                    or not rt
-                ):
-                    record(f"{context}: malformed v2 reference row")
-                    continue
-                fa = int(fa_s, 16)
-                ia = int(ia_s, 16)
-                ra = int(ra_s, 16)
-                key = (fa, ia, ra, rt)
-                if key in seen:
-                    record(f"{context}: duplicate reference row {fa_s}:{ia_s} -> {ra_s} ({rt})")
-                    continue
-                seen.add(key)
-                if ia + 2 > data_len:
-                    record(f"{context}: ins_addr {ia_s} exceeds image size 0x{data_len:x}")
-                    continue
-                if not range_index.contains_func_insn(fa, ia, image_data):
-                    record(f"{context}: ins_addr {ia_s} is outside body of function {fa_s}")
-                    continue
-                word = (image_data[ia] << 8) | image_data[ia + 1]
-                synth = _synthesized_ref(word, ia, data_len)
-                if rt[0] == "-":
-                    base_rt = rt[1:]
-                    if not base_rt or synth is None or synth[0] != ra or synth[1] != base_rt:
-                        record(f"{context}: invalid tombstone {rt!r} at {fa_s}:{ia_s} -> {ra_s}")
-                elif synth is not None and synth[0] == ra and synth[1] == rt:
-                    record(f"{context}: unelided trivial {rt} reference at {fa_s}:{ia_s} -> {ra_s}")
+                err = _check_compact_row(
+                    raw, f"{ref_path}:{row_num}", seen, range_index, image_data
+                )
+                if err is not None:
+                    if len(errors) < limit:
+                        errors.append(err)
+                    else:
+                        extra_errors += 1
     except (OSError, UnicodeDecodeError, csv.Error) as error:
         return [f"{ref_path}: cannot read function_references.csv: {error}"]
 

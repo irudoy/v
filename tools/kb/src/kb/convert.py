@@ -1,12 +1,43 @@
 """Comparable model facts used by writer and ledger preservation checks."""
 
-from kb.model import Ref, SymbolKey
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from kb.model import Model, Ref, SymbolKey
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 SHOWN = 20
 _ATOM_TYPES = (type(None), bool, int, float, str, bytes)
 
 
-def _value(model, value):
+def _value_dict(model: Model, value: dict[object, object]) -> tuple[tuple[object, object], ...]:
+    to_text = value.get("to")
+    if value.get("kind") == "trace" and isinstance(to_text, str) and "/" in to_text:
+        name, kind, layout = to_text.split("/")
+        meaning = next((item for item in model.meanings if item.key == f"{name}/{kind}"), None)
+        if meaning is not None and layout in meaning.symbols:
+            value = {**value, "to": meaning.symbols[layout].key}
+    if "kernel" in value and "access" in value:
+        held = model.symbols.get(value["kernel"])
+        if held is not None and held.meaning is not None:
+            value = {**value, "kernel": held.meaning.key}
+    result: dict[object, object] = {}
+    for key, item in value.items():
+        converted = _value(model, item)
+        if (
+            key in ("evidence", "diagnostic")
+            and isinstance(item, (list, tuple))
+            and isinstance(converted, tuple)
+        ):
+            converted = tuple(sorted(set(converted) if key == "evidence" else converted, key=repr))
+        result[key] = converted
+    return tuple(sorted(result.items()))
+
+
+def _value(model: Model, value: object) -> object:
     """A comparable form of a value: symbols as locations, tables as sorted
     pairs, and a kernel of `[interp]` as the key of its meaning."""
     if type(value) in _ATOM_TYPES:
@@ -16,33 +47,16 @@ def _value(model, value):
     if isinstance(value, Ref):
         return repr(value)
     if isinstance(value, dict):
-        if value.get("kind") == "trace" and isinstance(value.get("to"), str) and "/" in value["to"]:
-            name, kind, layout = value["to"].split("/")
-            meaning = next((item for item in model.meanings if item.key == f"{name}/{kind}"), None)
-            if meaning is not None and layout in meaning.symbols:
-                value = {**value, "to": meaning.symbols[layout].key}
-        if "kernel" in value and "access" in value:
-            held = model.symbols.get(value["kernel"])
-            if held is not None and held.meaning is not None:
-                value = {**value, "kernel": held.meaning.key}
-        result = {}
-        for key, item in value.items():
-            converted = _value(model, item)
-            if key in ("evidence", "diagnostic") and isinstance(item, (list, tuple)):
-                converted = tuple(
-                    sorted(set(converted) if key == "evidence" else converted, key=repr)
-                )
-            result[key] = converted
-        return tuple(sorted(result.items()))
+        return _value_dict(model, value)
     if isinstance(value, (list, tuple, set, frozenset)):
         items = tuple(_value(model, item) for item in value)
         return tuple(sorted(items, key=repr)) if isinstance(value, (set, frozenset)) else items
     return value
 
 
-def dump(model):
+def dump(model: Model) -> dict[str, dict[object, object]]:
     """{section: {key: facts}} of a model without the sources of its facts."""
-    symbols = {}
+    symbols: dict[object, object] = {}
     for key, symbol in model.symbols.items():
         symbols[key.location, key.kind] = (
             symbol.name,
@@ -52,7 +66,7 @@ def dump(model):
             frozenset(_value(model, item) for item in symbol.evidence),
             symbol.meaning.key if symbol.meaning is not None else None,
         )
-    meanings = {}
+    meanings: dict[object, object] = {}
     for meaning in model.meanings:
         meanings[meaning.key] = {
             "kind": meaning.kind,
@@ -75,7 +89,7 @@ def dump(model):
                 )
             ),
         }
-    links = {}
+    links: dict[object, object] = {}
     for link in model.links:
         links[link.owner.key, link.type, link.to.key, link.slot, link.offset] = (
             _value(model, link.props),
@@ -83,11 +97,11 @@ def dump(model):
             tuple(sorted(link.stated)),
             tuple(sorted(link.roles)),
         )
-    targets = {
+    targets: dict[object, object] = {
         key: (target.status, _value(model, _target_props(model, target.props)))
         for key, target in model.targets.items()
     }
-    entities = {
+    entities: dict[object, object] = {
         key: (
             _value(model, entity.props),
             tuple(
@@ -109,33 +123,38 @@ def dump(model):
     }
 
 
-def _target_props(model, props):
+def _target_props(model: Model, props: Mapping[str, object]) -> dict[str, object]:
     """The keys of a target with `requires` as the set of its meanings and the
     symbol of an `unsupported` entry as its meaning, which a registry states
     by their symbols and a file by their references."""
 
-    def meaning(key):
+    def meaning(key: object) -> object:
         found = model.meaning_of(key) if isinstance(key, SymbolKey) else None
         return found.key if found is not None else key
 
     found = dict(props)
-    if "requires" in props:
+    if "requires" in props and isinstance(props["requires"], (list, tuple, set, frozenset)):
         found["requires"] = frozenset(meaning(key) for key in props["requires"])
-    if "unsupported" in props:
+    if "unsupported" in props and isinstance(props["unsupported"], list):
         found["unsupported"] = [
-            {**item, "symbol": meaning(item.get("symbol"))} for item in props["unsupported"]
+            {**item, "symbol": meaning(item.get("symbol"))}
+            for item in props["unsupported"]
+            if isinstance(item, dict)
         ]
     return found
 
 
-def differences(expected, found):
+def differences(
+    expected: Mapping[str, Mapping[object, object]],
+    found: Mapping[str, Mapping[object, object]],
+) -> list[str]:
     """Lines of the facts that differ between two dumps."""
-    lines = []
-    for section in expected:
-        mine, theirs = expected[section], found[section]
-        for key in sorted(set(mine) | set(theirs), key=repr):
-            if mine.get(key) != theirs.get(key):
-                lines.append(
-                    f"{section} {key}: expected {mine.get(key)!r}, found {theirs.get(key)!r}"
-                )
+    lines: list[str] = []
+    for section, mine in expected.items():
+        theirs = found[section]
+        lines.extend(
+            f"{section} {key}: expected {mine.get(key)!r}, found {theirs.get(key)!r}"
+            for key in sorted(set(mine) | set(theirs), key=repr)
+            if mine.get(key) != theirs.get(key)
+        )
     return lines

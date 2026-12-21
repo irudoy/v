@@ -10,12 +10,49 @@ partner blocks in deterministic order.
 
 from __future__ import annotations
 
-import re
 from collections import Counter, defaultdict
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from kb import carriers, repo
-from kb.answer import DETAIL, FACTS, IDENTITY, LINKS, Answer
+from kb._cluster_format import (  # noqa: F401
+    BLOCK_FUNCTIONS_QUERY,
+    BLOCK_LOOKUP_QUERY,
+    BLOCK_RAM_ACCESSES_QUERY,
+    EXTERNAL_CALL_PARTNERS_QUERY,
+    EXTERNAL_RAM_PARTNERS_QUERY,
+    INTERNAL_CALLS_QUERY,
+    LEIDEN_SUBGRAPH_QUERY,
+    LOUVAIN_SUBGRAPH_QUERY,
+    STOPWORDS,
+    BlockAnswerInput,
+    BusSignalInfo,
+    ClusterSummary,
+    CuratedMeta,
+    FunctionInfo,
+    FunctionRef,
+    GraphRunner,
+    MapInfo,
+    PartitionCluster,
+    PartitionResult,
+    SignalRef,
+    _block_slug,
+    _pagerank,
+    as_int,
+    as_opt_str,
+    as_str,
+    build_answer,
+    cluster_label,
+    normalize_block_ref,
+    rank_coordinators,
+)
 from kb.repo import KbError
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
+
+    from kb.answer import Answer
 
 LOUVAIN_PROCEDURE = "community_detection.get_subgraph"
 LEIDEN_PROCEDURE = "leiden_community_detection.get_subgraph"
@@ -25,163 +62,34 @@ ALGORITHMS = ("louvain", "leiden")
 # read/write function fanout so unnamed hubs do not collapse communities.
 UNANNOTATED_MAX_RW_FUNCS = 12
 
-STOPWORDS = frozenset(
-    {
-        "update",
-        "builder",
-        "helper",
-        "handler",
-        "state",
-        "mode",
-        "word",
-        "byte",
-        "flag",
-        "flags",
-        "gate",
-        "check",
-        "init",
-        "reset",
-        "lookup",
-        "selector",
-        "coordinator",
-        "producer",
-        "publisher",
-        "monitor",
-        "controller",
-        "dispatch",
-        "apply",
-        "copy",
-        "step",
-        "pair",
-        "signed",
-        "unsigned",
-        "scaled",
-        "bounded",
-        "raw",
-        "current",
-        "active",
-        "common",
-        "primary",
-        "secondary",
-        "and",
-        "of",
-        "for",
-        "the",
-        "with",
-        "from",
-        "to",
-        "or",
-    }
-)
-
-BLOCK_LOOKUP_QUERY = """
-MATCH (b:Kb:Entity {kind: 'block'})
-WHERE b.key = $key OR b.name = $name
-RETURN b.key AS key, b.name AS name, b.title AS title, b.home AS home,
-       b.summary AS summary, b.subblock AS subblocks
-"""
-
-BLOCK_FUNCTIONS_QUERY = """
-MATCH (m:Kb:Meaning {block: $block, kind: 'fn'})-[:HAS]->(s:Kb:Symbol {layout: $layout})-[:AT]->(f:Kb:Function)
-OPTIONAL MATCH (m)<-[:READER]-(tm:Kb:Meaning {kind: 'tbl'})-[:HAS]->(ts:Kb:Symbol {layout: $layout})
-RETURN f.address AS address,
-       m.key AS meaning,
-       m.name AS name,
-       s.name AS symbol_name,
-       collect(DISTINCT {address: ts.address, meaning: tm.key, name: tm.name}) AS maps
-ORDER BY address
-"""
-
-INTERNAL_CALLS_QUERY = """
-MATCH (a:Kb:Function {layout: $layout})-[:CALL]->(b:Kb:Function {layout: $layout})
-WHERE a.address IN $addrs AND b.address IN $addrs AND a.address <> b.address
-RETURN a.address AS caller, b.address AS callee
-ORDER BY caller, callee
-"""
-
-BLOCK_RAM_ACCESSES_QUERY = """
-MATCH (f:Kb:Function {layout: $layout})-[a:ACCESS]->(loc:Kb:Location {layout: $layout, space: 'ram'})
-WHERE f.address IN $addrs AND any(mode IN coalesce(a.modes, []) WHERE mode IN $rw)
-RETURN f.address AS func_addr, loc.address AS ram_addr, a.modes AS modes
-ORDER BY func_addr, ram_addr
-"""
-
-EXTERNAL_RAM_PARTNERS_QUERY = """
-MATCH (f:Kb:Function {layout: $layout})-[a:ACCESS]->(loc:Kb:Location {layout: $layout, space: 'ram'})
-WHERE loc.address IN $ram_addrs
-  AND NOT f.address IN $block_addrs
-  AND any(mode IN coalesce(a.modes, []) WHERE mode IN $rw)
-OPTIONAL MATCH (m:Kb:Meaning)-[:HAS]->(:Kb:Symbol {layout: $layout})-[:AT]->(f)
-RETURN loc.address AS ram_addr,
-       coalesce(m.block, 'unassigned') AS other_block,
-       a.modes AS modes
-"""
-
-EXTERNAL_CALL_PARTNERS_QUERY = """
-MATCH (a:Kb:Function {layout: $layout})-[:CALL]->(b:Kb:Function {layout: $layout})
-WHERE (a.address IN $addrs AND NOT b.address IN $addrs)
-   OR (b.address IN $addrs AND NOT a.address IN $addrs)
-OPTIONAL MATCH (ma:Kb:Meaning)-[:HAS]->(:Kb:Symbol {layout: $layout})-[:AT]->(a)
-OPTIONAL MATCH (mb:Kb:Meaning)-[:HAS]->(:Kb:Symbol {layout: $layout})-[:AT]->(b)
-RETURN a.address AS caller, b.address AS callee,
-       coalesce(ma.block, 'unassigned') AS caller_block,
-       coalesce(mb.block, 'unassigned') AS callee_block
-"""
-
-LOUVAIN_SUBGRAPH_QUERY = """
-MATCH (f:Kb:Function {layout: $layout})
-WHERE f.address IN $fn_addrs
-WITH collect(f) AS fns
-OPTIONAL MATCH (loc:Kb:Location {layout: $layout, space: 'ram'})
-WHERE loc.address IN $ram_addrs
-WITH fns, collect(loc) AS locs
-UNWIND fns AS x
-MATCH (x)-[r:CALL|ACCESS]->(y)
-WHERE (type(r) = 'CALL' AND y IN fns)
-   OR (type(r) = 'ACCESS' AND y IN locs
-       AND any(mode IN coalesce(r.modes, []) WHERE mode IN $rw))
-WITH fns + locs AS nodes, collect(DISTINCT r) AS rels
-CALL community_detection.get_subgraph(nodes, rels) YIELD node, community_id
-WHERE node:Kb:Function AND node.address IN $fn_addrs
-RETURN node.address AS address, community_id AS community
-ORDER BY address
-"""
-
-LEIDEN_SUBGRAPH_QUERY = """
-MATCH (f:Kb:Function {layout: $layout})
-WHERE f.address IN $fn_addrs
-WITH collect(f) AS fns
-OPTIONAL MATCH (loc:Kb:Location {layout: $layout, space: 'ram'})
-WHERE loc.address IN $ram_addrs
-WITH fns, collect(loc) AS locs
-UNWIND fns AS x
-MATCH (x)-[r:CALL|ACCESS]->(y)
-WHERE (type(r) = 'CALL' AND y IN fns)
-   OR (type(r) = 'ACCESS' AND y IN locs
-       AND any(mode IN coalesce(r.modes, []) WHERE mode IN $rw))
-WITH fns + locs AS nodes, collect(DISTINCT r) AS rels
-CALL leiden_community_detection.get_subgraph(nodes, rels, 'weight', 1.0, 0.01, $resolution)
-YIELD node, community_id
-WHERE node:Kb:Function AND node.address IN $fn_addrs
-RETURN node.address AS address, community_id AS community
-ORDER BY address
-"""
-
 WRITE_MODES = frozenset({"write", "read_write", "store", "update"})
 READ_MODES = frozenset({"read", "read_write", "load"})
 
 
-def normalize_block_ref(text: str) -> tuple[str, str]:
-    """Return `(key, name)` candidate pair for `ignition-timing` or `ignition_timing/block`."""
-    cleaned = text.strip()
-    if cleaned.endswith("/block"):
-        name = cleaned[:-6].replace("-", "_")
-    else:
-        name = cleaned.replace("-", "_")
-    return f"{name}/block", name
+@dataclass(frozen=True)
+class _RamAccesses:
+    users: dict[int, set[int]]
+    writers: dict[int, set[int]]
+    readers: dict[int, set[int]]
 
 
-def _check_procedure(graph, procedure: str) -> None:
+@dataclass(frozen=True)
+class _FilteredCarriers:
+    clean_internal_ram: list[int]
+    clean_all_ram: list[int]
+    excluded_counts: Counter[str]
+    bus_signals: list[BusSignalInfo]
+
+
+@dataclass(frozen=True)
+class _ExternalPartners:
+    ext_writers_by_ram: dict[int, set[str]]
+    ext_readers_by_ram: dict[int, set[str]]
+    clean_upstream_blocks: Counter[str]
+    clean_downstream_blocks: Counter[str]
+
+
+def _check_procedure(graph: GraphRunner, procedure: str) -> None:
     available = graph.run(
         "CALL mg.procedures() YIELD name, is_write WHERE name = $name RETURN name, is_write",
         name=procedure,
@@ -194,96 +102,7 @@ def _check_procedure(graph, procedure: str) -> None:
         )
 
 
-def _pagerank(
-    nodes: list[int], edges: list[tuple[int, int]], damping: float = 0.85, iterations: int = 30
-) -> dict[int, float]:
-    """Deterministic local PageRank over a small cluster subgraph."""
-    n = len(nodes)
-    if n == 0:
-        return {}
-    outgoing: dict[int, list[int]] = {node: [] for node in nodes}
-    for src, dst in edges:
-        if src in outgoing and dst in outgoing and src != dst:
-            outgoing[src].append(dst)
-    rank = dict.fromkeys(nodes, 1.0 / n)
-    base = (1.0 - damping) / n
-    for _ in range(iterations):
-        nxt = dict.fromkeys(nodes, base)
-        dangling = sum(rank[node] for node in nodes if not outgoing[node])
-        share = damping * dangling / n
-        for node in nodes:
-            nxt[node] += share
-        for src, targets in outgoing.items():
-            if targets:
-                contrib = damping * rank[src] / len(targets)
-                for dst in targets:
-                    nxt[dst] += contrib
-        rank = nxt
-    return rank
-
-
-def rank_coordinators(
-    member_addrs: list[int],
-    internal_calls: list[tuple[int, int]],
-    ram_degree: dict[int, int],
-) -> list[int]:
-    """Order cluster members so entry coordinators/dispatchers appear first.
-
-    Prefers functions that call other cluster members (especially call roots
-    with `in_deg == 0` and `out_deg > 0`), breaking ties by reversed-call
-    PageRank (authority as a coordinator), clean RAM touch count, and address.
-    """
-    member_set = set(member_addrs)
-    out_deg: Counter[int] = Counter()
-    in_deg: Counter[int] = Counter()
-    reverse_edges: list[tuple[int, int]] = []
-    for caller, callee in internal_calls:
-        if caller in member_set and callee in member_set:
-            out_deg[caller] += 1
-            in_deg[callee] += 1
-            reverse_edges.append((callee, caller))
-    pr = _pagerank(sorted(member_addrs), reverse_edges)
-
-    def sort_key(addr: int):
-        is_root_coord = 1 if (out_deg[addr] > 0 and in_deg[addr] == 0) else 0
-        is_caller = 1 if out_deg[addr] > 0 else 0
-        return (
-            -is_root_coord,
-            -is_caller,
-            -out_deg[addr],
-            -round(pr.get(addr, 0.0), 6),
-            -ram_degree.get(addr, 0),
-            addr,
-        )
-
-    return sorted(member_addrs, key=sort_key)
-
-
-def cluster_label(member_names: list[str], coordinator_name: str, block_name: str) -> str:
-    """Derive a concise deterministic label for an auto-discovered cluster."""
-    block_tokens = set(re.split(r"[_-]+", (block_name or "").lower()))
-    token_counts: Counter[str] = Counter()
-    for name in member_names:
-        tokens = [
-            tok
-            for tok in name.lower().split("_")
-            if len(tok) > 1 and tok not in STOPWORDS and tok not in block_tokens
-        ]
-        for tok in set(tokens):
-            token_counts[tok] += 1
-    # Prefer tokens shared across multiple functions in the cluster.
-    min_shared = 2 if len(member_names) >= 3 else 1
-    shared = [
-        tok
-        for tok, cnt in sorted(token_counts.items(), key=lambda item: (-item[1], item[0]))
-        if cnt >= min_shared
-    ]
-    if shared:
-        return "_".join(shared[:3])
-    return coordinator_name
-
-
-def _excluded_roles(include_flags: bool, include_bus: bool) -> frozenset[str]:
+def _excluded_roles(*, include_flags: bool, include_bus: bool) -> frozenset[str]:
     excluded = {"struct_base"}
     if not include_flags:
         excluded.add("flag_byte")
@@ -292,62 +111,16 @@ def _excluded_roles(include_flags: bool, include_bus: bool) -> frozenset[str]:
     return frozenset(excluded)
 
 
-def _block_slug(block_key: str) -> str:
-    return block_key[:-6].replace("_", "-") if block_key.endswith("/block") else block_key
+def _is_unannotated_hub(info: Mapping[str, object] | None) -> bool:
+    if info is None:
+        return False
+    return not info.get("meaning_key") and as_int(info.get("rw_funcs")) > UNANNOTATED_MAX_RW_FUNCS
 
 
-def partition_block(
-    graph,
-    layout: str,
-    block_name: str,
-    fn_by_addr: dict[int, str],
-    internal_calls: list[tuple[int, int]],
-    ram_users: dict[int, set[int]],
-    carrier_map: dict[int, dict],
-    *,
-    include_flags: bool = False,
-    include_bus: bool = False,
-) -> dict:
-    """Fast MAGE Louvain partition over pre-fetched block calls and RAM users.
-
-    Executes only one MAGE subgraph query per block; intended for bulk callers
-    such as ROM Atlas snapshots that already hold the layout's calls/accesses.
-    """
-    fn_addrs = sorted(fn_by_addr)
-    excluded_roles = _excluded_roles(include_flags, include_bus)
-    clean_internal_ram: list[int] = []
-    clean_ram_degree: Counter[int] = Counter()
-    bus_signals: list[tuple[int, int, int]] = []
-    for r_addr, users in sorted(ram_users.items()):
-        info = carrier_map.get(r_addr)
-        role = info["role"] if info else "private"
-        unannotated_hub = (
-            info is not None
-            and not info["meaning_key"]
-            and info["rw_funcs"] > UNANNOTATED_MAX_RW_FUNCS
-        )
-        if role in excluded_roles or unannotated_hub:
-            if role == "bus" and info:
-                bus_signals.append((-len(users), -info["rw_funcs"], r_addr))
-            continue
-        for f_addr in users:
-            clean_ram_degree[f_addr] += 1
-        if len(users) >= 2:
-            clean_internal_ram.append(r_addr)
-    bus_signals.sort()
-
-    if internal_calls or clean_internal_ram:
-        comm_rows = graph.run(
-            LOUVAIN_SUBGRAPH_QUERY,
-            layout=layout,
-            fn_addrs=fn_addrs,
-            ram_addrs=clean_internal_ram,
-            rw=list(carriers.RW_MODES),
-        )
-        raw_comm = {row["address"]: row["community"] for row in comm_rows}
-    else:
-        raw_comm = {}
-
+def _group_communities(
+    fn_addrs: list[int],
+    raw_comm: Mapping[int, int],
+) -> tuple[list[list[int]], list[int]]:
     grouped: dict[int, list[int]] = defaultdict(list)
     isolated: list[int] = []
     for addr in fn_addrs:
@@ -364,8 +137,58 @@ def partition_block(
             raw_clusters.append(sorted(addrs))
     isolated.sort()
     raw_clusters.sort(key=lambda addrs: (-len(addrs), addrs[0]))
+    return raw_clusters, isolated
 
-    clusters_out = []
+
+def partition_block(  # noqa: PLR0913, PLR0917
+    graph: GraphRunner,
+    layout: str,
+    block_name: str,
+    fn_by_addr: Mapping[int, str],
+    internal_calls: list[tuple[int, int]],
+    ram_users: Mapping[int, set[int]],
+    carrier_map: Mapping[int, Mapping[str, object]],
+    *,
+    include_flags: bool = False,
+    include_bus: bool = False,
+) -> PartitionResult:
+    """Fast MAGE Louvain partition over pre-fetched block calls and RAM users.
+
+    Executes only one MAGE subgraph query per block; intended for bulk callers
+    such as ROM Atlas snapshots that already hold the layout's calls/accesses.
+    """
+    fn_addrs = sorted(fn_by_addr)
+    excluded_roles = _excluded_roles(include_flags=include_flags, include_bus=include_bus)
+    clean_internal_ram: list[int] = []
+    clean_ram_degree: Counter[int] = Counter()
+    bus_signals: list[tuple[int, int, int]] = []
+    for r_addr, users in sorted(ram_users.items()):
+        info = carrier_map.get(r_addr)
+        role = as_str(info.get("role"), "private") if info is not None else "private"
+        if role in excluded_roles or _is_unannotated_hub(info):
+            if role == "bus" and info is not None:
+                bus_signals.append((-len(users), -as_int(info.get("rw_funcs")), r_addr))
+            continue
+        for f_addr in users:
+            clean_ram_degree[f_addr] += 1
+        if len(users) >= 2:
+            clean_internal_ram.append(r_addr)
+    bus_signals.sort()
+
+    if internal_calls or clean_internal_ram:
+        comm_rows = graph.run(
+            LOUVAIN_SUBGRAPH_QUERY,
+            layout=layout,
+            fn_addrs=fn_addrs,
+            ram_addrs=clean_internal_ram,
+            rw=list(carriers.RW_MODES),
+        )
+        raw_comm = {as_int(row["address"]): as_int(row["community"], -1) for row in comm_rows}
+    else:
+        raw_comm = {}
+
+    raw_clusters, isolated = _group_communities(fn_addrs, raw_comm)
+    clusters_out: list[PartitionCluster] = []
     for idx, addrs in enumerate(raw_clusters, 1):
         ordered = rank_coordinators(addrs, internal_calls, clean_ram_degree)
         coord_addrs = ordered[:2] if len(ordered) >= 4 else ordered[:1]
@@ -386,204 +209,191 @@ def partition_block(
     }
 
 
-def block(
-    graph,
-    block_ref: str,
-    layout_id: str | None = None,
-    *,
-    algorithm: str = "louvain",
-    resolution: float | None = None,
-    include_flags: bool = False,
-    include_bus: bool = False,
-    auto: bool = False,
-    carrier_map: dict[int, dict] | None = None,
-    root=repo.ROOT,
-) -> Answer:
-    """Decompose one architecture block into cohesive MAGE communities."""
-    if algorithm not in ALGORITHMS:
-        raise KbError(
-            f"unsupported clustering algorithm {algorithm!r}; choose one of {', '.join(ALGORITHMS)}",
-            code=2,
-        )
-    key_cand, name_cand = normalize_block_ref(block_ref)
-    found = graph.run(BLOCK_LOOKUP_QUERY, key=key_cand, name=name_cand)
-    if not found:
-        raise KbError(f"block not found: {block_ref}", code=5)
-    blk = found[0]
-    block_key = blk["key"]
-    block_name = blk.get("name") or block_key.split("/")[0]
-    block_slug = _block_slug(block_key)
-    layout = repo.layout(layout_id or blk.get("home") or "7mfk", root).id
-
-    procedure = LOUVAIN_PROCEDURE if algorithm == "louvain" else LEIDEN_PROCEDURE
-    curated_defs = [] if auto else (blk.get("subblocks") or [])
-    if not curated_defs:
-        _check_procedure(graph, procedure)
-
+def _load_block_functions(
+    graph: GraphRunner,
+    block_key: str,
+    layout: str,
+) -> tuple[dict[int, FunctionInfo], dict[int, list[MapInfo]]]:
     fn_rows = graph.run(BLOCK_FUNCTIONS_QUERY, block=block_key, layout=layout)
     if not fn_rows:
         raise KbError(f"{block_key} has no bound functions on {layout}", code=5)
-
-    fn_by_addr = {}
-    maps_by_fn: dict[int, list[dict]] = {}
+    fn_by_addr: dict[int, FunctionInfo] = {}
+    maps_by_fn: dict[int, list[MapInfo]] = {}
     for row in fn_rows:
-        addr = row["address"]
+        addr = as_int(row["address"])
+        name = as_opt_str(row["name"]) or as_opt_str(row["symbol_name"]) or f"fn_{addr:08x}"
         fn_by_addr[addr] = {
             "address": addr,
-            "meaning": row["meaning"],
-            "name": row["name"] or row["symbol_name"] or f"fn_{addr:08x}",
+            "meaning": as_str(row["meaning"]),
+            "name": name,
         }
-        maps_by_fn[addr] = sorted(
-            [m for m in row["maps"] if m.get("address") is not None],
-            key=lambda m: (m["address"], m["meaning"] or ""),
+        raw_maps = row["maps"]
+        parsed_maps: list[MapInfo] = (
+            [
+                {
+                    "address": entry["address"],
+                    "meaning": as_opt_str(entry.get("meaning")),
+                    "name": as_opt_str(entry.get("name")),
+                }
+                for entry in raw_maps
+                if isinstance(entry, dict) and isinstance(entry.get("address"), int)
+            ]
+            if isinstance(raw_maps, list)
+            else []
         )
-    fn_addrs = sorted(fn_by_addr)
-    fn_set = set(fn_addrs)
+        maps_by_fn[addr] = sorted(parsed_maps, key=lambda m: (m["address"], m["meaning"] or ""))
+    return fn_by_addr, maps_by_fn
 
-    call_rows = graph.run(INTERNAL_CALLS_QUERY, layout=layout, addrs=fn_addrs)
-    internal_calls = [(row["caller"], row["callee"]) for row in call_rows]
 
-    carrier_map = (
-        carrier_map if carrier_map is not None else carriers.classify_layout(graph, layout)
-    )
-    excluded_roles = _excluded_roles(include_flags, include_bus)
-
+def _load_ram_accesses(
+    graph: GraphRunner,
+    layout: str,
+    fn_addrs: list[int],
+) -> _RamAccesses:
     acc_rows = graph.run(
         BLOCK_RAM_ACCESSES_QUERY,
         layout=layout,
         addrs=fn_addrs,
         rw=list(carriers.RW_MODES),
     )
-
-    ram_users: dict[int, set[int]] = defaultdict(set)
-    ram_writers: dict[int, set[int]] = defaultdict(set)
-    ram_readers: dict[int, set[int]] = defaultdict(set)
+    users: dict[int, set[int]] = defaultdict(set)
+    writers: dict[int, set[int]] = defaultdict(set)
+    readers: dict[int, set[int]] = defaultdict(set)
     for row in acc_rows:
-        f_addr, r_addr = row["func_addr"], row["ram_addr"]
-        modes = set(row["modes"] or ())
-        ram_users[r_addr].add(f_addr)
+        f_addr, r_addr = as_int(row["func_addr"]), as_int(row["ram_addr"])
+        raw_modes = row["modes"]
+        modes = (
+            {m for m in raw_modes if isinstance(m, str)} if isinstance(raw_modes, list) else set()
+        )
+        users[r_addr].add(f_addr)
         if modes & WRITE_MODES:
-            ram_writers[r_addr].add(f_addr)
+            writers[r_addr].add(f_addr)
         if modes & READ_MODES:
-            ram_readers[r_addr].add(f_addr)
+            readers[r_addr].add(f_addr)
+    return _RamAccesses(users=users, writers=writers, readers=readers)
 
-    # Partition RAM carriers touching this block into clean vs excluded.
+
+def _filter_ram_carriers(
+    layout: str,
+    ram_users: Mapping[int, set[int]],
+    carrier_map: Mapping[int, Mapping[str, object]],
+    excluded_roles: frozenset[str],
+) -> _FilteredCarriers:
     clean_internal_ram: list[int] = []
     clean_all_ram: list[int] = []
     excluded_counts: Counter[str] = Counter()
-    bus_signals: list[dict] = []
+    bus_signals: list[BusSignalInfo] = []
     for r_addr in sorted(ram_users):
         info = carrier_map.get(r_addr)
-        role = info["role"] if info else "private"
-        unannotated_hub = (
-            info is not None
-            and not info["meaning_key"]
-            and info["rw_funcs"] > UNANNOTATED_MAX_RW_FUNCS
-        )
-        if role in excluded_roles or unannotated_hub:
+        role = as_str(info.get("role"), "private") if info is not None else "private"
+        if role in excluded_roles or _is_unannotated_hub(info):
             bucket = role if role in excluded_roles else "unannotated_hub"
             excluded_counts[bucket] += 1
-            if role == "bus" and info:
+            if role == "bus" and info is not None:
                 bus_signals.append(
                     {
                         "address": r_addr,
-                        "meaning": info["meaning_key"],
-                        "name": info["name"] or f"{layout}:{r_addr:08x}",
+                        "meaning": as_opt_str(info.get("meaning_key")),
+                        "name": as_opt_str(info.get("name")) or f"{layout}:{r_addr:08x}",
                         "block_funcs": len(ram_users[r_addr]),
-                        "rw_funcs": info["rw_funcs"],
-                        "rw_blocks": info["rw_blocks"],
+                        "rw_funcs": as_int(info.get("rw_funcs")),
+                        "rw_blocks": as_int(info.get("rw_blocks")),
                     }
                 )
             continue
         clean_all_ram.append(r_addr)
         if len(ram_users[r_addr]) >= 2:
             clean_internal_ram.append(r_addr)
-
     bus_signals.sort(key=lambda item: (-item["block_funcs"], -item["rw_funcs"], item["address"]))
+    return _FilteredCarriers(
+        clean_internal_ram=clean_internal_ram,
+        clean_all_ram=clean_all_ram,
+        excluded_counts=excluded_counts,
+        bus_signals=bus_signals,
+    )
 
-    # Partition functions: prefer curated subblocks unless `--auto` is requested.
-    using_curated = False
-    curated_meta: list[dict] = []
+
+def _partition_curated(
+    curated_defs: list[Mapping[str, object]],
+    fn_by_addr: Mapping[int, FunctionInfo],
+    fn_addrs: list[int],
+) -> tuple[bool, list[list[int]], list[int], list[CuratedMeta]]:
+    addr_by_meaning = {info["meaning"]: addr for addr, info in fn_by_addr.items()}
+    assigned: set[int] = set()
     raw_clusters: list[list[int]] = []
-    isolated: list[int] = []
-    if curated_defs:
-        addr_by_meaning = {info["meaning"]: addr for addr, info in fn_by_addr.items()}
-        assigned: set[int] = set()
-        for entry in curated_defs:
-            addrs = [
-                addr_by_meaning[m_key]
-                for m_key in (entry.get("members") or ())
-                if m_key in addr_by_meaning and addr_by_meaning[m_key] not in assigned
-            ]
-            if not addrs:
-                continue
-            assigned.update(addrs)
-            raw_clusters.append(addrs)
-            curated_meta.append(
-                {
-                    "slug": entry.get("id") or f"subblock_{len(raw_clusters)}",
-                    "title": entry.get("title") or entry.get("id") or "",
-                    "summary": entry.get("summary") or "",
-                }
+    curated_meta: list[CuratedMeta] = []
+    for entry in curated_defs:
+        raw_members = entry.get("members")
+        members = raw_members if isinstance(raw_members, list) else []
+        addrs = [
+            addr_by_meaning[m_key]
+            for m_key in members
+            if isinstance(m_key, str)
+            and m_key in addr_by_meaning
+            and addr_by_meaning[m_key] not in assigned
+        ]
+        if not addrs:
+            continue
+        assigned.update(addrs)
+        raw_clusters.append(addrs)
+        slug = as_opt_str(entry.get("id")) or f"subblock_{len(raw_clusters)}"
+        curated_meta.append(
+            {
+                "slug": slug,
+                "title": as_opt_str(entry.get("title")) or as_opt_str(entry.get("id")) or "",
+                "summary": as_opt_str(entry.get("summary")) or "",
+            }
+        )
+    if not raw_clusters:
+        return False, [], [], []
+    isolated = sorted(addr for addr in fn_addrs if addr not in assigned)
+    return True, raw_clusters, isolated, curated_meta
+
+
+@dataclass(frozen=True)
+class _MageRequest:
+    layout: str
+    fn_addrs: list[int]
+    internal_calls: list[tuple[int, int]]
+    clean_internal_ram: list[int]
+    algorithm: str
+    resolution: float | None
+
+
+def _partition_mage(graph: GraphRunner, req: _MageRequest) -> tuple[list[list[int]], list[int]]:
+    procedure = LOUVAIN_PROCEDURE if req.algorithm == "louvain" else LEIDEN_PROCEDURE
+    _check_procedure(graph, procedure)
+    if req.internal_calls or req.clean_internal_ram:
+        if req.algorithm == "louvain":
+            comm_rows = graph.run(
+                LOUVAIN_SUBGRAPH_QUERY,
+                layout=req.layout,
+                fn_addrs=req.fn_addrs,
+                ram_addrs=req.clean_internal_ram,
+                rw=list(carriers.RW_MODES),
             )
-        if raw_clusters:
-            using_curated = True
-            isolated = sorted(addr for addr in fn_addrs if addr not in assigned)
-
-    if not using_curated:
-        _check_procedure(graph, procedure)
-        if internal_calls or clean_internal_ram:
-            if algorithm == "louvain":
-                comm_rows = graph.run(
-                    LOUVAIN_SUBGRAPH_QUERY,
-                    layout=layout,
-                    fn_addrs=fn_addrs,
-                    ram_addrs=clean_internal_ram,
-                    rw=list(carriers.RW_MODES),
-                )
-            else:
-                res_value = 0.05 if resolution is None else float(resolution)
-                comm_rows = graph.run(
-                    LEIDEN_SUBGRAPH_QUERY,
-                    layout=layout,
-                    fn_addrs=fn_addrs,
-                    ram_addrs=clean_internal_ram,
-                    rw=list(carriers.RW_MODES),
-                    resolution=res_value,
-                )
-            raw_comm = {row["address"]: row["community"] for row in comm_rows}
         else:
-            raw_comm = {}
+            res_value = 0.05 if req.resolution is None else float(req.resolution)
+            comm_rows = graph.run(
+                LEIDEN_SUBGRAPH_QUERY,
+                layout=req.layout,
+                fn_addrs=req.fn_addrs,
+                ram_addrs=req.clean_internal_ram,
+                rw=list(carriers.RW_MODES),
+                resolution=res_value,
+            )
+        raw_comm = {as_int(row["address"]): as_int(row["community"], -1) for row in comm_rows}
+    else:
+        raw_comm = {}
+    return _group_communities(req.fn_addrs, raw_comm)
 
-        grouped: dict[int, list[int]] = defaultdict(list)
-        for addr in fn_addrs:
-            cid = raw_comm.get(addr, -1)
-            if cid == -1:
-                isolated.append(addr)
-            else:
-                grouped[cid].append(addr)
 
-        # Fold single-member Louvain/Leiden groups into isolated so clusters represent
-        # actual multi-function communities (unless the entire block has <= 1 edge).
-        for cid, addrs in grouped.items():
-            if len(addrs) == 1:
-                isolated.extend(addrs)
-            else:
-                raw_clusters.append(sorted(addrs))
-        isolated.sort()
-
-        # Canonical deterministic order: largest first, then lowest function address.
-        raw_clusters.sort(key=lambda addrs: (-len(addrs), addrs[0]))
-
-    # Map every function address to its cluster id (1..K, or 0 for isolated).
-    cluster_of: dict[int, int] = {}
-    for idx, addrs in enumerate(raw_clusters, 1):
-        for addr in addrs:
-            cluster_of[addr] = idx
-    for addr in isolated:
-        cluster_of[addr] = 0
-
-    # External clean partners (RAM + CALL) for block-level and cluster-level summaries.
+def _load_external_ram_partners(
+    graph: GraphRunner,
+    layout: str,
+    fn_addrs: list[int],
+    clean_all_ram: list[int],
+) -> tuple[dict[int, set[str]], dict[int, set[str]]]:
     ext_ram_rows = (
         graph.run(
             EXTERNAL_RAM_PARTNERS_QUERY,
@@ -598,102 +408,164 @@ def block(
     ext_writers_by_ram: dict[int, set[str]] = defaultdict(set)
     ext_readers_by_ram: dict[int, set[str]] = defaultdict(set)
     for row in ext_ram_rows:
-        r_addr, other = row["ram_addr"], row["other_block"]
-        modes = set(row["modes"] or ())
+        r_addr, other = as_int(row["ram_addr"]), as_str(row["other_block"], "unassigned")
+        raw_modes = row["modes"]
+        modes = (
+            {m for m in raw_modes if isinstance(m, str)} if isinstance(raw_modes, list) else set()
+        )
         if modes & WRITE_MODES:
             ext_writers_by_ram[r_addr].add(other)
         if modes & READ_MODES:
             ext_readers_by_ram[r_addr].add(other)
+    return ext_writers_by_ram, ext_readers_by_ram
 
+
+def _collect_external_partners(
+    graph: GraphRunner,
+    layout: str,
+    fn_addrs: list[int],
+    clean_all_ram: list[int],
+    ram: _RamAccesses,
+) -> _ExternalPartners:
+    ext_writers_by_ram, ext_readers_by_ram = _load_external_ram_partners(
+        graph, layout, fn_addrs, clean_all_ram
+    )
+    fn_set = set(fn_addrs)
     ext_call_rows = graph.run(EXTERNAL_CALL_PARTNERS_QUERY, layout=layout, addrs=fn_addrs)
     clean_upstream_blocks: Counter[str] = Counter()
     clean_downstream_blocks: Counter[str] = Counter()
     for row in ext_call_rows:
-        if row["callee"] in fn_set and row["caller"] not in fn_set:
-            clean_upstream_blocks[row["caller_block"]] += 1
-        elif row["caller"] in fn_set and row["callee"] not in fn_set:
-            clean_downstream_blocks[row["callee_block"]] += 1
+        caller, callee = as_int(row["caller"]), as_int(row["callee"])
+        if callee in fn_set and caller not in fn_set:
+            clean_upstream_blocks[as_str(row["caller_block"], "unassigned")] += 1
+        elif caller in fn_set and callee not in fn_set:
+            clean_downstream_blocks[as_str(row["callee_block"], "unassigned")] += 1
     for r_addr in clean_all_ram:
-        if ram_readers[r_addr]:
+        if ram.readers[r_addr]:
             for other in ext_writers_by_ram.get(r_addr, ()):
                 clean_upstream_blocks[other] += 1
-        if ram_writers[r_addr]:
+        if ram.writers[r_addr]:
             for other in ext_readers_by_ram.get(r_addr, ()):
                 clean_downstream_blocks[other] += 1
+    return _ExternalPartners(
+        ext_writers_by_ram=ext_writers_by_ram,
+        ext_readers_by_ram=ext_readers_by_ram,
+        clean_upstream_blocks=clean_upstream_blocks,
+        clean_downstream_blocks=clean_downstream_blocks,
+    )
 
-    # Clean RAM touch count per function (used as tie-breaker for coordinators).
-    clean_ram_set = set(clean_all_ram)
-    ram_degree: Counter[int] = Counter()
-    for r_addr in clean_ram_set:
-        for f_addr in ram_users[r_addr]:
-            ram_degree[f_addr] += 1
 
-    # Build structured cluster summaries.
-    clusters_out = []
-    inter_cluster_edges: Counter[tuple[int, int]] = Counter()
+def _inter_cluster_edges(
+    cluster_of: Mapping[int, int],
+    internal_calls: list[tuple[int, int]],
+    clean_internal_ram: list[int],
+    ram: _RamAccesses,
+) -> Counter[tuple[int, int]]:
+    edges: Counter[tuple[int, int]] = Counter()
     for caller, callee in internal_calls:
         c_from, c_to = cluster_of[caller], cluster_of[callee]
         if c_from and c_to and c_from != c_to:
-            inter_cluster_edges[(c_from, c_to)] += 1
+            edges[(c_from, c_to)] += 1
     for r_addr in clean_internal_ram:
-        w_clusters = {cluster_of[a] for a in ram_writers[r_addr] if cluster_of[a]}
-        r_clusters = {cluster_of[a] for a in ram_readers[r_addr] if cluster_of[a]}
+        w_clusters = {cluster_of[a] for a in ram.writers[r_addr] if cluster_of[a]}
+        r_clusters = {cluster_of[a] for a in ram.readers[r_addr] if cluster_of[a]}
         for c_from in w_clusters:
             for c_to in r_clusters:
                 if c_from != c_to:
-                    inter_cluster_edges[(c_from, c_to)] += 1
+                    edges[(c_from, c_to)] += 1
+    return edges
 
+
+@dataclass(frozen=True)
+class _SignalContext:
+    layout: str
+    clean_all_ram: list[int]
+    ram: _RamAccesses
+    partners: _ExternalPartners
+    carrier_map: Mapping[int, Mapping[str, object]]
+
+
+def _cluster_signals(
+    ctx: _SignalContext,
+    addr_set: set[int],
+) -> tuple[list[SignalRef], list[SignalRef]]:
+    inputs: list[SignalRef] = []
+    outputs: list[SignalRef] = []
+    for r_addr in ctx.clean_all_ram:
+        in_readers = ctx.ram.readers[r_addr] & addr_set
+        in_writers = ctx.ram.writers[r_addr] & addr_set
+        out_writers = bool(ctx.ram.writers[r_addr] - addr_set) or bool(
+            ctx.partners.ext_writers_by_ram.get(r_addr)
+        )
+        out_readers = bool(ctx.ram.readers[r_addr] - addr_set) or bool(
+            ctx.partners.ext_readers_by_ram.get(r_addr)
+        )
+        info = ctx.carrier_map.get(r_addr)
+        sig_name = as_opt_str(info.get("name")) if info is not None else None
+        resolved_name = sig_name or f"{ctx.layout}:{r_addr:08x}"
+        meaning_key = as_opt_str(info.get("meaning_key")) if info is not None else None
+        if in_readers and out_writers:
+            inputs.append({"address": r_addr, "name": resolved_name, "meaning": meaning_key})
+        if in_writers and out_readers:
+            outputs.append({"address": r_addr, "name": resolved_name, "meaning": meaning_key})
+    inputs.sort(key=lambda item: (0 if item["meaning"] not in (None, "") else 1, item["address"]))
+    outputs.sort(key=lambda item: (0 if item["meaning"] not in (None, "") else 1, item["address"]))
+    return inputs, outputs
+
+
+def _fn_ref(layout: str, addr: int, fn_by_addr: Mapping[int, FunctionInfo]) -> FunctionRef:
+    return {
+        "address": addr,
+        "ref": f"{layout}:{addr:08x}",
+        "meaning": fn_by_addr[addr]["meaning"],
+        "name": fn_by_addr[addr]["name"],
+    }
+
+
+def _build_cluster_summaries(  # noqa: PLR0913
+    *,
+    layout: str,
+    block_name: str,
+    raw_clusters: list[list[int]],
+    using_curated: bool,
+    curated_meta: list[CuratedMeta],
+    fn_by_addr: Mapping[int, FunctionInfo],
+    maps_by_fn: Mapping[int, list[MapInfo]],
+    internal_calls: list[tuple[int, int]],
+    clean_all_ram: list[int],
+    ram: _RamAccesses,
+    partners: _ExternalPartners,
+    carrier_map: Mapping[int, Mapping[str, object]],
+) -> list[ClusterSummary]:
+    ram_degree: Counter[int] = Counter()
+    for r_addr in clean_all_ram:
+        for f_addr in ram.users[r_addr]:
+            ram_degree[f_addr] += 1
+
+    clusters_out: list[ClusterSummary] = []
     for idx, addrs in enumerate(raw_clusters, 1):
         ordered = rank_coordinators(addrs, internal_calls, ram_degree)
         coord_addrs = ordered[:2] if len(ordered) >= 4 else ordered[:1]
         member_names = [fn_by_addr[a]["name"] for a in ordered]
         if using_curated:
             meta = curated_meta[idx - 1]
-            label = meta["slug"]
-            title = meta["title"]
-            summary = meta["summary"]
+            label, title, summary = meta["slug"], meta["title"], meta["summary"]
         else:
             label = cluster_label(member_names, fn_by_addr[ordered[0]]["name"], block_name)
-            title = label
-            summary = ""
-        addr_set = set(addrs)
-
-        # Attached calibration maps in this cluster.
-        seen_maps = {}
+            title, summary = label, ""
+        seen_maps: dict[int, MapInfo] = {}
         for a in addrs:
             for mp in maps_by_fn[a]:
                 seen_maps[mp["address"]] = mp
         cluster_maps = sorted(seen_maps.values(), key=lambda m: (m["address"], m["meaning"] or ""))
-
-        # Clean interface signals (inputs written outside this cluster, outputs read outside).
-        inputs, outputs = [], []
-        for r_addr in clean_all_ram:
-            in_readers = ram_readers[r_addr] & addr_set
-            in_writers = ram_writers[r_addr] & addr_set
-            out_writers = (ram_writers[r_addr] - addr_set) or bool(ext_writers_by_ram.get(r_addr))
-            out_readers = (ram_readers[r_addr] - addr_set) or bool(ext_readers_by_ram.get(r_addr))
-            info = carrier_map.get(r_addr)
-            sig_name = info["name"] if info and info["name"] else f"{layout}:{r_addr:08x}"
-            if in_readers and out_writers:
-                inputs.append(
-                    {
-                        "address": r_addr,
-                        "name": sig_name,
-                        "meaning": info["meaning_key"] if info else None,
-                    }
-                )
-            if in_writers and out_readers:
-                outputs.append(
-                    {
-                        "address": r_addr,
-                        "name": sig_name,
-                        "meaning": info["meaning_key"] if info else None,
-                    }
-                )
-
-        inputs.sort(key=lambda item: (0 if item["meaning"] else 1, item["address"]))
-        outputs.sort(key=lambda item: (0 if item["meaning"] else 1, item["address"]))
-
+        sig_ctx = _SignalContext(
+            layout=layout,
+            clean_all_ram=clean_all_ram,
+            ram=ram,
+            partners=partners,
+            carrier_map=carrier_map,
+        )
+        inputs, outputs = _cluster_signals(sig_ctx, set(addrs))
         clusters_out.append(
             {
                 "id": idx,
@@ -702,15 +574,7 @@ def block(
                 "summary": summary,
                 "curated": using_curated,
                 "size": len(addrs),
-                "coordinators": [
-                    {
-                        "address": a,
-                        "ref": f"{layout}:{a:08x}",
-                        "meaning": fn_by_addr[a]["meaning"],
-                        "name": fn_by_addr[a]["name"],
-                    }
-                    for a in coord_addrs
-                ],
+                "coordinators": [_fn_ref(layout, a, fn_by_addr) for a in coord_addrs],
                 "maps": [
                     {
                         "address": m["address"],
@@ -722,176 +586,126 @@ def block(
                 ],
                 "inputs": inputs,
                 "outputs": outputs,
-                "members": [
-                    {
-                        "address": a,
-                        "ref": f"{layout}:{a:08x}",
-                        "meaning": fn_by_addr[a]["meaning"],
-                        "name": fn_by_addr[a]["name"],
-                    }
-                    for a in ordered
-                ],
+                "members": [_fn_ref(layout, a, fn_by_addr) for a in ordered],
             }
         )
+    return clusters_out
 
-    isolated_out = [
-        {
-            "address": a,
-            "ref": f"{layout}:{a:08x}",
-            "meaning": fn_by_addr[a]["meaning"],
-            "name": fn_by_addr[a]["name"],
-        }
-        for a in isolated
-    ]
 
-    # Build token-budgeted Answer (overview in FACTS/LINKS, full member lists in DETAIL).
-    algo_desc = (
-        "curated"
-        if using_curated
-        else algorithm
-        if algorithm == "louvain"
-        else f"leiden(res={0.05 if resolution is None else float(resolution):g})"
-    )
-    kind_noun = "subblocks" if using_curated else "auto-clusters"
-    answer = Answer(f"kb cluster {block_slug} --layout {layout} --budget <tokens>")
-    answer.section(
-        None,
-        IDENTITY,
-        [
-            f"{block_key} ({blk.get('title') or block_slug}) on {layout}: "
-            f"{len(fn_addrs)} functions -> {len(clusters_out)} {kind_noun}"
-            + (f", {len(isolated_out)} isolated" if isolated_out else "")
-            + f" [{algo_desc}]"
-        ],
-    )
-
-    excluded_parts = [
-        f"{excluded_counts[k]} {k}"
-        for k in ("struct_base", "flag_byte", "bus", "unannotated_hub")
-        if excluded_counts[k]
-    ]
-    answer.section(
-        None,
-        FACTS,
-        [
-            f"clean subgraph: {len(internal_calls)} internal calls, "
-            f"{len(clean_internal_ram)} internal clean RAM carriers "
-            f"({len(clean_all_ram)} total clean RAM)",
-            "excluded carriers: " + (", ".join(excluded_parts) if excluded_parts else "none"),
-            f"clean external partners: {len(clean_upstream_blocks)} upstream, "
-            f"{len(clean_downstream_blocks)} downstream blocks",
-        ],
-    )
-
-    overview_lines = []
-    for cl in clusters_out:
-        coords = ", ".join(f"{c['name']} ({c['ref']})" for c in cl["coordinators"])
-        overview_lines.append(
-            f"  [{cl['id']}] {cl['label']} ({cl['size']} fn, {len(cl['maps'])} maps)  "
-            f"coord: {coords}"
+def block(  # noqa: PLR0913
+    graph: GraphRunner,
+    block_ref: str,
+    layout_id: str | None = None,
+    *,
+    algorithm: str = "louvain",
+    resolution: float | None = None,
+    include_flags: bool = False,
+    include_bus: bool = False,
+    auto: bool = False,
+    carrier_map: Mapping[int, Mapping[str, object]] | None = None,
+    root: Path = repo.ROOT,
+) -> Answer:
+    """Decompose one architecture block into cohesive MAGE communities."""
+    if algorithm not in ALGORITHMS:
+        raise KbError(
+            f"unsupported clustering algorithm {algorithm!r}; "
+            f"choose one of {', '.join(ALGORITHMS)}",
+            code=2,
         )
-        if cl["inputs"]:
-            in_names = ", ".join(s["name"] for s in cl["inputs"][:5])
-            extra = f" (+{len(cl['inputs']) - 5})" if len(cl["inputs"]) > 5 else ""
-            overview_lines.append(f"      in:  {in_names}{extra}")
-        if cl["outputs"]:
-            out_names = ", ".join(s["name"] for s in cl["outputs"][:5])
-            extra = f" (+{len(cl['outputs']) - 5})" if len(cl["outputs"]) > 5 else ""
-            overview_lines.append(f"      out: {out_names}{extra}")
-    answer.section("clusters", FACTS, overview_lines)
+    key_cand, name_cand = normalize_block_ref(block_ref)
+    found = graph.run(BLOCK_LOOKUP_QUERY, key=key_cand, name=name_cand)
+    if not found:
+        raise KbError(f"block not found: {block_ref}", code=5)
+    blk = found[0]
+    block_key = as_str(blk["key"])
+    block_name = as_opt_str(blk.get("name")) or block_key.split("/")[0]
+    block_slug = _block_slug(block_key)
+    block_title = as_opt_str(blk.get("title")) or block_slug
+    layout = repo.layout(layout_id or as_opt_str(blk.get("home")) or "7mfk", root).id
 
-    if inter_cluster_edges:
-        flow_lines = [
-            f"  [{c_from}] {clusters_out[c_from - 1]['label']} -> "
-            f"[{c_to}] {clusters_out[c_to - 1]['label']} ({weight} clean links)"
-            for (c_from, c_to), weight in sorted(
-                inter_cluster_edges.items(), key=lambda item: (-item[1], item[0])
-            )[:12]
-        ]
-        answer.section("inter-cluster flow", LINKS, flow_lines)
+    procedure = LOUVAIN_PROCEDURE if algorithm == "louvain" else LEIDEN_PROCEDURE
+    raw_subblocks = blk.get("subblocks")
+    curated_defs: list[Mapping[str, object]] = (
+        [entry for entry in raw_subblocks if isinstance(entry, dict)]
+        if not auto and isinstance(raw_subblocks, list)
+        else []
+    )
+    if not curated_defs:
+        _check_procedure(graph, procedure)
 
-    if bus_signals:
-        bus_lines = [
-            f"  {layout}:{s['address']:08x} {s['name']} "
-            f"({s['block_funcs']} funcs here; {s['rw_funcs']} funcs / {s['rw_blocks']} blocks ROM-wide)"
-            for s in bus_signals[:8]
-        ]
-        if len(bus_signals) > 8:
-            bus_lines.append(f"  +{len(bus_signals) - 8} more bus signals")
-        answer.section("bus inputs (excluded from clustering)", LINKS, bus_lines)
+    fn_by_addr, maps_by_fn = _load_block_functions(graph, block_key, layout)
+    fn_addrs = sorted(fn_by_addr)
+    call_rows = graph.run(INTERNAL_CALLS_QUERY, layout=layout, addrs=fn_addrs)
+    internal_calls = [(as_int(row["caller"]), as_int(row["callee"])) for row in call_rows]
 
-    if clean_upstream_blocks or clean_downstream_blocks:
-        partner_lines = []
-        if clean_upstream_blocks:
-            up = ", ".join(
-                f"{_block_slug(b)}({c})"
-                for b, c in sorted(
-                    clean_upstream_blocks.items(), key=lambda item: (-item[1], item[0])
-                )[:8]
-            )
-            partner_lines.append(f"  upstream:   {up}")
-        if clean_downstream_blocks:
-            down = ", ".join(
-                f"{_block_slug(b)}({c})"
-                for b, c in sorted(
-                    clean_downstream_blocks.items(), key=lambda item: (-item[1], item[0])
-                )[:8]
-            )
-            partner_lines.append(f"  downstream: {down}")
-        answer.section("clean external partners", LINKS, partner_lines)
+    resolved_carriers: Mapping[int, Mapping[str, object]] = (
+        carrier_map if carrier_map is not None else carriers.classify_layout(graph, layout)
+    )
+    excluded_roles = _excluded_roles(include_flags=include_flags, include_bus=include_bus)
+    ram = _load_ram_accesses(graph, layout, fn_addrs)
+    filtered = _filter_ram_carriers(layout, ram.users, resolved_carriers, excluded_roles)
 
-    if isolated_out:
-        answer.section(
-            "isolated functions",
-            DETAIL + 1,
-            [f"  {item['ref']} {item['meaning']}" for item in isolated_out],
+    using_curated, raw_clusters, isolated, curated_meta = (
+        _partition_curated(curated_defs, fn_by_addr, fn_addrs)
+        if curated_defs
+        else (False, [], [], [])
+    )
+    if not using_curated:
+        raw_clusters, isolated = _partition_mage(
+            graph,
+            _MageRequest(
+                layout=layout,
+                fn_addrs=fn_addrs,
+                internal_calls=internal_calls,
+                clean_internal_ram=filtered.clean_internal_ram,
+                algorithm=algorithm,
+                resolution=resolution,
+            ),
         )
 
-    for cl in clusters_out:
-        answer.section(
-            f"cluster {cl['id']}: {cl['label']} ({cl['size']} functions)",
-            DETAIL,
-            [f"  {m['ref']} {m['meaning']}" for m in cl["members"]],
-        )
+    cluster_of = {addr: idx for idx, addrs in enumerate(raw_clusters, 1) for addr in addrs}
+    for addr in isolated:
+        cluster_of[addr] = 0
 
-    answer.data = {
-        "producer": "claim" if using_curated else "derived",
-        "curated": using_curated,
-        "block": block_key,
-        "slug": block_slug,
-        "title": blk.get("title") or block_slug,
-        "layout": layout,
-        "algorithm": "curated" if using_curated else algorithm,
-        "procedure": None if using_curated else procedure,
-        "resolution": resolution if algorithm == "leiden" else None,
-        "include_flags": include_flags,
-        "include_bus": include_bus,
-        "function_count": len(fn_addrs),
-        "internal_calls": len(internal_calls),
-        "clean_internal_ram": len(clean_internal_ram),
-        "excluded_carriers": dict(sorted(excluded_counts.items())),
-        "bus_signals": bus_signals,
-        "clean_partners": {
-            "upstream": [
-                {"block": b, "slug": _block_slug(b), "links": c}
-                for b, c in sorted(
-                    clean_upstream_blocks.items(), key=lambda item: (-item[1], item[0])
-                )
-            ],
-            "downstream": [
-                {"block": b, "slug": _block_slug(b), "links": c}
-                for b, c in sorted(
-                    clean_downstream_blocks.items(), key=lambda item: (-item[1], item[0])
-                )
-            ],
-        },
-        "inter_cluster_flow": [
-            {"from": c_from, "to": c_to, "links": weight}
-            for (c_from, c_to), weight in sorted(
-                inter_cluster_edges.items(), key=lambda item: (-item[1], item[0])
-            )
-        ],
-        "clusters": clusters_out,
-        "isolated": isolated_out,
-    }
-    return answer
+    partners = _collect_external_partners(graph, layout, fn_addrs, filtered.clean_all_ram, ram)
+    inter_edges = _inter_cluster_edges(cluster_of, internal_calls, filtered.clean_internal_ram, ram)
+    clusters_out = _build_cluster_summaries(
+        layout=layout,
+        block_name=block_name,
+        raw_clusters=raw_clusters,
+        using_curated=using_curated,
+        curated_meta=curated_meta,
+        fn_by_addr=fn_by_addr,
+        maps_by_fn=maps_by_fn,
+        internal_calls=internal_calls,
+        clean_all_ram=filtered.clean_all_ram,
+        ram=ram,
+        partners=partners,
+        carrier_map=resolved_carriers,
+    )
+    isolated_out = [_fn_ref(layout, a, fn_by_addr) for a in isolated]
+    return build_answer(
+        BlockAnswerInput(
+            block_key=block_key,
+            block_slug=block_slug,
+            block_title=block_title,
+            layout=layout,
+            using_curated=using_curated,
+            algorithm=algorithm,
+            procedure=procedure,
+            resolution=resolution,
+            include_flags=include_flags,
+            include_bus=include_bus,
+            function_count=len(fn_addrs),
+            internal_calls_count=len(internal_calls),
+            clean_internal_ram_count=len(filtered.clean_internal_ram),
+            clean_all_ram_count=len(filtered.clean_all_ram),
+            excluded_counts=filtered.excluded_counts,
+            bus_signals=filtered.bus_signals,
+            clean_upstream_blocks=partners.clean_upstream_blocks,
+            clean_downstream_blocks=partners.clean_downstream_blocks,
+            inter_cluster_edges=inter_edges,
+            clusters_out=clusters_out,
+            isolated_out=isolated_out,
+        )
+    )

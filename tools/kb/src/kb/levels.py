@@ -13,24 +13,61 @@ key without a passing record, and every `arithmetic` equation that does not
 hold.
 """
 
-import re
-import tomllib
-from dataclasses import dataclass, field
-from fractions import Fraction
-from pathlib import Path
+from __future__ import annotations
 
-from kb import checks, match, sites, store, vocab
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
+from kb import match, sites, store, vocab
+from kb._levels_eval import (
+    HARDWARE,
+    NUMBER,
+    OPERATORS,
+    equation,
+    evaluate,
+    hardware,
+    item_failure,
+    record,
+)
 from kb.model import Issue, SymbolKey
 
-HARDWARE = Path("patches/hardware-results.toml")
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator, Mapping, Sequence
+
+    from kb.model import Link, Meaning, Model, Symbol
+
+    EvidenceItem = dict[str, Any]
+
+__all__ = [
+    "CANDIDATE",
+    "CODE",
+    "HARDWARE",
+    "KEYS",
+    "NUMBER",
+    "OPERATORS",
+    "PATTERN",
+    "RELIED",
+    "SILICON",
+    "Claim",
+    "Dependency",
+    "Levels",
+    "analyze",
+    "check",
+    "entries",
+    "equation",
+    "evaluate",
+    "hardware",
+    "held",
+    "item_failure",
+    "record",
+]
+
 PATTERN, CANDIDATE, CODE, SILICON = (vocab.LEVEL_RANK[level] for level in vocab.LEVELS)
 # The level key of each claim of a meaning or a symbol.
 KEYS = {"identity": "level", "scale": "scale_level", "contract": "contract_level"}
 # The claim of the `to` end that a `relies` value names; `structure` names
 # the code object itself.
 RELIED = {"level": "identity", "scale": "scale", "contract": "contract"}
-NUMBER = re.compile(r"\d+(?:\.\d*)?|\.\d+")
-OPERATORS = frozenset("+-*/^()")
 
 
 @dataclass(eq=False)
@@ -43,9 +80,9 @@ class Claim:
     subject: str
     name: str
     declared: str
-    items: list = field(default_factory=list)
-    deps: list = field(default_factory=list)
-    symbol: object = None
+    items: list[tuple[Symbol | None, EvidenceItem]] = field(default_factory=list)
+    deps: list[Dependency] = field(default_factory=list)
+    symbol: Symbol | None = None
 
 
 @dataclass(eq=False)
@@ -61,7 +98,7 @@ class Dependency:
     held: bool = False
     lacks: str | None = None
     grounding: bool = True
-    symbol: object = None
+    symbol: Symbol | None = None
 
 
 @dataclass
@@ -70,13 +107,13 @@ class Levels:
     dependency that set the effective level of each claim below its declared
     level, and the issues of `hardware` and `arithmetic` evidence items."""
 
-    claims: list
-    effective: dict
-    grounded: dict
-    causes: dict
-    failures: list
+    claims: list[Claim]
+    effective: dict[int, int]
+    grounded: dict[int, int]
+    causes: dict[int, Dependency]
+    failures: list[Issue]
 
-    def level(self, claim):
+    def level(self, claim: Claim) -> str:
         """The confidence supported by dependencies and current evidence.
 
         A retained assertion without grounding remains a candidate, bounded
@@ -87,174 +124,68 @@ class Levels:
         ]
 
 
-# Arithmetic.
+def _sources(meaning: Meaning) -> str:
+    return ";".join(sorted(meaning.sources)) or "model"
 
 
-def evaluate(text):
-    """The exact value of an expression of numbers, `+`, `-`, `*`, `/`, `^`
-    with an integer exponent, and parentheses."""
-    tokens, position = [], 0
-    text = str(text)
-    while position < len(text):
-        number = NUMBER.match(text, position)
-        if number:
-            tokens.append(number.group())
-            position = number.end()
-            continue
-        char = text[position]
-        if not char.isspace():
-            if char not in OPERATORS:
-                raise ValueError(f"character {char!r}")
-            tokens.append(char)
-        position += 1
-    tokens.append(None)
-    at = 0
-
-    def peek():
-        return tokens[at]
-
-    def take():
-        nonlocal at
-        at += 1
-        return tokens[at - 1]
-
-    def sum_():
-        value = product()
-        while peek() in ("+", "-"):
-            value = value + product() if take() == "+" else value - product()
-        return value
-
-    def product():
-        value = sign()
-        while peek() in ("*", "/"):
-            if take() == "*":
-                value *= sign()
-            else:
-                divisor = sign()
-                if divisor == 0:
-                    raise ValueError("division by zero")
-                value /= divisor
-        return value
-
-    def sign():
-        if peek() in ("+", "-"):
-            return -sign() if take() == "-" else sign()
-        return power()
-
-    def power():
-        base = atom()
-        if peek() != "^":
-            return base
-        take()
-        exponent = sign()
-        if exponent.denominator != 1:
-            raise ValueError("an exponent that is no integer")
-        return base ** int(exponent)
-
-    def atom():
-        token = take()
-        if token == "(":
-            value = sum_()
-            if take() != ")":
-                raise ValueError("an unclosed parenthesis")
-            return value
-        if token is not None and token not in OPERATORS:
-            return Fraction(token)
-        raise ValueError("a missing operand" if token is None else f"unexpected {token!r}")
-
-    value = sum_()
-    if peek() is not None:
-        raise ValueError(f"unexpected {peek()!r}")
-    return value
+def _subject(meaning: Meaning) -> str:
+    if meaning.name is not None and meaning.name:
+        return meaning.key
+    symbol = min(meaning.symbols.values(), key=lambda item: item.key, default=None)
+    return symbol.key.key if symbol else f"?/{meaning.kind}"
 
 
-def equation(value):
-    """None when the left side of `<expression>=<number>` rounds to the
-    number at the decimal places that the number states, else why not."""
-    left, sep, right = str(value).rpartition("=")
-    right = right.strip()
-    if not sep or not re.fullmatch(r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)", right):
-        return "is no equation <expression>=<number>"
-    try:
-        found = evaluate(left)
-    except ValueError as error:
-        return f"does not evaluate: {error}"
-    places = len(right.partition(".")[2])
-    if abs(found - Fraction(right)) * 2 * 10**places > 1:
-        return f"does not hold: the left side is {float(found):.12g}"
-    return None
+def _claimed_layouts(link: Link) -> list[str]:
+    allowed = link.props.get("layouts")
+    return [
+        layout
+        for layout in sorted(set(link.owner.symbols) & set(link.to.symbols))
+        if not allowed or layout in allowed
+    ]
 
 
-# Hardware records.
-
-
-def hardware(root):
-    with (root / HARDWARE).open("rb") as source:
-        return tomllib.load(source)
-
-
-def record(records, key):
-    """The record of `patches/hardware-results.toml` at a dotted key, or None."""
-    node = records
-    for part in str(key or "").split("."):
-        if not isinstance(node, dict) or part not in node:
-            return None
-        node = node[part]
-    return node if isinstance(node, dict) else None
-
-
-def item_failure(item, records):
-    """None when a `hardware` item names a passing record of `records` and an
-    `arithmetic` item holds, else why not; other kinds hold here."""
-    try:
-        if match.archived(item):
-            return None
-    except ValueError as error:
-        return str(error)
-    kind = item.get("kind")
-    if kind == "hardware":
-        found = record(records, item.get("key"))
-        if found is None:
-            return f"hardware evidence names {item.get('key')}, which is no record of {HARDWARE}"
-        if found.get("hardware_status") != "pass":
-            return (
-                f"hardware evidence names {item.get('key')}, whose hardware_status is "
-                f"{found.get('hardware_status')!r}, not 'pass'"
-            )
-    elif kind == "arithmetic":
-        failure = equation(item.get("value"))
-        if failure:
-            return f"arithmetic evidence {item.get('value')} {failure}"
-    return None
+def _did_entry_has_source(symbol: Symbol, to: Symbol, offset: int | None) -> bool:
+    tables = [item for item in symbol.evidence if item.get("kind") == "did-table"]
+    if not tables:
+        return False
+    words = str(tables[0].get("value", "")).split()
+    expected = f"{to.address:08x}"
+    if offset is None:
+        return expected in words
+    return offset < len(words) and words[offset] == expected
 
 
 # The program.
 
 
-def entries(model):
+def entries(model: Model) -> set[SymbolKey]:
     """The keys of the symbols that a DID table entry of the images names:
     the `source` ends of the `did` symbols whose typed `did-table` evidence
     holds their address, which the image-bytes check verifies."""
-    found = set()
+    found: set[SymbolKey] = set()
     for meaning in model.meanings:
         if meaning.kind != "did":
             continue
         for link in meaning.links:
             if link.owner is not meaning or link.type != "source":
                 continue
-            for layout in checks._claimed(link):
+            for layout in _claimed_layouts(link):
                 symbol, to = meaning.symbols[layout], link.to.symbols[layout]
                 typed = [
                     item
                     for item in symbol.evidence
                     if item.get("kind") == "did-table" and "legacy" not in item
                 ]
-                if typed and not any(checks._did_sources("", symbol, to, link.offset)):
+                if typed and _did_entry_has_source(symbol, to, link.offset):
                     found.add(to.key)
     return found
 
 
-def held(model, symbol, pointed=frozenset()):
+def held(
+    model: Model,
+    symbol: Symbol | None,
+    pointed: frozenset[SymbolKey] | set[SymbolKey] = frozenset(),
+) -> bool:
     """Whether the program holds a symbol as a code object: a function entry
     of L0 for a `fn` symbol; for another symbol, an L0 reference to an
     address of its storage, a verified `base` reference, or a DID
@@ -282,26 +213,30 @@ def held(model, symbol, pointed=frozenset()):
 # Claims.
 
 
-def _supports(value):
+def _supports(value: object) -> list[str]:
     if value is None:
         return ["identity"]
-    return list(value) if isinstance(value, (list, tuple)) else [value]
+    if isinstance(value, list | tuple):
+        return [str(entry) for entry in value]
+    return [str(value)]
 
 
 class _Collector:
-    def __init__(self, model):
+    def __init__(self, model: Model) -> None:
         self.model = model
         self.owned = {key for key, symbol in model.symbols.items() if store.owns(model, symbol)}
         self.pointed = entries(model)
-        self.claims, self.meanings, self.symbols = [], {}, {}
+        self.claims: list[Claim] = []
+        self.meanings: dict[tuple[int, str], Claim] = {}
+        self.symbols: dict[tuple[SymbolKey, str], Claim] = {}
 
-    def add(self, claim, index=None, key=None):
+    def add(self, claim: Claim) -> Claim:
         self.claims.append(claim)
-        if index is not None:
-            index[key] = claim
         return claim
 
-    def target(self, relies, meaning, symbol):
+    def target(
+        self, relies: str, meaning: Meaning | None, symbol: Symbol | None
+    ) -> tuple[Claim | None, str | None]:
         """(claim, lacks) of the claim that a `relies` value names on a `to`
         end: its symbol's own claim, or else its meaning's."""
         if relies == "structure" or meaning is None:
@@ -311,7 +246,16 @@ class _Collector:
         claim = claim or self.meanings.get((id(meaning), name))
         return claim, None if claim else f"which declares no {KEYS[name]}"
 
-    def depend(self, claim, relies, via, meaning, symbol, to, *, grounding=True):
+    def depend(
+        self,
+        claim: Claim,
+        relies: str,
+        via: str,
+        target: tuple[Meaning | None, Symbol | None, str],
+        *,
+        grounding: bool = True,
+    ) -> None:
+        meaning, symbol, to = target
         found, lacks = self.target(relies, meaning, symbol)
         claim.deps.append(
             Dependency(
@@ -319,28 +263,29 @@ class _Collector:
                 via,
                 to,
                 found,
-                False,
-                lacks,
+                held=False,
+                lacks=lacks,
                 grounding=grounding,
                 symbol=symbol if relies == "structure" else None,
             )
         )
 
-    def trace(self, claim, item):
+    def trace(self, claim: Claim, item: EvidenceItem) -> None:
         """The dependency of a `trace` item, whose `to` names a symbol."""
         to = item.get("to")
         symbol = self.model.symbols.get(to) if isinstance(to, SymbolKey) else None
         shown = to.key if isinstance(to, SymbolKey) else str(to)
+        relies = str(item.get("relies"))
         if symbol is None:
             claim.deps.append(
-                Dependency(
-                    item.get("relies"), "trace evidence", shown, lacks="which no registry holds"
-                )
+                Dependency(relies, "trace evidence", shown, lacks="which no registry holds")
             )
             return
-        self.depend(claim, item.get("relies"), "trace evidence", symbol.meaning, symbol, shown)
+        self.depend(claim, relies, "trace evidence", (symbol.meaning, symbol, shown))
 
-    def evidence(self, claim, symbol, items):
+    def evidence(
+        self, claim: Claim, symbol: Symbol | None, items: Sequence[EvidenceItem] | None
+    ) -> None:
         for item in items or ():
             if (
                 item.get("kind") == "trace"
@@ -351,17 +296,16 @@ class _Collector:
             else:
                 claim.items.append((symbol, item))
 
-    def collect(self):
+    def collect(self) -> list[Claim]:
         model = self.model
         for meaning in model.meanings:
-            path, subject = checks._sources(meaning), checks._subject(meaning)
+            path, subject = _sources(meaning), _subject(meaning)
             for name, key in KEYS.items():
-                if meaning.props.get(key) in vocab.LEVEL_RANK:
-                    self.add(
-                        Claim(path, subject, name, meaning.props[key]),
-                        self.meanings,
-                        (id(meaning), name),
-                    )
+                level = meaning.props.get(key)
+                if level in vocab.LEVEL_RANK:
+                    claim = Claim(path, subject, name, level)
+                    self.claims.append(claim)
+                    self.meanings[id(meaning), name] = claim
             for layout, symbol in sorted(meaning.symbols.items()):
                 self._symbol_claims(meaning, layout, symbol)
         for meaning in model.meanings:
@@ -370,7 +314,7 @@ class _Collector:
             self._link(link)
         return self.claims
 
-    def _symbol_claims(self, meaning, layout, symbol):
+    def _symbol_claims(self, meaning: Meaning, layout: str, symbol: Symbol) -> None:
         path = ";".join(sorted(symbol.sources)) or "model"
         for name in ("identity", "scale"):
             level = symbol.props.get(KEYS[name])
@@ -380,16 +324,13 @@ class _Collector:
                 level = meaning.props.get("level")
                 if level not in vocab.LEVEL_RANK:
                     continue
-            self.add(
-                Claim(
-                    path, symbol.key.key, name, level, symbol=symbol if name == "identity" else None
-                ),
-                self.symbols,
-                (symbol.key, name),
+            claim = Claim(
+                path, symbol.key.key, name, level, symbol=symbol if name == "identity" else None
             )
+            self.claims.append(claim)
+            self.symbols[symbol.key, name] = claim
 
-    def _meaning_evidence(self, meaning):
-        path, subject = checks._sources(meaning), checks._subject(meaning)
+    def _symbol_evidence(self, meaning: Meaning) -> None:
         for _, symbol in sorted(meaning.symbols.items()):
             for item in symbol.evidence:
                 supports = item.get("supports", "identity")
@@ -397,15 +338,20 @@ class _Collector:
                 if name not in KEYS:
                     continue
                 own = self.symbols.get((symbol.key, name))
-                found = [own] if own else []
+                found: list[Claim | None] = [own] if own else []
                 if supports != "homology" and not (name == "scale" and own):
                     found.append(self.meanings.get((id(meaning), name)))
                 for claim in found:
                     if claim is not None:
                         self.evidence(claim, symbol, [item])
-        owners = [(subject, meaning.props, meaning.home_symbol)]
-        owners += [
-            (symbol.key.key, symbol.props, symbol) for _, symbol in sorted(meaning.symbols.items())
+
+    def _bit_value_evidence(self, meaning: Meaning, path: str, subject: str) -> None:
+        owners: list[tuple[str, Mapping[str, object], Symbol | None]] = [
+            (subject, meaning.props, meaning.home_symbol),
+            *(
+                (symbol.key.key, symbol.props, symbol)
+                for _, symbol in sorted(meaning.symbols.items())
+            ),
         ]
         for owner, props, symbol in owners:
             for table in ("bit", "value"):
@@ -413,23 +359,28 @@ class _Collector:
                 for entry in listed if isinstance(listed, list) else ():
                     if not isinstance(entry, dict) or entry.get("level") not in vocab.LEVEL_RANK:
                         continue
-                    claim = self.add(
-                        Claim(path, f"{owner} {table} {entry.get('name')}", table, entry["level"])
+                    claim = Claim(
+                        path, f"{owner} {table} {entry.get('name')}", table, entry["level"]
                     )
+                    self.claims.append(claim)
                     self.evidence(claim, symbol, entry.get("evidence"))
+
+    def _meaning_evidence(self, meaning: Meaning) -> None:
+        path, subject = _sources(meaning), _subject(meaning)
+        self._symbol_evidence(meaning)
+        self._bit_value_evidence(meaning, path, subject)
         for binding in meaning.tables.get("diagnostic", ()):
             if binding.get("level") in vocab.LEVEL_RANK:
-                claim = self.add(
-                    Claim(
-                        path,
-                        f"{subject} diagnostic {binding.get('id')}",
-                        "diagnostic",
-                        binding["level"],
-                    )
+                claim = Claim(
+                    path,
+                    f"{subject} diagnostic {binding.get('id')}",
+                    "diagnostic",
+                    binding["level"],
                 )
+                self.claims.append(claim)
                 self.evidence(claim, meaning.home_symbol, binding.get("evidence"))
 
-    def _link(self, link):
+    def _link(self, link: Link) -> None:
         passive = any(match.passive(item) or item.get("kind") == "test" for item in link.evidence)
         ends = (
             ("relies", "supports", link.owner, link.to, link.type),
@@ -438,7 +389,7 @@ class _Collector:
                 "reverse_supports",
                 link.to,
                 link.owner,
-                f"{link.type} link of {checks._subject(link.owner)}",
+                f"{link.type} link of {_subject(link.owner)}",
             ),
         )
         for relies_key, supports_key, owner, to, via in ends:
@@ -446,7 +397,7 @@ class _Collector:
             if relies not in vocab.RELIES:
                 continue
             symbol = to.symbols.get(owner.home) or to.home_symbol
-            shown = symbol.key.key if symbol is not None else checks._subject(to)
+            shown = symbol.key.key if symbol is not None else _subject(to)
             for name in _supports(link.props.get(supports_key)):
                 claim = self.meanings.get((id(owner), name))
                 if claim is not None:
@@ -454,9 +405,7 @@ class _Collector:
                         claim,
                         relies,
                         via if relies_key == "reverse_relies" else f"{via} link",
-                        to,
-                        symbol,
-                        shown,
+                        (to, symbol, shown),
                         grounding=not passive,
                     )
                     if passive and relies_key == "relies":
@@ -471,13 +420,13 @@ class _Collector:
                             self.evidence(claim, own, [item])
 
 
-def _bound(dep, effective):
+def _bound(dep: Dependency, effective: Mapping[int, int]) -> int:
     if dep.claim is not None:
         return effective[id(dep.claim)]
     return SILICON if dep.held else PATTERN
 
 
-def _claim_scope(claims, subjects):
+def _claim_scope(claims: Sequence[Claim], subjects: frozenset[str]) -> list[Claim]:
     """Selected claims and every donor, in the collector's original order."""
     known = {id(claim) for claim in claims}
     pending = [claim for claim in claims if claim.subject in subjects]
@@ -491,38 +440,24 @@ def _claim_scope(claims, subjects):
     return [claim for claim in claims if id(claim) in selected]
 
 
-def analyze(model, *, subjects=None):
-    """The `Levels` of all claims, or selected subjects and their donors.
-
-    Collection, DID structure and hardware/arithmetic failures use the full
-    model. Selection limits claim evaluation, keeping original dependency
-    order, causes and external homology grounding. Failures remain complete.
-    """
-    collector = _Collector(model)
-    claims = collector.collect()
-    records = hardware(model.root)
-    failed, failures = set(), []
-    for path, subject, item in _all_items(model):
-        failure = item_failure(item, records)
-        if failure:
-            failed.add(id(item))
-            failures.append(Issue("levels", path, subject, failure))
-    if subjects is not None:
-        claims = _claim_scope(claims, frozenset(subjects))
-    held_cache = {}
+def _resolve_held_deps(model: Model, claims: Sequence[Claim], pointed: set[SymbolKey]) -> None:
+    held_cache: dict[SymbolKey, bool] = {}
     for claim in claims:
         for dep in claim.deps:
             if dep.relies == "structure" and dep.symbol is not None:
                 key = dep.symbol.key
                 if key not in held_cache:
-                    held_cache[key] = held(model, dep.symbol, collector.pointed)
+                    held_cache[key] = held(model, dep.symbol, pointed)
                 dep.held = held_cache[key]
+
+
+def _solve_effective(claims: Sequence[Claim]) -> tuple[dict[int, int], dict[int, Dependency]]:
     effective = {id(claim): vocab.LEVEL_RANK[claim.declared] for claim in claims}
     # The dependency of the last decrease of each claim. A claim decreases
     # only to the level that the claim of its cause holds already, so the
     # causes lead from a claim to a dependency without a claim or to a claim
     # that keeps its declared level.
-    causes = {}
+    causes: dict[int, Dependency] = {}
     changed = True
     while changed:
         changed = False
@@ -533,10 +468,14 @@ def analyze(model, *, subjects=None):
                     effective[id(claim)] = value
                     causes[id(claim)] = dep
                     changed = True
+    return effective, causes
+
+
+def _solve_grounded(model: Model, claims: Sequence[Claim], failed: set[int]) -> dict[int, int]:
     ranks = match.grounded(
         model, sorted({claim.symbol.key for claim in claims if claim.symbol is not None})
     )
-    grounded = {}
+    grounded: dict[int, int] = {}
     for claim in claims:
         best = ranks[claim.symbol.key][0] if claim.symbol is not None else -1
         for symbol, item in claim.items:
@@ -558,27 +497,60 @@ def analyze(model, *, subjects=None):
                 if value > grounded[id(claim)]:
                     grounded[id(claim)] = value
                     changed = True
+    return grounded
+
+
+def analyze(model: Model, *, subjects: Iterable[str] | None = None) -> Levels:
+    """The `Levels` of all claims, or selected subjects and their donors.
+
+    Collection, DID structure and hardware/arithmetic failures use the full
+    model. Selection limits claim evaluation, keeping original dependency
+    order, causes and external homology grounding. Failures remain complete.
+    """
+    collector = _Collector(model)
+    claims = collector.collect()
+    records = hardware(model.root)
+    failed: set[int] = set()
+    failures: list[Issue] = []
+    for path, subject, item in _all_items(model):
+        failure = item_failure(item, records)
+        if failure is not None:
+            failed.add(id(item))
+            failures.append(Issue("levels", path, subject, failure))
+    if subjects is not None:
+        claims = _claim_scope(claims, frozenset(subjects))
+    _resolve_held_deps(model, claims, collector.pointed)
+    effective, causes = _solve_effective(claims)
+    grounded = _solve_grounded(model, claims, failed)
     return Levels(claims, effective, grounded, causes, failures)
 
 
-def _all_items(model):
+def _meaning_table_items(
+    meaning: Meaning, path: str, subject: str
+) -> Iterator[tuple[str, str, EvidenceItem]]:
+    owners = [
+        (subject, meaning.props),
+        *((symbol.key.key, symbol.props) for _, symbol in sorted(meaning.symbols.items())),
+    ]
+    for owner, props in owners:
+        for table in ("bit", "value"):
+            listed = props.get(table)
+            for entry in listed if isinstance(listed, list) else ():
+                for item in entry.get("evidence", ()) if isinstance(entry, dict) else ():
+                    yield path, f"{owner} {table} {entry.get('name')}", item
+    for binding in meaning.tables.get("diagnostic", ()):
+        for item in binding.get("evidence", ()):
+            yield path, f"{subject} diagnostic {binding.get('id')}", item
+
+
+def _all_items(model: Model) -> Iterator[tuple[str, str, EvidenceItem]]:
     """(path, subject, item) of every evidence item of the model."""
     for meaning in model.meanings:
-        path, subject = checks._sources(meaning), checks._subject(meaning)
+        path, subject = _sources(meaning), _subject(meaning)
         for _, symbol in sorted(meaning.symbols.items()):
             for item in symbol.evidence:
                 yield path, symbol.key.key, item
-        owners = [(subject, meaning.props)]
-        owners += [(symbol.key.key, symbol.props) for _, symbol in sorted(meaning.symbols.items())]
-        for owner, props in owners:
-            for table in ("bit", "value"):
-                listed = props.get(table)
-                for entry in listed if isinstance(listed, list) else ():
-                    for item in entry.get("evidence", ()) if isinstance(entry, dict) else ():
-                        yield path, f"{owner} {table} {entry.get('name')}", item
-        for binding in meaning.tables.get("diagnostic", ()):
-            for item in binding.get("evidence", ()):
-                yield path, f"{subject} diagnostic {binding.get('id')}", item
+        yield from _meaning_table_items(meaning, path, subject)
         for link in meaning.links:
             if link.owner is meaning:
                 for item in link.evidence:
@@ -591,13 +563,13 @@ def _all_items(model):
 # The report.
 
 
-def _end(dep):
-    if dep.lacks:
+def _end(dep: Dependency) -> str:
+    if dep.lacks is not None and dep.lacks:
         return f"the {dep.relies} of {dep.to}, {dep.lacks} ({dep.via})"
     return f"the structure of {dep.to}, which neither L0 nor a DID table references ({dep.via})"
 
 
-def _explain(claim, found):
+def _explain(claim: Claim, found: Levels) -> str:
     """Why a claim stays below its declared level: the dependency that
     bounds it and the end of the chain of causes from it, a claim that keeps
     its declared level or a dependency without a claim."""
@@ -615,19 +587,19 @@ def _explain(claim, found):
     return f"{head}; the chain ends at {_end(dep)}"
 
 
-def _grounds(rank):
+def _grounds(rank: int) -> str:
     return f"grounds {vocab.LEVELS[rank]}" if rank >= 0 else "grounds no level"
 
 
-def check(model, *, subjects=None):
+def check(model: Model, *, subjects: Iterable[str] | None = None) -> list[Issue]:
     """The complete issues, or exactly those of selected Issue subjects.
 
     Every call prepares fresh claims and failures on the complete model.
     Dependencies retain all donors; no earlier check result is reused.
     """
-    subjects = None if subjects is None else frozenset(subjects)
+    selected = None if subjects is None else frozenset(subjects)
     with match.verification_cache(model):
-        found = analyze(model) if subjects is None else analyze(model, subjects=subjects)
+        found = analyze(model) if selected is None else analyze(model, subjects=selected)
     issues = list(found.failures)
     for claim in found.claims:
         declared = vocab.LEVEL_RANK[claim.declared]
@@ -656,6 +628,6 @@ def check(model, *, subjects=None):
             )
     return (
         sorted(set(issues))
-        if subjects is None
-        else sorted({issue for issue in issues if issue.subject in subjects})
+        if selected is None
+        else sorted({issue for issue in issues if issue.subject in selected})
     )

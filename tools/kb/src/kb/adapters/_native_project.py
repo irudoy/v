@@ -1,291 +1,139 @@
 """Rendering and model projection helpers for `kb.adapters.native`."""
 
-import importlib.util
-import sys
+from __future__ import annotations
+
 from collections import defaultdict
-from functools import lru_cache
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from kb import match, repo, store, vocab
+from kb import repo, store, vocab
+from kb.adapters._native_core import (
+    EDITOR,
+    GEOMETRY,
+    KINDS,
+    SCHEMA_VERSIONS,
+    SYMBOL_KEYS,
+    TABLES,
+    ImageLike,
+    as_object,
+    entry_digest,
+    native_targets,
+)
+from kb.adapters._native_core import (
+    load_native_targets_cached as _load_native_targets_cached,
+)
+from kb.adapters._native_core import (
+    native_targets as _native_targets,
+)
+from kb.adapters._native_project_fuel_cut import (
+    FUEL_CUT_MEANINGS,
+    _axis,
+    _bin_reader_donors,
+    _function_bindings,
+    _site,
+    fuel_cut_document,
+    resolve_targets,
+    targets,
+)
+from kb.adapters._native_render import (
+    AXIS_ORDER,
+    CURVE_ROW,
+    ENTRY_ADDRESSES,
+    FUEL_CUT_ORDER,
+    TABLE_ORDER,
+    _address,
+    _entry_value,
+    _known,
+    _plain,
+    _pointer,
+    _string,
+    render_fuel_cut,
+    render_tables,
+)
 
-# Keys of the entries and targets in the order of their files.
-TABLE_ORDER = (
-    "id",
-    "address",
-    "width",
-    "height",
-    "storagetype",
-    "values_sha256",
-    "pointer_bindings",
-    "axis_x",
-    "axis_y",
-    "mask",
-    "constant_content",
-    "name",
-    "category",
-    "order",
-    "format",
-    "fine",
-    "coarse",
-    "units",
-    "confidence",
-    "scale_conf",
-    "scale_expr",
-    "to_byte",
-    "static_axis_name",
-    "static_axis",
-    "static_axis_x_name",
-    "static_axis_x",
-    "static_axis_y_name",
-    "static_axis_y",
-    "semantics",
-    "note",
-)
-AXIS_ORDER = (
-    "id",
-    "address",
-    "length",
-    "storagetype",
-    "values_sha256",
-    "pointer_bindings",
-    "name",
-    "kind",
-    "format",
-    "fine",
-    "coarse",
-    "units",
-    "confidence",
-    "scale_conf",
-    "scale_expr",
-    "to_byte",
-    "note",
-)
-FUEL_CUT_ORDER = (
-    "inherits",
-    "stock_sha256",
-    "function_address",
-    "function_size",
-    "function_sha256",
-    "coordinator_address",
-    "coordinator_pointer_site",
-    "coordinator_predicate_ordinal",
-    "predicate_call_site",
-    "predicate_instruction_ordinal",
-    "selector_address",
-    "rpm_address",
-    "state_address",
-    "state_armed_address",
-    "state_active_mask",
-    "state_armed_mask",
-    "delay_address",
-    "delay_calibration_address",
-    "delay_calibration_value",
-    "axis_address",
-    "axis_values",
-    "caps_address",
-    "caps_values",
-    "curves_address",
-    "curve_values",
-    "pointer_bindings",
-    "ram_pointer_bindings",
-    "evidence",
-)
-ENTRY_ADDRESSES = frozenset({"address", "axis_x", "axis_y"})
-# Elements per line of the curve values.
-CURVE_ROW = 8
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+    from typing import TypeAlias
 
-# The meaning of the symbol at each fuel-cut key; the axis is the x axis of
-# the curves.
-FUEL_CUT_MEANINGS = (
-    ("function_address", "rev_fuel_cut_state_machine/fn"),
-    ("coordinator_address", "fuel_cut_coordinator/fn"),
-    ("selector_address", "rev_fuel_cut_selector/ram"),
-    ("rpm_address", "rpm/ram"),
-    ("state_address", "rev_fuel_cut_state/ram"),
-    ("delay_address", "rev_fuel_cut_delay/ram"),
-    ("delay_calibration_address", "rev_limit_fuel_cut_delay_calibration/tbl"),
-    ("caps_address", "rev_limit_fuel_cut_caps/tbl"),
-    ("curves_address", "rev_limit_fuel_cut_curves/tbl"),
-)
+    from kb.model import Meaning, Model, Symbol
+
+    _NotesMap: TypeAlias = Mapping[tuple[str, str, int], Sequence[str]]
+
+__all__ = [
+    "AXIS_ORDER",
+    "CURVE_ROW",
+    "ENTRY_ADDRESSES",
+    "FUEL_CUT_MEANINGS",
+    "FUEL_CUT_ORDER",
+    "STORAGE_TYPES",
+    "TABLE_ORDER",
+    "_accessor_bindings",
+    "_address",
+    "_axis",
+    "_bin_reader_donors",
+    "_entry_hashes",
+    "_entry_value",
+    "_function_bindings",
+    "_known",
+    "_load_native_targets_cached",
+    "_native_targets",
+    "_note",
+    "_plain",
+    "_pointer",
+    "_site",
+    "_string",
+    "_strip_entry_hashes",
+    "_table_entry",
+    "file_notes",
+    "fuel_cut",
+    "fuel_cut_document",
+    "meanings",
+    "render_fuel_cut",
+    "render_tables",
+    "tables",
+    "tables_document",
+    "targets",
+]
+
 # The registry spelling of a kb storage.
 STORAGE_TYPES = {storage: registry for registry, storage in vocab.STORAGE_ALIASES.items()}
 
 
-def render_tables(document):
-    """The text of `defs/registries/vq37-native-tables.toml` from its document: the
-    targets in document order, each with its tables, axes, and absent ids in
-    document order, and the keys of an entry in the order of the file."""
-    lines = [f"schema_version = {document['schema_version']}"]
-    for rom, target in document["target"].items():
-        if "inherits" in target:
-            _known(target, ("inherits", "stock_sha256", "values_sha256"), f"target.{rom}")
-            lines += [
-                "",
-                f"[target.{rom}]",
-                f"inherits = {_string(target['inherits'])}",
-                f"stock_sha256 = {_string(target['stock_sha256'])}",
-            ]
-            if target.get("values_sha256"):
-                lines += ["", f"[target.{rom}.values_sha256]"]
-                lines += [
-                    f"{key} = {_string(digest)}" for key, digest in target["values_sha256"].items()
-                ]
-            continue
-        lines += ["", f"[target.{rom}]", f"stock_sha256 = {_string(target['stock_sha256'])}"]
-        for name, order in (("table", TABLE_ORDER), ("axis", AXIS_ORDER)):
-            for entry in target.get(name, ()):
-                _known(entry, order, f"target.{rom}.{name}")
-                lines += ["", f"[[target.{rom}.{name}]]"]
-                lines += [
-                    f"{key} = {_entry_value(key, entry[key])}" for key in order if key in entry
-                ]
-        if target.get("absent"):
-            lines += ["", f"[target.{rom}.absent]"]
-            lines += [f"{key} = {_string(text)}" for key, text in target["absent"].items()]
-    return "\n".join(lines) + "\n"
+@dataclass(frozen=True)
+class _TableEntryCtx:
+    rom: str
+    image: ImageLike
+    notes: _NotesMap
+    carriers: Sequence[str]
+    canonical: str | None = None
+    model: Model | None = None
 
 
-def render_fuel_cut(document):
-    """The text of `defs/registries/vq37-native-fuel-cut.toml` from its document."""
-    from kb.adapters import native
+def _compiled_model(root: Path) -> Model:
+    from kb import compile as kb_compile  # noqa: PLC0415
 
-    lines = [f"schema_version = {document['schema_version']}"]
-    for rom, target in document["target"].items():
-        _known(target, FUEL_CUT_ORDER, f"target.{rom}")
-        lines += ["", f"[target.{rom}]"]
-        for key in FUEL_CUT_ORDER:
-            if key not in target:
-                continue
-            value = target[key]
-            if key in native.BINDINGS:
-                lines.append(f"{key} = [")
-                lines += [
-                    f"  {{ site = {_address(item['site'])}, target = {_address(item['target'])} }},"
-                    for item in value
-                ]
-                lines.append("]")
-            elif key == "curve_values":
-                lines.append(f"{key} = [")
-                lines += [
-                    "  " + ", ".join(str(item) for item in value[start : start + CURVE_ROW]) + ","
-                    for start in range(0, len(value), CURVE_ROW)
-                ]
-                lines.append("]")
-            elif key.endswith("_mask"):
-                lines.append(f"{key} = 0x{value:02X}")
-            elif key.endswith(("_address", "_site")):
-                lines.append(f"{key} = {_address(value)}")
-            else:
-                lines.append(f"{key} = {_plain(value)}")
-    return "\n".join(lines) + "\n"
+    return kb_compile.cached(root)
 
 
-def _known(entry, order, subject):
-    unknown = sorted(set(entry) - set(order))
-    if unknown:
-        raise repo.KbError(f"{subject}: no rendering of {', '.join(unknown)}", code=3)
-
-
-def _address(value):
-    return f"0x{value:08X}"
-
-
-def _string(text):
-    return f'"{store.escape(text)}"'
-
-
-def _plain(value):
-    """A string, a boolean, a number, or an array of them."""
-    if isinstance(value, str):
-        return _string(value)
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, list):
-        return "[" + ", ".join(_plain(item) for item in value) + "]"
-    if not isinstance(value, (int, float)):
-        raise repo.KbError(f"no rendering of {value!r}", code=3)
-    return repr(value)
-
-
-def _entry_value(key, value):
-    if key in ENTRY_ADDRESSES:
-        return _address(value)
-    if key == "pointer_bindings":
-        return "[" + ", ".join(_pointer(item) for item in value) + "]"
-    return _plain(value)
-
-
-def _pointer(item):
-    parts = [f"site = {_address(item['site'])}", f"accessor = {_address(item['accessor'])}"]
-    if item.get("offset"):
-        parts.append(f"offset = 0x{item['offset']:X}")
-    return "{ " + ", ".join(parts) + " }"
-
-
-@lru_cache(maxsize=8)
-def _load_native_targets_cached(path: Path, mtime_ns: int, size: int):
-    name = f"kb_native_targets_{hash((path, mtime_ns, size)) & 0xFFFFFFFF:08x}"
-    spec = importlib.util.spec_from_file_location(name, path)
-    if spec is None or spec.loader is None:
-        raise ImportError(f"cannot load {path}")
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    try:
-        spec.loader.exec_module(module)
-    finally:
-        sys.modules.pop(name, None)
-    return module
-
-
-def _native_targets(root=repo.ROOT):
-    from kb.adapters import native
-
-    candidate = Path(root) / native.NATIVE_TARGETS
-    if not candidate.is_file():
-        candidate = repo.ROOT / native.NATIVE_TARGETS
-    path = candidate.resolve()
-    st = path.stat()
-    return _load_native_targets_cached(path, st.st_mtime_ns, st.st_size)
-
-
-def tables(root=repo.ROOT):
+def tables(root: Path = repo.ROOT) -> str:
     """The text of `defs/registries/vq37-native-tables.toml` from the model."""
-    from kb import compile
-    from kb.adapters import native
-
-    return native.render_tables(native.tables_document(compile.cached(root)))
+    return render_tables(tables_document(_compiled_model(root)))
 
 
-def fuel_cut(root=repo.ROOT):
+def fuel_cut(root: Path = repo.ROOT) -> str:
     """The text of `defs/registries/vq37-native-fuel-cut.toml` from the model."""
-    from kb import compile
-    from kb.adapters import native
-
-    return native.render_fuel_cut(native.fuel_cut_document(compile.cached(root)))
+    return render_fuel_cut(fuel_cut_document(_compiled_model(root)))
 
 
-def targets(model, roms=None):
-    """(ROM, layout, image) of each target image of the table registry, or of
-    the images that `roms` names."""
-    from kb.adapters import native
-
-    if roms is None:
-        roms = native._native_targets(model.root).table_targets(model.root)
-    catalog = repo.images(model.root)
-    layout_of = {rom: layout.id for layout in model.layouts.values() for rom in layout.images}
-    return [(rom, layout_of[rom], catalog[rom]) for rom in roms]
-
-
-def meanings(model):
+def meanings(model: Model) -> list[Meaning]:
     """The meanings of the native tables: the `tbl` and `axis` meanings with
     `[editor]` whose home is the layout of a target."""
-    from kb.adapters import native
-
-    layouts = {layout for _, layout, _ in native.targets(model)}
+    layouts = {layout for _, layout, _ in resolve_targets(model)}
     return [
         meaning
         for meaning in model.meanings
-        if meaning.kind in native.KINDS.values()
+        if meaning.kind in KINDS.values()
         and meaning.home in layouts
         and (
             "editor" in meaning.props
@@ -294,15 +142,16 @@ def meanings(model):
     ]
 
 
-def file_notes(model, chosen):
+def file_notes(model: Model, chosen: Sequence[Meaning]) -> dict[tuple[str, str, int], list[str]]:
     """{symbol key: notes} that the files of the chosen meanings state for their
     symbols."""
     paths = {id(meaning): Path(src) for meaning, src in model.files.values() if meaning is not None}
-    found = {}
+    found: dict[tuple[str, str, int], list[str]] = {}
+    root = getattr(model, "root", repo.ROOT)
     for meaning in chosen:
         if id(meaning) not in paths:
             continue
-        for entry in store.load(model.root, paths[id(meaning)], model.overlay).get("symbol", ()):
+        for entry in store.load(root, paths[id(meaning)], model.overlay).get("symbol", ()):
             note = entry.get("note")
             if note:
                 key = (entry["layout"], meaning.kind, int(entry["address"], 16))
@@ -310,15 +159,13 @@ def file_notes(model, chosen):
     return found
 
 
-def _site(item, layout):
-    """The address of an evidence item on a layout, or None elsewhere."""
-    at = item.get("at")
-    if not isinstance(at, str) or not at.startswith(f"{layout}:"):
-        return None
-    return int(at.split(":", 1)[1], 16)
-
-
-def _note(notes, carriers, rom, subject, canonical=None):
+def _note(
+    notes: Sequence[str],
+    carriers: Sequence[str],
+    rom: str,
+    subject: str,
+    canonical: str | None = None,
+) -> str | None:
     """The note of one image from the notes of its symbol: the text after the
     image's name where the notes name the images, and otherwise the one note.
     A sibling image without an image-prefixed note inherits its layout's
@@ -339,52 +186,12 @@ def _note(notes, carriers, rom, subject, canonical=None):
     return texts[0] if texts else None
 
 
-def _bin_reader_donors(symbol):
-    """Donor layout ids referenced by `bin-reader` homology evidence on `symbol`."""
-    donors = []
-    for item in symbol.evidence:
-        if item.get("kind") != "bin-reader":
-            continue
-        loc = match.location(item.get("to"))
-        if loc is not None and loc[0] not in donors:
-            donors.append(loc[0])
-    return donors
-
-
-def _axis(meaning, layout, slot, subject, model=None):
-    """The axis symbol of a slot on a layout, or None."""
-    found = [
-        link.to.symbols[layout]
-        for link in meaning.links
-        if link.type == "axis"
-        and link.slot == slot
-        and layout in link.stated
-        and layout in link.to.symbols
-    ]
-    if not found:
-        symbol = meaning.symbols.get(layout)
-        if symbol is not None:
-            for donor in _bin_reader_donors(symbol):
-                found = [
-                    link.to.symbols[layout]
-                    for link in meaning.links
-                    if link.type == "axis"
-                    and link.slot == slot
-                    and donor in link.stated
-                    and layout in link.to.symbols
-                ]
-                if found:
-                    break
-    if len(found) > 1:
-        raise repo.KbError(f"{subject}: {len(found)} axes of slot {slot} on {layout}", code=3)
-    return found[0] if found else None
-
-
-def _accessor_bindings(meaning, layout, subject, model=None):
-    """The pointer bindings of a table on a layout: the evidence of its reader
-    links with the role `accessor`, by site and offset, falling back to direct
-    `bin-reader` pool/reader pairs when explicit reader links are absent."""
-    found = []
+def _link_accessor_bindings(
+    meaning: Meaning,
+    layout: str,
+    subject: str,
+) -> list[dict[str, int]]:
+    found: list[dict[str, int]] = []
     for link in meaning.links:
         if link.type != "reader" or "accessor" not in link.roles:
             continue
@@ -397,157 +204,168 @@ def _accessor_bindings(meaning, layout, subject, model=None):
                 raise repo.KbError(
                     f"{subject}: the accessor {link.to.key} has no symbol on {layout}", code=3
                 )
-            binding = {"site": site, "accessor": accessor.address}
+            binding: dict[str, int] = {"site": site, "accessor": accessor.address}
             if item.get("kind") == "indirect":
                 binding["offset"] = item["value"]
             found.append(binding)
+    return found
+
+
+def _bin_reader_bindings(symbol: Symbol) -> list[dict[str, int]]:
+    found: list[dict[str, int]] = []
+    seen: set[tuple[int, int]] = set()
+    for item in symbol.evidence:
+        if item.get("kind") != "bin-reader" or not isinstance(item.get("value"), dict):
+            continue
+        spec = item["value"]
+        site = int(spec["pool"], 16)
+        offset = spec.get("offset", 0)
+        if (site, offset) in seen:
+            continue
+        seen.add((site, offset))
+        binding: dict[str, int] = {"site": site, "accessor": int(spec["reader"], 16)}
+        if offset:
+            binding["offset"] = offset
+        found.append(binding)
+    return found
+
+
+def _accessor_bindings(
+    meaning: Meaning,
+    layout: str,
+    subject: str,
+    model: object = None,
+) -> list[dict[str, int]]:
+    """The pointer bindings of a table on a layout: the evidence of its reader
+    links with the role `accessor`, by site and offset, falling back to direct
+    `bin-reader` pool/reader pairs when explicit reader links are absent."""
+    _ = model
+    found = _link_accessor_bindings(meaning, layout, subject)
     if not found:
         symbol = meaning.symbols.get(layout)
         if symbol is not None:
-            seen = set()
-            for item in symbol.evidence:
-                if item.get("kind") != "bin-reader" or not isinstance(item.get("value"), dict):
-                    continue
-                spec = item["value"]
-                site = int(spec["pool"], 16)
-                offset = spec.get("offset", 0)
-                if (site, offset) in seen:
-                    continue
-                seen.add((site, offset))
-                binding = {"site": site, "accessor": int(spec["reader"], 16)}
-                if offset:
-                    binding["offset"] = offset
-                found.append(binding)
+            found = _bin_reader_bindings(symbol)
     return sorted(found, key=lambda item: (item["site"], item.get("offset", 0)))
 
 
-def _table_entry(meaning, symbol, rom, image, notes, carriers, canonical=None, model=None):
+def _table_entry(
+    meaning: Meaning,
+    symbol: Symbol,
+    ctx: _TableEntryCtx,
+) -> dict[str, object]:
     """The entry of a symbol for one image of the images that carry it."""
-    from kb.adapters import native
-
-    subject = f"target.{rom}.{meaning.name}"
-    entry = {"id": meaning.name, "address": symbol.address}
-    for name, source in native.GEOMETRY[symbol.kind] + native.SYMBOL_KEYS[symbol.kind]:
+    subject = f"target.{ctx.rom}.{meaning.name}"
+    entry: dict[str, object] = {"id": meaning.name, "address": symbol.address}
+    for name, source in GEOMETRY[symbol.kind] + SYMBOL_KEYS[symbol.kind]:
         value = symbol.value(name)
         if value is not None:
             entry[source] = value
     storage = symbol.value("storage")
     entry["storagetype"] = STORAGE_TYPES.get(storage, storage)
-    entry["values_sha256"] = native._digest(symbol.kind, entry, image)
-    bindings = _accessor_bindings(meaning, symbol.layout, subject, model=model)
+    entry["values_sha256"] = entry_digest(symbol.kind, entry, ctx.image)
+    bindings = _accessor_bindings(meaning, symbol.layout, subject, model=ctx.model)
     if bindings:
         entry["pointer_bindings"] = bindings
     for slot in ("x", "y"):
-        axis = _axis(meaning, symbol.layout, slot, subject, model=model)
+        axis = _axis(meaning, symbol.layout, slot, subject, model=ctx.model)
         if axis is not None:
             entry[f"axis_{slot}"] = axis.address
     editor = symbol.value("editor") or {}
-    entry.update({name: editor[name] for name in native.EDITOR if name in editor})
+    entry.update({name: editor[name] for name in EDITOR if name in editor})
     note = _note(
-        notes.get((symbol.layout, symbol.kind, symbol.address), ()),
-        carriers,
-        rom,
+        ctx.notes.get((symbol.layout, symbol.kind, symbol.address), ()),
+        ctx.carriers,
+        ctx.rom,
         subject,
-        canonical=canonical,
+        canonical=ctx.canonical,
     )
     if note is not None:
         entry["note"] = note
     return entry
 
 
-def _strip_entry_hashes(target):
+def _strip_entry_hashes(
+    target: Mapping[str, object],
+) -> tuple[tuple[dict[str, object], ...], tuple[dict[str, object], ...], object]:
     """Return structural signature of a table target ignoring stock/value digests."""
-    return (
-        tuple(
-            {k: v for k, v in entry.items() if k != "values_sha256"}
-            for entry in target.get("table", ())
-        ),
-        tuple(
-            {k: v for k, v in entry.items() if k != "values_sha256"}
-            for entry in target.get("axis", ())
-        ),
-        target.get("absent") or {},
+    raw_tables = target.get("table", ())
+    raw_axes = target.get("axis", ())
+    tables_sig: tuple[dict[str, object], ...] = tuple(
+        {str(k): as_object(v) for k, v in entry.items() if k != "values_sha256"}
+        for entry in (raw_tables if isinstance(raw_tables, (list, tuple)) else ())
+        if isinstance(entry, dict)
     )
+    axes_sig: tuple[dict[str, object], ...] = tuple(
+        {str(k): as_object(v) for k, v in entry.items() if k != "values_sha256"}
+        for entry in (raw_axes if isinstance(raw_axes, (list, tuple)) else ())
+        if isinstance(entry, dict)
+    )
+    absent: object = target.get("absent") or {}
+    return tables_sig, axes_sig, absent
 
 
-def _entry_hashes(target):
-    return {
-        entry["id"]: entry["values_sha256"]
-        for name in ("table", "axis")
-        for entry in target.get(name, ())
-        if "values_sha256" in entry
-    }
+def _entry_hashes(target: Mapping[str, object]) -> dict[str, str]:
+    found: dict[str, str] = {}
+    for name in ("table", "axis"):
+        raw = target.get(name, ())
+        if not isinstance(raw, (list, tuple)):
+            continue
+        for entry in raw:
+            if (
+                isinstance(entry, dict)
+                and "values_sha256" in entry
+                and isinstance(entry["id"], str)
+                and isinstance(entry["values_sha256"], str)
+            ):
+                found[entry["id"]] = entry["values_sha256"]
+    return found
 
 
-def tables_document(model, notes=None):
-    """The document of `defs/registries/vq37-native-tables.toml`: for each target, an
-    entry of every native meaning with a symbol on its layout that the image
-    carries and whose effective editor policy permits publication, by address,
-    and the native meanings absent there whose role is carried by another
-    target in the same family, by name. Exact-code siblings whose structure
-    matches their layout canonical emit compact single-hop `inherits` entries.
-    `notes` gives the notes of the symbols, by default those of the files."""
-    from kb.adapters import native
-
-    chosen = native.meanings(model)
-    notes = native.file_notes(model, chosen) if notes is None else notes
-    layout_images = {layout.id: layout.images for layout in model.layouts.values()}
-    layout_canonical = {
-        layout.id: getattr(layout, "image", layout.images[0]) for layout in model.layouts.values()
-    }
-    document = {"schema_version": native.SCHEMA_VERSIONS[native.TABLES], "target": {}}
-    resolved_targets = native.targets(model)
-    root = getattr(model, "root", repo.ROOT)
-    families = native._native_targets(root).table_target_families(root)
-    family_of = {rom: idx for idx, family in enumerate(families) for rom in family}
-    family_roles = defaultdict(set)
-    for rom, layout, image in resolved_targets:
-        target = {"stock_sha256": image.sha256}
-        canonical = layout_canonical[layout]
-        fam = family_of.get(rom)
-        for name, kind in native.KINDS.items():
-            entries = []
-            for meaning in chosen:
-                symbol = meaning.symbols.get(layout)
-                if meaning.kind != kind or symbol is None:
-                    continue
-                if (symbol.value("editor") or {}).get("emit", True) is False:
-                    continue
-                carriers = symbol.props.get("images") or list(layout_images[layout])
-                if rom not in carriers:
-                    continue
-                entries.append(
-                    _table_entry(
-                        meaning,
-                        symbol,
-                        rom,
-                        image,
-                        notes,
-                        carriers,
-                        canonical=canonical,
-                        model=model,
-                    )
-                )
-            if entries:
-                target[name] = sorted(entries, key=lambda entry: entry["address"])
-                family_roles[fam].update(entry["id"] for entry in entries)
-        document["target"][rom] = target
-    for rom, layout, _image in resolved_targets:
-        roles = family_roles[family_of.get(rom)]
-        absent = {}
+def _build_table_target(
+    model: Model,
+    chosen: Sequence[Meaning],
+    notes: _NotesMap,
+    rom_info: tuple[str, str, ImageLike],
+    canonical: str,
+) -> tuple[dict[str, object], set[str]]:
+    rom, layout, image = rom_info
+    layout_images = list(model.layouts[layout].images)
+    target: dict[str, object] = {"stock_sha256": image.sha256}
+    roles: set[str] = set()
+    for name, kind in KINDS.items():
+        entries: list[dict[str, object]] = []
         for meaning in chosen:
-            if meaning.name not in roles:
+            symbol = meaning.symbols.get(layout)
+            if meaning.kind != kind or symbol is None:
                 continue
-            status = meaning.statuses.get(layout)
-            if status is not None and status.state == "absent":
-                absent[meaning.name] = status.props["note"]
-        if absent:
-            document["target"][rom]["absent"] = dict(sorted(absent.items()))
+            if (symbol.value("editor") or {}).get("emit", True) is False:
+                continue
+            carriers = symbol.props.get("images") or layout_images
+            if rom not in carriers:
+                continue
+            ctx = _TableEntryCtx(
+                rom=rom,
+                image=image,
+                notes=notes,
+                carriers=carriers,
+                canonical=canonical,
+                model=model,
+            )
+            entries.append(_table_entry(meaning, symbol, ctx))
+        if entries:
+            ordered = sorted(entries, key=lambda entry: int(str(entry["address"])))
+            target[name] = ordered
+            roles.update(str(entry["id"]) for entry in ordered)
+    return target, roles
 
-    # Compact exact-code siblings against their layout canonical via single-hop inherits.
-    full_targets = document["target"]
-    base_sigs = {}
-    base_hashes = {}
+
+def _compact_table_siblings(
+    full_targets: dict[str, dict[str, object]],
+    resolved_targets: Sequence[tuple[str, str, ImageLike]],
+    layout_canonical: Mapping[str, str],
+) -> None:
+    base_sigs: dict[str, object] = {}
+    base_hashes: dict[str, dict[str, str]] = {}
     for rom, layout, _image in resolved_targets:
         canonical = layout_canonical[layout]
         if rom == canonical or canonical not in full_targets:
@@ -567,191 +385,54 @@ def tables_document(model, notes=None):
             for entity_id, digest in sorted(sib_hashes.items())
             if digest != base_hashes[canonical].get(entity_id)
         }
-        compact = {"inherits": canonical, "stock_sha256": sibling["stock_sha256"]}
+        compact: dict[str, object] = {
+            "inherits": canonical,
+            "stock_sha256": sibling["stock_sha256"],
+        }
         if diff_hashes:
             compact["values_sha256"] = diff_hashes
         full_targets[rom] = compact
-    return document
 
 
-def fuel_cut_document(model):
-    """The document of `defs/registries/vq37-native-fuel-cut.toml`: for each target, the
-    fuel-cut symbols of its layout, the call and the scheduler word from their
-    evidence, the values from the image, and the pointer bindings from the
-    evidence of the reader links to the predicate function. Exact-code siblings
-    matching their layout canonical emit compact single-hop `inherits` entries."""
-    from kb.adapters import native
-
-    by_key = {meaning.key: meaning for meaning in model.meanings}
+def tables_document(
+    model: Model,
+    notes: _NotesMap | None = None,
+) -> dict[str, object]:
+    """The document of `defs/registries/vq37-native-tables.toml`: for each target, an
+    entry of every native meaning with a symbol on its layout that the image
+    carries and whose effective editor policy permits publication, by address,
+    and the native meanings absent there whose role is carried by another
+    target in the same family, by name. Exact-code siblings whose structure
+    matches their layout canonical emit compact single-hop `inherits` entries.
+    `notes` gives the notes of the symbols, by default those of the files."""
+    chosen = meanings(model)
+    resolved_notes = file_notes(model, chosen) if notes is None else notes
     layout_canonical = {
         layout.id: getattr(layout, "image", layout.images[0]) for layout in model.layouts.values()
     }
-    document = {"schema_version": native.SCHEMA_VERSIONS[native.FUEL_CUT], "target": {}}
-    fc_roms = native._native_targets(model.root).fuel_cut_targets(model.root)
-    for rom, layout, image in native.targets(model, fc_roms):
-        subject = f"target.{rom}"
-        found = {}
-        for name, key in FUEL_CUT_MEANINGS:
-            meaning = by_key.get(key)
-            symbol = meaning.symbols.get(layout) if meaning is not None else None
-            if symbol is None:
-                raise repo.KbError(f"{subject}: {key} has no symbol on {layout}", code=3)
-            found[name] = symbol
-        function, coordinator = found["function_address"], found["coordinator_address"]
-        axis = _axis(found["curves_address"].meaning, layout, "x", subject, model=model)
-        if axis is None:
-            raise repo.KbError(f"{subject}: the curves have no x axis on {layout}", code=3)
-        found["axis_address"] = axis
-        has_l0 = repo.has_l0(model.layouts.get(layout))
-        calls = [
-            item
-            for item in function.evidence
-            if item.get("kind") == "l0"
-            and isinstance(item.get("value"), int)
-            and _site(item, layout) is not None
-        ]
-        if not calls and not has_l0:
-            calls = [
-                item
-                for item in function.evidence
-                if item.get("kind") == "rom-bytes"
-                and item.get("key") == "predicate_call"
-                and isinstance(item.get("count"), int)
-                and _site(item, layout) is not None
-            ]
-        words = [
-            item
-            for item in coordinator.evidence
-            if item.get("kind") == "rom-bytes"
-            and item.get("value") == f"{coordinator.address:08x}"
-            and _site(item, layout) is not None
-        ]
-        if len(calls) != 1 or len(words) != 1:
-            raise repo.KbError(
-                f"{subject}: {len(calls)} predicate calls and {len(words)} "
-                "scheduler words on the layout",
-                code=3,
-            )
-        [call], [word] = calls, words
-        site = _site(call, layout)
-        data = native._image(image.path)
-        if has_l0:
-            size, digest = repo.signatures(layout, model.root)[function.address]
-        else:
-            matches = [
-                item
-                for item in function.evidence
-                if (
-                    item.get("kind") == "byte-identical"
-                    or (item.get("kind") == "masked-match" and item.get("sha256"))
-                )
-                and _site(item, layout) == function.address
-            ]
-            if len(matches) != 1:
-                raise repo.KbError(
-                    f"{subject}: non-L0 fuel-cut function needs one byte-identical or "
-                    "hashed masked-match donor evidence",
-                    code=3,
-                )
-            donor_layout, donor_addr = match.location(matches[0]["to"])
-            donor_size, donor_digest = repo.signatures(donor_layout, model.root)[donor_addr]
-            match_val = matches[0].get("value")
-            size = match_val.get("size", donor_size) if isinstance(match_val, dict) else donor_size
-            digest = (
-                donor_digest if matches[0].get("kind") == "byte-identical" else matches[0]["sha256"]
-            )
-            if (
-                native.hashlib.sha256(data[function.address : function.address + size]).hexdigest()
-                != digest
-            ):
-                raise repo.KbError(
-                    f"{subject}: function bytes at {function.address:08x} differ from expected digest",
-                    code=3,
-                )
-        bit_items = {item["name"]: item for item in found["state_address"].value("bit")}
-        masks = {name: 1 << item["bit"] for name, item in bit_items.items()}
-        armed_offset = bit_items.get("armed", {}).get("offset", 0)
-        values = {}
-        for name, key, _ in native.FUEL_CUT_DATA:
-            symbol = found[name]
-            count = (
-                symbol.value("points")
-                if symbol.kind == "axis"
-                else symbol.value("cols") * symbol.value("rows")
-            )
-            values[key] = native._values(data, symbol.address, symbol.value("storage"), count)
-        ordinal = call["count"] if call.get("kind") == "rom-bytes" else call["value"]
-        target = {
-            "stock_sha256": image.sha256,
-            "function_size": size,
-            "function_sha256": digest,
-            "coordinator_pointer_site": _site(word, layout),
-            "coordinator_predicate_ordinal": ordinal,
-            "predicate_call_site": site,
-            "predicate_instruction_ordinal": (site - coordinator.address) // 2,
-            "state_active_mask": masks["active"],
-            "state_armed_mask": masks["armed"],
-            **{name: symbol.address for name, symbol in found.items()},
-            **(
-                {"state_armed_address": found["state_address"].address + armed_offset}
-                if armed_offset
-                else {}
-            ),
-            **values,
-            "delay_calibration_value": values["delay_calibration_value"][0],
-            **_function_bindings(model, function, layout, data),
-            "evidence": call["note"],
-        }
-        canonical = layout_canonical[layout]
-        if (
-            rom != canonical
-            and canonical in document["target"]
-            and "inherits" not in document["target"][canonical]
-        ):
-            base = document["target"][canonical]
-            static_keys = set(target) - {"stock_sha256"} - native.FUEL_CUT_VALUE_KEYS
-            base_static_keys = set(base) - {"stock_sha256"} - native.FUEL_CUT_VALUE_KEYS
-            if static_keys == base_static_keys and all(target[k] == base[k] for k in static_keys):
-                compact = {"inherits": canonical, "stock_sha256": target["stock_sha256"]}
-                for key in (
-                    "delay_calibration_value",
-                    "axis_values",
-                    "caps_values",
-                    "curve_values",
-                ):
-                    if target[key] != base[key]:
-                        compact[key] = target[key]
-                target = compact
-        document["target"][rom] = target
-    return document
-
-
-def _function_bindings(model, function, layout, data):
-    """The pointer bindings of the predicate function on a layout: the evidence
-    of the reader links to its meaning without a role, by site. A ROM pointer
-    takes its target from the stock word at the site, which may address a row
-    inside the storage of the owner."""
-    from kb.adapters import native
-
-    found = {name: [] for name in native.BINDINGS}
-    for link in model.links:
-        if link.type != "reader" or link.to is not function.meaning or link.roles:
-            continue
-        group = next(name for name, kinds in native.BINDINGS.items() if link.owner.kind in kinds)
-        for item in link.evidence:
-            site = _site(item, layout)
-            if site is None:
+    full_targets: dict[str, dict[str, object]] = {}
+    resolved_targets = resolve_targets(model)
+    root = getattr(model, "root", repo.ROOT)
+    families = native_targets(root).table_target_families(root)
+    family_of = {rom: idx for idx, family in enumerate(families) for rom in family}
+    family_roles: dict[int | None, set[str]] = defaultdict(set)
+    for rom_info in resolved_targets:
+        rom, layout, _image = rom_info
+        target, roles = _build_table_target(
+            model, chosen, resolved_notes, rom_info, layout_canonical[layout]
+        )
+        family_roles[family_of.get(rom)].update(roles)
+        full_targets[rom] = target
+    for rom, layout, _image in resolved_targets:
+        roles = family_roles[family_of.get(rom)]
+        absent: dict[str, object] = {}
+        for meaning in chosen:
+            if meaning.name is None or meaning.name not in roles:
                 continue
-            symbol = link.owner.symbols[layout]
-            target = symbol.address
-            if group == "pointer_bindings":
-                target = int.from_bytes(data[site : site + 4], "big")
-                size = match.storage_size(symbol) or 1
-                if not symbol.address <= target < symbol.address + size:
-                    raise repo.KbError(
-                        f"the word {target:08x} at {layout}:{site:08x} lies "
-                        f"outside the storage of {link.owner.key}",
-                        code=3,
-                    )
-            found[group].append({"site": site, "target": target})
-    return {name: sorted(items, key=lambda item: item["site"]) for name, items in found.items()}
+            status = meaning.statuses.get(layout)
+            if status is not None and status.state == "absent":
+                absent[meaning.name] = status.props["note"]
+        if absent:
+            full_targets[rom]["absent"] = dict(sorted(absent.items()))
+    _compact_table_siblings(full_targets, resolved_targets, layout_canonical)
+    return {"schema_version": SCHEMA_VERSIONS[TABLES], "target": full_targets}

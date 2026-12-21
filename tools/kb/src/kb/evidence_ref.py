@@ -4,6 +4,8 @@ The form is ``git:<tag>:<repository-path>[#fragment]``. Parsing verifies
 syntax only; it neither resolves a tag nor reads or executes archived files.
 """
 
+from __future__ import annotations
+
 import re
 from dataclasses import dataclass
 from pathlib import PurePosixPath
@@ -17,12 +19,37 @@ class ArchiveRef:
     path: str
     fragment: str | None = None
 
-    def __str__(self):
+    def __str__(self) -> str:
         suffix = "" if self.fragment is None else f"#{self.fragment}"
         return f"git:{self.tag}:{self.path}{suffix}"
 
 
-def parse(value):
+def _valid_tag(tag: str) -> bool:
+    return (
+        re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", tag) is not None
+        and ".." not in tag
+        and all(
+            part and not part.startswith(".") and not part.endswith((".", ".lock"))
+            for part in tag.split("/")
+        )
+    )
+
+
+def _valid_path(path: str) -> bool:
+    parsed = PurePosixPath(path)
+    return (
+        bool(path)
+        and path != "."
+        and not parsed.is_absolute()
+        and ".." not in parsed.parts
+        and str(parsed) == path
+        and "\\" not in path
+        and ":" not in path
+        and all(32 <= ord(char) != 127 for char in path)
+    )
+
+
+def parse(value: object) -> ArchiveRef | None:
     """Return an archive reference, or None for an ordinary reference.
 
     A malformed ``git:`` reference raises ValueError rather than falling
@@ -34,27 +61,10 @@ def parse(value):
     if len(parts) != 3:
         raise ValueError("archive evidence requires git:<tag>:<repository-path>")
     _, tag, body = parts
-    if (
-        not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]*", tag)
-        or ".." in tag
-        or any(
-            not part or part.startswith(".") or part.endswith((".", ".lock"))
-            for part in tag.split("/")
-        )
-    ):
+    if not _valid_tag(tag):
         raise ValueError("archive evidence has an invalid Git tag name")
     path, separator, fragment = body.partition("#")
-    parsed = PurePosixPath(path)
-    if (
-        not path
-        or path == "."
-        or parsed.is_absolute()
-        or ".." in parsed.parts
-        or str(parsed) != path
-        or "\\" in path
-        or ":" in path
-        or any(ord(char) < 32 or ord(char) == 127 for char in path)
-    ):
+    if not _valid_path(path):
         raise ValueError("archive evidence requires a canonical repository-relative path")
     if separator and (
         not fragment
@@ -65,21 +75,42 @@ def parse(value):
     return ArchiveRef(tag, path, fragment if separator else None)
 
 
-def _exact(before, after):
+def _exact(before: object, after: object) -> bool:
     if type(before) is not type(after):
         return False
-    if isinstance(before, dict):
+    if isinstance(before, dict) and isinstance(after, dict):
         return before.keys() == after.keys() and all(
             _exact(value, after[key]) for key, value in before.items()
         )
-    if isinstance(before, (list, tuple)):
+    if isinstance(before, (list, tuple)) and isinstance(after, (list, tuple)):
         return len(before) == len(after) and all(
-            _exact(old, new) for old, new in zip(before, after)
+            _exact(old, new) for old, new in zip(before, after, strict=True)
         )
     return before == after
 
 
-def archive_equivalent(before, after):
+def _normalize_entry(previous: object, current: object) -> dict[object, object] | None:
+    if not isinstance(previous, dict) or not isinstance(current, dict):
+        return None
+    entry: dict[object, object] = dict(current)
+    for key in ("path", "key"):
+        if previous.get(key) != entry.get(key):
+            ref = previous.get(key)
+            if (
+                not isinstance(ref, str)
+                or ref.startswith("git:")
+                or entry.get(key) != f"git:{STOCK_ARCHIVE}:{ref}"
+            ):
+                return None
+            try:
+                parse(entry[key])
+            except ValueError:
+                return None
+            entry[key] = ref
+    return entry
+
+
+def archive_equivalent(before: object, after: object) -> bool:
     """Whether only evidence refs acquire the stock archive prefix.
 
     Every other value, evidence position and locator fragment stays exact.
@@ -90,24 +121,10 @@ def archive_equivalent(before, after):
     old, new = before.get("evidence"), after.get("evidence")
     if not isinstance(old, list) or not isinstance(new, list) or len(old) != len(new):
         return False
-    normalized = []
-    for previous, current in zip(old, new):
-        if not isinstance(previous, dict) or not isinstance(current, dict):
+    normalized: list[dict[object, object]] = []
+    for previous, current in zip(old, new, strict=True):
+        entry = _normalize_entry(previous, current)
+        if entry is None:
             return False
-        current = dict(current)
-        for key in ("path", "key"):
-            if previous.get(key) != current.get(key):
-                ref = previous.get(key)
-                if (
-                    not isinstance(ref, str)
-                    or ref.startswith("git:")
-                    or current.get(key) != f"git:{STOCK_ARCHIVE}:{ref}"
-                ):
-                    return False
-                try:
-                    parse(current[key])
-                except ValueError:
-                    return False
-                current[key] = ref
-        normalized.append(current)
+        normalized.append(entry)
     return _exact(before, {**after, "evidence": normalized})

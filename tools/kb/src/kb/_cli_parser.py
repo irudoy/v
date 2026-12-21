@@ -1,19 +1,69 @@
 """Argument parser construction for `kb.cli`."""
 
+from __future__ import annotations
+
 import argparse
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from kb import checks, cluster, vocab
 
+if TYPE_CHECKING:
+    from types import ModuleType
 
-def build_parser():
-    from kb import cli
+_REFERENCE = ("ref", "a reference (tools/kb/SPEC.md, section 5.2)")
+_MEANING = ("meaning", "the meaning, or its symbol that a search starts from")
+_EVIDENCE = "an evidence item as a TOML inline table; repeatable"
+_SOURCE = "the layout of the symbol of the meaning that the search starts from"
+_ENDS = (
+    ("meaning", "the meaning whose file states the link"),
+    ("type", "the link type (tools/kb/SPEC.md, section 7.5)"),
+    ("to", "the meaning that the link names"),
+)
 
-    parser = argparse.ArgumentParser(
-        prog="kb", description="Knowledge model and entry point (tools/kb/SPEC.md)."
+
+def _add_reader(
+    commands: argparse._SubParsersAction[argparse.ArgumentParser],
+    name: str,
+    help_text: str,
+    *positional: tuple[str, str],
+    layout: bool = True,
+) -> argparse.ArgumentParser:
+    command = commands.add_parser(name, help=help_text)
+    for argument, argument_help in positional:
+        command.add_argument(argument, help=argument_help)
+    if layout:
+        command.add_argument("--layout", help="restrict the answer to one layout")
+    command.add_argument("--budget", type=int, help="output budget in tokens")
+    command.add_argument("--full", action="store_true", help="no budget")
+    command.add_argument("--json", action="store_true", help="structured output, no budget")
+    command.add_argument(
+        "--no-sync", action="store_true", help="fail instead of syncing a stale graph"
     )
-    commands = parser.add_subparsers(dest="command", required=True)
+    return command
 
+
+def _add_writer(
+    commands: argparse._SubParsersAction[argparse.ArgumentParser],
+    name: str,
+    help_text: str,
+    *positional: tuple[str, str],
+) -> argparse.ArgumentParser:
+    command = commands.add_parser(name, help=help_text)
+    for argument, argument_help in positional:
+        command.add_argument(argument, help=argument_help)
+    command.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="check the change and print its diff without writing",
+    )
+    return command
+
+
+def _add_admin_commands(
+    commands: argparse._SubParsersAction[argparse.ArgumentParser],
+    cli: ModuleType,
+) -> None:
     recover = commands.add_parser(
         "recover", help="restore the exact previous files of an incomplete publication"
     )
@@ -74,35 +124,29 @@ def build_parser():
     )
     audit.set_defaults(handler=cli.command_audit)
 
-    def reader(name, help_text, *positional, layout=True):
-        command = commands.add_parser(name, help=help_text)
-        for argument, argument_help in positional:
-            command.add_argument(argument, help=argument_help)
-        if layout:
-            command.add_argument("--layout", help="restrict the answer to one layout")
-        command.add_argument("--budget", type=int, help="output budget in tokens")
-        command.add_argument("--full", action="store_true", help="no budget")
-        command.add_argument("--json", action="store_true", help="structured output, no budget")
-        command.add_argument(
-            "--no-sync", action="store_true", help="fail instead of syncing a stale graph"
-        )
-        return command
 
-    reference = ("ref", "a reference (tools/kb/SPEC.md, section 5.2)")
-    at = reader("at", "the symbol at an address and the L0 facts there", reference)
+def _add_read_commands(
+    commands: argparse._SubParsersAction[argparse.ArgumentParser],
+    cli: ModuleType,
+) -> None:
+    at = _add_reader(commands, "at", "the symbol at an address and the L0 facts there", _REFERENCE)
     at.add_argument(
         "--literal",
         action="store_true",
         help="also list exact exported 32-bit load values equal to the address",
     )
     at.set_defaults(handler=cli.command_at)
-    reader("show", "an entity with its symbols, links, and evidence", reference).set_defaults(
-        handler=cli.command_show
-    )
-    reader(
-        "where", "the symbol or status of a meaning on every layout", reference, layout=False
+    _add_reader(
+        commands, "show", "an entity with its symbols, links, and evidence", _REFERENCE
+    ).set_defaults(handler=cli.command_show)
+    _add_reader(
+        commands,
+        "where",
+        "the symbol or status of a meaning on every layout",
+        _REFERENCE,
+        layout=False,
     ).set_defaults(handler=cli.command_where)
-    impact = reader("impact", "every entity that depends on a reference", reference)
+    impact = _add_reader(commands, "impact", "every entity that depends on a reference", _REFERENCE)
     impact.add_argument("--expand", action="append", help="expand a hub; repeatable")
     impact.add_argument(
         "--include-flags",
@@ -110,7 +154,8 @@ def build_parser():
         help="traverse packed flag bytes and struct base pointers",
     )
     impact.set_defaults(handler=cli.command_impact)
-    route = reader(
+    route = _add_reader(
+        commands,
         "path",
         "the shortest typed paths between two entities",
         ("first", "a reference"),
@@ -124,7 +169,8 @@ def build_parser():
         help="traverse packed flag bytes and struct base pointers",
     )
     route.set_defaults(handler=cli.command_path)
-    grouped = reader(
+    grouped = _add_reader(
+        commands,
         "cluster",
         "MAGE community outline of one architecture block",
         ("block", "a block slug or key (e.g. ignition-timing)"),
@@ -154,16 +200,24 @@ def build_parser():
         help="ignore curated subblocks and run MAGE community detection",
     )
     grouped.set_defaults(handler=cli.command_cluster)
-    search = reader(
-        "find", "entities ranked by name, former name, title, and summary", layout=False
+
+
+def _add_query_and_tool_commands(
+    commands: argparse._SubParsersAction[argparse.ArgumentParser],
+    cli: ModuleType,
+) -> None:
+    search = _add_reader(
+        commands, "find", "entities ranked by name, former name, title, and summary", layout=False
     )
     search.add_argument("words", nargs="+")
     search.add_argument("--limit", type=int, default=15, help="results to list (default 15)")
     search.set_defaults(handler=cli.command_find)
-    reader("brief", "the state of the knowledge base", layout=False).set_defaults(
+    _add_reader(commands, "brief", "the state of the knowledge base", layout=False).set_defaults(
         handler=cli.command_brief
     )
-    gap = reader("gaps", "required meanings unavailable on a layout, grouped by status")
+    gap = _add_reader(
+        commands, "gaps", "required meanings unavailable on a layout, grouped by status"
+    )
     gap.add_argument("--feature", help="the meanings that one feature requires")
     gap.add_argument("--catalog", action="store_true", help="parity acceptance and target status")
     gap.add_argument(
@@ -172,14 +226,21 @@ def build_parser():
         help="census axes of tables with a symbol that hold no symbol",
     )
     gap.set_defaults(handler=cli.command_gaps)
-    reader(
-        "log", "the history of an entity through renames and redirects", reference, layout=False
+    _add_reader(
+        commands,
+        "log",
+        "the history of an entity through renames and redirects",
+        _REFERENCE,
+        layout=False,
     ).set_defaults(handler=cli.command_log)
-    reader("raw", "the registry records of an entity", reference, layout=False).set_defaults(
-        handler=cli.command_raw
-    )
-    candidates = reader(
-        "suggest", "candidate symbols by evidence channel or architecture blocks", layout=False
+    _add_reader(
+        commands, "raw", "the registry records of an entity", _REFERENCE, layout=False
+    ).set_defaults(handler=cli.command_raw)
+    candidates = _add_reader(
+        commands,
+        "suggest",
+        "candidate symbols by evidence channel or architecture blocks",
+        layout=False,
     )
     candidates.add_argument("ref", nargs="?", help="the source symbol or meaning")
     candidates.add_argument("--blocks", action="store_true")
@@ -230,21 +291,13 @@ def build_parser():
     rewrite.add_argument("paths", nargs="*", help="entity files; every file by default")
     rewrite.set_defaults(handler=cli.command_fmt)
 
-    def writer(name, help_text, *positional):
-        command = commands.add_parser(name, help=help_text)
-        for argument, argument_help in positional:
-            command.add_argument(argument, help=argument_help)
-        command.add_argument(
-            "--dry-run",
-            action="store_true",
-            help="check the change and print its diff without writing",
-        )
-        return command
 
-    meaning = ("meaning", "the meaning, or its symbol that a search starts from")
-    evidence = "an evidence item as a TOML inline table; repeatable"
-    source = "the layout of the symbol of the meaning that the search starts from"
-    start = writer(
+def _add_entity_write_commands(
+    commands: argparse._SubParsersAction[argparse.ArgumentParser],
+    cli: ModuleType,
+) -> None:
+    start = _add_writer(
+        commands,
         "new",
         "a meaning with the symbol at a location, or a designed entity",
         ("kind", "the kind of the meaning or of the designed entity"),
@@ -257,12 +310,14 @@ def build_parser():
     start.add_argument(
         "--evidence",
         action="append",
-        help=f"{evidence} of the identity of the symbol on its layout; a symbol requires it",
+        help=f"{_EVIDENCE} of the identity of the symbol on its layout; a symbol requires it",
     )
     start.add_argument("--level", choices=vocab.LEVELS, help="the level of the symbol")
     start.add_argument("--note", help="prose about the symbol")
     start.set_defaults(handler=cli.command_new)
-    assign = writer(
+
+    assign = _add_writer(
+        commands,
         "set",
         "keys of a meaning, a symbol, a designed entity, or a feature target",
         ("ref", "the meaning, its symbol, or the designed entity"),
@@ -278,32 +333,41 @@ def build_parser():
         "--layout", help="the symbol of a meaning, or the target of a feature, on this layout"
     )
     assign.set_defaults(handler=cli.command_set)
-    bind = writer(
+
+    bind = _add_writer(
+        commands,
         "bind",
         "a symbol of a meaning on another layout, with evidence",
-        meaning,
+        _MEANING,
         ("symbol", "<layout>:<address> of the symbol"),
     )
     bind.add_argument(
         "--evidence",
         action="append",
-        help=f"{evidence}; by default the strongest item of the candidate at the "
+        help=f"{_EVIDENCE}; by default the strongest item of the candidate at the "
         "symbol that the search finds, as `kb suggest` lists it",
     )
-    bind.add_argument("--from", dest="source", help=source)
+    bind.add_argument("--from", dest="source", help=_SOURCE)
     bind.add_argument("--level", choices=vocab.LEVELS, help="the level of the symbol")
     bind.add_argument("--note", help="prose about the symbol")
     bind.set_defaults(handler=cli.command_bind)
-    absent = writer("absent", "status absent with the evidence that removes the mechanism", meaning)
+
+    absent = _add_writer(
+        commands, "absent", "status absent with the evidence that removes the mechanism", _MEANING
+    )
     absent.add_argument("--layout", required=True)
-    absent.add_argument("--evidence", action="append", required=True, help=evidence)
+    absent.add_argument("--evidence", action="append", required=True, help=_EVIDENCE)
     absent.add_argument("--note", help="prose about the status")
     absent.set_defaults(handler=cli.command_absent)
-    unresolved = writer(
-        "unresolved", "status unresolved with the method and target of the search", meaning
+
+    unresolved = _add_writer(
+        commands,
+        "unresolved",
+        "status unresolved with the method and target of the search",
+        _MEANING,
     )
     unresolved.add_argument("--layout", required=True)
-    unresolved.add_argument("--from", dest="source", help=source)
+    unresolved.add_argument("--from", dest="source", help=_SOURCE)
     unresolved.add_argument(
         "--method", choices=tuple(vocab.EVIDENCE_KINDS), help="the evidence kind of a stated search"
     )
@@ -317,21 +381,23 @@ def build_parser():
     )
     unresolved.add_argument("--note", help="prose about the status")
     unresolved.set_defaults(handler=cli.command_unresolved)
-    ends = (
-        ("meaning", "the meaning whose file states the link"),
-        ("type", "the link type (tools/kb/SPEC.md, section 7.5)"),
-        ("to", "the meaning that the link names"),
-    )
-    link = writer("link", "a typed link of a meaning to another meaning", *ends)
+
+
+def _add_relation_write_commands(
+    commands: argparse._SubParsersAction[argparse.ArgumentParser],
+    cli: ModuleType,
+) -> None:
+    link = _add_writer(commands, "link", "a typed link of a meaning to another meaning", *_ENDS)
     link.add_argument(
         "assignments",
         nargs="*",
         metavar="key=value",
         help="a key of the link as a TOML value or else a string",
     )
-    link.add_argument("--evidence", action="append", help=evidence)
+    link.add_argument("--evidence", action="append", help=_EVIDENCE)
     link.set_defaults(handler=cli.command_link)
-    unlink = writer("unlink", "remove a link from the file of a meaning", *ends)
+
+    unlink = _add_writer(commands, "unlink", "remove a link from the file of a meaning", *_ENDS)
     unlink.add_argument(
         "assignments",
         nargs="*",
@@ -339,7 +405,10 @@ def build_parser():
         help="slot or offset, which choose among the links of one type and target",
     )
     unlink.set_defaults(handler=cli.command_unlink)
-    amend = writer("set-link", "mutable properties of one existing owned native link", *ends)
+
+    amend = _add_writer(
+        commands, "set-link", "mutable properties of one existing owned native link", *_ENDS
+    )
     amend.add_argument(
         "assignments",
         nargs="+",
@@ -353,10 +422,12 @@ def build_parser():
         help="the exact held integer offset; absent selects an absent offset",
     )
     amend.set_defaults(handler=cli.command_set_link)
-    select = writer(
+
+    select = _add_writer(
+        commands,
         "select",
         "select an existing native relation in an owned ledger row",
-        meaning,
+        _MEANING,
         ("registry", "the existing ledger registry"),
     )
     select.add_argument("order", type=int, help="the existing nonnegative ledger row order")
@@ -367,7 +438,9 @@ def build_parser():
         help="keys of ledger.dependency as TOML values or strings",
     )
     select.set_defaults(handler=cli.command_select)
-    merge = writer(
+
+    merge = _add_writer(
+        commands,
         "merge",
         "join another meaning, or another file of one meaning, into a meaning",
         ("meaning", "the meaning that keeps its name, or its symbol that a search starts from"),
@@ -376,19 +449,28 @@ def build_parser():
     merge.add_argument(
         "--evidence",
         action="append",
-        help=f"{evidence} at the layout of a symbol of the other meaning; by "
+        help=f"{_EVIDENCE} at the layout of a symbol of the other meaning; by "
         "default the evidence of the search",
     )
-    merge.add_argument("--from", dest="source", help=source)
+    merge.add_argument("--from", dest="source", help=_SOURCE)
     merge.set_defaults(handler=cli.command_merge)
-    rename = writer(
+
+    rename = _add_writer(
+        commands,
         "rename",
         "give a meaning a semantic name",
         ("meaning", "the meaning"),
         ("name", "the semantic name"),
     )
     rename.set_defaults(handler=cli.command_rename)
-    move = writer(
+
+
+def _add_maintenance_write_commands(
+    commands: argparse._SubParsersAction[argparse.ArgumentParser],
+    cli: ModuleType,
+) -> None:
+    move = _add_writer(
+        commands,
         "move",
         "correct the address of a symbol on its layout, or its meaning",
         ("symbol", "the symbol"),
@@ -401,7 +483,7 @@ def build_parser():
         "legacy-owner and L0 entry repair; no entity adoption",
     )
     move.add_argument(
-        "--evidence", action="append", help=f"{evidence}; by default the evidence of the search"
+        "--evidence", action="append", help=f"{_EVIDENCE}; by default the evidence of the search"
     )
     move.add_argument(
         "--from",
@@ -413,13 +495,19 @@ def build_parser():
     move.add_argument("--level", choices=vocab.LEVELS, help="the level of the symbol")
     move.add_argument("--note", help="prose about the symbol")
     move.set_defaults(handler=cli.command_move)
-    writer(
+
+    _add_writer(
+        commands,
         "apply",
         "a batch of write operations as one change",
         ("batch", "a TOML file of [[op]] tables"),
     ).set_defaults(handler=cli.command_apply)
-    retiring = writer(
-        "retire", "make an unused owned entity inactive and reserve its names", reference
+
+    retiring = _add_writer(
+        commands,
+        "retire",
+        "make an unused owned entity inactive and reserve its names",
+        _REFERENCE,
     )
     retiring.add_argument(
         "--withdraw-ledger",
@@ -428,7 +516,10 @@ def build_parser():
         help="explicitly withdraw every owned ledger selector of a vanished L0 function entry",
     )
     retiring.set_defaults(handler=cli.command_retire)
-    rebase = writer("rebase-reviews", "rebind exact unresolved reviews after an L0 export")
+
+    rebase = _add_writer(
+        commands, "rebase-reviews", "rebind exact unresolved reviews after an L0 export"
+    )
     rebase.add_argument("--layout", required=True, help="the layout whose reviews may change")
     rebase.add_argument("--from-l0", required=True, help="the previous exported-data digest")
     rebase.add_argument(
@@ -437,6 +528,12 @@ def build_parser():
         help="include custom reasons after reviewing their code dependencies",
     )
     rebase.set_defaults(handler=cli.command_rebase_reviews)
+
+
+def _add_family_command(
+    commands: argparse._SubParsersAction[argparse.ArgumentParser],
+    cli: ModuleType,
+) -> None:
     onboarding = commands.add_parser(
         "family", help="record a family or image with a stock-bound census"
     )
@@ -474,6 +571,21 @@ def build_parser():
             )
         command.set_defaults(handler=cli.command_family)
 
+
+def build_parser() -> argparse.ArgumentParser:
+    from kb import cli  # noqa: PLC0415
+
+    parser = argparse.ArgumentParser(
+        prog="kb", description="Knowledge model and entry point (tools/kb/SPEC.md)."
+    )
+    commands = parser.add_subparsers(dest="command", required=True)
+    _add_admin_commands(commands, cli)
+    _add_read_commands(commands, cli)
+    _add_query_and_tool_commands(commands, cli)
+    _add_entity_write_commands(commands, cli)
+    _add_relation_write_commands(commands, cli)
+    _add_maintenance_write_commands(commands, cli)
+    _add_family_command(commands, cli)
     serve = commands.add_parser(
         "mcp", help="serve the read commands and kb_apply over MCP on stdio"
     )
