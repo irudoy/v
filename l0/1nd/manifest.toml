@@ -62,8 +62,8 @@ schema_version = 1
 "tools/kb/config.toml#l0" = "e03274abc3e964d9b5ed6e1c294a57db9eff54d1a2be39bd63e073c3352d8cb8"
 "tools/kb/src/kb/ghidra_preparation.py" = "2a292329b3c0ca39d8bc102ebd1989c5693cd88ec9934afb8c6f1d99d0d0f7f0"
 "tools/kb/src/kb/l0.py" = "ec44a02867e3fdde8817619552cbe7ed320077f576b72886ff389d419ff65911"
-"tools/kb/src/kb/l0_store.py" = "c2bd6bf10869c672fde390f8afae1a205f0012c4788e3ecb30059cc0197b0b9b"
-"tools/kb/src/kb/sh2.py" = "5ddd9f004df3d66e928cef4299895740ea8d1f2af922a40d2357375477422f49"
+"tools/kb/src/kb/l0_store.py" = "f76c9804adf04ec781d0620d4a9d6ce6aa9e11917e0d491042fd555cbfd428aa"
+"tools/kb/src/kb/sh2.py" = "275cda0501e056c6fadfa141a0e3eb18d89c6a835ee6ea129913b94c3b3564ad"
 
 [files."accessors.28b84.csv"]
 sha256 = "2fca54ccf305a0e349903bfeb6a049f12e0eaff610072c3176bd905ad9ad16e4"
